@@ -1,5 +1,5 @@
 {
-  "totalPasses": 51,
+  "totalPasses": 52,
   "history": [
     {
       "pass": 1,
@@ -348,6 +348,12 @@
       "questId": "bk_b18_tob3_mother_celeste",
       "title": "The Salons of Mother Celeste",
       "summary": "Expanded from 6 to 11 pages with Drowned Figurehead scout route, Purser Vault strongbox, Quartermaster Cabin anchor-chain ritual (ANCHOR_SEVERED), Turn Undead shortcut, and solo Brine Hag boss branch."
+    },
+    {
+      "pass": 52,
+      "questId": "bk_b22_dark_aerie",
+      "title": "The Dark Aerie",
+      "summary": "Expanded from 7 to 12 pages with Sun-Baked Cistern stealth route, Quartermaster Tent paybox, Rigging Winch Platform sabotage (CANOPY_CUT via Athletics or Firebolt), and Grounded Forresh boss branch."
     }
   ],
   "questPasses": {
@@ -401,6 +407,7 @@
     "nf_2_child_blood": 1,
     "wyrm_ridge": 1,
     "bk_b24_light_of_memoria": 1,
-    "bk_b18_tob3_mother_celeste": 1
+    "bk_b18_tob3_mother_celeste": 1,
+    "bk_b22_dark_aerie": 1
   }
 }

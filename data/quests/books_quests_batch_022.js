@@ -715,7 +715,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. THE DARK AERIE (7 PAGES • LV 8)
+  // 10. THE DARK AERIE (12 PAGES • LV 8)
   // ==========================================================
   bk_b22_dark_aerie: {
     id: "bk_b22_dark_aerie",
@@ -725,33 +725,36 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 8,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Brave the scorching sandstorms of the Red Wastes, outsmart gnoll slavers along collapsing canyon rims, dodge venomous boulder-snakes, and storm the sinister Dark Aerie!",
-    totalPages: 7,
+    summary: "Brave the scorching sandstorms of the Red Wastes, outsmart gnoll slavers along collapsing canyon rims, sabotage the crimson silk rigging, and storm Forresh's sinister Dark Aerie!",
+    totalPages: 12,
     pages: {
       1: {
         zone: "The Red Wastes",
         title: "Sandstorm & Unstable Rim",
         safeRetreat: true,
-        text: "Blistering heat shimmers across the Red Wastes as you close on the notorious Aerial Circus. Outside the gnoll slaver camp, unstable ground rings the rocky wall—ready to collapse under heavy boots!",
+        text: "Blistering heat shimmers across the rust-red mesas of the Red Wastes as crimson silk pennants snap violently atop the notorious Dark Aerie. Outside the gnoll slaver camp at the crag's base, wind-hollowed sandstone overhangs the canyon rim—ready to collapse under heavy boots—while a shadowed cistern cleft winds along the cooler lower cliff.",
         choices: [
-          { t: "Spot the unstable perimeter and trigger a collapse under the gnoll slavers instead!", badge: "Survival / Perception DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "Sand gives way beneath the gnolls' picket line, burying their spears!", failMsg: "Loose scree drops out from under your boot (-7 HP)!" }, onPass: { cw: "GNOLLS_BURIED" } },
+          { t: "Spot the unstable rim and trigger a scree-collapse right under the gnoll picket line!", badge: "Survival / Perception DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "Sandstone gives way beneath the gnolls' picket line, burying their spears in red dust!", failMsg: "Loose scree drops out from under your boot (-7 HP) as barking slavers rush forward!" }, onPass: { cw: "GNOLLS_BURIED", xp: 35 } },
+          { t: "Slip quietly down into the shadowed Sun-Baked Cistern beneath the cliff-lift.", badge: "Stealth / Agility DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 8, fail: 2, failDmg: 5, passMsg: "You drop unseen into the cool sandstone cleft below the slavers' camp!", failMsg: "Clattering pebbles alert a lookout (-5 HP from a grazing javelin) as you charge the camp!" } },
           { t: "Charge straight through the swirling red dust into the slaver camp!", to: 2 }
         ]
       },
       2: {
         zone: "Covered Snake Hole",
         title: "Slavers & Sun-Basking Vipers",
-        text: "Gnoll slavers drive captives toward the cliff-lift while a writhing swarm of giant poisonous snakes bursts from beneath a sun-baked boulder!",
+        text: "Cackling gnoll slavers herd chained desert travelers toward a creaking wooden cliff-lift while a writhing nest of giant sun-basking vipers bursts from beneath a cracked sandstone boulder!",
         enemy: { name: "Red Wastes Slavers & Vipers", desc: "Ruthless desert gnolls and venomous boulder-snakes.", hp: 72, ac: 16, atk: 9, dmg: 10, xp: 245, gold: 135, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GNOLLS_BURIED"] },
         choices: [
-          { t: "Ascend the wind-whipped rope-crane into the Dark Aerie!", to: 3 }
+          { t: "Search the Slaver Quartermaster's Tent before ascending the crag.", to: 9 },
+          { t: "Climb the side rigging-ladder to the Rigging Winch Platform to sabotage the Aerie's canopies.", to: 10 },
+          { t: "Ride the wind-whipped rope-crane directly up to the Aerie Threshold!", to: 11 }
         ]
       },
       3: {
         zone: "The Dark Aerie",
         title: "Forresh of Laughing Fire",
-        text: "High atop the sun-scorched crag, winged aerialist horrors and their ruthless master Forresh strike from tattered silk canopies!",
-        enemy: { name: "Forresh & Aerie Horrors", desc: "Winged desert tyrant commanding the sinister Aerial Circus.", hp: 88, ac: 16, atk: 10, dmg: 11, xp: 345, gold: 240, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED"] },
+        text: "High atop the sun-scorched crag, winged aerialist horrors swoop down from billowing crimson silk canopies as their ruthless master Forresh ignites twin scimitars of laughing desert flame! 'Welcome to the high wire, groundling!' he jeers!",
+        enemy: { name: "Forresh & Aerie Horrors", desc: "Winged desert tyrant commanding the sinister Aerial Circus.", hp: 88, ac: 16, atk: 10, dmg: 11, xp: 345, gold: 240, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED", "CANOPY_CUT"] },
         choices: [
           { t: "Release the desert captives and claim the slavers' strongbox!", to: 4 }
         ]
@@ -759,7 +762,7 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Aerie Platform",
         title: "Freedom Over the Wastes",
-        text: "Grateful desert travelers climb down the cliff-lift to safety as you collect 115 GP in stolen caravan gold.",
+        text: "With Forresh defeated, grateful desert merchants and scouts lower the cliff-lift to safety while you pry open the slavers' ironbound pay-chest—recovering 115 GP in stolen caravan gold and cool oasis water.",
         onEnter: { gold: 115, healHp: 18, msg: "Freed the Red Wastes captives (+115 GP, +18 HP)!" },
         choices: [
           { t: "Guide the survivors across the cooling evening dunes.", to: 5 }
@@ -768,7 +771,7 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Oasis Trail",
         title: "Storm Passed",
-        text: "Cool starlight bathes the Red Wastes as the dark banners of the Aerial Circus fall silent.",
+        text: "Cool indigo starlight washes across the Red Wastes as the shredded crimson banners of the Aerial Circus fall silent behind you.",
         choices: [
           { t: "Return to Oakhaven with the rescued travelers!", to: 6 }
         ]
@@ -776,7 +779,7 @@ window.OAKHAVEN.registerQuests({
       6: {
         zone: "Oakhaven",
         title: "Heroes of the Wastes",
-        text: "Caravan guilds reward you warmly for breaking the Red Wastes slaver ring.",
+        text: "Oakhaven's caravan masters raise their goblets in the square, rewarding you warmly for shattering the Red Wastes slaver ring.",
         choices: [
           { t: "Complete the quest!", to: 7 }
         ]
@@ -784,9 +787,56 @@ window.OAKHAVEN.registerQuests({
       7: {
         zone: "Epilogue",
         title: "Conqueror of the Dark Aerie",
-        text: "The Dark Aerie is broken, and the Red Wastes caravans travel free!",
+        text: "The Dark Aerie is broken, Forresh's laughing fire is quenched, and the Red Wastes caravans travel free once more!",
         ending: { type: "true", title: "Breaker of the Dark Aerie", xp: 385, gold: 345, trophy: "Crimson Circus Plume" },
         choices: []
+      },
+      8: {
+        zone: "Sun-Baked Cistern",
+        title: "The Smuggler's Shade",
+        text: "Inside the cool sandstone cleft, a hidden desert cache holds fresh oasis waterskins, 40 GP in trade-silver, and a chalked gnoll watch-tally revealing the slavers' blind side above the snake pit!",
+        onEnter: { cw: "GNOLLS_BURIED", gold: 40, healHp: 14, xp: 30, msg: "Recovered desert cache (+40 GP, +14 HP, +30 XP) & flanked the slavers (GNOLLS_BURIED)!" },
+        choices: [
+          { t: "Ascend the cleft steps and strike the slavers from behind!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Slaver Camp • Quartermaster's Tent",
+        title: "Stolen Caravan Ledger",
+        text: "Beneath a scarlet awning smelling of lamp oil and desert spice sits a heavy brass-latched caravan paybox beside a coiled bundle of oil-soaked circus rigging-cords.",
+        choices: [
+          { t: "Pick the caravan paybox lock cleanly.", badge: "Lockpicking / Agility DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 10, fail: 10, passMsg: "The lock clicks open! You claim 75 GP, a Health Potion, and an Alchemist's Bomb!", failMsg: "The sand-jammed lock resists—you climb toward the rigging platform instead." }, onPass: { gold: 75, items: ["health_potion", "alchemist_bomb"], xp: 35 } },
+          { t: "Smash the brass hasp open and grab whatever survives.", badge: "Athletics / Might DC 16", check: { stat: "might", skill: "Athletics", dc: 16, pass: 10, fail: 10, failDmg: 6, passMsg: "The brass snaps clean—75 GP and a Health Potion are yours!", failMsg: "A spring-needle trap nicks your wrist (-6 HP) before you press onward!" }, onPass: { gold: 75, items: ["health_potion"], xp: 30 } },
+          { t: "Skip the tent and ride the rope-crane straight up to the Aerie Threshold.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Rigging Winch Platform",
+        title: "The Crimson Guy-Ropes",
+        text: "Taut hemp cables anchored to iron capstans hold Forresh's massive crimson silk canopies aloft over the crag, giving his winged aerialists shaded ambush perches above the platform.",
+        choices: [
+          { t: "Sever the main capstan cables to collapse the silk canopies across the deck!", badge: "Athletics / Agility DC 15", check: { stat: "agility", skill: "Athletics", dc: 15, pass: 11, fail: 11, failDmg: 6, passMsg: "The capstan shrieks and snaps—billowing crimson silk collapses onto Forresh's perch!", failMsg: "A whipping rope lashes your shoulder (-6 HP) as you scramble up to the Aerie!" }, onPass: { cw: "CANOPY_CUT", xp: 45 } },
+          { t: "[Firebolt] Ignite the oil-soaked rigging ropes cleanly from a safe distance!", reqSpell: "Firebolt", mp: 3, badge: "Firebolt (3 MP)", to: 11, onChoose: { cw: "CANOPY_CUT", xp: 45, msg: "Flame races up the oiled rigging, collapsing Forresh's canopies (CANOPY_CUT, +45 XP)!" } },
+          { t: "Leave the rigging intact and climb to the Aerie Threshold.", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Aerie Threshold",
+        title: "High Above the Red Wastes",
+        text: "Hot desert gales roar across the sun-bleached timber deck jutting out over the canyon abyss. Ahead, Forresh of Laughing Fire paces between brass fire-bowls as winged aerialists circle overhead.",
+        choices: [
+          { t: "Strike while the collapsed crimson canopies entangle his winged aerialists!", reqCw: "CANOPY_CUT", badge: "CANOPY_CUT", to: 12 },
+          { t: "Storm the sun-scorched Aerie platform head-on!", to: 3 }
+        ]
+      },
+      12: {
+        zone: "The Dark Aerie",
+        title: "Grounded Tyrant",
+        text: "Tangled in fallen crimson silk, Forresh's aerialist lackeys crash into the crates—leaving Forresh snarling on the open timber deck! Forced to fight without his airborne ambush, the desert tyrant whirls his blazing scimitars in desperate fury!",
+        enemy: { name: "Forresh of Laughing Fire (Grounded)", desc: "Desert circus tyrant stripped of his canopy ambush.", hp: 74, ac: 15, atk: 9, dmg: 10, xp: 340, gold: 250, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED"] },
+        choices: [
+          { t: "Release the desert captives and claim the slavers' strongbox!", to: 4 }
+        ]
       }
     }
   }
