@@ -1,6 +1,6 @@
 {
-  "totalPasses": 64,
-  "totalItemsReworked": 640,
+  "totalPasses": 65,
+  "totalItemsReworked": 650,
   "history": [
     {
       "pass": 1,
@@ -1025,6 +1025,22 @@
         "vom_zephyr_shield"
       ],
       "summary": "Reworked 4 Vault of Magic relics, 2 expansion uniques, Shadow-Weave Armor (added rare rarity), and 3 quest relics (including Legendary Silver Chains of the Puca)."
+    },
+    {
+      "pass": 65,
+      "items": [
+        "bk_soulbound_wraps",
+        "bq_pallon_pious_cutlass",
+        "bq_black_river_oar_staff",
+        "bq_time_construct_gear",
+        "keepers_oilskin",
+        "bq_celeste_pearl_chalice",
+        "vom_ring_bravado",
+        "bq_freyja_vine_chalice",
+        "cutlass_tides",
+        "vom_fab_healers_hand"
+      ],
+      "summary": "Reworked Fabled Healers Hand Amulet, Ring of Bravado, Soulbound Wraps, Cutlass of the Tides & Keepers Storm-Coat (added uncommon rarities), and 5 quest relics."
     }
   ],
   "itemPasses": {
@@ -1667,6 +1683,16 @@
     "shadow_vestments": 1,
     "bq_mammon_coin_mail": 1,
     "ul_ellsmark_plate": 1,
-    "vom_zephyr_shield": 1
+    "vom_zephyr_shield": 1,
+    "bk_soulbound_wraps": 1,
+    "bq_pallon_pious_cutlass": 1,
+    "bq_black_river_oar_staff": 1,
+    "bq_time_construct_gear": 1,
+    "keepers_oilskin": 1,
+    "bq_celeste_pearl_chalice": 1,
+    "vom_ring_bravado": 1,
+    "bq_freyja_vine_chalice": 1,
+    "cutlass_tides": 1,
+    "vom_fab_healers_hand": 1
   }
 }

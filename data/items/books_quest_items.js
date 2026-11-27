@@ -1020,10 +1020,11 @@ window.OAKHAVEN.registerItems({
     type: "weapon",
     rarity: "uncommon",
     value: 90,
-    source: "Prepared!",
     atk: 3,
     spirit: 1,
-    desc: "+3 Attack, +1 Spirit. Salt-bright sabre from the sunken Vault of Pallon the Pious."
+    passives: { undeadDmgBonus: 3, healBonus: 1, skillBonus: { Persuasion: 1 } },
+    activeAbility: { name: "Penitent Tide-Slash", icon: "⚔️", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "2/Quest: Sweep the salt-bright sabre for 2d6 + Spirit radiant dmg (2x vs Undead)!" },
+    desc: "Salt-bright sabre from the sunken Vault of Pallon the Pious (+3 Attack, +1 Spirit, +3 vs Undead, +1 Heal, +1 Persuasion) with Penitent Tide-Slash."
   },
   "bq_fifth_corner_compass": {
     id: "bq_fifth_corner_compass",
@@ -1298,7 +1299,9 @@ window.OAKHAVEN.registerItems({
     value: 145,
     arcana: 2,
     agility: 1,
-    desc: "+2 Arcana, +1 Agility. Brass time-prism salvaged from the Arcane Scriptorium."
+    passives: { spellDmgBonus: 3, critRange: 11, skillBonus: { Arcana: 2, Perception: 2 } },
+    activeAbility: { name: "Chronos Stutter-Step", icon: "⏳", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, chillTurns: 2, desc: "2/Quest (1 MP): Slip a heartbeat out of time for 2d8 + Arcana dmg, Evade (2t), and slow-Chill (2t)!" },
+    desc: "Brass time-prism salvaged from the Arcane Scriptorium (+2 Arcana, +1 Agility, +3 Spell Dmg, Crit 11+, +2 Arcana & Perception) with Chronos Stutter-Step."
   },
   "bq_dwarven_ring_mage_band": {
     id: "bq_dwarven_ring_mage_band",
@@ -1322,7 +1325,9 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     arcana: 2,
     spirit: 1,
-    desc: "+5 Attack, +2 Arcana, +1 Spirit. Ley-infused staff recovered along the subterranean Black River."
+    passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, lifesteal: 3, skillBonus: { Arcana: 2, Stealth: 2 } },
+    activeAbility: { name: "Black River Undertow", icon: "🌊", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Dark Current" }, desc: "2/Quest (2 MP): Sweep subterranean ley-water for 3d8 + Arcana necrotic dmg, Chill (3t), and Dark Current (5/t, 3t)!" },
+    desc: "Ley-infused ironwood staff recovered along the subterranean Black River (+5 Attack, +2 Arcana, +1 Spirit, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, Lifesteal 3, +2 Arcana & Stealth) with Black River Undertow."
   },
   "bq_gellert_void_grimoire": {
     id: "bq_gellert_void_grimoire",
@@ -2384,9 +2389,9 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     spirit: 2,
     maxHp: 10,
-    passives: { dmgReduce: 1, healBonus: 4 },
-    activeAbility: { name: "Tidal Surge", icon: "🌊", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "cold", healDice: "1d8", healStat: "spirit", desc: "2/Quest: Crash a cold reef-wave for 2d6 + Spirit dmg while restoring 1d8 + Spirit HP!" },
-    desc: "Iridescent sea-pearl recovered from the flooded salons of the reef-trapped wreck."
+    passives: { dmgReduce: 2, healBonus: 4, mpRegen: 1, skillBonus: { Persuasion: 2, Survival: 2 } },
+    activeAbility: { name: "Tidal Surge", icon: "🌊", charges: 2, mp: 1, ooc: true, dmgDice: "3d6", dmgStat: "spirit", dmgType: "cold", healDice: "2d8", healStat: "spirit", chillTurns: 2, desc: "2/Quest (1 MP): Crash a cold reef-wave for 3d6 + Spirit cold dmg, Chill (2t), and restore 2d8 + Spirit HP!" },
+    desc: "Iridescent sea-pearl recovered from Mother Celeste's flooded salons (+2 AC, +2 Spirit, +10 Max HP, -2 Dmg Taken, +4 Heal, +1 MP/turn, +2 Persuasion & Survival) with Tidal Surge."
   },
   "bq_magra_obsidian_fang": {
     id: "bq_magra_obsidian_fang",
@@ -2909,9 +2914,9 @@ window.OAKHAVEN.registerItems({
     value: 120,
     ac: 1,
     spirit: 2,
-    passives: { healBonus: 2, mpRegen: true },
-    activeAbility: { name: "Harvest Vintage Blessing", icon: "🍷", charges: 2, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 2, desc: "2/Quest: Share the twin shrine's blessed vintage to restore 1d10 + Spirit HP and 2 MP!" },
-    desc: "Silver vineyard chalice from the twin-gods shrine (+2 Healing, +1 MP regen) with Harvest Vintage Blessing."
+    passives: { healBonus: 2, mpRegen: 1, skillBonus: { Herbalism: 2 } },
+    activeAbility: { name: "Harvest Vintage Blessing", icon: "🍷", charges: 2, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 3, desc: "2/Quest: Share the twin shrine's blessed vintage to restore 1d10 + Spirit HP and +3 MP!" },
+    desc: "Silver vineyard chalice from the twin-gods shrine (+1 AC, +2 Spirit, +2 Heal, +1 MP/turn, +2 Herbalism) with Harvest Vintage Blessing."
   },
   "bq_yhandoulx_talon_cloak": {
     id: "bq_yhandoulx_talon_cloak",

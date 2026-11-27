@@ -537,11 +537,12 @@ window.OAKHAVEN.registerItems({
     "type": "accessory",
     "rarity": "rare",
     "value": 135,
-    "source": "Tome of Heroes",
     "ac": 1,
     "luck": 2,
     "maxHp": 6,
-    "desc": "+1 AC, +2 Luck, +6 Max HP (Tome of Heroes)"
+    "passives": { "dmgReduce": 2, "lifesteal": 2, "undeadDmgBonus": 4, "skillBonus": { "Athletics": 2 } },
+    "activeAbility": { "name": "Spirit-Tether Strike", "icon": "🩹", "charges": 2, "dmgDice": "2d8", "dmgStat": "might", "dmgType": "radiant", "undeadDouble": true, "healBase": 6, "desc": "2/Quest: Unleash bound ancestral vigor for 2d8 + Might radiant dmg (2x vs Undead) and restore +6 HP!" },
+    "desc": "Rune-stitched linen handwraps anchoring spirit to flesh (+1 AC, +2 Luck, +6 Max HP, -2 Dmg Taken, Lifesteal 2, +4 vs Undead, +2 Athletics) with Spirit-Tether Strike."
   },
   "bk_stasis_stone": {
     "id": "bk_stasis_stone",
