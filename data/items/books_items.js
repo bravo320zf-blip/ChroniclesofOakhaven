@@ -565,7 +565,9 @@ window.OAKHAVEN.registerItems({
     "source": "Tome of Heroes",
     "atk": 4,
     "arcana": 2,
-    "desc": "+4 Attack, +2 Arcana (Tome of Heroes)"
+    "passives": { "spellDmgBonus": 2, "critRange": 11, "bossDmgBonus": 2 },
+    "activeAbility": { "name": "Stormheart Volley", "icon": "⚡", "charges": 1, "dmgDice": "3d6", "dmgStat": "arcana", "dmgType": "lightning", "chillTurns": 1, "desc": "Loose a lightning-charged arrow for 3d6 + Arcana lightning damage, staggering the target (-2 ATK for 1 turn, 1/Quest)." },
+    "desc": "+4 Attack, +2 Arcana (+2 Weapon Dmg, +2 Spell Dmg, +1 Crit Range). Thunder-strung longbow crackling with storm-magic."
   },
   "bk_victory_banner": {
     "id": "bk_victory_banner",
@@ -805,7 +807,9 @@ window.OAKHAVEN.registerItems({
     "value": 75,
     "atk": 3,
     "agility": 1,
-    "desc": "+3 Attack, +1 Agility (Blackpowder Firearm • Tome of Heroes)"
+    "passives": { "critRange": 11, "bossDmgBonus": 2 },
+    "activeAbility": { "name": "Blackpowder Blast", "icon": "💥", "charges": 1, "dmgDice": "2d8", "dmgStat": "agility", "dmgType": "piercing", "desc": "Fire a thunderous double-powder shot dealing 2d8 + Agility piercing damage (1/Quest)." },
+    "desc": "+3 Attack, +1 Agility (+2 Weapon Dmg, +3 Crit Dmg). Heavy blackpowder matchlock firearm."
   },
   "bk_blunderbuss": {
     "id": "bk_blunderbuss",

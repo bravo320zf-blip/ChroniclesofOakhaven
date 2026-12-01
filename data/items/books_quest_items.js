@@ -1012,7 +1012,9 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     arcana: 2,
     agility: 1,
-    desc: "+5 Attack, +2 Arcana, +1 Agility. Alien crystalline baton salvaged from the Fallen Star above Beryksheim."
+    passives: { spellDmgBonus: 3, critRange: 11, bossDmgBonus: 2 },
+    activeAbility: { name: "Neural Agony", icon: "🧠", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, desc: "Fire a nerve-shredding alien pulse dealing 3d6 + Arcana psychic damage and stunning the target for 1 turn (2/Quest)." },
+    desc: "+5 Attack, +2 Arcana, +1 Agility (+3 Spell Dmg, +2 Weapon Dmg, +1 Crit Range). Alien crystalline baton salvaged from the Fallen Star above Beryksheim."
   },
   "bq_pallon_pious_cutlass": {
     id: "bq_pallon_pious_cutlass",
@@ -1948,7 +1950,9 @@ window.OAKHAVEN.registerItems({
     ac: 5,
     might: 2,
     maxHp: 16,
-    desc: "+5 AC, +2 Might, +16 Max HP. Impenetrable plate forged from Ssileficus the Slumberer."
+    passives: { dmgReduce: 4, thornsDmg: 5, hpRegen: 3 },
+    activeAbility: { name: "Spiny Shell", icon: "🛡️", charges: 2, healDice: "3d6", healStat: "might", shieldTurns: 2, desc: "Harden the living carapace to restore 3d6 + Might HP and halve incoming damage for 2 turns (2/Quest)." },
+    desc: "+5 AC, +2 Might, +16 Max HP (-4 Dmg Taken, +5 Thorns, +3 HP/Turn). Impenetrable plate forged from Ssileficus the Slumberer."
   },
   "bq_worm_king_nexus_crown": {
     id: "bq_worm_king_nexus_crown",

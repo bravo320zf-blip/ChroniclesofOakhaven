@@ -1,5 +1,5 @@
 {
-  "totalPasses": 65,
+  "totalPasses": 66,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1041,6 +1041,22 @@
         "vom_fab_healers_hand"
       ],
       "summary": "Reworked Fabled Healers Hand Amulet, Ring of Bravado, Soulbound Wraps, Cutlass of the Tides & Keepers Storm-Coat (added uncommon rarities), and 5 quest relics."
+    },
+    {
+      "pass": 66,
+      "items": [
+        "bq_migo_neural_rod",
+        "vom_torc_comet",
+        "nf_blood_moon_ring",
+        "vom_stinger_dagger",
+        "bk_arquebus",
+        "bq_ssileficus_carapace_plate",
+        "vom_rod_sanguine_mastery",
+        "vom_spearbiter",
+        "bk_stormheart_bow",
+        "vom_rod_infernal"
+      ],
+      "date": "2026-12-01T23:37:28.624Z"
     }
   ],
   "itemPasses": {
@@ -1693,6 +1709,16 @@
     "vom_ring_bravado": 1,
     "bq_freyja_vine_chalice": 1,
     "cutlass_tides": 1,
-    "vom_fab_healers_hand": 1
+    "vom_fab_healers_hand": 1,
+    "bq_migo_neural_rod": 1,
+    "vom_torc_comet": 1,
+    "nf_blood_moon_ring": 1,
+    "vom_stinger_dagger": 1,
+    "bk_arquebus": 1,
+    "bq_ssileficus_carapace_plate": 1,
+    "vom_rod_sanguine_mastery": 1,
+    "vom_spearbiter": 1,
+    "bk_stormheart_bow": 1,
+    "vom_rod_infernal": 1
   }
 }
