@@ -1,5 +1,5 @@
 {
-  "totalPasses": 52,
+  "totalPasses": 53,
   "history": [
     {
       "pass": 1,
@@ -354,6 +354,13 @@
       "questId": "bk_b22_dark_aerie",
       "title": "The Dark Aerie",
       "summary": "Expanded from 7 to 12 pages with Sun-Baked Cistern stealth route, Quartermaster Tent paybox, Rigging Winch Platform sabotage (CANOPY_CUT via Athletics or Firebolt), and Grounded Forresh boss branch."
+    },
+    {
+      "pass": 53,
+      "questId": "bk_b7_nargoth_3",
+      "title": "Hidden Tomb of Nargoth III: Face the Void",
+      "pages": 11,
+      "date": "2026-12-01T23:06:01.507Z"
     }
   ],
   "questPasses": {
@@ -408,6 +415,7 @@
     "wyrm_ridge": 1,
     "bk_b24_light_of_memoria": 1,
     "bk_b18_tob3_mother_celeste": 1,
-    "bk_b22_dark_aerie": 1
+    "bk_b22_dark_aerie": 1,
+    "bk_b7_nargoth_3": 1
   }
 }

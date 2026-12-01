@@ -838,7 +838,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. HIDDEN TOMB OF NARGOTH III: FACE THE VOID (7 PAGES • LV 5)
+  // 10. HIDDEN TOMB OF NARGOTH III: FACE THE VOID (11 PAGES • LV 5)
   // Part 3 of 3 (Prerequisite: bk_b7_nargoth_2)
   // ==========================================================
   bk_b7_nargoth_3: {
@@ -850,64 +850,108 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Unlocks after Hidden Tomb of Nargoth II",
-    summary: "Enter the star-warped Lower Level of Nargoth's Tomb, defeat the void-touched High Priest and the emerging cosmic horror, and lock the Star-Disk of Nargoth to seal the breach forever!",
-    totalPages: 7,
+    summary: "Enter the star-warped Lower Level of Nargoth's Tomb, uncover the astronomer-priests' forgotten wards, defeat the void-touched High Priest and the emerging cosmic horror, and lock the Star-Disk of Nargoth to seal the breach forever!",
+    totalPages: 11,
     pages: {
       1: {
-        zone: "Lower Level • Hall of Stars",
-        title: "Warped Gravity",
+        zone: "Lower Level • Threshold of the Star-Well",
+        title: "Where Gravity Forgets",
         safeRetreat: true,
-        text: "Chunks of stone drift weightlessly around a howling violet rift above Nargoth's sarcophagus! Void-warped tomb skeletons lumber forward to shield the chanting cult leader!",
-        enemy: { name: "Void-Touched Tomb Guardians", desc: "Star-blighted undead animated by the cracking rift.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 130, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        text: "Descending the spiral stair beneath the shattered upper wards, you step onto a basalt landing where the air hums like a plucked harp string. Dust motes and fist-sized pebbles drift slowly upward toward a vaulted ceiling painted with silver constellations. Farther down the gallery, violet light pulses in time with a chanting voice that makes your teeth ache.",
         choices: [
-          { t: "Leap across the floating flagstones to Nargoth's Sarcophagus!", to: 2 }
+          { t: "Trace the silver constellation glyphs carved into the entrance arch.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 4, passMsg: "The glyphs form a harmonic key left by Nargoth's astronomer-priests!", failMsg: "The shifting star-lines blur before your eyes, forcing you onward down the hall." } },
+          { t: "Slip quietly into the shadowed side-colonnade to scout around the main nave.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 3, fail: 4, passMsg: "You glide unseen behind the fallen pillars into a forgotten reliquary.", failMsg: "A loose stone clatters into the dark—echoing straight toward the waiting guardians!" } },
+          { t: "Stride directly onto the drifting causeway toward the Hall of Stars.", to: 4 }
         ]
       },
       2: {
-        zone: "Nargoth's Sanctum",
-        title: "Avatar of the Cracked Void",
-        text: "As the cult's High Priest raises both arms in madness, a tentacled Star-Void Horror tears halfway through the portal above Nargoth's tomb! 'Behold the endless dark!'",
-        enemy: { name: "Void High Priest & Star-Horror", desc: "Mad cult leader and emerging planar terror.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 185, gold: 130, items: ["bq_nargoth_void_seal"] },
+        zone: "Astrolabe Alcove",
+        title: "Key of the Astronomer-Priests",
+        text: "Pressing three aligned star-sigils slides open a recessed niche behind the arch. Inside rests a tarnished brass calibration prism alongside a slate tablet describing how Nargoth's tomb was built as a cage, not a shrine—its constellations tuned to dampen planar rifts. You pocket the prism and memorize the harmonic sequence.",
+        onEnter: { cw: "STAR_ALIGNED", xp: 20, items: ["runed_shards", "moonstone_shard"] },
         choices: [
-          { t: "Slam the Sealed Star-Disk into Nargoth's sarcophagus to snap the rift shut!", to: 3 }
+          { t: "Slip through the narrow priests' passage into the Reliquary of the Stargazers.", to: 3 },
+          { t: "Step out onto the floating flagstones of the Hall of Stars.", to: 4 }
         ]
       },
       3: {
-        zone: "Nargoth's Sanctum",
-        title: "Gravity Restored",
-        text: "With a booming chime, the violet tear seals completely! Floating stones clatter harmlessly to the floor as peace returns to Nargoth's ancient tomb.",
+        zone: "Reliquary of the Stargazers",
+        title: "The Silver Ward-Box",
+        text: "Rows of dried incense bundles and cracked star-charts line this silent side chamber. Upon a marble lectern sits an octagonal silver ward-box humming with cool protective light, though razor-thin arcane needles guard its clasp.",
         choices: [
-          { t: "Ascend back into the badlands sunlight!", to: 4 }
+          { t: "Carefully disarm the arcane needle-clasp and open the ward-box.", badge: "Detect Traps / Agility DC 13", check: { stat: "agility", skill: "Detect Traps", dc: 13, pass: 5, fail: 4, failDmg: 6, passMsg: "Click! The needles retract harmlessly and cool starlight washes over you.", failMsg: "A needle snaps across your knuckles (-6 HP) and the box seals shut! Footsteps echo from the Hall of Stars." } },
+          { t: "Leave the reliquary undisturbed and advance into the Hall of Stars.", to: 4 }
         ]
       },
       4: {
-        zone: "Badlands Ridge",
-        title: "Tomb Resealed",
-        text: "You roll the outer boulder over the star-carved arch so no cult can disturb Nargoth again.",
+        zone: "Lower Level • Hall of Stars",
+        title: "Warped Gravity",
+        text: "Chunks of stone drift weightlessly around a howling violet rift above Nargoth's outer nave! Void-warped tomb guardians—ancient warriors clad in star-etched bronze—lumber across the tilting flagstones to shield the chanting cult leader beyond!",
+        enemy: { name: "Void-Touched Tomb Guardians", desc: "Star-blighted undead animated by the cracking rift.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 130, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STAR_ALIGNED"] },
         choices: [
-          { t: "Report back to the Oakhaven Guildhall.", to: 5 }
+          { t: "Detour through the Shattered Observatory overlooking the sanctum.", to: 6 },
+          { t: "Leap across the floating flagstones straight to Nargoth's Sanctum!", to: 7 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "Scholars' Reward",
-        text: "Relieved that the void breach was stopped in time, the guild pays a rich bounty.",
+        zone: "Reliquary of the Stargazers",
+        title: "Mantle of Quiet Starlight",
+        text: "Inside the silver box lies a vial of distilled starlight-ash and an etched moonstone talisman. As you unstopper the vial, a pale silver sheen settles over your cloak, steadying your breath and pushing back the maddening whisper of the Void.",
+        onEnter: { cw: "VOID_WARDED", healHp: 8, healMp: 4, items: ["moonstone_shard", "obsidian_dust"] },
         choices: [
-          { t: "Complete the Hidden Tomb of Nargoth Trilogy!", to: 6 }
+          { t: "Advance into the Hall of Stars with the stargazers' ward shining around you.", to: 4 }
         ]
       },
       6: {
-        zone: "Rusty Flagon Tavern",
-        title: "Safe Skies Above",
-        text: "The night stars shine clean and steady over Oakhaven.",
+        zone: "Shattered Observatory",
+        title: "The Anchor Stones",
+        text: "Half-suspended above a gulf of drifting masonry, three jagged obsidian focus-stones channel dark violet arcs straight into the sanctum below. A young cult acolyte kneels beside the nearest stone, clutching his ears and weeping as the ceiling groans.",
         choices: [
-          { t: "Finish the trilogy!", to: 7 }
+          { t: "Urge the terrified acolyte to topple the focus-stone and flee before the tomb collapses.", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 7, fail: 7, failDmg: 5, passMsg: "With a sob of relief, the acolyte kicks the focus-stone into the abyss—weakening the rift!", failMsg: "Madness flashes in his eyes; his lantern bursts in a psychic flash (-5 HP) before he flees into the dark!" }, onPass: { cw: "RIFT_UNANCHORED", xp: 30 } },
+          { t: "Heave the jagged obsidian focus-stone off its brass mount yourself!", badge: "Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 7, fail: 7, failDmg: 5, passMsg: "With a booming crack, the focus-stone shatters and the violet beam flickers out!", failMsg: "Arcane static jolts your arms (-5 HP) as you scramble down toward the sanctum!" }, onPass: { cw: "RIFT_UNANCHORED", xp: 25 } },
+          { t: "Leave the stones alone and drop silently into Nargoth's Sanctum.", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Nargoth's Sanctum",
+        title: "Avatar of the Cracked Void",
+        text: "At the heart of the circular sanctum, Nargoth's black sarcophagus hovers three feet off its dais beneath a jagged wound in the sky. As the cult's High Priest raises both arms in ecstatic madness, a many-eyed, tentacled Star-Void Horror tears halfway through the portal! 'Behold the endless dark!' he shrieks as reality bends around you!",
+        enemy: { name: "Void High Priest & Star-Horror", desc: "Mad cult leader and emerging planar terror.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 185, gold: 130, items: ["bq_nargoth_void_seal"], flee: 4, weakCw: ["VOID_WARDED", "RIFT_UNANCHORED"] },
+        choices: [
+          { t: "Align the Star-Disk using the astronomer-priests' harmonic sequence!", badge: "Codeword: Star-Aligned", reqCw: "STAR_ALIGNED", to: 8 },
+          { t: "Brace against the howling suction and slam the Star-Disk into Nargoth's sarcophagus!", badge: "Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 8, fail: 9, failDmg: 6, passMsg: "You drive the disk home squarely into the socket!", failMsg: "Void-wind lashes your cloak (-6 HP), yet your final shove forces the disk into place!" } },
+          { t: "Channel arcane force to snap the Star-Disk into the socket and bind the tear!", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 8, fail: 9, failDmg: 6, passMsg: "Silver runes flare in unison, snapping the portal shut cleanly!", failMsg: "Backlash singes your fingertips (-6 HP) as the rift collapses with a thunderclap!" } }
+        ]
+      },
+      8: {
+        zone: "Nargoth's Sanctum",
+        title: "Harmony of the Spheres",
+        text: "The Star-Disk glides into Nargoth's sarcophagus with a clear, bell-like chime. The violet tear folds inward and vanishes without a tremor. Gravity settles like a gentle exhale, and a concealed compartment clicks open at the base of the plinth, revealing a stargazer's cache of silver coins and pure astral shards.",
+        onEnter: { gold: 45, xp: 35, items: ["runed_shards", "moonstone_shard"] },
+        choices: [
+          { t: "Ascend the quiet stairs back toward the badlands sunlight.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Nargoth's Sanctum",
+        title: "Gravity Restored",
+        text: "With a deafening chime and a shower of cold violet sparks, the tear snaps shut forever! Floating stones clatter harmlessly to the flagstones, and Nargoth's sarcophagus settles back onto its dais in solemn silence.",
+        choices: [
+          { t: "Catch your breath and ascend back into the badlands sunlight.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Badlands Ridge",
+        title: "Tomb Resealed",
+        text: "Warm wind greets you atop the sandstone ridge. Using a timber lever, you roll the outer boulder back over the star-carved arch and scatter salt across the lintel so no cult can disturb Nargoth's rest again. Far to the west, the lanterns of Oakhaven twinkle peacefully beneath a clean, steady canopy of stars.",
+        choices: [
+          { t: "Return to Oakhaven's Guildhall to report the sealed breach and claim your reward.", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Oakhaven Guildhall • Epilogue",
         title: "Sealer of Nargoth's Void",
-        text: "You located the tomb, shattered the cult, and sealed the void breach forever.",
+        text: "At the Guildhall, the senior scholars exhale in profound relief as you lay the Starlight Seal upon their table. Word spreads quickly to the Rusty Flagon, where patrons raise their tankards to the hero who tracked down Nargoth's hidden tomb, shattered the void cult, and kept the night skies of Oakhaven unbroken.",
         ending: { type: "true", title: "Warden of Nargoth's Tomb", xp: 225, gold: 220, trophy: "Starlight Seal of Nargoth" },
         choices: []
       }
