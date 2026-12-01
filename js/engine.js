@@ -2795,9 +2795,9 @@
     }
 
     const WILDERNESS_ZONES = [
-      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], beast: { name: "Thornwood Timber Wolves", desc: "Lean grey frontier wolves hunting along the pine ridge.", undead: false }, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
-      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], beast: { name: "Saltfang Reef-Stalkers", desc: "Armored tide-pool predators skittering out of coastal caves.", undead: false }, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
-      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], beast: { name: "Moorland Bone-Stalkers", desc: "Risen skeletal raiders prowling the fog-shrouded cairns.", undead: true }, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
+      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], bonusMats: ["alchemical_oil", "moonstone_shard", "iron_ore"], beast: { name: "Thornwood Timber Wolves", desc: "Lean grey frontier wolves hunting along the pine ridge.", undead: false }, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
+      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], bonusMats: ["frost_essence", "dragonscale_scrap", "alchemical_oil"], beast: { name: "Saltfang Reef-Stalkers", desc: "Armored tide-pool predators skittering out of coastal caves.", undead: false }, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
+      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], bonusMats: ["obsidian_dust", "moonstone_shard", "runed_shards"], beast: { name: "Moorland Bone-Stalkers", desc: "Risen skeletal raiders prowling the fog-shrouded cairns.", undead: true }, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
     ];
 
     function renderDistrictOutskirts(box) {
@@ -2819,7 +2819,8 @@
       `;
       const grid = document.getElementById("outskirts-grid");
       WILDERNESS_ZONES.forEach(z => {
-        const matNames = z.mats.map(m => ITEMS_DB[m]?.name || m).join(" • ");
+        const allZoneMats = [...(z.mats || []), ...(z.bonusMats || [])];
+        const matNames = [...new Set(allZoneMats)].map(m => ITEMS_DB[m]?.name || m).join(" • ");
         const c = document.createElement("div");
         c.className = "p-4 rounded-xl bg-stone-950/85 border border-stone-800 hover:border-amber-700/50 flex flex-col justify-between gap-3 transition";
         c.innerHTML = `
@@ -5971,7 +5972,33 @@
         state.activeAdv.entered.push(`end_${pageNum}`);
         state.gold += page.ending.gold || 0;
         gainXp(page.ending.xp || 0);
-        if (!adv.isRandomEncounter) {
+        const bonusMatIds = [];
+        if (adv.isRandomEncounter) {
+          // Outskirts Bonus Forage: guarantee 1 regional bonus crafting resource per completed wilderness encounter
+          const expZone = state.outskirtsExpedition
+            ? WILDERNESS_ZONES.find(z => z.id === state.outskirtsExpedition.zoneId)
+            : WILDERNESS_ZONES.find(z => (adv.title || "").includes(z.name));
+          const pool = (expZone && expZone.bonusMats && expZone.bonusMats.length)
+            ? expZone.bonusMats
+            : (expZone && expZone.mats) || ["iron_ore", "glowcap_spores", "alchemical_oil"];
+          const bonusMat = pool[Math.floor(Math.random() * pool.length)];
+          if (bonusMat && addToPack(bonusMat)) {
+            bonusMatIds.push(bonusMat);
+            if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
+            state.activeAdv.lootItems.push(bonusMat);
+          }
+        } else {
+          // Quest Completion Resource Cache: 2-3 themed crafting materials scaled to quest tier
+          const matCount = (adv.recommendedLevel || 1) >= 5 ? 3 : 2;
+          const qContext = `${adv.title || ""} ${adv.subtitle || ""} ${adv.summary || ""}`;
+          const cacheMats = window.OAKHAVEN?.pickThemedMaterials ? window.OAKHAVEN.pickThemedMaterials(qContext, matCount) : [];
+          cacheMats.forEach(mid => {
+            if (addToPack(mid)) {
+              bonusMatIds.push(mid);
+              if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
+              state.activeAdv.lootItems.push(mid);
+            }
+          });
           state.completedQuests[adv.id] = page.ending.trophy;
           if (!Array.isArray(state.questJournal)) state.questJournal = [];
           if (!state.questJournal.some(e => e.id === adv.id)) {
@@ -5997,8 +6024,10 @@
           state.innBuff = null;
           rollTavernPatrons(); // Refreshes Tavern rumors after completing a quest!
         }
+        state.activeAdv.endingBonusMats = bonusMatIds;
+        const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
         sfx("victory");
-        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${page.ending.xp} XP, +${page.ending.gold} GP)`, "gold");
+        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${page.ending.xp} XP, +${page.ending.gold} GP${matNamesStr})`, "gold");
       }
 
       renderAdvPage(banner);
@@ -6018,12 +6047,24 @@
         gainXp(eff.xp);
         if (state.activeAdv) state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + eff.xp;
       }
-      if (eff.items) eff.items.forEach(id => {
-        if (addToPack(id) && state.activeAdv) {
-          if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
-          state.activeAdv.lootItems.push(id);
+      const gainedIds = [];
+      if (eff.item) gainedIds.push(eff.item);
+      if (Array.isArray(eff.items)) gainedIds.push(...eff.items);
+      const gainedNames = [];
+      gainedIds.forEach(id => {
+        if (id && addToPack(id)) {
+          if (state.activeAdv) {
+            if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
+            state.activeAdv.lootItems.push(id);
+          }
+          if (ITEMS_DB[id]?.name) gainedNames.push(ITEMS_DB[id].name);
         }
       });
+      if (gainedNames.length && !eff.msg) {
+        const gainMsg = `⚒️ Obtained: ${gainedNames.join(", ")}`;
+        toast(gainMsg, "good");
+        addLog(gainMsg, "good");
+      }
       if (eff.healHp) state.hp = Math.min(d.maxHp, state.hp + eff.healHp);
       if (eff.healMp) state.mp = Math.min(d.maxMp, state.mp + eff.healMp);
       if (eff.dmg) state.hp = Math.max(0, state.hp - eff.dmg);
@@ -7300,6 +7341,17 @@
           if (state.activeAdv) state.activeAdv.lootItems.push(bonusDrop);
         }
       }
+      if (window.OAKHAVEN?.rollEncounterMaterialDrops) {
+        const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
+        const advCtx = curAdv ? `${curAdv.title || ""} ${curAdv.subtitle || ""}` : "";
+        const matDrops = window.OAKHAVEN.rollEncounterMaterialDrops(c, advCtx);
+        matDrops.forEach(mid => {
+          if (addToPack(mid)) {
+            names.push(ITEMS_DB[mid]?.name || mid);
+            if (state.activeAdv) state.activeAdv.lootItems.push(mid);
+          }
+        });
+      }
       if (c.cw && !state.activeAdv.codewords.includes(c.cw)) state.activeAdv.codewords.push(c.cw);
       if (isSpellcasterClass(state)) {
         const vd = getDerived(state);
@@ -7547,7 +7599,9 @@
         }
         document.getElementById("ending-title").textContent = page.ending.title;
         const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
-        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}`;
+        const bonusMats = Array.isArray(state.activeAdv?.endingBonusMats) ? state.activeAdv.endingBonusMats : [];
+        const matsPart = bonusMats.length ? ` • ⚒️ ${bonusMats.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
+        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}`;
         if (primaryBtn) {
           if (hasMoreExp) {
             const nextStep = exp.step + 1;

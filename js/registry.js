@@ -212,8 +212,65 @@
     return rolled[0] || null;
   }
 
+  // Themed crafting material drop roller (used on combat victories & quest completions)
+  function pickThemedMaterials(contextText = "", count = 1) {
+    const allMats = Object.values(OAKHAVEN.items).filter(it => it && it.type === "material").map(it => it.id);
+    if (!allMats.length || count <= 0) return [];
+    const txt = String(contextText || "").toLowerCase();
+    const themed = [];
+    const addIf = (...ids) => ids.forEach(id => { if (OAKHAVEN.items[id] && !themed.includes(id)) themed.push(id); });
+
+    if (/undead|skeleton|ghoul|vampire|lich|wraith|ghost|crypt|tomb|barrow|ossuary|necrom|shadow|night|darakhul/.test(txt)) {
+      addIf("bone_dust", "shadow_essence", "obsidian_dust");
+    }
+    if (/sea|coast|pirate|crab|kraken|tide|reef|harbor|ship|cove|salt|water|river|lake|sahuagin|merfolk/.test(txt)) {
+      addIf("sea_salt", "alchemical_oil", "moonstone_shard");
+    }
+    if (/frost|ice|winter|yeti|glacier|cold|snow|arctic|boreal|rime|frozen/.test(txt)) {
+      addIf("frost_essence", "moonstone_shard", "iron_ore");
+    }
+    if (/dragon|wyrm|drake|wyvern|fire|flame|magma|volcan|ember|inferno|demon|devil|hell|ash/.test(txt)) {
+      addIf("dragonscale_scrap", "obsidian_dust", "alchemical_oil");
+    }
+    if (/arcane|mage|wizard|golem|construct|clockwork|spire|tower|rune|planar|astral|phase|elemental|fey|elf|moon/.test(txt)) {
+      addIf("runed_shards", "moonstone_shard", "alchemical_oil");
+    }
+    if (/forest|wood|swamp|marsh|bog|beast|wolf|bear|spider|mushroom|spore|plant|briar|thorn|fungus|ooze|slime/.test(txt)) {
+      addIf("glowcap_spores", "alchemical_oil", "bone_dust");
+    }
+    if (/dwarf|goblin|hobgoblin|orc|bandit|raider|guard|knight|mine|cavern|cave|forge|iron|steel|ogre|giant|troll/.test(txt)) {
+      addIf("iron_ore", "alchemical_oil", "obsidian_dust");
+    }
+
+    const pool = themed.length ? themed : allMats;
+    const picks = [];
+    for (let i = 0; i < count; i++) {
+      // 75% chance from themed pool, 25% wildcard from any crafting material so all 11 stay accessible
+      const src = (themed.length && Math.random() < 0.75) ? pool : allMats;
+      picks.push(src[Math.floor(Math.random() * src.length)]);
+    }
+    return picks;
+  }
+
+  function rollEncounterMaterialDrops(enemy, contextText = "") {
+    const xp = (enemy && enemy.xp) || 25;
+    let count = 0;
+    if (xp >= 120) {
+      count = 2 + (Math.random() < 0.5 ? 1 : 0); // Bosses: 2-3 crafting materials
+    } else if (xp >= 60) {
+      count = 1 + (Math.random() < 0.55 ? 1 : 0); // Tough enemies: 1-2 crafting materials
+    } else if (Math.random() < 0.70) {
+      count = 1; // Regular enemies: 70% chance of 1 crafting material
+    }
+    if (count <= 0) return [];
+    const blob = `${enemy?.name || ""} ${enemy?.desc || ""} ${enemy?.undead ? "undead" : ""} ${contextText || ""}`;
+    return pickThemedMaterials(blob, count);
+  }
+
   OAKHAVEN.rollRandomLoot = rollRandomLoot;
   OAKHAVEN.rollEncounterVaultDrop = rollEncounterVaultDrop;
+  OAKHAVEN.pickThemedMaterials = pickThemedMaterials;
+  OAKHAVEN.rollEncounterMaterialDrops = rollEncounterMaterialDrops;
 
   global.OAKHAVEN = OAKHAVEN;
   global.RARITY_META = RARITY_META;
@@ -221,4 +278,6 @@
   global.getRarityBadgeHtml = getRarityBadgeHtml;
   global.rollRandomLoot = rollRandomLoot;
   global.rollEncounterVaultDrop = rollEncounterVaultDrop;
+  global.pickThemedMaterials = pickThemedMaterials;
+  global.rollEncounterMaterialDrops = rollEncounterMaterialDrops;
 })(window);
