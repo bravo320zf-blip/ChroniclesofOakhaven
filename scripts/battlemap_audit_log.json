@@ -1,6 +1,6 @@
 {
-  "totalPasses": 1,
-  "totalAudited": 15,
+  "totalPasses": 2,
+  "totalAudited": 30,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -17,7 +17,22 @@
     "bk_pt_04_ragannis_redoubt_p2": 1,
     "bk_pt_04_ragannis_redoubt_p3": 1,
     "bk_pt_04_ragannis_redoubt_p6": 1,
-    "bk_pt_04_ragannis_redoubt_p7": 1
+    "bk_pt_04_ragannis_redoubt_p7": 1,
+    "bk_pt_05_grimspire_p2": 1,
+    "bk_pt_05_grimspire_p5": 1,
+    "bk_pt_05_grimspire_p7": 1,
+    "bk_pt_06_rough_run_p3": 1,
+    "bk_pt_06_rough_run_p8": 1,
+    "bk_pt_07_solanna_bael_p2": 1,
+    "bk_pt_07_solanna_bael_p4": 1,
+    "bk_pt_07_solanna_bael_p6": 1,
+    "bk_pt_08_guildmasters_retreat_p2": 1,
+    "bk_pt_08_guildmasters_retreat_p4": 1,
+    "bk_pt_08_guildmasters_retreat_p7": 1,
+    "bk_pt_09_spire_sun_god_p2": 1,
+    "bk_pt_09_spire_sun_god_p4": 1,
+    "bk_pt_09_spire_sun_god_p6": 1,
+    "bk_pt_10_stormcallers_tower_p2": 1
   },
   "history": [
     {
@@ -27,6 +42,18 @@
         "bk_pt_01_marblehead_p6 -> sc_bat_caverns.jpg (Bat Cave)",
         "bk_pt_01_marblehead_p7 -> sc_black_river.jpg (Smugglers Sea Cave)",
         "bk_pt_04_ragannis_redoubt (4 encounters) -> pt_ragganis_redoubt.jpg (fixed ragannis/ragganis spelling mismatch)"
+      ]
+    },
+    {
+      "pass": 2,
+      "count": 15,
+      "changes": [
+        "pt_rough_run_respite.jpg (bk_pt_06_rough_run p3, p8): moved heroSpawn out of trapped river-inset water [2,3] into tower floor [6,5], enemySpawn [9,2], added interior cover",
+        "pt_spire_sungod.jpg (bk_pt_09_spire_sun_god p2, p4, p6): moved heroSpawn off exterior elevation drawing [2,4] onto Hall of Mirrors floor [5,4], enemySpawn [9,3], added pillar & mirror pedestal cover",
+        "pt_stormcaller_tower.jpg (bk_pt_10_stormcallers_tower p2): aligned heroSpawn [2,5] & enemySpawn [9,5] onto stone nave chambers, added partition cover",
+        "pt_solanna_bael.jpg (bk_pt_07_solanna_bael p2, p4, p6): aligned 4 curved crescent rotunda barriers as Half Cover (C) & centered enemySpawn [8,4]",
+        "pt_windward_tower.jpg (bk_pt_08_guildmasters_retreat p2, p4, p7): aligned spawns to lounge/vault [2,5] & glider slate roof [9,5] with table/vault/glider cover",
+        "pt_grimspire_ruins.jpg (bk_pt_05_grimspire p2, p5, p7): aligned spawns [3,3] & [8,3] onto ruined tower chambers with crumbled rubble cover"
       ]
     }
   ]
