@@ -469,12 +469,17 @@
 
             <!-- Victory / Ending Panel -->
             <div id="adv-ending-panel" class="hidden mt-6 p-5 rounded-xl bg-[#1a140f] text-amber-100 border-2 border-amber-500/70 space-y-3 pop-in">
-              <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Adventure Complete</span>
+              <span id="ending-kicker" class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Adventure Complete</span>
               <h3 id="ending-title" class="font-display text-2xl font-bold text-amber-300">Triumph!</h3>
               <p id="ending-rewards-text" class="text-sm text-emerald-300 font-semibold"></p>
-              <button id="btn-return-town-victory" class="px-6 py-2.5 rounded-xl btn-gold font-display text-sm uppercase">
-                Return to Oakhaven &rarr;
-              </button>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="btn-return-town-victory" class="px-6 py-2.5 rounded-xl btn-gold font-display text-sm uppercase">
+                  Return to Oakhaven &rarr;
+                </button>
+                <button id="btn-expedition-return-town" class="hidden px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-300 font-display text-xs uppercase tracking-wider transition">
+                  &larr; Return to Oakhaven
+                </button>
+              </div>
             </div>
 
             <!-- Page Choices -->
@@ -951,6 +956,6 @@
   <script src="data/maps/monster_art_manifest.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="js/vtt_combat.js?v=7"></script>
-  <script src="js/engine.js?v=50"></script>
+  <script src="js/engine.js?v=51"></script>
 </body>
 </html>

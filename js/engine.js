@@ -2811,7 +2811,7 @@
             🗺️ ${undiscoveredPool.length} Undiscovered Trails
           </span>
         </div>
-        <p class="text-xs text-stone-400 mb-4">Venture beyond Oakhaven's walls into living random encounters — gather wild herbs, brave rushing rivers, fend off bandit ambushes, or stumble straight upon a hidden dungeon entrance!</p>
+        <p class="text-xs text-stone-400 mb-4">Embark on a 3–6 encounter wilderness expedition beyond Oakhaven's walls — brave random frontier perils, gather wild materials, and follow the trail all the way to an undiscovered quest not yet on your Quest Board!</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3" id="outskirts-grid"></div>
         <button id="btn-wander-random" class="w-full py-2.5 rounded-xl bg-stone-950 hover:bg-amber-950/60 border border-amber-600/50 text-xs font-display uppercase tracking-wider text-amber-200 transition">
           🧭 Wander a Random Frontier Trail
@@ -2900,7 +2900,17 @@
       return finalPool[Math.floor(Math.random() * finalPool.length)];
     }
 
-    function buildWildernessEncounter(zone) {
+    function pickOutskirtsBuilderIndex(totalCount, usedIndices = []) {
+      const used = new Set(Array.isArray(usedIndices) ? usedIndices : []);
+      const avail = [];
+      for (let i = 0; i < totalCount; i++) {
+        if (!used.has(i)) avail.push(i);
+      }
+      const pool = avail.length > 0 ? avail : Array.from({ length: totalCount }, (_, i) => i);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function buildWildernessEncounter(zone, opts = {}) {
       const lv = Math.max(1, state.level || 1);
       const dc = Math.min(16, 10 + Math.floor(lv / 2));
       const matId = zone.mats[Math.floor(Math.random() * zone.mats.length)];
@@ -2911,16 +2921,18 @@
       const baseGold = 10 + lv * 6;
       const baseXp = 18 + lv * 10;
 
-      // 25% chance to stumble onto a themed Dungeon / Quest Entrance (if any undiscovered quests exist)
-      const dungeonQuest = pickWildernessDungeonQuest(zone);
-      if (dungeonQuest && Math.random() < 0.25) {
+      // Guaranteed undiscovered Quest Entrance on the final encounter of an Outskirts expedition (or fallback 25% if called without opts)
+      const dungeonQuest = opts.noQuest ? null : pickWildernessDungeonQuest(zone);
+      if (dungeonQuest && (opts.forceQuest || (!opts.noQuest && Math.random() < 0.25))) {
         const ent = describeDungeonEntranceForQuest(dungeonQuest, zone);
         const cleanSub = cleanQuestSubtitle(dungeonQuest.subtitle);
+        const stepTag = (opts.step && opts.total) ? `Final Encounter (${opts.step}/${opts.total}) • ` : "";
         return {
           id: "_wilderness_encounter",
           isRandomEncounter: true,
+          isQuestDiscoveryFinale: true,
           title: `${zone.icon} ${zone.name} — Hidden Entrance`,
-          subtitle: ent.title,
+          subtitle: `${stepTag}${ent.title}`,
           difficulty: dungeonQuest.difficulty || "Adventure",
           recommendedLevel: dungeonQuest.recommendedLevel || lv,
           totalPages: 1,
@@ -5101,7 +5113,14 @@
         }
       ];
 
-      return encounterBuilders[Math.floor(Math.random() * encounterBuilders.length)]();
+      // return encounterBuilders[ (marker for scripts/generate_voices.py)
+      const pickedIdx = pickOutskirtsBuilderIndex(encounterBuilders.length, opts.usedIndices);
+      const pickedEnc = encounterBuilders[pickedIdx]();
+      pickedEnc._builderIdx = pickedIdx;
+      if (opts.step && opts.total) {
+        pickedEnc.subtitle = `Encounter ${opts.step} of ${opts.total} • ${pickedEnc.subtitle || "Wilderness Trail"}`;
+      }
+      return pickedEnc;
     }
 
     let pendingOutskirtsEncounters = {};
@@ -5111,8 +5130,8 @@
       const curLv = Math.max(1, state.level || 1);
       return WILDERNESS_ZONES.map((z) => {
         const cached = pendingOutskirtsEncounters[z.id];
-        if (!cached || cached.recommendedLevel !== curLv) {
-          pendingOutskirtsEncounters[z.id] = buildWildernessEncounter(z);
+        if (!cached || cached.recommendedLevel !== curLv || cached.isQuestDiscoveryFinale) {
+          pendingOutskirtsEncounters[z.id] = buildWildernessEncounter(z, { noQuest: true });
         }
         return pendingOutskirtsEncounters[z.id];
       });
@@ -5120,9 +5139,44 @@
 
     function startWildernessExpedition(zone) {
       const curLv = Math.max(1, state.level || 1);
+      const total = 3 + Math.floor(Math.random() * 4); // 3 to 6 encounters; last is a random quest not on the board
       const cached = pendingOutskirtsEncounters[zone.id];
-      const enc = (cached && cached.recommendedLevel === curLv) ? cached : buildWildernessEncounter(zone);
+      const enc = (cached && cached.recommendedLevel === curLv && !cached.isQuestDiscoveryFinale)
+        ? cached
+        : buildWildernessEncounter(zone, { noQuest: true });
       delete pendingOutskirtsEncounters[zone.id];
+      enc.subtitle = `Encounter 1 of ${total} • ${(enc.subtitle || "Wilderness Trail").replace(/^Encounter \d+ of \d+ • /, "")}`;
+      state.outskirtsExpedition = {
+        zoneId: zone.id,
+        step: 1,
+        total,
+        usedIndices: enc._builderIdx != null ? [enc._builderIdx] : []
+      };
+      ADVENTURES._wilderness_encounter = enc;
+      addLog(`Set out on a ${total}-encounter expedition into ${zone.name}!`, "gold");
+      startAdventure("_wilderness_encounter");
+    }
+
+    function advanceWildernessExpedition() {
+      const exp = state && state.outskirtsExpedition;
+      if (!exp || exp.step >= exp.total) {
+        if (state) state.outskirtsExpedition = null;
+        return enterTown("outskirts", false);
+      }
+      const zone = WILDERNESS_ZONES.find(z => z.id === exp.zoneId) || WILDERNESS_ZONES[0];
+      exp.step += 1;
+      const isFinal = exp.step >= exp.total;
+      const enc = buildWildernessEncounter(zone, {
+        forceQuest: isFinal,
+        noQuest: !isFinal,
+        usedIndices: exp.usedIndices,
+        step: exp.step,
+        total: exp.total
+      });
+      if (!isFinal && enc._builderIdx != null) {
+        if (!Array.isArray(exp.usedIndices)) exp.usedIndices = [];
+        exp.usedIndices.push(enc._builderIdx);
+      }
       ADVENTURES._wilderness_encounter = enc;
       startAdventure("_wilderness_encounter");
     }
@@ -5876,6 +5930,7 @@
       stopAutoWalk();
       state.mode = "adventure";
       if (!adv.isRandomEncounter) {
+        state.outskirtsExpedition = null;
         state.innRested = false;
         state.templeBlessed = false;
       }
@@ -6039,16 +6094,19 @@
         return;
       }
       if (ch.startQuestDirect) {
+        state.outskirtsExpedition = null;
         discoverAdventure(ch.startQuestDirect, ch.discoverySource || "Wilderness Exploration");
         startAdventure(ch.startQuestDirect);
         return;
       }
       if (ch.markQuestAndReturn) {
+        state.outskirtsExpedition = null;
         discoverAdventure(ch.markQuestAndReturn, ch.discoverySource || "Wilderness Exploration");
         enterTown("square", true);
         return;
       }
       if (ch.returnToTown) {
+        state.outskirtsExpedition = null;
         enterTown("outskirts", false);
         return;
       }
@@ -6058,6 +6116,7 @@
     function triggerDeath(lastNote = "") {
       window.OAKHAVEN_NARRATOR?.stop(true);
       activeCombat = null;
+      if (state) state.outskirtsExpedition = null;
       sfx("death");
       bgm("adventure");
       state.hp = 0;
@@ -7476,8 +7535,30 @@
       if (page.ending && !dead) {
         endPanel.classList.remove("hidden");
         chWrap.classList.add("hidden");
+        const exp = adv.isRandomEncounter ? state.outskirtsExpedition : null;
+        const hasMoreExp = !!(exp && exp.step < exp.total);
+        const kickerEl = document.getElementById("ending-kicker");
+        const primaryBtn = document.getElementById("btn-return-town-victory");
+        const earlyReturnBtn = document.getElementById("btn-expedition-return-town");
+        if (kickerEl) {
+          kickerEl.textContent = exp
+            ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete`
+            : "Adventure Complete";
+        }
         document.getElementById("ending-title").textContent = page.ending.title;
-        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP, Trophy: ${page.ending.trophy}`;
+        const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
+        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}`;
+        if (primaryBtn) {
+          if (hasMoreExp) {
+            const nextStep = exp.step + 1;
+            primaryBtn.textContent = nextStep === exp.total
+              ? `🧭 Press On to the Trail's End (Final Encounter ${nextStep}/${exp.total}) →`
+              : `🧭 Continue Deeper into the Wilds (Encounter ${nextStep} of ${exp.total}) →`;
+          } else {
+            primaryBtn.textContent = "Return to Oakhaven →";
+          }
+        }
+        if (earlyReturnBtn) earlyReturnBtn.classList.toggle("hidden", !hasMoreExp);
       } else {
         endPanel.classList.add("hidden");
         chWrap.classList.toggle("hidden", !!activeCombat || dead);
@@ -8597,10 +8678,26 @@
     });
 
     // Adventure Navigation Controls
-    document.getElementById("btn-return-town-victory").addEventListener("click", () => enterTown("square", false));
+    document.getElementById("btn-return-town-victory").addEventListener("click", () => {
+      const curAdv = state && state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
+      if (curAdv && curAdv.isRandomEncounter && state.outskirtsExpedition && state.outskirtsExpedition.step < state.outskirtsExpedition.total) {
+        return advanceWildernessExpedition();
+      }
+      if (state) state.outskirtsExpedition = null;
+      enterTown("square", false);
+    });
+    const btnExpReturn = document.getElementById("btn-expedition-return-town");
+    if (btnExpReturn) {
+      btnExpReturn.addEventListener("click", () => {
+        if (state) state.outskirtsExpedition = null;
+        addLog("Headed back to Oakhaven with your wilderness haul.", "info");
+        enterTown("outskirts", false);
+      });
+    }
     document.getElementById("btn-resurrect-temple").addEventListener("click", resurrectAtTemple);
     document.getElementById("btn-retreat-town").addEventListener("click", () => {
       state.innBuff = null;
+      state.outskirtsExpedition = null;
       addLog("Retreated safely back to Oakhaven.", "info");
       enterTown("square", false);
     });
