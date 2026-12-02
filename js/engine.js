@@ -1679,6 +1679,8 @@
       const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
       currentDistrict = info.id;
       stopAutoWalk();
+      townCameraOx = null;
+      townCameraManualPan = false;
       sfx("door");
       if (info.id === "tavern") bgm("tavern");
       if (TI.enter(info.id)) {
@@ -2330,6 +2332,54 @@
       ctx.restore();
     }
 
+    // Responsive Aspect-Locked Town & Interior Camera (prevents stretching on portrait phones like Pixel 9)
+    let townCameraMode = "follow"; // "follow" (portrait auto-follow + 1-finger pan) | "fit" (whole map)
+    let townCameraOx = null;
+    let townCameraManualPan = false;
+    let lastTownViewport = { ox: 0, oy: 0, drawW: 1, drawH: 1, isPortrait: false };
+
+    function computeTownViewport(w, h, isInterior) {
+      const mapAspect = isInterior
+        ? (18 / 12)
+        : (mapImageReady && mapImage.naturalWidth && mapImage.naturalHeight
+            ? mapImage.naturalWidth / mapImage.naturalHeight
+            : (4 / 3));
+      const isPortrait = (w / Math.max(1, h)) < 1.05;
+      const camBtn = document.getElementById("btn-mobile-cam-mode");
+      if (camBtn) {
+        camBtn.classList.toggle("hidden", !isPortrait);
+        camBtn.textContent = townCameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
+      }
+
+      if (isPortrait && townCameraMode === "follow") {
+        const drawH = h;
+        const drawW = Math.max(w, h * mapAspect);
+        const minOx = Math.min(0, w - drawW);
+        const TI = window.OAKHAVEN?.Interiors;
+        const heroNormX = isInterior && TI?.hero
+          ? (TI.hero.rx + 0.5) / (TI.COLS || 18)
+          : (((state?.townPos?.x ?? 11) + 0.5) / MAP_COLS);
+        const targetOx = Math.max(minOx, Math.min(0, w * 0.5 - heroNormX * drawW));
+        if (townCameraOx === null || !Number.isFinite(townCameraOx)) {
+          townCameraOx = targetOx;
+        } else if (!townCameraManualPan) {
+          townCameraOx += (targetOx - townCameraOx) * 0.14;
+        }
+        townCameraOx = Math.max(minOx, Math.min(0, townCameraOx));
+        return { ox: townCameraOx, oy: 0, drawW, drawH, isPortrait: true };
+      }
+
+      // Desktop / landscape OR mobile "fit" mode: aspect-locked contain (zero distortion!)
+      const scale = Math.min(w / mapAspect, h);
+      const drawW = scale * mapAspect;
+      const drawH = scale;
+      const ox = (w - drawW) * 0.5;
+      const oy = (h - drawH) * 0.5;
+      townCameraOx = null;
+      townCameraManualPan = false;
+      return { ox, oy, drawW, drawH, isPortrait };
+    }
+
     function renderTownMapCanvas(ts = 0) {
       const canvas = document.getElementById("town-map-canvas");
       if (!canvas || !state || state.mode !== "town" || document.hidden) return;
@@ -2351,12 +2401,30 @@
       const ctx = canvas.getContext("2d");
       ctx.save();
       ctx.scale(dpr, dpr);
-      const w = mapCanvasCachedW;
-      const h = mapCanvasCachedH;
+      const canvasW = mapCanvasCachedW;
+      const canvasH = mapCanvasCachedH;
+
+      // Deep dark stone backdrop behind aspect-locked map frame
+      ctx.fillStyle = "#0c0a09";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      const isInterior = !!window.OAKHAVEN?.Interiors?.active;
+      const vp = computeTownViewport(canvasW, canvasH, isInterior);
+      lastTownViewport = vp;
+
+      ctx.save();
+      ctx.translate(vp.ox, vp.oy);
+      ctx.beginPath();
+      ctx.rect(0, 0, vp.drawW, vp.drawH);
+      ctx.clip();
+
+      const w = vp.drawW;
+      const h = vp.drawH;
 
       // If inside a walkable Town Interior map, delegate rendering to Interiors!
-      if (window.OAKHAVEN?.Interiors?.active) {
+      if (isInterior) {
         window.OAKHAVEN.Interiors.render(ctx, w, h, ts);
+        ctx.restore();
         ctx.restore();
         return;
       }
@@ -2437,6 +2505,7 @@
       drawTownAmbientEffects(ctx, w, h, ts);
 
       ctx.restore();
+      ctx.restore();
     }
 
     function startMapLoop() {
@@ -2466,6 +2535,8 @@
       activeCombat = null;
       currentDistrict = district;
       stopAutoWalk();
+      townCameraOx = null;
+      townCameraManualPan = false;
       if (window.OAKHAVEN?.Interiors?.active) {
         window.OAKHAVEN.Interiors.stopWalk();
         window.OAKHAVEN.Interiors.active = false;
@@ -9785,28 +9856,82 @@
     }
 
     const townCanvasEl = document.getElementById("town-map-canvas");
-    townCanvasEl.addEventListener("mousemove", (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
+    document.getElementById("btn-mobile-cam-mode")?.addEventListener("click", () => {
+      townCameraMode = townCameraMode === "follow" ? "fit" : "follow";
+      townCameraManualPan = false;
+      townCameraOx = null;
+      renderTownMapCanvas(performance.now());
+    });
+
+    function getTownMapVirtualRect(canvasEl) {
+      const rect = canvasEl.getBoundingClientRect();
+      const vp = lastTownViewport;
+      if (vp && vp.drawW > 1 && vp.drawH > 1) {
+        return {
+          left: rect.left + vp.ox,
+          top: rect.top + vp.oy,
+          width: vp.drawW,
+          height: vp.drawH
+        };
+      }
+      return rect;
+    }
+
+    // 1-Finger Drag-to-Pan on portrait mobile screens (suppresses accidental tap while dragging)
+    let townDragActive = false;
+    let townDragMoved = false;
+    let townDragStartX = 0;
+    let townDragStartOx = 0;
+
+    townCanvasEl.addEventListener("pointerdown", (e) => {
+      if (!lastTownViewport.isPortrait || townCameraMode !== "follow") return;
+      townDragActive = true;
+      townDragMoved = false;
+      townDragStartX = e.clientX;
+      townDragStartOx = lastTownViewport.ox;
+    });
+
+    townCanvasEl.addEventListener("pointermove", (e) => {
+      if (townDragActive) {
+        const dx = e.clientX - townDragStartX;
+        if (Math.abs(dx) > 8) {
+          townDragMoved = true;
+          townCameraManualPan = true;
+          const minOx = Math.min(0, mapCanvasCachedW - lastTownViewport.drawW);
+          townCameraOx = Math.max(minOx, Math.min(0, townDragStartOx + dx));
+        }
+        return;
+      }
+      const mapRect = getTownMapVirtualRect(e.currentTarget);
       if (window.OAKHAVEN?.Interiors?.active) {
-        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, rect);
+        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, mapRect);
         e.currentTarget.style.cursor = overNpc ? "pointer" : "crosshair";
       } else {
-        const nx = (e.clientX - rect.left) / rect.width;
-        const ny = (e.clientY - rect.top) / rect.height;
-        e.currentTarget.style.cursor = getTownBuildingHitbox(nx, ny) ? "pointer" : "crosshair";
+        const nx = (e.clientX - mapRect.left) / mapRect.width;
+        const ny = (e.clientY - mapRect.top) / mapRect.height;
+        e.currentTarget.style.cursor = (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1 && getTownBuildingHitbox(nx, ny)) ? "pointer" : "crosshair";
       }
     });
 
+    const endTownDrag = () => { townDragActive = false; };
+    townCanvasEl.addEventListener("pointerup", endTownDrag);
+    townCanvasEl.addEventListener("pointercancel", endTownDrag);
+
     townCanvasEl.addEventListener("click", (e) => {
-      const canvas = e.currentTarget;
-      const rect = canvas.getBoundingClientRect();
+      if (townDragMoved) {
+        townDragMoved = false;
+        return;
+      }
+      townCameraManualPan = false;
+      const mapRect = getTownMapVirtualRect(e.currentTarget);
       if (window.OAKHAVEN?.Interiors?.active) {
-        window.OAKHAVEN.Interiors.handleClick(e.clientX, e.clientY, rect);
+        window.OAKHAVEN.Interiors.handleClick(e.clientX, e.clientY, mapRect);
         updateMapHud();
         return;
       }
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
+      const nx = (e.clientX - mapRect.left) / mapRect.width;
+      const ny = (e.clientY - mapRect.top) / mapRect.height;
+      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
       const hit = getTownBuildingHitbox(nx, ny);
       if (hit) {
         walkToTile(hit.door.x, hit.door.y);

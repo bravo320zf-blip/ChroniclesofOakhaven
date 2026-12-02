@@ -291,7 +291,7 @@
 
     <!-- MODE A: FULL-SCREEN OAKHAVEN TOWN MAP -->
     <div id="town-hub-view" class="fixed inset-0 z-10 bg-stone-950 transition-opacity duration-500 ease-in-out opacity-100 select-none overflow-hidden">
-      <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer"></canvas>
+      <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
 
       <!-- Minimal Fantasy Top-Left Location Crest (leaves top-right clear for Sheet/Menu) -->
       <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-[175px] sm:right-[250px] z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
@@ -299,6 +299,9 @@
           <span id="map-location-label" class="font-display font-bold tracking-wide truncate">Town Square Path</span>
           <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-300/60">(11, 11)</span>
         </div>
+        <button id="btn-mobile-cam-mode" type="button" class="hidden pointer-events-auto fantasy-hud-pill px-2.5 py-1.5 rounded-xl text-[11px] text-amber-200 font-semibold shrink-0" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
+          🔍 Fit Map
+        </button>
         <button id="btn-reenter-building" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl btn-gold text-[11px] sm:text-xs font-display uppercase tracking-wide shadow-lg shrink-0">
           Enter
         </button>
@@ -963,6 +966,6 @@
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="js/vtt_combat.js?v=7"></script>
   <script src="js/town_interiors.js?v=7"></script>
-  <script src="js/engine.js?v=65"></script>
+  <script src="js/engine.js?v=66"></script>
 </body>
 </html>
