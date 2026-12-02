@@ -350,7 +350,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. LAIR OF THE FIRE CULT (7 PAGES • LV 3)
+  // 5. LAIR OF THE FIRE CULT (10 PAGES • LV 3)
   // ==========================================================
   bk_b5_fire_cult: {
     id: "bk_b5_fire_cult",
@@ -360,66 +360,100 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 3,
     autoDiscover: false,
     discoverySource: "Merchant Solly Steffard (Oakhaven Market)",
-    summary: "Check on Solly Steffard's son Jessop at Dr. Ezra Freejus's asylum, uncover the doctor's fiery madness, defeat the trickster imp Shemoto, and extinguish the orbs summoning destructive agnibarras.",
-    totalPages: 7,
+    summary: "Check on Solly Steffard's son Jessop at Dr. Ezra Freejus's asylum, uncover the fiendish deception behind the doctor's fiery madness, defeat the trickster imp Shemoto, and extinguish the orbs summoning destructive agnibarras.",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Freejus Institute",
         title: "The Locked Basement",
         safeRetreat: true,
-        text: "Wealthy merchant Solly Steffard hired you to check on her son Jessop inside Dr. Ezra Freejus's asylum. Worried nurses whisper that Dr. Freejus has locked herself in the basement with Jessop for days—and acrid smoke seeps under the cellar door!",
+        text: "Wealthy merchant Solly Steffard hired you to check on her son Jessop inside Dr. Ezra Freejus's quiet hillside asylum. Inside the whitewashed reception hall, pale nurses huddle away from the cellar stairs—whispering that Dr. Freejus locked herself below with Jessop three days ago, and acrid brimstone smoke now curls beneath the iron-bound oak door!",
         choices: [
-          { t: "Pick the basement lock quietly to surprise whatever lurks below.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 2, passMsg: "You slip down the stone stairs unseen!", failMsg: "The lock snaps loudly, alerting the fire cultists below!" }, onPass: { cw: "CELLAR_SURPRISE" } },
-          { t: "Kick open the smoking basement door!", to: 2 }
+          { t: "Question the shaken head nurse gently about what changed Dr. Freejus.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 2, fail: 4, passMsg: "Lowering her voice, Nurse Maris reveals the secret of the doctor's tiny winged 'familiar'!", failMsg: "Too terrified to speak, the nurses scatter as a burst of heat rattles the cellar latch!" }, onPass: { cw: "IMP_EXPOSED", xp: 20 } },
+          { t: "Pick the basement lock quietly to surprise whatever lurks below.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, passMsg: "Click! You slip down the stone stairs unseen!", failMsg: "The lock snaps loudly, alerting the fire cultists below!" }, onPass: { cw: "CELLAR_SURPRISE" } },
+          { t: "Duck into the Institute's apothecary dispensary to look for fire remedies first.", to: 3 },
+          { t: "Kick open the smoking basement door and charge down the stairs!", to: 4 }
         ]
       },
       2: {
-        zone: "Asylum Cellar",
-        title: "Scorched Cultists & Agnibarras",
-        text: "Cackling fiery bird-like sprites—Agnibarras—burst from glowing braziers alongside brainwashed fire-cult orderlies!",
-        enemy: { name: "Fire Cultists & Agnibarras", desc: "Pyromantic zealots and destructive fire-creatures.", hp: 30, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CELLAR_SURPRISE"] },
+        zone: "Freejus Institute • Nurses' Alcove",
+        title: "A Fiend in the Shadows",
+        text: "Nurse Maris presses a brass cellar key and a flask of alchemical oil into your palm. 'Dr. Freejus was the kindest healer in the shire until a horned, chattering little imp named Shemoto crept through her window,' she whispers. 'It convinced her that cleansing fire cures every sorrow. Break its spell over her!'",
+        onEnter: { items: ["alchemical_oil"] },
         choices: [
-          { t: "Burst into the inner ritual chamber where Jessop is tied!", to: 3 }
+          { t: "Stop by the dispensary for cooling salves before heading below.", to: 3 },
+          { t: "Unlock the cellar door quietly and descend into the smoke.", to: 4 }
         ]
       },
       3: {
-        zone: "Inner Ritual Chamber",
-        title: "Dr. Freejus & Imp Shemoto",
-        text: "Before two blazing summoning orbs stands mad Dr. Ezra Freejus—egged on by the grinning imp Shemoto who tricked her into believing fire cures insanity! Jessop Steffard struggles against his ropes behind the altar!",
-        enemy: { name: "Dr. Ezra Freejus & Imp Shemoto", desc: "Pyromaniac healer and the manipulative imp behind the fire orbs.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 110, gold: 70, items: ["bq_freejus_ember_orb"] },
+        zone: "Institute Dispensary",
+        title: "Shelves of Ash and Glass",
+        text: "Soot coats rows of labeled tincture jars in the dispensary. Behind a latched cabinet door glints a jar of frost-essence ointment that could shield you from leaping embers, though several volatile flasks teeter beside it.",
         choices: [
-          { t: "Slay Shemoto to extinguish both fire orbs and untie Jessop Steffard!", to: 4 }
+          { t: "Carefully blend a cooling frost-salve from the dispensary cabinet.", badge: "Herbalism / Spirit DC 11", check: { stat: "spirit", skill: "Herbalism", dc: 11, pass: 5, fail: 4, failDmg: 4, passMsg: "You whip up a brisk blue salve that chills the air around your cloak!", failMsg: "A fragile vial slips and splashes bitter caustic fluid across your hand (-4 HP) as shouting erupts from the cellar!" }, onPass: { cw: "FLAME_SALVED", xp: 20 } },
+          { t: "Leave the jars untouched and descend into the asylum cellar.", to: 4 }
         ]
       },
       4: {
-        zone: "Asylum Courtyard",
-        title: "Flames Quenched",
-        text: "As Shemoto falls, both orbs blink out instantly—stopping the flow of agnibarras before the city can burn! Behind the altar you also recover 200 GP's worth of Dr. Freejus's satchel notes and healing draughts.",
-        onEnter: { healHp: 10, gold: 60, msg: "Saved Jessop Steffard and recovered 60 GP & healing tonic (+10 HP)!" },
+        zone: "Asylum Cellar",
+        title: "Scorched Cultists & Agnibarras",
+        text: "Heat blasts your face as you reach the vaulted stone cellar! Cackling fiery bird-like sprites—Agnibarras—burst in a shower of sparks from glowing iron braziers alongside soot-streaked fire-cult orderlies waving branding pokers!",
+        enemy: { name: "Fire Cultists & Agnibarras", desc: "Pyromantic zealots and destructive fire-creatures.", hp: 30, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CELLAR_SURPRISE", "FLAME_SALVED"] },
         choices: [
-          { t: "Escort Jessop safely home to Solly Steffard.", to: 5 }
+          { t: "Inspect Dr. Freejus's scorched study alcove off the cellar corridor.", to: 6 },
+          { t: "Burst straight into the inner ritual chamber where Jessop is tied!", to: 7 }
         ]
       },
       5: {
-        zone: "Steffard Estate",
-        title: "A Mother's Gratitude",
-        text: "Solly Steffard weeps with relief and rewards you generously for saving both her son and the town.",
+        zone: "Institute Dispensary",
+        title: "Cool Blue Salve",
+        text: "Daubing the chilled frost-salve across your gauntlets and cloak leaves a crisp, protective sheen that shrugs off radiant heat. You pocket the spare frost essence and descend the cellar steps.",
+        onEnter: { healHp: 6, items: ["frost_essence", "alchemical_oil"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Step down into the smoking asylum cellar!", to: 4 }
         ]
       },
       6: {
-        zone: "Oakhaven Market",
-        title: "Ashes Cooled",
-        text: "City healers take over the Institute to restore Dr. Freejus's former good work.",
+        zone: "Dr. Freejus's Scorched Study",
+        title: "The Cistern Pipe",
+        text: "Charred patient ledgers scatter across a blackened desk—proving Dr. Freejus spent years healing frontier folk before Shemoto's whispers broke her mind. Overhead runs a heavy copper rainwater pipe feeding directly above the ritual chamber's braziers.",
         choices: [
-          { t: "Complete the adventure.", to: 7 }
+          { t: "Inspect the rusted valve wheel and prime the overhead rainwater cistern!", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 7, fail: 7, passMsg: "With a groaning hiss, cold water surges through the ceiling grates—steaming the ritual chamber!", failMsg: "The corroded valve jams tight, forcing you to storm the chamber at once!" }, onPass: { cw: "CISTERN_PRIMED", xp: 25 } },
+          { t: "Leave the pipe and charge into the inner ritual chamber!", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Inner Ritual Chamber",
+        title: "Dr. Freejus & Imp Shemoto",
+        text: "Before two blazing summoning orbs stands wild-eyed Dr. Ezra Freejus—egged on by the grinning, leathery-winged imp Shemoto perched on a candelabrum! 'Burn away the sorrow, Doctor! Open the gate!' the fiend cackles, while Jessop Steffard struggles frantically against his ropes behind the altar!",
+        enemy: { name: "Dr. Ezra Freejus & Imp Shemoto", desc: "Pyromaniac healer and the manipulative imp behind the fire orbs.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 110, gold: 70, items: ["bq_freejus_ember_orb"], flee: 4, weakCw: ["IMP_EXPOSED", "CISTERN_PRIMED"] },
+        choices: [
+          { t: "Break Shemoto's fiendish binding circle to free Dr. Freejus from the imp's madness!", badge: "Codeword: Imp Exposed", reqCw: "IMP_EXPOSED", to: 8 },
+          { t: "Extinguish both blazing fire orbs and untie Jessop Steffard!", to: 9 }
+        ]
+      },
+      8: {
+        zone: "Inner Ritual Chamber",
+        title: "Awakening from Ash",
+        text: "As Shemoto dissolves in a shriek of sulfur and you scuff away its hidden sigil, the fevered glaze vanishes from Ezra Freejus's eyes. Weeping in horror at what she nearly wrought, she helps you untie Jessop and presses her private healer's strongbox into your hands in gratitude.",
+        onEnter: { healHp: 12, gold: 80, xp: 30, items: ["frost_essence", "obsidian_dust"], msg: "Freed Dr. Freejus from Shemoto's glamour (+12 HP, +80 GP)!" },
+        choices: [
+          { t: "Escort Jessop safely home to Solly Steffard.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Asylum Courtyard",
+        title: "Flames Quenched",
+        text: "As Shemoto falls, both summoning orbs blink out in a rush of cool steam—stopping the flow of agnibarras before the town can burn! You untie a shaken Jessop Steffard and recover Dr. Freejus's satchel of coin and restorative tonics.",
+        onEnter: { healHp: 10, gold: 60, msg: "Saved Jessop Steffard and recovered 60 GP & healing tonic (+10 HP)!" },
+        choices: [
+          { t: "Escort Jessop safely home to Solly Steffard.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Steffard Estate • Epilogue",
         title: "Extinguisher of the Fire Cult",
-        text: "The agnibarra threat is ended and Jessop Steffard is home safe.",
+        text: "Solly Steffard weeps with relief as Jessop runs into her arms, rewarding you richly for saving both her son and Oakhaven from the fiend's flames. By morning, healers from the Temple of the Dawn take charge of the Institute to restore its peaceful halls.",
         ending: { type: "true", title: "Quencher of the Fire Cult", xp: 145, gold: 140, trophy: "Dr. Freejus's Scorched Journal" },
         choices: []
       }

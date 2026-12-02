@@ -1,5 +1,5 @@
 {
-  "totalPasses": 55,
+  "totalPasses": 56,
   "history": [
     {
       "pass": 1,
@@ -375,6 +375,13 @@
       "title": "Feycircle II: Crypt of Green Shadows",
       "pages": 10,
       "date": "2026-12-02T01:07:05.912Z"
+    },
+    {
+      "pass": 56,
+      "questId": "bk_b5_fire_cult",
+      "title": "Lair of the Fire Cult",
+      "pages": 10,
+      "date": "2026-12-02T02:05:23.862Z"
     }
   ],
   "questPasses": {
@@ -432,6 +439,7 @@
     "bk_b22_dark_aerie": 1,
     "bk_b7_nargoth_3": 1,
     "bk_b10_tob2_12_crucible": 1,
-    "bk_b6_eldritch_2_green_shadows": 1
+    "bk_b6_eldritch_2_green_shadows": 1,
+    "bk_b5_fire_cult": 1
   }
 }
