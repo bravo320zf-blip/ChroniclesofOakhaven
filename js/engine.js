@@ -9522,7 +9522,7 @@
           } else if (act.type === "tavern") {
             openBuildingModal("tavern", { focusNpc: npc, patronId: act.patronId || null, tavernMode: act.mode || null });
           } else if (act.type === "forge") {
-            if (act.cat) forgeCategory = act.cat;
+            if (act.cat) currentForgeTab = act.cat;
             openBuildingModal("forge", { focusNpc: npc });
           } else if (act.type === "outskirts") {
             if (act.zoneId) {
