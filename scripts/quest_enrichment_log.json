@@ -1,5 +1,5 @@
 {
-  "totalPasses": 60,
+  "totalPasses": 61,
   "history": [
     {
       "pass": 1,
@@ -410,6 +410,13 @@
       "questId": "bk_b13_pale_roses",
       "title": "A Death Among the Pale Roses",
       "pages": 10
+    },
+    {
+      "pass": 61,
+      "timestamp": "2026-12-02T07:05:36.360Z",
+      "questId": "bk_b6_frozen_castle",
+      "title": "The Frozen Castle",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -472,6 +479,7 @@
     "ul_skullcap_forest": 1,
     "bk_b9_tob2_2_forsaken_fort": 1,
     "bk_b5_rat_among_us_2": 1,
-    "bk_b13_pale_roses": 1
+    "bk_b13_pale_roses": 1,
+    "bk_b6_frozen_castle": 1
   }
 }

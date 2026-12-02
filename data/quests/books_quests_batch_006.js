@@ -619,7 +619,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. THE FROZEN CASTLE (7 PAGES • LV 10)
+  // 8. THE FROZEN CASTLE (11 PAGES • LV 10)
   // ==========================================================
   bk_b6_frozen_castle: {
     id: "bk_b6_frozen_castle",
@@ -629,66 +629,108 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 10,
     autoDiscover: false,
     discoverySource: "Council of Waterdeep Envoy (Oakhaven Guildhall)",
-    summary: "Race across the howling Miklos Glacier to the crashed flying fortress of Skyreach Castle, win the alliance of cloud giant Blagothkus and ice lord Brunvild, and repel the Cult of the Dragon and white dragon Glazhael!",
-    totalPages: 7,
+    summary: "Race across the howling Miklos Glacier to the crashed flying fortress of Skyreach Castle, win the alliance of cloud giant Blagothkus and ice lord Brunvild, awaken the castle's steering spirit, and repel the Cult of the Dragon and white dragon Glazhael!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Miklos Glacier",
         title: "Wreck of Skyreach Castle",
         safeRetreat: true,
-        text: "Half-buried in glacial crevasses lies the fallen flying fortress of Skyreach Castle, its cloudstuff vaults still holding Tiamat's stolen hoard! Cloud giant master Blagothkus and his cousin Brunvild, ice lord of Uldoveld, eye you warily as dragon-cult banners appear on the ridge.",
+        text: "Half-buried in sapphire glacial crevasses lies the tilted flying fortress of Skyreach Castle, its cracked cloudstuff vaults still holding Tiamat's stolen northern hoard. Cloud giant master Blagothkus and his frost-bearded cousin Brunvild, ice lord of Uldoveld, eye you warily from the shattered drawbridge as black dragon-cult banners crest the snow-ridge!",
         choices: [
-          { t: "Parley honorably with Blagothkus and Brunvild to forge an alliance against the Dragon Cult!", badge: "Persuasion / Spirit DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 2, passMsg: "Impressed by your resolve, Blagothkus pledges his giants to hold the outer walls!", failMsg: "The proud giants demand proof of your steel first." }, onPass: { cw: "GIANT_ALLIES" } },
-          { t: "Enter the cracked frost-vaults immediately to secure the steering tower.", to: 2 }
+          { t: "Parley honorably with Blagothkus and Brunvild to forge an alliance against the Dragon Cult!", badge: "Persuasion / Spirit DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 2, passMsg: "Impressed by your fearless resolve, Blagothkus pledges his giants to hold the outer walls beside you!", failMsg: "The proud giants cross their massive arms—demanding proof of your steel before offering full trust." }, onPass: { cw: "GIANT_ALLIES", xp: 60, msg: "Forged an alliance with Blagothkus and Brunvild (+60 XP)!" } },
+          { t: "Scout the blizzard-swept glacier ridge to spy on the advancing cult and orc warbands.", badge: "Survival DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 8, fail: 8, passMsg: "You slip cleanly behind a wall of blue ice-seracs right above the raiders' staging line!", failMsg: "Biting sleet blinds your approach, yet you still reach the ridge overlook above the enemy camp!" } },
+          { t: "Enter the tilted Cloud-Steering Tower immediately to inspect the castle's dormant spirit-helm.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 9, fail: 9, passMsg: "Your arcane senses trace a humming dragon-cult sabotage sigil draining the helm's warmth!", failMsg: "Frost-crusted runes obscure the tower's inner chambers as you push inside." } }
         ]
       },
       2: {
-        zone: "Skyreach Outer Bailey",
-        title: "Orc Raiders & Cult Vanguard",
-        text: "Howling mountain orcs and frost-cloaked Cult of the Dragon fanatics swarm over the tilted battlements!",
-        enemy: { name: "Dragon Cult & Glacier Orcs", desc: "Rival warbands racing to plunder crashed Skyreach Castle.", hp: 82, ac: 16, atk: 11, dmg: 11, xp: 250, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GIANT_ALLIES"] },
+        zone: "Skyreach Drawbridge",
+        title: "Council on the Ice",
+        text: "War-horns boom across Miklos Glacier as mountain orcs and frost-cloaked cultists surge down the ridge toward the cracked curtain wall. Blagothkus hefts his towering morningstar, gesturing toward both the outer battlements and the glowing frost-spire of the Steering Tower.",
         choices: [
-          { t: "Hold the Cloud-Steering Tower as white wings blot out the blizzard!", to: 3 }
+          { t: "Hurry into the Cloud-Steering Tower to restore the castle's protective sky-wards first.", to: 9 },
+          { t: "Circle along the glacier ridge to sabotage the raiders' siege sleds before they reach the wall.", to: 8 },
+          { t: "Take your stand directly on the tilted battlements of the Outer Bailey!", to: 3 }
         ]
       },
       3: {
-        zone: "Skyreach Upper Keep",
-        title: "Glazhael the Cloudchaser",
-        text: "Diving through the howling sleet onto the frost-rimed courtyard crashes Glazhael—the ferocious Adult White Dragon leading the Cult of the Dragon's aerial assault!",
-        enemy: { name: "Glazhael, Adult White Dragon", desc: "Savage frost-breathing dragon determined to reclaim Tiamat's hoard.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 385, gold: 270, items: ["bq_skyreach_frost_greatsword"], weakCw: ["GIANT_ALLIES"] },
+        zone: "Skyreach Outer Bailey",
+        title: "Orc Raiders & Cult Vanguard",
+        text: "Howling mountain orcs and frost-cloaked Cult of the Dragon fanatics swarm over the tilted battlements in a flurry of iron grapples and black-fletched arrows!",
+        enemy: { name: "Dragon Cult & Glacier Orcs", desc: "Rival warbands racing to plunder crashed Skyreach Castle.", hp: 82, ac: 16, atk: 11, dmg: 11, xp: 250, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GIANT_ALLIES", "AVALANCHE_STRIKE", "HARPOONS_LOST"] },
         choices: [
-          { t: "Help Blagothkus awaken the castle's spirit and lift Skyreach back into the clouds!", to: 4 }
+          { t: "Climb toward the Upper Keep as blinding white wings blot out the blizzard!", to: 4 }
         ]
       },
       4: {
-        zone: "Cloudstuff Vaults",
-        title: "Tiamat's Hoard Reclaimed",
-        text: "With Glazhael slain and the cult routed, Blagothkus shares a king's ransom of recovered northern gold for the Council of Waterdeep!",
-        onEnter: { healHp: 20, gold: 150, msg: "Skyreach Castle is secured (+20 HP, +150 GP recovered hoard)!" },
+        zone: "Upper Keep Courtyard",
+        title: "Shadow Over the Spires",
+        text: "As the last raiders tumble from the icy parapet, the howling gale suddenly freezes dead still. High above the cracked cloud-spires, a massive silhouette of pale ivory scales folds its wings and plummets straight toward the courtyard—Glazhael the Cloudchaser has come to reclaim the hoard!",
         choices: [
-          { t: "Descend the glacier with the Council's treasure.", to: 5 }
+          { t: "Trigger Esclarotta's awakened sky-wards to sear Glazhael's wings as he lands!", reqCw: "CASTLE_AWAKENED", to: 5, onChoose: { cw: "WARD_BURN", healHp: 12, msg: "Golden sky-wards flare across the courtyard—scorching Glazhael and warming your limbs (+12 HP)!" } },
+          { t: "Take cover behind a toppled giant pillar to weather the dragon's opening frost-squall!", badge: "Survival DC 14", check: { stat: "agility", skill: "Survival", dc: 14, pass: 5, fail: 5, failDmg: 8, passMsg: "You brace cleanly behind the carved marble, dodging the first hail of razor ice!", failMsg: "Shattered icicles lash your shoulders (-8 HP) as the white dragon slams down!" }, onPass: { cw: "FROST_COVER", xp: 45 } },
+          { t: "Plant your boots in the open snow and meet the white dragon's dive head-on!", to: 5 }
         ]
       },
       5: {
-        zone: "Northern Outpost",
-        title: "Council's Commendation",
-        text: "Envoys salute your vital blow against the Cult of the Dragon.",
+        zone: "Skyreach Upper Keep",
+        title: "Glazhael the Cloudchaser",
+        text: "Diving through the howling sleet onto the frost-rimed courtyard crashes Glazhael—the ferocious Adult White Dragon leading the Cult of the Dragon's aerial assault, frost-vapor pouring from his jagged maw!",
+        enemy: { name: "Glazhael, Adult White Dragon", desc: "Savage frost-breathing dragon determined to reclaim Tiamat's hoard.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 385, gold: 270, items: ["bq_skyreach_frost_greatsword"], weakCw: ["GIANT_ALLIES", "CASTLE_AWAKENED", "WARD_BURN", "FROST_COVER"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Join Blagothkus at the crystal helm to lift Skyreach Castle back into the clouds!", to: 6 }
         ]
       },
       6: {
-        zone: "Oakhaven Guildhall",
-        title: "Dragonslayer's Acclaim",
-        text: "Songs of the Frozen Castle echo across the frontier.",
+        zone: "Cloud-Steering Spire",
+        title: "Skyreach Rises Again",
+        text: "With Glazhael slain on the flagstones and the surviving cultists scattering across the glacier, Blagothkus lays his scarred hands upon the crystal helm. Groaning like waking thunder, the entire flying fortress tears free of Miklos Glacier as mist swirls around the battlements!",
         choices: [
-          { t: "Complete the adventure!", to: 7 }
+          { t: "Channel your own arcane focus into the rune-spheres to steady the castle's ascent.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 7, fail: 7, passMsg: "Esclarotta's spirit chimes in gratitude—stabilizing the ascent and refilling your reserves (+8 MP, +50 XP)!", failMsg: "The castle lurches sharply before Blagothkus muscles the helm level." }, onPass: { healMp: 8, xp: 50 } },
+          { t: "Help Brunvild secure the Council's coffers inside the cloudstuff vaults as the castle climbs.", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Cloudstuff Vaults",
+        title: "Tiamat's Hoard Reclaimed",
+        text: "High above the blizzard, golden sunlight spills over the drifting ramparts. True to his giant's oath, Blagothkus unlocks the cloudstuff vaults and awards you a king's share of recovered northern gold and warming frost-elixirs for the Council of Waterdeep!",
+        onEnter: { healHp: 20, gold: 150, msg: "Skyreach Castle is secured (+20 HP, +150 GP recovered hoard)!" },
+        choices: [
+          { t: "Descend to the glacier outpost aboard a giant-forged wind-skiff.", to: 10 }
+        ]
+      },
+      8: {
+        zone: "Miklos Glacier Ridge",
+        title: "The Raiders' Siege Sleds",
+        text: "Crouched behind jagged blue seracs, you watch mountain orcs hauling an iron-shod ice-ram toward the south gate while dragon-cultists lash heavy frost-harpoons to a timber sled.",
+        choices: [
+          { t: "Creep down and sever the sled's anchor-ropes to send the harpoons plunging into a crevasse!", badge: "Stealth / Detect Traps DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 3, fail: 3, failDmg: 7, passMsg: "The sled vanishes into the blue abyss—and you snatch a dropped cultist purse (+65 GP, +55 XP)!", failMsg: "An orc sentry spots your cloak and hurls a jagged ice-axe (-7 HP) as you race back to the wall!" }, onPass: { cw: "HARPOONS_LOST", gold: 65, xp: 55 } },
+          { t: "Pry loose a balanced ice-shelf to trigger a controlled snow-slide onto the orc vanguard!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 3, fail: 3, failDmg: 6, passMsg: "A roaring wave of snow scatters half the orc warband before they even reach the battlements (+55 XP)!", failMsg: "Freezing powder tumbles back across your boots (-6 HP) as the raiders charge!" }, onPass: { cw: "AVALANCHE_STRIKE", xp: 55 } },
+          { t: "Fall back swiftly to defend the Outer Bailey wall!", to: 3 }
+        ]
+      },
+      9: {
+        zone: "Cloud-Steering Tower",
+        title: "Esclarotta's Bound Spirit",
+        text: "Inside the ice-rimed spire, pale rune-spheres orbit a fractured crystal steering helm where the spirit of Blagothkus's late wife Esclarotta slumbers. A jagged obsidian cult-sigil has been hammered into the dais, siphoning the castle's warmth—and beside it sits an iron-locked giant supply chest.",
+        choices: [
+          { t: "Shatter the obsidian sabotage sigil and re-attune Esclarotta's ancient sky-wards!", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 3, fail: 3, failDmg: 7, passMsg: "Warm golden light floods the tower—awakening Skyreach's defensive wards (+10 MP, +65 XP)!", failMsg: "Frost-feedback jolts your hands (-7 HP), though the sigil cracks!" }, onPass: { cw: "CASTLE_AWAKENED", healMp: 10, xp: 65 } },
+          { t: "Pick the frosted padlock on the emergency giant-scale supply chest before rushing outside.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 3, fail: 3, passMsg: "Inside wait warming frost-salves and 80 GP in northern silver (+12 HP, +80 GP, +45 XP)!", failMsg: "The frozen tumblers jam tight as war-horns summon you back to the battlements!" }, onPass: { gold: 80, healHp: 12, xp: 45 } },
+          { t: "Race back to the Outer Bailey as the siege reaches the wall!", to: 3 }
+        ]
+      },
+      10: {
+        zone: "Northern Glacier Outpost",
+        title: "Council's Commendation",
+        text: "Snow crunches beneath your boots as the wind-skiff touches down beside the lantern-lit tents of the northern outpost. Council of Waterdeep envoys clasp your hands in awe, inspecting Glazhael's frozen fang and tallying the rescued treasury that will never feed Tiamat's war-chest.",
+        choices: [
+          { t: "Return to Oakhaven's Guildhall with the tale of Skyreach Castle!", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Oakhaven Guildhall • Epilogue",
         title: "Victor of the Frozen Castle",
-        text: "Skyreach Castle is denied to the Cult of the Dragon, and Glazhael falls beneath your blade.",
+        text: "Back in Oakhaven, bards strike up new ballads of the Frozen Castle and the hero who stood beside cloud giants against a white dragon. Far to the north, Skyreach Castle sails cleanly through the high clouds—denied to the Cult of the Dragon forever.",
         ending: { type: "true", title: "Conqueror of Skyreach Glacier", xp: 430, gold: 410, trophy: "Glazhael's Frozen Fang" },
         choices: []
       }
