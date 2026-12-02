@@ -528,8 +528,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 7. THE FORSAKEN FORT (6 PAGES • LV 3)
-  // Tome of Beasts 2 Lairs #2
+  // 7. THE FORSAKEN FORT (10 PAGES • LV 3)
   // ==========================================================
   bk_b9_tob2_2_forsaken_fort: {
     id: "bk_b9_tob2_2_forsaken_fort",
@@ -539,57 +538,99 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 3,
     autoDiscover: false,
     discoverySource: "Plague-Stricken Village Healer (Oakhaven Outskirts)",
-    summary: "Investigate the grassland fort wiped out by a virulent pestilence swarm, dodge the clever digging tunnels of its new pack of hyenas, and slay the voice-mimicking Crocotta commanding them!",
-    totalPages: 6,
+    summary: "Investigate the grassland border fort wiped out by a virulent pestilence swarm, outsmart the burrowing tunnels of its new hyena pack, and slay the voice-mimicking Crocotta commanding them!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Grassland Palisade",
         title: "Burrowed Under the Wall",
         safeRetreat: true,
-        text: "Barred gates guard a silent, plague-emptied border fort—yet fresh dirt tunnels burrow beneath the collapsed barracks wall! From inside echoes a chillingly human cry for help...",
+        text: "Barred timber gates guard a hushed, plague-emptied border fort beneath a flat gray sky—yet fresh mounds of red clay mark wide tunnels burrowed right beneath the collapsed barracks wall! Suddenly, a trembling human voice calls out from the courtyard: 'Please... anyone at the gate... I'm hurt by the well!'",
         choices: [
-          { t: "See through the deceptive cry—a Crocotta mimics human voices to lure prey!", badge: "Perception / Survival DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "Trap spotted! You climb the intact gatehouse instead of crawling into the hyena burrows!", failMsg: "You crawl into the tight burrow as laughing jaws snap!" }, onPass: { cw: "MIMIC_SPOTTED" } },
-          { t: "Scale the timber palisade into the fort courtyard!", to: 2 }
+          { t: "Listen closely to the hollow cadence of the cry—could it be a predator's mimicry?", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 4, passMsg: "Trap spotted! No wounded soldier breathes that evenly—you scale the intact gatehouse instead!", failMsg: "Rushing through the breach, you stumble straight into a waiting hyena ambush!" }, onPass: { cw: "MIMIC_SPOTTED", xp: 20 } },
+          { t: "Inspect the fresh dirt burrows and skirt around toward the collapsed barracks.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 3, fail: 4, passMsg: "You read the claw-prints cleanly and slip into the quiet barracks wing!", failMsg: "The soft earth collapses under your boot, alerting the pack inside the yard!" } },
+          { t: "Vault straight over the timber palisade into the fort courtyard!", to: 4 }
         ]
       },
       2: {
-        zone: "Forsaken Courtyard",
-        title: "The Crocotta & Hyena Cackle",
-        text: "Emerging from dug-out barrack tunnels, a massive, bone-crushing Crocotta and its snarling hyena pack surround the central well!",
-        enemy: { name: "Crocotta & Hyena Pack", desc: "Cunning voice-mimicking predator leading a burrowing cackle.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["MIMIC_SPOTTED"] },
+        zone: "Intact Gatehouse",
+        title: "Voice in the Shadows",
+        text: "From the weathered timber parapet you peer down across the courtyard—and chill at what you see. Crouched behind the stone well, a gaunt, bone-crushing Crocotta opens its spotted jaws and repeats the dead sentry's plea word for word! Beside the parapet embrasure you salvage a watchman's flask of oil and iron spikes.",
+        onEnter: { items: ["alchemical_oil", "iron_ore"] },
         choices: [
-          { t: "Burn out the remaining pestilence-swarm nest beneath the collapsed wall!", to: 3 }
+          { t: "Slip down the interior ladder into the collapsed barracks first.", to: 3 },
+          { t: "Drop into the courtyard with the element of surprise!", to: 4 }
         ]
       },
       3: {
-        zone: "Garrison Armory",
-        title: "Salvaged Pay-Chest",
-        text: "Inside the sealed captain's office rests the fort's untouched pay-chest and medicine supplies for the nearby village!",
-        onEnter: { gold: 55, healHp: 8, msg: "Recovered 55 GP and clean apothecary salves (+8 HP)!" },
+        zone: "Collapsed Barracks",
+        title: "The Surgeon's Cabinet",
+        text: "Splintered bunks and tarnished brass lanterns litter the shadowed barracks. Against the intact stone chimney stands the garrison surgeon's locked medicine cabinet, though a lazy cloud of black plague-flies drones around the rusted clasp.",
         choices: [
-          { t: "Deliver the medicines back to the village healer.", to: 4 }
+          { t: "Carefully unlatch the cabinet and retrieve the juniper plague-salve.", badge: "Lockpicking / Agility DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 5, fail: 4, failDmg: 4, passMsg: "Click! You snag the clean salve and herbal antidote before the flies scatter!", failMsg: "Biting plague-flies swarm your knuckles (-4 HP), driving you out into the courtyard!" }, onPass: { cw: "PLAGUE_WARDED", xp: 20 } },
+          { t: "Leave the buzzing cabinet alone and step out into the courtyard.", to: 4 }
         ]
       },
       4: {
-        zone: "Grassland Village",
-        title: "Pestilence Halted",
-        text: "With the fort cleansed and the crocotta slain, the frontier road is safe once more.",
+        zone: "Forsaken Courtyard",
+        title: "Burrowing Pack",
+        text: "Dirt erupts around the central well as mangy, red-eyed hyenas burst from their concealed tunnels, cackling wildly to herd you away from the armory doors!",
+        enemy: { name: "Burrowing Hyena Pack", desc: "Clever pack-hunters striking from dug-out courtyard tunnels.", hp: 24, ac: 12, atk: 5, dmg: 5, xp: 55, gold: 25, items: ["bone_dust"], flee: 1, weakCw: ["MIMIC_SPOTTED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Descend the cellar steps to burn out the buzzing pestilence-swarm nest first.", to: 6 },
+          { t: "Advance straight into the Command Yard where the Crocotta Alpha waits!", to: 7 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "Fort Secured",
-        text: "Militia scouts prepare to reclaim the garrison.",
+        zone: "Collapsed Barracks",
+        title: "Juniper Plague-Salve",
+        text: "Uncorking the sharp-scented juniper vinegar, you dab the clean salve across your collar and wrists (+8 HP) and tuck away a fresh antidote and glowcap spores.",
+        onEnter: { healHp: 8, items: ["antidote", "glowcap_spores"] },
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Step out into the forsaken courtyard!", to: 4 }
         ]
       },
       6: {
-        zone: "Epilogue",
+        zone: "Mess Hall Cellar",
+        title: "The Pestilence Nest",
+        text: "A humming black hive of virulent plague-flies coats the damp cellar beams beneath the mess hall—the very swarm that broke the garrison. A dry barrel of lamp-oil sits within arm's reach.",
+        choices: [
+          { t: "Splash lamp-oil across the hive and put it cleanly to the torch!", badge: "Survival / Agility DC 11", check: { stat: "agility", skill: "Survival", dc: 11, pass: 7, fail: 7, failDmg: 5, passMsg: "Whoosh! The pestilence hive turns to harmless ash in seconds!", failMsg: "Stinging flies blister your cheek (-5 HP) before the flames finish the nest!" }, onPass: { cw: "HIVE_BURNED", xp: 25, items: ["alchemical_oil"] } },
+          { t: "Back away from the swarm and head up into the Command Yard.", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Command Yard",
+        title: "The Crocotta's Cackle",
+        text: "Emerging from the shadowed armory porch, the massive Crocotta Alpha bares jaws thick enough to snap iron spears. 'Drop your blade, soldier—that's an order!' it barks in the dead captain's voice before lunging across the cobbles!",
+        enemy: { name: "Crocotta Alpha", desc: "Cunning voice-mimicking predator commanding the forsaken fort.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 4, weakCw: ["MIMIC_SPOTTED", "PLAGUE_WARDED", "HIVE_BURNED"] },
+        choices: [
+          { t: "Inspect the purified garrison supply locker and Captain's vault!", badge: "Codeword: Hive Burned", reqCw: "HIVE_BURNED", to: 9 },
+          { t: "Unlock the sealed Captain's Office to recover the pay-chest and medicines.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Garrison Armory",
+        title: "Salvaged Pay-Chest",
+        text: "Inside the sealed captain's office rests the fort's untouched pay-chest (55 GP), iron ingots, and crates of clean apothecary salves desperately needed by the nearby village!",
+        onEnter: { gold: 55, healHp: 8, items: ["iron_ore"], msg: "Recovered 55 GP and clean apothecary salves (+8 HP)!" },
+        choices: [
+          { t: "Deliver the medicines back to the village healer and report to Oakhaven.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Garrison Armory",
+        title: "Purified Garrison Vault",
+        text: "With the pestilence swarm burned cleanly to ash, you unseal both the Captain's pay-chest and the intact iron quartermaster's locker—recovering 80 GP, clean salves (+10 HP), and pristine forge supplies!",
+        onEnter: { gold: 80, healHp: 10, xp: 30, items: ["iron_ore", "alchemical_oil"], msg: "Purified the garrison and salvaged 80 GP & clean supplies (+10 HP)!" },
+        choices: [
+          { t: "Deliver the medicines back to the village healer and report to Oakhaven.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Grassland Village • Epilogue",
         title: "Cleanser of the Forsaken Fort",
-        text: "The crocotta's deceptive howls are silenced forever.",
+        text: "The village healer weeps with relief as you unload the sealed medicine crates, halting the frontier pestilence before another soul is lost. By dawn, Oakhaven militia scouts ride out to reclaim the fort, and the crocotta's deceptive howls are silenced forever.",
         ending: { type: "true", title: "Reclaimer of the Forsaken Fort", xp: 145, gold: 135, trophy: "Crocotta Fang Collar" },
         choices: []
       }
