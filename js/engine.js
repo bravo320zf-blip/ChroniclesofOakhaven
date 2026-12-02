@@ -5643,31 +5643,42 @@
       ensureHeroProgressionState(state);
       const skillsRem = Math.max(0, GUILD_MAX_SKILLS - state.guildSkillsLearned);
       const spellsRem = Math.max(0, GUILD_MAX_SPELLS - state.guildSpellsLearned);
+      const focus = focusedInteriorNpc?.action?.type === "guild" ? (focusedInteriorNpc.action.focus || "all") : "all";
+      const showStats = focus === "all" || focus === "stats";
+      const showSkills = focus === "all" || focus === "skills";
+      const showSpells = focus === "all" || focus === "spells";
+
+      const headerMeta = focus === "stats"
+        ? { title: "⚔️ Attribute Training — Master-at-Arms Varek", desc: "Hone your core Attributes through disciplined drills (max 3 upgrades per stat: 500 / 1,000 / 1,500 GP)." }
+        : focus === "skills"
+        ? { title: "🏹 Skill Mastery — Ranger-Captain Thorne", desc: `Master practical frontier fieldcraft (${GUILD_SKILL_COST} GP each • ${skillsRem}/${GUILD_MAX_SKILLS} Guild trainings remaining).` }
+        : focus === "spells"
+        ? { title: "📖 Arcane Spell Study — Archivist Seraphina", desc: `Study foundational combat and utility incantations (${GUILD_SPELL_COST} GP each • ${spellsRem}/${GUILD_MAX_SPELLS} remaining). Additional spells can be learned from Rare Spell Scrolls in dungeon loot.` }
+        : { title: "The Adventurer's Guildhall", desc: `Spend Gold to train Attributes (500 / 1000 / 1500 GP), master up to ${GUILD_MAX_SKILLS} Skills (${GUILD_SKILL_COST} GP), or study up to ${GUILD_MAX_SPELLS} Spells (${GUILD_SPELL_COST} GP).` };
 
       box.innerHTML = `
-        <h3 class="font-display text-xl font-bold text-amber-300 mb-1">The Adventurer's Guildhall</h3>
-        <p class="text-xs text-stone-400 mb-4">Spend Gold to train Attributes (max 3 upgrades each: 500 / 1000 / 1500 GP), master up to ${GUILD_MAX_SKILLS} new Skills (${GUILD_SKILL_COST} GP), or study up to ${GUILD_MAX_SPELLS} new Spells (${GUILD_SPELL_COST} GP).</p>
+        <h3 class="font-display text-xl font-bold text-amber-300 mb-1">${headerMeta.title}</h3>
+        <p class="text-xs text-stone-400 mb-4">${headerMeta.desc}</p>
         <div class="space-y-5">
-          <div>
+          ${showStats ? `<div>
             <h4 class="font-display text-xs uppercase text-amber-400 mb-2">Attribute Training (Max 3 Upgrades per Stat)</h4>
-            <div id="guild-stats" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <h4 class="font-display text-xs uppercase text-amber-400 mb-1">Learn New Skills (${GUILD_SKILL_COST} GP &bull; ${skillsRem}/${GUILD_MAX_SKILLS} Left)</h4>
+            <div id="guild-stats" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          </div>` : ""}
+          ${(showSkills || showSpells) ? `<div class="grid grid-cols-1 ${showSkills && showSpells ? "md:grid-cols-2" : ""} gap-4">
+            ${showSkills ? `<div>
+              <h4 class="font-display text-xs uppercase text-amber-400 mb-2">Learn New Skills (${GUILD_SKILL_COST} GP &bull; ${skillsRem}/${GUILD_MAX_SKILLS} Left)</h4>
               <div id="guild-skills" class="space-y-1.5"></div>
-            </div>
-            <div>
-              <h4 class="font-display text-xs uppercase text-sky-400 mb-1">Learn New Spells (${GUILD_SPELL_COST} GP &bull; ${spellsRem}/${GUILD_MAX_SPELLS} Left)</h4>
-              <p class="text-[10px] text-stone-400 mb-2">Additional spells can be learned from Rare Spell Scrolls found in dungeon loot.</p>
+            </div>` : ""}
+            ${showSpells ? `<div>
+              <h4 class="font-display text-xs uppercase text-sky-400 mb-2">Learn New Spells (${GUILD_SPELL_COST} GP &bull; ${spellsRem}/${GUILD_MAX_SPELLS} Left)</h4>
               <div id="guild-spells" class="space-y-1.5"></div>
-            </div>
-          </div>
+            </div>` : ""}
+          </div>` : ""}
         </div>
       `;
 
       const gs = box.querySelector("#guild-stats");
-      [["might","Might"],["agility","Agility"],["arcana","Arcana"],["spirit","Spirit"],["luck","Luck"]].forEach(([k,lbl]) => {
+      if (gs) [["might","Might"],["agility","Agility"],["arcana","Arcana"],["spirit","Spirit"],["luck","Luck"]].forEach(([k,lbl]) => {
         const val = state.baseStats[k];
         const used = state.guildStatUpgrades[k] || 0;
         const maxUp = GUILD_STAT_UPGRADE_COSTS.length;
@@ -5696,57 +5707,61 @@
 
       const gsk = box.querySelector("#guild-skills");
       const unlearnedSkills = SKILLS_LIST.filter(s => !state.skills.includes(s.name));
-      if (skillsRem <= 0) {
-        gsk.innerHTML = `<div class="p-2.5 rounded-lg bg-stone-950 border border-amber-700/40 text-xs text-amber-300/90 italic">Guild skill training limit reached (${GUILD_MAX_SKILLS}/${GUILD_MAX_SKILLS}).</div>`;
-      } else if (!unlearnedSkills.length) {
-        gsk.innerHTML = `<div class="text-xs text-emerald-400 italic">All skills mastered!</div>`;
-      } else {
-        unlearnedSkills.forEach(sk => {
-          const ok = getTownGold() >= GUILD_SKILL_COST && skillsRem > 0;
-          const r = document.createElement("div");
-          r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-          r.innerHTML = `<div><div class="font-bold text-amber-200">${sk.name}</div><div class="text-[10px] text-stone-400">${sk.desc}</div></div>
-            <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SKILL_COST} GP</button>`;
-          r.querySelector("button").onclick = () => {
-            if (state.guildSkillsLearned >= GUILD_MAX_SKILLS || getTownGold() < GUILD_SKILL_COST) return;
-            spendGoldWithVault(GUILD_SKILL_COST);
-            state.skills.push(sk.name);
-            state.guildSkillsLearned++;
-            sfx("scroll");
-            toast(`Mastered Skill: ${sk.name} (${state.guildSkillsLearned}/${GUILD_MAX_SKILLS})!`, "good");
-            renderDistrictGuild(box); renderSheet();
-          };
-          gsk.appendChild(r);
-        });
+      if (gsk) {
+        if (skillsRem <= 0) {
+          gsk.innerHTML = `<div class="p-2.5 rounded-lg bg-stone-950 border border-amber-700/40 text-xs text-amber-300/90 italic">Guild skill training limit reached (${GUILD_MAX_SKILLS}/${GUILD_MAX_SKILLS}).</div>`;
+        } else if (!unlearnedSkills.length) {
+          gsk.innerHTML = `<div class="text-xs text-emerald-400 italic">All skills mastered!</div>`;
+        } else {
+          unlearnedSkills.forEach(sk => {
+            const ok = getTownGold() >= GUILD_SKILL_COST && skillsRem > 0;
+            const r = document.createElement("div");
+            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+            r.innerHTML = `<div><div class="font-bold text-amber-200">${sk.name}</div><div class="text-[10px] text-stone-400">${sk.desc}</div></div>
+              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SKILL_COST} GP</button>`;
+            r.querySelector("button").onclick = () => {
+              if (state.guildSkillsLearned >= GUILD_MAX_SKILLS || getTownGold() < GUILD_SKILL_COST) return;
+              spendGoldWithVault(GUILD_SKILL_COST);
+              state.skills.push(sk.name);
+              state.guildSkillsLearned++;
+              sfx("scroll");
+              toast(`Mastered Skill: ${sk.name} (${state.guildSkillsLearned}/${GUILD_MAX_SKILLS})!`, "good");
+              renderDistrictGuild(box); renderSheet();
+            };
+            gsk.appendChild(r);
+          });
+        }
       }
 
       const gsp = box.querySelector("#guild-spells");
       const unlearnedSpells = SPELLS_LIST.filter(s => !state.spells.includes(s.name) && !s.scrollOnly);
-      if (spellsRem <= 0) {
-        gsp.innerHTML = `<div class="p-2.5 rounded-lg bg-stone-950 border border-sky-700/40 text-xs text-sky-300/90 italic">Guild spell training limit reached (${GUILD_MAX_SPELLS}/${GUILD_MAX_SPELLS}). Find Rare Spell Scrolls in dungeon loot to learn more spells!</div>`;
-      } else if (!unlearnedSpells.length) {
-        gsp.innerHTML = `<div class="text-xs text-sky-400 italic">All Guildhall spells learned!</div>`;
-      } else {
-        unlearnedSpells.forEach(sp => {
-          const ok = getTownGold() >= GUILD_SPELL_COST && spellsRem > 0;
-          const r = document.createElement("div");
-          r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-          r.innerHTML = `<div><div class="font-bold text-sky-300">${sp.name} (${sp.mp} MP)</div><div class="text-[10px] text-stone-400">${sp.desc}</div></div>
-            <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SPELL_COST} GP</button>`;
-          r.querySelector("button").onclick = () => {
-            if (state.guildSpellsLearned >= GUILD_MAX_SPELLS || getTownGold() < GUILD_SPELL_COST) return;
-            spendGoldWithVault(GUILD_SPELL_COST);
-            state.spells.push(sp.name);
-            state.guildSpellsLearned++;
-            if (state.preparedSpells.length < MAX_PREPARED_SPELLS && !state.preparedSpells.includes(sp.name)) {
-              state.preparedSpells.push(sp.name);
-            }
-            sfx("scroll");
-            toast(`Learned Spell: ${sp.name} (${state.guildSpellsLearned}/${GUILD_MAX_SPELLS})!`, "info");
-            renderDistrictGuild(box); renderSheet();
-          };
-          gsp.appendChild(r);
-        });
+      if (gsp) {
+        if (spellsRem <= 0) {
+          gsp.innerHTML = `<div class="p-2.5 rounded-lg bg-stone-950 border border-sky-700/40 text-xs text-sky-300/90 italic">Guild spell training limit reached (${GUILD_MAX_SPELLS}/${GUILD_MAX_SPELLS}). Find Rare Spell Scrolls in dungeon loot to learn more spells!</div>`;
+        } else if (!unlearnedSpells.length) {
+          gsp.innerHTML = `<div class="text-xs text-sky-400 italic">All Guildhall spells learned!</div>`;
+        } else {
+          unlearnedSpells.forEach(sp => {
+            const ok = getTownGold() >= GUILD_SPELL_COST && spellsRem > 0;
+            const r = document.createElement("div");
+            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+            r.innerHTML = `<div><div class="font-bold text-sky-300">${sp.name} (${sp.mp} MP)</div><div class="text-[10px] text-stone-400">${sp.desc}</div></div>
+              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SPELL_COST} GP</button>`;
+            r.querySelector("button").onclick = () => {
+              if (state.guildSpellsLearned >= GUILD_MAX_SPELLS || getTownGold() < GUILD_SPELL_COST) return;
+              spendGoldWithVault(GUILD_SPELL_COST);
+              state.spells.push(sp.name);
+              state.guildSpellsLearned++;
+              if (state.preparedSpells.length < MAX_PREPARED_SPELLS && !state.preparedSpells.includes(sp.name)) {
+                state.preparedSpells.push(sp.name);
+              }
+              sfx("scroll");
+              toast(`Learned Spell: ${sp.name} (${state.guildSpellsLearned}/${GUILD_MAX_SPELLS})!`, "info");
+              renderDistrictGuild(box); renderSheet();
+            };
+            gsp.appendChild(r);
+          });
+        }
       }
     }
 

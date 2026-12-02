@@ -319,33 +319,44 @@
       ],
       npcs: [
         {
-          id: "npc_guildmaster",
-          name: "Guildmaster Varek",
-          role: "Skills, Stats & Subclasses",
+          id: "npc_guild_stats",
+          name: "Master-at-Arms Varek",
+          role: "Attribute Training",
           icon: "⚔️",
           tokenImg: "images/tokens/human_warrior.png",
           color: "#b91c1c",
           accent: "#fca5a5",
-          waypoints: [{ x: 6, y: 4 }, { x: 6, y: 5 }, { x: 8, y: 6 }, { x: 5, y: 3 }],
-          barks: ["Ready to sharpen your edge?", "Choose your subclass wisely!", "Train hard, survive longer!"],
-          action: { type: "guild", focus: "training" }
+          waypoints: [{ x: 3, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 6 }, { x: 4, y: 4 }],
+          barks: ["Sharpen your Might and Agility!", "Discipline wins every duel.", "Ready for attribute drills?"],
+          action: { type: "guild", focus: "stats" }
         },
         {
-          id: "npc_archivist",
+          id: "npc_guild_skills",
+          name: "Ranger-Captain Thorne",
+          role: "Skill Mastery",
+          icon: "🏹",
+          tokenImg: "images/tokens/catfolk_ranger.png",
+          color: "#15803d",
+          accent: "#86efac",
+          waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 8, y: 6 }, { x: 9, y: 6 }],
+          barks: ["Master Stealth, Traps, or Survival!", "Sharp instincts keep you alive.", "Let's hone your fieldcraft!"],
+          action: { type: "guild", focus: "skills" }
+        },
+        {
+          id: "npc_guild_spells",
           name: "Archivist Seraphina",
-          role: "Spellbook & Arcane Study",
+          role: "Arcane Spell Study",
           icon: "📖",
           tokenImg: "images/tokens/elf_theurge.png",
           color: "#4f46e5",
           accent: "#c7d2fe",
-          waypoints: [{ x: 12, y: 4 }, { x: 12, y: 5 }, { x: 11, y: 3 }, { x: 13, y: 6 }],
-          barks: ["Prepare your combat spells!", "New scrolls to study?", "Knowledge is the sharpest blade."],
+          waypoints: [{ x: 13, y: 4 }, { x: 14, y: 5 }, { x: 13, y: 6 }, { x: 12, y: 4 }],
+          barks: ["Study new combat incantations!", "New scrolls to decipher?", "Knowledge is the sharpest blade."],
           action: { type: "guild", focus: "spells" }
         }
       ],
       wanderers: [
-        { name: "Veteran Ranger", icon: "🏹", tokenImg: "images/tokens/catfolk_ranger.png", color: "#15803d", stops: [{ x: 5, y: 6 }, { x: 10, y: 6 }, { x: 5, y: 8 }, { x: 12, y: 8 }], barks: ["Studying the frontier map.", "Good form at the dummy!", "Safe travels, friend."] },
-        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 4, y: 6 }, { x: 7, y: 8 }, { x: 11, y: 7 }, { x: 9, y: 2 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 7 }, { x: 8, y: 8 }, { x: 12, y: 7 }, { x: 7, y: 2 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -1087,12 +1098,7 @@
       ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
       ctx.restore();
 
-      // 3. Architectural Overlays (shown on fallback maps; custom generated maps draw their own props!)
-      if (!usingCustom) {
-        for (const p of (this.def.props || [])) {
-          this.drawProp(ctx, p, cw, ch, ts);
-        }
-      }
+      // 3. No code-generated props — pure map art + living NPC tokens!
 
       // 4. Wandering Townsfolk / Customers (painted circular hero tokens!)
       for (const wr of this.wanderers) {
