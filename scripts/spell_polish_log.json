@@ -1,6 +1,6 @@
 {
-  "totalPasses": 14,
-  "totalSpellsPolished": 70,
+  "totalPasses": 15,
+  "totalSpellsPolished": 75,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -72,7 +72,12 @@
     "Animate Greater Undead": 1,
     "Animated Object Swarm": 1,
     "Animated Scroll": 1,
-    "Anticipate Arcana": 1
+    "Anticipate Arcana": 1,
+    "Anticipate Attack": 1,
+    "Anticipate Weakness": 1,
+    "Arcane Parasite": 1,
+    "Arcane Sight": 1,
+    "As You Were": 1
   },
   "history": [
     {
@@ -228,6 +233,17 @@
         "Anticipate Arcana"
       ],
       "summary": "Polished 5 spells into distinct VTT archetypes: Summon+Necrotic Rot, Greater Summon Point-Blank Life-Drain Nova, Ranged Area-Denial Swarm Hazard, Bonus Action Familiar Ward, and Bonus Action Predictive Blink."
+    },
+    {
+      "pass": 15,
+      "spells": [
+        "Anticipate Attack",
+        "Anticipate Weakness",
+        "Arcane Parasite",
+        "Arcane Sight",
+        "As You Were"
+      ],
+      "summary": "Polished 5 spells into distinct VTT archetypes: Bonus Action Sidestep Blink, Bonus Action Psychic Exploit, Ranged Life-Drain Leech Hex, Bonus Action Point-Blank Astral Nova, and Ranged Knockback+Stun Temporal Snap."
     }
   ]
 }
