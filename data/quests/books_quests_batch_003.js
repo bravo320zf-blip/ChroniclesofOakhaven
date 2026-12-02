@@ -372,7 +372,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. DOOM CROAKER'S BRANCHES (8 PAGES • LV 4)
+  // 5. DOOM CROAKER'S BRANCHES (10 PAGES • LV 4)
   // ==========================================================
   bk_bol_05_doom_croaker: {
     id: "bk_bol_05_doom_croaker",
@@ -382,77 +382,100 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Grutilda the Ratatosk Seer (Oakhaven Outskirts)",
-    summary: "Step through a shimmering Yggdrasil portal with chittering ratatosk squirrel-folk, climb the frozen World Tree boughs, rescue the captive ravenfolk Doom Croaker, and slay the vicious icy Lindwurm.",
-    totalPages: 8,
+    summary: "Step through a shimmering Yggdrasil portal with chittering ratatosk squirrel-folk, climb the frozen World Tree boughs, parley with or best the coerced ravenfolk scouts, rescue the captive Doom Croaker, and slay the vicious icy Lindwurm.",
+    totalPages: 10,
     pages: {
       1: {
         zone: "World Tree Portal",
         title: "Grutilda the Great Seer",
         safeRetreat: true,
-        text: "A hooded band of chittering squirrel-folk—ratatosk led by self-proclaimed seer Grutilda—beckons you through a swirling green bark-portal onto a colossal frost-rimed branch of Yggdrasil, the World Tree!",
+        text: "A hooded band of chittering squirrel-folk—ratatosk led by self-proclaimed seer Grutilda—beckons you through a swirling emerald bark-portal onto a colossal, frost-rimed bough of Yggdrasil suspended above a sea of stars!",
         choices: [
-          { t: "Question Grutilda closely about her 'prophecy' of the ice wyrm.", badge: "Spirit / Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, passMsg: "She confesses the lindwurm drove them from their home—and offers a secret shortcut!", failMsg: "Grutilda insists grandly that fate demands your sword!" }, onPass: { cw: "RATATOSK_SHORTCUT", msg: "Learned the ratatosk bark-tunnel shortcut!" } },
-          { t: "Stride boldly along the mossy cosmic branch.", to: 2 }
+          { t: "Question Grutilda closely about her grand 'prophecy' of the ice wyrm.", badge: "Spirit / Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, passMsg: "Blushing beneath her hood, she confesses the lindwurm drove them from home—and shares a secret bark-tunnel shortcut (+35 XP)!", failMsg: "Grutilda puffs her cheeks and insists grandly that cosmic fate demands your sword!" }, onPass: { cw: "RATATOSK_SHORTCUT", xp: 35, msg: "Learned the ratatosk bark-tunnel shortcut!" } },
+          { t: "Inspect the curling golden sap-bark beside the portal for useful World-Tree supplies.", badge: "Herbalism DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 9, fail: 9, passMsg: "You spot a tucked-away ratatosk supply hollow brimming with warm golden heart-sap!", failMsg: "Frost coats the upper bark, yet you still find the ratatosk's abandoned supply nook." } },
+          { t: "Stride boldly along the mossy cosmic branch toward the distant icy hollow.", to: 2 }
         ]
       },
       2: {
         zone: "Frosted Boughs",
-        title: "Coerced Ravenfolk Scouts",
-        text: "Black-feathered ravenfolk sentries swoop down from icy needles! 'Forgive us,' one squawks—'the ice wyrm holds our Doom Croaker hostage!'",
-        enemy: { name: "Press-Ganged Ravenfolk", desc: "Reluctant ravenfolk warriors forced to serve the lindwurm.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        title: "Wings Among the Needles",
+        text: "Black-feathered ravenfolk sentries swoop down from the frost-laden evergreen needles with iron spears leveled! Yet their scarred captain hesitates, squawking urgently: 'Forgive us, traveler—the ice wyrm holds our Doom Croaker hostage and swore to freeze her alive if any reach the hollow!'",
         choices: [
-          { t: "Promise to free their Doom Croaker and climb into the Worm Tunnels.", to: 3 }
+          { t: "Lower your weapon and swear a solemn oath to free their Doom Croaker together!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 3, fail: 10, passMsg: "Moved by your honor, the ravenfolk lower their spears and pledge to help blind the wyrm from above (+45 XP)!", failMsg: "Too terrified of the lindwurm's wrath, the scouts cry out and lunge forward!" }, onPass: { cw: "RAVENFOLK_ALLIES", xp: 45, msg: "Won the ravenfolk scouts as allies (+45 XP)!" } },
+          { t: "Meet their spears head-on and subdue the coerced scouts swiftly!", to: 10 }
         ]
       },
       3: {
         zone: "The Worm Tunnels",
         title: "Bored Into the Bark",
-        text: "Narrow gnawed passages riddle the massive branch—too tight for a giant wyrm to squeeze through, offering tactical cover against its freezing breath!",
+        text: "Narrow gnawed passages riddle the colossal World-Tree branch—too tight for a giant wyrm to squeeze through, offering vital cover against its freezing breath while icy drafts moan from the central hollow ahead.",
         choices: [
-          { t: "Use the ratatosk side-tunnels to flank the lindwurm's nest!", reqCw: "RATATOSK_SHORTCUT", badge: "RATATOSK_SHORTCUT", to: 4, onChoose: { cw: "WYRM_FLANKED", healHp: 10, msg: "Flanked the nest safely and rested briefly (+10 HP)!" } },
+          { t: "Use Grutilda's ratatosk side-tunnels to flank the lindwurm's nest unseen!", reqCw: "RATATOSK_SHORTCUT", badge: "RATATOSK_SHORTCUT", to: 4, onChoose: { cw: "WYRM_FLANKED", healHp: 10, msg: "Flanked the nest safely and rested briefly (+10 HP)!" } },
+          { t: "Signal your ravenfolk allies to drop burning pine-pitch flares down the chimney-shaft!", reqCw: "RAVENFOLK_ALLIES", badge: "RAVENFOLK_ALLIES", to: 4, onChoose: { cw: "WYRM_BLINDED", xp: 40, msg: "Flaming pitch flares dazzle the ice wyrm from above (+40 XP)!" } },
+          { t: "Follow the warm resin-draft through the bark to claim a high ambush ledge.", badge: "Survival / Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 4, fail: 4, failDmg: 5, passMsg: "You slip onto a frost-free root ledge directly above the lindwurm's flank!", failMsg: "Brittle icicles snap underfoot (-5 HP), drawing a furious hiss from the hollow!" }, onPass: { cw: "WYRM_FLANKED" } },
           { t: "Advance directly into the frost-crusted central hollow.", to: 4 }
         ]
       },
       4: {
         zone: "Lindwurm's Hollow",
         title: "The Dread Ice Wyrm",
-        text: "Coiled around a hoard of quartz crystals and a cage holding the ravenfolk Doom Croaker, a serpentine, frost-scaled Lindwurm rears up with a bone-chilling roar!",
-        enemy: { name: "Yggdrasil Ice Lindwurm", desc: "Wingless frost-breathing drake conquering the World Tree boughs.", hp: 48, ac: 14, atk: 7, dmg: 8, xp: 150, gold: 100, items: ["bq_lindwurm_amulet"], weakCw: ["WYRM_FLANKED"] },
+        text: "Coiled around a gleaming hoard of frost-quartz crystals and an iron-bound cage holding the ravenfolk Doom Croaker, a serpentine, frost-scaled Lindwurm rears up with a bone-chilling roar!",
+        enemy: { name: "Yggdrasil Ice Lindwurm", desc: "Wingless frost-breathing drake conquering the World Tree boughs.", hp: 48, ac: 14, atk: 7, dmg: 8, xp: 150, gold: 100, items: ["bq_lindwurm_amulet"], weakCw: ["WYRM_FLANKED", "WYRM_BLINDED", "SAP_WARD"] },
         choices: [
-          { t: "Unlock the cage and free the ravenfolk Doom Croaker!", to: 5 }
+          { t: "Unlock the frosted cage and free the ravenfolk Doom Croaker!", to: 5 }
         ]
       },
       5: {
         zone: "Lindwurm's Hollow",
         title: "Prophecy of the Doom Croaker",
-        text: "Grateful for her life, the wise ravenfolk seer blesses you with a true glimpse of fortune, while Grutilda's ratatosk cheer wildly as they reclaim their ancestral branch!",
+        text: "Stepping free of the broken cage, the wise ravenfolk seer ruffles her silver-tipped feathers and presses warm frost-quartz into your palm while Grutilda's ratatosk pour out of the bark-tunnels cheering wildly!",
         onEnter: { healHp: 12, gold: 50, msg: "Received the Doom Croaker's blessing (+12 HP) and 50 GP in quartz gems!" },
         choices: [
+          { t: "Meditate briefly with the Doom Croaker beside the World Tree's glowing heartwood.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 6, fail: 6, passMsg: "Cosmic sap-light fills your spirit (+6 MP, +40 XP) as the seer whispers an omen of bright fortune!", failMsg: "The cosmic hum fades gently as the seer smiles and wishes you safe roads." }, onPass: { healMp: 6, xp: 40 } },
           { t: "Accept the ratatosk's pledge as guides along the World Tree's portals.", to: 6 }
         ]
       },
       6: {
-        zone: "Portal Root",
-        title: "Return to the Mortal Woods",
-        text: "Grutilda brews a fragrant acorn elixir and escorts you back through the glowing bark-archway.",
+        zone: "Reclaimed Bough",
+        title: "Feast Above the Stars",
+        text: "Ratatosk scurry across the sunlit needles hanging brass lanterns and roasting frost-acorns, while ravenfolk and squirrel-folk strike a rare truce in your honor. Grutilda pours a steaming mug of fragrant acorn elixir and escorts you back toward the Portal Root.",
         choices: [
-          { t: "Step back onto solid frontier soil.", to: 7 }
+          { t: "Follow Grutilda back to the emerald bark-portal.", to: 7 }
         ]
       },
       7: {
-        zone: "Forest Clearing",
-        title: "Allies Beyond the Worlds",
-        text: "The bark-portal seals behind you, yet you know the squirrel-folk of Yggdrasil will always answer your call.",
+        zone: "Portal Root",
+        title: "Return to the Mortal Woods",
+        text: "Stepping through the swirling green archway, you emerge back onto solid pine-scented soil on the Oakhaven outskirts. The bark-portal seals behind you with a faint wooden chime, leaving a lasting bond with the folk of Yggdrasil.",
         choices: [
-          { t: "Return to Oakhaven.", to: 8 }
+          { t: "Return to Oakhaven with the tale of the World Tree!", to: 8 }
         ]
       },
       8: {
         zone: "Epilogue",
         title: "Friend of the World Tree",
-        text: "Both ratatosk and ravenfolk sing your praise across the cosmic branches of Yggdrasil.",
+        text: "Both ratatosk and ravenfolk sing your praise across the cosmic branches of Yggdrasil, and the Doom Croaker's blessing walks beside you on every frontier trail.",
         ending: { type: "true", title: "Slayer of the Frost Lindwurm", xp: 180, gold: 165, trophy: "Frost-Quartz of Yggdrasil" },
         choices: []
+      },
+      9: {
+        zone: "Sap-Grove Cache",
+        title: "The Ratatosk Supply Nook",
+        text: "Beneath a curled roof of golden bark sits the ratatosk's emergency cache—a shimmering vein of warm World-Tree sap and a tiny puzzle-latched acorn box abandoned when the lindwurm struck.",
+        choices: [
+          { t: "Draw a phial of warm golden heart-sap to ward yourself against frost!", badge: "Herbalism DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 2, fail: 2, passMsg: "The golden sap warms your blood against the wyrm's breath (+10 HP, +5 MP, +35 XP)!", failMsg: "The resin hardens quickly in the chill air, though you still climb back onto the main bough." }, onPass: { cw: "SAP_WARD", healHp: 10, healMp: 5, xp: 35 } },
+          { t: "Solve the clever wooden clasp on the ratatosk's acorn coffer.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 2, fail: 2, passMsg: "Inside gleams 45 GP in traded star-silver coins (+45 GP, +30 XP)!", failMsg: "The spring-latch clicks shut as distant wings rustle in the needles above." }, onPass: { gold: 45, xp: 30 } },
+          { t: "Climb back onto the frosted main bough.", to: 2 }
+        ]
+      },
+      10: {
+        zone: "Frosted Boughs",
+        title: "Coerced Ravenfolk Scouts",
+        text: "Torn between honor and dread of the ice wyrm, the black-feathered ravenfolk sentries swoop down from the frosted needles with iron spears flashing!",
+        enemy: { name: "Press-Ganged Ravenfolk", desc: "Reluctant ravenfolk warriors forced to serve the lindwurm.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        choices: [
+          { t: "Spare the fallen scouts, vow to free their Doom Croaker, and enter the Worm Tunnels!", to: 3 }
+        ]
       }
     }
   },
