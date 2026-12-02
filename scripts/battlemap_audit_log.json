@@ -1,6 +1,6 @@
 {
-  "totalPasses": 2,
-  "totalAudited": 30,
+  "totalPasses": 3,
+  "totalAudited": 45,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -32,7 +32,22 @@
     "bk_pt_09_spire_sun_god_p2": 1,
     "bk_pt_09_spire_sun_god_p4": 1,
     "bk_pt_09_spire_sun_god_p6": 1,
-    "bk_pt_10_stormcallers_tower_p2": 1
+    "bk_pt_10_stormcallers_tower_p2": 1,
+    "bk_pt_10_stormcallers_tower_p4": 1,
+    "bk_pt_10_stormcallers_tower_p9": 1,
+    "bk_pt_11_bloodstone_tower_p2": 1,
+    "bk_pt_11_bloodstone_tower_p3": 1,
+    "bk_pt_11_bloodstone_tower_p5": 1,
+    "bk_pt_12_lunar_knight_p2": 1,
+    "bk_pt_12_lunar_knight_p4": 1,
+    "bk_pt_12_lunar_knight_p6": 1,
+    "bk_b2_ravens_call_1_p2": 1,
+    "bk_b2_ravens_call_1_p4": 1,
+    "bk_b2_ravens_call_1_p6": 1,
+    "bk_b2_ravens_call_2_p1": 1,
+    "bk_b2_ravens_call_2_p3": 1,
+    "bk_b2_ravens_call_2_p5": 1,
+    "bk_b2_dib_1_p3": 1
   },
   "history": [
     {
@@ -54,6 +69,17 @@
         "pt_solanna_bael.jpg (bk_pt_07_solanna_bael p2, p4, p6): aligned 4 curved crescent rotunda barriers as Half Cover (C) & centered enemySpawn [8,4]",
         "pt_windward_tower.jpg (bk_pt_08_guildmasters_retreat p2, p4, p7): aligned spawns to lounge/vault [2,5] & glider slate roof [9,5] with table/vault/glider cover",
         "pt_grimspire_ruins.jpg (bk_pt_05_grimspire p2, p5, p7): aligned spawns [3,3] & [8,3] onto ruined tower chambers with crumbled rubble cover"
+      ]
+    },
+    {
+      "pass": 3,
+      "count": 15,
+      "changes": [
+        "pt_bloodstone_tower.jpg (p2, p3, p5): moved heroSpawn off blank left parchment [2,4] onto blood-stained stone hall [5,5] & enemySpawn [9,4] with crate cover",
+        "pt_lunar_knight.jpg (p2, p4, p6): moved enemySpawn off blank right parchment [8,3] onto cloud-rimmed dueling pavilion [5,4] with fence cover",
+        "bk_b2_ravens_call_1_p2 & p4 -> biome_harbor.jpg (coastal fog & shingle); p6 -> biome_city.jpg (village barn)",
+        "bk_b2_ravens_call_2_p1 -> biome_city.jpg (village lane); p3 -> biome_harbor.jpg (harbor edge); p5 -> ms_lounge.jpg (Frost Maiden Inn oak hearth-table)",
+        "bk_b2_dib_1_p3 -> biome_plains.jpg (overturned-wagon country road)"
       ]
     }
   ]
