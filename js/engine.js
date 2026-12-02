@@ -173,11 +173,11 @@
       "...................#O#..", // y=2  (Outskirts trailhead)
       "..................###...", // y=3
       ".................###....", // y=4
-      "............SS..###.....", // y=5  (Stash Vault doors)
+      "............S...###.....", // y=5  (Stash Vault door)
       "........T...######......", // y=6  (Rusty Flagon porch steps + Vault cobbles)
       ".......#########........", // y=7  (Wide north ring road)
-      ".#########....##M.......", // y=8  (West road + East road + Market stalls)
-      "......####....##M.......", // y=9  (Oak Tree at x=10..13 is walled)
+      ".#########....##M.......", // y=8  (West road + East road + Market entrance)
+      "......####....##........", // y=9  (Oak Tree at x=10..13 is walled)
       ".......####Q#####.......", // y=10 (Town Square Notice Board under tree)
       ".......##########.......", // y=11 (Wide south ring road bypassing Q & F)
       ".......###.F..###.......", // y=12 (Road to Bridge/Guild + Forge & Craft + Temple road)
