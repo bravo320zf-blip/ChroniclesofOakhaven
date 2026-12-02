@@ -1,6 +1,6 @@
 {
-  "totalPasses": 9,
-  "totalSpellsPolished": 45,
+  "totalPasses": 10,
+  "totalSpellsPolished": 50,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -47,7 +47,12 @@
     "Abhorrent Apparition": 1,
     "Absorbing Field": 1,
     "Accelerate": 1,
-    "Acid Gate": 1
+    "Acid Gate": 1,
+    "Acid Rain": 1,
+    "Acumen": 1,
+    "Adjust Position": 1,
+    "Agonizing Mark": 1,
+    "Alchemical Form": 1
   },
   "history": [
     {
@@ -148,6 +153,17 @@
         "Acid Gate"
       ],
       "summary": "Polished 5 Deep Magic Vol. 1 spells with high VTT diversity: Bonus knockback cantrip (Abhorrence), PBAoE fear nova (Abhorrent Apparition), Bonus ward+heal (Absorbing Field), Bonus 25ft blink+evade (Accelerate), and ranged persistent acid rift hazard (Acid Gate)."
+    },
+    {
+      "pass": 10,
+      "spells": [
+        "Acid Rain",
+        "Acumen",
+        "Adjust Position",
+        "Agonizing Mark",
+        "Alchemical Form"
+      ],
+      "summary": "Polished 5 spells with distinct VTT archetypes: wide 15ft Acid Rain hazard, Bonus Action Acumen focus, Bonus 15ft Adjust Position blink, Agonizing Mark pull+DoT brand, and Alchemical Form PBAoE poison nova + self-heal."
     }
   ]
 }
