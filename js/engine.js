@@ -8731,49 +8731,103 @@
       fleeBtn.classList.toggle("opacity-40", !activeCombat.flee);
 
       const torchBtn = document.getElementById("btn-c-torch");
+      let torchCount = 0;
       if (torchBtn) {
-        const torchCount = state.backpack.reduce((sum, e) => sum + (getEntryId(e) === "torch" ? getEntryQty(e) : 0), 0);
+        torchCount = state.backpack.reduce((sum, e) => sum + (getEntryId(e) === "torch" ? getEntryQty(e) : 0), 0);
         torchBtn.disabled = torchCount <= 0;
         torchBtn.classList.toggle("opacity-40", torchCount <= 0);
         torchBtn.textContent = torchCount > 0 ? `🔥 Torch (${torchCount})` : "🔥 Torch";
       }
 
+      const vttS = window.OAKHAVEN?.VTT?.active ? window.OAKHAVEN.VTT.state : null;
+      const bonusRow = document.getElementById("combat-tab-bonus");
+      if (bonusRow) bonusRow.innerHTML = "";
+      let bonusCount = 0;
+
+      // Helper to mirror any Bonus Action button into the ⚡ Bonus quick-filter tab
+      const addToBonusTray = (label, title, ok, onClick, extraCls = "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200") => {
+        if (!bonusRow) return;
+        bonusCount++;
+        const bb = document.createElement("button");
+        bb.type = "button";
+        bb.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? extraCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+        bb.disabled = !ok;
+        bb.title = title;
+        bb.textContent = label;
+        bb.onclick = onClick;
+        bonusRow.appendChild(bb);
+      };
+
+      // Potion is always a Bonus Action — mirror into ⚡ Bonus tab if hero carries healing potions
+      const potCount = state.backpack.reduce((sum, e) => {
+        const it = ITEMS_DB[getEntryId(e)];
+        return sum + (it && it.type === "consumable" && (it.heal || it.id?.includes("potion")) ? getEntryQty(e) : 0);
+      }, 0);
+      if (potCount > 0) {
+        const potBtn = document.getElementById("btn-c-potion");
+        const potOk = !(vttS && vttS.hero.bonusUsed);
+        addToBonusTray(
+          `🧪 Potion (${potCount})`,
+          "[Bonus Action] Drink a healing potion",
+          potOk,
+          () => potBtn?.click(),
+          "bg-emerald-800 hover:bg-emerald-700 border-emerald-500/60 text-emerald-100"
+        );
+      }
+
+      // 1. CLASS & SUBCLASS ABILITIES TAB (#combat-abilities)
       const abRow = document.getElementById("combat-abilities");
+      let classAbCount = 0;
       if (abRow) {
         abRow.innerHTML = "";
         const classAb = getHeroClassAbility(state);
         if (classAb) {
+          classAbCount++;
           const used = !!state.activeAdv?.classAbilityUsed;
           const b = document.createElement("button");
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.type = "button";
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = used;
           b.title = classAb.desc;
           b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Quest"})`;
           b.onclick = () => combatClassAbility(classAb);
           abRow.appendChild(b);
         }
-        const vttS = window.OAKHAVEN?.VTT?.active ? window.OAKHAVEN.VTT.state : null;
         const activeAbs = getUnlockedSubclassAbilities(state).filter(ab => ab.type === "active");
         activeAbs.forEach(ab => {
+          classAbCount++;
           const cost = ab.mp || 0;
           const used = ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name);
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
           const ok = !used && !slotSpent && state.mp >= cost;
           const b = document.createElement("button");
+          b.type = "button";
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-purple-950 hover:bg-purple-900 border-purple-500/60 text-purple-200";
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = !ok;
           b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
           const tag = used ? "Used" : (cost > 0 ? `${cost} MP` : "1/Combat");
-          b.textContent = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
+          const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
+          b.textContent = label;
           b.onclick = () => combatSubclassAbility(ab);
           abRow.appendChild(b);
+          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab));
         });
-        // Equipped Item Active Abilities (with quest charges / MP cost / Action vs Bonus Action)
+        if (classAbCount === 0) {
+          abRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No active class skills unlocked yet.</span>`;
+        }
+      }
+
+      // 2. GEAR & RELIC ACTIVE ABILITIES (inside 🏺 Gear & Items tab alongside Potion / Bomb / Torch)
+      const gearRow = document.getElementById("combat-gear-abilities");
+      let gearAbCount = 0;
+      if (gearRow) {
+        gearRow.innerHTML = "";
         getEquippedItemAbilities(state).forEach(({ itemId, itemName, ab }) => {
+          gearAbCount++;
           const cost = ab.mp || 0;
           const maxCh = ab.charges || 0;
           const usedCh = (state.activeAdv?.itemCharges?.[itemId]) || 0;
@@ -8783,49 +8837,75 @@
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
           const ok = hasCharge && !slotSpent && state.mp >= cost;
           const b = document.createElement("button");
+          b.type = "button";
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-teal-950 hover:bg-teal-900 border-teal-400/70 text-teal-200";
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = !ok;
           b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
           const parts = [];
           if (isBonus) parts.push("⚡");
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
           if (cost > 0) parts.push(`${cost} MP`);
-          b.textContent = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
+          const label = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
+          b.textContent = label;
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
-          abRow.appendChild(b);
+          gearRow.appendChild(b);
+          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false));
         });
       }
 
+      // 3. PREPARED COMBAT SPELLS TAB (#combat-spells — sorted Bonus-first, then A-Z for fast lookup!)
       const spRow = document.getElementById("combat-spells");
       spRow.innerHTML = "";
       ensureHeroProgressionState(state);
-      let shownCombatSpells = 0;
-      const vttSp = window.OAKHAVEN?.VTT?.active ? window.OAKHAVEN.VTT.state : null;
-      state.preparedSpells.forEach(n => {
-        const sp = SPELLS_LIST.find(s => s.name === n);
-        if (!sp || !sp.combat) return;
-        shownCombatSpells++;
+      const combatSpells = state.preparedSpells
+        .map(n => SPELLS_LIST.find(s => s.name === n))
+        .filter(sp => sp && sp.combat)
+        .sort((a, b) => {
+          const ab = isBonusSpell(a) ? 0 : 1;
+          const bb = isBonusSpell(b) ? 0 : 1;
+          if (ab !== bb) return ab - bb;
+          return a.name.localeCompare(b.name);
+        });
+      combatSpells.forEach(sp => {
         const mpCost = getEffectiveSpellMp(sp, state);
         const isBonus = isBonusSpell(sp);
-        const slotSpent = vttSp ? (isBonus ? vttSp.hero.bonusUsed : vttSp.hero.actionUsed) : false;
+        const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const ok = !slotSpent && state.mp >= mpCost;
         const b = document.createElement("button");
+        b.type = "button";
         const colorCls = isBonus
           ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
           : "bg-sky-950 hover:bg-sky-900 border-sky-500/50 text-sky-200";
-        b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+        b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
         b.disabled = !ok;
         b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${sp.desc || ""}`;
-        b.textContent = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
+        const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
+        b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
         spRow.appendChild(b);
+        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name));
       });
-      if (shownCombatSpells === 0 && (!abRow || abRow.children.length === 0)) {
+      if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
       }
+      if (bonusRow && bonusCount === 0) {
+        bonusRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No Bonus Action spells, potions, or skills available.</span>`;
+      }
+
+      // Update category count badges & sync active tab visibility
+      const setCnt = (id, n) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = n > 0 ? `(${n})` : "";
+      };
+      setCnt("combat-count-spells", combatSpells.length);
+      setCnt("combat-count-class", classAbCount);
+      setCnt("combat-count-items", gearAbCount + (potCount > 0 ? 1 : 0) + (torchCount > 0 ? 1 : 0));
+      setCnt("combat-count-bonus", bonusCount);
+      applyCombatCategoryTab();
+
       document.getElementById("combat-log").innerHTML = activeCombat.log.map(l => `<div>${l}</div>`).join("");
       const latestLogEl = document.getElementById("combat-log-latest");
       if (latestLogEl) {
@@ -8833,6 +8913,34 @@
         latestLogEl.textContent = latest.replace(/<[^>]+>/g, "");
         latestLogEl.title = latestLogEl.textContent;
       }
+    }
+
+    let activeCombatTab = "combat";
+    function applyCombatCategoryTab(tab = null) {
+      if (tab) activeCombatTab = tab;
+      const map = {
+        combat: "combat-tab-combat",
+        spells: "combat-spells",
+        class: "combat-abilities",
+        items: "combat-tab-items",
+        bonus: "combat-tab-bonus"
+      };
+      Object.entries(map).forEach(([key, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle("hidden", activeCombatTab !== key);
+      });
+      document.querySelectorAll(".combat-cat-tab").forEach(btn => {
+        const isActive = btn.dataset.combatTab === activeCombatTab;
+        btn.className = `combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap ${
+          isActive
+            ? "bg-amber-900/90 border-amber-400/80 text-amber-100 shadow-sm"
+            : "bg-stone-900/75 hover:bg-stone-800/90 border-stone-700/70 text-stone-300 hover:text-amber-200"
+        }`;
+        if (!btn._combatTabBound) {
+          btn._combatTabBound = true;
+          btn.addEventListener("click", () => applyCombatCategoryTab(btn.dataset.combatTab));
+        }
+      });
     }
 
     /* ------------------------------------------------------------

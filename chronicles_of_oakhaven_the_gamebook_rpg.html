@@ -464,27 +464,47 @@
                     </button>
                   </div>
 
-                  <!-- Row 2: Single-Line Swipeable Spells, Class Skills & Relic Abilities -->
-                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                    <div id="combat-abilities" class="flex items-center gap-1.5 shrink-0 empty:hidden"></div>
-                    <div id="combat-spells" class="flex items-center gap-1.5 shrink-0 empty:hidden"></div>
+                  <!-- Row 2: Minimalist Category Tabs + Pinned End Turn -->
+                  <div class="flex items-center gap-1.5">
+                    <div id="combat-category-tabs" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                      <button type="button" data-combat-tab="combat" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">⚔️ Combat</button>
+                      <button type="button" data-combat-tab="spells" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">✨ Spells <span id="combat-count-spells" class="opacity-80"></span></button>
+                      <button type="button" data-combat-tab="class" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">🌟 Class <span id="combat-count-class" class="opacity-80"></span></button>
+                      <button type="button" data-combat-tab="items" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">🏺 Gear &amp; Items <span id="combat-count-items" class="opacity-80"></span></button>
+                      <button type="button" data-combat-tab="bonus" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">⚡ Bonus <span id="combat-count-bonus" class="opacity-80"></span></button>
+                    </div>
+                    <button id="btn-vtt-end-turn" type="button" class="shrink-0 px-3 sm:px-4 py-1 rounded-lg btn-gold text-[11px] sm:text-xs font-display font-bold shadow-lg whitespace-nowrap">⏭ End Turn</button>
                   </div>
 
-                  <!-- Row 3: Core Combat & Tactical Actions + Pinned End Turn -->
-                  <div class="flex items-center gap-1.5">
-                    <div class="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+                  <!-- Row 3: Active Category Action Tray (Shows ONLY the selected category) -->
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-h-[34px]">
+                    <!-- Tab 1: Core Combat & Tactical Moves -->
+                    <div id="combat-tab-combat" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button id="btn-c-strike" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-crimson text-[11px] sm:text-xs font-display whitespace-nowrap">⚔ Strike</button>
                       <button id="btn-c-ranged" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Ranged Attack (up to 45ft / 60ft with Bow/Crossbow)">🏹 Ranged</button>
                       <button id="btn-c-luck" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-gold text-[11px] sm:text-xs font-display whitespace-nowrap">🍀 Luck</button>
-                      <button id="btn-c-potion" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/50 text-emerald-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Bonus Action: Drink a healing potion">🧪 Potion</button>
-                      <button id="btn-c-bomb" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-orange-900 hover:bg-orange-800 border border-orange-500/50 text-orange-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap">💣 Bomb</button>
-                      <button id="btn-c-torch" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Hurl a Pitch Torch (25ft): 6 Fire dmg (2x Undead), Burn 3/t (3t), Dazzle -2 ATK (2t)">🔥 Torch</button>
                       <button id="btn-vtt-dash" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-500/50 text-sky-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Dash (Action): Double your movement speed this turn">💨 Dash</button>
                       <button id="btn-vtt-dodge" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Dodge (Action): Enemy attacks suffer Disadvantage (-3 ATK) until your next turn">🛡️ Dodge</button>
                       <button id="btn-vtt-disengage" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Disengage (Action): Move away without provoking Opportunity Attacks">🦶 Disengage</button>
                       <button id="btn-c-flee" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap">🏃 Flee</button>
                     </div>
-                    <button id="btn-vtt-end-turn" type="button" class="shrink-0 px-3 sm:px-4 py-1.5 rounded-lg btn-gold text-[11px] sm:text-xs font-display font-bold shadow-lg whitespace-nowrap">⏭ End Turn</button>
+
+                    <!-- Tab 2: Prepared Combat Spells (Sorted Bonus-first, then A-Z) -->
+                    <div id="combat-spells" class="hidden flex items-center gap-1.5 shrink-0"></div>
+
+                    <!-- Tab 3: Class & Subclass Abilities -->
+                    <div id="combat-abilities" class="hidden flex items-center gap-1.5 shrink-0"></div>
+
+                    <!-- Tab 4: Consumables & Equipped Gear / Relic Abilities -->
+                    <div id="combat-tab-items" class="hidden flex items-center gap-1.5 shrink-0">
+                      <button id="btn-c-potion" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/50 text-emerald-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Bonus Action: Drink a healing potion">🧪 Potion</button>
+                      <button id="btn-c-bomb" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-orange-900 hover:bg-orange-800 border border-orange-500/50 text-orange-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap">💣 Bomb</button>
+                      <button id="btn-c-torch" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Hurl a Pitch Torch (25ft): 6 Fire dmg (2x Undead), Burn 3/t (3t), Dazzle -2 ATK (2t)">🔥 Torch</button>
+                      <div id="combat-gear-abilities" class="flex items-center gap-1.5 shrink-0 empty:hidden"></div>
+                    </div>
+
+                    <!-- Tab 5: Quick Bonus Actions (All Bonus spells, abilities & potions in one place) -->
+                    <div id="combat-tab-bonus" class="hidden flex items-center gap-1.5 shrink-0"></div>
                   </div>
                 </div>
               </div>
@@ -989,8 +1009,8 @@
   <script src="data/maps/battle_map_manifest.js?v=7"></script>
   <script src="data/maps/monster_art_manifest.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=1"></script>
-  <script src="js/vtt_combat.js?v=8"></script>
+  <script src="js/vtt_combat.js?v=9"></script>
   <script src="js/town_interiors.js?v=7"></script>
-  <script src="js/engine.js?v=69"></script>
+  <script src="js/engine.js?v=70"></script>
 </body>
 </html>

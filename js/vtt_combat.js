@@ -1287,8 +1287,10 @@
     updateHud(activeCombat) {
       const s = this.state;
       if (!s) return;
-      const dist = distFt(s.hero.x, s.hero.y, s.enemy.x, s.enemy.y);
-      const los = checkLineAndCover(s.grid, s.hero.x, s.hero.y, s.enemy.x, s.enemy.y);
+      const activeUnit = this.getActiveUnit() || s.hero;
+      const isSummonSelected = s.activeAllyIdx >= 0 && activeUnit !== s.hero;
+      const dist = distFt(activeUnit.x, activeUnit.y, s.enemy.x, s.enemy.y);
+      const los = checkLineAndCover(s.grid, activeUnit.x, activeUnit.y, s.enemy.x, s.enemy.y);
       const elRound = document.getElementById("vtt-round-label");
       const elMove = document.getElementById("vtt-move-label");
       const elAct = document.getElementById("vtt-action-badge");
@@ -1297,7 +1299,10 @@
       const elMap = document.getElementById("vtt-map-label");
 
       if (elRound) elRound.textContent = `Round ${s.round} • ${s.turn === "hero" ? "Your Turn" : "Enemy Turn"}`;
-      if (elMove) elMove.textContent = `Move: ${s.hero.moveLeft} / ${s.hero.speed} ft`;
+      if (elMove) {
+        const prefix = isSummonSelected ? `${activeUnit.icon || "🐾"} Move` : "Move";
+        elMove.textContent = `${prefix}: ${activeUnit.moveLeft} / ${activeUnit.speed} ft`;
+      }
       if (elAct) {
         elAct.textContent = s.hero.actionUsed ? "Action: Used" : "Action: Ready";
         elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${s.hero.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
@@ -1484,15 +1489,22 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. Reachable movement overlay (blue highlight on Hero's turn)
-      if (s.turn === "hero" && s.hero.moveLeft > 0 && s.reachable) {
+      // 2. Reachable movement overlay (blue for Hero, emerald-teal for selected Summoned Companion!)
+      const activeUnit = this.getActiveUnit() || s.hero;
+      const isSummonSelected = s.activeAllyIdx >= 0 && activeUnit !== s.hero;
+      if (s.turn === "hero" && activeUnit && activeUnit.moveLeft > 0 && s.reachable) {
         for (let y = 0; y < ROWS; y++) {
           for (let x = 0; x < COLS; x++) {
             const c = s.reachable.dist[y][x];
-            if (isFinite(c) && c > 0 && c <= s.hero.moveLeft) {
-              ctx.fillStyle = s.grid[y][x] === "difficult" ? "rgba(56, 189, 248, 0.16)" : "rgba(59, 130, 246, 0.20)";
+            if (isFinite(c) && c > 0 && c <= activeUnit.moveLeft) {
+              if (isSummonSelected) {
+                ctx.fillStyle = s.grid[y][x] === "difficult" ? "rgba(16, 185, 129, 0.16)" : "rgba(16, 185, 129, 0.22)";
+                ctx.strokeStyle = "rgba(52, 211, 153, 0.52)";
+              } else {
+                ctx.fillStyle = s.grid[y][x] === "difficult" ? "rgba(56, 189, 248, 0.16)" : "rgba(59, 130, 246, 0.20)";
+                ctx.strokeStyle = "rgba(96, 165, 250, 0.38)";
+              }
               ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
-              ctx.strokeStyle = "rgba(96, 165, 250, 0.38)";
               ctx.lineWidth = 1.5;
               ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
             }
@@ -1621,17 +1633,17 @@
       if (this.hoverTile && !s.targetMode) {
         const { x, y } = this.hoverTile;
         const c = s.reachable?.dist?.[y]?.[x];
-        const canMove = s.turn === "hero" && !s.moving && isFinite(c) && c > 0 && c <= s.hero.moveLeft;
-        const previewPath = canMove ? reconstructStepPath(s.reachable, s.hero.x, s.hero.y, x, y) : null;
+        const canMove = s.turn === "hero" && !s.moving && activeUnit && isFinite(c) && c > 0 && c <= activeUnit.moveLeft;
+        const previewPath = canMove ? reconstructStepPath(s.reachable, activeUnit.x, activeUnit.y, x, y) : null;
         const oaSteps = previewPath ? this.findPathOpportunityAttacks(previewPath) : new Set();
         const provokesOA = oaSteps.size > 0;
 
         if (previewPath && previewPath.length) {
           ctx.save();
           ctx.beginPath();
-          ctx.moveTo((s.hero.x + 0.5) * TILE, (s.hero.y + 0.5) * TILE);
+          ctx.moveTo((activeUnit.x + 0.5) * TILE, (activeUnit.y + 0.5) * TILE);
           for (const st of previewPath) ctx.lineTo((st.x + 0.5) * TILE, (st.y + 0.5) * TILE);
-          ctx.strokeStyle = provokesOA ? "rgba(239, 68, 68, 0.85)" : "rgba(96, 165, 250, 0.85)";
+          ctx.strokeStyle = provokesOA ? "rgba(239, 68, 68, 0.85)" : (isSummonSelected ? "rgba(52, 211, 153, 0.88)" : "rgba(96, 165, 250, 0.85)");
           ctx.lineWidth = 3;
           ctx.setLineDash([7, 5]);
           ctx.stroke();
@@ -1639,7 +1651,7 @@
           previewPath.forEach((st, i) => {
             ctx.beginPath();
             ctx.arc((st.x + 0.5) * TILE, (st.y + 0.5) * TILE, oaSteps.has(i) ? 7 : 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = oaSteps.has(i) ? "#ef4444" : "#93c5fd";
+            ctx.fillStyle = oaSteps.has(i) ? "#ef4444" : (isSummonSelected ? "#6ee7b7" : "#93c5fd");
             ctx.fill();
           });
           ctx.restore();
