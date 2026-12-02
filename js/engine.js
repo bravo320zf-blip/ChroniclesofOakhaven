@@ -1348,12 +1348,289 @@
       numEl.select();
     }
 
-    function addToPack(itemId, qty = 1) {
+    function showItemGainedPopup(itemId, qty = 1) {
+      const it = ITEMS_DB[itemId];
+      const box = document.getElementById("item-gain-popup-container");
+      if (!it || !box) return;
+
+      // Keep at most 3 simultaneous popups so screen stays clean
+      while (box.children.length >= 3) {
+        box.firstElementChild.remove();
+      }
+
+      const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
+      const qtyTxt = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-400/60 text-[10px] font-bold text-amber-200">×${qty}</span>` : "";
+      const card = document.createElement("div");
+      card.className = "item-gain-card fantasy-hud-pill rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shadow-2xl border border-amber-400/70";
+      card.innerHTML = `
+        ${renderItemThumbHtml(it, "w-12 h-12 sm:w-14 sm:h-14", "text-2xl")}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Item Acquired</span>
+            ${rarityBadge}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-xs sm:text-sm font-bold text-amber-100 truncate">${it.name}</span>
+            ${qtyTxt}
+          </div>
+          <p class="text-[11px] text-stone-300/95 leading-snug line-clamp-2 mt-0.5">${it.desc || ""}</p>
+        </div>`;
+      box.appendChild(card);
+
+      requestAnimationFrame(() => {
+        card.classList.add("show");
+      });
+
+      setTimeout(() => {
+        card.classList.remove("show");
+        card.classList.add("fade-out");
+        setTimeout(() => card.remove(), 380);
+      }, 3000);
+    }
+
+    function canFitItemInBackpack(itemId, qty = 1) {
+      if (!state || !ITEMS_DB[itemId]) return false;
+      if (state.backpack.length < 12) return true;
+      if (isStackableMaterial(itemId)) {
+        for (const entry of state.backpack) {
+          if (getEntryId(entry) === itemId && getEntryQty(entry) < MAX_MAT_STACK) return true;
+        }
+      }
+      return false;
+    }
+
+    let pendingInventoryFullQueue = [];
+
+    function queueInventoryFullItem(itemId, qty = 1) {
+      if (!state || !ITEMS_DB[itemId]) return;
+      pendingInventoryFullQueue.push({ itemId, qty });
+      const modal = document.getElementById("inventory-full-modal");
+      if (modal && modal.classList.contains("hidden")) {
+        openInventoryFullModal();
+      } else {
+        renderInventoryFullModal();
+      }
+    }
+
+    function openInventoryFullModal() {
+      const modal = document.getElementById("inventory-full-modal");
+      if (!modal || !pendingInventoryFullQueue.length) return;
+      renderInventoryFullModal();
+      modal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        modal.classList.remove("opacity-0");
+        modal.classList.add("opacity-100");
+      });
+    }
+
+    function closeOrAdvanceInventoryFullModal() {
+      const modal = document.getElementById("inventory-full-modal");
+      if (pendingInventoryFullQueue.length > 0) {
+        renderInventoryFullModal();
+        return;
+      }
+      if (!modal) return;
+      modal.classList.remove("opacity-100");
+      modal.classList.add("opacity-0");
+      setTimeout(() => {
+        if (pendingInventoryFullQueue.length === 0) {
+          modal.classList.add("hidden");
+        }
+      }, 280);
+    }
+
+    function renderInventoryFullModal() {
+      const cur = pendingInventoryFullQueue[0];
+      if (!cur || !state) return;
+      const newIt = ITEMS_DB[cur.itemId];
+      if (!newIt) {
+        pendingInventoryFullQueue.shift();
+        closeOrAdvanceInventoryFullModal();
+        return;
+      }
+
+      const hasRoom = canFitItemInBackpack(cur.itemId, cur.qty);
+      const slotBadge = document.getElementById("inv-full-slot-badge");
+      if (slotBadge) {
+        slotBadge.textContent = `${state.backpack.length} / 12 Slots`;
+        slotBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 border ${
+          hasRoom
+            ? "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"
+            : "bg-red-950/90 border-red-500/60 text-rose-200"
+        }`;
+      }
+
+      const qLabel = document.getElementById("inv-full-queue-label");
+      if (qLabel) {
+        qLabel.textContent = pendingInventoryFullQueue.length > 1
+          ? `+${pendingInventoryFullQueue.length - 1} more waiting`
+          : "";
+      }
+
+      const previewEl = document.getElementById("inv-full-new-item");
+      if (previewEl) {
+        const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(newIt.rarity) : "";
+        const qtyTxt = cur.qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-400/60 text-[10px] font-bold text-amber-200">×${cur.qty}</span>` : "";
+        previewEl.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${renderItemThumbHtml(newIt, "w-14 h-14", "text-2xl")}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-display text-sm font-bold text-amber-200">${newIt.name}</span>
+                ${qtyTxt}
+                ${rarityBadge}
+              </div>
+              <p class="text-[11px] text-stone-300 leading-snug mt-0.5">${newIt.desc || ""}</p>
+              <div class="text-[10px] text-amber-400/80 mt-1">Value: ${newIt.value * cur.qty} GP</div>
+            </div>
+          </div>`;
+      }
+
+      const listEl = document.getElementById("inv-full-backpack-list");
+      if (listEl) {
+        listEl.innerHTML = "";
+        if (!state.backpack.length) {
+          listEl.innerHTML = `<div class="text-xs text-emerald-300 italic p-3 text-center">Backpack is empty — you can pick up the item!</div>`;
+        } else {
+          state.backpack.forEach((entry, idx) => {
+            const id = getEntryId(entry);
+            const qty = getEntryQty(entry);
+            const it = ITEMS_DB[id];
+            if (!it) return;
+            const usable = it.type === "consumable";
+            const isSchematic = it.type === "schematic";
+            const isSpellScroll = it.type === "spell_scroll";
+            const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
+            const qtyBadge = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">×${qty}</span>` : "";
+
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between gap-2 p-2 rounded-xl bg-stone-950/90 border border-stone-800 text-xs";
+            row.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${renderItemThumbHtml(it, "w-9 h-9", "text-base")}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-stone-100 font-semibold truncate">${it.name}</span>
+                    ${qtyBadge}
+                    ${rarityBadge}
+                  </div>
+                  <div class="text-[10px] text-stone-400 truncate">${it.desc || ""}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${usable ? `<button type="button" data-inv-act="use" class="px-2 py-1 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/50 text-[10px] font-bold text-emerald-100">Use</button>` : ""}
+                ${isSchematic ? `<button type="button" data-inv-act="learn" class="px-2 py-1 rounded-lg bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-[10px] font-bold text-purple-100">Learn</button>` : ""}
+                ${isSpellScroll ? `<button type="button" data-inv-act="learn_spell" class="px-2 py-1 rounded-lg bg-sky-900/80 hover:bg-sky-800 border border-sky-500/50 text-[10px] font-bold text-sky-100">Learn</button>` : ""}
+                <button type="button" data-inv-act="remove" class="px-2 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-[10px] font-bold text-rose-200">Remove</button>
+              </div>`;
+
+            row.querySelectorAll("[data-inv-act]").forEach(btn => {
+              btn.onclick = () => {
+                const act = btn.dataset.invAct;
+                if (act === "use") {
+                  if (id === "torch") {
+                    if (state.mode !== "adventure" || !state.activeAdv) {
+                      toast("Pitch Torches can only be lit during an adventure!", "info");
+                      return;
+                    }
+                    if (state.activeAdv.torchLit) {
+                      toast("Your Pitch Torch is already lit!", "info");
+                      return;
+                    }
+                    consumeOneFromSlot("backpack", idx);
+                    const curD = getDerived(state);
+                    state.activeAdv.torchLit = true;
+                    state.hp = Math.min(curD.maxHp, state.hp + 4);
+                    sfx("heal");
+                    toast("🔥 Lit Pitch Torch (+2 Skill Checks, +4 HP)!", "gold");
+                  } else {
+                    consumeOneFromSlot("backpack", idx);
+                    const curD = getDerived(state);
+                    if (it.healHp) state.hp = Math.min(curD.maxHp, state.hp + it.healHp);
+                    if (it.healMp) state.mp = Math.min(curD.maxMp, state.mp + it.healMp);
+                    sfx("potion");
+                    toast(`Used ${it.name}!`, "good");
+                  }
+                } else if (act === "learn") {
+                  if (!Array.isArray(state.unlockedRecipes)) state.unlockedRecipes = [];
+                  if (state.unlockedRecipes.includes(it.unlocksRecipe)) {
+                    toast("You already know this recipe! Use Remove to drop it.", "info");
+                    return;
+                  }
+                  state.unlockedRecipes.push(it.unlocksRecipe);
+                  state.backpack.splice(idx, 1);
+                  sfx("levelup");
+                  toast(`📜 Learned recipe: ${it.name}!`, "gold");
+                } else if (act === "learn_spell") {
+                  ensureHeroProgressionState(state);
+                  const spName = it.unlocksSpell;
+                  if (state.spells.includes(spName)) {
+                    toast(`You already know ${spName}! Use Remove to drop it.`, "info");
+                    return;
+                  }
+                  state.spells.push(spName);
+                  state.backpack.splice(idx, 1);
+                  sfx("levelup");
+                  toast(`✨ Learned spell: ${spName}!`, "gold");
+                } else if (act === "remove") {
+                  state.backpack.splice(idx, 1);
+                  toast(`Removed ${it.name} from backpack.`, "info");
+                }
+                renderSheet();
+                if (activeCombat) renderCombatPanel();
+                saveHero();
+                renderInventoryFullModal();
+              };
+            });
+            listEl.appendChild(row);
+          });
+        }
+      }
+
+      const pickupBtn = document.getElementById("btn-inv-full-pickup");
+      if (pickupBtn) {
+        pickupBtn.disabled = !hasRoom;
+        pickupBtn.classList.toggle("opacity-40", !hasRoom);
+        pickupBtn.classList.toggle("cursor-not-allowed", !hasRoom);
+        pickupBtn.onclick = () => {
+          if (!canFitItemInBackpack(cur.itemId, cur.qty)) return;
+          const added = addItemToContainer("backpack", cur.itemId, cur.qty, 12);
+          if (added > 0) {
+            pendingInventoryFullQueue.shift();
+            sfx("coin");
+            showItemGainedPopup(cur.itemId, added);
+            addLog(`Picked up ${newIt.name}${added > 1 ? ` ×${added}` : ""}.`, "gold");
+            renderSheet();
+            if (activeCombat) renderCombatPanel();
+            saveHero();
+            closeOrAdvanceInventoryFullModal();
+          }
+        };
+      }
+
+      const leaveBtn = document.getElementById("btn-inv-full-leave");
+      if (leaveBtn) {
+        leaveBtn.onclick = () => {
+          pendingInventoryFullQueue.shift();
+          toast(`Left ${newIt.name} behind.`, "info");
+          closeOrAdvanceInventoryFullModal();
+        };
+      }
+    }
+
+    function addToPack(itemId, qty = 1, opts = {}) {
       if (!state || !ITEMS_DB[itemId]) return false;
       const added = addItemToContainer("backpack", itemId, qty, 12);
       if (added <= 0) {
-        toast(`Backpack full (12/12)! Could not carry ${ITEMS_DB[itemId].name}.`, "bad");
+        if (opts.silent) {
+          toast(`Backpack full (12/12)! Could not carry ${ITEMS_DB[itemId].name}.`, "bad");
+        } else {
+          queueInventoryFullItem(itemId, qty);
+        }
         return false;
+      }
+      if (!opts.silent) {
+        showItemGainedPopup(itemId, added);
       }
       return true;
     }
@@ -1962,7 +2239,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -6661,6 +6938,7 @@
           if (fromVault > 0) notes.push(`drew ${fromVault} GP from ${vaultLabel}`);
           if (sentToVault) notes.push(`sent to ${vaultLabel}`);
           sfx("forge");
+          showItemGainedPopup(rec.result, 1);
           toast(`Crafted ${resItem.name}!${notes.length ? ` (${notes.join(", ")})` : ""}`, "good");
           addLog(`Crafted ${resItem.name} at the Forge.`, "gold");
           renderDistrictForge(box);
@@ -9018,7 +9296,7 @@
           ${it?`<button class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>`:""}`;
         const u = r.querySelector("button");
         if (u) u.onclick = () => {
-          if (!addToPack(state.equipment[k])) return;
+          if (!addToPack(state.equipment[k], 1, { silent: true })) return;
           state.equipment[k] = null;
           renderSheet();
         };

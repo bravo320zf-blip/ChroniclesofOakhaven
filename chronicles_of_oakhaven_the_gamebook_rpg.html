@@ -113,12 +113,65 @@
     ::-webkit-scrollbar-thumb:hover { background: #7a5e39; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .item-gain-card {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .item-gain-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .item-gain-card.fade-out {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
   <!-- Toast Container (responsive, never blocks controls) -->
   <div id="toast-container" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
+
+  <!-- Item Acquired Fade-In / Fade-Out Popup Container (3s auto-fade, non-blocking) -->
+  <div id="item-gain-popup-container" class="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 z-[55] w-[92vw] max-w-sm flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Inventory Full Modal (Make Room or Leave Item) -->
+  <div id="inventory-full-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 transition-opacity duration-300 opacity-0">
+    <div class="leather-panel rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in">
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-amber-700/30">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">Backpack Full</span>
+          <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">Not Enough Inventory Space</h3>
+        </div>
+        <span id="inv-full-slot-badge" class="px-2.5 py-1 rounded-lg bg-red-950/90 border border-red-500/60 text-xs font-bold text-rose-200 shrink-0">12 / 12 Slots</span>
+      </div>
+
+      <p class="text-xs text-stone-300 leading-relaxed mb-3">
+        You don't have enough room in your inventory for this item. If you want to keep it, <strong class="text-amber-200">use or remove</strong> an item below to make space.
+      </p>
+
+      <!-- New Item Preview Card -->
+      <div id="inv-full-new-item" class="mb-3 p-2.5 rounded-xl bg-stone-950/90 border border-amber-500/50 shadow-inner"></div>
+
+      <!-- Current Inventory List -->
+      <div class="flex items-center justify-between text-[11px] uppercase tracking-wider font-display text-amber-400/90 font-bold mb-1.5 px-0.5">
+        <span>Your Current Inventory</span>
+        <span id="inv-full-queue-label" class="text-[10px] text-stone-400 font-sans normal-case font-normal"></span>
+      </div>
+      <div id="inv-full-backpack-list" class="flex-1 min-h-0 max-h-56 overflow-y-auto space-y-1.5 pr-1 mb-4"></div>
+
+      <!-- Leave Item / Pick Up Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-amber-700/30">
+        <button id="btn-inv-full-leave" type="button" class="py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-display text-xs uppercase tracking-wider font-bold transition">
+          Leave Item
+        </button>
+        <button id="btn-inv-full-pickup" type="button" disabled class="py-2.5 px-4 rounded-xl btn-gold font-display text-xs uppercase tracking-wider font-bold shadow transition opacity-40 cursor-not-allowed">
+          Pick Up
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============================================================
        SCREEN 0: TITLE / LAUNCH SCREEN
@@ -1011,6 +1064,6 @@
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="js/vtt_combat.js?v=9"></script>
   <script src="js/town_interiors.js?v=7"></script>
-  <script src="js/engine.js?v=70"></script>
+  <script src="js/engine.js?v=71"></script>
 </body>
 </html>
