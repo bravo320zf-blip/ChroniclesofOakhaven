@@ -5464,6 +5464,241 @@
               }
             }
           };
+        },
+
+        // 33. The Moss-Grown Waystone Circle
+        () => {
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Moss-Grown Waystone Circle`,
+            subtitle: "Ancient Solstice Ring",
+            difficulty: "Exploration",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Five Leaning Menhirs",
+                safeRetreat: true,
+                text: `Just off the winding trail through ${zone.name}, five leaning granite menhirs form a quiet ring around a carved stone basin. Rainwater shimmers faintly inside the runes, and clusters of ${matName} sprout thick between the mossy roots.`,
+                choices: [
+                  {
+                    t: "Trace the weathered solstice runes along the central basin to tap its dormant ley-glow.",
+                    badge: `Arcana DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 2, fail: 3, failDmg: 4,
+                      passMsg: "The menhirs chime softly—refilling your arcane focus and crystalizing shimmering dust!",
+                      failMsg: "A stray ward-spark snaps across your knuckles (-4 HP), though the stones settle quickly."
+                    },
+                    onPass: { items: [matId, "arcane_dust"], healMp: 6 }
+                  },
+                  {
+                    t: "Check the root-tangled offering niche beneath the northern stone for hidden snares.",
+                    badge: `Detect Traps DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Detect Traps", dc, pass: 2, fail: 3, failDmg: 4,
+                      passMsg: "You disarm a rusted wire-catch and lift out travelers' silver and bundled reagents!",
+                      failMsg: "A weathered snare-wire nicks your wrist (-4 HP) before you pry the niche clear."
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.85) }
+                  },
+                  {
+                    t: "Sit quietly inside the warm stone ring to catch your breath before pressing on.",
+                    to: 4
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Waystone Boon",
+                text: `The ancient circle dims peacefully as you stow your newly gathered ${altMatName} and step back onto the frontier trail.`,
+                onEnter: { item: altMatId },
+                ending: { type: "true", title: "Unlocked the Waystone Circle", xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 0.4), trophy: "" },
+                choices: []
+              },
+              3: {
+                zone: zone.name,
+                title: "Singed Fingers, Full Satchel",
+                text: `Shaking off the lingering sting of the ward, you still gather a useful bundle of ${matName} from the ring's edge.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Braved the Waystone Circle", xp: Math.round(baseXp * 0.95), gold: 0, trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Solstice Respite",
+                text: `Gentle warmth rises from the moss-blanketed flagstones (+10 HP, +4 MP), and you harvest ${matName} before departing.`,
+                onEnter: { item: matId, healHp: 10, healMp: 4 },
+                ending: { type: "true", title: "Rested at the Waystone Circle", xp: Math.round(baseXp * 0.9), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 34. The Overturned Tinker's Cart
+        () => {
+          const foeHp = 15 + lv * 8;
+          const foeAc = 10 + Math.floor(lv / 2);
+          const foeAtk = 2 + Math.floor(lv * 0.8);
+          const foeDmg = 3 + Math.floor(lv * 0.8);
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Overturned Tinker's Cart`,
+            subtitle: "Muddy Trailside Wreck",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Scattered Brass and Snarling Hounds",
+                safeRetreat: true,
+                text: `Half-buried in a muddy rut of ${zone.name}, a painted peddler's wagon lies tilted on a snapped axle with copper kettles strewn through the weeds. Three gaunt, bristling mire-hounds snarl over a heavy iron tool-chest wedged beneath the splintered floorboards!`,
+                choices: [
+                  {
+                    t: "Draw steel and drive the scavenger mire-hounds away from the wreckage!",
+                    to: 2
+                  },
+                  {
+                    t: "Heave the splintered axle aside to drag the iron tool-chest clear before they rush you.",
+                    badge: `Athletics / Might DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "With a thunderous heave you wrench the chest free—startling the hounds straight into the brush!",
+                      failMsg: "The muddy timber slips and the pack lunges forward with bared fangs!"
+                    },
+                    onPass: { items: [matId, "iron_ore"] }
+                  },
+                  {
+                    t: "Circle behind the tilted wheel and pick the brass padlock on the tinker's supply box.",
+                    badge: `Lockpicking / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 4, fail: 2,
+                      passMsg: "Click! You slip out a pouch of tinker's silver and spare crafting supplies without drawing a growl!",
+                      failMsg: "The brass hasp snaps loud as a twig—the mire-hounds whip around and charge!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 1.1) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Pack of Mire-Hounds",
+                text: `Mud sprays from clawed paws as the scavenger mire-hounds fan out around the overturned wagon, snapping fiercely!`,
+                enemy: {
+                  name: "Scavenger Mire-Hounds",
+                  desc: "Feral frontier hounds fiercely guarding a wrecked supply cart.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
+                  items: [matId, "iron_ore"], flee: 4
+                },
+                choices: [
+                  { t: "Pry open the rescued tool-chest and salvage what the tinker left behind!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Salvaged Tinker's Chest",
+                text: `Inside the iron-bound chest you find neatly wrapped ${altMatName}, quality forging iron, and a leather purse stamped with a brass bell.`,
+                onEnter: { items: [altMatId, "iron_ore"], gold: Math.round(baseGold * 0.55) },
+                ending: { type: "true", title: "Salvaged the Tinker's Cart", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.55), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Swift Trailside Recovery",
+                text: `Leaving the snarling pack to the empty kettles, you slip back onto the trail with ${matName} safely packed away.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Looted the Tinker's Box", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 35. The Abandoned Charcoal Kiln
+        () => {
+          const foeHp = 16 + lv * 8;
+          const foeAc = 10 + Math.floor(lv / 2);
+          const foeAtk = 2 + Math.floor(lv * 0.85);
+          const foeDmg = 3 + Math.floor(lv * 0.85);
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Abandoned Charcoal Kiln`,
+            subtitle: "Smoldering Brick Dome",
+            difficulty: "Exploration",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Blue Smoke Among the Rocks",
+                safeRetreat: true,
+                text: `Thin ribbons of blue woodsmoke curl from a domed brick charcoal-kiln built against a rocky outcrop in ${zone.name}. No woodsman answers your hail, yet iron tongs, oil flasks, and a heap of glimmering ore sit untouched beside the glowing firebox grate.`,
+                choices: [
+                  {
+                    t: "Scan the ash-dusted ground around the firebox for small claw-tracks or hidden movement.",
+                    badge: `Perception DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Perception", dc, pass: 3, fail: 2,
+                      passMsg: "You spot two ember-eyed spriggans dozing inside the flue—and quietly liberate the ore and oil flasks before they wake!",
+                      failMsg: "Ash puffs out of the firebox as hissing soot-crowned spriggans leap straight at you!"
+                    },
+                    onPass: { items: [matId, "iron_ore", "alchemical_oil"] }
+                  },
+                  {
+                    t: "Bank the smoldering flue cleanly to cool the kiln and harvest its seasoned supplies.",
+                    badge: `Survival DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Survival", dc, pass: 4, fail: 2,
+                      passMsg: "The draft dies cleanly, letting you gather rich reagents and fuel without waking whatever sleeps inside!",
+                      failMsg: "A sudden backdraft showers sparks—rousing angry cinder-spriggans from the coals!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  },
+                  {
+                    t: "Hook the iron grate open to see what is glinting inside the glowing coals!",
+                    to: 2
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Soot-Crowned Cinder-Spriggans",
+                text: `Crackling with red-hot embers, a pair of twisted wooden cinder-spriggans burst out of the kiln mouth brandishing glowing iron pokers!`,
+                enemy: {
+                  name: "Soot-Crowned Cinder-Spriggans",
+                  desc: "Mischievous ember-kin nesting inside an abandoned frontier kiln.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "alchemical_oil"], flee: 4
+                },
+                choices: [
+                  { t: "Rake the cooled coals and claim the kiln's hidden ore and silver!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Treasures of the Hearth-Kiln",
+                text: `Amid the cooling charcoal you recover fine ${altMatName}, forged ore-ingots, and a small pouch of scorched silver coins.`,
+                onEnter: { item: altMatId, gold: Math.round(baseGold * 0.5) },
+                ending: { type: "true", title: "Cleared the Charcoal Kiln", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.5), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Cool Coals, Quiet Trail",
+                text: `With the brick kiln safely banked, you pack away fresh ${matName} for Oakhaven's forge and continue down the road.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Harvested the Charcoal Kiln", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
