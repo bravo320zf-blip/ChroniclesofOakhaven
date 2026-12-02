@@ -100,20 +100,20 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#.........########",
-        "##########.......#",
+        "#......#....###..#",
+        "#......#....###..#",
+        "#......#.........#",
+        "########.........#",
         "#................#",
+        "#........##...##.#",
+        "#.##.....##......#",
         "#................#",
-        "#................#",
-        "#..##..##..##..#.#",
-        "#..##..##..##..#.#",
-        "#................#",
-        "#................#",
+        "#....##.....##...#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "label_badge", x: 5, y: 2, label: "🍺 BAR COUNTER" }
+        { type: "label_badge", x: 5, y: 4, label: "🍺 BAR COUNTER" }
       ],
       // Consistent Inn staff: Innkeeper Bram (behind bar) & Minstrel Lyra (house bard)
       npcs: [
@@ -126,9 +126,9 @@
           color: "#d97706",
           accent: "#fde68a",
           behindCounter: true,
-          interactRange: 2.6,
-          interactTile: { x: 5, y: 3 },
-          waypoints: [{ x: 3, y: 1 }, { x: 5, y: 1 }, { x: 7, y: 1 }, { x: 4, y: 1 }],
+          interactRange: 3.8,
+          interactTile: { x: 5, y: 5 },
+          waypoints: [{ x: 3, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }, { x: 4, y: 2 }],
           barks: ["Warm beds upstairs!", "Step up to the bar, hero!", "Fresh stew by the hearth!"],
           action: { type: "tavern", mode: "inn" }
         },
@@ -140,23 +140,23 @@
           tokenImg: "images/tokens/elf_bard.png",
           color: "#9333ea",
           accent: "#e9d5ff",
-          waypoints: [{ x: 15, y: 3 }, { x: 14, y: 4 }, { x: 15, y: 4 }],
+          waypoints: [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 4 }],
           barks: ["♪ A ballad of Oakhaven... ♪", "Care for a frontier tale?", "♪ Raise your flagons high! ♪"],
           action: { type: "tavern", mode: "ambient", speaker: "Minstrel Lyra" }
         }
       ],
       // 6 distinct table seats shuffled every visit so Quest Patrons & random visitors sit at different tables!
       tableSeats: [
-        { x: 2, y: 5 },
-        { x: 6, y: 5 },
-        { x: 10, y: 5 },
-        { x: 4, y: 8 },
-        { x: 8, y: 8 },
-        { x: 12, y: 8 }
+        { x: 4, y: 7 },
+        { x: 4, y: 9 },
+        { x: 8, y: 6 },
+        { x: 11, y: 7 },
+        { x: 11, y: 9 },
+        { x: 13, y: 6 }
       ],
       // Consistent Waitress strolling between bar and tables
       wanderers: [
-        { name: "Tavern Waitress", icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 6, y: 3 }, { x: 5, y: 5 }, { x: 10, y: 5 }, { x: 10, y: 9 }, { x: 4, y: 9 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
+        { name: "Tavern Waitress", icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
       ]
     },
 
@@ -170,22 +170,22 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#......#..#......#",
-        "#..##..#..#..##..#",
-        "#..##........##..#",
+        "##.#####..####...#",
+        "##.#####..####...#",
+        "##.#####..####...#",
+        "##.#####..####...#",
         "#................#",
-        "#................#",
-        "#.............##.#",
-        "#.............##.#",
-        "#................#",
-        "#................#",
+        "#....##......#####",
+        "#....##......#####",
+        "#..###.......#####",
+        "#..###...........#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "stall", x: 1, y: 1, w: 6, h: 3, awning: "#b91c1c", stripe: "#fef3c7", label: "IRONCLAD ARMORY", icon: "⚔️" },
-        { type: "stall", x: 11, y: 1, w: 6, h: 3, awning: "#047857", stripe: "#d1fae5", label: "BRAMBLE'S APOTHECARY", icon: "🧪" },
-        { type: "stall", x: 13, y: 5, w: 4, h: 4, awning: "#6d28d9", stripe: "#ede9fe", label: "STARWEAVER'S CURIOS", icon: "🔮" }
+        { type: "stall", x: 3, y: 1, w: 5, h: 4, awning: "#b91c1c", stripe: "#fef3c7", label: "IRONCLAD ARMORY", icon: "⚔️" },
+        { type: "stall", x: 10, y: 1, w: 4, h: 4, awning: "#047857", stripe: "#d1fae5", label: "BRAMBLE'S APOTHECARY", icon: "🧪" },
+        { type: "stall", x: 13, y: 6, w: 4, h: 3, awning: "#6d28d9", stripe: "#ede9fe", label: "STARWEAVER'S CURIOS", icon: "🔮" }
       ],
       npcs: [
         {
@@ -196,7 +196,7 @@
           tokenImg: "images/tokens/dwarf_warrior.png",
           color: "#dc2626",
           accent: "#fca5a5",
-          waypoints: [{ x: 2, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }, { x: 1, y: 4 }],
+          waypoints: [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 }],
           barks: ["Fine steel, forged in Oakhaven!", "Need armor that holds?", "Step up to the armory!"],
           action: { type: "market", shop: "armory" }
         },
@@ -208,7 +208,7 @@
           tokenImg: "images/tokens/halfling_druid.png",
           color: "#059669",
           accent: "#6ee7b7",
-          waypoints: [{ x: 12, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 11, y: 4 }],
+          waypoints: [{ x: 10, y: 5 }, { x: 11, y: 5 }, { x: 12, y: 5 }, { x: 13, y: 5 }],
           barks: ["Fresh draughts & antidotes!", "Don't leave town without potions!", "Wild Thornwood herbs just arrived!"],
           action: { type: "market", shop: "apothecary" }
         },
@@ -226,10 +226,10 @@
         }
       ],
       wanderers: [
-        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 11, y: 5 }, { x: 7, y: 8 }, { x: 10, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
-        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 10, y: 6 }, { x: 9, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
-        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 12, y: 5 }, { x: 10, y: 8 }, { x: 6, y: 6 }, { x: 4, y: 8 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
-        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 10, y: 7 }, { x: 4, y: 5 }, { x: 9, y: 4 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
+        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 11, y: 5 }, { x: 8, y: 8 }, { x: 10, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
+        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 8, y: 5 }, { x: 10, y: 6 }, { x: 9, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
+        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 11, y: 5 }, { x: 10, y: 8 }, { x: 7, y: 6 }, { x: 7, y: 9 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
+        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 6 }, { x: 8, y: 3 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
       ]
     },
 
@@ -243,21 +243,21 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#................#",
-        "#................#",
-        "#...##......##...#",
-        "#...##......##...#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
+        "#...###....####..#",
+        "#...###....####..#",
+        "#...###....####..#",
+        "#.....##........##",
+        "#.....##........##",
+        "#...##..........##",
+        "#...............##",
+        "#...............##",
+        "#...............##",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "anvil", x: 4, y: 3, w: 2, h: 2, label: "FORGE ANVIL" },
-        { type: "workbench", x: 12, y: 3, w: 2, h: 2, label: "ARCANE BENCH" }
+        { type: "anvil", x: 4, y: 6, w: 2, h: 1, label: "FORGE ANVIL" },
+        { type: "workbench", x: 11, y: 1, w: 4, h: 3, label: "ARCANE BENCH" }
       ],
       npcs: [
         {
@@ -268,7 +268,7 @@
           tokenImg: "images/tokens/midgard_dwarf_paladin.png",
           color: "#ea580c",
           accent: "#fed7aa",
-          waypoints: [{ x: 6, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 4 }, { x: 6, y: 3 }],
+          waypoints: [{ x: 3, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 6 }, { x: 5, y: 7 }],
           barks: ["Bring me iron & schematics!", "The coals are white-hot!", "Let's forge a legend!"],
           action: { type: "forge", cat: "all" }
         },
@@ -280,13 +280,13 @@
           tokenImg: "images/tokens/midgard_elf_arcanist.png",
           color: "#2563eb",
           accent: "#93c5fd",
-          waypoints: [{ x: 11, y: 4 }, { x: 13, y: 5 }, { x: 14, y: 4 }, { x: 11, y: 3 }],
+          waypoints: [{ x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 5 }],
           barks: ["Runed shards ready to bind!", "Brew potions & arcane relics!", "Mind the glowing runes!"],
           action: { type: "forge", cat: "consumable" }
         }
       ],
       wanderers: [
-        { name: "Forge Apprentice", icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 5, y: 6 }, { x: 8, y: 3 }, { x: 10, y: 6 }, { x: 7, y: 8 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
+        { name: "Forge Apprentice", icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
       ]
     },
 
@@ -300,22 +300,22 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#................#",
-        "#................#",
-        "#..##........##..#",
-        "#..##...##...##..#",
-        "#.......##.......#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
+        "#...........######",
+        "###....####.....##",
+        "###....####.....##",
+        "###...#....#....##",
+        "###...........####",
+        "###...........####",
+        "###...#....#....##",
+        "###.............##",
+        "###.............##",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "table", x: 8, y: 4, w: 2, h: 2, label: "WAR TABLE" },
-        { type: "bookshelf", x: 13, y: 3, w: 2, h: 2, label: "ARCANE ARCHIVE" },
-        { type: "dummy", x: 3, y: 3, w: 2, h: 2, label: "TRAINING YARD" }
+        { type: "table", x: 7, y: 2, w: 4, h: 2, label: "WAR TABLE" },
+        { type: "bookshelf", x: 14, y: 5, w: 2, h: 2, label: "ARCANE ARCHIVE" },
+        { type: "dummy", x: 1, y: 2, w: 2, h: 6, label: "TRAINING YARD" }
       ],
       npcs: [
         {
@@ -326,7 +326,7 @@
           tokenImg: "images/tokens/human_warrior.png",
           color: "#b91c1c",
           accent: "#fca5a5",
-          waypoints: [{ x: 3, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 6 }, { x: 4, y: 4 }],
+          waypoints: [{ x: 3, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 6 }, { x: 4, y: 7 }],
           barks: ["Sharpen your Might and Agility!", "Discipline wins every duel.", "Ready for attribute drills?"],
           action: { type: "guild", focus: "stats" }
         },
@@ -338,7 +338,7 @@
           tokenImg: "images/tokens/catfolk_ranger.png",
           color: "#15803d",
           accent: "#86efac",
-          waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 8, y: 6 }, { x: 9, y: 6 }],
+          waypoints: [{ x: 7, y: 4 }, { x: 8, y: 4 }, { x: 9, y: 4 }, { x: 10, y: 4 }],
           barks: ["Master Stealth, Traps, or Survival!", "Sharp instincts keep you alive.", "Let's hone your fieldcraft!"],
           action: { type: "guild", focus: "skills" }
         },
@@ -350,13 +350,13 @@
           tokenImg: "images/tokens/elf_theurge.png",
           color: "#4f46e5",
           accent: "#c7d2fe",
-          waypoints: [{ x: 13, y: 4 }, { x: 14, y: 5 }, { x: 13, y: 6 }, { x: 12, y: 4 }],
+          waypoints: [{ x: 13, y: 4 }, { x: 13, y: 5 }, { x: 13, y: 6 }, { x: 13, y: 7 }],
           barks: ["Study new combat incantations!", "New scrolls to decipher?", "Knowledge is the sharpest blade."],
           action: { type: "guild", focus: "spells" }
         }
       ],
       wanderers: [
-        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 7 }, { x: 8, y: 8 }, { x: 12, y: 7 }, { x: 7, y: 2 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -370,20 +370,20 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
+        "#####..####..#####",
+        "#####..####..#####",
+        "#................#",
+        "##################",
+        "##################",
         "#................#",
         "#................#",
-        "#...##########...#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
+        "#.##..#....#..##.#",
         "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "bar", x: 4, y: 3, w: 10, h: 1, label: "VAULT TELLER COUNTER" }
+        { type: "bar", x: 3, y: 4, w: 12, h: 2, label: "VAULT TELLER COUNTER" }
       ],
       npcs: [
         {
@@ -395,15 +395,15 @@
           color: "#059669",
           accent: "#6ee7b7",
           behindCounter: true,
-          interactRange: 2.6,
-          interactTile: { x: 8, y: 4 },
-          waypoints: [{ x: 7, y: 2 }, { x: 9, y: 2 }, { x: 10, y: 2 }, { x: 8, y: 2 }],
+          interactRange: 3.8,
+          interactTile: { x: 8, y: 6 },
+          waypoints: [{ x: 7, y: 3 }, { x: 8, y: 3 }, { x: 9, y: 3 }, { x: 10, y: 3 }],
           barks: ["Your treasures are secure.", "Deposit gold before venturing out!", "Unlock extra stash tabs anytime."],
           action: { type: "stash" }
         }
       ],
       wanderers: [
-        { name: "Vault Guard", icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 5 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 5 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
+        { name: "Vault Guard", icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
       ]
     },
 
@@ -461,21 +461,21 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#......####......#",
-        "#................#",
-        "#................#",
-        "#.......##.......#",
-        "#.......##.......#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
+        "##.....####.....##",
+        "##.....####.....##",
+        "##..............##",
+        "##.....####.....##",
+        "####...####.....##",
+        "####...####.....##",
+        "####...####.....##",
+        "##..............##",
+        "##..............##",
+        "##..............##",
         "########EE########"
       ],
       props: [
-        { type: "board", x: 7, y: 1, w: 4, h: 1, label: "QUEST NOTICE BOARD" },
-        { type: "oak", x: 8, y: 4, w: 2, h: 2, label: "GREAT OAK" }
+        { type: "board", x: 7, y: 1, w: 4, h: 2, label: "QUEST NOTICE BOARD" },
+        { type: "oak", x: 7, y: 4, w: 4, h: 4, label: "GREAT OAK" }
       ],
       npcs: [
         {
@@ -485,7 +485,7 @@
           icon: "📜",
           color: "#d97706",
           accent: "#fde68a",
-          waypoints: [{ x: 8, y: 2 }],
+          waypoints: [{ x: 8, y: 3 }],
           barks: ["Fresh bounties posted!", "Check your active leads!"],
           action: { type: "square" }
         },
@@ -497,14 +497,14 @@
           tokenImg: "images/tokens/halfling_bard.png",
           color: "#2563eb",
           accent: "#bfdbfe",
-          waypoints: [{ x: 6, y: 4 }, { x: 6, y: 6 }, { x: 11, y: 6 }, { x: 11, y: 4 }],
+          waypoints: [{ x: 6, y: 3 }, { x: 11, y: 3 }, { x: 11, y: 8 }, { x: 6, y: 8 }],
           barks: ["Hear ye! New quests posted!", "Visit the Tavern for rumors!", "Oakhaven stands strong!"],
           action: { type: "square" }
         }
       ],
       wanderers: [
-        { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 12, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
-        { name: "Watchman", icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 3, y: 5 }, { x: 14, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
+        { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 13, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
+        { name: "Watchman", icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
       ]
     },
 
@@ -517,21 +517,21 @@
       floorStyle: "grass",
       spawn: { x: 8, y: 10 },
       grid: [
+        "########..########",
         "#######....#######",
-        "###............###",
-        "##..............##",
-        "#................#",
-        "..................",
-        "..................",
-        "#................#",
-        "##..............##",
-        "###............###",
+        "#######....#######",
+        "######....##.#####",
         "####..........####",
+        "#................#",
+        "#................#",
         "#####........#####",
+        "######......######",
+        "#######....#######",
+        "#######....#######",
         "########EE########"
       ],
       props: [
-        { type: "signpost", x: 8, y: 5, w: 2, h: 1, label: "CROSSROADS" }
+        { type: "signpost", x: 10, y: 3, w: 2, h: 1, label: "CROSSROADS" }
       ],
       npcs: [
         {
@@ -542,7 +542,7 @@
           tokenImg: "images/tokens/elf_ranger.png",
           color: "#15803d",
           accent: "#86efac",
-          waypoints: [{ x: 2, y: 4 }, { x: 3, y: 5 }, { x: 2, y: 6 }],
+          waypoints: [{ x: 2, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 6 }],
           barks: ["Thornwood trails are rich in spores!", "Ready for a forest expedition?"],
           action: { type: "outskirts", zoneId: "thornwood" }
         },
@@ -554,7 +554,7 @@
           tokenImg: "images/tokens/ravenfolk_ranger.png",
           color: "#0284c7",
           accent: "#7dd3fc",
-          waypoints: [{ x: 15, y: 4 }, { x: 14, y: 5 }, { x: 15, y: 6 }],
+          waypoints: [{ x: 15, y: 5 }, { x: 14, y: 5 }, { x: 15, y: 6 }],
           barks: ["Tide's low along Saltfang Cliffs!", "Sea salt & hidden coves await!"],
           action: { type: "outskirts", zoneId: "cliffs" }
         },
@@ -566,7 +566,7 @@
           tokenImg: "images/tokens/dhampir_paladin.png",
           color: "#7e22ce",
           accent: "#d8b4fe",
-          waypoints: [{ x: 8, y: 2 }, { x: 9, y: 2 }, { x: 10, y: 2 }],
+          waypoints: [{ x: 8, y: 2 }, { x: 9, y: 2 }, { x: 8, y: 3 }],
           barks: ["Fog's thick on the Moorlands.", "Ancient crypts lie north!"],
           action: { type: "outskirts", zoneId: "ruins" }
         },
@@ -577,13 +577,13 @@
           icon: "🧭",
           color: "#d97706",
           accent: "#fde68a",
-          waypoints: [{ x: 8, y: 6 }],
+          waypoints: [{ x: 9, y: 5 }],
           barks: ["Pick a trail or wander random!"],
           action: { type: "outskirts" }
         }
       ],
       wanderers: [
-        { name: "Frontier Scout", icon: "🏹", tokenImg: "images/tokens/centaur_ranger.png", color: "#3f6212", stops: [{ x: 5, y: 4 }, { x: 12, y: 4 }, { x: 11, y: 8 }, { x: 6, y: 8 }], barks: ["Spotted fresh tracks north!", "Keep a torch handy.", "Watch the treeline!"] }
+        { name: "Frontier Scout", icon: "🏹", tokenImg: "images/tokens/centaur_ranger.png", color: "#3f6212", stops: [{ x: 5, y: 5 }, { x: 12, y: 5 }, { x: 9, y: 7 }, { x: 7, y: 4 }], barks: ["Spotted fresh tracks north!", "Keep a torch handy.", "Watch the treeline!"] }
       ]
     }
   };
@@ -1068,7 +1068,7 @@
         } else {
           ctx.drawImage(bgIm, 0, 0, w, h);
         }
-        ctx.fillStyle = "rgba(12, 10, 9, 0.18)";
+        ctx.fillStyle = usingCustom ? "rgba(12, 10, 9, 0.08)" : "rgba(12, 10, 9, 0.18)";
         ctx.fillRect(0, 0, w, h);
       } else {
         ctx.fillStyle = this.def.floorStyle === "wood" ? "#3b2314" : this.def.floorStyle === "grass" ? "#2d4425" : "#292524";
