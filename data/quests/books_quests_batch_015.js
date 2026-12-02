@@ -598,7 +598,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 9. THE TOMB OF MERCY (6 PAGES • LV 8)
+  // 9. THE TOMB OF MERCY (10 PAGES • LV 8)
   // ==========================================================
   bk_b15_tomb_of_mercy: {
     id: "bk_b15_tomb_of_mercy",
@@ -608,58 +608,98 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 8,
     autoDiscover: false,
     discoverySource: "Weeping Augur of Mercy (Rusty Flagon Tavern)",
-    summary: "Brave acid rain at the Crater of Mother Mercy, gather Sacred Auguries past the mummified Angel of Pestilence and cold-iron devil gears, and halt the corrupted Ark Colossus before fiendish blight consumes the world!",
-    totalPages: 6,
+    summary: "Brave acid rain at the Crater of Mother Mercy, gather Sacred Auguries past the cold-iron gearworks and mummified Angel of Pestilence, free the chained Sacred Vessels, and halt the corrupted Ark Colossus before fiendish blight consumes the world!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Crater of Mother Mercy • Acid Rain",
         title: "Tears of the Colossal Angel",
         safeRetreat: true,
-        text: "Roiling storm clouds weep hissing acid rain across a colossal angel statue surrounded by titan bones! Fiendish servants of the Hells are corrupting the Tomb of Mercy to turn the final Ark Colossus into an engine of world-ending pestilence!",
+        text: "Roiling storm clouds weep hissing acid rain across a colossal stone angel statue surrounded by bleached titan ribs! Fiendish servants of the Hells are corrupting the Tomb of Mercy to turn the final Ark Colossus into an engine of world-ending pestilence!",
         choices: [
-          { t: "Plant the sacred skull-seed in the four-armed angel's dirt mote to receive the Sacred Augury!", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "The mossy skull flowers and whispers the true Gate, exposing the plague-angel's weakness!", failMsg: "Acid rain hisses across the altar as a swarm of apocalyptic locusts erupts!" }, onPass: { cw: "SACRED_AUGURY" } },
-          { t: "Cross the iron-geared bridge straight into the Devil-Mouth Chapel!", to: 2 }
+          { t: "Plant the sacred skull-seed in the four-armed angel's dirt mote to receive the Sacred Augury!", badge: "Spirit / Arcana DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "The mossy skull flowers in silver light and whispers the true Gate, exposing the plague-angel's weakness (+55 XP)!", failMsg: "Acid rain hisses across the altar as a swarm of apocalyptic locusts erupts!" }, onPass: { cw: "SACRED_AUGURY", xp: 55 } },
+          { t: "Shelter beneath the bleached titan ribs to search an abandoned pilgrim reliquary.", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 7, fail: 7, passMsg: "You spot a silver-bound prayer censer and intact rain-balm tucked inside the bone arch!", failMsg: "Hissing mist blurs your view, yet you still reach the dry hollow beneath the titan ribs." } },
+          { t: "Descend beneath the Devil-Mouth bridge to inspect the churning cold-iron gearworks!", badge: "Detect Traps DC 14", check: { stat: "spirit", skill: "Detect Traps", dc: 14, pass: 8, fail: 8, passMsg: "You locate the main drive-cog pumping infernal plague-smoke into the chapel above!", failMsg: "Scalding steam vents across the iron catwalk as you climb into the gear-chamber." } }
         ]
       },
       2: {
         zone: "Devil-Mouth Chapel • Churning Gears",
         title: "Angel of Pestilence",
-        text: "Four monstrous cold-iron gears grind in the walls as an exalted Mummified Angel of Pestilence raises her plague-scarab brand and breathes a roaring cloud of locusts!",
-        enemy: { name: "Mummified Angel of Pestilence", desc: "Fallen, plague-branded celestial guarding the devil-mouth bridge.", hp: 66, ac: 16, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SACRED_AUGURY"] },
+        text: "Four monstrous cold-iron gears grind in the walls as an exalted Mummified Angel of Pestilence raises her plague-scarab brand and breathes a roaring cloud of locusts across the nave!",
+        enemy: { name: "Mummified Angel of Pestilence", desc: "Fallen, plague-branded celestial guarding the devil-mouth bridge.", hp: 66, ac: 16, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SACRED_AUGURY", "GEARS_JAMMED", "ACID_WARD"] },
         choices: [
-          { t: "Enter the Sun-Disk Pavilion where the corrupted Ark Colossus lumbers forth!", to: 3 }
+          { t: "Advance past the fallen celestial into the echoing Hall of Stolen Vessels.", to: 9 }
         ]
       },
       3: {
         zone: "Sun-Disk Pavilion • The Blight Core",
         title: "The Horned Harbinger & Ark Colossus",
-        text: "Two straining columns of locusts part! Out steps a horned harbinger jangling with pestilent totems beside the towering, brimstone-framed Twisted Ark Colossus, wailing skulls glowing in its chest!",
-        enemy: { name: "Twisted Ark Colossus & Harbinger", desc: "Brimstone-corrupted colossus carrying humanity's stolen Sacred Vessels.", hp: 84, ac: 16, atk: 9, dmg: 11, xp: 360, gold: 230, items: ["bq_mercy_iron_nimbus"], weakCw: ["SACRED_AUGURY"] },
+        text: "Two straining columns of locusts part! Out steps a horned harbinger jangling with pestilent totems beside the towering, brimstone-framed Twisted Ark Colossus, wailing skulls glowing fiercely inside its iron chest!",
+        enemy: { name: "Twisted Ark Colossus & Harbinger", desc: "Brimstone-corrupted colossus carrying humanity's stolen Sacred Vessels.", hp: 84, ac: 16, atk: 9, dmg: 11, xp: 360, gold: 230, items: ["bq_mercy_iron_nimbus"], weakCw: ["SACRED_AUGURY", "VESSEL_FREED", "SOULS_SOOTHED"] },
         choices: [
-          { t: "Purify the Sacred Vessels and halt the Tomb's fiendish blight!", to: 4 }
+          { t: "Step toward the cracked brimstone core to purify the recovered Sacred Vessels!", to: 4 }
         ]
       },
       4: {
-        zone: "Crater Rim • Clearing Skies",
-        title: "Mercy Redeemed",
-        text: "The acid clouds part into pure, clean rain! The weeping angel statue gleams silver once more as the Augur of Mercy blesses you.",
-        onEnter: { healHp: 16, msg: "Pure blessed rain cleanses every wound (+16 HP)!" },
+        zone: "Sun-Disk Pavilion • Fallen Colossus",
+        title: "Quenching the Blight",
+        text: "The Twisted Ark Colossus crashes across the carved sun-disk, its infernal furnace fracturing into dying cinders. Three radiant silver Sacred Vessels roll free across the flagstones, still hissed at by curling tendrils of hellish smoke.",
         choices: [
-          { t: "Depart the cleansed Tomb of Mercy.", to: 5 }
+          { t: "Invoke Mother Mercy's silver benediction to cleanse the final blight-embers cleanly!", badge: "Arcana / Spirit DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 5, passMsg: "Pure golden radiance sweeps the pavilion—restoring your reserves and revealing 60 GP in blessed silver (+8 MP, +60 GP, +50 XP)!", failMsg: "The blight hisses defiantly before collapsing into harmless ash." }, onPass: { healMp: 8, gold: 60, xp: 50 } },
+          { t: "Pour clean rainwater from the angel's stone basin over the Sacred Vessels to seal their blessing.", to: 5 }
         ]
       },
       5: {
-        zone: "Highland Road",
-        title: "Humanity Spared",
-        text: "The Hells' plague-scheme is broken for an age.",
+        zone: "Crater Rim • Clearing Skies",
+        title: "Mercy Redeemed",
+        text: "Overhead, the dark acid clouds part into pure, cool silver rain! The colossal weeping angel statue gleams pale ivory once more as the Augur of Mercy descends the crater rim to lay her blessing upon your brow.",
+        onEnter: { healHp: 16, msg: "Pure blessed rain cleanses every wound (+16 HP)!" },
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Depart the cleansed Crater of Mother Mercy.", to: 6 }
         ]
       },
       6: {
+        zone: "Highland Road",
+        title: "Humanity Spared",
+        text: "Walking back along the rain-washed highland ridge toward Oakhaven, you glance back to see fresh green shoots already uncurling across the crater's blackened rim—the Hells' plague-scheme is broken for an age.",
+        choices: [
+          { t: "Return to Oakhaven and complete the adventure!", to: 10 }
+        ]
+      },
+      7: {
+        zone: "Titan-Rib Reliquary",
+        title: "The Fallen Augur's Shelter",
+        text: "Beneath a soaring arch of ancient titan bone, a fallen Augur of Mercy left behind a sealed alabaster phial of silver rain-balm and a brass offertory box half-buried in wet ash.",
+        choices: [
+          { t: "Apply the silver rain-balm to neutralize the crater's acid mist and soothe your burns!", badge: "Herbalism DC 14", check: { stat: "spirit", skill: "Herbalism", dc: 14, pass: 2, fail: 2, passMsg: "The cool silver salve wards off both acid and pestilence (+12 HP, +45 XP)!", failMsg: "Most of the balm has dried, though you still steel yourself for the chapel ahead." }, onPass: { cw: "ACID_WARD", healHp: 12, xp: 45 } },
+          { t: "Unlock the fallen augur's brass offertory box.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 2, fail: 2, passMsg: "Inside gleams 75 GP in consecrated temple silver (+75 GP, +40 XP)!", failMsg: "Acid-pitted tumblers jam tight as distant locusts drone from the chapel." }, onPass: { gold: 75, xp: 40 } },
+          { t: "Cross the iron-geared bridge into the Devil-Mouth Chapel.", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Cold-Iron Gearworks",
+        title: "The Infernal Drive-Shaft",
+        text: "Below the Devil-Mouth bridge, four colossal cold-iron cogs churn through grease and brimstone, pumping foul yellow plague-smoke straight up into the chapel floor.",
+        choices: [
+          { t: "Heave a fallen marble column straight into the main iron drive-cog!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "With a deafening shriek of sheared iron, the plague-vents halt—weakening the fallen angel above (+55 XP)!", failMsg: "Flying iron splinters nick your arm (-7 HP) before the gears shudder onward." }, onPass: { cw: "GEARS_JAMMED", xp: 55 } },
+          { t: "Invert the brimstone vent-sigil to flush the chapel with clean celestial air!", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, failDmg: 6, passMsg: "Silver wind blasts upward through the grates, choking the plague-smoke (+8 MP, +50 XP)!", failMsg: "Brimstone backwash singes your fingers (-6 HP) as you climb into the chapel." }, onPass: { cw: "GEARS_JAMMED", healMp: 8, xp: 50 } },
+          { t: "Climb the iron ladder up into the Devil-Mouth Chapel.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Hall of Stolen Vessels",
+        title: "Chained Relics of Mercy",
+        text: "Beyond the Devil-Mouth arches, three luminous silver Sacred Vessels hang chained above a pit of sizzling brimstone—feeding stolen celestial strength directly into the lumbering Ark Colossus waiting in the Sun-Disk Pavilion!",
+        choices: [
+          { t: "Creep along the narrow cornice and unhook the central Sacred Vessel's iron chain!", badge: "Stealth / Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 3, fail: 3, passMsg: "The silver vessel drops safely into your arms—draining the Colossus's stolen power (+12 HP, +55 XP)!", failMsg: "The chain rattles loud as a bell, bringing the Horned Harbinger striding into view!" }, onPass: { cw: "VESSEL_FREED", healHp: 12, xp: 55 } },
+          { t: "Recite Mother Mercy's litany aloud to calm the wailing spirits bound inside the vessels!", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 3, fail: 3, passMsg: "The wailing turns to a serene chorus—weakening the Harbinger's grip on the Colossus (+8 MP, +50 XP)!", failMsg: "Distant locust-buzz drowns out your chant as the pavilion doors groan open!" }, onPass: { cw: "SOULS_SOOTHED", healMp: 8, xp: 50 } },
+          { t: "Stride straight into the Sun-Disk Pavilion to confront the Ark Colossus!", to: 3 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Redeemer of the Tomb of Mercy",
-        text: "You shattered the blight and reclaimed the Sacred Vessels of the Ark Colossus!",
+        text: "You shattered the fiendish blight, freed the Sacred Vessels of the Ark Colossus, and restored clean skies over Mother Mercy's sanctuary!",
         ending: { type: "true", title: "Champion of Mother Mercy", xp: 400, gold: 350, trophy: "Sacred Vessel Augury Seal" },
         choices: []
       }

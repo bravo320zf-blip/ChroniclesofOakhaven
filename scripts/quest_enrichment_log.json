@@ -1,5 +1,5 @@
 {
-  "totalPasses": 65,
+  "totalPasses": 66,
   "history": [
     {
       "pass": 1,
@@ -445,6 +445,13 @@
       "questId": "bk_b24_river_king_1",
       "title": "Wrath of the River King I: Riverbend & The Millpond",
       "pages": 9
+    },
+    {
+      "pass": 66,
+      "timestamp": "2026-12-02T12:05:47.369Z",
+      "questId": "bk_b15_tomb_of_mercy",
+      "title": "The Tomb of Mercy",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -512,6 +519,7 @@
     "bk_b2_enigma_2": 1,
     "bk_b5_shadow_fey_4": 1,
     "bk_bol_05_doom_croaker": 1,
-    "bk_b24_river_king_1": 1
+    "bk_b24_river_king_1": 1,
+    "bk_b15_tomb_of_mercy": 1
   }
 }
