@@ -199,6 +199,23 @@
       Q: { id: "square",    name: "Town Square & Quest Board",icon: "🏛️", img: "images/loc_square.jpg" }
     };
 
+    // Invisible building-sized tap/click hitboxes (normalized 0..1) on the Oakhaven village map,
+    // sized generously for mobile thumbs while leaving clear walkable roads between every location.
+    const TOWN_BUILDING_HITBOXES = [
+      { id: "tavern",    tile: "T", door: { x: 8,  y: 6  }, x1: 0.14, y1: 0.12, x2: 0.41, y2: 0.43 },
+      { id: "stash",     tile: "S", door: { x: 12, y: 5  }, x1: 0.49, y1: 0.14, x2: 0.63, y2: 0.35 },
+      { id: "outskirts", tile: "O", door: { x: 20, y: 2  }, x1: 0.72, y1: 0.06, x2: 0.94, y2: 0.32 },
+      { id: "square",    tile: "Q", door: { x: 11, y: 10 }, x1: 0.42, y1: 0.38, x2: 0.57, y2: 0.59 },
+      { id: "market",    tile: "M", door: { x: 16, y: 8  }, x1: 0.63, y1: 0.36, x2: 0.83, y2: 0.62 },
+      { id: "guild",     tile: "G", door: { x: 5,  y: 13 }, x1: 0.09, y1: 0.48, x2: 0.32, y2: 0.75 },
+      { id: "forge",     tile: "F", door: { x: 11, y: 12 }, x1: 0.38, y1: 0.66, x2: 0.62, y2: 0.94 },
+      { id: "temple",    tile: "D", door: { x: 19, y: 14 }, x1: 0.73, y1: 0.66, x2: 0.96, y2: 0.95 }
+    ];
+
+    function getTownBuildingHitbox(nx, ny) {
+      return TOWN_BUILDING_HITBOXES.find(b => nx >= b.x1 && nx <= b.x2 && ny >= b.y1 && ny <= b.y2) || null;
+    }
+
     // Preload all town location interior illustrations for seamless fade transitions
     Object.values(TILE_TO_BUILDING).forEach(b => {
       if (b.img) { const im = new Image(); im.src = b.img; }
@@ -2354,12 +2371,12 @@
         drawFallbackTownMap(ctx, w, h);
       }
 
-      // 2. Subtle Doorway Glow Indicators (and optional full grid overlay)
+      // 2. Optional debug grid overlay (building entry triggers are invisible full-building hitboxes)
       const pulse = 0.55 + 0.35 * Math.sin(ts / 350);
-      for (let y = 0; y < MAP_ROWS; y++) {
-        for (let x = 0; x < MAP_COLS; x++) {
-          const t = getMapTile(x, y);
-          if (showGridOverlay) {
+      if (showGridOverlay) {
+        for (let y = 0; y < MAP_ROWS; y++) {
+          for (let x = 0; x < MAP_COLS; x++) {
+            const t = getMapTile(x, y);
             if (t === ".") {
               ctx.fillStyle = "rgba(180, 30, 30, 0.28)";
               ctx.fillRect(x * cw, y * ch, cw, ch);
@@ -2370,17 +2387,6 @@
             ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
             ctx.lineWidth = 0.75;
             ctx.strokeRect(x * cw, y * ch, cw, ch);
-          }
-
-          // Subtle golden threshold marker on building entrance tiles
-          if (TILE_TO_BUILDING[t]) {
-            ctx.fillStyle = `rgba(251, 191, 36, ${0.22 * pulse + 0.12})`;
-            ctx.beginPath();
-            ctx.arc((x + 0.5) * cw, (y + 0.5) * ch, Math.min(cw, ch) * 0.32, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = `rgba(254, 243, 199, ${0.55 * pulse + 0.25})`;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
           }
         }
       }
@@ -9780,11 +9786,14 @@
 
     const townCanvasEl = document.getElementById("town-map-canvas");
     townCanvasEl.addEventListener("mousemove", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
       if (window.OAKHAVEN?.Interiors?.active) {
-        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
+        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, rect);
         e.currentTarget.style.cursor = overNpc ? "pointer" : "crosshair";
       } else {
-        e.currentTarget.style.cursor = "pointer";
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        e.currentTarget.style.cursor = getTownBuildingHitbox(nx, ny) ? "pointer" : "crosshair";
       }
     });
 
@@ -9796,8 +9805,15 @@
         updateMapHud();
         return;
       }
-      const tx = Math.floor(((e.clientX - rect.left) / rect.width) * MAP_COLS);
-      const ty = Math.floor(((e.clientY - rect.top) / rect.height) * MAP_ROWS);
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      const hit = getTownBuildingHitbox(nx, ny);
+      if (hit) {
+        walkToTile(hit.door.x, hit.door.y);
+        return;
+      }
+      const tx = Math.floor(nx * MAP_COLS);
+      const ty = Math.floor(ny * MAP_ROWS);
       walkToTile(tx, ty);
     });
 
