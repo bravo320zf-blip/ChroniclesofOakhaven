@@ -310,7 +310,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. THE GRIFFON HATCHLING HEIST (6 PAGES • LV 5)
+  // 5. THE GRIFFON HATCHLING HEIST (10 PAGES • LV 5)
   // ==========================================================
   bk_b16_marg_griffon_heist: {
     id: "bk_b16_marg_griffon_heist",
@@ -320,42 +320,43 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Talking Black Housecat Lesharrkk (Rusty Flagon Tavern)",
-    summary: "Aid Lesharrkk—the fierce pride-mother of the forest's black griffons, polymorphed into a talking housecat—in infiltrating the rain-slicked Still Tower past ogres and bugbears to rescue her hatching eggs!",
-    totalPages: 6,
+    summary: "Aid Lesharrkk—the fierce pride-mother of the forest's black griffons, polymorphed into a talking housecat—in infiltrating the rain-slicked Still Tower past bugbears, goblin lookouts, and a corrupted ogre chief to rescue her hatching eggs!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Muddy Woodland Road • Still Tower",
         title: "A Talking Housecat's Plea",
         safeRetreat: true,
-        text: "A furious talking housecat introduces herself as Lesharrkk—proud matriarch of the black griffons, cursed into feline form when a corrupted ogre chief and his bugbears raided her eyrie! Her precious eggs are about to hatch inside the Still Tower!",
+        text: "Cold spring rain drums across the mossy flagstones of the Still Tower as a drenched black housecat steps out from a hollow cedar root, amber eyes blazing with regal fury. 'I am Lesharrkk, matriarch of the obsidian griffons,' she hisses. 'A corrupted ogre chief cursed me into this tiny hide and dragged my clutch to the belfry—and my eggs are cracking tonight!'",
         choices: [
-          { t: "Scale the ivy-draped rear wall of the Still Tower to slip past the bugbear courtyard guards!", badge: "Stealth DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 2, fail: 2, passMsg: "You slip cleanly through the arrow-slit above the snoring bugbears!", failMsg: "Slick spring mud sends a stone clattering into the courtyard!" }, onPass: { cw: "TOWER_CLIMB" } },
+          { t: "Scale the ivy-draped rear wall to slip through the arrow-slit above the guards!", badge: "Stealth DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 2, fail: 2, passMsg: "You slip cleanly through the arrow-slit above the snoring bugbears (TOWER_CLIMB)!", failMsg: "Slick spring mud sends a stone clattering into the courtyard!" }, onPass: { cw: "TOWER_CLIMB", xp: 25 } },
+          { t: "Boost Lesharrkk up the rain-gutter to scout the tower's blind spots with Survival.", badge: "Survival DC 12", check: { stat: "spirit", skill: "Survival", dc: 12, pass: 2, fail: 2, passMsg: "Lesharrkk pads silently back down with the guards' exact positions (TOWER_CLIMB)!", failMsg: "A loose gutter-slate rattles, drawing gruff shouts from inside!" }, onPass: { cw: "TOWER_CLIMB", xp: 20 } },
           { t: "Kick open the Still Tower's heavy oak door and storm the stairs!", to: 2 }
         ]
       },
       2: {
         zone: "Still Tower • Guard Loft",
         title: "Bugbear Wardens",
-        text: "Hulking bugbears armed with spiked morningstars scramble off their dice-table to block the winding tower stairs!",
+        text: "Tallow lanterns swing wildly from the rafters as hulking bugbears armed with spiked morningstars overturn their dice-table to block the winding stone stairs!",
         enemy: { name: "Still Tower Bugbears", desc: "Brutal goblinoid raiders guarding the stolen griffon clutch.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOWER_CLIMB"] },
         choices: [
-          { t: "Rush the top belfry where the corrupted ogre chief hovers over the cracking eggs!", to: 3 }
+          { t: "Climb up to the Spiral Landing directly beneath the belfry.", to: 7 }
         ]
       },
       3: {
         zone: "Still Tower • Belfry Nest",
         title: "The Corrupted Ogre Chief",
-        text: "Tiny black beaks crack through speckled shells as the massive, Corrupted Ogre Chief swings an iron-banded greatclub to smash anyone who nears his prized loot!",
-        enemy: { name: "Corrupted Ogre Chief", desc: "Towering ogre warlord holding Lesharrkk's hatching griffon clutch.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 210, gold: 140, items: ["bq_lesharrkk_feather_cloak"], weakCw: ["TOWER_CLIMB"] },
+        text: "Rain gusts through the arched belfry windows where three speckled obsidian eggs wobble in a straw nest—tiny black beaks already tapping through the shells! Towering over the nest, the massive Corrupted Ogre Chief hefts an iron-banded greatclub with a guttural roar!",
+        enemy: { name: "Corrupted Ogre Chief", desc: "Towering ogre warlord holding Lesharrkk's hatching griffon clutch.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 210, gold: 140, items: ["bq_lesharrkk_feather_cloak"], weakCw: ["TOWER_CLIMB", "CURSE_LOOSENED", "BELFRY_TRAP"] },
         choices: [
-          { t: "Shatter the ogre's curse-fetish to restore Lesharrkk and escape with the hatchlings!", to: 4 }
+          { t: "Shatter the ogre's curse-fetish to restore Lesharrkk and shelter the hatchlings!", to: 4 }
         ]
       },
       4: {
         zone: "Woodland Eyrie • Spring Rain",
         title: "Wings of Obsidian",
-        text: "With a mighty roar, Lesharrkk snaps back into her magnificent black-feathered griffon form, nudging her chirping hatchlings safely into the nest and dropping a pouch of ancient ridge-gold at your feet.",
-        onEnter: { healHp: 12, msg: "Lesharrkk's grateful pride watches over your rest (+12 HP)!" },
+        text: "With a thunderous crack of breaking magic, Lesharrkk erupts back into her magnificent black-feathered griffon form! Gently nudging her chirping hatchlings into the warm eyrie, she drops a weathered pouch of ancient ridge-gold at your boots (+12 HP, 35 GP).",
+        onEnter: { healHp: 12, gold: 35, msg: "Lesharrkk's grateful pride watches over your rest (+12 HP, +35 GP)!" },
         choices: [
           { t: "Leave the black griffon eyrie in peace.", to: 5 }
         ]
@@ -363,17 +364,57 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Still Tower Trail",
         title: "Heist Complete",
-        text: "High overhead, a proud black griffon circles in salute.",
+        text: "The spring shower parts into crisp shafts of sunlight along the muddy woodland road. High overhead, a proud obsidian griffon banks once across the canopy in solemn salute.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Return to Oakhaven with the tale of the heist!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Friend of the Black Griffons",
-        text: "You pulled off the Still Tower heist and reunited Lesharrkk with her hatchlings!",
+        text: "You pulled off the Still Tower heist, broke the ogre's curse, and reunited Lesharrkk with her hatchlings!",
         ending: { type: "true", title: "Savior of the Griffon Clutch", xp: 245, gold: 235, trophy: "Obsidian Griffon Plume" },
         choices: []
+      },
+      7: {
+        zone: "Still Tower • Spiral Landing",
+        title: "Beneath the Belfry",
+        text: "Heavy boots pace across the timber ceiling above while faint, eager chirps drift down the stairwell. Off the landing lie two cramped chambers: a smoky Fetish Alcove reeking of dark magic, and a cluttered Belfry Pantry housing the bell-tower's counterweight winch.",
+        choices: [
+          { t: "Slip into the smoky Fetish Alcove to search for Lesharrkk's curse-totem.", to: 8 },
+          { t: "Check the Belfry Pantry and bell-winch for a tactical advantage.", to: 9 },
+          { t: "Rush straight up the creaking belfry stairs to face the Ogre Chief!", to: 3 }
+        ]
+      },
+      8: {
+        zone: "Still Tower • Fetish Alcove",
+        title: "The Polymorph Totem",
+        text: "Suspended from rusted hooks hang three black griffon plumes knotted in greasy red twine—the curse-fetish binding Lesharrkk's true shape—guarded by a humming hex-wire!",
+        choices: [
+          { t: "Unravel the curse-knot cleanly so Lesharrkk regains a surge of griffon fury!", badge: "Arcana / Detect Traps DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 7, fail: 7, failDmg: 5, passMsg: "The red twine parts—Lesharrkk's claws glint like obsidian talons, ready to shred the Ogre Chief (CURSE_LOOSENED)!", failMsg: "A jagged curse-spark bites your fingers (-5 HP)!" }, onPass: { cw: "CURSE_LOOSENED", xp: 30 } },
+          { t: "Lift the ogre's looted saddlebag from behind the brazier.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 7, fail: 7, passMsg: "You recover 45 GP and a clean Healing Potion without stirring a single bone chime!", failMsg: "A swaying bone-charm forces you to pull back empty-handed." }, onPass: { gold: 45, items: ["healing_potion"] } },
+          { t: "Slip back out to the Spiral Landing.", to: 7 }
+        ]
+      },
+      9: {
+        zone: "Still Tower • Belfry Pantry",
+        title: "The Hoist-Rope Gambit",
+        text: "Beside racks of smoked mutton hangs the belfry's heavy brass bell-counterweight—poised right above the upper landing—while a scrawny goblin lookout snores atop a flour sack.",
+        choices: [
+          { t: "Rig the counterweight pulley to slam into the Ogre Chief when the fight starts!", badge: "Lockpicking / Athletics DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 7, fail: 10, passMsg: "You set a hair-trigger trip-knot on the brass weight (BELFRY_TRAP)!", failMsg: "The pulley groans loudly—the goblin lookout snaps awake shrieking!" }, onPass: { cw: "BELFRY_TRAP", xp: 30 } },
+          { t: "Dust the ogre's cooling mutton pot with drowsy woodland herbs.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "BELFRY_TRAP", items: ["healing_potion"], msg: "Dosed the ogre's supper with slumber-leaf (BELFRY_TRAP) and pocketed a Healing Potion!" } },
+          { t: "Back out quietly to the Spiral Landing.", to: 7 }
+        ]
+      },
+      10: {
+        zone: "Still Tower • Belfry Pantry",
+        title: "The Goblin Bell-Ringer",
+        text: "Screeching at the top of his lungs, the startled Goblin Bell-Ringer kicks open a crate—unleashing a snarling Cave Badger right across the flour-dusted floor!",
+        enemy: { name: "Goblin Bell-Ringer & Cave Badger", desc: "Panicked tower lookout and his ferocious burrowing pet.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
+        choices: [
+          { t: "Finish rigging the brass counterweight (BELFRY_TRAP) and return to the landing.", to: 7, onChoose: { cw: "BELFRY_TRAP", msg: "Rigged the belfry counterweight trap (BELFRY_TRAP)!" } },
+          { t: "Rig the counterweight (BELFRY_TRAP) and charge up into the Belfry Nest!", to: 3, onChoose: { cw: "BELFRY_TRAP", msg: "Rigged the counterweight (BELFRY_TRAP) and stormed the belfry!" } }
+        ]
       }
     }
   },

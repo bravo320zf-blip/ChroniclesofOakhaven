@@ -1,5 +1,5 @@
 {
-  "totalPasses": 76,
+  "totalPasses": 77,
   "history": [
     {
       "pass": 1,
@@ -522,6 +522,13 @@
       "title": "Flesh Fails",
       "timestamp": "2026-12-02T22:05:24.069Z",
       "pages": 10
+    },
+    {
+      "pass": 77,
+      "questId": "bk_b16_marg_griffon_heist",
+      "title": "The Griffon Hatchling Heist",
+      "timestamp": "2026-12-02T23:05:13.296Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -600,6 +607,7 @@
     "bk_b19_seal_rhydaas": 1,
     "bk_b12_sanctuary_belches": 1,
     "bk_b16_derende_1": 1,
-    "bk_b12_zob_flesh_fails": 1
+    "bk_b12_zob_flesh_fails": 1,
+    "bk_b16_marg_griffon_heist": 1
   }
 }
