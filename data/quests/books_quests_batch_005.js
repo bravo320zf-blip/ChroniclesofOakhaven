@@ -538,7 +538,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 7. A RAT AMONG US II: THE GNAWING THIRST (7 PAGES • LV 5)
+  // 7. A RAT AMONG US II: THE GNAWING THIRST (11 PAGES • LV 5)
   // Part 2 of 2 (Prerequisite: bk_b5_rat_among_us_1)
   // ==========================================================
   bk_b5_rat_among_us_2: {
@@ -550,65 +550,110 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Unlocks after A Rat Among Us I",
-    summary: "Follow Jeeb Kraatuhl's tunnel to the Gnawing Thirst Inn in the residential quarter, defeat the rattok demon Rathsys and a surging Rat King, and recover the jade rat idol and Cloak of Protection.",
-    totalPages: 7,
+    summary: "Follow Jeeb Kraatuhl's secret tunnel beneath the wealthy quarter to the Gnawing Thirst Inn, unravel the tainted vintage enthralling the city's merchants, coordinate with Watch-Informant Treniece, and vanquish the rattok demon Rathsys and a surging Abyssal Rat King.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Tunnel to the Gnawing Thirst",
         title: "Beneath Wealthy Streets",
         safeRetreat: true,
-        text: "Emerging from Jeeb's secret tunnel beneath the upscale Gnawing Thirst Inn, you hear bloated chanting—Rathsys, a rattok demon loyal to Chittr'k'k, is corrupting wealthy merchants right under the city's nose!",
+        text: "Emerging from Jeeb Kraatuhl's clay-shored tunnel beneath the flagstones of the residential quarter, you smell mulled spice-wine mixed with rank abyssal musk drifting down through oak floorboards. Overhead stands the upscale Gnawing Thirst Inn, where bloated chittering hymns rise from a velvet-draped sanctum—the rattok demon Rathsys is enthralling wealthy merchants right under the Watch's nose!",
         choices: [
-          { t: "Inspect the courtyard pit where Rathsys buried his hoard.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, passMsg: "You dig up a buried Cloak of Protection before the demon notices!", failMsg: "Loose gravel alerts the tavern's vermin guards!" }, onPass: { items: ["bq_rathsys_cloak"], cw: "CLOAK_FOUND", msg: "Found the Gnawing Thirst Cloak of Protection!" } },
-          { t: "Burst straight into the Gnawing Thirst's inner sanctum!", to: 2 }
+          { t: "Slip out the coal-chute to search the ivy courtyard pit where Rathsys buries his spoils.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, passMsg: "Beneath loose slate and ivy you unearth a warded Cloak of Protection before a single sentry notices!", failMsg: "Shifting gravel clatters against the courtyard wall, drawing angry chittering from the inn's back door!" }, onPass: { items: ["bq_rathsys_cloak"], cw: "CLOAK_FOUND", msg: "Found the Gnawing Thirst Cloak of Protection!" } },
+          { t: "Creep into the adjoining wine cellar to inspect the casks supplying the taproom.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, failDmg: 5, passMsg: "You glide past a pair of dozing ratfolk cellarmen completely unseen!", failMsg: "A loose bottle shatters underfoot and a snarling cellar-rat nips your ankle (-5 HP) before darting away!" } },
+          { t: "Tap the iron storm-grate to signal Watch-Informant Treniece waiting in the street alley.", badge: "Persuasion DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 9, fail: 9, passMsg: "Treniece answers your signal instantly and marshals her lantern-guards around the inn's exits!", failMsg: "Only two watchmen can reach the grate in time, yet Treniece vows to hold the front doors!" }, onPass: { cw: "WATCH_CORDON", healHp: 8, xp: 40, msg: "Treniece's watchmen sealed the alley exits (+8 HP, +40 XP)!" } },
+          { t: "Heave open the cellar trapdoor and storm straight into the Gnawing Thirst's sanctum!", to: 4 }
         ]
       },
       2: {
-        zone: "Gnawing Thirst Sanctum",
-        title: "Rathsys the Rattok Demon",
-        text: "Towering behind a gleaming jade rat idol stands Rathsys—a snarling, fanged Rattok Demon reeking of abyssal filth!",
-        enemy: { name: "Rathsys, Rattok Demon", desc: "Vile rat-demon corrupting the city's merchant elite.", hp: 50, ac: 14, atk: 7, dmg: 8, xp: 145, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        zone: "Ivy Courtyard",
+        title: "The Demon's Stash Pit",
+        text: "Moonlight spills over a walled flagstone courtyard choked with winter ivy and overturned ale barrels. Beside a fresh trench of black soil, a narrow cellar hatch leads down to the inn's wine vaults, while warm lantern-glow leaks through the tall stained-glass doors of the taproom.",
         choices: [
-          { t: "Watch in horror as hundreds of rats pour from the walls to form a Rat King!", to: 3 }
+          { t: "Drop quietly through the hatch into the wine cellar to cut off Rathsys's supplies.", to: 8 },
+          { t: "Slip through the side garden door into the taproom.", to: 3 },
+          { t: "Crash straight through the rear sanctum shutters to confront Rathsys!", to: 4 }
         ]
       },
       3: {
-        zone: "Gnawing Thirst Cellar",
-        title: "The Rat King",
-        text: "Tails knotted in a writhing, chittering cyclone, a monstrous Rat King lunges from the shattered wainscoting just as Treniece's watchmen shout from the street door!",
-        enemy: { name: "Abyssal Rat King", desc: "Tangled hive-mind horror of dozens of possessed rats.", hp: 52, ac: 14, atk: 7, dmg: 8, xp: 165, gold: 100, items: rollRandomLoot(["weapon", "accessory"], 1, "very_rare") },
+        zone: "Gnawing Thirst Taproom",
+        title: "The Enthralled Patrons",
+        text: "Brass chandeliers and velvet booths disguise a creeping nightmare: a dozen wealthy merchants sit stiffly with half-empty goblets, their eyes glassy as they sway to a low chittering drone from behind the crimson sanctum curtains. Hooded ratfolk servers with silver trays and concealed cleavers patrol the aisles.",
         choices: [
-          { t: "Seize the 500 GP jade rat idol and hand the cellar over to Treniece's watch!", to: 4, onChoose: { gold: 110, msg: "Claimed 110 GP share from the jade idol and courtyard hoard!" } }
+          { t: "The broken cellar sigil snaps the merchants free—lead them past the panicked servers to the sanctum!", reqCw: "TAINT_PURGED", to: 4, onChoose: { cw: "PATRONS_SAVED", xp: 50, msg: "The enthralled merchants regain their wits and flee safely (+50 XP)!" } },
+          { t: "Knock the poisoned goblets from the tables and urge the dazed burghers toward the street doors!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 4, fail: 10, passMsg: "Your steady voice cuts through the abyssal fog—the merchants bolt for the exit before the servers can react!", failMsg: "The hooded servers hiss and draw butcher-knives from beneath their aprons!" }, onPass: { cw: "PATRONS_SAVED", xp: 45 } },
+          { t: "Engage the hooded ratfolk servers to clear the taproom floor!", to: 10 }
         ]
       },
       4: {
-        zone: "Residential Quarter",
-        title: "The Cult Broken",
-        text: "City guards seal the Gnawing Thirst Inn as the vermin tide recedes from the district.",
+        zone: "Gnawing Thirst Sanctum",
+        title: "Rathsys the Rattok Demon",
+        text: "Behind a gleaming jade rat idol perched on a velvet-draped dais towers Rathsys—a hunched, fanged Rattok Demon clad in stolen silk robes and reeking of abyssal filth. 'Jeeb failed at the docks, little meddler,' Rathsys rasps, yellow talons dripping green venom, 'yet Chittr'k'k already owns this quarter's purses and throats!'",
+        enemy: { name: "Rathsys, Rattok Demon", desc: "Vile rat-demon corrupting the city's merchant elite.", hp: 50, ac: 14, atk: 7, dmg: 8, xp: 145, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["TAINT_PURGED", "CLOAK_FOUND"] },
         choices: [
-          { t: "Accept the city's official commendation.", to: 5 }
+          { t: "Brace yourself as Rathsys's dying shriek splits the oak wainscoting!", to: 5 }
         ]
       },
       5: {
-        zone: "Town Square",
-        title: "Gratitude of the Watch",
-        text: "Treniece salutes your courage in rooting out Chittr'k'k's demonic foothold.",
+        zone: "Gnawing Thirst Cellar",
+        title: "The Abyssal Rat King",
+        text: "As Rathsys collapses in steaming black ichor, his final curse yanks hundreds of possessed rats out of the rafters and cellar grates. Their tails knot into a writhing, chittering cyclone—a monstrous Abyssal Rat King lunging across the splintered floorboards just as Treniece's watchmen hammer on the bolted street doors!",
+        enemy: { name: "Abyssal Rat King", desc: "Tangled hive-mind horror of dozens of possessed rats.", hp: 52, ac: 14, atk: 7, dmg: 8, xp: 165, gold: 100, items: rollRandomLoot(["weapon", "accessory"], 1, "very_rare"), weakCw: ["WATCH_CORDON", "TAINT_PURGED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Approach the pulsing jade rat idol on the dais as the watchmen break down the doors.", to: 6 }
         ]
       },
       6: {
-        zone: "Rusty Flagon Tavern",
-        title: "Clean Cellars",
-        text: "The innkeeper gratefully pours a mug of your finest ale.",
+        zone: "Shattered Sanctum",
+        title: "The Jade Idol of Chittr'k'k",
+        text: "The last twisted rats scatter into ash. Watch-Informant Treniece strides through the splintered doorway at the head of her lantern-bearing squad, eyeing the foot-tall jade rat idol gleaming amid spilled coin. Even in silence, a faint green mist curls from its carved incisors.",
         choices: [
-          { t: "Complete A Rat Among Us!", to: 7 }
+          { t: "Crack the idol's abyssal core with a counter-ward before handing the inert jade to the Watch.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 7, fail: 7, failDmg: 5, passMsg: "The green mist vanishes in a chime of silver light—the idol is rendered completely harmless!", failMsg: "A last spark of abyssal spite nips your fingers (-5 HP) before the ward collapses!" }, onPass: { cw: "IDOL_PURIFIED", gold: 110, xp: 45, msg: "Purified the jade idol and claimed your 110 GP bounty share (+45 XP)!" }, onFail: { gold: 110, msg: "Claimed 110 GP share from the courtyard hoard and bounty!" } },
+          { t: "Wrap the idol in salted canvas and turn both the sanctum and hoard over to Treniece's watch!", to: 7, onChoose: { gold: 110, msg: "Claimed 110 GP share from the jade idol and courtyard hoard!" } }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Residential Quarter",
+        title: "Gratitude of the Watch",
+        text: "Lantern-light washes over the cobbled street as city guards nail heavy iron bands across the doors of the Gnawing Thirst Inn. Shaken merchants wrap themselves in wool cloaks, blinking free of the demon's stupor while Treniece clasps your forearm in a firm salute. 'First Jeeb's wharf shrine, now Rathsys himself—you spared the whole district from Chittr'k'k's rot.'",
+        onEnter: { healHp: 12, msg: "Watch healers tend your scratches on the lantern-lit cobbles (+12 HP)!" },
+        choices: [
+          { t: "Return to Oakhaven and share a well-earned tankard at the Rusty Flagon.", to: 11 }
+        ]
+      },
+      8: {
+        zone: "Inn Wine Cellar",
+        title: "The Tainted Vintage",
+        text: "Rows of prized oak vintages line the damp stone vault, yet every spigot weeps pale green abyssal ichor into crystal decanters. Carved into the keystone above the racks sits a pulsing rat-skull rune feeding the compulsion upstairs, and tucked beside it rests a brass-bound strongbox holding Rathsys's blackmail ledger.",
+        choices: [
+          { t: "Scour the keystone rune with silver-salt to purge the tainted vintage.", badge: "Herbalism / Arcana DC 12", check: { stat: "arcana", skill: "Herbalism", dc: 12, pass: 3, fail: 3, failDmg: 5, passMsg: "The green ichor turns to harmless vinegar—breaking Rathsys's hold on the taproom and weakening his ritual!", failMsg: "Sour fumes sting your lungs (-5 HP), though you still smudge the rune enough to dull its glow!" }, onPass: { cw: "TAINT_PURGED", healMp: 6, xp: 45, msg: "Tainted vintage purged (+6 MP, +45 XP)!" } },
+          { t: "Disarm the needle-trap on Rathsys's brass strongbox and seize the blackmail ledger.", badge: "Lockpicking / Detect Traps DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 3, fail: 3, failDmg: 6, passMsg: "Click! You pocket 55 GP in blackmail silver and secure the merchants' ledger for Treniece!", failMsg: "A poisoned latch-needle grazes your thumb (-6 HP), though you wrench the box open anyway!" }, onPass: { cw: "LEDGER_SEIZED", gold: 55, xp: 35, msg: "Recovered 55 GP and the blackmail ledger (+35 XP)!" } },
+          { t: "Climb the kitchen dumbwaiter shaft straight into Rathsys's inner sanctum!", to: 4 }
+        ]
+      },
+      9: {
+        zone: "Alley Storm-Grate",
+        title: "Treniece's Watch Cordon",
+        text: "Through the rusted iron bars, Watch-Informant Treniece crouches in a rain-stained cloak with four grim watchmen clutching iron-shod staves and lime-sacks. You pass up Jeeb Kraatuhl's tunnel sketch and agree on a sharp whistle signal the moment the sanctum breaks open.",
+        choices: [
+          { t: "Slip into the inn's wine cellar to sabotage Rathsys's poisoned casks first.", to: 8 },
+          { t: "Check the walled courtyard pit before entering the inn.", to: 2 },
+          { t: "Head straight into the taproom to evacuate the enthralled merchants.", to: 3 }
+        ]
+      },
+      10: {
+        zone: "Gnawing Thirst Taproom",
+        title: "Vermin-Servers of the Cult",
+        text: "Tossing aside their silver wine-trays, three snarling ratfolk cultists vault over the mahogany bar with wicked carving cleavers, shrieking prayers to Chittr'k'k!",
+        enemy: { name: "Gnawing Thirst Vermin-Servers", desc: "Fanatical ratfolk cultists disguised as upscale inn staff.", hp: 40, ac: 13, atk: 6, dmg: 7, xp: 105, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WATCH_CORDON"] },
+        choices: [
+          { t: "Pull back the crimson velvet curtains and face Rathsys in the sanctum!", to: 4 }
+        ]
+      },
+      11: {
+        zone: "Rusty Flagon Inn • Epilogue",
         title: "Bane of Chittr'k'k's Cult",
-        text: "Both Jeeb Kraatuhl and the demon Rathsys are vanquished, sparing the city from the Demon Lord of Rats.",
+        text: "Back in Oakhaven, Innkeeper Bram slides a foaming tankard of honey-stout across the oak bar on the house while patrons cheer the news from the city. Both Jeeb Kraatuhl and the rattok demon Rathsys are vanquished, the tainted casks are shattered, and the Demon Lord of Rats has lost his foothold in the realm.",
         ending: { type: "true", title: "Slayer of the Rat King (Part II)", xp: 220, gold: 210, trophy: "Jade Rat Idol of Chittr'k'k" },
         choices: []
       }

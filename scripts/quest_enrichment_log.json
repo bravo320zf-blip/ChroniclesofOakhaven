@@ -1,5 +1,5 @@
 {
-  "totalPasses": 58,
+  "totalPasses": 59,
   "history": [
     {
       "pass": 1,
@@ -396,6 +396,13 @@
       "title": "The Forsaken Fort",
       "pages": 10,
       "date": "2026-12-02T04:05:20.977Z"
+    },
+    {
+      "pass": 59,
+      "timestamp": "2026-12-02T05:05:56.956Z",
+      "questId": "bk_b5_rat_among_us_2",
+      "title": "A Rat Among Us II: The Gnawing Thirst",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -456,6 +463,7 @@
     "bk_b6_eldritch_2_green_shadows": 1,
     "bk_b5_fire_cult": 1,
     "ul_skullcap_forest": 1,
-    "bk_b9_tob2_2_forsaken_fort": 1
+    "bk_b9_tob2_2_forsaken_fort": 1,
+    "bk_b5_rat_among_us_2": 1
   }
 }
