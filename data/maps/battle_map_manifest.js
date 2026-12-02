@@ -62,7 +62,20 @@ window.OAKHAVEN.battleMaps = {
     "bk_b2_sister_alkava_p2": "images/battlemaps/source/ms_blood_source.jpg",
     "bk_b2_sister_alkava_p3": "images/battlemaps/source/ms_legora_dungeons.jpg",
     "bk_b2_sister_alkava_p5": "images/battlemaps/source/ms_blood_source.jpg",
-    "bk_b2_cat_and_mouse_p2": "images/battlemaps/source/biome_city.jpg"
+    "bk_b2_cat_and_mouse_p2": "images/battlemaps/source/biome_city.jpg",
+    "bk_b2_cat_and_mouse_p4": "images/battlemaps/source/biome_rooftops.jpg",
+    "bk_b2_spore_lord_p1": "images/battlemaps/source/biome_swamp.jpg",
+    "bk_b2_spore_lord_p4": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_b2_spore_lord_p5": "images/battlemaps/source/biome_cavern.jpg",
+    "bk_bol_01_rat_gang_p2": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_bol_01_rat_gang_p3": "images/battlemaps/source/pt_rough_run_respite.jpg",
+    "bk_bol_03_rotten_kings_p2": "images/battlemaps/source/p2_ooze_tomb.jpg",
+    "bk_bol_03_rotten_kings_p4": "images/battlemaps/source/biome_dungeon.jpg",
+    "bk_bol_04_clockwork_tower_p2": "images/battlemaps/source/pt_windward_tower.jpg",
+    "bk_bol_04_clockwork_tower_p4": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "bk_bol_05_doom_croaker_p4": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_bol_05_doom_croaker_p10": "images/battlemaps/source/pt_midnight_tree.jpg",
+    "bk_bol_06_castle_sand_p3": "images/battlemaps/source/pt_solanna_bael.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {

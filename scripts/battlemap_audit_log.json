@@ -1,6 +1,6 @@
 {
-  "totalPasses": 4,
-  "totalAudited": 60,
+  "totalPasses": 5,
+  "totalAudited": 75,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -62,7 +62,22 @@
     "bk_b2_sister_alkava_p2": 1,
     "bk_b2_sister_alkava_p3": 1,
     "bk_b2_sister_alkava_p5": 1,
-    "bk_b2_cat_and_mouse_p2": 1
+    "bk_b2_cat_and_mouse_p2": 1,
+    "bk_b2_cat_and_mouse_p4": 1,
+    "bk_b2_spore_lord_p1": 1,
+    "bk_b2_spore_lord_p4": 1,
+    "bk_b2_spore_lord_p5": 1,
+    "bk_bol_01_rat_gang_p2": 1,
+    "bk_bol_01_rat_gang_p3": 1,
+    "bk_bol_02_everforge_p5": 1,
+    "bk_bol_02_everforge_p7": 1,
+    "bk_bol_03_rotten_kings_p2": 1,
+    "bk_bol_03_rotten_kings_p4": 1,
+    "bk_bol_04_clockwork_tower_p2": 1,
+    "bk_bol_04_clockwork_tower_p4": 1,
+    "bk_bol_05_doom_croaker_p4": 1,
+    "bk_bol_05_doom_croaker_p10": 1,
+    "bk_bol_06_castle_sand_p3": 1
   },
   "history": [
     {
@@ -102,6 +117,12 @@
       "timestamp": "2026-12-02T06:52:15.447Z",
       "count": 15,
       "overridesAdded": 15
+    },
+    {
+      "pass": 5,
+      "timestamp": "2026-12-02T10:51:37.096Z",
+      "count": 15,
+      "overridesAdded": 13
     }
   ]
 }
