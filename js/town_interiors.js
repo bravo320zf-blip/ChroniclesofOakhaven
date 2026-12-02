@@ -226,10 +226,10 @@
         }
       ],
       wanderers: [
-        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 13, y: 5 }, { x: 7, y: 8 }, { x: 11, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
-        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 11, y: 6 }, { x: 10, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
-        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 14, y: 5 }, { x: 11, y: 8 }, { x: 6, y: 6 }, { x: 4, y: 8 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
-        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 5 }, { x: 10, y: 4 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
+        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 11, y: 5 }, { x: 7, y: 8 }, { x: 10, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
+        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 10, y: 6 }, { x: 9, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
+        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 12, y: 5 }, { x: 10, y: 8 }, { x: 6, y: 6 }, { x: 4, y: 8 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
+        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 10, y: 7 }, { x: 4, y: 5 }, { x: 9, y: 4 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
       ]
     },
 
@@ -1158,56 +1158,32 @@
         ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Top instruction banner
-      ctx.save();
-      ctx.fillStyle = "rgba(12, 10, 9, 0.68)";
-      ctx.fillRect(w * 0.16, 4, w * 0.68, Math.max(20, ch * 0.42));
-      ctx.font = `600 ${Math.max(10, Math.round(ch * 0.21))}px Inter, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillText("Walk up to or click any NPC token to talk • Walk to the bottom door to exit to Oakhaven", w * 0.5, 4 + Math.max(10, ch * 0.21));
-      ctx.restore();
     },
 
     drawProp(ctx, p, cw, ch) {
       const x = p.x * cw, y = p.y * ch;
       const pw = (p.w || 1) * cw, ph = (p.h || 1) * ch;
       ctx.save();
-      if (p.type === "label_badge") {
-        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
-        const tw = ctx.measureText(p.label).width + 16;
-        ctx.fillStyle = "rgba(20, 14, 10, 0.82)";
-        ctx.fillRect(x - tw * 0.5, y + ch * 0.2, tw, ch * 0.48);
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(x - tw * 0.5, y + ch * 0.2, tw, ch * 0.48);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#fde68a";
-        ctx.fillText(p.label, x, y + ch * 0.44);
-      } else if (p.type === "stall") {
-        ctx.fillStyle = "rgba(0,0,0,0.42)";
-        ctx.fillRect(x + 5, y + 5, pw, ph);
-        const stripes = 6;
-        const sw = pw / stripes;
-        for (let i = 0; i < stripes; i++) {
-          ctx.fillStyle = i % 2 === 0 ? p.awning : p.stripe;
-          ctx.fillRect(x + i * sw, y, sw + 0.5, ph * 0.72);
-        }
-        ctx.fillStyle = "#5c3a21";
-        ctx.fillRect(x + 4, y + ph * 0.72, pw - 8, ph * 0.28);
-        ctx.strokeStyle = "#29180d";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, pw, ph);
-        ctx.fillStyle = "rgba(20, 14, 10, 0.88)";
-        ctx.fillRect(x + pw * 0.06, y + ph * 0.22, pw * 0.88, ph * 0.28);
-        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
+      if (p.type === "label_badge" || p.type === "stall") {
+        // Minimal fantasy gilded wood sign plaque (never blocky, never hides map art!)
+        const text = p.type === "stall" ? `${p.icon || ""} ${p.label}` : p.label;
+        const cx = p.type === "stall" ? x + pw * 0.5 : x;
+        const cy = p.type === "stall" ? y + ph * 0.5 : y + ch * 0.44;
+        ctx.font = `700 ${Math.max(10, Math.round(ch * 0.22))}px Cinzel, serif`;
+        const tw = ctx.measureText(text).width + 22;
+        const th = Math.max(22, ch * 0.52);
+        ctx.fillStyle = "rgba(22, 16, 11, 0.88)";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx - tw * 0.5, cy - th * 0.5, tw, th, 7);
+        else ctx.rect(cx - tw * 0.5, cy - th * 0.5, tw, th);
+        ctx.fill();
+        ctx.strokeStyle = p.awning || "rgba(212, 166, 86, 0.78)";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#fef3c7";
-        ctx.fillText(`${p.icon || ""} ${p.label}`, x + pw * 0.5, y + ph * 0.36);
+        ctx.fillText(text, cx, cy + 0.5);
       } else if (p.type === "bar" || p.type === "altar" || p.type === "board") {
         ctx.fillStyle = p.type === "altar" ? "rgba(202, 138, 4, 0.85)" : "rgba(92, 52, 24, 0.9)";
         ctx.fillRect(x + 2, y + 3, pw - 4, ph - 6);

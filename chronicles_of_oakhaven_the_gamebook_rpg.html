@@ -62,6 +62,12 @@
       border: 1px solid rgba(201, 154, 69, 0.34);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
     }
+    .fantasy-hud-pill {
+      background: linear-gradient(180deg, rgba(31, 24, 18, 0.92) 0%, rgba(18, 14, 10, 0.94) 100%);
+      border: 1px solid rgba(212, 166, 86, 0.52);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 243, 199, 0.14);
+      backdrop-filter: blur(8px);
+    }
     .choice-btn {
       background: rgba(255, 250, 240, 0.78);
       border: 1.5px solid #9c7940;
@@ -109,8 +115,8 @@
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <!-- Toast Container (responsive, never blocks controls) -->
+  <div id="toast-container" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
 
   <!-- ============================================================
        SCREEN 0: TITLE / LAUNCH SCREEN
@@ -287,21 +293,21 @@
     <div id="town-hub-view" class="fixed inset-0 z-10 bg-stone-950 transition-opacity duration-500 ease-in-out opacity-100 select-none overflow-hidden">
       <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer"></canvas>
 
-      <!-- Subtle Top-Left Floating Location HUD -->
-      <div class="fixed top-3 left-3 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
-        <div class="px-3.5 py-1.5 rounded-xl bg-stone-950/85 border border-amber-600/50 text-xs text-amber-200 backdrop-blur-md shadow-xl">
-          <span id="map-location-label" class="font-display font-bold">Town Square Path</span>
-          <span id="map-coords-label" class="text-[10px] text-stone-400 ml-1.5">(11, 11)</span>
+      <!-- Minimal Fantasy Top-Left Location Crest (leaves top-right clear for Sheet/Menu) -->
+      <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-[175px] sm:right-[250px] z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
+        <div class="fantasy-hud-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs text-amber-100 flex items-center gap-1.5 max-w-full truncate">
+          <span id="map-location-label" class="font-display font-bold tracking-wide truncate">Town Square Path</span>
+          <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-300/60">(11, 11)</span>
         </div>
-        <div id="town-blessing-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/60 text-xs text-amber-200 font-semibold backdrop-blur-md shadow-xl"></div>
-        <button id="btn-reenter-building" class="hidden pointer-events-auto px-3.5 py-1.5 rounded-xl btn-gold text-xs font-display uppercase shadow-xl">
-          Enter Building
+        <button id="btn-reenter-building" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl btn-gold text-[11px] sm:text-xs font-display uppercase tracking-wide shadow-lg shrink-0">
+          Enter
         </button>
+        <div id="town-blessing-badge" class="hidden fantasy-hud-pill px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] text-amber-200/95 font-medium truncate max-w-full"></div>
       </div>
     </div>
 
-    <!-- MODE B: ACTIVE ADVENTURE PAGE VIEW -->
-    <div id="adventure-view" class="hidden max-w-4xl mx-auto px-3 sm:px-6 pt-6 pb-28 space-y-4">
+    <!-- MODE B: ACTIVE ADVENTURE PAGE VIEW (top padding keeps top-right Sheet/Menu completely clear) -->
+    <div id="adventure-view" class="hidden max-w-4xl mx-auto px-2.5 sm:px-6 pt-16 sm:pt-18 pb-12 space-y-4">
           <article class="parchment-card rounded-2xl p-5 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-amber-900/25">
               <div>
@@ -506,22 +512,22 @@
   </div>
 
   <!-- ============================================================
-       BOTTOM-CENTER FLOATING ACTION DOCK (CHARACTER SHEET + MENU)
+       MINIMAL FANTASY TOP-RIGHT ACTION BAR (NEVER COVERS MAP EXIT OR COMBAT CONTROLS)
        ============================================================ -->
-  <div id="bottom-dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-3 py-2 rounded-2xl leather-panel shadow-2xl border-2 border-amber-600/60 backdrop-blur-md">
-    <button id="btn-toggle-sheet" class="hidden px-4 py-2 rounded-xl btn-gold font-display text-xs sm:text-sm uppercase tracking-wide shadow flex items-center gap-1.5">
-      📜 Character Sheet
+  <div id="bottom-dock" class="fixed top-2.5 right-2.5 sm:top-3 sm:right-3 z-40 flex items-center gap-1.5 sm:gap-2 p-1 rounded-xl fantasy-hud-pill">
+    <button id="btn-toggle-sheet" class="hidden px-2.5 sm:px-3.5 py-1.5 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1">
+      <span>📜</span><span class="sm:hidden">Sheet</span><span class="hidden sm:inline">Character</span>
     </button>
-    <button id="btn-open-menu" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-500/50 text-amber-200 font-display text-xs sm:text-sm uppercase tracking-wide shadow transition flex items-center gap-1.5">
-      ☰ Menu
+    <button id="btn-open-menu" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-500/45 text-amber-200 font-display text-[11px] sm:text-xs uppercase tracking-wide shadow transition flex items-center gap-1">
+      <span>☰</span><span>Menu</span>
     </button>
   </div>
 
   <!-- ============================================================
-       CHARACTER SHEET MODAL (OPENED FROM BOTTOM-CENTER DOCK)
+       CHARACTER SHEET MODAL
        ============================================================ -->
-  <div id="sheet-sidebar" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 pb-20">
-    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[82vh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
+  <div id="sheet-sidebar" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
           <!-- Identity & Gold -->
           <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
             <div class="flex items-center gap-3 min-w-0">
@@ -956,7 +962,7 @@
   <script src="data/maps/monster_art_manifest.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="js/vtt_combat.js?v=7"></script>
-  <script src="js/town_interiors.js?v=3"></script>
+  <script src="js/town_interiors.js?v=4"></script>
   <script src="js/engine.js?v=57"></script>
 </body>
 </html>
