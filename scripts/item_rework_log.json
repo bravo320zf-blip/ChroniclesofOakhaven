@@ -1,5 +1,5 @@
 {
-  "totalPasses": 71,
+  "totalPasses": 72,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1137,6 +1137,22 @@
         "quartz_bulwark",
         "vom_spectral_blade"
       ]
+    },
+    {
+      "pass": 72,
+      "timestamp": "2026-12-02T05:31:47.252Z",
+      "items": [
+        "vom_bandana_bravado",
+        "vom_anointing_mace",
+        "vom_charm_restoration",
+        "bq_arborstone_silver_blade",
+        "warding_signet",
+        "bq_gellert_void_grimoire",
+        "scales_of_sseth",
+        "bk_flintlock_pistol",
+        "bq_sanvi_lens",
+        "bq_sgavaldyr_venom_axe"
+      ]
     }
   ],
   "itemPasses": {
@@ -1849,6 +1865,16 @@
     "bq_moon_poet_keyblade": 1,
     "ul_wytchlight_focus": 1,
     "quartz_bulwark": 1,
-    "vom_spectral_blade": 1
+    "vom_spectral_blade": 1,
+    "vom_bandana_bravado": 1,
+    "vom_anointing_mace": 1,
+    "vom_charm_restoration": 1,
+    "bq_arborstone_silver_blade": 1,
+    "warding_signet": 1,
+    "bq_gellert_void_grimoire": 1,
+    "scales_of_sseth": 1,
+    "bk_flintlock_pistol": 1,
+    "bq_sanvi_lens": 1,
+    "bq_sgavaldyr_venom_axe": 1
   }
 }

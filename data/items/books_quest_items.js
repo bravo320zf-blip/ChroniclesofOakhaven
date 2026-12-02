@@ -365,7 +365,9 @@ window.OAKHAVEN.registerItems({
     source: "Book of Lairs",
     spirit: 2,
     luck: 2,
-    desc: "+2 Spirit, +2 Luck. Crystal divination disc blessed by the forgotten goddess Sanvi."
+    passives: { critRange: 11, goldFindPct: 15, mpRegen: 1, skillBonus: { Perception: 2, "Detect Traps": 2 } },
+    activeAbility: { name: "Sanvi's Foresight", icon: "🔮", charges: 2, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "2/Quest: Peer through the crystal destiny disc to restore +2 Luck and Evade attacks (2t)!" },
+    desc: "Crystal divination disc blessed by the forgotten goddess Sanvi (+2 Spirit, +2 Luck, Crit 11+, +15% Gold, +1 MP/turn, +2 Perception, +2 Detect Traps) with Sanvi's Foresight."
   },
   "bq_rusalka_pearls": {
     id: "bq_rusalka_pearls",
@@ -1186,7 +1188,9 @@ window.OAKHAVEN.registerItems({
     value: 280,
     atk: 5,
     might: 2,
-    desc: "+5 Attack, +2 Might. Ancient barbarian chieftain's axe pulled from the exposed River Tomb."
+    passives: { critRange: 10, bossDmgBonus: 4, lifesteal: 2, skillBonus: { Athletics: 2, Survival: 2 } },
+    activeAbility: { name: "River-Chieftain's Cleave", icon: "🪓", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "might", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "River-Rot Venom" }, desc: "2/Quest (1 MP): Hew with Sgavaldyr's tomb-axe for 3d8 + Might poison dmg and River-Rot Venom (5/t, 3t)!" },
+    desc: "Ancient barbarian chieftain's axe pulled from the exposed River Tomb (+5 Attack, +2 Might, Crit 10+, +4 vs Bosses, +2 Lifesteal, +2 Athletics, +2 Survival) with River-Chieftain's Cleave."
   },
   "bq_mountain_lotus_rosary": {
     id: "bq_mountain_lotus_rosary",
@@ -1350,7 +1354,9 @@ window.OAKHAVEN.registerItems({
     ac: 3,
     arcana: 3,
     maxMp: 8,
-    desc: "+3 AC, +3 Arcana, +8 Max MP. Captured noble seal of Gellert the Gruesome, last scion of House Holzanger."
+    passives: { spellDmgBonus: 5, mpRegen: 2, spellCostReduce: 1, dmgReduce: 3, skillBonus: { Arcana: 3, Persuasion: 2 } },
+    activeAbility: { name: "Void-Ley Singularity", icon: "🌌", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, restoreMp: 4, desc: "2/Quest (2 MP): Tear open House Holzanger's void-ley seal for 3d10 + Arcana necrotic dmg, -2 Enemy ATK (3t), and siphon +4 MP!" },
+    desc: "Captured noble seal of Gellert the Gruesome, last scion of House Holzanger (+3 AC, +3 Arcana, +8 Max MP, +5 Spell Dmg, +2 MP/turn, -1 Spell Cost, -3 Dmg Taken, +3 Arcana, +2 Persuasion) with Void-Ley Singularity."
   },
   "bq_tangled_python_staff": {
     id: "bq_tangled_python_staff",
@@ -3123,9 +3129,9 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     agility: 2,
     spirit: 1,
-    passives: { undeadDmgBonus: 4, critRange: 11 },
-    activeAbility: { name: "Sunlit Riposte", icon: "⚔️", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "radiant", undeadDouble: true, evadeTurns: 1, desc: "2/Quest: Lunge with silvered steel for 2d6 + Agility radiant dmg (2x vs Undead) and Evade (1t)!" },
-    desc: "Ornate silver-inlaid dueling blade from Mazar Manor (+4 vs Undead, +Crit) with Sunlit Riposte."
+    passives: { undeadDmgBonus: 4, critRange: 11, lifesteal: 2, skillBonus: { Perception: 1, Persuasion: 1 } },
+    activeAbility: { name: "Sunlit Riposte", icon: "⚔️", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", undeadDouble: true, evadeTurns: 1, desc: "2/Quest: Lunge with silvered steel for 2d8 + Agility radiant dmg (2x vs Undead) and Evade (1t)!" },
+    desc: "Ornate silver-inlaid dueling blade from Mazar Manor (+3 Attack, +2 Agility, +1 Spirit, +4 vs Undead, Crit 11+, +2 Lifesteal, +1 Perception, +1 Persuasion) with Sunlit Riposte."
   },
   "bq_mharoti_discipline_rod": {
     id: "bq_mharoti_discipline_rod",

@@ -850,7 +850,20 @@ window.OAKHAVEN.registerItems({
     "value": 45,
     "atk": 2,
     "agility": 1,
-    "desc": "+2 Attack, +1 Agility (Blackpowder Pistol • Tome of Heroes)"
+    "passives": {
+      "critRange": 11,
+      "skillBonus": { "Perception": 1 }
+    },
+    "activeAbility": {
+      "name": "Blackpowder Shot",
+      "icon": "🔫",
+      "charges": 1,
+      "dmgDice": "2d6",
+      "dmgStat": "agility",
+      "dmgType": "piercing",
+      "desc": "1/Quest: Discharge a thunderous lead ball for 2d6 + Agility piercing dmg!"
+    },
+    "desc": "Brass-bound walnut flintlock sidearm favored by frontier scouts (+2 Attack, +1 Agility, Crit 11+, +1 Perception) with Blackpowder Shot."
   },
   "bk_hand_cannon": {
     "id": "bk_hand_cannon",
