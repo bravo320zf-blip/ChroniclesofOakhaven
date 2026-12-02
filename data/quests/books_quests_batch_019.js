@@ -673,7 +673,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. THE SEAL OF RHYDAAS (7 PAGES • LV 16)
+  // 8. THE SEAL OF RHYDAAS (11 PAGES • LV 16)
   // ==========================================================
   bk_b19_seal_rhydaas: {
     id: "bk_b19_seal_rhydaas",
@@ -683,33 +683,34 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 16,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Enter a colossal carved Dragon's Maw billowing volcanic smoke, break through red dragonborn wyvern knights, and shatter the pulsing lava Seal of Rhydaas.",
-    totalPages: 7,
+    summary: "Enter a colossal carved Dragon's Maw billowing volcanic smoke, sabotage its magma conduits and decipher Sevarra's fire-litanies, break through elite red dragonborn wyvern knights, and shatter the pulsing lava Seal of Rhydaas.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "The Dragon's Maw",
         title: "Bronze Doors & Flame Jets",
         safeRetreat: true,
-        text: "Sulfurous wind roars out of a colossal stone dragon's throat where ten-foot bronze doors gleam before three smoldering pyres. Pressure-plates beneath the flagstones feed hidden ceiling flame-jets!",
+        text: "Sulfurous wind roars out of a colossal stone dragon's throat carved straight into the caldera cliff. Beyond the fang-lined threshold, ten-foot bronze doors gleam between three smoldering obsidian pyres—and hairline cracks along the basalt flagstones betray recessed pressure-plates feeding hidden ceiling flame-jets!",
         choices: [
-          { t: "Speak the ancient draconic password 'Rhydaas' from beyond the pressure-plate!", badge: "Arcana / Perception DC 18", check: { stat: "arcana", skill: "Perception", dc: 18, pass: 2, fail: 2, failDmg: 16, passMsg: "The bronze doors part smoothly while the flame-jets stay dormant!", failMsg: "Roaring jets of volcanic fire scorch the threshold (-16 HP)!" }, onPass: { cw: "MAW_BYPASSED" } },
-          { t: "Heave the massive bronze doors open by sheer titanic might!", to: 2, onChoose: { dmg: 12, msg: "Flame-jets blister your armor (-12 HP) as you force the bronze doors!" } }
+          { t: "Speak the ancient draconic password 'Rhydaas' from beyond the pressure-plate!", badge: "Arcana / Perception DC 18", check: { stat: "arcana", skill: "Perception", dc: 18, pass: 8, fail: 8, failDmg: 16, passMsg: "The bronze doors glide smoothly apart while the flame-jets stay dormant (MAW_BYPASSED)!", failMsg: "Roaring jets of volcanic fire scorch the threshold (-16 HP) as the doors groan open!" }, onPass: { cw: "MAW_BYPASSED", xp: 120 } },
+          { t: "Jam the bronze pressure-plate linkages before stepping inside.", badge: "Detect Traps DC 18", check: { stat: "agility", skill: "Detect Traps", dc: 18, pass: 8, fail: 8, failDmg: 14, passMsg: "You wedge basalt chips into the valves—neutralizing every ceiling nozzle cleanly (MAW_BYPASSED)!", failMsg: "A hidden trip-vent blasts superheated fire across your cloak (-14 HP)!" }, onPass: { cw: "MAW_BYPASSED", xp: 120 } },
+          { t: "Heave the massive bronze doors open by sheer titanic might!", to: 8, onChoose: { dmg: 12, msg: "Flame-jets blister your armor (-12 HP) as you force the bronze doors!" } }
         ]
       },
       2: {
         zone: "Chamber of the Seal",
         title: "Sevarra's Wyvern Knights",
-        text: "In the heart of the seven-stair rotunda, a cracked stone altar pulses with molten lava like a beating heart! Two elite Red Dragonborn Wyvern Knights step before the gleaming adamantium door, blades blazing!",
-        enemy: { name: "Red Dragonborn Wyvern Knights", desc: "Fire-breathing elite honor guard of the volcanic temple.", hp: 145, ac: 19, atk: 14, dmg: 16, xp: 620, gold: 320, items: rollRandomLoot(["consumable", "valuable"], 2, "legendary"), flee: 1, weakCw: ["MAW_BYPASSED"] },
+        text: "In the heart of the seven-stair rotunda, a cracked basalt altar pulses with molten lava like a colossal beating heart. Before the gleaming adamantium portal to the inner sanctum step two elite Red Dragonborn Wyvern Knights, crimson cloaks flaring as their greatswords ignite!",
+        enemy: { name: "Red Dragonborn Wyvern Knights", desc: "Fire-breathing elite honor guard of the volcanic temple.", hp: 145, ac: 19, atk: 14, dmg: 16, xp: 620, gold: 320, items: rollRandomLoot(["consumable", "valuable"], 2, "legendary"), flee: 8, weakCw: ["MAW_BYPASSED", "VENT_COOLED"] },
         choices: [
-          { t: "Storm through the adamantium portal into the Dragon Paddock & High Altar!", to: 3 }
+          { t: "Storm through the adamantium portal into the Molten Sanctum!", to: 3 }
         ]
       },
       3: {
         zone: "Molten Sanctum",
         title: "High Priestess Sevarra & Flame Drakes",
-        text: "Beds of white-hot coals surround the inner sanctuary where High Priestess Sevarra commands a brood of fiery Flame Dragons to keep the Seal of Rhydaas burning!",
-        enemy: { name: "High Priestess Sevarra & Flame Drakes", desc: "Draconic fire-zealot and her scorching volcanic brood.", hp: 175, ac: 20, atk: 15, dmg: 18, xp: 850, gold: 520, items: ["bq_rhydaas_adamantium_aegis"], weakCw: ["MAW_BYPASSED"] },
+        text: "Rivers of white-hot coals ring the vaulted inner sanctuary where the Seal of Rhydaas throbs with volcanic wrath. Draped in gilded dragonscale, High Priestess Sevarra raises a blazing obsidian censer as her brood of Flame Drakes swoops down through the ember-haze!",
+        enemy: { name: "High Priestess Sevarra & Flame Drakes", desc: "Draconic fire-zealot and her scorching volcanic brood.", hp: 175, ac: 20, atk: 15, dmg: 18, xp: 850, gold: 520, items: ["bq_rhydaas_adamantium_aegis"], weakCw: ["MAW_BYPASSED", "VENT_COOLED", "SEAL_UNBOUND"] },
         choices: [
           { t: "Quench the beating lava-altar and claim the temple's silver icons!", to: 4 }
         ]
@@ -717,7 +718,7 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Priests' Treasury",
         title: "Spoils of the Cooling Altar",
-        text: "As the volcanic heartbeat slows to dark basalt, you recover 300 GP in silver icons and dragon-forged bullion from the priests' vaults.",
+        text: "With Sevarra fallen, you drive cold steel through the cracked Seal of Rhydaas. The volcanic heartbeat slows and hardens into silent black basalt, and inside the priests' cooled vaults you recover 300 GP in silver icons and soothing dragon-salves (+30 HP).",
         onEnter: { gold: 300, healHp: 30, msg: "Claimed 300 GP and cooled your wounds (+30 HP)!" },
         choices: [
           { t: "Stride back out through the quieted Dragon's Maw.", to: 5 }
@@ -726,25 +727,65 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Volcanic Ridge",
         title: "Ash Under Starlight",
-        text: "The crimson glare over the mountain peak fades to a peaceful ember.",
+        text: "Outside on the high obsidian ridge, the crimson glare that threatened the borderlands fades into a quiet, dying ember beneath a crisp canopy of mountain stars.",
         choices: [
-          { t: "Return in triumph to Oakhaven!", to: 6 }
+          { t: "Descend the ash-trail in triumph toward Oakhaven!", to: 6 }
         ]
       },
       6: {
         zone: "Oakhaven",
         title: "Legend of the Realm",
-        text: "Bards crowd the Rusty Flagon to sing of the hero who broke the volcanic Seal of Rhydaas.",
+        text: "Word of the silenced volcano races ahead of your boots. Bards and frontier captains crowd the Rusty Flagon hearth to raise tankards to the champion who shattered the Seal of Rhydaas.",
         choices: [
-          { t: "Claim your mythic reward!", to: 7 }
+          { t: "Claim your mythic honors!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Breaker of the Seal",
-        text: "The molten altar is cold, Sevarra's fire-cult is broken, and the Dragon's Maw sleeps!",
+        text: "The molten altar is cold, Sevarra's fire-cult is broken, and the colossal Dragon's Maw sleeps beneath the stars!",
         ending: { type: "true", title: "Breaker of the Seal of Rhydaas", xp: 950, gold: 800, trophy: "Adamantium Seal-Shard" },
         choices: []
+      },
+      8: {
+        zone: "The Basalt Cloister",
+        title: "Crossroads of the Caldera",
+        text: "Heat shimmers along the carved basalt gallery inside the temple's throat. To the left, brass magma-conduit valves hiss inside the Cooling Vents; to the right, golden runes glow inside the Ashen Scriptorium; straight ahead, armored boots ring out in the Chamber of the Seal.",
+        choices: [
+          { t: "Slip into the Cooling Vents & Armory to choke the magma conduits.", to: 9 },
+          { t: "Inspect the Ashen Scriptorium to decipher Sevarra's binding litanies.", to: 10 },
+          { t: "March straight into the Chamber of the Seal!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Cooling Vents & Armory",
+        title: "Magma Conduit Valves",
+        text: "Massive iron sluice-wheels channel volcanic heat from the mountain core directly beneath the inner sanctuary. Beside the main valve sits a dragon-forged munitions chest locked with an adamantium clasp.",
+        choices: [
+          { t: "Heave the primary cooling-sluice wheel shut to starve the sanctum's fire!", badge: "Might / Athletics DC 18", check: { stat: "might", skill: "Athletics", dc: 18, pass: 8, fail: 11, failDmg: 12, passMsg: "Cold mountain air rushes down the ducts—weakening the fire-cult's volcanic fury (VENT_COOLED)!", failMsg: "Scalding steam blasts your gauntlets (-12 HP) as Obsidian Forge-Sentinels lumber from the alcoves!" }, onPass: { cw: "VENT_COOLED", xp: 140 } },
+          { t: "Pick the adamantium munitions lockbox and trip the release lever.", badge: "Lockpicking DC 18", check: { stat: "agility", skill: "Lockpicking", dc: 18, pass: 8, fail: 11, passMsg: "The lock clicks open—you claim 180 GP, a Healing Potion, and vent the magma ducts (VENT_COOLED)!", failMsg: "A glowing alarm-rune flashes, awakening Obsidian Forge-Sentinels in the corridor!" }, onPass: { cw: "VENT_COOLED", gold: 180, items: ["healing_potion"] } },
+          { t: "Withdraw back to the Basalt Cloister.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Ashen Scriptorium",
+        title: "Litanies of the Dragon's Heart",
+        text: "Tall obsidian tablets etched with glowing gold draconic script line this silent study. They detail the exact harmonic chant High Priestess Sevarra uses to bind the volcanic Seal of Rhydaas to her Flame Drakes.",
+        choices: [
+          { t: "Decipher the counter-cadence to fracture Sevarra's volcanic binding!", badge: "Arcana DC 18", check: { stat: "arcana", skill: "Arcana", dc: 18, pass: 8, fail: 8, failDmg: 10, passMsg: "You master the counter-cadence—Sevarra's fire wards will crumble at your command (SEAL_UNBOUND)!", failMsg: "A fiery glyph flares off the tablet, singeing your brows (-10 HP)!" }, onPass: { cw: "SEAL_UNBOUND", xp: 150 } },
+          { t: "Brew cooling salamander-ash salve from the temple apothecary shelves.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "VENT_COOLED", items: ["healing_potion"], msg: "Crafted fire-warding salve (VENT_COOLED) and packed a Healing Potion!" } },
+          { t: "Return to the Basalt Cloister.", to: 8 }
+        ]
+      },
+      11: {
+        zone: "Magma Conduit Gallery",
+        title: "Obsidian Forge-Sentinels",
+        text: "Two towering golems of cracked obsidian veined with molten gold stride out from the conduit alcoves, raising glowing hammer-fists to defend the valves!",
+        enemy: { name: "Obsidian Magma-Sentinels", desc: "Volcanic temple constructs fueled by caldera heat.", hp: 120, ac: 18, atk: 13, dmg: 14, xp: 480, gold: 240, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 8 },
+        choices: [
+          { t: "Shut down the magma conduit valve (VENT_COOLED) and return to the Cloister.", to: 8, onChoose: { cw: "VENT_COOLED", msg: "Choked the volcanic conduits—cooling the sanctum's flames (VENT_COOLED)!" } },
+          { t: "Shut the valve (VENT_COOLED) and charge straight into the Chamber of the Seal!", to: 2, onChoose: { cw: "VENT_COOLED", msg: "Choked the volcanic conduits (VENT_COOLED) and stormed the rotunda!" } }
+        ]
       }
     }
   },

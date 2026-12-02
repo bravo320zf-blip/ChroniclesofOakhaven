@@ -1,5 +1,5 @@
 {
-  "totalPasses": 72,
+  "totalPasses": 73,
   "history": [
     {
       "pass": 1,
@@ -494,6 +494,13 @@
       "title": "Ooze Tomb of the Oathbreaker",
       "timestamp": "2026-12-02T18:05:08.790Z",
       "pages": 10
+    },
+    {
+      "pass": 73,
+      "questId": "bk_b19_seal_rhydaas",
+      "title": "The Seal of Rhydaas",
+      "timestamp": "2026-12-02T19:05:15.237Z",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -568,6 +575,7 @@
     "ul_midden_flayed": 1,
     "bk_b7_nargoth_2": 1,
     "bk_b22_run_like_hell": 1,
-    "bk_b10_p2_2_ooze_tomb": 1
+    "bk_b10_p2_2_ooze_tomb": 1,
+    "bk_b19_seal_rhydaas": 1
   }
 }
