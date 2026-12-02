@@ -8626,8 +8626,13 @@
           if (dBtn) dBtn.textContent = "☀️ Resurrect at the Temple of the Dawn";
         }
       }
-      document.getElementById("combat-panel").classList.toggle("hidden", !activeCombat || dead);
-      if (activeCombat && !dead) renderCombatPanel();
+      const showCombat = !!(activeCombat && !dead);
+      document.getElementById("combat-panel").classList.toggle("hidden", !showCombat);
+      document.body.classList.toggle("overflow-hidden", showCombat);
+      if (!showCombat) {
+        document.getElementById("combat-log-popover")?.classList.add("hidden");
+      }
+      if (showCombat) renderCombatPanel();
 
       const endPanel = document.getElementById("adv-ending-panel");
       const chWrap = document.getElementById("adv-choices-wrap");
@@ -8740,10 +8745,10 @@
         if (classAb) {
           const used = !!state.activeAdv?.classAbilityUsed;
           const b = document.createElement("button");
-          b.className = `px-3 py-1 rounded-lg text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = used;
           b.title = classAb.desc;
-          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used This Quest" : "1/Quest"})`;
+          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Quest"})`;
           b.onclick = () => combatClassAbility(classAb);
           abRow.appendChild(b);
         }
@@ -8759,11 +8764,11 @@
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-purple-950 hover:bg-purple-900 border-purple-500/60 text-purple-200";
-          b.className = `px-2.5 py-1 rounded-lg text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = !ok;
           b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
           const tag = used ? "Used" : (cost > 0 ? `${cost} MP` : "1/Combat");
-          b.textContent = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ Bonus • " : ""}${tag})`;
+          b.textContent = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
           b.onclick = () => combatSubclassAbility(ab);
           abRow.appendChild(b);
         });
@@ -8781,14 +8786,14 @@
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-teal-950 hover:bg-teal-900 border-teal-400/70 text-teal-200";
-          b.className = `px-2.5 py-1 rounded-lg text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
           b.disabled = !ok;
           b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
           const parts = [];
-          if (isBonus) parts.push("⚡ Bonus");
+          if (isBonus) parts.push("⚡");
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
           if (cost > 0) parts.push(`${cost} MP`);
-          b.textContent = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" • ")})` : ""}`;
+          b.textContent = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
           abRow.appendChild(b);
         });
@@ -8811,17 +8816,23 @@
         const colorCls = isBonus
           ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
           : "bg-sky-950 hover:bg-sky-900 border-sky-500/50 text-sky-200";
-        b.className = `px-2.5 py-1 rounded-lg text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+        b.className = `shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
         b.disabled = !ok;
         b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${sp.desc || ""}`;
-        b.textContent = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ Bonus • " : ""}${mpCost} MP)`;
+        b.textContent = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
         b.onclick = () => combatSpell(sp.name);
         spRow.appendChild(b);
       });
-      if (shownCombatSpells === 0) {
-        spRow.innerHTML = `<span class="text-[11px] text-stone-500 italic">No combat spells prepared (swap prepared spells in Oakhaven).</span>`;
+      if (shownCombatSpells === 0 && (!abRow || abRow.children.length === 0)) {
+        spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
       }
       document.getElementById("combat-log").innerHTML = activeCombat.log.map(l => `<div>${l}</div>`).join("");
+      const latestLogEl = document.getElementById("combat-log-latest");
+      if (latestLogEl) {
+        const latest = activeCombat.log[0] || "Tap a blue tile to move or an enemy to strike.";
+        latestLogEl.textContent = latest.replace(/<[^>]+>/g, "");
+        latestLogEl.title = latestLogEl.textContent;
+      }
     }
 
     /* ------------------------------------------------------------

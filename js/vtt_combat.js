@@ -416,9 +416,15 @@
     fx: [], // floating texts & attack beams/slashes
     rafId: null,
     callbacks: null,
+    cameraMode: "follow", // "follow" (portrait auto-follow + 1-finger drag pan) | "fit" (whole map)
+    cameraOx: null,
+    cameraManualPan: false,
+    lastViewport: { ox: 0, oy: 0, drawW: COLS * TILE, drawH: ROWS * TILE, cssW: COLS * TILE, cssH: ROWS * TILE, isPortrait: false },
 
     init(activeCombat, heroState, quest, page, itemsDb, callbacks) {
       this.callbacks = callbacks;
+      this.cameraOx = null;
+      this.cameraManualPan = false;
       const biome = detectBiome(quest, page, activeCombat);
       const seed = hashStr(`${quest?.id || "outskirts"}_${activeCombat.pageNum}_${activeCombat.name}`);
       const mapInfo = resolveMapUrl(quest, activeCombat.pageNum, biome);
@@ -532,6 +538,8 @@
       this.state = null;
       this.hoverTile = null;
       this.fx = [];
+      document.body?.classList.remove("overflow-hidden");
+      document.getElementById("combat-log-popover")?.classList.add("hidden");
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
@@ -548,25 +556,70 @@
 
       const getTileFromEvent = (e) => {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const px = (e.clientX - rect.left) * scaleX;
-        const py = (e.clientY - rect.top) * scaleY;
+        const vp = this.lastViewport;
+        if (!vp || vp.drawW <= 1 || vp.drawH <= 1) return null;
+        const localX = e.clientX - rect.left - vp.ox;
+        const localY = e.clientY - rect.top - vp.oy;
+        if (localX < 0 || localY < 0 || localX > vp.drawW || localY > vp.drawH) return null;
+        const px = localX * ((COLS * TILE) / vp.drawW);
+        const py = localY * ((ROWS * TILE) / vp.drawH);
         const gx = Math.floor(px / TILE);
         const gy = Math.floor(py / TILE);
         if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return null;
         return { x: gx, y: gy };
       };
 
-      canvas.addEventListener("mousemove", (e) => {
+      // 1-Finger Drag-to-Pan on portrait mobile screens (suppresses accidental tile tap while dragging)
+      let dragActive = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartOx = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
         if (!this.active) return;
+        const vp = this.lastViewport;
+        if (!vp?.isPortrait || this.cameraMode !== "follow") return;
+        dragActive = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartOx = vp.ox;
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!this.active) return;
+        if (dragActive) {
+          const dx = e.clientX - dragStartX;
+          if (Math.abs(dx) > 8) {
+            dragMoved = true;
+            this.cameraManualPan = true;
+            const vp = this.lastViewport;
+            const minOx = Math.min(0, (vp.cssW || 0) - vp.drawW);
+            this.cameraOx = Math.max(minOx, Math.min(0, dragStartOx + dx));
+          }
+          return;
+        }
         this.hoverTile = getTileFromEvent(e);
       });
+
+      const endDrag = () => {
+        dragActive = false;
+        if (dragMoved) {
+          setTimeout(() => { dragMoved = false; }, 60);
+        }
+      };
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
       canvas.addEventListener("mouseleave", () => {
         this.hoverTile = null;
+        dragActive = false;
       });
       canvas.addEventListener("click", (e) => {
         if (!this.active || !this.state) return;
+        if (dragMoved) {
+          dragMoved = false;
+          return;
+        }
         const t = getTileFromEvent(e);
         if (!t) return;
         this.handleTileClick(t.x, t.y);
@@ -577,6 +630,32 @@
           this.cancelTargetMode();
         }
       });
+
+      const camBtn = document.getElementById("btn-vtt-cam-mode");
+      if (camBtn && !camBtn._vttBound) {
+        camBtn._vttBound = true;
+        camBtn.addEventListener("click", () => {
+          this.cameraMode = this.cameraMode === "follow" ? "fit" : "follow";
+          this.cameraManualPan = false;
+          this.cameraOx = null;
+        });
+      }
+
+      const logToggle = document.getElementById("btn-vtt-log-toggle");
+      const logClose = document.getElementById("btn-vtt-log-close");
+      const logPop = document.getElementById("combat-log-popover");
+      if (logToggle && !logToggle._vttBound) {
+        logToggle._vttBound = true;
+        logToggle.addEventListener("click", () => {
+          if (logPop) logPop.classList.toggle("hidden");
+        });
+      }
+      if (logClose && !logClose._vttBound) {
+        logClose._vttBound = true;
+        logClose.addEventListener("click", () => {
+          if (logPop) logPop.classList.add("hidden");
+        });
+      }
     },
 
     getLivingEnemies() {
@@ -622,6 +701,7 @@
       if (!s) return;
       if (allyIdx >= 0 && (!s.allies[allyIdx] || s.allies[allyIdx].hp <= 0)) allyIdx = -1;
       s.activeAllyIdx = allyIdx;
+      this.cameraManualPan = false;
       this.recomputeHeroReachable();
       const u = this.getActiveUnit();
       if (u) this.spawnFloat(u.x, u.y, allyIdx === -1 ? "🛡️ HERO" : `${u.icon} READY`, "#34d399");
@@ -1072,6 +1152,7 @@
       if (!s) return;
       s.turn = "hero";
       s.moving = false;
+      this.cameraManualPan = false;
       s.round++;
       s.hero.moveLeft = s.hero.speed;
       s.hero.actionUsed = false;
@@ -1219,11 +1300,11 @@
       if (elMove) elMove.textContent = `Move: ${s.hero.moveLeft} / ${s.hero.speed} ft`;
       if (elAct) {
         elAct.textContent = s.hero.actionUsed ? "Action: Used" : "Action: Ready";
-        elAct.className = `px-2 py-0.5 rounded text-[11px] font-bold border ${s.hero.actionUsed ? "bg-stone-900 border-stone-700 text-stone-500" : "bg-emerald-950 border-emerald-500/70 text-emerald-200"}`;
+        elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${s.hero.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
       }
       if (elBon) {
         elBon.textContent = s.hero.bonusUsed ? "Bonus: Used" : "Bonus: Ready";
-        elBon.className = `px-2 py-0.5 rounded text-[11px] font-bold border ${s.hero.bonusUsed ? "bg-stone-900 border-stone-700 text-stone-500" : "bg-amber-950 border-amber-500/70 text-amber-200"}`;
+        elBon.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${s.hero.bonusUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-amber-950/90 border-amber-500/70 text-amber-200"}`;
       }
       if (elDist) {
         let covStr = "";
@@ -1288,11 +1369,67 @@
       this.rafId = requestAnimationFrame(tick);
     },
 
+    computeViewport(w, h) {
+      const mapAspect = (COLS * TILE) / (ROWS * TILE); // exact 3:2 (1.5)
+      const isPortrait = (w / Math.max(1, h)) < 1.05;
+      const camBtn = document.getElementById("btn-vtt-cam-mode");
+      if (camBtn) {
+        camBtn.classList.toggle("hidden", !isPortrait);
+        camBtn.textContent = this.cameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
+      }
+
+      // Reserve safe clearance for Top Floating HUD and Bottom Tactical Dock so tiles are never obscured
+      const topSafe = isPortrait ? 92 : 76;
+      const botSafe = isPortrait ? 136 : 126;
+      const usableH = Math.max(180, h - topSafe - botSafe);
+
+      if (isPortrait && this.cameraMode === "follow") {
+        const drawH = usableH;
+        const drawW = Math.max(w, drawH * mapAspect);
+        const minOx = Math.min(0, w - drawW);
+        const s = this.state;
+        const focusUnit = (s?.turn === "enemy" && this.getSelectedEnemy())
+          ? this.getSelectedEnemy()
+          : (this.getActiveUnit() || s?.hero);
+        const focusNormX = ((focusUnit?.vx ?? 2) + 0.5) / COLS;
+        const targetOx = Math.max(minOx, Math.min(0, w * 0.5 - focusNormX * drawW));
+        if (this.cameraOx === null || !Number.isFinite(this.cameraOx)) {
+          this.cameraOx = targetOx;
+        } else if (!this.cameraManualPan) {
+          this.cameraOx += (targetOx - this.cameraOx) * 0.14;
+        }
+        this.cameraOx = Math.max(minOx, Math.min(0, this.cameraOx));
+        return { ox: this.cameraOx, oy: topSafe, drawW, drawH, cssW: w, cssH: h, isPortrait: true };
+      }
+
+      // Desktop / landscape OR portrait "fit" mode: aspect-locked contain centered cleanly between HUD bars
+      const padX = isPortrait ? 6 : 16;
+      const usableW = Math.max(200, w - padX * 2);
+      const scale = Math.min(usableW / mapAspect, usableH);
+      const drawW = scale * mapAspect;
+      const drawH = scale;
+      const ox = (w - drawW) * 0.5;
+      const oy = topSafe + (usableH - drawH) * 0.5;
+      this.cameraOx = null;
+      this.cameraManualPan = false;
+      return { ox, oy, drawW, drawH, cssW: w, cssH: h, isPortrait };
+    },
+
     render(now = performance.now()) {
       const canvas = this.canvas;
       const ctx = this.ctx;
       const s = this.state;
-      if (!canvas || !ctx || !s) return;
+      if (!canvas || !ctx || !s || document.hidden) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
 
       // Smoothly interpolate visual positions for hero, summoned allies & all enemies
       s.hero.vx += (s.hero.x - s.hero.vx) * 0.34;
@@ -1306,8 +1443,31 @@
         e.vy += (e.y - e.vy) * 0.24;
       }
 
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
+      const cssW = rect.width;
+      const cssH = rect.height;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Deep dark stone backdrop behind aspect-locked battlemap frame
+      ctx.fillStyle = "#0c0a09";
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const vp = this.computeViewport(cssW, cssH);
+      this.lastViewport = vp;
+
+      // Subtle gilded border framing the battlemap arena
+      ctx.strokeStyle = "rgba(212, 166, 86, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(vp.ox - 0.75, vp.oy - 0.75, vp.drawW + 1.5, vp.drawH + 1.5);
+
+      const W = COLS * TILE, H = ROWS * TILE;
+      ctx.save();
+      ctx.translate(vp.ox, vp.oy);
+      ctx.beginPath();
+      ctx.rect(0, 0, vp.drawW, vp.drawH);
+      ctx.clip();
+      ctx.scale(vp.drawW / W, vp.drawH / H);
 
       // 1. Background Battle Map Image (or atmospheric fallback)
       const bgImg = s.mapUrl ? getImg(s.mapUrl) : null;
@@ -1688,6 +1848,9 @@
         }
         ctx.restore();
       }
+
+      ctx.restore();
+      ctx.restore();
     }
   };
 
