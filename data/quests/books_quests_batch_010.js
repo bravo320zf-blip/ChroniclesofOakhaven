@@ -273,7 +273,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. CRUCIBLE OF GOLEMS (6 PAGES • LV 12)
+  // 5. CRUCIBLE OF GOLEMS (10 PAGES • LV 12)
   // ==========================================================
   bk_b10_tob2_12_crucible: {
     id: "bk_b10_tob2_12_crucible",
@@ -283,56 +283,100 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 12,
     autoDiscover: false,
     discoverySource: "Elfmarked Historian Xarelian (Rusty Flagon Tavern)",
-    summary: "Enter an ancient underground golem foundry reactivated by conniving wizard Azadin—who bluffed construct overseer D-064976 into churning out a war-golem army to conquer the surrounding cities!",
-    totalPages: 6,
+    summary: "Descend into an ancient underground golem foundry reactivated by conniving wizard Azadin—who bluffed construct overseer D-064976 into churning out a war-golem army to conquer the surrounding cities!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Foundry Entry Vault",
-        title: "Assembly Line of War",
+        title: "The Waking Furnace",
         safeRetreat: true,
-        text: "Arcane furnaces roar beneath centuries-old stonework as newly cast iron prototypes march off glowing conveyor rails! Historian Xarelian warned that exposing Azadin's bluff to fabricator D-064976 could turn the vault's own defenses against the wizard!",
-        enemy: { name: "Azadin's Prototype War-Golems", desc: "Freshly forged iron constructs guarding the foundry floor.", hp: 94, ac: 18, atk: 12, dmg: 13, xp: 330, gold: 160, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Heat rolls up the obsidian stairwell like breath from a sleeping dragon. Below, massive iron conveyor rails creak to life across a cavern of bronze arches, carrying glowing clay-and-iron chassis toward a blazing vat. Historian Xarelian's brass cipher-rod hums in your palm—proof that Azadin is a usurper, if you can reach Fabricator D-064976 before the prototype sentries crush you.",
         choices: [
-          { t: "Present Xarelian's authentic magocracy shutdown cipher to Fabricator D-064976!", badge: "Arcana / Persuasion DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "D-064976 halts the assembly line—exposing Azadin as an unauthorized intruder!", failMsg: "Azadin jams the cipher, forcing you to shut down the crucible by steel!" }, onPass: { cw: "FABRICATOR_SWAYED" } }
+          { t: "Slip along the upper steam-catwalk to inspect the foundry's control gallery.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 2, fail: 3, passMsg: "You move unseen through the billowing steam vents onto the brass catwalk!", failMsg: "A loose grate clangs—drawing the heavy footsteps of iron prototypes below!" } },
+          { t: "Trace the magocracy rune-conduits lining the entry arch for an auxiliary override.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 4, fail: 3, passMsg: "You spot a concealed maintenance hatch leading straight into the Slag Control Room!", failMsg: "A surge of static drives you down toward the main assembly floor." } },
+          { t: "March boldly onto the main assembly floor to confront the prototypes head-on!", to: 3 }
         ]
       },
       2: {
-        zone: "The Crucible Core",
-        title: "Wizard Azadin's Last Stand",
-        text: "Surrounded by crackling lightning coils atop the central melting vat, conniving wizard Azadin unleashes storm-bolts alongside his elite bodyguard construct!",
-        enemy: { name: "Wizard Azadin & Crucible Golem", desc: "Ambitious conqueror-mage and his towering foundry guardian.", hp: 124, ac: 18, atk: 13, dmg: 15, xp: 470, gold: 330, items: ["bq_crucible_fabricator_core"], weakCw: ["FABRICATOR_SWAYED"] },
+        zone: "Upper Steam Catwalk",
+        title: "The Artificer's Ledger",
+        text: "High above the roaring furnaces, an abandoned foreman's desk holds stamped copper punch-cards and a sealed pouch of tempered runed shards. One punch-card bears the exact command tone that forces prototype golems into diagnostic slow-motion.",
+        onEnter: { cw: "PROTO_SLOWED", xp: 60, items: ["runed_shards", "iron_ore"] },
         choices: [
-          { t: "Place Fabricator D-064976 safely back into peaceful stasis and seal the vault!", to: 3 }
+          { t: "Drop quietly into the Slag Control Room to vent the foundry's magma pressure.", to: 4 },
+          { t: "Descend the gantry ladder onto the Assembly Line of War.", to: 3 }
         ]
       },
       3: {
-        zone: "Surface Ruins",
-        title: "Cities Spared",
-        text: "Historian Xarelian exhales in deep relief as the distant rumble of the golem forges falls silent.",
+        zone: "Foundry Entry Vault",
+        title: "Assembly Line of War",
+        text: "Arcane furnaces roar beneath centuries-old stonework as newly cast iron prototypes march off glowing conveyor rails! Their furnace-lit visors lock onto you in unison, heavy gauntlets slamming together with a shower of sparks!",
+        enemy: { name: "Azadin's Prototype War-Golems", desc: "Freshly forged iron constructs guarding the foundry floor.", hp: 94, ac: 18, atk: 12, dmg: 13, xp: 330, gold: 160, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["PROTO_SLOWED"] },
         choices: [
-          { t: "Collect Xarelian's scholarly patronage reward.", to: 4 }
+          { t: "Duck into the Slag Control Room before approaching the central crucible.", to: 4 },
+          { t: "Stride directly up the bronze ramp to Fabricator D-064976's pulpit!", to: 5 }
         ]
       },
       4: {
-        zone: "Oakhaven Guildhall",
-        title: "Ancient Lore Preserved",
-        text: "Your notes on D-064976 fascinate every artificer in Oakhaven.",
+        zone: "Slag Control Room",
+        title: "Valves of Molten Iron",
+        text: "Brass pressure gauges tremble near the red line as glowing slag pipes feed directly into the Crucible Core's lightning coils. Venting the auxiliary manifold would strip power from Azadin's storm-grid—if you can open the seized iron wheel without getting scalded.",
         choices: [
-          { t: "Return to town.", to: 5 }
+          { t: "Wrench the seized pressure wheel open with raw strength!", badge: "Athletics DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 5, fail: 5, failDmg: 10, passMsg: "Hissing steam floods the outer coils—cutting Azadin's crucible power in half!", failMsg: "Scalding steam lashes your forearm (-10 HP), though the pressure drops enough to stagger the coils!" }, onPass: { cw: "COILS_DRAINED", xp: 75, items: ["obsidian_dust", "alchemical_oil"] } },
+          { t: "Pick the brass governor lock to safely bleed the arcane capacitor.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 5, fail: 5, failDmg: 8, passMsg: "Click! The capacitor vents cleanly, starving Azadin's crucible coils!", failMsg: "An arcane spark snaps across your tools (-8 HP) as you retreat toward the Overseer's pulpit!" }, onPass: { cw: "COILS_DRAINED", xp: 75, items: ["runed_shards", "alchemical_oil"] } },
+          { t: "Leave the valves alone and head straight to Fabricator D-064976's pulpit.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Forge",
-        title: "Quiet Anvils",
-        text: "No golem army will march upon the frontier.",
+        zone: "Overseer's Pulpit",
+        title: "Fabricator D-064976",
+        text: "Mounted on a rotating brass armature above the melting vat hovers Fabricator D-064976—an ancient, many-lensed construct overseer intoning production tallies in a resonant metallic voice. 'MAGOCRACY WAR-ORDER ACTIVE,' it chimes. 'STATE CLEARANCE OR BE RECYCLED.'",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Present Xarelian's authentic magocracy shutdown cipher and expose Azadin's forgery!", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 6, fail: 7, passMsg: "D-064976's lenses flare emerald—branding Azadin an unauthorized intruder!", failMsg: "Azadin's remote jammer scrambles the cipher, forcing you to storm the crucible by steel!" }, onPass: { cw: "FABRICATOR_SWAYED", xp: 80 } },
+          { t: "Argue calmly under old Magocracy charter law that the war ended centuries ago.", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 6, fail: 7, passMsg: "After a whirring pause, D-064976 halts the assembly line and turns its spotlights on Azadin!", failMsg: "D-064976 clicks dismissively and locks its shutters—leaving Azadin in command!" }, onPass: { cw: "FABRICATOR_SWAYED", xp: 80 } },
+          { t: "Bypass the pulpit and charge straight onto the Crucible Core catwalk!", to: 7 }
         ]
       },
       6: {
-        zone: "Epilogue",
+        zone: "Overseer's Pulpit",
+        title: "Protocol Revoked",
+        text: "Klaxons chime in a clear silver cadence. 'USURPER CONFIRMED,' Fabricator D-064976 announces, slamming magnetic clamps onto the conveyor rails and venting a cool restoring mist over your shoulders. 'AUTHORIZING AUXILIARY CLEARANCE TO TERMINATE INTRUDER AZADIN.'",
+        onEnter: { healHp: 14, healMp: 6, items: ["iron_ore", "runed_shards"] },
+        choices: [
+          { t: "Advance onto the Crucible Core catwalk as D-064976 locks Azadin's exits!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "The Crucible Core",
+        title: "Wizard Azadin's Last Stand",
+        text: "Surrounded by crackling lightning coils atop the central melting vat, conniving wizard Azadin snarls as his grand conquest unravels. 'Fool! With a thousand iron legions, every barony from Oakhaven to the coast would have knelt!' Raising a storm-carved staff, he unleashes blinding arcs alongside his towering Crucible Golem!",
+        enemy: { name: "Wizard Azadin & Crucible Golem", desc: "Ambitious conqueror-mage and his towering foundry guardian.", hp: 124, ac: 18, atk: 13, dmg: 15, xp: 470, gold: 330, items: ["bq_crucible_fabricator_core"], flee: 5, weakCw: ["FABRICATOR_SWAYED", "COILS_DRAINED"] },
+        choices: [
+          { t: "Place Fabricator D-064976 into peaceful stasis using Xarelian's cipher!", badge: "Codeword: Fabricator Swayed", reqCw: "FABRICATOR_SWAYED", to: 8 },
+          { t: "Pull the master kill-switch and seal the Crucible Core permanently.", to: 9 }
+        ]
+      },
+      8: {
+        zone: "The Crucible Core",
+        title: "A Grateful Overseer",
+        text: "D-064976 bows its brass chassis with solemn precision. 'THANK YOU, CUSTODIAN. ENTERING STANDBY UNTIL LAWFUL PEACE.' Before its lenses dim, a concealed vault drawer clicks open, offering a stipend of ancient gold and pristine dragon-forged alloys.",
+        onEnter: { gold: 90, xp: 85, items: ["dragonscale_scrap", "runed_shards"] },
+        choices: [
+          { t: "Seal the obsidian blast doors and ascend to the surface ruins.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "The Crucible Core",
+        title: "Anvils Silenced",
+        text: "With a thunderous clang, the master kill-switch drops. The lightning coils die in a shower of blue sparks, the molten vat cools beneath a crust of dark slag, and the half-built war-golems freeze motionless along the rails.",
+        choices: [
+          { t: "Seal the obsidian blast doors and ascend to the surface ruins.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Surface Ruins • Epilogue",
         title: "Master of the Crucible",
-        text: "You foiled Azadin's conquest and safely silenced the Crucible of Golems.",
+        text: "Outside the buried arch, Historian Xarelian exhales in profound relief as the distant rumble beneath the hills fades to silence. Back in Oakhaven, the Guildhall's artificers marvel at your notes on D-064976, and no iron legion will ever march upon the frontier.",
         ending: { type: "true", title: "Breaker of the Golem Crucible", xp: 520, gold: 495, trophy: "Magocracy Shutdown Key" },
         choices: []
       }

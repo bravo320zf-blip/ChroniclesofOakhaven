@@ -1,5 +1,5 @@
 {
-  "totalPasses": 53,
+  "totalPasses": 54,
   "history": [
     {
       "pass": 1,
@@ -361,6 +361,13 @@
       "title": "Hidden Tomb of Nargoth III: Face the Void",
       "pages": 11,
       "date": "2026-12-01T23:06:01.507Z"
+    },
+    {
+      "pass": 54,
+      "questId": "bk_b10_tob2_12_crucible",
+      "title": "Crucible of Golems",
+      "pages": 10,
+      "date": "2026-12-02T00:48:02.539Z"
     }
   ],
   "questPasses": {
@@ -416,6 +423,7 @@
     "bk_b24_light_of_memoria": 1,
     "bk_b18_tob3_mother_celeste": 1,
     "bk_b22_dark_aerie": 1,
-    "bk_b7_nargoth_3": 1
+    "bk_b7_nargoth_3": 1,
+    "bk_b10_tob2_12_crucible": 1
   }
 }
