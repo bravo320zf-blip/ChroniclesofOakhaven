@@ -5934,6 +5934,159 @@
               }
             }
           };
+        },
+
+        // 38. The Moss-Wrapped Wayfarer's Shrine
+        () => {
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Wayfarer's Lantern-Shrine`,
+            subtitle: "Ivy-Draped Milestone",
+            difficulty: "Peaceful",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Sunlit Offering Step",
+                safeRetreat: true,
+                text: `Beside a quiet fork in ${zone.name} stands a carved limestone lantern-shrine draped in ivy and faded travelers' ribbons. Warm sunlight pools across the mossy offering dish, and clusters of fresh ${matName} thrive around the plinth.`,
+                choices: [
+                  {
+                    t: "Kindle a pinch of resin inside the stone lantern and trace the carved wayfarer's rune.",
+                    badge: `Arcana / Spirit DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 2, fail: 3,
+                      passMsg: "A gentle golden flame answers your touch—refilling your arcane focus and crystalizing runed shards!",
+                      failMsg: "The damp resin only smokes softly, yet you still gather useful reagents around the base."
+                    },
+                    onPass: { items: [matId, "runed_shards"], healMp: 6 }
+                  },
+                  {
+                    t: "Check the root-tangled hollow behind the shrine where frontier rangers leave dry caches.",
+                    badge: `Survival / Perception DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Survival", dc, pass: 2, fail: 3,
+                      passMsg: "You uncover a dry oilcloth bundle packed with forging iron, silver, and regional materials!",
+                      failMsg: "Only empty wrappers remain in the hollow, though fresh herbs grow thick nearby."
+                    },
+                    onPass: { items: [matId, altMatId, "iron_ore"], gold: Math.round(baseGold * 0.75) }
+                  },
+                  {
+                    t: "Set down your pack on the warm stone step and enjoy a peaceful frontier breather.",
+                    to: 4
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Wayfarer's Blessing",
+                text: `Tying a fresh ribbon to the ivy-draped stone, you stow ${altMatName} cleanly in your pack and step onward down the trail.`,
+                onEnter: { item: altMatId },
+                ending: { type: "true", title: "Honored the Wayfarer's Shrine", xp: Math.round(baseXp * 1.2), gold: Math.round(baseGold * 0.35), trophy: "" },
+                choices: []
+              },
+              3: {
+                zone: zone.name,
+                title: "Modest Trailside Offering",
+                text: `Even with the stone lantern cold, the quiet fork yields a welcome pouch of ${matName} for Oakhaven's workbench.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Visited the Wayfarer's Shrine", xp: Math.round(baseXp * 0.9), gold: 0, trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Sunlit Trailside Rest",
+                text: `The quiet warmth of the milestone eases every ache (+12 HP, +5 MP), and you gather ${matName} before continuing your expedition.`,
+                onEnter: { item: matId, healHp: 12, healMp: 5 },
+                ending: { type: "true", title: "Rested at the Wayfarer's Shrine", xp: Math.round(baseXp * 0.95), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 39. The Sunken Smuggler's Ravine
+        () => {
+          const foeHp = 16 + lv * 8;
+          const foeAc = 10 + Math.floor(lv / 2);
+          const foeAtk = 2 + Math.floor(lv * 0.85);
+          const foeDmg = 3 + Math.floor(lv * 0.85);
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Smuggler's Ravine`,
+            subtitle: "Hidden Contraband Cache",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Lanterns in the Brush Gully",
+                safeRetreat: true,
+                text: `Down a bramble-screened gully off the trail through ${zone.name}, three waxed supply barrels sit beneath a canvas tarp. Two hooded contraband runners snap up their loaded crossbows the moment they spot your silhouette!`,
+                choices: [
+                  {
+                    t: "Draw your weapon and clear the contraband runners out of the gully!",
+                    to: 2
+                  },
+                  {
+                    t: "Spot the copper bell-wire across the gully mouth and step cleanly around their alarm.",
+                    badge: `Detect Traps DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Detect Traps", dc, pass: 4, fail: 2,
+                      passMsg: "Impressed by your sharp eyes, the smugglers toss you a quiet bribe of trail supplies to keep walking!",
+                      failMsg: "The copper wire chimes loudly—the nervous runners loose their bolts immediately!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  },
+                  {
+                    t: "Offer fresh news of Oakhaven's watch patrols in exchange for a share of their salvage crates.",
+                    badge: `Persuasion / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Persuasion", dc, pass: 3, fail: 2,
+                      passMsg: "Grinning beneath their hoods, the runners trade you oil flasks and silver for the watch schedule!",
+                      failMsg: "Their leader scoffs at your story and signals an ambush!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.1) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Frontier Contraband Runners",
+                text: `Shouting harsh curses over the overturned barrels, the contraband runners dart between the rocks with crossbows and boarding blades!`,
+                enemy: {
+                  name: "Frontier Contraband Runners",
+                  desc: "Wary smugglers defending a hidden ravine supply cache.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
+                  items: [matId, "alchemical_oil"], flee: 4
+                },
+                choices: [
+                  { t: "Pry open the waxed supply barrels and inspect their hidden haul!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Seized Contraband Crate",
+                text: `Inside the waxed barrels wait neatly packed ${altMatName}, a gleaming moonstone shard, and a leather purse of untaxed frontier silver.`,
+                onEnter: { items: [altMatId, "moonstone_shard"], gold: Math.round(baseGold * 0.55) },
+                ending: { type: "true", title: "Claimed the Smuggler's Ravine", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.55), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Ravine Detour",
+                text: `Leaving the smugglers to their hidden gully, you tuck away fresh ${matName} and step smoothly back onto the main trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed the Smuggler's Ravine", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
