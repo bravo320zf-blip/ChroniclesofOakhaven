@@ -1,6 +1,6 @@
 {
-  "totalPasses": 5,
-  "totalAudited": 75,
+  "totalPasses": 6,
+  "totalAudited": 90,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -77,7 +77,22 @@
     "bk_bol_04_clockwork_tower_p4": 1,
     "bk_bol_05_doom_croaker_p4": 1,
     "bk_bol_05_doom_croaker_p10": 1,
-    "bk_bol_06_castle_sand_p3": 1
+    "bk_bol_06_castle_sand_p3": 1,
+    "bk_bol_06_castle_sand_p4": 1,
+    "bk_bol_07_pirates_cove_p2": 1,
+    "bk_bol_07_pirates_cove_p4": 1,
+    "bk_bol_08_all_seeing_eye_p2": 1,
+    "bk_bol_08_all_seeing_eye_p3": 1,
+    "bk_bol_09_alchemists_guild_p2": 1,
+    "bk_bol_09_alchemists_guild_p4": 1,
+    "bk_bol_10_the_hive_p2": 1,
+    "bk_bol_10_the_hive_p3": 1,
+    "bk_bol_11_deep_ones_p1": 1,
+    "bk_bol_11_deep_ones_p3": 1,
+    "bk_bol_11_deep_ones_p4": 1,
+    "bk_bol_12_thunderer_p2": 1,
+    "bk_bol_12_thunderer_p4": 1,
+    "bk_bol_13_reeds_whispers_p2": 1
   },
   "history": [
     {
@@ -123,6 +138,12 @@
       "timestamp": "2026-12-02T10:51:37.096Z",
       "count": 15,
       "overridesAdded": 13
+    },
+    {
+      "pass": 6,
+      "timestamp": "2026-12-02T14:52:46.463Z",
+      "count": 15,
+      "overridesAdded": 15
     }
   ]
 }

@@ -75,7 +75,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_bol_04_clockwork_tower_p4": "images/battlemaps/source/pt_stormcaller_tower.jpg",
     "bk_bol_05_doom_croaker_p4": "images/battlemaps/source/biome_arctic.jpg",
     "bk_bol_05_doom_croaker_p10": "images/battlemaps/source/pt_midnight_tree.jpg",
-    "bk_bol_06_castle_sand_p3": "images/battlemaps/source/pt_solanna_bael.jpg"
+    "bk_bol_06_castle_sand_p3": "images/battlemaps/source/pt_solanna_bael.jpg",
+    "bk_bol_06_castle_sand_p4": "images/battlemaps/source/pt_ragganis_redoubt.jpg",
+    "bk_bol_07_pirates_cove_p2": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_bol_07_pirates_cove_p4": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_bol_08_all_seeing_eye_p2": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "bk_bol_08_all_seeing_eye_p3": "images/battlemaps/source/pt_solanna_bael.jpg",
+    "bk_bol_09_alchemists_guild_p2": "images/battlemaps/source/pt_rough_run_respite.jpg",
+    "bk_bol_09_alchemists_guild_p4": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_bol_10_the_hive_p2": "images/battlemaps/source/sc_clacking_caverns.jpg",
+    "bk_bol_10_the_hive_p3": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_bol_11_deep_ones_p1": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_bol_11_deep_ones_p3": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_bol_11_deep_ones_p4": "images/battlemaps/source/p2_ooze_tomb.jpg",
+    "bk_bol_12_thunderer_p2": "images/battlemaps/source/biome_ruins.jpg",
+    "bk_bol_12_thunderer_p4": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "bk_bol_13_reeds_whispers_p2": "images/battlemaps/source/biome_swamp.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
