@@ -1,5 +1,5 @@
 {
-  "totalPasses": 74,
+  "totalPasses": 75,
   "history": [
     {
       "pass": 1,
@@ -508,6 +508,13 @@
       "title": "Sanctuary of Belches",
       "timestamp": "2026-12-02T20:05:13.594Z",
       "pages": 10
+    },
+    {
+      "pass": 75,
+      "questId": "bk_b16_derende_1",
+      "title": "Derende I: The Fingers of Derende",
+      "timestamp": "2026-12-02T21:05:11.050Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -584,6 +591,7 @@
     "bk_b22_run_like_hell": 1,
     "bk_b10_p2_2_ooze_tomb": 1,
     "bk_b19_seal_rhydaas": 1,
-    "bk_b12_sanctuary_belches": 1
+    "bk_b12_sanctuary_belches": 1,
+    "bk_b16_derende_1": 1
   }
 }

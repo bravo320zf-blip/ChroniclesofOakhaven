@@ -717,7 +717,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. DERENDE I: THE FINGERS OF DERENDE (6 PAGES • LV 2)
+  // 10. DERENDE I: THE FINGERS OF DERENDE (10 PAGES • LV 2)
   // Part 1 of 3
   // ==========================================================
   bk_b16_derende_1: {
@@ -728,60 +728,101 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 2,
     autoDiscover: false,
     discoverySource: "Shaken Woodland Cutter (Rusty Flagon Tavern)",
-    summary: "Investigate five colossal, sky-grasping trees known as the Fingers of Derende—where the sinister fey 'Family Starless' has built leafy treetop huts to conduct dark star-rituals!",
-    totalPages: 6,
+    summary: "Investigate five colossal, sky-grasping trees known as the Fingers of Derende—climb into the swaying treetop huts of the sinister fey 'Family Starless,' rescue a captive woodcutter, spoil their star-sap cauldrons, and break their dark awakening ritual!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Deep Woods • Fingers of Derende",
         title: "Trees Grasping the Sky",
         safeRetreat: true,
-        text: "Five titanic, gnarled trees rise like a giant's hand clutching the twilight clouds! Woodcutters flee in terror as shadowy shapes dart among the leafy treetop huts of 'Family Starless,' who are channeling dark fey rituals atop the highest pointing finger!",
+        text: "Five titanic, gnarled oak trunks erupt from a mossy hollow like a buried giant's hand clutching the twilight clouds. Pale violet lanterns sway high among the leafy treetop huts of the sinister fey known as Family Starless. Shaken woodcutters whisper that dark star-chanting echoes from the tallest pointing finger every dusk.",
         choices: [
-          { t: "Study the shifting constellation-pattern of the pointing branches to avoid their sleep-hex!", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 2, fail: 2, passMsg: "You time your climb between the branches' hex-pulses, surprising Family Starless!", failMsg: "Dizzying starlight washes down the bark as treetop guards drop from the boughs!" }, onPass: { cw: "STAR_TIMING" } },
+          { t: "Study the shifting constellation-pattern of the pointing branches to time their sleep-hex!", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 2, fail: 2, passMsg: "You time your climb between the branches' hex-pulses, catching Family Starless off guard (STAR_TIMING)!", failMsg: "Dizzying starlight washes down the bark as treetop guards drop from the boughs!" }, onPass: { cw: "STAR_TIMING", xp: 15 } },
+          { t: "Scale the shadowed bark along the crooked thumb-trunk unseen.", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 2, fail: 2, passMsg: "You reach the lower canopy without rustling a single leaf (STAR_TIMING)!", failMsg: "Dry bark snaps beneath your boot, alerting the treetop sentries!" }, onPass: { cw: "STAR_TIMING", xp: 15 } },
           { t: "Climb the knotted vine-ladders straight into the Finger-Fortress!", to: 2 }
         ]
       },
       2: {
         zone: "Finger-Fortress • Leafy Huts",
         title: "Sentinels of Family Starless",
-        text: "Feral fey scouts and animated twig-guardians leap along the swaying rope-bridges linking the five massive trunks!",
+        text: "Feral fey scouts in moth-wing cloaks and animated twig-guardians leap along the swaying rope-bridges linking the five massive trunks, whistling sharp woodland battle-calls!",
         enemy: { name: "Family Starless Scouts", desc: "Sinister treetop fey defending their leafy fortress.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["STAR_TIMING"] },
         choices: [
-          { t: "Ascend to the crooked ritual platform crowning the tallest Finger!", to: 3 }
+          { t: "Step out onto the swaying Five-Bough Crossing between the giant trunks.", to: 7 }
         ]
       },
       3: {
         zone: "Tallest Finger • Star-Ritual Platform",
         title: "Matriarch of Family Starless",
-        text: "Beside a glowing bowl of dark forest sap stands the veiled Matriarch of Family Starless, chanting to rouse the sleeping body of ancient Derende!",
-        enemy: { name: "Matriarch of Family Starless", desc: "Dark fey ritualist awakening the buried limbs of Derende.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_derende_finger_twig"], weakCw: ["STAR_TIMING"] },
+        text: "Crowning the highest twisted bough sits a broad bark platform lit by a glowing stone bowl of midnight-blue sap. Draped in starless black moss, the veiled Matriarch of Family Starless raises a silver sickle, chanting to rouse the sleeping body of ancient Derende beneath the earth!",
+        enemy: { name: "Matriarch of Family Starless", desc: "Dark fey ritualist awakening the buried limbs of Derende.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_derende_finger_twig"], weakCw: ["STAR_TIMING", "SAP_SPOILED", "CUTTER_SAVED"] },
         choices: [
-          { t: "Overturn the ritual bowl and uncover her map pointing to the Tongue of Derende!", to: 4 }
+          { t: "Overturn the glowing sap bowl and claim the Matriarch's bark-scroll map!", to: 4 }
         ]
       },
       4: {
         zone: "Base of the Fingers",
         title: "A Larger Mystery",
-        text: "The Matriarch's bark-scroll reveals that the Fingers are only the beginning—necromancers are already marching on the ancient Tongue of Derende!",
+        text: "Descending to the mossy roots, you unroll the Matriarch's inked bark-scroll. The Fingers of Derende are only the beginning—iron-armored necromancers are already marching toward a mushroomed glade called the Tongue of Derende! Cool pine air steadies your breath (+8 HP).",
         onEnter: { healHp: 8, msg: "Pure forest air restores your strength (+8 HP)!" },
         choices: [
-          { t: "Report back to the woodcutters and prepare for Part 2!", to: 5 }
+          { t: "Return to the woodcutters' camp with the bark-scroll!", to: 5 }
         ]
       },
       5: {
         zone: "Woodcutters' Camp",
         title: "Part 1 Complete",
-        text: "Grateful cutters pay out their pooled silver as you chart the path deeper into the woods.",
+        text: "Relieved timber-cutters gather around their crackling camp-fire, pooling their earned silver in gratitude as you mark the hidden path to the Tongue of Derende on your frontier chart.",
         choices: [
-          { t: "Complete Part 1!", to: 6 }
+          { t: "Finish Part 1 and unlock the next chapter!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Fingers Quieted",
-        text: "Family Starless is broken! <strong>Derende II: The Tongue of Derende</strong> is now unlocked on your Quest Board!",
+        text: "Family Starless is broken and the canopy stands quiet! Derende II: The Tongue of Derende is now unlocked on your Quest Board!",
         ending: { type: "true", title: "Climber of the Fingers (Part 1 of 3)", xp: 130, gold: 120, trophy: "Starless Fey Charm" },
         choices: []
+      },
+      7: {
+        zone: "Canopy Crossing",
+        title: "Bridges Between the Fingers",
+        text: "High above the mist-veiled forest floor, creaking vine-bridges connect the five colossal trunks. To the east, blue steam curls from a woven Sap-Brazier Hut; to the west, a wicker cage swings slowly beneath a gnarled bough; straight ahead, twisted root-stairs spiral up to the Matriarch's Star-Ritual Platform.",
+        choices: [
+          { t: "Slip into the steaming Sap-Brazier Hut on the eastern finger.", to: 8 },
+          { t: "Investigate the swinging wicker cage on the western bough.", to: 9 },
+          { t: "Climb straight up to the Tallest Finger to confront the Matriarch!", to: 3 }
+        ]
+      },
+      8: {
+        zone: "Sap-Brazier Hut",
+        title: "Cauldrons of Starless Sap",
+        text: "Inside the woven-leaf hut, hammered silver bowls simmer with midnight-blue sap tapped straight from Derende's ancient heartwood—channeling dark fey power up to the summit ritual.",
+        choices: [
+          { t: "Spoil the dark sap with crushed bitter-moss to weaken the summit ritual!", badge: "Herbalism / Survival DC 11", check: { stat: "spirit", skill: "Herbalism", dc: 11, pass: 7, fail: 7, failDmg: 3, passMsg: "The glowing sap turns dull gray—draining the Matriarch's ritual strength (SAP_SPOILED)!", failMsg: "Scalding blue sap spits across your knuckles (-3 HP)!" }, onPass: { cw: "SAP_SPOILED", xp: 20 } },
+          { t: "Search the woven supply baskets for stolen woodcutter silver.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 7, fail: 7, passMsg: "You uncover 30 GP in woodcutter coin and a clean Healing Potion!", failMsg: "Nothing but dried moth-wings and bitter bark-chips inside." }, onPass: { gold: 30, items: ["healing_potion"] } },
+          { t: "Step back onto the Five-Bough Crossing.", to: 7 }
+        ]
+      },
+      9: {
+        zone: "Western Bough",
+        title: "The Hanging Cage",
+        text: "Dangling ten feet off the western branch is a tight wicker cage holding Bramwell, a missing Oakhaven woodcutter! A gleaming snare of silver thorns wraps the hoist-rope.",
+        choices: [
+          { t: "Disarm the silver thorn-snare cleanly and haul Bramwell onto the bough.", badge: "Detect Traps / Lockpicking DC 11", check: { stat: "agility", skill: "Detect Traps", dc: 11, pass: 10, fail: 10, failDmg: 3, passMsg: "You snip the thorn-wire cleanly and pull Bramwell safely out!", failMsg: "Silver briars prick your palms (-3 HP), but you still haul Bramwell free!" }, onPass: { items: ["torch"], xp: 20 } },
+          { t: "Hack through the hoist-knot quickly to free him now!", to: 10, onChoose: { dmg: 2, msg: "A sharp thorn scratches your forearm (-2 HP) as the cage swings onto the branch!" } },
+          { t: "Leave the cage until the Matriarch is defeated.", to: 7 }
+        ]
+      },
+      10: {
+        zone: "Western Bough",
+        title: "Bramwell's Warning",
+        text: "Rubbing his bruised wrists, Bramwell thanks you warmly and presses a spare Healing Potion into your palm. 'The veiled Matriarch chants facing north,' he whispers. 'Climb the southern root-stair and you'll catch her blind side!'",
+        onEnter: { cw: "CUTTER_SAVED", items: ["healing_potion"], msg: "Rescued Woodcutter Bramwell (CUTTER_SAVED) & received a Healing Potion!" },
+        choices: [
+          { t: "Use Bramwell's tip and climb straight to the Star-Ritual Platform!", to: 3 },
+          { t: "Return to the Five-Bough Crossing first.", to: 7 }
+        ]
       }
     }
   },
