@@ -324,7 +324,7 @@ window.OAKHAVEN.registerQuests({
         title: "Crushing Teeth",
         text: "Enormous interlocking bronze cogs groan back into motion as blue arcs leap between the shafts!",
         choices: [
-          { t: "Time the rotation of the main drive-gear and dart across!", badge: "Agility DC 12", check: { stat: "agility", skill: "Acrobatics", dc: 12, pass: 4, fail: 4, failDmg: 5, passMsg: "You leap smoothly onto the belfry stair!", failMsg: "A bronze tooth clips your greave (-5 HP)!" } },
+          { t: "Time the rotation of the main drive-gear and dart across!", badge: "Agility DC 12", check: { stat: "agility", skill: "Athletics", dc: 12, pass: 4, fail: 4, failDmg: 5, passMsg: "You leap smoothly onto the belfry stair!", failMsg: "A bronze tooth clips your greave (-5 HP)!" } },
           { t: "Pull the brass emergency brake lever to steady the cogs.", badge: "Arcana / Might DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 4, fail: 4, passMsg: "The cogs lock safely—cutting power to the gremlins' trap!", failMsg: "Sparks dance across the lever without slowing the wheels." }, onPass: { cw: "GEARS_LOCKED" } }
         ]
       },
@@ -937,7 +937,7 @@ window.OAKHAVEN.registerQuests({
         title: "Shadow of the Kraken",
         text: "Enormous tentacles briefly coil beneath the whitewater—an aspect of Shar-Ngolyeth waiting to be fully freed! Hurrying inside the carved sea-temple is your only hope of severing its link.",
         choices: [
-          { t: "Study the drowned murals for the idol's weak rune.", badge: "Arcana / Lore DC 14", check: { stat: "arcana", skill: "Lore", dc: 14, pass: 3, fail: 3, passMsg: "Destroying the altar's Idolic Deity will banish both Shar-Ngolyeth's aspect and its servants!", failMsg: "The alien glyphs make your head throb." }, onPass: { cw: "IDOL_SECRET" } },
+          { t: "Study the drowned murals for the idol's weak rune.", badge: "Arcana / Lore DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 3, fail: 3, passMsg: "Destroying the altar's Idolic Deity will banish both Shar-Ngolyeth's aspect and its servants!", failMsg: "The alien glyphs make your head throb." }, onPass: { cw: "IDOL_SECRET" } },
           { t: "Press straight into the Flooded Nave.", to: 3 }
         ]
       },

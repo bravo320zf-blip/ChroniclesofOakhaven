@@ -205,7 +205,7 @@ window.OAKHAVEN.registerQuests({
         ],
         choices: [
           { t: "Raid the Ragnarok Cultists' bonfire camp outside Huldramose first to cut off their tomb-dust supply sleds!", to: 2 },
-          { t: "Seek a blessing of consecrated sun-oil from the Spear Maidens' runecaster before sailing north.", badge: "Lore / Persuasion DC 13", check: { stat: "spirit", skill: "Lore", dc: 13, pass: 3, fail: 3, passMsg: "The runecaster anoints your weapon with gleaming sun-oil (+6 HP) that burns undead flesh!", failMsg: "The gale rises too fast for the full rite—you hurry aboard the longship." }, onPass: { cw: "SUN_OIL", healHp: 6 } },
+          { t: "Seek a blessing of consecrated sun-oil from the Spear Maidens' runecaster before sailing north.", badge: "Lore / Persuasion DC 13", check: { stat: "spirit", skill: "Arcana", dc: 13, pass: 3, fail: 3, passMsg: "The runecaster anoints your weapon with gleaming sun-oil (+6 HP) that burns undead flesh!", failMsg: "The gale rises too fast for the full rite—you hurry aboard the longship." }, onPass: { cw: "SUN_OIL", healHp: 6 } },
           { t: "Board a fast longship immediately and race the rising blood-moon to Nordheim!", to: 3 }
         ]
       },
@@ -271,7 +271,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Eclipse-Chalice",
         text: "Though the Blood Bride and Darakhul Groom crumble to ash and bone, the silver eclipse-chalice shrieks with trapped twilight magic—threatening to lock Nordheim beneath a permanent veil unless shattered properly!",
         choices: [
-          { t: "Invert the Night Cauldron's runes with Arcana/Lore before smashing the chalice to reclaim its light!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Lore", dc: 13, pass: 9, fail: 9, passMsg: "Pure dawn-light bursts outward (+16 HP), and you salvage 40 GP in uncorrupted silver offerings!", failMsg: "The chalice cracks in a flash of cold mist, breaking the eclipse (+10 HP)!" }, onPass: { healHp: 16, gold: 40 }, onFail: { healHp: 10 } },
+          { t: "Invert the Night Cauldron's runes with Arcana/Lore before smashing the chalice to reclaim its light!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 9, fail: 9, passMsg: "Pure dawn-light bursts outward (+16 HP), and you salvage 40 GP in uncorrupted silver offerings!", failMsg: "The chalice cracks in a flash of cold mist, breaking the eclipse (+10 HP)!" }, onPass: { healHp: 16, gold: 40 }, onFail: { healHp: 10 } },
           { t: "Bring your weapon crashing down to shatter the eclipse-chalice immediately!", to: 9, onChoose: { healHp: 12, msg: "The silver cup splits in two as golden sunlight pierces the black roof (+12 HP)!" } }
         ]
       },
@@ -323,7 +323,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Queen Urzula revealed that Archduke Avgost was taken to Duke Morreto Lichmark's Pure City of Vandekhul! Following dwarven counsel across a Shadow Road to desert Siwal, the secretive Gravebinders agree to teach you how to walk undetected among darakhul—if you first cleanse the restless Catacombs of the Ghul King!",
         choices: [
-          { t: "Study the Gravebinders' funeral wards carefully before descending.", badge: "Arcana / Lore DC 14", check: { stat: "arcana", skill: "Lore", dc: 14, pass: 2, fail: 2, passMsg: "You master the Gravebinder incantation—undead guardians hesitate before you!", failMsg: "The desert script is dense, yet you press down into the crypt." }, onPass: { cw: "GRAVEBINDER_WARD" } },
+          { t: "Study the Gravebinders' funeral wards carefully before descending.", badge: "Arcana / Lore DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "You master the Gravebinder incantation—undead guardians hesitate before you!", failMsg: "The desert script is dense, yet you press down into the crypt." }, onPass: { cw: "GRAVEBINDER_WARD" } },
           { t: "Descend immediately into the sandstone vaults of the Ghul King!", to: 2 }
         ]
       },

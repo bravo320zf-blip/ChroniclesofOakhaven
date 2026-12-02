@@ -79,7 +79,7 @@ window.OAKHAVEN.registerItems({
     "value": 135,
     "source": "Tome of Heroes",
     "healHp": 28,
-    "desc": "Restores 28 HP (Tome of Heroes)"
+    "desc": "Restores 28 HP"
   },
   "bk_campaign_field_tent": {
     "id": "bk_campaign_field_tent",
@@ -345,7 +345,7 @@ window.OAKHAVEN.registerItems({
     "maxMp": 4,
     "passives": {
       "healBonus": 3,
-      "skillBonus": { "Lore": 1 }
+      "skillBonus": { "Arcana": 1 }
     },
     "activeAbility": {
       "name": "Field Triage",
@@ -472,7 +472,7 @@ window.OAKHAVEN.registerItems({
     "value": 200,
     "source": "Tome of Heroes",
     "healHp": 34,
-    "desc": "Restores 34 HP (Tome of Heroes)"
+    "desc": "Restores 34 HP"
   },
   "bk_pouch_of_runestones": {
     "id": "bk_pouch_of_runestones",
@@ -916,7 +916,7 @@ window.OAKHAVEN.registerItems({
     "rarity": "uncommon",
     "value": 35,
     "dmg": 14,
-    "desc": "Throw in combat for 14 explosive dmg (Tome of Heroes)"
+    "desc": "Throw in combat for 14 explosive dmg"
   },
   "bk_smoke_bomb": {
     "id": "bk_smoke_bomb",
@@ -925,7 +925,7 @@ window.OAKHAVEN.registerItems({
     "rarity": "common",
     "value": 20,
     "healHp": 6,
-    "desc": "Clears danger & restores 6 HP (Tome of Heroes)"
+    "desc": "Clears danger & restores 6 HP"
   },
   "bk_brigandine": {
     "id": "bk_brigandine",

@@ -378,7 +378,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Step into the Unholy Nave.", to:5 }
           ]},
           4: { zone:"Hall of the Penitent", title:"The Shadow Whips", text:"Lithe shadows holding whips cling to the candle-lit walls, lashing anyone who passes!", choices:[
-            { t:"Recite the repentance plaques while hurrying through.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill:"Lore", dc:10, pass:5, fail:5, failDmg:4, passMsg:"The shadow whips miss you!", failMsg:"Shadow lashes sear your back (-4 HP)!" } },
+            { t:"Recite the repentance plaques while hurrying through.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:5, fail:5, failDmg:4, passMsg:"The shadow whips miss you!", failMsg:"Shadow lashes sear your back (-4 HP)!" } },
             { t:"Snuff the green flames with Turn Undead!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:5, onChoose:{ cw:"FLAMES_SNUFFED", msg:"Extinguishing the candles banishes the shadow whips!" } }
           ]},
           5: { zone:"Unholy Nave", title:"The Curate's Spawn", text:"Massive iron chandeliers drip green light over dark pews as two snarling Vampire Spawn drop from the rafters!", enemy:{ name:"Vampire Spawn", desc:"Fanged offspring of the Curate.", hp:27, ac:12, atk:5, dmg:5, undead:true, xp:68, gold:32, items: rollRandomLoot(["valuable","material"], 1, "rare"), flee:1 }, choices:[
@@ -854,7 +854,7 @@ window.OAKHAVEN.registerQuests({
             text: "Mountains of glittering chalices and gold coins shimmer beneath whispering amethyst torches—yet Kaelis warned you that Augrimm hexes his decoy hoard to track greedy thieves! Along the far wall hang five iron gibbets beside an empty, counterweighted stone cage.",
             choices: [
               { t: "Heave 500 pounds of loose rubble into the empty gibbet cage to trigger the hidden Scriptorium door!", to: 8, onChoose: { gold: 80, msg: "Chains groan and the stone wall slides open! You pocket 80 GP in untracked silver along the threshold." } },
-              { t: "Purge the tracking hex from a small coffer with Arcana and take a quiet breather.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Lore", dc: 12, pass: 8, fail: 8, passMsg: "Hex dispelled! You claim 45 untracked GP and catch your breath (+10 HP)!", failMsg: "The tracking hex flares—you leave the coffer untouched and steady your nerves (+8 HP)." }, onPass: { gold: 45, healHp: 10 }, onFail: { healHp: 8 } },
+              { t: "Purge the tracking hex from a small coffer with Arcana and take a quiet breather.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 8, fail: 8, passMsg: "Hex dispelled! You claim 45 untracked GP and catch your breath (+10 HP)!", failMsg: "The tracking hex flares—you leave the coffer untouched and steady your nerves (+8 HP)." }, onPass: { gold: 45, healHp: 10 }, onFail: { healHp: 8 } },
               { t: "Leave the hexed gold untouched and catch your breath (+12 HP) before entering the Scriptorium.", to: 8, onChoose: { healHp: 12, msg: "You bandage your wounds beneath the amethyst glow (+12 HP)!" } }
             ]
           },
@@ -864,7 +864,7 @@ window.OAKHAVEN.registerQuests({
             text: "Towering mahogany bookshelves curve up the petrified worm-ribs, patrolled by creeping Ink Oozes and razor-edged Paper Golems! On a brass-trimmed shelf gleams a dusty volume titled <em>The Undiscovered Country</em>—while a narrow side-alcove holds Augrimm's glowing Pact-Ledger.",
             choices: [
               { t: "Slip into the Pact-Ledger Alcove first to sabotage Augrimm's secondary infernal contract!", to: 9 },
-              { t: "Pull The Undiscovered Country smoothly without waking the Ink Oozes and Paper Golems!", badge: "Stealth / Lore DC 12", check: { stat: "agility", skill: "Lore", dc: 12, pass: 10, fail: 10, failDmg: 5, passMsg: "Click! The hidden bookcase pivots cleanly before a single golem stirs!", failMsg: "Razor-sharp Paper Golems slash your cloak (-5 HP) as you dive through the closing archway!" } },
+              { t: "Pull The Undiscovered Country smoothly without waking the Ink Oozes and Paper Golems!", badge: "Stealth / Lore DC 12", check: { stat: "agility", skill: "Arcana", dc: 12, pass: 10, fail: 10, failDmg: 5, passMsg: "Click! The hidden bookcase pivots cleanly before a single golem stirs!", failMsg: "Razor-sharp Paper Golems slash your cloak (-5 HP) as you dive through the closing archway!" } },
               { t: "Ignite the Paper Golems with Firebolt and stride straight through the secret bookcase!", badge: "Firebolt", reqSpell: "Firebolt", to: 10, onChoose: { msg: "Flaming parchment scatters harmlessly as you step cleanly into the Stinger Spire!" } }
             ]
           },
@@ -873,7 +873,7 @@ window.OAKHAVEN.registerQuests({
             title: "Breaking the Infernal Fine Print",
             text: "Upon a bone lectern lies a sizzling vellum ledger binding a Hezrou demon and a Deathwisp to Augrimm's service in the Stinger Spire! A single well-placed stroke across the blood-ink clause will snap their tether.",
             choices: [
-              { t: "Strike through the summoning clause with Arcana/Lore and slip through The Undiscovered Country!", badge: "Arcana / Lore DC 12", check: { stat: "arcana", skill: "Lore", dc: 12, pass: 10, fail: 10, failDmg: 4, passMsg: "Brimstone hisses as the contract voids—Augrimm's summoning circle in the Stinger Spire is severely weakened!", failMsg: "The blood-ink sears your fingers (-4 HP), though you still tear out the page!" }, onPass: { cw: "CONTRACT_BURNED" } },
+              { t: "Strike through the summoning clause with Arcana/Lore and slip through The Undiscovered Country!", badge: "Arcana / Lore DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 10, fail: 10, failDmg: 4, passMsg: "Brimstone hisses as the contract voids—Augrimm's summoning circle in the Stinger Spire is severely weakened!", failMsg: "The blood-ink sears your fingers (-4 HP), though you still tear out the page!" }, onPass: { cw: "CONTRACT_BURNED" } },
               { t: "Tear the ledger in half and pull The Undiscovered Country to enter the Stinger Spire!", to: 10, onChoose: { cw: "CONTRACT_BURNED", msg: "Sparks burst from the torn vellum—Augrimm's fiendish leash snaps!" } }
             ]
           },
@@ -962,7 +962,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Free the three captives and cleanse the Dark River!", to:7 }
           ]},
           7: { zone:"Alchemical Chamber", title:"Cleansing the Dark River", text:"Savvess falls! Before the Ghoul Imperium can claim the river's sun-muting waters, you pour holy water and diamond dust into the current to purify it forever.", choices:[
-            { t:"Perform the cleansing ritual with Spirit / Arcana!", badge:"Spirit / Arcana DC 11", check:{ stat:"spirit", skill:"Lore", dc:11, pass:8, fail:9, passMsg:"Golden light purifies the Dark River completely!", failMsg:"You collapse the cavern mouth instead, sealing the river away!" } }
+            { t:"Perform the cleansing ritual with Spirit / Arcana!", badge:"Spirit / Arcana DC 11", check:{ stat:"spirit", skill: "Arcana", dc:11, pass:8, fail:9, passMsg:"Golden light purifies the Dark River completely!", failMsg:"You collapse the cavern mouth instead, sealing the river away!" } }
           ]},
           8: { zone:"Dark River", title:"Pure Waters", text:"The necrotic stain vanishes! You claim 85 GP and a random treasure from Savvess's satchels before leading the captives home.", onEnter:{ gold:85, items: rollRandomLoot(["valuable","accessory","consumable"], 1, "legendary"), msg:"Claimed 85 GP & random treasure!" }, choices:[
             { t:"Return to Watch-Sergeant Hal in Oakhaven!", to:10 }

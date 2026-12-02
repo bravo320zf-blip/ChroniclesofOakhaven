@@ -17,7 +17,7 @@ window.OAKHAVEN.registerQuests({
         pages: {
           1: { zone:"Outer Crypts", title:"The Sunken Steps", safeRetreat:true, text:"Mist curls around moss-slick limestone stairs descending into the flooded tomb of Lich-King Malakor. Ahead stands a rusted iron portcullis; to your left a weeping stone gargoyle clutches a rune tablet; to your right a bronze drainage grate hangs loose.", choices:[
             { t:"Approach the rusted iron portcullis.", to:2 },
-            { t:"Inspect the gargoyle's rune tablet.", to:3, badge:"Lore / Arcana", check:{ stat:"arcana", skill:"Lore", dc:9, pass:3, fail:3, failMsg:"The script is faint, yet you still spot a hidden glint." } },
+            { t:"Inspect the gargoyle's rune tablet.", to:3, badge:"Lore / Arcana", check:{ stat:"arcana", skill: "Arcana", dc:9, pass:3, fail:3, failMsg:"The script is faint, yet you still spot a hidden glint." } },
             { t:"Squeeze through the loose bronze grate.", to:4, badge:"Agility / Stealth", check:{ stat:"agility", skill:"Stealth", dc:8, pass:4, fail:4, failDmg:2, failMsg:"Jagged rust scrapes your arm (-2 HP)." } }
           ]},
           2: { zone:"Outer Crypts", title:"The Rusted Portcullis", text:"Through iron bars you see a glowing brazier and hear goblin sentries tossing bone dice. A corroded padlock secures the heavy winch wheel.", choices:[
@@ -94,7 +94,7 @@ window.OAKHAVEN.registerQuests({
           ]},
           17: { zone:"Flooded Cistern", title:"The Drowned Paladin's Tomb", text:"Ankle-deep crystal water surrounds a marble sarcophagus sculpted with a sunburst. 'Only the reverent may bear the Dawn against the Undying King.'", choices:[
             { t:"Cast Turn Undead to honor the paladin's light.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:19 },
-            { t:"Kneel and offer a prayer of peace.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill:"Lore", dc:10, pass:19, fail:20, passMsg:"Golden warmth answers your prayer!", failMsg:"Freezing mist rises in wrath!" } },
+            { t:"Kneel and offer a prayer of peace.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:19, fail:20, passMsg:"Golden warmth answers your prayer!", failMsg:"Freezing mist rises in wrath!" } },
             { t:"Pry open the tomb by force.", to:20 }
           ]},
           18: { zone:"Flooded Cistern", title:"Glowing Mushroom Grotto", text:"Azure fungi light a breathtaking grotto. Silver-gilled restorative caps grow beside toxic lookalikes.", choices:[
@@ -124,7 +124,7 @@ window.OAKHAVEN.registerQuests({
           ]},
           23: { zone:"Hall of Echoes", title:"The Obsidian Library", text:"Chained grimoires line towering mahogany stacks beneath cold blue orbs.", choices:[
             { t:"Cast Detect Traps to reveal a hidden bookcase.", reqSpell:"Detect Traps", mp:2, badge:"Detect Traps (2 MP)", to:27 },
-            { t:"Search the necromancy ledger.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill:"Lore", dc:10, pass:27, fail:28, passMsg:"You find Malakor's ritual ledger!", failMsg:"A spectral duelist materializes!" } },
+            { t:"Search the necromancy ledger.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:27, fail:28, passMsg:"You find Malakor's ritual ledger!", failMsg:"A spectral duelist materializes!" } },
             { t:"Return to the Hall of Echoes.", to:21 }
           ]},
           24: { zone:"Hall of Echoes", title:"The Cursed Reliquary", text:"Necrotic mist curls around a Golden Censer on a black altar.", choices:[
@@ -163,7 +163,7 @@ window.OAKHAVEN.registerQuests({
           32: { zone:"Malakor's Sanctum", title:"The Soul Phylactery", text:"Floating above a silver brazier pulses an obsidian soul-gem—Malakor's Phylactery!", choices:[
             { t:"Destroy it with Turn Undead!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:33, onChoose:{ cw:"PHYLACTERY_DESTROYED", msg:"Phylactery shattered in golden light!" } },
             { t:"Smash it with your weapon!", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:33, fail:33, failDmg:4, passMsg:"The soul-gem splits cleanly!", failMsg:"Arcane backlash burns you (-4 HP), yet it shatters!" }, onPass:{ cw:"PHYLACTERY_DESTROYED" } },
-            { t:"Unravel it with Arcana.", badge:"Arcana DC 10", check:{ stat:"arcana", skill:"Lore", dc:10, pass:33, fail:33, failDmg:3, passMsg:"Siphoned +4 MP as it turns to ash!", failMsg:"Sparks sting (-3 HP), yet it crumbles!" }, onPass:{ cw:"PHYLACTERY_DESTROYED", healMp:4 } }
+            { t:"Unravel it with Arcana.", badge:"Arcana DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:33, fail:33, failDmg:3, passMsg:"Siphoned +4 MP as it turns to ash!", failMsg:"Sparks sting (-3 HP), yet it crumbles!" }, onPass:{ cw:"PHYLACTERY_DESTROYED", healMp:4 } }
           ]},
           33: { zone:"Malakor's Sanctum", title:"Lich-King Malakor", text:"Atop the obsidian dais rises Lich-King Malakor, the Crown of Embers blazing upon his skull. 'Kneel, mortal, or join my eternal court!'", enemy:{ name:"Lich-King Malakor", desc:"Sovereign of the Sunken Vault.", hp:34, ac:13, atk:5, dmg:6, undead:true, xp:120, gold:120, items:["sunfire_blade","runed_shards"], weakCw:["PHYLACTERY_DESTROYED","SUN_RELIC","WARD_BROKEN"] }, choices:[
             { t:"Purify the Crown with the Sunfire Relic! (True Ending)", reqCw:"SUN_RELIC", badge:"True Ending", to:35 },
@@ -191,7 +191,7 @@ window.OAKHAVEN.registerQuests({
         pages: {
           1: { zone:"Thornwood Edge", title:"The Twisted Trailhead", safeRetreat:true, text:"Silver mist drapes the ancient oaks of Thornwood. Blackened briars writhe unnaturally across the mossy trail leading toward the barrow hills, while a faint trail of glowing blue spores winds into a hollow glen.", choices:[
             { t:"Follow the main mossy trail toward the Standing Stones.", to:2 },
-            { t:"Track the glowing blue spores into the hollow glen.", to:3, badge:"Tracking / Perception", check:{ stat:"spirit", skill:"Tracking", dc:8, pass:3, fail:4, passMsg:"You spot a hidden dry path!", failMsg:"You wander straight into a briar thicket!" } },
+            { t:"Track the glowing blue spores into the hollow glen.", to:3, badge:"Tracking / Perception", check:{ stat:"spirit", skill: "Survival", dc:8, pass:3, fail:4, passMsg:"You spot a hidden dry path!", failMsg:"You wander straight into a briar thicket!" } },
             { t:"Search the roadside shrine for ranger supplies.", to:5 }
           ]},
           2: { zone:"Thornwood Edge", title:"The Standing Stones", text:"Seven moss-covered monoliths ring a cracked druid altar. Fresh crimson sap drips from carved antlers, and a hooded Briar Acolyte chants in the shadows.", choices:[
@@ -251,7 +251,7 @@ window.OAKHAVEN.registerQuests({
           15: { zone:"Great Barrow", title:"The Hall of Antlers", text:"Massive elk antlers arch overhead. Before the inner sanctum stands a swirling mist-gate whispering the names of the dead.", choices:[
             { t:"Walk through under the White Stag's Blessing.", reqCw:"STAG_BLESSING", badge:"STAG_BLESSING", to:17 },
             { t:"Cast Turn Undead to part the mist.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:17 },
-            { t:"Steel your spirit and push through the chill.", badge:"Spirit DC 10", check:{ stat:"spirit", skill:"Lore", dc:10, pass:17, fail:16, passMsg:"Your will cuts through the dread!", failMsg:"Phantom antlers manifest in the gloom!" } }
+            { t:"Steel your spirit and push through the chill.", badge:"Spirit DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:17, fail:16, passMsg:"Your will cuts through the dread!", failMsg:"Phantom antlers manifest in the gloom!" } }
           ]},
           16: { zone:"Great Barrow", title:"Antler Phantoms", text:"Hollow forest spirits coalesce into a horned Barrow Stalker!", enemy:{ name:"Barrow Stalker", desc:"Mist-born guardian spirit.", hp:19, ac:11, atk:4, dmg:4, undead:true, xp:40, gold:20, items:["shadow_essence"], flee:11 }, choices:[
             { t:"Step into the Sanctum of the Stag-Wraith.", to:17 }
@@ -400,7 +400,7 @@ window.OAKHAVEN.registerQuests({
           ]},
           2: { zone:"Lower Spire", title:"The Foyer of Shifting Stairs", text:"Three marble staircases spiral upward—yet every few seconds they trade places with a chime of bells! A floating Lantern-Construct drifts near the center.", choices:[
             { t:"Time your leap onto the Golden Stair.", badge:"Agility DC 11", check:{ stat:"agility", skill:"Athletics", dc:11, pass:4, fail:5, passMsg:"You land cleanly on the moving steps!", failMsg:"The stair vanishes! You tumble into the Mirror Parlor (-3 HP)." } },
-            { t:"Analyze the chime rhythm with Arcana / Lore.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill:"Lore", dc:10, pass:4, fail:5, passMsg:"You predict the exact shift!", failMsg:"A bell chimes early and drops you downward!" } }
+            { t:"Analyze the chime rhythm with Arcana / Lore.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:4, fail:5, passMsg:"You predict the exact shift!", failMsg:"A bell chimes early and drops you downward!" } }
           ]},
           3: { zone:"Lower Spire", title:"The Apprentice's Cache", text:"Slipping past the foyer's gravity ward, you discover an untouched alcove holding a Ring of Spellweave, a Mana Elixir, and Vaelen's astral cipher.", onEnter:{ cw:"ASTRAL_CIPHER", items:["ring_arcana","mana_elixir"], msg:"Found ASTRAL_CIPHER, Ring of Spellweave & Mana Elixir!" }, choices:[
             { t:"Ascend the stable side spiral to the Observatory.", to:4 }
@@ -429,7 +429,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Step through the shattered frame toward the Upper Spire.", to:11 }
           ]},
           10: { zone:"Upper Spire", title:"The Rune-Bridge", text:"A bridge of solid violet light spans a dizzying void inside the hollow tower.", choices:[
-            { t:"Walk calmly across with Spirit.", badge:"Spirit DC 11", check:{ stat:"spirit", skill:"Lore", dc:11, pass:11, fail:11, failDmg:4, passMsg:"Your focus keeps the light solid!", failMsg:"The bridge flickers and shocks you (-4 HP)!" } },
+            { t:"Walk calmly across with Spirit.", badge:"Spirit DC 11", check:{ stat:"spirit", skill: "Arcana", dc:11, pass:11, fail:11, failDmg:4, passMsg:"Your focus keeps the light solid!", failMsg:"The bridge flickers and shocks you (-4 HP)!" } },
             { t:"Cast Arcane Shield and cross safely.", reqSpell:"Arcane Shield", mp:3, badge:"Arcane Shield (3 MP)", to:11 }
           ]},
           11: { zone:"Upper Spire", title:"The Gallery of Bound Stars", text:"Two crystalline pylons channel starlight upward into the Apex Dome—fueling the Archmage's Echo above.", choices:[

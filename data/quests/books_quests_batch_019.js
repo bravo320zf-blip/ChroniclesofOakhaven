@@ -140,7 +140,7 @@ window.OAKHAVEN.registerQuests({
         title: "Sparks in the Mist",
         text: "Voices rise on the wet timber as two lumber-barons accuse Mossbeard of ruining their livelihoods. The treant's branches bristle—just as black-fletched fire arrows shriek from the boathouse roof, shattering the dock lanterns and igniting a slick trail of pitch racing straight toward Mossbeard's submerged roots!",
         choices: [
-          { t: "Kick the burning oil-buckets into the river and flank behind the boathouse!", badge: "Agility / Strength DC 11", check: { stat: "agility", skill: "Acrobatics", dc: 11, pass: 4, fail: 5, passMsg: "You sever the burning oil-trail and vault onto the boathouse catwalk behind the arsonists!", failMsg: "The heat forces you back onto the main pier straight into the charging cultists!" }, onPass: { cw: "FIRE_CONTAINED" } },
+          { t: "Kick the burning oil-buckets into the river and flank behind the boathouse!", badge: "Agility / Strength DC 11", check: { stat: "agility", skill: "Athletics", dc: 11, pass: 4, fail: 5, passMsg: "You sever the burning oil-trail and vault onto the boathouse catwalk behind the arsonists!", failMsg: "The heat forces you back onto the main pier straight into the charging cultists!" }, onPass: { cw: "FIRE_CONTAINED" } },
           { t: "Charge straight through the smoke toward the bone-masked arsonists!", to: 5 }
         ]
       },

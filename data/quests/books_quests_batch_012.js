@@ -23,7 +23,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Ancient city charters forbid the Remballo Watch from ever searching the walled courtyard known as the Four Corners. Both House Borgandy and a shadowed agent of the local Thieves' Guild hire you to slip past the crooked alleys of Dead Fiddler Square and find out what the northern syndicate known as the Friendly Men is hiding inside!",
         choices: [
-          { t: "Pick the rear slate-roofed lock of Feodric Ozzerd's silent warehouse to find the smuggler tunnel.", badge: "Sleight of Hand DC 11", check: { stat: "agility", skill: "Sleight of Hand", dc: 11, pass: 2, fail: 2, passMsg: "Click! You slip through Ozzerd's hidden basement passage undetected!", failMsg: "The lock snaps loud enough to alert the syndicate lookouts!" }, onPass: { cw: "OZZERD_TUNNEL" } },
+          { t: "Pick the rear slate-roofed lock of Feodric Ozzerd's silent warehouse to find the smuggler tunnel.", badge: "Sleight of Hand DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 2, passMsg: "Click! You slip through Ozzerd's hidden basement passage undetected!", failMsg: "The lock snaps loud enough to alert the syndicate lookouts!" }, onPass: { cw: "OZZERD_TUNNEL" } },
           { t: "Scale the half-timbered wall of Aralt's Warehouse and drop directly into the Four Corners!", to: 2 }
         ]
       },
@@ -506,7 +506,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Eighty years ago, the gearforged helped liberate the Free City—but Guildmaster Orlando whispers that inventor Kovac's stolen diary reveals dark secrets about the very first prototypes! To reach the hidden lab, you must first bargain with the ghostly Dragged Woman of the under-streets.",
         choices: [
-          { t: "Offer the Dragged Woman an honest memory of the Revolt to earn safe passage past the clockwork traps!", badge: "History DC 14", check: { stat: "arcana", skill: "History", dc: 14, pass: 2, fail: 2, passMsg: "The Dragged Woman murmurs the forgotten gear-passphrase, disarming the entry turrets!", failMsg: "She laughs coldly and points you toward the ticking death-corridor!" }, onPass: { cw: "DRAGGED_WOMAN_BOON" } },
+          { t: "Offer the Dragged Woman an honest memory of the Revolt to earn safe passage past the clockwork traps!", badge: "History DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "The Dragged Woman murmurs the forgotten gear-passphrase, disarming the entry turrets!", failMsg: "She laughs coldly and points you toward the ticking death-corridor!" }, onPass: { cw: "DRAGGED_WOMAN_BOON" } },
           { t: "Force open the rusted bulkhead into Kovac's hidden tunnel!", to: 2 }
         ]
       },
@@ -644,7 +644,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Panic grips the riverfront—a gladiator, a courtesan, and a Collegium apprentice have all been brutally slain! Divinations point to a single chilling connection: every victim frequented the Silk Scabbard, and its owner Tyron is marked to die tonight!",
         choices: [
-          { t: "Trace the brimstone residue on the apprentice's cloak to expose Xazagra's river-cult hideout!", badge: "Investigation DC 16", check: { stat: "arcana", skill: "Investigation", dc: 16, pass: 2, fail: 2, passMsg: "Infernal ash leads you straight to the cultists' ambush positions inside the Scabbard!", failMsg: "The killer's mocking sigil flares red as cult blades strike from the crowd!" }, onPass: { cw: "INFERNAL_TRACE" } },
+          { t: "Trace the brimstone residue on the apprentice's cloak to expose Xazagra's river-cult hideout!", badge: "Investigation DC 16", check: { stat: "arcana", skill: "Perception", dc: 16, pass: 2, fail: 2, passMsg: "Infernal ash leads you straight to the cultists' ambush positions inside the Scabbard!", failMsg: "The killer's mocking sigil flares red as cult blades strike from the crowd!" }, onPass: { cw: "INFERNAL_TRACE" } },
           { t: "Sprint straight to the Silk Scabbard to guard Tyron before midnight!", to: 2 }
         ]
       },
@@ -713,7 +713,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Lord Streck has vanished two days before a politically vital gala! His frantic steward Hadlen promises a king's ransom if you pose as the gruff nobleman long enough to smoke out his kidnapper—and discover who murdered his beloved Linnea!",
         choices: [
-          { t: "Hold court flawlessly in disguise to trick rival noble Konrad into revealing his hidden crypt!", badge: "Deception DC 16", check: { stat: "spirit", skill: "Deception", dc: 16, pass: 2, fail: 2, passMsg: "Konrad slips up over spiced wine, exposing the cellar vault where Streck is chained!", failMsg: "Konrad sees through the disguise and signals his undead footmen!" }, onPass: { cw: "GALA_RUSE" } },
+          { t: "Hold court flawlessly in disguise to trick rival noble Konrad into revealing his hidden crypt!", badge: "Deception DC 16", check: { stat: "spirit", skill: "Persuasion", dc: 16, pass: 2, fail: 2, passMsg: "Konrad slips up over spiced wine, exposing the cellar vault where Streck is chained!", failMsg: "Konrad sees through the disguise and signals his undead footmen!" }, onPass: { cw: "GALA_RUSE" } },
           { t: "Follow Konrad's cold trail straight down into the manor's forbidden sub-cellars!", to: 2 }
         ]
       },

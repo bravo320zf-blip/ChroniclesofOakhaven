@@ -671,7 +671,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Beneath velvet shadows, three cackling crones onstage suddenly turn directly toward you—reciting private memories no mortal stranger could ever know! Then the curtains part for an impossibly tall, dreadful elven figure: the Herald of Darkness!",
         choices: [
-          { t: "Steel your mind against her enchanting, melancholy song!", badge: "Spirit DC 14", check: { stat: "spirit", skill: "Lore", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "You resist her dreadful melody and leap straight onto the stage!", failMsg: "Sorrowful dread chills your marrow (-7 HP) as her priests close in!" }, onPass: { cw: "SONG_RESISTED" } },
+          { t: "Steel your mind against her enchanting, melancholy song!", badge: "Spirit DC 14", check: { stat: "spirit", skill: "Arcana", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "You resist her dreadful melody and leap straight onto the stage!", failMsg: "Sorrowful dread chills your marrow (-7 HP) as her priests close in!" }, onPass: { cw: "SONG_RESISTED" } },
           { t: "Vault over the orchestra pit with weapon drawn!", to: 2 }
         ]
       },

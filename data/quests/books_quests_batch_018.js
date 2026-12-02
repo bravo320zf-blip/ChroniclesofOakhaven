@@ -662,7 +662,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Paint-splattered visionary Pol swears an angel tasked him with completing a luminous magic mural inside this ruined chapel before sundown! Yet the moment his brush touches plaster, dark oozes, shimmering Stained Glass Moths, and a ticking Gearmass awaken to stop the miracle!",
         choices: [
-          { t: "Consecrate the chapel's dry stone font before Pol begins painting to weaken the corrupting oozes!", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Lore", dc: 15, pass: 2, fail: 2, passMsg: "Pale radiance gleams across the nave, searing the creeping slimes!", failMsg: "Shattered window-shards flutter to life as Stained Glass Moths descend!" }, onPass: { cw: "FONT_BLESSED" } },
+          { t: "Consecrate the chapel's dry stone font before Pol begins painting to weaken the corrupting oozes!", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "Pale radiance gleams across the nave, searing the creeping slimes!", failMsg: "Shattered window-shards flutter to life as Stained Glass Moths descend!" }, onPass: { cw: "FONT_BLESSED" } },
           { t: "Plant yourself before Pol's scaffolding with weapon drawn!", to: 2 }
         ]
       },
@@ -731,7 +731,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Behind the plush velvet curtains of the Veiled Mannequin tailor's shop lies a hidden stair down into the Sanctuary of the Twisted Claw—a fiendish Rakshasa cabal manipulating city officials from the shadows!",
         choices: [
-          { t: "Spot the silver-threaded illusion seam in the fitting-room mirror to slip past the tailor's alarm!", badge: "Investigation DC 16", check: { stat: "arcana", skill: "Investigation", dc: 16, pass: 2, fail: 2, passMsg: "You slip cleanly behind the mirrored door, catching the Rakshasa guards off-balance!", failMsg: "The tailor's eyes flash fiery tiger-gold as Rakshasa servitors spring from the curtains!" }, onPass: { cw: "MIRROR_SEAM" } },
+          { t: "Spot the silver-threaded illusion seam in the fitting-room mirror to slip past the tailor's alarm!", badge: "Investigation DC 16", check: { stat: "arcana", skill: "Perception", dc: 16, pass: 2, fail: 2, passMsg: "You slip cleanly behind the mirrored door, catching the Rakshasa guards off-balance!", failMsg: "The tailor's eyes flash fiery tiger-gold as Rakshasa servitors spring from the curtains!" }, onPass: { cw: "MIRROR_SEAM" } },
           { t: "Kick through the fitting-room mirror straight into the hidden sanctuary!", to: 2 }
         ]
       },

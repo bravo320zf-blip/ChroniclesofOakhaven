@@ -95,7 +95,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Whispering Plaques",
         text: "Dozens of tarnished brass memory-plaques drift gently inside a domed side-chamber, each murmuring a single lost name. On a cracked silver pedestal at the center lies an overturned offering dish and a tarnished crest bearing the title 'Castellan Voren—Warden of the Fallen Arch.'",
         choices: [
-          { t: "Decipher the faded heraldry to bind the Forgotten's true mortal name.", badge: "Perception / Spirit DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 3, fail: 3, passMsg: "You memorize Castellan Voren's true name and pocket 20 GP & a Mana Potion from the dish!", failMsg: "The mist blurs the engraving before you can read the full seal, though you press on toward Tymon." }, onPass: { cw: "TRUE_NAME_RECALLED", gold: 20, items: ["mana_potion"], xp: 15 } },
+          { t: "Decipher the faded heraldry to bind the Forgotten's true mortal name.", badge: "Perception / Spirit DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 3, fail: 3, passMsg: "You memorize Castellan Voren's true name and pocket 20 GP & a Mana Potion from the dish!", failMsg: "The mist blurs the engraving before you can read the full seal, though you press on toward Tymon." }, onPass: { cw: "TRUE_NAME_RECALLED", gold: 20, items: ["mana_elixir"], xp: 15 } },
           { t: "Leave the whispering plaques undisturbed and hurry toward Tymon's cries.", to: 3 }
         ]
       },
@@ -177,7 +177,7 @@ window.OAKHAVEN.registerQuests({
         text: "Beside a ruined milestone, a wounded shadow-fey guide whispers that the raid leader is a disgraced courtier trying to buy back favor with mortal captives—and hands you a cold-iron bell that disrupts his illusions.",
         onEnter: { healHp: 10, msg: "The guide's shadow-salve restores +10 HP!" },
         choices: [
-          { t: "Ring the cold-iron bell to shatter the courtier's gloom-veil before charging!", badge: "Spirit / Arcana DC 13", check: { stat: "spirit", skill: "Lore", dc: 13, pass: 4, fail: 4, passMsg: "The chime strips away the courtier's shadow-armor!", failMsg: "The bell rings flat—shadows coil tightly around the carriage!" }, onPass: { cw: "VEIL_SHATTERED" } },
+          { t: "Ring the cold-iron bell to shatter the courtier's gloom-veil before charging!", badge: "Spirit / Arcana DC 13", check: { stat: "spirit", skill: "Arcana", dc: 13, pass: 4, fail: 4, passMsg: "The chime strips away the courtier's shadow-armor!", failMsg: "The bell rings flat—shadows coil tightly around the carriage!" }, onPass: { cw: "VEIL_SHATTERED" } },
           { t: "Rush the black carriage with weapon raised!", to: 4 }
         ]
       },
@@ -470,7 +470,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Grief-lined Lady Ollana Elincourt begs you to prove her son Harper had nothing to do with Lilli Amberthaud's disappearance. North of the Amberthaud estate, silver weeping-boughs cascade over a hollowed hill—the ancient Witchwillow, doorway to the fey demesne of Yffreyja!",
         choices: [
-          { t: "Inspect the willow roots for Lilli's footprints and fey glamour-rings.", badge: "Survival / Perception DC 13", check: { stat: "lore", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You spot Lilli's ribbon tied willingly to a willow-bough—she came here seeking refuge!", failMsg: "Dew-slick moss hides the trail as thorny fey guards step out of the mist!" }, onPass: { cw: "LILLI_TRUTH" } },
+          { t: "Inspect the willow roots for Lilli's footprints and fey glamour-rings.", badge: "Survival / Perception DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You spot Lilli's ribbon tied willingly to a willow-bough—she came here seeking refuge!", failMsg: "Dew-slick moss hides the trail as thorny fey guards step out of the mist!" }, onPass: { cw: "LILLI_TRUTH" } },
           { t: "Part the weeping silver boughs and descend beneath the Witchwillow.", to: 2 }
         ]
       },
@@ -707,7 +707,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "In the Summer Lands, silver coin means little next to riddles, favors, and hospitality. Across the croaking Frog Marsh, a crimson-capped imp—Le Nain Rouge—cackles from a toadstool while a heavily armored Boar Patrol grunts down the sunken lane!",
         choices: [
-          { t: "Trade a clever riddle with Le Nain Rouge to learn the safe path around the Boar Patrol.", badge: "Lore / Persuasion DC 13", check: { stat: "lore", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Le Nain Rouge tips his red cap and shows you a dry log-bridge behind the patrol!", failMsg: "The red imp laughs shrill alarm—bringing the Boar Patrol charging!" }, onPass: { cw: "NAIN_ROUGE_TIP" } },
+          { t: "Trade a clever riddle with Le Nain Rouge to learn the safe path around the Boar Patrol.", badge: "Lore / Persuasion DC 13", check: { stat: "arcana", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Le Nain Rouge tips his red cap and shows you a dry log-bridge behind the patrol!", failMsg: "The red imp laughs shrill alarm—bringing the Boar Patrol charging!" }, onPass: { cw: "NAIN_ROUGE_TIP" } },
           { t: "Splash straight across the Frog Marsh with steel ready.", to: 2 }
         ]
       },
@@ -726,7 +726,7 @@ window.OAKHAVEN.registerQuests({
         text: "A serene fey enchantress and her courtiers offer you sweet honey-cakes and reveal that Ellessandra was seen heading toward the Birch Queen's Fair—but warn that razor-fast Cutting Quicklings stalk the outer meadow!",
         onEnter: { healHp: 10, msg: "The Enchantress's honey-cakes restore +10 HP!" },
         choices: [
-          { t: "Scatter dried hawthorn berries along the meadow path to slow the quicklings!", badge: "Survival / Perception DC 13", check: { stat: "lore", skill: "Survival", dc: 13, pass: 4, fail: 4, passMsg: "The quicklings stumble over the hawthorn wards, losing their blurring speed!", failMsg: "Silver blurs flash past your ears before you can finish the ward!" }, onPass: { cw: "QUICKLINGS_SLOWED" } },
+          { t: "Scatter dried hawthorn berries along the meadow path to slow the quicklings!", badge: "Survival / Perception DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 4, fail: 4, passMsg: "The quicklings stumble over the hawthorn wards, losing their blurring speed!", failMsg: "Silver blurs flash past your ears before you can finish the ward!" }, onPass: { cw: "QUICKLINGS_SLOWED" } },
           { t: "Brace your guard and cross the windswept meadow!", to: 4 }
         ]
       },
@@ -946,7 +946,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Beside the thundering Source of the River, emerald-haired Lorelei comb silver reeds and weave an enchanting chorus meant to lull mortal intruders beneath the rapids!",
         choices: [
-          { t: "Steel your will against the Lorelei's melody and stride straight through the spray!", badge: "Spirit / Lore DC 14", check: { stat: "spirit", skill: "Lore", dc: 14, pass: 2, fail: 2, passMsg: "Your steady mind shrugs off the enchantment, earning a respectful bow from the river-spirits!", failMsg: "The haunting melody clouds your senses as court guards surge from the foam!" }, onPass: { cw: "LORELEI_RESISTED" } },
+          { t: "Steel your will against the Lorelei's melody and stride straight through the spray!", badge: "Spirit / Lore DC 14", check: { stat: "spirit", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "Your steady mind shrugs off the enchantment, earning a respectful bow from the river-spirits!", failMsg: "The haunting melody clouds your senses as court guards surge from the foam!" }, onPass: { cw: "LORELEI_RESISTED" } },
           { t: "Plug your ears with beeswax and march boldly into the sunken crystal hall.", to: 2 }
         ]
       },
@@ -965,7 +965,7 @@ window.OAKHAVEN.registerQuests({
         text: "Towering and crowned with leaping foam, the River King declares that Riverbend's mill stole his waters and broke ancient faith. 'Defeat my greatest knight in the Duel of the Court—and I shall grant your village a chance to stand trial by steel instead of drowning this night!'",
         onEnter: { healHp: 12, msg: "Pure spring-water of the Source restores +12 HP before the duel!" },
         choices: [
-          { t: "Study Sir Lijon Troutscales's stance and water-magic tells before saluting!", badge: "Perception / Lore DC 14", check: { stat: "lore", skill: "Perception", dc: 14, pass: 4, fail: 4, passMsg: "You spot the gap in his shimmering scale-mail!", failMsg: "Sir Lijon lunges with blinding speed the instant the horn blows!" }, onPass: { cw: "DUEL_TELL" } },
+          { t: "Study Sir Lijon Troutscales's stance and water-magic tells before saluting!", badge: "Perception / Lore DC 14", check: { stat: "arcana", skill: "Perception", dc: 14, pass: 4, fail: 4, passMsg: "You spot the gap in his shimmering scale-mail!", failMsg: "Sir Lijon lunges with blinding speed the instant the horn blows!" }, onPass: { cw: "DUEL_TELL" } },
           { t: "Salute the River King and cross blades with Sir Lijon Troutscales!", to: 4 }
         ]
       },
@@ -1026,7 +1026,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Storm-clouds boil above Riverbend as Reeve Kolya and Ellessandra bar the doors of Rutyer Mill. Out of the frothing millpond rise foaming fey warbands—the River King's judgment has arrived!",
         choices: [
-          { t: "Fortify the mill-sluice with cold-iron horseshoe wards before the first wave hits!", badge: "Detect Traps / Lore DC 14", check: { stat: "lore", skill: "Detect Traps", dc: 14, pass: 2, fail: 2, passMsg: "Cold-iron wards crackle along the sluice-gate, searing the incoming fey raiders!", failMsg: "The waterwheel shatters in a geyser of spray as the vanguard storms the yard!" }, onPass: { cw: "MILL_WARDED" } },
+          { t: "Fortify the mill-sluice with cold-iron horseshoe wards before the first wave hits!", badge: "Detect Traps / Lore DC 14", check: { stat: "arcana", skill: "Detect Traps", dc: 14, pass: 2, fail: 2, passMsg: "Cold-iron wards crackle along the sluice-gate, searing the incoming fey raiders!", failMsg: "The waterwheel shatters in a geyser of spray as the vanguard storms the yard!" }, onPass: { cw: "MILL_WARDED" } },
           { t: "Take point on the wooden mill-bridge with weapon raised!", to: 2 }
         ]
       },

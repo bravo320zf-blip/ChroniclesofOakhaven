@@ -92,7 +92,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Wind-scoured sandstone columns jut from a sunken crater—the Lost Temple of Anax Apogeion, where fanatics starved to death trying to glimpse the alien minds of the Great Old Ones. Deep within still rests the priceless Scroll of Anax Apogeion!",
         choices: [
-          { t: "Clear the drift-sand from the ancient astronomy dial to open the priest's side-vault safely!", badge: "History DC 12", check: { stat: "arcana", skill: "History", dc: 12, pass: 2, fail: 2, passMsg: "The dial clicks true, letting you bypass the temple's collapsing sand-traps!", failMsg: "Dry bones rattle to life beneath the sand as cosmic-touched husks rise!" }, onPass: { cw: "STAR_DIAL" } },
+          { t: "Clear the drift-sand from the ancient astronomy dial to open the priest's side-vault safely!", badge: "History DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 2, passMsg: "The dial clicks true, letting you bypass the temple's collapsing sand-traps!", failMsg: "Dry bones rattle to life beneath the sand as cosmic-touched husks rise!" }, onPass: { cw: "STAR_DIAL" } },
           { t: "Descend the sand-choked central ramp into the temple nave!", to: 2 }
         ]
       },

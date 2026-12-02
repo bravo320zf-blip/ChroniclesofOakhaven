@@ -204,7 +204,7 @@ window.OAKHAVEN.registerQuests({
         text: "Hidden inside a captive herbalist's satchel sit pure silverleaf bundles that neutralize the cult's toxic brew.",
         onEnter: { healHp: 12, msg: "Pure silverleaf tea restores +12 HP!" },
         choices: [
-          { t: "Toss silverleaf into the main incense brazier to break Bonabella's trance!", badge: "Lore / Arcana DC 14", check: { stat: "lore", skill: "Arcana", dc: 14, pass: 4, fail: 4, passMsg: "Clean white smoke floods the altar—shattering Bonabella's dark ward!", failMsg: "Dark fumes billow back as Bonabella turns with eyes blazing!" }, onPass: { cw: "ALTAR_PURGED" } },
+          { t: "Toss silverleaf into the main incense brazier to break Bonabella's trance!", badge: "Lore / Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 4, fail: 4, passMsg: "Clean white smoke floods the altar—shattering Bonabella's dark ward!", failMsg: "Dark fumes billow back as Bonabella turns with eyes blazing!" }, onPass: { cw: "ALTAR_PURGED" } },
           { t: "Confront Mother Speaker Bonabella at the stone altar!", to: 4 }
         ]
       },
@@ -280,7 +280,7 @@ window.OAKHAVEN.registerQuests({
         text: "Dozens of bone-and-reed charms clatter in the damp breeze around the crooked doorway.",
         onEnter: { healHp: 10, msg: "You find a clean otterfolk herb-flask on the dock (+10 HP)!" },
         choices: [
-          { t: "Cut down her protective reed-fetishes before kicking open the door!", badge: "Arcana / Survival DC 13", check: { stat: "lore", skill: "Survival", dc: 13, pass: 4, fail: 4, passMsg: "The charms crumble to wet straw, stripping away Amabel's swamp-wards!", failMsg: "A cursed charm snaps shut—Alerted, Amabel drops her sweet disguise!" }, onPass: { cw: "FETISH_BROKEN" } },
+          { t: "Cut down her protective reed-fetishes before kicking open the door!", badge: "Arcana / Survival DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 4, fail: 4, passMsg: "The charms crumble to wet straw, stripping away Amabel's swamp-wards!", failMsg: "A cursed charm snaps shut—Alerted, Amabel drops her sweet disguise!" }, onPass: { cw: "FETISH_BROKEN" } },
           { t: "Throw open the cabin door and confront Amabel Merryweather!", to: 4 }
         ]
       },
@@ -413,7 +413,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Hardy prospectors and wastelanders built Tangleside behind living walls of iron-hard briars. Tonight, crimson dust-clouds roll across the flats as mutated wasteland beasts hurl themselves at the east gate!",
         choices: [
-          { t: "Help the town smith soak the thorn-gate in pitch-oil before the assault!", badge: "Survival / Craft DC 13", check: { stat: "lore", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "Flaming pitch-barriers weaken the incoming raiders!", failMsg: "No time to finish—slitherjacks leap straight over the briars!" }, onPass: { cw: "PITCH_GATE" } },
+          { t: "Help the town smith soak the thorn-gate in pitch-oil before the assault!", badge: "Survival / Craft DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "Flaming pitch-barriers weaken the incoming raiders!", failMsg: "No time to finish—slitherjacks leap straight over the briars!" }, onPass: { cw: "PITCH_GATE" } },
           { t: "Sprint straight to the breached east gate with steel drawn!", to: 2 }
         ]
       },
@@ -489,7 +489,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Deep beneath a scorched mesa twists a natural maze of smooth, heat-fused caverns. Winged scales scrape through the side-passages—a savage Chaos Drake has made this labyrinth its hunting den!",
         choices: [
-          { t: "Chalk the tunnel forks carefully to avoid the drake's ambush loops.", badge: "Survival / Perception DC 15", check: { stat: "lore", skill: "Survival", dc: 15, pass: 2, fail: 2, passMsg: "You map the acoustic dead-zones, denying the drake its favorite blind-side!", failMsg: "Echoing tunnels mislead you right into a brood of ruins-drakes!" }, onPass: { cw: "MAZE_MAPPED" } },
+          { t: "Chalk the tunnel forks carefully to avoid the drake's ambush loops.", badge: "Survival / Perception DC 15", check: { stat: "arcana", skill: "Survival", dc: 15, pass: 2, fail: 2, passMsg: "You map the acoustic dead-zones, denying the drake its favorite blind-side!", failMsg: "Echoing tunnels mislead you right into a brood of ruins-drakes!" }, onPass: { cw: "MAZE_MAPPED" } },
           { t: "Follow the heat-shimmer straight into the glowing central cavern.", to: 2 }
         ]
       },
@@ -660,7 +660,7 @@ window.OAKHAVEN.registerQuests({
         text: "Three hovering runestones keep the Raw Chaos Portal pried open—while a towering Void Lord steps halfway through the vortex!",
         onEnter: { healHp: 12, msg: "Pure ley-sparks knit your bruises (+12 HP)!" },
         choices: [
-          { t: "Invert the central seal-stone to snap the rift halfway shut on the Void Lord!", badge: "Arcana / Lore DC 15", check: { stat: "arcana", skill: "Lore", dc: 15, pass: 4, fail: 4, passMsg: "The portal contracts sharply, stripping the Void Lord's planar aura!", failMsg: "Wild magic rebounds as the Void Lord steps fully onto the ring!" }, onPass: { cw: "SEAL_INVERTED" } },
+          { t: "Invert the central seal-stone to snap the rift halfway shut on the Void Lord!", badge: "Arcana / Lore DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 4, fail: 4, passMsg: "The portal contracts sharply, stripping the Void Lord's planar aura!", failMsg: "Wild magic rebounds as the Void Lord steps fully onto the ring!" }, onPass: { cw: "SEAL_INVERTED" } },
           { t: "Confront the Void Lord before the breach widens further!", to: 4 }
         ]
       },
@@ -856,7 +856,7 @@ window.OAKHAVEN.registerQuests({
         text: "Golden amphorae and star-sapphire scarabs glitter beneath a vaulted dome—beside a solar prism focusing power onto the inner sarcophagus!",
         onEnter: { healHp: 16, gold: 110, msg: "You claim +110 GP in imperial scarabs and draw warm solar vitality (+16 HP)!" },
         choices: [
-          { t: "Tilt the solar prism away from the inner throne before the God-King wakes!", badge: "Strength / Lore DC 16", check: { stat: "might", skill: "Lore", dc: 16, pass: 4, fail: 4, passMsg: "The beam shifts off-axis—weakening the Immortal God-King's golden shield!", failMsg: "The prism locks fast as the sarcophagus lid explodes in golden fire!" }, onPass: { cw: "PRISM_SHIFTED" } },
+          { t: "Tilt the solar prism away from the inner throne before the God-King wakes!", badge: "Strength / Lore DC 16", check: { stat: "might", skill: "Arcana", dc: 16, pass: 4, fail: 4, passMsg: "The beam shifts off-axis—weakening the Immortal God-King's golden shield!", failMsg: "The prism locks fast as the sarcophagus lid explodes in golden fire!" }, onPass: { cw: "PRISM_SHIFTED" } },
           { t: "Stride directly into the God-King's Inner Vault!", to: 4 }
         ]
       },

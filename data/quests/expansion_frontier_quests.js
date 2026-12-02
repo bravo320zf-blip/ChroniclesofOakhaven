@@ -37,7 +37,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Climb straight to the Hall of the Frost Jarl.", to:8 }
           ]},
           6: { zone:"Inner Glacier", title:"The Runic Hearth", text:"An ancient dwarven fire-bowl still smolders with ember-runes, warming a hidden niche behind a curtain of icicles.", choices:[
-            { t:"Warm yourself & study the Jarl's weakness.", badge:"Lore / Survival DC 10", check:{ stat:"arcana", skill:"Lore", dc:10, pass:7, fail:8, passMsg:"You discover the Jarl's frost-ward sigil!", failMsg:"The runes dim before you finish reading." } },
+            { t:"Warm yourself & study the Jarl's weakness.", badge:"Lore / Survival DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:7, fail:8, passMsg:"You discover the Jarl's frost-ward sigil!", failMsg:"The runes dim before you finish reading." } },
             { t:"Rest briefly (+8 HP) and head to the Jarl's Hall.", to:8, onChoose:{ healHp:8, msg:"The hearth restores 8 HP!" } }
           ]},
           7: { zone:"Inner Glacier", title:"The Ember Secret", text:"Inscribed beside the hearth is the shattering word 'Ignis-Vael'—stripping Jarl Skaldor's ice-armor! You also pocket a random treasure from the alcove.", onEnter:{ cw:"FROST_WARD_BROKEN", items: rollRandomLoot(["valuable","consumable","accessory"], 1), msg:"Learned FROST_WARD_BROKEN & found random loot!" }, choices:[
@@ -350,7 +350,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Enter the humming rail-tunnel.", to:3 }
           ]},
           3: { zone:"Salt Tunnels", title:"The Singing Gallery", text:"Pale quartz veins pulse in rhythm with a hypnotic lullaby that tugs at your thoughts!", choices:[
-            { t:"Resist the crystal hum with Spirit or Lore.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill:"Lore", dc:10, pass:4, fail:4, failDmg:3, passMsg:"You steady your mind against the resonance!", failMsg:"Dizzying echoes knock you against jagged salt (-3 HP)!" } },
+            { t:"Resist the crystal hum with Spirit or Lore.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:4, fail:4, failDmg:3, passMsg:"You steady your mind against the resonance!", failMsg:"Dizzying echoes knock you against jagged salt (-3 HP)!" } },
             { t:"Smash a pulsing quartz node with Might.", badge:"Might DC 9", check:{ stat:"might", skill:"Athletics", dc:9, pass:4, fail:4, failDmg:2, passMsg:"The hum falters cleanly!", failMsg:"Flying crystal splinters nick your arm (-2 HP)!" } }
           ]},
           4: { zone:"Salt Tunnels", title:"The Crystal Crawlers", text:"Two translucent Salt-Beetles drop from the ceiling, mandibles chiming like glass bells!", enemy:{ name:"Crystal Salt-Beetles", desc:"Quartz-shelled tunnel scavengers.", hp:18, ac:11, atk:3, dmg:4, xp:38, gold:22, items:["moonstone_shard", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
@@ -610,7 +610,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Enter the Sun-Mirror Hall.", to:3 }
           ]},
           3: { zone:"Mirror Hall", title:"The Focused Sunbeam", text:"Mirrors channel a searing beam of sunlight across the narrow walkway!", choices:[
-            { t:"Angle a bronze mirror with Lore / Arcana.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill:"Lore", dc:10, pass:4, fail:4, failDmg:4, passMsg:"You redirect the beam to melt the inner seal!", failMsg:"Blinding glare scorches your cloak (-4 HP)!" }, onPass:{ cw:"SUN_SEAL_MELTED" } },
+            { t:"Angle a bronze mirror with Lore / Arcana.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:4, fail:4, failDmg:4, passMsg:"You redirect the beam to melt the inner seal!", failMsg:"Blinding glare scorches your cloak (-4 HP)!" }, onPass:{ cw:"SUN_SEAL_MELTED" } },
             { t:"Roll swiftly beneath the beam with Agility.", badge:"Agility DC 10", check:{ stat:"agility", skill:"Athletics", dc:10, pass:4, fail:4, failDmg:4, passMsg:"You tumble cleanly past the heat!", failMsg:"Heat blisters your arm (-4 HP)!" } }
           ]},
           4: { zone:"Amber Nave", title:"The Amber Sentinel", text:"A tall golden construct cracks free from the wall, swinging a heavy crystal blade!", enemy:{ name:"Amber-Forged Sentinel", desc:"Ancient sun-temple automaton.", hp:24, ac:12, atk:4, dmg:5, xp:52, gold:34, items:["golden_scarab", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
@@ -742,7 +742,7 @@ window.OAKHAVEN.registerQuests({
           ]},
           5: { zone:"Soul-Forge", title:"The Soul Conduit", text:"Threads of violet soul-energy surge through a faceted obsidian lens, pulsing in steady rhythm with the chanting from Regent Vaelor's throne room beyond.", choices:[
             { t:"[Turn Undead] Flood the crystal lens with pure sunlight to overload the conduit!", reqSpell:"Turn Undead", to:14 },
-            { t:"Shatter the conduit with Arcana or focused Lore!", badge:"Arcana / Spirit DC 11", check:{ stat:"spirit", skill:"Lore", dc:11, pass:6, fail:6, failDmg:4, passMsg:"The conduit explodes in white sparks, severing Vaelor's dark link!", failMsg:"Necrotic sparks sear your gauntlets (-4 HP) before the lens cracks!" }, onPass:{ cw:"CONDUIT_BROKEN" } }
+            { t:"Shatter the conduit with Arcana or focused Lore!", badge:"Arcana / Spirit DC 11", check:{ stat:"spirit", skill: "Arcana", dc:11, pass:6, fail:6, failDmg:4, passMsg:"The conduit explodes in white sparks, severing Vaelor's dark link!", failMsg:"Necrotic sparks sear your gauntlets (-4 HP) before the lens cracks!" }, onPass:{ cw:"CONDUIT_BROKEN" } }
           ]},
           6: { zone:"Chanting Nave", title:"The Necromancer Choir", text:"Beneath vaulted ribs of carved bone, three hooded Liches-in-waiting raise iron censers—channeling violet beams into a levitating obsidian casket!", enemy:{ name:"Choir of Bone-Mages", desc:"Malakor's ritual cultists weaving the Lich-King's resurrection.", hp:25, ac:12, atk:5, dmg:6, undead:true, xp:72, gold:48, items:["starlight_vial", ...rollRandomLoot(["valuable","material"], 1)], flee:1, weakCw:["CONDUIT_BROKEN"] }, choices:[
             { t:"Pause to gather the Purified Phylactery Shard from the silenced altar.", to:7 },

@@ -622,7 +622,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Enigma of Roshgazi",
         text: "Three revolving stone rings engraved with bull-horns, crescent moons, and dragon-claws seal the subterranean stair. A riddle asks which symbol first built the walls of Tes-Qamar.",
         choices: [
-          { t: "Align the Crescent Moon and Minotaur Horns together!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Lore", dc: 13, pass: 5, fail: 5, failDmg: 7, passMsg: "The stone rings grind open cleanly, revealing the spiral descent!", failMsg: "A spectral ward-fist batters you (-7 HP) before the stone reluctantly parts!" }, onPass: { cw: "ENIGMA_SOLVED" } },
+          { t: "Align the Crescent Moon and Minotaur Horns together!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 5, fail: 5, failDmg: 7, passMsg: "The stone rings grind open cleanly, revealing the spiral descent!", failMsg: "A spectral ward-fist batters you (-7 HP) before the stone reluctantly parts!" }, onPass: { cw: "ENIGMA_SOLVED" } },
           { t: "Jam the bronze tablet straight into the central keyhole.", to: 5 }
         ]
       },
@@ -995,7 +995,7 @@ window.OAKHAVEN.registerQuests({
         text: "Down a crumbling sandstone terrace overlooking the swirling Pit, an amber gem shaped like a cat's slit-pupil glints inside a broken clay amphora—surrounded by mesmerized feral alley-cats!",
         choices: [
           { t: "Offer dried fish and calm words to soothe the enchanted cats.", badge: "Spirit / Survival DC 10", check: { stat: "spirit", skill: "Survival", dc: 10, pass: 4, fail: 4, failDmg: 3, passMsg: "The cats purr and part politely as you lift the Grimalkin Eye!", failMsg: "Hissing claws scratch your wrists (-3 HP) as you snatch the amber gem!" } },
-          { t: "Vault swiftly over the amphora and snag the Eye!", badge: "Agility DC 10", check: { stat: "agility", skill: "Acrobatics", dc: 10, pass: 4, fail: 4, failDmg: 3, passMsg: "Clean grab—not a single scratch!", failMsg: "Loose sand slides underfoot (-3 HP) as you grab the gem!" } }
+          { t: "Vault swiftly over the amphora and snag the Eye!", badge: "Agility DC 10", check: { stat: "agility", skill: "Athletics", dc: 10, pass: 4, fail: 4, failDmg: 3, passMsg: "Clean grab—not a single scratch!", failMsg: "Loose sand slides underfoot (-3 HP) as you grab the gem!" } }
         ]
       },
       4: {

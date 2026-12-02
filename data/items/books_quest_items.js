@@ -988,7 +988,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     maxMp: 5,
-    passives: { spellCostReduce: 1, mpRegen: 1, skillBonus: { Lore: 3, Perception: 2 } },
+    passives: { spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3, Perception: 2 } },
     activeAbility: {
       name: "Chart of Tomorrows",
       icon: "🧭",
@@ -1576,7 +1576,7 @@ window.OAKHAVEN.registerItems({
     value: 115,
     spirit: 2,
     maxHp: 4,
-    passives: { mpRegen: 1, skillBonus: { Lore: 2, Perception: 1 } },
+    passives: { mpRegen: 1, skillBonus: { Arcana: 2, Perception: 1 } },
     activeAbility: {
       name: "Lucid Recall",
       icon: "🔮",
@@ -1707,7 +1707,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     maxMp: 6,
-    passives: { mpRegen: 1, spellCostReduce: 1, skillBonus: { Perception: 2, Lore: 2 } },
+    passives: { mpRegen: 1, spellCostReduce: 1, skillBonus: { Perception: 2, Arcana: 2 } },
     activeAbility: {
       name: "Lucid Dream-Surge",
       icon: "💭",

@@ -272,7 +272,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "When the dreadwalker Vh'al Zhubbuth crossed the Wastes, a despairing cult—the Children of Tomorrow's Dream—built a subterranean temple above a treasure vault holding a grand offering: the Horizon Glass of the Aberrant Sextant!",
         choices: [
-          { t: "Read the weeping basalt reliefs to spot the secret counterweight beneath the offering-bowl!", badge: "Investigation DC 15", check: { stat: "arcana", skill: "Investigation", dc: 15, pass: 2, fail: 2, passMsg: "You disarm the suffocating sand-trap and weaken the temple's dread-wards!", failMsg: "The flagstones tilt downward as mummified cultists rise from the burial niches!" }, onPass: { cw: "TOMB_COUNTERWEIGHT" } },
+          { t: "Read the weeping basalt reliefs to spot the secret counterweight beneath the offering-bowl!", badge: "Investigation DC 15", check: { stat: "arcana", skill: "Perception", dc: 15, pass: 2, fail: 2, passMsg: "You disarm the suffocating sand-trap and weaken the temple's dread-wards!", failMsg: "The flagstones tilt downward as mummified cultists rise from the burial niches!" }, onPass: { cw: "TOMB_COUNTERWEIGHT" } },
           { t: "Descend the steep obsidian steps straight into the buried vault!", to: 2 }
         ]
       },
@@ -341,7 +341,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Famed archaeologist Soave Dirtscrabbler vanished exploring the Observatory of the Chaos Moon—ground zero of the ancient duel between Lich King Svatobor the Dauntless and sorcerer Aurufina! Below the cracked brass telescope yawns a pulsing chasm nicknamed 'the Gullet'!",
         choices: [
-          { t: "Follow Soave's chalked archaeological notes along the brass catwalks to bypass the chaos-storm vents!", badge: "Investigation DC 15", check: { stat: "arcana", skill: "Investigation", dc: 15, pass: 2, fail: 2, passMsg: "Soave's notes mark a safe ledge overlooking the Gullet's guardians!", failMsg: "Arcane lightning leaps from the brass gears as warped moon-beasts attack!" }, onPass: { cw: "SOAVE_NOTES" } },
+          { t: "Follow Soave's chalked archaeological notes along the brass catwalks to bypass the chaos-storm vents!", badge: "Investigation DC 15", check: { stat: "arcana", skill: "Perception", dc: 15, pass: 2, fail: 2, passMsg: "Soave's notes mark a safe ledge overlooking the Gullet's guardians!", failMsg: "Arcane lightning leaps from the brass gears as warped moon-beasts attack!" }, onPass: { cw: "SOAVE_NOTES" } },
           { t: "Rappel straight down the Gullet toward Soave's flickering lantern-light!", to: 2 }
         ]
       },
@@ -617,7 +617,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Roiling storm clouds weep hissing acid rain across a colossal angel statue surrounded by titan bones! Fiendish servants of the Hells are corrupting the Tomb of Mercy to turn the final Ark Colossus into an engine of world-ending pestilence!",
         choices: [
-          { t: "Plant the sacred skull-seed in the four-armed angel's dirt mote to receive the Sacred Augury!", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Lore", dc: 15, pass: 2, fail: 2, passMsg: "The mossy skull flowers and whispers the true Gate, exposing the plague-angel's weakness!", failMsg: "Acid rain hisses across the altar as a swarm of apocalyptic locusts erupts!" }, onPass: { cw: "SACRED_AUGURY" } },
+          { t: "Plant the sacred skull-seed in the four-armed angel's dirt mote to receive the Sacred Augury!", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "The mossy skull flowers and whispers the true Gate, exposing the plague-angel's weakness!", failMsg: "Acid rain hisses across the altar as a swarm of apocalyptic locusts erupts!" }, onPass: { cw: "SACRED_AUGURY" } },
           { t: "Cross the iron-geared bridge straight into the Devil-Mouth Chapel!", to: 2 }
         ]
       },

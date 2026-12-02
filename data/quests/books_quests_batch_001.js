@@ -677,7 +677,7 @@ window.OAKHAVEN.registerQuests({
         text: "Above the timberline gleams Solanna Bael—a slender spire of pearlescent elven stone etched with silver constellations. Its archway parts silently at your approach, revealing the first trial chamber.",
         choices: [
           { t: "Enter the Chamber of Lost Battles with weapon drawn.", to: 2 },
-          { t: "Bow respectfully to the elven inscriptions before stepping inside.", badge: "Arcana / Lore DC 13", check: { stat: "spirit", skill: "Lore", dc: 13, pass: 2, fail: 2, passMsg: "The archive recognizes your reverence—the wards hum peacefully!", failMsg: "The runes remain cold and watchful." }, onPass: { cw: "ELVEN_RESPECT", msg: "Earned ELVEN_RESPECT within the archive!" } }
+          { t: "Bow respectfully to the elven inscriptions before stepping inside.", badge: "Arcana / Lore DC 13", check: { stat: "spirit", skill: "Arcana", dc: 13, pass: 2, fail: 2, passMsg: "The archive recognizes your reverence—the wards hum peacefully!", failMsg: "The runes remain cold and watchful." }, onPass: { cw: "ELVEN_RESPECT", msg: "Earned ELVEN_RESPECT within the archive!" } }
         ]
       },
       2: {
@@ -861,7 +861,7 @@ window.OAKHAVEN.registerQuests({
         text: "For centuries the golden Spire of the Sun God stood sealed by divine wrath after evil overran its decadent clergy. Guided by fresh omens, the High Priest has entrusted you to pass the spire's sacred trials and cleanse any lingering taint.",
         choices: [
           { t: "Step reverently into the Entry Hall and Sacristy.", to: 2 },
-          { t: "Offer a brief prayer at the sun-dial threshold.", badge: "Spirit DC 13", check: { stat: "spirit", skill: "Lore", dc: 13, pass: 2, fail: 2, passMsg: "Warm golden radiance blesses your armor (+10 HP)!", failMsg: "The sun-dial remains silent." }, onPass: { healHp: 10, cw: "SUN_FAVOR", msg: "Received SUN_FAVOR!" } }
+          { t: "Offer a brief prayer at the sun-dial threshold.", badge: "Spirit DC 13", check: { stat: "spirit", skill: "Arcana", dc: 13, pass: 2, fail: 2, passMsg: "Warm golden radiance blesses your armor (+10 HP)!", failMsg: "The sun-dial remains silent." }, onPass: { healHp: 10, cw: "SUN_FAVOR", msg: "Received SUN_FAVOR!" } }
         ]
       },
       2: {

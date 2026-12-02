@@ -856,7 +856,7 @@ window.OAKHAVEN.registerQuests({
         title: "Breaking the Seventh Debt",
         text: "With a deafening chime, the Crystal Devil explodes into a harmless snowfall of glittering glass dust, and Vaelor collapses weeping against the wall. Yet the six crystal hearts still pulse faintly inside the ruby chalk circle!",
         choices: [
-          { t: "Invert the infernal chalk-sigils with Arcana/Lore to free the trapped sparks and salvage pure uncursed rubies!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Lore", dc: 13, pass: 9, fail: 9, passMsg: "Warm golden light releases the victims' spirits (+12 HP), leaving 45 GP in purified ruby crystals!", failMsg: "You sweep the chalk away cleanly, silencing the pentagram for good (+8 HP)." }, onPass: { healHp: 12, gold: 45 }, onFail: { healHp: 8 } },
+          { t: "Invert the infernal chalk-sigils with Arcana/Lore to free the trapped sparks and salvage pure uncursed rubies!", badge: "Arcana / Lore DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 9, fail: 9, passMsg: "Warm golden light releases the victims' spirits (+12 HP), leaving 45 GP in purified ruby crystals!", failMsg: "You sweep the chalk away cleanly, silencing the pentagram for good (+8 HP)." }, onPass: { healHp: 12, gold: 45 }, onFail: { healHp: 8 } },
           { t: "Kick through the ruby chalk immediately and haul Vaelor upstairs to the City Watch!", to: 9, onChoose: { healHp: 8, msg: "The pentagram goes dark as Watch captains rush down the stairs (+8 HP)!" } }
         ]
       },

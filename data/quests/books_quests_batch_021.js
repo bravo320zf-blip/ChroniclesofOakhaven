@@ -414,7 +414,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "A swirling curtain of living twilight swallows the Summer Lands trail—The Blot, where compasses spin wildly and every step threatens to twist your soul toward the Weft of Shadow!",
         choices: [
-          { t: "Anchor your spirit with arcane focus to navigate straight through the shifting haze!", badge: "Arcana / Spirit DC 16", check: { stat: "arcana", skill: "Spirit", dc: 16, pass: 2, fail: 2, failDmg: 10, passMsg: "You pierce the Blot's hazy veil and catch the shadow-guards completely off balance!", failMsg: "Disorienting twilight tears at your vitality (-10 HP)!" }, onPass: { cw: "BLOT_ANCHORED" } },
+          { t: "Anchor your spirit with arcane focus to navigate straight through the shifting haze!", badge: "Arcana / Spirit DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 2, fail: 2, failDmg: 10, passMsg: "You pierce the Blot's hazy veil and catch the shadow-guards completely off balance!", failMsg: "Disorienting twilight tears at your vitality (-10 HP)!" }, onPass: { cw: "BLOT_ANCHORED" } },
           { t: "March boldly into the twisting shadowstuff with blade gleaming!", to: 2 }
         ]
       },

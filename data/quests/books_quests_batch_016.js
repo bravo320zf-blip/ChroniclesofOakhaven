@@ -638,7 +638,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Long ago, Kariv archers lured a terrifying three-headed Zmey beneath a sacred great oak whose magic choked its dragonfire to smoke and bound it in the roots. Now the ancient seal is cracking, and Levoča trembles beneath draconic roars!",
         choices: [
-          { t: "Weave the old Kariv root-ward along the oak's hollow to muffle one of the Zmey's fiery heads!", badge: "Arcana / Lore DC 16", check: { stat: "arcana", skill: "Lore", dc: 16, pass: 2, fail: 2, passMsg: "Emerald sap seals the oak's runes, choking half the Zmey's fiery breath!", failMsg: "The great oak splits with a thunderous crack as draconic minions spill from the roots!" }, onPass: { cw: "OAK_WARD" } },
+          { t: "Weave the old Kariv root-ward along the oak's hollow to muffle one of the Zmey's fiery heads!", badge: "Arcana / Lore DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 2, fail: 2, passMsg: "Emerald sap seals the oak's runes, choking half the Zmey's fiery breath!", failMsg: "The great oak splits with a thunderous crack as draconic minions spill from the roots!" }, onPass: { cw: "OAK_WARD" } },
           { t: "Descend straight into the smoking cavern beneath the Great Oak!", to: 2 }
         ]
       },
@@ -849,7 +849,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Deepest in the primeval wood beats the literal Heart of Derende! When fey celebrants tried to crown a new forest avatar, a lowly moth took the blessing instead—swelling into a colossal, terrifying Derendian Moth Abomination that drove the fey away and warps every creature nearby!",
         choices: [
-          { t: "Channel Archdruid Methensna's calming chant along the pulsing roots to soothe the mutated canopy!", badge: "Lore / Survival DC 15", check: { stat: "spirit", skill: "Lore", dc: 15, pass: 2, fail: 2, passMsg: "The ancient roots resonate in harmony, stripping away the abomination's spore-shield!", failMsg: "Mutated forest beasts burst from the glowing cocoons around the glade!" }, onPass: { cw: "HEART_CHANT" } },
+          { t: "Channel Archdruid Methensna's calming chant along the pulsing roots to soothe the mutated canopy!", badge: "Lore / Survival DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "The ancient roots resonate in harmony, stripping away the abomination's spore-shield!", failMsg: "Mutated forest beasts burst from the glowing cocoons around the glade!" }, onPass: { cw: "HEART_CHANT" } },
           { t: "Cut through the shimmering silk-draped boughs into the Heart's lair!", to: 2 }
         ]
       },

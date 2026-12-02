@@ -520,7 +520,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "North of Corremel rise the jagged rocky hills of Paletree Rise, shunned by travelers for prowling manticores, dancing shadows, and eerie trumpeting cries at dusk. Armed with a lost treatise from the Shuttered Tower, you ascend toward the ancient Melgros cairn!",
         choices: [
-          { t: "Use the Shuttered Tower treatise to read the star-carved trail markers and bypass the manticore's cliff-nest!", badge: "History DC 13", check: { stat: "arcana", skill: "History", dc: 13, pass: 2, fail: 2, passMsg: "The old Melgros glyphs reveal a sheltered ridge path above the manticore!", failMsg: "Loose shale tumbles down the cliff, drawing a roaring shadow-manticore!" }, onPass: { cw: "MELGROS_MAP" } },
+          { t: "Use the Shuttered Tower treatise to read the star-carved trail markers and bypass the manticore's cliff-nest!", badge: "History DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 2, fail: 2, passMsg: "The old Melgros glyphs reveal a sheltered ridge path above the manticore!", failMsg: "Loose shale tumbles down the cliff, drawing a roaring shadow-manticore!" }, onPass: { cw: "MELGROS_MAP" } },
           { t: "Climb boldly up the pale-tree ridge with weapon ready!", to: 2 }
         ]
       },
@@ -658,7 +658,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Pritha explains quietly that an esoteric relic once guarded by the Winter Court's Order of the Sovereign's Circle has been stolen and smuggled into Corremel. Because King Marrow lacks the Black Prince's favor, you must recover the statue without alerting the city's rival courts!",
         choices: [
-          { t: "Follow the frost-etched sigils along Corremel's silent alleys to locate the Sodality's secret vault!", badge: "Investigation DC 14", check: { stat: "arcana", skill: "Investigation", dc: 14, pass: 2, fail: 2, passMsg: "You slip past the Sodality's silent bells into their rear cloister!", failMsg: "Hooded initiates spot you at the threshold and strike without a word!" }, onPass: { cw: "SILENT_ENTRY" } },
+          { t: "Follow the frost-etched sigils along Corremel's silent alleys to locate the Sodality's secret vault!", badge: "Investigation DC 14", check: { stat: "arcana", skill: "Perception", dc: 14, pass: 2, fail: 2, passMsg: "You slip past the Sodality's silent bells into their rear cloister!", failMsg: "Hooded initiates spot you at the threshold and strike without a word!" }, onPass: { cw: "SILENT_ENTRY" } },
           { t: "Force the iron postern gate into the Sodality's candlelit chapel!", to: 2 }
         ]
       },
@@ -727,7 +727,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "En route to the Moonlit Glades, bearfolk shaman Urshaka's family took shelter at a gleaming manor called the House of Reciprocities—where every kindness carries a crushing, twisted fey price! She begs you to enter the manor and break their unfair contract!",
         choices: [
-          { t: "Study the fine print of the House's hospitality ledgers to find a legal loophole in the fey bargain!", badge: "Lore DC 14", check: { stat: "arcana", skill: "Lore", dc: 14, pass: 2, fail: 2, passMsg: "You spot a broken hospitality clause that strips the manor's wardens of half their protection!", failMsg: "The smiling steward snaps the ledger shut and summons the debt-collectors!" }, onPass: { cw: "LEDGER_LOOPHOLE" } },
+          { t: "Study the fine print of the House's hospitality ledgers to find a legal loophole in the fey bargain!", badge: "Lore DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "You spot a broken hospitality clause that strips the manor's wardens of half their protection!", failMsg: "The smiling steward snaps the ledger shut and summons the debt-collectors!" }, onPass: { cw: "LEDGER_LOOPHOLE" } },
           { t: "Stride through the lantern-lit foyer and demand the bearfolk's release!", to: 2 }
         ]
       },

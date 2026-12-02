@@ -915,7 +915,7 @@ window.OAKHAVEN.registerQuests({
         text: "Holding your breath as dry sand surges like water around your cloak, you haul yourself hand-over-hand down the knotted rope forty-six feet until your boots strike a carved stone eye-portal—the Growling Sanctuary!",
         choices: [
           { t: "Hold steady against the sand-current and slip through the stone iris!", badge: "Athletics / Might DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 2, fail: 2, failDmg: 5, passMsg: "You tumble cleanly onto the dry sandstone floor inside!", failMsg: "Crushing sand scrapes your lungs (-5 HP) before you push through!" } },
-          { t: "Invoke Bastet's prayer from the rhyme as you enter!", badge: "Spirit DC 12", check: { stat: "spirit", skill: "Lore", dc: 12, pass: 2, fail: 2, passMsg: "The dry sand parts gently—blessing your entry!", failMsg: "The ancient temple stays silent." }, onPass: { cw: "BASTET_RHYME" } }
+          { t: "Invoke Bastet's prayer from the rhyme as you enter!", badge: "Spirit DC 12", check: { stat: "spirit", skill: "Arcana", dc: 12, pass: 2, fail: 2, passMsg: "The dry sand parts gently—blessing your entry!", failMsg: "The ancient temple stays silent." }, onPass: { cw: "BASTET_RHYME" } }
         ]
       },
       2: {
