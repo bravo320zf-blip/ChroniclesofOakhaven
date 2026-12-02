@@ -1,6 +1,6 @@
 {
-  "totalPasses": 7,
-  "totalAudited": 105,
+  "totalPasses": 8,
+  "totalAudited": 120,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -107,7 +107,22 @@
     "bk_bol_19_bloodwood_p2": 1,
     "bk_bol_19_bloodwood_p3": 1,
     "bk_bol_20_ghoul_outpost_p2": 1,
-    "bk_bol_20_ghoul_outpost_p3": 1
+    "bk_bol_20_ghoul_outpost_p3": 1,
+    "bk_bol_21_the_cistern_p2": 1,
+    "bk_bol_21_the_cistern_p3": 1,
+    "bk_bol_22_fane_serpents_p2": 1,
+    "bk_bol_22_fane_serpents_p3": 1,
+    "bk_bol_23_sky_stairs_p2": 1,
+    "bk_bol_23_sky_stairs_p3": 1,
+    "bk_bol_24_void_citadel_p2": 1,
+    "bk_bol_24_void_citadel_p3": 1,
+    "bk_bol_25_triangle_shadows_p1": 1,
+    "bk_bol_25_triangle_shadows_p3": 1,
+    "bk_b5_shadow_fey_1_p1": 1,
+    "bk_b5_shadow_fey_1_p3": 1,
+    "bk_b5_shadow_fey_2_p2": 1,
+    "bk_b5_shadow_fey_2_p3": 1,
+    "bk_b5_shadow_fey_3_p2": 1
   },
   "history": [
     {
@@ -163,6 +178,12 @@
     {
       "pass": 7,
       "timestamp": "2026-12-02T18:51:08.433Z",
+      "count": 15,
+      "overridesAdded": 15
+    },
+    {
+      "pass": 8,
+      "timestamp": "2026-12-02T22:51:11.242Z",
       "count": 15,
       "overridesAdded": 15
     }

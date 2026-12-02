@@ -105,7 +105,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_bol_19_bloodwood_p2": "images/battlemaps/source/biome_swamp.jpg",
     "bk_bol_19_bloodwood_p3": "images/battlemaps/source/ms_blood_source.jpg",
     "bk_bol_20_ghoul_outpost_p2": "images/battlemaps/source/sc_dwarven_barracks.jpg",
-    "bk_bol_20_ghoul_outpost_p3": "images/battlemaps/source/bol_everforge.jpg"
+    "bk_bol_20_ghoul_outpost_p3": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_bol_21_the_cistern_p2": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_bol_21_the_cistern_p3": "images/battlemaps/source/biome_cavern.jpg",
+    "bk_bol_22_fane_serpents_p2": "images/battlemaps/source/biome_ruins.jpg",
+    "bk_bol_22_fane_serpents_p3": "images/battlemaps/source/pt_grimspire_ruins.jpg",
+    "bk_bol_23_sky_stairs_p2": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_bol_23_sky_stairs_p3": "images/battlemaps/source/pt_lunar_knight.jpg",
+    "bk_bol_24_void_citadel_p2": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "bk_bol_24_void_citadel_p3": "images/battlemaps/source/pt_lunar_knight.jpg",
+    "bk_bol_25_triangle_shadows_p1": "images/battlemaps/source/biome_forest.jpg",
+    "bk_bol_25_triangle_shadows_p3": "images/battlemaps/source/pt_bloodstone_tower.jpg",
+    "bk_b5_shadow_fey_1_p1": "images/battlemaps/source/biome_city.jpg",
+    "bk_b5_shadow_fey_1_p3": "images/battlemaps/source/ms_archway.jpg",
+    "bk_b5_shadow_fey_2_p2": "images/battlemaps/source/pt_lunar_knight.jpg",
+    "bk_b5_shadow_fey_2_p3": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "bk_b5_shadow_fey_3_p2": "images/battlemaps/source/pt_rough_run_respite.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
