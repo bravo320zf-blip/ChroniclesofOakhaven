@@ -128,7 +128,7 @@ window.OAKHAVEN.registerQuests({
       },
 
       // ==========================================================
-      // 3. MIDDEN OF THE FLAYED (10 PAGES • LV 3)
+      // 3. MIDDEN OF THE FLAYED (13 PAGES • LV 3)
       // ==========================================================
       ul_midden_flayed: {
         id: "ul_midden_flayed",
@@ -137,43 +137,136 @@ window.OAKHAVEN.registerQuests({
         difficulty: "Medium-Hard",
         recommendedLevel: 3,
         discoverySource: "Tunnel-Scout Derrick (Tavern)",
-        summary: "Rappel down a terrifying sinkhole beneath the darakhul Butchery, strike a bargain with a carrion-collecting otyugh, and slay the Crawling Charnel.",
-        totalPages: 10,
+        summary: "Rappel down a yawning sinkhole beneath the darakhul Butchery, uncover the necromantic runoff feeding the ossuary, strike a bargain with a carrion-collecting otyugh, and shatter the Crawling Charnel.",
+        totalPages: 13,
         pages: {
-          1: { zone:"Sinkhole Ledge", title:"Death and Darkness", safeRetreat:true, text:"Flickering light and faint cries echo from the Butchery hole high above. A taut rope drops at a steep angle into the 100-foot chasm, while shadowy Darkmantles cling to the ceiling.", choices:[
-            { t:"Zip-line swiftly down the rope past the Darkmantles!", badge:"Agility / Athletics DC 10", check:{ stat:"agility", skill:"Athletics", dc:10, pass:2, fail:2, failDmg:4, passMsg:"You land cleanly on the lower ledge!", failMsg:"A rough landing bruises your ribs (-4 HP)!" } },
-            { t:"Climb down slowly and fight off the swooping Darkmantles.", to:2, onChoose:{ dmg:2, msg:"Darkmantles graze you (-2 HP) before you kick them off!" } }
-          ]},
-          2: { zone:"Rattleclack Alley", title:"Vengeful Bones & Bear Traps", text:"Cracked humanoid bones carpet the stalagmite passage—concealing rusted bear traps looted by undead!", choices:[
-            { t:"Spot and disarm the hidden bear traps.", reqSkill:"Perception", badge:"Perception", to:3, onChoose:{ msg:"You step cleanly around five hidden jaws!" } },
-            { t:"Pick your way carefully across the bone-field.", badge:"Agility DC 10", check:{ stat:"agility", skill:"Survival", dc:10, pass:3, fail:3, failDmg:4, passMsg:"Not a single trap snaps!", failMsg:"CLANK! Iron jaws bite your boot (-4 HP)!" } }
-          ]},
-          3: { zone:"Bridge of Sorrows", title:"The Bloody Ambush", text:"Across a swaying rope bridge stand three blood-stained explorer tents. Two skinless Bloody Bones leap from the canvas with gleaming claws!", enemy:{ name:"Bloody Bones Stalkers", desc:"Horrific undead drawn to the sinkhole.", hp:24, ac:12, atk:4, dmg:5, undead:true, xp:56, gold:30, items: rollRandomLoot(["consumable","valuable"], 2, "rare"), flee:1 }, choices:[
-            { t:"Recover Derrick's lost pack & rappel into the Bone Pit.", to:4, onChoose:{ gold:35, msg:"Recovered 35 GP & explorer tokens from the tents!" } }
-          ]},
-          4: { zone:"The Bone Pit", title:"Yellow-Green Glow", text:"Bioluminescent fungus dimly lights a towering mound of bones at the cavern's floor. Two side caves branch off: a gnawed den of Exiled Ghouls west, and a weirdly sorted skull-cave east.", choices:[
-            { t:"Investigate the sorted bone piles in the eastern cave.", to:5 },
-            { t:"Raid the Den of the Exiled Beggar Ghouls to the west.", to:6 },
-            { t:"Climb straight onto the central Bone Mound!", to:8 }
-          ]},
-          5: { zone:"Collector's Cave", title:"The Carrion Collector", text:"Bones are sorted neatly by ribs and femurs! A tentacled Otyugh rumbles in broken Common: 'Kill pesky beggar-ghouls west... I help smash big bone-monster AND give shiny!'", choices:[
-            { t:"Agree to its bargain and go clear the Beggar Ghouls!", to:6, onChoose:{ cw:"OTYUGH_PACT", msg:"Struck a bargain with the Otyugh (OTYUGH_PACT)!" } },
-            { t:"Slay the Otyugh and take its shinies now!", to:7 }
-          ]},
-          6: { zone:"Den of Exiles", title:"Exiled Beggar Ghouls", text:"Eight starving Beggar Ghouls exiled from the Imperium snarl and swarm from the shadows!", enemy:{ name:"Exiled Beggar Ghouls", desc:"Ravenous outcast undead.", hp:25, ac:11, atk:4, dmg:5, undead:true, xp:60, gold:25, items: rollRandomLoot(["material","valuable"], 1, "rare"), flee:4 }, choices:[
-            { t:"Return to the Otyugh to claim its help and shiny reward!", reqCw:"OTYUGH_PACT", badge:"OTYUGH_PACT", to:8, onChoose:{ cw:"OTYUGH_ALLY", gold:55, items:["ul_onyx_fang_dagger"], msg:"The Otyugh gifts its Onyx Dagger & 55 GP, and joins the fight!" } },
-            { t:"Confront the heaving mass in the Bone Pit!", to:8 }
-          ]},
-          7: { zone:"Collector's Cave", title:"Wrath of the Otyugh", text:"Tentacles whip through the sorted bone piles as the Otyugh attacks!", enemy:{ name:"Carrion Otyugh", desc:"Territorial subterranean scavenger.", hp:26, ac:12, atk:5, dmg:5, xp:65, gold:55, items:["ul_onyx_fang_dagger"], flee:4 }, choices:[
-            { t:"Face the monstrosity in the central Bone Pit!", to:8 }
-          ]},
-          8: { zone:"The Bone Pit", title:"The Crawling Charnel", text:"The entire central bone mound heaves upright—a massive, tangled horror of biting skulls and clawing hands animated by stray necromancy: The Crawling Charnel!", enemy:{ name:"The Crawling Charnel", desc:"Huge amalgam of animated bones and sinew.", hp:34, ac:13, atk:5, dmg:6, undead:true, xp:115, gold:80, items:["ul_charnel_maul", ...rollRandomLoot(["valuable","accessory"], 1, "very_rare")], weakCw:["OTYUGH_ALLY"] }, choices:[
-            { t:"Escape through the Collector's exit tunnel!", to:9 }
-          ]},
-          9: { zone:"Exit Tunnel", title:"Out of the Pit", text:"You emerge into a quiet upper tunnel with Derrick's recovered insignia and a heavy satchel of bone-pit treasure.", onEnter:{ gold:40, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), msg:"Found 40 GP & random treasure!" }, choices:[
-            { t:"Return to Tunnel-Scout Derrick in Oakhaven!", to:10 }
-          ]},
-          10: { zone:"Epilogue", title:"Survivor of the Midden", text:"Derrick raises a solemn toast to his fallen crew as you hand over their tokens. The Crawling Charnel is shattered, and the hidden passage is clear!", ending:{ type:"true", title:"Vanquisher of the Flayed Midden", xp:120, gold:130, trophy:"Charnel Bone-Crown" }, choices:[] }
+          1: {
+            zone: "Sinkhole Ledge",
+            title: "Death and Darkness",
+            safeRetreat: true,
+            text: "A cold draft smelling of wet chalk and old copper rises from the hundred-foot sinkhole yawned open beneath the darakhul Butchery. High above, pale lantern-glint and muffled cries echo down the shaft before dying in the gloom. A frayed hemp line drops at a steep angle toward a misty lower shelf, while leathery Darkmantles cling motionless among the hanging stalactites like folded cloaks.",
+            choices: [
+              { t: "Zip-line swiftly down the taut rope before the Darkmantles stir!", badge: "Agility / Athletics DC 10", check: { stat: "agility", skill: "Athletics", dc: 10, pass: 2, fail: 2, failDmg: 4, passMsg: "You drop cleanly onto the lower limestone ledge before a single wing unfolds!", failMsg: "The frayed rope slips in your palms—a rough landing bruises your ribs (-4 HP)!" } },
+              { t: "Inch down the wet wall-fissure in complete silence.", reqSkill: "Stealth", badge: "Stealth", to: 2, onChoose: { xp: 15, msg: "You glide past the sleeping Darkmantles without dislodging a single pebble!" } },
+              { t: "Climb down slowly with steel drawn and fend off the swooping Darkmantles.", to: 2, onChoose: { dmg: 2, msg: "Leathery tentacles graze your shoulder (-2 HP) before you kick the predators into the abyss!" } }
+            ]
+          },
+          2: {
+            zone: "Rattleclack Alley",
+            title: "Vengeful Bones & Bear Traps",
+            text: "The narrow stalagmite passage ahead is carpeted knee-deep in cracked femurs, splintered ribs, and discarded iron chains. Every step sets the dry ossuary rattling—and half-buried beneath the pale debris glint the serrated jaws of rusted bear traps dragged down from the surface by scavenging undead.",
+            choices: [
+              { t: "Disarm the rusted bear traps and salvage a fallen scout's gear.", reqSkill: "Detect Traps", badge: "Detect Traps", to: 3, onChoose: { gold: 20, items: ["torch"], msg: "You jam five iron jaws safely shut and recover 20 GP and a Pitch Torch from a skeletal belt!" } },
+              { t: "Spot the glint of oiled springs and weave cleanly around them.", reqSkill: "Perception", badge: "Perception", to: 3, onChoose: { msg: "Your sharp eyes trace every trigger-plate—you cross Rattleclack Alley untouched!" } },
+              { t: "Pick your way carefully across the shifting bone-field.", badge: "Agility / Survival DC 10", check: { stat: "agility", skill: "Survival", dc: 10, pass: 3, fail: 3, failDmg: 4, passMsg: "Not a single trap snaps beneath your boots!", failMsg: "CLANK! Rusted iron jaws bite through your boot leather (-4 HP)!" } }
+            ]
+          },
+          3: {
+            zone: "Bridge of Sorrows",
+            title: "The Bloody Ambush",
+            text: "Beyond a swaying rope bridge spanning a dry fissure stand three slashed canvas tents—the last camp of Tunnel-Scout Derrick's lost survey team. Dried blood darkens the flattened bedrolls, and as your boots hit the far bank, two glistening, skinless Bloody Bones uncoil from inside the torn tents with shrieking claws!",
+            enemy: { name: "Bloody Bones Stalkers", desc: "Horrific skinless undead drawn to the sinkhole.", hp: 24, ac: 12, atk: 4, dmg: 5, undead: true, xp: 56, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 2, "rare"), flee: 1 },
+            choices: [
+              { t: "Search Derrick's blood-smudged field ledger inside the command tent.", to: 11 },
+              { t: "Grab Derrick's brass insignia pack and rappel straight into the Bone Pit.", to: 4, onChoose: { gold: 35, msg: "Recovered 35 GP & explorer tokens from the camp!" } }
+            ]
+          },
+          4: {
+            zone: "The Bone Pit",
+            title: "Yellow-Green Glow",
+            text: "Pale sheets of bioluminescent lichen wash the cavern floor in a sickly yellow-green haze. At the center looms a thirty-foot mound of tangled skeletons that shudders faintly like a sleeping beast. Three side passages branch off the pit: a gnawed den of outcast ghouls to the west, a strangely tidy skull-lined cave to the east, and a dripping chalk cistern to the north.",
+            choices: [
+              { t: "Investigate the neatly sorted bone piles in the eastern cave.", to: 5 },
+              { t: "Raid the Den of the Exiled Beggar Ghouls to the west.", to: 6 },
+              { t: "Inspect the glowing Calcified Cistern to the north.", to: 12 },
+              { t: "Climb straight onto the central Bone Mound to face what lurks within!", to: 8 }
+            ]
+          },
+          5: {
+            zone: "Collector's Cave",
+            title: "The Carrion Collector",
+            text: "Inside the eastern alcove, thousands of bones are stacked in obsessive museum-neat rows—skulls by size, ribs by curve, femurs bundled with twine. A massive, three-legged Otyugh shifts its eye-stalk toward you and rumbles in wet, halting Common: 'Name is Gorgul. Pesky beggar-ghouls west steal Gorgul's best ribs! Smash beggar-ghouls... Gorgul helps smash big angry bone-pile AND gives shiny knife!'",
+            choices: [
+              { t: "Strike the bargain and head west to clear the Beggar Ghouls!", to: 6, onChoose: { cw: "OTYUGH_PACT", msg: "Struck a bargain with Gorgul the Otyugh (OTYUGH_PACT)!" } },
+              { t: "Haggle with Gorgul for a healing draught up front to seal the pact.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 6, fail: 6, passMsg: "Gorgul chuckles wetly and tosses you a dusty Healing Potion before you march west!", failMsg: "Gorgul grunts and guards its hoard—'Shinies AFTER ghouls are flat!'" }, onPass: { cw: "OTYUGH_PACT", items: ["healing_potion"] }, onFail: { cw: "OTYUGH_PACT" } },
+              { t: "Refuse to deal with an aberration—slay the Otyugh and take its hoard now!", to: 7 }
+            ]
+          },
+          6: {
+            zone: "Den of Exiles",
+            title: "Exiled Beggar Ghouls",
+            text: "A ragged curtain of stitched hides conceals a foul hollow littered with gnawed marrow-bones. Eight starving Beggar Ghouls—wretches banished from the Ghoul Imperium for failing their masters—hiss in unison and scramble across the cave walls with black-nailed claws!",
+            enemy: { name: "Exiled Beggar Ghouls", desc: "Ravenous outcast undead driven mad by hunger.", hp: 25, ac: 11, atk: 4, dmg: 5, undead: true, xp: 60, gold: 25, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 4 },
+            choices: [
+              { t: "Return to Gorgul's cave to claim your reward and summon its aid!", reqCw: "OTYUGH_PACT", badge: "OTYUGH_PACT", to: 13 },
+              { t: "Return to the Bone Pit crossroads to explore further.", to: 4 },
+              { t: "March straight to the central Bone Mound!", to: 8 }
+            ]
+          },
+          7: {
+            zone: "Collector's Cave",
+            title: "Wrath of the Otyugh",
+            text: "Gorgul roars in betrayal, sending neatly stacked skull-pyramids crashing down in an avalanche of ivory as spiked tentacles whip across the alcove!",
+            enemy: { name: "Carrion Otyugh", desc: "Territorial subterranean scavenger.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 65, gold: 55, items: ["ul_onyx_fang_dagger"], flee: 4 },
+            choices: [
+              { t: "Gather the Onyx Fang Dagger and face the monstrosity in the Bone Pit!", to: 8 }
+            ]
+          },
+          8: {
+            zone: "The Bone Pit",
+            title: "The Crawling Charnel",
+            text: "With a deafening crack of snapping marrow, the entire central bone mound heaves upright! Hundreds of fused skulls, grasping ribs, and rusted halberds knit together into a towering juggernaut of stray necromancy—the Crawling Charnel—lurching toward you in a tidal wave of clattering ivory!",
+            enemy: { name: "The Crawling Charnel", desc: "Huge amalgam of animated bones and sinew.", hp: 34, ac: 13, atk: 5, dmg: 6, undead: true, xp: 115, gold: 80, items: ["ul_charnel_maul", ...rollRandomLoot(["valuable", "accessory"], 1, "very_rare")], weakCw: ["OTYUGH_ALLY", "CHARNEL_SIGIL"] },
+            choices: [
+              { t: "Climb out through the ventilation tunnel behind the collapsed mound!", to: 9 }
+            ]
+          },
+          9: {
+            zone: "Exit Tunnel",
+            title: "Out of the Pit",
+            text: "With the Crawling Charnel reduced to quiet dust, a cool breeze beckons from a mossy shaft behind the eastern cave. You haul up Derrick's recovered expedition badges and a heavy canvas satchel of bone-pit treasure toward the faint daylight of Oakhaven's outer quarry.",
+            onEnter: { gold: 40, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), msg: "Found 40 GP & bone-pit treasure!" },
+            choices: [
+              { t: "Return to Tunnel-Scout Derrick at the Rusty Flagon!", to: 10 }
+            ]
+          },
+          10: {
+            zone: "Epilogue",
+            title: "Survivor of the Midden",
+            text: "Back in the warm hearth-light of the Rusty Flagon, Tunnel-Scout Derrick clasps the tarnished insignia of his fallen crew and raises a quiet mug in their memory. The Crawling Charnel is shattered, the sinkhole beneath the Butchery is mapped, and Oakhaven's subterranean flank breathes easier tonight.",
+            ending: { type: "true", title: "Vanquisher of the Flayed Midden", xp: 120, gold: 130, trophy: "Charnel Bone-Crown" },
+            choices: []
+          },
+          11: {
+            zone: "Bridge of Sorrows",
+            title: "Derrick's Field Ledger",
+            text: "Inside the ruined command tent you recover Derrick's brass insignia pouch (35 GP) and a water-stained survey ledger. Its final entry sketches a glowing ash-rune carved beneath the Butchery chute—stray necromantic runoff binding the bone mound together.",
+            onEnter: { gold: 35, msg: "Recovered 35 GP & Derrick's survey ledger!" },
+            choices: [
+              { t: "Study the ledger's counter-sigil to disrupt the Charnel's binding.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 4, fail: 4, passMsg: "You memorize the counter-binding—the Crawling Charnel will be weakened (CHARNEL_SIGIL)!", failMsg: "The ink is too smeared to decipher cleanly, though you pocket Derrick's coins." }, onPass: { cw: "CHARNEL_SIGIL", xp: 20 } },
+              { t: "Pack alchemical lime from Derrick's kit to corrode undead sinew.", reqSkill: "Herbalism", badge: "Herbalism", to: 4, onChoose: { cw: "CHARNEL_SIGIL", items: ["torch"], msg: "Mixed corrosive quicklime (CHARNEL_SIGIL) & salvaged a Pitch Torch!" } },
+              { t: "Pocket the ledger and rappel straight down into the Bone Pit.", to: 4 }
+            ]
+          },
+          12: {
+            zone: "Calcified Cistern",
+            title: "The Necromantic Runoff",
+            text: "Milky brine trickles down a limestone groove from the Butchery above, pooling in a shallow basin veined with pale green corpse-light. Beneath the chalky surface rests a rusted iron strongbox clutched by a sunken skeleton, while a pulsing bone-rune hums along the basin's lip.",
+            choices: [
+              { t: "Shatter the glowing bone-rune to sever the Charnel's power feed!", badge: "Arcana / Spirit DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 4, fail: 4, failDmg: 3, passMsg: "The rune cracks with a hollow sigh—the central Bone Mound visibly slumps (CHARNEL_SIGIL)!", failMsg: "Necrotic static snaps across your knuckles (-3 HP) before the rune fades!" }, onPass: { cw: "CHARNEL_SIGIL", xp: 25 } },
+              { t: "Crack open the drowned scout's rusted iron strongbox.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, passMsg: "The corroded lock yields—you claim 45 GP and a sealed Healing Potion!", failMsg: "Your pick snaps in the salt-caked tumbler." }, onPass: { gold: 45, items: ["healing_potion"] } },
+              { t: "Leave the eerie basin untouched and return to the Bone Pit.", to: 4 }
+            ]
+          },
+          13: {
+            zone: "Collector's Cave",
+            title: "Gorgul's Bargain Kept",
+            text: "Hearing that the Beggar Ghouls are no more, Gorgul lets out a booming, bubbling cheer that rattles its neat skull-stacks. With surprising delicacy, a tentacle presents a gleaming Onyx Fang Dagger and a pouch of scrubbed silver—then the massive Otyugh lumbers out into the Bone Pit beside you, ready to smash the Crawling Charnel!",
+            onEnter: { cw: "OTYUGH_ALLY", gold: 55, items: ["ul_onyx_fang_dagger"], msg: "Gorgul gifts the Onyx Fang Dagger & 55 GP, and joins the fight (OTYUGH_ALLY)!" },
+            choices: [
+              { t: "Charge into the Bone Pit alongside Gorgul!", to: 8 }
+            ]
+          }
         }
       },
 

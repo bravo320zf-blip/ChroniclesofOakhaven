@@ -1,5 +1,5 @@
 {
-  "totalPasses": 68,
+  "totalPasses": 69,
   "history": [
     {
       "pass": 1,
@@ -466,6 +466,13 @@
       "questId": "sseth_temple",
       "title": "The Sunken Temple of Sseth",
       "pages": 15
+    },
+    {
+      "pass": 69,
+      "questId": "ul_midden_flayed",
+      "title": "Midden of the Flayed",
+      "timestamp": "2026-12-02T15:05:43.016Z",
+      "pages": 13
     }
   ],
   "questPasses": {
@@ -536,6 +543,7 @@
     "bk_b24_river_king_1": 1,
     "bk_b15_tomb_of_mercy": 1,
     "bk_b16_marg_vengeful_heart": 1,
-    "sseth_temple": 1
+    "sseth_temple": 1,
+    "ul_midden_flayed": 1
   }
 }
