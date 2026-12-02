@@ -561,7 +561,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. RUN LIKE HELL (7 PAGES • LV 6)
+  // 8. RUN LIKE HELL (11 PAGES • LV 6)
   // ==========================================================
   bk_b22_run_like_hell: {
     id: "bk_b22_run_like_hell",
@@ -571,68 +571,109 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 6,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Investigate a horrifying discovery in Rosedale's locked stables, track a cabal of gnome cultists of the Eleven Hells to their watchtower ruin, and put down their crazed infernal centaur!",
-    totalPages: 7,
+    summary: "Investigate a horrifying discovery in Rosedale's locked stables, follow sulfur-burned hoof-prints to a hilltop watchtower ruin, infiltrate a cabal of gnome diabolists of the Eleven Hells, and lay their crazed infernal centaur to rest.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Rosedale Stables",
         title: "Behind Locked Barn Doors",
         safeRetreat: true,
-        text: "Stablemaster Darash Ilvari bolted the barn doors pale with terror after finding hoof-prints burned with brimstone! Following the charred trail leads to a hilltop ruin where four gnome cult fanatics study rituals of the Eleven Hells!",
+        text: "Stablemaster Darash Ilvari stands outside his bolted timber barn, knuckles white on a pitchfork and eyes wide with dread. Inside the splintered rear stall, black scorch-marks brand the hay in the shape of giant cloven hooves—and a line of smoldering brimstone tracks cuts straight through the orchard fence toward a ruined limestone watchtower on the ridge.",
         choices: [
-          { t: "Decipher the scattered fusion diagrams in the ruin's library to learn the centaur's weakness!", badge: "Arcana / Perception DC 13", check: { stat: "arcana", skill: "Perception", dc: 13, pass: 2, fail: 2, failDmg: 6, passMsg: "You spot the unstable brimstone-sigil binding the hybrid creature—giving you a lethal edge!", failMsg: "An infernal ward-spark jolts your fingers (-6 HP)!" }, onPass: { cw: "RITUAL_DECODED" } },
-          { t: "Storm straight up the watchtower stairs toward the gnome cultists!", to: 2 }
+          { t: "Study the scorched hoof-prints and sulfur ash to read the trail.", badge: "Survival / Perception DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 8, fail: 8, failDmg: 3, passMsg: "You spot a concealed service-path behind the watchtower and trace the cult's patrols (BRIMSTONE_TRACKED)!", failMsg: "A lingering puff of caustic sulfur burns your lungs (-3 HP) as you follow the main slope." }, onPass: { cw: "BRIMSTONE_TRACKED", xp: 25 } },
+          { t: "Calm Darash and ask about the hooded strangers who visited the stables.", reqSkill: "Persuasion", badge: "Persuasion", to: 8, onChoose: { cw: "BRIMSTONE_TRACKED", gold: 40, items: ["healing_potion"], msg: "Darash describes the red-robed gnome buyers and presses 40 GP and a Healing Potion into your palm!" } },
+          { t: "Follow the smoking hoof-prints straight up the ridge toward the ruin.", to: 8 }
         ]
       },
       2: {
         zone: "Ruin Watchtower",
         title: "Gnome Cult of the Eleven Hells",
-        text: "Four red-robed Gnome Cult Fanatics hurl crackling hellfire bolts from the watchtower battlements!",
-        enemy: { name: "Gnome Hell-Cult Fanatics", desc: "Twisted diabolists conducting forbidden creature-fusion rites.", hp: 54, ac: 15, atk: 8, dmg: 8, xp: 168, gold: 92, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["RITUAL_DECODED"] },
+        text: "At the top of the crumbling limestone stairs, four red-robed Gnome Cult Fanatics whirl around a glowing iron brazier! Their brass goggles reflect leaping crimson sparks as they hurl crackling hellfire bolts across the watchtower battlements!",
+        enemy: { name: "Gnome Hell-Cult Fanatics", desc: "Twisted diabolists conducting forbidden creature-fusion rites.", hp: 54, ac: 15, atk: 8, dmg: 8, xp: 168, gold: 92, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 8, weakCw: ["RITUAL_DECODED", "BRIMSTONE_TRACKED"] },
         choices: [
-          { t: "Confront the maddened Infernal Centaur rampaging in the lower pen!", to: 3 }
+          { t: "Descend to the shattered courtyard where the Infernal Centaur rampages!", to: 3 }
         ]
       },
       3: {
         zone: "Shattered Courtyard",
         title: "The Crazed Infernal Centaur",
-        text: "Smoke pours from flaming nostrils as a titanic, half-mad Infernal Centaur—forged from brimstone and agony—thunders across the flagstones!",
-        enemy: { name: "Crazed Infernal Centaur", desc: "Tragic, hellfire-fused monstrosity driven insane by the cult.", hp: 68, ac: 15, atk: 9, dmg: 9, xp: 245, gold: 168, items: ["bq_hellfire_horseshoe_charm"], weakCw: ["RITUAL_DECODED"] },
+        text: "Stone splinters beneath iron-shod hooves as a titanic, half-mad Infernal Centaur bursts through the corral gate! Cinder-smoke pours from its flaming nostrils and broken ritual chains trail from its flanks—a tragic beast fused with brimstone and driven berserk by the cult's torment!",
+        enemy: { name: "Crazed Infernal Centaur", desc: "Tragic, hellfire-fused monstrosity driven insane by the cult.", hp: 68, ac: 15, atk: 9, dmg: 9, xp: 245, gold: 168, items: ["bq_hellfire_horseshoe_charm"], weakCw: ["RITUAL_DECODED", "MERCY_BRAND"] },
         choices: [
-          { t: "Burn the forbidden Eleven Hells ritual tomes and lay the beast to rest!", to: 4 }
+          { t: "Burn the forbidden Eleven Hells ritual tomes and lay the beast to rest.", to: 4 }
         ]
       },
       4: {
         zone: "Cult Library",
         title: "Brimstone Extinguished",
-        text: "As the profane scrolls turn to ash, you claim 95 GP from the cultists' iron strongbox.",
+        text: "You pile the cultists' iron-bound grimoires into the courtyard hearth until every page of the Eleven Hells rite crumbles into harmless grey ash. Inside their soot-stained strongbox you recover 95 GP in stolen road-tolls and clean bandages to mend your burns (+14 HP).",
         onEnter: { gold: 95, healHp: 14, msg: "Destroyed the infernal tomes (+95 GP, +14 HP)!" },
         choices: [
-          { t: "Return to Rosedale with news that the threat is ended.", to: 5 }
+          { t: "Walk back down the quiet ridge toward Rosedale.", to: 5 }
         ]
       },
       5: {
         zone: "Rosedale Square",
         title: "Peace in the Pastures",
-        text: "Darash Ilvari unbolts the stables with a trembling sigh of relief.",
+        text: "Evening mist rolls cleanly over the pastures without a hint of sulfur. Seeing the charred iron horseshoe in your hand, Stablemaster Darash Ilvari unbolts his barn doors with a trembling sigh of relief as his horses step calmly back into the paddock.",
         choices: [
-          { t: "Collect Rosedale's grateful purse!", to: 6 }
+          { t: "Join the grateful townsfolk at the village hearth.", to: 6 }
         ]
       },
       6: {
         zone: "Village Inn",
         title: "Safe Roads",
-        text: "Farmers toast the heroes who ended the nightmare in the hills.",
+        text: "Warm cider and fresh loaves crowd the long oak table as Rosedale's farmers toast the hero who broke the hilltop cabal. Outside, the watchtower ruin stands dark and silent beneath the stars.",
         choices: [
-          { t: "Complete the quest!", to: 7 }
+          { t: "Claim Rosedale's gratitude and return to Oakhaven!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Breaker of the Hell-Cult",
-        text: "Rosedale's pastures are safe, and the Eleven Hells ritual is ash!",
+        text: "Rosedale's pastures are safe, the Eleven Hells ritual is ash, and the tragic beast of the hilltop ruin rests in peace at last!",
         ending: { type: "true", title: "Scourge of the Hell-Cult", xp: 268, gold: 255, trophy: "Charred Brimstone Horseshoe" },
         choices: []
+      },
+      8: {
+        zone: "Watchtower Ridge",
+        title: "The Cinder-Crowned Ruin",
+        text: "Atop the windy hill stands the broken shell of an old border watchtower. Red lantern-light flickers behind the upper battlements where chanting gnome voices rise and fall. Below the wall, a stone corral shudders under thunderous hooves, while a sagging library annex leans against the western flank.",
+        choices: [
+          { t: "Slip into the ruined Library Annex to study the cult's fusion diagrams.", to: 9 },
+          { t: "Creep down to the Lower Corral to inspect the centaur's glowing chains.", to: 10 },
+          { t: "Storm straight up the watchtower stairs into the gnome cultists!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Ruin Library",
+        title: "Diagrams of the Eleven Hells",
+        text: "Charred parchment, brass calipers, and red chalk circles cover the collapsed stone desks. Open on a lectern lies the diabolists' creature-fusion blueprint—showing the exact brimstone-sigil anchoring their hellfire wards.",
+        choices: [
+          { t: "Decipher the unstable brimstone-sigil to expose the ritual's flaw!", badge: "Arcana / Perception DC 13", check: { stat: "arcana", skill: "Perception", dc: 13, pass: 8, fail: 8, failDmg: 6, passMsg: "You pinpoint the unstable binding rune—giving you a lethal edge against both cultists and centaur (RITUAL_DECODED)!", failMsg: "An infernal ward-spark snaps across your fingers (-6 HP) as the diagram chars!" }, onPass: { cw: "RITUAL_DECODED", xp: 30 } },
+          { t: "Snuff the mind-warping brimstone incense burners with herbal lore.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "RITUAL_DECODED", items: ["healing_potion"], msg: "You neutralize the toxic censers (RITUAL_DECODED) and salvage a clean Healing Potion!" } },
+          { t: "Leave the library and climb straight for the watchtower stairs.", to: 2 }
+        ]
+      },
+      10: {
+        zone: "Lower Corral",
+        title: "Chains of Agony",
+        text: "Inside the shadowed pen beneath the tower, a red-hot iron goad-chain pulls taut from a cranked winch, driving the trapped Infernal Centaur into blind agony. A masked gnome winch-keeper crouches beside a perched cinder imp, keeping the chain white-hot.",
+        choices: [
+          { t: "Slip past the winch-keeper and release the goad-chain's locking pin!", badge: "Stealth / Lockpicking DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 8, fail: 11, passMsg: "The burning goad drops slack—easing the centaur's frenzy and weakening its wild strikes (MERCY_BRAND)!", failMsg: "The winch-chain clanks loud—the gnome sentry and his cinder imp shriek and attack!" }, onPass: { cw: "MERCY_BRAND", xp: 30 } },
+          { t: "Shatter the iron winch-gear with one decisive strike!", badge: "Might / Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 11, passMsg: "The winch snaps cleanly (MERCY_BRAND) as you bound up the steps toward the watchtower!", failMsg: "The iron holds—and the alarmed winch-keeper and cinder imp lunge from the loft!" }, onPass: { cw: "MERCY_BRAND", xp: 25 } },
+          { t: "Withdraw quietly up to the watchtower ridge.", to: 8 }
+        ]
+      },
+      11: {
+        zone: "Lower Corral",
+        title: "The Winch-Keeper's Imp",
+        text: "A cackling gnome diabolist drops from the hay-loft waving a white-hot branding iron while a winged Cinder Imp spits sparks from the rafters!",
+        enemy: { name: "Hell-Cult Winch-Keeper & Cinder Imp", desc: "Cruel cult handler and his fiery familiar guarding the corral winch.", hp: 38, ac: 14, atk: 6, dmg: 7, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        choices: [
+          { t: "Kick the winch-lever free (MERCY_BRAND) and return to the ridge.", to: 8, onChoose: { cw: "MERCY_BRAND", msg: "Released the burning goad-chain (MERCY_BRAND)!" } },
+          { t: "Release the goad-chain (MERCY_BRAND) and charge up the watchtower stairs!", to: 2, onChoose: { cw: "MERCY_BRAND", msg: "Released the burning goad-chain (MERCY_BRAND) and stormed the tower!" } }
+        ]
       }
     }
   },

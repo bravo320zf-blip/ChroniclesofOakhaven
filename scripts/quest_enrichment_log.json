@@ -1,5 +1,5 @@
 {
-  "totalPasses": 70,
+  "totalPasses": 71,
   "history": [
     {
       "pass": 1,
@@ -480,6 +480,13 @@
       "title": "Hidden Tomb of Nargoth II: Infiltrate the Cult",
       "timestamp": "2026-12-02T16:05:26.883Z",
       "pages": 11
+    },
+    {
+      "pass": 71,
+      "questId": "bk_b22_run_like_hell",
+      "title": "Run Like Hell",
+      "timestamp": "2026-12-02T17:05:28.352Z",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -552,6 +559,7 @@
     "bk_b16_marg_vengeful_heart": 1,
     "sseth_temple": 1,
     "ul_midden_flayed": 1,
-    "bk_b7_nargoth_2": 1
+    "bk_b7_nargoth_2": 1,
+    "bk_b22_run_like_hell": 1
   }
 }
