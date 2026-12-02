@@ -47,7 +47,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_b2_ravens_call_2_p1": "images/battlemaps/source/biome_city.jpg",
     "bk_b2_ravens_call_2_p3": "images/battlemaps/source/biome_harbor.jpg",
     "bk_b2_ravens_call_2_p5": "images/battlemaps/source/ms_lounge.jpg",
-    "bk_b2_dib_1_p3": "images/battlemaps/source/biome_plains.jpg"
+    "bk_b2_dib_1_p3": "images/battlemaps/source/biome_plains.jpg",
+    "bk_b2_dib_1_p7": "images/battlemaps/source/ms_raiders.jpg",
+    "bk_b2_dib_2_p2": "images/battlemaps/source/sc_dwarven_barracks.jpg",
+    "bk_b2_dib_2_p3": "images/battlemaps/source/biome_forest.jpg",
+    "bk_b2_dib_2_p4": "images/battlemaps/source/biome_rooftops.jpg",
+    "bk_b2_enigma_1_p2": "images/battlemaps/source/biome_city.jpg",
+    "bk_b2_enigma_1_p5": "images/battlemaps/source/biome_ruins.jpg",
+    "bk_b2_enigma_2_p2": "images/battlemaps/source/ms_beryksheim.jpg",
+    "bk_b2_enigma_2_p4": "images/battlemaps/source/sc_howling_halls.jpg",
+    "bk_b2_enigma_2_p6": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "bk_b2_enigma_3_p2": "images/battlemaps/source/pt_grimspire_ruins.jpg",
+    "bk_b2_enigma_3_p3": "images/battlemaps/source/pt_grimspire_ruins.jpg",
+    "bk_b2_sister_alkava_p2": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_b2_sister_alkava_p3": "images/battlemaps/source/ms_legora_dungeons.jpg",
+    "bk_b2_sister_alkava_p5": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_b2_cat_and_mouse_p2": "images/battlemaps/source/biome_city.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {

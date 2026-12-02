@@ -1,6 +1,6 @@
 {
-  "totalPasses": 3,
-  "totalAudited": 45,
+  "totalPasses": 4,
+  "totalAudited": 60,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -47,7 +47,22 @@
     "bk_b2_ravens_call_2_p1": 1,
     "bk_b2_ravens_call_2_p3": 1,
     "bk_b2_ravens_call_2_p5": 1,
-    "bk_b2_dib_1_p3": 1
+    "bk_b2_dib_1_p3": 1,
+    "bk_b2_dib_1_p7": 1,
+    "bk_b2_dib_2_p2": 1,
+    "bk_b2_dib_2_p3": 1,
+    "bk_b2_dib_2_p4": 1,
+    "bk_b2_enigma_1_p2": 1,
+    "bk_b2_enigma_1_p5": 1,
+    "bk_b2_enigma_2_p2": 1,
+    "bk_b2_enigma_2_p4": 1,
+    "bk_b2_enigma_2_p6": 1,
+    "bk_b2_enigma_3_p2": 1,
+    "bk_b2_enigma_3_p3": 1,
+    "bk_b2_sister_alkava_p2": 1,
+    "bk_b2_sister_alkava_p3": 1,
+    "bk_b2_sister_alkava_p5": 1,
+    "bk_b2_cat_and_mouse_p2": 1
   },
   "history": [
     {
@@ -81,6 +96,12 @@
         "bk_b2_ravens_call_2_p1 -> biome_city.jpg (village lane); p3 -> biome_harbor.jpg (harbor edge); p5 -> ms_lounge.jpg (Frost Maiden Inn oak hearth-table)",
         "bk_b2_dib_1_p3 -> biome_plains.jpg (overturned-wagon country road)"
       ]
+    },
+    {
+      "pass": 4,
+      "timestamp": "2026-12-02T06:52:15.447Z",
+      "count": 15,
+      "overridesAdded": 15
     }
   ]
 }
