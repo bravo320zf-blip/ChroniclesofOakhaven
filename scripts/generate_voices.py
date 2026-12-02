@@ -350,6 +350,10 @@ def collect_town_jobs(data):
         "Two off-duty scouts compare chalk sketches of the frontier: \"Take three or four turns down any outskirts trail and you're bound to stumble onto a forgotten dungeon door.\"",
         "A young smith's apprentice warms his knuckles by the grate: \"Master Haldor's paying top praise for moonstone shards and frost essence—the forge has never burned brighter!\"",
         "A hooded traveler sets a brass lantern beside her mug: \"Keep your eyes on the bridge pilings out past Oakhaven—highwaymen love a foggy toll-crossing.\"",
+        "A grizzled guild initiate rubs his sore shoulder: \"Master-at-Arms Varek drills harder than ever—and Ranger-Captain Thorne won't let you leave the hall till you can spot a snare blindfolded!\"",
+        "A bright-eyed apprentice mage flips through a dog-eared primer: \"Archivist Seraphina opened three new alcoves of spell-scrolls in the Guildhall east wing this morning!\"",
+        "A brass-peddler shakes mud from his boots near the hearth: \"Watch out for mire-hounds past the mossy waystone circle—nearly lost my whole tool-chest out there!\"",
+        "A silver-haired jeweler clinks her pewter cup: \"Vault Steward Gareth keeps every lock in Oakhaven Vault polished to a mirror shine—not a single coin's ever gone missing under his watch.\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)
