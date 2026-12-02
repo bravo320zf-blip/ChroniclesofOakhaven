@@ -73,7 +73,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 2. SANCTUARY OF BELCHES (6 PAGES • LV 5)
+  // 2. SANCTUARY OF BELCHES (10 PAGES • LV 5)
   // ==========================================================
   bk_b12_sanctuary_belches: {
     id: "bk_b12_sanctuary_belches",
@@ -83,33 +83,34 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Exhausted Olsha Trader (Rusty Flagon Tavern)",
-    summary: "Answer Mayor Brulle Gioso's desperate plea in the frostbitten town of Olsha: trek past Camp Fraughashar and rime worms, parley with besieged duergar, and silence the maddening dissonant horn echoing from the Sanctuary of Belches!",
-    totalPages: 6,
+    summary: "Answer Mayor Brulle Gioso's desperate plea in the frostbitten town of Olsha: trek past Camp Fraughashar and rime worms, parley with besieged duergar at Ilda's threshold, seal the choking sulfur vents, and silence the maddening dissonant horn echoing from the Sanctuary of Belches!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Village of Olsha • The Icicle Inn",
         title: "A Dreadful Horn in the Peaks",
         safeRetreat: true,
-        text: "Every soul in snowbound Olsha is hollow-eyed from weeks without sleep—a dreadful, dissonant horn blares down from the mountain pass day and night! Mayor Brulle Gioso begs you to ascend the ridge and silence whatever lurks in the ancient subterranean temple.",
+        text: "Every soul in snowbound Olsha stares hollow-eyed into the hearth of the Icicle Inn, exhausted from weeks without sleep. Every few minutes, a dreadful, dissonant bronze horn blasts down from the jagged mountain pass—rattling the frosted shutters and shaking snow off the eaves. Mayor Brulle Gioso clasps your sleeve, begging you to climb past the goblin ridge and silence whatever lurks inside the ancient subterranean temple.",
         choices: [
-          { t: "Scout Camp Fraughashar from the ridge to turn the hungry rime worm grub against Captain Doont's frost goblins!", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You lure the burrowing rime worm straight through the goblin camp, scattering their spears!", failMsg: "Frost-slick scree gives way, alerting both the goblins and the rime worm!" }, onPass: { cw: "WORM_AMBUSH" } },
-          { t: "Charge up the frozen trail through Camp Fraughashar!", to: 2 }
+          { t: "Scout Camp Fraughashar from the ridge to turn the hungry rime worm against Captain Doont's frost goblins!", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You lure the burrowing rime worm straight through the goblin camp, scattering their spears (WORM_AMBUSH)!", failMsg: "Frost-slick scree gives way, alerting both the goblins and the rime worm!" }, onPass: { cw: "WORM_AMBUSH", xp: 25 } },
+          { t: "Pack beeswax ear-plugs and soothing mountain-mint tonic before setting out.", reqSkill: "Herbalism", badge: "Herbalism", to: 2, onChoose: { cw: "HORN_WAX", items: ["healing_potion"], msg: "Crafted sound-dampening wax (HORN_WAX) and packed a warming Healing Potion!" } },
+          { t: "Charge straight up the frozen trail through Camp Fraughashar!", to: 2 }
         ]
       },
       2: {
         zone: "Northern Ridge • Camp Fraughashar",
         title: "Wormsign in the Snowbank",
-        text: "Hide tents smolder along the icy ridge as armored fraughashar goblins under Captain Doont clash with a massive, chittering Rime Worm bursting from the snow!",
+        text: "Smoke curls from slashed hide tents along the icy ridge as armored fraughashar frost-goblins under Captain Doont clash frantically with a massive, chittering Rime Worm bursting out of the snowdrift!",
         enemy: { name: "Rime Worm & Fraughashar Raiders", desc: "Frost-armored subterranean grub and bitter ice-goblins.", hp: 46, ac: 14, atk: 6, dmg: 7, xp: 145, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WORM_AMBUSH"] },
         choices: [
-          { t: "Parley with the trapped duergar leader Aarne at the temple gate and clear the rubble into the inner sanctuary!", to: 3 }
+          { t: "Climb past the shattered tents to the temple gate where besieged duergar hold the threshold.", to: 7 }
         ]
       },
       3: {
         zone: "Ilda's Final Rest • Sanctuary of Belches",
         title: "The Foul Shrine & Giant Guardians",
-        text: "A choking volcanic stench rolls out of the spiral-carved worship hall! Inside the Sanctuary of Belches, a monstrous Thursir giant and bloated flab-giant wardens blast the cursed bronze horn amid belching sulfur vents!",
-        enemy: { name: "Thursir Giant & Horn Wardens", desc: "Runic frost-giant wielding a thunderous cursed war-horn.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 205, gold: 135, items: ["bq_belches_rime_horn"], weakCw: ["WORM_AMBUSH"] },
+        text: "A choking volcanic stench rolls out of the spiral-carved worship hall as another ear-splitting horn-blast shakes icicles from the dome! Inside the Sanctuary of Belches, a towering runic Thursir giant and bloated flab-giant wardens heave a colossal cursed bronze horn amid belching sulfur vents!",
+        enemy: { name: "Thursir Giant & Horn Wardens", desc: "Runic frost-giant wielding a thunderous cursed war-horn.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 205, gold: 135, items: ["bq_belches_rime_horn"], weakCw: ["WORM_AMBUSH", "DUERGAR_ALLY", "VENTS_SEALED", "HORN_WAX"] },
         choices: [
           { t: "Shatter the dissonant brass horn and seal the sulfurous sanctuary!", to: 4 }
         ]
@@ -117,7 +118,7 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Olsha Mountain Pass",
         title: "Blessed Silence Returns",
-        text: "For the first time in weeks, crisp mountain silence settles over the snowfields. Besieged duergar slip quietly back into the deep earth as you descend toward Olsha.",
+        text: "As the cursed bronze horn splits into jagged halves, crisp, ringing mountain silence settles over the snowfields for the first time in weeks. Foreman Aarne's duergar salute silently with raised picks before slipping back into the deep earth as you descend toward Olsha (+12 HP).",
         onEnter: { healHp: 12, msg: "Pure alpine air restores your strength (+12 HP)!" },
         choices: [
           { t: "Return to Mayor Brulle Gioso at the Icicle Inn!", to: 5 }
@@ -126,17 +127,56 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Olsha • Town Square",
         title: "A Town Finally Sleeps",
-        text: "Weeping with gratitude, Mayor Gioso awards you the town's collected gold and a hero's toast.",
+        text: "Smoke rises peacefully from Olsha's chimneys under a quiet winter sky. Weeping with relief, Mayor Brulle Gioso presses the town's collected purse into your hands while exhausted villagers raise mugs in a quiet, grateful toast before finally heading to their beds.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Claim Olsha's gratitude and return to Oakhaven!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Silencer of the Mountain Horn",
-        text: "The Sanctuary of Belches is quieted and Olsha sleeps in peace once more!",
+        text: "The Sanctuary of Belches is quieted, the cursed horn is broken, and Olsha sleeps in peace once more!",
         ending: { type: "true", title: "Silencer of the Sanctuary", xp: 245, gold: 225, trophy: "Cracked Bronze War-Horn" },
         choices: []
+      },
+      7: {
+        zone: "Temple Gate • Ilda's Threshold",
+        title: "Duergar Foreman Aarne",
+        text: "Behind a hasty barricade of sledges and ice-blocks at the temple archway crouch six gray-skinned duergar miners led by Foreman Aarne, their ears plugged with candle-wax. 'Those bloated surface giants stole the shrine and trapped our lower shaft!' Aarne shouts over the echoing rumble.",
+        choices: [
+          { t: "Strike a truce with Aarne—pledge to break the horn in exchange for his miners' flank aid!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 8, fail: 8, passMsg: "Aarne spits on his palm and shakes—gifting 45 GP in uncut ore and sending two crossbowmen to rattle the giants (DUERGAR_ALLY)!", failMsg: "Aarne scowls distrustfully and waves you through the gate alone." }, onPass: { cw: "DUERGAR_ALLY", gold: 45, xp: 25 } },
+          { t: "Put your shoulder to the frost-wedged lintel blocks to clear the duergar's escape tunnel.", badge: "Might / Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 8, fail: 8, failDmg: 3, passMsg: "The frozen rubble tumbles clear—grateful, Aarne's miners pledge to distract the giant wardens (DUERGAR_ALLY)!", failMsg: "An ice-slab scrapes your shoulder (-3 HP) before you step into the vestibule." }, onPass: { cw: "DUERGAR_ALLY", xp: 25 } },
+          { t: "Leave the duergar to their barricade and slip into the Outer Vestibule.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Outer Vestibule",
+        title: "Spiral Hall of Steam",
+        text: "Yellow-green sulfur fumes curl along the frost-rimmed flagstones inside the temple foyer. To the left, brass flue-dampers hiss inside a cramped Sulfur Vent Gallery; to the right, an untouched rune-carved prayer alcove glints with bronze; ahead, booming footsteps shake the Sanctuary of Belches.",
+        choices: [
+          { t: "Duck into the Sulfur Vent Gallery to choke the noxious fumes.", to: 9 },
+          { t: "Inspect the frost-covered Rune-Carved Alcove to the right.", to: 10 },
+          { t: "Storm straight into the Sanctuary of Belches!", to: 3 }
+        ]
+      },
+      9: {
+        zone: "Sulfur Vent Gallery",
+        title: "Choking Fumes",
+        text: "Cracked volcanic flues blast acrid sulfur vapor into the main shrine, clouding the air and feeding the giants' bellows. Half-buried near the wall lies a dropped pilgrim's satchel.",
+        choices: [
+          { t: "Jam the corroded brass flue-dampers shut!", badge: "Detect Traps / Lockpicking DC 13", check: { stat: "agility", skill: "Detect Traps", dc: 13, pass: 8, fail: 8, failDmg: 5, passMsg: "The dampers slam shut with a hiss—clearing the air and weakening the wardens' grip (VENTS_SEALED)!", failMsg: "A sudden burst of hot sulfur blisters your eyes and lungs (-5 HP)!" }, onPass: { cw: "VENTS_SEALED", xp: 30 } },
+          { t: "Slip past the steam-jets to snag the dropped pilgrim's satchel.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, passMsg: "You recover 45 GP and a sealed Healing Potion without disturbing a single vent!", failMsg: "The shifting steam forces you back before you can reach the leather strap." }, onPass: { gold: 45, items: ["healing_potion"] } },
+          { t: "Retreat to the Outer Vestibule.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Rune-Carved Alcove",
+        title: "Ilda's Forgotten Harmony",
+        text: "Resting atop a cracked frost-marble lectern lies an ancient bronze tuning-fork beside an alpine hymn carved by the temple's original builders—designed to counter dissonant mountain echoes.",
+        choices: [
+          { t: "Strike the bronze fork in counter-harmony to fracture the cursed horn's resonance!", badge: "Arcana / Perception DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 8, fail: 8, failDmg: 4, passMsg: "A pure crystalline chime rings down the hall—cracking the cursed horn's power (HORN_WAX)!", failMsg: "The discordant rebound rattles your skull (-4 HP)!" }, onPass: { cw: "HORN_WAX", xp: 30 } },
+          { t: "Leave the quiet alcove and return to the Outer Vestibule.", to: 8 }
+        ]
       }
     }
   },

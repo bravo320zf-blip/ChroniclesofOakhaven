@@ -1,5 +1,5 @@
 {
-  "totalPasses": 73,
+  "totalPasses": 74,
   "history": [
     {
       "pass": 1,
@@ -501,6 +501,13 @@
       "title": "The Seal of Rhydaas",
       "timestamp": "2026-12-02T19:05:15.237Z",
       "pages": 11
+    },
+    {
+      "pass": 74,
+      "questId": "bk_b12_sanctuary_belches",
+      "title": "Sanctuary of Belches",
+      "timestamp": "2026-12-02T20:05:13.594Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -576,6 +583,7 @@
     "bk_b7_nargoth_2": 1,
     "bk_b22_run_like_hell": 1,
     "bk_b10_p2_2_ooze_tomb": 1,
-    "bk_b19_seal_rhydaas": 1
+    "bk_b19_seal_rhydaas": 1,
+    "bk_b12_sanctuary_belches": 1
   }
 }
