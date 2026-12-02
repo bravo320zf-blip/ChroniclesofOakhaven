@@ -1,5 +1,5 @@
 {
-  "totalPasses": 11,
+  "totalPasses": 12,
   "totalSpellsPolished": 50,
   "totalCatalogSpells": 1209,
   "spellPasses": {
@@ -57,7 +57,12 @@
     "Allure": 1,
     "Ally Aegis": 1,
     "Alone": 1,
-    "Alter Arrow's Fortune": 1
+    "Alter Arrow's Fortune": 1,
+    "Alter Time Flow": 1,
+    "Althea's Travel Tent": 1,
+    "Amplify Gravity": 1,
+    "Amplify Light": 1,
+    "Analyze Device": 1
   },
   "history": [
     {
@@ -179,6 +184,17 @@
         "Ally Aegis",
         "Alone",
         "Alter Arrow's Fortune"
+      ]
+    },
+    {
+      "pass": 12,
+      "timestamp": "2026-12-02T11:47:24.685Z",
+      "spells": [
+        "Alter Time Flow",
+        "Althea's Travel Tent",
+        "Amplify Gravity",
+        "Amplify Light",
+        "Analyze Device"
       ]
     }
   ]
