@@ -5613,8 +5613,9 @@
           const { fromVault } = spendGoldWithVault(rec.gold);
           if (sentToVault) persistVaultChange();
           const notes = [];
-          if (fromVault > 0) notes.push(`drew ${fromVault} GP from Shared Vault`);
-          if (sentToVault) notes.push("sent to Shared Account Vault");
+          const vaultLabel = state.hardcore ? "Personal Hardcore Vault" : "Shared Vault";
+          if (fromVault > 0) notes.push(`drew ${fromVault} GP from ${vaultLabel}`);
+          if (sentToVault) notes.push(`sent to ${vaultLabel}`);
           sfx("forge");
           toast(`Crafted ${resItem.name}!${notes.length ? ` (${notes.join(", ")})` : ""}`, "good");
           addLog(`Crafted ${resItem.name} at the Forge.`, "gold");
@@ -5655,12 +5656,14 @@
 
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <h3 class="font-display text-xl font-bold text-amber-300">Shared Account Vault &amp; Stash Tabs</h3>
-          <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/40 text-xs text-emerald-300 font-semibold">
+          <h3 class="font-display text-xl font-bold ${state.hardcore ? "text-rose-300" : "text-amber-300"}">${state.hardcore ? "💀 Hardcore Personal Vault &amp; Stash Tabs" : "Shared Account Vault &amp; Stash Tabs"}</h3>
+          <span class="px-2.5 py-1 rounded-full bg-stone-950 border ${state.hardcore ? "border-rose-700/50 text-rose-300" : "border-emerald-700/40 text-emerald-300"} text-xs font-semibold">
             Total Stored: ${totalUsed} / ${totalCap}
           </span>
         </div>
-        <p class="text-xs text-emerald-300/90 mb-4">🛡️ 100% SAFE from death &amp; shared across ALL heroes on your account! Drag items onto another Tab button to organize.</p>
+        <p class="text-xs ${state.hardcore ? "text-rose-300/90" : "text-emerald-300/90"} mb-4">${state.hardcore
+          ? `🔒 Private to <strong>${state.name}</strong> only — isolated from the Shared Account Vault. If this Hardcore hero falls in battle, this vault is lost with them!`
+          : `🛡️ 100% SAFE from death &amp; shared across ALL standard (non-Hardcore) heroes on your account! Drag items onto another Tab button to organize.`}</p>
 
         <!-- Gold Vault -->
         <div class="p-4 rounded-xl bg-stone-950 border border-amber-600/40 mb-4">
@@ -6202,7 +6205,7 @@
 
     function resurrectAtTemple() {
       if (state && state.hardcore) {
-        toast("Your Hardcore hero has fallen. Shared Vault & Crafting Recipes remain safe!", "bad");
+        toast("Your Hardcore hero and their private Vault have been permanently lost!", "bad");
         returnToLaunchScreen();
         return;
       }
@@ -7571,7 +7574,7 @@
         const dBtn = document.getElementById("btn-resurrect-temple");
         if (state.hardcore) {
           if (dTitle) dTitle.textContent = "💀 Hardcore Hero Fallen — Permadeath";
-          if (dDesc) dDesc.innerHTML = `<strong>${state.name}</strong> has perished in battle and this hero slot has been permanently erased. Your <strong>Shared Account Vault &amp; Crafting Recipes</strong> remain safe for your next hero.`;
+          if (dDesc) dDesc.innerHTML = `<strong>${state.name}</strong> has perished in battle. This Hardcore hero slot and their private <strong>Hardcore Personal Vault</strong> have been permanently erased.`;
           if (dBtn) dBtn.textContent = "Return to Start Screen →";
         } else {
           if (dTitle) dTitle.textContent = "💀 You Have Fallen in Battle";
@@ -7978,7 +7981,7 @@
             if (added >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - added };
             persistVaultChange();
-            toast(`Stored ${added}x ${it.name} in Shared Account Vault.`, "info");
+            toast(`Stored ${added}x ${it.name} in ${state.hardcore ? "Hardcore Personal Vault" : "Shared Account Vault"}.`, "info");
             if (currentDistrict === "stash") renderTown();
           } else if (act === "drop") {
             state.backpack.splice(i, 1);
@@ -8332,26 +8335,26 @@
     function collectRecipesFromSlots(slots) {
       const set = new Set();
       (slots || []).forEach(slot => {
-        if (slot && Array.isArray(slot.unlockedRecipes)) {
+        if (slot && !slot.hardcore && Array.isArray(slot.unlockedRecipes)) {
           slot.unlockedRecipes.forEach(r => { if (typeof r === "string" && r.length > 0) set.add(r); });
         }
       });
       return [...set];
     }
 
-    // One-time migration: merges every existing hero's individual vault gold, unlocked tabs, items, and crafting recipes into one account-wide Shared Vault without losing anything
+    // One-time migration: merges every existing non-Hardcore hero's individual vault gold, unlocked tabs, items, and crafting recipes into one account-wide Shared Vault without losing anything
     function migrateLegacyVaultsFromSlots(slots) {
       let totalGold = 0;
       let maxTabs = 1;
       (slots || []).forEach(slot => {
-        if (!slot) return;
+        if (!slot || slot.hardcore) return;
         totalGold += Math.max(0, Number(slot.vaultGold) || 0);
         const tabCount = Array.isArray(slot.stashTabs) && slot.stashTabs.length > 0 ? slot.stashTabs.length : 1;
         if (tabCount > maxTabs) maxTabs = tabCount;
       });
       const combinedTabs = Array.from({ length: maxTabs }, () => []);
       (slots || []).forEach(slot => {
-        if (!slot) return;
+        if (!slot || slot.hardcore) return;
         const heroTabs = Array.isArray(slot.stashTabs) && slot.stashTabs.length > 0
           ? slot.stashTabs
           : [Array.isArray(slot.stash) ? slot.stash : []];
@@ -8399,6 +8402,13 @@
 
     function applySharedVaultToState(target = state) {
       if (!target) return;
+      // Hardcore heroes have their own private Vault & Recipes — NEVER inherit or share the account-wide Softcore Vault!
+      if (target.hardcore) {
+        target.vaultGold = Math.max(0, Number(target.vaultGold) || 0);
+        ensureStashTabs(target);
+        if (!Array.isArray(target.unlockedRecipes)) target.unlockedRecipes = [];
+        return;
+      }
       const sv = getSharedVault();
       target.vaultGold = sv.vaultGold;
       target.stashTabs = cloneVaultTabs(sv.stashTabs);
@@ -8420,6 +8430,11 @@
 
     function syncSharedVaultFromState(target = state) {
       if (!target) return null;
+      // Hardcore heroes keep their private vault inside their own hero save slot without modifying the Shared Account Vault!
+      if (target.hardcore) {
+        ensureStashTabs(target);
+        return getSharedVault();
+      }
       const tabs = ensureStashTabs(target);
       const vaultObj = normalizeSharedVaultData({
         vaultGold: target.vaultGold || 0,
@@ -8628,7 +8643,7 @@
       if (creation.hardcore) {
         btn.className = "w-full p-3.5 rounded-xl bg-red-950/85 hover:bg-red-950 border-2 border-red-500/80 text-left flex items-center justify-between gap-3 transition shadow-lg";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: ON (Permadeath)"; titleEl.className = "font-display text-sm font-bold text-rose-200"; }
-        if (descEl) { descEl.textContent = "If you die, this hero is permanently deleted and you return to the Start Screen. Shared Vault & Crafting Recipes remain safe!"; descEl.className = "text-[11px] text-rose-200/80"; }
+        if (descEl) { descEl.textContent = "Permadeath + Private Vault: no access to the Shared Account Vault. If you die, this hero and their private Vault are permanently deleted!"; descEl.className = "text-[11px] text-rose-200/80"; }
         if (pillEl) { pillEl.textContent = "💀 Hardcore"; pillEl.className = "px-2.5 py-1 rounded-full bg-red-900 border border-red-400 text-[10px] font-bold uppercase text-rose-100 shrink-0"; }
       } else {
         btn.className = "w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition";

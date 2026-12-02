@@ -159,7 +159,7 @@
       const collectAllSlotRecipes = (slotsArr) => {
         const set = new Set();
         (slotsArr || []).forEach(s => {
-          if (s && Array.isArray(s.unlockedRecipes)) {
+          if (s && !s.hardcore && Array.isArray(s.unlockedRecipes)) {
             s.unlockedRecipes.forEach(r => { if (typeof r === "string" && r.length > 0) set.add(r); });
           }
         });
