@@ -2038,7 +2038,7 @@
       if (wasOpen) {
         sfx("door");
         const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern";
-        if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons();
+        if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
         if (state && state.mode === "town" && !inTavernInterior) bgm("town");
       }
       updateMapHud();
@@ -3134,7 +3134,7 @@
             b.onclick = () => {
               if (opt.unlock) {
                 discoverAdventure(opt.unlock, npc.name);
-                window.OAKHAVEN?.Interiors?.refreshTavernPatrons();
+                window.OAKHAVEN?.Interiors?.refreshTavernPatrons(false);
               }
               activeNpcDialogue = { npcId: npc.id, text: opt.reply };
               window.OAKHAVEN_NARRATOR?.speakAs(npc.id, opt.reply, { name: npc.name, role: npc.role, autoOnly: true });
@@ -3192,6 +3192,7 @@
         const d = getDerived(state);
         state.hp = d.maxHp; state.mp = d.maxMp; state.currentLuck = d.maxLuck;
         rollTavernPatrons(); // Fresh travelers arrive at the Rusty Flagon overnight!
+        window.OAKHAVEN?.Interiors?.resetTavernCrowd();
         sfx("heal");
         toast(`Rested! Full HP/MP/Luck & Well-Rested Buff: +1 ${statLabel} for your next adventure!`, "good");
         addLog(`Rested at the Rusty Flagon (-10 GP) — Well-Rested: +1 ${statLabel} for next adventure.`, "good");
@@ -7348,6 +7349,7 @@
           state.blessing = null;
           state.innBuff = null;
           rollTavernPatrons(); // Refreshes Tavern rumors after completing a quest!
+          window.OAKHAVEN?.Interiors?.resetTavernCrowd();
         }
         state.activeAdv.endingBonusMats = bonusMatIds;
         const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";

@@ -610,17 +610,43 @@
       this.hooks = hooks || {};
     },
 
-    // Spawns live Quest-Giver Patron(s) + 2 fresh random Inn Visitors at DIFFERENT shuffled tables every time!
-    refreshTavernPatrons(rotateVisitors = true) {
+    // Resets the cached Inn visitors & table seating (called ONLY on Inn Rest or Quest Completion)
+    resetTavernCrowd() {
+      if (this.currentInnLayout?.visitorIds?.length) {
+        this.lastInnVisitorIds = this.currentInnLayout.visitorIds.slice();
+      }
+      this.currentInnLayout = null;
+      if (this.active && this.locationId === "tavern") {
+        this.refreshTavernPatrons(true);
+      }
+    },
+
+    // Spawns live Quest-Giver Patron(s) + 2 Inn Visitors.
+    // Keeps the exact same visitors & table seats until forceRotate=true (Inn Rest or Quest Completion)!
+    refreshTavernPatrons(forceRotate = false) {
       if (!this.active || this.locationId !== "tavern" || !this.def) return;
-      // Keep consistent house staff: Innkeeper Bram & Minstrel Lyra
+      // Keep consistent house staff: Innkeeper Bram, Waitress Mira & Minstrel Lyra
       this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_"));
 
       const now = performance.now();
-      const seats = shuffleArray(this.def.tableSeats || [{ x: 4, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }]);
+      const baseSeats = this.def.tableSeats || [{ x: 4, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }];
+
+      if (forceRotate || !this.currentInnLayout) {
+        const prevSet = new Set(this.lastInnVisitorIds || []);
+        let freshPool = INN_VISITOR_POOL.filter(v => !prevSet.has(v.id));
+        if (freshPool.length < 2) freshPool = INN_VISITOR_POOL.slice();
+        const picked = shuffleArray(freshPool).slice(0, 2);
+        this.currentInnLayout = {
+          seatOrder: shuffleArray(baseSeats),
+          visitorIds: picked.map(v => v.id)
+        };
+        this.lastInnVisitorIds = this.currentInnLayout.visitorIds.slice();
+      }
+
+      const seats = this.currentInnLayout.seatOrder;
       let seatIdx = 0;
 
-      // 1. Place live Quest-Giver Patron(s) at random table seat(s)
+      // 1. Place live Quest-Giver Patron(s) at their assigned table seat(s)
       const patrons = this.hooks?.getTavernPatrons ? (this.hooks.getTavernPatrons() || []) : [];
       patrons.forEach(p => {
         if (seatIdx >= seats.length) return;
@@ -649,14 +675,12 @@
         });
       });
 
-      // 2. Pick 2 brand-new random visiting Inn NPCs (never repeating the previous visit's visitors!)
-      const prevSet = new Set(this.lastInnVisitorIds || []);
-      let freshPool = INN_VISITOR_POOL.filter(v => !prevSet.has(v.id));
-      if (freshPool.length < 2) freshPool = INN_VISITOR_POOL.slice();
-      const picked = shuffleArray(freshPool).slice(0, 2);
-      if (rotateVisitors) this.lastInnVisitorIds = picked.map(v => v.id);
+      // 2. Place the current Inn's 2 visiting NPCs at their assigned table seats
+      const pickedVisitors = (this.currentInnLayout.visitorIds || [])
+        .map(id => INN_VISITOR_POOL.find(v => v.id === id))
+        .filter(Boolean);
 
-      picked.forEach((v, idx) => {
+      pickedVisitors.forEach((v) => {
         if (seatIdx >= seats.length) return;
         const pos = seats[seatIdx++];
         if (v.tokenImg) getImg(v.tokenImg);
@@ -709,7 +733,7 @@
       });
 
       if (locationId === "tavern") {
-        this.refreshTavernPatrons(true);
+        this.refreshTavernPatrons(false);
       }
 
       this.wanderers = (def.wanderers || []).map((w, i) => {
