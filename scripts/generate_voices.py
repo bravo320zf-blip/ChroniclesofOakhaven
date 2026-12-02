@@ -346,6 +346,10 @@ def collect_town_jobs(data):
         "A hush falls near the hearth as younger sellswords study your scarred gear—word of a frontier legend travels fast in Oakhaven.",
         "The hearthside bard tunes a silver string: \"Deed after deed—Oakhaven's children already trade tales of your name in the square!\"",
         "Old Bram wipes a mug and nods your way: \"Word travels fast down the frontier road, traveler. Good to see a proven blade back by the fire.\"",
+        "A grey-bearded cooper taps a fresh oak cask: \"Word from the east road says an old sunken bell-tower cracked open after the last storm—plenty of iron and silver inside for brave hands.\"",
+        "Two off-duty scouts compare chalk sketches of the frontier: \"Take three or four turns down any outskirts trail and you're bound to stumble onto a forgotten dungeon door.\"",
+        "A young smith's apprentice warms his knuckles by the grate: \"Master Haldor's paying top praise for moonstone shards and frost essence—the forge has never burned brighter!\"",
+        "A hooded traveler sets a brass lantern beside her mug: \"Keep your eyes on the bridge pilings out past Oakhaven—highwaymen love a foggy toll-crossing.\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)

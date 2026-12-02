@@ -2624,7 +2624,11 @@
         `Sparks snap up the stone chimney while a hooded mapmaker traces charcoal lines across a stained frontier chart.`,
         `A silver-haired cartographer taps a cracked brass compass: "The ley-winds shift every new moon—even old frontier trails hide fresh surprises."`,
         `A lantern-maker wipes soot from his spectacles: "Strange bells have been chiming out over the Old Abbey Moorlands—even when there's not a breath of wind."`,
-        `An apothecary's runner shakes pine-needles from her cloak: "Fresh silver-dew brambles bloomed along the outskirts this morning—watch for tuskers if you go foraging!"`
+        `An apothecary's runner shakes pine-needles from her cloak: "Fresh silver-dew brambles bloomed along the outskirts this morning—watch for tuskers if you go foraging!"`,
+        `A grey-bearded cooper taps a fresh oak cask: "Word from the east road says an old sunken bell-tower cracked open after the last storm—plenty of iron and silver inside for brave hands."`,
+        `Two off-duty scouts compare chalk sketches of the frontier: "Take three or four turns down any outskirts trail and you're bound to stumble onto a forgotten dungeon door."`,
+        `A young smith's apprentice warms his knuckles by the grate: "Master Haldor's paying top praise for moonstone shards and frost essence—the forge has never burned brighter!"`,
+        `A hooded traveler sets a brass lantern beside her mug: "Keep your eyes on the bridge pilings out past Oakhaven—highwaymen love a foggy toll-crossing."`
       ];
       if (state.hardcore) {
         pool.push(`A scarred sellsword raises a pewter mug in your direction: "Hardcore blood, eh? One slip beyond the palisade and it's curtains — drink deep while you still draw breath!"`);
