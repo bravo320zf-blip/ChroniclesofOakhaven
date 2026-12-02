@@ -1,6 +1,6 @@
 {
-  "totalPasses": 6,
-  "totalAudited": 90,
+  "totalPasses": 7,
+  "totalAudited": 105,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -92,7 +92,22 @@
     "bk_bol_11_deep_ones_p4": 1,
     "bk_bol_12_thunderer_p2": 1,
     "bk_bol_12_thunderer_p4": 1,
-    "bk_bol_13_reeds_whispers_p2": 1
+    "bk_bol_13_reeds_whispers_p2": 1,
+    "bk_bol_13_reeds_whispers_p3": 1,
+    "bk_bol_14_scorpion_prince_p2": 1,
+    "bk_bol_14_scorpion_prince_p3": 1,
+    "bk_bol_15_dark_forest_p2": 1,
+    "bk_bol_15_dark_forest_p3": 1,
+    "bk_bol_16_umbral_tower_p1": 1,
+    "bk_bol_16_umbral_tower_p3": 1,
+    "bk_bol_17_warlocks_crypt_p2": 1,
+    "bk_bol_17_warlocks_crypt_p6": 1,
+    "bk_bol_18_aboleths_grotto_p2": 1,
+    "bk_bol_18_aboleths_grotto_p3": 1,
+    "bk_bol_19_bloodwood_p2": 1,
+    "bk_bol_19_bloodwood_p3": 1,
+    "bk_bol_20_ghoul_outpost_p2": 1,
+    "bk_bol_20_ghoul_outpost_p3": 1
   },
   "history": [
     {
@@ -142,6 +157,12 @@
     {
       "pass": 6,
       "timestamp": "2026-12-02T14:52:46.463Z",
+      "count": 15,
+      "overridesAdded": 15
+    },
+    {
+      "pass": 7,
+      "timestamp": "2026-12-02T18:51:08.433Z",
       "count": 15,
       "overridesAdded": 15
     }

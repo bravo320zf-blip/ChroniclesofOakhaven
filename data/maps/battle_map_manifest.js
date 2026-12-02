@@ -90,7 +90,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_bol_11_deep_ones_p4": "images/battlemaps/source/p2_ooze_tomb.jpg",
     "bk_bol_12_thunderer_p2": "images/battlemaps/source/biome_ruins.jpg",
     "bk_bol_12_thunderer_p4": "images/battlemaps/source/pt_stormcaller_tower.jpg",
-    "bk_bol_13_reeds_whispers_p2": "images/battlemaps/source/biome_swamp.jpg"
+    "bk_bol_13_reeds_whispers_p2": "images/battlemaps/source/biome_swamp.jpg",
+    "bk_bol_13_reeds_whispers_p3": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_bol_14_scorpion_prince_p2": "images/battlemaps/source/pt_ragganis_redoubt.jpg",
+    "bk_bol_14_scorpion_prince_p3": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "bk_bol_15_dark_forest_p2": "images/battlemaps/source/biome_forest.jpg",
+    "bk_bol_15_dark_forest_p3": "images/battlemaps/source/pt_midnight_tree.jpg",
+    "bk_bol_16_umbral_tower_p1": "images/battlemaps/source/biome_plains.jpg",
+    "bk_bol_16_umbral_tower_p3": "images/battlemaps/source/ms_archway.jpg",
+    "bk_bol_17_warlocks_crypt_p2": "images/battlemaps/source/sc_bat_caverns.jpg",
+    "bk_bol_17_warlocks_crypt_p6": "images/battlemaps/source/biome_dungeon.jpg",
+    "bk_bol_18_aboleths_grotto_p2": "images/battlemaps/source/pt_rough_run_respite.jpg",
+    "bk_bol_18_aboleths_grotto_p3": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_bol_19_bloodwood_p2": "images/battlemaps/source/biome_swamp.jpg",
+    "bk_bol_19_bloodwood_p3": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_bol_20_ghoul_outpost_p2": "images/battlemaps/source/sc_dwarven_barracks.jpg",
+    "bk_bol_20_ghoul_outpost_p3": "images/battlemaps/source/bol_everforge.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
