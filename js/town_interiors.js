@@ -417,16 +417,16 @@
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#......####......#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
-        "#................#",
+        "##################",
+        "####..........####",
+        "##..............##",
+        "##.##.#....#.##.##",
+        "##.##...##...##.##",
+        "##.##...##...##.##",
+        "##.##.#....#.##.##",
+        "##..............##",
+        "####..........####",
+        "########..########",
         "########EE########"
       ],
       props: [
@@ -441,13 +441,13 @@
           tokenImg: "images/tokens/human_cleric.png",
           color: "#eab308",
           accent: "#fef08a",
-          waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 7, y: 3 }, { x: 8, y: 4 }],
+          waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 7, y: 3 }, { x: 10, y: 3 }],
           barks: ["May the Dawn mend your wounds.", "Seek a blessing before battle.", "Peace be upon you, traveler."],
           action: { type: "temple" }
         }
       ],
       wanderers: [
-        { name: "Dawn Acolyte", icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 4 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 4 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
+        { name: "Dawn Acolyte", icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
       ]
     },
 
