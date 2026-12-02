@@ -1,5 +1,5 @@
 {
-  "totalPasses": 66,
+  "totalPasses": 67,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1057,6 +1057,22 @@
         "vom_rod_infernal"
       ],
       "date": "2026-12-01T23:37:28.624Z"
+    },
+    {
+      "pass": 67,
+      "items": [
+        "vom_leonino_wings",
+        "bq_rustspike_glaive",
+        "vom_soldras_staff",
+        "ul_luminescent_cloak",
+        "bq_charms_of_lada",
+        "ul_worm_carapace_mail",
+        "bq_guru_prayer_beads",
+        "bk_war_fan",
+        "witchwood_staff",
+        "vom_hair_pick_protection"
+      ],
+      "date": "2026-12-02T00:49:25.982Z"
     }
   ],
   "itemPasses": {
@@ -1719,6 +1735,16 @@
     "vom_rod_sanguine_mastery": 1,
     "vom_spearbiter": 1,
     "bk_stormheart_bow": 1,
-    "vom_rod_infernal": 1
+    "vom_rod_infernal": 1,
+    "vom_leonino_wings": 1,
+    "bq_rustspike_glaive": 1,
+    "vom_soldras_staff": 1,
+    "ul_luminescent_cloak": 1,
+    "bq_charms_of_lada": 1,
+    "ul_worm_carapace_mail": 1,
+    "bq_guru_prayer_beads": 1,
+    "bk_war_fan": 1,
+    "witchwood_staff": 1,
+    "vom_hair_pick_protection": 1
   }
 }

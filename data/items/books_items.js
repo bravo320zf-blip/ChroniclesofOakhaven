@@ -1064,7 +1064,9 @@ window.OAKHAVEN.registerItems({
     "value": 30,
     "ac": 1,
     "agility": 1,
-    "desc": "+1 AC, +1 Agility (Tome of Heroes)"
+    "passives": { "dmgReduce": 1, "skillBonus": { "Stealth": 1 } },
+    "activeAbility": { "name": "Iron Fan Parry", "icon": "🪭", "charges": 1, "evadeTurns": 1, "dmgDice": "1d6", "dmgStat": "agility", "dmgType": "slashing", "desc": "1/Quest: Snap the iron-ribbed fan open to deflect a blow (Evade 1t) and slash for 1d6 + Agility dmg!" },
+    "desc": "+1 AC, +1 Agility (-1 Dmg Taken, +1 Stealth). Steel-ribbed folding war fan granting Iron Fan Parry."
   },
   "bk_bec_de_corbin": {
     "id": "bk_bec_de_corbin",

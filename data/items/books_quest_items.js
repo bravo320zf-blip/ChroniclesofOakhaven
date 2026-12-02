@@ -2333,7 +2333,7 @@ window.OAKHAVEN.registerItems({
     luck: 1,
     passives: { healBonus: 3, skillBonus: { Perception: 2 } },
     activeAbility: { name: "Serene Clarity", icon: "📿", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", restoreLuck: 1, desc: "2/Quest: Calm mind and body to restore 1d8 + Spirit HP and +1 Current Luck." },
-    desc: "Mountain jade beads purified of the Perfidious Guru's infernal glamour."
+    desc: "Mountain jade beads purified of the Perfidious Guru's infernal glamour (+2 Spirit, +1 Luck, +3 Healing, +2 Perception) with Serene Clarity."
   },
   "bq_wrackwater_beacon_lens": {
     id: "bq_wrackwater_beacon_lens",
