@@ -5704,6 +5704,159 @@
               }
             }
           };
+        },
+
+        // 36. The Sunken Cistern Grate
+        () => {
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Sunken Cistern Grate`,
+            subtitle: "Moss-Ringed Rain Vault",
+            difficulty: "Exploration",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Cool Waters Beneath the Roots",
+                safeRetreat: true,
+                text: `Tucked beside a mossy embankment in ${zone.name}, weathered sandstone arches frame a sunken rainwater cistern. Thick tree roots have pried the iron grate half-open, revealing turquoise springwater, clusters of luminous fungi, and a rusted lockbox wedged on the stone ledge!`,
+                choices: [
+                  {
+                    t: "Hook the rusted iron lockbox off the damp ledge and work its corroded clasp.",
+                    badge: `Lockpicking / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 2, fail: 3, failDmg: 4,
+                      passMsg: "The corroded latch pops cleanly—yielding silver coins, a moonstone shard, and dry reagents!",
+                      failMsg: "A jagged rust-splinter scrapes your palm (-4 HP) before the lid slips back into the silt."
+                    },
+                    onPass: { items: [matId, "moonstone_shard"], gold: Math.round(baseGold * 0.9) }
+                  },
+                  {
+                    t: "Harvest the glowing cave-fungi and cool wild flora thriving along the damp stone arch.",
+                    badge: `Herbalism / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 2, fail: 3,
+                      passMsg: "You clip intact luminous spores and fresh frontier reagents without bruising a single cap!",
+                      failMsg: "Wet moss slips beneath your boots, though you still gather a decent handful of materials."
+                    },
+                    onPass: { items: [matId, altMatId, "glowcap_spores"] }
+                  },
+                  {
+                    t: "Fill your waterskin from the clear cistern spring and rest a quiet moment in the shade.",
+                    to: 4
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Cistern Salvage",
+                text: `Tucking fresh ${altMatName} safely inside your pack, you ease the iron grate back over the quiet spring and return to the road.`,
+                onEnter: { item: altMatId },
+                ending: { type: "true", title: "Explored the Sunken Cistern", xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 0.4), trophy: "" },
+                choices: []
+              },
+              3: {
+                zone: zone.name,
+                title: "Damp Hands, Useful Spoils",
+                text: `Wiping cool silt from your sleeves, you still claim a welcome bundle of ${matName} from the archway stones.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Visited the Sunken Cistern", xp: Math.round(baseXp * 0.95), gold: 0, trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Cool Spring Respite",
+                text: `Crisp rainwater restores your stamina (+12 HP, +4 MP), and you gather ${matName} growing along the sandstone curb before moving on.`,
+                onEnter: { item: matId, healHp: 12, healMp: 4 },
+                ending: { type: "true", title: "Refreshed at the Sunken Cistern", xp: Math.round(baseXp * 0.95), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 37. The Fallen Watchtower Beacon
+        () => {
+          const foeHp = 15 + lv * 8;
+          const foeAc = 10 + Math.floor(lv / 2);
+          const foeAtk = 2 + Math.floor(lv * 0.8);
+          const foeDmg = 3 + Math.floor(lv * 0.85);
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Fallen Watchtower Beacon`,
+            subtitle: "Toppled Signal Knoll",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Scavengers at the Bronze Bowl",
+                safeRetreat: true,
+                text: `Atop a windswept knoll in ${zone.name} lies a toppled frontier signal-tower, its tarnished bronze fire-bowl glinting amid broken blocks. A noisy band of ruin-stalker goblins is prying silver mirrors off the beacon and dragging away a crate of Oakhaven signal-oil!`,
+                choices: [
+                  {
+                    t: "Charge up the broken masonry and scatter the ruin-stalker goblins!",
+                    to: 2
+                  },
+                  {
+                    t: "Scramble onto the leaning stone buttress and topple a loose lintel to panic the scavengers!",
+                    badge: `Athletics / Might DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "The thunderous crash sends the goblins squeaking into the brush—leaving the whole salvage heap behind!",
+                      failMsg: "Loose rubble shifts underfoot and the goblins whip around with rusty daggers drawn!"
+                    },
+                    onPass: { items: [matId, "iron_ore"] }
+                  },
+                  {
+                    t: "Creep behind the overturned bronze fire-bowl and liberate the signal-oil crate unseen.",
+                    badge: `Stealth / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You slip the oil flasks and a shiny reflector-pouch right out from under their noses!",
+                      failMsg: "A bronze buckle clangs against stone—the goblin lookouts spot you immediately!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.05) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Ruin-Stalker Goblin Pack",
+                text: `Snarling over their pilfered bronze scraps, the ruin-stalker goblins vault across the fallen tower blocks with notched shortswords and slings!`,
+                enemy: {
+                  name: "Ruin-Stalker Goblins",
+                  desc: "Clever frontier scavengers stripping an old watchtower beacon.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "alchemical_oil"], flee: 4
+                },
+                choices: [
+                  { t: "Reclaim Oakhaven's signal supplies and search the fallen beacon-bowl!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Beacon Supplies Reclaimed",
+                text: `With the hilltop secured, you salvage intact ${altMatName}, forged iron brackets, and a pouch of tarnished silver coins from the tower rubble.`,
+                onEnter: { items: [altMatId, "iron_ore"], gold: Math.round(baseGold * 0.55) },
+                ending: { type: "true", title: "Cleared the Watchtower Beacon", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.55), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Hilltop Recovery",
+                text: `Slipping back down the grassy knoll untouched, you pack away fresh ${matName} and leave the goblins arguing over empty crates.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Outsmarted the Beacon Goblins", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
