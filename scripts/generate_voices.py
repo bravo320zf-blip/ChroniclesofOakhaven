@@ -358,6 +358,10 @@ def collect_town_jobs(data):
         "A laughing market porter balances two crates on his shoulder: \"Borin's steel, Miri's potions, and Orin's glowing trinkets—Oakhaven's courtyard has everything an adventurer could want!\"",
         "An old watch-scout taps his pipe against the hearthstone: \"Spotted ruin-stalker goblins stripping the fallen watchtower beacon out past the outskirts—bring a sharp blade if you head that way.\"",
         "A traveling chronicler inks a fresh parchment page: \"Every blade and relic in the frontier seems to wake with hidden power these days—check your gear closely before a tough fight!\"",
+        "A cedar-cutter wipes golden sap from his knuckles: \"Found an amber-resin hollow out past the ridge—worth a pouch of silver if you don't wake the armored beetle sleeping inside!\"",
+        "A breathless tinker sets a dented copper kettle on the bar: \"Lost an axle to crag-hounds two miles north of Oakhaven—thank the Dawn for travelers who still carry sharp steel!\"",
+        "A hooded pilgrim warms her cloak beside the embers: \"If you hear a cracked bronze bell tolling through the marsh fog, don't follow the sound without an arcane ward ready.\"",
+        "Waitress Mira sets down a tray of spiced cider with a grin: \"New faces drift into the Rusty Flagon every morning after a good night's rest—always worth checking the corner tables!\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)
