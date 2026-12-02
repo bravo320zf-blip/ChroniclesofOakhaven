@@ -1,6 +1,6 @@
 {
-  "totalPasses": 13,
-  "totalSpellsPolished": 65,
+  "totalPasses": 14,
+  "totalSpellsPolished": 70,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -67,7 +67,12 @@
     "Anchoring Rope": 1,
     "Ancient Shade": 1,
     "Angelic Guardian": 1,
-    "Animal Spy": 1
+    "Animal Spy": 1,
+    "Animate Ghoul": 1,
+    "Animate Greater Undead": 1,
+    "Animated Object Swarm": 1,
+    "Animated Scroll": 1,
+    "Anticipate Arcana": 1
   },
   "history": [
     {
@@ -212,6 +217,17 @@
         "Animal Spy"
       ],
       "summary": "Polished 5 spells into distinct VTT archetypes: Bonus Action Vigor, Ranged Pull+Root Tether, Area-Denial Life-Drain Shadow Hazard, Bonus Action Ward+Evade, and Bonus Action Scouting Harrier."
+    },
+    {
+      "pass": 14,
+      "spells": [
+        "Animate Ghoul",
+        "Animate Greater Undead",
+        "Animated Object Swarm",
+        "Animated Scroll",
+        "Anticipate Arcana"
+      ],
+      "summary": "Polished 5 spells into distinct VTT archetypes: Summon+Necrotic Rot, Greater Summon Point-Blank Life-Drain Nova, Ranged Area-Denial Swarm Hazard, Bonus Action Familiar Ward, and Bonus Action Predictive Blink."
     }
   ]
 }
