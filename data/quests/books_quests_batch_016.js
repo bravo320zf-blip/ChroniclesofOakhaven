@@ -143,7 +143,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 3. THE VENGEFUL HEART (6 PAGES • LV 3)
+  // 3. THE VENGEFUL HEART (9 PAGES • LV 3)
   // ==========================================================
   bk_b16_marg_vengeful_heart: {
     id: "bk_b16_marg_vengeful_heart",
@@ -153,60 +153,89 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 3,
     autoDiscover: false,
     discoverySource: "Weeping Incot Child (Rusty Flagon Tavern)",
-    summary: "Uncover the tragedy of the forest hamlet of Incot—whose adults perished when ruthless soldier Eagehrt burned their harvested blood marks—protect the surviving children, and end Eagehrt's dark band!",
-    totalPages: 6,
+    summary: "Uncover the tragedy of the forest hamlet of Incot—whose adults perished when ruthless soldier Eagehrt burned their harvested blood marks—comfort the surviving children, break the crimson tether, and end Eagehrt's dark band!",
+    totalPages: 9,
     pages: {
       1: {
         zone: "Hamlet of Incot • Silent Garden",
         title: "A Village Without Elders",
         safeRetreat: true,
-        text: "Cresting a woodland hill, you find the quiet cottages of Incot strangely empty—only frightened children huddle beside the well. Cruel raider Eagehrt harvested blood marks from every adult here, then spent those marks fighting shadow fey, slaying the entire village in minutes!",
+        text: "Cresting a misty woodland hill, you find the quiet cottages of Incot strangely empty—cold chimneys rising above mossy roofs while frightened children huddle beside the stone well. Cruel raider Captain Eagehrt harvested blood marks from every adult here, then spent their life-force fighting shadow fey, slaying the entire village in minutes!",
         choices: [
-          { t: "Gather the rare woodland herbs the forest elders spoke of to break the lingering blood-mark tether!", badge: "Herbalism / Survival DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 2, fail: 2, passMsg: "Crushed moon-sage severs Eagehrt's blood-ward before battle even begins!", failMsg: "Eagehrt's scouts spot you gathering herbs along the ridge!" }, onPass: { cw: "BLOOD_WARD_BROKEN" } },
-          { t: "Track Eagehrt's bloodstained troop straight into the deep woods!", to: 2 }
+          { t: "Gather the pale moon-sage in the elders' silent garden to sever Eagehrt's lingering blood-tether!", badge: "Herbalism DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 2, fail: 2, passMsg: "Crushed moon-sage severs Eagehrt's crimson ward before battle even begins (+35 XP)!", failMsg: "Eagehrt's scouts spot you gathering herbs along the garden wall!" }, onPass: { cw: "BLOOD_WARD_BROKEN", xp: 35 } },
+          { t: "Kneel beside the well and gently ask the eldest child, Marta, what she saw before the raiders fled.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 7, fail: 7, passMsg: "Wiping her tears, Marta whispers a secret her late father hid beneath the well-stone.", failMsg: "Shaken by grief, Marta points tremblingly toward the deep woods where Eagehrt marched." } },
+          { t: "Scout the rain-softened pine ridge above the timber trail to spot Eagehrt's pickets first.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, passMsg: "You slip silently onto the mossy ridge overlooking the raiders' camp and their trail snares!", failMsg: "Wet needles shift beneath your boots as you reach the ridge above the camp." } }
         ]
       },
       2: {
         zone: "Deep Woods • Eagehrt's Camp",
         title: "Blood-Marked Raiders",
-        text: "Hardened mercenary troops bearing glowing crimson runes on their gauntlets rush out from behind felled logs!",
-        enemy: { name: "Eagehrt's Blood-Marked Troops", desc: "Ruthless forest raiders empowered by stolen life-force.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLOOD_WARD_BROKEN"] },
+        text: "Hardened mercenary troops bearing glowing crimson runes across their iron gauntlets rush out from behind felled pine logs, leveling notched spears!",
+        enemy: { name: "Eagehrt's Blood-Marked Troops", desc: "Ruthless forest raiders empowered by stolen life-force.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLOOD_WARD_BROKEN", "CAMP_FLANKED"] },
         choices: [
-          { t: "Confront Captain Eagehrt beside his crimson campfire!", to: 3 }
+          { t: "Push into the ravine hollow to confront Captain Eagehrt beside his crimson campfire!", to: 3 }
         ]
       },
       3: {
         zone: "Ravine Hollow • Crimson Camp",
         title: "Captain Eagehrt",
-        text: "Clutching a pulsing blood-stone harvested from Incot, merciless Captain Eagehrt draws his notched greatsword: 'Weak villagers! Their lives bought my survival!'",
-        enemy: { name: "Captain Eagehrt", desc: "Cold-blooded raider captain wielding stolen blood-mark magic.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_incot_vengeance_blade"], weakCw: ["BLOOD_WARD_BROKEN"] },
+        text: "Clutching a pulsing blood-stone harvested from Incot, merciless Captain Eagehrt draws his notched greatsword beside a smoking fire: 'Weak villagers! Their lives bought my survival—and now yours will too!'",
+        enemy: { name: "Captain Eagehrt", desc: "Cold-blooded raider captain wielding stolen blood-mark magic.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_incot_vengeance_blade"], weakCw: ["BLOOD_WARD_BROKEN", "ELDER_BLESSING", "CAMP_FLANKED"] },
         choices: [
-          { t: "Shatter the blood-stone and escort Incot's children safely to Wheedon!", to: 4 }
+          { t: "Pick up the pulsing crimson blood-stone from the mud beside the dying campfire.", to: 9 }
         ]
       },
       4: {
         zone: "Village of Wheedon • Hearth",
         title: "Justice for Incot",
-        text: "The elders of Wheedon take the orphaned children in with open arms and reward your justice with silver.",
+        text: "Leading Incot's orphaned children along the lantern-lit forest lane into neighboring Wheedon, you watch the village elders open their doors with warm bread, wool cloaks, and heartfelt gratitude.",
         onEnter: { healHp: 10, msg: "A quiet meal at Wheedon restores your spirit (+10 HP)!" },
         choices: [
-          { t: "Depart knowing Incot's ghosts rest easier.", to: 5 }
+          { t: "Depart knowing Incot's children are safe and its ghosts rest easier.", to: 5 }
         ]
       },
       5: {
         zone: "Forest Road",
         title: "Blood Debt Settled",
-        text: "Eagehrt's cruel band will never harvest another hamlet.",
+        text: "Passing Incot's silent garden at dawn, you lay a fresh sprig of moon-sage upon the mossy well-stone. Captain Eagehrt's cruel band will never harvest another woodland hamlet.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Return to Oakhaven and complete the adventure!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Avenger of Incot",
-        text: "You ended Captain Eagehrt and brought Incot's children to safety!",
+        text: "You shattered Eagehrt's blood-stone, ended his ruthless band, and brought Incot's children safely to a new home!",
         ending: { type: "true", title: "Shield of the Forgotten Hamlet", xp: 170, gold: 155, trophy: "Shattered Blood-Mark Stone" },
         choices: []
+      },
+      7: {
+        zone: "Hamlet of Incot • Stone Well",
+        title: "The Children's Witness",
+        text: "Clutching a carved wooden bird, young Marta whispers that Captain Eagehrt wraps Incot's blood-stone in oiled buckskin beside his fire—and that her late father hid a silver woodsman's ward and the village's emergency coin beneath a loose stone on the well rim.",
+        choices: [
+          { t: "Lift the loose well-stone carefully to recover the elder's protective silver charm!", badge: "Perception / Lockpicking DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "The warm silver charm steadies your heart against blood-magic (+8 HP, +40 GP, +35 XP)!", failMsg: "The weathered stone sticks fast, so you leave it undisturbed and follow Eagehrt's tracks!" }, onPass: { cw: "ELDER_BLESSING", gold: 40, healHp: 8, xp: 35 } },
+          { t: "Swear to bring Captain Eagehrt to justice and track his raiders into the deep woods!", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Pine Ridge Overlook",
+        title: "The Ambush Ridge",
+        text: "Crouched beneath wet pine boughs above Eagehrt's camp, you spot two wire trip-snares strung across the sunken trail and a stack of cut timber balanced right above the scouts' brazier.",
+        choices: [
+          { t: "Cut the wire snares silently and circle behind the blood-marked pickets!", badge: "Detect Traps DC 12", check: { stat: "spirit", skill: "Detect Traps", dc: 12, pass: 2, fail: 2, passMsg: "Both snares fall slack—letting you drop behind the startled raiders unopposed (+35 XP)!", failMsg: "A taut wire twangs loud in the quiet woods, drawing shouts from the camp!" }, onPass: { cw: "CAMP_FLANKED", xp: 35 } },
+          { t: "Kick the chocked timber pile loose to send logs crashing into the raiders' flank!", badge: "Survival DC 12", check: { stat: "might", skill: "Survival", dc: 12, pass: 2, fail: 2, passMsg: "Rolling pine logs scatter the raiders' shields before you even draw steel (+35 XP)!", failMsg: "The damp logs snag on a stump, alerting the camp below!" }, onPass: { cw: "CAMP_FLANKED", xp: 35 } },
+          { t: "Descend directly onto the camp trail with weapon ready!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Ravine Hollow • Dying Embers",
+        title: "Releasing the Harvested Marks",
+        text: "Captain Eagehrt lies defeated beside his guttering fire. In the mud gleams the crimson blood-stone—still faintly warm with the stolen courage of Incot's fallen elders.",
+        choices: [
+          { t: "Speak a gentle prayer of release as you shatter the blood-stone with silver steel.", badge: "Arcana / Spirit DC 12", check: { stat: "spirit", skill: "Arcana", dc: 12, pass: 4, fail: 4, passMsg: "Soft silver motes drift peacefully into the night sky, refilling your spirit (+6 MP, +40 XP)!", failMsg: "The crimson stone cracks into dark dust as the forest wind sighs overhead." }, onPass: { healMp: 6, xp: 40 } },
+          { t: "Crush the wicked stone beneath your boot and hurry back to escort Incot's children to Wheedon!", to: 4 }
+        ]
       }
     }
   },
