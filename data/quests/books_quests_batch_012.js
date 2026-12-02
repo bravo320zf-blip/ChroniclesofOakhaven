@@ -734,7 +734,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 11. FLESH FAILS (6 PAGES • LV 11)
+  // 11. FLESH FAILS (10 PAGES • LV 11)
   // ==========================================================
   bk_b12_zob_flesh_fails: {
     id: "bk_b12_zob_flesh_fails",
@@ -744,60 +744,101 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 11,
     autoDiscover: false,
     discoverySource: "Steward Hadlen (Rusty Flagon Tavern)",
-    summary: "Impersonate vanished nobleman Lord Streck at a high-stakes political gala for his steward Hadlen, uncover Konrad's grotesque necromantic obsession with Linnea, and crush an undead army before it swallows the city!",
-    totalPages: 6,
+    summary: "Impersonate vanished nobleman Lord Streck at a glittering political gala for his steward Hadlen, infiltrate the manor's secret embalming cellars, free the true Lord Streck, and crush Konrad's undead army before it swallows the city!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Streck Estate • Grand Ballroom",
         title: "Playing the Missing Lord",
         safeRetreat: true,
-        text: "Lord Streck has vanished two days before a politically vital gala! His frantic steward Hadlen promises a king's ransom if you pose as the gruff nobleman long enough to smoke out his kidnapper—and discover who murdered his beloved Linnea!",
+        text: "Crystal chandeliers blaze above a waltzing crowd of silk-clad nobles, yet Steward Hadlen's hands tremble as he straightens your borrowed velvet mantle. Lord Streck vanished two nights ago—and across the marble floor, rival nobleman Konrad glides toward you with two silver goblets of spiced wine and a cold, measuring smile.",
         choices: [
-          { t: "Hold court flawlessly in disguise to trick rival noble Konrad into revealing his hidden crypt!", badge: "Deception DC 16", check: { stat: "spirit", skill: "Persuasion", dc: 16, pass: 2, fail: 2, passMsg: "Konrad slips up over spiced wine, exposing the cellar vault where Streck is chained!", failMsg: "Konrad sees through the disguise and signals his undead footmen!" }, onPass: { cw: "GALA_RUSE" } },
-          { t: "Follow Konrad's cold trail straight down into the manor's forbidden sub-cellars!", to: 2 }
+          { t: "Hold court flawlessly in disguise to bait Konrad into revealing his hidden cellar!", badge: "Persuasion DC 16", check: { stat: "spirit", skill: "Persuasion", dc: 16, pass: 7, fail: 7, passMsg: "Konrad slips up over spiced wine, betraying the secret wine-cellar latch (GALA_RUSE)!", failMsg: "Konrad's eyes narrow at your cadence—he signals his silent footmen toward the lower stairs!" }, onPass: { cw: "GALA_RUSE", xp: 60 } },
+          { t: "Study Konrad's gloved cuffs and whispered servant signals from behind your goblet.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "You spot pale grave-dust on his velvet hem and trace his courier to the cellar door (GALA_RUSE)!", failMsg: "The glittering crowd masks his movements, though you still spot the cellar stairs." }, onPass: { cw: "GALA_RUSE", xp: 50 } },
+          { t: "Slip quietly away from the ballroom toward the manor's forbidden sub-cellars.", to: 7 }
         ]
       },
       2: {
         zone: "Streck Sub-Cellars • Charnel Gallery",
         title: "Konrad's Undead Vanguard",
-        text: "Beneath the music of the ballroom, armored wights and stitched flesh-golems march in silent ranks—the vanguard of Konrad's secret army meant to conquer the city!",
-        enemy: { name: "Konrad's Wights & Flesh Golem", desc: "Necromantic honor guard protecting the secret charnel lab.", hp: 90, ac: 17, atk: 11, dmg: 13, xp: 380, gold: 230, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GALA_RUSE"] },
+        text: "Directly beneath the muffled violins of the ballroom stands a vaulted brick gallery packed with silent, waiting death. Plate-armored wights and hulking stitched flesh-golems lock shields in eerie discipline—the secret vanguard meant to seize the city at midnight!",
+        enemy: { name: "Konrad's Wights & Flesh Golem", desc: "Necromantic honor guard protecting the secret charnel lab.", hp: 90, ac: 17, atk: 11, dmg: 13, xp: 380, gold: 230, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 7, weakCw: ["GALA_RUSE", "MYRRH_RUINED"] },
         choices: [
-          { t: "Kick open the iron sanctum door to confront Konrad and free Lord Streck!", to: 3 }
+          { t: "Kick open the iron sanctum door to confront Konrad beside Linnea's bier!", to: 3 }
         ]
       },
       3: {
         zone: "Necromantic Sanctum • Linnea's Bier",
         title: "Konrad the Necromancer",
-        text: "Beside a pale crystal sarcophagus holding the preserved spirit of Linnea, mad necromancer Konrad raises a staff of black bone! 'Flesh fails, Streck—only undeath is eternal!'",
-        enemy: { name: "Konrad, Lord of Failing Flesh", desc: "Obsessed noble necromancer commanding an army of the dead.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 510, gold: 320, items: ["bq_konrad_soul_signet"], weakCw: ["GALA_RUSE"] },
+        text: "Cold blue braziers ring a pale crystal sarcophagus holding the preserved spirit of Linnea. Rising from beside the bier, mad necromancer Konrad hoists a jagged staff of blackened bone! 'Flesh fails, Streck—only undeath endures! Tonight the whole city learns the truth!'",
+        enemy: { name: "Konrad, Lord of Failing Flesh", desc: "Obsessed noble necromancer commanding an army of the dead.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 510, gold: 320, items: ["bq_konrad_soul_signet"], weakCw: ["GALA_RUSE", "MYRRH_RUINED", "LINNEA_LOCKET"] },
         choices: [
-          { t: "Shatter Konrad's bone staff, grant Linnea peaceful rest, and free Lord Streck!", to: 4 }
+          { t: "Shatter Konrad's bone staff, lay Linnea to peaceful rest, and secure the manor!", to: 4 }
         ]
       },
       4: {
         zone: "Streck Estate • Quiet Courtyard",
         title: "The City Spared",
-        text: "As Konrad falls, the silent undead ranks below crumble to harmless dust. Freed and humbled, Lord Streck honors Hadlen's pledge with royal favor and a chest of noble gold.",
+        text: "As Konrad's staff snaps, the crystal bier dims with a gentle sigh and every waiting undead soldier below collapses into silent dust. Freed and deeply humbled, Lord Streck honors Hadlen's pledge while his estate clerics tend your wounds (+20 HP).",
         onEnter: { healHp: 20, msg: "Streck's private clerics restore your vigor (+20 HP)!" },
         choices: [
-          { t: "Depart the estate before the morning gossip spreads.", to: 5 }
+          { t: "Depart the estate before morning gossip sweeps the Noble Quarter.", to: 5 }
         ]
       },
       5: {
         zone: "Noble Quarter",
         title: "Crisis Averted",
-        text: "The Free City wakes in peace, never knowing how close an undead army stood beneath its finest ballroom.",
+        text: "Golden dawn breaks over slate roofs and quiet cobbled avenues. Bakers open their shutters and guards change the watch, never guessing how close a silent undead army stood beneath the city's finest ballroom.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Return to Oakhaven with Lord Streck's gratitude!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Shatterer of the Charnel Plot",
-        text: "You rescued Lord Streck, laid Linnea to rest, and crushed Konrad's undead conquest!",
+        text: "You rescued Lord Streck, granted Linnea peaceful rest, and crushed Konrad's undead conquest before it could begin!",
         ending: { type: "true", title: "Breaker of the Charnel Gala", xp: 545, gold: 490, trophy: "Lord Streck's Ruby Seal" },
         choices: []
+      },
+      7: {
+        zone: "Wine-Cellar Passage",
+        title: "Beneath the Violins",
+        text: "A hidden brick archway behind the vintage racks opens onto a chill subterranean landing smelling of cold stone and bitter embalming myrrh. To the left, green lantern-light leaks from Konrad's Embalming Room; to the right, muffled knocking echoes from a locked Servants' Holding Cell; ahead, heavy steel doors guard the Charnel Gallery.",
+        choices: [
+          { t: "Slip into Konrad's Embalming Room to sabotage his necromantic stores.", to: 8 },
+          { t: "Investigate the locked Servants' Holding Cell to the right.", to: 9 },
+          { t: "Push straight through the steel doors into the Charnel Gallery!", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Embalming Room",
+        title: "Vials of Black Myrrh",
+        text: "Slate worktables gleam with silver scalpels, stitched surgical ledgers, and bubbling glass carboys of black myrrh—the necromantic reagent animating Konrad's undead vanguard.",
+        choices: [
+          { t: "Neutralize the black-myrrh vats with purifying reagents!", badge: "Herbalism / Arcana DC 16", check: { stat: "arcana", skill: "Herbalism", dc: 16, pass: 7, fail: 7, failDmg: 8, passMsg: "The dark fluid turns chalky and inert—weakening Konrad's creations across the vault (MYRRH_RUINED)!", failMsg: "Caustic embalming fumes sear your eyes and lungs (-8 HP)!" }, onPass: { cw: "MYRRH_RUINED", xp: 70 } },
+          { t: "Search Konrad's velvet-lined ledger desk for clues about Linnea.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "You uncover Linnea's silver locket (LINNEA_LOCKET), 110 GP, and a Healing Potion!", failMsg: "Only frantic necromantic sketches clutter the drawers." }, onPass: { cw: "LINNEA_LOCKET", gold: 110, items: ["healing_potion"] } },
+          { t: "Slip back to the Wine-Cellar Passage.", to: 7 }
+        ]
+      },
+      9: {
+        zone: "Servants' Holding Cell",
+        title: "The True Lord Streck",
+        text: "Peering through a barred iron grate, you spot the real, bruised Lord Streck bound to a chair with silver wire! A faint violet alarm-sigil hums around the cell's lockplate.",
+        choices: [
+          { t: "Disarm the alarm-sigil and pick the cell lock cleanly!", badge: "Lockpicking / Detect Traps DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 7, fail: 10, failDmg: 8, passMsg: "You free Lord Streck silently—he hands you Linnea's blessed locket (LINNEA_LOCKET) and a Healing Potion before slipping upstairs for the guard!", failMsg: "The violet sigil snaps (-8 HP), summoning liveried undead footmen down the corridor!" }, onPass: { cw: "LINNEA_LOCKET", items: ["healing_potion"], xp: 80 } },
+          { t: "Wrench the rusted cell-hinge free by sheer strength!", badge: "Might / Athletics DC 16", check: { stat: "might", skill: "Athletics", dc: 16, pass: 2, fail: 10, passMsg: "The door tears free—Streck presses Linnea's locket into your palm (LINNEA_LOCKET) as you charge into the Charnel Gallery!", failMsg: "The iron screeches loud—two undead gala footmen rush in from the shadows!" }, onPass: { cw: "LINNEA_LOCKET", xp: 60 } },
+          { t: "Signal Streck to stay quiet until Konrad is defeated.", to: 7 }
+        ]
+      },
+      10: {
+        zone: "Holding Cell Alcove",
+        title: "Silent Gala Footmen",
+        text: "Two pale, red-liveried Undead Gala Footmen glide out of the cellar shadows with concealed silver stilettos to silence any intruder!",
+        enemy: { name: "Undead Gala Footmen", desc: "Cold-eyed undead servants guarding Konrad's cellar prisoner.", hp: 68, ac: 16, atk: 9, dmg: 10, undead: true, xp: 260, gold: 130, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 7 },
+        choices: [
+          { t: "Take their iron key, free Lord Streck (LINNEA_LOCKET), and return to the passage.", to: 7, onChoose: { cw: "LINNEA_LOCKET", msg: "Freed Lord Streck and received Linnea's blessed locket (LINNEA_LOCKET)!" } },
+          { t: "Free Lord Streck (LINNEA_LOCKET) and charge straight into the Charnel Gallery!", to: 2, onChoose: { cw: "LINNEA_LOCKET", msg: "Freed Lord Streck (LINNEA_LOCKET) and stormed the Charnel Gallery!" } }
+        ]
       }
     }
   }

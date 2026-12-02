@@ -1,5 +1,5 @@
 {
-  "totalPasses": 75,
+  "totalPasses": 76,
   "history": [
     {
       "pass": 1,
@@ -515,6 +515,13 @@
       "title": "Derende I: The Fingers of Derende",
       "timestamp": "2026-12-02T21:05:11.050Z",
       "pages": 10
+    },
+    {
+      "pass": 76,
+      "questId": "bk_b12_zob_flesh_fails",
+      "title": "Flesh Fails",
+      "timestamp": "2026-12-02T22:05:24.069Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -592,6 +599,7 @@
     "bk_b10_p2_2_ooze_tomb": 1,
     "bk_b19_seal_rhydaas": 1,
     "bk_b12_sanctuary_belches": 1,
-    "bk_b16_derende_1": 1
+    "bk_b16_derende_1": 1,
+    "bk_b12_zob_flesh_fails": 1
   }
 }
