@@ -562,7 +562,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. OOZE TOMB OF THE OATHBREAKER (6 PAGES • LV 4)
+  // 8. OOZE TOMB OF THE OATHBREAKER (10 PAGES • LV 4)
   // ==========================================================
   bk_b10_p2_2_ooze_tomb: {
     id: "bk_b10_p2_2_ooze_tomb",
@@ -572,59 +572,99 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Centaur Chieftain's Messenger (Rusty Flagon Tavern)",
-    summary: "Cleanse the poisoned lake of a frontier centaur band by crossing to the half-submerged island tomb of a buried betrayer, fighting off rising Gray Thirsters and the oily black-ooze Oathbreaker!",
-    totalPages: 6,
+    summary: "Cleanse the poisoned lake of a frontier centaur band by crossing to the half-submerged island tomb of a buried betrayer, uncovering the traitor's sealed name and choked spring, fighting off rising Gray Thirsters, and laying the oily black-ooze Oathbreaker to rest!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Poisoned Lake Shore",
-        title: "Unquenchable Thirst",
+        title: "Black Slick on Silver Water",
         safeRetreat: true,
-        text: "Thick black ooze streams across a muddy lake-island into the centaurs' once-pure drinking water! As you wade toward the cracked stone crypt, parched undead accomplices—Gray Thirsters—burst from the dark shallows!",
-        enemy: { name: "Lake Gray Thirsters", desc: "Undead betrayers buried alive within earshot of the water.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 110, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        text: "A glistening tide of thick black ooze creeps outward from a half-submerged stone island in the middle of Centaur Lake, fouling the herd's once-crystal drinking water with the stench of sour pitch. On the reed-lined bank, Centaur Elder Korvan grips a notched spear, his hooves stamped deep into the mud. 'The betrayer's seal cracked three nights ago,' he says grimly. 'Cross the sunken causeway—end whatever wakes inside.'",
         choices: [
-          { t: "Step up to the slime-slick tomb entrance where a bony black hand reaches out!", to: 2 }
+          { t: "Ask Elder Korvan to share the traitor's forbidden name and burial rite.", reqSkill: "Persuasion", badge: "Persuasion", to: 7, onChoose: { cw: "OATH_NAME", items: ["healing_potion"], msg: "Korvan whispers the betrayer's true name (OATH_NAME) and hands you a frontier Healing Potion!" } },
+          { t: "Harvest purifying silver-reed ash along the unspoiled bank.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "PURE_ASH", items: ["torch"], msg: "Gathered purifying silver-reed ash (PURE_ASH) and a Pitch Torch!" } },
+          { t: "Step straight onto the sunken stone causeway toward the island crypt.", to: 7 }
         ]
       },
       2: {
         zone: "Oathbreaker's Tomb",
         title: "The Ooze-Crowned Betrayer",
-        text: "'Who comes to welcome me?' rasps the oil-drenched Oathbreaker, rising from the scratch-marked stone vault in a surging wave of necrotic black slime!",
-        enemy: { name: "The Ooze Oathbreaker", desc: "Cursed undead betrayer fouling the sacred lake with black ooze.", hp: 48, ac: 14, atk: 7, dmg: 8, undead: true, xp: 155, gold: 95, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare") },
+        text: "Inside the half-flooded stone vault, deep fingernail grooves score the inside of the cracked burial slab. 'Who comes to welcome me?' rasps a drowned voice as the oil-drenched Oathbreaker hauls itself upright in a surging wave of necrotic black slime!",
+        enemy: { name: "The Ooze Oathbreaker", desc: "Cursed undead betrayer fouling the sacred lake with black ooze.", hp: 48, ac: 14, atk: 7, dmg: 8, undead: true, xp: 155, gold: 95, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare"), weakCw: ["OATH_NAME", "SPRING_FLUSH", "PURE_ASH"] },
         choices: [
-          { t: "Shatter the cursed burial stone so clean spring water flushes the lake!", to: 3 }
+          { t: "Shatter the cursed burial stone so clean spring water flushes the tomb!", to: 3 }
         ]
       },
       3: {
         zone: "Centaur Camp",
         title: "Pure Waters Again",
-        text: "The black slick dissolves within minutes! Grateful centaur warriors hoist their spears in salute and gift you frontier silver.",
-        onEnter: { healHp: 12, msg: "Shared a feast with the grateful centaurs (+12 HP)!" },
+        text: "With the Oathbreaker's slab broken in two, fresh artesian water wells up from beneath the island and dissolves the black slick within minutes. Back at the lakeside camp, grateful centaur warriors hoist their spears in salute and share roasted venison and frontier silver beside the fire (+12 HP, 30 GP).",
+        onEnter: { healHp: 12, gold: 30, msg: "Shared a victory feast with the grateful centaurs (+12 HP, +30 GP)!" },
         choices: [
-          { t: "Ride back toward Oakhaven.", to: 4 }
+          { t: "Take the western ridge trail back toward Oakhaven.", to: 4 }
         ]
       },
       4: {
         zone: "Plains Trail",
         title: "Clear Reflections",
-        text: "Sunlight sparkles cleanly off the restored lake.",
+        text: "Looking back from the grassy overlook, afternoon sunlight sparkles cleanly off Centaur Lake. Herds of deer already edge back toward the silver reeds where the black oil once clung.",
         choices: [
-          { t: "Return to town.", to: 5 }
+          { t: "Continue down the borderland road to Oakhaven.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Market",
+        zone: "Oakhaven Outskirts",
         title: "Friend of the Herd",
-        text: "Centaur scouts promise safe passage across the plains.",
+        text: "Two centaur outriders trot beside you until Oakhaven's timber palisade rises into view, promising safe passage and fair trade across the western plains for any ally of the herd.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Return through the town gate to claim your honors!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Purifier of the Ooze Tomb",
-        text: "The Oathbreaker's malice is ended and the centaurs' lake runs pure.",
+        text: "The Oathbreaker's malice is ended, the island crypt stands silent, and the centaurs' lake runs pure once more!",
         ending: { type: "true", title: "Cleanser of the Centaur Lake", xp: 185, gold: 170, trophy: "Purified Lake-Stone" },
         choices: []
+      },
+      7: {
+        zone: "Sunken Causeway",
+        title: "Unquenchable Thirst",
+        text: "Knee-deep dark water laps over slick cobblestones as you cross toward the mossy island. Suddenly the muddy shallows erupt—gaunt, parched undead accomplices buried alive within earshot of the water claw up from the silt with rasping, breathless shrieks!",
+        enemy: { name: "Lake Gray Thirsters", desc: "Undead betrayers buried alive within earshot of the water.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 110, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        choices: [
+          { t: "Climb onto the muddy island before the half-submerged crypt.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Island Crypt Threshold",
+        title: "The Slime-Slick Island",
+        text: "The squat basalt crypt rises out of the mire, black pitch weeping from every cracked seam around its arched doorway. To the east, a flooded drainage grate bubbles with trapped clean spring water; to the west, a mossy judgment stele leans half-sunk in the reeds.",
+        choices: [
+          { t: "Inspect the bubbling Drainage Vault on the eastern flank.", to: 9 },
+          { t: "Read the mossy Oath-Stele leaning in the western reeds.", to: 10 },
+          { t: "Step straight through the slime-slick archway into the Oathbreaker's Tomb!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Flooded Drainage Vault",
+        title: "The Choked Spring",
+        text: "A cold natural spring strains beneath a rusted iron sluice-wheel choked with thick black pitch. Freeing the gate would send a surge of pure, rushing water straight through the crypt's floor!",
+        choices: [
+          { t: "Heave the corroded sluice-wheel open by brute strength!", badge: "Might / Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 8, fail: 8, failDmg: 4, passMsg: "The iron wheel groans free—pure spring water surges into the tomb, thinning the Oathbreaker's ooze (SPRING_FLUSH)!", failMsg: "The slick iron slips, slamming your ribs against the stone (-4 HP)!" }, onPass: { cw: "SPRING_FLUSH", xp: 25 } },
+          { t: "Work the rusted sluice latch-pins loose with delicate tools.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, passMsg: "The pins pop free cleanly (SPRING_FLUSH) and uncover 35 GP in a sunken offering bowl!", failMsg: "Salt-crusted pitch jams the latch before you can budge it." }, onPass: { cw: "SPRING_FLUSH", gold: 35 } },
+          { t: "Return to the crypt entrance.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Weathered Oath-Stele",
+        title: "The Betrayer's True Name",
+        text: "Carved into the leaning stone obelisk is the ancient verdict condemning Vaelen the Oathbreaker for poisoning the herd's wells during a winter truce. Moss and mud obscure the binding sigils at the stele's foot.",
+        choices: [
+          { t: "Trace the eroded judgment runes to bind the Oathbreaker's spirit.", badge: "Arcana / Perception DC 12", check: { stat: "arcana", skill: "Perception", dc: 12, pass: 8, fail: 8, failDmg: 3, passMsg: "You memorize the true verdict—speaking it aloud will shatter the Oathbreaker's resolve (OATH_NAME)!", failMsg: "Cold necrotic backlash numbs your fingertips (-3 HP)!" }, onPass: { cw: "OATH_NAME", xp: 25 } },
+          { t: "Dig beneath the mossy base for buried vigil offerings.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 8, fail: 8, passMsg: "You unearth a dry leather pouch holding 40 GP and a sealed Healing Potion!", failMsg: "Only cold lake-silt and broken pottery turn up in the mud." }, onPass: { gold: 40, items: ["healing_potion"] } },
+          { t: "Step back toward the crypt threshold.", to: 8 }
+        ]
       }
     }
   },

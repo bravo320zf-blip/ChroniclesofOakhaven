@@ -1,5 +1,5 @@
 {
-  "totalPasses": 71,
+  "totalPasses": 72,
   "history": [
     {
       "pass": 1,
@@ -487,6 +487,13 @@
       "title": "Run Like Hell",
       "timestamp": "2026-12-02T17:05:28.352Z",
       "pages": 11
+    },
+    {
+      "pass": 72,
+      "questId": "bk_b10_p2_2_ooze_tomb",
+      "title": "Ooze Tomb of the Oathbreaker",
+      "timestamp": "2026-12-02T18:05:08.790Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -560,6 +567,7 @@
     "sseth_temple": 1,
     "ul_midden_flayed": 1,
     "bk_b7_nargoth_2": 1,
-    "bk_b22_run_like_hell": 1
+    "bk_b22_run_like_hell": 1,
+    "bk_b10_p2_2_ooze_tomb": 1
   }
 }
