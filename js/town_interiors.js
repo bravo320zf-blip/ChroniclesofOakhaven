@@ -1,9 +1,9 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — WALKABLE TOWN INTERIOR MAPS & LIVING NPCs
-   Replaces static town menus with walkable 18x12 top-down interior
-   maps for all 8 Oakhaven locations, complete with patrolling
-   merchants, wandering townsfolk/customers, speech bubbles, and
-   walk-up / click-to-talk NPC interactions.
+   Uses real top-down painted battlemap backgrounds for all 8 town
+   locations, with behind-the-counter shopkeepers/innkeepers, live
+   quest-giver NPC tokens replacing menu buttons, and wandering
+   townsfolk/customers strolling between stalls and tables.
    ============================================================ */
 (function (global) {
   "use strict";
@@ -11,13 +11,104 @@
   const COLS = 18;
   const ROWS = 12;
 
-  // Helper to build an 18x12 walkable grid from 12 strings:
-  // '#' = impassable wall/prop/stall, '.' = walkable floor, 'E' = exit door to Oakhaven
+  // Image cache for painted top-down battlemap backgrounds
+  const bgImgCache = {};
+  function getBgImg(src) {
+    if (!src) return null;
+    if (!bgImgCache[src]) {
+      const im = new Image();
+      im._ready = false;
+      im.onload = () => { im._ready = true; };
+      im.src = src;
+      bgImgCache[src] = im;
+    }
+    return bgImgCache[src];
+  }
+
+  // 18x12 grids: '#' = wall/counter/obstacle, '.' = walkable, 'E' = exit door to Oakhaven
   const INTERIOR_DEFS = {
+    tavern: {
+      id: "tavern",
+      name: "The Rusty Flagon Inn",
+      icon: "🍺",
+      bgImg: "images/battlemaps/source/biome_city.jpg",
+      bgCrop: { sx: 0.0, sy: 0.45, sw: 0.44, sh: 0.39 },
+      floorStyle: "wood",
+      spawn: { x: 8, y: 10 },
+      grid: [
+        "##################",
+        "#.........########",
+        "##########.......#",
+        "#................#",
+        "#................#",
+        "#................#",
+        "#..##..##..##..#.#",
+        "#..##..##..##..#.#",
+        "#................#",
+        "#................#",
+        "#................#",
+        "########EE########"
+      ],
+      props: [
+        // Subtle glowing hearth accent + bar counter label aligned with painted inn bar
+        { type: "label_badge", x: 5, y: 2, label: "🍺 BAR COUNTER" }
+      ],
+      npcs: [
+        {
+          id: "npc_innkeeper",
+          name: "Innkeeper Bram",
+          role: "Rest, Meals & Ale",
+          icon: "🍺",
+          color: "#d97706",
+          accent: "#fde68a",
+          behindCounter: true,
+          interactRange: 2.6,
+          interactTile: { x: 5, y: 3 },
+          waypoints: [{ x: 3, y: 1 }, { x: 5, y: 1 }, { x: 7, y: 1 }, { x: 4, y: 1 }],
+          barks: ["Warm beds upstairs!", "Step up to the bar, hero!", "Fresh stew by the hearth!"],
+          action: { type: "tavern", mode: "inn" }
+        },
+        {
+          id: "npc_tavern_sellsword",
+          name: "Scarred Sellsword",
+          role: "Local Rumors",
+          icon: "⚔️",
+          color: "#475569",
+          accent: "#cbd5e1",
+          waypoints: [{ x: 13, y: 4 }, { x: 14, y: 5 }, { x: 12, y: 5 }],
+          barks: ["Heard howling north of the oak.", "Buy a round for good luck!", "Watch your flanks out there."],
+          action: { type: "tavern", mode: "ambient", speaker: "Scarred Sellsword" }
+        },
+        {
+          id: "npc_tavern_bard",
+          name: "Minstrel Lyra",
+          role: "Songs & Frontier Tales",
+          icon: "🎻",
+          color: "#9333ea",
+          accent: "#e9d5ff",
+          waypoints: [{ x: 15, y: 8 }, { x: 14, y: 9 }, { x: 15, y: 9 }],
+          barks: ["♪ A ballad of Oakhaven... ♪", "Care for a frontier tale?", "♪ Raise your flagons high! ♪"],
+          action: { type: "tavern", mode: "ambient", speaker: "Minstrel Lyra" }
+        }
+      ],
+      // Table seats where live Quest-Giver Tavern Patrons spawn (with golden '!' badge)
+      patronSlots: [
+        { x: 4, y: 8 },
+        { x: 8, y: 8 },
+        { x: 12, y: 8 },
+        { x: 11, y: 4 }
+      ],
+      wanderers: [
+        { name: "Tavern Server", icon: "🍻", color: "#b45309", stops: [{ x: 6, y: 3 }, { x: 5, y: 5 }, { x: 10, y: 5 }, { x: 10, y: 9 }, { x: 4, y: 9 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] },
+        { name: "Weary Traveler", icon: "🧳", color: "#57534e", stops: [{ x: 2, y: 5 }, { x: 7, y: 5 }, { x: 13, y: 9 }, { x: 6, y: 9 }], barks: ["Long road from the coast...", "Best stew in Oakhaven.", "Quiet night so far."] }
+      ]
+    },
+
     market: {
       id: "market",
       name: "Oakhaven Market Courtyard",
       icon: "⚖️",
+      bgImg: "images/battlemaps/source/biome_city.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -26,21 +117,18 @@
         "#..##..#..#..##..#",
         "#..##........##..#",
         "#................#",
-        "#.......##.......#",
-        "#.......##....##.#",
+        "#................#",
+        "#.............##.#",
         "#.............##.#",
         "#................#",
-        "#..#..........#..#",
+        "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
         { type: "stall", x: 1, y: 1, w: 6, h: 3, awning: "#b91c1c", stripe: "#fef3c7", label: "IRONCLAD ARMORY", icon: "⚔️" },
         { type: "stall", x: 11, y: 1, w: 6, h: 3, awning: "#047857", stripe: "#d1fae5", label: "BRAMBLE'S APOTHECARY", icon: "🧪" },
-        { type: "stall", x: 13, y: 5, w: 4, h: 4, awning: "#6d28d9", stripe: "#ede9fe", label: "STARWEAVER'S CURIOS", icon: "🔮" },
-        { type: "well", x: 8, y: 5, w: 2, h: 2 },
-        { type: "crate", x: 3, y: 9 },
-        { type: "crate", x: 14, y: 9 }
+        { type: "stall", x: 13, y: 5, w: 4, h: 4, awning: "#6d28d9", stripe: "#ede9fe", label: "STARWEAVER'S CURIOS", icon: "🔮" }
       ],
       npcs: [
         {
@@ -50,8 +138,8 @@
           icon: "⚒️",
           color: "#dc2626",
           accent: "#fca5a5",
-          waypoints: [{ x: 2, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }, { x: 1, y: 3 }],
-          barks: ["Fine steel, forged in Oakhaven!", "Need armor that holds?", "Step up to the forge-stall!"],
+          waypoints: [{ x: 2, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }, { x: 1, y: 4 }],
+          barks: ["Fine steel, forged in Oakhaven!", "Need armor that holds?", "Step up to the armory!"],
           action: { type: "market", shop: "armory" }
         },
         {
@@ -61,7 +149,7 @@
           icon: "🧪",
           color: "#059669",
           accent: "#6ee7b7",
-          waypoints: [{ x: 12, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 11, y: 3 }],
+          waypoints: [{ x: 12, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 11, y: 4 }],
           barks: ["Fresh draughts & antidotes!", "Don't leave town without potions!", "Wild Thornwood herbs just arrived!"],
           action: { type: "market", shop: "apothecary" }
         },
@@ -72,7 +160,7 @@
           icon: "🔮",
           color: "#7c3aed",
           accent: "#c4b5fd",
-          waypoints: [{ x: 12, y: 6 }, { x: 12, y: 7 }, { x: 12, y: 8 }, { x: 14, y: 8 }],
+          waypoints: [{ x: 12, y: 6 }, { x: 12, y: 7 }, { x: 12, y: 8 }, { x: 12, y: 5 }],
           barks: ["Relics of fallen spires!", "Careful—that amulet hums!", "Rare arcane curiosities!"],
           action: { type: "market", shop: "curios" }
         }
@@ -85,89 +173,30 @@
       ]
     },
 
-    tavern: {
-      id: "tavern",
-      name: "The Rusty Flagon Tavern",
-      icon: "🍺",
-      floorStyle: "wood",
-      spawn: { x: 8, y: 10 },
-      grid: [
-        "##################",
-        "#..############..#",
-        "#................#",
-        "#................#",
-        "#..##........##..#",
-        "#..##........##..#",
-        "#................#",
-        "#..##........##..#",
-        "#..##........##..#",
-        "#................#",
-        "#................#",
-        "########EE########"
-      ],
-      props: [
-        { type: "hearth", x: 1, y: 0, w: 3, h: 1 },
-        { type: "bar", x: 3, y: 1, w: 12, h: 1, label: "THE RUSTY FLAGON BAR" },
-        { type: "table", x: 3, y: 4, w: 2, h: 2 },
-        { type: "table", x: 13, y: 4, w: 2, h: 2 },
-        { type: "table", x: 3, y: 7, w: 2, h: 2 },
-        { type: "table", x: 13, y: 7, w: 2, h: 2 },
-        { type: "rug", x: 7, y: 4, w: 4, h: 5, color: "#7f1d1d" }
-      ],
-      npcs: [
-        {
-          id: "npc_innkeeper",
-          name: "Innkeeper Barnaby",
-          role: "Rest, Meals & Ale",
-          icon: "🍺",
-          color: "#d97706",
-          accent: "#fde68a",
-          waypoints: [{ x: 5, y: 2 }, { x: 8, y: 2 }, { x: 11, y: 2 }, { x: 9, y: 2 }],
-          barks: ["Warm beds upstairs!", "Pull up a stool, hero!", "Fresh stew by the hearth!"],
-          action: { type: "tavern", mode: "inn" }
-        }
-      ],
-      patronSlots: [
-        { x: 5, y: 5 },
-        { x: 12, y: 5 },
-        { x: 5, y: 8 },
-        { x: 12, y: 8 }
-      ],
-      wanderers: [
-        { name: "Tavern Server", icon: "🍻", color: "#b45309", stops: [{ x: 8, y: 3 }, { x: 6, y: 5 }, { x: 11, y: 5 }, { x: 11, y: 8 }, { x: 6, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Careful, fresh from the keg!"] },
-        { name: "Wandering Bard", icon: "🎻", color: "#9333ea", stops: [{ x: 2, y: 3 }, { x: 8, y: 6 }, { x: 15, y: 3 }, { x: 9, y: 9 }], barks: ["♪ A ballad of Oakhaven... ♪", "Any tales from the wilds?", "♪ Raise your flagons high! ♪"] }
-      ]
-    },
-
     forge: {
       id: "forge",
       name: "Forge & Arcane Workbench",
       icon: "⚒️",
+      bgImg: "images/battlemaps/source/bol_everforge.jpg",
       floorStyle: "stone",
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#..###......###..#",
+        "#................#",
         "#................#",
         "#...##......##...#",
         "#...##......##...#",
         "#................#",
         "#................#",
-        "#..##........##..#",
+        "#................#",
         "#................#",
         "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "furnace", x: 3, y: 1, w: 3, h: 1, label: "MASTER FURNACE" },
         { type: "anvil", x: 4, y: 3, w: 2, h: 2, label: "FORGE ANVIL" },
-        { type: "workbench", x: 12, y: 3, w: 2, h: 2, label: "ARCANE BENCH" },
-        { type: "furnace", x: 12, y: 1, w: 3, h: 1, label: "RUNE KILN" },
-        { type: "crate", x: 3, y: 7 },
-        { type: "crate", x: 4, y: 7 },
-        { type: "crate", x: 13, y: 7 },
-        { type: "crate", x: 14, y: 7 }
+        { type: "workbench", x: 12, y: 3, w: 2, h: 2, label: "ARCANE BENCH" }
       ],
       npcs: [
         {
@@ -202,29 +231,27 @@
       id: "guild",
       name: "Adventurer's Guildhall",
       icon: "⚔️",
+      bgImg: "images/battlemaps/source/sc_scriptorium.jpg",
       floorStyle: "timber",
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#..###......###..#",
+        "#................#",
         "#................#",
         "#..##........##..#",
         "#..##...##...##..#",
         "#.......##.......#",
         "#................#",
-        "#..#..........#..#",
+        "#................#",
         "#................#",
         "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "rug", x: 7, y: 2, w: 4, h: 9, color: "#991b1b" },
         { type: "table", x: 8, y: 4, w: 2, h: 2, label: "WAR TABLE" },
         { type: "bookshelf", x: 13, y: 3, w: 2, h: 2, label: "ARCANE ARCHIVE" },
-        { type: "dummy", x: 3, y: 3, w: 2, h: 2, label: "TRAINING YARD" },
-        { type: "bookshelf", x: 3, y: 1, w: 3, h: 1 },
-        { type: "bookshelf", x: 12, y: 1, w: 3, h: 1 }
+        { type: "dummy", x: 3, y: 3, w: 2, h: 2, label: "TRAINING YARD" }
       ],
       npcs: [
         {
@@ -260,30 +287,25 @@
       id: "stash",
       name: "Oakhaven Vault",
       icon: "🔐",
+      bgImg: "images/battlemaps/source/sc_dwarven_barracks.jpg",
       floorStyle: "marble",
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
-        "#......####......#",
+        "#................#",
         "#................#",
         "#...##########...#",
         "#................#",
-        "#..#..........#..#",
         "#................#",
-        "#..#..........#..#",
+        "#................#",
+        "#................#",
         "#................#",
         "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "vaultdoor", x: 7, y: 1, w: 4, h: 1, label: "IRON VAULT" },
-        { type: "bar", x: 4, y: 3, w: 10, h: 1, label: "VAULT TELLER COUNTER" },
-        { type: "rug", x: 7, y: 4, w: 4, h: 7, color: "#065f46" },
-        { type: "pillar", x: 3, y: 5 },
-        { type: "pillar", x: 14, y: 5 },
-        { type: "pillar", x: 3, y: 7 },
-        { type: "pillar", x: 14, y: 7 }
+        { type: "bar", x: 4, y: 3, w: 10, h: 1, label: "VAULT TELLER COUNTER" }
       ],
       npcs: [
         {
@@ -293,7 +315,10 @@
           icon: "🔐",
           color: "#059669",
           accent: "#6ee7b7",
-          waypoints: [{ x: 7, y: 4 }, { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 8, y: 4 }],
+          behindCounter: true,
+          interactRange: 2.6,
+          interactTile: { x: 8, y: 4 },
+          waypoints: [{ x: 7, y: 2 }, { x: 9, y: 2 }, { x: 10, y: 2 }, { x: 8, y: 2 }],
           barks: ["Your treasures are secure.", "Deposit gold before venturing out!", "Unlock extra stash tabs anytime."],
           action: { type: "stash" }
         }
@@ -307,32 +332,25 @@
       id: "temple",
       name: "Temple of the Dawn",
       icon: "☀️",
+      bgImg: "images/battlemaps/source/pt_solanna_bael.jpg",
       floorStyle: "sanctuary",
       spawn: { x: 8, y: 10 },
       grid: [
         "##################",
         "#......####......#",
         "#................#",
-        "#..#..........#..#",
-        "#.......##.......#",
-        "#..#..........#..#",
         "#................#",
-        "#..#..........#..#",
+        "#................#",
+        "#................#",
+        "#................#",
+        "#................#",
         "#................#",
         "#................#",
         "#................#",
         "########EE########"
       ],
       props: [
-        { type: "altar", x: 7, y: 1, w: 4, h: 1, label: "ALTAR OF DAWN" },
-        { type: "rug", x: 7, y: 2, w: 4, h: 9, color: "#b45309" },
-        { type: "font", x: 8, y: 4, w: 2, h: 1, label: "HEALING FONT" },
-        { type: "pillar", x: 3, y: 3 },
-        { type: "pillar", x: 14, y: 3 },
-        { type: "pillar", x: 3, y: 5 },
-        { type: "pillar", x: 14, y: 5 },
-        { type: "pillar", x: 3, y: 7 },
-        { type: "pillar", x: 14, y: 7 }
+        { type: "altar", x: 7, y: 1, w: 4, h: 1, label: "ALTAR OF DAWN" }
       ],
       npcs: [
         {
@@ -342,7 +360,7 @@
           icon: "☀️",
           color: "#eab308",
           accent: "#fef08a",
-          waypoints: [{ x: 8, y: 2 }, { x: 9, y: 2 }, { x: 7, y: 2 }, { x: 8, y: 3 }],
+          waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 7, y: 3 }, { x: 8, y: 4 }],
           barks: ["May the Dawn mend your wounds.", "Seek a blessing before battle.", "Peace be upon you, traveler."],
           action: { type: "temple" }
         }
@@ -356,6 +374,7 @@
       id: "square",
       name: "Town Square & Quest Board",
       icon: "🏛️",
+      bgImg: "images/battlemaps/source/biome_plains.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -366,7 +385,7 @@
         "#.......##.......#",
         "#.......##.......#",
         "#................#",
-        "#..#..........#..#",
+        "#................#",
         "#................#",
         "#................#",
         "#................#",
@@ -374,9 +393,7 @@
       ],
       props: [
         { type: "board", x: 7, y: 1, w: 4, h: 1, label: "QUEST NOTICE BOARD" },
-        { type: "oak", x: 8, y: 4, w: 2, h: 2, label: "GREAT OAK" },
-        { type: "crate", x: 3, y: 7 },
-        { type: "crate", x: 14, y: 7 }
+        { type: "oak", x: 8, y: 4, w: 2, h: 2, label: "GREAT OAK" }
       ],
       npcs: [
         {
@@ -412,6 +429,7 @@
       id: "outskirts",
       name: "Oakhaven Outskirts Trailhead",
       icon: "🌲",
+      bgImg: "images/battlemaps/source/biome_forest.jpg",
       floorStyle: "grass",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -419,7 +437,7 @@
         "###............###",
         "##..............##",
         "#................#",
-        "..................#",
+        "..................",
         "..................",
         "#................#",
         "##..............##",
@@ -483,9 +501,6 @@
     }
   };
 
-  // Fix row 4 of outskirts to be exact 18 chars
-  INTERIOR_DEFS.outskirts.grid[4] = "..................";
-
   const Interiors = {
     COLS,
     ROWS,
@@ -501,10 +516,41 @@
     npcs: [],
     wanderers: [],
     lastTickTs: 0,
-    hooks: null, // { onExit, onInteract, getHeroToken, getTavernPatrons, sfx, isBlocked }
+    hooks: null,
 
     init(hooks) {
       this.hooks = hooks || {};
+    },
+
+    refreshTavernPatrons() {
+      if (!this.active || this.locationId !== "tavern" || !this.def) return;
+      // Remove previous dynamic patron tokens & re-populate from live state.tavernPatrons
+      this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_"));
+      const now = performance.now();
+      const patrons = this.hooks?.getTavernPatrons ? (this.hooks.getTavernPatrons() || []) : [];
+      const slots = this.def.patronSlots || [];
+      patrons.slice(0, slots.length).forEach((p, idx) => {
+        const pos = slots[idx];
+        this.npcs.push({
+          id: `patron_${p.id}`,
+          name: p.name,
+          role: p.role || "Frontier Traveler",
+          icon: p.icon || "🗣️",
+          color: p.hasNewLead ? "#d97706" : "#64748b",
+          accent: p.hasNewLead ? "#fde047" : "#cbd5e1",
+          x: pos.x,
+          y: pos.y,
+          waypoints: [{ x: pos.x, y: pos.y }],
+          wpIdx: 0,
+          speed: 0,
+          pauseUntil: Infinity,
+          speech: p.hasNewLead ? "Psst! Got a quest lead!" : "",
+          speechUntil: p.hasNewLead ? now + 5500 : 0,
+          barks: p.hasNewLead ? ["Have you heard the rumor?", "Step closer, adventurer!"] : ["Cheers, hero!", "Fine ale tonight."],
+          hasLead: !!p.hasNewLead,
+          action: { type: "tavern", mode: "patron", patronId: p.id }
+        });
+      });
     },
 
     enter(locationId) {
@@ -520,7 +566,8 @@
       this.hoverNpcId = null;
       this.lastTickTs = performance.now();
 
-      // Clone interactive NPCs
+      if (def.bgImg) getBgImg(def.bgImg);
+
       const now = performance.now();
       this.npcs = (def.npcs || []).map((n, i) => {
         const start = (n.waypoints && n.waypoints[0]) || { x: 8, y: 5 };
@@ -529,7 +576,7 @@
           x: start.x,
           y: start.y,
           wpIdx: 0,
-          speed: 1.45, // tiles per second
+          speed: n.speed != null ? n.speed : 1.35,
           pauseUntil: now + 1200 + i * 700,
           speech: "",
           speechUntil: 0,
@@ -537,35 +584,10 @@
         };
       });
 
-      // If entering the Tavern, also spawn live Tavern Patrons as interactive NPC tokens!
-      if (locationId === "tavern" && this.hooks?.getTavernPatrons) {
-        const patrons = this.hooks.getTavernPatrons() || [];
-        const slots = def.patronSlots || [];
-        patrons.slice(0, slots.length).forEach((p, idx) => {
-          const pos = slots[idx];
-          this.npcs.push({
-            id: `patron_${p.id}`,
-            name: p.name,
-            role: p.role || "Tavern Patron",
-            icon: p.icon || "🗣️",
-            color: p.hasNewLead ? "#d97706" : "#64748b",
-            accent: p.hasNewLead ? "#fde047" : "#cbd5e1",
-            x: pos.x,
-            y: pos.y,
-            waypoints: [{ x: pos.x, y: pos.y }],
-            wpIdx: 0,
-            speed: 0,
-            pauseUntil: Infinity,
-            speech: p.hasNewLead ? "Psst! Got a lead for you!" : "",
-            speechUntil: p.hasNewLead ? now + 5000 : 0,
-            barks: p.hasNewLead ? ["Have you heard the rumor?", "Step closer, adventurer!"] : ["Cheers, hero!", "Fine ale tonight."],
-            hasLead: !!p.hasNewLead,
-            action: { type: "tavern", patronId: p.id }
-          });
-        });
+      if (locationId === "tavern") {
+        this.refreshTavernPatrons();
       }
 
-      // Clone wandering townsfolk/customers
       this.wanderers = (def.wanderers || []).map((w, i) => {
         const start = w.stops[i % w.stops.length] || { x: 8, y: 7 };
         return {
@@ -573,7 +595,7 @@
           x: start.x,
           y: start.y,
           stopIdx: i % w.stops.length,
-          speed: 1.65 + (i % 3) * 0.2,
+          speed: 1.55 + (i % 3) * 0.2,
           pauseUntil: now + 900 + i * 650,
           speech: "",
           speechUntil: 0
@@ -638,14 +660,16 @@
       return [];
     },
 
-    findNearestWalkableTo(x, y) {
-      const rx = Math.round(x), ry = Math.round(y);
-      if (this.isWalkable(rx, ry)) return { x: rx, y: ry };
+    findApproachTileForNpc(npc) {
+      if (npc.interactTile && this.isWalkable(npc.interactTile.x, npc.interactTile.y)) {
+        return { x: npc.interactTile.x, y: npc.interactTile.y };
+      }
+      const rx = Math.round(npc.x), ry = Math.round(npc.y);
+      if (!npc.behindCounter && this.isWalkable(rx, ry)) return { x: rx, y: ry };
       const candidates = [
-        { x: rx, y: ry + 1 }, { x: rx, y: ry - 1 },
+        { x: rx, y: ry + 2 }, { x: rx, y: ry + 1 }, { x: rx, y: ry - 1 },
         { x: rx - 1, y: ry }, { x: rx + 1, y: ry },
-        { x: rx - 1, y: ry + 1 }, { x: rx + 1, y: ry + 1 },
-        { x: rx - 1, y: ry - 1 }, { x: rx + 1, y: ry - 1 }
+        { x: rx - 1, y: ry + 1 }, { x: rx + 1, y: ry + 1 }
       ];
       let best = null, bestD = Infinity;
       for (const c of candidates) {
@@ -658,7 +682,7 @@
 
     findNpcAtPixel(px, py, w, h) {
       const cw = w / COLS, ch = h / ROWS;
-      const hitR = Math.min(cw, ch) * 0.72;
+      const hitR = Math.min(cw, ch) * 0.78;
       for (const npc of this.npcs) {
         const nx = (npc.x + 0.5) * cw;
         const ny = (npc.y + 0.5) * ch;
@@ -683,12 +707,12 @@
       const py = clientY - rect.top;
       const npc = this.findNpcAtPixel(px, py, rect.width, rect.height);
       if (npc) {
-        // Already adjacent? Interact immediately!
-        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= 1.55) {
+        const reach = npc.interactRange || 1.55;
+        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= reach) {
           this.triggerNpc(npc);
           return;
         }
-        const dest = this.findNearestWalkableTo(npc.x, npc.y);
+        const dest = this.findApproachTileForNpc(npc);
         if (dest) {
           const path = this.findPath(this.hero.x, this.hero.y, dest.x, dest.y);
           if (path.length) {
@@ -698,7 +722,6 @@
             return;
           }
         }
-        // Fallback if standing on same tile
         this.triggerNpc(npc);
         return;
       }
@@ -729,10 +752,11 @@
       }
       const step = this.walkQueue.shift();
       const moved = this.moveHero(step.dx, step.dy, true);
-      if (!this.active) return; // Exited interior
+      if (!this.active) return;
       if (this.targetNpcId) {
         const target = this.npcs.find(n => n.id === this.targetNpcId);
-        if (target && Math.hypot(this.hero.x - target.x, this.hero.y - target.y) <= 1.35) {
+        const reach = target?.interactRange || 1.35;
+        if (target && Math.hypot(this.hero.x - target.x, this.hero.y - target.y) <= reach) {
           this.stopWalk();
           this.triggerNpc(target);
           return;
@@ -744,7 +768,8 @@
         if (this.targetNpcId) {
           const npc = this.npcs.find(n => n.id === this.targetNpcId);
           this.targetNpcId = null;
-          if (npc && Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= 1.8) {
+          const reach = (npc?.interactRange || 1.8) + 0.5;
+          if (npc && Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= reach) {
             this.triggerNpc(npc);
           }
         }
@@ -757,37 +782,47 @@
       const nx = this.hero.x + dx;
       const ny = this.hero.y + dy;
 
-      // Check if moving directly toward/onto an interactive NPC!
-      const bumpedNpc = this.npcs.find(n => Math.hypot(nx - n.x, ny - n.y) <= 0.85);
+      const bumpedNpc = this.npcs.find(n => !n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 0.85);
       if (bumpedNpc && (!fromAutoWalk || this.targetNpcId === bumpedNpc.id)) {
         this.stopWalk();
         this.triggerNpc(bumpedNpc);
         return false;
       }
 
-      if (!this.isWalkable(nx, ny)) return false;
+      // If walking up into a counter with a behind-the-counter NPC right across it!
+      if (!this.isWalkable(nx, ny)) {
+        if (!fromAutoWalk) {
+          const counterNpc = this.npcs.find(n => n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 1.85);
+          if (counterNpc) {
+            this.triggerNpc(counterNpc);
+          }
+        }
+        return false;
+      }
 
       this.hero.x = nx;
       this.hero.y = ny;
       if (this.hooks?.sfx) this.hooks.sfx("step");
 
-      // Clear cooldown once hero moves away from previously interacted NPC
       if (this.lastInteractedNpcId) {
         const prev = this.npcs.find(n => n.id === this.lastInteractedNpcId);
-        if (!prev || Math.hypot(nx - prev.x, ny - prev.y) > 1.7) {
+        const clearDist = (prev?.interactRange || 1.6) + 0.4;
+        if (!prev || Math.hypot(nx - prev.x, ny - prev.y) > clearDist) {
           this.lastInteractedNpcId = null;
         }
       }
 
-      // Check exit door
       if (this.isExit(nx, ny)) {
         this.exit();
         return true;
       }
 
-      // If walking manually (WASD/Arrows) or strolling near an NPC (within 1.15 tiles), trigger interaction!
       if (!fromAutoWalk) {
-        const nearNpc = this.npcs.find(n => n.id !== this.lastInteractedNpcId && Math.hypot(nx - n.x, ny - n.y) <= 1.15);
+        const nearNpc = this.npcs.find(n => {
+          if (n.id === this.lastInteractedNpcId) return false;
+          const triggerDist = n.behindCounter ? 2.15 : 1.15;
+          return Math.hypot(nx - n.x, ny - n.y) <= triggerDist;
+        });
         if (nearNpc) {
           this.triggerNpc(nearNpc);
         }
@@ -797,7 +832,7 @@
 
     interactNearest() {
       if (!this.active) return false;
-      let best = null, bestD = 2.0;
+      let best = null, bestD = 2.7;
       for (const npc of this.npcs) {
         const d = Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y);
         if (d < bestD) { bestD = d; best = npc; }
@@ -824,16 +859,13 @@
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
 
-      // Smooth hero visual interpolation
       const lerp = Math.min(1, dt * 16);
       this.hero.rx += (this.hero.x - this.hero.rx) * lerp;
       this.hero.ry += (this.hero.y - this.hero.ry) * lerp;
 
-      // Update patrolling NPCs around their stalls/stations
       for (const npc of this.npcs) {
         if (!npc.waypoints || npc.waypoints.length <= 1 || npc.speed <= 0) continue;
-        // Pause if hero is right next to them or hovering over them
-        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= 1.8 || this.hoverNpcId === npc.id) {
+        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8) || this.hoverNpcId === npc.id) {
           continue;
         }
         if (ts < npc.pauseUntil) continue;
@@ -846,7 +878,6 @@
           npc.y = target.y;
           npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
           npc.pauseUntil = ts + 1800 + Math.random() * 2600;
-          // Occasionally bark a greeting when tending their stall
           if (npc.barks && npc.barks.length && Math.random() < 0.35 && ts > npc.speechUntil) {
             npc.speech = npc.barks[Math.floor(Math.random() * npc.barks.length)];
             npc.speechUntil = ts + 2800;
@@ -858,7 +889,6 @@
         }
       }
 
-      // Update wandering townsfolk / customers moving between stalls
       for (const w of this.wanderers) {
         if (!w.stops || !w.stops.length) continue;
         if (ts < w.pauseUntil) continue;
@@ -871,12 +901,10 @@
           w.y = target.y;
           w.stopIdx = (w.stopIdx + 1) % w.stops.length;
           w.pauseUntil = ts + 2400 + Math.random() * 3200;
-          // Chat briefly when pausing by a stall/merchant!
           if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
             w.speech = w.barks[Math.floor(Math.random() * w.barks.length)];
             w.speechUntil = ts + 2600;
-            // Make nearby merchant respond occasionally!
-            const nearMerch = this.npcs.find(n => Math.hypot(n.x - w.x, n.y - w.y) <= 2.4);
+            const nearMerch = this.npcs.find(n => Math.hypot(n.x - w.x, n.y - w.y) <= 2.6);
             if (nearMerch && nearMerch.barks?.length && ts > nearMerch.speechUntil) {
               nearMerch.speech = nearMerch.barks[Math.floor(Math.random() * nearMerch.barks.length)];
               nearMerch.speechUntil = ts + 2600;
@@ -899,75 +927,72 @@
       const ch = h / ROWS;
       const pulse = 0.5 + 0.5 * Math.sin(ts / 340);
 
-      // 1. Floor Backdrop by Architectural Style
-      this.drawFloor(ctx, w, h, cw, ch, this.def.floorStyle, ts);
+      // 1. Real Painted Top-Down Battlemap Background (with seamless procedural fallback)
+      const bgIm = this.def.bgImg ? getBgImg(this.def.bgImg) : null;
+      if (bgIm && bgIm._ready) {
+        if (this.def.bgCrop) {
+          const c = this.def.bgCrop;
+          ctx.drawImage(
+            bgIm,
+            bgIm.naturalWidth * c.sx,
+            bgIm.naturalHeight * c.sy,
+            bgIm.naturalWidth * c.sw,
+            bgIm.naturalHeight * c.sh,
+            0, 0, w, h
+          );
+        } else {
+          ctx.drawImage(bgIm, 0, 0, w, h);
+        }
+        // Subtle warm atmospheric vignette for crisp token contrast
+        ctx.fillStyle = "rgba(12, 10, 9, 0.22)";
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        this.drawFloor(ctx, w, h, cw, ch, this.def.floorStyle, ts);
+      }
 
-      // 2. Walls & Exit Door
+      // 2. Exit Door Glow
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          const chTile = this.def.grid[y]?.[x];
-          if (chTile === "#") {
-            if (this.def.floorStyle === "grass") {
-              // Woodland trees / palisade edge
-              ctx.fillStyle = "#1a2e18";
-              ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
-              ctx.fillStyle = "#264322";
-              ctx.beginPath();
-              ctx.arc((x + 0.5) * cw, (y + 0.5) * ch, Math.min(cw, ch) * 0.46, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              // Stone / timber wall perimeter
-              const isEdge = (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1);
-              if (isEdge) {
-                ctx.fillStyle = "#1c1917";
-                ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
-                ctx.strokeStyle = "rgba(120, 113, 108, 0.25)";
-                ctx.lineWidth = 1;
-                ctx.strokeRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
-              }
-            }
-          } else if (chTile === "E") {
-            ctx.fillStyle = `rgba(217, 119, 6, ${0.28 + 0.18 * pulse})`;
+          if (this.def.grid[y]?.[x] === "E") {
+            ctx.fillStyle = `rgba(217, 119, 6, ${0.38 + 0.22 * pulse})`;
             ctx.fillRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
-            ctx.strokeStyle = `rgba(251, 191, 36, ${0.6 + 0.35 * pulse})`;
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${0.75 + 0.25 * pulse})`;
+            ctx.lineWidth = 2.5;
             ctx.strokeRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
           }
         }
       }
 
-      // Exit label
       ctx.save();
       ctx.font = `700 ${Math.max(10, Math.round(ch * 0.26))}px Cinzel, serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fef3c7";
-      ctx.shadowColor = "rgba(0,0,0,0.9)";
-      ctx.shadowBlur = 4;
+      ctx.shadowColor = "rgba(0,0,0,0.95)";
+      ctx.shadowBlur = 5;
       ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
       ctx.restore();
 
-      // 3. Architectural Props (Stalls, Tables, Hearth, Anvil, Altar, Great Oak, etc.)
+      // 3. Architectural Overlays / Stalls / Signs
       for (const p of (this.def.props || [])) {
         this.drawProp(ctx, p, cw, ch, ts);
       }
 
-      // 4. Wandering Townsfolk / Customers (smaller ambient tokens)
+      // 4. Wandering Townsfolk / Customers
       for (const wr of this.wanderers) {
         this.drawToken(ctx, wr.x, wr.y, cw, ch, {
           icon: wr.icon,
           color: wr.color,
           accent: "#e7e5e4",
-          scale: 0.38,
+          scale: 0.36,
           label: wr.name,
-          sublabel: "",
           isWanderer: true,
           speech: ts < wr.speechUntil ? wr.speech : "",
           ts
         });
       }
 
-      // 5. Interactive NPC / Station Tokens
+      // 5. Interactive NPC Tokens
       for (const npc of this.npcs) {
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
@@ -984,19 +1009,19 @@
         });
       }
 
-      // 6. Hero Token (smoothly interpolated!)
+      // 6. Hero Token
       const hx = (this.hero.rx + 0.5) * cw;
       const hy = (this.hero.ry + 0.5) * ch;
       const rad = Math.min(cw, ch) * 0.47;
       const bob = Math.sin(ts / 250) * 1.6;
 
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
       ctx.beginPath();
       ctx.ellipse(hx, hy + rad * 0.65, rad * 0.85, rad * 0.36, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = `rgba(251, 191, 36, ${0.55 + 0.35 * pulse})`;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(hx, hy + bob, rad * (1.08 + 0.06 * pulse), 0, Math.PI * 2);
       ctx.stroke();
@@ -1016,104 +1041,21 @@
         ctx.fill();
       }
 
-      // Subtle header vignette hint
+      // Top instruction banner
       ctx.save();
-      ctx.font = `600 ${Math.max(10, Math.round(ch * 0.22))}px Inter, sans-serif`;
+      ctx.fillStyle = "rgba(12, 10, 9, 0.68)";
+      ctx.fillRect(w * 0.16, 4, w * 0.68, Math.max(20, ch * 0.42));
+      ctx.font = `600 ${Math.max(10, Math.round(ch * 0.21))}px Inter, sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(254, 243, 199, 0.78)";
-      ctx.shadowColor = "rgba(0,0,0,0.85)";
-      ctx.shadowBlur = 4;
-      ctx.fillText("Walk up to or click any NPC token to talk • Walk to the bottom door to return to Oakhaven", w * 0.5, ch * 0.52);
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillText("Walk up to or click any NPC token to talk • Walk to the bottom door to exit to Oakhaven", w * 0.5, 4 + Math.max(10, ch * 0.21));
       ctx.restore();
     },
 
     drawFloor(ctx, w, h, cw, ch, style, ts) {
-      if (style === "cobble") {
-        ctx.fillStyle = "#3f3b36";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "rgba(255,255,255,0.05)";
-        ctx.lineWidth = 1;
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            ctx.fillStyle = ((x + y) % 2 === 0) ? "rgba(255,248,235,0.035)" : "rgba(0,0,0,0.04)";
-            ctx.fillRect(x * cw, y * ch, cw, ch);
-            ctx.strokeRect(x * cw, y * ch, cw, ch);
-          }
-        }
-      } else if (style === "wood") {
-        ctx.fillStyle = "#3b2314";
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "rgba(0,0,0,0.28)";
-        ctx.lineWidth = 1;
-        for (let y = 0; y < h; y += Math.max(12, ch * 0.33)) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-        }
-        // Warm hearth glow from top-left
-        const g = ctx.createRadialGradient(cw * 2.5, ch * 1.2, 8, cw * 2.5, ch * 1.2, cw * 6.5);
-        g.addColorStop(0, `rgba(251, 146, 60, ${0.28 + 0.06 * Math.sin(ts / 140)})`);
-        g.addColorStop(1, "rgba(251, 146, 60, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      } else if (style === "stone") {
-        ctx.fillStyle = "#292524";
-        ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            ctx.fillStyle = ((x * 3 + y) % 2 === 0) ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.06)";
-            ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
-          }
-        }
-        // Forge ember glow
-        const g = ctx.createRadialGradient(cw * 4.5, ch * 2, 10, cw * 4.5, ch * 2, cw * 5);
-        g.addColorStop(0, `rgba(249, 115, 22, ${0.26 + 0.06 * Math.sin(ts / 130)})`);
-        g.addColorStop(1, "rgba(249, 115, 22, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      } else if (style === "timber") {
-        ctx.fillStyle = "#33261d";
-        ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            ctx.strokeStyle = "rgba(0,0,0,0.18)";
-            ctx.strokeRect(x * cw, y * ch, cw, ch);
-          }
-        }
-      } else if (style === "marble") {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            ctx.fillStyle = ((x + y) % 2 === 0) ? "rgba(226,232,240,0.06)" : "rgba(15,23,42,0.12)";
-            ctx.fillRect(x * cw, y * ch, cw, ch);
-          }
-        }
-      } else if (style === "sanctuary") {
-        ctx.fillStyle = "#3b352c";
-        ctx.fillRect(0, 0, w, h);
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            ctx.fillStyle = ((x + y) % 2 === 0) ? "rgba(254,243,199,0.06)" : "rgba(0,0,0,0.04)";
-            ctx.fillRect(x * cw, y * ch, cw, ch);
-          }
-        }
-        // Golden stained-glass sunbeams
-        const g = ctx.createRadialGradient(cw * 9, ch * 2, 12, cw * 9, ch * 4, cw * 7);
-        g.addColorStop(0, `rgba(253, 224, 71, ${0.24 + 0.05 * Math.sin(ts / 400)})`);
-        g.addColorStop(1, "rgba(253, 224, 71, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        // Woodland grass crossroads (Outskirts)
-        ctx.fillStyle = "#2d4425";
-        ctx.fillRect(0, 0, w, h);
-        // Dirt crossroads
-        ctx.fillStyle = "#6b553b";
-        ctx.fillRect(cw * 7.2, 0, cw * 3.6, h);
-        ctx.fillRect(0, ch * 3.8, w, ch * 2.8);
-      }
+      ctx.fillStyle = style === "wood" ? "#3b2314" : style === "grass" ? "#2d4425" : "#292524";
+      ctx.fillRect(0, 0, w, h);
     },
 
     drawProp(ctx, p, cw, ch, ts) {
@@ -1121,83 +1063,64 @@
       const pw = (p.w || 1) * cw, ph = (p.h || 1) * ch;
       ctx.save();
 
-      if (p.type === "stall") {
-        // Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.38)";
-        ctx.fillRect(x + 6, y + 6, pw, ph);
-        // Striped canvas awning roof
+      if (p.type === "label_badge") {
+        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
+        const tw = ctx.measureText(p.label).width + 16;
+        ctx.fillStyle = "rgba(20, 14, 10, 0.82)";
+        ctx.fillRect(x - tw * 0.5, y + ch * 0.2, tw, ch * 0.48);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x - tw * 0.5, y + ch * 0.2, tw, ch * 0.48);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fde68a";
+        ctx.fillText(p.label, x, y + ch * 0.44);
+      } else if (p.type === "stall") {
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
+        ctx.fillRect(x + 5, y + 5, pw, ph);
         const stripes = 6;
         const sw = pw / stripes;
         for (let i = 0; i < stripes; i++) {
           ctx.fillStyle = i % 2 === 0 ? p.awning : p.stripe;
           ctx.fillRect(x + i * sw, y, sw + 0.5, ph * 0.72);
         }
-        // Timber display counter
         ctx.fillStyle = "#5c3a21";
         ctx.fillRect(x + 4, y + ph * 0.72, pw - 8, ph * 0.28);
         ctx.strokeStyle = "#29180d";
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y, pw, ph);
-        // Stall sign
-        ctx.fillStyle = "rgba(20, 14, 10, 0.85)";
-        ctx.fillRect(x + pw * 0.08, y + ph * 0.22, pw * 0.84, ph * 0.28);
-        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.21))}px Cinzel, serif`;
+        ctx.fillStyle = "rgba(20, 14, 10, 0.88)";
+        ctx.fillRect(x + pw * 0.06, y + ph * 0.22, pw * 0.88, ph * 0.28);
+        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#fef3c7";
         ctx.fillText(`${p.icon || ""} ${p.label}`, x + pw * 0.5, y + ph * 0.36);
-      } else if (p.type === "well" || p.type === "font") {
-        ctx.fillStyle = "#57534e";
-        ctx.beginPath();
-        ctx.arc(x + pw * 0.5, y + ph * 0.5, Math.min(pw, ph) * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = p.type === "font" ? "#38bdf8" : "#1d4ed8";
-        ctx.beginPath();
-        ctx.arc(x + pw * 0.5, y + ph * 0.5, Math.min(pw, ph) * 0.30, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.type === "bar" || p.type === "altar" || p.type === "board" || p.type === "vaultdoor") {
-        ctx.fillStyle = p.type === "altar" ? "#ca8a04" : p.type === "vaultdoor" ? "#475569" : "#6b3f1f";
+      } else if (p.type === "bar" || p.type === "altar" || p.type === "board") {
+        ctx.fillStyle = p.type === "altar" ? "rgba(202, 138, 4, 0.85)" : "rgba(92, 52, 24, 0.9)";
         ctx.fillRect(x + 2, y + 3, pw - 4, ph - 6);
-        ctx.strokeStyle = p.type === "altar" ? "#fef08a" : "#fbbf24";
+        ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 2, y + 3, pw - 4, ph - 6);
         if (p.label) {
-          ctx.font = `700 ${Math.max(9, Math.round(ch * 0.21))}px Cinzel, serif`;
+          ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillStyle = "#fef3c7";
           ctx.fillText(p.label, x + pw * 0.5, y + ph * 0.5);
         }
       } else if (p.type === "table") {
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.beginPath();
-        ctx.arc(x + pw * 0.5 + 3, y + ph * 0.5 + 4, Math.min(pw, ph) * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#784421";
+        ctx.fillStyle = "rgba(120, 68, 33, 0.92)";
         ctx.beginPath();
         ctx.arc(x + pw * 0.5, y + ph * 0.5, Math.min(pw, ph) * 0.42, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#3f200d";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else if (p.type === "rug") {
-        ctx.fillStyle = p.color || "#7f1d1d";
-        ctx.globalAlpha = 0.48;
-        ctx.fillRect(x, y, pw, ph);
-        ctx.globalAlpha = 0.7;
         ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 2;
-        ctx.strokeRect(x + 4, y + 4, pw - 8, ph - 8);
-      } else if (p.type === "hearth" || p.type === "furnace") {
-        ctx.fillStyle = "#44403c";
-        ctx.fillRect(x, y, pw, ph);
-        const glow = 0.65 + 0.3 * Math.sin(ts / 120);
-        ctx.fillStyle = `rgba(249, 115, 22, ${glow})`;
-        ctx.fillRect(x + pw * 0.18, y + ph * 0.25, pw * 0.64, ph * 0.55);
+        ctx.stroke();
       } else if (p.type === "anvil" || p.type === "workbench" || p.type === "bookshelf" || p.type === "dummy") {
-        ctx.fillStyle = p.type === "workbench" ? "#1e3a8a" : p.type === "anvil" ? "#44403c" : "#5c3a21";
+        ctx.fillStyle = p.type === "workbench" ? "rgba(30, 58, 138, 0.88)" : "rgba(68, 64, 60, 0.9)";
         ctx.fillRect(x + 4, y + 4, pw - 8, ph - 8);
-        ctx.strokeStyle = p.type === "workbench" ? "#60a5fa" : "#d97706";
+        ctx.strokeStyle = p.type === "workbench" ? "#60a5fa" : "#f59e0b";
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 4, y + 4, pw - 8, ph - 8);
         if (p.label) {
@@ -1208,25 +1131,10 @@
           ctx.fillText(p.label, x + pw * 0.5, y + ph * 0.5);
         }
       } else if (p.type === "oak") {
-        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.fillStyle = "rgba(22, 101, 52, 0.9)";
         ctx.beginPath();
-        ctx.arc(x + pw * 0.5 + 6, y + ph * 0.5 + 8, Math.min(pw, ph) * 0.62, 0, Math.PI * 2);
+        ctx.arc(x + pw * 0.5, y + ph * 0.5, Math.min(pw, ph) * 0.58, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#166534";
-        ctx.beginPath();
-        ctx.arc(x + pw * 0.5, y + ph * 0.5, Math.min(pw, ph) * 0.60, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#22c55e";
-        ctx.globalAlpha = 0.25;
-        ctx.beginPath();
-        ctx.arc(x + pw * 0.42, y + ph * 0.42, Math.min(pw, ph) * 0.35, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.type === "crate" || p.type === "pillar") {
-        ctx.fillStyle = p.type === "pillar" ? "#94a3b8" : "#78350f";
-        ctx.fillRect(x + cw * 0.18, y + ch * 0.18, cw * 0.64, ch * 0.64);
-        ctx.strokeStyle = p.type === "pillar" ? "#e2e8f0" : "#451a03";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(x + cw * 0.18, y + ch * 0.18, cw * 0.64, ch * 0.64);
       } else if (p.type === "signpost") {
         ctx.fillStyle = "#78350f";
         ctx.fillRect(x + pw * 0.45, y + ph * 0.1, pw * 0.1, ph * 0.8);
@@ -1243,58 +1151,51 @@
       const bob = Math.sin(opts.ts / 320 + gx + gy) * 1.4;
 
       ctx.save();
-      // Shadow
-      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
       ctx.beginPath();
-      ctx.ellipse(px, py + r * 0.7, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
+      ctx.ellipse(px, py + r * 0.72, r * 0.88, r * 0.36, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hover / Interactive glow ring
       if (opts.highlight || opts.hasLead) {
         ctx.strokeStyle = opts.hasLead ? "#fde047" : "#fbbf24";
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(px, py + bob, r * 1.18, 0, Math.PI * 2);
+        ctx.arc(px, py + bob, r * 1.2, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Token body
       ctx.fillStyle = opts.color || "#475569";
       ctx.beginPath();
       ctx.arc(px, py + bob, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = opts.accent || "#fef3c7";
-      ctx.lineWidth = opts.isWanderer ? 1.6 : 2.5;
+      ctx.lineWidth = opts.isWanderer ? 1.6 : 2.6;
       ctx.stroke();
 
-      // Icon
       ctx.font = `${Math.round(r * 1.08)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(opts.icon || "🧑", px, py + bob + 1);
 
-      // Quest lead '!' badge
       if (opts.hasLead) {
         ctx.fillStyle = "#eab308";
         ctx.beginPath();
-        ctx.arc(px + r * 0.78, py + bob - r * 0.78, r * 0.36, 0, Math.PI * 2);
+        ctx.arc(px + r * 0.8, py + bob - r * 0.8, r * 0.38, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#1c1917";
-        ctx.font = `900 ${Math.round(r * 0.52)}px Inter, sans-serif`;
-        ctx.fillText("!", px + r * 0.78, py + bob - r * 0.75);
+        ctx.font = `900 ${Math.round(r * 0.54)}px Inter, sans-serif`;
+        ctx.fillText("!", px + r * 0.8, py + bob - r * 0.76);
       }
 
-      // Nameplate under interactive NPCs
       if (!opts.isWanderer && opts.label) {
         ctx.font = `700 ${Math.max(9, Math.round(ch * 0.19))}px Inter, sans-serif`;
-        const tw = ctx.measureText(opts.label).width + 10;
-        ctx.fillStyle = "rgba(12, 10, 9, 0.84)";
-        ctx.fillRect(px - tw * 0.5, py + r + 3, tw, 15);
+        const tw = ctx.measureText(opts.label).width + 12;
+        ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
+        ctx.fillRect(px - tw * 0.5, py + r + 3, tw, 16);
         ctx.fillStyle = opts.highlight ? "#fde047" : "#fef3c7";
-        ctx.fillText(opts.label, px, py + r + 10.5);
+        ctx.fillText(opts.label, px, py + r + 11);
       }
 
-      // Floating Speech Bubble
       if (opts.speech) {
         ctx.font = `600 ${Math.max(9, Math.round(ch * 0.18))}px Inter, sans-serif`;
         const bw = ctx.measureText(opts.speech).width + 14;

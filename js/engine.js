@@ -1670,10 +1670,24 @@
       return openBuildingModal(districtId);
     }
 
+    let focusedInteriorNpc = null;
+
     function openBuildingModal(districtId, opts = {}) {
       const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
       currentDistrict = info.id;
-      activeNpcDialogue = opts.patronId || null;
+      focusedInteriorNpc = opts.focusNpc || null;
+      if (opts.patronId) {
+        const pNpc = TAVERN_NPCS.find(n => n.id === opts.patronId);
+        activeNpcDialogue = pNpc ? { npcId: pNpc.id, text: pNpc.greeting } : null;
+        if (pNpc) {
+          window.OAKHAVEN_NARRATOR?.speakAs(pNpc.id, pNpc.greeting, { name: pNpc.name, role: pNpc.role, autoOnly: true });
+        }
+      } else if (opts.tavernMode === "inn") {
+        const bram = TAVERN_NPCS.find(n => n.id === "bram");
+        activeNpcDialogue = bram ? { npcId: bram.id, text: bram.greeting } : null;
+      } else {
+        activeNpcDialogue = null;
+      }
       buildingModalOpen = true;
       stopAutoWalk();
       if (window.OAKHAVEN?.Interiors?.active) window.OAKHAVEN.Interiors.stopWalk();
@@ -1711,6 +1725,7 @@
     function closeBuildingModal() {
       window.OAKHAVEN_NARRATOR?.stop(true);
       lastTownAutoSpokenKey = "";
+      focusedInteriorNpc = null;
       const wasOpen = buildingModalOpen;
       buildingModalOpen = false;
       const modal = document.getElementById("modal-building");
@@ -1726,6 +1741,7 @@
       if (wasOpen) {
         sfx("door");
         const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern";
+        if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons();
         if (state && state.mode === "town" && !inTavernInterior) bgm("town");
       }
       updateMapHud();
@@ -2694,14 +2710,84 @@
     }
 
     function renderDistrictTavern(box) {
+      const focusAct = focusedInteriorNpc?.action?.type === "tavern" ? focusedInteriorNpc.action : null;
+      const focusMode = focusAct?.mode || null;
+
+      // 1. Random Ambient Tavern NPC (talkable patron on the inn floor)
+      if (focusMode === "ambient") {
+        const speaker = focusAct.speaker || focusedInteriorNpc?.name || "Rusty Flagon Patron";
+        const bark = getTavernAmbientBark();
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-stone-950/85 border border-amber-600/45 space-y-3 pop-in">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-display text-base font-bold text-amber-300">${focusedInteriorNpc?.icon || "🍺"} ${speaker}</div>
+              <button id="btn-speak-tavern-bark" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition">🔊 Speak</button>
+            </div>
+            <p class="font-story text-base text-amber-100/90 italic leading-relaxed">“${bark}”</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btn-next-tavern-rumor" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/70 border border-amber-700/40 text-xs text-amber-200 transition">🍺 Hear Another Tale</button>
+              <button id="btn-done-tavern-chat" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs text-stone-300 transition">Step Back to the Inn Floor</button>
+            </div>
+          </div>
+        `;
+        box.querySelector("#btn-speak-tavern-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", bark, { name: speaker });
+        box.querySelector("#btn-next-tavern-rumor").onclick = () => renderDistrictTavern(box);
+        box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
+        window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", bark, { name: speaker, autoOnly: true });
+        return;
+      }
+
+      // 2. Direct Quest-Giver Patron Token (the NPC token itself replaces the menu button!)
+      if (focusMode === "patron" && activeNpcDialogue) {
+        const npc = TAVERN_NPCS.find(n => n.id === activeNpcDialogue.npcId);
+        if (npc) {
+          const hasNewLead = npc.discoverQuest && !state.discoveredQuests.includes(npc.discoverQuest);
+          box.innerHTML = `
+            <div class="p-4 rounded-xl bg-stone-950/90 border border-amber-500/60 space-y-3 pop-in">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-display text-lg font-bold text-amber-300">${npc.name}</span>
+                  <span class="text-xs text-stone-400 ml-1.5">— ${npc.role}</span>
+                  ${hasNewLead ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/60 text-[10px] text-amber-300 font-bold">❗ Quest Lead</span>` : ""}
+                </div>
+                <button id="btn-speak-npc" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition">🔊 Speak</button>
+              </div>
+              <p class="font-story text-base text-stone-200 leading-relaxed">${activeNpcDialogue.text}</p>
+              <div id="npc-options" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+          `;
+          box.querySelector("#btn-speak-npc").onclick = () => {
+            window.OAKHAVEN_NARRATOR?.speakAs(npc.id, activeNpcDialogue.text, { name: npc.name, role: npc.role });
+          };
+          const optWrap = box.querySelector("#npc-options");
+          npc.options.forEach(opt => {
+            const b = document.createElement("button");
+            b.className = "px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-amber-950/70 border border-amber-700/50 text-xs text-amber-200 font-semibold transition";
+            b.textContent = opt.label;
+            b.onclick = () => {
+              if (opt.unlock) {
+                discoverAdventure(opt.unlock, npc.name);
+                window.OAKHAVEN?.Interiors?.refreshTavernPatrons();
+              }
+              activeNpcDialogue = { npcId: npc.id, text: opt.reply };
+              window.OAKHAVEN_NARRATOR?.speakAs(npc.id, opt.reply, { name: npc.name, role: npc.role, autoOnly: true });
+              renderDistrictTavern(box);
+            };
+            optWrap.appendChild(b);
+          });
+          return;
+        }
+      }
+
       const alreadyRested = !!(state.innRested || state.innBuff);
       const buffLbl = state.innBuff ? state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1) : "";
       const tavernBark = getTavernAmbientBark();
+      const hidePatronGrid = focusMode === "inn";
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="font-display text-xl font-bold text-amber-300">The Rusty Flagon Tavern</h3>
-            <p class="text-xs text-stone-400">Hearthfire, warm beds, and frontier rumors from seasoned travelers.</p>
+            <h3 class="font-display text-xl font-bold text-amber-300">${hidePatronGrid ? "Innkeeper Bram's Bar Counter" : "The Rusty Flagon Tavern"}</h3>
+            <p class="text-xs text-stone-400">${hidePatronGrid ? "Rest for the night to restore HP/MP/Luck and welcome fresh frontier travelers to the tables." : "Hearthfire, warm beds, and frontier rumors from seasoned travelers."}</p>
           </div>
           <button id="btn-inn-rest" ${alreadyRested ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-display uppercase shadow ${alreadyRested ? "bg-stone-800/80 border border-stone-700 text-stone-400 cursor-not-allowed" : "btn-gold"}">
             ${alreadyRested ? `✓ Rested${buffLbl ? ` (+1 ${buffLbl})` : ""} • Quest to Rest Again` : "🛏️ Rest at Inn (10 GP)"}
@@ -2712,7 +2798,7 @@
           <button id="btn-speak-tavern-bark" type="button" class="shrink-0 px-2 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-[11px] not-italic font-sans text-amber-200 transition" title="Hear tavern rumor">🔊</button>
         </div>
         <div id="tavern-dialogue-box" class="${activeNpcDialogue ? "" : "hidden"} mb-4 p-4 rounded-xl bg-stone-950 border border-amber-500/50 space-y-2 pop-in"></div>
-        <div id="tavern-npc-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="tavern-npc-grid" class="${hidePatronGrid ? "hidden" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}"></div>
       `;
 
       const barkBtn = box.querySelector("#btn-speak-tavern-bark");
@@ -5224,12 +5310,13 @@
     function renderDistrictMarket(box) {
       const shop = SHOPS[currentShop];
       const shopGreeting = getShopkeeperGreeting(currentShop, shop);
+      const isSingleStall = !!(focusedInteriorNpc && focusedInteriorNpc.action?.type === "market");
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-display text-xl font-bold text-amber-300">Market District</h3>
-          <div class="flex gap-1.5">
+          <h3 class="font-display text-xl font-bold text-amber-300">${isSingleStall ? shop.name : "Market District"}</h3>
+          ${isSingleStall ? "" : `<div class="flex gap-1.5">
             ${["armory","apothecary","curios"].map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${SHOPS[k].name.split(" ")[0]}</button>`).join("")}
-          </div>
+          </div>`}
         </div>
         <div class="p-3 rounded-xl bg-stone-950/70 border border-amber-700/30 mb-4 flex flex-wrap items-center justify-between gap-2">
           <div class="flex-1 min-w-[200px]">
@@ -8955,7 +9042,7 @@
             currentShop = act.shop || "armory";
             openBuildingModal("market", { focusNpc: npc });
           } else if (act.type === "tavern") {
-            openBuildingModal("tavern", { focusNpc: npc, patronId: act.patronId || null });
+            openBuildingModal("tavern", { focusNpc: npc, patronId: act.patronId || null, tavernMode: act.mode || null });
           } else if (act.type === "forge") {
             if (act.cat) forgeCategory = act.cat;
             openBuildingModal("forge", { focusNpc: npc });
@@ -8979,13 +9066,27 @@
           return getTokenImg(p.primarySrc, p.fallbackSrc);
         },
         getTavernPatrons: () => {
-          if (!currentTavernPatrons || !currentTavernPatrons.length) rollTavernPatrons();
-          return (currentTavernPatrons || []).map(p => ({
+          if (!state) return [];
+          if (!Array.isArray(state.tavernPatrons) || !state.tavernPatrons.length) rollTavernPatrons();
+          // Safety net: if Quest Board has no active leads, guarantee a fresh quest-giver patron in the Inn
+          if (getActiveBoardLeads().length === 0) {
+            const hasFresh = (state.tavernPatrons || []).some(id => {
+              const n = TAVERN_NPCS.find(x => x.id === id);
+              return n && n.discoverQuest && !state.discoveredQuests.includes(n.discoverQuest) && !state.completedQuests[n.discoverQuest];
+            });
+            if (!hasFresh) rollTavernPatrons();
+          }
+          const visible = TAVERN_NPCS.filter(npc =>
+            npc.id !== "bram" &&
+            (state.tavernPatrons || []).includes(npc.id) &&
+            (!npc.reqQuest || !!state.completedQuests[npc.reqQuest])
+          );
+          return visible.map(p => ({
             id: p.id,
             name: p.name,
-            role: p.role || "Tavern Patron",
-            icon: p.icon || "🗣️",
-            hasNewLead: !!(p.discoverQuest && state && !state.discoveredQuests.includes(p.discoverQuest) && !state.completedQuests[p.discoverQuest])
+            role: p.role || "Frontier Traveler",
+            icon: p.icon || "📜",
+            hasNewLead: !!(p.discoverQuest && !state.discoveredQuests.includes(p.discoverQuest) && !state.completedQuests[p.discoverQuest])
           }));
         },
         sfx,
