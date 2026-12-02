@@ -816,7 +816,25 @@ window.OAKHAVEN.registerItems({
     "ac": 1,
     "arcana": 2,
     "maxMp": 6,
-    "desc": "+1 AC, +2 Arcana, +6 Max MP (Midgard Heroes)"
+    "passives": {
+      "spellDmgBonus": 3,
+      "bossDmgBonus": 3,
+      "mpRegen": 1,
+      "skillBonus": { "Arcana": 2, "Survival": 1 }
+    },
+    "activeAbility": {
+      "name": "Skaldic Hex-Curse",
+      "icon": "🪵",
+      "charges": 2,
+      "mp": 1,
+      "dmgDice": "2d8",
+      "dmgStat": "arcana",
+      "dmgType": "necrotic",
+      "chillTurns": 3,
+      "dot": { "dmg": 4, "turns": 3, "label": "Nithing Hex" },
+      "desc": "2/Quest (1 MP): Plant the rune-carved cursing fetish for 2d8 + Arcana necrotic dmg, Nithing Hex (4/t, 3t), and -2 Enemy ATK (3t)!"
+    },
+    "desc": "Rune-carved northern birch cursing fetish bound in horsehair (+1 AC, +2 Arcana, +6 Max MP, +3 Spell Dmg, +3 vs Bosses, +1 MP/turn, +2 Arcana, +1 Survival) with Skaldic Hex-Curse."
   },
   "bk_arquebus": {
     "id": "bk_arquebus",

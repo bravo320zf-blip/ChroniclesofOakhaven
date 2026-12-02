@@ -960,7 +960,9 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 1,
     luck: 1,
-    desc: "+1 AC, +1 Spirit, +1 Luck. Mercenary officer's badge from House Legora."
+    passives: { dmgReduce: 1, goldFindPct: 12, skillBonus: { Persuasion: 2, Perception: 1 } },
+    activeAbility: { name: "Officer's Rally", icon: "🎖️", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", selfBuffAtk: { atk: 2, turns: 2 }, desc: "2/Quest: Tap House Legora's veteran medallion to recover 1d8 + Spirit HP and rally +2 ATK (2t)!" },
+    desc: "Mercenary officer's badge from House Legora (+1 AC, +1 Spirit, +1 Luck, -1 Dmg Taken, +12% Gold, +2 Persuasion, +1 Perception) with Officer's Rally."
   },
   "bq_puffing_bridge_wrench": {
     id: "bq_puffing_bridge_wrench",
@@ -1725,7 +1727,9 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 2,
     ac: 1,
-    desc: "+2 Agility, +2 Arcana, +1 AC. Chronomantic keepsake from the shattered city of Oshragora."
+    passives: { mpRegen: 2, spellCostReduce: 1, critRange: 10, skillBonus: { Arcana: 2, Perception: 2 } },
+    activeAbility: { name: "Sands of Oshragora", icon: "⏳", charges: 2, mp: 1, ooc: true, evadeTurns: 2, restoreMp: 4, restoreLuck: 1, desc: "2/Quest (1 MP): Turn the silver chronomantic glass to Evade (2t), recover +4 MP, and restore +1 Luck!" },
+    desc: "Chronomantic keepsake from the shattered city of Oshragora (+2 Agility, +2 Arcana, +1 AC, +2 MP/turn, -1 Spell Cost, Crit 10+, +2 Arcana, +2 Perception) with Sands of Oshragora."
   },
   "bq_sun_king_radiant_crest": {
     id: "bq_sun_king_radiant_crest",

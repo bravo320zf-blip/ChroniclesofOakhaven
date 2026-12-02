@@ -1,5 +1,5 @@
 {
-  "totalPasses": 73,
+  "totalPasses": 74,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1169,6 +1169,22 @@
         "vom_kyshaarths_fang",
         "vom_crystal_staff"
       ]
+    },
+    {
+      "pass": 74,
+      "timestamp": "2026-12-02T07:31:51.882Z",
+      "items": [
+        "bq_oshragora_hourglass",
+        "vom_dirgeblade",
+        "vom_blue_willow_cloak",
+        "regent_plate",
+        "bq_legora_company_amulet",
+        "vom_clockwork_mace",
+        "vom_bituminous_orb",
+        "runeforged_axe",
+        "vom_brazen_band",
+        "bk_nithing_pole"
+      ]
     }
   ],
   "itemPasses": {
@@ -1901,6 +1917,16 @@
     "vom_corpsehunter_med": 1,
     "vom_frostfire_lantern": 1,
     "vom_kyshaarths_fang": 1,
-    "vom_crystal_staff": 1
+    "vom_crystal_staff": 1,
+    "bq_oshragora_hourglass": 1,
+    "vom_dirgeblade": 1,
+    "vom_blue_willow_cloak": 1,
+    "regent_plate": 1,
+    "bq_legora_company_amulet": 1,
+    "vom_clockwork_mace": 1,
+    "vom_bituminous_orb": 1,
+    "runeforged_axe": 1,
+    "vom_brazen_band": 1,
+    "bk_nithing_pole": 1
   }
 }
