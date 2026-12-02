@@ -1,5 +1,5 @@
 {
-  "totalPasses": 56,
+  "totalPasses": 57,
   "history": [
     {
       "pass": 1,
@@ -382,6 +382,13 @@
       "title": "Lair of the Fire Cult",
       "pages": 10,
       "date": "2026-12-02T02:05:23.862Z"
+    },
+    {
+      "pass": 57,
+      "questId": "ul_skullcap_forest",
+      "title": "Skullcap Forest",
+      "pages": 12,
+      "date": "2026-12-02T03:05:22.363Z"
     }
   ],
   "questPasses": {
@@ -440,6 +447,7 @@
     "bk_b7_nargoth_3": 1,
     "bk_b10_tob2_12_crucible": 1,
     "bk_b6_eldritch_2_green_shadows": 1,
-    "bk_b5_fire_cult": 1
+    "bk_b5_fire_cult": 1,
+    "ul_skullcap_forest": 1
   }
 }

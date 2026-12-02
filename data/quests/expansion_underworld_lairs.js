@@ -226,7 +226,7 @@ window.OAKHAVEN.registerQuests({
       },
 
       // ==========================================================
-      // 5. SKULLCAP FOREST (10 PAGES • LV 3)
+      // 5. SKULLCAP FOREST (12 PAGES • LV 3)
       // ==========================================================
       ul_skullcap_forest: {
         id: "ul_skullcap_forest",
@@ -235,41 +235,120 @@ window.OAKHAVEN.registerQuests({
         difficulty: "Medium",
         recommendedLevel: 3,
         discoverySource: "Spore-Picker Orlo (Tavern)",
-        summary: "Explore a glowing mushroom jungle tended by deathcap myconids, identify toxic skullcaps, and survive a darakhul ambush.",
-        totalPages: 10,
+        summary: "Explore a bioluminescent subterranean mushroom jungle tended by deathcap myconids, identify toxic skullcaps, uncover a telepathic betrayal, and survive Dinnas Grym's darakhul ambush.",
+        totalPages: 12,
         pages: {
-          1: { zone:"Forest Edge", title:"The Blue-Lit Canopy", safeRetreat:true, text:"Flickering blue fungi light a massive subterranean grove of giant mushrooms. Two silent Deathcap Myconids step out from behind towering stalks to watch your approach.", choices:[
-            { t:"Raise open palms and ask to speak with their leader.", to:2 },
-            { t:"Harvest glowing caps immediately with Herbalism.", reqSkill:"Herbalism", badge:"Herbalism", to:3, onChoose:{ items:["ul_skullcap_draught", ...rollRandomLoot(["material","consumable"], 1, "rare")], msg:"Harvested Myconid Slumber-Draught & random loot!" } },
-            { t:"Attack the Deathcap Myconids!", to:4 }
-          ]},
-          2: { zone:"Mushroom Grove", title:"Audience With Ghloolhg", text:"In slow, halting Common, the elder myconid Ghloolhg greets you: 'Rest in peace... touch not the skullcaps.' Yet you sense a faint telepathic pulse leaving its cap!", choices:[
-            { t:"Sense its hidden telepathic message to the ghouls!", badge:"Spirit / Arcana DC 11", check:{ stat:"spirit", skill:"Arcana", dc:11, pass:5, fail:6, passMsg:"You catch Ghloolhg warning a darakhul hunter!", failMsg:"You accept a bowl of savory mushrooms (+8 HP) and rest." }, onPass:{ cw:"AMBUSH_SPOTTED" } },
-            { t:"Politely trade 15 GP for safe passage and fungal lore.", to:5, onChoose:{ healHp:8, msg:"Rested briefly (+8 HP) and learned the safe trail!" } }
-          ]},
-          3: { zone:"Psychoactive Patch", title:"Hallucinatory Spores", text:"Purple-gilled mushrooms hiss as you brush past them!", choices:[
-            { t:"Hold your breath and navigate with Survival / Herbalism.", badge:"Spirit / Survival DC 10", check:{ stat:"spirit", skill:"Survival", dc:10, pass:5, fail:5, failDmg:4, passMsg:"You dodge the blinding spore cloud!", failMsg:"Hallucinatory spores make you stumble into thorns (-4 HP)!" } }
-          ]},
-          4: { zone:"Mushroom Grove", title:"Slumber Spores!", text:"The colony rises to defend its garden—four Deathcap Myconids billow clouds of choking sleep-spores!", enemy:{ name:"Deathcap Myconid Colony", desc:"Fungal guardians of Skullcap Forest.", hp:26, ac:11, atk:4, dmg:5, xp:62, gold:20, items:["glowcap_spores","ul_skullcap_draught"], flee:1 }, choices:[
-            { t:"Press deeper toward the eastern cavern exit.", to:6 }
-          ]},
-          5: { zone:"Inner Grove", title:"The Luminescent Clearing", text:"Among ancient fallen stalks you uncover a hidden cache left by lost Underworld explorers, including a Skullcap Spore-Cloak!", onEnter:{ gold:35, items:["ul_luminescent_cloak", ...rollRandomLoot(["consumable","valuable"], 1, "rare")], msg:"Found Skullcap Spore-Cloak, 35 GP & random loot!" }, choices:[
-            { t:"Head for the eastern Stert Cavern exit.", to:6 }
-          ]},
-          6: { zone:"Cavern Exit", title:"Dinnas Grym's Ambush", text:"Just beyond the mushrooms, Ghloolhg's undead contact—Dinnas Grym, a Necrophage Ghast—steps out with two Imperial Ghouls! 'Fresh surface meat, delivered right to my table!'", choices:[
-            { t:"Spring your counter-ambush on Dinnas Grym!", reqCw:"AMBUSH_SPOTTED", badge:"AMBUSH_SPOTTED", to:7 },
-            { t:"Stand your ground and battle the ghoul pack!", to:8 }
-          ]},
-          7: { zone:"Cavern Exit", title:"Turned Tables", text:"Anticipating Ghloolhg's betrayal, you strike Dinnas Grym before his ghouls can flank you!", enemy:{ name:"Dinnas Grym (Surprised)", desc:"Necrophage ghast caught off-guard.", hp:26, ac:12, atk:5, dmg:5, undead:true, xp:90, gold:65, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1, "rare") }, choices:[
-            { t:"Collect your trophies and hike back to Oakhaven!", to:9 }
-          ]},
-          8: { zone:"Cavern Exit", title:"Claws in the Spores", text:"Dinnas Grym shrieks as he and his Imperial Ghouls lunge through the mist!", enemy:{ name:"Dinnas Grym & Imperial Ghouls", desc:"Ghoul Imperium hunter and his pack.", hp:32, ac:12, atk:5, dmg:6, undead:true, xp:110, gold:75, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1, "very_rare") }, choices:[
-            { t:"Collect your trophies and hike back to Oakhaven!", to:9 }
-          ]},
-          9: { zone:"Stert Trail", title:"Spore-Dust Cleared", text:"With Dinnas Grym destroyed, the mushroom forest falls quiet behind you. You gather 30 GP and rare spores for Orlo.", onEnter:{ gold:30, items:["glowcap_spores"], msg:"Gathered 30 GP & Glowcap Spores!" }, choices:[
-            { t:"Return to Spore-Picker Orlo in Oakhaven!", to:10 }
-          ]},
-          10: { zone:"Epilogue", title:"Walker of the Spore-Wood", text:"Orlo marvels at your samples and rewards you handsomely for mapping Skullcap Forest and ending Dinnas Grym's ambushes!", ending:{ type:"true", title:"Explorer of Skullcap Forest", xp:110, gold:120, trophy:"Glowing Skullcap Crown" }, choices:[] }
+          1: {
+            zone: "Forest Edge",
+            title: "The Blue-Lit Canopy",
+            safeRetreat: true,
+            text: "Cold underground drafts carry the earthy perfume of wet moss and sweet decay as you descend into a vast cavern lit by towering blue-capped fungi. Beneath the softly pulsing canopy, two silent Deathcap Myconids step out from behind pale, skull-mottled stalks—their spore-gills twitching as they weigh your arrival.",
+            choices: [
+              { t: "Raise open palms and ask to speak with their colony elder.", to: 2 },
+              { t: "Harvest glowing caps immediately with expert Herbalism.", reqSkill: "Herbalism", badge: "Herbalism", to: 3, onChoose: { items: ["ul_skullcap_draught", ...rollRandomLoot(["material", "consumable"], 1, "rare")], msg: "Harvested Myconid Slumber-Draught & wild finds!" } },
+              { t: "Slip quietly into the mist-wrapped Spore-Bridge Ravine to scout ahead.", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 11, fail: 3, passMsg: "You glide past the silent watchers toward an ancient fungal bridge!", failMsg: "Your boot snaps a brittle cap, sending purple spores billowing around you!" } },
+              { t: "Draw steel and attack the Deathcap Myconids!", to: 4 }
+            ]
+          },
+          2: {
+            zone: "Mushroom Grove",
+            title: "Audience With Ghloolhg",
+            text: "Beneath a cathedral-tall white mushroom sits the elder myconid Ghloolhg, its pale cap etched with natural skull-like hollows. In slow, rustling telepathy it greets you: 'Rest in peace, surface-walker... touch not the skullcaps.' Yet even as it offers a steaming clay bowl of broth, you feel a cold secondary pulse slipping away toward the eastern cavern!",
+            choices: [
+              { t: "Trace that hidden telepathic pulse before it reaches the far tunnel!", badge: "Spirit / Arcana DC 11", check: { stat: "spirit", skill: "Arcana", dc: 11, pass: 5, fail: 6, passMsg: "You intercept Ghloolhg's secret signal—it is warning a darakhul ghoul hunter at the exit!", failMsg: "The soothing fungal aroma lulls your suspicions; you drink the savory broth (+8 HP) and head east." }, onPass: { cw: "AMBUSH_SPOTTED", xp: 20 } },
+              { t: "Share frontier trail rations and ask Ghloolhg about the safe eastern path.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 5, fail: 11, passMsg: "Impressed by your courtesy, a young myconid guides you to the Luminescent Clearing (+8 HP)!", failMsg: "Ghloolhg falls silent, gesturing vaguely toward the misty Spore-Bridge Ravine." }, onPass: { healHp: 8 } }
+            ]
+          },
+          3: {
+            zone: "Psychoactive Patch",
+            title: "Hallucinatory Spores",
+            text: "Violet-gilled skullcaps hiss like angry vipers as your cloak brushes their stalks! Swirling clouds of iridescent pollen make the cavern ceiling ripple like dark water.",
+            choices: [
+              { t: "Wrap your collar tight and pick a clean path using Survival.", badge: "Spirit / Survival DC 10", check: { stat: "spirit", skill: "Survival", dc: 10, pass: 5, fail: 11, failDmg: 4, passMsg: "You hold your breath and slip through the blinding spore cloud unscathed!", failMsg: "Hallucinatory spores make you stumble into thorn-roots (-4 HP) before reaching the ravine!" } },
+              { t: "Cut a thick breathing-cloth from damp moss using Herbalism.", reqSkill: "Herbalism", badge: "Herbalism", to: 5, onChoose: { cw: "SPORE_MASKED", items: ["glowcap_spores"], msg: "Crafted a damp spore-veil (SPORE_MASKED) and gathered Glowcap Spores!" } }
+            ]
+          },
+          4: {
+            zone: "Mushroom Grove",
+            title: "Slumber Spores!",
+            text: "With a chorus of hollow clicks, the colony rises to defend its glowing garden—four towering Deathcap Myconids billow suffocating clouds of choking sleep-spores as their gnarled fists swing down!",
+            enemy: { name: "Deathcap Myconid Colony", desc: "Fungal guardians of Skullcap Forest.", hp: 26, ac: 11, atk: 4, dmg: 5, xp: 62, gold: 20, items: ["glowcap_spores", "ul_skullcap_draught"], flee: 1 },
+            choices: [
+              { t: "Search the Luminescent Clearing beyond the fallen stalks.", to: 5 },
+              { t: "Press straight toward the eastern Stert Cavern exit.", to: 6 }
+            ]
+          },
+          5: {
+            zone: "Inner Grove",
+            title: "The Luminescent Clearing",
+            text: "Nestled among ancient fallen mushroom trunks lies the camp of a lost frontier surveyor—a canvas satchel holding 35 GP, alchemical notes, and an intact Skullcap Spore-Cloak woven from shimmering silver-blue gills!",
+            onEnter: { gold: 35, items: ["ul_luminescent_cloak", ...rollRandomLoot(["consumable", "valuable"], 1, "rare")], msg: "Found Skullcap Spore-Cloak, 35 GP & explorer supplies!" },
+            choices: [
+              { t: "Inspect the quiet Mycelial Shrine along the northern wall before leaving.", to: 12 },
+              { t: "Head straight for the eastern Stert Cavern exit.", to: 6 }
+            ]
+          },
+          6: {
+            zone: "Cavern Exit",
+            title: "Dinnas Grym's Ambush",
+            text: "Just beyond the last blue-lit caps, Ghloolhg's undead ally—Dinnas Grym, a gaunt Necrophage Ghast draped in tattered Imperial mail—steps out from behind a stalagmite flanked by two snarling Imperial Ghouls! 'Fresh surface meat, delivered right to my table!'",
+            choices: [
+              { t: "Spring your counter-ambush on Dinnas Grym before his pack can spread out!", reqCw: "AMBUSH_SPOTTED", badge: "Codeword: Ambush Spotted", to: 7 },
+              { t: "Stand your ground and battle the ghoul pack in the spore-mist!", to: 8 }
+            ]
+          },
+          7: {
+            zone: "Cavern Exit",
+            title: "Turned Tables",
+            text: "Anticipating Ghloolhg's telepathic betrayal, you launch a sudden counterstrike from the high ridge—catching Dinnas Grym off-balance before his ghouls can flank you!",
+            enemy: { name: "Dinnas Grym (Surprised)", desc: "Necrophage ghast caught off-guard.", hp: 26, ac: 12, atk: 5, dmg: 5, undead: true, xp: 90, gold: 65, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
+            choices: [
+              { t: "Collect your trophies and hike up the Stert Trail toward Oakhaven!", to: 9 }
+            ]
+          },
+          8: {
+            zone: "Cavern Exit",
+            title: "Claws in the Spores",
+            text: "Dinnas Grym lets out a bone-rattling shriek as he and his Imperial Ghouls lunge through the drifting blue mist with paralytic claws!",
+            enemy: { name: "Dinnas Grym & Imperial Ghouls", desc: "Ghoul Imperium hunter and his pack.", hp: 32, ac: 12, atk: 5, dmg: 6, undead: true, xp: 110, gold: 75, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "very_rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
+            choices: [
+              { t: "Collect your trophies and hike up the Stert Trail toward Oakhaven!", to: 9 }
+            ]
+          },
+          9: {
+            zone: "Stert Trail",
+            title: "Spore-Dust Cleared",
+            text: "With Dinnas Grym's ghoul pack broken, the glowing mushroom jungle falls hushed behind you. Along the winding Stert Trail you gather 30 GP in recovered trade-coin and a brimming pouch of rare Glowcap Spores for Orlo.",
+            onEnter: { gold: 30, items: ["glowcap_spores"], msg: "Gathered 30 GP & Glowcap Spores!" },
+            choices: [
+              { t: "Return to Spore-Picker Orlo at the Rusty Flagon in Oakhaven!", to: 10 }
+            ]
+          },
+          10: {
+            zone: "Epilogue",
+            title: "Walker of the Spore-Wood",
+            text: "Back in the warm lantern-light of Oakhaven, Spore-Picker Orlo whistles in awe as you spread your glowing samples and chart of Skullcap Forest across the table. With Dinnas Grym's ambushes ended, frontier herbalists can walk the upper caverns safely once more.",
+            ending: { type: "true", title: "Explorer of Skullcap Forest", xp: 110, gold: 120, trophy: "Glowing Skullcap Crown" },
+            choices: []
+          },
+          11: {
+            zone: "Spore-Bridge Ravine",
+            title: "The Fungal Archway",
+            text: "A massive petrified mushroom stalk arches over a murmuring underground brook. Below the arch, pale white lichens filter the cavern air—ideal for improvising a protective spore-veil before facing whatever lurks ahead.",
+            choices: [
+              { t: "Harvest the air-filtering white lichens and cross cleanly toward the Inner Grove.", badge: "Survival / Perception DC 10", check: { stat: "spirit", skill: "Survival", dc: 10, pass: 5, fail: 6, passMsg: "You fashion a clean spore-filter and spot the Luminescent Clearing ahead!", failMsg: "Loose gravel sends you sliding toward the eastern cavern exit!" }, onPass: { cw: "SPORE_MASKED", items: ["alchemical_oil"] } },
+              { t: "Follow the brook directly to the eastern Stert Cavern exit.", to: 6 }
+            ]
+          },
+          12: {
+            zone: "Mycelial Shrine of Silence",
+            title: "Echoes in the Spores",
+            text: "Carved into a basalt pillar stands a forgotten dwarven way-shrine overgrown with luminous blue moss. Resting in its stone basin are dry alchemical flasks and a faint carved warning: 'Trust not the white-capped elders when ghouls hunt the east gate.'",
+            onEnter: { cw: "AMBUSH_SPOTTED", healMp: 4, items: ["glowcap_spores", "alchemical_oil"], msg: "Heeded the dwarven warning (AMBUSH_SPOTTED) & recovered reagents (+4 MP)!" },
+            choices: [
+              { t: "Advance warily toward the eastern Stert Cavern exit!", to: 6 }
+            ]
+          }
         }
       },
 
