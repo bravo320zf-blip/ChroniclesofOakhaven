@@ -742,7 +742,9 @@ window.OAKHAVEN.registerItems({
     source: "Eldritch Lairs",
     ac: 2,
     spirit: 2,
-    desc: "+2 AC, +2 Spirit. Contested funerary cloak sought by Sister Starkfeather and Lord Vermin."
+    passives: { dmgReduce: 2, undeadDmgBonus: 4, mpRegen: 1, skillBonus: { Stealth: 2, Arcana: 1 } },
+    activeAbility: { name: "Funerary Veil", icon: "🪦", charges: 2, ooc: true, evadeTurns: 2, healDice: "2d6", healStat: "spirit", desc: "2/Quest: Draw Tiberesh's sacred shroud close to Evade strikes (2t) and recover 2d6 + Spirit HP!" },
+    desc: "Contested funerary cloak sought by Sister Starkfeather and Lord Vermin (+2 AC, +2 Spirit, -2 Dmg Taken, +4 vs Undead, +1 MP/turn, +2 Stealth, +1 Arcana) with Funerary Veil."
   },
   "bq_indigo_star_chime": {
     id: "bq_indigo_star_chime",

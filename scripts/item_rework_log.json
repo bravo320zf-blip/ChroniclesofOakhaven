@@ -1,5 +1,5 @@
 {
-  "totalPasses": 72,
+  "totalPasses": 73,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1153,6 +1153,22 @@
         "bq_sanvi_lens",
         "bq_sgavaldyr_venom_axe"
       ]
+    },
+    {
+      "pass": 73,
+      "timestamp": "2026-12-02T06:32:33.530Z",
+      "items": [
+        "vom_primordial_scale",
+        "bq_shroud_of_tiberesh",
+        "vom_fab_mage_hunter",
+        "cinderhide_vest",
+        "vom_ring_imperious",
+        "nf_silvermoon_blade",
+        "vom_corpsehunter_med",
+        "vom_frostfire_lantern",
+        "vom_kyshaarths_fang",
+        "vom_crystal_staff"
+      ]
     }
   ],
   "itemPasses": {
@@ -1875,6 +1891,16 @@
     "scales_of_sseth": 1,
     "bk_flintlock_pistol": 1,
     "bq_sanvi_lens": 1,
-    "bq_sgavaldyr_venom_axe": 1
+    "bq_sgavaldyr_venom_axe": 1,
+    "vom_primordial_scale": 1,
+    "bq_shroud_of_tiberesh": 1,
+    "vom_fab_mage_hunter": 1,
+    "cinderhide_vest": 1,
+    "vom_ring_imperious": 1,
+    "nf_silvermoon_blade": 1,
+    "vom_corpsehunter_med": 1,
+    "vom_frostfire_lantern": 1,
+    "vom_kyshaarths_fang": 1,
+    "vom_crystal_staff": 1
   }
 }
