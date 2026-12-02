@@ -85,7 +85,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 2. CRYPT OF GREEN SHADOWS (7 PAGES • LV 4)
+  // 2. CRYPT OF GREEN SHADOWS (10 PAGES • LV 4)
   // Feycircle & Qorgeth Trilogy (Part 2 of 3 • Prerequisite: bk_b6_eldritch_1_dust_goblins)
   // ==========================================================
   bk_b6_eldritch_2_green_shadows: {
@@ -97,66 +97,97 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Unlocks after Feycircle I: Pit of the Dust Goblins",
-    summary: "Descend beneath Feycircle's Heroes' Monument to save the cornered shadow fey tomb-guards, purge Qorgeth's wormhearted cultists defiling the graves of Krythitas, Hassan, and Tymande, and open the secret passage to the Carrion Shrine.",
-    totalPages: 7,
+    summary: "Descend beneath Feycircle's Heroes' Monument to rally the cornered shadow fey tomb-guards, purge Qorgeth's wormhearted cultists defiling the graves of Krythitas, Hassan, and Tymande, and open the secret passage to the Carrion Shrine.",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Crypt of Green Shadows",
         title: "Defiled Sanctuary",
         safeRetreat: true,
-        text: "Emerald shadow-torches flicker over the grand tomb of three ancient heroes—elven paladin Krythitas, wizard Hassan, and warlock Tymande Firestorm. Writhe-worms of Qorgeth chew through their sarcophagi, driving their spirits into fury while Shadow Fey defenders fight cornered in the far gallery!",
+        text: "Emerald shadow-torches gutter along fluted black pillars beneath the Heroes' Monument. Before you stretches the grand tomb of three ancient champions—elven paladin Krythitas, wizard Hassan, and warlock Tymande Firestorm. Pale writhe-worms of Qorgeth chew through the marble seals while three Shadow Fey tomb-guards hold a splintered barricade in the western gallery!",
         choices: [
-          { t: "Call out to the cornered Shadow Fey warriors and rally them against the worms!", badge: "Persuasion / Spirit DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 2, fail: 2, passMsg: "The shadow fey honor your alliance and lend cover fire!", failMsg: "Suspicious of mortals, the fey stay behind their barricade." }, onPass: { cw: "FEY_ALLIES" } },
-          { t: "Charge straight into the wormhearted defilers!", to: 2 }
+          { t: "Call out in formal courtly courtesy to rally the cornered Shadow Fey warriors!", badge: "Persuasion DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 2, fail: 4, passMsg: "The Shadow Fey lower their moon-silver spears and pledge their blades to your side!", failMsg: "Suspicious of mortal motives, the fey hold their barricade while cultists close in!" }, onPass: { cw: "FEY_ALLIES", xp: 25 } },
+          { t: "Slip along the moss-veiled side colonnade toward Krythitas's quiet alcove.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 3, fail: 4, passMsg: "You glide past the wormhearted patrols straight into the paladin's chapel!", failMsg: "Crushed mortar betrays your step—drawing the cultists' pale eyes!" } },
+          { t: "Charge straight down the emerald-lit nave toward Hassan's Alcove!", to: 4 }
         ]
       },
       2: {
-        zone: "Hassan's Alcove",
-        title: "Wormhearted Defilers",
-        text: "Bloated undead cultists—Wormhearted Suffragans of Qorgeth—try to pry wizard Hassan's legendary spellbook from his stone fingers!",
-        enemy: { name: "Qorgeth's Wormhearted Raiders", desc: "Necrotic worm-ridden cultists plundering the heroes' crypt.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["FEY_ALLIES"] },
+        zone: "Shadow Fey Barricade",
+        title: "Pact of Emerald Silver",
+        text: "Captain Vaelis of the Shadow Fey inclines his horned helm. 'The worm-priests burrowed up from beneath the altar an hour past,' he whispers, pressing a vial of shadow-salt and moonstone dust into your hand. 'Our archers will cover your flank while you break their defilers in Hassan's Alcove.'",
+        onEnter: { items: ["shadow_essence", "moonstone_shard"], healHp: 6 },
         choices: [
-          { t: "Confront the enraged spirits of the Three Heroes and prove you came to cleanse their tomb!", to: 3 }
+          { t: "Check Krythitas's Paladin Alcove before pressing into Hassan's gallery.", to: 3 },
+          { t: "Advance alongside the Shadow Fey archers into Hassan's Alcove!", to: 4 }
         ]
       },
       3: {
-        zone: "Hall of the Three Heroes",
-        title: "Wrath of Krythitas, Hassan & Tymande",
-        text: "Blinded by agony from the invading worms, the spectral forms of Krythitas, Hassan, and Tymande surge up with emerald lightning—you must break the worm-curse gripping their sarcophagi!",
-        enemy: { name: "Cursed Worm-Avatar of the Crypt", desc: "Writhing mass of Qorgeth's carrion worms puppeteering the tomb's wards.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 145, gold: 85, items: ["bq_tymande_venom_dagger"], weakCw: ["FEY_ALLIES"] },
+        zone: "Krythitas's Alcove",
+        title: "The Paladin's Silent Vow",
+        text: "A silver-inlaid bas-relief of Krythitas stands untouched by the rot, though a cracked brazier of consecrated herbs lies overturned at his feet. If rekindled with steady hands, the sacred smoke could blister Qorgeth's worms.",
         choices: [
-          { t: "Receive the calmed heroes' gratitude and uncover the hidden stair in Area 3!", to: 4 }
+          { t: "Gather the scattered dawn-herbs and rekindle Krythitas's consecrated brazier.", badge: "Herbalism / Spirit DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 5, fail: 4, failDmg: 5, passMsg: "Warm silver smoke curls through the crypt, making the distant worms shriek!", failMsg: "A hidden carrion-spore bursts in your face (-5 HP), driving you out toward Hassan's Alcove!" }, onPass: { cw: "KRYTHITAS_OATH", xp: 30 } },
+          { t: "Leave the alcove and strike toward Hassan's Alcove.", to: 4 }
         ]
       },
       4: {
-        zone: "Hall of the Three Heroes",
-        title: "Blessing of the Fallen",
-        text: "With the worms burned away, Hassan, Krythitas, and Tymande bow in solemn peace, sharpening your steel and pointing toward a foul tunnel burrowed beneath their altar: Petring is still alive inside the Carrion Shrine of Qorgeth!",
-        onEnter: { healHp: 14, msg: "The Three Heroes bless your resolve (+14 HP)!" },
+        zone: "Hassan's Alcove",
+        title: "Wormhearted Defilers",
+        text: "Bloated undead cultists—Wormhearted Suffragans of Qorgeth—hunch around a carved marble bier, prying at wizard Hassan's rune-bound spellbook with corroded iron crowbars! Sensing fresh blood, they whirl with chattering jaws!",
+        enemy: { name: "Qorgeth's Wormhearted Raiders", desc: "Necrotic worm-ridden cultists plundering the heroes' crypt.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH"] },
         choices: [
-          { t: "Descend toward the Carrion Shrine in Part 3!", to: 5 }
+          { t: "Inspect Hassan's rescued spellbook for a counter-ward against the crypt's corruption.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 6, fail: 7, passMsg: "A page of emerald warding sigils leaps into focus—ready to shatter the worm-curse!", failMsg: "The ink shimmers unreadably as green lightning crackles from the central hall!" }, onPass: { cw: "HASSAN_WARD", xp: 30 } },
+          { t: "Stride directly into the Hall of the Three Heroes!", to: 7 }
         ]
       },
       5: {
-        zone: "Twisting Worm-Passage",
-        title: "Echoes of Decay",
-        text: "Distant chanting rises from deep below—the Wormhearts are preparing a demonic summoning!",
+        zone: "Krythitas's Alcove",
+        title: "Silver Incense Rising",
+        text: "As the consecrated herbs catch flame, a faint phantom salute flickers across Krythitas's marble visor. You scoop a pinch of purified bone-ash and runed shards from the altar tray before turning toward the chanting cultists.",
+        onEnter: { items: ["runed_shards", "bone_dust"], healMp: 3 },
         choices: [
-          { t: "Prepare and unlock Part 3: Carrion Shrine of Qorgeth!", to: 6 }
+          { t: "Advance into Hassan's Alcove with Krythitas's blessing!", to: 4 }
         ]
       },
       6: {
-        zone: "Crypt Threshold",
-        title: "Part 2 Complete",
-        text: "The Shadow Fey warriors vow to guard the surface tomb while you strike below.",
+        zone: "Hassan's Alcove",
+        title: "Hassan's Counter-Sigil",
+        text: "Tracing Hassan's emerald counter-sigil onto your palm sets your weapon humming with clean arcane resonance. Armed with the wizard's own banishing geometry, you step into the central rotunda.",
+        onEnter: { healMp: 4, items: ["runed_shards"] },
         choices: [
-          { t: "Complete Part 2!", to: 7 }
+          { t: "Confront the writhing corruption in the Hall of the Three Heroes!", to: 7 }
         ]
       },
       7: {
+        zone: "Hall of the Three Heroes",
+        title: "Wrath of Krythitas, Hassan & Tymande",
+        text: "Blinded by agony from the invading parasites, the spectral forms of Krythitas, Hassan, and Tymande surge overhead in a storm of emerald lightning—while a colossal, writhing Worm-Avatar erupts from the cracked central dais, puppeting the tomb's ancient wards!",
+        enemy: { name: "Cursed Worm-Avatar of the Crypt", desc: "Writhing mass of Qorgeth's carrion worms puppeteering the tomb's wards.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 145, gold: 85, items: ["bq_tymande_venom_dagger"], flee: 4, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH", "HASSAN_WARD"] },
+        choices: [
+          { t: "Speak the calmed heroes' names and listen to their final warning.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Hall of the Three Heroes",
+        title: "Blessing of the Fallen",
+        text: "With the last carrion-worm burned to ash, the emerald storm softens into cool starlight. Hassan, Krythitas, and Tymande bow in solemn gratitude, mending your wounds and pointing toward a foul tunnel burrowed beneath their altar: your missing ally Petring is still alive inside the Carrion Shrine of Qorgeth below!",
+        onEnter: { healHp: 14, healMp: 4, msg: "The Three Heroes bless your resolve (+14 HP, +4 MP)!" },
+        choices: [
+          { t: "Examine the twisting worm-passage beneath the altar.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Twisting Worm-Passage",
+        title: "Echoes of Decay",
+        text: "Cold rot-scented drafts rise from the freshly gnawed tunnel. Far below, rhythmic chanting echoes off damp stone—the Wormhearts are preparing a demonic summoning! Behind you, Captain Vaelis and the Shadow Fey warriors take up watch over the restored crypt, vowing to guard your retreat when you descend.",
+        choices: [
+          { t: "Mark the hidden stair and prepare for Part 3: Carrion Shrine of Qorgeth!", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Defender of the Green Shadows",
-        text: "The Three Heroes rest in peace once more! <strong>Feycircle III: Carrion Shrine of Qorgeth</strong> is now unlocked!",
+        text: "The Three Heroes rest in peace once more, and the Shadow Fey honor your name as a true friend of Feycircle. <strong>Feycircle III: Carrion Shrine of Qorgeth</strong> is now unlocked on your Quest Board!",
         ending: { type: "true", title: "Champion of the Green Shadows (Part II)", xp: 185, gold: 165, trophy: "Emerald Seal of Hassan" },
         choices: []
       }

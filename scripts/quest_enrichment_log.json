@@ -1,5 +1,5 @@
 {
-  "totalPasses": 54,
+  "totalPasses": 55,
   "history": [
     {
       "pass": 1,
@@ -368,6 +368,13 @@
       "title": "Crucible of Golems",
       "pages": 10,
       "date": "2026-12-02T00:48:02.539Z"
+    },
+    {
+      "pass": 55,
+      "questId": "bk_b6_eldritch_2_green_shadows",
+      "title": "Feycircle II: Crypt of Green Shadows",
+      "pages": 10,
+      "date": "2026-12-02T01:07:05.912Z"
     }
   ],
   "questPasses": {
@@ -424,6 +431,7 @@
     "bk_b18_tob3_mother_celeste": 1,
     "bk_b22_dark_aerie": 1,
     "bk_b7_nargoth_3": 1,
-    "bk_b10_tob2_12_crucible": 1
+    "bk_b10_tob2_12_crucible": 1,
+    "bk_b6_eldritch_2_green_shadows": 1
   }
 }
