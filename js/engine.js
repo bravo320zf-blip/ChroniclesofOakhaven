@@ -6369,6 +6369,249 @@
               }
             }
           };
+        },
+        // 40. The Sunken Bell-Cairn (Undead Sentinel / Arcane Rune / Stealth)
+        () => {
+          const foeHp = Math.round(17 + lv * 7.5);
+          const foeAc = Math.min(16, 11 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Sunken Bell-Cairn`,
+            subtitle: "Hollow Toll in the Mist",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Toll of the Cracked Bronze Bell",
+                safeRetreat: true,
+                text: `Half-buried in wet peat along ${zone.name} juts the mossy archway of an old borderland bell-cairn. A deep, sorrowful chime vibrates through the fog as a tattered Moss-Crowned Bell-Wight tugs the rusted chain, calling restless mist toward the trail!`,
+                choices: [
+                  {
+                    t: "Draw steel and shatter the Moss-Crowned Bell-Wight!",
+                    to: 2
+                  },
+                  {
+                    t: "Trace the cracked binding rune on the bell's rim to silence its toll.",
+                    badge: `Arcana DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "Your counter-sigil stills the bronze clapper—the wight dissolves into quiet mist, leaving its reliquary!",
+                      failMsg: "The bronze bell booms in fury as the Bell-Wight lunges from the archway!"
+                    },
+                    onPass: { items: [matId, "moonstone_shard"], gold: Math.round(baseGold * 0.9) }
+                  },
+                  {
+                    t: "Creep past the fog-ringed cairn and lift offerings from the outer niche.",
+                    badge: `Stealth DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You slip silently behind the mossy stones and gather fresh supplies before the next chime!",
+                      failMsg: "Loose gravel skitters across the flagstones—the Bell-Wight snaps its hollow gaze toward you!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Moss-Crowned Bell-Wight",
+                text: `Rusted chain links whip through the chill air as the Moss-Crowned Bell-Wight surges forward with a freezing moan!`,
+                enemy: {
+                  name: "Moss-Crowned Bell-Wight",
+                  desc: "Restless borderland sentinel bound to a sunken bronze warning bell.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "moonstone_shard"], flee: 4
+                },
+                choices: [
+                  { t: "Inspect the hollow stone pedestal beneath the silenced bell.", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "The Silenced Reliquary",
+                text: `With the bell stilled, the fog thins around the cairn. Inside a dry stone recess rest neatly wrapped ${altMatName}, a sealed Healing Potion, and old border-watch silver.`,
+                onEnter: { items: [altMatId, "healing_potion"], gold: Math.round(baseGold * 0.6) },
+                ending: { type: "true", title: "Silenced the Sunken Bell-Cairn", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.6), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Mist Crossing",
+                text: `Leaving the solemn cairn fading in the gray mist behind you, you secure fresh ${matName} and regain the main frontier road.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Skirted the Sunken Bell-Cairn", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 41. The Tinker's Overturned Cart (Beast Rescue / Athletics / Survival)
+        () => {
+          const foeHp = Math.round(16 + lv * 7);
+          const foeAc = Math.min(15, 11 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Tinker's Cart`,
+            subtitle: "Snapped Axle & Circling Hounds",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Circling Crag-Hounds",
+                safeRetreat: true,
+                text: `Round a muddy bend in ${zone.name}, a painted brass-tinker's wagon lies tilted on a snapped oak axle! Perched atop the canvas roof waving a copper frying pan, the tinker shouts for help as three wiry Crag-Hounds snap at his spilled supply crates!`,
+                choices: [
+                  {
+                    t: "Charge in and drive off the snarling Crag-Hounds!",
+                    to: 2
+                  },
+                  {
+                    t: "Heave the wagon's heavy timber rail upright to shield the tinker and scare the pack!",
+                    badge: `Might / Athletics DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "With a thunderous crack, the righted cart slams down—sending the startled hounds bolting into the brush!",
+                      failMsg: "The muddy wheel slips, and the boldest Crag-Hound lunges straight for your boots!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.1) }
+                  },
+                  {
+                    t: "Hurl dried jerky and a sharp predator whistle to lure the pack away with Survival.",
+                    badge: `Survival DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Survival", dc, pass: 4, fail: 2,
+                      passMsg: "The hungry hounds chase the scent down the gully while the grateful tinker tosses you spare gear!",
+                      failMsg: "The pack ignores your lure and closes in with bared fangs!"
+                    },
+                    onPass: { items: [matId, "torch"], gold: Math.round(baseGold * 0.8) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Pack of Crag-Hounds",
+                text: `Snapping jaws and brindled fur blur across the spilled brass pots as the Crag-Hounds swarm around the overturned cart!`,
+                enemy: {
+                  name: "Wild Crag-Hound Pack",
+                  desc: "Lean, cunning frontier scavengers emboldened by an easy meal.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 1.0),
+                  items: [matId], flee: 4
+                },
+                choices: [
+                  { t: "Help the tinker climb down and inspect his grateful reward.", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "The Tinker's Gratitude",
+                text: `Hopping down with a relieved laugh, the tinker insists on gifting you choice ${altMatName}, a bottle of fine Alchemical Oil, and a jingling purse of road-silver before lashing his spare wheel.`,
+                onEnter: { items: [altMatId, "alchemical_oil"], gold: Math.round(baseGold * 0.75) },
+                ending: { type: "true", title: "Rescued the Frontier Tinker", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.75), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Clean Road Ahead",
+                text: `Waving farewell as the tinker mends his harness, you pocket fresh ${matName} and continue deeper along the frontier path.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Aided the Overturned Cart", xp: Math.round(baseXp * 1.1), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 42. The Amber-Resin Hollow (Giant Beetle / Herbalism / Lockpicking)
+        () => {
+          const foeHp = Math.round(18 + lv * 7.5);
+          const foeAc = Math.min(17, 12 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Amber-Resin Hollow`,
+            subtitle: "Golden Sap & Chitin Guard",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Golden Sap-Hollow",
+                safeRetreat: true,
+                text: `Tucked beside a wind-carved boulder in ${zone.name} rises a colossal lightning-split cedar dripping warm, glowing amber resin prized by Oakhaven's alchemists. Clicking mandibles echo from the root-hollow—a massive Sap-Armored Giant Beetle guards the gleaming heartwood!`,
+                choices: [
+                  {
+                    t: "Stand your ground and crack the Sap-Armored Giant Beetle's shell!",
+                    to: 2
+                  },
+                  {
+                    t: "Tap the outer bark veins gently using Herbalism without waking the beetle.",
+                    badge: `Herbalism DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 4, fail: 2,
+                      passMsg: "You collect pure golden resin and wild herbs cleanly while the beetle dozes in the warmth!",
+                      failMsg: "A brittle bark-plate snaps—the beetle erupts from the hollow with clacking jaws!"
+                    },
+                    onPass: { items: [matId, "healing_potion"] }
+                  },
+                  {
+                    t: "Pry open an amber-sealed explorer's lockbox wedged between the outer roots.",
+                    badge: `Lockpicking DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 3, fail: 2,
+                      passMsg: "You slip the resin-stuck latch smoothly—claiming hidden frontier silver and rare supplies!",
+                      failMsg: "Your pry-tool scrapes against the root-arch, rousing the armored guardian inside!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 1.05) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Sap-Armored Giant Beetle",
+                text: `Amber shards glitter across its thick obsidian carapace as the Giant Beetle charges forward with earth-shaking clicks!`,
+                enemy: {
+                  name: "Sap-Armored Giant Beetle",
+                  desc: "Heavy-shelled woodland titan coated in hardened golden resin.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
+                  items: [matId, altMatId], flee: 4
+                },
+                choices: [
+                  { t: "Gather the luminous amber resin and root-hollow spoils!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Heartwood Harvest",
+                text: `Inside the warm hollow you harvest pristine ${altMatName}, a gleaming vial of golden resin-oil, and forgotten coins sealed into the amber roots.`,
+                onEnter: { items: [altMatId, "alchemical_oil"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Harvested the Amber-Resin Hollow", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Sweet-Scented Trail",
+                text: `With fragrant amber resin and fresh ${matName} stowed safely in your pack, you step quietly back onto the frontier trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Tapped the Amber-Resin Hollow", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
