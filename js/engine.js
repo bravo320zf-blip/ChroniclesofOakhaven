@@ -1011,6 +1011,7 @@
 	
 	let currentForgeTab = "all";
     let forgeCraftableOnly = false;
+    let currentForgeSort = "rarity_desc";
 
     // Ensures `state.stashTabs` exists and migrates legacy single `state.stash` saves
     function ensureStashTabs(target = state) {
@@ -6080,6 +6081,18 @@
       };
 
       const activeCat = FORGE_CATEGORIES.find(c => c.id === currentForgeTab) || FORGE_CATEGORIES[0];
+      const FORGE_RARITY_RANK = { common: 1, uncommon: 2, rare: 3, very_rare: 4, legendary: 5, fabled: 6 };
+      const getForgeRarityRank = (item) => {
+        const r = (item?.rarity || "").toLowerCase();
+        if (FORGE_RARITY_RANK[r]) return FORGE_RARITY_RANK[r];
+        const v = item?.value || 0;
+        if (v >= 260) return 5;
+        if (v >= 160) return 4;
+        if (v >= 90) return 3;
+        if (v >= 40) return 2;
+        return 1;
+      };
+
       const filteredList = unlockedList.filter(rec => {
         const item = ITEMS_DB[rec.result];
         if (!item) return false;
@@ -6087,6 +6100,22 @@
         if (forgeCraftableOnly && !canAffordRecipe(rec)) return false;
         return true;
       });
+
+      if (currentForgeSort !== "default") {
+        filteredList.sort((a, b) => {
+          const ia = ITEMS_DB[a.result];
+          const ib = ITEMS_DB[b.result];
+          const na = (ia?.name || a.result || "").toLowerCase();
+          const nb = (ib?.name || b.result || "").toLowerCase();
+          if (currentForgeSort === "alpha_asc") return na.localeCompare(nb);
+          if (currentForgeSort === "alpha_desc") return nb.localeCompare(na);
+          const ra = getForgeRarityRank(ia);
+          const rb = getForgeRarityRank(ib);
+          if (currentForgeSort === "rarity_desc") return (rb - ra) || na.localeCompare(nb);
+          if (currentForgeSort === "rarity_asc") return (ra - rb) || na.localeCompare(nb);
+          return 0;
+        });
+      }
 
       const tabButtonsHtml = FORGE_CATEGORIES.map(cat => {
         const count = unlockedList.filter(rec => {
@@ -6124,13 +6153,25 @@
           </div>
         </div>
 
-        <!-- Category Tabs + Craftable-Only Filter -->
+        <!-- Category Tabs + Sort & Craftable-Only Filter -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
           <div class="flex flex-wrap gap-1.5">${tabButtonsHtml}</div>
-          <label class="flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer select-none px-2.5 py-1 rounded-lg bg-stone-950 border border-stone-800">
-            <input id="forge-craftable-toggle" type="checkbox" ${forgeCraftableOnly ? "checked" : ""} class="accent-emerald-500 cursor-pointer" />
-            <span>Craftable Only</span>
-          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-amber-200 px-2.5 py-1 rounded-lg bg-stone-950 border border-amber-700/40">
+              <span class="text-stone-400">Sort:</span>
+              <select id="forge-sort-select" class="bg-stone-950 text-amber-200 text-xs font-semibold outline-none cursor-pointer">
+                <option value="rarity_desc" ${currentForgeSort === "rarity_desc" ? "selected" : ""}>Rarity (High → Low)</option>
+                <option value="rarity_asc" ${currentForgeSort === "rarity_asc" ? "selected" : ""}>Rarity (Low → High)</option>
+                <option value="alpha_asc" ${currentForgeSort === "alpha_asc" ? "selected" : ""}>Name (A → Z)</option>
+                <option value="alpha_desc" ${currentForgeSort === "alpha_desc" ? "selected" : ""}>Name (Z → A)</option>
+                <option value="default" ${currentForgeSort === "default" ? "selected" : ""}>Default</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer select-none px-2.5 py-1 rounded-lg bg-stone-950 border border-stone-800">
+              <input id="forge-craftable-toggle" type="checkbox" ${forgeCraftableOnly ? "checked" : ""} class="accent-emerald-500 cursor-pointer" />
+              <span>Craftable Only</span>
+            </label>
+          </div>
         </div>
 
         <div id="craft-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[52vh] overflow-y-auto pr-1"></div>
@@ -6142,6 +6183,14 @@
           renderDistrictForge(box);
         };
       });
+
+      const sortEl = box.querySelector("#forge-sort-select");
+      if (sortEl) {
+        sortEl.onchange = () => {
+          currentForgeSort = sortEl.value;
+          renderDistrictForge(box);
+        };
+      }
 
       const toggleEl = box.querySelector("#forge-craftable-toggle");
       if (toggleEl) {
