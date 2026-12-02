@@ -6616,6 +6616,249 @@
               }
             }
           };
+        },
+        // 43. The Salt-Rimed Waystation (Bandit Lookout / Detect Traps / Persuasion)
+        () => {
+          const foeHp = Math.round(16 + lv * 7.5);
+          const foeAc = Math.min(16, 11 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Salt-Rimed Waystation`,
+            subtitle: "Abandoned Courier Post",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Shutters at the Courier Post",
+                safeRetreat: true,
+                text: `Beside a weathered milestone in ${zone.name} squats an old stone courier waystation with its shutters half-hung. Bootprints mark the damp doorway, and two sharp-eyed Frost-Spurred Highwaymen step out from the stable arch with notched shortbows!`,
+                choices: [
+                  {
+                    t: "Draw steel and drive the highwaymen out of the waystation!",
+                    to: 2
+                  },
+                  {
+                    t: "Spot the taut ankle-wire stretched across the porch and spring it back on them!",
+                    badge: `Detect Traps DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Detect Traps", dc, pass: 3, fail: 2,
+                      passMsg: "You kick the trip-peg loose—snapping their own net-snare overhead and scattering the bandits!",
+                      failMsg: "A hidden tin rattle clangs underfoot, bringing the highwaymen rushing out!"
+                    },
+                    onPass: { items: [matId, "torch"], gold: Math.round(baseGold * 1.0) }
+                  },
+                  {
+                    t: "Claim Oakhaven's heavy watch-patrol is riding ten minutes behind you.",
+                    badge: `Persuasion DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Persuasion", dc, pass: 4, fail: 2,
+                      passMsg: "Unnerved by your calm confidence, the bandits grab their saddles and bolt—leaving a dropped supply sack!",
+                      failMsg: "Their captain laughs coldly and raises his bow!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.75) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Waystation Highwaymen",
+                text: `Knocking over a cracked mail-bench for cover, the highwaymen loose stinging arrows across the cobbles!`,
+                enemy: {
+                  name: "Frost-Spurred Highwaymen",
+                  desc: "Opportunistic road-bandits squatting in an abandoned courier post.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
+                  items: [matId, "torch"], flee: 4
+                },
+                choices: [
+                  { t: "Search the waystation's iron courier box!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Recovered Courier Lockbox",
+                text: `Behind the hearth-stone you uncover neatly bundled ${altMatName}, a sealed Healing Potion, and a pouch of unclaimed post-silver.`,
+                onEnter: { items: [altMatId, "healing_potion"], gold: Math.round(baseGold * 0.6) },
+                ending: { type: "true", title: "Cleared the Salt-Rimed Waystation", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.6), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Milestone Road",
+                text: `Stowing fresh ${matName} from the abandoned pack, you leave the waystation silent behind you and press onward.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Passed the Salt-Rimed Waystation", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 44. The Whispering Bog-Lanterns (Lantern-Wisp Swarm / Arcana / Survival)
+        () => {
+          const foeHp = Math.round(15 + lv * 7);
+          const foeAc = Math.min(16, 12 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.9);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Whispering Bog-Lanterns`,
+            subtitle: "Pale Lights Over the Mire",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Lanterns Over Sunken Stone",
+                safeRetreat: true,
+                text: `Drifting over a half-flooded stone causeway in ${zone.name} bob five pale-blue orbs of shimmering marsh-light. Soft, beckoning whispers rise from the reeds—a hungry Lantern-Wisp Swarm trying to lure travelers off the solid stones!`,
+                choices: [
+                  {
+                    t: "Advance onto the causeway and disperse the Lantern-Wisp Swarm!",
+                    to: 2
+                  },
+                  {
+                    t: "Trace the wisps' ley-tether with Arcana to snuff their illusion.",
+                    badge: `Arcana DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "Your crisp counter-ward unravels the swarm into harmless sparks—exposing a gleaming sunken reliquary!",
+                      failMsg: "The pale orbs flare blinding white and dart straight toward your eyes!"
+                    },
+                    onPass: { items: [matId, "moonstone_shard"], gold: Math.round(baseGold * 0.95) }
+                  },
+                  {
+                    t: "Read the firm reed-tufts along the dry ridge to skirt the mire cleanly.",
+                    badge: `Survival DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Survival", dc, pass: 4, fail: 2,
+                      passMsg: "You pick a dry deer-track around the glowing bog and gather rare wild materials untouched!",
+                      failMsg: "Cold mire sucks at your boots as the whispering lights swoop down!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Lantern-Wisp Swarm",
+                text: `Crackling with chill blue static, the Lantern-Wisp Swarm spirals around your shoulders with piercing whispers!`,
+                enemy: {
+                  name: "Lantern-Wisp Swarm",
+                  desc: "Hungry mire-lights feeding on lost wanderers' warmth.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
+                  items: [matId, "moonstone_shard"], flee: 4
+                },
+                choices: [
+                  { t: "Gather the luminous offerings resting along the sunken causeway.", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Causeway Offerings",
+                text: `With the pale wisps extinguished, you recover dry ${altMatName}, a shimmering Moonstone Shard, and silver coins wedged between the mossy stones.`,
+                onEnter: { items: [altMatId, "moonstone_shard"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Banished the Bog-Lanterns", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Firm Ground Beyond the Mire",
+                text: `Leaving the blue lights bobbing harmlessly behind you, you tuck away fresh ${matName} and rejoin the solid trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed the Bog-Lanterns", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 45. The Collapsed Quarry Lift (Shale-Draker / Athletics / Stealth)
+        () => {
+          const foeHp = Math.round(18 + lv * 7.5);
+          const foeAc = Math.min(17, 12 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Collapsed Quarry Lift`,
+            subtitle: "Silver-Vein Pit & Shale-Draker",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Creaking Timber Crane",
+                safeRetreat: true,
+                text: `At the rim of an overgrown stone quarry in ${zone.name}, a mossy timber crane dangles an iron-banded miner's chest halfway up a rusted chain. Down on the slate shelf below coils a slate-scaled Burrowing Shale-Draker, hissing softly over the glinting ore!`,
+                choices: [
+                  {
+                    t: "Drop onto the quarry shelf and slay the Burrowing Shale-Draker!",
+                    to: 2
+                  },
+                  {
+                    t: "Heave the rusted crane-winch rapidly to hoist the chest clear before it leaps!",
+                    badge: `Might / Athletics DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "With a booming rattle of iron links, you swing the miner's chest safely onto the upper rim!",
+                      failMsg: "The rusted ratchet slips with a shriek—drawing the Shale-Draker bounding up the slope!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.05) }
+                  },
+                  {
+                    t: "Creep along the shaded shale ledge to pluck loose ore without rousing the beast.",
+                    badge: `Stealth DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You slip silently along the upper rim and fill your pouch with gleaming frontier materials!",
+                      failMsg: "Loose slate clatters into the pit—the Shale-Draker whips around with bared fangs!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Burrowing Shale-Draker",
+                text: `Razor-edged slate scales scrape against the quarry wall as the Burrowing Shale-Draker lunges forward in a cloud of stone dust!`,
+                enemy: {
+                  name: "Burrowing Shale-Draker",
+                  desc: "Armored subterranean lizard guarding a silver-vein quarry pit.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
+                  items: [matId, altMatId], flee: 4
+                },
+                choices: [
+                  { t: "Crack open the hoisted iron-banded miner's chest!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "The Quarryman's Chest",
+                text: `Inside the weathered miner's chest wait refined ${altMatName}, a flask of Alchemical Oil, and a heavy leather sack of frontier pay-silver.`,
+                onEnter: { items: [altMatId, "alchemical_oil"], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Claimed the Collapsed Quarry Lift", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Slate Ridge Escape",
+                text: `Tucking fresh ${matName} into your pack, you step quietly back from the quarry rim onto the open trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Skirted the Quarry Lift", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
