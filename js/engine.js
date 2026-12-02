@@ -5236,6 +5236,230 @@
               }
             }
           };
+        },
+
+        // 30. The Sunken Bell-Tower Ruin
+        () => {
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Sunken Bell-Tower`,
+            subtitle: "Half-Buried Belfry",
+            difficulty: "Exploration",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Tilted Belfry",
+                safeRetreat: true,
+                text: `Half-swallowed by creeping roots in ${zone.name}, a cracked stone bell-tower leans at a dizzy angle. Through the arched belfry window gleams a tarnished bronze bell—and a locked iron strongbox chained to the oak beam beside it.`,
+                choices: [
+                  {
+                    t: "Climb the ivy-draped masonry and pick the strongbox's corroded iron lock.",
+                    badge: `Lockpicking / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 2, fail: 3, failDmg: Math.max(3, Math.round(lv * 1.4)),
+                      passMsg: "Click! Inside the strongbox wait minted silver coins and a bundle of pristine crafting materials!",
+                      failMsg: "A loose stone gives way, scraping your ribs as you scramble down with only loose herbs!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 1.35) }
+                  },
+                  {
+                    t: "Inspect the weathered runes etched around the bronze bell's rim.",
+                    badge: `Arcana DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 2, fail: 3,
+                      passMsg: "A gentle tap rings a pure harmonic note that restores your focus (+5 MP) and shakes loose a hidden cache!",
+                      failMsg: "The dull clang echoes across the valley without waking any magic."
+                    },
+                    onPass: { item: altMatId, healMp: 5, gold: Math.round(baseGold * 1.15) }
+                  },
+                  {
+                    t: "Leave the unstable belfry untouched and gather wild supplies along its base.",
+                    to: 4
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Spoils of the Belfry",
+                text: `Tucking the salvaged cache and fresh ${matName} into your pack, you descend safely from the leaning stonework and continue along the trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Plundered the Sunken Belfry", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.45), trophy: "" },
+                choices: []
+              },
+              3: {
+                zone: zone.name,
+                title: "Crumbling Mortar",
+                text: `Dust settles around the leaning tower. You salvage a handful of ${matName} from the rubble and press onward.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Escaped the Leaning Belfry", xp: Math.round(baseXp * 0.85), gold: Math.round(baseGold * 0.25), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Belfry Yard",
+                text: `Mossy flagstones around the tower yield fresh ${matName} and ${altMatName} with zero risk to your footing.`,
+                onEnter: { items: [matId, altMatId] },
+                ending: { type: "true", title: "Foraged by the Bell-Tower", xp: Math.round(baseXp * 0.9), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 31. The Iron-Bound Toll Bridge
+        () => {
+          const foeHp = 16 + lv * 8;
+          const foeAc = 10 + Math.floor(lv / 2);
+          const foeAtk = 2 + Math.floor(lv * 0.8);
+          const foeDmg = 3 + Math.floor(lv * 0.85);
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Iron-Bound Toll Bridge`,
+            subtitle: "Frontier Ambush",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Blocked Crossing",
+                safeRetreat: true,
+                text: `Where the trail crosses a steep ravine in ${zone.name}, three grinning frontier highwaymen have chained a fallen pine across the timber footbridge. "Oakhaven's road-tax just went up, friend—coin or steel, your pick!"`,
+                choices: [
+                  {
+                    t: "Draw your weapon and clear the toll-brigands off the bridge!",
+                    to: 2
+                  },
+                  {
+                    t: "Bluff boldly that a detachment of Oakhaven's town watch is marching right behind you.",
+                    badge: `Persuasion / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Persuasion", dc, pass: 3, fail: 2,
+                      passMsg: "Startled by your steady tone, the brigands vault the rail and leave their loot satchel behind!",
+                      failMsg: "Their leader snorts in disbelief and levels a notched blade—prepare to fight!"
+                    },
+                    onPass: { item: matId, gold: Math.round(baseGold * 1.25) }
+                  },
+                  {
+                    t: "Slip beneath the mossy bridge pilings while they argue over dice.",
+                    badge: `Stealth / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You edge unseen across the dry stream-bed and snatch a forgotten pack of supplies!",
+                      failMsg: "Loose gravel clatters below the planks—the brigands spot you immediately!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Skirmish on the Timbers",
+                text: `Splinters fly from the weathered bridge rails as the frontier highwaymen rush you with notched cutlasses and crossbows!`,
+                enemy: {
+                  name: "Frontier Bridge Highwaymen",
+                  desc: "Opportunistic toll-bandits blocking the ravine crossing.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
+                  items: [matId], flee: 4
+                },
+                choices: [
+                  { t: "Cut the chain, claim their stolen pouch, and cross the bridge!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Bridge Reclaimed",
+                text: `With the crossing cleared for future travelers, you collect ${altMatName} and a purse of recovered silver from the brigands' stash.`,
+                onEnter: { item: altMatId, gold: Math.round(baseGold * 0.5) },
+                ending: { type: "true", title: "Cleared the Toll Bridge", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.5), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Silent Ravine Detour",
+                text: `Emerging cleanly on the far side of the ravine, you tuck away fresh ${matName} and leave the brigands none the wiser.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Slipped Past the Toll Bridge", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // 32. The Moonlit Alchemist's Glade
+        () => {
+          return {
+            id: "_wilderness_encounter",
+            isRandomEncounter: true,
+            title: `${zone.icon} ${zone.name} — Alchemist's Glade`,
+            subtitle: "Forgotten Field-Camp",
+            difficulty: "Peaceful",
+            recommendedLevel: lv,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Stone Mortar Clearing",
+                safeRetreat: true,
+                text: `Tucked inside a sheltered hollow of ${zone.name}, a mossy stone mortar sits beside a crystal-clear spring ringed with luminous herbs. An old traveling apothecary once brewed field-tonics here, leaving copper distillers and fresh ${matName} thriving along the bank.`,
+                choices: [
+                  {
+                    t: "Grind the fresh wild flora in the stone mortar to brew a restorative draught.",
+                    badge: `Herbalism / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 2, fail: 3,
+                      passMsg: "The cool emerald brew clarifies cleanly—yielding a fresh Health Potion and rich reagents!",
+                      failMsg: "The mixture clouds slightly, though you still salvage plenty of raw herbs."
+                    },
+                    onPass: { items: ["health_potion", matId] }
+                  },
+                  {
+                    t: "Forage carefully along the spring's rocky rim for rare crafting materials.",
+                    badge: `Survival DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Survival", dc, pass: 2, fail: 3,
+                      passMsg: "You uncover a rich vein of reagents tucked beneath the fern roots!",
+                      failMsg: "Slippery moss slows your search, though you still gather a tidy bundle."
+                    },
+                    onPass: { items: [matId, altMatId, "alchemical_oil"] }
+                  },
+                  {
+                    t: "Drink deeply from the cold spring and catch your breath in the quiet glade.",
+                    to: 4
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Bountiful Field-Brew",
+                text: `Stowing your freshly gathered ${altMatName} and flasks, you leave the stone mortar clean for the next wanderer.`,
+                onEnter: { item: altMatId },
+                ending: { type: "true", title: "Harvested the Alchemist's Glade", xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 0.35), trophy: "" },
+                choices: []
+              },
+              3: {
+                zone: zone.name,
+                title: "Modest Foraging",
+                text: `Even without a master brew, the hollow yields a welcome pouch of ${matName} for Oakhaven's forge.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Visited the Alchemist's Glade", xp: Math.round(baseXp * 0.9), gold: 0, trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Springwater Renewal",
+                text: `The mineral-sweet spring restores your vigor (+12 HP, +5 MP), and you gather ${matName} before stepping back onto the trail.`,
+                onEnter: { item: matId, healHp: 12, healMp: 5 },
+                ending: { type: "true", title: "Refreshed at the Alchemist's Spring", xp: Math.round(baseXp * 0.95), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
