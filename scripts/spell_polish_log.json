@@ -1,5 +1,5 @@
 {
-  "totalPasses": 10,
+  "totalPasses": 11,
   "totalSpellsPolished": 50,
   "totalCatalogSpells": 1209,
   "spellPasses": {
@@ -52,7 +52,12 @@
     "Acumen": 1,
     "Adjust Position": 1,
     "Agonizing Mark": 1,
-    "Alchemical Form": 1
+    "Alchemical Form": 1,
+    "Ale-Dritch Blast": 1,
+    "Allure": 1,
+    "Ally Aegis": 1,
+    "Alone": 1,
+    "Alter Arrow's Fortune": 1
   },
   "history": [
     {
@@ -164,6 +169,17 @@
         "Alchemical Form"
       ],
       "summary": "Polished 5 spells with distinct VTT archetypes: wide 15ft Acid Rain hazard, Bonus Action Acumen focus, Bonus 15ft Adjust Position blink, Agonizing Mark pull+DoT brand, and Alchemical Form PBAoE poison nova + self-heal."
+    },
+    {
+      "pass": 11,
+      "timestamp": "2026-12-02T07:47:20.937Z",
+      "spells": [
+        "Ale-Dritch Blast",
+        "Allure",
+        "Ally Aegis",
+        "Alone",
+        "Alter Arrow's Fortune"
+      ]
     }
   ]
 }
