@@ -1,6 +1,6 @@
 {
-  "totalPasses": 8,
-  "totalSpellsPolished": 40,
+  "totalPasses": 9,
+  "totalSpellsPolished": 45,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -42,7 +42,12 @@
     "Soul Borrowing": 1,
     "Claws of Darkness": 1,
     "Salt Lash": 1,
-    "Targeting Foreknowledge": 1
+    "Targeting Foreknowledge": 1,
+    "Abhorrence": 1,
+    "Abhorrent Apparition": 1,
+    "Absorbing Field": 1,
+    "Accelerate": 1,
+    "Acid Gate": 1
   },
   "history": [
     {
@@ -132,6 +137,17 @@
         "Targeting Foreknowledge"
       ],
       "summary": "Polished 5 spells: added Evade to Shroud of Death, HP siphon to Soul Borrowing, necrotic/chill fix to Claws of Darkness, bumped Salt Lash to 2d8, and upgraded Targeting Foreknowledge to Bonus Action with Shield+Evade."
+    },
+    {
+      "pass": 9,
+      "spells": [
+        "Abhorrence",
+        "Abhorrent Apparition",
+        "Absorbing Field",
+        "Accelerate",
+        "Acid Gate"
+      ],
+      "summary": "Polished 5 Deep Magic Vol. 1 spells with high VTT diversity: Bonus knockback cantrip (Abhorrence), PBAoE fear nova (Abhorrent Apparition), Bonus ward+heal (Absorbing Field), Bonus 25ft blink+evade (Accelerate), and ranged persistent acid rift hazard (Acid Gate)."
     }
   ]
 }
