@@ -1,5 +1,5 @@
 {
-  "totalPasses": 67,
+  "totalPasses": 68,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1073,6 +1073,22 @@
         "vom_hair_pick_protection"
       ],
       "date": "2026-12-02T00:49:25.982Z"
+    },
+    {
+      "pass": 68,
+      "items": [
+        "bq_cruor_scimitar",
+        "vom_baba_yaga_skull",
+        "bk_moon_through_the_trees",
+        "bq_horn_of_revels_charm",
+        "bq_millard_beast_whistle",
+        "vom_serpentine_bracers",
+        "bq_crystal_heart_prism",
+        "bk_cestus",
+        "bq_hellshot_shard_plate",
+        "vom_fab_helm_velamish"
+      ],
+      "date": "2026-12-02T01:32:08.609Z"
     }
   ],
   "itemPasses": {
@@ -1745,6 +1761,16 @@
     "bq_guru_prayer_beads": 1,
     "bk_war_fan": 1,
     "witchwood_staff": 1,
-    "vom_hair_pick_protection": 1
+    "vom_hair_pick_protection": 1,
+    "bq_cruor_scimitar": 1,
+    "vom_baba_yaga_skull": 1,
+    "bk_moon_through_the_trees": 1,
+    "bq_horn_of_revels_charm": 1,
+    "bq_millard_beast_whistle": 1,
+    "vom_serpentine_bracers": 1,
+    "bq_crystal_heart_prism": 1,
+    "bk_cestus": 1,
+    "bq_hellshot_shard_plate": 1,
+    "vom_fab_helm_velamish": 1
   }
 }

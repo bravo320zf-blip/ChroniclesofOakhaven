@@ -494,7 +494,9 @@ window.OAKHAVEN.registerItems({
     source: "Book of Lairs",
     atk: 6,
     agility: 2,
-    desc: "+6 Attack, +2 Agility. Whistling curved blade taken from Mother Congeala's hut."
+    passives: { critRange: 11, lifesteal: 3, bossDmgBonus: 3 },
+    activeAbility: { name: "Whistling Crimson Flurry", icon: "🗡️", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "slashing", evadeTurns: 1, desc: "2/Quest: Unleash a blur of whistling crimson slashes for 3d8 + Agility slashing dmg and Evade (1t)!" },
+    desc: "+6 Attack, +2 Agility (Crit 11+, Lifesteal 3, +3 vs Bosses). Whistling curved blade taken from Mother Congeala's hut with Whistling Crimson Flurry."
   },
   "bq_splitsoul_warhammer": {
     id: "bq_splitsoul_warhammer",
@@ -1066,7 +1068,9 @@ window.OAKHAVEN.registerItems({
     source: "Prepared!",
     ac: 4,
     might: 2,
-    desc: "+4 AC, +2 Might. Forged from quenched fire-giant hellshot iron recovered at the Burning Crater."
+    passives: { dmgReduce: 3, thornsDmg: 4, bossDmgBonus: 2 },
+    activeAbility: { name: "Quenched Ember Burst", icon: "🔥", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "fire", shieldTurns: 2, desc: "2/Quest: Vent superheated slag for 3d6 + Might fire dmg and harden your plates (+3 AC, 2t)!" },
+    desc: "+4 AC, +2 Might (-3 Dmg Taken, 4 Thorns, +2 vs Bosses). Forged from quenched fire-giant hellshot iron with Quenched Ember Burst."
   },
   "bq_planetar_fountain_chalice": {
     id: "bq_planetar_fountain_chalice",
@@ -1262,7 +1266,9 @@ window.OAKHAVEN.registerItems({
     value: 230,
     arcana: 2,
     spirit: 2,
-    desc: "+2 Arcana, +2 Spirit. Faceted ward-stone seized after ending Mayor Enkam's crystal murders."
+    passives: { spellDmgBonus: 3, dmgReduce: 2, mpRegen: 1 },
+    activeAbility: { name: "Prismatic Refraction", icon: "💎", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "radiant", shieldTurns: 2, desc: "2/Quest: Refract arcane light into a blinding beam for 3d6 + Arcana radiant dmg and +3 AC ward (2t)!" },
+    desc: "+2 Arcana, +2 Spirit (+3 Spell Dmg, -2 Dmg Taken, +1 MP/Turn). Faceted ward-stone seized after ending Mayor Enkam's crystal murders with Prismatic Refraction."
   },
   "bq_silver_slipper_compass": {
     id: "bq_silver_slipper_compass",
@@ -1644,7 +1650,9 @@ window.OAKHAVEN.registerItems({
     value: 230,
     spirit: 2,
     luck: 2,
-    desc: "+2 Spirit, +2 Luck. Joyful fey keepsake reclaimed from the Court of Wine and Roses."
+    passives: { healBonus: 2, goldFindPct: 12, skillBonus: { Persuasion: 2 } },
+    activeAbility: { name: "Toast of the Fey Court", icon: "🥂", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreLuck: 1, desc: "2/Quest: Sound a jubilant fey chime to restore 2d6 + Spirit HP and +1 Current Luck!" },
+    desc: "+2 Spirit, +2 Luck (+2 Healing, +12% Gold, +2 Persuasion). Joyful fey keepsake from the Court of Wine and Roses with Toast of the Fey Court."
   },
   "bq_sovereign_circle_ring": {
     id: "bq_sovereign_circle_ring",
@@ -2369,7 +2377,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     passives: { critRange: 11, skillBonus: { Survival: 2 } },
     activeAbility: { name: "Summon Capybear", icon: "🐾", charges: 2, summon: { name: "Loyal Capybear", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call a fierce yet friendly Capybear ally (6 dmg/turn for 3 turns)!" },
-    desc: "Silver whistle salvaged from Margrave Millard's menagerie that summons a loyal hybrid companion."
+    desc: "+2 Might, +2 Agility (Crit 11+, +2 Survival). Silver whistle from Margrave Millard's menagerie that summons a loyal Capybear companion."
   },
   "bq_green_sanctum_bloom": {
     id: "bq_green_sanctum_bloom",

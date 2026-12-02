@@ -108,7 +108,9 @@ window.OAKHAVEN.registerItems({
     "ac": 1,
     "luck": 1,
     "maxHp": 4,
-    "desc": "+1 AC, +1 Luck, +4 Max HP (Tome of Heroes)"
+    "passives": { "thornsDmg": 2, "critRange": 11 },
+    "activeAbility": { "name": "Iron-Knuckle Haymaker", "icon": "🥊", "charges": 1, "dmgDice": "2d6", "dmgStat": "might", "dmgType": "bludgeoning", "stunTurns": 1, "desc": "1/Quest: Deliver a bone-rattling studded gauntlet punch for 2d6 + Might bludgeoning dmg and Stun (1t)!" },
+    "desc": "+1 AC, +1 Luck, +4 Max HP (2 Thorns, Crit 11+). Studded leather war-gauntlet granting Iron-Knuckle Haymaker."
   },
   "bk_chain_cilice": {
     "id": "bk_chain_cilice",
@@ -681,7 +683,9 @@ window.OAKHAVEN.registerItems({
     "ac": 1,
     "arcana": 2,
     "maxMp": 6,
-    "desc": "+1 AC, +2 Arcana, +6 Max MP (Old Margreve)"
+    "passives": { "spellDmgBonus": 2, "mpRegen": 1, "skillBonus": { "Stealth": 2, "Survival": 2 } },
+    "activeAbility": { "name": "Silver Canopy Veil", "icon": "🌙", "charges": 2, "evadeTurns": 2, "healDice": "2d6", "healStat": "arcana", "desc": "2/Quest: Dapple yourself in forest moonlight to gain Evade (2t) and restore 2d6 + Arcana HP!" },
+    "desc": "+1 AC, +2 Arcana, +6 Max MP (+2 Spell Dmg, +1 MP/Turn, +2 Stealth & Survival). Moonlit woodland talisman granting Silver Canopy Veil."
   },
   "bk_rowan_staff": {
     "id": "bk_rowan_staff",
