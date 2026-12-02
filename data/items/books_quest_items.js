@@ -60,7 +60,9 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     arcana: 2,
     maxMp: 4,
-    desc: "+3 Attack, +2 Arcana, +4 Max MP. Crystal-capped staff from the Crescent Desert redoubt."
+    passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 2 } },
+    activeAbility: { name: "Desert Prism Ray", icon: "🌈", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", chillTurns: 1, desc: "2/Quest: Fire a refracted beam of desert sun-fire for 2d8 + Arcana radiant dmg and dazzle the foe (-2 ATK, 1t)!" },
+    desc: "+3 Attack, +2 Arcana, +4 Max MP (+2 Spell Dmg, +1 MP/Turn, +2 Arcana). Crystal-capped staff from the Crescent Desert redoubt with Desert Prism Ray."
   },
   "bq_ethereal_fang_blade": {
     id: "bq_ethereal_fang_blade",
@@ -1462,7 +1464,9 @@ window.OAKHAVEN.registerItems({
     value: 170,
     ac: 2,
     might: 2,
-    desc: "+2 AC, +2 Might. Heavy articulated iron gloves salvaged from the Tarnish foundry."
+    passives: { dmgReduce: 2, thornsDmg: 3, skillBonus: { Athletics: 2 } },
+    activeAbility: { name: "Clockwork Iron-Grip", icon: "⚙️", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "bludgeoning", chillTurns: 2, desc: "2/Quest: Lock the gear-driven gauntlets into a crushing blow for 2d8 + Might bludgeoning dmg and rattle the foe (-2 ATK, 2t)!" },
+    desc: "+2 AC, +2 Might (-2 Dmg Taken, 3 Thorns, +2 Athletics). Heavy articulated iron gloves from the Tarnish foundry with Clockwork Iron-Grip."
   },
   "bq_rose_precog_brooch": {
     id: "bq_rose_precog_brooch",
@@ -1805,7 +1809,9 @@ window.OAKHAVEN.registerItems({
     value: 190,
     atk: 4,
     arcana: 2,
-    desc: "+4 Attack, +2 Arcana. Crackling sky-iron rod salvaged from the fallen metal meteor."
+    passives: { spellDmgBonus: 3, bossDmgBonus: 2 },
+    activeAbility: { name: "Sky-Iron Discharge", icon: "⚡", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest: Unleash meteoric static for 3d6 + Arcana lightning dmg and Stun (1t)!" },
+    desc: "+4 Attack, +2 Arcana (+3 Spell Dmg, +2 vs Bosses). Crackling sky-iron rod from the fallen metal meteor with Sky-Iron Discharge."
   },
   "bq_mikos_marsh_lantern": {
     id: "bq_mikos_marsh_lantern",
@@ -1993,7 +1999,9 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     spirit: 3,
     maxHp: 10,
-    desc: "+2 AC, +3 Spirit, +10 Max HP. Consecrated angelic halo cleansed of the Tomb's blight."
+    passives: { healBonus: 4, dmgReduce: 2, undeadDmgBonus: 4, hpRegen: 2 },
+    activeAbility: { name: "Grace of Mother Mercy", icon: "👼", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Bathe in consecrated golden radiance to restore 3d8 + Spirit HP and gain +3 AC (2t)!" },
+    desc: "+2 AC, +3 Spirit, +10 Max HP (+4 Healing, -2 Dmg Taken, +4 vs Undead, +2 HP/Turn). Consecrated angelic halo with Grace of Mother Mercy."
   },
   "bq_tiberesh_hooked_rod": {
     id: "bq_tiberesh_hooked_rod",
@@ -2147,7 +2155,9 @@ window.OAKHAVEN.registerItems({
     value: 210,
     atk: 5,
     might: 1,
-    desc: "+5 Attack, +1 Might. Heavy undead-forged polearm seized upon the Tongue of Derende."
+    passives: { critRange: 11, bossDmgBonus: 3, lifesteal: 2 },
+    activeAbility: { name: "Derende Polearm Cleave", icon: "🪓", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "slashing", chillTurns: 1, desc: "2/Quest: Sweep the heavy black-iron halberd for 3d6 + Might slashing dmg and stagger the foe (-2 ATK, 1t)!" },
+    desc: "+5 Attack, +1 Might (Crit 11+, +3 vs Bosses, Lifesteal 2). Heavy undead-forged polearm from the Tongue of Derende with Derende Polearm Cleave."
   },
   "bq_heart_of_derende_amulet": {
     id: "bq_heart_of_derende_amulet",

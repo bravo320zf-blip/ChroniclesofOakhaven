@@ -1,5 +1,5 @@
 {
-  "totalPasses": 69,
+  "totalPasses": 70,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1105,6 +1105,22 @@
         "vom_commanders_visage"
       ],
       "date": "2026-12-02T02:32:03.093Z"
+    },
+    {
+      "pass": 70,
+      "items": [
+        "bq_thoulous_iron_spear",
+        "vom_armor_spite",
+        "bq_kaple_oxide_gauntlets",
+        "vom_muffled_armor",
+        "bq_surtur_polar_brand",
+        "vom_clockwork_pendant",
+        "bq_raganni_prism_staff",
+        "vom_stygian_crook",
+        "bq_godking_star_rod",
+        "bq_mercy_iron_nimbus"
+      ],
+      "date": "2026-12-02T03:32:45.921Z"
     }
   ],
   "itemPasses": {
@@ -1797,6 +1813,16 @@
     "bq_grizzlehide_cloak": 1,
     "vom_stonechewer_gaunt": 1,
     "bq_chaos_moon_astrolabe": 1,
-    "vom_commanders_visage": 1
+    "vom_commanders_visage": 1,
+    "bq_thoulous_iron_spear": 1,
+    "vom_armor_spite": 1,
+    "bq_kaple_oxide_gauntlets": 1,
+    "vom_muffled_armor": 1,
+    "bq_surtur_polar_brand": 1,
+    "vom_clockwork_pendant": 1,
+    "bq_raganni_prism_staff": 1,
+    "vom_stygian_crook": 1,
+    "bq_godking_star_rod": 1,
+    "bq_mercy_iron_nimbus": 1
   }
 }
