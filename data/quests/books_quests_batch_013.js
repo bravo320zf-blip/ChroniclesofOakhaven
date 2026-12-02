@@ -253,7 +253,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 4. A DEATH AMONG THE PALE ROSES (6 PAGES • LV 4)
+  // 4. A DEATH AMONG THE PALE ROSES (10 PAGES • LV 4)
   // ==========================================================
   bk_b13_pale_roses: {
     id: "bk_b13_pale_roses",
@@ -263,58 +263,99 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Liveried Fey Herald (Rusty Flagon Tavern)",
-    summary: "Step into the hushed, scheming Court of Pale Roses to investigate the shocking murder of Lady Vindesol's handmaid, untangle venomous fey courtier lies, and unmask the killer before the King's wrath falls!",
-    totalPages: 6,
+    summary: "Step into the hushed, scheming Court of Pale Roses to investigate the murder of Lady Vindesol's handmaid Sylphira, uncover forged royal seals and winter-bane venom in the Moonlit Conservatory, and unmask the traitor before midnight chimes!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Court of Pale Roses • Audience Chamber",
         title: "Silence in the Rose Hall",
         safeRetreat: true,
-        text: "Wide-eyed fey courtiers in silver silk stand frozen in utter silence as the King summons you before the throne: Lady Vindesol's handmaid has been murdered in the moonlit conservatory, and every noble suspects a rival plot!",
+        text: "Beneath vaulted crystal arches draped in ivory blossoms, silver-clad fey courtiers stand frozen in hushed dread. From his alabaster dais, the King appoints you—an outsider unbound by courtly oaths—to solve the murder of Lady Vindesol's handmaid Sylphira before midnight chimes and royal wrath falls upon the wrong noble house.",
         choices: [
-          { t: "Examine the frost-rimmed thorn puncture on the handmaid's cloak before the courtiers disturb the scene!", badge: "Investigation DC 13", check: { stat: "arcana", skill: "Investigation", dc: 13, pass: 2, fail: 2, passMsg: "White-rose venom! Only one jealous lord carries thorns steeped in winter-bane!", failMsg: "Whispering courtiers mislead you straight into a hedge-maze ambush!" }, onPass: { cw: "THORN_PROOF" } },
-          { t: "Question Lady Vindesol's rivals directly in the Moonlit Conservatory!", to: 2 }
+          { t: "Examine the frost-rimmed thorn puncture on Sylphira's velvet cloak before the courtiers disturb the body.", badge: "Herbalism DC 12", check: { stat: "arcana", skill: "Herbalism", dc: 12, pass: 2, fail: 2, passMsg: "White-rose winter-bane! Only one jealous lord brews frost-sap in his private hothouse!", failMsg: "Whispering courtiers crowd the bier, smudging the frost-rimmed petal before you can taste its scent!" }, onPass: { cw: "THORN_PROOF", xp: 35, msg: "Identified the winter-bane toxin (+35 XP)!" } },
+          { t: "Seek out Lady Vindesol in the weeping alcove to learn what secret her handmaid carried.", badge: "Persuasion DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 7, fail: 7, passMsg: "Lady Vindesol lowers her silver veil and agrees to tell you everything in private.", failMsg: "Grief-stricken and wary of spies, Lady Vindesol speaks only in guarded whispers." } },
+          { t: "Slip past the chattering nobles straight into the Moonlit Conservatory where the murder occurred.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, passMsg: "You enter the glass gallery unseen, catching the scent of spilled frost-sap still fresh on the marble!", failMsg: "A silver slipper scrapes on marble, alerting watchers tucked inside the rose hedges!" } }
         ]
       },
       2: {
-        zone: "Moonlit Conservatory • Briar Maze",
-        title: "Hired Fey Duelists",
-        text: "Before you can present your findings to the throne, two masked shadow-fey duelists step out from behind the pale rose hedges with poisoned rapiers drawn!",
-        enemy: { name: "Masked Rose-Court Duelists", desc: "Silken assassins sent to silence your investigation.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["THORN_PROOF"] },
+        zone: "Court of Pale Roses • Velvet Bier",
+        title: "The Frost-Thorn Clue",
+        text: "Pinned to Sylphira's sleeve rests a single ivory rose whose barb gleams with faint blue rime. Nearby, silk-masked courtiers murmur about Lord Vaelis, Master of the Poisoned Rose, whose hothouse grows pale winter-bane—yet without hard proof of motive, the King will never permit a noble's arrest.",
         choices: [
-          { t: "Storm back into the Rose Ballroom and accuse the true murderer before the King!", to: 3 }
+          { t: "Speak quietly with Lady Vindesol in the weeping alcove to uncover the motive.", to: 7 },
+          { t: "Inspect the Moonlit Conservatory for whatever Sylphira was trying to hide.", to: 8 },
+          { t: "Follow the muddy petal trail directly into the thorny Briar Maze!", to: 3 }
         ]
       },
       3: {
-        zone: "Court of Pale Roses • Grand Ballroom",
-        title: "The Unmasked Conspirator",
-        text: "Cornered by your evidence, the venomous court noble drops all pretense—conjuring a storm of razor-sharp pale rose petals and drawing an enchanted thorn-blade!",
-        enemy: { name: "Lord of the Poisoned Rose", desc: "Treacherous fey noble behind the handmaid's assassination.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 170, gold: 115, items: ["bq_pale_rose_rapier"], weakCw: ["THORN_PROOF"] },
+        zone: "Moonlit Conservatory • Briar Maze",
+        title: "Hired Fey Duelists",
+        text: "Moonlight filters through towering arches of pale roses as you follow fresh bootprints between the hedges. Before you can carry your findings back to the throne, two masked shadow-fey duelists step silently from the blossoms with frost-coated rapiers leveled at your heart!",
+        enemy: { name: "Masked Rose-Court Duelists", desc: "Silken assassins sent to silence your investigation.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["THORN_PROOF", "AMBUSHER_SPOTTED"] },
         choices: [
-          { t: "Disarm the conspirator and present the proof to the King and Lady Vindesol!", to: 4 }
+          { t: "Claim a silver-thorn monogrammed glove from the fallen duelist and return to the Grand Ballroom!", to: 4 }
         ]
       },
       4: {
-        zone: "Court of Pale Roses • Royal Dais",
-        title: "Justice in the Fey Court",
-        text: "The King pronounces swift exile upon the traitor while Lady Vindesol rewards your sharp eyes with a chest of moon-silver and courtly healing.",
-        onEnter: { healHp: 10, msg: "Fey nectar restores your vigor (+10 HP)!" },
+        zone: "Court of Pale Roses • Grand Ballroom",
+        title: "Midnight Accusation",
+        text: "The first stroke of midnight rings through the crystal dome. Silver-gowned nobles part in a gasp as you stride before the King's dais and point straight at Lord Vaelis. Smiling coldly beneath his ivory lapel, Vaelis mocks your mortal guesswork—daring you to prove he ever set foot in the conservatory.",
         choices: [
-          { t: "Take your leave before the court's next intrigue begins.", to: 5 }
+          { t: "Hold aloft the counterfeit royal seal from the swan fountain alongside the assassin's monogrammed glove!", reqCw: "FORGED_SEAL", to: 5, onChoose: { cw: "EXPOSED_IN_COURT", xp: 45, msg: "Your irrefutable proof shatters Lord Vaelis's composure before the entire Court (+45 XP)!" } },
+          { t: "Lay out the trail of winter-bane sap, stolen wax, and hired duelists before the King!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 5, fail: 5, passMsg: "The King's eyes flash with cold fury—Lord Vaelis's allies step back, leaving him utterly isolated!", failMsg: "Vaelis laughs off your speech and conjures a storm of razor petals before the guards can move!" }, onPass: { cw: "EXPOSED_IN_COURT", xp: 40 } },
+          { t: "Cut short his silver-tongued lies and draw steel to settle the accusation!", to: 5 }
         ]
       },
       5: {
-        zone: "Rose Gate",
-        title: "Honored Guest",
-        text: "The liveried herald bows low as you step back onto the mortal road.",
+        zone: "Court of Pale Roses • Grand Ballroom",
+        title: "The Unmasked Conspirator",
+        text: "Cornered by your evidence, Lord Vaelis drops all courtly pretense—his silken cloak exploding into a cyclone of razor-sharp pale rose petals as he lunges forward with an enchanted thorn-blade!",
+        enemy: { name: "Lord of the Poisoned Rose", desc: "Treacherous fey noble behind the handmaid's assassination.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 170, gold: 115, items: ["bq_pale_rose_rapier"], weakCw: ["THORN_PROOF", "EXPOSED_IN_COURT", "VINDESOL_WARD"] },
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Disarm the conspirator and lay his thorn-blade before the King and Lady Vindesol!", to: 6 }
         ]
       },
       6: {
+        zone: "Court of Pale Roses • Royal Dais",
+        title: "Justice in the Fey Court",
+        text: "Lord Vaelis's thorn-blade clatters across the alabaster steps. Rising in solemn majesty, the King pronounces eternal exile into the sunless briars while Lady Vindesol presses a silver-chased coffer and a goblet of luminous fey nectar into your hands.",
+        onEnter: { healHp: 10, msg: "Fey nectar restores your vigor (+10 HP)!" },
+        choices: [
+          { t: "Attune briefly to the royal dais's moon-blessing before departing.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 9, fail: 9, passMsg: "Cool silver light refills your arcane reserves (+6 MP, +25 XP)!", failMsg: "The fey ward hums politely, letting you pass unharmed." }, onPass: { healMp: 6, xp: 25 } },
+          { t: "Bow courteously to the throne and take your leave before the next intrigue begins.", to: 9 }
+        ]
+      },
+      7: {
+        zone: "Weeping Alcove",
+        title: "Lady Vindesol's Confidence",
+        text: "Behind a silk screen showered in pale petals, Lady Vindesol steadies her trembling hands. She confides that Sylphira caught Lord Vaelis forging a royal land-grant with the King's stolen wax—and hid the counterfeit seal inside the dry marble swan fountain in the conservatory moments before her death.",
+        choices: [
+          { t: "Promise to recover Sylphira's hidden proof and accept Lady Vindesol's protective silver rose-charm.", badge: "Persuasion DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 8, fail: 8, passMsg: "Lady Vindesol pins a warded moon-charm to your collar (+8 HP, +35 XP)!", failMsg: "She nods solemnly and points you toward the glass doors of the conservatory." }, onPass: { cw: "VINDESOL_WARD", healHp: 8, xp: 35 } },
+          { t: "Hurry straight to the Moonlit Conservatory to search the swan fountain!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Moonlit Conservatory",
+        title: "The Glass Gallery",
+        text: "Towering glass panes glitter under a crescent moon, casting long silver shadows across rows of pale rosebushes. Beside a dry marble swan fountain lies a shattered crystal phial reeking of frost-sap, and wet bootprints vanish through an ivy-draped arch into the Briar Maze.",
+        choices: [
+          { t: "Pry open the hidden clasp inside the swan fountain's marble pedestal!", badge: "Perception / Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 3, fail: 3, passMsg: "Inside rests the forged royal wax seal and 45 GP in bribe-silver—irrefutable proof against Vaelis!", failMsg: "A hairline needle-spring snaps shut, leaving you with only faint wax smudges as footsteps stir in the maze!" }, onPass: { cw: "FORGED_SEAL", gold: 45, xp: 40, msg: "Recovered the forged royal seal and 45 GP (+40 XP)!" } },
+          { t: "Trace the shimmering glamour-dust drifting from the shattered phial into the hedges.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 3, fail: 3, passMsg: "Your arcane sight outlines two masked duelists crouching behind the rose arches (+6 MP, +35 XP)!", failMsg: "The fey glamour dissolves into mist just as steel whispers in the briars ahead!" }, onPass: { cw: "AMBUSHER_SPOTTED", healMp: 6, xp: 35 } },
+          { t: "Follow the fresh bootprints directly into the Briar Maze!", to: 3 }
+        ]
+      },
+      9: {
+        zone: "Rose Gate",
+        title: "Honored Guest of the Court",
+        text: "Dawn mist curls through the crystal Rose Gate as you step back onto the mortal road. The liveried fey herald bows deeply, fastening a gleaming Silver Rose Seal to your cloak—a rare token that the Court of Pale Roses remembers its debts.",
+        choices: [
+          { t: "Return to Oakhaven and complete the adventure!", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Solver of the Rose-Court Murder",
-        text: "You exposed the killer in the Court of Pale Roses and earned Lady Vindesol's lasting favor!",
+        text: "You unraveled the venomous conspiracy in the Court of Pale Roses, avenged Sylphira, and earned Lady Vindesol's lasting favor—while tales of your midnight accusation echo through Oakhaven's taverns!",
         ending: { type: "true", title: "Investigator of Pale Roses", xp: 205, gold: 190, trophy: "Silver Rose Seal" },
         choices: []
       }

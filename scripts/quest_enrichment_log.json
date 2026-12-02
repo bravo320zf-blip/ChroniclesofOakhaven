@@ -1,5 +1,5 @@
 {
-  "totalPasses": 59,
+  "totalPasses": 60,
   "history": [
     {
       "pass": 1,
@@ -403,6 +403,13 @@
       "questId": "bk_b5_rat_among_us_2",
       "title": "A Rat Among Us II: The Gnawing Thirst",
       "pages": 11
+    },
+    {
+      "pass": 60,
+      "timestamp": "2026-12-02T06:05:15.501Z",
+      "questId": "bk_b13_pale_roses",
+      "title": "A Death Among the Pale Roses",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -464,6 +471,7 @@
     "bk_b5_fire_cult": 1,
     "ul_skullcap_forest": 1,
     "bk_b9_tob2_2_forsaken_fort": 1,
-    "bk_b5_rat_among_us_2": 1
+    "bk_b5_rat_among_us_2": 1,
+    "bk_b13_pale_roses": 1
   }
 }
