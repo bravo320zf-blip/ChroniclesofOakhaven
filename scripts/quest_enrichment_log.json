@@ -1,5 +1,5 @@
 {
-  "totalPasses": 62,
+  "totalPasses": 63,
   "history": [
     {
       "pass": 1,
@@ -424,6 +424,13 @@
       "questId": "bk_b2_enigma_2",
       "title": "An Enigma Lost in a Maze II: The First Labyrinth",
       "pages": 12
+    },
+    {
+      "pass": 63,
+      "timestamp": "2026-12-02T09:05:47.294Z",
+      "questId": "bk_b5_shadow_fey_4",
+      "title": "Courts of the Shadow Fey IV: Royal Audiences and Treachery",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -488,6 +495,7 @@
     "bk_b5_rat_among_us_2": 1,
     "bk_b13_pale_roses": 1,
     "bk_b6_frozen_castle": 1,
-    "bk_b2_enigma_2": 1
+    "bk_b2_enigma_2": 1,
+    "bk_b5_shadow_fey_4": 1
   }
 }

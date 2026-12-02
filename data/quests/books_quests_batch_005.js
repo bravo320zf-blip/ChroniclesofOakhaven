@@ -265,7 +265,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 4. COURTS OF THE SHADOW FEY IV: ROYAL AUDIENCES AND TREACHERY (8 PAGES • LV 10)
+  // 4. COURTS OF THE SHADOW FEY IV: ROYAL AUDIENCES AND TREACHERY (11 PAGES • LV 10)
   // Part 4 of 4 (Prerequisite: bk_b5_shadow_fey_3)
   // ==========================================================
   bk_b5_shadow_fey_4: {
@@ -277,72 +277,105 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 10,
     autoDiscover: false,
     discoverySource: "Unlocks after Courts of the Shadow Fey III",
-    summary: "Brave the trapped Spiral Maze, destroy the ancient Eye Golem, confront the mad Moonlit King and his devils atop his tower, seize the Orb of Rule, and secure Zobeck's freedom from Queen Sarastra!",
-    totalPages: 8,
+    summary: "Brave the black-thorn Spiral Maze, uncover the infernal pact behind the Winter Court's treachery, destroy the ancient Eye Golem, confront the mad Moonlit King atop his tower, seize the Orb of Rule, and secure Zobeck's freedom from Queen Sarastra!",
+    totalPages: 11,
     pages: {
       1: {
-        zone: "The Spiral Maze",
-        title: "The Ancient Eye Golem",
+        zone: "Threshold of the Spiral Maze",
+        title: "Briars of the Winter Court",
         safeRetreat: true,
-        text: "Deep within the twisting black-thorn Spiral Maze, an ancient, multi-eyed stone Eye Golem and prowling Shadow Beasts block the spiral steps to the Moonlit King's tower!",
-        enemy: { name: "Ancient Eye Golem & Shadow Beasts", desc: "Lethal arcane sentinel guarding the Moonlit King's exile.", hp: 86, ac: 17, atk: 11, dmg: 12, xp: 270, gold: 135, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Beyond Queen Sarastra's crystal pavilion yawns the frost-rimmed Spiral Maze guarding the exiled Moonlit King's tower. Whispering silver mirrors gleam between black-thorn hedges, and your Lantern Dragonette hovers nervously beside your shoulder as distant howling echoes from the dark spire ahead.",
         choices: [
-          { t: "Ascend the moonlit spire to meet the Moonlit King!", to: 2 }
+          { t: "Study the whispering mirrors along the outer ring to read the maze's true turnings.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 2, fail: 2, passMsg: "The mirrors betray the blind angles of the sentinel ahead—granting you a clear flank (+60 XP)!", failMsg: "Mocking reflections laugh as the black-thorn corridor closes behind you." }, onPass: { cw: "SPIRAL_MAPPED", xp: 60 } },
+          { t: "Crawl beneath the frost-bound thorn-roots to slip into a forgotten courtly reliquary.", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 9, fail: 2, failDmg: 7, passMsg: "You glide beneath the silver ward-chimes into a silent root-vault untouched for decades!", failMsg: "Black thorns snag your cloak (-7 HP), flushing you straight into the central maze!" } },
+          { t: "Disarm the silver-wire soul-snares strung across the marble threshold.", badge: "Detect Traps DC 15", check: { stat: "spirit", skill: "Detect Traps", dc: 15, pass: 2, fail: 2, failDmg: 7, passMsg: "You sever the chilled trip-wires and pocket 70 GP in courtly silver charms (+70 GP, +55 XP)!", failMsg: "A frost-wire snaps across your boots (-7 HP), alerting the guardians deeper in the maze!" }, onPass: { cw: "SNARES_CLEARED", gold: 70, xp: 55 } }
         ]
       },
       2: {
-        zone: "Tower of the Moonlit King",
-        title: "Madness on the Throne",
-        text: "Surrounded by whispering devils and clutching the glowing Orb of Rule, the wild-eyed Moonlit King laughs bitterly: 'Zobeck is MINE by ancient blood! Mortals dare bargain with winter? Take their heads!'",
-        enemy: { name: "The Moonlit King & Court Devils", desc: "Unpredictable ruler of the Winter Court backed by infernal allies.", hp: 108, ac: 18, atk: 12, dmg: 14, xp: 390, gold: 280, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "The Spiral Maze",
+        title: "The Ancient Eye Golem",
+        text: "Deep within the twisting black-thorn Spiral Maze, a towering, multi-eyed stone Eye Golem pivots silently toward you as prowling Shadow Beasts leap from the hedges to block the spiral steps to the Moonlit King's tower!",
+        enemy: { name: "Ancient Eye Golem & Shadow Beasts", desc: "Lethal arcane sentinel guarding the Moonlit King's exile.", hp: 86, ac: 17, atk: 11, dmg: 12, xp: 270, gold: 135, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SPIRAL_MAPPED", "SNARES_CLEARED"] },
         choices: [
-          { t: "Seize the glowing Orb of Rule before the tower lights go dark!", to: 3 }
+          { t: "Ascend the frost-slick spiral stair toward the Moonlit King's throne room!", to: 3 }
         ]
       },
       3: {
-        zone: "Darkened Spiral Maze",
-        title: "The Orb of Rule",
-        text: "Every lantern in the tower extinguishes as hundreds of shadow-beasts howl outside! Grasping the Orb of Rule grants you temporary mastery over the maze—parting the monsters as you march back toward Queen Sarastra!",
+        zone: "Tower of the Moonlit King • Whispering Gallery",
+        title: "Treachery on the Stair",
+        text: "Halfway up the moonlit spire, hushed velvet voices drift from a curtained balcony: two Winter Court nobles loyal to the King's infernal advisors plot to drop the crystal portcullis behind you the moment you step before the throne.",
         choices: [
-          { t: "Deliver the Orb of Rule to Queen Sarastra in exchange for Zobeck's permanent freedom!", to: 4, onChoose: { items: ["bq_orb_of_rule_shard"], gold: 140, msg: "Queen Sarastra honors her bargain (+140 GP & Signet of the Free City Charter)!" } }
+          { t: "Flash Queen Sarastra's silver warrant and demand the nobles stand down by fey law!", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 4, fail: 4, passMsg: "Bound by ancient etiquette, the courtiers bow and withdraw—leaving the throne undefended (+55 XP)!", failMsg: "The nobles sneer and hurry upward to warn their mad monarch!" }, onPass: { cw: "COURT_SWAYED", xp: 55 } },
+          { t: "Slip quietly past the whispering gallery to catch the Moonlit King off-guard!", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 4, fail: 4, passMsg: "You reach the throne arch unheard, catching the Moonlit King mid-boast (+55 XP)!", failMsg: "A frost-crystal chimes beneath your boot, announcing your arrival to the hall!" }, onPass: { cw: "THRONE_SURPRISE", xp: 55 } },
+          { t: "Stride boldly up the grand marble stair with weapon drawn!", to: 4 }
         ]
       },
       4: {
-        zone: "Queen Sarastra's Court",
-        title: "The Returning Mortals",
-        text: "True to her royal word, Queen Sarastra solidifies her throne with the Orb of Rule, signs the eternal renunciation of Zobeck, and opens a shimmering golden road straight back to the mortal realm!",
+        zone: "Tower of the Moonlit King",
+        title: "Madness on the Throne",
+        text: "Surrounded by whispering devils and clutching the glowing Orb of Rule, the wild-eyed Moonlit King laughs bitterly from his jagged ice throne: 'Zobeck is MINE by ancient blood! Mortals dare bargain with winter? Take their heads!'",
+        enemy: { name: "The Moonlit King & Court Devils", desc: "Unpredictable ruler of the Winter Court backed by infernal allies.", hp: 108, ac: 18, atk: 12, dmg: 14, xp: 390, gold: 280, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["DEVIL_NAME", "COURT_SWAYED", "THRONE_SURPRISE"] },
         choices: [
-          { t: "Stride back into the warm morning sun of Zobeck!", to: 5 }
+          { t: "Seize the glowing Orb of Rule before the tower lanterns go dark!", to: 5 }
         ]
       },
       5: {
-        zone: "Free City of Zobeck",
-        title: "The Chill Lifts",
-        text: "Unnatural frost melts from the rooftops as the Free City Council raises banners in celebration of your impossible diplomatic—and martial—triumph!",
+        zone: "Darkened Spiral Maze",
+        title: "The Orb of Rule",
+        text: "Every lantern in the spire extinguishes at once as hundreds of shadow-beasts howl outside! Cradling the pulsing Orb of Rule sends a surge of cold sovereignty through your palms—momentarily bending the living maze to your command.",
         choices: [
-          { t: "Accept the grand reward of the Free City!", to: 6 }
+          { t: "Channel your arcane will through the Orb to part the black-thorn hedges cleanly!", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 6, fail: 6, passMsg: "Silver light rolls down the maze, calming the beasts and restoring your strength (+15 HP, +50 XP)!", failMsg: "The thorns shudder back just long enough for you to sprint clear of the howling pack!" }, onPass: { healHp: 15, xp: 50 } },
+          { t: "Raise the Orb high and march straight back to Queen Sarastra's Night Court!", to: 6 }
         ]
       },
       6: {
-        zone: "Council Hall",
-        title: "Legends of Two Realms",
-        text: "You are celebrated in both the mortal councils and the glittering halls of the Shadow Fey.",
+        zone: "Queen Sarastra's Court",
+        title: "The Royal Bargain",
+        text: "Silver chandeliers blaze across Queen Sarastra's obsidian throne room as every courtier falls silent. Rising in regal poise, the Queen extends a gloved hand toward the Orb of Rule—acknowledging that a mortal has achieved what her entire court could not.",
         choices: [
-          { t: "Complete Courts of the Shadow Fey!", to: 7 }
+          { t: "Present the Orb and bind Queen Sarastra to an eternal pact of free passage as well as Zobeck's freedom!", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 7, fail: 7, passMsg: "Amused by your razor-sharp diplomacy, Queen Sarastra adds extra courtly silver to your reward (+185 GP, +60 XP)!", failMsg: "She smiles coolly, honoring the exact letter of Zobeck's charter (+140 GP)." }, onPass: { items: ["bq_orb_of_rule_shard"], gold: 185, xp: 60, msg: "Queen Sarastra honors your expanded bargain (+185 GP & Signet of the Free City Charter)!" }, onFail: { items: ["bq_orb_of_rule_shard"], gold: 140, msg: "Queen Sarastra honors her bargain (+140 GP & Signet of the Free City Charter)!" } },
+          { t: "Deliver the Orb of Rule cleanly in exchange for Zobeck's permanent freedom!", to: 7, onChoose: { items: ["bq_orb_of_rule_shard"], gold: 140, msg: "Queen Sarastra honors her bargain (+140 GP & Signet of the Free City Charter)!" } }
         ]
       },
       7: {
-        zone: "Oakhaven Return",
-        title: "Homecoming",
-        text: "Your Lantern Dragonette spirals joyfully above your shoulder as you return to Oakhaven.",
+        zone: "Queen Sarastra's Court",
+        title: "The Returning Mortals",
+        text: "True to her royal word, Queen Sarastra solidifies her throne with the Orb of Rule, signs the eternal renunciation of Zobeck in shimmering silver ink, and opens a golden shadow-road straight back to the mortal dawn!",
         choices: [
-          { t: "Claim your campaign victory!", to: 8 }
+          { t: "Stride back into the warm morning sunlight of Zobeck!", to: 8 }
         ]
       },
       8: {
+        zone: "Free City of Zobeck",
+        title: "The Chill Lifts",
+        text: "Unnatural winter frost melts from the clocktower spires and cobblestones as the Free City Council raises celebratory banners across the plaza, hailing your impossible diplomatic and martial triumph!",
+        onEnter: { healHp: 20, msg: "Zobeck's healers and council feast restore your vigor (+20 HP)!" },
+        choices: [
+          { t: "Accept the grand commendation of the Free City and set out for Oakhaven.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Thorn-Root Reliquary",
+        title: "The Fallen Envoy's Secret",
+        text: "Tucked beneath the twisted roots lies a frost-rimed stone alcove where one of Queen Sarastra's earlier envoys perished—still clutching an infernal pact-scroll detailing the devils' bargain with the Moonlit King, beside a locked silver dispatch-case.",
+        choices: [
+          { t: "Decipher the infernal pact-scroll to learn the true-name ward against the King's devils!", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "The binding syllables burn bright in your memory—ready to shatter the devils' guard (+10 MP, +65 XP)!", failMsg: "The brimstone ink crumbles to ash before you slip back into the maze." }, onPass: { cw: "DEVIL_NAME", healMp: 10, xp: 65 } },
+          { t: "Pick the frosted clasp on the envoy's silver dispatch-case.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 2, fail: 2, passMsg: "Inside wait restorative fey cordials and 85 GP in royal coin (+12 HP, +85 GP, +45 XP)!", failMsg: "The frozen spring snaps shut as footsteps echo beyond the roots." }, onPass: { gold: 85, healHp: 12, xp: 45 } },
+          { t: "Climb back up into the central court of the Spiral Maze.", to: 2 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Return",
+        title: "Legends of Two Realms",
+        text: "Your Lantern Dragonette spirals joyfully above your shoulder as you ride back through Oakhaven's wooden gates. Word of your triumph has already outpaced you—celebrated alike in the mortal councils of Zobeck and the glittering halls of the Shadow Fey.",
+        choices: [
+          { t: "Claim your grand campaign victory!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Savior of Zobeck",
-        text: "The Courts of the Shadow Fey have bowed to mortal courage, and the Free City stands free forever!",
+        text: "The Courts of the Shadow Fey have bowed to mortal courage, Queen Sarastra holds the Orb of Rule in peace, and the Free City stands free forever!",
         ending: { type: "true", title: "Master of the Shadow Courts", xp: 450, gold: 430, trophy: "Crown of the Winter Pact" },
         choices: []
       }
