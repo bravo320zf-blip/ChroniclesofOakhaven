@@ -1655,17 +1655,35 @@
       return getMapTile(x, y) !== ".";
     }
 
-    function openBuildingModal(districtId) {
+    function enterTownInterior(districtId) {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (!TI) return openBuildingModal(districtId);
       const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
       currentDistrict = info.id;
-      activeNpcDialogue = null;
-      buildingModalOpen = true;
       stopAutoWalk();
       sfx("door");
       if (info.id === "tavern") bgm("tavern");
+      if (TI.enter(info.id)) {
+        updateMapHud();
+        return true;
+      }
+      return openBuildingModal(districtId);
+    }
 
-      document.getElementById("building-modal-icon").textContent = info.icon;
-      document.getElementById("building-modal-title").textContent = info.name;
+    function openBuildingModal(districtId, opts = {}) {
+      const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
+      currentDistrict = info.id;
+      activeNpcDialogue = opts.patronId || null;
+      buildingModalOpen = true;
+      stopAutoWalk();
+      if (window.OAKHAVEN?.Interiors?.active) window.OAKHAVEN.Interiors.stopWalk();
+      sfx("door");
+      if (info.id === "tavern") bgm("tavern");
+
+      const modalIcon = opts.focusNpc?.icon || info.icon;
+      const modalTitle = opts.focusNpc?.name ? `${opts.focusNpc.name} — ${opts.focusNpc.role || info.name}` : info.name;
+      document.getElementById("building-modal-icon").textContent = modalIcon;
+      document.getElementById("building-modal-title").textContent = modalTitle;
 
       // Update interior illustration backdrop & banner
       const bgImg = document.getElementById("building-bg-img");
@@ -1707,7 +1725,8 @@
       }
       if (wasOpen) {
         sfx("door");
-        if (state && state.mode === "town") bgm("town");
+        const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern";
+        if (state && state.mode === "town" && !inTavernInterior) bgm("town");
       }
       updateMapHud();
     }
@@ -1753,7 +1772,7 @@
 
       const tile = getMapTile(nx, ny);
       if (TILE_TO_BUILDING[tile]) {
-        openBuildingModal(TILE_TO_BUILDING[tile].id);
+        enterTownInterior(TILE_TO_BUILDING[tile].id);
       }
       return true;
     }
@@ -1788,10 +1807,10 @@
       stopAutoWalk();
       if (!state.townPos) state.townPos = { x: 11, y: 11 };
 
-      // If clicking the exact building tile the hero is already standing on, re-open it
+      // If clicking the exact building tile the hero is already standing on, enter its interior
       if (tx === state.townPos.x && ty === state.townPos.y) {
         const t = getMapTile(tx, ty);
-        if (TILE_TO_BUILDING[t]) openBuildingModal(TILE_TO_BUILDING[t].id);
+        if (TILE_TO_BUILDING[t]) enterTownInterior(TILE_TO_BUILDING[t].id);
         return;
       }
 
@@ -1821,6 +1840,15 @@
 
     function updateMapHud() {
       if (!state) return;
+      const TI = window.OAKHAVEN?.Interiors;
+      const reenterBtn = document.getElementById("btn-reenter-building");
+      if (TI && TI.active && TI.def) {
+        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}`;
+        document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
+        reenterBtn.classList.remove("hidden");
+        reenterBtn.textContent = "← Exit to Oakhaven";
+        return;
+      }
       if (!state.townPos) state.townPos = { x: 11, y: 11 };
       const { x, y } = state.townPos;
       const tile = getMapTile(x, y);
@@ -1828,7 +1856,6 @@
       document.getElementById("map-location-label").textContent = bldg ? `${bldg.icon} ${bldg.name}` : "Oakhaven Town Path";
       document.getElementById("map-coords-label").textContent = `(${x}, ${y})`;
 
-      const reenterBtn = document.getElementById("btn-reenter-building");
       if (bldg) {
         reenterBtn.classList.remove("hidden");
         reenterBtn.textContent = `Enter ${bldg.name.split(" ")[0]}`;
@@ -2292,6 +2319,14 @@
       ctx.scale(dpr, dpr);
       const w = mapCanvasCachedW;
       const h = mapCanvasCachedH;
+
+      // If inside a walkable Town Interior map, delegate rendering to Interiors!
+      if (window.OAKHAVEN?.Interiors?.active) {
+        window.OAKHAVEN.Interiors.render(ctx, w, h, ts);
+        ctx.restore();
+        return;
+      }
+
       const cw = w / MAP_COLS;
       const ch = h / MAP_ROWS;
 
@@ -2408,6 +2443,10 @@
       activeCombat = null;
       currentDistrict = district;
       stopAutoWalk();
+      if (window.OAKHAVEN?.Interiors?.active) {
+        window.OAKHAVEN.Interiors.stopWalk();
+        window.OAKHAVEN.Interiors.active = false;
+      }
 
       if (BUILDING_SPAWN_POS[district]) {
         state.townPos = { ...BUILDING_SPAWN_POS[district] };
@@ -8778,9 +8817,13 @@
       if (e.target.id === "modal-building") closeBuildingModal();
     });
     document.getElementById("btn-reenter-building").addEventListener("click", () => {
+      if (window.OAKHAVEN?.Interiors?.active) {
+        window.OAKHAVEN.Interiors.exit();
+        return;
+      }
       if (!state || !state.townPos) return;
       const t = getMapTile(state.townPos.x, state.townPos.y);
-      if (TILE_TO_BUILDING[t]) openBuildingModal(TILE_TO_BUILDING[t].id);
+      if (TILE_TO_BUILDING[t]) enterTownInterior(TILE_TO_BUILDING[t].id);
     });
 
     // Menu, Journal & Help Modals (Bottom-Center Dock)
@@ -8898,9 +8941,76 @@
       e.target.textContent = showGridOverlay ? "Grid: On" : "Grid: Off";
     });
 
-    document.getElementById("town-map-canvas").addEventListener("click", (e) => {
+    // Initialize Walkable Town Interiors Engine
+    if (window.OAKHAVEN?.Interiors) {
+      window.OAKHAVEN.Interiors.init({
+        onExit: () => {
+          sfx("door");
+          if (state && state.mode === "town") bgm("town");
+          updateMapHud();
+        },
+        onInteract: (npc) => {
+          const act = npc.action || {};
+          if (act.type === "market") {
+            currentShop = act.shop || "armory";
+            openBuildingModal("market", { focusNpc: npc });
+          } else if (act.type === "tavern") {
+            openBuildingModal("tavern", { focusNpc: npc, patronId: act.patronId || null });
+          } else if (act.type === "forge") {
+            if (act.cat) forgeCategory = act.cat;
+            openBuildingModal("forge", { focusNpc: npc });
+          } else if (act.type === "outskirts") {
+            if (act.zoneId) {
+              const z = WILDERNESS_ZONES.find(wz => wz.id === act.zoneId);
+              if (z) {
+                window.OAKHAVEN.Interiors.active = false;
+                startWildernessExpedition(z);
+                return;
+              }
+            }
+            openBuildingModal("outskirts", { focusNpc: npc });
+          } else if (act.type) {
+            openBuildingModal(act.type, { focusNpc: npc });
+          }
+        },
+        getHeroToken: () => {
+          if (!state) return null;
+          const p = getHeroTokenPaths(state);
+          return getTokenImg(p.primarySrc, p.fallbackSrc);
+        },
+        getTavernPatrons: () => {
+          if (!currentTavernPatrons || !currentTavernPatrons.length) rollTavernPatrons();
+          return (currentTavernPatrons || []).map(p => ({
+            id: p.id,
+            name: p.name,
+            role: p.role || "Tavern Patron",
+            icon: p.icon || "🗣️",
+            hasNewLead: !!(p.discoverQuest && state && !state.discoveredQuests.includes(p.discoverQuest) && !state.completedQuests[p.discoverQuest])
+          }));
+        },
+        sfx,
+        isBlocked: () => isAnyBlockingModalOpen()
+      });
+    }
+
+    const townCanvasEl = document.getElementById("town-map-canvas");
+    townCanvasEl.addEventListener("mousemove", (e) => {
+      if (window.OAKHAVEN?.Interiors?.active) {
+        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
+        e.currentTarget.style.cursor = overNpc ? "pointer" : "crosshair";
+      } else {
+        e.currentTarget.style.cursor = "pointer";
+      }
+    });
+
+    townCanvasEl.addEventListener("click", (e) => {
       const canvas = e.currentTarget;
       const rect = canvas.getBoundingClientRect();
+      if (window.OAKHAVEN?.Interiors?.active) {
+        window.OAKHAVEN.Interiors.handleClick(e.clientX, e.clientY, rect);
+        updateMapHud();
+        return;
+      }
       const tx = Math.floor(((e.clientX - rect.left) / rect.width) * MAP_COLS);
       const ty = Math.floor(((e.clientY - rect.top) / rect.height) * MAP_ROWS);
       walkToTile(tx, ty);
@@ -8917,6 +9027,7 @@
         if (menuModal && !menuModal.classList.contains("hidden")) { menuModal.classList.add("hidden"); return; }
         if (sheet && !sheet.classList.contains("hidden")) { sheet.classList.add("hidden"); return; }
         if (buildingModalOpen) { e.preventDefault(); closeBuildingModal(); return; }
+        if (window.OAKHAVEN?.Interiors?.active) { e.preventDefault(); window.OAKHAVEN.Interiors.exit(); return; }
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
@@ -8926,6 +9037,16 @@
       if (anyModalOpen) return;
 
       const key = e.key.toLowerCase();
+      if (window.OAKHAVEN?.Interiors?.active) {
+        const TI = window.OAKHAVEN.Interiors;
+        if (key === "arrowup" || key === "w")         { e.preventDefault(); TI.stopWalk(); TI.moveHero(0, -1); updateMapHud(); }
+        else if (key === "arrowdown" || key === "s")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(0, 1); updateMapHud(); }
+        else if (key === "arrowleft" || key === "a")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(-1, 0); updateMapHud(); }
+        else if (key === "arrowright" || key === "d") { e.preventDefault(); TI.stopWalk(); TI.moveHero(1, 0); updateMapHud(); }
+        else if (key === "enter" || key === " ")      { e.preventDefault(); TI.interactNearest(); }
+        return;
+      }
+
       if (key === "arrowup" || key === "w")    { e.preventDefault(); stopAutoWalk(); movePlayer(0, -1); }
       else if (key === "arrowdown" || key === "s")  { e.preventDefault(); stopAutoWalk(); movePlayer(0, 1); }
       else if (key === "arrowleft" || key === "a")  { e.preventDefault(); stopAutoWalk(); movePlayer(-1, 0); }
@@ -8934,7 +9055,7 @@
         const t = getMapTile(state.townPos.x, state.townPos.y);
         if (TILE_TO_BUILDING[t]) {
           e.preventDefault();
-          openBuildingModal(TILE_TO_BUILDING[t].id);
+          enterTownInterior(TILE_TO_BUILDING[t].id);
         }
       }
     });
