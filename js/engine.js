@@ -2710,7 +2710,11 @@
         `A grizzled guild initiate rubs his sore shoulder: "Master-at-Arms Varek drills harder than ever—and Ranger-Captain Thorne won't let you leave the hall till you can spot a snare blindfolded!"`,
         `A bright-eyed apprentice mage flips through a dog-eared primer: "Archivist Seraphina opened three new alcoves of spell-scrolls in the Guildhall east wing this morning!"`,
         `A brass-peddler shakes mud from his boots near the hearth: "Watch out for mire-hounds past the mossy waystone circle—nearly lost my whole tool-chest out there!"`,
-        `A silver-haired jeweler clinks her pewter cup: "Vault Steward Gareth keeps every lock in Oakhaven Vault polished to a mirror shine—not a single coin's ever gone missing under his watch."`
+        `A silver-haired jeweler clinks her pewter cup: "Vault Steward Gareth keeps every lock in Oakhaven Vault polished to a mirror shine—not a single coin's ever gone missing under his watch."`,
+        `A weathered herbalist sorts dried bundles beside the fire: "High Cleric Aurelia's healing font at the Temple of the Dawn feels warmer than ever after sunrise."`,
+        `A laughing market porter balances two crates on his shoulder: "Borin's steel, Miri's potions, and Orin's glowing trinkets—Oakhaven's courtyard has everything an adventurer could want!"`,
+        `An old watch-scout taps his pipe against the hearthstone: "Spotted ruin-stalker goblins stripping the fallen watchtower beacon out past the outskirts—bring a sharp blade if you head that way."`,
+        `A traveling chronicler inks a fresh parchment page: "Every blade and relic in the frontier seems to wake with hidden power these days—check your gear closely before a tough fight!"`
       ];
       if (state.hardcore) {
         pool.push(`A scarred sellsword raises a pewter mug in your direction: "Hardcore blood, eh? One slip beyond the palisade and it's curtains — drink deep while you still draw breath!"`);
