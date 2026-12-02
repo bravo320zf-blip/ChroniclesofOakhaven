@@ -71,48 +71,69 @@ window.OAKHAVEN.registerQuests({
         difficulty: "Medium",
         recommendedLevel: 2,
         discoverySource: "Treasure-Hunter Zara (Tavern)",
-        summary: "Descend into a mud-swallowed serpent ziggurat, dodge poison-dart corridors, and overthrow the Yuan-Ti High Priest to claim Sseth's Jade Scales and Serpent-Fang Kris.",
-        totalPages: 12,
+        summary: "Descend into a mud-swallowed serpent ziggurat, rescue a trapped Oakhaven botanist, dodge poison-dart corridors, and overthrow High Priest Sszar to claim Sseth's Jade Scales and Serpent-Fang Kris.",
+        totalPages: 15,
         pages: {
-          1: { zone:"Sunken Courtyard", title:"The Serpent Steps", safeRetreat:true, text:"Vine-choked jade stairs sink into a steaming marsh basin. Twin stone cobras flank the flooded entry portal, while a mossy sacrificial alcove sits to the east.", choices:[
-            { t:"Descend between the stone cobras into the Main Hall.", to:2 },
-            { t:"Inspect the mossy sacrificial alcove to the east.", to:3 }
+          1: { zone:"Sunken Courtyard", title:"The Serpent Steps", safeRetreat:true, text:"Warm marsh mist curls over vine-choked jade stairs sinking into a steaming reed basin. Twin carved stone cobras drip emerald dew beside the flooded main portal, a mossy sacrificial alcove yawns to the east, and a rusted bronze drainage grate sits half-submerged along the western wall.", choices:[
+            { t:"Descend between the stone cobras into the Main Serpent Hall.", to:2 },
+            { t:"Inspect the mossy sacrificial alcove to the east.", to:3 },
+            { t:"Pry open the half-submerged bronze drainage grate to the west.", badge:"Athletics / Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:13, fail:2, passMsg:"The rusted hinges snap clean—opening a quiet passage into the Flooded Cloister!", failMsg:"Slick moss slips beneath your boots, forcing you back toward the main cobra stairs!" } }
           ]},
-          2: { zone:"Serpent Hall", title:"Hall of Venomous Statues", text:"Emerald light filters through cracks in the ceiling. Pressure tiles etched with coiled snakes cover the floor!", choices:[
-            { t:"Detect & disarm the venom-dart tiles.", reqSkill:"Perception", badge:"Perception", to:4, onChoose:{ msg:"You slip cleanly past the dart triggers!" } },
-            { t:"Leap across the safe jade tiles.", badge:"Agility DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:4, fail:4, failDmg:4, passMsg:"Not a single dart fires!", failMsg:"Venomous needles graze your flank (-4 HP)!" } }
+          2: { zone:"Serpent Hall", title:"Hall of Venomous Statues", text:"Shafts of pale emerald daylight pierce the cracked stone ceiling, illuminating a long colonnade lined with fanged stone cobras. Recessed pressure tiles etched with coiled serpents cover the damp flagstones ahead!", choices:[
+            { t:"Spot and wedge the venom-dart triggers cleanly.", reqSkill:"Detect Traps", badge:"Detect Traps", to:4, onChoose:{ msg:"You jam every pressure tile with stone chips—not a single dart stirs!" } },
+            { t:"Read the safe mortar seams with sharp eyes.", reqSkill:"Perception", badge:"Perception", to:4, onChoose:{ msg:"You slip cleanly past the dart triggers without tripping a single stone!" } },
+            { t:"Vault lightly across the uncarved jade border tiles.", badge:"Agility / Stealth DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:4, fail:4, failDmg:4, passMsg:"Not a single dart fires as you glide across the flagstones!", failMsg:"Venomous needles hiss from the stone fangs and graze your flank (-4 HP)!" } }
           ]},
-          3: { zone:"Sunken Courtyard", title:"The Offering Basin", text:"Inside the dry stone cobra's mouth rests a velvet pouch of coins, random salvaged loot, and an engraved Jade Fang Key!", onEnter:{ cw:"JADE_KEY", gold:20, items: rollRandomLoot(["consumable","valuable","material"], 1), msg:"Found JADE_KEY, 20 GP & random loot!" }, choices:[
-            { t:"Enter the Main Serpent Hall.", to:2 }
+          3: { zone:"Sunken Courtyard", title:"The Offering Basin", text:"Clearing thick curtains of swamp-ivy from the mossy alcove, you reach inside a dry stone cobra's hinged jaw—uncovering a velvet pouch of silver, salvaged relic-hunter gear, and an engraved Jade Fang Key!", onEnter:{ cw:"JADE_KEY", gold:20, items: rollRandomLoot(["consumable","valuable","material"], 1), msg:"Found JADE_KEY, 20 GP & random loot!" }, choices:[
+            { t:"Descend into the Main Serpent Hall.", to:2 },
+            { t:"Check the half-submerged western drainage grate first.", to:13 }
           ]},
-          4: { zone:"Serpent Hall", title:"The Brood-Pit", text:"Hissing fills the sunken amphitheater as two scaly Serpent-Guard Cultists lunge with curved blades!", enemy:{ name:"Sseth Serpent-Guards", desc:"Fanatical temple wardens.", hp:19, ac:11, atk:3, dmg:4, xp:38, gold:25, items:["antidote", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
-            { t:"Unlock the Jade Treasury Door.", reqCw:"JADE_KEY", badge:"JADE_KEY", to:5 },
-            { t:"Follow the incense smoke to the High Altar.", to:7 },
-            { t:"Search the Priest's Alchemy Cellar.", to:6 }
+          4: { zone:"Serpent Hall", title:"The Brood-Pit", text:"Dry, echoing hissing fills a sunken stone amphitheater ringed with cracked egg-basins. Two scaly Serpent-Guard Cultists drop from the mossy ledges with curved bronze blades flashing!", enemy:{ name:"Sseth Serpent-Guards", desc:"Fanatical temple wardens.", hp:19, ac:11, atk:3, dmg:4, xp:38, gold:25, items:["antidote", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
+            { t:"Unlock the Jade Treasury Door with your Jade Fang Key.", reqCw:"JADE_KEY", badge:"JADE_KEY", to:5 },
+            { t:"Search the Priest's bubbling Alchemy Cellar.", to:6 },
+            { t:"Slip behind the carved jade screen toward the glowing Serpent Brazier.", to:15 },
+            { t:"Follow the thick green incense smoke straight to the High Altar.", to:7 }
           ]},
-          5: { zone:"Jade Treasury", title:"Vault of the Coiled Scale", text:"The Jade Fang Key unlocks an untouched reliquary! Hanging on a cedar stand gleams the legendary armor: Jade Scales of Sseth, alongside random temple plunder.", onEnter:{ gold:35, items:["scales_of_sseth", ...rollRandomLoot(["weapon","valuable","accessory"], 1)], msg:"Claimed Jade Scales of Sseth, 35 GP & random loot!" }, choices:[
-            { t:"March to the High Altar of Sseth.", to:7 }
+          5: { zone:"Jade Treasury", title:"Vault of the Coiled Scale", text:"The Jade Fang Key turns with a heavy stone click, swinging wide an untouched serpentine reliquary! Gleaming upon a cedar armor-stand rests the prized Jade Scales of Sseth alongside offerings of ancient temple gold.", onEnter:{ gold:35, items:["scales_of_sseth", ...rollRandomLoot(["weapon","valuable","accessory"], 1)], msg:"Claimed Jade Scales of Sseth, 35 GP & random loot!" }, choices:[
+            { t:"Inspect the glowing Serpent Brazier behind the side colonnade.", to:15 },
+            { t:"March directly to the High Altar of Sseth.", to:7 }
           ]},
-          6: { zone:"Alchemy Cellar", title:"The Venom Distiller", text:"Emerald flasks bubble over green braziers.", choices:[
-            { t:"Brew a purifying draught with Alchemy or Herbalism.", reqSkill:"Alchemy", badge:"Alchemy", to:7, onChoose:{ cw:"VENOM_IMMUNE", healHp:10, items: rollRandomLoot(["consumable"], 1), msg:"Gained VENOM_IMMUNE, +10 HP & a random potion!" } },
-            { t:"Test Your Luck snatching a glowing vial.", badge:"Test Your Luck", luck:{ pass:7, fail:7, failDmg:4, passMsg:"Antivenom fortifies your blood (+6 HP)!", failMsg:"Bitter acid splashes your hand (-4 HP)!", onPass:{ cw:"VENOM_IMMUNE", healHp:6 } } }
+          6: { zone:"Alchemy Cellar", title:"The Venom Distiller", text:"Emerald glass retorts bubble steadily over copper braziers, dripping pale green serpent-venom into stoppered crystal vials while drying bundles of marsh-mint hang from the rafters.", choices:[
+            { t:"Follow Orlan's exact distillation sketch to mix pure antivenom!", reqCw:"ORLAN_SAVED", badge:"ORLAN_SAVED", to:7, onChoose:{ cw:"VENOM_IMMUNE", healHp:10, items: rollRandomLoot(["consumable"], 1), msg:"Orlan's formula works flawlessly—gained VENOM_IMMUNE, +10 HP & a fresh potion!" } },
+            { t:"Brew a purifying draught from the hanging marsh-mint with Herbalism.", reqSkill:"Herbalism", badge:"Herbalism", to:7, onChoose:{ cw:"VENOM_IMMUNE", healHp:10, items: rollRandomLoot(["consumable"], 1), msg:"Gained VENOM_IMMUNE, +10 HP & a random potion!" } },
+            { t:"Test Your Luck snatching a shimmering emerald vial from the rack.", badge:"Test Your Luck", luck:{ pass:7, fail:7, failDmg:4, passMsg:"Pure antivenom fortifies your blood (+6 HP)!", failMsg:"Bitter alchemical acid splashes your hand (-4 HP)!", onPass:{ cw:"VENOM_IMMUNE", healHp:6 } } }
           ]},
-          7: { zone:"Inner Sanctum", title:"Altar of the Jade Serpent", text:"A towering emerald cobra statue looms over a sunken pool. High Priest Sszar turns with glowing slit-pupils, raising the gleaming Serpent-Fang Kris!", choices:[
-            { t:"Press your immunity and rush the High Priest!", reqCw:"VENOM_IMMUNE", badge:"VENOM_IMMUNE", to:8 },
-            { t:"Engage High Priest Sszar in battle!", to:9 }
+          7: { zone:"Inner Sanctum", title:"Altar of the Jade Serpent", text:"A towering emerald cobra statue looms above a steaming jade pool at the heart of the ziggurat. Turning with glowing gold slit-pupils, High Priest Sszar raises the wavy-bladed Serpent-Fang Kris and hisses a venomed invocation!", choices:[
+            { t:"Stride straight through Sszar's venom cloud with your antivenom immunity!", reqCw:"VENOM_IMMUNE", badge:"VENOM_IMMUNE", to:8 },
+            { t:"Strike while the snuffed Serpent Brazier starves Sszar's ritual fumes!", reqCw:"BRAZIER_SNUFFED", badge:"BRAZIER_SNUFFED", to:8 },
+            { t:"Engage High Priest Sszar in battle head-on!", to:9 }
           ]},
-          8: { zone:"Inner Sanctum", title:"Venom Defied", text:"Sszar's toxic cloud washes harmlessly over you! Stunned, the High Priest lunges desperately with his kris!", enemy:{ name:"High Priest Sszar (Shaken)", desc:"Serpent-lord whose poison failed.", hp:22, ac:11, atk:4, dmg:5, xp:85, gold:65, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
-            { t:"Inspect the Jade Idol's ruby eyes!", to:10 }
+          8: { zone:"Inner Sanctum", title:"Venom Defied", text:"Sszar's curling toxic mist dissipates harmlessly around your shoulders! His golden eyes widen in alarm as his ritual falters—forcing the High Priest to lunge desperately with his wavy kris!", enemy:{ name:"High Priest Sszar (Shaken)", desc:"Serpent-lord whose poison ritual failed.", hp:22, ac:11, atk:4, dmg:5, xp:85, gold:65, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+            { t:"Inspect the towering Jade Idol's gleaming ruby eyes!", to:10 }
           ]},
-          9: { zone:"Inner Sanctum", title:"Fangs of Sseth", text:"Green mist coils around the High Priest's blade as he strikes with blinding speed!", enemy:{ name:"High Priest Sszar", desc:"Master of the Sunken Temple.", hp:27, ac:12, atk:5, dmg:5, xp:100, gold:75, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
-            { t:"Inspect the Jade Idol's ruby eyes!", to:10 }
+          9: { zone:"Inner Sanctum", title:"Fangs of Sseth", text:"Sizzling green mist coils around the High Priest's wavy blade as Sszar weaves forward with blinding, serpentine speed!", enemy:{ name:"High Priest Sszar", desc:"Master of the Sunken Temple.", hp:27, ac:12, atk:5, dmg:5, xp:100, gold:75, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
+            { t:"Inspect the towering Jade Idol's gleaming ruby eyes!", to:10 }
           ]},
-          10: { zone:"Inner Sanctum", title:"The Idol's Secret", text:"With Sszar defeated, the stone cobra's jaw grinds open, revealing a hidden coffer of random ancient treasure!", onEnter:{ gold:40, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Found 40 GP & a random treasure inside the idol!" }, choices:[
-            { t:"Ascend from the jungle temple to Oakhaven!", to:11 },
-            { t:"Topple the cursed idol into the mire before leaving.", to:12 }
+          10: { zone:"Inner Sanctum", title:"The Idol's Secret", text:"With High Priest Sszar vanquished, the colossal stone cobra's jaw grinds open with a deep rumble—revealing a concealed offering coffer glittering with ancient temple treasure!", onEnter:{ gold:40, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Found 40 GP & a random treasure inside the idol!" }, choices:[
+            { t:"Escort Botanist Orlan back to Oakhaven and share your triumph with Zara!", reqCw:"ORLAN_SAVED", badge:"ORLAN_SAVED", to:11, onChoose:{ gold:25, xp:20, msg:"Orlan's herbalist guild adds a 25 GP & 20 XP rescue bonus!" } },
+            { t:"Ascend from the sunken jungle temple to Oakhaven!", to:11 },
+            { t:"Topple the cursed jade idol into the marsh waters before leaving.", to:12 }
           ]},
-          11: { zone:"Epilogue", title:"Relic-Hunter Triumphant", text:"Treasure-Hunter Zara whistles in admiration as you lay Sseth's relics across the tavern table. You've conquered the serpent shrine and returned rich!", ending:{ type:"victory", title:"Plunderer of Sseth", xp:95, gold:110, trophy:"Emerald Cobra Eye" }, choices:[] },
-          12: { zone:"Epilogue", title:"Breaker of the Serpent Cult", text:"With the idol shattered beneath the marsh waters, the serpent cult's dark whispers vanish forever. Oakhaven celebrates your courage!", ending:{ type:"true", title:"Bane of Sseth", xp:115, gold:95, trophy:"Shattered Jade Crown" }, choices:[] }
+          11: { zone:"Epilogue", title:"Relic-Hunter Triumphant", text:"Treasure-Hunter Zara whistles in admiration at the Rusty Flagon as you lay Sseth's relics across the oak table. You conquered the sunken serpent shrine and returned rich with frontier glory!", ending:{ type:"victory", title:"Plunderer of Sseth", xp:95, gold:110, trophy:"Emerald Cobra Eye" }, choices:[] },
+          12: { zone:"Epilogue", title:"Breaker of the Serpent Cult", text:"With the jade idol shattered beneath the steaming marsh waters, the serpent cult's dark whispers vanish forever. Oakhaven celebrates your courage as peace returns to the southern fens!", ending:{ type:"true", title:"Bane of Sseth", xp:115, gold:95, trophy:"Shattered Jade Crown" }, choices:[] },
+          13: { zone:"Flooded Cloister", title:"The Trapped Botanist", text:"Warm emerald water laps knee-deep across a forgotten priests' dormitory. Perched atop a dry limestone sarcophagus waves Scribe Orlan, an Oakhaven botanist who wandered in hunting marsh-lotus—his lantern guttering low as slick moss blocks his footing!", choices:[
+            { t:"Steady Orlan's nerves and guide him safely across the mossy ledges!", badge:"Persuasion / Survival DC 10", check:{ stat:"spirit", skill:"Survival", dc:10, pass:14, fail:14, passMsg:"You haul Orlan cleanly onto the dry colonnade without a splash!", failMsg:"Both of you splash through the warm shallows, yet you pull Orlan safely to dry stone!" } },
+            { t:"Leave the cloister quietly and climb toward the Main Serpent Hall.", to:2 }
+          ]},
+          14: { zone:"Flooded Cloister", title:"Orlan's Antivenom Sketch", text:"Catching his breath, Botanist Orlan presses 18 GP and a fragrant sprig of marsh-mint into your hand (+6 HP, +3 MP). 'Thank the Dawn you heard me!' he whispers. 'Here—my distillation sketch for the Alchemy Cellar's emerald vials, and watch for a glowing Serpent Brazier feeding Sszar's sanctum!'", onEnter:{ cw:"ORLAN_SAVED", gold:18, healHp:6, healMp:3, msg:"Rescued Botanist Orlan (+18 GP, +6 HP, +3 MP) and learned his antivenom sketch!" }, choices:[
+            { t:"Slip through the dry service arch straight toward the Priest's Alchemy Cellar.", to:6 },
+            { t:"Head back into the Main Serpent Hall.", to:2 }
+          ]},
+          15: { zone:"Side Colonnade", title:"The Serpent Brazier", text:"Behind a carved jade screen burns a heavy bronze cobra brazier heaped with glowing green incense-resin—venting intoxicating venom-fumes directly through stone ducts into High Priest Sszar's Inner Sanctum!", choices:[
+            { t:"Unravel the glowing ritual glyph etched around the brazier's rim.", badge:"Arcana DC 11", check:{ stat:"arcana", skill:"Arcana", dc:11, pass:7, fail:7, passMsg:"The emerald flame collapses in a puff of silver sparks—starving Sszar's sanctum ritual (+5 MP, +30 XP)!", failMsg:"The rune flickers stubbornly as you step onward toward the Inner Sanctum." }, onPass:{ cw:"BRAZIER_SNUFFED", healMp:5, xp:30 } },
+            { t:"Heave the heavy bronze brazier straight into the flooded marsh trench!", badge:"Athletics / Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:7, fail:7, failDmg:3, passMsg:"With a hiss of steam, the venom-fumes die instantly (+25 XP)!", failMsg:"Hot bronze singes your gauntlet (-3 HP), yet the coals spill out into the water!" }, onPass:{ cw:"BRAZIER_SNUFFED", xp:25 } },
+            { t:"Leave the brazier burning and stride straight into the Inner Sanctum.", to:7 }
+          ]}
         }
       },
 

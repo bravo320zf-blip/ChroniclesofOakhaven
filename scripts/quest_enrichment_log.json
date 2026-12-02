@@ -1,5 +1,5 @@
 {
-  "totalPasses": 67,
+  "totalPasses": 68,
   "history": [
     {
       "pass": 1,
@@ -459,6 +459,13 @@
       "questId": "bk_b16_marg_vengeful_heart",
       "title": "The Vengeful Heart",
       "pages": 9
+    },
+    {
+      "pass": 68,
+      "timestamp": "2026-12-02T14:06:17.880Z",
+      "questId": "sseth_temple",
+      "title": "The Sunken Temple of Sseth",
+      "pages": 15
     }
   ],
   "questPasses": {
@@ -528,6 +535,7 @@
     "bk_bol_05_doom_croaker": 1,
     "bk_b24_river_king_1": 1,
     "bk_b15_tomb_of_mercy": 1,
-    "bk_b16_marg_vengeful_heart": 1
+    "bk_b16_marg_vengeful_heart": 1,
+    "sseth_temple": 1
   }
 }
