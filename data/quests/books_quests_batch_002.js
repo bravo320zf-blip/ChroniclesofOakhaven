@@ -662,7 +662,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. AN ENIGMA LOST IN A MAZE II: THE FIRST LABYRINTH (9 PAGES • LV 6)
+  // 8. AN ENIGMA LOST IN A MAZE II: THE FIRST LABYRINTH (12 PAGES • LV 6)
   // Part 2 of 3 (Prerequisite: bk_b2_enigma_1)
   // ==========================================================
   bk_b2_enigma_2: {
@@ -674,76 +674,81 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 6,
     autoDiscover: false,
     discoverySource: "Unlocks after An Enigma Lost in a Maze I",
-    summary: "Survive the four twisted layers of the mad First Labyrinth—The Façade, Streets of Kaptaria, Face of Broken, and Heart of Roshgazi—and administer the curative to the living world-maze.",
-    totalPages: 9,
+    summary: "Survive the four twisted layers of the mad First Labyrinth—The Façade, Streets of Kaptaria, Face of Broken, and Heart of Roshgazi—uncover the minotaur architects' secrets, and administer the curative to the living world-maze.",
+    totalPages: 12,
     pages: {
       1: {
         zone: "First Maze: The Façade",
         title: "Hall of False Doors",
         safeRetreat: true,
-        text: "Stone corridors fold impossibly back upon themselves! A Biting Sphere of Baal rolls silently down the marble passage toward you!",
+        text: "Marble corridors fold impossibly back upon themselves, doorways opening onto ceilings and stairwells ending in blank stone. Down the center of the passage grinds a rolling Biting Sphere of Baal, its carved stone jaws clacking hungrily as it picks up speed!",
         choices: [
-          { t: "Dive through a narrow side-arch before the biting sphere crushes you!", badge: "Agility DC 13", check: { stat: "agility", skill: "Acrobatics", dc: 13, pass: 2, fail: 2, failDmg: 7, passMsg: "You roll cleanly into the next corridor!", failMsg: "Stone jaws snap your cloak and shoulder (-7 HP)!" } },
-          { t: "Trace the minotaur builder's chisel-marks to find the true path.", badge: "Perception / Survival DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 2, fail: 2, passMsg: "You spot the safe archway leading to Kaptaria!", failMsg: "The maze twists unpredictably around you." }, onPass: { cw: "MAZE_ATTUNED" } }
+          { t: "Dive through a narrow side-arch before the biting sphere crushes you!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 2, fail: 2, failDmg: 7, passMsg: "You roll cleanly beneath the low arch into the next corridor!", failMsg: "Stone jaws snap your cloak and shoulder (-7 HP) as you scramble clear!" } },
+          { t: "Trace the minotaur builder's chisel-marks along the molding to find the true path.", badge: "Perception DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 2, fail: 2, passMsg: "You spot the safe horned archway leading straight into Kaptaria (+40 XP)!", failMsg: "The labyrinth twists unpredictably around you, dropping you onto phantom cobbles." }, onPass: { cw: "MAZE_ATTUNED", xp: 40 } },
+          { t: "Check the flagstones for the sphere's trigger-plate and slip into a hidden wall alcove!", badge: "Detect Traps DC 13", check: { stat: "spirit", skill: "Detect Traps", dc: 13, pass: 10, fail: 2, failDmg: 5, passMsg: "A pivoting marble relief swings inward, revealing an ancient builder's workshop!", failMsg: "The stone sphere clips your heel (-5 HP) as you leap into the Second Maze!" } }
         ]
       },
       2: {
         zone: "Second Maze: Streets of Kaptaria",
         title: "Phantoms of the Tannery",
-        text: "Suddenly you stand on phantom cobbled streets pulled from a distant city! Spectral Fists erupt from the brickwork alongside twisted Minotaur Shades driven mad by the cracked Heart!",
-        enemy: { name: "Maddened Labyrinth Shades", desc: "Lost echoes of ancient minotaur guardians.", hp: 54, ac: 15, atk: 8, dmg: 8, undead: true, xp: 150, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        text: "Suddenly you stand on phantom cobbled streets pulled from a distant city! Flickering street-lamps cast twisted shadows across brick tanneries as Spectral Fists erupt from the walls alongside maddened Minotaur Shades driven wild by the cracked Heart!",
+        enemy: { name: "Maddened Labyrinth Shades", desc: "Lost echoes of ancient minotaur guardians.", hp: 54, ac: 15, atk: 8, dmg: 8, undead: true, xp: 150, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MAZE_ATTUNED"] },
         choices: [
-          { t: "Cross the shimmering archway into the Third Maze.", to: 3 }
+          { t: "Investigate a softly glowing lantern-shrine tucked inside the phantom tannery alley.", to: 11 },
+          { t: "Cross the shimmering archway straight into the Third Maze.", to: 3 }
         ]
       },
       3: {
         zone: "Third Maze: The Face of Broken",
         title: "Breath of Broken",
-        text: "A colossal carved stone face weeps luminous dust across a shattered chasm. Every few heartbeats, it exhales a gale of petrifying grit!",
+        text: "Beyond the archway yawns a shattered chasm overlooked by a colossal carved stone face weeping luminous silver dust. Every few heartbeats, its cracked lips part to exhale a roaring gale of petrifying grit across the narrow stone bridge!",
         choices: [
-          { t: "Time the stone face's breath and sprint across the narrow span!", badge: "Athletics / Survival DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 4, fail: 4, failDmg: 8, passMsg: "You clear the chasm just as the gale roars behind you!", failMsg: "Choking stone-dust scours your lungs (-8 HP)!" } },
-          { t: "Channel arcane energy to calm the carved visage.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 4, fail: 4, failDmg: 6, passMsg: "The weeping face stills, granting clear passage!", failMsg: "The magic fractures (-6 HP), though the wind briefly dies." } }
+          { t: "Chant the minotaur pilgrim's calming hymn to soothe the weeping colossus!", reqCw: "PILGRIM_HYMN", to: 4, onChoose: { cw: "FACE_CALMED", xp: 45, msg: "The colossal stone face closes its eyes in peace—stalling the storm and calming the gallery ahead (+45 XP)!" } },
+          { t: "Time the stone face's breath and sprint across the narrow span!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 4, fail: 4, failDmg: 8, passMsg: "You clear the chasm just as the petrifying gale roars behind you!", failMsg: "Choking stone-dust scours your lungs (-8 HP) before you reach the far ledge!" } },
+          { t: "Channel arcane energy into the weeping runes to quiet the carved visage.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 4, fail: 4, failDmg: 6, passMsg: "The weeping face stills, granting clear passage and weakening its guardians!", failMsg: "The magic fractures (-6 HP), though the wind briefly dies." }, onPass: { cw: "FACE_CALMED", xp: 35 } }
         ]
       },
       4: {
         zone: "Third Maze: Broken Gallery",
         title: "Guardians of the Crack",
-        text: "Crystalline maze-constructs born from the Labyrinth's feverish delirium rise from the shattered tiles to bar your path!",
-        enemy: { name: "Fractured Maze Constructs", desc: "Jagged living stone guardians warped by the Heart's madness.", hp: 56, ac: 15, atk: 8, dmg: 9, xp: 160, gold: 80, items: rollRandomLoot(["valuable", "material"], 1, "very_rare"), flee: 3 },
+        text: "Crystalline maze-constructs born from the Labyrinth's feverish delirium rise from the shattered mosaic tiles, their faceted limbs humming with discordant light to bar your path!",
+        enemy: { name: "Fractured Maze Constructs", desc: "Jagged living stone guardians warped by the Heart's madness.", hp: 56, ac: 15, atk: 8, dmg: 9, xp: 160, gold: 80, items: rollRandomLoot(["valuable", "material"], 1, "very_rare"), flee: 3, weakCw: ["FACE_CALMED", "MAZE_ATTUNED"] },
         choices: [
-          { t: "Enter the pulsing Fourth Maze: The Heart of Roshgazi!", to: 5 }
+          { t: "Pause in the silver-lit Resonance Ante-Chamber before opening the doors to the Heart.", to: 12 },
+          { t: "Push straight through the towering brass doors into the Heart of Roshgazi!", to: 5 }
         ]
       },
       5: {
         zone: "Fourth Maze: Heart of Roshgazi",
         title: "The Cracked World-Core",
-        text: "In a vast domed chamber hovers a giant faceted crystal pulsing like a fevered heart—hairline fractures spilling chaotic light across the floor. Beside it rests an ancient wayfinder compass!",
+        text: "Inside a vast domed sanctum hovers a giant faceted crystal pulsing like a fevered heart—hairline fractures spilling chaotic starlight across the mosaic floor. Resting on a velvet pedestal beside the dais gleams an ancient wayfinder compass!",
         onEnter: { items: ["bq_roshgazi_compass"], msg: "Recovered the Compass of the First Labyrinth!" },
         choices: [
-          { t: "Pour the minotaur keepers' curative into the cracked crystal heart!", to: 6 }
+          { t: "Pour the minotaur keepers' golden curative directly into the cracked crystal heart!", to: 6 }
         ]
       },
       6: {
         zone: "Heart of Roshgazi",
         title: "The Fever Breaks",
-        text: "As the golden curative seals the fractures, a raging manifestation of the maze's 300-year madness tears free as a Living Labyrinth Elemental!",
-        enemy: { name: "Avatar of the Mad Maze", desc: "Chaotic stone-and-starlight manifestation expelled from the Heart.", hp: 64, ac: 15, atk: 8, dmg: 9, xp: 195, gold: 120, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["MAZE_ATTUNED"] },
+        text: "As the golden curative seals the crystal fractures in a chime of silver resonance, a raging manifestation of the maze's three-hundred-year madness tears free as a towering Living Labyrinth Elemental!",
+        enemy: { name: "Avatar of the Mad Maze", desc: "Chaotic stone-and-starlight manifestation expelled from the Heart.", hp: 64, ac: 15, atk: 8, dmg: 9, xp: 195, gold: 120, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["MAZE_ATTUNED", "CURATIVE_PRIMED", "PILGRIM_HYMN"] },
         choices: [
-          { t: "Watch the Heart of Roshgazi pulse with calm, steady silver light!", to: 7 }
+          { t: "Watch the Heart of Roshgazi settle into a calm, steady pulse of silver light!", to: 7 }
         ]
       },
       7: {
         zone: "Heart of Roshgazi",
         title: "A Draconic Roar Above",
-        text: "The maze is healed—yet the ceiling stones tremble violently! A triumphant draconic roar echoes down the opened stairwell: the Mharoti dragon has found the path to the Heart!",
+        text: "The last wild tremors vanish and the four living mazes sigh in relief—yet high above, the vaulted ceiling stones rattle violently! A triumphant, flame-edged draconic roar echoes down the newly opened marble stair: the Mharoti dragon has discovered the clear path to the healed Heart!",
         choices: [
-          { t: "Prepare to face the dragon in Part III!", to: 8 }
+          { t: "Steady your breath and accept the Labyrinth's blessing before ascending.", to: 8 }
         ]
       },
       8: {
         zone: "Healed Sanctum",
         title: "The Maze's Gratitude",
-        text: "Gentle silver light mends your wounds as the restored First Labyrinth opens a direct shortcut to the surface ruins.",
+        text: "Warm silver starlight washes out from the mended Heart of Roshgazi, knitting your bruises and illuminating a grand spiral staircase rising directly toward the moonlit amphitheater above.",
+        onEnter: { healHp: 15, msg: "The healed Heart of Roshgazi restores your strength (+15 HP)!" },
         choices: [
           { t: "Complete Part II and unlock Part III: Facing the Dragon!", to: 9 }
         ]
@@ -754,6 +759,35 @@ window.OAKHAVEN.registerQuests({
         text: "The First Labyrinth is cured—now only the hungry Mharoti dragon stands between Roshgazi and freedom! <strong>An Enigma Lost in a Maze III: Facing the Dragon</strong> is now unlocked!",
         ending: { type: "true", title: "Healer of the First Labyrinth (Part II)", xp: 245, gold: 215, trophy: "Silver Shard of Roshgazi" },
         choices: []
+      },
+      10: {
+        zone: "First Maze: Builder's Alcove",
+        title: "The Minotaur Architect's Workshop",
+        text: "Behind the pivoting relief waits a dust-sealed stone alcove untouched for three centuries. Slate blueprints of the Four Living Mazes lean beside brass plumb-lines and a locked bronze mason's coffer.",
+        choices: [
+          { t: "Study the slate labyrinth blueprints to memorize the shifting ley-angles.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 2, fail: 2, passMsg: "The geometry clicks into focus—attuning you to the entire maze (+6 MP, +45 XP)!", failMsg: "The three-dimensional diagrams blur before you slip onward into Kaptaria." }, onPass: { cw: "MAZE_ATTUNED", healMp: 6, xp: 45 } },
+          { t: "Pick the corroded clasp on the bronze mason's coffer.", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 2, fail: 2, passMsg: "Inside rests 65 GP in stamped Roshgazi silver (+65 GP, +35 XP)!", failMsg: "The rusted latch snaps off, forcing you onward into the Second Maze." }, onPass: { gold: 65, xp: 35 } },
+          { t: "Step quietly out into the phantom Streets of Kaptaria.", to: 2 }
+        ]
+      },
+      11: {
+        zone: "Second Maze: Tannery Shrine",
+        title: "The Lost Minotaur Pilgrim",
+        text: "Beneath a brick awning pulled from distant Kaptaria kneels a translucent minotaur pilgrim beside a dry silver basin, murmuring broken verses of a soothing hymn meant for the Face of Broken.",
+        choices: [
+          { t: "Speak softly to the spirit and help him recall the soothing verses of Roshgazi.", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 3, fail: 3, passMsg: "The pilgrim smiles, teaching you the calming hymn and blessing your journey (+12 HP, +45 XP)!", failMsg: "The spirit fades gently into mist before the final verse is clear." }, onPass: { cw: "PILGRIM_HYMN", healHp: 12, xp: 45 } },
+          { t: "Harvest luminous star-moss from the basin rim to brew a swift restorative draught.", badge: "Herbalism DC 13", check: { stat: "spirit", skill: "Herbalism", dc: 13, pass: 3, fail: 3, passMsg: "The silver-flecked moss restores your vigor (+10 HP, +5 MP, +40 XP)!", failMsg: "The phantom moss crumbles to dust as you step toward the Third Maze." }, onPass: { healHp: 10, healMp: 5, xp: 40 } },
+          { t: "Bow to the shrine and cross into the Third Maze.", to: 3 }
+        ]
+      },
+      12: {
+        zone: "Fourth Maze: Resonance Ante-Chamber",
+        title: "Tuning the Curative",
+        text: "Before the tall brass doors of the Heart of Roshgazi, silver ley-threads hum softly along fluted alabaster pillars. Holding the golden curative vial near the pillars makes the liquid shimmer in harmony with the wounded crystal beyond.",
+        choices: [
+          { t: "Harmonize the curative vial with the silver ley-chime before entering the Heart!", badge: "Arcana / Herbalism DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 5, fail: 5, passMsg: "The curative blazes pure gold—primed to sear away the Avatar's madness (+6 MP, +45 XP)!", failMsg: "The hum fades, yet the curative remains intact as you push open the brass doors." }, onPass: { cw: "CURATIVE_PRIMED", healMp: 6, xp: 45 } },
+          { t: "Rest a quiet heartbeat against the warm alabaster pillars (+10 HP) before entering.", to: 5, onChoose: { healHp: 10, msg: "Steady silver warmth restores +10 HP before the final chamber!" } }
+        ]
       }
     }
   },

@@ -1,5 +1,5 @@
 {
-  "totalPasses": 61,
+  "totalPasses": 62,
   "history": [
     {
       "pass": 1,
@@ -417,6 +417,13 @@
       "questId": "bk_b6_frozen_castle",
       "title": "The Frozen Castle",
       "pages": 11
+    },
+    {
+      "pass": 62,
+      "timestamp": "2026-12-02T08:05:28.719Z",
+      "questId": "bk_b2_enigma_2",
+      "title": "An Enigma Lost in a Maze II: The First Labyrinth",
+      "pages": 12
     }
   ],
   "questPasses": {
@@ -480,6 +487,7 @@
     "bk_b9_tob2_2_forsaken_fort": 1,
     "bk_b5_rat_among_us_2": 1,
     "bk_b13_pale_roses": 1,
-    "bk_b6_frozen_castle": 1
+    "bk_b6_frozen_castle": 1,
+    "bk_b2_enigma_2": 1
   }
 }
