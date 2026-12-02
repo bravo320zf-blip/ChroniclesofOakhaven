@@ -1,9 +1,9 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — WALKABLE TOWN INTERIOR MAPS & LIVING NPCs
-   Uses real top-down painted battlemap backgrounds for all 8 town
-   locations, with behind-the-counter shopkeepers/innkeepers, live
-   quest-giver NPC tokens replacing menu buttons, and wandering
-   townsfolk/customers strolling between stalls and tables.
+   Walkable 18x12 top-down interior maps for all 8 Oakhaven locations
+   with painted hero-portrait NPC tokens, patrolling shopkeepers,
+   behind-the-counter Innkeeper & Vault Steward, randomized Inn
+   table seating with rotating unique visitors, and wandering townsfolk.
    ============================================================ */
 (function (global) {
   "use strict";
@@ -11,18 +11,80 @@
   const COLS = 18;
   const ROWS = 12;
 
-  // Image cache for painted top-down battlemap backgrounds
-  const bgImgCache = {};
-  function getBgImg(src) {
+  // Image cache for interior backgrounds & NPC portrait tokens
+  const imgCache = {};
+  function getImg(src, fallbackSrc) {
     if (!src) return null;
-    if (!bgImgCache[src]) {
+    const key = `${src}|${fallbackSrc || ""}`;
+    if (!imgCache[key]) {
       const im = new Image();
       im._ready = false;
       im.onload = () => { im._ready = true; };
+      im.onerror = () => {
+        if (fallbackSrc && im.src.indexOf(fallbackSrc) === -1) {
+          im.src = fallbackSrc;
+        }
+      };
       im.src = src;
-      bgImgCache[src] = im;
+      imgCache[key] = im;
     }
-    return bgImgCache[src];
+    return imgCache[key];
+  }
+
+  // Pool of painted hero portrait tokens for dynamic Quest-Giver Patrons (hashed by patron ID)
+  const PATRON_TOKEN_POOL = [
+    "images/tokens/elf_ranger.png",
+    "images/tokens/dwarf_cleric.png",
+    "images/tokens/catfolk_rogue.png",
+    "images/tokens/ravenfolk_warlock.png",
+    "images/tokens/bearfolk_barbarian.png",
+    "images/tokens/shadow_fey_arcanist.png",
+    "images/tokens/human_paladin.png",
+    "images/tokens/half_orc_warrior.png",
+    "images/tokens/halfling_rogue.png",
+    "images/tokens/midgard_elf_sorcerer.png",
+    "images/tokens/dhampir_warlock.png",
+    "images/tokens/alseid_druid.png",
+    "images/tokens/gearforged_warrior.png",
+    "images/tokens/minotaur_barbarian.png",
+    "images/tokens/ratfolk_rogue.png",
+    "images/tokens/drow_witch.png"
+  ];
+
+  // 14 distinct rotating Inn Visitors (Innkeeper Bram, Minstrel Lyra, and Tavern Server stay consistent!)
+  const INN_VISITOR_POOL = [
+    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", tokenImg: "images/tokens/human_warrior.png",         color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
+    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", tokenImg: "images/tokens/alseid_druid.png",          color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
+    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", tokenImg: "images/tokens/half_orc_rogue.png",        color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
+    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", tokenImg: "images/tokens/midgard_elf_arcanist.png",  color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
+    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", tokenImg: "images/tokens/elf_ranger.png",            color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
+    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", tokenImg: "images/tokens/human_paladin.png",         color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
+    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", tokenImg: "images/tokens/gearforged_arcanist.png",   color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
+    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", tokenImg: "images/tokens/halfling_ranger.png",       color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
+    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", tokenImg: "images/tokens/dhampir_cleric.png",        color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
+    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", tokenImg: "images/tokens/bearfolk_warrior.png",      color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
+    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", tokenImg: "images/tokens/human_theurge.png",         color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
+    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", tokenImg: "images/tokens/midgard_dwarf_warrior.png", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
+    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", tokenImg: "images/tokens/shadow_fey_witch.png",      color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
+    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", tokenImg: "images/tokens/catfolk_rogue.png",         color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
+  ];
+
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
   // 18x12 grids: '#' = wall/counter/obstacle, '.' = walkable, 'E' = exit door to Oakhaven
@@ -31,6 +93,7 @@
       id: "tavern",
       name: "The Rusty Flagon Inn",
       icon: "🍺",
+      customBgImg: "images/interiors/town_tavern.jpg",
       bgImg: "images/battlemaps/source/biome_city.jpg",
       bgCrop: { sx: 0.0, sy: 0.45, sw: 0.44, sh: 0.39 },
       floorStyle: "wood",
@@ -50,15 +113,16 @@
         "########EE########"
       ],
       props: [
-        // Subtle glowing hearth accent + bar counter label aligned with painted inn bar
         { type: "label_badge", x: 5, y: 2, label: "🍺 BAR COUNTER" }
       ],
+      // Consistent Inn staff: Innkeeper Bram (behind bar) & Minstrel Lyra (house bard)
       npcs: [
         {
           id: "npc_innkeeper",
           name: "Innkeeper Bram",
           role: "Rest, Meals & Ale",
           icon: "🍺",
+          tokenImg: "images/tokens/dwarf_bard.png",
           color: "#d97706",
           accent: "#fde68a",
           behindCounter: true,
@@ -69,38 +133,30 @@
           action: { type: "tavern", mode: "inn" }
         },
         {
-          id: "npc_tavern_sellsword",
-          name: "Scarred Sellsword",
-          role: "Local Rumors",
-          icon: "⚔️",
-          color: "#475569",
-          accent: "#cbd5e1",
-          waypoints: [{ x: 13, y: 4 }, { x: 14, y: 5 }, { x: 12, y: 5 }],
-          barks: ["Heard howling north of the oak.", "Buy a round for good luck!", "Watch your flanks out there."],
-          action: { type: "tavern", mode: "ambient", speaker: "Scarred Sellsword" }
-        },
-        {
           id: "npc_tavern_bard",
           name: "Minstrel Lyra",
-          role: "Songs & Frontier Tales",
+          role: "House Bard",
           icon: "🎻",
+          tokenImg: "images/tokens/elf_bard.png",
           color: "#9333ea",
           accent: "#e9d5ff",
-          waypoints: [{ x: 15, y: 8 }, { x: 14, y: 9 }, { x: 15, y: 9 }],
+          waypoints: [{ x: 15, y: 3 }, { x: 14, y: 4 }, { x: 15, y: 4 }],
           barks: ["♪ A ballad of Oakhaven... ♪", "Care for a frontier tale?", "♪ Raise your flagons high! ♪"],
           action: { type: "tavern", mode: "ambient", speaker: "Minstrel Lyra" }
         }
       ],
-      // Table seats where live Quest-Giver Tavern Patrons spawn (with golden '!' badge)
-      patronSlots: [
+      // 6 distinct table seats shuffled every visit so Quest Patrons & random visitors sit at different tables!
+      tableSeats: [
+        { x: 2, y: 5 },
+        { x: 6, y: 5 },
+        { x: 10, y: 5 },
         { x: 4, y: 8 },
         { x: 8, y: 8 },
-        { x: 12, y: 8 },
-        { x: 11, y: 4 }
+        { x: 12, y: 8 }
       ],
+      // Consistent Waitress strolling between bar and tables
       wanderers: [
-        { name: "Tavern Server", icon: "🍻", color: "#b45309", stops: [{ x: 6, y: 3 }, { x: 5, y: 5 }, { x: 10, y: 5 }, { x: 10, y: 9 }, { x: 4, y: 9 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] },
-        { name: "Weary Traveler", icon: "🧳", color: "#57534e", stops: [{ x: 2, y: 5 }, { x: 7, y: 5 }, { x: 13, y: 9 }, { x: 6, y: 9 }], barks: ["Long road from the coast...", "Best stew in Oakhaven.", "Quiet night so far."] }
+        { name: "Tavern Waitress", icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 6, y: 3 }, { x: 5, y: 5 }, { x: 10, y: 5 }, { x: 10, y: 9 }, { x: 4, y: 9 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
       ]
     },
 
@@ -108,6 +164,7 @@
       id: "market",
       name: "Oakhaven Market Courtyard",
       icon: "⚖️",
+      customBgImg: "images/interiors/town_market.jpg",
       bgImg: "images/battlemaps/source/biome_city.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
@@ -136,6 +193,7 @@
           name: "Master Smith Borin",
           role: "Ironclad Armory",
           icon: "⚒️",
+          tokenImg: "images/tokens/dwarf_warrior.png",
           color: "#dc2626",
           accent: "#fca5a5",
           waypoints: [{ x: 2, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }, { x: 1, y: 4 }],
@@ -147,6 +205,7 @@
           name: "Herbalist Miri Bramble",
           role: "Bramble's Apothecary",
           icon: "🧪",
+          tokenImg: "images/tokens/halfling_druid.png",
           color: "#059669",
           accent: "#6ee7b7",
           waypoints: [{ x: 12, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 11, y: 4 }],
@@ -158,6 +217,7 @@
           name: "Arcanist Orin Starweaver",
           role: "Starweaver's Curios",
           icon: "🔮",
+          tokenImg: "images/tokens/elf_arcanist.png",
           color: "#7c3aed",
           accent: "#c4b5fd",
           waypoints: [{ x: 12, y: 6 }, { x: 12, y: 7 }, { x: 12, y: 8 }, { x: 12, y: 5 }],
@@ -166,10 +226,10 @@
         }
       ],
       wanderers: [
-        { name: "Town Baker", icon: "🥖", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 13, y: 5 }, { x: 7, y: 8 }, { x: 11, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
-        { name: "Caravan Guard", icon: "🛡️", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 11, y: 6 }, { x: 10, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
-        { name: "Village Herbalist", icon: "🌿", color: "#15803d", stops: [{ x: 14, y: 5 }, { x: 11, y: 8 }, { x: 6, y: 6 }, { x: 4, y: 8 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
-        { name: "Young Scribe", icon: "📜", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 5 }, { x: 10, y: 4 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
+        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 13, y: 5 }, { x: 7, y: 8 }, { x: 11, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
+        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 11, y: 6 }, { x: 10, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
+        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 14, y: 5 }, { x: 11, y: 8 }, { x: 6, y: 6 }, { x: 4, y: 8 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
+        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 5 }, { x: 10, y: 4 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
       ]
     },
 
@@ -177,6 +237,7 @@
       id: "forge",
       name: "Forge & Arcane Workbench",
       icon: "⚒️",
+      customBgImg: "images/interiors/town_forge.jpg",
       bgImg: "images/battlemaps/source/bol_everforge.jpg",
       floorStyle: "stone",
       spawn: { x: 8, y: 10 },
@@ -204,6 +265,7 @@
           name: "Master Artificer Haldor",
           role: "Forge Weapons & Armor",
           icon: "⚒️",
+          tokenImg: "images/tokens/midgard_dwarf_paladin.png",
           color: "#ea580c",
           accent: "#fed7aa",
           waypoints: [{ x: 6, y: 4 }, { x: 4, y: 5 }, { x: 3, y: 4 }, { x: 6, y: 3 }],
@@ -215,6 +277,7 @@
           name: "Runesmith Elara",
           role: "Arcane Workbench & Alchemy",
           icon: "✨",
+          tokenImg: "images/tokens/midgard_elf_arcanist.png",
           color: "#2563eb",
           accent: "#93c5fd",
           waypoints: [{ x: 11, y: 4 }, { x: 13, y: 5 }, { x: 14, y: 4 }, { x: 11, y: 3 }],
@@ -223,7 +286,7 @@
         }
       ],
       wanderers: [
-        { name: "Forge Apprentice", icon: "🔥", color: "#9a3412", stops: [{ x: 5, y: 6 }, { x: 8, y: 3 }, { x: 10, y: 6 }, { x: 7, y: 8 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
+        { name: "Forge Apprentice", icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 5, y: 6 }, { x: 8, y: 3 }, { x: 10, y: 6 }, { x: 7, y: 8 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
       ]
     },
 
@@ -231,6 +294,7 @@
       id: "guild",
       name: "Adventurer's Guildhall",
       icon: "⚔️",
+      customBgImg: "images/interiors/town_guild.jpg",
       bgImg: "images/battlemaps/source/sc_scriptorium.jpg",
       floorStyle: "timber",
       spawn: { x: 8, y: 10 },
@@ -259,6 +323,7 @@
           name: "Guildmaster Varek",
           role: "Skills, Stats & Subclasses",
           icon: "⚔️",
+          tokenImg: "images/tokens/human_warrior.png",
           color: "#b91c1c",
           accent: "#fca5a5",
           waypoints: [{ x: 6, y: 4 }, { x: 6, y: 5 }, { x: 8, y: 6 }, { x: 5, y: 3 }],
@@ -270,6 +335,7 @@
           name: "Archivist Seraphina",
           role: "Spellbook & Arcane Study",
           icon: "📖",
+          tokenImg: "images/tokens/elf_theurge.png",
           color: "#4f46e5",
           accent: "#c7d2fe",
           waypoints: [{ x: 12, y: 4 }, { x: 12, y: 5 }, { x: 11, y: 3 }, { x: 13, y: 6 }],
@@ -278,8 +344,8 @@
         }
       ],
       wanderers: [
-        { name: "Veteran Ranger", icon: "🏹", color: "#15803d", stops: [{ x: 5, y: 6 }, { x: 10, y: 6 }, { x: 5, y: 8 }, { x: 12, y: 8 }], barks: ["Studying the frontier map.", "Good form at the dummy!", "Safe travels, friend."] },
-        { name: "Guild Squire", icon: "🛡️", color: "#64748b", stops: [{ x: 4, y: 6 }, { x: 7, y: 8 }, { x: 11, y: 7 }, { x: 9, y: 2 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Veteran Ranger", icon: "🏹", tokenImg: "images/tokens/catfolk_ranger.png", color: "#15803d", stops: [{ x: 5, y: 6 }, { x: 10, y: 6 }, { x: 5, y: 8 }, { x: 12, y: 8 }], barks: ["Studying the frontier map.", "Good form at the dummy!", "Safe travels, friend."] },
+        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 4, y: 6 }, { x: 7, y: 8 }, { x: 11, y: 7 }, { x: 9, y: 2 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -287,6 +353,7 @@
       id: "stash",
       name: "Oakhaven Vault",
       icon: "🔐",
+      customBgImg: "images/interiors/town_stash.jpg",
       bgImg: "images/battlemaps/source/sc_dwarven_barracks.jpg",
       floorStyle: "marble",
       spawn: { x: 8, y: 10 },
@@ -313,6 +380,7 @@
           name: "Vault Steward Gareth",
           role: "Gold Vault & Stash Tabs",
           icon: "🔐",
+          tokenImg: "images/tokens/dwarf_cleric.png",
           color: "#059669",
           accent: "#6ee7b7",
           behindCounter: true,
@@ -324,7 +392,7 @@
         }
       ],
       wanderers: [
-        { name: "Vault Guard", icon: "🛡️", color: "#334155", stops: [{ x: 5, y: 5 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 5 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
+        { name: "Vault Guard", icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 5 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 5 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
       ]
     },
 
@@ -332,6 +400,7 @@
       id: "temple",
       name: "Temple of the Dawn",
       icon: "☀️",
+      customBgImg: "images/interiors/town_temple.jpg",
       bgImg: "images/battlemaps/source/pt_solanna_bael.jpg",
       floorStyle: "sanctuary",
       spawn: { x: 8, y: 10 },
@@ -358,6 +427,7 @@
           name: "High Cleric Aurelia",
           role: "Healing & Dawn Blessings",
           icon: "☀️",
+          tokenImg: "images/tokens/human_cleric.png",
           color: "#eab308",
           accent: "#fef08a",
           waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 7, y: 3 }, { x: 8, y: 4 }],
@@ -366,7 +436,7 @@
         }
       ],
       wanderers: [
-        { name: "Dawn Acolyte", icon: "🕯️", color: "#ca8a04", stops: [{ x: 5, y: 4 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 4 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
+        { name: "Dawn Acolyte", icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 4 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 4 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
       ]
     },
 
@@ -374,6 +444,7 @@
       id: "square",
       name: "Town Square & Quest Board",
       icon: "🏛️",
+      customBgImg: "images/interiors/town_square.jpg",
       bgImg: "images/battlemaps/source/biome_plains.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
@@ -412,6 +483,7 @@
           name: "Town Crier Aldous",
           role: "Town News & Leads",
           icon: "📣",
+          tokenImg: "images/tokens/halfling_bard.png",
           color: "#2563eb",
           accent: "#bfdbfe",
           waypoints: [{ x: 6, y: 4 }, { x: 6, y: 6 }, { x: 11, y: 6 }, { x: 11, y: 4 }],
@@ -420,8 +492,8 @@
         }
       ],
       wanderers: [
-        { name: "Townsfolk", icon: "🧑", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 12, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
-        { name: "Watchman", icon: "⚔️", color: "#475569", stops: [{ x: 3, y: 5 }, { x: 14, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
+        { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 12, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
+        { name: "Watchman", icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 3, y: 5 }, { x: 14, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
       ]
     },
 
@@ -429,6 +501,7 @@
       id: "outskirts",
       name: "Oakhaven Outskirts Trailhead",
       icon: "🌲",
+      customBgImg: "images/interiors/town_outskirts.jpg",
       bgImg: "images/battlemaps/source/biome_forest.jpg",
       floorStyle: "grass",
       spawn: { x: 8, y: 10 },
@@ -455,6 +528,7 @@
           name: "Ranger Kaelen",
           role: "🌲 Thornwood Wilds (3–6 Enc.)",
           icon: "🌲",
+          tokenImg: "images/tokens/elf_ranger.png",
           color: "#15803d",
           accent: "#86efac",
           waypoints: [{ x: 2, y: 4 }, { x: 3, y: 5 }, { x: 2, y: 6 }],
@@ -466,6 +540,7 @@
           name: "Watchman Corvus",
           role: "🌊 Saltfang Coast (3–6 Enc.)",
           icon: "🌊",
+          tokenImg: "images/tokens/ravenfolk_ranger.png",
           color: "#0284c7",
           accent: "#7dd3fc",
           waypoints: [{ x: 15, y: 4 }, { x: 14, y: 5 }, { x: 15, y: 6 }],
@@ -477,6 +552,7 @@
           name: "Lantern Warden Mira",
           role: "🏚️ Old Abbey Moorlands (3–6 Enc.)",
           icon: "🏚️",
+          tokenImg: "images/tokens/dhampir_paladin.png",
           color: "#7e22ce",
           accent: "#d8b4fe",
           waypoints: [{ x: 8, y: 2 }, { x: 9, y: 2 }, { x: 10, y: 2 }],
@@ -496,7 +572,7 @@
         }
       ],
       wanderers: [
-        { name: "Frontier Scout", icon: "🏹", color: "#3f6212", stops: [{ x: 5, y: 4 }, { x: 12, y: 4 }, { x: 11, y: 8 }, { x: 6, y: 8 }], barks: ["Spotted fresh tracks north!", "Keep a torch handy.", "Watch the treeline!"] }
+        { name: "Frontier Scout", icon: "🏹", tokenImg: "images/tokens/centaur_ranger.png", color: "#3f6212", stops: [{ x: 5, y: 4 }, { x: 12, y: 4 }, { x: 11, y: 8 }, { x: 6, y: 8 }], barks: ["Spotted fresh tracks north!", "Keep a torch handy.", "Watch the treeline!"] }
       ]
     }
   };
@@ -515,6 +591,7 @@
     hoverNpcId: null,
     npcs: [],
     wanderers: [],
+    lastInnVisitorIds: [],
     lastTickTs: 0,
     hooks: null,
 
@@ -522,20 +599,29 @@
       this.hooks = hooks || {};
     },
 
-    refreshTavernPatrons() {
+    // Spawns live Quest-Giver Patron(s) + 2 fresh random Inn Visitors at DIFFERENT shuffled tables every time!
+    refreshTavernPatrons(rotateVisitors = true) {
       if (!this.active || this.locationId !== "tavern" || !this.def) return;
-      // Remove previous dynamic patron tokens & re-populate from live state.tavernPatrons
-      this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_"));
+      // Keep consistent house staff: Innkeeper Bram & Minstrel Lyra
+      this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_"));
+
       const now = performance.now();
+      const seats = shuffleArray(this.def.tableSeats || [{ x: 4, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }]);
+      let seatIdx = 0;
+
+      // 1. Place live Quest-Giver Patron(s) at random table seat(s)
       const patrons = this.hooks?.getTavernPatrons ? (this.hooks.getTavernPatrons() || []) : [];
-      const slots = this.def.patronSlots || [];
-      patrons.slice(0, slots.length).forEach((p, idx) => {
-        const pos = slots[idx];
+      patrons.forEach(p => {
+        if (seatIdx >= seats.length) return;
+        const pos = seats[seatIdx++];
+        const tokImg = PATRON_TOKEN_POOL[hashStr(String(p.id || p.name)) % PATRON_TOKEN_POOL.length];
+        getImg(tokImg);
         this.npcs.push({
           id: `patron_${p.id}`,
           name: p.name,
           role: p.role || "Frontier Traveler",
-          icon: p.icon || "🗣️",
+          icon: p.icon || "📜",
+          tokenImg: tokImg,
           color: p.hasNewLead ? "#d97706" : "#64748b",
           accent: p.hasNewLead ? "#fde047" : "#cbd5e1",
           x: pos.x,
@@ -549,6 +635,32 @@
           barks: p.hasNewLead ? ["Have you heard the rumor?", "Step closer, adventurer!"] : ["Cheers, hero!", "Fine ale tonight."],
           hasLead: !!p.hasNewLead,
           action: { type: "tavern", mode: "patron", patronId: p.id }
+        });
+      });
+
+      // 2. Pick 2 brand-new random visiting Inn NPCs (never repeating the previous visit's visitors!)
+      const prevSet = new Set(this.lastInnVisitorIds || []);
+      let freshPool = INN_VISITOR_POOL.filter(v => !prevSet.has(v.id));
+      if (freshPool.length < 2) freshPool = INN_VISITOR_POOL.slice();
+      const picked = shuffleArray(freshPool).slice(0, 2);
+      if (rotateVisitors) this.lastInnVisitorIds = picked.map(v => v.id);
+
+      picked.forEach((v, idx) => {
+        if (seatIdx >= seats.length) return;
+        const pos = seats[seatIdx++];
+        if (v.tokenImg) getImg(v.tokenImg);
+        this.npcs.push({
+          ...v,
+          x: pos.x,
+          y: pos.y,
+          waypoints: [{ x: pos.x, y: pos.y }],
+          wpIdx: 0,
+          speed: 0,
+          pauseUntil: Infinity,
+          speech: "",
+          speechUntil: 0,
+          hasLead: false,
+          action: { type: "tavern", mode: "ambient", speaker: v.name }
         });
       });
     },
@@ -566,10 +678,11 @@
       this.hoverNpcId = null;
       this.lastTickTs = performance.now();
 
-      if (def.bgImg) getBgImg(def.bgImg);
+      if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
 
       const now = performance.now();
       this.npcs = (def.npcs || []).map((n, i) => {
+        if (n.tokenImg) getImg(n.tokenImg);
         const start = (n.waypoints && n.waypoints[0]) || { x: 8, y: 5 };
         return {
           ...n,
@@ -585,10 +698,11 @@
       });
 
       if (locationId === "tavern") {
-        this.refreshTavernPatrons();
+        this.refreshTavernPatrons(true);
       }
 
       this.wanderers = (def.wanderers || []).map((w, i) => {
+        if (w.tokenImg) getImg(w.tokenImg);
         const start = w.stops[i % w.stops.length] || { x: 8, y: 7 };
         return {
           ...w,
@@ -789,7 +903,6 @@
         return false;
       }
 
-      // If walking up into a counter with a behind-the-counter NPC right across it!
       if (!this.isWalkable(nx, ny)) {
         if (!fromAutoWalk) {
           const counterNpc = this.npcs.find(n => n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 1.85);
@@ -927,10 +1040,11 @@
       const ch = h / ROWS;
       const pulse = 0.5 + 0.5 * Math.sin(ts / 340);
 
-      // 1. Real Painted Top-Down Battlemap Background (with seamless procedural fallback)
-      const bgIm = this.def.bgImg ? getBgImg(this.def.bgImg) : null;
+      // 1. Custom generated town interior map (falls back cleanly to sourcebook battlemap until generated!)
+      const bgIm = getImg(this.def.customBgImg || this.def.bgImg, this.def.bgImg);
+      const usingCustom = !!(bgIm && bgIm._ready && this.def.customBgImg && bgIm.src.indexOf(this.def.customBgImg) !== -1);
       if (bgIm && bgIm._ready) {
-        if (this.def.bgCrop) {
+        if (!usingCustom && this.def.bgCrop) {
           const c = this.def.bgCrop;
           ctx.drawImage(
             bgIm,
@@ -943,11 +1057,11 @@
         } else {
           ctx.drawImage(bgIm, 0, 0, w, h);
         }
-        // Subtle warm atmospheric vignette for crisp token contrast
-        ctx.fillStyle = "rgba(12, 10, 9, 0.22)";
+        ctx.fillStyle = "rgba(12, 10, 9, 0.18)";
         ctx.fillRect(0, 0, w, h);
       } else {
-        this.drawFloor(ctx, w, h, cw, ch, this.def.floorStyle, ts);
+        ctx.fillStyle = this.def.floorStyle === "wood" ? "#3b2314" : this.def.floorStyle === "grass" ? "#2d4425" : "#292524";
+        ctx.fillRect(0, 0, w, h);
       }
 
       // 2. Exit Door Glow
@@ -973,18 +1087,21 @@
       ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
       ctx.restore();
 
-      // 3. Architectural Overlays / Stalls / Signs
-      for (const p of (this.def.props || [])) {
-        this.drawProp(ctx, p, cw, ch, ts);
+      // 3. Architectural Overlays (shown on fallback maps; custom generated maps draw their own props!)
+      if (!usingCustom) {
+        for (const p of (this.def.props || [])) {
+          this.drawProp(ctx, p, cw, ch, ts);
+        }
       }
 
-      // 4. Wandering Townsfolk / Customers
+      // 4. Wandering Townsfolk / Customers (painted circular hero tokens!)
       for (const wr of this.wanderers) {
         this.drawToken(ctx, wr.x, wr.y, cw, ch, {
           icon: wr.icon,
+          tokenImg: wr.tokenImg,
           color: wr.color,
           accent: "#e7e5e4",
-          scale: 0.36,
+          scale: 0.40,
           label: wr.name,
           isWanderer: true,
           speech: ts < wr.speechUntil ? wr.speech : "",
@@ -992,14 +1109,15 @@
         });
       }
 
-      // 5. Interactive NPC Tokens
+      // 5. Interactive NPC Tokens (painted circular hero tokens!)
       for (const npc of this.npcs) {
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
           icon: npc.icon,
+          tokenImg: npc.tokenImg,
           color: npc.color,
           accent: npc.accent,
-          scale: isHover ? 0.50 : 0.45,
+          scale: isHover ? 0.52 : 0.46,
           label: npc.name,
           sublabel: npc.role,
           highlight: isHover,
@@ -1012,7 +1130,7 @@
       // 6. Hero Token
       const hx = (this.hero.rx + 0.5) * cw;
       const hy = (this.hero.ry + 0.5) * ch;
-      const rad = Math.min(cw, ch) * 0.47;
+      const rad = Math.min(cw, ch) * 0.48;
       const bob = Math.sin(ts / 250) * 1.6;
 
       ctx.fillStyle = "rgba(0,0,0,0.48)";
@@ -1053,16 +1171,10 @@
       ctx.restore();
     },
 
-    drawFloor(ctx, w, h, cw, ch, style, ts) {
-      ctx.fillStyle = style === "wood" ? "#3b2314" : style === "grass" ? "#2d4425" : "#292524";
-      ctx.fillRect(0, 0, w, h);
-    },
-
-    drawProp(ctx, p, cw, ch, ts) {
+    drawProp(ctx, p, cw, ch) {
       const x = p.x * cw, y = p.y * ch;
       const pw = (p.w || 1) * cw, ph = (p.h || 1) * ch;
       ctx.save();
-
       if (p.type === "label_badge") {
         ctx.font = `700 ${Math.max(9, Math.round(ch * 0.20))}px Cinzel, serif`;
         const tw = ctx.measureText(p.label).width + 16;
@@ -1147,11 +1259,11 @@
     drawToken(ctx, gx, gy, cw, ch, opts) {
       const px = (gx + 0.5) * cw;
       const py = (gy + 0.5) * ch;
-      const r = Math.min(cw, ch) * (opts.scale || 0.44);
+      const r = Math.min(cw, ch) * (opts.scale || 0.45);
       const bob = Math.sin(opts.ts / 320 + gx + gy) * 1.4;
 
       ctx.save();
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
       ctx.beginPath();
       ctx.ellipse(px, py + r * 0.72, r * 0.88, r * 0.36, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1160,22 +1272,36 @@
         ctx.strokeStyle = opts.hasLead ? "#fde047" : "#fbbf24";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(px, py + bob, r * 1.2, 0, Math.PI * 2);
+        ctx.arc(px, py + bob, r * 1.18, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      ctx.fillStyle = opts.color || "#475569";
-      ctx.beginPath();
-      ctx.arc(px, py + bob, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = opts.accent || "#fef3c7";
-      ctx.lineWidth = opts.isWanderer ? 1.6 : 2.6;
-      ctx.stroke();
-
-      ctx.font = `${Math.round(r * 1.08)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(opts.icon || "🧑", px, py + bob + 1);
+      const tokIm = opts.tokenImg ? getImg(opts.tokenImg) : null;
+      if (tokIm && tokIm._ready) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py + bob, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(tokIm, px - r, py + bob - r, r * 2, r * 2);
+        ctx.restore();
+        ctx.strokeStyle = opts.accent || "#fef3c7";
+        ctx.lineWidth = opts.isWanderer ? 1.8 : 2.8;
+        ctx.beginPath();
+        ctx.arc(px, py + bob, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = opts.color || "#475569";
+        ctx.beginPath();
+        ctx.arc(px, py + bob, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = opts.accent || "#fef3c7";
+        ctx.lineWidth = opts.isWanderer ? 1.6 : 2.6;
+        ctx.stroke();
+        ctx.font = `${Math.round(r * 1.08)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(opts.icon || "🧑", px, py + bob + 1);
+      }
 
       if (opts.hasLead) {
         ctx.fillStyle = "#eab308";
@@ -1184,11 +1310,15 @@
         ctx.fill();
         ctx.fillStyle = "#1c1917";
         ctx.font = `900 ${Math.round(r * 0.54)}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         ctx.fillText("!", px + r * 0.8, py + bob - r * 0.76);
       }
 
       if (!opts.isWanderer && opts.label) {
         ctx.font = `700 ${Math.max(9, Math.round(ch * 0.19))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         const tw = ctx.measureText(opts.label).width + 12;
         ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
         ctx.fillRect(px - tw * 0.5, py + r + 3, tw, 16);
@@ -1198,6 +1328,8 @@
 
       if (opts.speech) {
         ctx.font = `600 ${Math.max(9, Math.round(ch * 0.18))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         const bw = ctx.measureText(opts.speech).width + 14;
         const bx = Math.max(bw * 0.5 + 6, Math.min(cw * COLS - bw * 0.5 - 6, px));
         const by = py - r - 18;
