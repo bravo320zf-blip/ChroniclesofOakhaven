@@ -822,7 +822,9 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     agility: 2,
     luck: 2,
-    desc: "+2 AC, +2 Agility, +2 Luck. Ancient feline artifact recovered from the sunken Growling Sanctuary."
+    passives: { critRange: 11, goldFindPct: 12, skillBonus: { Stealth: 3, Perception: 2 } },
+    activeAbility: { name: "Nine Lives Grace", icon: "🐱", charges: 2, ooc: true, evadeTurns: 2, restoreLuck: 2, healDice: "2d6", healStat: "agility", desc: "2/Quest: Invoke feline luck to gain Evade (2t), restore 2d6 + Agility HP, and recover +2 Current Luck!" },
+    desc: "+2 AC, +2 Agility, +2 Luck (Crit 11+, +12% Gold, +3 Stealth, +2 Perception). Ancient feline artifact from the Growling Sanctuary with Nine Lives Grace."
   }
 });
 
@@ -1934,7 +1936,9 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     luck: 2,
     maxMp: 6,
-    desc: "+3 Arcana, +2 Luck, +6 Max MP. Ancient observatory relic salvaged from the Gullet."
+    passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
+    activeAbility: { name: "Lunar Conjunction", icon: "🌒", charges: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", restoreMp: 3, desc: "2/Quest: Align the brass rings to call down 3d8 + Arcana astral dmg and restore +3 MP!" },
+    desc: "+3 Arcana, +2 Luck, +6 Max MP (+3 Spell Dmg, -1 Spell MP Cost, +1 MP/Turn, +2 Arcana). Ancient observatory relic from the Gullet with Lunar Conjunction."
   },
   "bq_fleshwarper_storm_blade": {
     id: "bq_fleshwarper_storm_blade",

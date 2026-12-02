@@ -1,5 +1,5 @@
 {
-  "totalPasses": 68,
+  "totalPasses": 69,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1089,6 +1089,22 @@
         "vom_fab_helm_velamish"
       ],
       "date": "2026-12-02T01:32:08.609Z"
+    },
+    {
+      "pass": 69,
+      "items": [
+        "bq_white_worg_fang_charm",
+        "bq_grimalkin_idol",
+        "vom_eldritch_rod",
+        "serpent_fang_kris",
+        "bq_phase_prism_amulet",
+        "bq_chaos_portal_ring",
+        "bq_grizzlehide_cloak",
+        "vom_stonechewer_gaunt",
+        "bq_chaos_moon_astrolabe",
+        "vom_commanders_visage"
+      ],
+      "date": "2026-12-02T02:32:03.093Z"
     }
   ],
   "itemPasses": {
@@ -1771,6 +1787,16 @@
     "bq_crystal_heart_prism": 1,
     "bk_cestus": 1,
     "bq_hellshot_shard_plate": 1,
-    "vom_fab_helm_velamish": 1
+    "vom_fab_helm_velamish": 1,
+    "bq_white_worg_fang_charm": 1,
+    "bq_grimalkin_idol": 1,
+    "vom_eldritch_rod": 1,
+    "serpent_fang_kris": 1,
+    "bq_phase_prism_amulet": 1,
+    "bq_chaos_portal_ring": 1,
+    "bq_grizzlehide_cloak": 1,
+    "vom_stonechewer_gaunt": 1,
+    "bq_chaos_moon_astrolabe": 1,
+    "vom_commanders_visage": 1
   }
 }

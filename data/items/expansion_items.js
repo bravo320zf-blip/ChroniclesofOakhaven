@@ -25,7 +25,7 @@ window.OAKHAVEN.registerItems({
       winterheart_pendant: { id:"winterheart_pendant", name:"Winterheart Pendant", type:"accessory", rarity:"rare", ac:2, spirit:2, value:120, unique:true, passives:{ dmgReduce:2, healBonus:2, skillBonus:{ Survival:2 } }, activeAbility:{ name:"Frostpeak Chill-Ward", icon:"❄️", charges:2, dmgDice:"2d6", dmgStat:"spirit", dmgType:"cold", chillTurns:3, shieldTurns:2, desc:"2/Quest: Radiate crisp mountain frost for 2d6 + Spirit cold dmg, Chill (3t), and +3 AC (2t)!" }, desc:"Crystalline Frostpeak talisman (-2 Dmg Taken, +2 Healing, +2 Survival) with Frostpeak Chill-Ward." },
 
       // --- Quest 2 Uniques: The Sunken Temple of Sseth (2 Unique Items) ---
-      serpent_fang_kris:   { id:"serpent_fang_kris", name:"Serpent-Fang Kris", type:"weapon", atk:3, agility:2, value:115, unique:true, desc:"+3 Attack, +2 Agility (Sseth Unique)" },
+      serpent_fang_kris:   { id:"serpent_fang_kris", name:"Serpent-Fang Kris", type:"weapon", rarity:"rare", atk:3, agility:2, value:115, unique:true, passives:{ critRange:11, lifesteal:2, skillBonus:{ Stealth:2 } }, activeAbility:{ name:"Venomous Fang-Lunge", icon:"🐍", charges:2, dmgDice:"2d6", dmgStat:"agility", dmgType:"poison", dot:{ dmg:4, turns:2, label:"Serpent Venom" }, desc:"2/Quest: Strike with the wavy venom-blade for 2d6 + Agility poison dmg + 4/t poison (2t)!" }, desc:"+3 Attack, +2 Agility (Crit 11+, Lifesteal 2, +2 Stealth; Sseth Unique) with Venomous Fang-Lunge." },
       scales_of_sseth:     { id:"scales_of_sseth", name:"Jade Scales of Sseth", type:"armor", ac:4, spirit:1, value:130, unique:true, desc:"+4 AC, +1 Spirit (Sseth Unique)" },
 
       // --- Quest 3 Uniques: The Clockwork Foundry of Brasshaven (2 Unique Items) ---
