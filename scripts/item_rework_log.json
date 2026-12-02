@@ -1,5 +1,5 @@
 {
-  "totalPasses": 74,
+  "totalPasses": 75,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1185,6 +1185,18 @@
         "vom_brazen_band",
         "bk_nithing_pole"
       ]
+    },
+    {
+      "pass": 75,
+      "timestamp": "2026-12-02T08:31:30.300Z",
+      "items": [
+        "bk_axe_of_many_strikes",
+        "ashen_cloak",
+        "bq_lurinax_ocular_charm",
+        "bq_proudheart_wool_cloak",
+        "vom_chieftains_axe",
+        "vom_fab_sovereign_scepter"
+      ]
     }
   ],
   "itemPasses": {
@@ -1927,6 +1939,12 @@
     "vom_bituminous_orb": 1,
     "runeforged_axe": 1,
     "vom_brazen_band": 1,
-    "bk_nithing_pole": 1
+    "bk_nithing_pole": 1,
+    "bk_axe_of_many_strikes": 1,
+    "ashen_cloak": 1,
+    "bq_lurinax_ocular_charm": 1,
+    "bq_proudheart_wool_cloak": 1,
+    "vom_chieftains_axe": 1,
+    "vom_fab_sovereign_scepter": 1
   }
 }

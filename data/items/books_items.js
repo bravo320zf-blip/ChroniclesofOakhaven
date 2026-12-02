@@ -41,7 +41,21 @@ window.OAKHAVEN.registerItems({
     "source": "Tome of Heroes",
     "atk": 3,
     "might": 1,
-    "desc": "+3 Attack, +1 Might (Tome of Heroes)"
+    "passives": {
+      "critRange": 11,
+      "skillBonus": { "Athletics": 1 }
+    },
+    "activeAbility": {
+      "name": "Flurry of Hatchets",
+      "icon": "🪓",
+      "charges": 2,
+      "dmgDice": "1d6",
+      "dmgStat": "might",
+      "dmgType": "physical",
+      "multiStrike": 2,
+      "desc": "2/Quest: Split the twin-bearded axe in a blur for 2× (1d6 + Might) slashing strikes!"
+    },
+    "desc": "Twin-bearded iron war-axe balanced for rapid follow-up cleaves (+3 Attack, +1 Might, Crit 11+, +1 Athletics) with Flurry of Hatchets."
   },
   "bk_beads_of_contemplation": {
     "id": "bk_beads_of_contemplation",

@@ -1383,7 +1383,9 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     arcana: 2,
     luck: 2,
-    desc: "+2 AC, +2 Arcana, +2 Luck. Prophetic crystal eye won in the Valley of Black Tears."
+    passives: { spellDmgBonus: 4, mpRegen: 2, critRange: 10, skillBonus: { Perception: 3, Arcana: 2, "Detect Traps": 2 } },
+    activeAbility: { name: "Prophetic Ray", icon: "👁️", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", guaranteedHit: true, evadeTurns: 2, desc: "2/Quest (1 MP): Unleash Lurinax's prophetic beam for a guaranteed-hit 3d8 + Arcana radiant strike and Evade (2t)!" },
+    desc: "Prophetic crystal eye won in the Valley of Black Tears (+2 AC, +2 Arcana, +2 Luck, +4 Spell Dmg, +2 MP/turn, Crit 10+, +3 Perception, +2 Arcana, +2 Detect Traps) with Prophetic Ray."
   },
   "bq_aganatha_shroud": {
     id: "bq_aganatha_shroud",
@@ -2199,7 +2201,9 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     luck: 1,
     maxHp: 4,
-    desc: "+1 AC, +1 Luck, +4 Max HP. Impossibly soft fleece cloak woven by Grumbo Proudheart."
+    passives: { dmgReduce: 1, hpRegen: 1, goldFindPct: 10, skillBonus: { Survival: 2, Persuasion: 2 } },
+    activeAbility: { name: "Cozy Fleece Guard", icon: "🐑", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Wrap tight in Grumbo Proudheart's prize fleece to recover 1d8 + Spirit HP and gain +3 AC (2t)!" },
+    desc: "Impossibly soft fleece cloak woven by Grumbo Proudheart (+1 AC, +1 Luck, +4 Max HP, -1 Dmg Taken, +1 HP/turn, +10% Gold, +2 Survival, +2 Persuasion) with Cozy Fleece Guard."
   },
   "bq_caravan_water_flask": {
     id: "bq_caravan_water_flask",
