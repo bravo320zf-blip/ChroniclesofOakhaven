@@ -607,7 +607,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. WRATH OF THE RIVER KING I (7 PAGES • LV 5)
+  // 8. WRATH OF THE RIVER KING I (9 PAGES • LV 5)
   // Part 1 of 6
   // ==========================================================
   bk_b24_river_king_1: {
@@ -618,35 +618,37 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "At the edge of Vergrace Forest, the miller of Riverbend begs you to find his missing elven bride Ellessandra—unravel fey mischief and plunge through the enchanted millpond!",
-    totalPages: 7,
+    summary: "At the edge of Vergrace Forest, the miller of Riverbend begs you to find his missing elven bride Ellessandra—unravel fey mischief, learn the water-knight's oath, and plunge through the enchanted millpond!",
+    totalPages: 9,
     pages: {
       1: {
         zone: "Hamlet of Riverbend",
         title: "The Golden Knight Tavern",
         safeRetreat: true,
-        text: "Riverbend sits where mortal farmland overlaps the ancient Vergrace Forest. At the Golden Knight Tavern, Reeve Kolya warns of restless fey—and the weeping miller begs you to rescue his missing elven bride, Ellessandra, who vanished near Rutyer Millpond!",
+        text: "Riverbend sits where mortal farmland overlaps the ancient Vergrace Forest. Inside the Golden Knight Tavern, Reeve Kolya warns of restless Summer Court fey—and the weeping miller begs you to rescue his missing elven bride, Ellessandra, who vanished beside Rutyer Millpond at dusk!",
         choices: [
-          { t: "Speak gently with the talking bear and satyrs lurking near the mill-lane.", badge: "Persuasion / Lore DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "The satyrs giggle and reveal that Ellessandra passed straight through the millpond gate into the Summer Lands!", failMsg: "The satyrs mock you and vanish just as hunting bugbears crash through the brush!" }, onPass: { cw: "SATYR_CLUE" } },
-          { t: "Patrol the willow bank around Rutyer Millpond with steel drawn.", to: 2 }
+          { t: "Speak gently with the talking bear and laughing satyrs lurking near the mill-lane.", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "The satyrs giggle and reveal that Ellessandra passed straight through the millpond gate into the Summer Lands (+40 XP)!", failMsg: "The satyrs mock you and vanish into the reeds just as hunting bugbears crash through the brush!" }, onPass: { cw: "SATYR_CLUE", xp: 40 } },
+          { t: "Search the miller's willow bank for Ellessandra's footprints and dropped tokens.", badge: "Survival DC 12", check: { stat: "spirit", skill: "Survival", dc: 12, pass: 8, fail: 8, passMsg: "A torn ribbon of silver-green silk snagged on the willows leads straight toward the waterwheel!", failMsg: "Damp reeds blur the tracks, yet you still reach the quiet willow bank below the mill." } },
+          { t: "Ask Reeve Kolya quietly about Riverbend's old fey charters and the spectral knight of the pond.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 9, fail: 9, passMsg: "Reeve Kolya nods grimly and pulls a faded silver-inked river charter from behind the oak counter.", failMsg: "Kolya hesitates before reluctantly sharing what little he remembers of the old pond-pact." } }
         ]
       },
       2: {
         zone: "Rutyer Mill Road",
         title: "The Hunting Bugbears",
-        text: "Fey-hired bugbear trackers burst from the reeds around the creaking waterwheel, swinging spiked morningstars!",
-        enemy: { name: "Fey-Bound Hunting Bugbears", desc: "Brutish woodland hunters patrolling Riverbend for a Summer Court lord.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SATYR_CLUE"] },
+        text: "Fey-hired bugbear trackers burst from the reeds around the creaking wooden waterwheel, swinging spiked morningstars and snarling in the name of a Summer Court lord!",
+        enemy: { name: "Fey-Bound Hunting Bugbears", desc: "Brutish woodland hunters patrolling Riverbend for a Summer Court lord.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SATYR_CLUE", "BUGBEAR_FLANK"] },
         choices: [
-          { t: "Inspect the shimmering emerald reflection at the bottom of Rutyer Millpond.", to: 3 }
+          { t: "Inspect the shimmering emerald reflection glowing at the bottom of Rutyer Millpond.", to: 3 }
         ]
       },
       3: {
         zone: "Rutyer Millpond",
         title: "The Pond and the Knight",
-        text: "Beneath the millpond's glassy surface glows a submerged archway of sunlit reeds! A spectral water-knight rises waist-deep to warn you: 'Cross the rushing river if you dare—the River King's eel hounds guard the far bank!'",
+        text: "Beneath the millpond's glassy surface glows a submerged archway of sunlit reeds! A spectral water-knight in silvered river-mail rises waist-deep to warn you: 'Cross the rushing river if you dare—the River King's eel hounds guard the far bank!'",
         onEnter: { healHp: 8, msg: "The cool river-mist refreshes your spirit (+8 HP)!" },
         choices: [
-          { t: "Time your dive with the waterwheel's current to slip cleanly through the fey portal!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 4, fail: 4, passMsg: "You shoot cleanly through the swirling vortex onto the far bank with momentum to spare!", failMsg: "The rushing river batters you onto the pebbles right before the eel hounds!" }, onPass: { cw: "CLEAN_SWIM" } },
+          { t: "Speak the ancient river-charter's courteous oath: 'By Silver Current and Unbroken Stone!'", reqCw: "KNIGHT_OATH", badge: "KNIGHT_OATH", to: 4, onChoose: { cw: "CLEAN_SWIM", healMp: 6, xp: 45, msg: "The spectral knight bows deeply and parts the currents into a dry stepping-stone path (+6 MP, +45 XP)!" } },
+          { t: "Time your dive with the waterwheel's current to slip cleanly through the fey portal!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 4, fail: 4, passMsg: "You shoot cleanly through the swirling vortex onto the far bank with momentum to spare!", failMsg: "The rushing river batters you onto the wet pebbles right before the eel hounds!" }, onPass: { cw: "CLEAN_SWIM" } },
           { t: "Plunge straight into the glowing millpond gate!", to: 4 }
         ]
       },
@@ -654,7 +656,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Threshold of the Rushing River",
         title: "The Eel Hounds",
         text: "Slick, amphibious fey hounds with crackling fins and needle-sharp fangs surge out of the foaming rapids to tear apart mortal trespassers!",
-        enemy: { name: "River King's Eel Hounds", desc: "Amphibious fey beasts guarding the sunken crossing into the Summer Lands.", hp: 56, ac: 14, atk: 7, dmg: 10, xp: 155, gold: 95, items: ["bq_riverbend_pearl_ring"], weakCw: ["SATYR_CLUE", "CLEAN_SWIM"] },
+        enemy: { name: "River King's Eel Hounds", desc: "Amphibious fey beasts guarding the sunken crossing into the Summer Lands.", hp: 56, ac: 14, atk: 7, dmg: 10, xp: 155, gold: 95, items: ["bq_riverbend_pearl_ring"], weakCw: ["SATYR_CLUE", "CLEAN_SWIM", "LILY_SALVE"] },
         choices: [
           { t: "Climb onto the sunlit moss bank of the Fey Summer Lands.", to: 5 }
         ]
@@ -662,15 +664,16 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Summer Bank",
         title: "Another Sky",
-        text: "Above you, golden twilight hangs timeless over towering silver oaks. Far ahead, delicate elven footprints lead deeper into the enchanted woods.",
+        text: "Above you, golden twilight hangs timeless over towering silver oaks. Delicate elven footprints lead deeper into the enchanted woods past a weeping willow hung with tiny chiming brass bells.",
         choices: [
-          { t: "Follow Ellessandra's trail into the Summer Lands.", to: 6 }
+          { t: "Inspect the chiming willow-bells for a fey traveler's offering before pressing on.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 6, fail: 6, passMsg: "Tucked inside a hollow willow-knot gleams 50 GP in bright Summer Court silver (+50 GP, +35 XP)!", failMsg: "The tiny bells chime playfully in the warm breeze as you step onto the forest trail." }, onPass: { gold: 50, xp: 35 } },
+          { t: "Follow Ellessandra's silver-green trail straight toward Vergrace Crossing.", to: 6 }
         ]
       },
       6: {
         zone: "Vergrace Crossing",
         title: "Into Fey Territory",
-        text: "You wring river-water from your cloak and prepare for the strange customs of the Summer Kingdoms.",
+        text: "You wring sparkling river-water from your cloak as fireflies drift lazily between colossal oak roots. Ahead lie the strange customs of the Summer Kingdoms—where riddles, favors, and hospitality weigh far heavier than iron or gold.",
         choices: [
           { t: "Complete Part 1 and unlock Part 2: Into the Summer Lands!", to: 7 }
         ]
@@ -678,9 +681,28 @@ window.OAKHAVEN.registerQuests({
       7: {
         zone: "Epilogue",
         title: "Through the Millpond",
-        text: "You have crossed the millpond into the Summer Lands. <strong>Wrath of the River King II: Into the Summer Lands</strong> is now unlocked!",
+        text: "You have crossed Rutyer Millpond into the Summer Lands, bearing Ellessandra's trail and the river-knight's warning. <strong>Wrath of the River King II: Into the Summer Lands</strong> is now unlocked!",
         ending: { type: "true", title: "Crosser of Rutyer Millpond (Part 1 of 6)", xp: 230, gold: 170, trophy: "Millpond River-Stone" },
         choices: []
+      },
+      8: {
+        zone: "Rutyer Willow Bank",
+        title: "Silver Silk and Night-Lilies",
+        text: "Beneath drooping willow boughs beside the waterwheel, a ribbon of Ellessandra's silver-green silk hangs above a crushed ring of luminescent night-lilies—and fresh clawed bugbear tracks cut through the sedge just ahead.",
+        choices: [
+          { t: "Gather the crushed night-lilies to rub a cooling fey-warding salve onto your arms.", badge: "Herbalism DC 13", check: { stat: "spirit", skill: "Herbalism", dc: 13, pass: 2, fail: 2, passMsg: "The cool silver-lily salve steadies your spirit and wards against river-hound shock (+10 HP, +40 XP)!", failMsg: "The delicate petals crumble in the damp mist as heavy footsteps rustle the reeds ahead!" }, onPass: { cw: "LILY_SALVE", healHp: 10, xp: 40 } },
+          { t: "Stalk silently along the willow screen to flank the bugbear trackers first!", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 2, fail: 2, passMsg: "You catch the fey-hired bugbears mid-argument beside the millrace (+35 XP)!", failMsg: "A dry reed snaps underfoot, drawing snarls from the mill road!" }, onPass: { cw: "BUGBEAR_FLANK", xp: 35 } },
+          { t: "Step onto Rutyer Mill Road with weapon drawn.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Golden Knight Tavern • Back Parlor",
+        title: "Reeve Kolya's River Charter",
+        text: "Behind the tavern's oak counter, Reeve Kolya unrolls a centuries-old charter inked in shimmering river-silver. Its margin records the courteous fey greeting owed to the Spectral Knight of Rutyer Millpond—and a tarnished silver bridge-token pinned to the ribbon.",
+        choices: [
+          { t: "Study the silver-inked fey oath and accept Reeve Kolya's bridge-token.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 2, passMsg: "You memorize the knight's exact courteous greeting and pocket 40 GP in silver (+40 GP, +40 XP)!", failMsg: "The silver ink fades in the candlelight, though Kolya still points you swiftly toward Rutyer Mill." }, onPass: { cw: "KNIGHT_OATH", gold: 40, xp: 40 } },
+          { t: "Thank Reeve Kolya and hurry down Rutyer Mill Road.", to: 2 }
+        ]
       }
     }
   },

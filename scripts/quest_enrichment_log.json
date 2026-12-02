@@ -1,5 +1,5 @@
 {
-  "totalPasses": 64,
+  "totalPasses": 65,
   "history": [
     {
       "pass": 1,
@@ -438,6 +438,13 @@
       "questId": "bk_bol_05_doom_croaker",
       "title": "Doom Croaker's Branches",
       "pages": 10
+    },
+    {
+      "pass": 65,
+      "timestamp": "2026-12-02T11:05:41.724Z",
+      "questId": "bk_b24_river_king_1",
+      "title": "Wrath of the River King I: Riverbend & The Millpond",
+      "pages": 9
     }
   ],
   "questPasses": {
@@ -504,6 +511,7 @@
     "bk_b6_frozen_castle": 1,
     "bk_b2_enigma_2": 1,
     "bk_b5_shadow_fey_4": 1,
-    "bk_bol_05_doom_croaker": 1
+    "bk_bol_05_doom_croaker": 1,
+    "bk_b24_river_king_1": 1
   }
 }
