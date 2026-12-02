@@ -556,7 +556,22 @@ window.OAKHAVEN.registerItems({
     "ac": 2,
     "arcana": 3,
     "maxMp": 8,
-    "desc": "+2 AC, +3 Arcana, +8 Max MP (Tome of Heroes)"
+    "passives": {
+      "dmgReduce": 3,
+      "mpRegen": 2,
+      "spellCostReduce": 1,
+      "skillBonus": { "Arcana": 2, "Perception": 1 }
+    },
+    "activeAbility": {
+      "name": "Temporal Stasis",
+      "icon": "⏳",
+      "charges": 2,
+      "mp": 1,
+      "stunTurns": 1,
+      "shieldTurns": 2,
+      "desc": "2/Quest (1 MP): Freeze time around a foe to Stun (1t) and wrap yourself in a +3 AC Chrono-Ward (2t)!"
+    },
+    "desc": "Hovering amber-and-platinum chronomancer's crystal that stills the flow of battle (+2 AC, +3 Arcana, +8 Max MP, -3 Dmg Taken, +2 MP/turn, -1 Spell Cost, +2 Arcana, +1 Perception) with Temporal Stasis."
   },
   "bk_stormheart_bow": {
     "id": "bk_stormheart_bow",

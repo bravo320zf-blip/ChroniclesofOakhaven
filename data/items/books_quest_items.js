@@ -2728,9 +2728,9 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     agility: 2,
     arcana: 1,
-    passives: { critRange: 11, skillBonus: { Lockpicking: 2, Perception: 1 } },
-    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, desc: "2/Quest: Follow the Poet's silver arrow for a guaranteed-crit 2d8 + Agility radiant slash!" },
-    desc: "Electrum-and-silver sword forged from the four Moon Rulers' keys (+Crit, +2 Lockpicking) with Moonlight Arrow-Slash."
+    passives: { critRange: 11, undeadDmgBonus: 3, spellDmgBonus: 2, skillBonus: { Lockpicking: 2, Perception: 1 } },
+    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, evadeTurns: 1, desc: "2/Quest: Follow the Poet's silver arrow for a guaranteed-crit 2d8 + Agility radiant slash and Evade (1t)!" },
+    desc: "Electrum-and-silver sword forged from the four Moon Rulers' keys (+5 Attack, +2 Agility, +1 Arcana, Crit 11+, +3 vs Undead, +2 Spell Dmg, +2 Lockpicking, +1 Perception) with Moonlight Arrow-Slash."
   },
   "bq_queens_desire_compass": {
     id: "bq_queens_desire_compass",

@@ -1,5 +1,5 @@
 {
-  "totalPasses": 70,
+  "totalPasses": 71,
   "totalItemsReworked": 650,
   "history": [
     {
@@ -1121,6 +1121,22 @@
         "bq_mercy_iron_nimbus"
       ],
       "date": "2026-12-02T03:32:45.921Z"
+    },
+    {
+      "pass": 71,
+      "timestamp": "2026-12-02T04:31:41.717Z",
+      "items": [
+        "nf_spry_eyes_dirk",
+        "vom_cloak_eel",
+        "bk_stasis_stone",
+        "vom_steadfast_splint",
+        "vom_mordant_blade",
+        "vom_staff_winter_ice",
+        "bq_moon_poet_keyblade",
+        "ul_wytchlight_focus",
+        "quartz_bulwark",
+        "vom_spectral_blade"
+      ]
     }
   ],
   "itemPasses": {
@@ -1823,6 +1839,16 @@
     "bq_raganni_prism_staff": 1,
     "vom_stygian_crook": 1,
     "bq_godking_star_rod": 1,
-    "bq_mercy_iron_nimbus": 1
+    "bq_mercy_iron_nimbus": 1,
+    "nf_spry_eyes_dirk": 1,
+    "vom_cloak_eel": 1,
+    "bk_stasis_stone": 1,
+    "vom_steadfast_splint": 1,
+    "vom_mordant_blade": 1,
+    "vom_staff_winter_ice": 1,
+    "bq_moon_poet_keyblade": 1,
+    "ul_wytchlight_focus": 1,
+    "quartz_bulwark": 1,
+    "vom_spectral_blade": 1
   }
 }
