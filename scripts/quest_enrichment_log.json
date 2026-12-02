@@ -1,5 +1,5 @@
 {
-  "totalPasses": 69,
+  "totalPasses": 70,
   "history": [
     {
       "pass": 1,
@@ -473,6 +473,13 @@
       "title": "Midden of the Flayed",
       "timestamp": "2026-12-02T15:05:43.016Z",
       "pages": 13
+    },
+    {
+      "pass": 70,
+      "questId": "bk_b7_nargoth_2",
+      "title": "Hidden Tomb of Nargoth II: Infiltrate the Cult",
+      "timestamp": "2026-12-02T16:05:26.883Z",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -544,6 +551,7 @@
     "bk_b15_tomb_of_mercy": 1,
     "bk_b16_marg_vengeful_heart": 1,
     "sseth_temple": 1,
-    "ul_midden_flayed": 1
+    "ul_midden_flayed": 1,
+    "bk_b7_nargoth_2": 1
   }
 }

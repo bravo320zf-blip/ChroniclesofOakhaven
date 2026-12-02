@@ -760,7 +760,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 9. HIDDEN TOMB OF NARGOTH II: INFILTRATE THE CULT (7 PAGES • LV 4)
+  // 9. HIDDEN TOMB OF NARGOTH II: INFILTRATE THE CULT (11 PAGES • LV 4)
   // Part 2 of 3 (Prerequisite: bk_b7_nargoth_1)
   // ==========================================================
   bk_b7_nargoth_2: {
@@ -772,67 +772,111 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Unlocks after Hidden Tomb of Nargoth I",
-    summary: "Slip through the cult-occupied Upper Level of Nargoth's Tomb, bypass ancient mechanical crypt-traps, defeat the cult captain, and unlock the sealed stairs to the Lower Level.",
-    totalPages: 7,
+    summary: "Infiltrate the cult-occupied Upper Level of Nargoth's Tomb, disable ancient mechanical crypt-traps, raid the scribes' alcove and astronomer's reliquary, defeat the Cult Captain, and unlock the great Star-Wheel leading to the Lower Level.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Upper Level • Guardroom",
         title: "The Cult Encampment",
         safeRetreat: true,
-        text: "Bedrolls, stolen relics, and void-banners fill the pillared upper gallery. Two ancient swinging-blade crypt traps guard the vault stair!",
+        text: "Smoky tallow braziers illuminate a pillared basalt gallery taken over by the Star-Void Cult. Stolen silver censers, rolled beddings, and black banners stitched with eyeless constellations line the walls. Across the central archway, twin ancient pendulum-blade crypt traps tick softly inside recessed stone slots, guarding the approach to the upper vault.",
         choices: [
-          { t: "Disarm the ancient pendulum-blade trigger cleanly.", badge: "Lockpicking / Perception DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 2, fail: 2, failDmg: 5, passMsg: "Locked the gears—clearing the path to the cult captain!", failMsg: "A rusted blade grazes your shoulder (-5 HP)!" }, onPass: { cw: "UPPER_TRAPS_CLEARED" } },
-          { t: "Sprint straight past the pillars into the Cult Barracks!", to: 2 }
+          { t: "Jam the pendulum-blade counterweights before advancing.", badge: "Lockpicking / Detect Traps DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, failDmg: 5, passMsg: "You wedge iron pins into the gears—clearing the approach and exposing the cult's flank (UPPER_TRAPS_CLEARED)!", failMsg: "A rusted crescent blade whistles free and grazes your shoulder (-5 HP)!" }, onPass: { cw: "UPPER_TRAPS_CLEARED", xp: 20 } },
+          { t: "Slip along the dark side-cloister to bypass the gallery unseen.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 9, fail: 11, passMsg: "You glide past the ticking blades straight into the Cult Scribes' Alcove!", failMsg: "A loose flagstone clacks underfoot—cult sentries turn with drawn blades!" } },
+          { t: "Time the rhythm of the blades and dash straight into the Pendulum Hall!", to: 8, onChoose: { dmg: 3, msg: "A swinging edge nicks your cloak and arm (-3 HP) as you burst through!" } }
         ]
       },
       2: {
-        zone: "Upper Level • Reliquary",
+        zone: "Upper Level • Star-Wheel Chamber",
         title: "The Cult Captain",
-        text: "Clad in void-etched mail, the Cult Captain and his zealots guard the iron wheel that opens the Lower Level!",
-        enemy: { name: "Nargoth Cult Captain & Zealots", desc: "Hardened void-cult defenders holding the upper crypt.", hp: 44, ac: 14, atk: 7, dmg: 7, xp: 140, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["UPPER_TRAPS_CLEARED"] },
+        text: "Beneath a vaulted ceiling of tarnished brass stars stands the great iron Star-Wheel sealing the spiral stair below. Clad in void-etched lamellar armor, the Cult Captain slams his halberd against the stone floor as fanatical zealots fan out around him. 'None disturb the High Priest's communion! Bleed for the Pale Star!'",
+        enemy: { name: "Nargoth Cult Captain & Zealots", desc: "Hardened void-cult defenders holding the upper crypt.", hp: 44, ac: 14, atk: 7, dmg: 7, xp: 140, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["UPPER_TRAPS_CLEARED", "CULT_CIPHER", "STAR_WARD"] },
         choices: [
-          { t: "Turn the great star-wheel to open the spiral descent into the Lower Level!", to: 3 }
+          { t: "Step over the fallen zealots and seize the great Star-Wheel.", to: 3 }
         ]
       },
       3: {
-        zone: "Spiral Descent",
-        title: "Whispers of the Void",
-        text: "Violet starlight pulses up from the Lower Level—the cult's high priest is moments away from tearing open Nargoth's void seal!",
-        onEnter: { healHp: 10, msg: "Found healing supplies in the cult camp (+10 HP)!" },
+        zone: "Star-Wheel Landing",
+        title: "Turning the Great Wheel",
+        text: "Silence settles over the Star-Wheel Chamber save for the crackle of purple-flamed braziers. Inside the Captain's footlocker you find clean linen bandages and tonic vials (+10 HP). Before you stands the massive iron Star-Wheel, its teeth crusted with centuries of mineral salt.",
+        onEnter: { healHp: 10, msg: "Bandaged wounds with supplies from the cult camp (+10 HP)!" },
         choices: [
-          { t: "Prepare for Part 3: Face the Void!", to: 4 }
+          { t: "Brace your shoulders and heave the rusted Star-Wheel open!", badge: "Might / Athletics DC 11", check: { stat: "might", skill: "Athletics", dc: 11, pass: 4, fail: 4, failDmg: 2, passMsg: "With a thunderous groan of ancient gears, the basalt floor-seal parts cleanly!", failMsg: "The wheel resists, straining your arms (-2 HP) before the latch finally snaps open!" }, onPass: { xp: 20 } },
+          { t: "Trace the astronomer-priests' release glyph to disengage the lock.", reqSkill: "Arcana", badge: "Arcana", to: 4, onChoose: { xp: 20, msg: "The silver runes flare softly and the Star-Wheel turns effortlessly!" } }
         ]
       },
       4: {
-        zone: "Lower Threshold",
-        title: "Seal Vibrating",
-        text: "Loose dust floats upward against gravity as the void rift strains.",
+        zone: "Spiral Descent",
+        title: "Whispers of the Void",
+        text: "A circular basalt slab grinds aside, unveiling a dizzying spiral staircase plunging into the Lower Level. Pulsing violet starlight washes upward from the depths, and a hollow, rhythmic chant vibrates through your boots. Loose pebbles and dust motes drift lazily upward against gravity as the void rift strains below.",
         choices: [
-          { t: "Unlock Part 3!", to: 5 }
+          { t: "Examine the faint silver carvings spiraling along the stairway wall.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 5, fail: 6, passMsg: "You spot a concealed astronomer-priest niche beside the warning runes!", failMsg: "The violet glare blurs the ancient lettering; you press onward down the steps." } },
+          { t: "Grip your weapon and descend straight toward the Lower Threshold.", to: 6 }
         ]
       },
       5: {
-        zone: "Star-Wheel Landing",
-        title: "Part 2 Complete",
-        text: "The Upper Level is cleared.",
+        zone: "Spiral Descent • Star-Glyphs",
+        title: "The Astronomers' Warning",
+        text: "Chiseled into the curve of the stair in crisp celestial script is the final testimony of Nargoth's builders: the Star-Disk at the tomb's heart was forged to seal a rift between spheres, not open it. Pressing the central star-glyph pops open a tiny stone niche containing a preserved Healing Potion and 30 GP in antique silver.",
+        onEnter: { gold: 30, items: ["healing_potion"], xp: 25, msg: "Found 30 GP, a Healing Potion, and the astronomers' warning (+25 XP)!" },
         choices: [
-          { t: "Advance to Part 3!", to: 6 }
+          { t: "Descend to the Lower Threshold prepared for the void breach.", to: 6 }
         ]
       },
       6: {
-        zone: "Deep Stair",
-        title: "Ready for the Finale",
-        text: "You grip your weapon and descend.",
+        zone: "Lower Threshold",
+        title: "Brink of the Star-Well",
+        text: "At the base of the spiral stair, gravity feels light and strange—loose gravel hovers inches above the dark basalt floor. Behind you, the cult's upper garrison lies shattered; ahead, the High Priest's ritual nears its crescendo in the star-warped Lower Level.",
         choices: [
-          { t: "Complete Part 2!", to: 7 }
+          { t: "Secure the stairhead and prepare for Part 3: Face the Void!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Upper Vault Cleared",
-        text: "The cult's upper garrison is broken! <strong>Hidden Tomb of Nargoth III: Face the Void</strong> is now unlocked!",
+        text: "With the Cult Captain's void-banner torn down and the Star-Wheel unlocked, the cult's grip on the Upper Level is broken! Hidden Tomb of Nargoth III: Face the Void is now unlocked for your final descent into the Lower Level.",
         ending: { type: "true", title: "Breaker of the Upper Crypt (Part II)", xp: 180, gold: 165, trophy: "Cult Captain's Void-Banner" },
         choices: []
+      },
+      8: {
+        zone: "Upper Level • Pendulum Hall",
+        title: "The Star-Marked Crossroads",
+        text: "You stand in the heart of the Upper Level, where three arched corridors branch beneath a mosaic dome of silver constellations. To the north, candlelight flickers from the Cult Scribes' Alcove; to the east, a sealed bronze reliquary hums with old starlight; straight ahead, armored boots pace before the great Star-Wheel Chamber.",
+        choices: [
+          { t: "Slip into the Cult Scribes' Alcove to gather intelligence.", to: 9 },
+          { t: "Investigate the sealed Astronomer's Reliquary to the east.", to: 10 },
+          { t: "Confront the Cult Captain guarding the Star-Wheel Chamber!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Upper Level • Scribes' Alcove",
+        title: "Orders of the Pale Star",
+        text: "Parchment scrolls, patrol schedules, and stolen temple chalices clutter a long oak table. A robed cult lookout nods half-asleep beside a polished brass alarm bell, while the Captain's tactical guard-cipher lies open right beside his elbow.",
+        choices: [
+          { t: "Lift the Captain's guard-cipher and silver pouch without waking him.", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 8, fail: 11, passMsg: "You snag the guard-cipher (CULT_CIPHER), 35 GP, and a Healing Potion without a sound!", failMsg: "Your sleeve brushes the brass bell—the lookout lunges awake shouting for the patrol!" }, onPass: { cw: "CULT_CIPHER", gold: 35, items: ["healing_potion"] } },
+          { t: "Decipher the void-ward weak points sketched on the wall chart.", reqSkill: "Arcana", badge: "Arcana", to: 8, onChoose: { cw: "CULT_CIPHER", xp: 25, msg: "You memorize the cult's formation gaps and ward flaws (CULT_CIPHER)!" } },
+          { t: "Back out quietly to the Pendulum Hall.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Upper Level • Astronomer's Reliquary",
+        title: "The Silver Astrolabe",
+        text: "Hidden behind an untouched mosaic curtain sits a quiet chamber of Nargoth's original astronomer-priests. A bronze cabinet sealed with three rotating star-rings glows faintly—crowbar marks show the void-cult tried and failed to pry it open.",
+        choices: [
+          { t: "Align the rotating bronze constellations to open the reliquary.", badge: "Arcana / Perception DC 12", check: { stat: "arcana", skill: "Perception", dc: 12, pass: 8, fail: 8, failDmg: 4, passMsg: "The star-rings click into harmony—you claim 55 GP, ancient relics, and an Astronomer's Ward (STAR_WARD)!", failMsg: "A silver frost-ward snaps across your fingers (-4 HP)!" }, onPass: { cw: "STAR_WARD", gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare") } },
+          { t: "Bypass the secondary maintenance latch with delicate picks.", reqSkill: "Lockpicking", badge: "Lockpicking", to: 8, onChoose: { cw: "STAR_WARD", gold: 45, msg: "You slip the hidden latch cleanly—gaining 45 GP and an Astronomer's Ward (STAR_WARD)!" } },
+          { t: "Leave the ancient cabinet sealed and return to the Pendulum Hall.", to: 8 }
+        ]
+      },
+      11: {
+        zone: "Upper Level • Cloister Gallery",
+        title: "The Alarmed Patrol",
+        text: "The brass bell's ringing echoes off the basalt pillars! Two void-robed Star-Cult Sentries sprint into the cloister with curved blades raised, trying to cut you off before you can reach the Star-Wheel Chamber!",
+        enemy: { name: "Star-Cult Cloister Sentries", desc: "Alert void-cult watchmen patrolling the upper galleries.", hp: 30, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        choices: [
+          { t: "Claim their patrol orders (CULT_CIPHER) and return to the Pendulum Hall.", to: 8, onChoose: { cw: "CULT_CIPHER", msg: "Recovered the cult's patrol cipher from the fallen sentries (CULT_CIPHER)!" } },
+          { t: "Press the momentum straight into the Star-Wheel Chamber!", to: 2, onChoose: { cw: "CULT_CIPHER", msg: "You storm the Star-Wheel Chamber with the cult's flank exposed (CULT_CIPHER)!" } }
+        ]
       }
     }
   },
