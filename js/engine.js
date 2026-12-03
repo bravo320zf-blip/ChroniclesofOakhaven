@@ -2295,7 +2295,12 @@
       const TI = window.OAKHAVEN?.Interiors;
       const reenterBtn = document.getElementById("btn-reenter-building");
       if (TI && TI.active && TI.def) {
-        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}`;
+        const exp = state.outskirtsExpedition;
+        const isOutskirtsMap = String(TI.def.id || "").startsWith("outskirts");
+        const progTxt = (isOutskirtsMap && exp && exp.mode === "trail")
+          ? ` • 🗺️ ${exp.mapsVisited || 0}/${exp.maxMaps || 6} • ⚔️ ${exp.encountersDone || 0}/${exp.encountersTarget || 4}`
+          : "";
+        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}${progTxt}`;
         document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
         reenterBtn.classList.remove("hidden");
         reenterBtn.textContent = "← Exit to Oakhaven";
@@ -7579,13 +7584,52 @@
       startAdventure("_wilderness_encounter");
     }
 
+    function launchOutskirtsQuestFinale(zone, exp) {
+      const enc = buildWildernessEncounter(zone, {
+        forceQuest: true,
+        noQuest: false,
+        usedIndices: exp?.usedIndices || [],
+        step: exp?.total || 1,
+        total: exp?.total || 1
+      });
+      if (exp) {
+        exp.finaleLaunched = true;
+        exp.step = exp.total;
+      }
+      ADVENTURES._wilderness_encounter = enc;
+      window.OAKHAVEN.Interiors.active = false;
+      addLog(`Your trail through ${zone.name} leads to a brand-new frontier quest!`, "gold");
+      startAdventure("_wilderness_encounter");
+    }
+
     function advanceWildernessExpedition() {
       const exp = state && state.outskirtsExpedition;
-      if (!exp || exp.step >= exp.total) {
+      if (!exp || exp.finaleLaunched) {
         if (state) state.outskirtsExpedition = null;
         return enterTown("outskirts", false);
       }
       const zone = WILDERNESS_ZONES.find(z => z.id === exp.zoneId) || WILDERNESS_ZONES[0];
+
+      // New 3-Path Trail Map Mode: after an encounter, trigger Quest Discovery if 3-6 encounters OR 6 maps reached;
+      // otherwise return the hero right onto the next Outskirts path map to keep exploring!
+      if (exp.mode === "trail") {
+        if ((exp.encountersDone || 0) >= (exp.encountersTarget || 4) || (exp.mapsVisited || 0) >= (exp.maxMaps || 6)) {
+          return launchOutskirtsQuestFinale(zone, exp);
+        }
+        const resumeMapId = exp.currentMapId || "outskirts_thornwood_bridge";
+        const resumeDir = exp.spawnDir || "south";
+        enterTown("square", false);
+        if (window.OAKHAVEN?.Interiors?.enter(resumeMapId, { spawnDir: resumeDir })) {
+          updateMapHud();
+          toast(`🗺️ Back on the trail (${exp.mapsVisited}/${exp.maxMaps} Maps • ${exp.encountersDone}/${exp.encountersTarget} Enc.) — pick your next path!`, "info");
+        }
+        return;
+      }
+
+      if (exp.step >= exp.total) {
+        if (state) state.outskirtsExpedition = null;
+        return enterTown("outskirts", false);
+      }
       exp.step += 1;
       const isFinal = exp.step >= exp.total;
       const enc = buildWildernessEncounter(zone, {
@@ -10235,14 +10279,15 @@
         endPanel.classList.remove("hidden");
         chWrap.classList.add("hidden");
         const exp = adv.isRandomEncounter ? state.outskirtsExpedition : null;
-        const hasMoreExp = !!(exp && exp.step < exp.total);
+        const isTrailExp = !!(exp && exp.mode === "trail");
+        const hasMoreExp = !!(exp && !exp.finaleLaunched && (isTrailExp || exp.step < exp.total));
         const kickerEl = document.getElementById("ending-kicker");
         const primaryBtn = document.getElementById("btn-return-town-victory");
         const earlyReturnBtn = document.getElementById("btn-expedition-return-town");
         if (kickerEl) {
-          kickerEl.textContent = exp
-            ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete`
-            : "Adventure Complete";
+          kickerEl.textContent = isTrailExp
+            ? `Outskirts Trail • 🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Encounters`
+            : (exp ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete` : "Adventure Complete");
         }
         document.getElementById("ending-title").textContent = page.ending.title;
         const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
@@ -10250,7 +10295,12 @@
         const matsPart = bonusMats.length ? ` • ⚒️ ${bonusMats.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
         document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}`;
         if (primaryBtn) {
-          if (hasMoreExp) {
+          if (hasMoreExp && isTrailExp) {
+            const readyForQuest = (exp.encountersDone >= exp.encountersTarget || exp.mapsVisited >= exp.maxMaps);
+            primaryBtn.textContent = readyForQuest
+              ? `✨ Follow the Trail to a New Quest! →`
+              : `🗺️ Return to Trail Map & Pick Next Path →`;
+          } else if (hasMoreExp) {
             const nextStep = exp.step + 1;
             primaryBtn.textContent = nextStep === exp.total
               ? `🧭 Press On to the Trail's End (Final Encounter ${nextStep}/${exp.total}) →`
@@ -11852,7 +11902,8 @@
     // Adventure Navigation Controls
     document.getElementById("btn-return-town-victory").addEventListener("click", () => {
       const curAdv = state && state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
-      if (curAdv && curAdv.isRandomEncounter && state.outskirtsExpedition && state.outskirtsExpedition.step < state.outskirtsExpedition.total) {
+      const exp = state && state.outskirtsExpedition;
+      if (curAdv && curAdv.isRandomEncounter && exp && !exp.finaleLaunched && (exp.mode === "trail" || exp.step < exp.total)) {
         return advanceWildernessExpedition();
       }
       if (state) state.outskirtsExpedition = null;
@@ -12016,24 +12067,74 @@
         },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
-          updateMapHud();
-          // Entering a deeper Outskirts trail map (not returning to the main Trailhead) can trigger a wilderness encounter!
-          if (nextDef && nextDef.id !== "outskirts" && tz && tz.zoneId) {
-            toast(`${nextDef.icon || "🌲"} Entered ${nextDef.name}`, "info");
-            if (Math.random() < 0.55) {
-              const z = WILDERNESS_ZONES.find(wz => wz.id === tz.zoneId) || WILDERNESS_ZONES[0];
-              if (z) {
-                setTimeout(() => {
-                  if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
-                    window.OAKHAVEN.Interiors.active = false;
-                    startWildernessExpedition(z);
-                  }
-                }, 420);
-              }
-            }
-          } else if (nextDef?.id === "outskirts") {
+          if (!nextDef || nextDef.id === "outskirts") {
+            if (state) state.outskirtsExpedition = null;
+            updateMapHud();
             toast("🌲 Back at the Oakhaven Outskirts Trailhead", "info");
+            return;
           }
+
+          const zone = WILDERNESS_ZONES.find(wz => wz.id === (tz?.zoneId || nextDef.zoneId)) || WILDERNESS_ZONES[0];
+          // Initialize a fresh Trail Expedition when stepping out from the Trailhead
+          if (!state.outskirtsExpedition || state.outskirtsExpedition.mode !== "trail") {
+            const encountersTarget = 3 + Math.floor(Math.random() * 4); // 3 to 6 encounters
+            state.outskirtsExpedition = {
+              mode: "trail",
+              zoneId: zone.id,
+              encountersDone: 0,
+              encountersTarget,
+              mapsVisited: 0,
+              maxMaps: 6,
+              step: 0,
+              total: encountersTarget,
+              currentMapId: nextDef.id,
+              spawnDir: tz?.spawnDir || "south",
+              usedIndices: [],
+              finaleLaunched: false
+            };
+          }
+
+          const exp = state.outskirtsExpedition;
+          exp.zoneId = zone.id;
+          exp.currentMapId = nextDef.id;
+          exp.spawnDir = tz?.spawnDir || "south";
+
+          // 50% Encounter vs 50% Next Path Map — after 3-6 encounters OR 6 path maps (whichever comes first) -> New Quest!
+          const rollEncounter = Math.random() < 0.5;
+          if (rollEncounter) {
+            exp.encountersDone = (exp.encountersDone || 0) + 1;
+            exp.step = exp.encountersDone;
+            updateMapHud();
+            if (exp.encountersDone >= exp.encountersTarget || exp.mapsVisited >= exp.maxMaps) {
+              return launchOutskirtsQuestFinale(zone, exp);
+            }
+            const enc = buildWildernessEncounter(zone, {
+              noQuest: true,
+              usedIndices: exp.usedIndices,
+              step: exp.encountersDone,
+              total: exp.encountersTarget
+            });
+            if (enc._builderIdx != null) exp.usedIndices.push(enc._builderIdx);
+            enc.subtitle = `Trail Encounter ${exp.encountersDone} of ${exp.encountersTarget} • ${(enc.subtitle || zone.name).replace(/^Encounter \d+ of \d+ • /, "")}`;
+            ADVENTURES._wilderness_encounter = enc;
+            window.OAKHAVEN.Interiors.active = false;
+            startAdventure("_wilderness_encounter");
+            return;
+          }
+
+          // 50% Path Battle Map outcome
+          exp.mapsVisited = (exp.mapsVisited || 0) + 1;
+          updateMapHud();
+          if (exp.mapsVisited >= exp.maxMaps || exp.encountersDone >= exp.encountersTarget) {
+            toast(`✨ ${nextDef.icon || "🌲"} ${nextDef.name} (${exp.mapsVisited}/${exp.maxMaps}) — You spot a hidden frontier quest!`, "gold");
+            setTimeout(() => {
+              if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
+                launchOutskirtsQuestFinale(zone, exp);
+              }
+            }, 450);
+            return;
+          }
+          toast(`${nextDef.icon || "🌲"} ${nextDef.name} (🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Enc.)`, "info");
         },
         onInteract: (npc) => {
           const act = npc.action || {};
