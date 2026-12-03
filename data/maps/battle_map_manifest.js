@@ -135,7 +135,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_b5_shadow_toll_p2": "images/battlemaps/source/biome_plains.jpg",
     "bk_b5_shadow_toll_p3": "images/battlemaps/source/biome_forest.jpg",
     "bk_b5_swept_away_p2": "images/battlemaps/source/biome_ruins.jpg",
-    "bk_b5_swept_away_p3": "images/battlemaps/source/pt_stormcaller_tower.jpg"
+    "bk_b5_swept_away_p3": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "amber_sanctuary:4": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "amber_sanctuary:7": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "amber_sanctuary:8": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "ashen_keep:2": "images/battlemaps/source/pt_bloodstone_tower.jpg",
+    "ashen_keep:5": "images/battlemaps/source/bol_everforge.jpg",
+    "ashen_keep:8": "images/battlemaps/source/bol_everforge.jpg",
+    "ashen_keep:9": "images/battlemaps/source/bol_everforge.jpg",
+    "bandit_citadel:3": "images/battlemaps/source/ms_raiders.jpg",
+    "bandit_citadel:7": "images/battlemaps/source/pt_usurpers_tower.jpg",
+    "bandit_citadel:8": "images/battlemaps/source/pt_usurpers_tower.jpg",
+    "bk_b10_p2_1_starry_breach:4": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_b10_p2_1_starry_breach:6": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_b10_p2_2_ooze_tomb:2": "images/battlemaps/source/p2_ooze_tomb.jpg",
+    "bk_b10_p2_2_ooze_tomb:7": "images/battlemaps/source/biome_swamp.jpg",
+    "bk_b10_p2_3_steel_horde:1": "images/battlemaps/source/biome_plains.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
