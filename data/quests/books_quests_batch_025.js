@@ -623,7 +623,7 @@ window.OAKHAVEN.registerQuests({
     }
   },
 
-  // 9. RAW CHAOS PORTAL (7 PAGES • LV 9)
+  // 9. RAW CHAOS PORTAL (11 PAGES • LV 9)
   bk_b25_raw_chaos_portal: {
     id: "bk_b25_raw_chaos_portal",
     title: "The Raw Chaos Portal",
@@ -632,67 +632,128 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 9,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "A screaming tear of raw planar chaos is warping the borderlands—fight past alien Chaos Orbs and seal the Void Lord's anchor before the rift swallows the valley!",
-    totalPages: 7,
+    summary: "A screaming tear of raw planar chaos is warping the borderlands—rally a stranded ward-mage, sabotage the rift's ley-pylons, and seal the Void Lord's anchor before the valley is swallowed!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Rift Perimeter",
         title: "Gravity Unbound",
         safeRetreat: true,
-        text: "Boulders float lazily in midair around a roaring violet vortex tearing through the rocky plain. Maddened warlocks and floating Chaos Orbs drift out of the portal, widening the breach!",
+        text: "Granite boulders drift lazily through violet twilight around a screaming tear in the sky, warping the highland plain beneath it. Maddened diabolists and crackling Chaos Orbs spill from the vortex to pry the breach wider, while a faint blue chalk-circle flickers behind a shattered ridge to the east.",
         choices: [
-          { t: "Attune your footing to the pulsing ley-waves to move cleanly through the gravity-well.", badge: "Arcana / Athletics DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "You ride the arcane current right behind the floating Chaos Orbs!", failMsg: "A gravity jolt pitches you forward straight into the rift's guardians!" }, onPass: { cw: "RIFT_ATTUNED" } },
-          { t: "Charge across the floating boulders toward the violet vortex!", to: 2 }
+          { t: "Attune your footing to the pulsing ley-waves to move cleanly through the gravity-well.", badge: "Arcana / Athletics DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "You ride the arcane current right behind the floating Chaos Orbs!", failMsg: "A gravity jolt pitches you forward straight into the rift's guardians!" }, onPass: { cw: "RIFT_ATTUNED", xp: 30 } },
+          { t: "Investigate the flickering blue ward-circle along the eastern ridge first.", badge: "Perception / Survival DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 3, fail: 2, passMsg: "You slip past a drifting boulder and reach a surviving Silver Lantern ward-mage!", failMsg: "A rogue Chaos Orb arcs across the ridge, forcing you straight onto the floating stones!" } },
+          { t: "Charge across the hovering boulders straight toward the violet vortex!", to: 2 }
         ]
       },
       2: {
         zone: "Floating Stone Ring",
         title: "Chaos Orbs & Diabolists",
-        text: "Crackling spheres of raw prismatic energy and horned tiefling diabolists unleash bolts of wild warp-fire!",
-        enemy: { name: "Chaos Orbs & Rift Diabolists", desc: "Volatile planar entities guarding the widening Raw Chaos Portal.", hp: 84, ac: 16, atk: 10, dmg: 13, xp: 240, gold: 125, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["RIFT_ATTUNED"] },
+        text: "Crackling spheres of raw prismatic energy and horned diabolists perched on spinning slabs unleash bolts of wild warp-fire across the rift!",
+        enemy: {
+          name: "Chaos Orbs & Rift Diabolists",
+          desc: "Volatile planar entities and cultists guarding the widening Raw Chaos Portal.",
+          hp: 84, ac: 16, atk: 10, dmg: 13, xp: 240, gold: 125,
+          resist: ["fire", "necrotic"],
+          vuln: ["radiant"],
+          items: rollRandomLoot(["consumable", "material"], 1, "very_rare"),
+          flee: 1,
+          weakCw: ["RIFT_ATTUNED", "LANTERN_SIGIL"]
+        },
         choices: [
-          { t: "Leap onto the obsidian anchor-ring floating at the center of the portal!", to: 3 }
+          { t: "Cross the sparking ley-bridge to the Shattered Conduit before confronting the center.", to: 4 },
+          { t: "Leap directly onto the obsidian anchor-ring floating at the center of the portal!", to: 5 }
         ]
       },
       3: {
-        zone: "Obsidian Anchor-Ring",
-        title: "The Three Seal-Stones",
-        text: "Three hovering runestones keep the Raw Chaos Portal pried open—while a towering Void Lord steps halfway through the vortex!",
-        onEnter: { healHp: 12, msg: "Pure ley-sparks knit your bruises (+12 HP)!" },
+        zone: "Silver Lantern Ward-Camp",
+        title: "The Last Anchor-Mage",
+        text: "Inside the trembling chalk circle kneels Apprentice Maren, the sole survivor of the Silver Lantern sealing team. Pressing a humming brass Tuning-Sigil and a healing draught into your hand, she points toward a jagged ley-pylon feeding the Void Lord's crown.",
+        onEnter: { cw: "LANTERN_SIGIL", item: "health_potion", xp: 30, msg: "Maren entrusts you with the Lantern Tuning-Sigil & a Health Potion (+30 XP)!" },
         choices: [
-          { t: "Invert the central seal-stone to snap the rift halfway shut on the Void Lord!", badge: "Arcana / Lore DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 4, fail: 4, passMsg: "The portal contracts sharply, stripping the Void Lord's planar aura!", failMsg: "Wild magic rebounds as the Void Lord steps fully onto the ring!" }, onPass: { cw: "SEAL_INVERTED" } },
-          { t: "Confront the Void Lord before the breach widens further!", to: 4 }
+          { t: "Follow Maren's hidden gravity-eddy to slip past the Chaos Orbs to the Shattered Conduit.", badge: "Stealth / Agility DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 4, fail: 2, passMsg: "You glide silently beneath the spinning slabs straight onto the Shattered Conduit!", failMsg: "A loose flint sparks against the ley-field, drawing the diabolists' gaze!" }, onPass: { xp: 35 } },
+          { t: "Draw strength from Maren's spare mana-vial and assault the Floating Stone Ring!", to: 2, effect: { healMp: 4, msg: "Maren's mana-vial restores +4 MP!" } }
         ]
       },
       4: {
-        zone: "Eye of the Chaos Portal",
-        title: "The Void Lord",
-        text: "Crowned in starless darkness and wielding a blade of condensed antimagic, the Void Lord roars with the sound of shattering glass!",
-        enemy: { name: "Borderland Void Lord", desc: "An alien planar sovereign attempting to anchor a permanent Chaos Rift.", hp: 108, ac: 17, atk: 11, dmg: 15, xp: 355, gold: 235, items: ["bq_chaos_portal_ring"], weakCw: ["RIFT_ATTUNED", "SEAL_INVERTED"] },
+        zone: "Shattered Conduit",
+        title: "The Tethered Pylon",
+        text: "An obsidian obelisk lashed with violet lightning funnels raw planar static straight into the anchor-ring ahead. Disabling it here will strip away the Void Lord's protective storm before the duel begins.",
         choices: [
-          { t: "Shatter the obsidian anchor-ring and watch the Raw Chaos Portal implode!", to: 5 }
+          { t: "Overload the pylon's star-metal core with Lightning Bolt!", badge: "Spell: Lightning Bolt", reqSpell: "Lightning Bolt", to: 5, effect: { cw: "PYLON_SHATTERED", xp: 40, msg: "The obelisk explodes in a shower of silver sparks, severing the Void Lord's conduit (+40 XP)!" } },
+          { t: "Disarm the conduit's runic capacitor and pry loose its star-metal core.", badge: "Lockpicking / Detect Traps DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 5, fail: 5, passMsg: "You pull the glowing capacitor cleanly—the pylon collapses and you pocket the star-metal (+65 GP)!", failMsg: "A wild arc singes your gloves as you leap onto the obsidian ring!" }, onPass: { cw: "PYLON_SHATTERED", gold: 65, xp: 35 } },
+          { t: "Unravel the pylon's anchor-glyphs with focused arcane discipline.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 5, fail: 5, passMsg: "The violet tether snaps cleanly, weakening the entity waiting at the rift's eye!", failMsg: "Chaotic feedback ripples outward as you bound onto the anchor-ring!" }, onPass: { cw: "PYLON_SHATTERED", xp: 35 } }
         ]
       },
       5: {
-        zone: "Settling Crater",
-        title: "Gravity Restored",
-        text: "Floating stones thump gently back to earth as the violet vortex snaps shut in a harmless flash of silver light.",
+        zone: "Obsidian Anchor-Ring",
+        title: "The Three Seal-Stones",
+        text: "Three hovering runestones keep the Raw Chaos Portal pried open above a bottomless violet gulf—and through the eye steps a towering Void Lord wrapped in starless night!",
+        onEnter: { healHp: 12, msg: "Pure ley-sparks knit your bruises (+12 HP)!" },
         choices: [
-          { t: "Collect the stabilized star-glass shards from the crater rim.", to: 6 }
+          { t: "Lock Maren's Lantern Tuning-Sigil into the central stone to snap the rift halfway shut!", badge: "Requires Lantern Sigil", reqCw: "LANTERN_SIGIL", to: 6, effect: { cw: "SEAL_INVERTED", xp: 40, msg: "The Tuning-Sigil rings like a cathedral bell—the portal contracts and tears away the Void Lord's planar aura (+40 XP)!" } },
+          { t: "Invert the central seal-stone by hand to choke the portal's flow!", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 6, fail: 6, passMsg: "The portal contracts sharply, stripping the Void Lord's planar aura!", failMsg: "Wild magic rebounds as the Void Lord steps fully onto the obsidian ring!" }, onPass: { cw: "SEAL_INVERTED", xp: 30 } },
+          { t: "Confront the Void Lord head-on before the breach widens further!", to: 6 }
         ]
       },
       6: {
-        zone: "Quiet Plain",
-        title: "Sky Clear Once More",
-        text: "The unnatural storm dissipates, leaving crisp mountain air over the borderlands.",
+        zone: "Eye of the Chaos Portal",
+        title: "The Void Lord",
+        text: "Crowned in starless darkness and wielding a greatsword of condensed antimagic, the Borderland Void Lord roars with the sound of shattering glass as the floating ring trembles beneath your boots!",
+        enemy: {
+          name: "Borderland Void Lord",
+          desc: "An alien planar sovereign attempting to anchor a permanent Chaos Rift.",
+          hp: 108, ac: 17, atk: 11, dmg: 15, xp: 355, gold: 235,
+          isBoss: true,
+          abilities: ["breath", "shield_wall", "summon_minion"],
+          resist: ["necrotic", "cold"],
+          vuln: ["radiant"],
+          items: ["bq_chaos_portal_ring"],
+          weakCw: ["RIFT_ATTUNED", "LANTERN_SIGIL", "PYLON_SHATTERED", "SEAL_INVERTED"]
+        },
         choices: [
-          { t: "Return to Oakhaven.", to: 7 }
+          { t: "Seize the moment to collapse the unanchored Chaos Portal!", to: 7 }
         ]
       },
       7: {
+        zone: "Imploding Anchor",
+        title: "The Final Seal",
+        text: "The Void Lord unravels into howling stardust, yet the severed portal begins pulling loose boulders inward in a deafening vortex. You have only seconds to collapse the ring cleanly!",
+        choices: [
+          { t: "Channel a steady counter-weave to implode the rift cleanly and crystallize its star-glass.", badge: "Arcana / Spirit DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 8, fail: 9, passMsg: "The vortex folds inward in a silent flash of silver, raining stabilized star-glass across the rim!", failMsg: "You dive clear just as the obsidian ring shatters into harmless dust!" }, onPass: { gold: 75, xp: 35 } },
+          { t: "Shatter the central obsidian keystone with a single decisive blow!", badge: "Athletics / Might DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 8, fail: 9, passMsg: "The keystone splits in two—the rift snaps shut and drops a cluster of gleaming void-shards at your feet!", failMsg: "The shockwave tosses you back onto the grass as the portal winks out!" }, onPass: { gold: 50, xp: 25 } },
+          { t: "Vault clear of the collapsing ring and let the portal burn itself out.", to: 9 }
+        ]
+      },
+      8: {
+        zone: "Settling Crater",
+        title: "Star-Glass Harvest",
+        text: "Floating stones thump gently back to earth as the violet vortex snaps shut in a harmless flash of silver light. Along the cooled obsidian rim, luminous shards of stabilized star-glass glimmer in the quiet night.",
+        choices: [
+          { t: "Gather the stabilized star-glass shards and head back across the plain.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Quiet Plain",
+        title: "Gravity Restored",
+        text: "You roll onto the cool highland turf as the unnatural storm implodes into silence behind you, leaving crisp mountain air and clear starlight over the borderlands.",
+        choices: [
+          { t: "Check the eastern ridge before setting out for Oakhaven.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Borderland Overlook",
+        title: "Sky Clear Once More",
+        text: "Where a roaring tear in reality once threatened to swallow the valley, only a quiet ring of blackened glass remains beneath the steady constellations.",
+        choices: [
+          { t: "Accept Maren's Silver Lantern bounty before escorting her back to Oakhaven.", badge: "Requires Lantern Sigil", reqCw: "LANTERN_SIGIL", to: 11, effect: { gold: 55, xp: 30, msg: "Maren rewards you from the Silver Lantern treasury (+55 GP, +30 XP)!" } },
+          { t: "Return to Oakhaven with proof that the Raw Chaos Portal is sealed.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Rift Sealed",
-        text: "The Raw Chaos Portal is closed forever, and the Void Lord's anchor lies shattered.",
+        text: "The Raw Chaos Portal is closed forever, the Void Lord's anchor lies shattered, and Oakhaven's borderlands rest easy once more beneath an unbroken sky.",
         ending: { type: "true", title: "Sealer of the Chaos Portal", xp: 475, gold: 370, trophy: "Stabilized Void-Anchor Shard" },
         choices: []
       }
