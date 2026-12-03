@@ -199,7 +199,7 @@ window.OAKHAVEN.registerItems({
   "bq_dib_wagon_shield": {
     id: "bq_dib_wagon_shield",
     name: "Dib's Wheel-Buckler",
-    type: "shield",
+    type: "offhand",
     rarity: "uncommon",
     value: 55,
     source: "Adventures of Dib",
@@ -480,7 +480,7 @@ window.OAKHAVEN.registerItems({
   "bq_springwell_aegis": {
     id: "bq_springwell_aegis",
     name: "Grotto Sun-Mirror Shield",
-    type: "shield",
+    type: "offhand",
     rarity: "very_rare",
     value: 315,
     source: "Book of Lairs",
@@ -1056,7 +1056,7 @@ window.OAKHAVEN.registerItems({
   "bq_halicix_frost_scale": {
     id: "bq_halicix_frost_scale",
     name: "Icebound Terrace Frost-Aegis",
-    type: "shield",
+    type: "offhand",
     rarity: "very_rare",
     value: 230,
     source: "Prepared!",
@@ -1099,7 +1099,7 @@ window.OAKHAVEN.registerItems({
   "bq_obsidian_grove_mirror": {
     id: "bq_obsidian_grove_mirror",
     name: "Ward-Glass of Obsidian Pass",
-    type: "shield",
+    type: "offhand",
     rarity: "legendary",
     value: 455,
     source: "Prepared!",
@@ -1250,7 +1250,7 @@ window.OAKHAVEN.registerItems({
   "bq_void_touched_buckler": {
     id: "bq_void_touched_buckler",
     name: "Void-Touched Buckler",
-    type: "shield",
+    type: "offhand",
     rarity: "rare",
     value: 135,
     ac: 2,
