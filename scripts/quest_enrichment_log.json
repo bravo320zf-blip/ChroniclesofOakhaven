@@ -1,5 +1,5 @@
 {
-  "totalPasses": 77,
+  "totalPasses": 78,
   "history": [
     {
       "pass": 1,
@@ -529,6 +529,13 @@
       "title": "The Griffon Hatchling Heist",
       "timestamp": "2026-12-02T23:05:13.296Z",
       "pages": 10
+    },
+    {
+      "pass": 78,
+      "questId": "bk_pt_04_ragannis_redoubt",
+      "title": "Raganni's Redoubt",
+      "timestamp": "2026-12-03T00:05:21.114Z",
+      "pages": 12
     }
   ],
   "questPasses": {
@@ -608,6 +615,7 @@
     "bk_b12_sanctuary_belches": 1,
     "bk_b16_derende_1": 1,
     "bk_b12_zob_flesh_fails": 1,
-    "bk_b16_marg_griffon_heist": 1
+    "bk_b16_marg_griffon_heist": 1,
+    "bk_pt_04_ragannis_redoubt": 1
   }
 }

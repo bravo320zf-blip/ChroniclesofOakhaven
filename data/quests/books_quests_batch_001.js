@@ -345,7 +345,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 4. RAGANNI'S REDOUBT (9 PAGES • LV 4)
+  // 4. RAGANNI'S REDOUBT (12 PAGES • LV 4)
   // ==========================================================
   bk_pt_04_ragannis_redoubt: {
     id: "bk_pt_04_ragannis_redoubt",
@@ -355,88 +355,123 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Desert Caravan Scholar (Oakhaven Market)",
-    summary: "Venture into the blinding Kephani Salt Flats to breach the triangular arcane tower of the vanished archmage Raganni—and stop Bastet priestess Asenath from raising him in undeath.",
-    totalPages: 9,
+    summary: "Venture into the blinding Kephani Salt Flats to breach the triangular obsidian tower of the vanished archmage Raganni, uncover his tragic final letters, and stop grief-mad Bastet priestess Asenath from raising him in undeath.",
+    totalPages: 12,
     pages: {
       1: {
         zone: "Kephani Salt Flats",
         title: "The Triangular Mirage",
         safeRetreat: true,
-        text: "Shimmering heat ripples across the white salt desert around an impossible three-sided obsidian tower. The sealed portal bears an arcane glyph whispering for a spoken password in ancient desert script.",
+        text: "Blinding midday glare shimmers across the white crust of the Kephani Salt Flats around an impossible three-sided obsidian tower rising like a shard of night glass. Before its sealed bronze portal, fresh sandal-prints and pale myrrh-ash trail across the salt while an arcane glyph whispers softly for a password in ancient desert script.",
         choices: [
-          { t: "Decode the desert glyph and speak the password 'Monsoon'.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 2, failDmg: 5, passMsg: "The ward dissolves cleanly—the triangular doors glide wide!", failMsg: "Arcane lightning jolts you (-5 HP) before the seal cracks!" }, onPass: { cw: "WARD_BYPASSED", msg: "Bypassed Raganni's outer ward cleanly!" } },
-          { t: "Force the bronze portal hinges with raw strength.", badge: "Might DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 2, failDmg: 5, passMsg: "You wrench the heavy portal open!", failMsg: "The ward scorches you (-5 HP) as the doors finally yield!" } }
+          { t: "Decode the desert glyph and speak the password 'Monsoon'.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 2, failDmg: 5, passMsg: "The ward dissolves cleanly—the triangular bronze doors glide wide (WARD_BYPASSED)!", failMsg: "Arcane lightning jolts your hands (-5 HP) before the seal cracks!" }, onPass: { cw: "WARD_BYPASSED", xp: 20, msg: "Bypassed Raganni's outer ward cleanly!" } },
+          { t: "Trace Asenath's ash-trail to a propped maintenance louver beside the seal.", badge: "Perception / Survival DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, failDmg: 3, passMsg: "You trip the inner release bar without waking the tower's outer ward (WARD_BYPASSED)!", failMsg: "Sharp salt-crust slices your glove (-3 HP) as you scramble through!" }, onPass: { cw: "WARD_BYPASSED", xp: 20 } },
+          { t: "Force the heavy bronze portal hinges with raw strength.", badge: "Might / Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 2, failDmg: 5, passMsg: "You wrench the heavy triangular portal open!", failMsg: "The ward scorches your arms (-5 HP) as the doors finally yield!" } }
         ]
       },
       2: {
         zone: "Front Hall & Library",
         title: "Guardians of the Archive",
-        text: "Cool perfumed air greets you inside Raganni's triangular hall. Two jackal-headed sandstone constructs step down from marble alcoves to defend the scroll-lined Library!",
-        enemy: { name: "Sandstone Arcane Sentinels", desc: "Animated desert constructs built by Raganni.", hp: 36, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 40, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 1 },
+        text: "Cool air scented with cedar oil and desert jasmine greets you inside Raganni's three-sided library hall. Towering scroll-cases rise to a gilded dome—and as your boots touch the mosaic floor, two jackal-headed sandstone constructs step down from marble alcoves with humming bronze halberds!",
+        enemy: { name: "Sandstone Arcane Sentinels", desc: "Animated desert constructs built by Raganni.", hp: 36, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 40, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 1, weakCw: ["WARD_BYPASSED"] },
         choices: [
           { t: "Explore the Workshop and Summoning Chamber.", to: 3 },
-          { t: "Slip into the Hanging Indoor Garden.", to: 4 }
+          { t: "Slip into the Hanging Indoor Garden.", to: 4 },
+          { t: "Climb the brass steps into the Salt-Mirror Observatory.", to: 10 }
         ]
       },
       3: {
         zone: "Summoning Chamber",
         title: "Bound Dust Mephits",
-        text: "A cracked brass binding circle hums on the floor, releasing swirling desert-fire elementals left behind from Raganni's final experiments!",
+        text: "Brass astrolabes and charred crucibles line Raganni's workshop. On the floor, a cracked copper binding circle hisses with heat—spilling cackling desert-fire elementals left behind from the archmage's final experiments!",
         enemy: { name: "Bound Desert Mephits", desc: "Cackling creatures of salt-wind and ember.", hp: 34, ac: 13, atk: 6, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 2 },
         choices: [
-          { t: "Claim Raganni's crystal-capped Prism Staff from the workbench and climb higher.", to: 5, onChoose: { items: ["bq_raganni_prism_staff"], msg: "Claimed Raganni's Prism Staff!" } }
+          { t: "Claim Raganni's crystal-capped Prism Staff and visit the Indoor Garden.", to: 4, onChoose: { items: ["bq_raganni_prism_staff"], msg: "Claimed Raganni's Prism Staff!" } },
+          { t: "Claim Raganni's Prism Staff and ascend straight to the Treasure Rooms.", to: 5, onChoose: { items: ["bq_raganni_prism_staff"], msg: "Claimed Raganni's Prism Staff!" } }
         ]
       },
       4: {
         zone: "The Indoor Garden",
         title: "Oasis of Illusions",
-        text: "Enchanted sunlight illuminates palm fronds and a clear basin of restorative desert spring water. A carved tablet warns that Raganni's lover, Asenath, has already entered the upper sanctum with his corpse!",
+        text: "Enchanted golden sunlight pours from a crystal ceiling over swaying date palms and a clear basin of cool spring water (+12 HP, +4 MP). Beside the basin lies a freshly dropped cedar tablet warning that Raganni's lover, Bastet priestess Asenath, has already carried his corpse to the pinnacle!",
         onEnter: { healHp: 12, restoreMp: 4, cw: "ASENATH_WARNED", msg: "Refreshed by the oasis basin (+12 HP, +4 MP) and learned of Asenath's ritual!" },
         choices: [
+          { t: "Harvest soothing desert-lotus nectar along the pool rim before ascending.", reqSkill: "Herbalism", badge: "Herbalism", to: 5, onChoose: { items: ["healing_potion"], msg: "Distilled desert-lotus nectar into a Healing Potion!" } },
           { t: "Ascend to Raganni's Trophy & Treasure Rooms.", to: 5 }
         ]
       },
       5: {
         zone: "Treasure & Crafting Rooms",
         title: "Spools of Gold Thread",
-        text: "Silk tapestries, gilded astrolabes, and a dozen spools of spun gold and silver thread glitter behind a shimmering curtain of force.",
+        text: "Silk desert tapestries, jeweled compasses, and a dozen spools of spun gold and silver thread glitter behind a shimmering curtain of arcane force. A cedar side-door leads toward a quiet Canopic Alcove scented with myrrh.",
         choices: [
-          { t: "Unravel the containment rune to raid the vault.", badge: "Arcana / Lockpicking DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 6, fail: 6, failDmg: 5, passMsg: "The curtain drops—you pocket 85 GP in desert gold!", failMsg: "Feedback sparks burn your hands (-5 HP) before the barrier fades." }, onPass: { gold: 85 } },
-          { t: "Bypass the vault and hurry straight to Raganni's Bedchamber!", to: 6 }
+          { t: "Unravel the containment rune to raid the vault.", badge: "Arcana / Lockpicking DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 6, fail: 6, failDmg: 5, passMsg: "The force-curtain drops—you pocket 85 GP in desert gold!", failMsg: "Feedback sparks burn your palms (-5 HP) before the barrier fades." }, onPass: { gold: 85 } },
+          { t: "Short-circuit the bronze floor-pins cleanly with Detect Traps.", reqSkill: "Detect Traps", badge: "Detect Traps", to: 6, onChoose: { gold: 85, items: ["torch"], msg: "Disabled the force-curtain pins—claiming 85 GP and a Pitch Torch!" } },
+          { t: "Check the myrrh-scented Canopic Alcove before facing the upper guard.", to: 11 },
+          { t: "Bypass the vault and hurry straight to the Antechamber!", to: 6 }
         ]
       },
       6: {
         zone: "Antechamber",
         title: "Asenath's Temple Guard",
-        text: "Gold-masked catfolk zealots loyal to the Bastet priestess bar the stairs to the pinnacle, flashing curved khopeshes!",
-        enemy: { name: "Bastet Temple Zealots", desc: "Lithe desert warriors protecting Asenath's ritual.", hp: 38, ac: 14, atk: 6, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 5 },
+        text: "Beneath vaulted sandstone arches leading to the tower's peak, gold-masked catfolk zealots loyal to the Bastet priestess step out with flashing curved khopeshes to bar the stairs!",
+        enemy: { name: "Bastet Temple Zealots", desc: "Lithe desert warriors protecting Asenath's ritual.", hp: 38, ac: 14, atk: 6, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 5, weakCw: ["BASTET_PARLEY", "WARD_BYPASSED"] },
         choices: [
-          { t: "Burst into Raganni's Bedchamber at the peak of the redoubt!", to: 7 }
+          { t: "Hold up Raganni's final letter at the pinnacle threshold to reach Asenath's heart.", reqCw: "BASTET_PARLEY", badge: "BASTET_PARLEY", to: 12 },
+          { t: "Burst straight into Raganni's Bedchamber at the peak of the redoubt!", to: 7 }
         ]
       },
       7: {
         zone: "Raganni's Bedchamber",
         title: "The Soul-Binding Ritual",
-        text: "In the apex chamber, Bastet priestess Asenath chants over Raganni's preserved corpse, black soul-fire spiraling toward his eyes! 'You will not steal him from me a second time!' she cries, summoning necrotic desert winds!",
-        enemy: { name: "Asenath & Risen Raganni", desc: "Grief-mad Bastet priestess and the half-awakened archmage.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 145, gold: 100, items: rollRandomLoot(["weapon", "accessory", "armor"], 1, "rare"), weakCw: ["ASENATH_WARNED"] },
+        text: "In the triangular apex chamber, Bastet priestess Asenath chants frantically over Raganni's linen-wrapped form as black soul-fire spirals toward his closed eyes! 'You will not steal him from me a second time!' she cries, summoning howling necrotic desert winds!",
+        enemy: { name: "Asenath & Risen Raganni", desc: "Grief-mad Bastet priestess and the half-awakened archmage.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 145, gold: 100, items: rollRandomLoot(["weapon", "accessory", "armor"], 1, "rare"), weakCw: ["ASENATH_WARNED", "PRISM_ATTUNED", "BASTET_PARLEY"] },
         choices: [
-          { t: "Shatter the soul-binding urn so Raganni may finally rest.", to: 8 }
+          { t: "Shatter the obsidian soul-binding urn so Raganni may finally rest.", to: 8 }
         ]
       },
       8: {
         zone: "Tower Pinnacle",
         title: "Silence Over the Salt",
-        text: "The obsidian urn bursts into harmless sand. As the necromantic storm fades, Raganni's spirit bows once in quiet gratitude before dissolving into the desert sky.",
+        text: "The obsidian urn bursts into harmless white sand. As the necromantic gale subsides, the translucent figure of Archmage Raganni pauses beside the fallen priestess, bows once to you in quiet gratitude, and dissolves softly into the bright desert sky.",
         choices: [
-          { t: "Depart the Kephani Salt Flats with the tower's arcane lore.", to: 9 }
+          { t: "Depart the Kephani Salt Flats with the tower's surviving arcane lore.", to: 9 }
         ]
       },
       9: {
         zone: "Epilogue",
         title: "Secrets of the Redoubt",
-        text: "Caravan scholars in Oakhaven pay handsomely for your charts of the Kephani Salt Flats and Raganni's surviving research notes.",
+        text: "Caravan scholars in Oakhaven Market pay handsomely for your charts of the Kephani Salt Flats and Raganni's preserved treatises—and the triangular obsidian tower stands at peace under the desert sun.",
         ending: { type: "true", title: "Master of Raganni's Redoubt", xp: 175, gold: 165, trophy: "Obsidian Triangle Seal" },
         choices: []
+      },
+      10: {
+        zone: "Salt-Mirror Observatory",
+        title: "The Three-Sided Astrolabe",
+        text: "Mirrored brass panels focus desert sunlight onto a hovering crystal diagram of the Kephani Salt Flats, humming with Raganni's protective geometry. Beneath the table sits a locked star-chart drawer.",
+        choices: [
+          { t: "Align the crystal prism-rings to attune the tower's wards against undeath!", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 5, fail: 5, passMsg: "Golden light rings through the spire—weakening any necromancy at the peak (PRISM_ATTUNED)!", failMsg: "The mirrors click out of phase, though the upper stair opens clearly." }, onPass: { cw: "PRISM_ATTUNED", xp: 25 } },
+          { t: "Pick the brass star-chart drawer before climbing higher.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 5, fail: 5, passMsg: "You claim 50 GP in desert coinage and a preserved Healing Potion!", failMsg: "The fine tumbler jams before you can slip it." }, onPass: { gold: 50, items: ["healing_potion"] } },
+          { t: "Ascend to the Trophy & Treasure Rooms.", to: 5 }
+        ]
+      },
+      11: {
+        zone: "Canopic Alcove",
+        title: "Raganni's Final Letter",
+        text: "Inside a cedar casket resting beside dried lotus petals lies Raganni's last sealed letter to Asenath—written in steady ink the night before his death, begging her never to bind his soul back into failing flesh. Taking it reveals the true grief behind her ritual (BASTET_PARLEY).",
+        onEnter: { cw: "BASTET_PARLEY", xp: 25, msg: "Discovered Raganni's farewell letter to Asenath (BASTET_PARLEY, +25 XP)!" },
+        choices: [
+          { t: "Carry the letter up to the Antechamber.", to: 6 }
+        ]
+      },
+      12: {
+        zone: "Pinnacle Threshold",
+        title: "Echo of Raganni's Farewell",
+        text: "Stepping into the doorway, you read Raganni's parting words aloud. For one trembling heartbeat Asenath's hands drop from the obsidian urn, tears streaking her golden mask—and the necrotic vortex falters before grief sweeps back over her!",
+        choices: [
+          { t: "Press the opening gently to shatter her ritual focus before battle begins!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 7, fail: 7, passMsg: "Her chant breaks in half—leaving the dark soul-fire fractured and weak (PRISM_ATTUNED)!", failMsg: "Grief hardens her gaze again as she raises her staff!" }, onPass: { cw: "PRISM_ATTUNED", xp: 30 } },
+          { t: "Step forward with steel drawn to end the ritual cleanly.", to: 7 }
+        ]
       }
     }
   },
