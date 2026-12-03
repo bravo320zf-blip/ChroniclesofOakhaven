@@ -1,6 +1,6 @@
 {
-  "totalPasses": 15,
-  "totalSpellsPolished": 75,
+  "totalPasses": 16,
+  "totalSpellsPolished": 80,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -77,7 +77,12 @@
     "Anticipate Weakness": 1,
     "Arcane Parasite": 1,
     "Arcane Sight": 1,
-    "As You Were": 1
+    "As You Were": 1,
+    "Ashen Memories": 1,
+    "Aspect of the Ape": 1,
+    "Aspect of the Dragon": 1,
+    "Aspect of the Firebird": 1,
+    "Aspect of the Ram": 1
   },
   "history": [
     {
@@ -244,6 +249,17 @@
         "As You Were"
       ],
       "summary": "Polished 5 spells into distinct VTT archetypes: Bonus Action Sidestep Blink, Bonus Action Psychic Exploit, Ranged Life-Drain Leech Hex, Bonus Action Point-Blank Astral Nova, and Ranged Knockback+Stun Temporal Snap."
+    },
+    {
+      "pass": 16,
+      "spells": [
+        "Ashen Memories",
+        "Aspect of the Ape",
+        "Aspect of the Dragon",
+        "Aspect of the Firebird",
+        "Aspect of the Ram"
+      ],
+      "summary": "Polished 5 spells into distinct VTT archetypes: Ranged Psychic Cinder-Vision, Bonus Action Primal Leap Blink, Point-Blank Draconic Fire Nova, Ranged Phoenix Rebirth Hazard+Heal, and Close Knockback+Stun Ram Charge."
     }
   ]
 }
