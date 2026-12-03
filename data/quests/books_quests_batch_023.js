@@ -360,7 +360,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. RAID ON THE SAVAGE OASIS (8 PAGES • LV 5)
+  // 5. RAID ON THE SAVAGE OASIS (12 PAGES • LV 5)
   // ==========================================================
   bk_b23_savage_oasis: {
     id: "bk_b23_savage_oasis",
@@ -371,75 +371,137 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
     summary: "Race ahead of the castle-sized Hungering Cocoon during the Mad Spring to breach a mutated botanical oasis and claim the healing Seed of the Shrine Tree!",
-    totalPages: 8,
+    totalPages: 12,
     pages: {
       1: {
         zone: "Chasm Rim",
         title: "Shadow of the Hungering Cocoon",
         safeRetreat: true,
-        text: "Thunderous Mad Spring runoff cascades down the Wasted Chasm into a hidden green vale—the Savage Oasis, where a botanical wizard's Shrine Tree blooms once a year. Far down the canyon, the castle-sized Hungering Cocoon jags relentlessly closer. You must crack the wizard's cliffside seal and harvest a Shrine Seed before the behemoth arrives!",
+        text: "Thunderous Mad Spring runoff cascades down the red-stone walls of the Wasted Chasm into a hidden emerald vale—the Savage Oasis, where an ancient botanical wizard's Shrine Tree blooms for one fleeting week each year. Miles down the canyon, the castle-sized Hungering Cocoon drifts relentlessly closer on glistening silk-cables, blotting out the noon sun. You must breach the oasis and harvest a Shrine Seed before the behemoth swallows the gorge.",
         choices: [
-          { t: "Decode the botanical runes on the cliffside vault door to slip in silently.", badge: "Arcana / Lockpicking DC 13", check: { stat: "arcana", skill: "Lockpicking", dc: 13, pass: 2, fail: 3, passMsg: "The stone petals part cleanly without waking the thorn-guardians!", failMsg: "The lock snaps shut with a shriek—mutated vines erupt from the waterfall!" }, onPass: { cw: "DOOR_UNLOCKED" } },
-          { t: "Scale the wet waterfall terraces directly into the overgrown garden!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 2, fail: 3, passMsg: "You drop cleanly onto the upper terrace overlooking the Shrine Tree!", failMsg: "Slick moss sends you tumbling into a snapping briar-patch!" }, onPass: { cw: "TERRACE_HIGHGROUND" } }
+          { t: "Decode the botanical runes carved into the cliffside vault door to slip in silently.", badge: "Arcana / Lockpicking DC 13", check: { stat: "arcana", skill: "Lockpicking", dc: 13, pass: 2, fail: 4, passMsg: "The carved stone petals part without a sound, opening directly into the wizard's glass conservatory!", failMsg: "The rune-lock snaps shut with a metallic shriek—barbed vines erupt from the waterfall below!" }, onPass: { cw: "DOOR_UNLOCKED", xp: 20 } },
+          { t: "Scale the mist-drenched waterfall terraces directly into the overgrown canopy.", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 3, fail: 4, passMsg: "You haul yourself onto the slick upper terrace high above the patrolling thorn-mutants!", failMsg: "Wet moss tears loose beneath your boots, tumbling you straight into a snapping briar-patch!" }, onPass: { cw: "TERRACE_HIGHGROUND", xp: 20 } },
+          { t: "Search the abandoned prospector's camp clinging to the canyon rim before descending.", badge: "Perception / Survival DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 5, fail: 4, passMsg: "Beneath a collapsed canvas awning you spot a wax-sealed satchel and an intact winch-cable!", failMsg: "A loose shale slide gives way beneath your heels, spilling you down toward the terraces!" } }
         ]
       },
       2: {
         zone: "Wizard's Greenhouse",
         title: "Mutated Vials & Dew",
-        text: "Inside the cracked glass conservatory, glowing nectar-vials still pulse with pure Shrine-Tree sap—untainted by the Wastes' corruption!",
+        text: "Inside the cracked crystal conservatory, rows of blown-glass bell jars still pulse with pure, golden Shrine-Tree dew—untainted by the Wastes' chaos. A stone workbench bears etched alchemical notes from Archmage Vespera, detailing how salt-ash withers the oasis's blighted roots.",
         onEnter: { healHp: 12, msg: "Pure Shrine-Tree dew restores +12 HP!" },
         choices: [
-          { t: "Mix an alchemical defoliant from the wizard's bench to weaken the briar-guardians.", badge: "Herbalism / Arcana DC 13", check: { stat: "arcana", skill: "Herbalism", dc: 13, pass: 4, fail: 4, passMsg: "You coat your gear with salt-ash defoliant—mutated plants recoil at your touch!", failMsg: "The reagent fizzes harmlessly as tendrils slither across the tiles!" }, onPass: { cw: "DEFOLIANT_READY" } },
-          { t: "Sprint straight down the terraced steps toward the glowing Shrine Tree!", to: 4 }
+          { t: "Mix a flask of salt-ash defoliant from the wizard's reagents to weaken the guardian.", badge: "Herbalism / Arcana DC 13", check: { stat: "arcana", skill: "Herbalism", dc: 13, pass: 6, fail: 6, passMsg: "You seal a smoking flask of salt-ash defoliant—nearby creepers recoil immediately from its fumes!", failMsg: "The stale reagents hiss harmlessly as pale tendrils slither across the cracked tiles!" }, onPass: { cw: "DEFOLIANT_READY", xp: 25 } },
+          { t: "Study Vespera's glass-etched field ledger for the guardian's elemental vulnerabilities.", badge: "Arcana / Perception DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 6, fail: 6, passMsg: "Vespera's notes confirm the Blighted Guardian shrugs off cold and venom, yet burns fiercely against fire!", failMsg: "Cracked glass obscures the final diagrams before a tremor shakes the conservatory." }, onPass: { xp: 25, msg: "Uncovered Archmage Vespera's tactical notes (+25 XP)!" } },
+          { t: "Descend the mossy conservatory stairs straight toward the Sunken Root-Vault.", to: 6 }
         ]
       },
       3: {
-        zone: "Waterfall Terraces",
-        title: "Thorn-Mutants of the Wastes",
-        text: "Warp-touched creepers and spore-spitting shamblers surge out of the mist-drenched terraces, lashing with barbed vines!",
-        enemy: { name: "Waste-Mutated Shamblers", desc: "Twisted botanical horrors warped by the chaotic magic of the Wastes.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 50, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1 },
+        zone: "Upper Waterfall Terraces",
+        title: "Emerald Canopy Overlook",
+        text: "From the mist-shrouded aqueduct ledge, you peer down through hanging orchids at a pack of spore-spitting shamblers lumbering across the lower terraces. A narrow stone gutter leads past their backs toward the Sunken Root-Vault, while a cluster of volatile oil-pods dangles right above their heads.",
         choices: [
-          { t: "Hack through the last curtain of thorns to reach the Shrine Tree!", to: 4 }
+          { t: "Creep silently along the stone aqueduct above the shamblers' heads.", badge: "Stealth / Agility DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 6, fail: 4, passMsg: "The roar of the waterfall masks your footsteps—you slip past the shamblers completely unseen!", failMsg: "A pebble clatters into the mist below, drawing a chorus of wet, rasping shrieks!" }, onPass: { xp: 30 } },
+          { t: "Ignite the hanging oil-pods with Firebolt to scatter the shamblers and reach the conservatory!", badge: "Spell: Firebolt", reqSpell: "Firebolt", to: 2, effect: { xp: 30, msg: "Your Firebolt detonates the oil-pods in a blaze of emerald flame, clearing the terrace (+30 XP)!" } },
+          { t: "Drop into the mist and cut through the thorn-mutants head-on!", to: 4 }
         ]
       },
       4: {
-        zone: "Pool of the Shrine Tree",
-        title: "The Apex Bloom",
-        text: "At the heart of the emerald pool stands the radiant Shrine Tree, its golden seed-pods gleaming like lanterns—guarded by a colossal, root-armored Waste-Behemoth awakened by the approaching Cocoon's tremors!",
-        enemy: { name: "Blighted Oasis Guardian", desc: "A towering treant-mutant fused with crystal-studded Waste roots.", hp: 58, ac: 15, atk: 7, dmg: 10, xp: 165, gold: 110, items: ["bq_shrine_tree_seed_charm"], weakCw: ["DOOR_UNLOCKED", "TERRACE_HIGHGROUND", "DEFOLIANT_READY"] },
+        zone: "Waterfall Terraces",
+        title: "Thorn-Mutants of the Wastes",
+        text: "Warp-touched creepers and spore-spitting shamblers surge out of the mist-drenched terraces, lashing with barbed vines as the canyon shudders under the approaching Cocoon!",
+        enemy: {
+          name: "Waste-Mutated Shamblers",
+          desc: "Twisted botanical horrors warped by the chaotic magic of the Wastes.",
+          hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 50,
+          resist: ["poison"],
+          vuln: ["fire"],
+          items: rollRandomLoot(["consumable", "material"], 1, "uncommon"),
+          flee: 1
+        },
         choices: [
-          { t: "Pluck the golden Shrine Tree Seed as the ground shakes beneath your boots!", to: 5 }
+          { t: "Follow the carved drainage culvert into the Sunken Root-Vault.", to: 6 },
+          { t: "Hack through the last curtain of thorns directly to the Pool of the Shrine Tree!", to: 7 }
         ]
       },
       5: {
-        zone: "Canyon Ascent",
-        title: "Outrunning the Behemoth",
-        text: "A deafening groan echoes up the chasm as the colossal Hungering Cocoon drifts over the outer waterfall! Clutching the warm golden seed, you race for the upper cliff-ledge.",
+        zone: "Rim Prospector's Camp",
+        title: "The Shattered Satchel",
+        text: "The camp belonged to an Oakhaven herbalist who reached the chasm a week too early. Inside a wax-sealed leather tube you find a hand-drawn map of the oasis's sunken floodgates, a spare healing draught, and a sturdy iron winch-cable anchored straight down into the green mist.",
+        onEnter: { cw: "PROSPECTOR_MAP", item: "health_potion", xp: 20, msg: "Found Prospector's Oasis Chart & a Health Potion (+20 XP)!" },
         choices: [
-          { t: "Leap the crumbling rope-bridge before the chasm wall gives way!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 6, fail: 7, passMsg: "You vault clear to the rim and even snatch a fallen prospector's satchel!", failMsg: "You scramble up the gravel just in time, bruised but intact!" }, onPass: { gold: 45, xp: 25 } },
-          { t: "Take the steep switchback trail up to the canyon rim.", to: 7 }
+          { t: "Rappel down the winch-cable straight onto the Wizard's Greenhouse balcony.", to: 2 },
+          { t: "Rappel deeper into the gorge to enter the Sunken Root-Vault unseen.", to: 6 }
         ]
       },
       6: {
-        zone: "High Rim Overlook",
-        title: "Spoils of the Wastes",
-        text: "Catching your breath atop the sun-baked rim, you count the silver coins from the prospector's satchel while the Hungering Cocoon vanishes into the mist below.",
+        zone: "Sunken Root-Vault",
+        title: "Archmage Vespera's Cistern",
+        text: "Beneath the emerald pool lies a vaulted stone cistern where massive, crystal-veined roots drink from the waterfall's runoff. Beyond the archway ahead, golden light spills across the water from the Shrine Tree—and a towering root-armored silhouette stirs in the mist.",
         choices: [
-          { t: "Carry the healing Shrine Seed back to Oakhaven's healers.", to: 8 }
+          { t: "Pour your salt-ash defoliant into the cistern to wither the guardian's roots!", badge: "Requires Defoliant", reqCw: "DEFOLIANT_READY", to: 7, effect: { cw: "ROOTS_WITHERED", xp: 30, msg: "Pale smoke rises from the cistern as the guardian's crystal armor cracks and withers (+30 XP)!" } },
+          { t: "Use the Prospector's Chart to trigger the pressure-floodgate and stagger the guardian!", badge: "Requires Oasis Chart", reqCw: "PROSPECTOR_MAP", to: 7, effect: { cw: "FLOODGATE_OPEN", xp: 30, msg: "A roaring surge of spring runoff blasts through the archway, tearing away the guardian's thorn-shield (+30 XP)!" } },
+          { t: "Tamper with the corroded bronze sluice-wheel to flood the lower root-bed.", badge: "Detect Traps / Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 7, fail: 7, passMsg: "The sluice-wheel spins free, drenching the guardian's briar-barricade in rushing water!", failMsg: "The rusted iron jams with a clang—alerting the guardian beyond the arch!" }, onPass: { cw: "FLOODGATE_OPEN", xp: 20 } },
+          { t: "Step through the glowing archway to confront the guardian of the Shrine Tree!", to: 7 }
         ]
       },
       7: {
-        zone: "Chasm Trail",
-        title: "Escape From the Mad Spring",
-        text: "Behind you, the Savage Oasis disappears beneath swirling chasm-clouds—yet the golden Shrine Seed glows warmly inside your pack.",
+        zone: "Pool of the Shrine Tree",
+        title: "The Apex Bloom",
+        text: "At the heart of the emerald pool stands the radiant Shrine Tree, its golden seed-pods gleaming like lanterns beneath a vaulted sky of mist. Rising from the water before it is a colossal, root-armored Waste-Behemoth awakened by the approaching Cocoon's tremors!",
+        enemy: {
+          name: "Blighted Oasis Guardian",
+          desc: "A towering treant-mutant fused with crystal-studded Waste roots and toxic spore sacs.",
+          hp: 58, ac: 15, atk: 7, dmg: 10, xp: 165, gold: 110,
+          isBoss: true,
+          abilities: ["cleave", "poison_spit", "summon_minion"],
+          resist: ["poison", "cold"],
+          vuln: ["fire"],
+          items: ["bq_shrine_tree_seed_charm"],
+          weakCw: ["DOOR_UNLOCKED", "TERRACE_HIGHGROUND", "DEFOLIANT_READY", "ROOTS_WITHERED", "FLOODGATE_OPEN"]
+        },
         choices: [
-          { t: "Deliver the miraculous seed and claim your reward.", to: 8 }
+          { t: "Wade across the shimmering pool to harvest the golden Shrine Tree Seed!", to: 8 }
         ]
       },
       8: {
+        zone: "Heart of the Shrine",
+        title: "The Golden Seed-Pod",
+        text: "With the guardian shattered into smoking splinters, the Shrine Tree's boughs chime softly in the warm mist. High overhead, a shadow the size of a fortress slides across the canyon rim—the Hungering Cocoon has arrived! You have mere heartbeats to claim the harvest.",
+        choices: [
+          { t: "Sever the primary Golden Seed-Pod cleanly along its sap-vein to preserve its full potency.", badge: "Herbalism / Survival DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 9, fail: 9, passMsg: "The golden seed detaches intact, pulsing with radiant warmth in your palm!", failMsg: "You wrench the seed free just as a shower of stone dust rains down from the rim!" }, onPass: { cw: "PURE_SEED", xp: 35, msg: "Harvested an unblemished Shrine Seed (+35 XP)!" } },
+          { t: "Snatch the seed and scoop a handful of crystallized amber sap from the roots before sprinting!", badge: "Agility / Luck DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 9, fail: 9, passMsg: "You pocket luminous amber-sap worth a small fortune without losing a stride!", failMsg: "A falling branch knocks the sap into the pool, though you keep tight hold of the seed!" }, onPass: { gold: 45, msg: "Recovered crystallized Shrine amber (+45 GP)!" } }
+        ]
+      },
+      9: {
+        zone: "Canyon Ascent",
+        title: "Outrunning the Behemoth",
+        text: "A deafening groan echoes up the chasm as the colossal Hungering Cocoon drifts over the outer waterfall, trailing curtains of iridescent silk! Clutching the warm golden seed, you race for the upper cliff-ledge.",
+        choices: [
+          { t: "Hook onto the prospector's anchored winch-cable and ride the counterweight straight to the rim!", badge: "Requires Oasis Chart", reqCw: "PROSPECTOR_MAP", to: 10, effect: { gold: 50, xp: 30, msg: "The counterweight rockets you cleanly to the rim alongside a forgotten pouch of silver (+50 GP, +30 XP)!" } },
+          { t: "Leap the crumbling rope-bridge before the chasm wall gives way!", badge: "Athletics / Agility DC 13", check: { stat: "agility", skill: "Athletics", dc: 13, pass: 10, fail: 11, passMsg: "You vault clear to the rim and even snatch a fallen prospector's satchel!", failMsg: "You scramble up the gravel just in time, bruised but intact!" }, onPass: { gold: 45, xp: 25 } },
+          { t: "Take the steep switchback trail up to the canyon rim.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "High Rim Overlook",
+        title: "Spoils of the Wastes",
+        text: "Catching your breath atop the sun-baked rim, you count the silver coins from the prospector's satchel while the Hungering Cocoon vanishes into the swirling chasm mist below. Against all odds, you beat the behemoth to the bloom.",
+        choices: [
+          { t: "Carry the healing Shrine Seed back to Oakhaven's healers.", to: 12 }
+        ]
+      },
+      11: {
+        zone: "Chasm Trail",
+        title: "Escape From the Mad Spring",
+        text: "Behind you, the Savage Oasis disappears beneath roiling chasm-clouds and silk-veiled shadows—yet the golden Shrine Seed glows warmly inside your pack, humming with untamed spring life.",
+        choices: [
+          { t: "Deliver the miraculous seed and claim your reward.", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Harvest of the Shrine Tree",
-        text: "With the Seed of the Shrine Tree safely secured, Oakhaven's apothecaries can brew panaceas for seasons to come.",
+        text: "Back in Oakhaven, the Temple apothecaries marvel at the radiant golden seed pulsing in your palm. Planted in sheltered soil beside the Dawn-Altar, its living sap will brew panaceas and ward off blight for seasons to come.",
         ending: { type: "true", title: "Raider of the Savage Oasis", xp: 245, gold: 190, trophy: "Golden Leaf of the Shrine Tree" },
         choices: []
       }
