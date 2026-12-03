@@ -1,0 +1,91 @@
+{
+  "totalPasses": 1,
+  "totalOverhauled": 15,
+  "overhauled": {
+    "malakor:5": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:6": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:10": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:14": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:16": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:25": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:28": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:31": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "malakor:33": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:6": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:9": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:12": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:16": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:18": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    },
+    "thornwood:19": {
+      "pass": 1,
+      "file": "data/quests/core_quests.js"
+    }
+  },
+  "history": [
+    {
+      "pass": 1,
+      "file": "data/quests/core_quests.js",
+      "count": 15,
+      "keys": [
+        "malakor:5",
+        "malakor:6",
+        "malakor:10",
+        "malakor:14",
+        "malakor:16",
+        "malakor:25",
+        "malakor:28",
+        "malakor:31",
+        "malakor:33",
+        "thornwood:6",
+        "thornwood:9",
+        "thornwood:12",
+        "thornwood:16",
+        "thornwood:18",
+        "thornwood:19"
+      ],
+      "summary": "Enriched all 9 encounters in The Sunken Crypt of Malakor and all 6 encounters in The Whispering Barrow of Thornwood with bespoke Boss specials, elemental resistances, and vulnerabilities."
+    }
+  ]
+}
