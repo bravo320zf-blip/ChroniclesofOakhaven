@@ -1,5 +1,5 @@
 {
-  "totalPasses": 88,
+  "totalPasses": 89,
   "history": [
     {
       "pass": 1,
@@ -606,6 +606,13 @@
       "title": "Court of the Lunar Knight",
       "file": "data/quests/books_quests_batch_002.js",
       "summary": "Expanded from 9 to 12 atmospheric branching pages (and removed stray sourcebook name) with Moon-Dial Alcove mirror-gallery Stealth bypass (MIRROR_SIGIL), Moonlit King crest lore (CREST_LORE), Star-Bridge Reliquary honor-vs-loot choice (HONOR_PROVEN / RELIQUARY_BLESSED), bespoke Boss specials & resist/vuln on The Lunar Knight, and a dawn race through the closing Crescent Gate."
+    },
+    {
+      "pass": 89,
+      "questId": "bk_b25_tangleside",
+      "title": "Tangleside: Village on the Brink",
+      "file": "data/quests/books_quests_batch_025.js",
+      "summary": "Expanded from 7 linear pages to 11 branching siege pages with Warden Harla Ironbriar, Smith Dren pitch-oil trenches (PITCH_GATE), watch-catwalk Perception scouting (SCOUT_ANGLES) unlocking the Culvert Ambush vs Slitherjack Pack-Alpha (CULVERT_SEALED), Apothecary Maren Herbalism/Firebolt/Athletics water-tower winch sabotage (CHARRED_HIDE / SLUICE_DROP) against the boss Mutated Chaos Troll (isBoss, cleave, vuln: fire), and post-battle Arcana Storm-Shard extraction (+40 GP)."
     }
   ],
   "questPasses": {
@@ -696,6 +703,7 @@
     "bk_b5_shadow_fey_3": 1,
     "bk_b25_dread_colossus": 1,
     "bk_b19_pride_illyria": 1,
-    "bk_pt_12_lunar_knight": 1
+    "bk_pt_12_lunar_knight": 1,
+    "bk_b25_tangleside": 1
   }
 }

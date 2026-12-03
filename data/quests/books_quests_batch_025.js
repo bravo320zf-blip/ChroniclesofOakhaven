@@ -395,7 +395,7 @@ window.OAKHAVEN.registerQuests({
     }
   },
 
-  // 6. TANGLESIDE, CHAOS WASTES VILLAGE (7 PAGES • LV 5)
+  // 6. TANGLESIDE, CHAOS WASTES VILLAGE (11 PAGES • LV 5)
   bk_b25_tangleside: {
     id: "bk_b25_tangleside",
     title: "Tangleside: Village on the Brink",
@@ -404,67 +404,109 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Aid the gritty frontier outpost of Tangleside when a swarm of mutated chaos-trolls and slitherjacks tests its thorn-barricades!",
-    totalPages: 7,
+    summary: "Aid the gritty frontier outpost of Tangleside when a swarm of mutated chaos-trolls and slitherjacks tests its living thorn-barricades!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Tangleside Thorn-Wall",
         title: "Alarm at the Palisade",
         safeRetreat: true,
-        text: "Hardy prospectors and wastelanders built Tangleside behind living walls of iron-hard briars. Tonight, crimson dust-clouds roll across the flats as mutated wasteland beasts hurl themselves at the east gate!",
+        text: "Hardy prospectors and wastelanders built Tangleside behind living walls of iron-hard briars woven around sun-bleached timber. Tonight, the iron bell at the east gate clangs wildly as crimson dust-clouds roll across the flats. Warden Harla Ironbriar shouts from the watch-catwalk: mutated wasteland beasts are hurling themselves at the barricades!",
         choices: [
-          { t: "Help the town smith soak the thorn-gate in pitch-oil before the assault!", badge: "Survival / Craft DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "Flaming pitch-barriers weaken the incoming raiders!", failMsg: "No time to finish—slitherjacks leap straight over the briars!" }, onPass: { cw: "PITCH_GATE" } },
-          { t: "Sprint straight to the breached east gate with steel drawn!", to: 2 }
+          { t: "Help smith Dren soak the thorn-gate trenches in pitch-oil before the assault!", badge: "Survival DC 13", check: { stat: "arcana", skill: "Survival", dc: 13, pass: 2, fail: 3, passMsg: "Flaming pitch-troughs ignite along the briars, searing the incoming raiders!", failMsg: "No time to finish—slitherjacks leap straight over the briars into the lane!" }, onPass: { cw: "PITCH_GATE" } },
+          { t: "Climb the watch-catwalk to read the raiders' flanking routes in the dust.", badge: "Perception DC 13", check: { stat: "agility", skill: "Perception", dc: 13, pass: 2, fail: 3, passMsg: "Through the red haze, you spot a second pack slithering toward the unguarded drainage culvert!", failMsg: "Blowing grit blinds your vantage—the raiders are already breaching the east gate!" }, onPass: { cw: "SCOUT_ANGLES" } },
+          { t: "Sprint straight to the breached east gate with steel drawn!", to: 3 }
         ]
       },
       2: {
-        zone: "East Gate Breach",
-        title: "Slitherjack Pack",
-        text: "Wirily coiled wasteland slitherjacks whip across the dirt lane, snapping venom-dripping jaws!",
-        enemy: { name: "Wasteland Slitherjacks", desc: "Lithe, warp-touched predators raiding Tangleside's livestock.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["PITCH_GATE"] },
+        zone: "Watch-Catwalk & Trench",
+        title: "Edge of the Storm",
+        text: "Your quick preparation buys Tangleside precious heartbeats. Smoke curls up from the outer briars as shapes dart through the crimson dust—some scrambling straight at the splintered east gate, others coiling silently toward the low stone drainage culvert behind the livestock pens.",
         choices: [
-          { t: "Rally the defenders as a massive two-headed Chaos Troll slams the timber arch!", to: 3 }
+          { t: "Drop down to the drainage culvert and ambush the flanking pack-alpha!", reqCw: "SCOUT_ANGLES", to: 4 },
+          { t: "Hold the burning east gate breach alongside Warden Harla's militia!", to: 3 }
         ]
       },
       3: {
-        zone: "Tangleside Well-Square",
-        title: "Hold the Center",
-        text: "Tangleside's apothecary presses an alchemical fire-flask into your palm before the towering troll crashes through!",
-        onEnter: { healHp: 10, msg: "Tangleside's healer patches your wounds (+10 HP)!" },
+        zone: "East Gate Breach",
+        title: "Slitherjack Pack",
+        text: "Wirily coiled wasteland slitherjacks whip through the splintered gate timbers, scales hissing against the briars as they snap venom-dripping jaws at the defenders!",
+        enemy: { name: "Wasteland Slitherjacks", desc: "Lithe, warp-touched predators raiding Tangleside's livestock and defenders.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["PITCH_GATE", "SCOUT_ANGLES"] },
         choices: [
-          { t: "[Firebolt] Blast the Chaos Troll's regenerating hide before it closes in!", reqSpell: "Firebolt", to: 4 },
-          { t: "Hurl the apothecary's fire-flask and meet the monster head-on!", to: 4 }
+          { t: "Rally the defenders toward the central well as a thunderous roar shakes the timber arch!", to: 5 }
         ]
       },
       4: {
-        zone: "Burning Barricade",
-        title: "The Chaos Troll",
-        text: "Towering and warped with crackling raw-magic spines, the Chaos Troll roars as it swings an uprooted wagon-axle!",
-        enemy: { name: "Mutated Chaos Troll", desc: "A monstrous wasteland brute driven into frenzy by border storms.", hp: 60, ac: 15, atk: 7, dmg: 10, xp: 170, gold: 115, items: ["bq_tangleside_thorn_buckler"], weakCw: ["PITCH_GATE"] },
+        zone: "Drainage Culvert",
+        title: "The Culvert Ambush",
+        text: "You catch the raiders completely off-guard in the narrow stone trough! A crested slitherjack pack-alpha recoils from your blade, trapped between the iron grate and your steel.",
+        onEnter: { cw: "CULVERT_SEALED", msg: "You slam the iron sluice-grate behind the pack, saving Tangleside's livestock pens!" },
+        enemy: { name: "Slitherjack Pack-Alpha", desc: "A scarred, venom-spitting brood leader caught in the narrow culvert.", hp: 42, ac: 14, atk: 6, dmg: 8, xp: 120, gold: 70, items: ["health_potion"], flee: 1, weakCw: ["SCOUT_ANGLES"] },
         choices: [
-          { t: "Cauterize the fallen monster and cheer with the relieved townsfolk!", to: 5 }
+          { t: "Sprint back to the central well-square as a massive roar shatters the east arch!", to: 5 }
         ]
       },
       5: {
-        zone: "Tangleside Hearth",
-        title: "Toast of the Wastes",
-        text: "The battered prospectors raise tin mugs of cactus-ale in your honor, pooling rough wasteland silver for their savior.",
+        zone: "Tangleside Well-Square",
+        title: "Hold the Center",
+        text: "Timber splinters rain across the well-square as a towering, two-headed Chaos Troll shoulders through the east gate! Apothecary Maren darts out from the clinic, binding your scrapes and pressing a volatile brimstone fire-flask into your palm before ducking behind the stone cistern.",
+        onEnter: { healHp: 12, msg: "Apothecary Maren patches your wounds (+12 HP) and hands you a brimstone fire-flask!" },
         choices: [
-          { t: "Rest briefly by the forge-fire before heading home.", to: 6 }
+          { t: "[Firebolt] Blast the Chaos Troll's regenerating hide from the well-parapet!", reqSpell: "Firebolt", onPass: { cw: "CHARRED_HIDE" }, to: 6 },
+          { t: "Spike Maren's fire-flask with bitter-thorn sap so the flames cling to its hide.", badge: "Herbalism DC 13", check: { stat: "arcana", skill: "Herbalism", dc: 13, pass: 6, fail: 7, passMsg: "Thick green-gold sap turns the flask into clinging alchemical napalm!", failMsg: "The troll charges before you can mix the sap—you hurl the flask raw and brace!" }, onPass: { cw: "CHARRED_HIDE" } },
+          { t: "Heave the cracked water-tower winch to drop the heavy oak sluice-beam onto the troll!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 6, fail: 7, passMsg: "CRACK! The iron-banded oak beam crashes across the troll's shoulders!", failMsg: "The rusted winch jams halfway—the troll lunges straight across the square!" }, onPass: { cw: "SLUICE_DROP" } },
+          { t: "Hurl the fire-flask and meet the monster head-on at the burning barricade!", to: 7 }
         ]
       },
       6: {
-        zone: "West Trail",
-        title: "Barricades Mended",
-        text: "Tangleside's thorn-wall stands strong once more against the wild badlands.",
+        zone: "Well-Square Parapet",
+        title: "Searing the Warp-Hide",
+        text: "Your gambit strikes true! Blistering fire and splintered timber stagger the Chaos Troll mid-charge, blackening its crackling arcane spines and halting its unnatural regeneration before it can reach the militia line.",
+        onEnter: { cw: "CHARRED_HIDE", msg: "The Chaos Troll's regenerating hide is seared and weakened!" },
         choices: [
-          { t: "Return to Oakhaven.", to: 7 }
+          { t: "Leap down into the burning square to finish the wounded colossus!", to: 7 }
         ]
       },
       7: {
+        zone: "Burning Barricade",
+        title: "The Chaos Troll",
+        text: "Towering above the lantern-lit dust with crackling raw-magic spines jutting from its shoulders, the Mutated Chaos Troll bellows from both jaws and swings an uprooted iron-shod wagon-axle!",
+        enemy: { name: "Mutated Chaos Troll", desc: "A monstrous wasteland brute driven into frenzy by border storms.", isBoss: true, hp: 62, ac: 15, atk: 7, dmg: 10, xp: 175, gold: 115, abilities: ["cleave"], vuln: ["fire"], items: ["bq_tangleside_thorn_buckler"], weakCw: ["PITCH_GATE", "CHARRED_HIDE", "SLUICE_DROP"] },
+        choices: [
+          { t: "Step over the smoking hulk before its storm-warped heart can reignite!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Smoldering Square",
+        title: "The Storm-Shard Heart",
+        text: "As the Chaos Troll collapses into the dust, a jagged crystal of violet storm-glass pulses violently between its ribs, humming with wild border-magic. Smith Dren raises a heavy iron sledgehammer, waiting for your call.",
+        choices: [
+          { t: "Carefully siphon and extract the stabilized storm-shard with arcane focus.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 9, fail: 9, passMsg: "You draw the humming storm-shard free intact—Maren gladly pays 40 GP for such a rare reagent!", failMsg: "The crystal fractures harmlessly into sparkling dust before you can claim it." }, onPass: { gold: 40, cw: "SHARD_SAVED" } },
+          { t: "Signal Dren to shatter the crystal and bury it under forge-slag.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Tangleside Hearth",
+        title: "Toast of the Wastes",
+        text: "With the crimson dust blowing out past the mesa, the battered prospectors gather around Dren's forge-fire and raise tin mugs of cactus-ale in your honor. Warden Harla Ironbriar claps your shoulder, pressing a heavy purse of rough wasteland silver into your hand.",
+        choices: [
+          { t: "Walk the repaired thorn-palisade with Harla at first light.", to: 10 },
+          { t: "Rest by the forge-fire and ride back toward Oakhaven at dawn.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "East Palisade at Dawn",
+        title: "Barricades Mended",
+        text: "Sunlight spills over the red flats as Tangleside's carpenters weave fresh iron-briar cuttings across the east arch. Warden Harla pins a hammered bronze Iron-Thorn Medallion to your cloak. 'Anyone who wears that drinks free at the edge of the wastes,' she says with a grin.",
+        onEnter: { healMp: 10, msg: "The crisp desert dawn restores your spirit (+10 MP)." },
+        choices: [
+          { t: "Set out along the west trail back to Oakhaven.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Defender of Tangleside",
-        text: "The frontier village of Tangleside endures, grateful for the hero who held its gate.",
+        text: "The frontier village of Tangleside endures, its living thorn-wall standing strong against the wild badlands—and tales of the hero who broke the Chaos Troll's siege travel all the way back to Oakhaven's Rusty Flagon.",
         ending: { type: "true", title: "Shield of Tangleside", xp: 245, gold: 190, trophy: "Iron-Thorn Medallion" },
         choices: []
       }
