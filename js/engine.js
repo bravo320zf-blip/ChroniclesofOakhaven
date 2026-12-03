@@ -7857,21 +7857,19 @@
           isQuestDiscoveryFinale: true,
           pages: {
             1: {
+              zone: zone.name,
               title: chosen.title,
-              text: [
-                `After pressing deep along the winding paths of ${zone.name}, the landmarks finally match the rumors recorded in your Hero Journal.`,
-                chosen.summary || `A fresh trail opens before you — leading straight toward ${chosen.title}.`,
-                `Recommended Level ${chosen.recommendedLevel || 1}+${cleanSub ? ` • ${cleanSub}` : ""}. You can venture straight into this quest now, or mark the trail in your journal and return to Oakhaven to resupply.`
-              ],
+              text: `After pressing deep along the winding paths of ${zone.name}, the landmarks finally match the rumors recorded in your Hero Journal. ${chosen.summary || `A fresh trail opens before you — leading straight toward ${chosen.title}.`} (Recommended Level ${chosen.recommendedLevel || 1}+${cleanSub ? ` • ${cleanSub}` : ""})`,
               choices: [
                 {
-                  text: `⚔️ Embark on "${chosen.title}" Now →`,
+                  t: `⚔️ Embark on "${chosen.title}" Now →`,
                   startQuestDirect: chosen.id,
                   discoverySource: zone.name
                 },
                 {
-                  text: "🏘️ Mark the Trail & Return to Oakhaven",
-                  returnToTown: true
+                  t: "🏘️ Mark the Trail & Return to Oakhaven",
+                  markQuestAndReturn: chosen.id,
+                  discoverySource: zone.name
                 }
               ]
             }
