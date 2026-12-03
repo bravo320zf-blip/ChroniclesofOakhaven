@@ -7747,6 +7747,210 @@
               }
             }
           };
+        },
+        // 53. The Moss-Bound Milestone (Thornwood Wilds)
+        () => {
+          const foeHp = Math.max(14, Math.round(14 + lv * 3.8));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Moss-Bound Milestone",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Antlers in the Ferns",
+                safeRetreat: true,
+                text: `Beside an overgrown fork in ${zone.name} stands a moss-bound stone milestone etched with ancient forest sigils. Silver coins glint in its carved offering bowl—watched over by a pair of sharp-horned Briar-Stag Hatchlings pawing the damp ferns!`,
+                choices: [
+                  { t: "Drive the Briar-Stag Hatchlings back into the pines and claim the offering cache!", to: 2 },
+                  {
+                    t: "Lay fresh wild herbs beside the milestone and bow in the old woodland manner.",
+                    badge: `Herbalism / Persuasion DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 3, fail: 2,
+                      passMsg: "The young briar-stags lower their thorny crowns and nudge a dew-silvered pouch toward your boots!",
+                      failMsg: "You snap a dry twig—both briar-stags snort and lower their thorn-antlers to charge!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 0.9) }
+                  },
+                  { t: "Leave the old milestone undisturbed and follow the outer fern trail.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Briar-Stag Hatchlings",
+                text: `Vines whip through the underbrush as the Briar-Stag Hatchlings bound across the mossy clearing!`,
+                enemy: {
+                  name: "Briar-Stag Hatchlings",
+                  desc: "Thorn-crowned woodland beasts guarding an ancient frontier milestone.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  resist: ["poison"], vuln: ["fire"],
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.95),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Inspect the carved offering bowl at the base of the milestone!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Milestone Offerings",
+                text: `Inside the stone hollow rest weathered traveler silver, ${altMatName}, and a sweet draught of woodland sap (+10 HP).`,
+                onEnter: { healHp: 10, items: [altMatId], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Honored the Moss-Bound Milestone", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Fern-Lined Path",
+                text: `You gather stray ${matName} along the mossy verge and press deeper into the frontier.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Passed the Old Milestone", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 54. The Salt-Crusted Signal Lantern (Saltfang Coast & Cliffs)
+        () => {
+          const foeHp = Math.max(14, Math.round(14 + lv * 3.9));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Salt-Crusted Signal Lantern",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Wings Over the Headland",
+                safeRetreat: true,
+                text: `A salt-crusted brass storm-lantern swings wildly from a crooked driftwood post overlooking ${zone.name}, a waterproof mariner's oilskin lashed to its iron chain. Overhead, shrieking Tide-Mist Harpies circle the headland cliffs!`,
+                choices: [
+                  { t: "Brace on the wind-swept rock and bring down the circling Tide-Mist Harpies!", to: 2 },
+                  {
+                    t: "Dash in beneath a gust of sea-spray to cut the oilskin satchel free unseen.",
+                    badge: `Stealth / Athletics DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
+                      passMsg: "One clean slash severs the salt-stiff cord—you duck under the ledge before the harpies spot you!",
+                      failMsg: "The brass lantern clangs loudly against the post—shrieking harpies dive straight at you!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.95) }
+                  },
+                  { t: "Keep low behind the coastal boulders and let the harpies have the headland.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Tide-Mist Harpies",
+                text: `Salt-matted wings snap in the gale as the Tide-Mist Harpies rake across the rocks with hooked talons!`,
+                enemy: {
+                  name: "Tide-Mist Harpies",
+                  desc: "Fierce sea-cliff scavengers nesting near coastal beacon posts.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  vuln: ["lightning"],
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
+                  items: [matId, "torch"], flee: 4
+                },
+                choices: [{ t: "Untie the waterproof mariner's oilskin from the lantern chain!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Mariner's Oilskin Satchel",
+                text: `Inside the tarred oilskin you find trade-silver from coastal cutters, ${altMatName}, and a spare Pitch Torch.`,
+                onEnter: { items: [altMatId, "torch"], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Secured the Signal Lantern", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Windward Ledge",
+                text: `You pocket loose ${matName} from the sheltered lee of the boulders and continue down the trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Skirted the Signal Post", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 55. The Sunken Ossuary Cart (Old Abbey Moorlands)
+        () => {
+          const foeHp = Math.max(15, Math.round(15 + lv * 4.0));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.95));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Sunken Ossuary Cart",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Relics in the Peat",
+                safeRetreat: true,
+                text: `Half-swallowed by dark heather-peat along ${zone.name} lies an overturned abbey relic-cart, its iron-banded wheels snapped. Pale, mud-caked Peat-Risen Ghoul-Scavengers claw greedily at a sealed silver censer-chest wedged beneath the axle!`,
+                choices: [
+                  { t: "Charge into the peat hollow and cut down the Peat-Risen Ghoul-Scavengers!", to: 2 },
+                  {
+                    t: "Invoke a sharp warding sigil over the overturned cart to turn the undead back into the mist.",
+                    badge: `Arcana / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "Golden sparks ripple across the peat—the hissing scavengers recoil and flee into the fog!",
+                      failMsg: "The damp moor-mist dulls your ward as the hungry ghouls lunge through the heather!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 1.0) }
+                  },
+                  { t: "Circle wide around the sinking cart and leave the peat hollow behind.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Peat-Risen Ghoul-Scavengers",
+                text: `Dripping black bog-mud, the Peat-Risen Ghoul-Scavengers scramble over the broken cart wheels with snapping claws!`,
+                enemy: {
+                  name: "Peat-Risen Ghoul-Scavengers",
+                  desc: "Ravenous moorland undead picking through a sunken abbey relic-cart.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  resist: ["necrotic"], vuln: ["radiant"],
+                  xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Wrench the silver censer-chest free from beneath the broken axle!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Abbey Censer-Chest",
+                text: `Inside the unbroken iron clasp gleam tarnished abbey silver pieces, ${altMatName}, and a corked Health Potion.`,
+                onEnter: { items: [altMatId, "health_potion"], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Recovered the Ossuary Cart", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Heather Ridge",
+                text: `You gather fresh ${matName} along the dry stones above the bog and continue on your way.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed the Peat Hollow", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
