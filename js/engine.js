@@ -10354,8 +10354,135 @@
       if (bonusRow) bonusRow.innerHTML = "";
       let bonusCount = 0;
 
+      // Helper to open the Combat Ability Inspect Popup (Right-Click on Desktop / Long-Press on Mobile)
+      const inspectModal = document.getElementById("modal-ability-inspect");
+      if (inspectModal && !inspectModal._bound) {
+        inspectModal._bound = true;
+        const closeInspect = () => inspectModal.classList.add("hidden");
+        document.getElementById("close-ability-inspect")?.addEventListener("click", closeInspect);
+        document.getElementById("close-ability-inspect-btn")?.addEventListener("click", closeInspect);
+        inspectModal.addEventListener("click", (e) => { if (e.target === inspectModal) closeInspect(); });
+      }
+      function openAbilityInspectPopup(info) {
+        if (!info || !inspectModal) return;
+        const tEl = document.getElementById("ability-inspect-title");
+        const sEl = document.getElementById("ability-inspect-source");
+        const bEl = document.getElementById("ability-inspect-badges");
+        const dEl = document.getElementById("ability-inspect-desc");
+        if (tEl) tEl.textContent = info.title || "Ability";
+        if (sEl) sEl.textContent = info.source || "";
+        if (bEl) {
+          bEl.innerHTML = (info.badges || []).map(txt =>
+            `<span class="px-2 py-0.5 rounded-md bg-stone-900 border border-amber-600/40 text-[10px] font-semibold text-amber-200">${txt}</span>`
+          ).join("");
+        }
+        if (dEl) dEl.textContent = info.desc || "No additional details.";
+        inspectModal.classList.remove("hidden");
+      }
+      function bindAbilityInspect(el, info) {
+        if (!el) return;
+        el._inspectInfo = info;
+        if (el._inspectBound) return;
+        el._inspectBound = true;
+        let pressTimer = null;
+        let startX = 0, startY = 0;
+        const cancelPress = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+        el.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          cancelPress();
+          openAbilityInspectPopup(el._inspectInfo);
+        });
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch") return;
+          startX = e.clientX; startY = e.clientY;
+          cancelPress();
+          pressTimer = setTimeout(() => {
+            pressTimer = null;
+            el._suppressNextClick = true;
+            setTimeout(() => { el._suppressNextClick = false; }, 450);
+            openAbilityInspectPopup(el._inspectInfo);
+          }, 420);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!pressTimer) return;
+          if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancelPress();
+        });
+        el.addEventListener("pointerup", cancelPress);
+        el.addEventListener("pointercancel", cancelPress);
+        el.addEventListener("click", (e) => {
+          if (el._suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            el._suppressNextClick = false;
+          }
+        }, true);
+      }
+
+      // Bind static combat buttons once for right-click / long-press inspection
+      bindAbilityInspect(document.getElementById("btn-c-strike"), {
+        title: "⚔️ Melee Strike",
+        source: "Core Combat Action",
+        badges: ["Action", "Melee Reach (5–10 ft)", "Auto-Approach"],
+        desc: "Attack the selected enemy with your equipped melee weapon. If you have movement left, your hero automatically steps into melee reach before striking."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-ranged"), {
+        title: "🏹 Ranged Attack",
+        source: "Core Combat Action",
+        badges: ["Action", "45–60 ft Range", "Line of Sight"],
+        desc: "Loose an arrow, bolt, or thrown weapon at the selected enemy from afar. Requires clear Line of Sight; Half Cover grants the target +2 AC."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-luck"), {
+        title: "🍀 Test Your Luck Strike",
+        source: "Classic Heroic Action",
+        badges: ["Action", "Costs 1 Luck", "High Risk / Reward"],
+        desc: "Spend 1 Current Luck on your strike for a chance to deal devastating extra damage on a lucky roll—or stumble if fortune turns against you."
+      });
+      bindAbilityInspect(document.getElementById("btn-vtt-dash"), {
+        title: "💨 Dash",
+        source: "5e Tactical Movement",
+        badges: ["Action (Bonus for Rogues)", "Double Speed"],
+        desc: "Double your remaining movement speed this turn to close distance, flank, or reach cover. Athletics adds +5 ft extra movement."
+      });
+      bindAbilityInspect(document.getElementById("btn-vtt-dodge"), {
+        title: "🛡️ Dodge",
+        source: "5e Tactical Defense",
+        badges: ["Action", "Enemy -3 ATK (1t)"],
+        desc: "Focus entirely on evasion until your next turn—all enemy attacks against you suffer Disadvantage (-3 ATK)."
+      });
+      bindAbilityInspect(document.getElementById("btn-vtt-disengage"), {
+        title: "🦶 Disengage",
+        source: "5e Tactical Movement",
+        badges: ["Action (Bonus for Rogues)", "No Opportunity Attacks"],
+        desc: "Move safely out of enemy melee reach without provoking Opportunity Attacks this turn. Stealth grants +2 AC Evade."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-flee"), {
+        title: "🏃 Flee",
+        source: "Retreat Action",
+        badges: ["Ends Combat"],
+        desc: "Attempt to disengage and retreat to the previous page if this encounter allows escape. Without Stealth, the foe gets a parting strike."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-potion"), {
+        title: "🧪 Healing Potion",
+        source: "Consumable Item",
+        badges: ["⚡ Bonus Action", "Restores HP"],
+        desc: "Drink a healing potion or food from your backpack to restore HP immediately using your Bonus Action. Disabled when Iron Will Challenge is active."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-bomb"), {
+        title: "💣 Alchemist Bomb",
+        source: "Consumable Throwable",
+        badges: ["Action", "Explosive Damage"],
+        desc: "Hurl a volatile bomb from your backpack for guaranteed explosive damage that bypasses enemy Armor Class."
+      });
+      bindAbilityInspect(document.getElementById("btn-c-torch"), {
+        title: "🔥 Pitch Torch",
+        source: "Consumable Throwable",
+        badges: ["Action", "Fire • 2x Undead", "Burn + Dazzle"],
+        desc: "Hurl a blazing Pitch Torch for 6 Fire damage (2x vs Undead), igniting the foe for 3 Burning/t (3t) and dazzling them (-2 Enemy ATK, 2t)."
+      });
+
       // Helper to mirror any Bonus Action button into the ⚡ Bonus quick-filter tab
-      const addToBonusTray = (label, title, ok, onClick, extraCls = "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200") => {
+      const addToBonusTray = (label, title, ok, onClick, extraCls = "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200", inspectInfo = null) => {
         if (!bonusRow) return;
         bonusCount++;
         const bb = document.createElement("button");
@@ -10365,6 +10492,7 @@
         bb.title = title;
         bb.textContent = label;
         bb.onclick = onClick;
+        if (inspectInfo) bindAbilityInspect(bb, inspectInfo);
         bonusRow.appendChild(bb);
       };
 
@@ -10381,7 +10509,13 @@
           "[Bonus Action] Drink a healing potion",
           potOk,
           () => potBtn?.click(),
-          "bg-emerald-800 hover:bg-emerald-700 border-emerald-500/60 text-emerald-100"
+          "bg-emerald-800 hover:bg-emerald-700 border-emerald-500/60 text-emerald-100",
+          {
+            title: "🧪 Healing Potion",
+            source: "Consumable Item",
+            badges: ["⚡ Bonus Action", `${potCount} in Pack`, "Restores HP"],
+            desc: "Drink a healing potion or food from your backpack to restore HP immediately using your Bonus Action. Disabled when Iron Will Challenge is active."
+          }
         );
       }
 
@@ -10401,6 +10535,12 @@
           b.title = classAb.desc;
           b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Quest"})`;
           b.onclick = () => combatClassAbility(classAb);
+          bindAbilityInspect(b, {
+            title: `${classAb.icon} ${classAb.name}`,
+            source: "🌟 Class Signature Ability",
+            badges: [used ? "Used This Quest" : "Ready (1/Quest)", state.className || "Class"],
+            desc: classAb.desc
+          });
           abRow.appendChild(b);
         }
         const activeAbs = getUnlockedSubclassAbilities(state).filter(ab => ab.type === "active");
@@ -10423,8 +10563,15 @@
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
           b.textContent = label;
           b.onclick = () => combatSubclassAbility(ab);
+          const subInspect = {
+            title: `${ab.icon || "🌟"} ${ab.name}`,
+            source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
+            desc: ab.desc
+          };
+          bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab));
+          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect);
         });
         if (classAbCount === 0) {
           abRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No active class skills unlocked yet.</span>`;
@@ -10461,8 +10608,15 @@
           const label = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
           b.textContent = label;
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
+          const gearInspect = {
+            title: `${ab.icon || "⚡"} ${ab.name}`,
+            source: `🏺 Granted by: ${itemName}`,
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
+            desc: ab.desc || "Activated ability granted by your equipped item."
+          };
+          bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false));
+          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect);
         });
       }
 
@@ -10495,8 +10649,20 @@
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
         b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
+        const spBadges = [isBonus ? "⚡ Bonus Action" : "Action", `${mpCost} MP`];
+        if (sp.teleportFt) spBadges.push(`Teleport ${sp.teleportFt} ft`);
+        else if (sp.rangeFt) spBadges.push(`Range ${sp.rangeFt} ft`);
+        if (sp.aoe) spBadges.push(sp.aoe.selfCentered ? `Self AoE` : `Ranged AoE`);
+        if (sp.dmgType) spBadges.push(sp.dmgType.charAt(0).toUpperCase() + sp.dmgType.slice(1));
+        const spInspect = {
+          title: `${sp.icon || "✨"} ${sp.name}`,
+          source: `✨ Prepared Spell${sp.school ? ` • ${sp.school}` : ""}`,
+          badges: spBadges,
+          desc: sp.desc || "Arcane spell."
+        };
+        bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
-        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name));
+        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name), undefined, spInspect);
       });
       if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
@@ -10764,11 +10930,11 @@
         bpEl.appendChild(r);
       });
 
-      // Class Signature Ability (1/Quest) + Subclass Abilities (Lv 1 / Lv 5 / Lv 10)
-      const subAbEl = document.getElementById("sheet-subclass-abilities");
-      if (subAbEl) {
-        subAbEl.innerHTML = "";
-        const classAb = getHeroClassAbility(state);
+      // 1. Class Signature Ability (1/Quest) + Spellcaster Passive
+      const classAbEl = document.getElementById("sheet-class-ability");
+      const classAb = getHeroClassAbility(state);
+      if (classAbEl) {
+        classAbEl.innerHTML = "";
         if (classAb) {
           const usedThisQuest = state.mode === "adventure" && !!state.activeAdv?.classAbilityUsed;
           const sigCard = document.createElement("div");
@@ -10779,7 +10945,7 @@
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedThisQuest ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${usedThisQuest ? "Used (1/Quest)" : "Ready (1/Quest)"}</span>
             </div>
             <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
-          subAbEl.appendChild(sigCard);
+          classAbEl.appendChild(sigCard);
         }
         if (isSpellcasterClass(state)) {
           const regenCard = document.createElement("div");
@@ -10790,11 +10956,50 @@
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-sky-900/80 text-sky-200">Passive</span>
             </div>
             <div class="text-[10px] text-stone-300 mt-0.5">Regenerate +1 MP every turn in combat and +1 MP for every choice made during an adventure.</div>`;
-          subAbEl.appendChild(regenCard);
+          classAbEl.appendChild(regenCard);
         }
+        if (!classAbEl.children.length) {
+          classAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">No class signature ability active.</div>`;
+        }
+      }
+
+      // 2. Racial Heritage & Traits
+      const raceEl = document.getElementById("sheet-racial-traits");
+      if (raceEl) {
+        raceEl.innerHTML = "";
+        const race = RACES.find(r => r.id === state.raceId);
+        if (!race) {
+          raceEl.innerHTML = `<div class="text-xs text-stone-500 italic">No racial traits recorded.</div>`;
+        } else {
+          const bonusBits = [];
+          if (race.statBonuses) {
+            Object.entries(race.statBonuses).forEach(([k, v]) => {
+              if (v) bonusBits.push(`${v > 0 ? "+" : ""}${v} ${k.charAt(0).toUpperCase() + k.slice(1)}`);
+            });
+          }
+          if (race.bonusHp) bonusBits.push(`+${race.bonusHp} HP`);
+          if (race.bonusMp) bonusBits.push(`+${race.bonusMp} MP`);
+          if (race.bonusAc) bonusBits.push(`+${race.bonusAc} AC`);
+          if (race.bonusAtk) bonusBits.push(`+${race.bonusAtk} ATK`);
+          const card = document.createElement("div");
+          card.className = "p-2 rounded-lg border text-xs bg-emerald-950/30 border-emerald-500/45";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="font-bold text-emerald-200">${race.icon || "🌿"} ${race.name} Heritage</span>
+              ${bonusBits.length ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-900/80 text-emerald-200">${bonusBits.join(" • ")}</span>` : ""}
+            </div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${race.trait || race.desc || "Innate ancestry bonuses."}</div>`;
+          raceEl.appendChild(card);
+        }
+      }
+
+      // 3. Subclass Abilities (Lv 1 / Lv 5 / Lv 10)
+      const subAbEl = document.getElementById("sheet-subclass-abilities");
+      if (subAbEl) {
+        subAbEl.innerHTML = "";
         const sub = getHeroSubclass(state);
         if (!sub || !Array.isArray(sub.abilities) || !sub.abilities.length) {
-          if (!classAb) subAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">No subclass abilities active.</div>`;
+          subAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">No subclass abilities active.</div>`;
         } else {
           sub.abilities.forEach(ab => {
             const unlocked = (state.level || 1) >= ab.level;
@@ -10817,9 +11022,65 @@
         }
       }
 
-      // Skills & Spells
+      // 4. Item-Granted Abilities (Active & Passive — clearly displays which equipped item grants each!)
+      const itemAbEl = document.getElementById("sheet-item-abilities");
+      if (itemAbEl) {
+        itemAbEl.innerHTML = "";
+        const equippedAbs = getEquippedItemAbilities(state);
+        const shownIds = new Set();
+        equippedAbs.forEach(({ itemId, itemName, ab }) => {
+          shownIds.add(itemId);
+          const maxCh = ab.charges || 0;
+          const usedCh = (state.activeAdv?.itemCharges?.[itemId]) || 0;
+          const leftCh = maxCh > 0 ? Math.max(0, maxCh - usedCh) : null;
+          const isBonus = isBonusAbility(ab);
+          const canUseOoc = !!ab.ooc && !activeCombat && (maxCh <= 0 || leftCh > 0);
+          const metaParts = [];
+          metaParts.push(isBonus ? "⚡ Bonus" : "Action");
+          if (ab.mp) metaParts.push(`${ab.mp} MP`);
+          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} Charges`);
+          const card = document.createElement("div");
+          card.className = "p-2 rounded-lg border text-xs bg-teal-950/35 border-teal-500/50";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="font-bold text-teal-200">${ab.icon || "⚡"} ${ab.name}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-900/90 border border-teal-600/40 text-teal-300">${metaParts.join(" • ")}</span>
+                ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-teal-800 hover:bg-teal-700 text-teal-100 text-[10px] font-bold">Use</button>` : ""}
+              </div>
+            </div>
+            <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>`;
+          const useBtn = card.querySelector("button");
+          if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
+          itemAbEl.appendChild(card);
+        });
+        // Also surface any equipped item passive/special effects not already listed above
+        Object.values(state.equipment || {}).forEach(eqId => {
+          if (!eqId || shownIds.has(eqId)) return;
+          const it = ITEMS_DB[eqId];
+          if (!it || (!it.special && !it.passive && !it.onHit)) return;
+          const passiveDesc = it.special || it.passive || it.onHit;
+          const card = document.createElement("div");
+          card.className = "p-2 rounded-lg border text-xs bg-stone-950/90 border-teal-700/40";
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-bold text-teal-200">✨ ${it.name} Trait</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-stone-800 text-teal-300">Passive</span>
+            </div>
+            <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${passiveDesc}</div>`;
+          itemAbEl.appendChild(card);
+        });
+        if (!itemAbEl.children.length) {
+          itemAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">Equip relics or enchanted gear to unlock item-granted abilities here.</div>`;
+        }
+      }
+
+      // 5. Trained Skills & Spells
       document.getElementById("sheet-skills").innerHTML = state.skills.map(n => {
         const s = SKILLS_LIST.find(x => x.name === n);
+        if (!s) return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${n}</div></div>`;
         return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${s.name}</div><div class="text-[10px] text-stone-400">${s.desc}</div></div>`;
       }).join("");
 
