@@ -8642,7 +8642,7 @@
       const target = v.getSelectedEnemy();
       if (!target || target.hp <= 0) return;
 
-      const dist = Math.max(Math.abs(ally.x - target.x), Math.abs(ally.y - target.y)) * 5;
+      const dist = v.getUnitDistFt ? v.getUnitDistFt(ally, target) : Math.max(Math.abs(ally.x - target.x), Math.abs(ally.y - target.y)) * 5;
       const maxRange = ally.rangeFt || 5;
       if (dist > maxRange) {
         return toast(`${ally.name} is ${dist}ft away (range ${maxRange}ft) — click a blue tile to move ${ally.name} closer first!`, "bad");
@@ -10053,6 +10053,11 @@
       if (chMpBar) chMpBar.style.width = `${Math.max(0, Math.min(100, Math.round((state.mp / hd.maxMp) * 100)))}%`;
 
       const tags = [];
+      if (activeCombat.sizeLabel && activeCombat.sizeLabel !== "Medium") {
+        const szTiles = activeCombat.sizeTiles || 1;
+        const szFoot = szTiles > 1 ? ` (${szTiles}×${szTiles})` : "";
+        tags.push(`<span class="px-2 py-0.5 rounded bg-stone-900 border border-amber-500/50 text-[10px] text-amber-200 font-semibold">📏 ${activeCombat.sizeLabel}${szFoot}</span>`);
+      }
       if (activeCombat.difficultyId && activeCombat.difficultyId !== "veteran") {
         const dCfg = DIFFICULTY_MODES[activeCombat.difficultyId];
         if (dCfg) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-500/60 text-[10px] text-amber-200 font-bold">${dCfg.icon} ${dCfg.label}</span>`);

@@ -48,6 +48,69 @@
     return chebyshev(ax, ay, bx, by) * FT_PER_SQ;
   }
 
+  // Multi-Tile Creature Footprint Helpers (1x1 Medium/Small/Tiny, 2x2 Large, 3x3 Huge/Gargantuan)
+  function unitSize(u) {
+    return Math.max(1, Math.min(3, u?.sizeTiles || 1));
+  }
+
+  function unitContainsTile(u, tx, ty) {
+    if (!u) return false;
+    const sz = unitSize(u);
+    return tx >= u.x && tx < u.x + sz && ty >= u.y && ty < u.y + sz;
+  }
+
+  function tileToUnitChebyshev(tx, ty, u) {
+    const sz = unitSize(u);
+    const cx = Math.max(u.x, Math.min(tx, u.x + sz - 1));
+    const cy = Math.max(u.y, Math.min(ty, u.y + sz - 1));
+    return chebyshev(tx, ty, cx, cy);
+  }
+
+  function unitChebyshev(a, b) {
+    const sa = unitSize(a), sb = unitSize(b);
+    let best = Infinity;
+    for (let dy = 0; dy < sa; dy++) {
+      for (let dx = 0; dx < sa; dx++) {
+        const d = tileToUnitChebyshev(a.x + dx, a.y + dy, b);
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  }
+
+  function unitDistFt(a, b) {
+    return unitChebyshev(a, b) * FT_PER_SQ;
+  }
+
+  function canUnitFit(grid, ax, ay, sizeTiles, blockedPos) {
+    const sz = Math.max(1, Math.min(3, sizeTiles || 1));
+    for (let dy = 0; dy < sz; dy++) {
+      for (let dx = 0; dx < sz; dx++) {
+        const x = ax + dx, y = ay + dy;
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+        const t = grid[y][x];
+        if (t === "wall" || t === "cover" || t === "exit") return false;
+        if (blockedPos && blockedPos.has(`${x},${y}`)) return false;
+      }
+    }
+    return true;
+  }
+
+  function findNearestFit(grid, prefX, prefY, desiredSize, blockedPos) {
+    for (let sz = Math.max(1, Math.min(3, desiredSize || 1)); sz >= 1; sz--) {
+      let best = null, bestScore = Infinity;
+      for (let y = 0; y <= ROWS - sz; y++) {
+        for (let x = 0; x <= COLS - sz; x++) {
+          if (!canUnitFit(grid, x, y, sz, blockedPos)) continue;
+          const sc = chebyshev(x, y, prefX, prefY) * 10 + (grid[y][x] === "water" ? 15 : 0);
+          if (sc < bestScore) { bestScore = sc; best = { x, y, sizeTiles: sz }; }
+        }
+      }
+      if (best) return best;
+    }
+    return { x: prefX, y: prefY, sizeTiles: 1 };
+  }
+
   function detectBiome(quest, page, enemy) {
     const hay = [
       quest?.id, quest?.title, quest?.subtitle, quest?.region,
@@ -453,16 +516,32 @@
       const basePerHp = Math.max(4, Math.floor(totalHp / Math.max(1, baseEnemyCount)));
       const perEnemyDmg = Math.max(2, Math.round((activeCombat.dmg || 4) / Math.sqrt(Math.max(1, baseEnemyCount))));
 
+      const sizeInfo = window.OAKHAVEN?.monsterSizes?.getSizeForMonster
+        ? window.OAKHAVEN.monsterSizes.getSizeForMonster(activeCombat.name, activeCombat.desc)
+        : { size: "Medium", tiles: 1 };
+      activeCombat.sizeLabel = sizeInfo.size || "Medium";
+      activeCombat.sizeTiles = sizeInfo.tiles || 1;
+
+      const occupiedInit = new Set([`${built.heroSpawn.x},${built.heroSpawn.y}`]);
       const enemies = spawns.map((sp, i) => {
         const isExtraMinion = i >= baseEnemyCount;
+        const desiredTiles = isExtraMinion ? 1 : (sizeInfo.tiles || 1);
+        const fit = findNearestFit(grid, sp.x, sp.y, desiredTiles, occupiedInit);
+        for (let dy = 0; dy < fit.sizeTiles; dy++) {
+          for (let dx = 0; dx < fit.sizeTiles; dx++) {
+            occupiedInit.add(`${fit.x + dx},${fit.y + dy}`);
+          }
+        }
         const hpShare = isExtraMinion
           ? Math.max(6, Math.round(basePerHp * 0.45))
           : ((i === baseEnemyCount - 1) ? Math.max(4, totalHp - basePerHp * (baseEnemyCount - 1)) : basePerHp);
         return {
           id: i,
           name: isExtraMinion ? `${activeCombat.name.split(" ")[0]} Minion #${i - baseEnemyCount + 1}` : makeSingularLabel(activeCombat.name, i, baseEnemyCount),
-          x: sp.x, y: sp.y,
-          vx: sp.x, vy: sp.y,
+          x: fit.x, y: fit.y,
+          vx: fit.x, vy: fit.y,
+          sizeLabel: isExtraMinion ? "Medium" : (sizeInfo.size || "Medium"),
+          sizeTiles: fit.sizeTiles,
           hp: hpShare,
           maxHp: hpShare,
           dmg: isExtraMinion ? Math.max(2, Math.round(perEnemyDmg * 0.7)) : perEnemyDmg,
@@ -727,24 +806,20 @@
       };
       const cfg = Object.assign({}, base, custom || {});
       const blocked = this.getBlockedSet(null);
-      // Find nearest open square to Hero
-      let spot = null, bestD = Infinity;
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-          if (!isWalkable(s.grid, x, y, blocked)) continue;
-          const d = chebyshev(x, y, s.hero.x, s.hero.y);
-          if (d > 0 && d < bestD) { bestD = d; spot = { x, y }; }
-        }
-      }
-      if (!spot) return null;
+      // Find nearest open footprint to Hero respecting canonical summon size
+      const sSizeInfo = window.OAKHAVEN?.monsterSizes?.summons?.[summonKey] || { size: "Medium", tiles: 1 };
+      const fit = findNearestFit(s.grid, s.hero.x, s.hero.y, sSizeInfo.tiles || 1, blocked);
+      if (!fit) return null;
       const ally = {
         id: s.allies.length,
         isAlly: true,
         name: cfg.name,
         icon: cfg.icon || "🐾",
         artPath: cfg.artPath || null,
-        x: spot.x, y: spot.y,
-        vx: spot.x, vy: spot.y,
+        x: fit.x, y: fit.y,
+        vx: fit.x, vy: fit.y,
+        sizeLabel: sSizeInfo.size || "Medium",
+        sizeTiles: fit.sizeTiles || 1,
         hp: cfg.hp || 24,
         maxHp: cfg.hp || 24,
         ac: cfg.ac || 13,
@@ -777,12 +852,20 @@
       const s = this.state;
       const set = new Set();
       if (!s) return set;
-      if (excludeUnit !== s.hero) set.add(`${s.hero.x},${s.hero.y}`);
+      const addUnitTiles = (u) => {
+        const sz = unitSize(u);
+        for (let dy = 0; dy < sz; dy++) {
+          for (let dx = 0; dx < sz; dx++) {
+            set.add(`${u.x + dx},${u.y + dy}`);
+          }
+        }
+      };
+      if (excludeUnit !== s.hero) addUnitTiles(s.hero);
       for (const a of (s.allies || [])) {
-        if (a.hp > 0 && a !== excludeUnit) set.add(`${a.x},${a.y}`);
+        if (a.hp > 0 && a !== excludeUnit) addUnitTiles(a);
       }
       for (const e of s.enemies) {
-        if (e.hp > 0 && e !== excludeUnit) set.add(`${e.x},${e.y}`);
+        if (e.hp > 0 && e !== excludeUnit) addUnitTiles(e);
       }
       return set;
     },
@@ -846,7 +929,15 @@
 
     getEnemiesInTiles(tiles) {
       const set = new Set(tiles.map(t => `${t.x},${t.y}`));
-      return this.getLivingEnemies().filter(e => set.has(`${e.x},${e.y}`));
+      return this.getLivingEnemies().filter(e => {
+        const sz = unitSize(e);
+        for (let dy = 0; dy < sz; dy++) {
+          for (let dx = 0; dx < sz; dx++) {
+            if (set.has(`${e.x + dx},${e.y + dy}`)) return true;
+          }
+        }
+        return false;
+      });
     },
 
     startTargetMode(cfg) {
@@ -903,7 +994,14 @@
       if (!s || !s.zones.length) return;
       for (const z of s.zones) {
         for (const e of this.getLivingEnemies()) {
-          if (z.dmg > 0 && z.tiles.has(`${e.x},${e.y}`) && e.hp > 0) {
+          const sz = unitSize(e);
+          let inZone = false;
+          for (let dy = 0; dy < sz && !inZone; dy++) {
+            for (let dx = 0; dx < sz && !inZone; dx++) {
+              if (z.tiles.has(`${e.x + dx},${e.y + dy}`)) inZone = true;
+            }
+          }
+          if (z.dmg > 0 && inZone && e.hp > 0) {
             this.applyDamageToEnemy(e, z.dmg, activeCombat);
             this.spawnFloat(e.x, e.y, `🔥 -${z.dmg} ${z.label}`, "#fb923c");
             activeCombat.log.unshift(`🔥 ${e.name} stands in ${z.label} and suffers ${z.dmg} dmg!`);
@@ -946,7 +1044,7 @@
       for (let i = 0; i < path.length; i++) {
         const nx = path[i].x, ny = path[i].y;
         for (const e of living) {
-          if (!e.reactionUsed && chebyshev(px, py, e.x, e.y) <= 1 && chebyshev(nx, ny, e.x, e.y) > 1) {
+          if (!e.reactionUsed && tileToUnitChebyshev(px, py, e) <= 1 && tileToUnitChebyshev(nx, ny, e) > 1) {
             oaSteps.add(i);
           }
         }
@@ -983,7 +1081,7 @@
         // 5e Opportunity Attack check on THIS EXACT STEP against every living enemy
         if (!unit.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const e of this.getLivingEnemies()) {
-            if (!e.reactionUsed && chebyshev(prevX, prevY, e.x, e.y) <= 1 && chebyshev(step.x, step.y, e.x, e.y) > 1) {
+            if (!e.reactionUsed && tileToUnitChebyshev(prevX, prevY, e) <= 1 && tileToUnitChebyshev(step.x, step.y, e) > 1) {
               e.reactionUsed = true;
               this.callbacks.triggerOpportunityAttack(e, unit.isAlly ? unit : null);
               if (!this.active || (unit.isAlly && unit.hp <= 0)) {
@@ -1048,15 +1146,15 @@
         return;
       }
 
-      // Clicking a living Summoned Ally token -> switch control to that Ally!
-      const clickedAllyIdx = (s.allies || []).findIndex(a => a.hp > 0 && a.x === tx && a.y === ty);
+      // Clicking a living Summoned Ally token (any tile of its footprint) -> switch control to that Ally!
+      const clickedAllyIdx = (s.allies || []).findIndex(a => a.hp > 0 && unitContainsTile(a, tx, ty));
       if (clickedAllyIdx >= 0) {
         this.selectUnit(clickedAllyIdx);
         return;
       }
 
-      // Clicking a living enemy token -> select it (or attack with Active Unit if already selected!)
-      const clickedIdx = s.enemies.findIndex(e => e.hp > 0 && e.x === tx && e.y === ty);
+      // Clicking a living enemy token (any tile of its 1x1 / 2x2 / 3x3 footprint) -> select or attack!
+      const clickedIdx = s.enemies.findIndex(e => e.hp > 0 && unitContainsTile(e, tx, ty));
       if (clickedIdx >= 0) {
         if (s.selectedEnemyIdx !== clickedIdx) {
           s.selectedEnemyIdx = clickedIdx;
@@ -1081,7 +1179,7 @@
       const s = this.state;
       const target = this.getSelectedEnemy();
       if (!s || !target) return { ok: true, moved: 0, path: [] };
-      const curDist = distFt(s.hero.x, s.hero.y, target.x, target.y);
+      const curDist = unitDistFt(s.hero, target);
       if (curDist <= reachFt) return { ok: true, moved: 0, path: [] };
 
       const reachSq = Math.max(1, Math.floor(reachFt / FT_PER_SQ));
@@ -1089,7 +1187,7 @@
       let bestCost = Infinity;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          if (chebyshev(x, y, target.x, target.y) <= reachSq) {
+          if (tileToUnitChebyshev(x, y, target) <= reachSq) {
             const c = s.reachable?.dist?.[y]?.[x];
             if (isFinite(c) && c <= s.hero.moveLeft && c < bestCost) {
               bestCost = c;
@@ -1230,11 +1328,13 @@
       if (!s || !e || e.hp <= 0) return { canAttack: false, isRanged: false, movedFt: 0, hasHalfCover: false };
       s.turn = "enemy";
       e.reactionUsed = false; // 5e rule: creature regains Reaction at start of its turn!
-      const curDist = distFt(e.x, e.y, s.hero.x, s.hero.y);
+      const sz = unitSize(e);
+      const curDist = unitDistFt(e, s.hero);
       const enemyRange = e.isRanged ? 45 : 5;
-      const los = checkLineAndCover(s.grid, e.x, e.y, s.hero.x, s.hero.y);
+      const los = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), s.hero.x, s.hero.y);
       const blocked = this.getBlockedSet(e);
       const isHazard = (tx, ty) => !!(s.zones && s.zones.some(z => z.hazardDmg > 0 && z.tiles.has(`${tx},${ty}`)));
+      const anchorDistHero = (ax, ay) => tileToUnitChebyshev(s.hero.x, s.hero.y, { x: ax, y: ay, sizeTiles: sz }) * FT_PER_SQ;
 
       if (activeCombat.rooted > 0 || e.rooted > 0) {
         this.spawnFloat(e.x, e.y, "❄️ ROOTED (0ft)", "#38bdf8");
@@ -1246,11 +1346,11 @@
         if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
           const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, !!e.isAquatic);
           let best = null, bestScore = Infinity;
-          for (let y = 0; y < ROWS; y++) {
-            for (let x = 0; x < COLS; x++) {
-              if (isFinite(reach.dist[y][x]) && reach.dist[y][x] > 0) {
-                const d = distFt(x, y, s.hero.x, s.hero.y);
-                const l2 = checkLineAndCover(s.grid, x, y, s.hero.x, s.hero.y);
+          for (let y = 0; y <= ROWS - sz; y++) {
+            for (let x = 0; x <= COLS - sz; x++) {
+              if (isFinite(reach.dist[y][x]) && reach.dist[y][x] > 0 && canUnitFit(s.grid, x, y, sz, blocked)) {
+                const d = anchorDistHero(x, y);
+                const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), s.hero.x, s.hero.y);
                 if (!l2.blocked && d >= 15 && d <= 35) {
                   const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
                   if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
@@ -1260,7 +1360,7 @@
           }
           if (best) {
             e.x = best.x; e.y = best.y;
-            const l3 = checkLineAndCover(s.grid, e.x, e.y, s.hero.x, s.hero.y);
+            const l3 = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), s.hero.x, s.hero.y);
             this.spawnFloat(e.x, e.y, "🏹 KITE!", "#c084fc");
             return { canAttack: true, isRanged: true, movedFt: best.c, hasHalfCover: l3.halfCover };
           }
@@ -1270,11 +1370,11 @@
 
       const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, !!e.isAquatic);
       let best = null, bestScore = Infinity;
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-          if (!isFinite(reach.dist[y][x])) continue;
-          const d = distFt(x, y, s.hero.x, s.hero.y);
-          const l2 = checkLineAndCover(s.grid, x, y, s.hero.x, s.hero.y);
+      for (let y = 0; y <= ROWS - sz; y++) {
+        for (let x = 0; x <= COLS - sz; x++) {
+          if (!isFinite(reach.dist[y][x]) || !canUnitFit(s.grid, x, y, sz, blocked)) continue;
+          const d = anchorDistHero(x, y);
+          const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), s.hero.x, s.hero.y);
           const targetD = e.isRanged ? 25 : 5;
           const hazPen = isHazard(x, y) ? 45 : 0;
           const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen;
@@ -1289,12 +1389,13 @@
         e.x = best.x; e.y = best.y;
         const canAtk = best.d <= enemyRange && !best.blocked;
         if (!canAtk) {
-          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, this.getBlockedSet(e), !!e.isAquatic);
+          const blk2 = this.getBlockedSet(e);
+          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, !!e.isAquatic);
           let dashBest = null, dashScore = best.d;
-          for (let y = 0; y < ROWS; y++) {
-            for (let x = 0; x < COLS; x++) {
-              if (!isFinite(reach2.dist[y][x])) continue;
-              const d2 = distFt(x, y, s.hero.x, s.hero.y);
+          for (let y = 0; y <= ROWS - sz; y++) {
+            for (let x = 0; x <= COLS - sz; x++) {
+              if (!isFinite(reach2.dist[y][x]) || !canUnitFit(s.grid, x, y, sz, blk2)) continue;
+              const d2 = anchorDistHero(x, y);
               if (d2 < dashScore) { dashScore = d2; dashBest = { x, y, c: reach2.dist[y][x] }; }
             }
           }
@@ -1336,8 +1437,12 @@
     },
 
     getDistFt() {
-      if (!this.state) return 5;
-      return distFt(this.state.hero.x, this.state.hero.y, this.state.enemy.x, this.state.enemy.y);
+      if (!this.state || !this.state.enemy) return 5;
+      return unitDistFt(this.state.hero, this.state.enemy);
+    },
+    getUnitDistFt(a, b) {
+      if (!a || !b) return 5;
+      return unitDistFt(a, b);
     },
 
     getLineOfSightHeroToEnemy() {
@@ -1735,14 +1840,24 @@
         ctx.fillText(label, x * TILE + TILE / 2, Math.max(11, y * TILE - 11));
       }
 
-      // 6. Player-Controlled Summoned Ally Tokens (Bestiary Portraits + Emerald Rings + HP Bars)
+      // 6. Player-Controlled Summoned Ally Tokens (Multi-Tile Footprint + Bestiary Portraits + Emerald Rings + HP Bars)
       for (const a of (s.allies || [])) {
         if (a.hp <= 0) continue;
-        const ax = (a.vx + 0.5) * TILE;
-        const ay = (a.vy + 0.5) * TILE;
-        const ar = 27;
+        const asz = unitSize(a);
+        const ax = (a.vx + asz / 2) * TILE;
+        const ay = (a.vy + asz / 2) * TILE;
+        const ar = asz > 1 ? (asz * TILE * 0.43) : 27;
         const isControlled = (s.activeAllyIdx === a.id);
         ctx.save();
+        if (asz > 1) {
+          ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+          ctx.fillRect(a.vx * TILE + 2, a.vy * TILE + 2, asz * TILE - 4, asz * TILE - 4);
+          ctx.strokeStyle = isControlled ? "rgba(110, 231, 183, 0.85)" : "rgba(16, 185, 129, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(a.vx * TILE + 2, a.vy * TILE + 2, asz * TILE - 4, asz * TILE - 4);
+          ctx.setLineDash([]);
+        }
         if (isControlled && s.turn === "hero") {
           const ap = 3 + Math.sin(now / 240) * 2.5;
           ctx.beginPath();
@@ -1818,16 +1933,26 @@
       ctx.stroke();
       ctx.restore();
 
-      // 8. All Living Enemy Tokens (with Target Selection Ring & Individual HP Bars)
+      // 8. All Living Enemy Tokens (Multi-Tile 1x1 / 2x2 / 3x3 Footprints, Target Selection Ring & HP Bars)
       const ac = this.callbacks?.getActiveCombat ? this.callbacks.getActiveCombat() : null;
       const selEnemy = this.getSelectedEnemy();
       for (const e of s.enemies) {
         if (e.hp <= 0) continue;
-        const ex = (e.vx + 0.5) * TILE;
-        const ey = (e.vy + 0.5) * TILE;
-        const er = e.isBoss ? 35 : 29;
+        const esz = unitSize(e);
+        const ex = (e.vx + esz / 2) * TILE;
+        const ey = (e.vy + esz / 2) * TILE;
+        const er = esz > 1 ? (esz * TILE * 0.44) : (e.isBoss ? 35 : 29);
         const isSel = (e === selEnemy && s.enemies.length > 1);
         ctx.save();
+        if (esz > 1) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
+          ctx.fillRect(e.vx * TILE + 2, e.vy * TILE + 2, esz * TILE - 4, esz * TILE - 4);
+          ctx.strokeStyle = isSel ? "rgba(251, 191, 36, 0.85)" : "rgba(239, 68, 68, 0.65)";
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([7, 4]);
+          ctx.strokeRect(e.vx * TILE + 2, e.vy * TILE + 2, esz * TILE - 4, esz * TILE - 4);
+          ctx.setLineDash([]);
+        }
         if (e.isBoss || isSel) {
           const bp = 4 + Math.sin(now / 220) * 2.5;
           ctx.beginPath();
