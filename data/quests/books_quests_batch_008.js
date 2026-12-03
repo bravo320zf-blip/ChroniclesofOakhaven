@@ -783,8 +783,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 11. UPON THE ICEBOUND TERRACE (6 PAGES • LV 6)
-  // Prepared! #6
+  // 11. UPON THE ICEBOUND TERRACE (10 PAGES • LV 6)
   // ==========================================================
   bk_b8_prep_5_icebound: {
     id: "bk_b8_prep_5_icebound",
@@ -794,58 +793,99 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 6,
     autoDiscover: false,
     discoverySource: "Northern Explorer Vladimir (Rusty Flagon Tavern)",
-    summary: "Journey north from Gorol's Outpost to ancient glacial ruins where rogue ice-mage Oithois and ice mephits have ripped open a planar gate—accidentally dragging furious white dragon Halicix onto the Icebound Terrace!",
-    totalPages: 6,
+    summary: "Journey north from Gorol's Outpost to ancient glacial ruins where rogue ice-mage Oithois and his ice mephits have ripped open a planar gate—accidentally dragging furious white dragon Halicix onto the Icebound Terrace!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Icebound Terrace",
-        title: "Rift in the Blizzard",
+        zone: "Gorol's Outpost • Northern Trail",
+        title: "The Blue Blizzard",
         safeRetreat: true,
-        text: "Days north of Gorol's Outpost, howling winds whip across ancient frost-carved ruins! Ice mage Oithois and cackling ice mephits chant before a swirling blue gate—just as an enraged White Dragon named Halicix bursts through, roaring in fury at being yanked to the Material Plane!",
+        text: "Three days north of Gorol's Outpost, howling winds whip snow across a stark glacial ridge while unnatural indigo lightning flickers atop the ancient frost-carved ruins of the Icebound Terrace. Explorer Vladimir's red trail-pennants snap wildly in the gale, pointing up the slick stone ascent.",
         choices: [
-          { t: "Shout to Halicix that Oithois—not you—trapped him, turning the dragon's wrath on the mephits!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Snarling, Halicix blasts Oithois's mephits with frost before lunging!", failMsg: "Blinded by rage, the dragon sweeps frost across everyone on the terrace!" }, onPass: { cw: "HALICIX_PARLEY" } },
-          { t: "Charge straight at ice mage Oithois to close the blizzard gate!", to: 2 }
+          { t: "Read the wind-packed snow ridges to pick a sheltered approach with Survival.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 7, fail: 7, failDmg: 4, passMsg: "You trace a wind-cut leeward ledge right below the ruins, arriving warm and alert (GLACIER_TRAIL)!", failMsg: "Biting sleet lashes your cloak as you slog through waist-deep drifts (-4 HP)!" }, onPass: { cw: "GLACIER_TRAIL", xp: 25 } },
+          { t: "Brew warming pine-resin tonic before climbing into the blizzard.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "GLACIER_TRAIL", items: ["healing_potion"], msg: "Warmed your blood against the frost (GLACIER_TRAIL) and packed a Healing Potion!" } },
+          { t: "Push straight up the wind-whipped glacial steps toward the glowing ruins!", to: 7 }
         ]
       },
       2: {
         zone: "Icebound Terrace",
         title: "Oithois & The Frost Gate",
-        text: "Furious at being thwarted, ice mage Oithois unleashes jagged icicles while Halicix's roaring gale sweeps the terrace!",
-        enemy: { name: "Oithois & White Dragon Halicix", desc: "Reckless frost-conjurer and enraged white dragon on the glacier.", hp: 66, ac: 15, atk: 8, dmg: 9, xp: 215, gold: 145, items: ["bq_halicix_frost_scale"], weakCw: ["HALICIX_PARLEY"] },
+        text: "Sapphire arcs snap across the ice-slicked flagstones as rogue frost-conjurer Oithois unleashes jagged icicle volleys while the enraged white dragon Halicix sweeps the terrace with a roaring glacial gale!",
+        enemy: { name: "Oithois & White Dragon Halicix", desc: "Reckless frost-conjurer and enraged white dragon on the glacier.", hp: 66, ac: 15, atk: 8, dmg: 9, xp: 215, gold: 145, items: ["bq_halicix_frost_scale"], weakCw: ["HALICIX_PARLEY", "PYLON_SHATTERED", "GLACIER_TRAIL"] },
         choices: [
-          { t: "Dive behind a pillar as the collapsing gate unleashes one final blizzard blast!", to: 3 }
+          { t: "Dive behind a frost-carved pillar as the collapsing gate unleashes one final blizzard blast!", to: 3 }
         ]
       },
       3: {
         zone: "Quiet Glacier",
         title: "Gate Sealed",
-        text: "The swirling blue portal implodes in glittering snow! Among Oithois's ruined relics gleams a frost-tempered buckler and a pouch of northern gems.",
+        text: "With a crystalline thunderclap, the swirling blue portal implodes into harmless drifting snow—pulling the exhausted white dragon back through the closing rift! Among Oithois's shattered relics you claim 50 GP in pale northern gems and catch your breath (+12 HP).",
+        onEnter: { gold: 50, healHp: 12, msg: "Claimed 50 GP in glacial gems and steadied your vigor (+12 HP)!" },
         choices: [
-          { t: "Trek back down to Gorol's Outpost.", to: 4 }
+          { t: "Trek back down the quiet glacier toward Gorol's Outpost.", to: 4 }
         ]
       },
       4: {
         zone: "Gorol's Outpost",
         title: "Warm Fire & Coin",
-        text: "Explorer Vladimir and the outpost commander pay generously for keeping a rampaging white dragon off the frontier.",
+        text: "Cedar logs roar inside Gorol's Outpost as Explorer Vladimir and the garrison commander clasp your frost-rimed gauntlets, paying generously for keeping a furious white dragon off the northern frontier.",
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Take the southbound sleigh road back to Oakhaven.", to: 5 }
         ]
       },
       5: {
         zone: "Oakhaven Tavern",
         title: "Frost-Touched",
-        text: "Hot spiced cider never tasted finer.",
+        text: "Back beside the Rusty Flagon's crackling hearth, steaming spiced cider never tasted finer—and every patron leans closer as you lay Oithois's cracked glacial rune upon the oak bar.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Claim your frontier honors!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Victor of the Icebound Terrace",
-        text: "You survived Oithois's planar blizzard and mastered the Icebound Terrace.",
+        text: "You broke Oithois's planar blizzard, sealed the frost gate, and mastered the Icebound Terrace!",
         ending: { type: "true", title: "Hero of the Icebound Terrace", xp: 250, gold: 240, trophy: "Glacial Gate-Rune" },
         choices: []
+      },
+      7: {
+        zone: "Lower Terrace • Frost-Carved Arch",
+        title: "Oithois's Ice Mephits",
+        text: "At the broken stone archway guarding the upper terrace, three cackling Glacial Ice Mephits dart down from frosted statues—hurling razor-sharp sleet to defend their master's ritual!",
+        enemy: { name: "Glacial Ice Mephits", desc: "Spiteful frost elementals summoned to guard Oithois's gate.", hp: 44, ac: 14, atk: 6, dmg: 7, xp: 125, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GLACIER_TRAIL"] },
+        choices: [
+          { t: "Climb the final frosted steps to the rim of the Icebound Terrace.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Icebound Terrace Overlook",
+        title: "Rift in the Blizzard",
+        text: "Beyond the fallen columns, rogue ice-mage Oithois chants frantically before a towering blue gate—just as a colossal, furious white dragon named Halicix rips through the ice-curtain, roaring in rage at being dragged from its lair! To the west hums a sapphire Anchor Pylon; to the east lies Vladimir's overturned scout sled.",
+        choices: [
+          { t: "Shout to Halicix that Oithois—not you—trapped him, turning the dragon's wrath on the mage!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Snarling, Halicix blasts Oithois's wards with frost before wheeling toward you (HALICIX_PARLEY)!", failMsg: "Blinded by fury, the dragon sweeps freezing gale across everyone on the terrace!" }, onPass: { cw: "HALICIX_PARLEY", xp: 30 } },
+          { t: "Slip to the Western Anchor Pylon to disrupt Oithois's planar tether.", to: 9 },
+          { t: "Search Vladimir's overturned scout sled buried in the eastern snowdrift.", to: 10 },
+          { t: "Charge straight onto the terrace to end Oithois's ritual!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Western Anchor Pylon",
+        title: "The Planar Tether",
+        text: "A tall obelisk inlaid with glowing sapphire veins channels bitter freezing wind straight into Oithois's gate, bolstering his frost-shields.",
+        choices: [
+          { t: "Reverse the sapphire binding glyph with Arcana to starve the frost gate!", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 8, fail: 8, failDmg: 6, passMsg: "The obelisk cracks with a sharp chime—draining Oithois's blizzard wards (PYLON_SHATTERED)!", failMsg: "Sub-zero lightning snaps across your knuckles (-6 HP)!" }, onPass: { cw: "PYLON_SHATTERED", xp: 35 } },
+          { t: "Smash the sapphire core outright and charge onto the terrace!", badge: "Might / Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 8, failDmg: 5, passMsg: "Sapphire shards explode across the snow (PYLON_SHATTERED) as you bound onto the terrace!", failMsg: "Frost-burn numbs your grip (-5 HP) before you step back!" }, onPass: { cw: "PYLON_SHATTERED", xp: 30 } },
+          { t: "Withdraw back to the terrace overlook.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Snowdrift Shelter",
+        title: "Vladimir's Lost Sled",
+        text: "Half-buried beneath wind-packed snow rests the shattered supply sled of Vladimir's advance scouts, its iron expedition lockbox rimed thick with ice.",
+        choices: [
+          { t: "Thaw and pick the frozen expedition lockbox.", badge: "Lockpicking / Perception DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, failDmg: 2, passMsg: "The iced tumbler pops free—you salvage 60 GP, a Healing Potion, and a Pitch Torch!", failMsg: "Bitter cold nips your fingers (-2 HP) as the frozen lock refuses to budge." }, onPass: { gold: 60, items: ["healing_potion", "torch"] } },
+          { t: "Return to the terrace overlook.", to: 8 }
+        ]
       }
     }
   },

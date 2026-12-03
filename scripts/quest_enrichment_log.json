@@ -1,5 +1,5 @@
 {
-  "totalPasses": 79,
+  "totalPasses": 80,
   "history": [
     {
       "pass": 1,
@@ -543,6 +543,13 @@
       "title": "Furor in the Farmyard",
       "timestamp": "2026-12-03T01:05:34.282Z",
       "pages": 10
+    },
+    {
+      "pass": 80,
+      "questId": "bk_b8_prep_5_icebound",
+      "title": "Upon the Icebound Terrace",
+      "timestamp": "2026-12-03T02:05:21.095Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -624,6 +631,7 @@
     "bk_b12_zob_flesh_fails": 1,
     "bk_b16_marg_griffon_heist": 1,
     "bk_pt_04_ragannis_redoubt": 1,
-    "bk_b17_tob3_farmyard": 1
+    "bk_b17_tob3_farmyard": 1,
+    "bk_b8_prep_5_icebound": 1
   }
 }
