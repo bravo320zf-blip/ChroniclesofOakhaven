@@ -362,6 +362,10 @@ def collect_town_jobs(data):
         "A breathless tinker sets a dented copper kettle on the bar: \"Lost an axle to crag-hounds two miles north of Oakhaven—thank the Dawn for travelers who still carry sharp steel!\"",
         "A hooded pilgrim warms her cloak beside the embers: \"If you hear a cracked bronze bell tolling through the marsh fog, don't follow the sound without an arcane ward ready.\"",
         "Waitress Mira sets down a tray of spiced cider with a grin: \"New faces drift into the Rusty Flagon every morning after a good night's rest—always worth checking the corner tables!\"",
+        "A borderland woodsman sharpens his hatchet by the hearth: \"Saw a silver-horned stag clear of poacher snares out by the west ridge—good omen for Oakhaven's trails!\"",
+        "A quarryman shakes grey slate dust from his cuffs: \"Old quarry lift north of town still has a loaded miner's chest dangling over the pit—if you can get past the shale-draker.\"",
+        "A cloaked courier warms a cup of mulled wine: \"Salt-rimed waystation on the cliff road's got highwaymen squatting in the stalls again—watch for trip-wires by the porch.\"",
+        "Minstrel Lyra strums a warm hearthside chord: \"From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)

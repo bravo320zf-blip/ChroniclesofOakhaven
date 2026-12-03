@@ -2995,7 +2995,11 @@
         `A cedar-cutter wipes golden sap from his knuckles: "Found an amber-resin hollow out past the ridge—worth a pouch of silver if you don't wake the armored beetle sleeping inside!"`,
         `A breathless tinker sets a dented copper kettle on the bar: "Lost an axle to crag-hounds two miles north of Oakhaven—thank the Dawn for travelers who still carry sharp steel!"`,
         `A hooded pilgrim warms her cloak beside the embers: "If you hear a cracked bronze bell tolling through the marsh fog, don't follow the sound without an arcane ward ready."`,
-        `Waitress Mira sets down a tray of spiced cider with a grin: "New faces drift into the Rusty Flagon every morning after a good night's rest—always worth checking the corner tables!"`
+        `Waitress Mira sets down a tray of spiced cider with a grin: "New faces drift into the Rusty Flagon every morning after a good night's rest—always worth checking the corner tables!"`,
+        `A borderland woodsman sharpens his hatchet by the hearth: "Saw a silver-horned stag clear of poacher snares out by the west ridge—good omen for Oakhaven's trails!"`,
+        `A quarryman shakes grey slate dust from his cuffs: "Old quarry lift north of town still has a loaded miner's chest dangling over the pit—if you can get past the shale-draker."`,
+        `A cloaked courier warms a cup of mulled wine: "Salt-rimed waystation on the cliff road's got highwaymen squatting in the stalls again—watch for trip-wires by the porch."`,
+        `Minstrel Lyra strums a warm hearthside chord: "From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!"`
       ];
       if (state.hardcore) {
         pool.push(`A scarred sellsword raises a pewter mug in your direction: "Hardcore blood, eh? One slip beyond the palisade and it's curtains — drink deep while you still draw breath!"`);
@@ -6855,6 +6859,249 @@
                 text: `Tucking fresh ${matName} into your pack, you step quietly back from the quarry rim onto the open trail.`,
                 onEnter: { item: matId },
                 ending: { type: "true", title: "Skirted the Quarry Lift", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 46. The Sunken Boundary Stone (Rune-Woven Gargoyle / Arcana / Perception)
+        () => {
+          const foeHp = Math.round(18 + lv * 7.5);
+          const foeAc = Math.min(17, 12 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Sunken Boundary Stone`,
+            subtitle: "Ancient Monolith & Stone Watcher",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Humming Monolith",
+                safeRetreat: true,
+                text: `Half-sunk in a mossy ditch beside ${zone.name} leans an ancient boundary monolith etched with faded gold wards. Crouched motionless atop its lichen-crusted cap, a cracked Rune-Woven Gargoyle turns glowing amber eyes toward you as your boots crunch on the gravel!`,
+                choices: [
+                  {
+                    t: "Draw steel and shatter the Rune-Woven Gargoyle!",
+                    to: 2
+                  },
+                  {
+                    t: "Speak the old borderland traveler's greeting to pacify the monolith's ward.",
+                    badge: `Arcana DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "The gargoyle's amber eyes dim politely, revealing an ancient offering niche beneath the stone!",
+                      failMsg: "The stone wings snap wide with a grinding roar as the gargoyle swoops down!"
+                    },
+                    onPass: { items: [matId, "moonstone_shard"], gold: Math.round(baseGold * 0.95) }
+                  },
+                  {
+                    t: "Spot a loose boundary tile along the ditch edge and slip past its sightline.",
+                    badge: `Perception DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Perception", dc, pass: 4, fail: 2,
+                      passMsg: "Staying in its stony blind spot, you pry loose hidden frontier supplies and slip quietly away!",
+                      failMsg: "Gravel tumbles into the ditch—the gargoyle leaps off the monolith with outstretched claws!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Rune-Woven Gargoyle",
+                text: `Grinding stone claws tear up turf and moss as the Rune-Woven Gargoyle dives across the clearing!`,
+                enemy: {
+                  name: "Rune-Woven Gargoyle",
+                  desc: "Weathered frontier boundary sentinel animated by ancient wards.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "moonstone_shard"], flee: 4
+                },
+                choices: [
+                  { t: "Search the mossy offering niche beneath the monolith!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Monolith Offering Niche",
+                text: `Inside the dry stone hollow rest preserved ${altMatName}, a gleaming Moonstone Shard, and antique border-silver left by long-vanished travelers.`,
+                onEnter: { items: [altMatId, "moonstone_shard"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Mastered the Boundary Stone", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Silent Stone Trail",
+                text: `Leaving the watching monolith behind in the trees, you stow fresh ${matName} and regain the main path.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Skirted the Boundary Stone", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 47. The Poacher's Snare Clearing (Borderland Poachers / Detect Traps / Herbalism)
+        () => {
+          const foeHp = Math.round(16 + lv * 7);
+          const foeAc = Math.min(16, 11 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Poacher's Snare Clearing`,
+            subtitle: "Trapped Silver-Horned Stag",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Iron Snares in the Bracken",
+                safeRetreat: true,
+                text: `In a sun-dappled clearing off ${zone.name}, a proud Silver-Horned Stag strains against a spiked iron foot-snare while two grinning Borderland Poachers step out of the bracken with cocked crossbows!`,
+                choices: [
+                  {
+                    t: "Step between the stag and the poachers with weapon drawn!",
+                    to: 2
+                  },
+                  {
+                    t: "Spring the iron foot-snare cleanly so the startled stag charges through their line!",
+                    badge: `Detect Traps DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Detect Traps", dc, pass: 3, fail: 2,
+                      passMsg: "The jaws pop open—the freed stag bolts straight through the startled poachers, scattering their packs!",
+                      failMsg: "The rusted latch sticks as the poachers loose their crossbows!"
+                    },
+                    onPass: { items: [matId, "healing_potion"], gold: Math.round(baseGold * 0.95) }
+                  },
+                  {
+                    t: "Soothe the stag with wild clover and slip around the clearing using Herbalism.",
+                    badge: `Herbalism DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 4, fail: 2,
+                      passMsg: "Calmed by your herbs, the stag slips its leather tether and bounds away while you gather fresh wild flora!",
+                      failMsg: "Branches crack underfoot—the poachers whirl and aim straight at you!"
+                    },
+                    onPass: { items: [matId, altMatId] }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Borderland Poachers",
+                text: `Cursing at your interference, the Borderland Poachers dart behind mossy stumps with short-swords and iron-tipped bolts!`,
+                enemy: {
+                  name: "Borderland Poachers",
+                  desc: "Ruthless illegal trappers hunting sacred frontier game.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "torch"], flee: 4
+                },
+                choices: [
+                  { t: "Free the Silver-Horned Stag and inspect the poachers' camp sack.", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "The Stag's Gratitude",
+                text: `Freed from the iron snare, the Silver-Horned Stag bows its gleaming antlers once before vanishing into the trees. In the poachers' dropped pack you find ${altMatName}, a Healing Potion, and ill-gotten silver.`,
+                onEnter: { items: [altMatId, "healing_potion"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Saved the Silver-Horned Stag", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Bracken Path",
+                text: `With the stag safely away and fresh ${matName} tucked in your satchel, you slip smoothly back onto the main road.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Freed the Snared Stag", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 48. The Wind-Carved Dolmen (Bone-Hound Pack / Athletics / Lockpicking)
+        () => {
+          const foeHp = Math.round(17 + lv * 7.5);
+          const foeAc = Math.min(16, 11 + Math.floor(lv / 2));
+          const foeAtk = 3 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(4, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: `${zone.icon} ${zone.name} — Wind-Carved Dolmen`,
+            subtitle: "Standing Stones & Bone-Hounds",
+            difficulty: "Combat",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Beneath the Grey Megaliths",
+                safeRetreat: true,
+                text: `Three leaning grey megaliths form a wind-carved dolmen overlooking ${zone.name}, sheltering a brass-bound traveler's coffer beneath the cap-stone. Rattling jaws snap in the shadows—a pack of Moorland Bone-Hounds guards the ancient stones!`,
+                choices: [
+                  {
+                    t: "Charge beneath the megaliths and scatter the Moorland Bone-Hounds!",
+                    to: 2
+                  },
+                  {
+                    t: "Vault onto the cap-stone and shove a loose shale-slab down to break their pack!",
+                    badge: `Might / Athletics DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "The crashing shale-slab scatters the bone-hounds in rattling shards, leaving the coffer clear!",
+                      failMsg: "You slip on wet lichen—the bone-hounds lunge up the slope with hollow snarls!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.0) }
+                  },
+                  {
+                    t: "Creep behind the leeward stone and pick the brass traveler's coffer cleanly.",
+                    badge: `Lockpicking DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 4, fail: 2,
+                      passMsg: "The corroded lock clicks softly open—you lift fresh supplies and slip away unheard!",
+                      failMsg: "Your tension-wrench pings against the brass—the bone-hounds whirl with glowing sockets!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.7) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Moorland Bone-Hound Pack",
+                text: `Bleached ribs clatter across the heather as the Moorland Bone-Hounds circle and snap with cold spectral jaws!`,
+                enemy: {
+                  name: "Moorland Bone-Hound Pack",
+                  desc: "Relentless skeletal hounds bound to an ancient standing-stone cairn.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
+                  items: [matId, "alchemical_oil"], flee: 4
+                },
+                choices: [
+                  { t: "Open the brass-bound traveler's coffer beneath the dolmen!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Dolmen Shelter Coffer",
+                text: `Inside the dry brass coffer rest neatly wrapped ${altMatName}, a flask of Alchemical Oil, and old frontier silver untouched by the rain.`,
+                onEnter: { items: [altMatId, "alchemical_oil"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Cleared the Wind-Carved Dolmen", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Wind-Swept Ridge",
+                text: `Leaving the leaning megaliths behind in the heather, you pocket fresh ${matName} and continue along the trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Looted the Wind-Carved Dolmen", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
                 choices: []
               }
             }
