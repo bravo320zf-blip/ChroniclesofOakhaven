@@ -93,7 +93,7 @@ window.OAKHAVEN.registerQuests({
         title: "Stolen Watch-Locker",
         text: "Tucked inside a dry brick alcove beside the drain sits a pilfered iron Watch supply locker beside an open tin of pungent dockyard rat-bane pepper.",
         choices: [
-          { t: "Pick the rusted padlock on the stolen Watch locker.", badge: "Lockpicking / Detect Traps DC 10", check: { stat: "agility", skill: "Lockpicking", dc: 10, pass: 8, fail: 8, failDmg: 2, passMsg: "The latch pops cleanly—you recover 25 GP, a Healing Potion, and stinging rat-bane dust (RAT_BANE)!", failMsg: "A rusted spring pinches your thumb (-2 HP) before you pull back." }, onPass: { cw: "RAT_BANE", gold: 25, items: ["healing_potion"] } },
+          { t: "Pick the rusted padlock on the stolen Watch locker.", badge: "Lockpicking / Detect Traps DC 10", check: { stat: "agility", skill: "Lockpicking", dc: 10, pass: 8, fail: 8, failDmg: 2, passMsg: "The latch pops cleanly—you recover 25 GP, a Healing Potion, and stinging rat-bane dust (RAT_BANE)!", failMsg: "A rusted spring pinches your thumb (-2 HP) before you pull back." }, onPass: { cw: "RAT_BANE", gold: 25, items: ["health_potion"] } },
           { t: "Mix the dockyard pepper into a choking pouch with Herbalism.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "RAT_BANE", items: ["torch"], msg: "Prepared choking rat-bane dust (RAT_BANE) and salvaged a Pitch Torch!" } },
           { t: "Slip back out to the warehouse yard.", to: 8 }
         ]

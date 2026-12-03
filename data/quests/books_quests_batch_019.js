@@ -763,7 +763,7 @@ window.OAKHAVEN.registerQuests({
         text: "Massive iron sluice-wheels channel volcanic heat from the mountain core directly beneath the inner sanctuary. Beside the main valve sits a dragon-forged munitions chest locked with an adamantium clasp.",
         choices: [
           { t: "Heave the primary cooling-sluice wheel shut to starve the sanctum's fire!", badge: "Might / Athletics DC 18", check: { stat: "might", skill: "Athletics", dc: 18, pass: 8, fail: 11, failDmg: 12, passMsg: "Cold mountain air rushes down the ducts—weakening the fire-cult's volcanic fury (VENT_COOLED)!", failMsg: "Scalding steam blasts your gauntlets (-12 HP) as Obsidian Forge-Sentinels lumber from the alcoves!" }, onPass: { cw: "VENT_COOLED", xp: 140 } },
-          { t: "Pick the adamantium munitions lockbox and trip the release lever.", badge: "Lockpicking DC 18", check: { stat: "agility", skill: "Lockpicking", dc: 18, pass: 8, fail: 11, passMsg: "The lock clicks open—you claim 180 GP, a Healing Potion, and vent the magma ducts (VENT_COOLED)!", failMsg: "A glowing alarm-rune flashes, awakening Obsidian Forge-Sentinels in the corridor!" }, onPass: { cw: "VENT_COOLED", gold: 180, items: ["healing_potion"] } },
+          { t: "Pick the adamantium munitions lockbox and trip the release lever.", badge: "Lockpicking DC 18", check: { stat: "agility", skill: "Lockpicking", dc: 18, pass: 8, fail: 11, passMsg: "The lock clicks open—you claim 180 GP, a Healing Potion, and vent the magma ducts (VENT_COOLED)!", failMsg: "A glowing alarm-rune flashes, awakening Obsidian Forge-Sentinels in the corridor!" }, onPass: { cw: "VENT_COOLED", gold: 180, items: ["health_potion"] } },
           { t: "Withdraw back to the Basalt Cloister.", to: 8 }
         ]
       },
@@ -773,7 +773,7 @@ window.OAKHAVEN.registerQuests({
         text: "Tall obsidian tablets etched with glowing gold draconic script line this silent study. They detail the exact harmonic chant High Priestess Sevarra uses to bind the volcanic Seal of Rhydaas to her Flame Drakes.",
         choices: [
           { t: "Decipher the counter-cadence to fracture Sevarra's volcanic binding!", badge: "Arcana DC 18", check: { stat: "arcana", skill: "Arcana", dc: 18, pass: 8, fail: 8, failDmg: 10, passMsg: "You master the counter-cadence—Sevarra's fire wards will crumble at your command (SEAL_UNBOUND)!", failMsg: "A fiery glyph flares off the tablet, singeing your brows (-10 HP)!" }, onPass: { cw: "SEAL_UNBOUND", xp: 150 } },
-          { t: "Brew cooling salamander-ash salve from the temple apothecary shelves.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "VENT_COOLED", items: ["healing_potion"], msg: "Crafted fire-warding salve (VENT_COOLED) and packed a Healing Potion!" } },
+          { t: "Brew cooling salamander-ash salve from the temple apothecary shelves.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "VENT_COOLED", items: ["health_potion"], msg: "Crafted fire-warding salve (VENT_COOLED) and packed a Healing Potion!" } },
           { t: "Return to the Basalt Cloister.", to: 8 }
         ]
       },

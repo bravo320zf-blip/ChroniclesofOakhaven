@@ -188,7 +188,7 @@ window.OAKHAVEN.registerQuests({
             text: "Inside the eastern alcove, thousands of bones are stacked in obsessive museum-neat rows—skulls by size, ribs by curve, femurs bundled with twine. A massive, three-legged Otyugh shifts its eye-stalk toward you and rumbles in wet, halting Common: 'Name is Gorgul. Pesky beggar-ghouls west steal Gorgul's best ribs! Smash beggar-ghouls... Gorgul helps smash big angry bone-pile AND gives shiny knife!'",
             choices: [
               { t: "Strike the bargain and head west to clear the Beggar Ghouls!", to: 6, onChoose: { cw: "OTYUGH_PACT", msg: "Struck a bargain with Gorgul the Otyugh (OTYUGH_PACT)!" } },
-              { t: "Haggle with Gorgul for a healing draught up front to seal the pact.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 6, fail: 6, passMsg: "Gorgul chuckles wetly and tosses you a dusty Healing Potion before you march west!", failMsg: "Gorgul grunts and guards its hoard—'Shinies AFTER ghouls are flat!'" }, onPass: { cw: "OTYUGH_PACT", items: ["healing_potion"] }, onFail: { cw: "OTYUGH_PACT" } },
+              { t: "Haggle with Gorgul for a healing draught up front to seal the pact.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 6, fail: 6, passMsg: "Gorgul chuckles wetly and tosses you a dusty Healing Potion before you march west!", failMsg: "Gorgul grunts and guards its hoard—'Shinies AFTER ghouls are flat!'" }, onPass: { cw: "OTYUGH_PACT", items: ["health_potion"] }, onFail: { cw: "OTYUGH_PACT" } },
               { t: "Refuse to deal with an aberration—slay the Otyugh and take its hoard now!", to: 7 }
             ]
           },
@@ -254,7 +254,7 @@ window.OAKHAVEN.registerQuests({
             text: "Milky brine trickles down a limestone groove from the Butchery above, pooling in a shallow basin veined with pale green corpse-light. Beneath the chalky surface rests a rusted iron strongbox clutched by a sunken skeleton, while a pulsing bone-rune hums along the basin's lip.",
             choices: [
               { t: "Shatter the glowing bone-rune to sever the Charnel's power feed!", badge: "Arcana / Spirit DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 4, fail: 4, failDmg: 3, passMsg: "The rune cracks with a hollow sigh—the central Bone Mound visibly slumps (CHARNEL_SIGIL)!", failMsg: "Necrotic static snaps across your knuckles (-3 HP) before the rune fades!" }, onPass: { cw: "CHARNEL_SIGIL", xp: 25 } },
-              { t: "Crack open the drowned scout's rusted iron strongbox.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, passMsg: "The corroded lock yields—you claim 45 GP and a sealed Healing Potion!", failMsg: "Your pick snaps in the salt-caked tumbler." }, onPass: { gold: 45, items: ["healing_potion"] } },
+              { t: "Crack open the drowned scout's rusted iron strongbox.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, passMsg: "The corroded lock yields—you claim 45 GP and a sealed Healing Potion!", failMsg: "Your pick snaps in the salt-caked tumbler." }, onPass: { gold: 45, items: ["health_potion"] } },
               { t: "Leave the eerie basin untouched and return to the Bone Pit.", to: 4 }
             ]
           },

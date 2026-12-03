@@ -396,7 +396,7 @@ window.OAKHAVEN.registerQuests({
         text: "Enchanted golden sunlight pours from a crystal ceiling over swaying date palms and a clear basin of cool spring water (+12 HP, +4 MP). Beside the basin lies a freshly dropped cedar tablet warning that Raganni's lover, Bastet priestess Asenath, has already carried his corpse to the pinnacle!",
         onEnter: { healHp: 12, restoreMp: 4, cw: "ASENATH_WARNED", msg: "Refreshed by the oasis basin (+12 HP, +4 MP) and learned of Asenath's ritual!" },
         choices: [
-          { t: "Harvest soothing desert-lotus nectar along the pool rim before ascending.", reqSkill: "Herbalism", badge: "Herbalism", to: 5, onChoose: { items: ["healing_potion"], msg: "Distilled desert-lotus nectar into a Healing Potion!" } },
+          { t: "Harvest soothing desert-lotus nectar along the pool rim before ascending.", reqSkill: "Herbalism", badge: "Herbalism", to: 5, onChoose: { items: ["health_potion"], msg: "Distilled desert-lotus nectar into a Healing Potion!" } },
           { t: "Ascend to Raganni's Trophy & Treasure Rooms.", to: 5 }
         ]
       },
@@ -451,7 +451,7 @@ window.OAKHAVEN.registerQuests({
         text: "Mirrored brass panels focus desert sunlight onto a hovering crystal diagram of the Kephani Salt Flats, humming with Raganni's protective geometry. Beneath the table sits a locked star-chart drawer.",
         choices: [
           { t: "Align the crystal prism-rings to attune the tower's wards against undeath!", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 5, fail: 5, passMsg: "Golden light rings through the spire—weakening any necromancy at the peak (PRISM_ATTUNED)!", failMsg: "The mirrors click out of phase, though the upper stair opens clearly." }, onPass: { cw: "PRISM_ATTUNED", xp: 25 } },
-          { t: "Pick the brass star-chart drawer before climbing higher.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 5, fail: 5, passMsg: "You claim 50 GP in desert coinage and a preserved Healing Potion!", failMsg: "The fine tumbler jams before you can slip it." }, onPass: { gold: 50, items: ["healing_potion"] } },
+          { t: "Pick the brass star-chart drawer before climbing higher.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 5, fail: 5, passMsg: "You claim 50 GP in desert coinage and a preserved Healing Potion!", failMsg: "The fine tumbler jams before you can slip it." }, onPass: { gold: 50, items: ["health_potion"] } },
           { t: "Ascend to the Trophy & Treasure Rooms.", to: 5 }
         ]
       },

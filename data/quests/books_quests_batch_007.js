@@ -818,7 +818,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spiral Descent • Star-Glyphs",
         title: "The Astronomers' Warning",
         text: "Chiseled into the curve of the stair in crisp celestial script is the final testimony of Nargoth's builders: the Star-Disk at the tomb's heart was forged to seal a rift between spheres, not open it. Pressing the central star-glyph pops open a tiny stone niche containing a preserved Healing Potion and 30 GP in antique silver.",
-        onEnter: { gold: 30, items: ["healing_potion"], xp: 25, msg: "Found 30 GP, a Healing Potion, and the astronomers' warning (+25 XP)!" },
+        onEnter: { gold: 30, items: ["health_potion"], xp: 25, msg: "Found 30 GP, a Healing Potion, and the astronomers' warning (+25 XP)!" },
         choices: [
           { t: "Descend to the Lower Threshold prepared for the void breach.", to: 6 }
         ]
@@ -853,7 +853,7 @@ window.OAKHAVEN.registerQuests({
         title: "Orders of the Pale Star",
         text: "Parchment scrolls, patrol schedules, and stolen temple chalices clutter a long oak table. A robed cult lookout nods half-asleep beside a polished brass alarm bell, while the Captain's tactical guard-cipher lies open right beside his elbow.",
         choices: [
-          { t: "Lift the Captain's guard-cipher and silver pouch without waking him.", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 8, fail: 11, passMsg: "You snag the guard-cipher (CULT_CIPHER), 35 GP, and a Healing Potion without a sound!", failMsg: "Your sleeve brushes the brass bell—the lookout lunges awake shouting for the patrol!" }, onPass: { cw: "CULT_CIPHER", gold: 35, items: ["healing_potion"] } },
+          { t: "Lift the Captain's guard-cipher and silver pouch without waking him.", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 8, fail: 11, passMsg: "You snag the guard-cipher (CULT_CIPHER), 35 GP, and a Healing Potion without a sound!", failMsg: "Your sleeve brushes the brass bell—the lookout lunges awake shouting for the patrol!" }, onPass: { cw: "CULT_CIPHER", gold: 35, items: ["health_potion"] } },
           { t: "Decipher the void-ward weak points sketched on the wall chart.", reqSkill: "Arcana", badge: "Arcana", to: 8, onChoose: { cw: "CULT_CIPHER", xp: 25, msg: "You memorize the cult's formation gaps and ward flaws (CULT_CIPHER)!" } },
           { t: "Back out quietly to the Pendulum Hall.", to: 8 }
         ]

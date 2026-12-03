@@ -392,7 +392,7 @@ window.OAKHAVEN.registerQuests({
         text: "Suspended from rusted hooks hang three black griffon plumes knotted in greasy red twine—the curse-fetish binding Lesharrkk's true shape—guarded by a humming hex-wire!",
         choices: [
           { t: "Unravel the curse-knot cleanly so Lesharrkk regains a surge of griffon fury!", badge: "Arcana / Detect Traps DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 7, fail: 7, failDmg: 5, passMsg: "The red twine parts—Lesharrkk's claws glint like obsidian talons, ready to shred the Ogre Chief (CURSE_LOOSENED)!", failMsg: "A jagged curse-spark bites your fingers (-5 HP)!" }, onPass: { cw: "CURSE_LOOSENED", xp: 30 } },
-          { t: "Lift the ogre's looted saddlebag from behind the brazier.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 7, fail: 7, passMsg: "You recover 45 GP and a clean Healing Potion without stirring a single bone chime!", failMsg: "A swaying bone-charm forces you to pull back empty-handed." }, onPass: { gold: 45, items: ["healing_potion"] } },
+          { t: "Lift the ogre's looted saddlebag from behind the brazier.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 7, fail: 7, passMsg: "You recover 45 GP and a clean Healing Potion without stirring a single bone chime!", failMsg: "A swaying bone-charm forces you to pull back empty-handed." }, onPass: { gold: 45, items: ["health_potion"] } },
           { t: "Slip back out to the Spiral Landing.", to: 7 }
         ]
       },
@@ -402,7 +402,7 @@ window.OAKHAVEN.registerQuests({
         text: "Beside racks of smoked mutton hangs the belfry's heavy brass bell-counterweight—poised right above the upper landing—while a scrawny goblin lookout snores atop a flour sack.",
         choices: [
           { t: "Rig the counterweight pulley to slam into the Ogre Chief when the fight starts!", badge: "Lockpicking / Athletics DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 7, fail: 10, passMsg: "You set a hair-trigger trip-knot on the brass weight (BELFRY_TRAP)!", failMsg: "The pulley groans loudly—the goblin lookout snaps awake shrieking!" }, onPass: { cw: "BELFRY_TRAP", xp: 30 } },
-          { t: "Dust the ogre's cooling mutton pot with drowsy woodland herbs.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "BELFRY_TRAP", items: ["healing_potion"], msg: "Dosed the ogre's supper with slumber-leaf (BELFRY_TRAP) and pocketed a Healing Potion!" } },
+          { t: "Dust the ogre's cooling mutton pot with drowsy woodland herbs.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "BELFRY_TRAP", items: ["health_potion"], msg: "Dosed the ogre's supper with slumber-leaf (BELFRY_TRAP) and pocketed a Healing Potion!" } },
           { t: "Back out quietly to the Spiral Landing.", to: 7 }
         ]
       },
@@ -841,7 +841,7 @@ window.OAKHAVEN.registerQuests({
         text: "Inside the woven-leaf hut, hammered silver bowls simmer with midnight-blue sap tapped straight from Derende's ancient heartwood—channeling dark fey power up to the summit ritual.",
         choices: [
           { t: "Spoil the dark sap with crushed bitter-moss to weaken the summit ritual!", badge: "Herbalism / Survival DC 11", check: { stat: "spirit", skill: "Herbalism", dc: 11, pass: 7, fail: 7, failDmg: 3, passMsg: "The glowing sap turns dull gray—draining the Matriarch's ritual strength (SAP_SPOILED)!", failMsg: "Scalding blue sap spits across your knuckles (-3 HP)!" }, onPass: { cw: "SAP_SPOILED", xp: 20 } },
-          { t: "Search the woven supply baskets for stolen woodcutter silver.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 7, fail: 7, passMsg: "You uncover 30 GP in woodcutter coin and a clean Healing Potion!", failMsg: "Nothing but dried moth-wings and bitter bark-chips inside." }, onPass: { gold: 30, items: ["healing_potion"] } },
+          { t: "Search the woven supply baskets for stolen woodcutter silver.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 7, fail: 7, passMsg: "You uncover 30 GP in woodcutter coin and a clean Healing Potion!", failMsg: "Nothing but dried moth-wings and bitter bark-chips inside." }, onPass: { gold: 30, items: ["health_potion"] } },
           { t: "Step back onto the Five-Bough Crossing.", to: 7 }
         ]
       },
@@ -859,7 +859,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Western Bough",
         title: "Bramwell's Warning",
         text: "Rubbing his bruised wrists, Bramwell thanks you warmly and presses a spare Healing Potion into your palm. 'The veiled Matriarch chants facing north,' he whispers. 'Climb the southern root-stair and you'll catch her blind side!'",
-        onEnter: { cw: "CUTTER_SAVED", items: ["healing_potion"], msg: "Rescued Woodcutter Bramwell (CUTTER_SAVED) & received a Healing Potion!" },
+        onEnter: { cw: "CUTTER_SAVED", items: ["health_potion"], msg: "Rescued Woodcutter Bramwell (CUTTER_SAVED) & received a Healing Potion!" },
         choices: [
           { t: "Use Bramwell's tip and climb straight to the Star-Ritual Platform!", to: 3 },
           { t: "Return to the Five-Bough Crossing first.", to: 7 }

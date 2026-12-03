@@ -93,7 +93,7 @@ window.OAKHAVEN.registerQuests({
         text: "Every soul in snowbound Olsha stares hollow-eyed into the hearth of the Icicle Inn, exhausted from weeks without sleep. Every few minutes, a dreadful, dissonant bronze horn blasts down from the jagged mountain pass—rattling the frosted shutters and shaking snow off the eaves. Mayor Brulle Gioso clasps your sleeve, begging you to climb past the goblin ridge and silence whatever lurks inside the ancient subterranean temple.",
         choices: [
           { t: "Scout Camp Fraughashar from the ridge to turn the hungry rime worm against Captain Doont's frost goblins!", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You lure the burrowing rime worm straight through the goblin camp, scattering their spears (WORM_AMBUSH)!", failMsg: "Frost-slick scree gives way, alerting both the goblins and the rime worm!" }, onPass: { cw: "WORM_AMBUSH", xp: 25 } },
-          { t: "Pack beeswax ear-plugs and soothing mountain-mint tonic before setting out.", reqSkill: "Herbalism", badge: "Herbalism", to: 2, onChoose: { cw: "HORN_WAX", items: ["healing_potion"], msg: "Crafted sound-dampening wax (HORN_WAX) and packed a warming Healing Potion!" } },
+          { t: "Pack beeswax ear-plugs and soothing mountain-mint tonic before setting out.", reqSkill: "Herbalism", badge: "Herbalism", to: 2, onChoose: { cw: "HORN_WAX", items: ["health_potion"], msg: "Crafted sound-dampening wax (HORN_WAX) and packed a warming Healing Potion!" } },
           { t: "Charge straight up the frozen trail through Camp Fraughashar!", to: 2 }
         ]
       },
@@ -165,7 +165,7 @@ window.OAKHAVEN.registerQuests({
         text: "Cracked volcanic flues blast acrid sulfur vapor into the main shrine, clouding the air and feeding the giants' bellows. Half-buried near the wall lies a dropped pilgrim's satchel.",
         choices: [
           { t: "Jam the corroded brass flue-dampers shut!", badge: "Detect Traps / Lockpicking DC 13", check: { stat: "agility", skill: "Detect Traps", dc: 13, pass: 8, fail: 8, failDmg: 5, passMsg: "The dampers slam shut with a hiss—clearing the air and weakening the wardens' grip (VENTS_SEALED)!", failMsg: "A sudden burst of hot sulfur blisters your eyes and lungs (-5 HP)!" }, onPass: { cw: "VENTS_SEALED", xp: 30 } },
-          { t: "Slip past the steam-jets to snag the dropped pilgrim's satchel.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, passMsg: "You recover 45 GP and a sealed Healing Potion without disturbing a single vent!", failMsg: "The shifting steam forces you back before you can reach the leather strap." }, onPass: { gold: 45, items: ["healing_potion"] } },
+          { t: "Slip past the steam-jets to snag the dropped pilgrim's satchel.", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 8, fail: 8, passMsg: "You recover 45 GP and a sealed Healing Potion without disturbing a single vent!", failMsg: "The shifting steam forces you back before you can reach the leather strap." }, onPass: { gold: 45, items: ["health_potion"] } },
           { t: "Retreat to the Outer Vestibule.", to: 8 }
         ]
       },
@@ -816,7 +816,7 @@ window.OAKHAVEN.registerQuests({
         text: "Slate worktables gleam with silver scalpels, stitched surgical ledgers, and bubbling glass carboys of black myrrh—the necromantic reagent animating Konrad's undead vanguard.",
         choices: [
           { t: "Neutralize the black-myrrh vats with purifying reagents!", badge: "Herbalism / Arcana DC 16", check: { stat: "arcana", skill: "Herbalism", dc: 16, pass: 7, fail: 7, failDmg: 8, passMsg: "The dark fluid turns chalky and inert—weakening Konrad's creations across the vault (MYRRH_RUINED)!", failMsg: "Caustic embalming fumes sear your eyes and lungs (-8 HP)!" }, onPass: { cw: "MYRRH_RUINED", xp: 70 } },
-          { t: "Search Konrad's velvet-lined ledger desk for clues about Linnea.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "You uncover Linnea's silver locket (LINNEA_LOCKET), 110 GP, and a Healing Potion!", failMsg: "Only frantic necromantic sketches clutter the drawers." }, onPass: { cw: "LINNEA_LOCKET", gold: 110, items: ["healing_potion"] } },
+          { t: "Search Konrad's velvet-lined ledger desk for clues about Linnea.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "You uncover Linnea's silver locket (LINNEA_LOCKET), 110 GP, and a Healing Potion!", failMsg: "Only frantic necromantic sketches clutter the drawers." }, onPass: { cw: "LINNEA_LOCKET", gold: 110, items: ["health_potion"] } },
           { t: "Slip back to the Wine-Cellar Passage.", to: 7 }
         ]
       },
@@ -825,7 +825,7 @@ window.OAKHAVEN.registerQuests({
         title: "The True Lord Streck",
         text: "Peering through a barred iron grate, you spot the real, bruised Lord Streck bound to a chair with silver wire! A faint violet alarm-sigil hums around the cell's lockplate.",
         choices: [
-          { t: "Disarm the alarm-sigil and pick the cell lock cleanly!", badge: "Lockpicking / Detect Traps DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 7, fail: 10, failDmg: 8, passMsg: "You free Lord Streck silently—he hands you Linnea's blessed locket (LINNEA_LOCKET) and a Healing Potion before slipping upstairs for the guard!", failMsg: "The violet sigil snaps (-8 HP), summoning liveried undead footmen down the corridor!" }, onPass: { cw: "LINNEA_LOCKET", items: ["healing_potion"], xp: 80 } },
+          { t: "Disarm the alarm-sigil and pick the cell lock cleanly!", badge: "Lockpicking / Detect Traps DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 7, fail: 10, failDmg: 8, passMsg: "You free Lord Streck silently—he hands you Linnea's blessed locket (LINNEA_LOCKET) and a Healing Potion before slipping upstairs for the guard!", failMsg: "The violet sigil snaps (-8 HP), summoning liveried undead footmen down the corridor!" }, onPass: { cw: "LINNEA_LOCKET", items: ["health_potion"], xp: 80 } },
           { t: "Wrench the rusted cell-hinge free by sheer strength!", badge: "Might / Athletics DC 16", check: { stat: "might", skill: "Athletics", dc: 16, pass: 2, fail: 10, passMsg: "The door tears free—Streck presses Linnea's locket into your palm (LINNEA_LOCKET) as you charge into the Charnel Gallery!", failMsg: "The iron screeches loud—two undead gala footmen rush in from the shadows!" }, onPass: { cw: "LINNEA_LOCKET", xp: 60 } },
           { t: "Signal Streck to stay quiet until Konrad is defeated.", to: 7 }
         ]

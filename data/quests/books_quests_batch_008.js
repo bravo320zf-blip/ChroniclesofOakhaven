@@ -803,7 +803,7 @@ window.OAKHAVEN.registerQuests({
         text: "Three days north of Gorol's Outpost, howling winds whip snow across a stark glacial ridge while unnatural indigo lightning flickers atop the ancient frost-carved ruins of the Icebound Terrace. Explorer Vladimir's red trail-pennants snap wildly in the gale, pointing up the slick stone ascent.",
         choices: [
           { t: "Read the wind-packed snow ridges to pick a sheltered approach with Survival.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 7, fail: 7, failDmg: 4, passMsg: "You trace a wind-cut leeward ledge right below the ruins, arriving warm and alert (GLACIER_TRAIL)!", failMsg: "Biting sleet lashes your cloak as you slog through waist-deep drifts (-4 HP)!" }, onPass: { cw: "GLACIER_TRAIL", xp: 25 } },
-          { t: "Brew warming pine-resin tonic before climbing into the blizzard.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "GLACIER_TRAIL", items: ["healing_potion"], msg: "Warmed your blood against the frost (GLACIER_TRAIL) and packed a Healing Potion!" } },
+          { t: "Brew warming pine-resin tonic before climbing into the blizzard.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "GLACIER_TRAIL", items: ["health_potion"], msg: "Warmed your blood against the frost (GLACIER_TRAIL) and packed a Healing Potion!" } },
           { t: "Push straight up the wind-whipped glacial steps toward the glowing ruins!", to: 7 }
         ]
       },
@@ -883,7 +883,7 @@ window.OAKHAVEN.registerQuests({
         title: "Vladimir's Lost Sled",
         text: "Half-buried beneath wind-packed snow rests the shattered supply sled of Vladimir's advance scouts, its iron expedition lockbox rimed thick with ice.",
         choices: [
-          { t: "Thaw and pick the frozen expedition lockbox.", badge: "Lockpicking / Perception DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, failDmg: 2, passMsg: "The iced tumbler pops free—you salvage 60 GP, a Healing Potion, and a Pitch Torch!", failMsg: "Bitter cold nips your fingers (-2 HP) as the frozen lock refuses to budge." }, onPass: { gold: 60, items: ["healing_potion", "torch"] } },
+          { t: "Thaw and pick the frozen expedition lockbox.", badge: "Lockpicking / Perception DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, failDmg: 2, passMsg: "The iced tumbler pops free—you salvage 60 GP, a Healing Potion, and a Pitch Torch!", failMsg: "Bitter cold nips your fingers (-2 HP) as the frozen lock refuses to budge." }, onPass: { gold: 60, items: ["health_potion", "torch"] } },
           { t: "Return to the terrace overlook.", to: 8 }
         ]
       }

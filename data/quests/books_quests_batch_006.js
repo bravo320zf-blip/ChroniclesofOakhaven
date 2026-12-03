@@ -479,7 +479,7 @@ window.OAKHAVEN.registerQuests({
         text: "Half-buried beneath wind-drifted glass beads lies Askalan's scorched field desk, covered in star-charts and gravity-ward diagrams beside a warped iron supply case.",
         choices: [
           { t: "Study Askalan's gravity-anchor diagrams to counter Ixaranum's cosmic pull!", badge: "Arcana / Perception DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 8, fail: 8, failDmg: 5, passMsg: "You memorize Askalan's gravity-counter rune—ready to blunt Ixaranum's void blasts (VOID_ANCHOR)!", failMsg: "Residual ley-static arcs off the desk (-5 HP) before fading!" }, onPass: { cw: "VOID_ANCHOR", xp: 40 } },
-          { t: "Pry open Askalan's warped iron supply case.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 8, fail: 8, passMsg: "The bent latch pops open—you recover 75 GP in Bemmean silver and a Healing Potion!", failMsg: "The heat-warped clasp refuses to budge." }, onPass: { gold: 75, items: ["healing_potion"] } },
+          { t: "Pry open Askalan's warped iron supply case.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 8, fail: 8, passMsg: "The bent latch pops open—you recover 75 GP in Bemmean silver and a Healing Potion!", failMsg: "The heat-warped clasp refuses to budge." }, onPass: { gold: 75, items: ["health_potion"] } },
           { t: "Return to the glass dunes.", to: 8 }
         ]
       },

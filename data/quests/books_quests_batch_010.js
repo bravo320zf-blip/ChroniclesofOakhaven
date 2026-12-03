@@ -581,7 +581,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "A glistening tide of thick black ooze creeps outward from a half-submerged stone island in the middle of Centaur Lake, fouling the herd's once-crystal drinking water with the stench of sour pitch. On the reed-lined bank, Centaur Elder Korvan grips a notched spear, his hooves stamped deep into the mud. 'The betrayer's seal cracked three nights ago,' he says grimly. 'Cross the sunken causeway—end whatever wakes inside.'",
         choices: [
-          { t: "Ask Elder Korvan to share the traitor's forbidden name and burial rite.", reqSkill: "Persuasion", badge: "Persuasion", to: 7, onChoose: { cw: "OATH_NAME", items: ["healing_potion"], msg: "Korvan whispers the betrayer's true name (OATH_NAME) and hands you a frontier Healing Potion!" } },
+          { t: "Ask Elder Korvan to share the traitor's forbidden name and burial rite.", reqSkill: "Persuasion", badge: "Persuasion", to: 7, onChoose: { cw: "OATH_NAME", items: ["health_potion"], msg: "Korvan whispers the betrayer's true name (OATH_NAME) and hands you a frontier Healing Potion!" } },
           { t: "Harvest purifying silver-reed ash along the unspoiled bank.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "PURE_ASH", items: ["torch"], msg: "Gathered purifying silver-reed ash (PURE_ASH) and a Pitch Torch!" } },
           { t: "Step straight onto the sunken stone causeway toward the island crypt.", to: 7 }
         ]
@@ -662,7 +662,7 @@ window.OAKHAVEN.registerQuests({
         text: "Carved into the leaning stone obelisk is the ancient verdict condemning Vaelen the Oathbreaker for poisoning the herd's wells during a winter truce. Moss and mud obscure the binding sigils at the stele's foot.",
         choices: [
           { t: "Trace the eroded judgment runes to bind the Oathbreaker's spirit.", badge: "Arcana / Perception DC 12", check: { stat: "arcana", skill: "Perception", dc: 12, pass: 8, fail: 8, failDmg: 3, passMsg: "You memorize the true verdict—speaking it aloud will shatter the Oathbreaker's resolve (OATH_NAME)!", failMsg: "Cold necrotic backlash numbs your fingertips (-3 HP)!" }, onPass: { cw: "OATH_NAME", xp: 25 } },
-          { t: "Dig beneath the mossy base for buried vigil offerings.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 8, fail: 8, passMsg: "You unearth a dry leather pouch holding 40 GP and a sealed Healing Potion!", failMsg: "Only cold lake-silt and broken pottery turn up in the mud." }, onPass: { gold: 40, items: ["healing_potion"] } },
+          { t: "Dig beneath the mossy base for buried vigil offerings.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 8, fail: 8, passMsg: "You unearth a dry leather pouch holding 40 GP and a sealed Healing Potion!", failMsg: "Only cold lake-silt and broken pottery turn up in the mud." }, onPass: { gold: 40, items: ["health_potion"] } },
           { t: "Step back toward the crypt threshold.", to: 8 }
         ]
       }
