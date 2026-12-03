@@ -13,42 +13,31 @@
   const STORAGE_KEY = "oakhaven_narrator_prefs_v1";
 
   const KOKORO_VOICES = [
-    { id: "bm_lewis",    label: "⚡ Lewis — British Narrator (Instant MP3)" },
-    { id: "bm_george",   label: "George — British Narrator (Warm)" },
-    { id: "bm_daniel",   label: "Daniel — British Narrator (Crisp • Orin)" },
-    { id: "bf_emma",     label: "Emma — British Narrator (Classic • Miri)" },
-    { id: "bf_isabella", label: "Isabella — British Narrator (Lyrical • Selene)" },
-    { id: "am_michael",  label: "Michael — American Narrator" },
-    { id: "af_heart",    label: "Heart — Expressive Narrator" },
-    { id: "bm_fable",    label: "Fable — British Storyteller" },
-    { id: "am_fenrir",   label: "Fenrir — Deep Fantasy Narrator" },
-    { id: "af_bella",    label: "Bella — Warm Storyteller" },
-    { id: "bf_lily",     label: "Lily — British Narrator (Natural)" },
-    { id: "bf_alice",    label: "Alice — British Narrator (Clear)" },
-    { id: "am_onyx",     label: "Onyx — Gravelly Deep" },
-    { id: "am_puck",     label: "Puck — Lively Rogue / Bard" },
-    { id: "af_nicole",   label: "Nicole — Intimate Storyteller" },
-    { id: "af_nova",     label: "Nova — Bright & Clear" }
+    { id: "bm_lewis", label: "⚡ Lewis — British Narrator (Instant MP3)" }
   ];
 
   const DEFAULT_PREFS = {
-    engine: "browser",       // "browser" | "kokoro"
-    language: "en",          // "en" | "en-GB" | "en-US" | "en-AU"
-    autoRead: false,
+    engine: "kokoro",        // Locked to pre-recorded Studio AI (Lewis)
+    language: "en-GB",
+    autoRead: true,          // Auto-play narration ON by default
     rate: 1.0,
     browserVoiceName: "",
     kokoroVoice: "bm_lewis",
-    v2LewisDefaulted: false
+    v2LewisDefaulted: true,
+    v3LewisOnlyDefaulted: true
   };
 
   let prefs = { ...DEFAULT_PREFS };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && typeof saved === "object") prefs = { ...prefs, ...saved };
-    // One-time migration: switch legacy default bm_george -> bm_lewis so pre-recorded instant MP3s hit immediately!
-    if (!prefs.v2LewisDefaulted && prefs.kokoroVoice === "bm_george") {
-      prefs.kokoroVoice = "bm_lewis";
+    // Always enforce Lewis as the single pre-recorded voice, and migrate legacy prefs once to Auto-Read ON
+    prefs.engine = "kokoro";
+    prefs.kokoroVoice = "bm_lewis";
+    if (!prefs.v3LewisOnlyDefaulted) {
+      prefs.autoRead = true;
       prefs.v2LewisDefaulted = true;
+      prefs.v3LewisOnlyDefaulted = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     }
   } catch (_) {}

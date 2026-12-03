@@ -21,13 +21,20 @@
     muted: false,
     musicEnabled: true,
     sfxEnabled: true,
-    musicVol: 0.42,
-    sfxVol: 0.65
+    musicVol: 0.50,
+    sfxVol: 0.65,
+    v2Vol50Defaulted: true
   };
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && typeof saved === "object") prefs = { ...prefs, ...saved };
+    if (!prefs.v2Vol50Defaulted) {
+      prefs.musicEnabled = true;
+      prefs.musicVol = 0.50;
+      prefs.v2Vol50Defaulted = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    }
   } catch (_) {}
 
   function savePrefs() {
