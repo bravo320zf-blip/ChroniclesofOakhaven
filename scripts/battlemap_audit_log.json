@@ -1,6 +1,6 @@
 {
-  "totalPasses": 10,
-  "totalAudited": 150,
+  "totalPasses": 11,
+  "totalAudited": 165,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -212,6 +212,81 @@
       "map": "images/battlemaps/source/biome_plains.jpg",
       "pass": 10,
       "status": "verified"
+    },
+    "bk_b10_p2_3_steel_horde:2": {
+      "map": "images/battlemaps/source/bol_everforge.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_4_void_walker:1": {
+      "map": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_4_void_walker:2": {
+      "map": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_5_hell_glittering:5": {
+      "map": "images/battlemaps/source/sc_scriptorium.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_5_hell_glittering:7": {
+      "map": "images/battlemaps/source/ms_madman.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_6_neither_sail:1": {
+      "map": "images/battlemaps/source/biome_harbor.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_p2_6_neither_sail:2": {
+      "map": "images/battlemaps/source/biome_harbor.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_10_mountain_lotus:2": {
+      "map": "images/battlemaps/source/pt_spire_sungod.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_11_skulltop_tor:2": {
+      "map": "images/battlemaps/source/sc_clacking_caverns.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_12_crucible:3": {
+      "map": "images/battlemaps/source/bol_everforge.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_12_crucible:7": {
+      "map": "images/battlemaps/source/bol_everforge.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_13_fire_fury:1": {
+      "map": "images/battlemaps/source/biome_cavern.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_13_fire_fury:2": {
+      "map": "images/battlemaps/source/bol_everforge.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_8_river_tomb:1": {
+      "map": "images/battlemaps/source/sc_black_river.jpg",
+      "pass": 11,
+      "status": "verified"
+    },
+    "bk_b10_tob2_8_river_tomb:2": {
+      "map": "images/battlemaps/source/biome_dungeon.jpg",
+      "pass": 11,
+      "status": "verified"
     }
   },
   "history": [
@@ -304,6 +379,28 @@
         "bk_b10_p2_3_steel_horde:1"
       ],
       "summary": "Aligned 15 encounters across Amber Sanctuary, Ashen Keep, Ravencrest Bandit Citadel, Starry Breach, Ooze Tomb of the Oathbreaker, and Assault of the Steel Horde with pixel-aligned thematic battlemaps."
+    },
+    {
+      "pass": 11,
+      "count": 15,
+      "encounters": [
+        "bk_b10_p2_3_steel_horde:2",
+        "bk_b10_p2_4_void_walker:1",
+        "bk_b10_p2_4_void_walker:2",
+        "bk_b10_p2_5_hell_glittering:5",
+        "bk_b10_p2_5_hell_glittering:7",
+        "bk_b10_p2_6_neither_sail:1",
+        "bk_b10_p2_6_neither_sail:2",
+        "bk_b10_tob2_10_mountain_lotus:2",
+        "bk_b10_tob2_11_skulltop_tor:2",
+        "bk_b10_tob2_12_crucible:3",
+        "bk_b10_tob2_12_crucible:7",
+        "bk_b10_tob2_13_fire_fury:1",
+        "bk_b10_tob2_13_fire_fury:2",
+        "bk_b10_tob2_8_river_tomb:1",
+        "bk_b10_tob2_8_river_tomb:2"
+      ],
+      "summary": "Aligned 15 encounters across Steel Horde, Void Walker, Hell Comes a' Glittering, Neither by Sail Nor by Oar, Mountain Lotus Temple, Skulltop Tor, Crucible of Golems, Fire and Fury, and The River Tomb."
     }
   ]
 }

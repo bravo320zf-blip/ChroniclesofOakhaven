@@ -150,7 +150,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_b10_p2_1_starry_breach:6": "images/battlemaps/source/biome_arctic.jpg",
     "bk_b10_p2_2_ooze_tomb:2": "images/battlemaps/source/p2_ooze_tomb.jpg",
     "bk_b10_p2_2_ooze_tomb:7": "images/battlemaps/source/biome_swamp.jpg",
-    "bk_b10_p2_3_steel_horde:1": "images/battlemaps/source/biome_plains.jpg"
+    "bk_b10_p2_3_steel_horde:1": "images/battlemaps/source/biome_plains.jpg",
+    "bk_b10_p2_3_steel_horde:2": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_b10_p2_4_void_walker:1": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "bk_b10_p2_4_void_walker:2": "images/battlemaps/source/pt_stormcaller_tower.jpg",
+    "bk_b10_p2_5_hell_glittering:5": "images/battlemaps/source/sc_scriptorium.jpg",
+    "bk_b10_p2_5_hell_glittering:7": "images/battlemaps/source/ms_madman.jpg",
+    "bk_b10_p2_6_neither_sail:1": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_b10_p2_6_neither_sail:2": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_b10_tob2_10_mountain_lotus:2": "images/battlemaps/source/pt_spire_sungod.jpg",
+    "bk_b10_tob2_11_skulltop_tor:2": "images/battlemaps/source/sc_clacking_caverns.jpg",
+    "bk_b10_tob2_12_crucible:3": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_b10_tob2_12_crucible:7": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_b10_tob2_13_fire_fury:1": "images/battlemaps/source/biome_cavern.jpg",
+    "bk_b10_tob2_13_fire_fury:2": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_b10_tob2_8_river_tomb:1": "images/battlemaps/source/sc_black_river.jpg",
+    "bk_b10_tob2_8_river_tomb:2": "images/battlemaps/source/biome_dungeon.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
