@@ -388,7 +388,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. THE LEYSTONE OF THE INDIGO STAR (7 PAGES • LV 7)
+  // 5. THE LEYSTONE OF THE INDIGO STAR (11 PAGES • LV 7)
   // ==========================================================
   bk_b6_eldritch_5_indigo_star: {
     id: "bk_b6_eldritch_5_indigo_star",
@@ -398,34 +398,35 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 7,
     autoDiscover: false,
     discoverySource: "Finnius Kalarex, Agent of Bemmea (Oakhaven Guildhall)",
-    summary: "Accept Bemmean agent Finnius Kalarex's ley-line chime, fend off the fanatical Sons of Vael Turog, journey into the blighted Western Wastes to disable the rogue Leystone, and confront the void dragon Ixaranum!",
-    totalPages: 7,
+    summary: "Accept Bemmean agent Finnius Kalarex's ley-line chime, fend off the fanatical Sons of Vael Turog, search the late mage Askalan's glass-dune camp in the blighted Western Wastes, calm the runaway Leystone, and confront the void dragon Ixaranum!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Bemmea Glass Gardens",
         title: "Ambush at the Teleportation Circle",
         safeRetreat: true,
-        text: "Magocracy agent Finnius Kalarex hands you a humming ley-line chime to locate the runaway Leystone discovered by the late mage Askalan. Moments before you step into the teleportation circle, fanatics of the Sons of Vael Turog burst through the glass roof!",
+        text: "Beneath the sun-drenched crystal dome of Bemmea's conservatory, Magocracy agent Finnius Kalarex presses a humming indigo ley-line chime into your palm to track the runaway Leystone found by the late mage Askalan. Moments before you step onto the glowing teleportation circle, masked zealots of the Sons of Vael Turog crash straight through the glass roof with crackling wands!",
         onEnter: { items: ["bq_indigo_star_chime"], msg: "Received the Bemmean Ley-Line Chime!" },
         enemy: { name: "Sons of Vael Turog", desc: "Arcane zealots seeking to seize the Leystone's power.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 170, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
-          { t: "Activate the teleportation circle to the edge of the Western Wastes!", to: 2 }
+          { t: "Step onto the humming teleportation circle to reach the Western Wastes!", to: 8 }
         ]
       },
       2: {
         zone: "Western Wastes Ruins",
         title: "The Singing Leystone",
-        text: "Across twisted violet glass dunes rises a humming monolith pulsing with deep indigo starlight—Askalan's notes reveal a living cosmic shard, the Indigo Star, is trapped inside!",
+        text: "At the center of the twisted violet glass dunes rises a forty-foot obsidian monolith pulsing with deep indigo starlight. A clear harmonic note vibrates through your ribs—a living cosmic shard, the Indigo Star, is trapped inside the runaway Leystone!",
         choices: [
-          { t: "Harmonize your Bemmean chime to calm the Leystone's defensive wards!", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 3, fail: 3, failDmg: 7, passMsg: "The indigo wards part peacefully, weakening the void guardian ahead!", failMsg: "Arcane lightning jolts you (-7 HP) before the crystal unlocks!" }, onPass: { cw: "LEYSTONE_CALMED" } },
+          { t: "Harmonize your Bemmean chime to calm the Leystone's defensive wards!", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 3, fail: 3, failDmg: 7, passMsg: "The indigo wards part peacefully, weakening the void guardian ahead (LEYSTONE_CALMED)!", failMsg: "Arcane lightning jolts your hands (-7 HP) before the crystal unlocks!" }, onPass: { cw: "LEYSTONE_CALMED", xp: 35 } },
+          { t: "Match the monolith's quiet off-beat to slip past the outer resonance unseen.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 3, fail: 3, passMsg: "You glide into the starlit sanctum before Ixaranum senses your step (LEYSTONE_CALMED)!", failMsg: "Glass shards crunch beneath your boots, echoing straight into the sanctum!" }, onPass: { cw: "LEYSTONE_CALMED", xp: 30 } },
           { t: "Step straight into the starlit chamber!", to: 3 }
         ]
       },
       3: {
         zone: "Sanctum of the Indigo Star",
         title: "Ixaranum the Void Dragon",
-        text: "Circling the glowing Indigo Star like a moth of living darkness, the young void dragon Ixaranum unleashes a shattering blast of cosmic gravity! 'The Star is my feast—begone, servants of Bemmea!'",
-        enemy: { name: "Ixaranum, Young Void Dragon", desc: "Star-hungry void dragon claiming the empowered Leystone.", hp: 76, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LEYSTONE_CALMED"] },
+        text: "Circling the glowing Indigo Star like a moth of living darkness, the young void dragon Ixaranum unfurls wings flecked with cold constellations and unleashes a shattering pulse of cosmic gravity! 'The Star is my feast—begone, servants of Bemmea!'",
+        enemy: { name: "Ixaranum, Young Void Dragon", desc: "Star-hungry void dragon claiming the empowered Leystone.", hp: 76, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LEYSTONE_CALMED", "VOID_ANCHOR"] },
         choices: [
           { t: "Set the sentient Indigo Star free into the safe cosmic wilds, disabling the runaway Leystone!", to: 4, onChoose: { cw: "STAR_FREED", healHp: 14, msg: "The Indigo Star pulses gratefully (+14 HP) before drifting safely away!" } },
           { t: "Seal the Indigo Star safely in a containment sphere for the Magocracy of Bemmea.", to: 4, onChoose: { gold: 100, msg: "Secured the Indigo Star for Bemmea's bonus bounty (+100 GP)!" } }
@@ -434,33 +435,73 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Bemmea Glass Gardens",
         title: "Report to Finnius Kalarex",
-        text: "Returning through the circle, you report the Leystone neutralized and Ixaranum defeated.",
+        text: "Stepping back through the conservatory's teleportation circle, you find Finnius Kalarex overseeing gardeners sweeping shattered dome-glass. He listens intently as you recount Ixaranum's defeat and the quieting of the Western Wastes Leystone.",
         choices: [
-          { t: "Collect the Magocracy's generous payment.", to: 5 }
+          { t: "Accept the Magocracy's generous payment and depart for Oakhaven.", to: 5 }
         ]
       },
       5: {
         zone: "Oakhaven Road",
         title: "Quiet Ley Lines",
-        text: "The ominous indigo glow fades from the western horizon.",
+        text: "Along the long road east, the ominous violet sheen fades from the western horizon and the metallic static finally lifts from the evening wind.",
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Present your findings at Oakhaven's Guildhall.", to: 6 }
         ]
       },
       6: {
         zone: "Oakhaven Guildhall",
         title: "Arcane Acclaim",
-        text: "Wizards of the guild study your notes on the Indigo Star with awe.",
+        text: "Archivist Seraphina and the Guildhall mages gather eagerly around your star-charts and Askalan's surviving notes, marveling at the tale of the sentient Indigo Star.",
         choices: [
-          { t: "Finish the adventure.", to: 7 }
+          { t: "Claim your guild honors!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Warden of the Indigo Star",
-        text: "You ended the Western Wastes Leystone crisis and bested the void dragon Ixaranum.",
+        text: "You ended the Western Wastes Leystone crisis, outmatched the Sons of Vael Turog, and bested the void dragon Ixaranum!",
         ending: { type: "true", title: "Master of the Indigo Leystone", xp: 295, gold: 285, trophy: "Indigo Starlight Prism" },
         choices: []
+      },
+      8: {
+        zone: "Western Wastes • Glass Dunes",
+        title: "Ash & Violet Crystal",
+        text: "A flash of white fire deposits you atop fused dunes of jagged violet glass under an indigo-streaked sky. Half a mile ahead hums the towering Singing Leystone. To the left rests the collapsed silk tent of the late mage Askalan; to the right, unstable violet static crackles around a cracked frontier waystone.",
+        choices: [
+          { t: "Search the late mage Askalan's shattered camp for his notes on the void dragon.", to: 9 },
+          { t: "Inspect the ley-cracked waystone crackling with indigo static.", to: 10 },
+          { t: "March straight across the glass dunes toward the Singing Leystone!", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Askalan's Shattered Camp",
+        title: "Field Notes of the Indigo Star",
+        text: "Half-buried beneath wind-drifted glass beads lies Askalan's scorched field desk, covered in star-charts and gravity-ward diagrams beside a warped iron supply case.",
+        choices: [
+          { t: "Study Askalan's gravity-anchor diagrams to counter Ixaranum's cosmic pull!", badge: "Arcana / Perception DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 8, fail: 8, failDmg: 5, passMsg: "You memorize Askalan's gravity-counter rune—ready to blunt Ixaranum's void blasts (VOID_ANCHOR)!", failMsg: "Residual ley-static arcs off the desk (-5 HP) before fading!" }, onPass: { cw: "VOID_ANCHOR", xp: 40 } },
+          { t: "Pry open Askalan's warped iron supply case.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 8, fail: 8, passMsg: "The bent latch pops open—you recover 75 GP in Bemmean silver and a Healing Potion!", failMsg: "The heat-warped clasp refuses to budge." }, onPass: { gold: 75, items: ["healing_potion"] } },
+          { t: "Return to the glass dunes.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Ley-Cracked Waystone",
+        title: "Static on the Dune Rim",
+        text: "Violet sparks dance over a split basalt waystone bleeding runaway mana from the Leystone ahead. Shadowy, star-flecked shapes begin coalescing out of the crackling air!",
+        choices: [
+          { t: "Ground the waystone's runaway static cleanly with Survival lore.", badge: "Survival / Herbalism DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 8, fail: 11, passMsg: "You channel the surge into the glass sand—banishing the static and anchoring your footing against void magic (VOID_ANCHOR)!", failMsg: "The violet static snaps into living form—two Wastes Void-Hounds lunge from the sparks!" }, onPass: { cw: "VOID_ANCHOR", xp: 35 } },
+          { t: "Draw steel and cut down the coalescing Void-Hounds!", to: 11 },
+          { t: "Withdraw quietly back to the glass dunes.", to: 8 }
+        ]
+      },
+      11: {
+        zone: "Ley-Cracked Waystone",
+        title: "Wastes Void-Hounds",
+        text: "Two translucent, star-speckled Wastes Void-Hounds leap out of the crackling violet air with snapping jaws of cold gravity!",
+        enemy: { name: "Wastes Void-Hounds", desc: "Mana-warped predatory beasts drawn to the runaway Leystone.", hp: 48, ac: 14, atk: 7, dmg: 8, xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        choices: [
+          { t: "Ground the quieted waystone (VOID_ANCHOR) and return to the dunes.", to: 8, onChoose: { cw: "VOID_ANCHOR", msg: "Anchored your footing against void gravity (VOID_ANCHOR)!" } },
+          { t: "Absorb the grounded ward (VOID_ANCHOR) and march straight to the Singing Leystone!", to: 2, onChoose: { cw: "VOID_ANCHOR", msg: "Anchored against void gravity (VOID_ANCHOR) and approached the Leystone!" } }
+        ]
       }
     }
   },

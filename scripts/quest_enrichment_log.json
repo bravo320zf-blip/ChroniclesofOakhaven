@@ -1,5 +1,5 @@
 {
-  "totalPasses": 80,
+  "totalPasses": 81,
   "history": [
     {
       "pass": 1,
@@ -550,6 +550,13 @@
       "title": "Upon the Icebound Terrace",
       "timestamp": "2026-12-03T02:05:21.095Z",
       "pages": 10
+    },
+    {
+      "pass": 81,
+      "questId": "bk_b6_eldritch_5_indigo_star",
+      "title": "The Leystone of the Indigo Star",
+      "timestamp": "2026-12-03T03:05:33.135Z",
+      "pages": 11
     }
   ],
   "questPasses": {
@@ -632,6 +639,7 @@
     "bk_b16_marg_griffon_heist": 1,
     "bk_pt_04_ragannis_redoubt": 1,
     "bk_b17_tob3_farmyard": 1,
-    "bk_b8_prep_5_icebound": 1
+    "bk_b8_prep_5_icebound": 1,
+    "bk_b6_eldritch_5_indigo_star": 1
   }
 }
