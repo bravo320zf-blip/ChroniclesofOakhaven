@@ -833,9 +833,10 @@ window.OAKHAVEN.registerSpells([
     "name": "Aspect of the Serpent",
     "mp": 4,
     "castingTime": "action",
+    "rangeFt": 15,
     "combat": true,
     "ooc": false,
-    "icon": "☠️",
+    "icon": "🐍",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
@@ -845,8 +846,13 @@ window.OAKHAVEN.registerSpells([
     "dmgBonus": 2,
     "dmgStat": "arcana",
     "dmgType": "poison",
-    "chillTurns": 2,
-    "desc": "Deals 2d6 + 2 + arcana poison dmg; weakens foe (-2 enemy atk, 2t). [Lv.3 Transmutation • Deep Magic Vol. 1]"
+    "dot": {
+      "dmg": 4,
+      "turns": 3,
+      "label": "Serpent Venom"
+    },
+    "evadeTurns": 2,
+    "desc": "Venomous Reach Strike (15 ft): Channel sinuous serpentine reflexes to lash a foe for 2d6 + 2 + Arcana poison dmg + 4/t Serpent Venom (3t), while gaining Evade (+2 AC, 2t)."
   },
   {
     "name": "Aura of Listlessness",
@@ -854,17 +860,24 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "action",
     "combat": true,
     "ooc": false,
-    "icon": "✨",
+    "icon": "💤",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Enchantment",
     "spellLevel": 3,
+    "aoe": {
+      "selfCentered": true,
+      "radiusSq": 2,
+      "shape": "circle",
+      "label": "Lethargic Aura"
+    },
     "dmgDice": "2d6",
-    "dmgBonus": 2,
     "dmgStat": "spirit",
-    "dmgType": "arcane",
-    "desc": "Deals 2d6 + 2 + spirit arcane dmg. [Lv.3 Enchantment • Deep Magic Vol. 1]"
+    "dmgType": "psychic",
+    "rootTurns": 1,
+    "chillTurns": 2,
+    "desc": "Point-Blank Control Nova (10 ft): Radiate crushing lethargy around you, dealing 2d6 + Spirit psychic dmg to nearby foes, rooting them in place (1t), and dulling their strikes (-2 ATK, 2t)."
   },
   {
     "name": "Aura of Protection Or Destruction",
@@ -872,14 +885,23 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "bonus",
     "combat": true,
     "ooc": true,
-    "icon": "✨",
+    "icon": "🛡️",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Abjuration",
     "spellLevel": 3,
     "shieldTurns": 3,
-    "desc": "Arcane ward (+3 ac for 3 turns). [Lv.3 Abjuration • Deep Magic Vol. 1]"
+    "aoe": {
+      "selfCentered": true,
+      "radiusSq": 1,
+      "shape": "circle",
+      "label": "Radiant Ward"
+    },
+    "dmgDice": "1d6",
+    "dmgStat": "spirit",
+    "dmgType": "radiant",
+    "desc": "Bonus Action Ward & Pulse (5 ft): Surround yourself in a gleaming sanctuary (+3 AC, 3t) that flares outward to sear adjacent foes for 1d6 + Spirit radiant dmg."
   },
   {
     "name": "Aura of Wrath",
@@ -887,17 +909,24 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "action",
     "combat": true,
     "ooc": false,
-    "icon": "🔮",
+    "icon": "🔥",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Enchantment",
     "spellLevel": 6,
-    "dmgDice": "3d6",
-    "dmgBonus": 2,
+    "aoe": {
+      "selfCentered": true,
+      "radiusSq": 2,
+      "shape": "circle",
+      "label": "Wrathful Pulse"
+    },
+    "dmgDice": "4d6",
     "dmgStat": "spirit",
     "dmgType": "psychic",
-    "desc": "Deals 3d6 + 2 + spirit psychic dmg. [Lv.6 Enchantment • Deep Magic Vol. 1]"
+    "pushFt": 10,
+    "stunTurns": 1,
+    "desc": "Point-Blank Nova (10 ft): Unleash an overwhelming wave of battle-fury for 4d6 + Spirit psychic dmg, hurling nearby foes 10 ft back and stunning them (1t)."
   },
   {
     "name": "Auspicious Warning",
@@ -921,7 +950,7 @@ window.OAKHAVEN.registerSpells([
   {
     "name": "Avoid Grievous Injury",
     "mp": 3,
-    "castingTime": "action",
+    "castingTime": "bonus",
     "combat": true,
     "ooc": true,
     "icon": "👁️",
@@ -930,8 +959,11 @@ window.OAKHAVEN.registerSpells([
     "source": "Deep Magic Vol. 1",
     "school": "Divination",
     "spellLevel": 1,
+    "teleportFt": 15,
     "evadeTurns": 3,
-    "desc": "Tactical foresight (+2 ac for 3 turns). [Lv.1 Divination • Deep Magic Vol. 1]"
+    "healDice": "1d6",
+    "healStat": "spirit",
+    "desc": "Bonus Action Foresight Sidestep (15 ft): Foresee a lethal blow, shifting up to 15 ft without provoking Opportunity Attacks, gaining Evade (+2 AC, 3t), and recovering 1d6 + Spirit HP."
   },
   {
     "name": "Avronin's Astral Assembly",

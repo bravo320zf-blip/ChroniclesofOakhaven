@@ -1,6 +1,6 @@
 {
-  "totalPasses": 16,
-  "totalSpellsPolished": 80,
+  "totalPasses": 17,
+  "totalSpellsPolished": 85,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -82,7 +82,12 @@
     "Aspect of the Ape": 1,
     "Aspect of the Dragon": 1,
     "Aspect of the Firebird": 1,
-    "Aspect of the Ram": 1
+    "Aspect of the Ram": 1,
+    "Aspect of the Serpent": 1,
+    "Aura of Listlessness": 1,
+    "Aura of Protection Or Destruction": 1,
+    "Aura of Wrath": 1,
+    "Avoid Grievous Injury": 1
   },
   "history": [
     {
@@ -260,6 +265,18 @@
         "Aspect of the Ram"
       ],
       "summary": "Polished 5 spells into distinct VTT archetypes: Ranged Psychic Cinder-Vision, Bonus Action Primal Leap Blink, Point-Blank Draconic Fire Nova, Ranged Phoenix Rebirth Hazard+Heal, and Close Knockback+Stun Ram Charge."
+    },
+    {
+      "pass": 17,
+      "spells": [
+        "Aspect of the Serpent",
+        "Aura of Listlessness",
+        "Aura of Protection Or Destruction",
+        "Aura of Wrath",
+        "Avoid Grievous Injury"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells with distinct VTT 5e archetypes: Aspect of the Serpent (15ft Venomous Reach + DoT + Evade), Aura of Listlessness (10ft Control Nova + Root + Chill), Aura of Protection Or Destruction (Bonus Ward + 5ft Radiant Pulse), Aura of Wrath (10ft Wrath Nova + 10ft Push + Stun), and Avoid Grievous Injury (Bonus 15ft Foresight Blink + Evade + Heal)."
     }
   ]
 }
