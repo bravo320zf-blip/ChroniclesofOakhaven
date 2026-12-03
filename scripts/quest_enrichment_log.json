@@ -1,5 +1,5 @@
 {
-  "totalPasses": 86,
+  "totalPasses": 87,
   "history": [
     {
       "pass": 1,
@@ -592,6 +592,13 @@
       "title": "Nygethuaac, the Dread Colossus",
       "file": "data/quests/books_quests_batch_025.js",
       "summary": "Expanded from 7 pages to 11 epic branching pages with Shoulder Belfry boarding & stranded artificer Garrick (BELFRY_SCHEMATIC + steam-vent Stealth bypass), Aether Artery coil sabotage (Lightning Bolt / Lockpicking / Arcana -> COILS_DRAINED), bespoke Boss specials & elemental resist/vuln on Nygethuaac's Heart-Warden, collapsing chest-vault escape, and Garrick's artificer guild payoff."
+    },
+    {
+      "pass": 87,
+      "questId": "bk_b19_pride_illyria",
+      "title": "The Pride of Illyria",
+      "file": "data/quests/books_quests_batch_019.js",
+      "summary": "Expanded from 7 pages to 11 richly branching coastal prison-break pages with Flooded Cistern drainage bypass & Turnkey's Stash (CELL_KEYS), Guard Armory oil-slick & alarm-horn sabotage (ARMORY_SABOTAGED), bespoke Boss specials & elemental resist/vuln on Dragonborn Edjet Captain, Envoy Selwin's cell rescue & Warden bribery ledger, and razor-reef skiff escape."
     }
   ],
   "questPasses": {
@@ -680,6 +687,7 @@
     "bk_b23_savage_oasis": 1,
     "bk_b25_raw_chaos_portal": 1,
     "bk_b5_shadow_fey_3": 1,
-    "bk_b25_dread_colossus": 1
+    "bk_b25_dread_colossus": 1,
+    "bk_b19_pride_illyria": 1
   }
 }

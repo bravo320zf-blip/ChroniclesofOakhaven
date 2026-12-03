@@ -440,7 +440,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. THE PRIDE OF ILLYRIA (7 PAGES • LV 4)
+  // 5. THE PRIDE OF ILLYRIA (11 PAGES • LV 4)
   // ==========================================================
   bk_b19_pride_illyria: {
     id: "bk_b19_pride_illyria",
@@ -450,66 +450,127 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 4,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Infiltrate a secret sea-cliff tunnel into a notorious coastal prison, survive a vengeful strangled jailer ghost, and best the fire-breathing dragonborn edjet guards.",
-    totalPages: 7,
+    summary: "Infiltrate a secret sea-cliff tunnel into Illyria's notorious coastal prison, survive a vengeful strangled jailer ghost, sabotage the guardhouse, best the fire-breathing Dragonborn Edjet Captain, and spirit a wrongfully jailed envoy away before high tide!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Sea-Cliff Tunnel",
         title: "Smugglers' Low-Tide Arch",
         safeRetreat: true,
-        text: "Cold salt-spray whips through a concealed sea-cliff tunnel smelling of kelp and low tide. At the far end, arcane runes outline a hidden stone doorway leading straight into the lower prison cells!",
+        text: "Cold salt-spray whips through a concealed sea-cliff tunnel smelling of kelp and low tide beneath Illyria's sheer basalt fortress. At the far end, faint arcane runes outline a hidden stone doorway into the lower cells—while a narrow rusted drainage grate yawns higher up the wet wall.",
         choices: [
-          { t: "Trace the arcane doorway glyphs to unseal the passage silently.", badge: "Arcana / Lockpicking DC 12", check: { stat: "arcana", skill: "Lockpicking", dc: 12, pass: 2, fail: 2, failDmg: 4, passMsg: "The hidden door swings wide without a sound!", failMsg: "A salt-ward sparks across your knuckles (-4 HP)!" }, onPass: { cw: "CLIFF_ENTRY" } },
-          { t: "Force the corroded sea-door with brute strength!", to: 2 }
+          { t: "Trace the arcane doorway glyphs to unseal the lower cell passage silently.", badge: "Arcana / Lockpicking DC 12", check: { stat: "arcana", skill: "Lockpicking", dc: 12, pass: 2, fail: 2, failDmg: 4, passMsg: "The hidden stone door swings wide without a sound!", failMsg: "A salt-ward sparks across your knuckles (-4 HP)!" }, onPass: { cw: "CLIFF_ENTRY", xp: 20 } },
+          { t: "Squeeze through the narrow drainage grate to slip into the prison's flooded boiler cistern.", badge: "Stealth / Agility DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 3, fail: 2, passMsg: "You slide cleanly through the iron bars into the warm, echoing boiler cistern!", failMsg: "Rusted iron shrieks as you tumble down into Cellblock Nine!" } },
+          { t: "Force the corroded sea-door open with brute strength!", to: 2 }
         ]
       },
       2: {
         zone: "Cellblock Nine",
         title: "The Strangled Jailer",
-        text: "Iron bars rattle violently as the translucent ghost of a jailer—strangled against his own cell bars fifty years ago—lunges from the bare stone bench, enraged by intruders!",
-        enemy: { name: "Ghost of the Strangled Jailer", desc: "Vengeful prison specter obsessed with iron discipline.", hp: 36, ac: 13, atk: 6, dmg: 6, undead: true, xp: 100, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["CLIFF_ENTRY"] },
+        text: "Iron bars rattle violently along the damp corridor as the translucent ghost of an old jailer—strangled against his own cell bars fifty years ago—lunges from a bare stone bench, howling for discipline!",
+        enemy: {
+          name: "Ghost of the Strangled Jailer",
+          desc: "Vengeful prison specter obsessed with iron discipline.",
+          hp: 36, ac: 13, atk: 6, dmg: 6, undead: true, xp: 100, gold: 45,
+          resist: ["necrotic", "cold"],
+          vuln: ["radiant"],
+          items: rollRandomLoot(["consumable", "valuable"], 1, "rare"),
+          flee: 1,
+          weakCw: ["CLIFF_ENTRY", "CELL_KEYS"]
+        },
         choices: [
-          { t: "Slip past the expanded tunnel cell toward the Dragonborn Garrison!", to: 3 }
+          { t: "Slip through the guardhouse side-door into the prison Armory first.", to: 4 },
+          { t: "Climb the main stone stair straight toward the Warden's Hall!", to: 5 }
         ]
       },
       3: {
-        zone: "Warden's Hall",
-        title: "Dragonborn Edjet Captain",
-        text: "Scaled boots ring on the stone as a disciplined Dragonborn Edjet Captain and his elite prison guards draw gleaming shortswords, embers curling from their jaws!",
-        enemy: { name: "Dragonborn Edjet Captain", desc: "Fire-breathing imperial prison champion.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 110, items: ["bq_illyria_edjet_blade"], weakCw: ["CLIFF_ENTRY"] },
+        zone: "Flooded Cistern",
+        title: "The Turnkey's Stash",
+        text: "Behind a hissing bronze water-boiler, you discover a dry cubby where a long-ago turnkey hid a spare iron keyring and an emergency healing draught. Above the pipes, a barred air-shaft opens straight into the Guard Armory.",
+        onEnter: { cw: "CELL_KEYS", item: "health_potion", xp: 20, msg: "Found Spare Prison Keys & a Health Potion (+20 XP)!" },
         choices: [
-          { t: "Unlock the prisoner's cell and claim the confiscated treasure chest!", to: 4 }
+          { t: "Pop the air-shaft latch cleanly to bypass Cellblock Nine and enter the Guard Armory.", badge: "Lockpicking / Stealth DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 4, fail: 2, passMsg: "The latch clicks free—you drop silently into the Guard Armory unseen!", failMsg: "A loose pipe clangs, drawing the spectral jailer straight from Cellblock Nine!" }, onPass: { xp: 25 } },
+          { t: "Unlock the lower corridor door and lay Cellblock Nine's ghost to rest.", to: 2 }
         ]
       },
       4: {
-        zone: "Evidence Vault",
-        title: "Freedom on the Tide",
-        text: "You spring the wrongfully imprisoned envoy from the upper dungeon and recover 60 GP in confiscated guild coin before racing back toward the sea-cliff arch.",
-        onEnter: { gold: 60, healHp: 10, msg: "Recovered 60 GP & braced for the sea-escape (+10 HP)!" },
+        zone: "Guard Armory",
+        title: "Embers & Oil-Casks",
+        text: "Stacked beside the spiral stair to the Warden's Hall sit iron-banded casks of lamp-oil, spare halberds, and the garrison's brass alarm-horn. Sabotaging the guardhouse here will throw the Edjet Captain off balance.",
         choices: [
-          { t: "Board the waiting skiff beneath the cliffs before high tide!", to: 5 }
+          { t: "Spill a thin slick of lamp-oil across the stairwell landing and muffle the brass alarm-horn.", badge: "Detect Traps / Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 5, fail: 5, passMsg: "With the horn stuffed and the landing slicked, the garrison's charge will falter!", failMsg: "A steel pike clatters to the flagstones—heavy scaled boots thunder down the stairs!" }, onPass: { cw: "ARMORY_SABOTAGED", xp: 30 } },
+          { t: "Crack the guardhouse petty-cash strongbox and smash the alarm-horn before advancing.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 5, fail: 5, passMsg: "You pocket 40 GP in garrison silver and silence the brass horn!", failMsg: "The lock snaps loudly as the Dragonborn Captain steps into the doorway!" }, onPass: { cw: "ARMORY_SABOTAGED", gold: 40, xp: 20 } },
+          { t: "Mount the spiral stair directly into the Warden's Hall!", to: 5 }
         ]
       },
       5: {
-        zone: "Coastal Cove",
-        title: "Outrunning the Lanterns",
-        text: "Alarm horns echo from the high battlements as your skiff cuts smoothly into the moonlit surf.",
+        zone: "Warden's Hall",
+        title: "Dragonborn Edjet Captain",
+        text: "Scaled boots ring across the torchlit flagstones as a disciplined Dragonborn Edjet Captain and his elite prison guards draw gleaming shortswords, golden embers curling from their jaws!",
+        enemy: {
+          name: "Dragonborn Edjet Captain",
+          desc: "Fire-breathing imperial prison champion commanding Illyria's garrison.",
+          hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 110,
+          isBoss: true,
+          abilities: ["breath", "cleave", "shield_wall"],
+          resist: ["fire"],
+          vuln: ["cold"],
+          items: ["bq_illyria_edjet_blade"],
+          weakCw: ["CLIFF_ENTRY", "CELL_KEYS", "ARMORY_SABOTAGED"]
+        },
         choices: [
-          { t: "Sail safely back toward Oakhaven's port.", to: 6 }
+          { t: "Take the Warden's ring and hurry to the Upper Dungeon cells!", to: 6 }
         ]
       },
       6: {
-        zone: "Harbor Pier",
-        title: "Mission Accomplished",
-        text: "The freed envoy clasps your hand and signs a generous guild writ of reward.",
+        zone: "Upper Dungeon",
+        title: "Envoy Selwin's Cell",
+        text: "Behind a double-bolted iron door sits Master Selwin, the wrongfully imprisoned Oakhaven trade envoy. His eyes widen with relief as you step out of the smoke.",
+        onEnter: { healHp: 10, msg: "Adrenaline steadies your breath for the escape (+10 HP)!" },
         choices: [
-          { t: "Claim your reward!", to: 7 }
+          { t: "Unlock Selwin's cell smoothly with the spare turnkey keys and sweep the Warden's cipher-desk!", badge: "Requires Prison Keys", reqCw: "CELL_KEYS", to: 7, effect: { gold: 45, xp: 25, msg: "You free Selwin in seconds and recover 45 GP from the Warden's desk (+45 GP, +25 XP)!" } },
+          { t: "Pick the heavy cell padlock quickly before the upper watch rotates.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 7, fail: 7, passMsg: "The bolt slides back with a crisp click—Selwin grabs his cloak and follows!", failMsg: "You wrench the lock free with a heavy iron bar just as boots echo upstairs!" }, onPass: { xp: 25 } }
         ]
       },
       7: {
+        zone: "Evidence Vault",
+        title: "Freedom on the Tide",
+        text: "Inside the iron-walled evidence room you recover 60 GP in confiscated guild coin—just as deep brass alarm horns begin wailing from Illyria's high sea-battlements!",
+        onEnter: { gold: 60, msg: "Recovered 60 GP in confiscated guild coin!" },
+        choices: [
+          { t: "Snatch the Warden's sealed bribery ledger off the iron lectern before sprinting for the tunnel!", badge: "Perception / Agility DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 8, fail: 8, passMsg: "You tuck the damning ledger under your belt—Oakhaven's council will pay well for this (+35 GP, +25 XP)!", failMsg: "No time to sort papers—you dash back toward the low-tide arch with Selwin!" }, onPass: { gold: 35, xp: 25 } },
+          { t: "Race straight down to the waiting skiff beneath the cliffs before high tide!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Coastal Cove",
+        title: "Outrunning the Lanterns",
+        text: "Swinging watch-lanterns sweep over the foaming cove as you shove the smuggler's skiff into the moonlit surf and lean hard on the oars!",
+        choices: [
+          { t: "Thread the skiff through the jagged razor-reefs where Illyria's heavy cutters dare not follow!", badge: "Survival / Agility DC 12", check: { stat: "agility", skill: "Survival", dc: 12, pass: 9, fail: 10, passMsg: "You skim cleanly between the black fangs of stone while the prison cutters veer away!", failMsg: "Spray drenches your shoulders as you pull for open water ahead of the lanterns!" }, onPass: { xp: 30 } },
+          { t: "Row straight for open water beneath the cover of sea-fog.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Moonlit Open Water",
+        title: "Ghost of the Reef",
+        text: "Behind you, Illyria's fortress lanterns shrink to tiny orange sparks atop the sheer cliffs as your skiff glides effortlessly over calm silver swells.",
+        choices: [
+          { t: "Bring Master Selwin safely into Oakhaven's harbor.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Harbor Pier",
+        title: "Dawn Over Oakhaven",
+        text: "Salt-crusted and breathless, you tie up along Oakhaven's timber pier at first light. Master Selwin clasps your hand warmly and signs a generous guild writ of reward.",
+        choices: [
+          { t: "Claim your reward!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Ghost of the Sea-Cliffs",
-        text: "The legendary prison of Illyria has been breached—and its proud edjet garrison bested!",
+        text: "The legendary sea-cliff prison of Illyria has been breached, its proud Dragonborn Edjet garrison bested, and Oakhaven's envoy returned home alive!",
         ending: { type: "true", title: "Breaker of Illyria's Pride", xp: 180, gold: 170, trophy: "Illyrian Prison Key" },
         choices: []
       }
