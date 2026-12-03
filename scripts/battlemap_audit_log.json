@@ -1,6 +1,6 @@
 {
-  "totalPasses": 11,
-  "totalAudited": 165,
+  "totalPasses": 12,
+  "totalAudited": 180,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -287,7 +287,22 @@
       "map": "images/battlemaps/source/biome_dungeon.jpg",
       "pass": 11,
       "status": "verified"
-    }
+    },
+    "bk_pt_12_lunar_knight_p5": 1,
+    "bk_pt_12_lunar_knight_p8": 1,
+    "bk_bol_23_sky_stairs_p7": 1,
+    "bk_b5_shadow_fey_3_p4": 1,
+    "bk_b5_shadow_fey_3_p7": 1,
+    "bk_b5_ice_maiden_p1": 1,
+    "bk_b5_ice_maiden_p3": 1,
+    "bk_b5_king_ill_fortune_p2": 1,
+    "bk_b5_king_ill_fortune_p3": 1,
+    "bk_b5_trollkin_hunt_p2": 1,
+    "bk_b5_trollkin_hunt_p5": 1,
+    "bk_b6_eldritch_1_dust_goblins_p3": 1,
+    "bk_b6_eldritch_2_green_shadows_p4": 1,
+    "bk_b6_eldritch_2_green_shadows_p7": 1,
+    "bk_b6_eldritch_3_qorgeth_p2": 1
   },
   "history": [
     {
@@ -401,6 +416,29 @@
         "bk_b10_tob2_8_river_tomb:2"
       ],
       "summary": "Aligned 15 encounters across Steel Horde, Void Walker, Hell Comes a' Glittering, Neither by Sail Nor by Oar, Mountain Lotus Temple, Skulltop Tor, Crucible of Golems, Fire and Fury, and The River Tomb."
+    },
+    {
+      "pass": 12,
+      "auditedCount": 15,
+      "overridesAdded": 13,
+      "encounters": [
+        "bk_pt_12_lunar_knight_p5",
+        "bk_pt_12_lunar_knight_p8",
+        "bk_bol_23_sky_stairs_p7",
+        "bk_b5_shadow_fey_3_p4",
+        "bk_b5_shadow_fey_3_p7",
+        "bk_b5_ice_maiden_p1",
+        "bk_b5_ice_maiden_p3",
+        "bk_b5_king_ill_fortune_p2",
+        "bk_b5_king_ill_fortune_p3",
+        "bk_b5_trollkin_hunt_p2",
+        "bk_b5_trollkin_hunt_p5",
+        "bk_b6_eldritch_1_dust_goblins_p3",
+        "bk_b6_eldritch_2_green_shadows_p4",
+        "bk_b6_eldritch_2_green_shadows_p7",
+        "bk_b6_eldritch_3_qorgeth_p2"
+      ],
+      "summary": "Verified 2 Court of the Lunar Knight maps and added 13 explicit overrides across Sky Stairs of Beldestan, Shadow Fey III (Bridge of Night -> pt_lunar_knight, Well of Night -> p2_ooze_tomb), Ice Maiden's Kiss (arctic), King of Ill Fortune (ruins/grimspire), Trollkin Hunt (swamp), and Feycircle I-III (cavern/dungeon/ooze_tomb/blood_source)."
     }
   ]
 }
