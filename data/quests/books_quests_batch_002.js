@@ -99,7 +99,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 2. COURT OF THE LUNAR KNIGHT (9 PAGES • LV 12)
+  // 2. COURT OF THE LUNAR KNIGHT (12 PAGES • LV 12)
   // ==========================================================
   bk_pt_12_lunar_knight: {
     id: "bk_pt_12_lunar_knight",
@@ -109,84 +109,145 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 12,
     autoDiscover: false,
     discoverySource: "Diviners of the Shadow Blight (Temple of the Dawn)",
-    summary: "Pass through the moonlit Crescent Gate into a desolate white pocket plane, enter the impossible Ivory Tower of the banished Lunar Knight, and win his silver spurs or reclaim the stolen holy relic.",
-    totalPages: 9,
+    summary: "Pass through the moonlit Crescent Gate into a desolate white pocket plane, enter the impossible Ivory Tower of the banished Lunar Knight, navigate his mirror-galleries and star-hounds, and win his silver spurs and the stolen plague-relic before dawn!",
+    totalPages: 12,
     pages: {
       1: {
         zone: "The Crescent Gate",
         title: "Moonrise Over White Plains",
         safeRetreat: true,
-        text: "Under the exact phase of the moon, a shimmering silver arch opens onto endless windswept white plains. Alone on the horizon rises the slender Ivory Tower of the Lunar Knight—banished champion of the exiled Moonlit King.",
+        text: "Under the exact waxing crescent of the moon, a shimmering silver arch opens onto endless windswept plains of chalk-white dust. Alone on the pale horizon rises the slender Ivory Tower of the Lunar Knight—banished champion of the exiled Moonlit King.",
         choices: [
-          { t: "Step boldly through the Crescent Gate before dawn seals it.", to: 2 },
-          { t: "Observe Shadow Fey courtly etiquette and announce your title aloud.", badge: "Spirit / Lore DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 2, passMsg: "Unseen fey trumpeters answer with a respectful silver chime!", failMsg: "Cold laughter echoes across the white dust." }, onPass: { cw: "FEY_ETIQUETTE", msg: "Earned FEY_ETIQUETTE in the Lunar Court!" } }
+          { t: "Observe formal Shadow Fey etiquette and announce your name and errand aloud.", badge: "Spirit / Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 2, passMsg: "Unseen fey trumpeters answer with a respectful silver chime across the plains!", failMsg: "Cold laughter echoes across the white dust as the tower doors swing wide." }, onPass: { cw: "FEY_ETIQUETTE", xp: 45, msg: "Earned FEY_ETIQUETTE in the Lunar Court (+45 XP)!" } },
+          { t: "Study the silver moon-dial runes etched along the base of the Crescent Gate.", badge: "Arcana / Perception DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 3, fail: 2, passMsg: "The runes reveal a refracted glass service-gallery hidden behind the tower's main mirrors!", failMsg: "Silver frost clouds the glass before you can read the final cipher." } },
+          { t: "Step boldly through the Crescent Gate and march straight for the Ivory Tower.", to: 2 }
         ]
       },
       2: {
         zone: "Ivory Antechamber",
         title: "Warped Dimensions",
-        text: "Inside, the Ivory Tower is vastly wider than its slender exterior! Starlight mirrors stretch into infinity, where Shadow Fey Duelists step directly out of the silver glass!",
-        enemy: { name: "Shadow Fey Mirror-Duelists", desc: "Aristocratic fey blades sworn to the Lunar Knight.", hp: 92, ac: 17, atk: 12, dmg: 12, xp: 290, gold: 140, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Inside, the Ivory Tower is vastly wider than its slender exterior! Tall starlight mirrors stretch into dizzying infinity, and aristocrats in silver masks step directly out of the glass with drawn rapiers!",
+        enemy: {
+          name: "Shadow Fey Mirror-Duelists",
+          desc: "Aristocratic fey blades sworn to defend the Lunar Knight's threshold.",
+          hp: 92, ac: 17, atk: 12, dmg: 12, xp: 290, gold: 140,
+          resist: ["cold", "necrotic"],
+          vuln: ["radiant"],
+          items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"),
+          flee: 1,
+          weakCw: ["FEY_ETIQUETTE", "MIRROR_SIGIL"]
+        },
         choices: [
-          { t: "Ascend the floating crescent stairs to the Gallery of Eclipses.", to: 3 }
+          { t: "Ascend the floating crescent stairs to the Gallery of Eclipses.", to: 4 }
         ]
       },
       3: {
-        zone: "Gallery of Eclipses",
-        title: "The Queen's Bargain",
-        text: "Tapestries depict the tragic madness of the Moonlit King and the cold ascent of the Queen of Night and Magic. A spectral herald offers a moon-dew draught if you swear to fight honorably.",
+        zone: "Moon-Dial Alcove",
+        title: "Silver Refraction",
+        text: "Slipping through the moon-dial's folded space, you emerge in a quiet glass corridor behind the Ivory Antechamber's mirrors. On a velvet cushion rests a silver mirror-sigil and a crystalline healing draught left by a long-departed courtier.",
+        onEnter: { cw: "MIRROR_SIGIL", item: "health_potion", xp: 45, msg: "Found Silver Mirror-Sigil & a Health Potion (+45 XP)!" },
         choices: [
-          { t: "Swear the oath of honorable combat and drink the moon-dew.", to: 4, onChoose: { healHp: 22, restoreMp: 8, cw: "LUNAR_OATH", msg: "Silver vigor fills your veins (+22 HP, +8 MP)!" } },
-          { t: "Refuse fey bargains and press straight upward.", to: 4 }
+          { t: "Glide silently behind the mirrored walls to bypass the duelists and reach the Gallery of Eclipses.", badge: "Stealth / Agility DC 16", check: { stat: "agility", skill: "Stealth", dc: 16, pass: 4, fail: 2, passMsg: "Your reflection never wavers—you slip straight past the Mirror-Duelists unseen!", failMsg: "A silver chime betrays your heel—Mirror-Duelists burst through the glass!" }, onPass: { xp: 50 } },
+          { t: "Step out into the Ivory Antechamber with the Mirror-Sigil ready to shatter their illusions!", to: 2 }
         ]
       },
       4: {
-        zone: "Hall of Silver Hounds",
-        title: "The Moonlit Pack",
-        text: "Translucent lunar hounds with eyes like burning stars prowl a marble bridge suspended over a chasm of drifting clouds!",
-        enemy: { name: "Lunar Star-Hounds", desc: "Fey pack-beasts wreathed in blinding moonlight.", hp: 96, ac: 18, atk: 12, dmg: 13, xp: 310, gold: 150, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3 },
+        zone: "Gallery of Eclipses",
+        title: "The Queen's Bargain",
+        text: "Woven silver tapestries depict the tragic madness of the Moonlit King and the cold ascent of the Queen of Night and Magic. Beside a cracked alabaster pedestal, a spectral herald extends a chalice of shimmering moon-dew if you swear to fight honorably.",
         choices: [
-          { t: "Climb to the Ivory Throne Room at the apex of the tower.", to: 5 }
+          { t: "Swear the oath of honorable combat and drink the moon-dew draught.", to: 5, onChoose: { healHp: 22, restoreMp: 8, cw: "LUNAR_OATH", msg: "Silver vigor fills your veins (+22 HP, +8 MP)!" } },
+          { t: "Examine the Moonlit King's shattered crest woven into the darkest tapestry first.", badge: "Arcana / Perception DC 15", check: { stat: "arcana", skill: "Perception", dc: 15, pass: 5, fail: 5, passMsg: "You read the Lunar Knight's old vow of service—words that will pierce his pride atop the tower (+50 XP)!", failMsg: "The shifting silver threads blur before your eyes as you ascend." }, onPass: { cw: "CREST_LORE", xp: 50 } },
+          { t: "Refuse fey bargains and press straight upward into the Hall of Silver Hounds.", to: 5 }
         ]
       },
       5: {
-        zone: "Court of the Lunar Knight",
-        title: "Audience With the Exile",
-        text: "Beneath an open dome of silver stars broods the Lunar Knight, clad in gleaming crescent plate. Beside his throne rests the stolen mortal plague-relic—and on his boots gleam his legendary Silver Spurs. 'You seek my spurs for the Queen, or the relic for mortals? Prove your worth on steel!'",
+        zone: "Hall of Silver Hounds",
+        title: "The Moonlit Pack",
+        text: "Translucent lunar hounds with eyes like burning white stars prowl a marble bridge suspended over a bottomless chasm of drifting silver clouds!",
+        enemy: {
+          name: "Lunar Star-Hounds",
+          desc: "Fey pack-beasts wreathed in blinding moonlight.",
+          hp: 96, ac: 18, atk: 12, dmg: 13, xp: 310, gold: 150,
+          resist: ["radiant", "cold"],
+          vuln: ["necrotic"],
+          items: rollRandomLoot(["material", "valuable"], 1, "very_rare"),
+          flee: 4,
+          weakCw: ["MIRROR_SIGIL"]
+        },
         choices: [
-          { t: "Salute cleanly and challenge him to a formal duel of honor!", reqCw: "FEY_ETIQUETTE", badge: "FEY_ETIQUETTE", to: 6, onChoose: { cw: "HONOR_DUEL", msg: "The Lunar Knight lowers his visor with respect—no ambush tricks!" } },
-          { t: "Draw steel immediately and meet his Flashing Blade Dance!", to: 6 }
+          { t: "Pause by the Star-Bridge Reliquary alcove before ascending to the Ivory Throne.", to: 6 },
+          { t: "Climb straight to the Ivory Throne Room at the apex of the tower.", to: 7 }
         ]
       },
       6: {
-        zone: "Court of the Lunar Knight",
-        title: "Flashing Blade Dance",
-        text: "Radiant moonbeams explode from the Lunar Knight's rapier and dagger as he teleports in silver arcs across the marble floor!",
-        enemy: { name: "The Lunar Knight", desc: "Right hand of the Moonlit King, master of radiant fey bladework.", hp: 122, ac: 18, atk: 13, dmg: 15, xp: 430, gold: 320, items: ["bq_lunar_knight_spurs"], weakCw: ["HONOR_DUEL", "LUNAR_OATH"] },
+        zone: "Star-Bridge Reliquary",
+        title: "The Silver Censer",
+        text: "Tucked beside the final crescent stair sits the Lunar Knight's private vigil altar, bearing a smoking silver censer, a locked velvet coffer, and an ivory plaque honoring fallen squires of the Moonlit Court.",
         choices: [
-          { t: "Stay your final blow and accept his surrender of the spurs and relic.", to: 7 }
+          { t: "Bow in silent respect before the vigil altar and leave the knight's offerings untouched.", to: 7, effect: { cw: "HONOR_PROVEN", xp: 45, msg: "A warm silver breeze answers your courtesy—the tower's wards soften before you (+45 XP)!" } },
+          { t: "Pick the velvet coffer's star-lock and claim the courtly silver inside.", badge: "Lockpicking / Detect Traps DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 7, fail: 7, passMsg: "You slip 95 GP in star-minted silver and a radiant blessing into your pack!", failMsg: "A cold frost-ward snaps shut, stinging your fingers as you climb upward." }, onPass: { cw: "RELIQUARY_BLESSED", gold: 95, xp: 45 } }
         ]
       },
       7: {
         zone: "Court of the Lunar Knight",
-        title: "The Knight's Yielding",
-        text: "Kneeling on one knee, the Lunar Knight unbuckles his Silver Spurs and hands over the mortal relic. 'Tell the Queen—or the healers—that a knight of the Moonlit King remembers his honor.'",
+        title: "Audience With the Exile",
+        text: "Beneath an open dome of silver stars broods the Lunar Knight, clad in gleaming crescent plate. Beside his throne rests the stolen mortal plague-relic—and on his boots gleam his legendary Silver Spurs. 'You seek my spurs for the Queen, or the relic for mortals? Prove your worth on steel!'",
         choices: [
-          { t: "Hurry back down through the Crescent Gate before first light!", to: 8 }
+          { t: "Salute cleanly in formal Shadow Fey style and challenge him to a Duel of Honor!", reqCw: "FEY_ETIQUETTE", badge: "FEY_ETIQUETTE", to: 8, onChoose: { cw: "HONOR_DUEL", xp: 50, msg: "The Lunar Knight lowers his visor with deep respect—no ambush tricks (+50 XP)!" } },
+          { t: "Speak the Moonlit King's ancient vow of mercy to pierce his exile's bitterness!", reqCw: "CREST_LORE", badge: "CREST_LORE", to: 8, onChoose: { cw: "HONOR_DUEL", xp: 50, msg: "His blade falters a heartbeat at the forgotten oath—his guard opens cleanly (+50 XP)!" } },
+          { t: "Draw steel immediately and meet his Flashing Blade Dance!", to: 8 }
         ]
       },
       8: {
-        zone: "Dawn Crossing",
-        title: "Return to the Mortal Realm",
-        text: "The ivory gate dissolves in mist just as sunrise paints the eastern hills. Both the relic and the Lunar Knight's favor are safely in your hands.",
+        zone: "Court of the Lunar Knight",
+        title: "Flashing Blade Dance",
+        text: "Radiant moonbeams explode from the Lunar Knight's rapier and parrying dagger as he flashes in silver arcs across the starlit marble floor!",
+        enemy: {
+          name: "The Lunar Knight",
+          desc: "Exiled right hand of the Moonlit King, master of radiant fey bladework.",
+          hp: 122, ac: 18, atk: 13, dmg: 15, xp: 430, gold: 320,
+          isBoss: true,
+          abilities: ["cleave", "shield_wall", "breath"],
+          resist: ["radiant", "cold"],
+          vuln: ["necrotic"],
+          items: ["bq_lunar_knight_spurs"],
+          weakCw: ["HONOR_DUEL", "LUNAR_OATH", "HONOR_PROVEN", "RELIQUARY_BLESSED"]
+        },
         choices: [
-          { t: "Deliver the cure and conclude the tale of the 12 Peculiar Towers.", to: 9 }
+          { t: "Stay your final blow and accept his surrender of the spurs and relic.", to: 9 }
         ]
       },
       9: {
+        zone: "Court of the Lunar Knight",
+        title: "The Knight's Yielding",
+        text: "Dropping gracefully to one knee, the Lunar Knight unbuckles his Silver Spurs and lifts the mortal plague-relic from his throne. 'Tell the Queen—or your mortal healers—that a knight of the Moonlit King still remembers his honor.'",
+        choices: [
+          { t: "Honor his courtesy and ask for a parting star-gem to aid Oakhaven's temple healers.", badge: "Persuasion / Spirit DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 10, fail: 10, passMsg: "He smiles faintly behind his visor and presses a glowing moonstone purse into your hand (+85 GP, +35 XP)!", failMsg: "He inclines his helmet once and gestures toward the paling eastern sky." }, onPass: { gold: 85, xp: 35 } },
+          { t: "Bow in silent respect and race back down toward the Crescent Gate before first light!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "The Closing Arch",
+        title: "Race Against First Light",
+        text: "Pale rose dawn bleeds across the endless white plains as the shimmering Crescent Gate begins to narrow to a sliver of mist!",
+        choices: [
+          { t: "Sprint full-tilt across the chalk flats and vault cleanly through the closing arch!", badge: "Athletics / Agility DC 15", check: { stat: "agility", skill: "Athletics", dc: 15, pass: 11, fail: 11, passMsg: "You clear the threshold in a single bound as silver dust rains behind your cloak (+40 XP)!", failMsg: "You tumble safely onto damp mortal grass just as the arch winks out!" }, onPass: { xp: 40 } },
+          { t: "Dive through the fading silver mist before the mortal realm closes behind you.", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Dawn Crossing",
+        title: "Return to the Mortal Realm",
+        text: "The ivory gate dissolves into cool morning mist as sunrise paints Oakhaven's eastern hills. Both the plague-relic and the Lunar Knight's hard-won respect rest safely in your hands.",
+        choices: [
+          { t: "Deliver the relic to the Temple of the Dawn and claim your honors.", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Champion of the Moonlit Court",
-        text: "The shadow blight retreats across the countryside, and legends of your duel atop the Ivory Tower spread through both mortal kingdoms and the Courts of the Shadow Fey.",
+        text: "The shadow blight retreats across the frontier, and ballads of your honorable duel atop the Ivory Tower spread through both mortal towns and the distant Courts of the Shadow Fey.",
         ending: { type: "true", title: "Victor of the Lunar Court", xp: 520, gold: 500, trophy: "Ivory Crescent Medallion" },
         choices: []
       }

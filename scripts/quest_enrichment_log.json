@@ -1,5 +1,5 @@
 {
-  "totalPasses": 87,
+  "totalPasses": 88,
   "history": [
     {
       "pass": 1,
@@ -599,6 +599,13 @@
       "title": "The Pride of Illyria",
       "file": "data/quests/books_quests_batch_019.js",
       "summary": "Expanded from 7 pages to 11 richly branching coastal prison-break pages with Flooded Cistern drainage bypass & Turnkey's Stash (CELL_KEYS), Guard Armory oil-slick & alarm-horn sabotage (ARMORY_SABOTAGED), bespoke Boss specials & elemental resist/vuln on Dragonborn Edjet Captain, Envoy Selwin's cell rescue & Warden bribery ledger, and razor-reef skiff escape."
+    },
+    {
+      "pass": 88,
+      "questId": "bk_pt_12_lunar_knight",
+      "title": "Court of the Lunar Knight",
+      "file": "data/quests/books_quests_batch_002.js",
+      "summary": "Expanded from 9 to 12 atmospheric branching pages (and removed stray sourcebook name) with Moon-Dial Alcove mirror-gallery Stealth bypass (MIRROR_SIGIL), Moonlit King crest lore (CREST_LORE), Star-Bridge Reliquary honor-vs-loot choice (HONOR_PROVEN / RELIQUARY_BLESSED), bespoke Boss specials & resist/vuln on The Lunar Knight, and a dawn race through the closing Crescent Gate."
     }
   ],
   "questPasses": {
@@ -688,6 +695,7 @@
     "bk_b25_raw_chaos_portal": 1,
     "bk_b5_shadow_fey_3": 1,
     "bk_b25_dread_colossus": 1,
-    "bk_b19_pride_illyria": 1
+    "bk_b19_pride_illyria": 1,
+    "bk_pt_12_lunar_knight": 1
   }
 }
