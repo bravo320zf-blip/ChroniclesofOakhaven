@@ -1,0 +1,18 @@
+{
+  "totalPasses": 1,
+  "modifiersAdded": [
+    "relentless_foes",
+    "glass_cannon"
+  ],
+  "eliteBountiesAdded": [],
+  "history": [
+    {
+      "pass": 1,
+      "date": "2026-12-03",
+      "added": [
+        "relentless_foes (Faster Boss Specials -1t CD & +1 ATK -> +25% XP & Gold)",
+        "glass_cannon (Hero & Foes both deal +35% DMG -> +25% XP & Gold)"
+      ]
+    }
+  ]
+}

@@ -43,7 +43,9 @@
       { id: "blood_moon", name: "Blood Moon", icon: "🩸", hpMult: 1.35, dmgMult: 1.20, rewardBonus: 0.35, desc: "+35% Enemy HP & +20% DMG → +35% XP & Gold" },
       { id: "armored_elites", name: "Armored Elites", icon: "🛡️", acMod: 2, atkMod: 1, rewardBonus: 0.25, desc: "+2 Enemy AC & +1 ATK → +25% XP & Gold" },
       { id: "iron_will", name: "Iron Will", icon: "🚫", noPotions: true, rewardBonus: 0.30, desc: "No Healing Potions in combat → +30% XP & Gold" },
-      { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" }
+      { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" },
+      { id: "relentless_foes", name: "Relentless Foes", icon: "⚡", bossCdMod: -1, atkMod: 1, rewardBonus: 0.25, desc: "Faster Boss Specials (-1t CD) & +1 ATK → +25% XP & Gold" },
+      { id: "glass_cannon", name: "Glass Cannon", icon: "🔥", dmgMult: 1.35, heroDmgMult: 1.35, rewardBonus: 0.25, desc: "Hero & Foes both deal +35% DMG → +25% XP & Gold" }
     ];
 
     function getDifficultyCfg(st = state) {
@@ -61,21 +63,25 @@
       const mods = getActiveChallengeMods(st);
       let hpMult = mode.hpMult;
       let dmgMult = mode.dmgMult;
+      let heroDmgMult = 1.0;
       let acMod = mode.acMod;
       let atkMod = mode.atkMod;
+      let bossCd = mode.bossCd;
       let extraMinions = 0;
       let noPotions = false;
       let rewardMult = mode.rewardMult;
       for (const m of mods) {
         if (m.hpMult) hpMult *= m.hpMult;
         if (m.dmgMult) dmgMult *= m.dmgMult;
+        if (m.heroDmgMult) heroDmgMult *= m.heroDmgMult;
         if (m.acMod) acMod += m.acMod;
         if (m.atkMod) atkMod += m.atkMod;
+        if (m.bossCdMod) bossCd = Math.max(1, bossCd + m.bossCdMod);
         if (m.extraMinions) extraMinions += m.extraMinions;
         if (m.noPotions) noPotions = true;
         if (m.rewardBonus) rewardMult += m.rewardBonus;
       }
-      return { mode, mods, hpMult, dmgMult, acMod, atkMod, bossCd: mode.bossCd, extraMinions, noPotions, rewardMult };
+      return { mode, mods, hpMult, dmgMult, heroDmgMult, acMod, atkMod, bossCd, extraMinions, noPotions, rewardMult };
     }
 
     function normalizeElemType(raw) {
@@ -8522,6 +8528,7 @@
         rewardMult: scaling.rewardMult,
         extraMinions: scaling.extraMinions,
         noPotions: scaling.noPotions,
+        heroDmgMult: scaling.heroDmgMult || 1,
         resist: tactics.resist,
         vuln: tactics.vuln,
         abilities: tactics.abilities,
@@ -8583,15 +8590,18 @@
 
     function applyCombatDamage(dmg, targetEnemies = null) {
       if (!activeCombat) return;
+      const finalDmg = (activeCombat.heroDmgMult && activeCombat.heroDmgMult !== 1)
+        ? Math.max(1, Math.round(dmg * activeCombat.heroDmgMult))
+        : dmg;
       const v = window.OAKHAVEN?.VTT;
       if (v && v.active && v.state) {
         if (Array.isArray(targetEnemies)) {
-          for (const e of targetEnemies) v.applyDamageToEnemy(e, dmg, activeCombat);
+          for (const e of targetEnemies) v.applyDamageToEnemy(e, finalDmg, activeCombat);
         } else {
-          v.applyDamageToSelected(dmg, activeCombat);
+          v.applyDamageToSelected(finalDmg, activeCombat);
         }
       } else {
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
+        activeCombat.hp = Math.max(0, activeCombat.hp - finalDmg);
       }
     }
 
