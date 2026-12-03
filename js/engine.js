@@ -7291,6 +7291,243 @@
               }
             }
           };
+        },
+        // 49. The Hollowed Elm Apiary (Thornwood Wilds)
+        () => {
+          const foeHp = Math.max(12, Math.round(13 + lv * 3.8));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.85));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Hollowed Elm Apiary",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Golden Comb in the Split Trunk",
+                safeRetreat: true,
+                text: `A lightning-split elm towers over a mossy glade in ${zone.name}, its hollow heart packed with dripping golden wild-comb and a tangled hunter's satchel. A deep, vibrating hum rises from the bark—fist-sized Amber-Wasps swarm out to defend their hive!`,
+                choices: [
+                  { t: "Swat through the buzzing cloud and clear the Amber-Wasp Swarm!", to: 2 },
+                  {
+                    t: "Smudge dried sage and damp moss beneath the trunk to lull the hive cleanly.",
+                    badge: `Herbalism / Survival DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 3, fail: 2,
+                      passMsg: "Cool aromatic smoke drifts up the hollow—the Amber-Wasps settle drowsily as you harvest the comb!",
+                      failMsg: "A sudden gust scatters the smoke—the furious swarm darts straight for your face!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 0.9) }
+                  },
+                  {
+                    t: "Hook the fallen hunter's satchel from the roots with a quiet branch and slip away.",
+                    badge: `Stealth / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You snag the leather strap without jarring a single comb and melt back into the ferns!",
+                      failMsg: "Dry bark snaps loudly—dozens of golden stingers erupt from the split elm!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.65) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Thornwood Amber-Wasps",
+                text: `Translucent wings blur in the dappled light as the Thornwood Amber-Wasps dive in stinging arcs around the hollowed elm!`,
+                enemy: {
+                  name: "Thornwood Amber-Wasps",
+                  desc: "Fierce woodland giant wasps defending a rich golden hive.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  resist: ["poison"], vuln: ["fire"],
+                  xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.0),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [
+                  { t: "Harvest the golden wild-comb and recover the hunter's satchel!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Bounty of the Hollow Elm",
+                text: `Inside the quiet trunk you gather pure restorative honey-comb, fresh ${altMatName}, and a forgotten silver coin-pouch tucked inside the hunter's satchel.`,
+                onEnter: { healHp: 8, items: [altMatId, "health_potion"], gold: Math.round(baseGold * 0.6) },
+                ending: { type: "true", title: "Harvested the Hollowed Elm", xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.6), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Ferns",
+                text: `Leaving the humming elm behind, you stow the recovered ${matName} and press deeper into the wilds.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Outwitted the Elm Hive", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 50. The Barnacle-Encrusted Bell Buoy (Saltfang Coast & Cliffs)
+        () => {
+          const foeHp = Math.max(12, Math.round(14 + lv * 4.0));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Barnacle-Encrusted Bell Buoy",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Toll of the Low Tide",
+                safeRetreat: true,
+                text: `Wedged between wet basalt boulders along ${zone.name} lies a cast-bronze harbor bell buoy, its iron cage tangled with drifting chests and kelp. Webbed silhouettes hunch behind the rim—Saltfang Tide-Skulkers prying open a smuggler's strongbox!`,
+                choices: [
+                  { t: "Rush the tide-pools and drive off the Saltfang Tide-Skulkers!", to: 2 },
+                  {
+                    t: "Swing a heavy driftwood spar straight into the bronze bell to deafen and scatter them!",
+                    badge: `Might / Athletics DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "A thunderous bronze gong shakes the cove—the Tide-Skulkers dive blindly back into the surf!",
+                      failMsg: "Wet kelp twists beneath your boot—the skulkers hiss and leap across the rocks with hooked gaffs!"
+                    },
+                    onPass: { items: [matId, "alchemical_oil"], gold: Math.round(baseGold * 1.05) }
+                  },
+                  {
+                    t: "Circle the outer reef and crack the washed-up strongbox while they argue over trinkets.",
+                    badge: `Lockpicking / Perception DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 4, fail: 2,
+                      passMsg: "The salt-caked clasp pops cleanly—you slip away with dry contraband before the tide turns!",
+                      failMsg: "The rusted hinge screeches—every webbed head snaps toward your hiding rock!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.75) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Saltfang Tide-Skulkers",
+                text: `Salt spray flies across the slick boulders as the Saltfang Tide-Skulkers lunge with barnacle-crusted gaffs and barbed nets!`,
+                enemy: {
+                  name: "Saltfang Tide-Skulkers",
+                  desc: "Amphibious coastal scavengers armed with rusted salvage gaffs.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  resist: ["cold"], vuln: ["lightning"],
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
+                  items: [matId, "alchemical_oil"], flee: 4
+                },
+                choices: [
+                  { t: "Claim the smuggler's strongbox trapped inside the bronze bell-cage!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Salvage of the Bell Buoy",
+                text: `Inside the tar-sealed strongbox rest dry ${altMatName}, a sealed bottle of Alchemical Oil, and stamped harbor silver.`,
+                onEnter: { items: [altMatId, "alchemical_oil"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Cleared the Bell Buoy Cove", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Rising Surf",
+                text: `With the bell tolling softly behind you in the incoming tide, you pocket fresh ${matName} and climb back to the cliff trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Salvaged the Bell Buoy", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 51. The Sunken Charcoal Kiln (Old Abbey Moorlands)
+        () => {
+          const foeHp = Math.max(12, Math.round(14 + lv * 3.9));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Sunken Charcoal Kiln",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Embers Beneath the Turf",
+                safeRetreat: true,
+                text: `Half-buried in the peat-moss of ${zone.name} sits an old abbey charcoal kiln, pale blue witch-fire flickering through its collapsed brick flue. Swirling cinders rise into gaunt, crackling shapes—Ash-Bound Wisp Stalkers guarding a blackened reliquary tin!`,
+                choices: [
+                  { t: "Step through the soot-ring and extinguish the Ash-Bound Wisp Stalkers!", to: 2 },
+                  {
+                    t: "Trace a grounding counter-sigil in the peat to bind the stray witch-fire cleanly.",
+                    badge: `Arcana / Spirit DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "Your rune drinks the stray embers dry—the wisp stalkers collapse into harmless grey ash!",
+                      failMsg: "Blue sparks snap back off the kiln bricks as the angry spirits surge outward!"
+                    },
+                    onPass: { items: [matId, "torch"], gold: Math.round(baseGold * 1.0) }
+                  },
+                  {
+                    t: "Reach through the rear draft-vent to hook the blackened reliquary tin unseen.",
+                    badge: `Stealth / Detect Traps DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 4, fail: 2,
+                      passMsg: "You slide the cool iron tin out of the soot without waking the flickering wisps!",
+                      failMsg: "A brick tumbles into the firebox—blue flames roar out through the vent!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 0.7) }
+                  }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Ash-Bound Wisp Stalkers",
+                text: `Cinder-cloaked spirits drift silently out of the ruined kiln, hurling icy-blue bolts of ghostly ember-fire!`,
+                enemy: {
+                  name: "Ash-Bound Wisp Stalkers",
+                  desc: "Restless ember-spirits haunting a collapsed moorland charcoal kiln.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  resist: ["necrotic", "fire"], vuln: ["radiant", "cold"],
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.05),
+                  items: [matId, "torch"], flee: 4
+                },
+                choices: [
+                  { t: "Pull the blackened reliquary tin from the cooled kiln floor!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Reliquary of the Kiln",
+                text: `Inside the soot-sealed tin rest preserved ${altMatName}, a bundle of Pitch Torches, and ancient abbey silver coins.`,
+                onEnter: { items: [altMatId, "torch"], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Cleansed the Sunken Kiln", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Peat-Smoke Trail",
+                text: `Leaving the dim blue flue behind in the moorland mist, you pack fresh ${matName} and press on.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Salvaged the Sunken Kiln", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
