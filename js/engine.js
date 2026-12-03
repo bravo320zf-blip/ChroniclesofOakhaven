@@ -333,7 +333,7 @@
       D: { id: "temple",    name: "The Temple of the Dawn",  icon: "☀️", img: "images/loc_temple.jpg" },
       F: { id: "forge",     name: "Forge & Arcane Workbench",icon: "⚒️", img: "images/loc_forge.jpg" },
       G: { id: "guild",     name: "Adventurer's Guildhall",  icon: "⚔️", img: "images/loc_guild.jpg" },
-      Q: { id: "square",    name: "Town Square & Quest Board",icon: "🏛️", img: "images/loc_square.jpg" }
+      Q: { id: "square",    name: "Town Square & World Map", icon: "🗺️", img: "images/loc_square.jpg" }
     };
 
     // Invisible building-sized tap/click hitboxes (normalized 0..1) on the Oakhaven village map,
@@ -2290,10 +2290,69 @@
       }
     }
 
+    function ensureWorldTileDiscovered(tileId) {
+      if (!state || !tileId) return;
+      if (!Array.isArray(state.discoveredWorldTiles)) {
+        state.discoveredWorldTiles = ["oakhaven", "outskirts"];
+      }
+      if (!state.discoveredWorldTiles.includes(tileId)) {
+        state.discoveredWorldTiles.push(tileId);
+        const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[tileId];
+        if (tile) {
+          addLog(`Charted new frontier region on the World Map: ${tile.icon} ${tile.name}!`, "gold");
+        }
+      }
+    }
+
+    function useOutskirtsLandmark() {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (!state || !TI || !TI.active || !TI.def) return;
+      const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[TI.def.id];
+      const lm = tile?.landmark;
+      if (!lm) return;
+
+      if (lm.type === "camp") {
+        const exp = state.outskirtsExpedition;
+        if (exp && exp.campRestedAt?.[tile.id]) {
+          toast("🔥 You have already rested at this campfire on this expedition.", "info");
+          return;
+        }
+        const maxHp = getEffectiveMaxHp();
+        const maxMp = getEffectiveMaxMp();
+        const healHp = Math.max(1, Math.round(maxHp * 0.35));
+        const healMp = Math.max(1, Math.round(maxMp * 0.35));
+        state.hp = Math.min(maxHp, (state.hp || 0) + healHp);
+        state.mp = Math.min(maxMp, (state.mp || 0) + healMp);
+        if (exp) {
+          exp.campRestedAt = exp.campRestedAt || {};
+          exp.campRestedAt[tile.id] = true;
+        }
+        sfx("heal");
+        renderSheet();
+        updateMapHud();
+        addLog(`Rested at ${lm.name}: recovered +${healHp} HP and +${healMp} MP.`, "good");
+        toast(`🔥 Short Rest at ${lm.name}: +${healHp} HP & +${healMp} MP!`, "good");
+      } else if (lm.type === "waystone") {
+        const carried = Math.max(0, Math.floor(state.gold || 0));
+        if (carried <= 0) {
+          toast("🏛️ Your coin purse is empty — no gold to send to your Vault.", "info");
+          return;
+        }
+        state.gold = 0;
+        state.vaultGold = (state.vaultGold || 0) + carried;
+        sfx("coin");
+        renderSheet();
+        updateMapHud();
+        addLog(`Channeled ${carried} GP through the ${lm.name} into your Oakhaven Vault.`, "gold");
+        toast(`🏛️ Sent ${carried} GP safely to your Oakhaven Vault!`, "good");
+      }
+    }
+
     function updateMapHud() {
       if (!state) return;
       const TI = window.OAKHAVEN?.Interiors;
       const reenterBtn = document.getElementById("btn-reenter-building");
+      const landmarkBtn = document.getElementById("btn-outskirts-landmark");
       if (TI && TI.active && TI.def) {
         const exp = state.outskirtsExpedition;
         const isOutskirtsMap = String(TI.def.id || "").startsWith("outskirts");
@@ -2304,8 +2363,27 @@
         document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
         reenterBtn.classList.remove("hidden");
         reenterBtn.textContent = "← Exit to Oakhaven";
+
+        if (landmarkBtn) {
+          const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[TI.def.id];
+          const lm = tile?.landmark;
+          if (lm && isOutskirtsMap) {
+            landmarkBtn.classList.remove("hidden");
+            if (lm.type === "camp") {
+              const used = !!(exp && exp.campRestedAt?.[tile.id]);
+              landmarkBtn.textContent = used ? "🔥 Camp Rested" : "🔥 Short Rest (+35%)";
+              landmarkBtn.title = lm.desc;
+            } else if (lm.type === "waystone") {
+              landmarkBtn.textContent = `🏛️ Bank Gold (${state.gold || 0} GP)`;
+              landmarkBtn.title = lm.desc;
+            }
+          } else {
+            landmarkBtn.classList.add("hidden");
+          }
+        }
         return;
       }
+      if (landmarkBtn) landmarkBtn.classList.add("hidden");
       if (!state.townPos) state.townPos = { x: 11, y: 11 };
       const { x, y } = state.townPos;
       const tile = getMapTile(x, y);
@@ -3016,22 +3094,58 @@
       const scaling = getCombatScaling(state);
       const rewardPct = Math.round(scaling.rewardMult * 100);
       const activeModIds = Array.isArray(state.activeModifiers) ? state.activeModifiers : [];
+      const wm = window.OAKHAVEN?.worldMap;
+      const allTiles = wm?.TILES || [];
+      if (!Array.isArray(state.discoveredWorldTiles)) {
+        state.discoveredWorldTiles = ["oakhaven", "outskirts"];
+      }
+      const discoveredSet = new Set(state.discoveredWorldTiles);
+      allTiles.forEach(t => { if (t.alwaysRevealed) discoveredSet.add(t.id); });
+      const chartedCount = allTiles.filter(t => discoveredSet.has(t.id)).length;
+
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="font-display text-xl font-bold text-amber-300">Town Square &amp; Quest Board</h3>
-            <p class="text-xs text-stone-400">Talk to patrons in the Rusty Flagon, Market, and Temple—or scout the Outskirts—to uncover rumors of new adventures.</p>
+            <h3 class="font-display text-xl font-bold text-amber-300">🗺️ Town Square &amp; Frontier World Map</h3>
+            <p class="text-xs text-stone-400">Chart the wilds tile by tile from the Outskirts. Read your Hero Journal for quest rumors and explore matching regions to uncover them.</p>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-[11px] text-amber-200 font-semibold">
               ${scaling.mode.icon} ${scaling.mode.label} &bull; ${rewardPct}% Rewards
             </span>
-            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-[11px] text-amber-200 font-semibold">
-              Leads: ${activeLeads.length}
+            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-[11px] text-emerald-200 font-semibold">
+              🗺️ Charted: ${chartedCount}/${allTiles.length}
             </span>
           </div>
         </div>
-        <div class="mb-4 p-3 rounded-xl bg-stone-950/85 border border-amber-700/35">
+
+        <div class="mb-4 p-3.5 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] text-stone-300">
+              <strong class="text-amber-200">🧭 Compass:</strong>
+              <span class="text-emerald-300">West = Thornwood</span> &bull;
+              <span class="text-purple-300">North = Old Abbey Moorlands</span> &bull;
+              <span class="text-sky-300">East = Saltfang Coast</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-worldmap-journal" type="button" class="px-3 py-1.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">
+                📓 Hero Journal (${activeLeads.length} ${activeLeads.length === 1 ? "Lead" : "Leads"})
+              </button>
+              <button id="btn-worldmap-outskirts" type="button" class="px-3 py-1.5 rounded-lg btn-gold font-display text-xs uppercase tracking-wider">
+                🌲 Head to Outskirts →
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pb-1">
+            <div id="world-map-grid" class="grid gap-2 mx-auto"></div>
+          </div>
+          <div id="world-map-inspector" class="p-3 rounded-lg bg-stone-900/90 border border-stone-800 text-xs text-stone-300">
+            Tap any charted tile on the World Map to inspect its terrain and landmarks. Uncharted tiles lift their Fog of War when you walk onto them in the Outskirts.
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-stone-950/85 border border-amber-700/35">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="font-display text-xs uppercase tracking-wider text-amber-300 font-bold">☠️ Stackable Challenge Modifiers (Optional Risk &amp; Reward)</div>
             <span class="text-[11px] font-semibold ${activeModIds.length ? "text-emerald-300" : "text-stone-400"}">
@@ -3040,8 +3154,92 @@
           </div>
           <div id="challenge-mods-bar" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
-        <div id="quest-board-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       `;
+
+      // Quick actions: Open Hero Journal or head straight to the Outskirts trailhead
+      box.querySelector("#btn-worldmap-journal")?.addEventListener("click", () => {
+        sfx("click");
+        renderJournalModal();
+        document.getElementById("modal-journal")?.classList.remove("hidden");
+      });
+      box.querySelector("#btn-worldmap-outskirts")?.addEventListener("click", () => {
+        sfx("step");
+        closeBuildingModal();
+        enterTownInterior("outskirts");
+      });
+
+      // Render coordinate-aligned Fog-of-War World Map Grid
+      const gridEl = box.querySelector("#world-map-grid");
+      const inspectorEl = box.querySelector("#world-map-inspector");
+      if (gridEl && allTiles.length > 0) {
+        const xs = allTiles.map(t => t.x);
+        const ys = allTiles.map(t => t.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const cols = maxX - minX + 1;
+        gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(108px, 1fr))`;
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const tile = wm.BY_COORD[`${x},${y}`];
+            if (!tile) {
+              const spacer = document.createElement("div");
+              spacer.className = "min-h-[82px] rounded-lg border border-dashed border-stone-800/40 bg-stone-950/30";
+              gridEl.appendChild(spacer);
+              continue;
+            }
+            const isDiscovered = discoveredSet.has(tile.id);
+            const biome = wm.BIOMES[tile.biome] || wm.BIOMES.thornwood;
+            const cell = document.createElement("button");
+            cell.type = "button";
+            if (isDiscovered) {
+              cell.className = "relative min-h-[82px] rounded-lg overflow-hidden border border-amber-600/55 hover:border-amber-300 text-left transition group shadow-md bg-stone-900";
+              cell.innerHTML = `
+                <img src="${tile.img}" alt="${tile.name}" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-75 transition" />
+                <div class="relative z-10 p-2 h-full flex flex-col justify-between bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/20">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-sm leading-none">${tile.icon}</span>
+                    ${tile.landmark ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/60 text-[10px] text-emerald-200 font-bold" title="${tile.landmark.name}">${tile.landmark.icon}</span>` : ""}
+                  </div>
+                  <div>
+                    <div class="font-display text-[11px] font-bold text-amber-100 leading-tight drop-shadow">${tile.name}</div>
+                    <div class="text-[9px] text-amber-300/85 truncate">${biome.name}</div>
+                  </div>
+                </div>
+              `;
+              cell.onclick = () => {
+                sfx("click");
+                if (inspectorEl) {
+                  inspectorEl.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <div class="font-display text-sm font-bold text-amber-200">${tile.icon} ${tile.name}</div>
+                      <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name} (${tile.x}, ${tile.y})</span>
+                    </div>
+                    <p class="text-xs text-stone-300 leading-relaxed">${tile.desc}</p>
+                    ${tile.landmark ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${tile.landmark.icon} Landmark — ${tile.landmark.name}:</strong> ${tile.landmark.desc}</div>` : ""}
+                  `;
+                }
+              };
+            } else {
+              cell.className = "min-h-[82px] rounded-lg border border-stone-800 bg-stone-950/90 hover:border-stone-700 p-2 flex flex-col items-center justify-center text-center gap-1 transition";
+              cell.innerHTML = `
+                <div class="text-base opacity-60">🌫️</div>
+                <div class="font-display text-[10px] font-semibold text-stone-500 uppercase tracking-wider">Uncharted</div>
+                <div class="text-[9px] text-stone-600">Explore to reveal</div>
+              `;
+              cell.onclick = () => {
+                sfx("click");
+                if (inspectorEl) {
+                  inspectorEl.innerHTML = `<div class="text-xs text-stone-400">🌫️ <strong>Uncharted Frontier (${x}, ${y})</strong> — Walk down the Outskirts paths in this direction to lift the Fog of War and add this region to your World Map.</div>`;
+                }
+              };
+            }
+            gridEl.appendChild(cell);
+          }
+        }
+      }
+
+      // Challenge Modifiers Bar
       const modBar = box.querySelector("#challenge-mods-bar");
       CHALLENGE_MODIFIERS.forEach(m => {
         const on = activeModIds.includes(m.id);
@@ -3070,38 +3268,6 @@
           renderDistrictSquare(box);
         };
         modBar.appendChild(btn);
-      });
-      const grid = box.querySelector("#quest-board-grid");
-      if (activeLeads.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full p-5 rounded-xl bg-stone-950/90 border border-amber-700/35 text-center space-y-2">
-            <div class="font-display text-sm font-bold text-amber-200">No Active Leads on the Board</div>
-            <p class="text-xs text-stone-400">Visit patrons at the <strong>Rusty Flagon Tavern</strong>, explore the <strong>Market</strong> and <strong>Temple</strong>, or scout the <strong>Outskirts</strong> to uncover new rumors. View your completed deeds anytime in <strong>☰ Menu → 📓 Hero Journal</strong>.</p>
-          </div>
-        `;
-        return;
-      }
-      activeLeads.forEach(adv => {
-        const cleanSub = cleanQuestSubtitle(adv.subtitle);
-        const card = document.createElement("div");
-        card.className = "p-4 rounded-xl bg-stone-950/90 border border-amber-700/35 flex flex-col justify-between gap-3";
-        card.innerHTML = `
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <h4 class="font-display text-base font-bold text-amber-200 leading-snug">${adv.title}</h4>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 bg-amber-950 text-amber-300 border border-amber-600/40">
-                Active Lead
-              </span>
-            </div>
-            <div class="text-[11px] text-amber-400/80 mt-0.5">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
-            <p class="text-xs text-stone-300 mt-2 leading-relaxed">${adv.summary}</p>
-          </div>
-          <button class="w-full py-2 rounded-lg btn-gold font-display text-xs uppercase tracking-wider">
-            Embark on Adventure →
-          </button>
-        `;
-        card.querySelector("button").onclick = () => startAdventure(adv.id);
-        grid.appendChild(card);
       });
     }
 	
@@ -7585,6 +7751,61 @@
     }
 
     function launchOutskirtsQuestFinale(zone, exp) {
+      if (exp) {
+        exp.finaleLaunched = true;
+        exp.step = exp.total;
+      }
+
+      // Prioritize a random Active Lead from the Hero's Journal (preferring leads matching this biome!)
+      const activeLeads = getActiveBoardLeads();
+      const wm = window.OAKHAVEN?.worldMap;
+      const biomeLeads = wm
+        ? activeLeads.filter(adv => wm.inferQuestBiome(adv) === zone.id)
+        : [];
+      const leadPool = biomeLeads.length > 0 ? biomeLeads : activeLeads;
+
+      if (leadPool.length > 0) {
+        const chosen = leadPool[Math.floor(Math.random() * leadPool.length)];
+        const biomeInfo = wm?.BIOMES?.[zone.id];
+        const cleanSub = cleanQuestSubtitle(chosen.subtitle);
+        const enc = {
+          id: "_wilderness_encounter",
+          title: `Lead Uncovered: ${chosen.title}`,
+          subtitle: `${biomeInfo ? `${biomeInfo.icon} ${biomeInfo.name}` : zone.name} • Journal Discovery`,
+          difficulty: chosen.difficulty || "Adventure",
+          recommendedLevel: chosen.recommendedLevel || state.level || 1,
+          totalPages: 1,
+          isQuestDiscoveryFinale: true,
+          pages: {
+            1: {
+              title: chosen.title,
+              text: [
+                `After pressing deep along the winding paths of ${zone.name}, the landmarks finally match the rumors recorded in your Hero Journal.`,
+                chosen.summary || `A fresh trail opens before you — leading straight toward ${chosen.title}.`,
+                `Recommended Level ${chosen.recommendedLevel || 1}+${cleanSub ? ` • ${cleanSub}` : ""}. You can venture straight into this quest now, or mark the trail in your journal and return to Oakhaven to resupply.`
+              ],
+              choices: [
+                {
+                  text: `⚔️ Embark on "${chosen.title}" Now →`,
+                  startQuestDirect: chosen.id,
+                  discoverySource: zone.name
+                },
+                {
+                  text: "🏘️ Mark the Trail & Return to Oakhaven",
+                  returnToTown: true
+                }
+              ]
+            }
+          }
+        };
+        ADVENTURES._wilderness_encounter = enc;
+        window.OAKHAVEN.Interiors.active = false;
+        addLog(`Your exploration of ${zone.name} uncovered the trail to "${chosen.title}" from your Hero Journal!`, "gold");
+        startAdventure("_wilderness_encounter");
+        return;
+      }
+
+      // Fallback when Hero Journal has no active leads: discover a brand-new frontier quest!
       const enc = buildWildernessEncounter(zone, {
         forceQuest: true,
         noQuest: false,
@@ -7592,10 +7813,6 @@
         step: exp?.total || 1,
         total: exp?.total || 1
       });
-      if (exp) {
-        exp.finaleLaunched = true;
-        exp.step = exp.total;
-      }
       ADVENTURES._wilderness_encounter = enc;
       window.OAKHAVEN.Interiors.active = false;
       addLog(`Your trail through ${zone.name} leads to a brand-new frontier quest!`, "gold");
@@ -11952,6 +12169,9 @@
       const badgeEl = document.getElementById("journal-count-badge");
       if (!listEl || !state) return;
 
+      const activeLeads = getActiveBoardLeads();
+      const wm = window.OAKHAVEN?.worldMap;
+
       // Combine recorded journal entries with any legacy completedQuests lacking detailed entries
       const recorded = Array.isArray(state.questJournal) ? [...state.questJournal] : [];
       const seen = new Set(recorded.map(e => e.id));
@@ -11980,19 +12200,72 @@
         });
       });
 
-      if (badgeEl) badgeEl.textContent = `${recorded.length} Completed`;
+      if (badgeEl) badgeEl.textContent = `${activeLeads.length} Active • ${recorded.length} Completed`;
+
+      listEl.innerHTML = "";
+
+      // Section 1: Active Rumors & Unsolved Leads (Exploration-driven — no teleport button!)
+      const leadsHeader = document.createElement("div");
+      leadsHeader.className = "flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-amber-700/35";
+      leadsHeader.innerHTML = `
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-amber-300">🧭 Active Rumors &amp; Leads (${activeLeads.length})</h4>
+        <span class="text-[10px] text-stone-400">Explore matching Outskirts paths to find these quests</span>
+      `;
+      listEl.appendChild(leadsHeader);
+
+      if (activeLeads.length === 0) {
+        const emptyLeads = document.createElement("div");
+        emptyLeads.className = "p-4 rounded-xl bg-stone-950/90 border border-stone-800 text-center space-y-1";
+        emptyLeads.innerHTML = `
+          <div class="font-display text-xs font-bold text-amber-200">No Active Rumors Recorded</div>
+          <p class="text-[11px] text-stone-400">Talk to patrons at the <strong>Rusty Flagon Tavern</strong> or explore the <strong>Outskirts</strong> to uncover new leads.</p>
+        `;
+        listEl.appendChild(emptyLeads);
+      } else {
+        activeLeads.forEach(adv => {
+          const biomeId = wm ? wm.inferQuestBiome(adv) : "thornwood";
+          const biome = wm?.BIOMES?.[biomeId] || { icon: "🌲", name: "Oakhaven Frontier", dirHint: "Outskirts" };
+          const cleanSub = cleanQuestSubtitle(adv.subtitle);
+          const card = document.createElement("div");
+          card.className = "p-3.5 rounded-xl bg-stone-950/90 border border-amber-600/40 space-y-1.5";
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h5 class="font-display text-sm font-bold text-amber-200 leading-snug">${adv.title}</h5>
+                <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-stone-900 border border-emerald-600/45 text-emerald-200">
+                ${biome.icon} ${biome.name}
+              </span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">${adv.summary}</p>
+            <div class="text-[10px] text-stone-400 italic pt-0.5">
+              🗺️ Rumored Region: <strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      // Section 2: Completed Chronicles
+      const doneHeader = document.createElement("div");
+      doneHeader.className = "flex flex-wrap items-center justify-between gap-2 pt-3 pb-1 border-b border-stone-800";
+      doneHeader.innerHTML = `
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-emerald-300">🏆 Completed Chronicles (${recorded.length})</h4>
+      `;
+      listEl.appendChild(doneHeader);
 
       if (recorded.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-6 rounded-xl bg-stone-950/90 border border-stone-800 text-center space-y-2">
-            <div class="font-display text-sm font-bold text-amber-200">Your Journal Is Empty</div>
-            <p class="text-xs text-stone-400">Complete adventures from the Town Square Quest Board to record your victories, trophies, and earned rewards here.</p>
-          </div>
+        const emptyDone = document.createElement("div");
+        emptyDone.className = "p-5 rounded-xl bg-stone-950/90 border border-stone-800 text-center space-y-1";
+        emptyDone.innerHTML = `
+          <div class="font-display text-xs font-bold text-stone-300">No Completed Chronicles Yet</div>
+          <p class="text-[11px] text-stone-400">Your finished adventures, trophies, and earned relics will be chronicled here.</p>
         `;
+        listEl.appendChild(emptyDone);
         return;
       }
 
-      listEl.innerHTML = "";
       recorded.slice().reverse().forEach(entry => {
         const card = document.createElement("div");
         card.className = "p-4 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2";
@@ -12057,6 +12330,10 @@
       e.target.textContent = showGridOverlay ? "Grid: On" : "Grid: Off";
     });
 
+    document.getElementById("btn-outskirts-landmark")?.addEventListener("click", () => {
+      useOutskirtsLandmark();
+    });
+
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
       window.OAKHAVEN.Interiors.init({
@@ -12067,6 +12344,7 @@
         },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
+          if (nextDef?.id) ensureWorldTileDiscovered(nextDef.id);
           if (!nextDef || nextDef.id === "outskirts") {
             if (state) state.outskirtsExpedition = null;
             updateMapHud();

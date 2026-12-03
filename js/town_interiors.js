@@ -1016,8 +1016,18 @@
     triggerPathZone(tz) {
       if (!tz || !this.active) return;
       this.stopWalk();
-      const pool = (tz.nextMaps || []).filter(id => id !== this.locationId && INTERIOR_DEFS[id]);
-      const nextId = pool.length ? pool[Math.floor(Math.random() * pool.length)] : (tz.nextMaps?.[0] || "outskirts");
+      const dir = tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null)));
+      const wm = window.OAKHAVEN?.worldMap;
+      const nb = (dir && wm?.getNeighbor) ? wm.getNeighbor(this.locationId, dir) : null;
+      if (nb && nb.id === "oakhaven") {
+        this.exit();
+        return;
+      }
+      let nextId = (nb && INTERIOR_DEFS[nb.id]) ? nb.id : null;
+      if (!nextId) {
+        const pool = (tz.nextMaps || []).filter(id => id !== this.locationId && INTERIOR_DEFS[id]);
+        nextId = pool.length ? pool[Math.floor(Math.random() * pool.length)] : (tz.nextMaps?.[0] || "outskirts");
+      }
       const nextDef = INTERIOR_DEFS[nextId];
       if (!nextDef) return;
       this.enter(nextId, { spawnDir: tz.spawnDir || "south" });
