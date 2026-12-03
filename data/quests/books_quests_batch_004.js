@@ -868,73 +868,116 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Order of Champions (Oakhaven Guildhall)",
     summary: "Undertake the brutal five-mile ascent up the ancient Sky Stairs of Beldestan into rarified, freezing air 31,000 feet above the earth—defeat vampire warlock Valeed and his voidlings to earn the title Al-Faraz!",
-    totalPages: 8,
+    totalPages: 12,
     pages: {
       1: {
         zone: "Base of Beldestan",
         title: "Stairway to the Heavens",
         safeRetreat: true,
-        text: "Rising from dusty foothills straight into the clouds, the ancient Sky Stairs of Beldestan climb five dizzying miles toward the edge of the void. Few mortals ever return from the summit—those who do are honored forever as Al-Faraz, 'Of the Summit.'",
+        text: "Rising from dusty foothills straight through the clouds, the ancient Sky Stairs of Beldestan climb five dizzying miles toward the edge of the void. Pilgrimage Guide Zahira eyes your gear grimly: few mortals ever return from the summit, and those who do are honored forever as Al-Faraz, 'Of the Summit.'",
         choices: [
-          { t: "Pace your breathing and bundle against the thinning, freezing altitude.", badge: "Survival / Might DC 15", check: { stat: "might", skill: "Survival", dc: 15, pass: 2, fail: 2, failDmg: 10, passMsg: "You acclimatize steadily to the thin mountain air!", failMsg: "Biting altitude chill saps your strength (-10 HP) as you climb!" }, onPass: { cw: "ALTITUDE_READY" } },
-          { t: "Press upward swiftly past the first cloudbank!", to: 2 }
+          { t: "Pace your breathing and bundle against the thinning, freezing altitude.", badge: "Survival / Might DC 16", check: { stat: "might", skill: "Survival", dc: 16, pass: 2, fail: 3, failDmg: 10, passMsg: "You acclimatize steadily to the thin mountain air!", failMsg: "Biting altitude chill saps your strength (-10 HP) as the cloudbank closes around you!" }, onPass: { cw: "ALTITUDE_READY" } },
+          { t: "Speak respectfully with the base-shrine hermit for a blessed sun-glass prism.", badge: "Persuasion DC 16", check: { stat: "spirit", skill: "Persuasion", dc: 16, pass: 2, fail: 3, passMsg: "Moved by your resolve, the hermit presses a radiant sun-glass prism into your palm!", failMsg: "The hermit only shakes his head as freezing gusts sweep down the lower steps." }, onPass: { cw: "SUN_PRISM" } },
+          { t: "Press upward swiftly into the first cloudbank with steel ready!", to: 3 }
         ]
       },
       2: {
-        zone: "Cloud-Wrapped Steps (18,000 ft)",
-        title: "Predators of the Gale",
-        text: "Howling winds tear at your cloak as colossal mountain rocs and frost-wrapped undead pilgrims swoop down the narrow stone steps!",
-        enemy: { name: "Beldestan Sky-Stalkers", desc: "Howling wind-undead and storm-eagles guarding the ascent.", hp: 106, ac: 18, atk: 13, dmg: 14, undead: true, xp: 370, gold: 180, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALTITUDE_READY"] },
+        zone: "First Cloudbank (12,000 ft)",
+        title: "Frozen Prayer Flags",
+        text: "Ice-crusted prayer flags snap like whips in the freezing mist while ancient brass wind-chimes ring from carved alcoves along the sheer cliff face. High above, dark wings circle through the fog.",
         choices: [
-          { t: "Climb past the Meadow of Stones into the freezing stars above 30,000 feet!", to: 3 }
+          { t: "Trace Zahira's sheltered leeward switchbacks to slip past the exposed ambush ridge.", badge: "Perception DC 16", check: { stat: "agility", skill: "Perception", dc: 16, pass: 4, fail: 3, passMsg: "Hugging the wind-carved overhang, you bypass the sky-stalkers' hunting perch cleanly!", failMsg: "A sudden break in the clouds exposes you on the open steps—shrieking shapes dive from above!" }, onPass: { cw: "LEEWARD_PATH" } },
+          { t: "Climb straight up the exposed ridge steps to confront whatever hunts the clouds!", to: 3 }
         ]
       },
       3: {
-        zone: "Upper Steps (31,000 ft)",
-        title: "Warlock Valeed & The Voidlings",
-        text: "Where the sky turns deep violet-black and fire magic sputters in the thin air, vampire warlock Valeed blocks the final landing flanked by three shimmering Voidlings! 'None pass to the Void Citadel without paying blood to the stars!'",
-        enemy: { name: "Vampire Warlock Valeed & Voidlings", desc: "High-altitude vampire warlock commanding alien voidlings.", hp: 132, ac: 19, atk: 14, dmg: 16, undead: true, xp: 520, gold: 340, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALTITUDE_READY"] },
+        zone: "Cloud-Wrapped Steps (18,000 ft)",
+        title: "Predators of the Gale",
+        text: "Howling winds tear at your cloak as colossal storm-eagles and frost-wrapped undead pilgrims swoop down the narrow stone steps!",
+        enemy: { name: "Beldestan Sky-Stalkers", desc: "Howling wind-undead and storm-eagles guarding the cloud-wrapped ascent.", hp: 106, ac: 18, atk: 13, dmg: 14, undead: true, resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 370, gold: 180, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALTITUDE_READY"] },
         choices: [
-          { t: "Step onto the final stone landing at the edge of the void!", to: 4 }
+          { t: "Climb onward to the frost-rimed Meadow of Stones!", to: 4 }
         ]
       },
       4: {
-        zone: "The Summit Landing",
-        title: "Edge of the Firmament",
-        text: "Before you looms a scorched steel portcullis marked with titanic dragon claws—the threshold to the orbital Citadel of the Void Dragons!",
+        zone: "Meadow of Stones (24,000 ft)",
+        title: "Cairns of the Fallen",
+        text: "At twenty-four thousand feet, the stairs widen into the Meadow of Stones—hundreds of frost-rimmed cairns stacked by pilgrims who never reached the summit. A narrow geothermal vent melts a tiny circle of snow beside the path, offering precious warmth before the final climb.",
+        onEnter: { healHp: 18, msg: "Warming your numb hands by the geothermal vent restores +18 HP!" },
         choices: [
-          { t: "Catch your breath and record the sky-path before returning or pressing on in Part 2!", to: 5 }
+          { t: "Search the tallest ancient cairn for frost-sealed pilgrim offerings.", badge: "Detect Traps DC 16", check: { stat: "agility", skill: "Detect Traps", dc: 16, pass: 5, fail: 5, failDmg: 10, passMsg: "You disarm a brittle frost-glyph and recover a Health Potion and 95 GP in ancient gold!", failMsg: "A pale frost-rune snaps across your gauntlets (-10 HP) as you pry the stones apart!" }, onPass: { item: "health_potion", gold: 95 } },
+          { t: "Meditate by the cairns to ward your mind against the alien whisper of the upper void.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 5, fail: 5, passMsg: "A crisp arcane barrier steadies your mind against the voidlings' psychic pull!", failMsg: "The freezing altitude scatters your focus before you can anchor the ward." }, onPass: { cw: "VOID_WARDED" } },
+          { t: "Press upward immediately into the violet sky above 30,000 feet!", to: 5 }
         ]
       },
       5: {
-        zone: "Summit Shrine",
-        title: "Title of Al-Faraz",
-        text: "A radiant celestial herald salutes your feat, restoring your vigor and naming you Al-Faraz—'Of the Summit.'",
-        onEnter: { healHp: 25, restoreMp: 10, msg: "Blessed at the summit (+25 HP, +10 MP)!" },
+        zone: "Threshold of the Violet Sky (30,500 ft)",
+        title: "Edge of the Stars",
+        text: "Where the sky turns deep indigo-black and stars burn even at noon, fire flickers weak in the thin air. Ahead on the final landing waits vampire warlock Valeed, flanked by three shimmering Voidlings tethered to a floating obsidian crystal!",
         choices: [
-          { t: "Descend to prepare for the Citadel of the Void Dragons!", to: 6 }
+          { t: "Flash the hermit's blessed sun-glass prism straight into Valeed's eyes!", reqCw: "SUN_PRISM", onPass: { cw: "VALEED_BLINDED" }, to: 6 },
+          { t: "[Turn Undead] Channel radiant Dawn-light across the thin air to sear Valeed's cloak!", reqSpell: "Turn Undead", onPass: { cw: "VALEED_BLINDED" }, to: 6 },
+          { t: "Creep along the frozen parapet to shatter the obsidian void-tether crystal first.", badge: "Stealth DC 17", check: { stat: "agility", skill: "Stealth", dc: 17, pass: 6, fail: 7, passMsg: "Your strike shatters the void-tether—the shrieking Voidlings flicker and weaken!", failMsg: "Crunching rime betrays your step—Valeed snaps his fingers and his Voidlings surge!" }, onPass: { cw: "TETHER_CUT" } },
+          { t: "Step boldly onto the starlit landing to face Warlock Valeed head-on!", to: 7 }
         ]
       },
       6: {
-        zone: "Foothills of Beldestan",
-        title: "Pilgrims' Acclaim",
-        text: "Crowds at the base of the stairs kneel in awe as you return bearing roc-plumes and star-touched frost.",
+        zone: "Shattered Parapet (31,000 ft)",
+        title: "Starlight & Ash",
+        text: "Your gambit rips straight through Valeed's void-ward! Blinding radiance sears the vampire warlock's pale brow while his shimmering Voidlings recoil in disarray across the frost-slick flagstones.",
+        onEnter: { cw: "VALEED_BLINDED", msg: "Warlock Valeed and his Voidlings are staggered and weakened!" },
         choices: [
-          { t: "Claim your champion's honors.", to: 7 }
+          { t: "Press the advantage and finish Warlock Valeed upon the final landing!", to: 7 }
         ]
       },
       7: {
-        zone: "Oakhaven Guildhall",
-        title: "Path to the Void Opened",
-        text: "The Order of Champions rewards your legendary climb—and warns that the mated Void Dragons at the summit now know your scent!",
+        zone: "Upper Steps (31,000 ft)",
+        title: "Warlock Valeed & The Voidlings",
+        text: "Cloak whipping in the sub-zero gale, Vampire Warlock Valeed bares crimson fangs as his three alien Voidlings close in: 'None pass to the Void Citadel without paying blood to the stars!'",
+        enemy: { name: "Vampire Warlock Valeed & Voidlings", desc: "High-altitude vampire warlock commanding alien voidlings.", isBoss: true, hp: 132, ac: 19, atk: 14, dmg: 16, undead: true, abilities: ["summon_minion", "breath"], resist: ["cold", "necrotic"], vuln: ["radiant"], xp: 520, gold: 340, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALTITUDE_READY", "VOID_WARDED", "VALEED_BLINDED", "TETHER_CUT"] },
         choices: [
-          { t: "Complete Part 1 and unlock Part 2: Citadel of the Void Dragons!", to: 8 }
+          { t: "Step past Valeed's drifting ashes onto the final summit landing!", to: 8 }
         ]
       },
       8: {
+        zone: "The Summit Landing",
+        title: "Edge of the Firmament",
+        text: "Before you looms a scorched steel portcullis gouged by titanic dragon claws—the threshold to the orbital Citadel of the Void Dragons! Strange astronomical glyphs ring its iron arch.",
+        choices: [
+          { t: "Copy the etched astronomical chart on the arch for the Order of Champions.", badge: "Arcana DC 17", check: { stat: "arcana", skill: "Arcana", dc: 17, pass: 9, fail: 9, passMsg: "Your star-chart rubbings are worth a 110 GP scholar's bounty back in Oakhaven!", failMsg: "The alien constellations defy easy sketching, though you memorize the portcullis seal." }, onPass: { gold: 110, cw: "STAR_CHART" } },
+          { t: "Turn toward the radiant Summit Shrine to claim the ancient title of Al-Faraz.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Summit Shrine",
+        title: "Title of Al-Faraz",
+        text: "A radiant celestial herald steps from the star-crowned shrine, saluting your feat with a chime like distant silver bells. Warmth floods your frozen limbs as the herald names you Al-Faraz—'Of the Summit.'",
+        onEnter: { healHp: 25, healMp: 12, msg: "Blessed at the summit (+25 HP, +12 MP)!" },
+        choices: [
+          { t: "Descend the five-mile stairs to prepare for the Citadel of the Void Dragons!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Foothills of Beldestan",
+        title: "Pilgrims' Acclaim",
+        text: "Crowds at the base of the stairs kneel in awe as you return bearing roc-plumes and star-touched frost. Guide Zahira raises a ceremonial bronze horn to announce a new Al-Faraz.",
+        choices: [
+          { t: "Report your discoveries to the Order of Champions at Oakhaven Guildhall.", to: 11 },
+          { t: "Rest briefly and record the ascent in your Hero Journal.", to: 12 }
+        ]
+      },
+      11: {
+        zone: "Oakhaven Guildhall",
+        title: "Path to the Void Opened",
+        text: "The Order of Champions rewards your legendary climb—and warns that the mated Void Dragons lurking beyond that claw-scarred portcullis now know your scent!",
+        choices: [
+          { t: "Complete Part 1 and unlock Part 2: Citadel of the Void Dragons!", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Al-Faraz of Beldestan",
-        text: "You have conquered the five-mile Sky Stairs! <strong>Citadel of the Void Dragons (Part 2 of 2)</strong> is now unlocked on your Quest Board!",
+        text: "You have conquered the five-mile Sky Stairs! Citadel of the Void Dragons (Part 2 of 2) is now unlocked in your Hero Journal!",
         ending: { type: "true", title: "Al-Faraz of the Sky Stairs", xp: 560, gold: 520, trophy: "Quiver of Roc Feathers" },
         choices: []
       }

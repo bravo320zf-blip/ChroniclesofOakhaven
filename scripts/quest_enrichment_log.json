@@ -1,5 +1,5 @@
 {
-  "totalPasses": 90,
+  "totalPasses": 91,
   "history": [
     {
       "pass": 1,
@@ -620,6 +620,13 @@
       "title": "The Burning Crater",
       "file": "data/quests/books_quests_batch_009.js",
       "summary": "Expanded from 6 terse pages to 11 branching siege-recon pages with Scout-Captain Voren, upwind Perception/Survival crater-rim scouting (UPWIND_VANTAGE / TUNNEL_SPOTTED bypass), multi-path Toxic Brass Brazier disarm (Frost Bolt / Lockpicking / Arcana / Athletics -> GAS_CLEARED), Stealth black-powder sabotage (POWDER_RIGGED) vs Fire-Giant Artillerist boss (isBoss, cleave, breath, resist: fire, vuln: cold), and Arcana ballistic-ledger decoding (+65 GP)."
+    },
+    {
+      "pass": 91,
+      "questId": "bk_bol_23_sky_stairs",
+      "title": "Sky Stairs of Beldestan",
+      "file": "data/quests/books_quests_batch_004.js",
+      "summary": "Expanded Part 1 of 2 from 8 pages to 12 atmospheric high-altitude pilgrimage pages with Guide Zahira, base-shrine hermit Persuasion (SUN_PRISM), First Cloudbank leeward switchback bypass (LEEWARD_PATH), Meadow of Stones geothermal vent & Detect Traps/Arcana cairn choices (VOID_WARDED), Sun Prism / Turn Undead / Stealth void-tether sabotage (VALEED_BLINDED / TETHER_CUT) vs boss Vampire Warlock Valeed (isBoss, summon_minion, breath), and Arcana star-chart rubbings (+110 GP)."
     }
   ],
   "questPasses": {
@@ -712,6 +719,7 @@
     "bk_b19_pride_illyria": 1,
     "bk_pt_12_lunar_knight": 1,
     "bk_b25_tangleside": 1,
-    "bk_b9_prep_8_burning_crater": 1
+    "bk_b9_prep_8_burning_crater": 1,
+    "bk_bol_23_sky_stairs": 1
   }
 }
