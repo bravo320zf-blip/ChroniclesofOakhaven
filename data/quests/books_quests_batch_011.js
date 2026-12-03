@@ -353,65 +353,106 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Unlocks after Scarlet Citadel III",
     summary: "Descend the eighty-foot rope ladder into the echoing Bat Caverns of Level 4, play three ruthless underworld factions against each other, and overthrow Gellert's Diabolist guarding the stairs to the Black River!",
-    totalPages: 7,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Level 4 • Bat Caverns",
         title: "Balance of Power",
         safeRetreat: true,
-        text: "Stepping off the eighty-foot rope ladder into towering stalactite halls, you realize three rival factions—feral cavern stalkers, scheming shadow-dwellers, and Gellert's Diabolist cult—hold a tense stalemate!",
+        text: "Stepping off the eighty-foot rope ladder into towering stalactite halls, you hear chittering echoes from the ceiling and low voices across the chasm. Three rival factions—feral cavern stalkers, scheming shadow-dwellers led by broker Vexis, and Gellert's Diabolist cult—hold a razor-thin stalemate over Level 4!",
         choices: [
-          { t: "Use stealth and cunning diplomacy to pit two rival factions against each other!", badge: "Persuasion / Stealth DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Chaos erupts across the Bat Caverns—drawing the Diabolist's devils away!", failMsg: "Winged bat-horrors shriek your position across the cavern!" }, onPass: { cw: "FACTIONS_DIVIDED" } },
-          { t: "Fight straight through the shrieking cavern sentries!", to: 2 }
+          { t: "Parley with shadow-broker Vexis to turn the underworld factions against Gellert's cult.", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 2, fail: 3, passMsg: "Vexis grins sharply and signals his raiders—chaos erupts across the Bat Caverns, drawing the Diabolist's guards away!", failMsg: "Vexis laughs coldly and snaps his fingers—winged bat-horrors shriek your position across the cavern!" }, onPass: { cw: "FACTIONS_DIVIDED" } },
+          { t: "Creep along the stalactite ledge to drop a glowing sulfur-lantern into the stalkers' nest.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 2, fail: 3, passMsg: "The lantern shatters! Screaming cavern stalkers stampede straight into the cultists' barricades!", failMsg: "Loose gravel rattles down the ledge—dire-bats and imps immediately swoop toward your torchlight!" }, onPass: { cw: "FACTIONS_DIVIDED" } },
+          { t: "Advance straight through the guano-slick gallery with steel drawn!", to: 3 }
         ]
       },
       2: {
-        zone: "Level 4 • Guano Gallery",
-        title: "Winged Cavern Predators",
-        text: "Monstrous cave-bats and bound infernal imps dive out of the darkness around the sulfur-lit pillars!",
-        enemy: { name: "Cavern Dire-Bats & Imps", desc: "Screaming winged guardians patrolling the Diabolist's halls.", hp: 54, ac: 15, atk: 8, dmg: 8, xp: 160, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["FACTIONS_DIVIDED"] },
+        zone: "Level 4 • Stalactite Overlook",
+        title: "The Stalemate Breaks",
+        text: "Brimstone flares and echoing battle-cries erupt across the distant chasms as the rival cavern factions collide, stripping the Diabolist's outer approaches of reinforcements. A narrow side-fissure winds quietly past the main gallery.",
         choices: [
-          { t: "Storm the brimstone summoning circle of the Citadel Diabolist!", to: 3 }
+          { t: "Slip through the quiet side-fissure to bypass the dire-bats and reach the Infernal Ante-Vault!", reqCw: "FACTIONS_DIVIDED", to: 4 },
+          { t: "Cut through the distracted Guano Gallery sentries to seize their supplies first!", to: 3 }
         ]
       },
       3: {
-        zone: "Level 4 • Diabolist's Sanctum",
-        title: "The Citadel Diabolist",
-        text: "Wreathed in hellfire beside a bound Barbed Devil stands Gellert's loyal Diabolist, sworn to bar all intruders from descending to the Black River! 'None reach the master's river alive!'",
-        enemy: { name: "Gellert's Diabolist & Barbed Devil", desc: "Infernal summoner and fiendish bodyguard holding Level 4.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 225, gold: 155, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["FACTIONS_DIVIDED"] },
+        zone: "Level 4 • Guano Gallery",
+        title: "Winged Cavern Predators",
+        text: "Monstrous cave-bats and bound infernal imps dive out of the darkness around the sulfur-lit stalagmites, talons and barbed tails flashing!",
+        enemy: { name: "Cavern Dire-Bats & Imps", desc: "Screaming winged guardians patrolling the Diabolist's halls.", hp: 54, ac: 15, atk: 8, dmg: 8, resist: ["fire"], vuln: ["cold"], xp: 160, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["FACTIONS_DIVIDED"] },
         choices: [
-          { t: "Banish the devil and unlock the wet stone stairs descending to the Black River!", to: 4 }
+          { t: "Press onward to the iron-banded doors of the Infernal Ante-Vault!", to: 4 }
         ]
       },
       4: {
-        zone: "Stair to Level 5",
-        title: "Murmur of Dark Waters",
-        text: "Cold, ley-charged air rises from the oldest level of the Scarlet Citadel—where the mysterious subterranean Black River flows!",
-        onEnter: { healHp: 14, msg: "Claimed infernal ward-tonics (+14 HP)!" },
+        zone: "Level 4 • Infernal Ante-Vault",
+        title: "Conduits of Brimstone",
+        text: "Outside the Diabolist's sanctum stands a brass-bound reliquary cabinet beside a rack of cool alchemical ward-tonics. Glowing brimstone channels run beneath the floorboards straight into the summoning circle beyond.",
+        onEnter: { healHp: 14, msg: "You uncork a cool ward-tonic from the ante-vault (+14 HP)!" },
         choices: [
-          { t: "Prepare for Part 5: The Black River!", to: 5 }
+          { t: "[Frost Bolt] Flash-freeze the glowing brimstone conduit feeding the summoning circle!", reqSpell: "Frost Bolt", onPass: { cw: "CIRCLE_CRACKED" }, to: 5 },
+          { t: "Pick the warded reliquary cabinet to read the Barbed Devil's true binding-name.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 5, fail: 6, failDmg: 8, passMsg: "Inside lies the Diabolist's binding scroll—you memorize the Barbed Devil's true name!", failMsg: "A brimstone needle pricks your thumb (-8 HP) and triggers the sanctum alarm!" }, onPass: { cw: "DEVIL_NAME" } },
+          { t: "Disrupt the chalk pentagram's outer ley-anchor etched across the threshold.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 6, passMsg: "Violet sparks recoil inward—cracking the Diabolist's infernal wards!", failMsg: "The ward snaps shut as the iron sanctum doors fly open!" }, onPass: { cw: "CIRCLE_CRACKED" } },
+          { t: "Kick open the iron-studded sanctum doors and storm the circle immediately!", to: 6 }
         ]
       },
       5: {
-        zone: "Bat Caverns Overlook",
-        title: "Part 4 Complete",
-        text: "The Diabolist's blockade is broken.",
+        zone: "Sanctum Threshold",
+        title: "Fractured Binding",
+        text: "Your sabotage ripples across the sanctum floor in a flash of violet sparks! The Diabolist curses as his brimstone wards gutter and his bound Barbed Devil snarls against its weakening chains.",
+        onEnter: { cw: "CIRCLE_CRACKED", msg: "The Diabolist's infernal wards and Barbed Devil are weakened!" },
         choices: [
-          { t: "Unlock Part 5!", to: 6 }
+          { t: "Charge into the flickering circle before Gellert's Diabolist can restore the binding!", to: 6 }
         ]
       },
       6: {
-        zone: "Deep Threshold",
-        title: "Lanterns Lit",
-        text: "Strange violet ripples glow far below.",
+        zone: "Level 4 • Diabolist's Sanctum",
+        title: "The Citadel Diabolist",
+        text: "Wreathed in hellfire beside a towering Barbed Devil stands Gellert's loyal Diabolist, sworn to bar all intruders from descending to the Black River! 'None reach the master's river alive!'",
+        enemy: { name: "Gellert's Diabolist & Barbed Devil", desc: "Infernal summoner and fiendish bodyguard holding Level 4.", isBoss: true, hp: 68, ac: 15, atk: 8, dmg: 9, abilities: ["breath", "summon_minion"], resist: ["fire"], vuln: ["cold", "radiant"], xp: 225, gold: 155, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["FACTIONS_DIVIDED", "DEVIL_NAME", "CIRCLE_CRACKED"] },
         choices: [
-          { t: "Complete Part 4!", to: 7 }
+          { t: "Banish the Barbed Devil's remnants and inspect the sanctum's iron strongbox!", to: 7 }
         ]
       },
       7: {
+        zone: "Quenched Summoning Circle",
+        title: "The Cult's Dispatch Coffer",
+        text: "Beside the cooling chalk pentagram sits an iron-chained dispatch coffer stamped with Gellert's crimson seal, its lid humming faintly with residual flame.",
+        choices: [
+          { t: "Disarm the flame-sigil on the clasp and claim the cult's treasury inside.", badge: "Detect Traps DC 14", check: { stat: "agility", skill: "Detect Traps", dc: 14, pass: 8, fail: 8, failDmg: 8, passMsg: "You scrape the wax seal clean—recovering 55 GP and a fresh Health Potion!", failMsg: "A burst of cinder singes your gauntlets (-8 HP) before the latch pops open." }, onPass: { gold: 55, item: "health_potion" } },
+          { t: "Leave the scorched coffer and unlock the wet stone stairs descending to Level 5.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Stair to Level 5",
+        title: "Murmur of Dark Waters",
+        text: "With the Diabolist's blockade broken, you unbar the heavy iron floor-grate. Cold, ley-charged air rises from the oldest level of the Scarlet Citadel—where the mysterious subterranean Black River flows!",
+        choices: [
+          { t: "Hold your lantern over the wet stairwell to scout the glowing waters below.", to: 9 },
+          { t: "Mark the unlocked stair and ascend back to Oakhaven to prepare for Part 5.", to: 11 }
+        ]
+      },
+      9: {
+        zone: "Deep Threshold Overlook",
+        title: "Lanterns Above the River",
+        text: "Strange violet ripples pulse far below across an obsidian dock, carrying the hum of intersecting shadow roads and ancient ley lines. The cool draft clears the brimstone from your lungs.",
+        onEnter: { healMp: 10, msg: "The crisp subterranean ley-breeze restores +10 MP." },
+        choices: [
+          { t: "Chart the dark landing and prepare for Part 5: The Black River!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Ascent to the Surface",
+        title: "Path to the Deepest Halls",
+        text: "Climbing back up the eighty-foot rope ladder past the quieted Bat Caverns, you carry the Diabolist's brimstone seal as proof that Level 4 has fallen.",
+        choices: [
+          { t: "Complete Part 4 and unlock Scarlet Citadel V: The Black River!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Master of the Bat Caverns",
-        text: "Level 4 is conquered! <strong>Scarlet Citadel V: The Black River</strong> is now unlocked!",
+        text: "Level 4 is conquered! Scarlet Citadel V: The Black River is now unlocked in your Hero Journal!",
         ending: { type: "true", title: "Bane of the Diabolist (Part 4 of 7)", xp: 260, gold: 245, trophy: "Brimstone Summoning Seal" },
         choices: []
       }

@@ -1,5 +1,5 @@
 {
-  "totalPasses": 91,
+  "totalPasses": 92,
   "history": [
     {
       "pass": 1,
@@ -627,6 +627,13 @@
       "title": "Sky Stairs of Beldestan",
       "file": "data/quests/books_quests_batch_004.js",
       "summary": "Expanded Part 1 of 2 from 8 pages to 12 atmospheric high-altitude pilgrimage pages with Guide Zahira, base-shrine hermit Persuasion (SUN_PRISM), First Cloudbank leeward switchback bypass (LEEWARD_PATH), Meadow of Stones geothermal vent & Detect Traps/Arcana cairn choices (VOID_WARDED), Sun Prism / Turn Undead / Stealth void-tether sabotage (VALEED_BLINDED / TETHER_CUT) vs boss Vampire Warlock Valeed (isBoss, summon_minion, breath), and Arcana star-chart rubbings (+110 GP)."
+    },
+    {
+      "pass": 92,
+      "questId": "bk_b11_sc_4_bat_caverns",
+      "title": "Scarlet Citadel IV: Bat Caverns & The Diabolist",
+      "file": "data/quests/books_quests_batch_011.js",
+      "summary": "Expanded Part 4 of 7 from 7 pages to 11 branching underworld pages with shadow-broker Vexis Persuasion / Stealth sulfur-lantern sabotage (FACTIONS_DIVIDED unlocking a quiet side-fissure bypass), Infernal Ante-Vault ward-tonics and Frost Bolt / Lockpicking (DEVIL_NAME) / Arcana (CIRCLE_CRACKED) sabotage vs boss Gellert's Diabolist & Barbed Devil (isBoss, breath, summon_minion), and Detect Traps dispatch coffer (+55 GP)."
     }
   ],
   "questPasses": {
@@ -720,6 +727,7 @@
     "bk_pt_12_lunar_knight": 1,
     "bk_b25_tangleside": 1,
     "bk_b9_prep_8_burning_crater": 1,
-    "bk_bol_23_sky_stairs": 1
+    "bk_bol_23_sky_stairs": 1,
+    "bk_b11_sc_4_bat_caverns": 1
   }
 }
