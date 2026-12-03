@@ -1,6 +1,6 @@
 {
-  "totalPasses": 17,
-  "totalSpellsPolished": 85,
+  "totalPasses": 18,
+  "totalSpellsPolished": 90,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -87,7 +87,12 @@
     "Aura of Listlessness": 1,
     "Aura of Protection Or Destruction": 1,
     "Aura of Wrath": 1,
-    "Avoid Grievous Injury": 1
+    "Avoid Grievous Injury": 1,
+    "Avronin's Astral Assembly": 1,
+    "Awaken Object": 1,
+    "Babble": 1,
+    "Bad Timing": 1,
+    "Batsense": 1
   },
   "history": [
     {
@@ -277,6 +282,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells with distinct VTT 5e archetypes: Aspect of the Serpent (15ft Venomous Reach + DoT + Evade), Aura of Listlessness (10ft Control Nova + Root + Chill), Aura of Protection Or Destruction (Bonus Ward + 5ft Radiant Pulse), Aura of Wrath (10ft Wrath Nova + 10ft Push + Stun), and Avoid Grievous Injury (Bonus 15ft Foresight Blink + Evade + Heal)."
+    },
+    {
+      "pass": 18,
+      "spells": [
+        "Avronin's Astral Assembly",
+        "Awaken Object",
+        "Babble",
+        "Bad Timing",
+        "Batsense"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells with high mechanical diversity: Avronin's Astral Assembly (Summon Spectral Wraith), Awaken Object (Bonus Ward + 5ft Slam & 10ft Push), Babble (45ft Ranged Psychic Hazard + Stun), Bad Timing (Bonus 40ft Hex + Chill 3t + Evade), and Batsense (Bonus 20ft Echolocation Blink + Evade)."
     }
   ]
 }
