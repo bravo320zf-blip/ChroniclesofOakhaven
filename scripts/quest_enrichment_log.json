@@ -1,5 +1,5 @@
 {
-  "totalPasses": 89,
+  "totalPasses": 90,
   "history": [
     {
       "pass": 1,
@@ -613,6 +613,13 @@
       "title": "Tangleside: Village on the Brink",
       "file": "data/quests/books_quests_batch_025.js",
       "summary": "Expanded from 7 linear pages to 11 branching siege pages with Warden Harla Ironbriar, Smith Dren pitch-oil trenches (PITCH_GATE), watch-catwalk Perception scouting (SCOUT_ANGLES) unlocking the Culvert Ambush vs Slitherjack Pack-Alpha (CULVERT_SEALED), Apothecary Maren Herbalism/Firebolt/Athletics water-tower winch sabotage (CHARRED_HIDE / SLUICE_DROP) against the boss Mutated Chaos Troll (isBoss, cleave, vuln: fire), and post-battle Arcana Storm-Shard extraction (+40 GP)."
+    },
+    {
+      "pass": 90,
+      "questId": "bk_b9_prep_8_burning_crater",
+      "title": "The Burning Crater",
+      "file": "data/quests/books_quests_batch_009.js",
+      "summary": "Expanded from 6 terse pages to 11 branching siege-recon pages with Scout-Captain Voren, upwind Perception/Survival crater-rim scouting (UPWIND_VANTAGE / TUNNEL_SPOTTED bypass), multi-path Toxic Brass Brazier disarm (Frost Bolt / Lockpicking / Arcana / Athletics -> GAS_CLEARED), Stealth black-powder sabotage (POWDER_RIGGED) vs Fire-Giant Artillerist boss (isBoss, cleave, breath, resist: fire, vuln: cold), and Arcana ballistic-ledger decoding (+65 GP)."
     }
   ],
   "questPasses": {
@@ -704,6 +711,7 @@
     "bk_b25_dread_colossus": 1,
     "bk_b19_pride_illyria": 1,
     "bk_pt_12_lunar_knight": 1,
-    "bk_b25_tangleside": 1
+    "bk_b25_tangleside": 1,
+    "bk_b9_prep_8_burning_crater": 1
   }
 }

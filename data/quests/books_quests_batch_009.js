@@ -138,55 +138,107 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Eastern Pass Outpost Scouts (Oakhaven Outskirts)",
     summary: "Investigate a smoking impact crater an hour from the border outpost where fire giants are test-firing arcane 'hellshot' spheres packed with hell hounds and a toxic gas brazier!",
-    totalPages: 6,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Rim of the Burning Crater",
         title: "Choking Smoke & Metal Shards",
         safeRetreat: true,
-        text: "A twenty-foot-deep smoking crater scars the pine woods, jagged fire-giant iron embedded in its blackened walls. At the center, an intricate brass brazier vents blinding poison fog while a pack of snarling Hell Hounds leaps out of the cracked sphere!",
-        enemy: { name: "Hellshot Hell Hounds", desc: "Blazing infernal hounds fired inside a fire-giant arcane cannonball.", hp: 74, ac: 16, atk: 10, dmg: 11, xp: 230, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        text: "An hour east of the border outpost, a twenty-foot-deep smoking crater scars the pine woods. Jagged slabs of fire-giant black iron jut from the blackened earth like shattered eggshell. Scout-Captain Voren points from behind a scorched boulder: at the crater's heart, a brass brazier vents yellow-green poison fog while glowing ember-eyes prowl through the haze!",
         choices: [
-          { t: "Examine and disarm the fire-giant gas brazier before descending the freshly bored tunnel!", badge: "Lockpicking / Arcana DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 2, fail: 2, failDmg: 8, passMsg: "The vents click shut cleanly—clearing the choking toxic fog!", failMsg: "Searing gas burns your lungs (-8 HP) before you smash the valve!" }, onPass: { cw: "GAS_CLEARED" } }
+          { t: "Circle the upwind ridge to read the thermal drafts and spot the hounds before descending.", badge: "Perception DC 15", check: { stat: "agility", skill: "Perception", dc: 15, pass: 2, fail: 3, passMsg: "From the upwind shelf you map the hounds' pacing and spot a clean firing lane!", failMsg: "Shifting wind carries your scent down the slope—blazing hounds bound straight up the ash bank!" }, onPass: { cw: "UPWIND_VANTAGE" } },
+          { t: "Study the impact trajectory and scorched earth to locate the hidden sapper tunnel.", badge: "Survival DC 15", check: { stat: "arcana", skill: "Survival", dc: 15, pass: 2, fail: 3, passMsg: "Beneath a fallen pine you spot a freshly bored ventilation shaft leading right beside the central brazier!", failMsg: "Loose cinder gives way underfoot—you slide straight down into the waiting pack!" }, onPass: { cw: "TUNNEL_SPOTTED" } },
+          { t: "Slide straight down the ash-bank into the smoking crater with steel drawn!", to: 3 }
         ]
       },
       2: {
-        zone: "Crater Tunnel",
-        title: "Fire-Giant Forward Spotter",
-        text: "Down the freshly bored cavern waits a scouting Fire-Giant Artillerist and fiery salamander sappers recording the hellshot's impact!",
-        enemy: { name: "Fire-Giant Artillerist & Sappers", desc: "Brutal giant siege-engineer testing weapons for war.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 325, gold: 215, items: ["bq_hellshot_shard_plate"], weakCw: ["GAS_CLEARED"] },
+        zone: "Scorched Pine Ledge",
+        title: "Above the Hellshot",
+        text: "Crouching above the haze, you watch sparks spit from the cracked iron sphere below. Yellow-green vapor pools around the brass brazier while molten paw-prints circle the crater floor.",
         choices: [
-          { t: "Destroy the giant's range-finding lenses and bring the intel to the outpost!", to: 3 }
+          { t: "Slip through the hidden ventilation shaft to bypass the hounds and reach the brass brazier directly!", reqCw: "TUNNEL_SPOTTED", to: 4 },
+          { t: "Drop from the upwind ridge to ambush the Hell Hounds before they can rally!", to: 3 }
         ]
       },
       3: {
-        zone: "Eastern Pass Outpost",
-        title: "War Plot Exposed",
-        text: "Garrison commanders pale at the hellshot shrapnel—thanks to your swift raid, the border forts can prepare defenses before the fire giants march!",
+        zone: "Crater Floor",
+        title: "Hellshot Hell Hounds",
+        text: "Leaping out of the split iron shell in a swirl of sulfur sparks, a pack of blazing Hell Hounds snaps molten jaws through the choking smoke!",
+        enemy: { name: "Hellshot Hell Hounds", desc: "Blazing infernal hounds fired inside a fire-giant arcane cannonball.", hp: 74, ac: 16, atk: 10, dmg: 11, resist: ["fire"], vuln: ["cold"], xp: 230, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["UPWIND_VANTAGE"] },
         choices: [
-          { t: "Accept the kingdom's war-chest reward.", to: 4 }
+          { t: "Push through the thinning smoke toward the hissing brass gas-brazier!", to: 4 }
         ]
       },
       4: {
-        zone: "Border Road",
-        title: "Clear Skies",
-        text: "The night sky remains quiet over the eastern woods.",
+        zone: "Cracked Hellshot Core",
+        title: "The Toxic Brass Brazier",
+        text: "At the center of the crater squats a heavy, rune-etched brass brazier venting thick yellow-green poison fog down a freshly bored tunnel mouth. Shutting it down will clear the air before you face whoever is waiting below.",
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "[Frost Bolt] Flash-freeze the brass intake valves solid!", reqSpell: "Frost Bolt", onPass: { cw: "GAS_CLEARED" }, to: 5 },
+          { t: "Jam the spring-loaded pressure vents cleanly with thieves' tools.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 5, fail: 5, failDmg: 8, passMsg: "The brass vents snap shut cleanly—clearing the choking toxic fog!", failMsg: "Searing gas burns your lungs (-8 HP) before you force the valve closed!" }, onPass: { cw: "GAS_CLEARED" } },
+          { t: "Trace a dispelling ward across the giant-forged heat runes.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 5, fail: 5, failDmg: 8, passMsg: "The glowing runes gutter out and the poison vents seal with a hiss!", failMsg: "Arcane feedback singes your hands (-8 HP) before the brazier dies!" }, onPass: { cw: "GAS_CLEARED" } },
+          { t: "Wrench the main iron damper shut by sheer brute strength!", badge: "Athletics DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 5, fail: 5, failDmg: 10, passMsg: "With a groan of heated iron, you slam the damper closed and choke the fumes!", failMsg: "Blistering steam scalds your arms (-10 HP) as you smash the housing!" }, onPass: { cw: "GAS_CLEARED" } }
         ]
       },
       5: {
-        zone: "Oakhaven Forge",
-        title: "Giant-Forged Iron",
-        text: "Your newly tempered Fire-Giant Hellshot Cuirass radiates comforting warmth.",
+        zone: "Freshly Bored Sapper Tunnel",
+        title: "Beneath the Impact",
+        text: "Past the silenced brazier, a wide vitrified tunnel slopes down beneath the pine ridge. A cool subterranean spring trickles across the scorched stone, offering a brief respite while heavy giant footsteps and the clink of brass range-finders echo from the chamber ahead.",
+        onEnter: { healHp: 14, msg: "Cooling your burns at the underground seep restores +14 HP!" },
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Creep forward and rig a short cinder-fuse to the sappers' stacked black-powder kegs!", badge: "Stealth DC 16", check: { stat: "agility", skill: "Stealth", dc: 16, pass: 6, fail: 7, passMsg: "Unseen behind the ore-cart, you touch a spark to the powder kegs and dive for cover!", failMsg: "A salamander sapper spots your silhouette and shouts a warning to the giant!" }, onPass: { cw: "POWDER_RIGGED" } },
+          { t: "Stride straight into the spotting chamber before the giant can signal the mountain battery!", to: 7 }
         ]
       },
       6: {
+        zone: "Shattered Survey Alcove",
+        title: "Blinding Blast",
+        text: "BOOM! The rigged black-powder kegs erupt across the survey table, shattering the giant's brass range-finding lenses and scattering his fiery salamander sappers in choking smoke!",
+        onEnter: { cw: "POWDER_RIGGED", msg: "The Fire-Giant Artillerist is staggered and his sappers are in disarray!" },
+        choices: [
+          { t: "Charge through the smoke to finish the Fire-Giant Artillerist!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Subterranean Spotting Chamber",
+        title: "Fire-Giant Forward Spotter",
+        text: "Towering beneath the soot-blackened vault, a scarred Fire-Giant Artillerist hefts a white-hot iron ramrod as fiery salamander sappers hiss at his heels: 'The mountain guns will flatten your wooden forts by sundown!'",
+        enemy: { name: "Fire-Giant Artillerist & Sappers", desc: "Brutal giant siege-engineer testing arcane hellshot weapons for war.", isBoss: true, hp: 92, ac: 17, atk: 11, dmg: 12, abilities: ["cleave", "breath"], resist: ["fire"], vuln: ["cold"], xp: 325, gold: 215, items: ["bq_hellshot_shard_plate"], weakCw: ["GAS_CLEARED", "POWDER_RIGGED"] },
+        choices: [
+          { t: "Inspect the giant's iron-bound firing ledger and obsidian range-prism!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Giant's War-Map Desk",
+        title: "The Ballistic Ledger",
+        text: "Sprawled across the heavy basalt desk lie hammered brass sighting plates and an iron-bound ledger etched with fire-giant trajectory runes. If you can read their coordinates, the border garrisons can silence the mountain siege-guns before they ever fire again.",
+        choices: [
+          { t: "Decipher the giant ballistic runes to copy the mountain battery's exact coordinates.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 9, fail: 9, passMsg: "You crack the giant elevation tables—Commander Halrik awards a 65 GP intelligence bonus!", failMsg: "The dense giant script resists translation, though the physical ledger itself is still priceless proof." }, onPass: { gold: 65, cw: "BATTERY_COORDS" } },
+          { t: "Shatter the obsidian sighting prism and haul the iron ledger straight back to the outpost.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Eastern Pass Outpost",
+        title: "War Plot Exposed",
+        text: "Garrison Commander Halrik pales as you lay the quenched hellshot shrapnel and giant firing ledger across his map table. Within minutes, riders gallop out and watch-beacons flare along the ridge—thanks to your swift raid, the border forts will be ready long before the fire giants march!",
+        choices: [
+          { t: "Watch the dawn signal-fires from the outpost parapet while the smith cools your salvaged giant-iron.", to: 10 },
+          { t: "Accept the garrison's war-chest reward and ride straight back to Oakhaven.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Outpost Parapet at Dawn",
+        title: "Clear Skies Over the Pass",
+        text: "Gold morning light spills across the quiet eastern pine ridge, no more burning meteors streaking down from the peaks. Your newly tempered Fire-Giant Hellshot Cuirass radiates a steady, comforting warmth as you shoulder your pack for home.",
+        onEnter: { healMp: 14, msg: "The crisp mountain dawn steadies your arcane focus (+14 MP)." },
+        choices: [
+          { t: "Return to Oakhaven along the border road.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Breaker of the Hellshot",
-        text: "You neutralized the Burning Crater and thwarted the fire giants' terror weapon.",
+        text: "You neutralized the Burning Crater, silenced the Fire-Giant Artillerist, and thwarted the giants' terror weapon before a single border village could burn.",
         ending: { type: "true", title: "Bane of the Burning Crater", xp: 365, gold: 350, trophy: "Quenched Hellshot Core" },
         choices: []
       }
