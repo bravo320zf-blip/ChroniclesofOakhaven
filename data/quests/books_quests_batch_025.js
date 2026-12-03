@@ -547,7 +547,7 @@ window.OAKHAVEN.registerQuests({
     }
   },
 
-  // 8. NYGETHUAAC, THE DREAD COLOSSUS (7 PAGES • LV 10)
+  // 8. NYGETHUAAC, THE DREAD COLOSSUS (11 PAGES • LV 10)
   bk_b25_dread_colossus: {
     id: "bk_b25_dread_colossus",
     title: "Nygethuaac, the Dread Colossus",
@@ -556,67 +556,128 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 10,
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
-    summary: "Scale the colossal, animated corpse-titan Nygethuaac as it lumbers toward the borderlands, fight through its internal guardians, and extinguish its arcane Heart-Furnace!",
-    totalPages: 7,
+    summary: "Scale the colossal animated titan Nygethuaac as it lumbers toward the borderlands, rescue a stranded artificer in its shoulder belfry, sabotage its aether conduits, and extinguish its arcane Heart-Furnace!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Shadow of the Titan",
         title: "The Walking Mountain",
         safeRetreat: true,
-        text: "Earth-shaking footsteps herald Nygethuaac—a towering flesh-and-stone Dread Colossus stitched together by mad ancient sorcerers! Only by scaling its jagged ankle-chains and breaching its chest-vault can you stop its march!",
+        text: "Earth-shaking footsteps herald Nygethuaac—a towering flesh-and-stone Dread Colossus stitched together by ancient sorcerers and bound in glowing iron chains. Smoke pours from its bronze ribs as it lumbers toward the borderland towns. Only by boarding the titan and extinguishing its internal Heart-Furnace can you halt its march!",
         choices: [
-          { t: "Grapple onto the swinging iron ankle-chains and scale straight to the rib-hatch!", badge: "Athletics / Agility DC 16", check: { stat: "agility", skill: "Athletics", dc: 16, pass: 2, fail: 2, passMsg: "You vault smoothly into the chest-vault ahead of the titan's defenders!", failMsg: "A shuddering stride slams you against the hull—alerting the internal golems!" }, onPass: { cw: "CLEAN_BOARDING" } },
-          { t: "Leap from a rocky ridge directly onto the titan's shoulder-arch!", to: 2 }
+          { t: "Grapple onto the swinging iron ankle-chains and scale straight to the rib-hatch!", badge: "Athletics / Agility DC 16", check: { stat: "agility", skill: "Athletics", dc: 16, pass: 2, fail: 2, passMsg: "You vault smoothly into the chest-vault ahead of the titan's internal defenders!", failMsg: "A shuddering stride slams you against the hull—alerting the internal golems!" }, onPass: { cw: "CLEAN_BOARDING", xp: 40 } },
+          { t: "Leap from the granite ridge onto the titan's iron shoulder-belfry where a signal flare flickers.", badge: "Perception / Agility DC 15", check: { stat: "agility", skill: "Perception", dc: 15, pass: 3, fail: 2, passMsg: "You catch the belfry railing cleanly and roll inside beside a stranded scout!", failMsg: "A sudden lurch throws you down a riveted chute straight into the Rib-Cage Gallery!" } },
+          { t: "Breach the lower knee-hatch and fight upward through the titan's frame!", to: 2 }
         ]
       },
       2: {
         zone: "Rib-Cage Gallery",
         title: "Colossus Flesh-Golems",
-        text: "Inside the pulsing arcane corridors of the giant, stitched flesh-golems and crackling brass drones lumber out of alcoves to repel boarders!",
-        enemy: { name: "Dread Colossus Golems", desc: "Internal constructs maintaining Nygethuaac's colossal frame.", hp: 94, ac: 17, atk: 11, dmg: 14, xp: 265, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["CLEAN_BOARDING"] },
+        text: "Inside the pulsing arcane corridors of the giant, stitched flesh-golems and crackling brass repair-drones lumber out of shadowed alcoves to repel boarders!",
+        enemy: {
+          name: "Dread Colossus Golems",
+          desc: "Internal constructs maintaining Nygethuaac's colossal frame.",
+          hp: 94, ac: 17, atk: 11, dmg: 14, xp: 265, gold: 140,
+          resist: ["poison", "lightning"],
+          vuln: ["fire"],
+          items: rollRandomLoot(["consumable", "material"], 1, "very_rare"),
+          flee: 1,
+          weakCw: ["CLEAN_BOARDING", "BELFRY_SCHEMATIC"]
+        },
         choices: [
-          { t: "Descend the iron ladder into the roaring Heart-Furnace!", to: 3 }
+          { t: "Climb into the humming Aether Artery to sabotage the titan's power coils first.", to: 4 },
+          { t: "Descend the iron ladder directly onto the roaring Furnace Catwalk!", to: 5 }
         ]
       },
       3: {
-        zone: "Furnace Catwalk",
-        title: "The Arcane Regulator",
-        text: "Blinding violet fire roars inside a bronze rib-cage, pumping raw animating force through thick copper veins!",
-        onEnter: { healHp: 14, msg: "A brief breather behind a cooling pipe restores +14 HP!" },
+        zone: "Shoulder Belfry",
+        title: "The Trapped Artificer",
+        text: "Wedged inside a brass bell-turret bolted to the titan's collarbone is Garrick, an Oakhaven artificer whose scouting glider snagged on the colossus's chains. Relieved to see you, he presses his inked Heart-Furnace Blueprint and a spare healing potion into your hand.",
+        onEnter: { cw: "BELFRY_SCHEMATIC", item: "health_potion", xp: 40, msg: "Garrick hands you the Heart-Furnace Blueprint & a Health Potion (+40 XP)!" },
         choices: [
-          { t: "Jam the master pressure-valve before the Heart-Warden activates!", badge: "Lockpicking / Arcana DC 16", check: { stat: "arcana", skill: "Lockpicking", dc: 16, pass: 4, fail: 4, passMsg: "Steam vents violently—draining half the Heart-Warden's arcane armor!", failMsg: "The valve snaps white-hot as the Heart-Warden leaps down!" }, onPass: { cw: "VALVE_JAMMED" } },
-          { t: "Smash straight into the bronze Heart-Furnace!", to: 4 }
+          { t: "Crawl through Garrick's narrow steam-vent to bypass the golems and reach the Aether Artery.", badge: "Stealth / Agility DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 4, fail: 2, passMsg: "You slip silently through the warm brass ductwork straight into the Aether Artery!", failMsg: "A loose grate clangs open, dropping you right in front of the patrolling golems!" }, onPass: { xp: 40 } },
+          { t: "Take the main iron stairwell down into the Rib-Cage Gallery.", to: 2 }
         ]
       },
       4: {
-        zone: "The Heart-Furnace",
-        title: "Core of Nygethuaac",
-        text: "Crowned in crackling blue arcs, the Dread Heart-Warden—an eldritch horror fused to the titan's arcane engine—lashes out with lightning-charged tendrils!",
-        enemy: { name: "Nygethuaac's Heart-Warden", desc: "The eldritch core intelligence animating the Dread Colossus.", hp: 118, ac: 18, atk: 12, dmg: 16, xp: 395, gold: 265, items: ["bq_colossus_heart_plate"], weakCw: ["CLEAN_BOARDING", "VALVE_JAMMED"] },
+        zone: "Aether Artery",
+        title: "The Copper Veins",
+        text: "Thick copper conduits thrum with violet lightning along the titan's spine, feeding raw animating current straight into the Heart-Warden waiting below. Breaking the circuit here will drain its shields.",
         choices: [
-          { t: "Shatter the bronze heart-crystal and leap clear as the titan kneels forever!", to: 5 }
+          { t: "Overload the main transformer coil with Lightning Bolt!", badge: "Spell: Lightning Bolt", reqSpell: "Lightning Bolt", to: 5, effect: { cw: "COILS_DRAINED", xp: 45, msg: "The copper coils blow in a shower of blue sparks—half the Heart-Furnace goes dark (+45 XP)!" } },
+          { t: "Unbolt the brass pressure-clamps and pry out the star-copper relay core.", badge: "Detect Traps / Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 5, fail: 5, passMsg: "The relay pops free in your hands (+75 GP) as the conduit loses pressure!", failMsg: "Scalding steam forces you back toward the Furnace Catwalk!" }, onPass: { cw: "COILS_DRAINED", gold: 75, xp: 35 } },
+          { t: "Unravel the conduit's runic stabilizers with focused arcane skill.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 5, fail: 5, passMsg: "Violet arcs fade to dull embers—the Heart-Warden's storm-shell collapses!", failMsg: "Static crackles across your cloak as you drop onto the catwalk below!" }, onPass: { cw: "COILS_DRAINED", xp: 40 } }
         ]
       },
       5: {
-        zone: "Fallen Titan Plain",
-        title: "Silence Across the Flats",
-        text: "With a thunderous sigh, Nygethuaac drops to one knee and freezes into a lifeless monument of stone and iron.",
+        zone: "Furnace Catwalk",
+        title: "The Arcane Regulator",
+        text: "Blinding violet fire roars inside a cathedral-sized bronze rib-cage, pumping raw animating force through thick copper veins while the Heart-Warden stirs on the crucible below!",
+        onEnter: { healHp: 14, msg: "A brief breather behind a cooling pipe restores +14 HP!" },
         choices: [
-          { t: "Collect the salvaged power-gems from the cooled chest-vault.", to: 6 }
+          { t: "Follow Garrick's Blueprint to trip the hidden master purge-valve automatically!", badge: "Requires Blueprint", reqCw: "BELFRY_SCHEMATIC", to: 6, effect: { cw: "VALVE_JAMMED", xp: 45, msg: "The purge-valve locks wide open—blasting away the Heart-Warden's arcane plating (+45 XP)!" } },
+          { t: "Jam the master pressure-valve before the Heart-Warden fully activates!", badge: "Lockpicking / Arcana DC 16", check: { stat: "arcana", skill: "Lockpicking", dc: 16, pass: 6, fail: 6, passMsg: "Steam vents violently—draining half the Heart-Warden's arcane armor!", failMsg: "The valve snaps white-hot as the Heart-Warden leaps onto the platform!" }, onPass: { cw: "VALVE_JAMMED", xp: 35 } },
+          { t: "Leap straight down into the bronze Heart-Furnace!", to: 6 }
         ]
       },
       6: {
-        zone: "Borderland Outpost",
-        title: "A City Spared",
-        text: "Riders from three border towns gallop out to hail the hero who halted the walking mountain.",
+        zone: "The Heart-Furnace",
+        title: "Core of Nygethuaac",
+        text: "Crowned in crackling blue arcs and tethered to a glowing bronze crystal, Nygethuaac's Heart-Warden—an eldritch core intelligence animating the Dread Colossus—lashes out with lightning-charged tendrils!",
+        enemy: {
+          name: "Nygethuaac's Heart-Warden",
+          desc: "The eldritch core intelligence animating the Dread Colossus.",
+          hp: 118, ac: 18, atk: 12, dmg: 16, xp: 395, gold: 265,
+          isBoss: true,
+          abilities: ["breath", "shield_wall", "summon_minion"],
+          resist: ["lightning", "poison"],
+          vuln: ["cold", "radiant"],
+          items: ["bq_colossus_heart_plate"],
+          weakCw: ["CLEAN_BOARDING", "BELFRY_SCHEMATIC", "COILS_DRAINED", "VALVE_JAMMED"]
+        },
         choices: [
-          { t: "Return to Oakhaven.", to: 7 }
+          { t: "Shatter the bronze heart-crystal and race for the rib-hatch as the titan shudders!", to: 7 }
         ]
       },
       7: {
+        zone: "Collapsing Chest-Vault",
+        title: "The Leap From the Titan",
+        text: "With a deafening metallic sigh, the violet furnace dies and Nygethuaac begins to pitch slowly onto one knee! Loose power-gems rattle across the tilting deck as you sprint for the open rib-hatch.",
+        choices: [
+          { t: "Snatch a cluster of cooled arcane power-gems before vaulting onto the exterior anchor-chain!", badge: "Agility / Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 8, fail: 9, passMsg: "You scoop gleaming power-gems (+90 GP) and slide cleanly down the iron chain to earth!", failMsg: "A tilting girder sends the gems rolling as you leap safely clear onto the grass!" }, onPass: { gold: 90, xp: 40 } },
+          { t: "Ride the exterior anchor-chain smoothly down to the flats before the dust cloud hits.", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 8, fail: 9, passMsg: "You touch down cleanly on the plains and recover a fallen brass power-cell (+45 GP)!", failMsg: "You tumble hard into the highland turf, bruised but triumphant!" }, onPass: { gold: 45, xp: 25 } },
+          { t: "Leap clear onto the grassy embankment as the walking mountain kneels forever.", to: 9 }
+        ]
+      },
+      8: {
+        zone: "Fallen Titan Plain",
+        title: "Salvage of the Vault",
+        text: "Dust settles across the wide flats as Nygethuaac locks motionless on one knee—a silent monument of stone and iron. In your pack, the cooled power-gems hum faintly with spent sorcery.",
+        choices: [
+          { t: "Meet the borderland riders galloping across the plain.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Fallen Titan Plain",
+        title: "Silence Across the Flats",
+        text: "With a thunderous final groan, Nygethuaac drops to one knee and freezes into a lifeless monument of stone and iron, sparing every village on the horizon.",
+        choices: [
+          { t: "Walk out to meet the borderland riders approaching through the settling dust.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Borderland Outpost",
+        title: "A City Spared",
+        text: "Outriders from three border towns gallop across the flats, cheering wildly as they stare up at the motionless titan towering over the prairie.",
+        choices: [
+          { t: "Claim Garrick's artificer guild bonus after guiding him safely down from the belfry!", badge: "Requires Blueprint", reqCw: "BELFRY_SCHEMATIC", to: 11, effect: { gold: 70, xp: 35, msg: "Garrick rewards you handsomely on behalf of Oakhaven's artificers (+70 GP, +35 XP)!" } },
+          { t: "Return to Oakhaven beneath a clear sky.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Titan Felled",
-        text: "Nygethuaac stands motionless on the horizon—a permanent testament to your courage.",
+        text: "Nygethuaac stands motionless on the horizon—a permanent testament to your courage, while Oakhaven's bards already compose ballads of the hero who brought down the walking mountain.",
         ending: { type: "true", title: "Feller of the Dread Colossus", xp: 530, gold: 420, trophy: "Cooled Heart-Crystal of Nygethuaac" },
         choices: []
       }

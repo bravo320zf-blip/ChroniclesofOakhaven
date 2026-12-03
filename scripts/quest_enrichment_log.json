@@ -1,5 +1,5 @@
 {
-  "totalPasses": 85,
+  "totalPasses": 86,
   "history": [
     {
       "pass": 1,
@@ -585,6 +585,13 @@
       "title": "Courts of the Shadow Fey III: The Honored Guests",
       "file": "data/quests/books_quests_batch_005.js",
       "summary": "Replaced 3 one-line placeholder pages and expanded from 8 to 11 richly branching gothic court pages with Firebird Glade (Firebolt resonance / Herbalism), Raven's Roost bridge-ambush sabotage (BRIDGE_SABOTAGED), bespoke Boss specials & elemental resist/vuln on The Black Prince & Raven Assassins, Queen Sarastra's sealed ROYAL_WRIT, optional Akyishigal's Chittering Emissaries battle, and the blind Starlight Herald's Act IV foreshadowing."
+    },
+    {
+      "pass": 86,
+      "questId": "bk_b25_dread_colossus",
+      "title": "Nygethuaac, the Dread Colossus",
+      "file": "data/quests/books_quests_batch_025.js",
+      "summary": "Expanded from 7 pages to 11 epic branching pages with Shoulder Belfry boarding & stranded artificer Garrick (BELFRY_SCHEMATIC + steam-vent Stealth bypass), Aether Artery coil sabotage (Lightning Bolt / Lockpicking / Arcana -> COILS_DRAINED), bespoke Boss specials & elemental resist/vuln on Nygethuaac's Heart-Warden, collapsing chest-vault escape, and Garrick's artificer guild payoff."
     }
   ],
   "questPasses": {
@@ -672,6 +679,7 @@
     "bk_bol_01_rat_gang": 1,
     "bk_b23_savage_oasis": 1,
     "bk_b25_raw_chaos_portal": 1,
-    "bk_b5_shadow_fey_3": 1
+    "bk_b5_shadow_fey_3": 1,
+    "bk_b25_dread_colossus": 1
   }
 }
