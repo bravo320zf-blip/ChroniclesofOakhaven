@@ -45,7 +45,8 @@
       { id: "iron_will", name: "Iron Will", icon: "🚫", noPotions: true, rewardBonus: 0.30, desc: "No Healing Potions in combat → +30% XP & Gold" },
       { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" },
       { id: "relentless_foes", name: "Relentless Foes", icon: "⚡", bossCdMod: -1, atkMod: 1, rewardBonus: 0.25, desc: "Faster Boss Specials (-1t CD) & +1 ATK → +25% XP & Gold" },
-      { id: "glass_cannon", name: "Glass Cannon", icon: "🔥", dmgMult: 1.35, heroDmgMult: 1.35, rewardBonus: 0.25, desc: "Hero & Foes both deal +35% DMG → +25% XP & Gold" }
+      { id: "glass_cannon", name: "Glass Cannon", icon: "🔥", dmgMult: 1.35, heroDmgMult: 1.35, rewardBonus: 0.25, desc: "Hero & Foes both deal +35% DMG → +25% XP & Gold" },
+      { id: "titan_ward", name: "Titan's Ward", icon: "🗿", hpMult: 1.50, acMod: 1, rewardBonus: 0.30, desc: "+50% Enemy HP & +1 AC → +30% XP & Gold" }
     ];
 
     function getDifficultyCfg(st = state) {
@@ -7699,6 +7700,79 @@
                 text: `Leaving the dim blue flue behind in the moorland mist, you pack fresh ${matName} and press on.`,
                 onEnter: { item: matId },
                 ending: { type: "true", title: "Salvaged the Sunken Kiln", xp: Math.round(baseXp * 1.05), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 52. Elite Bounty: Grimjaw the Iron-Tusked (Frontier Elite Bounty)
+        () => {
+          const foeHp = Math.max(22, Math.round(24 + lv * 5.2));
+          const foeAc = Math.min(19, 11 + Math.floor(lv / 2));
+          const foeAtk = Math.min(13, 4 + Math.floor(lv * 0.7));
+          const foeDmg = Math.max(4, Math.round(4 + lv * 1.1));
+          const bountyLoot = rollRandomLoot(["weapon", "armor", "accessory"], 1, lv >= 7 ? "very_rare" : "rare");
+          return {
+            id: "_wilderness_encounter",
+            title: "Elite Bounty: Grimjaw the Iron-Tusked",
+            subtitle: `${zone.name} • Elite Bounty Contract`,
+            difficulty: "Hard",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "The Iron-Shod War-Boar",
+                safeRetreat: true,
+                text: `Splintered shields and a ragged Oakhaven bounty-bill nailed to a pine mark the hunting ground of Grimjaw the Iron-Tusked—a scarred, iron-plated dire war-boar notorious for wrecking frontier supply wagons across ${zone.name}. Snorting plumes of white steam, the massive beast paws the dirt just ahead!`,
+                choices: [
+                  { t: "Draw steel and challenge Grimjaw the Iron-Tusked head-on for his bounty!", to: 2 },
+                  {
+                    t: "Rig a taut timber-snare and scatter pitch-soaked kindling across his charge lane first.",
+                    badge: `Survival / Detect Traps DC ${dc + 1}`,
+                    check: {
+                      stat: "agility", skill: "Survival", dc: dc + 1, pass: 2, fail: 2,
+                      passMsg: "Grimjaw's opening charge tangles in your snare and ignites the pitch—cracking his iron barding!",
+                      failMsg: "A twig snaps underfoot—Grimjaw wheels around with a furious squeal and charges!"
+                    },
+                    onPass: { cw: "BOUNTY_SNARED" }
+                  },
+                  { t: "Give the iron-plated war-boar a wide berth and skirt the ridge quietly.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Grimjaw the Iron-Tusked",
+                text: `Lowering twin iron-sheathed tusks, Grimjaw the Iron-Tusked barrels across the clearing like an armored battering ram!`,
+                enemy: {
+                  name: "Grimjaw the Iron-Tusked",
+                  desc: "A notorious frontier Elite Bounty—an iron-barded dire war-boar with razor tusks.",
+                  isBoss: true, hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  abilities: ["cleave", "shield_wall"],
+                  resist: ["poison"], vuln: ["fire"],
+                  weakCw: ["BOUNTY_SNARED"],
+                  xp: Math.round(baseXp * 2.0), gold: Math.round(baseGold * 1.8),
+                  items: [...bountyLoot, matId], flee: 4
+                },
+                choices: [
+                  { t: "Claim Grimjaw's iron-shod tusk as proof of the bounty and search his smashed wagon-hoard!", to: 3 }
+                ]
+              },
+              3: {
+                zone: zone.name,
+                title: "Elite Bounty Claimed",
+                text: `With Grimjaw felled, you recover an intact frontier lockbox from the splintered merchant crates—packed with silver bounty-marks, ${altMatName}, and a prized relic!`,
+                onEnter: { items: [altMatId, "health_potion"], gold: Math.round(baseGold * 1.25) },
+                ending: { type: "true", title: "Claimed Grimjaw's Bounty", xp: Math.round(baseXp * 1.9), gold: Math.round(baseGold * 1.25), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Cautious Detour",
+                text: `You leave the iron-plated beast to its torn clearing, gathering loose ${matName} along the outer ridge before continuing your trek.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed Grimjaw's Clearing", xp: Math.round(baseXp * 0.75), gold: 0, trophy: "" },
                 choices: []
               }
             }

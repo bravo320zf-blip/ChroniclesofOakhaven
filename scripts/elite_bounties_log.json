@@ -1,10 +1,13 @@
 {
-  "totalPasses": 1,
+  "totalPasses": 2,
   "modifiersAdded": [
     "relentless_foes",
-    "glass_cannon"
+    "glass_cannon",
+    "titan_ward"
   ],
-  "eliteBountiesAdded": [],
+  "eliteBountiesAdded": [
+    "Grimjaw the Iron-Tusked"
+  ],
   "history": [
     {
       "pass": 1,
@@ -12,6 +15,14 @@
       "added": [
         "relentless_foes (Faster Boss Specials -1t CD & +1 ATK -> +25% XP & Gold)",
         "glass_cannon (Hero & Foes both deal +35% DMG -> +25% XP & Gold)"
+      ]
+    },
+    {
+      "pass": 2,
+      "date": "2026-12-03",
+      "added": [
+        "titan_ward (+50% Enemy HP & +1 AC -> +30% XP & Gold)",
+        "Elite Bounty: Grimjaw the Iron-Tusked (isBoss, cleave, shield_wall, resist: poison, vuln: fire, rare/very_rare bounty loot)"
       ]
     }
   ]
