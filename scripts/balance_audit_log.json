@@ -1,0 +1,153 @@
+{
+  "lastAudit": "2026-12-03",
+  "totalQuests": 325,
+  "curveByLevel": {
+    "1": {
+      "quests": 18,
+      "enemies": 51,
+      "avgHp": 19.5,
+      "avgDmg": 4.1,
+      "avgAc": 11,
+      "avgXp": 119,
+      "avgGold": 128
+    },
+    "2": {
+      "quests": 34,
+      "enemies": 93,
+      "avgHp": 24.5,
+      "avgDmg": 4.8,
+      "avgAc": 11.6,
+      "avgXp": 141,
+      "avgGold": 144
+    },
+    "3": {
+      "quests": 42,
+      "enemies": 107,
+      "avgHp": 31.5,
+      "avgDmg": 5.7,
+      "avgAc": 12.6,
+      "avgXp": 154,
+      "avgGold": 153
+    },
+    "4": {
+      "quests": 39,
+      "enemies": 92,
+      "avgHp": 39.6,
+      "avgDmg": 6.6,
+      "avgAc": 13.4,
+      "avgXp": 194,
+      "avgGold": 186
+    },
+    "5": {
+      "quests": 42,
+      "enemies": 96,
+      "avgHp": 48.3,
+      "avgDmg": 7.7,
+      "avgAc": 14.1,
+      "avgXp": 245,
+      "avgGold": 229
+    },
+    "6": {
+      "quests": 36,
+      "enemies": 87,
+      "avgHp": 55,
+      "avgDmg": 8.4,
+      "avgAc": 14.5,
+      "avgXp": 283,
+      "avgGold": 263
+    },
+    "7": {
+      "quests": 30,
+      "enemies": 69,
+      "avgHp": 66.3,
+      "avgDmg": 9.9,
+      "avgAc": 15.4,
+      "avgXp": 352,
+      "avgGold": 315
+    },
+    "8": {
+      "quests": 26,
+      "enemies": 54,
+      "avgHp": 74.5,
+      "avgDmg": 10.4,
+      "avgAc": 15.8,
+      "avgXp": 362,
+      "avgGold": 333
+    },
+    "9": {
+      "quests": 16,
+      "enemies": 32,
+      "avgHp": 84.4,
+      "avgDmg": 11.7,
+      "avgAc": 16.4,
+      "avgXp": 402,
+      "avgGold": 367
+    },
+    "10": {
+      "quests": 21,
+      "enemies": 41,
+      "avgHp": 94.8,
+      "avgDmg": 12.6,
+      "avgAc": 16.8,
+      "avgXp": 469,
+      "avgGold": 444
+    },
+    "11": {
+      "quests": 6,
+      "enemies": 13,
+      "avgHp": 99.1,
+      "avgDmg": 13.3,
+      "avgAc": 17.3,
+      "avgXp": 508,
+      "avgGold": 468
+    },
+    "12": {
+      "quests": 7,
+      "enemies": 15,
+      "avgHp": 109.1,
+      "avgDmg": 14.1,
+      "avgAc": 17.8,
+      "avgXp": 559,
+      "avgGold": 524
+    },
+    "14": {
+      "quests": 3,
+      "enemies": 6,
+      "avgHp": 122.3,
+      "avgDmg": 15.2,
+      "avgAc": 18.5,
+      "avgXp": 598,
+      "avgGold": 562
+    },
+    "15": {
+      "quests": 3,
+      "enemies": 6,
+      "avgHp": 127.3,
+      "avgDmg": 16.2,
+      "avgAc": 18.5,
+      "avgXp": 700,
+      "avgGold": 640
+    },
+    "16": {
+      "quests": 1,
+      "enemies": 3,
+      "avgHp": 146.7,
+      "avgDmg": 16,
+      "avgAc": 19,
+      "avgXp": 950,
+      "avgGold": 800
+    },
+    "20": {
+      "quests": 1,
+      "enemies": 2,
+      "avgHp": 167.5,
+      "avgDmg": 21,
+      "avgAc": 20.5,
+      "avgXp": 1200,
+      "avgGold": 1000
+    }
+  },
+  "hardLv1Outliers": 0,
+  "weakHighLvBosses": 0,
+  "notes": "Smooth monotonic progression across Lv 1-14; all 4 difficulty modes (Adventurer/Veteran/Tactician/Nightmare) and 6 stackable Challenge Modifiers verified."
+}
