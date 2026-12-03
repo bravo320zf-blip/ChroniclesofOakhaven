@@ -1,6 +1,6 @@
 {
-  "totalPasses": 1,
-  "totalOverhauled": 15,
+  "totalPasses": 2,
+  "totalOverhauled": 30,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -61,6 +61,66 @@
     "thornwood:19": {
       "pass": 1,
       "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:5": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:7": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:9": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:14": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:19": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "karak_zul:20": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:4": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:5": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:9": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:12": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:16": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "crimson_spire:17": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "saltfang:2": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "saltfang:7": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
+    },
+    "saltfang:10": {
+      "pass": 2,
+      "file": "data/quests/core_quests.js"
     }
   },
   "history": [
@@ -86,6 +146,29 @@
         "thornwood:19"
       ],
       "summary": "Enriched all 9 encounters in The Sunken Crypt of Malakor and all 6 encounters in The Whispering Barrow of Thornwood with bespoke Boss specials, elemental resistances, and vulnerabilities."
+    },
+    {
+      "pass": 2,
+      "file": "data/quests/core_quests.js",
+      "count": 15,
+      "keys": [
+        "karak_zul:5",
+        "karak_zul:7",
+        "karak_zul:9",
+        "karak_zul:14",
+        "karak_zul:19",
+        "karak_zul:20",
+        "crimson_spire:4",
+        "crimson_spire:5",
+        "crimson_spire:9",
+        "crimson_spire:12",
+        "crimson_spire:16",
+        "crimson_spire:17",
+        "saltfang:2",
+        "saltfang:7",
+        "saltfang:10"
+      ],
+      "summary": "Enriched Karak-Zul (6), Crimson Spire (6), and Saltfang Cove (3) enemies & bosses with bespoke specials and elemental resist/vuln."
     }
   ]
 }

@@ -308,7 +308,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Drop quietly into the Rail Junction.", to:6 },
             { t:"Ambush the Kobold Sappers from behind!", to:5, onChoose:{ cw:"FUSES_FROZEN", msg:"Surprise attack catches the sappers off guard!" } }
           ]},
-          5: { zone:"Upper Shafts", title:"Kobold Sapper Skirmish", text:"Yapping kobolds hurl sparks and swing iron mining picks!", enemy:{ name:"Kobold Sappers", desc:"Explosive-happy mine raiders.", hp:18, ac:10, atk:3, dmg:4, xp:38, gold:24, items:["alchemist_bomb","iron_ore"], weakCw:["FUSES_FROZEN"], flee:1 }, choices:[
+          5: { zone:"Upper Shafts", title:"Kobold Sapper Skirmish", text:"Yapping kobolds hurl sparks and swing iron mining picks!", enemy:{ name:"Kobold Sappers", vuln: ["cold"], desc:"Explosive-happy mine raiders.", hp:18, ac:10, atk:3, dmg:4, xp:38, gold:24, items:["alchemist_bomb","iron_ore"], weakCw:["FUSES_FROZEN"], flee:1 }, choices:[
             { t:"Advance to the Rail Junction.", to:6 }
           ]},
           6: { zone:"Rail Junction", title:"The Minecart Switchyard", text:"Three iron rails plunge steeply into the glowing lower depths. An empty steel ore-cart waits at the brake lever.", choices:[
@@ -316,14 +316,14 @@ window.OAKHAVEN.registerQuests({
             { t:"Ride the runaway minecart straight down!", badge:"Agility DC 10", check:{ stat:"agility", skill:"Perception", dc:10, pass:8, fail:7, passMsg:"You lean cleanly into every hairpin turn!", failMsg:"The cart jumps a broken rail!" } },
             { t:"Climb down the maintenance ladder on foot.", to:9 }
           ]},
-          7: { zone:"Lower Mines", title:"The Derailment", text:"Sparks fly as the cart overturns near a pile of rubble (-3 HP)! Before you can rise, a chitinous Tunnel Crawler scuttles from the dark!", onEnter:{ dmg:3, msg:"Crash landing (-3 HP)!" }, enemy:{ name:"Tunnel Crawler", desc:"Armored subterranean centipede.", hp:20, ac:11, atk:4, dmg:4, xp:42, gold:15, items:["iron_ore"], flee:6 }, choices:[
+          7: { zone:"Lower Mines", title:"The Derailment", text:"Sparks fly as the cart overturns near a pile of rubble (-3 HP)! Before you can rise, a chitinous Tunnel Crawler scuttles from the dark!", onEnter:{ dmg:3, msg:"Crash landing (-3 HP)!" }, enemy:{ name:"Tunnel Crawler", abilities: ["poison_spit"], resist: ["poison"], vuln: ["fire"], desc:"Armored subterranean centipede.", hp:20, ac:11, atk:4, dmg:4, xp:42, gold:15, items:["iron_ore"], flee:6 }, choices:[
             { t:"Press on to the Bridge of Slag.", to:10 }
           ]},
           8: { zone:"Lower Mines", title:"The Hidden Ore Vault", text:"The safe track coasts smoothly into an untouched dwarven storeroom! A gleaming Dwarven Waraxe and 35 GP rest beside stacked ore.", onEnter:{ gold:35, items:["dwarven_waraxe","iron_ore"], msg:"Found Dwarven Waraxe, Iron Ore & 35 GP!" }, choices:[
             { t:"Advance to the Bridge of Slag.", to:10 },
             { t:"Inspect the Clockwork Workshop.", to:9 }
           ]},
-          9: { zone:"Lower Mines", title:"The Clockwork Workshop", text:"Brass gears still tick inside an oiled dwarven laboratory. A brass Automaton Sentry whirs to life, steam hissing from its visor!", enemy:{ name:"Clockwork Sentry", desc:"Brass-plated dwarven construct.", hp:22, ac:12, atk:4, dmg:5, xp:48, gold:30, items:["runed_shards","iron_ore"], flee:6 }, choices:[
+          9: { zone:"Lower Mines", title:"The Clockwork Workshop", text:"Brass gears still tick inside an oiled dwarven laboratory. A brass Automaton Sentry whirs to life, steam hissing from its visor!", enemy:{ name:"Clockwork Sentry", abilities: ["shield_wall"], resist: ["poison"], vuln: ["lightning"], desc:"Brass-plated dwarven construct.", hp:22, ac:12, atk:4, dmg:5, xp:48, gold:30, items:["runed_shards","iron_ore"], flee:6 }, choices:[
             { t:"Salvage the shutdown code from its chestplate.", to:11 },
             { t:"Cross to the Bridge of Slag.", to:10 }
           ]},
@@ -343,7 +343,7 @@ window.OAKHAVEN.registerQuests({
           13: { zone:"Molten Caverns", title:"The Clan Treasury", text:"Stacks of stamped dwarven bullion gleam beside a masterwork suit of Dwarven Plate!", onEnter:{ gold:60, items:["dwarven_plate"], msg:"Claimed Dwarven Plate & 60 GP!" }, choices:[
             { t:"Proceed to the Great Foundry Doors.", to:16 }
           ]},
-          14: { zone:"Molten Caverns", title:"The Runic Crucible", text:"Liquid fire swirls inside a rune-carved bowl. A Fire Mephit darts out of the flames, cackling!", enemy:{ name:"Magma Mephit", desc:"Mischievous elemental of molten stone.", hp:21, ac:12, atk:4, dmg:5, xp:48, gold:28, items:["runed_shards","mana_elixir"], flee:12 }, choices:[
+          14: { zone:"Molten Caverns", title:"The Runic Crucible", text:"Liquid fire swirls inside a rune-carved bowl. A Fire Mephit darts out of the flames, cackling!", enemy:{ name:"Magma Mephit", abilities: ["breath"], resist: ["fire"], vuln: ["cold"], desc:"Mischievous elemental of molten stone.", hp:21, ac:12, atk:4, dmg:5, xp:48, gold:28, items:["runed_shards","mana_elixir"], flee:12 }, choices:[
             { t:"Dip your weapon in the Runic Crucible to empower it.", to:15 },
             { t:"Head to the Great Foundry Doors.", to:16 }
           ]},
@@ -362,10 +362,10 @@ window.OAKHAVEN.registerQuests({
           18: { zone:"Great Foundry", title:"The Cooling Valve", text:"You crank the massive brass wheel on the catwalk! Icy subterranean water pours onto the Obsidian Golem below, fracturing its volcanic armor!", onEnter:{ cw:"CORE_CHILLED", msg:"Fractured the Golem's armor (CORE_CHILLED)!" }, choices:[
             { t:"Drop down and finish the weakened Golem!", to:20 }
           ]},
-          19: { zone:"Great Foundry", title:"The Master's Command", text:"Your override sigil dims the Golem's furnace heart! Half-paralyzed, it still swings wildly as its ancient wards fail.", enemy:{ name:"Obsidian Golem (Overridden)", desc:"Weakened dwarven juggernaut.", hp:22, ac:11, atk:4, dmg:5, xp:85, gold:75, items:["obsidian_core","runed_shards"], weakCw:["FORGE_BLESSED","CORE_CHILLED"] }, choices:[
+          19: { zone:"Great Foundry", title:"The Master's Command", text:"Your override sigil dims the Golem's furnace heart! Half-paralyzed, it still swings wildly as its ancient wards fail.", enemy:{ name:"Obsidian Golem (Overridden)", isBoss: true, abilities: ["cleave", "shield_wall"], resist: ["fire", "poison"], vuln: ["cold", "lightning"], desc:"Weakened dwarven juggernaut.", hp:22, ac:11, atk:4, dmg:5, xp:85, gold:75, items:["obsidian_core","runed_shards"], weakCw:["FORGE_BLESSED","CORE_CHILLED"] }, choices:[
             { t:"Inspect the Relighted Heart-Forge!", to:21 }
           ]},
-          20: { zone:"Great Foundry", title:"Clash of Steel and Stone", text:"The floor trembles with every swing of the Obsidian Golem's colossal hammer!", enemy:{ name:"Obsidian Golem", desc:"Molten guardian of Karak-Zul.", hp:32, ac:13, atk:5, dmg:6, xp:105, gold:80, items:["obsidian_core","iron_ore"], weakCw:["FORGE_BLESSED","CORE_CHILLED"] }, choices:[
+          20: { zone:"Great Foundry", title:"Clash of Steel and Stone", text:"The floor trembles with every swing of the Obsidian Golem's colossal hammer!", enemy:{ name:"Obsidian Golem", desc:"Molten guardian of Karak-Zul.", isBoss: true, abilities: ["cleave", "breath", "shield_wall"], resist: ["fire", "poison"], vuln: ["cold", "lightning"], hp:32, ac:13, atk:5, dmg:6, xp:105, gold:80, items:["obsidian_core","iron_ore"], weakCw:["FORGE_BLESSED","CORE_CHILLED"] }, choices:[
             { t:"Step up to the Heart-Forge of Karak-Zul.", to:21 }
           ]},
           21: { zone:"Great Foundry", title:"The Heart-Forge", text:"With the rogue guardian shattered, the legendary Heart-Forge of Karak-Zul glows steady and true. On the high altar rests the Clan Charter and a chest of dwarven gold.", choices:[
@@ -405,11 +405,11 @@ window.OAKHAVEN.registerQuests({
           3: { zone:"Lower Spire", title:"The Apprentice's Cache", text:"Slipping past the foyer's gravity ward, you discover an untouched alcove holding a Ring of Spellweave, a Mana Elixir, and Vaelen's astral cipher.", onEnter:{ cw:"ASTRAL_CIPHER", items:["ring_arcana","mana_elixir"], msg:"Found ASTRAL_CIPHER, Ring of Spellweave & Mana Elixir!" }, choices:[
             { t:"Ascend the stable side spiral to the Observatory.", to:4 }
           ]},
-          4: { zone:"Mid Spire", title:"The Shifting Observatory", text:"Brass astrolabes spin beneath a painted star-dome. An animated Suit of Crimson Armor steps from an alcove, halberd glowing with arcane fire!", enemy:{ name:"Crimson Spell-Knight", desc:"Enchanted tower sentinel.", hp:24, ac:12, atk:5, dmg:5, xp:55, gold:35, items:["runed_shards"], flee:1 }, choices:[
+          4: { zone:"Mid Spire", title:"The Shifting Observatory", text:"Brass astrolabes spin beneath a painted star-dome. An animated Suit of Crimson Armor steps from an alcove, halberd glowing with arcane fire!", enemy:{ name:"Crimson Spell-Knight", abilities: ["cleave", "shield_wall"], resist: ["fire"], vuln: ["cold"], desc:"Enchanted tower sentinel.", hp:24, ac:12, atk:5, dmg:5, xp:55, gold:35, items:["runed_shards"], flee:1 }, choices:[
             { t:"Enter the Hall of Mirrors.", to:6 },
             { t:"Climb to the Alchemical Conservatory.", to:7 }
           ]},
-          5: { zone:"Mid Spire", title:"The Gravity Snare", text:"You land hard on velvet carpets (-3 HP) as two crackling Arcane Wisps swarm out of the chandeliers!", onEnter:{ dmg:3, msg:"Hard fall (-3 HP)!" }, enemy:{ name:"Arcane Wisps", desc:"Volatile orbs of living lightning.", hp:20, ac:12, atk:4, dmg:5, xp:45, gold:25, items:["shadow_essence"], flee:1 }, choices:[
+          5: { zone:"Mid Spire", title:"The Gravity Snare", text:"You land hard on velvet carpets (-3 HP) as two crackling Arcane Wisps swarm out of the chandeliers!", onEnter:{ dmg:3, msg:"Hard fall (-3 HP)!" }, enemy:{ name:"Arcane Wisps", resist: ["lightning"], vuln: ["radiant"], desc:"Volatile orbs of living lightning.", hp:20, ac:12, atk:4, dmg:5, xp:45, gold:25, items:["shadow_essence"], flee:1 }, choices:[
             { t:"Step into the Hall of Mirrors.", to:6 }
           ]},
           6: { zone:"Mid Spire", title:"The Hall of Mirrors", text:"Seven tall silver mirrors reflect versions of you wearing crowns, chains, and wings. An inscription reads: 'Touch the mirror that never lies, and the path to the Apex opens.'", choices:[
@@ -425,7 +425,7 @@ window.OAKHAVEN.registerQuests({
           8: { zone:"Upper Spire", title:"The Star-Chart Vault", text:"Beyond the true mirror lies Vaelen's private study! A pristine Astral Arch-Rod leans against a celestial globe beside 50 GP.", onEnter:{ gold:50, items:["astral_rod","runed_shards"], msg:"Claimed Astral Arch-Rod, Runed Shards & 50 GP!" }, choices:[
             { t:"Climb the Starlight Stair to the Clockwork Gallery.", to:11 }
           ]},
-          9: { zone:"Mid Spire", title:"The Mirror Doppelganger", text:"Your crowned reflection steps out of the glass, drawing a shimmering blade of pure force!", enemy:{ name:"Mirror Phantom", desc:"Your own lethal reflection.", hp:24, ac:12, atk:5, dmg:6, xp:58, gold:30, items:["shadow_essence"], flee:6 }, choices:[
+          9: { zone:"Mid Spire", title:"The Mirror Doppelganger", text:"Your crowned reflection steps out of the glass, drawing a shimmering blade of pure force!", enemy:{ name:"Mirror Phantom", abilities: ["shield_wall"], resist: ["cold"], vuln: ["radiant"], desc:"Your own lethal reflection.", hp:24, ac:12, atk:5, dmg:6, xp:58, gold:30, items:["shadow_essence"], flee:6 }, choices:[
             { t:"Step through the shattered frame toward the Upper Spire.", to:11 }
           ]},
           10: { zone:"Upper Spire", title:"The Rune-Bridge", text:"A bridge of solid violet light spans a dizzying void inside the hollow tower.", choices:[
@@ -437,7 +437,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Overload a pylon with Firebolt or Frost Nova.", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:13, onChoose:{ cw:"STARS_BOUND", msg:"A pylon shatters in violet sparks!" } },
             { t:"Smash the crystal pylon by force.", badge:"Might DC 11", check:{ stat:"might", skill:"Athletics", dc:11, pass:13, fail:12, passMsg:"The pylon shatters cleanly!", failMsg:"Backlash summons a Star-Golem!" }, onPass:{ cw:"STARS_BOUND" } }
           ]},
-          12: { zone:"Upper Spire", title:"The Star-Forged Sentinel", text:"Liquid starlight condenses into a blazing Astral Elemental!", enemy:{ name:"Astral Elemental", desc:"Being of pure cosmic fire.", hp:26, ac:13, atk:5, dmg:6, xp:65, gold:40, items:["runed_shards"], flee:11 }, choices:[
+          12: { zone:"Upper Spire", title:"The Star-Forged Sentinel", text:"Liquid starlight condenses into a blazing Astral Elemental!", enemy:{ name:"Astral Elemental", abilities: ["breath"], resist: ["fire", "lightning"], vuln: ["cold"], desc:"Being of pure cosmic fire.", hp:26, ac:13, atk:5, dmg:6, xp:65, gold:40, items:["runed_shards"], flee:11 }, choices:[
             { t:"Ascend to the Apex Threshold.", to:13 }
           ]},
           13: { zone:"Spire Apex", title:"Threshold of the Astral Dome", text:"Wind howls around the open-air pinnacle of the Crimson Spire. A floating glass sanctuary hovers above, where a tall robed silhouette turns toward you.", choices:[
@@ -452,10 +452,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Engage the Astral Echo in a duel of steel and spell!", to:17 },
             { t:"Use Shadowstep to slip behind his fire-moons!", reqSpell:"Shadowstep", mp:3, badge:"Shadowstep (3 MP)", to:17, onChoose:{ cw:"ECHO_FLANKED", msg:"You flank the Archmage's defenses!" } }
           ]},
-          16: { zone:"Spire Apex", title:"The Fractured Equation", text:"Speaking Vaelen's own unfinished theorem causes his astral form to flicker violently! Enraged yet unstable, the Echo unleashes a desperate storm!", enemy:{ name:"Vaelen's Echo (Unstable)", desc:"Weakened astral remnant of the Archmage.", hp:26, ac:12, atk:5, dmg:6, xp:115, gold:100, items:["runed_shards","shadow_essence"], weakCw:["STARS_BOUND","MIRROR_TRUE"] }, choices:[
+          16: { zone:"Spire Apex", title:"The Fractured Equation", text:"Speaking Vaelen's own unfinished theorem causes his astral form to flicker violently! Enraged yet unstable, the Echo unleashes a desperate storm!", enemy:{ name:"Vaelen's Echo (Unstable)", isBoss: true, abilities: ["breath", "shield_wall"], resist: ["lightning", "cold"], vuln: ["radiant"], desc:"Weakened astral remnant of the Archmage.", hp:26, ac:12, atk:5, dmg:6, xp:115, gold:100, items:["runed_shards","shadow_essence"], weakCw:["STARS_BOUND","MIRROR_TRUE"] }, choices:[
             { t:"Bind the Spire's Astral Heart!", to:18 }
           ]},
-          17: { zone:"Spire Apex", title:"Duel Beneath the Stars", text:"Arcane lightning splits the night sky as Archmage Vaelen's Echo descends in blazing crimson robes!", enemy:{ name:"Astral Archmage's Echo", desc:"Supreme arcane construct of the Crimson Spire.", hp:36, ac:13, atk:6, dmg:7, xp:140, gold:110, items:["runed_shards","obsidian_core"], weakCw:["STARS_BOUND","ECHO_FLANKED","MIRROR_TRUE"] }, choices:[
+          17: { zone:"Spire Apex", title:"Duel Beneath the Stars", text:"Arcane lightning splits the night sky as Archmage Vaelen's Echo descends in blazing crimson robes!", enemy:{ name:"Astral Archmage's Echo", isBoss: true, abilities: ["breath", "summon_minion", "shield_wall"], resist: ["lightning", "cold"], vuln: ["radiant"], desc:"Supreme arcane construct of the Crimson Spire.", hp:36, ac:13, atk:6, dmg:7, xp:140, gold:110, items:["runed_shards","obsidian_core"], weakCw:["STARS_BOUND","ECHO_FLANKED","MIRROR_TRUE"] }, choices:[
             { t:"Approach the quieted Astral Heart.", to:18 }
           ]},
           18: { zone:"Spire Apex", title:"The Astral Heart", text:"The Echo bows one last time and dissolves into falling starlight. At the dome's center hovers the Crimson Focus—a jewel pulsing with Vaelen's centuries of study.", choices:[
@@ -491,7 +491,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Creep silently along the low tidal ledge.", to:3, badge:"Agility / Stealth DC 8", check:{ stat:"agility", skill:"Stealth", dc:8, pass:3, fail:3, failDmg:2, passMsg:"You time the swells cleanly and slip under the sea-arch dry-shod!", failMsg:"A cold wave slams you against razor barnacles (-2 HP)." } },
             { t:"Scout the ruined clifftop signal tower first.", to:4 }
           ]},
-          2: { zone:"Tidal Caves", title:"The Rum-Runner's Landing", text:"Sodden crates of spiced rum and tarred smuggler casks line a crescent sandy beach inside the cave. Two green-scaled Sahuagin Raiders hiss over a cracked barrel, leveling barbed bone harpoons!", enemy:{ name:"Sahuagin Raiders", desc:"Finned sea-devil scavengers looting the smuggler landing.", hp:15, ac:10, atk:3, dmg:4, xp:30, gold:20, items:["sea_salt"], flee:1 }, choices:[
+          2: { zone:"Tidal Caves", title:"The Rum-Runner's Landing", text:"Sodden crates of spiced rum and tarred smuggler casks line a crescent sandy beach inside the cave. Two green-scaled Sahuagin Raiders hiss over a cracked barrel, leveling barbed bone harpoons!", enemy:{ name:"Sahuagin Raiders", resist: ["cold"], vuln: ["lightning"], desc:"Finned sea-devil scavengers looting the smuggler landing.", hp:15, ac:10, atk:3, dmg:4, xp:30, gold:20, items:["sea_salt"], flee:1 }, choices:[
             { t:"Search the stacked smuggler crates behind the tide-line.", to:5 },
             { t:"Follow the echoing sea-tunnel deeper into the cliff.", to:6 }
           ]},
@@ -511,7 +511,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Follow the Tide Chart across the hidden dry stepping-stones.", reqCw:"TIDE_CHART", badge:"TIDE_CHART", to:8, onChoose:{ xp:15, msg:"Crossed the surging tunnel dry-shod (+15 XP)!" } },
             { t:"Brace against the coral pillars and wade swiftly through the current.", badge:"Might / Athletics DC 9", check:{ stat:"might", skill:"Athletics", dc:9, pass:8, fail:7, passMsg:"You brace cleanly against the surf and reach the pier!", failMsg:"A sudden undertow sweeps you sideways into a deep reef pool!" } }
           ]},
-          7: { zone:"Tidal Caves", title:"The Reef Ambush", text:"Bubbles erupt from the kelp-choked pool as a massive Giant Reef Crab rises on barnacle-crusted legs, snapping colossal pincers!", enemy:{ name:"Giant Reef Crab", desc:"Armored tide-pool monster.", hp:17, ac:11, atk:3, dmg:4, xp:34, gold:15, items:["sea_salt"], flee:6 }, choices:[
+          7: { zone:"Tidal Caves", title:"The Reef Ambush", text:"Bubbles erupt from the kelp-choked pool as a massive Giant Reef Crab rises on barnacle-crusted legs, snapping colossal pincers!", enemy:{ name:"Giant Reef Crab", abilities: ["shield_wall"], resist: ["cold"], vuln: ["lightning"], desc:"Armored tide-pool monster.", hp:17, ac:11, atk:3, dmg:4, xp:34, gold:15, items:["sea_salt"], flee:6 }, choices:[
             { t:"Clamber ashore onto the lantern-lit Lagoon Pier.", to:8 }
           ]},
           8: { zone:"Underground Lagoon", title:"The Sunken Lagoon Pier", text:"Moored in the subterranean bay floats the rotting three-masted galleon <em>Dreadtide</em>, its tattered sails glowing with pale sea-fire. A weathered skiff bobs beside the mossy pier, a narrow stone footbridge winds to a glowing Sea-Witch's Alcove, and out in the mist leans a half-sunken silver Harbor Bell-Buoy.", choices:[
@@ -524,7 +524,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Speak a heartfelt sailor's prayer and place a silver coin in the bowl.", badge:"Spirit / Persuasion DC 10", check:{ stat:"spirit", skill:"Persuasion", dc:10, pass:10, fail:10, passMsg:"The spirit-lamp flares warmly—rising from the water gleams the Cutlass of the Tides!", failMsg:"The lamp dims politely, leaving only pure sea-salt crystals and an Antidote." }, onPass:{ items:["cutlass_tides"], xp:15 }, onFail:{ items:["sea_salt","antidote"] } },
             { t:"Gather the loose sea-salt crystals and row out to the ghost ship.", to:10, onChoose:{ items:["sea_salt","antidote"], msg:"Gathered Sea Salt Crystals & Antidote." } }
           ]},
-          10: { zone:"The Dreadtide", title:"Main Deck of the Dreadtide", text:"Barnacle-crusted deck planks groan beneath your boots as cold sea-fog curls around the shattered mainmast. Two Skeletal Buccaneers in rotted coats coil phantom rigging—then snap their hollow jaws open and lunge with rusted cutlasses!", enemy:{ name:"Skeletal Buccaneers", desc:"Undead crew of the Dreadtide.", hp:18, ac:10, atk:3, dmg:4, undead:true, xp:40, gold:26, items:["bone_dust"], flee:8, weakCw:["BELL_RUNG"] }, choices:[
+          10: { zone:"The Dreadtide", title:"Main Deck of the Dreadtide", text:"Barnacle-crusted deck planks groan beneath your boots as cold sea-fog curls around the shattered mainmast. Two Skeletal Buccaneers in rotted coats coil phantom rigging—then snap their hollow jaws open and lunge with rusted cutlasses!", enemy:{ name:"Skeletal Buccaneers", resist: ["necrotic", "poison"], vuln: ["radiant"], desc:"Undead crew of the Dreadtide.", hp:18, ac:10, atk:3, dmg:4, undead:true, xp:40, gold:26, items:["bone_dust"], flee:8, weakCw:["BELL_RUNG"] }, choices:[
             { t:"Descend the creaking cargo hatch into the Flooded Gun Deck.", to:11 },
             { t:"Climb straight up the stern steps to the Quarterdeck Cabin.", to:14 }
           ]},
