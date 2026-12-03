@@ -12014,6 +12014,27 @@
           if (state && state.mode === "town") bgm("town");
           updateMapHud();
         },
+        onPathTransition: (nextDef, tz) => {
+          sfx("step");
+          updateMapHud();
+          // Entering a deeper Outskirts trail map (not returning to the main Trailhead) can trigger a wilderness encounter!
+          if (nextDef && nextDef.id !== "outskirts" && tz && tz.zoneId) {
+            toast(`${nextDef.icon || "🌲"} Entered ${nextDef.name}`, "info");
+            if (Math.random() < 0.55) {
+              const z = WILDERNESS_ZONES.find(wz => wz.id === tz.zoneId) || WILDERNESS_ZONES[0];
+              if (z) {
+                setTimeout(() => {
+                  if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
+                    window.OAKHAVEN.Interiors.active = false;
+                    startWildernessExpedition(z);
+                  }
+                }, 420);
+              }
+            }
+          } else if (nextDef?.id === "outskirts") {
+            toast("🌲 Back at the Oakhaven Outskirts Trailhead", "info");
+          }
+        },
         onInteract: (npc) => {
           const act = npc.action || {};
           if (act.type === "market") {

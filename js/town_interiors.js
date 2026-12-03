@@ -512,78 +512,243 @@
       id: "outskirts",
       name: "Oakhaven Outskirts Trailhead",
       icon: "🌲",
+      zoneId: "thornwood",
       customBgImg: "images/interiors/town_outskirts.jpg",
       bgImg: "images/battlemaps/source/biome_forest.jpg",
       floorStyle: "grass",
       spawn: { x: 8, y: 10 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
       grid: [
-        "########..########",
         "#######....#######",
         "#######....#######",
-        "######....##.#####",
-        "####..........####",
-        "#................#",
-        "#................#",
+        "#######....#######",
+        "######......######",
+        "..................",
+        "..................",
+        "..................",
         "#####........#####",
         "######......######",
         "#######....#######",
         "#######....#######",
-        "########EE########"
+        "#######EEEE#######"
       ],
-      props: [
-        { type: "signpost", x: 10, y: 3, w: 2, h: 1, label: "CROSSROADS" }
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🌲 Thornwood Wilds Trail",    x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_amber_hollow"] },
+        { id: "tr_north", label: "🏚️ Old Abbey Moorlands Road", x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_abbey_crossroads", "outskirts_standing_stones"] },
+        { id: "tr_east",  label: "🌊 Saltfang Coast & Cliffs",  x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] }
+      ]
+    },
+
+    outskirts_thornwood_bridge: {
+      id: "outskirts_thornwood_bridge",
+      name: "Thornwood Creek Crossing",
+      icon: "🌲",
+      zoneId: "thornwood",
+      customBgImg: "images/interiors/outskirts_thornwood_bridge.jpg",
+      bgImg: "images/battlemaps/source/biome_forest.jpg",
+      floorStyle: "grass",
+      spawn: { x: 8, y: 9 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 9, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+      grid: [
+        "#######....#######",
+        "#######....#######",
+        "######......######",
+        "#####........#####",
+        "..................",
+        "..................",
+        "..................",
+        "#####........#####",
+        "######......######",
+        "#######....#######",
+        "#######....#######",
+        "#######....#######"
       ],
-      npcs: [
-        {
-          id: "npc_thornwood",
-          name: "Ranger Kaelen",
-          role: "🌲 Thornwood Wilds (3–6 Enc.)",
-          icon: "🌲",
-          tokenImg: "images/tokens/elf_ranger.png",
-          color: "#15803d",
-          accent: "#86efac",
-          waypoints: [{ x: 2, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 6 }],
-          barks: ["Thornwood trails are rich in spores!", "Ready for a forest expedition?"],
-          action: { type: "outskirts", zoneId: "thornwood" }
-        },
-        {
-          id: "npc_cliffs",
-          name: "Watchman Corvus",
-          role: "🌊 Saltfang Coast (3–6 Enc.)",
-          icon: "🌊",
-          tokenImg: "images/tokens/ravenfolk_ranger.png",
-          color: "#0284c7",
-          accent: "#7dd3fc",
-          waypoints: [{ x: 15, y: 5 }, { x: 14, y: 5 }, { x: 15, y: 6 }],
-          barks: ["Tide's low along Saltfang Cliffs!", "Sea salt & hidden coves await!"],
-          action: { type: "outskirts", zoneId: "cliffs" }
-        },
-        {
-          id: "npc_ruins",
-          name: "Lantern Warden Mira",
-          role: "🏚️ Old Abbey Moorlands (3–6 Enc.)",
-          icon: "🏚️",
-          tokenImg: "images/tokens/dhampir_paladin.png",
-          color: "#7e22ce",
-          accent: "#d8b4fe",
-          waypoints: [{ x: 8, y: 2 }, { x: 9, y: 2 }, { x: 8, y: 3 }],
-          barks: ["Fog's thick on the Moorlands.", "Ancient crypts lie north!"],
-          action: { type: "outskirts", zoneId: "ruins" }
-        },
-        {
-          id: "npc_signpost",
-          name: "Frontier Trail Map",
-          role: "Choose Any Expedition",
-          icon: "🧭",
-          color: "#d97706",
-          accent: "#fde68a",
-          waypoints: [{ x: 9, y: 5 }],
-          barks: ["Pick a trail or wander random!"],
-          action: { type: "outskirts" }
-        }
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🍂 Golden Amber Hollow",      x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_amber_hollow", "outskirts_standing_stones"] },
+        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 9,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
+        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
+      ]
+    },
+
+    outskirts_standing_stones: {
+      id: "outskirts_standing_stones",
+      name: "Whispering Waystone Clearing",
+      icon: "🪨",
+      zoneId: "ruins",
+      customBgImg: "images/interiors/outskirts_standing_stones.jpg",
+      bgImg: "images/battlemaps/source/biome_forest.jpg",
+      floorStyle: "grass",
+      spawn: { x: 8, y: 9 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+      grid: [
+        "#######....#######",
+        "#######....#######",
+        "######......######",
+        "####..........####",
+        "..................",
+        "..................",
+        "..................",
+        "####..........####",
+        "######......######",
+        "#######....#######",
+        "#######....#######",
+        "#######....#######"
       ],
-      wanderers: [
-        { name: "Frontier Scout", icon: "🏹", tokenImg: "images/tokens/centaur_ranger.png", color: "#3f6212", stops: [{ x: 5, y: 5 }, { x: 12, y: 5 }, { x: 9, y: 7 }, { x: 7, y: 4 }], barks: ["Spotted fresh tracks north!", "Keep a torch handy.", "Watch the treeline!"] }
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🌲 Thornwood Creek Crossing", x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_amber_hollow"] },
+        { id: "tr_north", label: "🏚️ Old Abbey Crossroads",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_abbey_crossroads", "outskirts_watchtower_ridge"] },
+        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
+      ]
+    },
+
+    outskirts_saltfang_cove: {
+      id: "outskirts_saltfang_cove",
+      name: "Saltfang Cliffside Trail",
+      icon: "🌊",
+      zoneId: "cliffs",
+      customBgImg: "images/interiors/outskirts_saltfang_cove.jpg",
+      bgImg: "images/battlemaps/source/biome_harbor.jpg",
+      floorStyle: "stone",
+      spawn: { x: 2, y: 5 },
+      spawnsByDir: { south: { x: 7, y: 9 }, north: { x: 7, y: 2 }, west: { x: 2, y: 5 }, east: { x: 11, y: 5 } },
+      grid: [
+        "#####....#########",
+        "#####....#########",
+        "#####....#########",
+        "#####....#########",
+        ".............#####",
+        "..............####",
+        ".............#####",
+        "#####....#########",
+        "#####....#########",
+        "#####....#########",
+        "#####....#########",
+        "#####....#########"
+      ],
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🌲 Oakhaven Trailhead",       x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts", "outskirts_thornwood_bridge"] },
+        { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 5,  y1: 0, x2: 8,  y2: 1, walkTo: { x: 7,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_abbey_crossroads"] },
+        { id: "tr_east",  label: "🌊 Sea-Cliff Tide Overlook",  x1: 12, y1: 4, x2: 13, y2: 6, walkTo: { x: 13, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_standing_stones"] },
+        { id: "tr_south", label: "🍂 Golden Amber Hollow",      x1: 5,  y1: 10, x2: 8,  y2: 11, walkTo: { x: 7, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts_amber_hollow", "outskirts"] }
+      ]
+    },
+
+    outskirts_abbey_crossroads: {
+      id: "outskirts_abbey_crossroads",
+      name: "Old Abbey Ruined Crossroads",
+      icon: "🏚️",
+      zoneId: "ruins",
+      customBgImg: "images/interiors/outskirts_abbey_crossroads.jpg",
+      bgImg: "images/battlemaps/source/biome_ruins.jpg",
+      floorStyle: "stone",
+      spawn: { x: 8, y: 9 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+      grid: [
+        "#######...########",
+        "#######...########",
+        "#######...########",
+        "######.....#######",
+        "..................",
+        "..................",
+        "..................",
+        "######.....#######",
+        "#######...########",
+        "#######...########",
+        "#######...########",
+        "#######...########"
+      ],
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🪨 Whispering Waystones",     x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "ruins",     spawnDir: "east",  nextMaps: ["outskirts_standing_stones", "outskirts_thornwood_bridge"] },
+        { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
+        { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "ruins",     spawnDir: "north", nextMaps: ["outskirts", "outskirts_standing_stones"] }
+      ]
+    },
+
+    outskirts_watchtower_ridge: {
+      id: "outskirts_watchtower_ridge",
+      name: "Sunken Watchtower Pass",
+      icon: "🏔️",
+      zoneId: "cliffs",
+      customBgImg: "images/interiors/outskirts_watchtower_ridge.jpg",
+      bgImg: "images/battlemaps/source/biome_ruins.jpg",
+      floorStyle: "stone",
+      spawn: { x: 8, y: 9 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+      grid: [
+        "#######...########",
+        "#######...########",
+        "######.....#######",
+        "#####.......######",
+        "..................",
+        "..................",
+        "..................",
+        "#####.......######",
+        "######.....#######",
+        "#######...########",
+        "#######...########",
+        "#######...########"
+      ],
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🏚️ Old Abbey Crossroads",     x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "ruins",     spawnDir: "east",  nextMaps: ["outskirts_abbey_crossroads", "outskirts_standing_stones"] },
+        { id: "tr_north", label: "🌊 Saltfang Cliffside Trail", x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_saltfang_cove", "outskirts_abbey_crossroads"] },
+        { id: "tr_east",  label: "🍂 Golden Amber Hollow",      x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "thornwood", spawnDir: "west",  nextMaps: ["outskirts_amber_hollow", "outskirts_thornwood_bridge"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "cliffs",    spawnDir: "north", nextMaps: ["outskirts", "outskirts_saltfang_cove"] }
+      ]
+    },
+
+    outskirts_amber_hollow: {
+      id: "outskirts_amber_hollow",
+      name: "Golden Amber Hollow",
+      icon: "🍂",
+      zoneId: "thornwood",
+      customBgImg: "images/interiors/outskirts_amber_hollow.jpg",
+      bgImg: "images/battlemaps/source/biome_forest.jpg",
+      floorStyle: "grass",
+      spawn: { x: 8, y: 9 },
+      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+      grid: [
+        "#######...########",
+        "#######...########",
+        "#####.......######",
+        "####.........#####",
+        "..................",
+        "..................",
+        "..................",
+        "####.........#####",
+        "#####.......######",
+        "#######...########",
+        "#######...########",
+        "#######...########"
+      ],
+      props: [],
+      npcs: [],
+      wanderers: [],
+      triggerZones: [
+        { id: "tr_west",  label: "🌲 Thornwood Creek Crossing", x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_standing_stones"] },
+        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
+        { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
       ]
     }
   };
@@ -700,17 +865,19 @@
       });
     },
 
-    enter(locationId) {
+    enter(locationId, opts = {}) {
       const def = INTERIOR_DEFS[locationId];
       if (!def) return false;
       this.stopWalk();
       this.active = true;
       this.locationId = locationId;
       this.def = def;
-      this.hero = { x: def.spawn.x, y: def.spawn.y, rx: def.spawn.x, ry: def.spawn.y };
+      const sp = (opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn;
+      this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y };
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       this.hoverNpcId = null;
+      this.hoverTriggerLabel = null;
       this.lastTickTs = performance.now();
 
       if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
@@ -840,13 +1007,37 @@
       return null;
     },
 
+    findTriggerZoneAtTile(tx, ty) {
+      const zones = this.def?.triggerZones;
+      if (!Array.isArray(zones) || !zones.length) return null;
+      return zones.find(z => tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) || null;
+    },
+
+    triggerPathZone(tz) {
+      if (!tz || !this.active) return;
+      this.stopWalk();
+      const pool = (tz.nextMaps || []).filter(id => id !== this.locationId && INTERIOR_DEFS[id]);
+      const nextId = pool.length ? pool[Math.floor(Math.random() * pool.length)] : (tz.nextMaps?.[0] || "outskirts");
+      const nextDef = INTERIOR_DEFS[nextId];
+      if (!nextDef) return;
+      this.enter(nextId, { spawnDir: tz.spawnDir || "south" });
+      if (this.hooks?.onPathTransition) {
+        this.hooks.onPathTransition(nextDef, tz);
+      }
+    },
+
     handleHover(clientX, clientY, rect) {
       if (!this.active) return false;
       const px = clientX - rect.left;
       const py = clientY - rect.top;
       const npc = this.findNpcAtPixel(px, py, rect.width, rect.height);
       this.hoverNpcId = npc ? npc.id : null;
-      return !!npc;
+      if (npc) return true;
+      const tx = Math.floor((px / rect.width) * COLS);
+      const ty = Math.floor((py / rect.height) * ROWS);
+      const tz = this.findTriggerZoneAtTile(tx, ty);
+      this.hoverTriggerLabel = tz ? tz.label : null;
+      return !!tz;
     },
 
     handleClick(clientX, clientY, rect) {
@@ -877,6 +1068,20 @@
 
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
+      const tz = this.findTriggerZoneAtTile(tx, ty);
+      if (tz && tz.walkTo) {
+        if (this.findTriggerZoneAtTile(this.hero.x, this.hero.y)?.id === tz.id) {
+          this.triggerPathZone(tz);
+          return;
+        }
+        const path = this.findPath(this.hero.x, this.hero.y, tz.walkTo.x, tz.walkTo.y);
+        if (path.length) {
+          this.lastInteractedNpcId = null;
+          this.walkQueue = path;
+          this.stepWalk();
+          return;
+        }
+      }
       if (tx === this.hero.x && ty === this.hero.y) {
         if (this.isExit(tx, ty)) this.exit();
         return;
@@ -962,6 +1167,12 @@
 
       if (this.isExit(nx, ny)) {
         this.exit();
+        return true;
+      }
+
+      const enteredZone = this.findTriggerZoneAtTile(nx, ny);
+      if (enteredZone) {
+        this.triggerPathZone(enteredZone);
         return true;
       }
 
