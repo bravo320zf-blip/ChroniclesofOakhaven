@@ -1,6 +1,6 @@
 {
-  "totalPasses": 18,
-  "totalSpellsPolished": 90,
+  "totalPasses": 19,
+  "totalSpellsPolished": 95,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -92,7 +92,12 @@
     "Awaken Object": 1,
     "Babble": 1,
     "Bad Timing": 1,
-    "Batsense": 1
+    "Batsense": 1,
+    "Battle Mind": 1,
+    "Benediction": 1,
+    "Bestial Fury": 1,
+    "Bewilderment": 1,
+    "Binding Oath": 1
   },
   "history": [
     {
@@ -294,6 +299,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells with high mechanical diversity: Avronin's Astral Assembly (Summon Spectral Wraith), Awaken Object (Bonus Ward + 5ft Slam & 10ft Push), Babble (45ft Ranged Psychic Hazard + Stun), Bad Timing (Bonus 40ft Hex + Chill 3t + Evade), and Batsense (Bonus 20ft Echolocation Blink + Evade)."
+    },
+    {
+      "pass": 19,
+      "spells": [
+        "Battle Mind",
+        "Benediction",
+        "Bestial Fury",
+        "Bewilderment",
+        "Binding Oath"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells: Battle Mind (bonus evade+shield), Benediction (bonus ward+heal), Bestial Fury (10ft self-nova psychic knockback+debuff), Bewilderment (60ft psychic pull+chill), Binding Oath (60ft necrotic root+DoT)."
     }
   ]
 }

@@ -1073,17 +1073,18 @@ window.OAKHAVEN.registerSpells([
   {
     "name": "Battle Mind",
     "mp": 5,
-    "castingTime": "action",
+    "castingTime": "bonus",
     "combat": true,
     "ooc": true,
-    "icon": "🌑",
+    "icon": "👁️",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Divination",
     "spellLevel": 5,
-    "evadeTurns": 3,
-    "desc": "+2 ac evasion (3t). [Lv.5 Divination • Deep Magic Vol. 1]"
+    "evadeTurns": 4,
+    "shieldTurns": 4,
+    "desc": "Bonus Action: Enter a state of combat precognition (+2 AC evasion & +3 AC ward for 4t). [Lv.5 Divination]"
   },
   {
     "name": "Beguiling Bet",
@@ -1106,7 +1107,7 @@ window.OAKHAVEN.registerSpells([
   {
     "name": "Benediction",
     "mp": 2,
-    "castingTime": "action",
+    "castingTime": "bonus",
     "combat": true,
     "ooc": true,
     "icon": "✨",
@@ -1115,8 +1116,10 @@ window.OAKHAVEN.registerSpells([
     "source": "Deep Magic Vol. 1",
     "school": "Abjuration",
     "spellLevel": 0,
-    "shieldTurns": 3,
-    "desc": "Arcane ward (+3 ac for 3 turns). [Cantrip Abjuration • Deep Magic Vol. 1]"
+    "shieldTurns": 2,
+    "healDice": "1d4",
+    "healStat": "spirit",
+    "desc": "Bonus Action: Invoke a quick protective blessing (+3 AC ward for 2t & restores 1d4 + Spirit HP). [Cantrip Abjuration]"
   },
   {
     "name": "Bestial Fury",
@@ -1124,14 +1127,20 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "action",
     "combat": true,
     "ooc": false,
-    "icon": "✨",
+    "icon": "🐺",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Enchantment",
     "spellLevel": 2,
+    "rangeFt": 30,
+    "aoe": { "shape": "circle", "radiusFt": 10, "selfCentered": true },
+    "dmgDice": "1d8",
+    "dmgStat": "spirit",
+    "dmgType": "psychic",
+    "pushFt": 10,
     "chillTurns": 2,
-    "desc": "Weakens foe (-2 enemy atk, 2t). [Lv.2 Enchantment • Deep Magic Vol. 1]"
+    "desc": "10ft Self-Nova: Unleash a primal psychic howl (1d8 + Spirit psychic dmg, pushes foes 10ft & -2 enemy ATK for 2t). [Lv.2 Enchantment]"
   },
   {
     "name": "Bewilderment",
@@ -1139,16 +1148,19 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "action",
     "combat": true,
     "ooc": false,
-    "icon": "✨",
+    "icon": "🌀",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Enchantment",
     "spellLevel": 0,
+    "rangeFt": 60,
     "dmgDice": "1d6",
     "dmgStat": "spirit",
-    "dmgType": "arcane",
-    "desc": "Deals 1d6 + spirit arcane dmg. [Cantrip Enchantment • Deep Magic Vol. 1]"
+    "dmgType": "psychic",
+    "pullFt": 5,
+    "chillTurns": 1,
+    "desc": "60ft Range: Scramble a foe's senses (1d6 + Spirit psychic dmg, pulls 5ft & -2 ATK for 1t). [Cantrip Enchantment]"
   },
   {
     "name": "Binding Oath",
@@ -1156,16 +1168,19 @@ window.OAKHAVEN.registerSpells([
     "castingTime": "action",
     "combat": true,
     "ooc": false,
-    "icon": "💀",
+    "icon": "⛓️",
     "scrollOnly": true,
     "scrollRarity": "rare",
     "source": "Deep Magic Vol. 1",
     "school": "Necromancy",
     "spellLevel": 4,
+    "rangeFt": 60,
     "dmgDice": "2d8",
     "dmgStat": "arcana",
-    "dmgType": "arcane",
-    "desc": "Deals 2d8 + arcana arcane dmg. [Lv.4 Necromancy • Deep Magic Vol. 1]"
+    "dmgType": "necrotic",
+    "rootTurns": 2,
+    "dot": { "dmg": 4, "turns": 3, "type": "necrotic", "label": "Oathbrand" },
+    "desc": "60ft Range: Brand a foe with a binding soul-oath (2d8 + Arcana necrotic dmg, roots 2t & 4 necrotic DoT for 3t). [Lv.4 Necromancy]"
   },
   {
     "name": "Biting Arrow",
