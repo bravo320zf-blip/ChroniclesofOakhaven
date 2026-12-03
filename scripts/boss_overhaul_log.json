@@ -1,6 +1,6 @@
 {
-  "totalPasses": 2,
-  "totalOverhauled": 30,
+  "totalPasses": 3,
+  "totalOverhauled": 45,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -121,7 +121,22 @@
     "saltfang:10": {
       "pass": 2,
       "file": "data/quests/core_quests.js"
-    }
+    },
+    "bk_pt_01_marblehead_p3": 1,
+    "bk_pt_01_marblehead_p6": 1,
+    "bk_pt_01_marblehead_p7": 1,
+    "bk_pt_02_midnight_tree_p2": 1,
+    "bk_pt_02_midnight_tree_p3": 1,
+    "bk_pt_02_midnight_tree_p6": 1,
+    "bk_pt_02_midnight_tree_p8": 1,
+    "bk_pt_02_midnight_tree_p10": 1,
+    "bk_pt_03_usurpers_tower_p2": 1,
+    "bk_pt_03_usurpers_tower_p5": 1,
+    "bk_pt_03_usurpers_tower_p8": 1,
+    "bk_pt_04_ragannis_redoubt_p2": 1,
+    "bk_pt_04_ragannis_redoubt_p3": 1,
+    "bk_pt_04_ragannis_redoubt_p6": 1,
+    "bk_pt_04_ragannis_redoubt_p7": 1
   },
   "history": [
     {
@@ -169,6 +184,29 @@
         "saltfang:10"
       ],
       "summary": "Enriched Karak-Zul (6), Crimson Spire (6), and Saltfang Cove (3) enemies & bosses with bespoke specials and elemental resist/vuln."
+    },
+    {
+      "pass": 3,
+      "count": 15,
+      "file": "data/quests/books_quests_batch_001.js",
+      "enemies": [
+        "bk_pt_01_marblehead_p3",
+        "bk_pt_01_marblehead_p6",
+        "bk_pt_01_marblehead_p7",
+        "bk_pt_02_midnight_tree_p2",
+        "bk_pt_02_midnight_tree_p3",
+        "bk_pt_02_midnight_tree_p6",
+        "bk_pt_02_midnight_tree_p8",
+        "bk_pt_02_midnight_tree_p10",
+        "bk_pt_03_usurpers_tower_p2",
+        "bk_pt_03_usurpers_tower_p5",
+        "bk_pt_03_usurpers_tower_p8",
+        "bk_pt_04_ragannis_redoubt_p2",
+        "bk_pt_04_ragannis_redoubt_p3",
+        "bk_pt_04_ragannis_redoubt_p6",
+        "bk_pt_04_ragannis_redoubt_p7"
+      ],
+      "summary": "Enriched 15 enemies & 4 bosses across Marblehead Lighthouse, Midnight Tree, Usurper's Tower, and Raganni's Redoubt with bespoke tactical abilities (cleave, shield_wall, poison_spit, breath, summon_minion) and elemental resist/vuln profiles."
     }
   ]
 }
