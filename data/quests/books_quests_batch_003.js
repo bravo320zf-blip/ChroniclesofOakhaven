@@ -4,7 +4,7 @@
    ============================================================ */
 window.OAKHAVEN.registerQuests({
   // ==========================================================
-  // 1. THE RIVERFRONT RAT GANG (7 PAGES • LV 1)
+  // 1. THE RIVERFRONT RAT GANG (10 PAGES • LV 1)
   // ==========================================================
   bk_bol_01_rat_gang: {
     id: "bk_bol_01_rat_gang",
@@ -14,67 +14,98 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 1,
     autoDiscover: false,
     discoverySource: "Watch Captain's Quiet Request (Town Square)",
-    summary: "Clear the ratfolk gang, wharflings, and doppelrat leader Matimer infesting the rotting riverfront dockyards—and recover the Watch Captain's stolen parade helmet.",
-    totalPages: 7,
+    summary: "Clear the ratfolk gang, wharflings, and sly doppelrat boss Matimer infesting the rotting riverfront dockyards—infiltrate their intact warehouse from the drains or rafters, and recover the Watch Captain's stolen parade helmet discreetly.",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Old Dockyards",
         title: "Rotting Upper Walkway",
         safeRetreat: true,
-        text: "A slow brown river laps beneath collapsing wooden piers choked with mold and warehouse rubble. Weakened planks groan over gaping holes dropping to the lower dock.",
+        text: "Pale river-mist curls beneath the sagging cedar piers of Oakhaven's abandoned lower dockyards, where barnacled pilings groan above slow brown water. Somewhere inside these moldering warehouses hides the ratfolk gang that pilfered the Watch Captain's prized parade helmet—and weakened planks creak ominously over gaping drops ahead.",
         choices: [
-          { t: "Scan the rotting planks for weak spots before stepping out.", badge: "Perception DC 10", check: { stat: "spirit", skill: "Perception", dc: 10, pass: 2, fail: 2, failDmg: 3, passMsg: "You sidestep the rotted joists cleanly!", failMsg: "A plank snaps—you crash onto the lower walkway (-3 HP)!" } },
-          { t: "Vault across the rubble into the Rat-Filled Alley.", to: 2 }
+          { t: "Scan the rotting planks for weak joists and rat-snares before stepping out.", badge: "Perception DC 10", check: { stat: "spirit", skill: "Perception", dc: 10, pass: 2, fail: 2, failDmg: 3, passMsg: "You sidestep every rotted plank and spot the wharflings' ambush ahead (PIER_SCOUTED)!", failMsg: "A damp plank snaps—you crash onto the lower walkway (-3 HP)!" }, onPass: { cw: "PIER_SCOUTED", xp: 15 } },
+          { t: "Balance along the sturdy outer mooring-beam silently.", badge: "Stealth DC 10", check: { stat: "agility", skill: "Stealth", dc: 10, pass: 2, fail: 2, passMsg: "You glide silently above the muddy alley without alerting the lookouts (PIER_SCOUTED)!", failMsg: "Your boot scrapes a loose iron cleat, bringing chittering shapes rushing out!" }, onPass: { cw: "PIER_SCOUTED", xp: 15 } },
+          { t: "Vault across the warehouse rubble straight into the Rat-Filled Alley.", to: 2 }
         ]
       },
       2: {
         zone: "Rat-Filled Alley",
         title: "Wharfling Ambush",
-        text: "Between two collapsed offices, trash mounds erupt as chittering wharflings and giant dock-rats surge out with rusty shivs!",
-        enemy: { name: "Wharflings & Dock Rats", desc: "Scrappy rat-kin scavengers defending their alley.", hp: 16, ac: 10, atk: 3, dmg: 3, xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
+        text: "Wedged between two collapsed customs sheds, heaps of damp sailcloth and crates suddenly erupt as chittering wharflings and oversized dock-rats swarm out waving rusty shivs!",
+        enemy: { name: "Wharflings & Dock Rats", desc: "Scrappy rat-kin scavengers defending their alley.", hp: 16, ac: 10, atk: 3, dmg: 3, xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["PIER_SCOUTED"] },
         choices: [
-          { t: "Slip inside the last intact riverside warehouse.", to: 3 }
+          { t: "Approach the last intact riverside warehouse where lantern-light flickers.", to: 8 }
         ]
       },
       3: {
         zone: "Intact Warehouse",
         title: "Matimer's Hoard",
-        text: "Lanterns flicker over heaps of stolen keys, tarnished silverware, and a polished watch parade helmet. Out of the rafters drops Matimer—a cunning doppelrat flanked by ratfolk cutpurses!",
-        enemy: { name: "Matimer the Doppelrat", desc: "Sly shape-shifting ratfolk gang boss.", hp: 21, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon") },
+        text: "Swaying oil lanterns glitter over heaps of stolen brass keys, tarnished silverware, and the Watch Captain's polished parade helmet perched atop a barrel. Dropping nimbly from the shadows steps Matimer—a sly, shape-shifting doppelrat flanked by grinning ratfolk cutpurses!",
+        enemy: { name: "Matimer the Doppelrat", desc: "Sly shape-shifting ratfolk gang boss.", hp: 21, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon"), weakCw: ["PIER_SCOUTED", "RAT_BANE", "RAFTER_DROP"] },
         choices: [
-          { t: "Collect the Watch Captain's parade helmet and the postern gate key.", to: 4, onChoose: { gold: 35, cw: "PARADE_HELM_FOUND", msg: "Recovered the parade helmet and 35 GP in silver trinkets!" } }
+          { t: "Claim the Watch Captain's parade helmet and the brass postern gate key.", to: 4, onChoose: { gold: 35, cw: "PARADE_HELM_FOUND", msg: "Recovered the parade helmet and 35 GP in silver trinkets!" } }
         ]
       },
       4: {
         zone: "Lower Pier",
         title: "Guild Whispers",
-        text: "Among Matimer's papers lies a thieves' guild target list and a key to the town's postern gate. Returning the watch helmet quietly will win the captain's favor.",
+        text: "Stepping out onto the cool lower pier to catch your breath (+6 HP), you leaf through Matimer's damp ledger: a thieves' guild target list and a heavy brass key to the town's postern gate. Returning the watch helmet without a word to the gossips will earn the captain's lasting trust.",
+        onEnter: { healHp: 6, msg: "Cool river air steadies your breath (+6 HP)!" },
         choices: [
-          { t: "Slip quietly back to the town watch barracks.", to: 5 }
+          { t: "Slip quietly back to the Town Watch Barracks.", to: 5 }
         ]
       },
       5: {
         zone: "Town Watch Barracks",
         title: "Discreet Return",
-        text: "The Watch Captain exhales in vast relief when you hand over the engraved parade helmet without a word to the gossips.",
+        text: "Behind the closed oak door of his office, the Watch Captain exhales in vast relief when you set the engraved parade helmet cleanly on his desk without a whisper to the tavern crowd.",
         choices: [
-          { t: "Accept your bounty and depart.", to: 6 }
+          { t: "Accept your bounty and walk back past the riverfront.", to: 6 }
         ]
       },
       6: {
         zone: "Oakhaven Docks",
         title: "Quiet Piers",
-        text: "With Matimer gone, dockworkers begin clearing the rotted pilings along the riverfront once more.",
+        text: "With Matimer's gang scattered, honest dockworkers already haul fresh cedar planks down to the riverfront as warm harbor lanterns flicker peacefully across the water.",
         choices: [
-          { t: "Conclude the contract.", to: 7 }
+          { t: "Conclude the contract!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Bane of the Dockyard Rats",
-        text: "The riverfront is rid of Matimer's gang, and your discreet professionalism earns lasting respect from the watch.",
+        text: "The riverfront is rid of Matimer's ratfolk gang, and your discreet professionalism earns lasting respect from the Oakhaven Watch!",
         ending: { type: "true", title: "Dockyard Exterminator", xp: 90, gold: 85, trophy: "Postern Gate Key" },
         choices: []
+      },
+      8: {
+        zone: "Riverside Warehouse Exterior",
+        title: "Three Ways Into the Den",
+        text: "Warm lantern-glow leaks through the cracked shutters of the last standing warehouse while chittering voices bicker over stolen silver inside. Below the loading platform yawns a mossy River-Drain Grate, and overhead a timber cargo-hoist beam leads straight into the rafters.",
+        choices: [
+          { t: "Duck beneath the pilings to inspect the River-Drain Grate.", to: 9 },
+          { t: "Climb the timber cargo-hoist beam into the Warehouse Rafters.", to: 10 },
+          { t: "Push straight through the side door into Matimer's Hoard!", to: 3 }
+        ]
+      },
+      9: {
+        zone: "River-Drain Grate",
+        title: "Stolen Watch-Locker",
+        text: "Tucked inside a dry brick alcove beside the drain sits a pilfered iron Watch supply locker beside an open tin of pungent dockyard rat-bane pepper.",
+        choices: [
+          { t: "Pick the rusted padlock on the stolen Watch locker.", badge: "Lockpicking / Detect Traps DC 10", check: { stat: "agility", skill: "Lockpicking", dc: 10, pass: 8, fail: 8, failDmg: 2, passMsg: "The latch pops cleanly—you recover 25 GP, a Healing Potion, and stinging rat-bane dust (RAT_BANE)!", failMsg: "A rusted spring pinches your thumb (-2 HP) before you pull back." }, onPass: { cw: "RAT_BANE", gold: 25, items: ["healing_potion"] } },
+          { t: "Mix the dockyard pepper into a choking pouch with Herbalism.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "RAT_BANE", items: ["torch"], msg: "Prepared choking rat-bane dust (RAT_BANE) and salvaged a Pitch Torch!" } },
+          { t: "Slip back out to the warehouse yard.", to: 8 }
+        ]
+      },
+      10: {
+        zone: "Warehouse Rafters",
+        title: "Above Matimer's Hoard",
+        text: "Creeping along the dusty ceiling beams, you peer down at Matimer's lantern-lit table—and spot a heavy bundled net of lead fishing-weights tied right above the doppelrat boss!",
+        choices: [
+          { t: "Slash the hemp tie-off to drop the fishing-weight net onto Matimer's crew!", badge: "Agility / Stealth DC 10", check: { stat: "agility", skill: "Stealth", dc: 10, pass: 3, fail: 3, failDmg: 2, passMsg: "CRASH! The heavy net tangles Matimer's cutpurses as you drop cleanly into the fray (RAFTER_DROP)!", failMsg: "Your boot slips on a dusty beam (-2 HP) as you drop down into the warehouse!" }, onPass: { cw: "RAFTER_DROP", xp: 20 } },
+          { t: "Climb quietly back down to the warehouse yard.", to: 8 }
+        ]
       }
     }
   },
