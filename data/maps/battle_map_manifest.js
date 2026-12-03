@@ -120,7 +120,22 @@ window.OAKHAVEN.battleMaps = {
     "bk_b5_shadow_fey_1_p3": "images/battlemaps/source/ms_archway.jpg",
     "bk_b5_shadow_fey_2_p2": "images/battlemaps/source/pt_lunar_knight.jpg",
     "bk_b5_shadow_fey_2_p3": "images/battlemaps/source/pt_spire_sungod.jpg",
-    "bk_b5_shadow_fey_3_p2": "images/battlemaps/source/pt_rough_run_respite.jpg"
+    "bk_b5_shadow_fey_3_p2": "images/battlemaps/source/pt_rough_run_respite.jpg",
+    "bk_b5_shadow_fey_4_p2": "images/battlemaps/source/pt_midnight_tree.jpg",
+    "bk_b5_shadow_fey_4_p4": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_b5_fire_cult_p4": "images/battlemaps/source/bol_everforge.jpg",
+    "bk_b5_fire_cult_p7": "images/battlemaps/source/ms_madman.jpg",
+    "bk_b5_rat_among_us_1_p2": "images/battlemaps/source/biome_harbor.jpg",
+    "bk_b5_rat_among_us_1_p3": "images/battlemaps/source/biome_dungeon.jpg",
+    "bk_b5_rat_among_us_2_p4": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_b5_rat_among_us_2_p5": "images/battlemaps/source/ms_legora_dungeons.jpg",
+    "bk_b5_rat_among_us_2_p10": "images/battlemaps/source/ms_lounge.jpg",
+    "bk_b5_howling_moon_p2": "images/battlemaps/source/biome_cavern.jpg",
+    "bk_b5_howling_moon_p3": "images/battlemaps/source/pt_solanna_bael.jpg",
+    "bk_b5_shadow_toll_p2": "images/battlemaps/source/biome_plains.jpg",
+    "bk_b5_shadow_toll_p3": "images/battlemaps/source/biome_forest.jpg",
+    "bk_b5_swept_away_p2": "images/battlemaps/source/biome_ruins.jpg",
+    "bk_b5_swept_away_p3": "images/battlemaps/source/pt_stormcaller_tower.jpg"
   },
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {

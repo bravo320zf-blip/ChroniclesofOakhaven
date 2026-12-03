@@ -1,6 +1,6 @@
 {
-  "totalPasses": 8,
-  "totalAudited": 120,
+  "totalPasses": 9,
+  "totalAudited": 135,
   "totalEncounters": 752,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
@@ -122,7 +122,22 @@
     "bk_b5_shadow_fey_1_p3": 1,
     "bk_b5_shadow_fey_2_p2": 1,
     "bk_b5_shadow_fey_2_p3": 1,
-    "bk_b5_shadow_fey_3_p2": 1
+    "bk_b5_shadow_fey_3_p2": 1,
+    "bk_b5_shadow_fey_4_p2": 1,
+    "bk_b5_shadow_fey_4_p4": 1,
+    "bk_b5_fire_cult_p4": 1,
+    "bk_b5_fire_cult_p7": 1,
+    "bk_b5_rat_among_us_1_p2": 1,
+    "bk_b5_rat_among_us_1_p3": 1,
+    "bk_b5_rat_among_us_2_p4": 1,
+    "bk_b5_rat_among_us_2_p5": 1,
+    "bk_b5_rat_among_us_2_p10": 1,
+    "bk_b5_howling_moon_p2": 1,
+    "bk_b5_howling_moon_p3": 1,
+    "bk_b5_shadow_toll_p2": 1,
+    "bk_b5_shadow_toll_p3": 1,
+    "bk_b5_swept_away_p2": 1,
+    "bk_b5_swept_away_p3": 1
   },
   "history": [
     {
@@ -184,6 +199,12 @@
     {
       "pass": 8,
       "timestamp": "2026-12-02T22:51:11.242Z",
+      "count": 15,
+      "overridesAdded": 15
+    },
+    {
+      "pass": 9,
+      "timestamp": "2026-12-03T02:51:28.574Z",
       "count": 15,
       "overridesAdded": 15
     }
