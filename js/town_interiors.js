@@ -574,6 +574,9 @@
         { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 9,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
         { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
+      ],
+      sceneZones: [
+        { id: "sz_bridge", sceneId: "scene_thornwood_bridge", icon: "🌉", label: "Mossy Bridge Arch", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -609,6 +612,9 @@
         { id: "tr_north", label: "🏚️ Old Abbey Crossroads",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_abbey_crossroads", "outskirts_watchtower_ridge"] },
         { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
+      ],
+      sceneZones: [
+        { id: "sz_stones", sceneId: "scene_standing_stones", icon: "✨", label: "Humming Ley-Obelisk", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -644,6 +650,9 @@
         { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 5,  y1: 0, x2: 8,  y2: 1, walkTo: { x: 7,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_abbey_crossroads"] },
         { id: "tr_east",  label: "🌊 Sea-Cliff Tide Overlook",  x1: 12, y1: 4, x2: 13, y2: 6, walkTo: { x: 13, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_standing_stones"] },
         { id: "tr_south", label: "🍂 Golden Amber Hollow",      x1: 5,  y1: 10, x2: 8,  y2: 11, walkTo: { x: 7, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts_amber_hollow", "outskirts"] }
+      ],
+      sceneZones: [
+        { id: "sz_cove", sceneId: "scene_saltfang_cove", icon: "⚓", label: "Driftwood Tide-Cache", x1: 7, y1: 5, x2: 8, y2: 5, walkTo: { x: 7, y: 5 } }
       ]
     },
 
@@ -679,6 +688,9 @@
         { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
         { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "ruins",     spawnDir: "north", nextMaps: ["outskirts", "outskirts_standing_stones"] }
+      ],
+      sceneZones: [
+        { id: "sz_abbey", sceneId: "scene_abbey_crossroads", icon: "🔔", label: "Fallen Abbey Bell", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -714,6 +726,9 @@
         { id: "tr_north", label: "🌊 Saltfang Cliffside Trail", x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_saltfang_cove", "outskirts_abbey_crossroads"] },
         { id: "tr_east",  label: "🍂 Golden Amber Hollow",      x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "thornwood", spawnDir: "west",  nextMaps: ["outskirts_amber_hollow", "outskirts_thornwood_bridge"] },
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "cliffs",    spawnDir: "north", nextMaps: ["outskirts", "outskirts_saltfang_cove"] }
+      ],
+      sceneZones: [
+        { id: "sz_watchtower", sceneId: "scene_watchtower_ridge", icon: "🔥", label: "Ruined Signal-Brazier", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -749,6 +764,9 @@
         { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
         { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
+      ],
+      sceneZones: [
+        { id: "sz_hollow", sceneId: "scene_amber_hollow", icon: "🍄", label: "Glowing Fairy Ring", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     }
   };
@@ -872,7 +890,9 @@
       this.active = true;
       this.locationId = locationId;
       this.def = def;
-      const sp = (opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn;
+      const sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
+        ? opts.spawnPos
+        : ((opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn);
       this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y };
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
@@ -1013,6 +1033,23 @@
       return zones.find(z => tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) || null;
     },
 
+    findSceneZoneAtTile(tx, ty) {
+      const zones = this.def?.sceneZones;
+      if (!Array.isArray(zones) || !zones.length) return null;
+      return zones.find(z => {
+        if (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(z.sceneId)) return false;
+        return tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2;
+      }) || null;
+    },
+
+    triggerSceneZone(sz) {
+      if (!sz || !this.active) return;
+      this.stopWalk();
+      if (this.hooks?.onSceneTrigger) {
+        this.hooks.onSceneTrigger(sz, this.locationId, this.hero.x, this.hero.y);
+      }
+    },
+
     triggerPathZone(tz) {
       if (!tz || !this.active) return;
       this.stopWalk();
@@ -1045,6 +1082,11 @@
       if (npc) return true;
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
+      const sz = this.findSceneZoneAtTile(tx, ty);
+      if (sz) {
+        this.hoverTriggerLabel = `${sz.icon || "✨"} ${sz.label}`;
+        return true;
+      }
       const tz = this.findTriggerZoneAtTile(tx, ty);
       this.hoverTriggerLabel = tz ? tz.label : null;
       return !!tz;
@@ -1078,6 +1120,20 @@
 
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
+      const sz = this.findSceneZoneAtTile(tx, ty);
+      if (sz && sz.walkTo) {
+        if (this.findSceneZoneAtTile(this.hero.x, this.hero.y)?.id === sz.id) {
+          this.triggerSceneZone(sz);
+          return;
+        }
+        const path = this.findPath(this.hero.x, this.hero.y, sz.walkTo.x, sz.walkTo.y);
+        if (path.length) {
+          this.lastInteractedNpcId = null;
+          this.walkQueue = path;
+          this.stepWalk();
+          return;
+        }
+      }
       const tz = this.findTriggerZoneAtTile(tx, ty);
       if (tz && tz.walkTo) {
         if (this.findTriggerZoneAtTile(this.hero.x, this.hero.y)?.id === tz.id) {
@@ -1177,6 +1233,12 @@
 
       if (this.isExit(nx, ny)) {
         this.exit();
+        return true;
+      }
+
+      const enteredScene = this.findSceneZoneAtTile(nx, ny);
+      if (enteredScene) {
+        this.triggerSceneZone(enteredScene);
         return true;
       }
 
@@ -1376,6 +1438,35 @@
           speech: ts < npc.speechUntil ? npc.speech : "",
           ts
         });
+      }
+
+      // 5b. Uncompleted One-Time Tile Scene Shimmer Spots (subtle golden glow, disappears once completed!)
+      if (Array.isArray(this.def.sceneZones) && this.def.sceneZones.length) {
+        for (const sz of this.def.sceneZones) {
+          if (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(sz.sceneId)) continue;
+          const sx = ((sz.x1 + sz.x2 + 1) * 0.5) * cw;
+          const sy = ((sz.y1 + sz.y2 + 1) * 0.5) * ch;
+          const sr = Math.min(cw, ch) * (0.42 + 0.12 * pulse);
+          ctx.save();
+          const grad = ctx.createRadialGradient(sx, sy, sr * 0.15, sx, sy, sr * 1.45);
+          grad.addColorStop(0, `rgba(253, 224, 71, ${0.42 + 0.25 * pulse})`);
+          grad.addColorStop(0.6, `rgba(245, 158, 11, ${0.18 + 0.12 * pulse})`);
+          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(254, 240, 138, ${0.55 + 0.35 * pulse})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr * 0.65, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = `${Math.max(11, Math.round(ch * 0.28))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(sz.icon || "✨", sx, sy);
+          ctx.restore();
+        }
       }
 
       // 6. Hero Token

@@ -514,13 +514,480 @@
     };
   }
 
+  /* ============================================================
+     ONE-TIME TILE-ASSIGNED SCENE ENCOUNTERS
+     Strictly separate from repeatable road-transition encounters.
+     Each scene is anchored to a specific scenic spot on its tile,
+     triggers at most once per hero (state.completedTileScenes),
+     and returns the hero to the exact same tile & (x, y) spot.
+     ============================================================ */
+  const TILE_SCENES = {
+    scene_thornwood_bridge: {
+      id: "scene_thornwood_bridge",
+      tileId: "outskirts_thornwood_bridge",
+      icon: "🌉",
+      label: "Mossy Bridge Arch",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(16, Math.round(16 + lv * 4.2));
+        const ac = Math.min(18, 10 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(32 + lv * 14);
+        const gp = Math.round(24 + lv * 9);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Bridge-Arch Cache",
+          subtitle: "Thornwood Creek Crossing • Unique Tile Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_thornwood_bridge",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Thornwood Creek Crossing",
+              title: "Voices Beneath the Stone Arch",
+              safeRetreat: true,
+              text: "Peering over the mossy stone parapet of Thornwood Creek Crossing, you spot a banded cedar lockbox wedged between the bridge pilings—and a hunched, moss-backed Bridge-Troll fledgling gnawing fish-bones beside it!",
+              choices: [
+                { t: "Drop down to the creekbank and drive the Bridge-Troll off the sunken chest!", to: 2 },
+                {
+                  t: "Toss a handful of dried rations upstream to lure the troll away while you hook the chest.",
+                  badge: `Survival / Stealth DC ${dc}`,
+                  check: {
+                    stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
+                    passMsg: "The hungry troll splashes upstream after the scent—leaving the cedar lockbox completely unguarded!",
+                    failMsg: "Wet moss slips beneath your boot! The troll whips around with a guttural snarl!"
+                  }
+                },
+                { t: "Leave the creekbank undisturbed and step back onto the bridge road.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Thornwood Creek Crossing",
+              title: "Moss-Backed Bridge-Troll",
+              text: "Hefting a driftwood club dripping with creekweed, the Bridge-Troll lunges across the slick stones!",
+              enemy: {
+                name: "Moss-Backed Bridge-Troll",
+                desc: "A territorial young creek-troll hoarding salvaged traveler chests beneath the stone arch.",
+                hp, ac, atk, dmg, vuln: ["fire"], resist: ["cold"],
+                xp: Math.round(xp * 1.3), gold: gp, items: ["health_potion"], flee: 4
+              },
+              choices: [{ t: "Pry open the banded cedar lockbox beneath the arch!", to: 3 }]
+            },
+            3: {
+              zone: "Thornwood Creek Crossing",
+              title: "Salvaged River-Chest",
+              text: "Inside the waxed cedar box you recover dry frontier silver, a bundle of Glowcap Spores, and a corked Health Potion.",
+              onEnter: { items: ["glowcap_spores", "health_potion"], gold: gp },
+              ending: { type: "true", title: "Cleared the Mossy Arch", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Thornwood Creek Crossing",
+              title: "Quiet Crossing",
+              text: "You step back onto the dry cobblestones of the bridge as the creek murmurs softly below.",
+              ending: { type: "true", title: "Left the Bridge Arch", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_amber_hollow: {
+      id: "scene_amber_hollow",
+      tileId: "outskirts_amber_hollow",
+      icon: "🍄",
+      label: "Glowing Fairy Ring",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(15, Math.round(15 + lv * 4.0));
+        const ac = Math.min(18, 10 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.9));
+        const xp = Math.round(32 + lv * 14);
+        const gp = Math.round(22 + lv * 8);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Whispering Birch Ring",
+          subtitle: "Golden Amber Hollow • Unique Tile Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_amber_hollow",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Golden Amber Hollow",
+              title: "Lantern-Caps by the Pond",
+              safeRetreat: true,
+              text: "Beside the turquoise pond in Golden Amber Hollow, bioluminescent toadstools form a perfect ring around a hollow silver-birch stump. Golden amber resin weeps from the bark—guarded by a watchful Briar-Spriggan!",
+              choices: [
+                {
+                  t: "Harvest the luminescent spores carefully without breaking the sacred birch ring.",
+                  badge: `Herbalism DC ${dc}`,
+                  check: {
+                    stat: "arcana", skill: "Herbalism", dc, pass: 3, fail: 2,
+                    passMsg: "Recognizing your gentle touch, the Briar-Spriggan bows and offers a vial of pure Margreve amber-dew!",
+                    failMsg: "A snapped cap releases stinging pollen—the Briar-Spriggan surges from the stump!"
+                  }
+                },
+                { t: "Draw steel and claim the glowing amber-cache from the Briar-Spriggan!", to: 2 },
+                { t: "Step respectfully around the glowing ring and return to the autumn trail.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Golden Amber Hollow",
+              title: "Hollow Briar-Spriggan",
+              text: "Thorned branches whip outward as the Briar-Spriggan defends its glowing amber stump!",
+              enemy: {
+                name: "Hollow Briar-Spriggan",
+                desc: "A fierce woodland spirit bound to the ancient birch hollow.",
+                hp, ac, atk, dmg, vuln: ["fire"], resist: ["poison"],
+                xp: Math.round(xp * 1.3), gold: gp, items: ["glowcap_spores"], flee: 4
+              },
+              choices: [{ t: "Gather the luminous resin and offerings inside the hollow stump!", to: 3 }]
+            },
+            3: {
+              zone: "Golden Amber Hollow",
+              title: "Gift of the Amber Glade",
+              text: "The warm Margreve resin knits your fatigue (+12 HP) and yields rare Glowcap Spores, a Moonstone Shard, and old fey silver.",
+              onEnter: { healHp: 12, items: ["glowcap_spores", "moonstone_shard"], gold: gp },
+              ending: { type: "true", title: "Blessed by the Amber Ring", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Golden Amber Hollow",
+              title: "Autumn Stillness",
+              text: "Golden birch leaves drift gently across the pond as you step back onto the glade path.",
+              ending: { type: "true", title: "Observed the Amber Ring", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_standing_stones: {
+      id: "scene_standing_stones",
+      tileId: "outskirts_standing_stones",
+      icon: "✨",
+      label: "Humming Ley-Obelisk",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(16, Math.round(16 + lv * 4.1));
+        const ac = Math.min(18, 11 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(34 + lv * 15);
+        const gp = Math.round(25 + lv * 9);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Ley-Line Echo",
+          subtitle: "Whispering Waystone Clearing • Unique Tile Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_standing_stones",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Whispering Waystone Clearing",
+              title: "Blue Fire Between the Monoliths",
+              safeRetreat: true,
+              text: "At the heart of the Whispering Waystone Clearing, cobalt ley-sparks arc between two moss-draped monoliths, illuminating a silvered rune-satchel left by an ancient traveler—while a flickering Ley-Wisp Sentinel orbits the stones!",
+              choices: [
+                {
+                  t: "Trace a harmonizing ley-sigil in the air to calm the orbiting sentinel.",
+                  badge: `Arcana DC ${dc}`,
+                  check: {
+                    stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                    passMsg: "The monoliths chime in clear harmony! The sentinel dissolves into gentle blue light (+12 MP) and yields the satchel!",
+                    failMsg: "A discordant spark snaps back—the Ley-Wisp Sentinel flares and strikes!"
+                  }
+                },
+                { t: "Shatter the sentinel's arcane shell and claim the rune-satchel!", to: 2 },
+                { t: "Step back from the humming monoliths before the ley-current surges.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Whispering Waystone Clearing",
+              title: "Ley-Wisp Sentinel",
+              text: "Crackling rings of cobalt starlight whirl around the sentinel as it unleashes bolts of raw ley-energy!",
+              enemy: {
+                name: "Ley-Wisp Sentinel",
+                desc: "An arcane construct guarding a Midgard ley-line convergence.",
+                hp, ac, atk, dmg, resist: ["lightning"], vuln: ["radiant"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["runed_shards"], flee: 4
+              },
+              choices: [{ t: "Retrieve the silvered rune-satchel from the base of the monolith!", to: 3 }]
+            },
+            3: {
+              zone: "Whispering Waystone Clearing",
+              title: "Echoes of the Ley",
+              text: "A soothing pulse of ley-energy restores +12 MP as you pocket Runed Shards, Shadow Essence, and minted silver.",
+              onEnter: { healMp: 12, items: ["runed_shards", "shadow_essence"], gold: gp },
+              ending: { type: "true", title: "Attuned the Waystone Clearing", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Whispering Waystone Clearing",
+              title: "Quiet Monoliths",
+              text: "The low thrumming fades behind you as you step back onto the misty moorland trail.",
+              ending: { type: "true", title: "Left the Ley-Obelisk", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_abbey_crossroads: {
+      id: "scene_abbey_crossroads",
+      tileId: "outskirts_abbey_crossroads",
+      icon: "🔔",
+      label: "Fallen Abbey Bell",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(17, Math.round(17 + lv * 4.3));
+        const ac = Math.min(18, 11 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(35 + lv * 15);
+        const gp = Math.round(28 + lv * 10);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Sunken Bell-Vault",
+          subtitle: "Old Abbey Ruined Crossroads • Unique Tile Scene",
+          difficulty: "Hard",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_abbey_crossroads",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Old Abbey Ruined Crossroads",
+              title: "Beneath the Cracked Bronze Bell",
+              safeRetreat: true,
+              text: "Half-buried in ivy beside the ruined abbey crossroads lies a massive cracked bronze bell. Through a gap beneath its rim glints an iron-bound reliquary—and the dry rattle of an Abbey Bone-Warden stirring in the weeds!",
+              choices: [
+                {
+                  t: "Pick the reliquary clasp quietly through the bell-gap without ringing the bronze.",
+                  badge: `Lockpicking / Detect Traps DC ${dc}`,
+                  check: {
+                    stat: "agility", skill: "Lockpicking", dc, pass: 3, fail: 2,
+                    passMsg: "The rusted latch clicks open silently! You slide the silver offerings free without waking the dead.",
+                    failMsg: "Your pick slips against the bronze rim—a hollow toll wakes the Abbey Bone-Warden!"
+                  }
+                },
+                { t: "Heave the bell aside and put the Abbey Bone-Warden to final rest!", to: 2 },
+                { t: "Leave the silent bell to the ivy and step back onto the cobblestones.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Old Abbey Ruined Crossroads",
+              title: "Abbey Bone-Warden",
+              text: "Clad in rusted chainmail beneath a tattered habit, the Abbey Bone-Warden raises a notched iron mace!",
+              enemy: {
+                name: "Abbey Bone-Warden",
+                desc: "An undying bell-keeper bound to the ruined moorland abbey.",
+                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["bone_dust"], flee: 4
+              },
+              choices: [{ t: "Open the iron reliquary beneath the fallen bell!", to: 3 }]
+            },
+            3: {
+              zone: "Old Abbey Ruined Crossroads",
+              title: "Reliquary of the Old Abbey",
+              text: "Inside the velvet-lined coffer rest sacred silver coins, Bone Dust, Obsidian Dust, and a sealed Health Potion.",
+              onEnter: { items: ["bone_dust", "obsidian_dust", "health_potion"], gold: gp },
+              ending: { type: "true", title: "Opened the Bell-Vault", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Old Abbey Ruined Crossroads",
+              title: "Silent Archway",
+              text: "Wind sighs through the ivy-draped arches as you step back onto the crossroads.",
+              ending: { type: "true", title: "Left the Abbey Bell", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_saltfang_cove: {
+      id: "scene_saltfang_cove",
+      tileId: "outskirts_saltfang_cove",
+      icon: "⚓",
+      label: "Driftwood Tide-Cache",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(16, Math.round(16 + lv * 4.2));
+        const ac = Math.min(18, 11 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(34 + lv * 15);
+        const gp = Math.round(28 + lv * 10);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Smuggler's Tide-Cache",
+          subtitle: "Saltfang Cliffside Trail • Unique Tile Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_saltfang_cove",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Saltfang Cliffside Trail",
+              title: "Barnacles & Ruby Sea Silver",
+              safeRetreat: true,
+              text: "Tucked beneath a bleached driftwood beam beside the foaming Ruby Sea tide-pool sits a tar-sealed smuggler's sea-chest! Foam hisses as an armored Reef-Stalker Matriarch clacks its jagged pincers over the lock.",
+              choices: [
+                { t: "Wade into the shallow surf and battle the Reef-Stalker Matriarch!", to: 2 },
+                {
+                  t: "Time the surging wave to haul the tar-sealed chest up onto the cobbles with a rope hook.",
+                  badge: `Athletics / Perception DC ${dc}`,
+                  check: {
+                    stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                    passMsg: "One clean heave rides the swell—you yank the smuggler's chest right out of the beast's reach!",
+                    failMsg: "Salt spray blinds your grip as the Reef-Stalker lunges onto the rocks!"
+                  }
+                },
+                { t: "Back away from the slippery tide-pool and return to the cliff path.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Saltfang Cliffside Trail",
+              title: "Reef-Stalker Matriarch",
+              text: "Chitin gleaming with sea-spray, the Reef-Stalker Matriarch snaps its barnacle-crusted claws!",
+              enemy: {
+                name: "Reef-Stalker Matriarch",
+                desc: "A giant armored tide-pool predator nesting beside smuggler wreckage.",
+                hp, ac, atk, dmg, resist: ["cold"], vuln: ["lightning"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["sea_salt"], flee: 4
+              },
+              choices: [{ t: "Crack the tar seal on the smuggler's sea-chest!", to: 3 }]
+            },
+            3: {
+              zone: "Saltfang Cliffside Trail",
+              title: "Ruby Sea Contraband",
+              text: "Inside the waterproof chest gleam trade-coins from distant Ruby Sea ports, Sea Salt, and Frost Essence.",
+              onEnter: { items: ["sea_salt", "frost_essence"], gold: gp },
+              ending: { type: "true", title: "Claimed the Tide-Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Saltfang Cliffside Trail",
+              title: "Salt-Spray Trail",
+              text: "Gulls wheel overhead as you step back onto the dry cliffside cobblestones.",
+              ending: { type: "true", title: "Left the Tide-Pool", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_watchtower_ridge: {
+      id: "scene_watchtower_ridge",
+      tileId: "outskirts_watchtower_ridge",
+      icon: "🔥",
+      label: "Ruined Signal-Brazier",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(16, Math.round(16 + lv * 4.2));
+        const ac = Math.min(18, 10 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(34 + lv * 15);
+        const gp = Math.round(26 + lv * 9);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Watchtower Signal-Cache",
+          subtitle: "Sunken Watchtower Pass • Unique Tile Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_watchtower_ridge",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Sunken Watchtower Pass",
+              title: "The Crumbling Parapet",
+              safeRetreat: true,
+              text: "Inside the circular granite ruins of Sunken Watchtower Pass, a rusted iron signal-brazier hides a garrison pay-box beneath its ash-tray—but a keen-eyed Highland Harpy Scout perches on the broken battlements above!",
+              choices: [
+                {
+                  t: "Slip behind the fallen masonry while the harpy scans the valley below.",
+                  badge: `Stealth / Perception DC ${dc}`,
+                  check: {
+                    stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
+                    passMsg: "Keeping low in the granite shadow, you lift the garrison pay-box cleanly before she notices!",
+                    failMsg: "Loose gravel clatters—the Highland Harpy Scout shrieks and dives from the battlements!"
+                  }
+                },
+                { t: "Stand in the open courtyard and drive the Highland Harpy from the ridge!", to: 2 },
+                { t: "Leave the ruined battlements undisturbed and step back onto the pass.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Sunken Watchtower Pass",
+              title: "Highland Harpy Scout",
+              text: "Talons flashing in the highland wind, the Harpy Scout swoops down across the ruined tower!",
+              enemy: {
+                name: "Highland Harpy Scout",
+                desc: "A swift cliff-nesting raider watching the borderland ridge pass.",
+                hp, ac, atk, dmg, vuln: ["lightning"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["iron_ore"], flee: 4
+              },
+              choices: [{ t: "Pull the garrison pay-box from beneath the signal-brazier!", to: 3 }]
+            },
+            3: {
+              zone: "Sunken Watchtower Pass",
+              title: "Old Garrison Pay-Box",
+              text: "Inside the iron box you find tarnished watch-silver, Iron Ore, Alchemical Oil, and a weathered frontier map note.",
+              onEnter: { items: ["iron_ore", "alchemical_oil"], gold: gp },
+              ending: { type: "true", title: "Recovered the Garrison Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Sunken Watchtower Pass",
+              title: "Windy Pass",
+              text: "Highland wind whistles through the broken stones as you return to the ridge trail.",
+              ending: { type: "true", title: "Left the Watchtower Brazier", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    }
+  };
+
+  function buildTileSceneEncounter(sceneId, lv = 1) {
+    const entry = TILE_SCENES[sceneId];
+    if (!entry || typeof entry.build !== "function") return null;
+    return entry.build(Math.max(1, Number(lv) || 1));
+  }
+
   window.OAKHAVEN.worldMap = {
     BIOMES,
     TILES,
     BY_ID,
     BY_COORD,
+    TILE_SCENES,
     getNeighbor,
     inferQuestBiome,
-    renderPixelWorldMap
+    renderPixelWorldMap,
+    buildTileSceneEncounter
   };
 })();

@@ -7794,6 +7794,41 @@
       startAdventure("_wilderness_encounter");
     }
 
+    let outskirtsTransitioning = false;
+    function runOutskirtsTransition(opts, onMidpoint) {
+      const ov = document.getElementById("outskirts-transition-overlay");
+      const ic = document.getElementById("outskirts-transition-icon");
+      const ti = document.getElementById("outskirts-transition-title");
+      const su = document.getElementById("outskirts-transition-sub");
+      if (!ov) {
+        if (typeof onMidpoint === "function") onMidpoint();
+        return;
+      }
+      outskirtsTransitioning = true;
+      if (ic) ic.textContent = opts?.icon || "⚔️";
+      if (ti) ti.textContent = opts?.title || "Encounter Ahead";
+      if (su) su.textContent = opts?.subtitle || "Stepping off the frontier path...";
+      ov.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        ov.classList.remove("opacity-0");
+        ov.classList.add("opacity-100");
+      });
+      setTimeout(() => {
+        try {
+          if (typeof onMidpoint === "function") onMidpoint();
+        } finally {
+          setTimeout(() => {
+            ov.classList.remove("opacity-100");
+            ov.classList.add("opacity-0");
+            setTimeout(() => {
+              ov.classList.add("hidden");
+              outskirtsTransitioning = false;
+            }, 300);
+          }, 180);
+        }
+      }, 520);
+    }
+
     function launchOutskirtsQuestFinale(zone, exp) {
       if (exp) {
         exp.finaleLaunched = true;
@@ -7843,9 +7878,14 @@
           }
         };
         ADVENTURES._wilderness_encounter = enc;
-        window.OAKHAVEN.Interiors.active = false;
         addLog(`Your exploration of ${zone.name} uncovered the trail to "${chosen.title}" from your Hero Journal!`, "gold");
-        startAdventure("_wilderness_encounter");
+        runOutskirtsTransition(
+          { icon: "🧭", title: "Journal Lead Uncovered!", subtitle: `${chosen.title} • ${zone.name}` },
+          () => {
+            window.OAKHAVEN.Interiors.active = false;
+            startAdventure("_wilderness_encounter");
+          }
+        );
         return;
       }
 
@@ -7858,12 +7898,35 @@
         total: exp?.total || 1
       });
       ADVENTURES._wilderness_encounter = enc;
-      window.OAKHAVEN.Interiors.active = false;
       addLog(`Your trail through ${zone.name} leads to a brand-new frontier quest!`, "gold");
-      startAdventure("_wilderness_encounter");
+      runOutskirtsTransition(
+        { icon: "🧭", title: "Hidden Quest Discovered!", subtitle: `Exploring ${zone.name}...` },
+        () => {
+          window.OAKHAVEN.Interiors.active = false;
+          startAdventure("_wilderness_encounter");
+        }
+      );
     }
 
     function advanceWildernessExpedition() {
+      // 1. Returning from a ONE-TIME Tile-Assigned Scene Encounter:
+      //    Return the hero right back to the EXACT same tile and (x, y) spot!
+      if (state && state.outskirtsReturnSpot) {
+        const spot = state.outskirtsReturnSpot;
+        state.outskirtsReturnSpot = null;
+        runOutskirtsTransition(
+          { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the frontier map..." },
+          () => {
+            enterTown("square", false);
+            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y } })) {
+              updateMapHud();
+              toast("✨ Returned to the exact spot where you explored that scene.", "info");
+            }
+          }
+        );
+        return;
+      }
+
       const exp = state && state.outskirtsExpedition;
       if (!exp || exp.finaleLaunched) {
         if (state) state.outskirtsExpedition = null;
@@ -12439,8 +12502,13 @@
             if (enc._builderIdx != null) exp.usedIndices.push(enc._builderIdx);
             enc.subtitle = `Trail Encounter ${exp.encountersDone} of ${exp.encountersTarget} • ${(enc.subtitle || zone.name).replace(/^Encounter \d+ of \d+ • /, "")}`;
             ADVENTURES._wilderness_encounter = enc;
-            window.OAKHAVEN.Interiors.active = false;
-            startAdventure("_wilderness_encounter");
+            runOutskirtsTransition(
+              { icon: "⚔️", title: enc.title || "Encounter on the Trail!", subtitle: `${zone.name} • Road Encounter ${exp.encountersDone} of ${exp.encountersTarget}` },
+              () => {
+                window.OAKHAVEN.Interiors.active = false;
+                startAdventure("_wilderness_encounter");
+              }
+            );
             return;
           }
 
@@ -12457,6 +12525,30 @@
             return;
           }
           toast(`${nextDef.icon || "🌲"} ${nextDef.name} (🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Enc.)`, "info");
+        },
+        isSceneCompleted: (sceneId) => !!(state?.completedTileScenes?.[sceneId]),
+        onSceneTrigger: (sz, mapId, heroX, heroY) => {
+          if (!state || !sz || !sz.sceneId) return;
+          if (!state.completedTileScenes || typeof state.completedTileScenes !== "object") {
+            state.completedTileScenes = {};
+          }
+          if (state.completedTileScenes[sz.sceneId]) return; // Strictly one-time per character!
+          const enc = window.OAKHAVEN?.worldMap?.buildTileSceneEncounter?.(sz.sceneId, state.level || 1);
+          if (!enc) return;
+
+          // Mark completed for this character & record exact return tile + (x, y) coordinates
+          state.completedTileScenes[sz.sceneId] = true;
+          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY };
+          ADVENTURES._wilderness_encounter = enc;
+          sfx("step");
+          addLog(`Discovered unique frontier scene: ${enc.title}!`, "gold");
+          runOutskirtsTransition(
+            { icon: sz.icon || "✨", title: enc.title, subtitle: `${sz.label || "Unique Scene"} • Exploring closer...` },
+            () => {
+              window.OAKHAVEN.Interiors.active = false;
+              startAdventure("_wilderness_encounter");
+            }
+          );
         },
         onInteract: (npc) => {
           const act = npc.action || {};
@@ -12512,7 +12604,7 @@
           }));
         },
         sfx,
-        isBlocked: () => isAnyBlockingModalOpen()
+        isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       });
     }
 
