@@ -3184,7 +3184,9 @@
         `A borderland woodsman sharpens his hatchet by the hearth: "Saw a silver-horned stag clear of poacher snares out by the west ridge—good omen for Oakhaven's trails!"`,
         `A quarryman shakes grey slate dust from his cuffs: "Old quarry lift north of town still has a loaded miner's chest dangling over the pit—if you can get past the shale-draker."`,
         `A cloaked courier warms a cup of mulled wine: "Salt-rimed waystation on the cliff road's got highwaymen squatting in the stalls again—watch for trip-wires by the porch."`,
-        `Minstrel Lyra strums a warm hearthside chord: "From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!"`
+        `Minstrel Lyra strums a warm hearthside chord: "From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!"`,
+        `A scarred bounty-hunter taps the crimson wax seals on the square's notice board: "Stack a Blood Moon or Horde Ambush contract if you've got the nerve—the payout's worth every scratch!"`,
+        `A veteran caravan guard shivers beside the hearth: "Never underestimate how much ground a true frost giant or adult wyrm commands on the battlefield—keep your spacing!"`
       ];
       if (state.hardcore) {
         pool.push(`A scarred sellsword raises a pewter mug in your direction: "Hardcore blood, eh? One slip beyond the palisade and it's curtains — drink deep while you still draw breath!"`);
@@ -3244,6 +3246,7 @@
       const d = getDerived(state);
       if (shopKey === "armory") {
         if (state.hardcore) return `"No second chances beyond the gates, iron-nerve. Let me check every strap and edge before you head back out."`;
+        if (state.difficulty === "tactician" || state.difficulty === "nightmare") return `"Walking the frontier on Tactician or Nightmare steel, eh? Step close—I'll hone that edge twice and check every buckle!"`;
         if (done.karak_zul) return `"That dwarven ore from Karak-Zul still sings on my anvil — you've earned a smith's respect, friend!"`;
         if (done.wyrm_ridge) return `"Cinder-drake scales from Wyrm Ridge? Bring me any scraps you've spared—nothing tempers frontier steel like volcanic ash!"`;
         if (done.brasshaven) return `"Pip sent over a whole crate of salvaged Brasshaven springs—fine temper, too! Need anything reinforced before you head out?"`;
@@ -3252,6 +3255,7 @@
         if ((state.level || 1) >= 5) return `"You've got the stance of a seasoned frontier veteran now. Time to trade up to heavier steel!"`;
       }
       if (shopKey === "apothecary") {
+        if (Array.isArray(state.activeModifiers) && state.activeModifiers.includes("iron_will")) return `"Swore an Iron Will oath against combat tonics, did you? Smart to still carry salves for the road between fights!"`;
         if (state.hp < d.maxHp) return `"Mercy, you've got fresh road-scrapes on you! Stock up on tonics before those bruises stiffen up."`;
         if (done.gloomfen) return `"Ever since you cleared Gloomfen Bog, my runners bring in the cleanest marsh-lotus petals I've seen in twenty years!"`;
         if (done.sunken_lighthouse) return `"The coastal traders brought fresh sea-kelp and salt-tonic straight past the relit lighthouse—step up and sample the new brews!"`;

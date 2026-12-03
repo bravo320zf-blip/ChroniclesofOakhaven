@@ -298,12 +298,14 @@ def collect_town_jobs(data):
     # Reactive shopkeeper greetings from js/engine.js (static ones without hero name)
     reactive_shop_lines = [
         ("armory", "shop_armory_hc", "No second chances beyond the gates, iron-nerve. Let me check every strap and edge before you head back out."),
+        ("armory", "shop_armory_diff", "Walking the frontier on Tactician or Nightmare steel, eh? Step close—I'll hone that edge twice and check every buckle!"),
         ("armory", "shop_armory_karak", "That dwarven ore from Karak-Zul still sings on my anvil — you've earned a smith's respect, friend!"),
         ("armory", "shop_armory_brass", "Pip sent over a whole crate of salvaged Brasshaven springs—fine temper, too! Need anything reinforced before you head out?"),
         ("armory", "shop_armory_ashen", "Word of Ashen Keep's fall has every young sellsword asking for crimson-enameled pauldrons! Take first pick of my finest blades."),
         ("armory", "shop_armory_raven", "Since you cleared Ravencrest Citadel, fresh iron bars are rolling into Oakhaven again—pick yourself a proper edge!"),
         ("armory", "shop_armory_vet", "You've got the stance of a seasoned frontier veteran now. Time to trade up to heavier steel!"),
         ("armory", "shop_armory_wyrm", "Cinder-drake scales from Wyrm Ridge? Bring me any scraps you've spared—nothing tempers frontier steel like volcanic ash!"),
+        ("apothecary", "shop_apoth_iron", "Swore an Iron Will oath against combat tonics, did you? Smart to still carry salves for the road between fights!"),
         ("apothecary", "shop_apoth_hurt", "Mercy, you've got fresh road-scrapes on you! Stock up on tonics before those bruises stiffen up."),
         ("apothecary", "shop_apoth_gloom", "Ever since you cleared Gloomfen Bog, my runners bring in the cleanest marsh-lotus petals I've seen in twenty years!"),
         ("apothecary", "shop_apoth_light", "The coastal traders brought fresh sea-kelp and salt-tonic straight past the relit lighthouse—step up and sample the new brews!"),
@@ -366,6 +368,8 @@ def collect_town_jobs(data):
         "A quarryman shakes grey slate dust from his cuffs: \"Old quarry lift north of town still has a loaded miner's chest dangling over the pit—if you can get past the shale-draker.\"",
         "A cloaked courier warms a cup of mulled wine: \"Salt-rimed waystation on the cliff road's got highwaymen squatting in the stalls again—watch for trip-wires by the porch.\"",
         "Minstrel Lyra strums a warm hearthside chord: \"From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!\"",
+        "A scarred bounty-hunter taps the crimson wax seals on the square's notice board: \"Stack a Blood Moon or Horde Ambush contract if you've got the nerve—the payout's worth every scratch!\"",
+        "A veteran caravan guard shivers beside the hearth: \"Never underestimate how much ground a true frost giant or adult wyrm commands on the battlefield—keep your spacing!\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)
