@@ -441,36 +441,46 @@
       const heroInit = heroInitRoll + heroInitMod;
       const enemyInit = enemyInitRoll + enemyInitMod;
 
-      const enemyCount = detectEnemyCount(activeCombat, page);
+      const baseEnemyCount = detectEnemyCount(activeCombat, page);
+      const extraMinions = Math.max(0, activeCombat.extraMinions || 0);
+      const enemyCount = Math.min(5, baseEnemyCount + extraMinions);
       const spawns = pickEnemySpawns(grid, built.enemySpawn, built.heroSpawn, enemyCount);
       const artPath = window.OAKHAVEN?.monsterArt?.byName?.[activeCombat.name] || null;
       const icon = pickEnemyIcon(activeCombat);
       const isRanged = isRangedEnemy(activeCombat);
       const isAquatic = isAquaticEnemy(activeCombat);
       const totalHp = activeCombat.maxHp;
-      const basePerHp = Math.max(4, Math.floor(totalHp / spawns.length));
-      const perEnemyDmg = Math.max(2, Math.round((activeCombat.dmg || 4) / Math.sqrt(spawns.length)));
+      const basePerHp = Math.max(4, Math.floor(totalHp / Math.max(1, baseEnemyCount)));
+      const perEnemyDmg = Math.max(2, Math.round((activeCombat.dmg || 4) / Math.sqrt(Math.max(1, baseEnemyCount))));
 
       const enemies = spawns.map((sp, i) => {
-        const hpShare = (i === spawns.length - 1) ? Math.max(4, totalHp - basePerHp * (spawns.length - 1)) : basePerHp;
+        const isExtraMinion = i >= baseEnemyCount;
+        const hpShare = isExtraMinion
+          ? Math.max(6, Math.round(basePerHp * 0.45))
+          : ((i === baseEnemyCount - 1) ? Math.max(4, totalHp - basePerHp * (baseEnemyCount - 1)) : basePerHp);
         return {
           id: i,
-          name: makeSingularLabel(activeCombat.name, i, spawns.length),
+          name: isExtraMinion ? `${activeCombat.name.split(" ")[0]} Minion #${i - baseEnemyCount + 1}` : makeSingularLabel(activeCombat.name, i, baseEnemyCount),
           x: sp.x, y: sp.y,
           vx: sp.x, vy: sp.y,
           hp: hpShare,
           maxHp: hpShare,
-          dmg: perEnemyDmg,
+          dmg: isExtraMinion ? Math.max(2, Math.round(perEnemyDmg * 0.7)) : perEnemyDmg,
           speed: enemySpeed,
-          isRanged,
+          isRanged: isExtraMinion ? false : isRanged,
           isAquatic,
-          icon,
-          artPath,
-          isBoss: !!activeCombat.isBoss,
+          icon: isExtraMinion ? "💀" : icon,
+          artPath: isExtraMinion ? null : artPath,
+          isBoss: !isExtraMinion && !!activeCombat.isBoss && i === 0,
           reactionUsed: false,
           rooted: 0
         };
       });
+      if (extraMinions > 0) {
+        const sumHp = enemies.reduce((a, b) => a + b.hp, 0);
+        activeCombat.hp = sumHp;
+        activeCombat.maxHp = sumHp;
+      }
 
       const vttState = {
         biome,
@@ -1170,6 +1180,50 @@
       this.updateHud(activeCombat);
     },
 
+    // Boss Special: Spawn a tactical reinforcement minion onto an open adjacent tile
+    spawnReinforcement(boss, activeCombat) {
+      const s = this.state;
+      if (!s || !boss || s.enemies.filter(e => e.hp > 0).length >= 5) return null;
+      const blocked = this.getBlockedSet(null);
+      let spot = null;
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2]];
+      for (const [dx, dy] of dirs) {
+        const nx = boss.x + dx, ny = boss.y + dy;
+        if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+        if (blocked.has(`${nx},${ny}`)) continue;
+        const t = s.grid[ny][nx];
+        if (t === "wall" || t === "cover" || t === "exit") continue;
+        spot = { x: nx, y: ny };
+        break;
+      }
+      if (!spot) return null;
+      const minionHp = Math.max(8, Math.round((boss.maxHp || 24) * 0.25));
+      const minionDmg = Math.max(2, Math.round((boss.dmg || 5) * 0.6));
+      const minion = {
+        id: s.enemies.length,
+        name: activeCombat.undead ? "Risen Thrall" : "Reinforcing Minion",
+        x: spot.x, y: spot.y,
+        vx: spot.x, vy: spot.y,
+        hp: minionHp,
+        maxHp: minionHp,
+        dmg: minionDmg,
+        speed: 30,
+        isRanged: false,
+        isAquatic: !!boss.isAquatic,
+        icon: activeCombat.undead ? "💀" : "⚔️",
+        artPath: null,
+        isBoss: false,
+        reactionUsed: false,
+        rooted: 0
+      };
+      s.enemies.push(minion);
+      activeCombat.hp += minionHp;
+      activeCombat.maxHp += minionHp;
+      this.spawnRingFx(spot.x, spot.y, 1, "#a855f7");
+      this.spawnFloat(spot.x, spot.y, "💀 SUMMONED!", "#d8b4fe");
+      return minion;
+    },
+
     // Move a SINGLE enemy tactically on the grid during its individual turn
     moveSingleEnemyAI(e, activeCombat) {
       const s = this.state;
@@ -1180,6 +1234,7 @@
       const enemyRange = e.isRanged ? 45 : 5;
       const los = checkLineAndCover(s.grid, e.x, e.y, s.hero.x, s.hero.y);
       const blocked = this.getBlockedSet(e);
+      const isHazard = (tx, ty) => !!(s.zones && s.zones.some(z => z.hazardDmg > 0 && z.tiles.has(`${tx},${ty}`)));
 
       if (activeCombat.rooted > 0 || e.rooted > 0) {
         this.spawnFloat(e.x, e.y, "❄️ ROOTED (0ft)", "#38bdf8");
@@ -1187,21 +1242,26 @@
       }
 
       if (curDist <= enemyRange && !los.blocked) {
-        if (e.isRanged && curDist <= 5) {
-          const reach = computeReachable(s.grid, e.x, e.y, 15, blocked, !!e.isAquatic);
-          let best = null, bestD = curDist;
+        // Smarter Ranged/Caster Kiting: maintain 15-30ft spacing instead of standing in melee or hazards!
+        if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
+          const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, !!e.isAquatic);
+          let best = null, bestScore = Infinity;
           for (let y = 0; y < ROWS; y++) {
             for (let x = 0; x < COLS; x++) {
               if (isFinite(reach.dist[y][x]) && reach.dist[y][x] > 0) {
                 const d = distFt(x, y, s.hero.x, s.hero.y);
                 const l2 = checkLineAndCover(s.grid, x, y, s.hero.x, s.hero.y);
-                if (!l2.blocked && d > bestD && d <= 35) { bestD = d; best = { x, y, c: reach.dist[y][x] }; }
+                if (!l2.blocked && d >= 15 && d <= 35) {
+                  const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
+                  if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
+                }
               }
             }
           }
           if (best) {
             e.x = best.x; e.y = best.y;
             const l3 = checkLineAndCover(s.grid, e.x, e.y, s.hero.x, s.hero.y);
+            this.spawnFloat(e.x, e.y, "🏹 KITE!", "#c084fc");
             return { canAttack: true, isRanged: true, movedFt: best.c, hasHalfCover: l3.halfCover };
           }
         }
@@ -1216,7 +1276,8 @@
           const d = distFt(x, y, s.hero.x, s.hero.y);
           const l2 = checkLineAndCover(s.grid, x, y, s.hero.x, s.hero.y);
           const targetD = e.isRanged ? 25 : 5;
-          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0);
+          const hazPen = isHazard(x, y) ? 45 : 0;
+          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen;
           if (score < bestScore) {
             bestScore = score;
             best = { x, y, c: reach.dist[y][x], d, blocked: l2.blocked, halfCover: l2.halfCover };

@@ -314,6 +314,18 @@
       <!-- Inline Character Creation Validation Banner -->
       <div id="creation-validation-msg" class="hidden mb-5 p-3.5 rounded-xl bg-red-950/90 border border-red-500/70 text-xs sm:text-sm text-rose-100 space-y-1 pop-in"></div>
 
+      <!-- Difficulty Mode Selector -->
+      <div class="mb-4 p-4 rounded-xl bg-stone-950/80 border border-amber-700/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <div class="font-display text-sm font-bold text-amber-300">⚔️ Campaign Difficulty</div>
+            <div id="creation-difficulty-desc" class="text-[11px] text-stone-400">Balanced challenge with smart foes and fair rewards. Switchable anytime in Menu.</div>
+          </div>
+          <span id="creation-difficulty-pill" class="px-2.5 py-0.5 rounded-full bg-amber-950 border border-amber-500/50 text-[10px] font-bold uppercase text-amber-200">Veteran (Standard)</span>
+        </div>
+        <div id="creation-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
       <!-- Hardcore Mode Toggle -->
       <div class="mb-4">
         <button id="btn-toggle-hardcore" type="button" class="w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition">
@@ -787,6 +799,16 @@
       <!-- Cloud Save (Google Sign-In) -->
       <div id="menu-cloud-bar" class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40"></div>
 
+      <!-- Campaign Difficulty Switcher -->
+      <div id="menu-difficulty-wrap" class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">⚔️ Campaign Difficulty</div>
+          <span id="menu-difficulty-badge" class="px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-600/50 text-[10px] font-bold text-amber-200">Veteran</span>
+        </div>
+        <div id="menu-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
+      </div>
+
       <!-- Audio & Voice Narrator Controls -->
       <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2.5">
         <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Audio, Music &amp; Town/Quest Voices</div>
@@ -1062,8 +1084,8 @@
   <script src="data/maps/battle_map_manifest.js?v=11"></script>
   <script src="data/maps/monster_art_manifest.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=1"></script>
-  <script src="js/vtt_combat.js?v=9"></script>
+  <script src="js/vtt_combat.js?v=10"></script>
   <script src="js/town_interiors.js?v=8"></script>
-  <script src="js/engine.js?v=76"></script>
+  <script src="js/engine.js?v=77"></script>
 </body>
 </html>

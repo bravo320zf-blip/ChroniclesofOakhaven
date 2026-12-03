@@ -16,6 +16,136 @@
       bossEnrageThreshold: 0.5 // Bosses (base HP >= 28) enrage below 50% HP (+2 DMG, +1 ATK)
     };
 
+    const DIFFICULTY_MODES = {
+      adventurer: {
+        id: "adventurer", label: "Adventurer", icon: "🛡️", short: "Story Pace",
+        hpMult: 0.80, acMod: -1, atkMod: -1, dmgMult: 0.80, bossCd: 4, rewardMult: 0.85,
+        desc: "Relaxed story pace. Foes have -20% HP/DMG and slower specials (85% XP & Gold)."
+      },
+      veteran: {
+        id: "veteran", label: "Veteran", icon: "⚔️", short: "Standard",
+        hpMult: 1.00, acMod: 0, atkMod: 0, dmgMult: 1.00, bossCd: 3, rewardMult: 1.00,
+        desc: "Balanced tactical challenge. Standard enemy stats and Boss specials every 3 turns (100% XP & Gold)."
+      },
+      tactician: {
+        id: "tactician", label: "Tactician", icon: "🔥", short: "Hard +30%",
+        hpMult: 1.35, acMod: 1, atkMod: 2, dmgMult: 1.25, bossCd: 2, rewardMult: 1.30,
+        desc: "Harder tactical combat! Foes gain +35% HP, +25% DMG, +2 ATK, +1 AC & faster Boss specials (+30% XP & Gold)."
+      },
+      nightmare: {
+        id: "nightmare", label: "Nightmare", icon: "💀", short: "Brutal +65%",
+        hpMult: 1.75, acMod: 2, atkMod: 3, dmgMult: 1.55, bossCd: 2, rewardMult: 1.65,
+        desc: "Brutal gauntlet! Foes gain +75% HP, +55% DMG, +3 ATK, +2 AC & lethal Boss specials (+65% XP & Gold)."
+      }
+    };
+
+    const CHALLENGE_MODIFIERS = [
+      { id: "blood_moon", name: "Blood Moon", icon: "🩸", hpMult: 1.35, dmgMult: 1.20, rewardBonus: 0.35, desc: "+35% Enemy HP & +20% DMG → +35% XP & Gold" },
+      { id: "armored_elites", name: "Armored Elites", icon: "🛡️", acMod: 2, atkMod: 1, rewardBonus: 0.25, desc: "+2 Enemy AC & +1 ATK → +25% XP & Gold" },
+      { id: "iron_will", name: "Iron Will", icon: "🚫", noPotions: true, rewardBonus: 0.30, desc: "No Healing Potions in combat → +30% XP & Gold" },
+      { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" }
+    ];
+
+    function getDifficultyCfg(st = state) {
+      const id = st?.difficulty || "veteran";
+      return DIFFICULTY_MODES[id] || DIFFICULTY_MODES.veteran;
+    }
+
+    function getActiveChallengeMods(st = state) {
+      const ids = Array.isArray(st?.activeModifiers) ? st.activeModifiers : [];
+      return CHALLENGE_MODIFIERS.filter(m => ids.includes(m.id));
+    }
+
+    function getCombatScaling(st = state) {
+      const mode = getDifficultyCfg(st);
+      const mods = getActiveChallengeMods(st);
+      let hpMult = mode.hpMult;
+      let dmgMult = mode.dmgMult;
+      let acMod = mode.acMod;
+      let atkMod = mode.atkMod;
+      let extraMinions = 0;
+      let noPotions = false;
+      let rewardMult = mode.rewardMult;
+      for (const m of mods) {
+        if (m.hpMult) hpMult *= m.hpMult;
+        if (m.dmgMult) dmgMult *= m.dmgMult;
+        if (m.acMod) acMod += m.acMod;
+        if (m.atkMod) atkMod += m.atkMod;
+        if (m.extraMinions) extraMinions += m.extraMinions;
+        if (m.noPotions) noPotions = true;
+        if (m.rewardBonus) rewardMult += m.rewardBonus;
+      }
+      return { mode, mods, hpMult, dmgMult, acMod, atkMod, bossCd: mode.bossCd, extraMinions, noPotions, rewardMult };
+    }
+
+    function normalizeElemType(raw) {
+      if (!raw) return "";
+      const t = String(raw).toLowerCase().trim();
+      if (t === "frost" || t === "ice") return "cold";
+      if (t === "flame" || t === "burning") return "fire";
+      if (t === "shock" || t === "thunder") return "lightning";
+      if (t === "holy" || t === "light") return "radiant";
+      if (t === "shadow" || t === "dark" || t === "death") return "necrotic";
+      if (t === "venom" || t === "acid") return "poison";
+      return t;
+    }
+
+    function inferEnemyTactics(tpl, isBoss) {
+      const txt = `${tpl.name || ""} ${tpl.desc || ""}`.toLowerCase();
+      const resist = new Set((tpl.resist || []).map(normalizeElemType).filter(Boolean));
+      const vuln = new Set((tpl.vuln || []).map(normalizeElemType).filter(Boolean));
+      const abilities = Array.isArray(tpl.abilities) ? [...tpl.abilities] : [];
+
+      if (tpl.undead || /(skeleton|zombie|ghoul|wight|wraith|lich|vampire|specter|ghost|mummy|revenant|necromancer)/.test(txt)) {
+        resist.add("necrotic"); resist.add("poison");
+        vuln.add("radiant");
+        if (/(mummy|zombie|ghoul)/.test(txt)) vuln.add("fire");
+      }
+      if (/(fire|flame|ember|inferno|pyro|magma|hellhound|red dragon|salamander|demon|devil|imp)/.test(txt)) {
+        resist.add("fire"); vuln.add("cold");
+      }
+      if (/(frost|ice|winter|yeti|glacier|white dragon|frozen|snow|cold)/.test(txt)) {
+        resist.add("cold"); vuln.add("fire");
+      }
+      if (/(spider|venom|viper|serpent|ooze|slime|plague|rat|scorpion|toxin)/.test(txt)) {
+        resist.add("poison"); vuln.add("fire");
+      }
+      if (/(golem|construct|automaton|clockwork|gargoyle|animated armor|stone)/.test(txt)) {
+        resist.add("poison"); vuln.add("lightning");
+      }
+      if (/(storm|lightning|tempest|blue dragon|air elemental)/.test(txt)) {
+        resist.add("lightning");
+      }
+
+      // Ensure no type is both resisted and vulnerable
+      for (const r of resist) { if (vuln.has(r)) vuln.delete(r); }
+
+      if (isBoss && abilities.length === 0) {
+        if (/(dragon|drake|wyrm|demon|pyro|frost|ice|elemental|mage|sorcerer|lich|warlock|witch)/.test(txt)) {
+          abilities.push("breath", "shield_wall");
+        } else if (/(spider|serpent|venom|ooze|plague|hag|necromancer|cult|shaman)/.test(txt)) {
+          abilities.push("poison_spit", "summon_minion");
+        } else if (/(knight|captain|warlord|champion|golem|ogre|troll|giant|minotaur|chief|king|lord)/.test(txt)) {
+          abilities.push("cleave", "shield_wall");
+        } else {
+          abilities.push("cleave", "summon_minion");
+        }
+      }
+      return { resist: [...resist], vuln: [...vuln], abilities };
+    }
+
+    function applyElementalMod(rawDmg, dmgType, combat) {
+      const elem = normalizeElemType(dmgType);
+      if (!elem || !combat) return { dmg: rawDmg, note: "" };
+      if (Array.isArray(combat.vuln) && combat.vuln.includes(elem)) {
+        return { dmg: Math.max(1, Math.round(rawDmg * 1.5)), note: `💥 Vulnerable to ${elem} (1.5x)!` };
+      }
+      if (Array.isArray(combat.resist) && combat.resist.includes(elem)) {
+        return { dmg: Math.max(1, Math.round(rawDmg * 0.5)), note: `🛡️ Resists ${elem} (0.5x)` };
+      }
+      return { dmg: rawDmg, note: "" };
+    }
+
   // Pull modular content from window.OAKHAVEN
   const ARCHETYPES = window.OAKHAVEN.classes;
   const RACES = window.OAKHAVEN.races;
@@ -140,6 +270,7 @@
       bonus: { might: 0, agility: 0, arcana: 0, spirit: 0, luck: 0 },
       skills: [...(ARCHETYPES[0]?.skills || ["Athletics", "Perception"])],
       spells: [...(ARCHETYPES[0]?.spells || ["Mend Wounds", "Arcane Shield"])],
+      difficulty: "veteran",
       hardcore: false
     };
     let state = null;
@@ -1885,6 +2016,8 @@
         raceName: race?.name || "",
         subclassId: sub?.id || null,
         subclassName: sub?.name || "",
+        difficulty: creation.difficulty || "veteran",
+        activeModifiers: [],
         hardcore: !!creation.hardcore,
         level: 1, xp: 0, unspentStatPts: 0,
         baseStats: {
@@ -2869,18 +3002,64 @@
 
     function renderDistrictSquare(box) {
       const activeLeads = getActiveBoardLeads();
+      const scaling = getCombatScaling(state);
+      const rewardPct = Math.round(scaling.rewardMult * 100);
+      const activeModIds = Array.isArray(state.activeModifiers) ? state.activeModifiers : [];
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="font-display text-xl font-bold text-amber-300">Town Square &amp; Quest Board</h3>
             <p class="text-xs text-stone-400">Talk to patrons in the Rusty Flagon, Market, and Temple—or scout the Outskirts—to uncover rumors of new adventures.</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-xs text-amber-200 font-semibold">
-            Active Leads: ${activeLeads.length}
-          </span>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-[11px] text-amber-200 font-semibold">
+              ${scaling.mode.icon} ${scaling.mode.label} &bull; ${rewardPct}% Rewards
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-[11px] text-amber-200 font-semibold">
+              Leads: ${activeLeads.length}
+            </span>
+          </div>
+        </div>
+        <div class="mb-4 p-3 rounded-xl bg-stone-950/85 border border-amber-700/35">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="font-display text-xs uppercase tracking-wider text-amber-300 font-bold">☠️ Stackable Challenge Modifiers (Optional Risk &amp; Reward)</div>
+            <span class="text-[11px] font-semibold ${activeModIds.length ? "text-emerald-300" : "text-stone-400"}">
+              ${activeModIds.length ? `${activeModIds.length} Active • Total Payout: ${rewardPct}% XP & GP` : "Toggle any below for extra challenge & loot"}
+            </span>
+          </div>
+          <div id="challenge-mods-bar" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
         <div id="quest-board-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       `;
+      const modBar = box.querySelector("#challenge-mods-bar");
+      CHALLENGE_MODIFIERS.forEach(m => {
+        const on = activeModIds.includes(m.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `p-2.5 rounded-lg border text-left transition flex items-center justify-between gap-2 ${
+          on
+            ? "bg-rose-950/80 border-rose-500/75 text-rose-100 shadow-md"
+            : "bg-stone-900/80 hover:bg-stone-900 border-stone-700/70 text-stone-300"
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold ${on ? "text-rose-200" : "text-stone-200"}">${m.icon} ${m.name}</div>
+            <div class="text-[10px] ${on ? "text-rose-200/80" : "text-stone-400"} truncate">${m.desc}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${
+            on ? "bg-rose-600 text-white" : "bg-stone-800 text-stone-400"
+          }">${on ? "ON" : "OFF"}</span>
+        `;
+        btn.onclick = () => {
+          if (!Array.isArray(state.activeModifiers)) state.activeModifiers = [];
+          const idx = state.activeModifiers.indexOf(m.id);
+          if (idx >= 0) state.activeModifiers.splice(idx, 1);
+          else state.activeModifiers.push(m.id);
+          sfx("click");
+          renderDistrictSquare(box);
+        };
+        modBar.appendChild(btn);
+      });
       const grid = box.querySelector("#quest-board-grid");
       if (activeLeads.length === 0) {
         grid.innerHTML = `
@@ -8033,8 +8212,11 @@
 
       if (page.ending && !state.activeAdv.entered.includes(`end_${pageNum}`)) {
         state.activeAdv.entered.push(`end_${pageNum}`);
-        state.gold += page.ending.gold || 0;
-        gainXp(page.ending.xp || 0);
+        const endScale = getCombatScaling(state).rewardMult || 1;
+        const endGold = Math.round((page.ending.gold || 0) * endScale);
+        const endXp = Math.round((page.ending.xp || 0) * endScale);
+        state.gold += endGold;
+        gainXp(endXp);
         const bonusMatIds = [];
         if (adv.isRandomEncounter) {
           // Outskirts Bonus Forage: guarantee 1 regional bonus crafting resource per completed wilderness encounter
@@ -8297,12 +8479,14 @@
        ------------------------------------------------------------ */
     function initCombat(tpl, pageNum) {
       const heroLvl = Math.max(1, state.level || 1);
-      const isBoss = (tpl.hp || 15) >= 28;
+      const isBoss = !!tpl.isBoss || (tpl.hp || 15) >= 28;
+      const scaling = getCombatScaling(state);
+      const tactics = inferEnemyTactics(tpl, isBoss);
 
-      let hp = Math.round((tpl.hp || 15) * DIFFICULTY.enemyHpMult) + (heroLvl - 1) * 3;
-      let ac = (tpl.ac || 10) + DIFFICULTY.enemyAcBonus + Math.floor((heroLvl - 1) / 3);
-      let atk = (tpl.atk || 3) + DIFFICULTY.enemyAtkBonus + Math.floor((heroLvl - 1) / 2);
-      let dmg = Math.max(2, Math.round((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult) + 1);
+      let hp = Math.max(8, Math.round(((tpl.hp || 15) * DIFFICULTY.enemyHpMult + (heroLvl - 1) * 3) * scaling.hpMult));
+      let ac = Math.max(9, (tpl.ac || 10) + DIFFICULTY.enemyAcBonus + Math.floor((heroLvl - 1) / 3) + scaling.acMod);
+      let atk = (tpl.atk || 3) + DIFFICULTY.enemyAtkBonus + Math.floor((heroLvl - 1) / 2) + scaling.atkMod;
+      let dmg = Math.max(2, Math.round(((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult + 1) * scaling.dmgMult));
 
       const notes = [];
       if (tpl.weakCw) {
@@ -8314,7 +8498,13 @@
           notes.push("✨ Your prior preparation weakens this enemy!");
         }
       }
-      if (isBoss) notes.push("💀 Boss Foe: Enrages below 50% HP (+2 DMG, +1 ATK)!");
+      if (scaling.mode.id !== "veteran" || scaling.mods.length > 0) {
+        const modNames = scaling.mods.map(m => `${m.icon}${m.name}`).join(", ");
+        notes.push(`${scaling.mode.icon} ${scaling.mode.label} Mode${modNames ? ` • Modifiers: ${modNames}` : ""} (${Math.round(scaling.rewardMult * 100)}% XP & Gold)`);
+      }
+      if (isBoss) notes.push(`💀 Boss Foe: Enrages below 50% HP & unleashes Special Abilities every ${scaling.bossCd} turns!`);
+      if (tactics.resist.length) notes.push(`🛡️ Resists (50%): ${tactics.resist.join(", ")}`);
+      if (tactics.vuln.length) notes.push(`💥 Vulnerable (150%): ${tactics.vuln.join(", ")}`);
       if (tpl.undead) notes.push("🌑 Dread Aura: Hits can drain 1 MP!");
 
       bgm("combat");
@@ -8327,6 +8517,19 @@
         atk,
         dmg,
         isBoss,
+        difficultyId: scaling.mode.id,
+        difficultyLabel: scaling.mode.label,
+        rewardMult: scaling.rewardMult,
+        extraMinions: scaling.extraMinions,
+        noPotions: scaling.noPotions,
+        resist: tactics.resist,
+        vuln: tactics.vuln,
+        abilities: tactics.abilities,
+        bossCd: scaling.bossCd,
+        bossSpecialCounter: 0,
+        bossAbilityIdx: 0,
+        bossAcTurns: 0,
+        heroDot: null,
         enraged: false,
         chilled: 0,
         stunned: 0,
@@ -8343,7 +8546,7 @@
         grandHex: false,
         bardAcTurns: 0,
         usedAbilities: [],
-        log: [`⚔ [HARDCORE] Battle begins against ${tpl.name}!`, ...notes]
+        log: [`⚔ [${scaling.mode.label.toUpperCase()}] Battle begins against ${tpl.name}!`, ...notes]
       };
 
       if (window.OAKHAVEN?.VTT) {
@@ -8800,6 +9003,9 @@
           dmg *= 2;
           mods.push("🔥 RAGE 2x!");
         }
+        const elemRes = applyElementalMod(dmg, sp.dmgType, activeCombat);
+        dmg = elemRes.dmg;
+        if (elemRes.note) mods.push(elemRes.note);
         applyCombatDamage(dmg, hitEnemies);
         if (v?.state) {
           const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
@@ -8880,6 +9086,9 @@
       const v = window.OAKHAVEN?.VTT;
       const subP = getSubclassPassiveTotals(state);
       if (kind === "potion") {
+        if (activeCombat.noPotions) {
+          return toast("🚫 Iron Will Challenge active — Healing Potions cannot be used in combat!", "bad");
+        }
         // 5e 2024 Rule: Drinking a Potion uses your Bonus Action (or Action if Bonus is spent)
         if (v?.active && v.state) {
           if (v.state.turn !== "hero") return toast("Wait for the enemy's turn!", "info");
@@ -9382,13 +9591,15 @@
       window.OAKHAVEN?.VTT?.stop();
       state.activeAdv.defeated.push(c.pageNum);
       state.kills++;
-      const baseGold = c.gold || 0;
+      const rMult = c.rewardMult || 1;
+      const baseGold = Math.round((c.gold || 0) * rMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
+      const xpAward = Math.round((c.xp || 25) * rMult);
       state.gold += goldAward;
-      gainXp(c.xp || 25);
+      gainXp(xpAward);
       if (state.activeAdv) {
         state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + goldAward;
-        state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + (c.xp || 25);
+        state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + xpAward;
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
       }
       const names = [];
@@ -9484,11 +9695,108 @@
       // Check Boss Enrage trigger at <= 50% HP
       if (activeCombat.isBoss && !activeCombat.enraged && activeCombat.hp <= Math.floor(activeCombat.maxHp * DIFFICULTY.bossEnrageThreshold)) {
         activeCombat.enraged = true;
-        activeCombat.atk += 1;
-        activeCombat.dmg += 2;
-        if (v?.state) v.spawnFloat(v.state.enemy.x, v.state.enemy.y, "🔥 ENRAGED!", "#ef4444");
-        activeCombat.log.unshift(`🔥 ${activeCombat.name} ENRAGES! (+1 ATK, +2 DMG!)`);
+        const hardMode = activeCombat.difficultyId === "tactician" || activeCombat.difficultyId === "nightmare";
+        const atkGain = hardMode ? 2 : 1;
+        const dmgGain = hardMode ? Math.max(2, Math.round(activeCombat.dmg * 0.25)) : 2;
+        activeCombat.atk += atkGain;
+        activeCombat.dmg += dmgGain;
+        if (v?.state) {
+          v.spawnFloat(v.state.enemy.x, v.state.enemy.y, "🔥 ENRAGED!", "#ef4444");
+          v.spawnRingFx(v.state.enemy.x, v.state.enemy.y, 2, "#ef4444");
+        }
+        activeCombat.log.unshift(`🔥 ${activeCombat.name} ENRAGES below 50% HP! (+${atkGain} ATK, +${dmgGain} DMG!)`);
       }
+
+      // Boss Special Ability Execution (every bossCd turns)
+      const tryBossSpecial = (foe) => {
+        if (!activeCombat.isBoss || !foe.isBoss || !Array.isArray(activeCombat.abilities) || activeCombat.abilities.length === 0) return false;
+        activeCombat.bossSpecialCounter = (activeCombat.bossSpecialCounter || 0) + 1;
+        const cd = Math.max(2, activeCombat.bossCd || 3);
+        if (activeCombat.bossSpecialCounter < cd) return false;
+        activeCombat.bossSpecialCounter = 0;
+
+        const abRaw = activeCombat.abilities[activeCombat.bossAbilityIdx % activeCombat.abilities.length];
+        activeCombat.bossAbilityIdx = (activeCombat.bossAbilityIdx || 0) + 1;
+        const ab = typeof abRaw === "string" ? abRaw.toLowerCase() : (abRaw?.type || "cleave");
+        const baseDmg = Math.max(3, foe.dmg || activeCombat.dmg);
+
+        if (ab === "shield_wall") {
+          if (!activeCombat.bossAcBonus) {
+            activeCombat.ac += 3;
+            activeCombat.bossAcBonus = 3;
+          }
+          activeCombat.bossAcTurns = 2;
+          sfx("shield");
+          if (v?.state) {
+            v.spawnRingFx(foe.x, foe.y, 1, "#fbbf24");
+            v.spawnFloat(foe.x, foe.y, "🛡️ +3 AC!", "#fde047");
+          }
+          activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises a Bulwark (+3 AC for 2 turns)!`);
+          return true;
+        }
+
+        if (ab === "summon_minion" && v?.active && v.state && typeof v.spawnReinforcement === "function") {
+          const spawned = v.spawnReinforcement(foe, activeCombat);
+          if (spawned) {
+            sfx("summon");
+            activeCombat.log.unshift(`💀 [BOSS SPECIAL] ${foe.name} summons ${spawned.name} (${spawned.hp} HP) onto the battlefield!`);
+            return true;
+          }
+        }
+
+        if (ab === "poison_spit") {
+          const spitDmg = Math.max(2, Math.round(baseDmg * 0.75));
+          const dotDmg = Math.max(2, Math.round(baseDmg * 0.4));
+          state.hp = Math.max(0, state.hp - spitDmg);
+          activeCombat.heroDot = { dmg: dotDmg, turns: 2, label: "Venom" };
+          sfx("enemyHit");
+          if (v?.state) {
+            v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, "#4ade80", true);
+            v.spawnFloat(v.state.hero.x, v.state.hero.y, `☠️ -${spitDmg} +VENOM`, "#4ade80");
+          }
+          activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} hurls caustic venom for ${spitDmg} dmg & poisons you (${dotDmg}/t, 2t)!`);
+          return true;
+        }
+
+        if (ab === "breath" || ab === "nova") {
+          const blastDmg = Math.max(4, Math.round(baseDmg * 1.25));
+          const finalDmg = Math.max(1, blastDmg - (subP.dmgReduce || 0));
+          state.hp = Math.max(0, state.hp - finalDmg);
+          sfx("bomb");
+          if (v?.state) {
+            v.spawnRingFx(foe.x, foe.y, 2, "#f97316");
+            v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, "#f97316", true);
+            v.spawnFloat(v.state.hero.x, v.state.hero.y, `🔥 -${finalDmg}!`, "#fb923c");
+            // Also scorch summoned allies!
+            for (const ally of (v.state.allies || [])) {
+              if (ally.hp > 0) {
+                ally.hp = Math.max(0, ally.hp - Math.round(finalDmg * 0.7));
+                v.spawnFloat(ally.x, ally.y, `-${Math.round(finalDmg * 0.7)}`, "#fb923c");
+              }
+            }
+          }
+          activeCombat.log.unshift(`🔥 [BOSS SPECIAL] ${foe.name} unleashes an Elemental Surge for ${finalDmg} dmg!`);
+          return true;
+        }
+
+        // Default: Cleave (heavy sweeping strike hitting Hero + adjacent summons)
+        const cleaveDmg = Math.max(3, Math.round(baseDmg * 1.15) - (subP.dmgReduce || 0));
+        state.hp = Math.max(0, state.hp - cleaveDmg);
+        sfx("enemyHit");
+        if (v?.state) {
+          v.spawnRingFx(foe.x, foe.y, 1, "#ef4444");
+          v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, "#ef4444", false);
+          v.spawnFloat(v.state.hero.x, v.state.hero.y, `⚔️ CLEAVE -${cleaveDmg}!`, "#f87171");
+          for (const ally of (v.state.allies || [])) {
+            if (ally.hp > 0) {
+              ally.hp = Math.max(0, ally.hp - Math.round(cleaveDmg * 0.75));
+              v.spawnFloat(ally.x, ally.y, `-${Math.round(cleaveDmg * 0.75)}`, "#f87171");
+            }
+          }
+        }
+        activeCombat.log.unshift(`⚔️ [BOSS SPECIAL] ${foe.name} executes a sweeping CLEAVE for ${cleaveDmg} dmg!`);
+        return true;
+      };
 
       // Enemy Turns (Sequential per-enemy turns on the VTT grid!)
       if (activeCombat.stunned > 0) {
@@ -9518,6 +9826,8 @@
           activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : "moves"} ${ai.movedFt} ft across the battlefield!`);
         }
         if (ai.canAttack) {
+          const usedBossSpecial = tryBossSpecial(foe);
+          if (!usedBossSpecial) {
           const d = getDerived(state);
           const coverBonus = ai.hasHalfCover ? 2 : 0;
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
@@ -9553,6 +9863,7 @@
             if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, dodgePen ? "DODGED!" : "MISS", "#93c5fd");
             activeCombat.log.unshift(`🛡️ ${foe.name} misses (${tot} vs AC ${heroAc}${dodgePen ? ", Dodge" : ""}${coverBonus ? ", Cover" : ""})!`);
           }
+          }
         }
 
         renderCombatPanel();
@@ -9569,6 +9880,22 @@
 
       const finishEnemyPhase = () => {
         if (!activeCombat) return;
+        if (activeCombat.heroDot && activeCombat.heroDot.turns > 0) {
+          const hd = activeCombat.heroDot;
+          state.hp = Math.max(0, state.hp - hd.dmg);
+          if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, `☠️ -${hd.dmg}`, "#4ade80");
+          activeCombat.log.unshift(`☠️ You suffer ${hd.dmg} ${hd.label} dmg!`);
+          hd.turns--;
+          if (hd.turns <= 0) activeCombat.heroDot = null;
+          if (state.hp <= 0) { v?.stop(); return triggerDeath(`Succumbed to ${hd.label}!`); }
+        }
+        if (activeCombat.bossAcTurns > 0) {
+          activeCombat.bossAcTurns--;
+          if (activeCombat.bossAcTurns <= 0 && activeCombat.bossAcBonus) {
+            activeCombat.ac -= activeCombat.bossAcBonus;
+            activeCombat.bossAcBonus = 0;
+          }
+        }
         if (activeCombat.chilled > 0) activeCombat.chilled--;
         if (activeCombat.rooted > 0) activeCombat.rooted--;
         if (activeCombat.heroAtkBuffTurns > 0) activeCombat.heroAtkBuffTurns--;
@@ -9726,6 +10053,16 @@
       if (chMpBar) chMpBar.style.width = `${Math.max(0, Math.min(100, Math.round((state.mp / hd.maxMp) * 100)))}%`;
 
       const tags = [];
+      if (activeCombat.difficultyId && activeCombat.difficultyId !== "veteran") {
+        const dCfg = DIFFICULTY_MODES[activeCombat.difficultyId];
+        if (dCfg) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-500/60 text-[10px] text-amber-200 font-bold">${dCfg.icon} ${dCfg.label}</span>`);
+      }
+      if (activeCombat.enraged) tags.push(`<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/80 text-[10px] text-red-200 font-bold">🔥 ENRAGED</span>`);
+      if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-400/70 text-[10px] text-amber-200 font-bold">🛡️ Bulwark +3 AC (${activeCombat.bossAcTurns}t)</span>`);
+      if (activeCombat.heroDot) tags.push(`<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-400/70 text-[10px] text-emerald-200">☠️ ${activeCombat.heroDot.label} (${activeCombat.heroDot.dmg}/t)</span>`);
+      if (activeCombat.resist?.length) tags.push(`<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-500/60 text-[10px] text-slate-200">🛡️ Res: ${activeCombat.resist.join(", ")}</span>`);
+      if (activeCombat.vuln?.length) tags.push(`<span class="px-2 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-[10px] text-orange-200">💥 Vuln: ${activeCombat.vuln.join(", ")}</span>`);
+      if (activeCombat.noPotions) tags.push(`<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-500/70 text-[10px] text-rose-200">🚫 Iron Will</span>`);
       if (activeCombat.undead) tags.push(`<span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-[10px] text-purple-200">Undead (2x Turn Undead)</span>`);
       if (activeCombat.stunned > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-yellow-950 border border-yellow-500/50 text-[10px] text-yellow-200">Stunned (${activeCombat.stunned}t)</span>`);
       if (activeCombat.rooted > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-400/60 text-[10px] text-cyan-200">🧊 Rooted 0ft (${activeCombat.rooted}t)</span>`);
@@ -10420,6 +10757,7 @@
       document.getElementById("btn-toggle-sheet")?.classList.add("hidden");
       creation.hardcore = false;
       renderHardcoreToggle();
+      renderCreationDifficulty();
       initCreation();
     }
 
@@ -10814,6 +11152,73 @@
         else renderCreationValidation(missing);
       }
     });
+    function renderCreationDifficulty() {
+      const grid = document.getElementById("creation-difficulty-grid");
+      const desc = document.getElementById("creation-difficulty-desc");
+      const pill = document.getElementById("creation-difficulty-pill");
+      if (!grid) return;
+      const cur = DIFFICULTY_MODES[creation.difficulty] || DIFFICULTY_MODES.veteran;
+      if (desc) desc.textContent = cur.desc;
+      if (pill) pill.textContent = `${cur.icon} ${cur.label} (${cur.short})`;
+      grid.innerHTML = "";
+      Object.values(DIFFICULTY_MODES).forEach(m => {
+        const active = m.id === cur.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `p-2.5 rounded-lg border text-left transition ${
+          active
+            ? "bg-amber-950/90 border-amber-400 text-amber-100 shadow-md"
+            : "bg-stone-900/80 hover:bg-stone-900 border-stone-700/70 text-stone-300"
+        }`;
+        btn.innerHTML = `
+          <div class="font-display text-xs font-bold">${m.icon} ${m.label}</div>
+          <div class="text-[10px] ${active ? "text-amber-300" : "text-stone-400"}">${m.short}</div>
+        `;
+        btn.onclick = () => {
+          creation.difficulty = m.id;
+          sfx("click");
+          renderCreationDifficulty();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderMenuDifficulty() {
+      const grid = document.getElementById("menu-difficulty-grid");
+      const desc = document.getElementById("menu-difficulty-desc");
+      const badge = document.getElementById("menu-difficulty-badge");
+      if (!grid) return;
+      const curId = state ? (state.difficulty || "veteran") : (creation.difficulty || "veteran");
+      const cur = DIFFICULTY_MODES[curId] || DIFFICULTY_MODES.veteran;
+      if (desc) desc.textContent = cur.desc;
+      if (badge) badge.textContent = `${cur.icon} ${cur.label}`;
+      grid.innerHTML = "";
+      Object.values(DIFFICULTY_MODES).forEach(m => {
+        const active = m.id === cur.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `px-2 py-2 rounded-lg border text-center transition ${
+          active
+            ? "bg-amber-950/90 border-amber-400 text-amber-100 font-bold shadow"
+            : "bg-stone-900 hover:bg-stone-800 border-stone-700 text-stone-300"
+        }`;
+        btn.innerHTML = `<div class="text-xs leading-tight">${m.icon} ${m.label}</div><div class="text-[9px] opacity-80">${m.short}</div>`;
+        btn.onclick = () => {
+          if (state) state.difficulty = m.id;
+          else creation.difficulty = m.id;
+          sfx("click");
+          renderMenuDifficulty();
+          renderCreationDifficulty();
+          if (state && currentDistrict === "square" && buildingModalOpen) {
+            const box = document.getElementById("town-district-content");
+            if (box) renderDistrictSquare(box);
+          }
+          toast(`${m.icon} Campaign Difficulty set to ${m.label}!`, "info");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
     function renderHardcoreToggle() {
       const btn = document.getElementById("btn-toggle-hardcore");
       const titleEl = document.getElementById("hardcore-title");
@@ -10836,6 +11241,7 @@
     document.getElementById("btn-toggle-hardcore")?.addEventListener("click", () => {
       creation.hardcore = !creation.hardcore;
       renderHardcoreToggle();
+      renderCreationDifficulty();
     });
     document.getElementById("btn-begin-game").addEventListener("click", startNewHero);
     document.getElementById("btn-save").addEventListener("click", saveGame);
@@ -11052,6 +11458,7 @@
     }
 
     document.getElementById("btn-open-menu")?.addEventListener("click", () => {
+      renderMenuDifficulty();
       menuModal.classList.toggle("hidden");
     });
     document.getElementById("close-menu")?.addEventListener("click", closeMenu);
