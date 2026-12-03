@@ -553,27 +553,27 @@
       spawn: { x: 8, y: 9 },
       spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 9, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
       grid: [
-        "#######....#######",
-        "#######....#######",
-        "######......######",
-        "#####........#####",
-        "..................",
-        "..................",
-        "..................",
-        "#####........#####",
-        "######......######",
-        "#######....#######",
-        "#######....#######",
-        "#######....#######"
+        "########...#######",
+        "########...#######",
+        "#########...######",
+        "#########...######",
+        "#########....#####",
+        "......##..........",
+        ".........###......",
+        "#####....#########",
+        "######...#########",
+        "#######...########",
+        "#######...########",
+        "#######...########"
       ],
       props: [],
       npcs: [],
       wanderers: [],
       triggerZones: [
-        { id: "tr_west",  label: "🍂 Golden Amber Hollow",      x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_amber_hollow", "outskirts_standing_stones"] },
-        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 9,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
-        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
+        { id: "tr_west",  label: "🍂 Golden Amber Hollow",      x1: 0,  y1: 5, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_amber_hollow", "outskirts_standing_stones"] },
+        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 8,  y1: 0, x2: 10, y2: 1, walkTo: { x: 9,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
+        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 5, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
+        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
       ],
       sceneZones: [
         { id: "sz_bridge", sceneId: "scene_thornwood_bridge", icon: "🌉", label: "Mossy Bridge Arch", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
