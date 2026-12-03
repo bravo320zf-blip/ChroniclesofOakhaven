@@ -140,7 +140,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 3. FUROR IN THE FARMYARD (6 PAGES • LV 2)
+  // 3. FUROR IN THE FARMYARD (10 PAGES • LV 2)
   // ==========================================================
   bk_b17_tob3_farmyard: {
     id: "bk_b17_tob3_farmyard",
@@ -150,60 +150,101 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 2,
     autoDiscover: false,
     discoverySource: "Local Magistrate's Deputy (Rusty Flagon Tavern)",
-    summary: "Storm the fortified Hundedel family farm where an escaped outlaw holds the youngest farm boy hostage—and win over the deceived Barnyard and Shovel Dragonettes helping him defend the farmhouse!",
-    totalPages: 6,
+    summary: "Storm the fortified Hundedel family farm where an escaped outlaw holds the youngest farm boy hostage—win over the deceived Barnyard and Shovel Dragonettes, sneak through the root cellar or hayloft, and put the jailbreak ringleader back in irons!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Hundedel Farm • Fortified Fence",
         title: "Bandits in the Barn",
         safeRetreat: true,
-        text: "After busting out of the magistrate's cells, a notorious outlaw and his crew seized the Hundedel family farm! Worse, they tricked the farm's helpful little Barnyard & Shovel Dragonettes into digging trenches and guarding the yard while the youngest Hundedel boy is tied up inside!",
+        text: "Freshly dug zig-zag trenches and stacked hay-bales ring the normally peaceful Hundedel family farm. After busting out of the magistrate's cells, a notorious outlaw crew seized the homestead—and even tricked the farm's helpful little Barnyard and Shovel Dragonettes into wearing paper bandit hats and guarding the yard while the youngest Hundedel boy sits tied up inside!",
         choices: [
-          { t: "Toss shiny copper buttons and explain the outlaws' lies to convince the Shovel Dragonettes to stand down!", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 2, fail: 2, passMsg: "Chittering furiously at being tricked, the dragonettes flip sides and dig pits under the bandits!", failMsg: "The loyal little dragonettes puff sparks and dive-bomb you alongside a snapping Razorback Crab!" }, onPass: { cw: "DRAGONETTE_TRUCE" } },
+          { t: "Toss shiny copper buttons and expose the outlaws' lies to the Shovel Dragonettes!", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 2, fail: 2, passMsg: "Chittering furiously at being tricked, the dragonettes flip sides and dig tripping-pits under the bandits (DRAGONETTE_TRUCE)!", failMsg: "The loyal little dragonettes puff sparks and dive-bomb you alongside a snapping Razorback Crab!" }, onPass: { cw: "DRAGONETTE_TRUCE", xp: 15 } },
+          { t: "Give a calm barnyard whistle and trace the safest approach through the orchard with Survival.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 2, fail: 2, passMsg: "The curious dragonettes flutter down peacefully, letting you flank the trench line (DRAGONETTE_TRUCE)!", failMsg: "Startled hens scatter loudly, alerting the outlaws behind the hay-bales!" }, onPass: { cw: "DRAGONETTE_TRUCE", xp: 15 } },
           { t: "Vault the hay-bale barricade straight into the farmyard!", to: 2 }
         ]
       },
       2: {
         zone: "Hundedel Yard • Trench Line",
         title: "Razorback Crab & Bandit Guards",
-        text: "A snapping, shell-spiked Razorback Crab and escaped outlaws charge out of the chicken coop to hold the porch!",
+        text: "Feathers explode into the air as a snapping, shell-spiked Razorback Crab and two desperate escaped outlaws burst out of the chicken coop to hold the farmhouse porch!",
         enemy: { name: "Escaped Outlaws & Razorback Crab", desc: "Desperate jailbreakers and a spiky farmyard crustacean.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["DRAGONETTE_TRUCE"] },
         choices: [
-          { t: "Kick open the farmhouse kitchen door to confront the Bandit Leader!", to: 3 }
+          { t: "Circle the farmhouse to find the smartest way inside.", to: 7 }
         ]
       },
       3: {
         zone: "Hundedel Farmhouse • Kitchen",
         title: "The Jailbreak Ringleader",
-        text: "Brandishing a stolen magistrate's saber beside the tied-up farm boy, the Outlaw Ringleader snarls: 'I ain't going back in irons!'",
-        enemy: { name: "Outlaw Ringleader", desc: "Notorious escaped brigand holding the Hundedel boy hostage.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_hundedel_dragonette_charm"], weakCw: ["DRAGONETTE_TRUCE"] },
+        text: "Flour dust hangs in the warm kitchen light where young Tobias Hundedel sits bound to a milking stool. Brandishing a stolen magistrate's saber over the scrubbed oak table, the Outlaw Ringleader snarls: 'I ain't going back in irons!'",
+        enemy: { name: "Outlaw Ringleader", desc: "Notorious escaped brigand holding the Hundedel boy hostage.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_hundedel_dragonette_charm"], weakCw: ["DRAGONETTE_TRUCE", "CELLAR_FLANK", "BANDIT_DISARMED"] },
         choices: [
-          { t: "Untie young Hundedel and hand the bound outlaws over to the magistrate's deputies!", to: 4 }
+          { t: "Untie young Tobias and hand the bound outlaws over to the magistrate's deputies!", to: 4 }
         ]
       },
       4: {
         zone: "Hundedel Porch • Reunion",
         title: "Farm Restored",
-        text: "The Hundedel family weeps with relief as the apologetic Barnyard Dragonettes chirp happily around your boots, and the magistrate pays out the full jailbreak bounty.",
+        text: "The Hundedel family rushes across the porch weeping with relief as the apologetic Barnyard Dragonettes chirp happily around your boots and sweep stray straw off the steps. Fresh apple cider and clean bandages restore your vigor (+8 HP) while the magistrate's deputy counts out the bounty.",
         onEnter: { healHp: 8, msg: "Fresh farmhouse cider and bandages restore your strength (+8 HP)!" },
         choices: [
-          { t: "Collect your reward.", to: 5 }
+          { t: "Stroll back down the sunny country lane.", to: 5 }
         ]
       },
       5: {
         zone: "Country Lane",
         title: "Peace in the Barnyard",
-        text: "The little dragonettes wave goodbye from the barn roof.",
+        text: "Golden afternoon light settles over the freshly raked barnyard. Perched in a neat row along the barn ridgepole, the little copper-scaled dragonettes flap their wings goodbye.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Return to Oakhaven with the magistrate's commendation!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Hero of Hundedel Farm",
-        text: "You freed the Hundedel boy and ended the farmyard siege!",
+        text: "You freed young Tobias Hundedel, won the loyalty of the barnyard dragonettes, and ended the farmyard siege!",
         ending: { type: "true", title: "Friend of the Dragonettes", xp: 130, gold: 120, trophy: "Magistrate's Copper Star" },
         choices: []
+      },
+      7: {
+        zone: "Hundedel Yard • Farmhouse Exterior",
+        title: "Three Ways Inside",
+        text: "The front kitchen door is barred with an oak beam while the Outlaw Ringleader shouts threats from behind the curtained window. Beside the stone chimney sits a slanted Root Cellar hatch, and across the yard a ladder climbs into the quiet Barn Hayloft.",
+        choices: [
+          { t: "Slip down the Root Cellar hatch to come up right beneath the kitchen floor.", to: 8 },
+          { t: "Climb up into the Barn Hayloft where the outlaws stashed their stolen gear.", to: 9 },
+          { t: "Kick straight through the farmhouse kitchen door to face the Ringleader!", to: 3 }
+        ]
+      },
+      8: {
+        zone: "Hundedel Root Cellar",
+        title: "Beneath the Kitchen Floorboards",
+        text: "Rows of pickled turnips and stoneware cider jugs line the cool earthen cellar. Overhead, boot-heels pace across the kitchen trapdoor—guarded by a tin-cup trip-bell rigged by the jailbreakers!",
+        choices: [
+          { t: "Snip the trip-bell wire and lift the trapdoor right behind the Ringleader!", badge: "Detect Traps / Stealth DC 11", check: { stat: "agility", skill: "Detect Traps", dc: 11, pass: 3, fail: 7, failDmg: 2, passMsg: "You pop up behind the oak table with complete surprise (CELLAR_FLANK)!", failMsg: "A stoneware jug tips and cracks your shin (-2 HP) before you duck back outside!" }, onPass: { cw: "CELLAR_FLANK", xp: 20 } },
+          { t: "Pack a crock of Grandma Hundedel's spiced honey-tonic and slip up the trapdoor.", reqSkill: "Herbalism", badge: "Herbalism", to: 3, onChoose: { cw: "CELLAR_FLANK", items: ["healing_potion"], msg: "Pocketed a Healing Potion and flanked the kitchen (CELLAR_FLANK)!" } },
+          { t: "Climb back out to the farmyard.", to: 7 }
+        ]
+      },
+      9: {
+        zone: "Barn Hayloft",
+        title: "The Dragonettes' Shiny Stash",
+        text: "High in the sweet-smelling hayloft, two sheepish Shovel Dragonettes huddle beside a stolen magistrate's lockbox while a grumpy bandit lookout dozes against a pitchfork.",
+        choices: [
+          { t: "Signal the dragonettes to drop a hay-bale squarely onto the sleeping lookout!", reqCw: "DRAGONETTE_TRUCE", badge: "DRAGONETTE_TRUCE", to: 7, onChoose: { cw: "BANDIT_DISARMED", gold: 35, items: ["healing_potion"], msg: "THUMP! The dragonettes flatten the lookout—netting 35 GP, a Healing Potion, and the outlaws' spare powder (BANDIT_DISARMED)!" } },
+          { t: "Pick the stolen lockbox silently without waking the lookout.", badge: "Lockpicking / Stealth DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 7, fail: 10, passMsg: "You slip the brass clasp cleanly—claiming 35 GP, a Pitch Torch, and the Ringleader's spare knives (BANDIT_DISARMED)!", failMsg: "A hay-fork clatters down—the lookout lunges awake with his hound!" }, onPass: { cw: "BANDIT_DISARMED", gold: 35, items: ["torch"] } },
+          { t: "Climb quietly back down to the yard.", to: 7 }
+        ]
+      },
+      10: {
+        zone: "Barn Hayloft",
+        title: "The Hayloft Ambush",
+        text: "Scrambling out of the straw with a curse, the startled Barn Lookout whistles up a snarling Hay-Hound across the timber loft!",
+        enemy: { name: "Barn Lookout & Hay-Hound", desc: "Outlaw rear-guard and his scrappy farmyard hound.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
+        choices: [
+          { t: "Seize the outlaws' spare blades (BANDIT_DISARMED) and return to the yard.", to: 7, onChoose: { cw: "BANDIT_DISARMED", msg: "Cut off the Ringleader's backup weapons (BANDIT_DISARMED)!" } },
+          { t: "Seize their spare gear (BANDIT_DISARMED) and storm the farmhouse kitchen!", to: 3, onChoose: { cw: "BANDIT_DISARMED", msg: "Cut off the Ringleader's backup gear (BANDIT_DISARMED) and charged the kitchen!" } }
+        ]
       }
     }
   },

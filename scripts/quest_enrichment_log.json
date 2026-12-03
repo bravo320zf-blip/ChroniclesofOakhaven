@@ -1,5 +1,5 @@
 {
-  "totalPasses": 78,
+  "totalPasses": 79,
   "history": [
     {
       "pass": 1,
@@ -536,6 +536,13 @@
       "title": "Raganni's Redoubt",
       "timestamp": "2026-12-03T00:05:21.114Z",
       "pages": 12
+    },
+    {
+      "pass": 79,
+      "questId": "bk_b17_tob3_farmyard",
+      "title": "Furor in the Farmyard",
+      "timestamp": "2026-12-03T01:05:34.282Z",
+      "pages": 10
     }
   ],
   "questPasses": {
@@ -616,6 +623,7 @@
     "bk_b16_derende_1": 1,
     "bk_b12_zob_flesh_fails": 1,
     "bk_b16_marg_griffon_heist": 1,
-    "bk_pt_04_ragannis_redoubt": 1
+    "bk_pt_04_ragannis_redoubt": 1,
+    "bk_b17_tob3_farmyard": 1
   }
 }
