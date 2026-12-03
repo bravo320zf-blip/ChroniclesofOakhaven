@@ -1,5 +1,5 @@
 {
-  "totalPasses": 84,
+  "totalPasses": 85,
   "history": [
     {
       "pass": 1,
@@ -578,6 +578,13 @@
       "title": "The Raw Chaos Portal",
       "file": "data/quests/books_quests_batch_025.js",
       "summary": "Expanded from 7 pages to 11 richly branching planar pages with Silver Lantern Apprentice Maren (LANTERN_SIGIL), Stealth gravity-eddy bypass, Shattered Conduit pylon sabotage (Lightning Bolt / Lockpicking / Arcana -> PYLON_SHATTERED), bespoke Boss abilities & elemental resist/vuln on Borderland Void Lord, interactive rift-implosion star-glass harvest, and Maren's Silver Lantern bounty payoff."
+    },
+    {
+      "pass": 85,
+      "questId": "bk_b5_shadow_fey_3",
+      "title": "Courts of the Shadow Fey III: The Honored Guests",
+      "file": "data/quests/books_quests_batch_005.js",
+      "summary": "Replaced 3 one-line placeholder pages and expanded from 8 to 11 richly branching gothic court pages with Firebird Glade (Firebolt resonance / Herbalism), Raven's Roost bridge-ambush sabotage (BRIDGE_SABOTAGED), bespoke Boss specials & elemental resist/vuln on The Black Prince & Raven Assassins, Queen Sarastra's sealed ROYAL_WRIT, optional Akyishigal's Chittering Emissaries battle, and the blind Starlight Herald's Act IV foreshadowing."
     }
   ],
   "questPasses": {
@@ -664,6 +671,7 @@
     "bk_b6_eldritch_5_indigo_star": 1,
     "bk_bol_01_rat_gang": 1,
     "bk_b23_savage_oasis": 1,
-    "bk_b25_raw_chaos_portal": 1
+    "bk_b25_raw_chaos_portal": 1,
+    "bk_b5_shadow_fey_3": 1
   }
 }

@@ -178,7 +178,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 3. COURTS OF THE SHADOW FEY III: THE HONORED GUESTS (8 PAGES • LV 9)
+  // 3. COURTS OF THE SHADOW FEY III: THE HONORED GUESTS (11 PAGES • LV 9)
   // Part 3 of 4 (Prerequisite: bk_b5_shadow_fey_2)
   // ==========================================================
   bk_b5_shadow_fey_3: {
@@ -190,74 +190,125 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 9,
     autoDiscover: false,
     discoverySource: "Unlocks after Courts of the Shadow Fey II",
-    summary: "Venture into the twilight woods to capture a gleaming feather of the mythic Firebird for Queen Sarastra, defeat the jealous Black Prince's raven assassins on the Bridge of Night, and win your Royal Audience.",
-    totalPages: 8,
+    summary: "Venture into the twilight woods to claim a gleaming plume of the mythic Firebird for Queen Sarastra, outwit the jealous Black Prince's raven assassins on the Bridge of Night, defy Akyishigal's emissaries at the Well of Night, and win royal passage to the Spiral Maze!",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Twilight Hunting Grounds",
         title: "Trail of Golden Embers",
         safeRetreat: true,
-        text: "Glowing embers drift down through black pines where the mythic Firebird nests. Winning its favor will secure an immediate audience with Queen Sarastra—and infuriate the plotting Black Prince!",
+        text: "Glowing embers drift like slow snow through the black pines of the Shadow Realm where the mythic Firebird nests. Winning its favor will secure an immediate royal audience with Queen Sarastra—yet dark raven-shapes already wheel overhead, carrying word to the jealous Black Prince.",
         choices: [
-          { t: "Approach the golden nest peacefully with music and lantern-light.", badge: "Spirit / Survival DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 2, fail: 2, failDmg: 8, passMsg: "Enchanted by your Lantern Dragonette, the Firebird gifts a radiant plume willingly!", failMsg: "Blazing sparks singe your cloak (-8 HP) before you catch a fallen plume!" }, onPass: { cw: "FIREBIRD_BLESSED" } },
-          { t: "Track the Firebird swiftly through the thorny shadow-brambles.", to: 2 }
+          { t: "Approach the golden nest peacefully with soft music and your Lantern Dragonette's glow.", badge: "Spirit / Survival DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 2, fail: 2, failDmg: 6, passMsg: "Enchanted by your Lantern Dragonette, the Firebird bows its blazing crest and gifts a radiant plume willingly!", failMsg: "Startled sparks singe your cloak (-6 HP) as the Firebird wheels into the upper boughs!" }, onPass: { cw: "FIREBIRD_BLESSED", xp: 40 } },
+          { t: "Shadow the circling raven-scouts through the silver-birch canopy to uncover their trap.", badge: "Stealth / Perception DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 3, fail: 2, passMsg: "You slip beneath the roosting ravens and overhear the Black Prince's ambush plans!", failMsg: "A dry twig snaps underfoot, scattering the ravens toward the Bridge of Night!" }, onPass: { cw: "PRINCE_AMBUSH_KNOWN", xp: 35 } },
+          { t: "Push swiftly through the thorny shadow-brambles straight to the Ember Glade.", to: 2 }
         ]
       },
       2: {
-        zone: "The Bridge of Night",
-        title: "The Black Prince's Rage",
-        text: "Returning across the star-spanned Bridge of Night, you are ambushed by a double company of black-feathered Raven Assassins—led personally by the furious Black Prince! 'That gift for my mother was MINE!' he snarls!",
-        enemy: { name: "The Black Prince & Raven Assassins", desc: "Treacherous royal shadow-prince and his winged killers.", hp: 90, ac: 17, atk: 11, dmg: 12, xp: 315, gold: 210, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["FIREBIRD_BLESSED"] },
+        zone: "The Ember Glade",
+        title: "The Firebird's Gift",
+        text: "In a clearing carpeted with warm silver ash stands a weeping willow lit from within by a single golden plume. The mythic Firebird watches you with eyes like molten amber, weighing whether you came as a hunter or an honored guest.",
         choices: [
-          { t: "Stride past the humbled prince straight into Queen Sarastra's Throne Hall!", to: 3 }
+          { t: "Accept the Firebird's warm blessing and scout the watch-arch above the Bridge of Night.", badge: "Requires Firebird Blessing", reqCw: "FIREBIRD_BLESSED", to: 3, effect: { healHp: 10, xp: 30, msg: "The Firebird's golden warmth knits your wounds (+10 HP, +30 XP)!" } },
+          { t: "Resonate with the glade's embers using Firebolt to coax a gleaming plume from the boughs!", badge: "Spell: Firebolt", reqSpell: "Firebolt", to: 4, effect: { cw: "FIREBIRD_BLESSED", xp: 35, msg: "Your spark dances harmlessly with the Firebird's tail—it drops a radiant plume cleanly into your hand (+35 XP)!" } },
+          { t: "Retrieve a fallen radiant plume cleanly before the embers cool.", badge: "Agility / Herbalism DC 14", check: { stat: "agility", skill: "Herbalism", dc: 14, pass: 4, fail: 4, failDmg: 5, passMsg: "You wrap the incandescent plume in dew-moss without a single burn!", failMsg: "The ember-quill scorches your palm (-5 HP) before you tuck it safely away!" }, onPass: { cw: "FIREBIRD_BLESSED", xp: 25 } }
         ]
       },
       3: {
-        zone: "Throne of Night and Magic",
-        title: "Audience With Queen Sarastra",
-        text: "Seated beneath a canopy of living stars, Her Majesty Sarastra smiles coldly as you present the glowing Firebird plume. 'Bold mortals,' she purrs. 'If you wish Zobeck's charter honored, seek my estranged husband—the Moonlit King—within the Spiral Maze!'",
-        onEnter: { healHp: 18, restoreMp: 8, msg: "Queen Sarastra grants royal passage to the Spiral Maze (+18 HP, +8 MP)!" },
+        zone: "Raven's Roost",
+        title: "The Black Prince's Snare",
+        text: "Perched beneath the obsidian watch-arch overlooking the Bridge of Night, black-feathered assassins are stringing razor-thin silver alarm cords along the balustrade. Below them paces the Black Prince himself, his hand resting on a frost-dark rapier.",
         choices: [
-          { t: "Accept the Queen's pass and depart for the Spiral Maze!", to: 4 }
+          { t: "Sever the assassins' silver alarm cords and loosen their grappling hooks before descending.", badge: "Detect Traps / Lockpicking DC 14", check: { stat: "agility", skill: "Detect Traps", dc: 14, pass: 4, fail: 4, passMsg: "Their ambush-rigging collapses into the chasm—and you pocket 45 GP in courtly silver pins!", failMsg: "A silver wire twangs in the dark, alerting the ravens below!" }, onPass: { cw: "BRIDGE_SABOTAGED", gold: 45, xp: 35 } },
+          { t: "Descend to the Bridge of Night forewarned and ready for the Black Prince's strike!", to: 4, effect: { cw: "PRINCE_AMBUSH_KNOWN" } }
         ]
       },
       4: {
-        zone: "Well of Night",
-        title: "Akyishigal's Whisper",
-        text: "Near the Well of Night, chittering roach-demons hiss a tempting offer from their master Akyishigal: bring him the Moonlit King's Orb of Rule instead of the Queen, and he will shower you in demonic wealth.",
+        zone: "The Bridge of Night",
+        title: "The Black Prince's Rage",
+        text: "Midway across the star-spanned Bridge of Night, a double company of black-feathered Raven Assassins drops from the mist—led personally by the furious Black Prince! 'That gift for my mother was MINE!' he snarls, leveling his dusk-forged blade!",
+        enemy: {
+          name: "The Black Prince & Raven Assassins",
+          desc: "Treacherous royal shadow-prince and his winged killers.",
+          hp: 90, ac: 17, atk: 11, dmg: 12, xp: 315, gold: 210,
+          isBoss: true,
+          abilities: ["cleave", "shield_wall", "summon_minion"],
+          resist: ["necrotic", "cold"],
+          vuln: ["radiant"],
+          items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"),
+          weakCw: ["FIREBIRD_BLESSED", "PRINCE_AMBUSH_KNOWN", "BRIDGE_SABOTAGED"]
+        },
         choices: [
-          { t: "Refuse the demon lord's corruption—Zobeck's freedom comes first!", to: 5, onChoose: { cw: "REFUSED_ROACH_LORD" } },
-          { t: "Keep your counsel quiet and march toward the Spiral Maze.", to: 5 }
+          { t: "Stride past the humbled prince straight into Queen Sarastra's Throne Hall!", to: 5 }
         ]
       },
       5: {
-        zone: "Gates of the Spiral Maze",
-        title: "The King's Exile",
-        text: "Towering black hedges twist upward around a lonely moonlit spire.",
+        zone: "Throne of Night and Magic",
+        title: "Audience With Queen Sarastra",
+        text: "Seated beneath a canopy of living stars, Her Majesty Sarastra smiles coldly as you present the glowing Firebird plume. 'Bold mortals,' she purrs, letting golden sparks dance along her fingertips. 'If you wish Zobeck's charter honored, seek my estranged husband—the Moonlit King—within the Spiral Maze!'",
+        onEnter: { healHp: 18, restoreMp: 8, msg: "Queen Sarastra grants royal passage to the Spiral Maze (+18 HP, +8 MP)!" },
         choices: [
-          { t: "Prepare for the grand finale in Act IV!", to: 6 }
+          { t: "Invoke ancient shadow-court etiquette to request a sealed royal writ of safe conduct.", badge: "Persuasion / Arcana DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 6, fail: 6, passMsg: "Amused by your poise, the Queen presses her silver signet into a wax writ and tosses you a courtly purse (+65 GP, +40 XP)!", failMsg: "Sarastra merely laughs softly and waves you toward the western terrace." }, onPass: { cw: "ROYAL_WRIT", gold: 65, xp: 40 } },
+          { t: "Bow deeply, accept the Queen's pass, and depart for the Well of Night.", to: 6 }
         ]
       },
       6: {
-        zone: "Maze Threshold",
-        title: "Sharpening Steel",
-        text: "Your Lantern Dragonette illuminates the dark path ahead.",
+        zone: "Well of Night",
+        title: "Akyishigal's Whisper",
+        text: "Along the shadowed colonnade beside the Well of Night, chittering roach-demons crawl from a cracked grate and hiss a tempting bargain from their master Akyishigal: bring him the Moonlit King's Orb of Rule instead of the Queen, and he will shower you in abyssal gold.",
         choices: [
-          { t: "Complete Act III and unlock Act IV!", to: 7 }
+          { t: "Flash Queen Sarastra's sealed royal writ to banish the fiends back into the well!", badge: "Requires Royal Writ", reqCw: "ROYAL_WRIT", to: 8, effect: { cw: "REFUSED_ROACH_LORD", xp: 45, msg: "The Queen's silver seal flares like cold starlight—the roach-demons shriek and scatter (+45 XP)!" } },
+          { t: "Refuse the demon lord's corruption and purge his chittering emissaries from the well!", to: 7 },
+          { t: "Keep your counsel quiet and march swiftly past the well toward the Spiral Maze.", to: 8 }
         ]
       },
       7: {
-        zone: "Shadow Hedge",
-        title: "Act III Complete",
-        text: "The Moonlit King waits inside the Spiral Maze.",
+        zone: "Rim of the Well",
+        title: "Emissaries of the Roach Lord",
+        text: "Hissing with wounded pride, armored carapaces erupt from the Well of Night as Akyishigal's emissaries lunge to silence you before you reach the Spiral Maze!",
+        enemy: {
+          name: "Akyishigal's Chittering Emissaries",
+          desc: "Carapace-armored roach-fiends serving the subterranean demon lord of decay.",
+          hp: 68, ac: 16, atk: 9, dmg: 11, xp: 210, gold: 130,
+          resist: ["poison", "necrotic"],
+          vuln: ["fire", "radiant"],
+          items: rollRandomLoot(["consumable", "material"], 1, "very_rare"),
+          flee: 8
+        },
         choices: [
-          { t: "Advance to Act IV!", to: 8 }
+          { t: "Wipe dark ichor from your blade and continue to the Pavilion of Silver Mirrors.", to: 8, effect: { cw: "REFUSED_ROACH_LORD" } }
         ]
       },
       8: {
+        zone: "Pavilion of Silver Mirrors",
+        title: "The Starlight Herald",
+        text: "Before the frost-rimmed outer arch of the Spiral Maze waits the blind Starlight Herald, draped in tarnished constellations. 'Few mortals walk out of the Queen's hall with her favor,' he murmurs. 'Fewer still understand what truly waits atop the Moonlit King's tower.'",
+        choices: [
+          { t: "Press the Herald for wisdom on the Maze's guardians and the Winter Court's secret.", badge: "Persuasion / Perception DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 9, fail: 9, passMsg: "He whispers of an ancient Eye Golem patrolling the inner ring and a hidden root-vault beneath the frost-hedges (+40 XP)!", failMsg: "The Herald offers only a cryptic riddle before stepping aside." }, onPass: { cw: "MAZE_SECRET", xp: 40 } },
+          { t: "Accept a cup of star-chilled silver cordial to steady your nerves before the final act.", to: 9, effect: { healHp: 12, restoreMp: 4, msg: "Starlight cordial restores +12 HP and +4 MP!" } }
+        ]
+      },
+      9: {
+        zone: "Gates of the Spiral Maze",
+        title: "The King's Exile",
+        text: "Towering black hedges frosted with rime twist upward around a lonely moonlit spire. Silver ward-chimes hang motionless above the iron gate, waiting for Queen Sarastra's pass.",
+        choices: [
+          { t: "Study the silver ward-chimes to attune your senses to the Maze's illusions.", badge: "Arcana / Perception DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 10, fail: 10, passMsg: "You memorize the chime's harmonic key—no mirror-glamour will easily fool you inside (+35 XP)!", failMsg: "The chimes ring softly as the iron gate swings inward." }, onPass: { xp: 35 } },
+          { t: "Present Queen Sarastra's pass and step across the frost-rimmed threshold.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Threshold of the Winter Court",
+        title: "The Lantern's Promise",
+        text: "Your Lantern Dragonette flares bright gold against the dark briars ahead, casting long dancing shadows down the labyrinth's first corridor. High above the frost-crowned hedges, a single pale light burns inside the Moonlit King's tower.",
+        choices: [
+          { t: "Complete Act III and claim your royal honors!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Honored Guest of the Queen",
-        text: "You outshone the Black Prince and won Queen Sarastra's royal pass! <strong>Courts of the Shadow Fey IV: Royal Audiences and Treachery</strong> is now unlocked!",
+        text: "You outshone the Black Prince on the Bridge of Night, resisted Akyishigal's whispers, and won Queen Sarastra's royal pass! Courts of the Shadow Fey IV: Royal Audiences and Treachery is now unlocked!",
         ending: { type: "true", title: "Champion of the Bridge of Night (Act III)", xp: 360, gold: 340, trophy: "Radiant Firebird Plume" },
         choices: []
       }
