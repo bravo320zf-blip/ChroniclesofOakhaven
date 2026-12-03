@@ -224,7 +224,7 @@
           {
             label: `Ask for the trail to ${adv.title}`,
             unlock: adv.id,
-            reply: `"I've marked the route to ${adv.title} on the Town Square Quest Board for you. Stay sharp—${cleanSub || "danger awaits"}!"`
+            reply: `"I've jotted the rumor for ${adv.title} into your Hero Journal. Explore the matching Outskirts paths to find it—${cleanSub || "danger awaits"}!"`
           },
           {
             label: "Buy them a mug and listen to local gossip",
@@ -3120,30 +3120,28 @@
           </div>
         </div>
 
-        <div class="mb-4 p-3.5 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-3">
+        <div class="mb-4 p-2.5 sm:p-3.5 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] text-stone-300">
-              <strong class="text-amber-200">🧭 Compass:</strong>
-              <span class="text-emerald-300">West = Thornwood</span> &bull;
-              <span class="text-purple-300">North = Old Abbey Moorlands</span> &bull;
-              <span class="text-sky-300">East = Saltfang Coast</span>
+            <div class="text-[11px] text-stone-300 leading-snug">
+              <strong class="text-amber-200">🧭 Regions:</strong>
+              <span class="text-emerald-300">W: Thornwood</span> &bull;
+              <span class="text-purple-300">N: Moorlands</span> &bull;
+              <span class="text-sky-300">E: Saltfang Coast</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-worldmap-journal" type="button" class="px-3 py-1.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">
-                📓 Hero Journal (${activeLeads.length} ${activeLeads.length === 1 ? "Lead" : "Leads"})
+            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+              <button id="btn-worldmap-journal" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">
+                📓 Journal (${activeLeads.length})
               </button>
-              <button id="btn-worldmap-outskirts" type="button" class="px-3 py-1.5 rounded-lg btn-gold font-display text-xs uppercase tracking-wider">
-                🌲 Head to Outskirts →
+              <button id="btn-worldmap-outskirts" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg btn-gold font-display text-xs uppercase tracking-wider">
+                🌲 Outskirts →
               </button>
             </div>
           </div>
 
-          <div class="overflow-x-auto pb-1">
-            <div id="world-map-grid" class="grid gap-2 mx-auto"></div>
+          <div class="rounded-lg overflow-hidden border border-amber-800/60 bg-[#dccaa4] shadow-inner flex justify-center">
+            <canvas id="world-map-canvas" class="block w-full max-w-[520px] h-auto max-h-[50vh] cursor-pointer touch-manipulation" style="image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
           </div>
-          <div id="world-map-inspector" class="p-3 rounded-lg bg-stone-900/90 border border-stone-800 text-xs text-stone-300">
-            Tap any charted tile on the World Map to inspect its terrain and landmarks. Uncharted tiles lift their Fog of War when you walk onto them in the Outskirts.
-          </div>
+          <div id="world-map-inspector" class="p-3 rounded-lg bg-stone-900/90 border border-stone-800 text-xs text-stone-300"></div>
         </div>
 
         <div class="p-3 rounded-xl bg-stone-950/85 border border-amber-700/35">
@@ -3169,75 +3167,47 @@
         enterTownInterior("outskirts");
       });
 
-      // Render coordinate-aligned Fog-of-War World Map Grid
-      const gridEl = box.querySelector("#world-map-grid");
+      // Render crisp 16-bit Pixel-Art World Map Canvas with tap-to-inspect
+      const canvasEl = box.querySelector("#world-map-canvas");
       const inspectorEl = box.querySelector("#world-map-inspector");
-      if (gridEl && allTiles.length > 0) {
-        const xs = allTiles.map(t => t.x);
-        const ys = allTiles.map(t => t.y);
-        const minX = Math.min(...xs), maxX = Math.max(...xs);
-        const minY = Math.min(...ys), maxY = Math.max(...ys);
-        const cols = maxX - minX + 1;
-        gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(108px, 1fr))`;
+      let selectedTileId = "oakhaven";
 
-        for (let y = minY; y <= maxY; y++) {
-          for (let x = minX; x <= maxX; x++) {
-            const tile = wm.BY_COORD[`${x},${y}`];
-            if (!tile) {
-              const spacer = document.createElement("div");
-              spacer.className = "min-h-[82px] rounded-lg border border-dashed border-stone-800/40 bg-stone-950/30";
-              gridEl.appendChild(spacer);
-              continue;
-            }
-            const isDiscovered = discoveredSet.has(tile.id);
-            const biome = wm.BIOMES[tile.biome] || wm.BIOMES.thornwood;
-            const cell = document.createElement("button");
-            cell.type = "button";
-            if (isDiscovered) {
-              cell.className = "relative min-h-[82px] rounded-lg overflow-hidden border border-amber-600/55 hover:border-amber-300 text-left transition group shadow-md bg-stone-900";
-              cell.innerHTML = `
-                <img src="${tile.img}" alt="${tile.name}" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-75 transition" />
-                <div class="relative z-10 p-2 h-full flex flex-col justify-between bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/20">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-sm leading-none">${tile.icon}</span>
-                    ${tile.landmark ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/60 text-[10px] text-emerald-200 font-bold" title="${tile.landmark.name}">${tile.landmark.icon}</span>` : ""}
-                  </div>
-                  <div>
-                    <div class="font-display text-[11px] font-bold text-amber-100 leading-tight drop-shadow">${tile.name}</div>
-                    <div class="text-[9px] text-amber-300/85 truncate">${biome.name}</div>
-                  </div>
-                </div>
-              `;
-              cell.onclick = () => {
-                sfx("click");
-                if (inspectorEl) {
-                  inspectorEl.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                      <div class="font-display text-sm font-bold text-amber-200">${tile.icon} ${tile.name}</div>
-                      <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name} (${tile.x}, ${tile.y})</span>
-                    </div>
-                    <p class="text-xs text-stone-300 leading-relaxed">${tile.desc}</p>
-                    ${tile.landmark ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${tile.landmark.icon} Landmark — ${tile.landmark.name}:</strong> ${tile.landmark.desc}</div>` : ""}
-                  `;
-                }
-              };
-            } else {
-              cell.className = "min-h-[82px] rounded-lg border border-stone-800 bg-stone-950/90 hover:border-stone-700 p-2 flex flex-col items-center justify-center text-center gap-1 transition";
-              cell.innerHTML = `
-                <div class="text-base opacity-60">🌫️</div>
-                <div class="font-display text-[10px] font-semibold text-stone-500 uppercase tracking-wider">Uncharted</div>
-                <div class="text-[9px] text-stone-600">Explore to reveal</div>
-              `;
-              cell.onclick = () => {
-                sfx("click");
-                if (inspectorEl) {
-                  inspectorEl.innerHTML = `<div class="text-xs text-stone-400">🌫️ <strong>Uncharted Frontier (${x}, ${y})</strong> — Walk down the Outskirts paths in this direction to lift the Fog of War and add this region to your World Map.</div>`;
-                }
-              };
-            }
-            gridEl.appendChild(cell);
-          }
+      const updateInspector = (tile, isDiscovered) => {
+        if (!inspectorEl || !tile) return;
+        if (isDiscovered) {
+          const biome = wm.BIOMES[tile.biome] || wm.BIOMES.thornwood;
+          inspectorEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <div class="font-display text-sm font-bold text-amber-200">${tile.icon} ${tile.name}</div>
+              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name}</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">${tile.desc}</p>
+            ${tile.landmark ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${tile.landmark.icon} Landmark — ${tile.landmark.name}:</strong> ${tile.landmark.desc}</div>` : ""}
+          `;
+        } else {
+          inspectorEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="font-display text-sm font-bold text-stone-300">🌫️ Uncharted Frontier</div>
+              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-stone-700 text-[10px] text-stone-400">(${tile.x}, ${tile.y})</span>
+            </div>
+            <p class="text-xs text-stone-400">Shrouded in Fog of War. Venture down the Outskirts paths in this direction to chart this region onto your World Map.</p>
+          `;
         }
+      };
+
+      if (canvasEl && wm?.renderPixelWorldMap) {
+        let mapCtrl = wm.renderPixelWorldMap(canvasEl, { discoveredSet, selectedId: selectedTileId });
+        updateInspector(wm.BY_ID[selectedTileId] || allTiles[0], true);
+
+        canvasEl.addEventListener("click", (ev) => {
+          if (!mapCtrl) return;
+          const hit = mapCtrl.hitTest(ev.clientX, ev.clientY);
+          if (!hit) return;
+          sfx("click");
+          selectedTileId = hit.tile.id;
+          mapCtrl = wm.renderPixelWorldMap(canvasEl, { discoveredSet, selectedId: selectedTileId });
+          updateInspector(hit.tile, hit.isDiscovered);
+        });
       }
 
       // Challenge Modifiers Bar
@@ -3673,7 +3643,7 @@
             🗺️ ${undiscoveredPool.length} Undiscovered Trails
           </span>
         </div>
-        <p class="text-xs text-stone-400 mb-4">Embark on a 3–6 encounter wilderness expedition beyond Oakhaven's walls — brave random frontier perils, gather wild materials, and follow the trail all the way to an undiscovered quest not yet on your Quest Board!</p>
+        <p class="text-xs text-stone-400 mb-4">Embark on a 3–6 encounter wilderness expedition beyond Oakhaven's walls — brave random frontier perils, chart the World Map, and follow the trail to a quest from your Hero Journal!</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3" id="outskirts-grid"></div>
         <button id="btn-wander-random" class="w-full py-2.5 rounded-xl bg-stone-950 hover:bg-amber-950/60 border border-amber-600/50 text-xs font-display uppercase tracking-wider text-amber-200 transition">
           🧭 Wander a Random Frontier Trail
@@ -3812,7 +3782,7 @@
                   discoverySource: `Discovered in ${zone.name}`
                 },
                 {
-                  t: "🗺️ Mark the Entrance on Your Quest Board & Return to Oakhaven",
+                  t: "🗺️ Record the Lead in Your Hero Journal & Return to Oakhaven",
                   markQuestAndReturn: dungeonQuest.id,
                   discoverySource: `Discovered in ${zone.name}`
                 }

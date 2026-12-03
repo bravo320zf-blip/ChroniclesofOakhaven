@@ -453,8 +453,8 @@
 
     square: {
       id: "square",
-      name: "Town Square & Quest Board",
-      icon: "🏛️",
+      name: "Town Square & World Map",
+      icon: "🗺️",
       customBgImg: "images/interiors/town_square.jpg",
       bgImg: "images/battlemaps/source/biome_plains.jpg",
       floorStyle: "cobble",
@@ -474,19 +474,19 @@
         "########EE########"
       ],
       props: [
-        { type: "board", x: 7, y: 1, w: 4, h: 2, label: "QUEST NOTICE BOARD" },
+        { type: "board", x: 7, y: 1, w: 4, h: 2, label: "OAKHAVEN WORLD MAP" },
         { type: "oak", x: 7, y: 4, w: 4, h: 4, label: "GREAT OAK" }
       ],
       npcs: [
         {
           id: "npc_questboard",
-          name: "Oakhaven Quest Board",
-          role: "Active Quests & Bounties",
-          icon: "📜",
+          name: "Oakhaven World Map",
+          role: "Charted Frontier & Landmarks",
+          icon: "🗺️",
           color: "#d97706",
           accent: "#fde68a",
           waypoints: [{ x: 8, y: 3 }],
-          barks: ["Fresh bounties posted!", "Check your active leads!"],
+          barks: ["Study the charted frontier!", "Check your Hero Journal for rumors!"],
           action: { type: "square" }
         },
         {
