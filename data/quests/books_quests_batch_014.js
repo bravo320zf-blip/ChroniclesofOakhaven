@@ -721,57 +721,106 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Weeping Mother Dinah of Salzbach (Rusty Flagon Tavern)",
     summary: "Track young Sylphie Generet from Salzbach into the chaotic Wastes after a sinister stranger named Calviana lures her away—and shatter the cult of the Tumultuous Dark before Sylphie is lost forever!",
-    totalPages: 6,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Wastes Border • Calviana's Trail",
         title: "Sweet Promises in the Dark",
         safeRetreat: true,
-        text: "Dinah Generet of Salzbach begs you to bring back her rebellious daughter Sylphie, who vanished into the Wastes with a soft-spoken recruiter named Calviana—promising a sanctuary where she would 'finally belong.' Ahead looms a jagged ravine humming with chaotic shadow!",
+        text: "Dinah Generet of Salzbach presses her daughter's silver keepsake locket into your palm, begging you to bring back rebellious Sylphie—lured into the Wastes by a soft-spoken recruiter named Calviana promising a sanctuary where she would 'finally belong.' Ahead looms a jagged ravine humming with chaotic shadow!",
         choices: [
-          { t: "Call out with Dinah's silver keepsake so Sylphie recognizes your voice above Calviana's whispers!", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 2, fail: 2, passMsg: "Sylphie hesitates at the altar edge, disrupting Calviana's shadow-channeling!", failMsg: "Calviana's hooded devotees step from the ravine mist with curved blades!" }, onPass: { cw: "SYLPHIE_DOUBT" } },
-          { t: "Descend swiftly into the ravine sanctuary to confront Calviana!", to: 2 }
+          { t: "Track Sylphie's bootprints and scraps of blue ribbon along the high ravine rim.", badge: "Survival DC 14", check: { stat: "arcana", skill: "Survival", dc: 14, pass: 2, fail: 3, passMsg: "A snagged blue ribbon marks a narrow goat-crevice winding right past the cultists' outer watch!", failMsg: "Loose shale slides beneath your heel—hooded devotees surge up from the mist!" }, onPass: { cw: "HIDDEN_LEDGE" } },
+          { t: "Listen from behind the weathered boulders to read the cultists' chanting cadence.", badge: "Perception DC 14", check: { stat: "agility", skill: "Perception", dc: 14, pass: 2, fail: 3, passMsg: "You spot the gaps between their patrols and the obsidian mirrors amplifying their whispers!", failMsg: "A whispering draft betrays your silhouette—curved blades flash in the gloom!" }, onPass: { cw: "CHANT_READ" } },
+          { t: "Descend straight into the ravine sanctuary with steel drawn!", to: 3 }
         ]
       },
       2: {
-        zone: "Ravine Sanctuary • Outer Veil",
-        title: "Devotees of the Tumultuous Dark",
-        text: "Shadow-veiled cultists chanting chaotic hymns surge out of the jagged caves alongside shifting void-stalkers!",
-        enemy: { name: "Tumultuous Dark Cultists", desc: "Chaos-touched fanatics guarding Calviana's wasteland sanctuary.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SYLPHIE_DOUBT"] },
+        zone: "Ravine Rim Overlook",
+        title: "Above the Outer Veil",
+        text: "Crouching above the smoky chasm, you hear low chaotic hymns drifting out of the cave mouths below. Purple light flickers from an inner chamber lined with dark mirrors.",
         choices: [
-          { t: "Push into the swirling shadow-amphitheater where Calviana prepares the final rite!", to: 3 }
+          { t: "Slip quietly through the narrow crevice Sylphie's ribbon marked to bypass the outer guards!", reqCw: "HIDDEN_LEDGE", to: 4 },
+          { t: "Drop into the outer veil and scatter the patrolling cultists before they can reinforce Calviana!", to: 3 }
         ]
       },
       3: {
-        zone: "Shadow Amphitheater • Abyssal Rift",
-        title: "Calviana, Voice of the Dark",
-        text: "Wreathed in crackling tendrils of chaotic gloom, Calviana tries to pull trembling Sylphie toward the whispering rift: 'She chose the Dark—and now the Dark claims you both!'",
-        enemy: { name: "Calviana, Voice of the Dark", desc: "Silver-tongued wasteland warlock serving the Tumultuous Dark.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 175, items: ["bq_tumultuous_dark_mantle"], weakCw: ["SYLPHIE_DOUBT"] },
+        zone: "Ravine Sanctuary • Outer Veil",
+        title: "Devotees of the Tumultuous Dark",
+        text: "Shadow-veiled cultists chanting chaotic hymns surge out of the jagged caves alongside shifting void-stalkers!",
+        enemy: { name: "Tumultuous Dark Cultists", desc: "Chaos-touched fanatics guarding Calviana's wasteland sanctuary.", hp: 54, ac: 15, atk: 7, dmg: 8, resist: ["necrotic"], vuln: ["radiant"], xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CHANT_READ"] },
         choices: [
-          { t: "Pull Sylphie clear of the closing rift and lead her home to Salzbach!", to: 4 }
+          { t: "Press deeper into the echoing Hall of Cracked Mirrors!", to: 4 }
         ]
       },
       4: {
-        zone: "Salzbach • Generet Cottage",
-        title: "Mother and Daughter Reunited",
-        text: "Tears flow freely as Sylphie embraces her mother Dinah, vowing never to heed honeyed wasteland whispers again. Dinah insists you take her family's saved silver.",
-        onEnter: { healHp: 14, msg: "A warm hearth and hearty stew restore your strength (+14 HP)!" },
+        zone: "Hall of Cracked Mirrors",
+        title: "Echoes of the Voice",
+        text: "Tall shards of polished obsidian ring the approach to the amphitheater, repeating Calviana's honeyed whispers until your thoughts swim. A cold rainwater basin beside the cave wall offers a moment to clear your head before stepping into the final chamber.",
+        onEnter: { healHp: 14, msg: "Splashing cool basin water across your brow clears the shadow-fog (+14 HP)!" },
         choices: [
-          { t: "Bid Salzbach farewell.", to: 5 }
+          { t: "Hold up Dinah's silver keepsake and call Sylphie's name clearly above the whispers!", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 5, fail: 6, passMsg: "Sylphie gasps at the sight of her mother's locket and pulls back from the altar—breaking Calviana's focus!", failMsg: "The mirrors twist your voice into hollow static as Calviana turns toward you!" }, onPass: { cw: "SYLPHIE_DOUBT" } },
+          { t: "[Turn Undead] Flood the mirror hall with pure Dawn-light to shatter the shadow-echoes!", reqSpell: "Turn Undead", onPass: { cw: "MIRRORS_BROKEN" }, to: 5 },
+          { t: "Disrupt the arcane resonance binding the obsidian echo-mirrors together.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 6, passMsg: "CRACK! Every obsidian mirror splinters in unison, cutting Calviana's shadow-channeling in half!", failMsg: "Dark sparks snap back across the stone as Calviana summons the rift!" }, onPass: { cw: "MIRRORS_BROKEN" } },
+          { t: "Rush straight into the swirling shadow-amphitheater to confront Calviana!", to: 6 }
         ]
       },
       5: {
-        zone: "Salzbach Road",
-        title: "Whispers Silenced",
-        text: "The ravine behind you lies quiet beneath clear stars.",
+        zone: "Amphitheater Archway",
+        title: "Trance Shattered",
+        text: "The hypnotic hum snaps like a cut lute-string! Tears streaming down her cheeks, Sylphie stumbles away from the swirling void-altar while Calviana hisses in fury as her stolen power wavers.",
+        onEnter: { cw: "SYLPHIE_DOUBT", msg: "Calviana's dark channeling is disrupted and weakened!" },
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Step between Sylphie and the furious Voice of the Dark!", to: 6 }
         ]
       },
       6: {
+        zone: "Shadow Amphitheater • Abyssal Rift",
+        title: "Calviana, Voice of the Dark",
+        text: "Wreathed in crackling tendrils of chaotic gloom, Calviana reaches toward trembling Sylphie beside the whispering rift: 'She chose the Dark—and now the Dark claims you both!'",
+        enemy: { name: "Calviana, Voice of the Dark", desc: "Silver-tongued wasteland warlock serving the Tumultuous Dark.", isBoss: true, hp: 68, ac: 15, atk: 8, dmg: 9, abilities: ["summon_minion", "breath"], resist: ["necrotic"], vuln: ["radiant"], xp: 265, gold: 175, items: ["bq_tumultuous_dark_mantle"], weakCw: ["SYLPHIE_DOUBT", "MIRRORS_BROKEN", "CHANT_READ"] },
+        choices: [
+          { t: "Shield Sylphie as the unanchored abyssal rift begins to violently collapse!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Collapsing Rift Edge",
+        title: "Sealing the Whisper",
+        text: "With Calviana defeated, the jagged tear in the air still tugs hungrily at loose stones and dust. Her cracked obsidian focus hums on the flagstones beside the rift.",
+        choices: [
+          { t: "Invert Calviana's obsidian focus to stitch the abyssal rift shut permanently.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 8, fail: 8, passMsg: "The rift folds inward with a clean chime—leaving behind 50 GP in crystallized rift-silver!", failMsg: "The rift sputters shut on its own as you pull Sylphie back from the edge." }, onPass: { gold: 50, cw: "RIFT_SEALED" } },
+          { t: "Pull trembling Sylphie clear of the collapsing rim and hurry out of the ravine.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Wastes Border Trail",
+        title: "Out of the Gloom",
+        text: "Clutching her mother's silver locket tightly in both hands, Sylphie walks quietly at your side until the jagged ravine disappears behind the ridge and the warm hearth-smoke of Salzbach rises ahead.",
+        choices: [
+          { t: "Escort Sylphie home to Dinah's cottage in Salzbach.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Salzbach • Generet Cottage",
+        title: "Mother and Daughter Reunited",
+        text: "Tears flow freely as Sylphie throws herself into her mother Dinah's arms, vowing never to heed honeyed wasteland whispers again. Dinah insists you share their hearth and accept her family's saved silver.",
+        onEnter: { healHp: 14, healMp: 10, msg: "A warm hearth and hearty stew restore your strength (+14 HP, +10 MP)!" },
+        choices: [
+          { t: "Stay until first light before setting out for Oakhaven.", to: 10 },
+          { t: "Bid Salzbach farewell and return to Oakhaven tonight.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Salzbach Road at Dawn",
+        title: "Whispers Silenced",
+        text: "Morning mist lifts cleanly off the border hills as the ravine behind you lies silent beneath clear skies.",
+        choices: [
+          { t: "Complete the adventure!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Rescuer from the Dark",
-        text: "You defeated Calviana and brought Sylphie Generet safely home to Salzbach!",
+        text: "You defeated Calviana, shattered the Tumultuous Dark's ravine sanctuary, and brought Sylphie Generet safely home to Salzbach!",
         ending: { type: "true", title: "Breaker of the Tumultuous Dark", xp: 295, gold: 270, trophy: "Calviana's Cracked Obsidian Mirror" },
         choices: []
       }

@@ -1,5 +1,5 @@
 {
-  "totalPasses": 92,
+  "totalPasses": 93,
   "history": [
     {
       "pass": 1,
@@ -634,6 +634,13 @@
       "title": "Scarlet Citadel IV: Bat Caverns & The Diabolist",
       "file": "data/quests/books_quests_batch_011.js",
       "summary": "Expanded Part 4 of 7 from 7 pages to 11 branching underworld pages with shadow-broker Vexis Persuasion / Stealth sulfur-lantern sabotage (FACTIONS_DIVIDED unlocking a quiet side-fissure bypass), Infernal Ante-Vault ward-tonics and Frost Bolt / Lockpicking (DEVIL_NAME) / Arcana (CIRCLE_CRACKED) sabotage vs boss Gellert's Diabolist & Barbed Devil (isBoss, breath, summon_minion), and Detect Traps dispatch coffer (+55 GP)."
+    },
+    {
+      "pass": 93,
+      "questId": "bk_b14_tumultuous_dark",
+      "title": "Whispers of the Tumultuous Dark",
+      "file": "data/quests/books_quests_batch_014.js",
+      "summary": "Expanded from 6 terse pages to 11 branching rescue pages with Survival/Perception ravine scouting (HIDDEN_LEDGE bypass / CHANT_READ), Hall of Cracked Mirrors Persuasion locket appeal (SYLPHIE_DOUBT), Turn Undead / Arcana mirror shattering (MIRRORS_BROKEN) vs boss Calviana (isBoss, summon_minion, breath), and Arcana rift-sealing (+50 GP)."
     }
   ],
   "questPasses": {
@@ -728,6 +735,7 @@
     "bk_b25_tangleside": 1,
     "bk_b9_prep_8_burning_crater": 1,
     "bk_bol_23_sky_stairs": 1,
-    "bk_b11_sc_4_bat_caverns": 1
+    "bk_b11_sc_4_bat_caverns": 1,
+    "bk_b14_tumultuous_dark": 1
   }
 }
