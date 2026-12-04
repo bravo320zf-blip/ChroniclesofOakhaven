@@ -1,6 +1,6 @@
 {
-  "totalPasses": 19,
-  "totalSpellsPolished": 95,
+  "totalPasses": 20,
+  "totalSpellsPolished": 100,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -97,7 +97,12 @@
     "Benediction": 1,
     "Bestial Fury": 1,
     "Bewilderment": 1,
-    "Binding Oath": 1
+    "Binding Oath": 1,
+    "Biting Arrow": 1,
+    "Bitter Chains": 1,
+    "Black Goat's Blessing": 1,
+    "Black Sunshine": 1,
+    "Black Swan Storm": 1
   },
   "history": [
     {
@@ -311,6 +316,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells: Battle Mind (bonus evade+shield), Benediction (bonus ward+heal), Bestial Fury (10ft self-nova psychic knockback+debuff), Bewilderment (60ft psychic pull+chill), Binding Oath (60ft necrotic root+DoT)."
+    },
+    {
+      "pass": 20,
+      "spells": [
+        "Biting Arrow",
+        "Bitter Chains",
+        "Black Goat's Blessing",
+        "Black Sunshine",
+        "Black Swan Storm"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells: Biting Arrow (90ft cold sniper+chill), Bitter Chains (60ft cold pull+root), Black Goat's Blessing (bonus shield+evade), Black Sunshine (90ft 20ft eclipse AoE necrotic stun+chill+evade), Black Swan Storm (15ft self-nova force knockback)."
     }
   ]
 }
