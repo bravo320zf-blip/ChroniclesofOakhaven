@@ -370,6 +370,11 @@ def collect_town_jobs(data):
         "Minstrel Lyra strums a warm hearthside chord: \"From sunken dolmens to glowing bog-lanterns, every traveler who sits at Bram's tables brings back a finer ballad!\"",
         "A scarred bounty-hunter taps the crimson wax seals on the square's notice board: \"Stack a Blood Moon or Horde Ambush contract if you've got the nerve—the payout's worth every scratch!\"",
         "A veteran caravan guard shivers beside the hearth: \"Never underestimate how much ground a true frost giant or adult wyrm commands on the battlefield—keep your spacing!\"",
+        "A frontier cartographer unrolls a smudged charcoal sketch on the bar: \"Every road you walk beyond Oakhaven's north gate lifts a little more mist off the square's World Map!\"",
+        "A dusty ranger warms her boots by the grate: \"If you're hauling heavy gold out past the Whispering Waystones, touch the humming rune-ring—sends your coin straight to Oakhaven's Vault.\"",
+        "A salt-streaked deckhand laughs into his ale: \"Saw an iron-plated war-boar they call Grimjaw smash a supply wagon clean in half out past the ridge—good bounty on his tusks!\"",
+        "An autumn-cloaked herbalist sets a glowing mushroom cap on the table: \"Golden Amber Hollow's got a sheltered campfire where a weary traveler can catch a breath without paying inn-silver.\"",
+        "A grizzled scout taps his leather journal: \"Don't wait for quests to walk up to you—read the rumors in your Hero Journal and follow the matching trails through the wilds!\"",
     ]
     for idx, b in enumerate(barks):
         add("tavern_bark", f"bark_{idx+1}", b)
