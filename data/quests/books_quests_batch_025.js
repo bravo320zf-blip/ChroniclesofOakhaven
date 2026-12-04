@@ -167,7 +167,7 @@ window.OAKHAVEN.registerQuests({
     }
   },
 
-  // 3. CATHEDRAL OF THE BLACK GOAT (7 PAGES • LV 7)
+  // 3. CATHEDRAL OF THE BLACK GOAT (11 PAGES • LV 7)
   bk_b25_cathedral_black_goat: {
     id: "bk_b25_cathedral_black_goat",
     title: "Cathedral of the Black Goat",
@@ -177,66 +177,106 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Rusty Flagon Inn Rumor",
     summary: "Infiltrate a half-rebuilt dark cathedral in the Blasted Forest where Mother Speaker Bonabella's cult is tainting village food with cursed 'mother's milk'!",
-    totalPages: 7,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Blasted Forest Edge",
         title: "Tainted Tribute",
         safeRetreat: true,
-        text: "Twisted black pines frame a sprawling stone cathedral being rebuilt by fanatical cultists. Several nearby villages have fallen ill from tainted provisions laced with foul cult brew!",
+        text: "Twisted black pines frame a sprawling stone cathedral being rebuilt by fanatical cultists. Borderland herbalist Rowan whispers from the brambles that nearby villages have fallen ill from tainted provisions laced with foul cult brew—and Mother Speaker Bonabella is preparing a grand consecration inside!",
         choices: [
-          { t: "Slip past the chanting acolytes into the tainted larder behind the nave.", badge: "Stealth / Perception DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 2, fail: 2, passMsg: "You overturn the tainted vats silently, weakening the cultists' zeal!", failMsg: "A horned priestess spots you and raises the alarm bell!" }, onPass: { cw: "VATS_DESTROYED" } },
-          { t: "March straight through the thorn-draped cathedral doors!", to: 2 }
+          { t: "Slip past the chanting acolytes into the tainted larder behind the nave.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 2, fail: 3, passMsg: "You overturn the tainted clay vats silently, robbing the cultists of their zeal!", failMsg: "A horned priestess spots your shadow and strikes the iron alarm bell!" }, onPass: { cw: "VATS_DESTROYED" } },
+          { t: "Study the timber scaffolding and bell-ropes hanging above the main nave.", badge: "Perception DC 14", check: { stat: "agility", skill: "Perception", dc: 14, pass: 2, fail: 3, passMsg: "You spot a frayed counterweight rope pinned right above the cultists' staging aisle!", failMsg: "Loose masonry clatters from the broken arch—antler-masked zealots rush the doorway!" }, onPass: { cw: "SCAFFOLD_LOOSE" } },
+          { t: "March straight through the thorn-draped cathedral doors with steel drawn!", to: 3 }
         ]
       },
       2: {
-        zone: "Cathedral Nave",
-        title: "Cult of the Woods",
-        text: "Antler-masked cultists and twisted woodland zealots rush down the mossy aisles waving curved sacrificial sickles!",
-        enemy: { name: "Black Goat Cultists", desc: "Fanatical ritualists restoring the dark cathedral in the Blasted Forest.", hp: 66, ac: 15, atk: 8, dmg: 11, xp: 170, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["VATS_DESTROYED"] },
+        zone: "Cloister Shadows",
+        title: "Beneath the Broken Arch",
+        text: "Smoke from sour tallow candles curls down the mossy cloister while chanting swells inside the half-roofed nave. You hold the upper hand before the cultists know you are here.",
         choices: [
-          { t: "Press into the flickering candle-lit apse where Mother Speaker Bonabella chants.", to: 3 }
+          { t: "Sever the counterweight rope to drop heavy timber scaffolding across the cultists' aisle!", reqCw: "SCAFFOLD_LOOSE", to: 4 },
+          { t: "Storm the cathedral nave from the cloister side-door!", to: 3 }
         ]
       },
       3: {
-        zone: "Sacristy Alcove",
-        title: "Purifying Herbs",
-        text: "Hidden inside a captive herbalist's satchel sit pure silverleaf bundles that neutralize the cult's toxic brew.",
-        onEnter: { healHp: 12, msg: "Pure silverleaf tea restores +12 HP!" },
+        zone: "Cathedral Nave",
+        title: "Cult of the Woods",
+        text: "Antler-masked cultists and twisted woodland zealots rush down the mossy aisles waving curved sacrificial sickles!",
+        enemy: { name: "Black Goat Cultists", desc: "Fanatical ritualists restoring the dark cathedral in the Blasted Forest.", hp: 66, ac: 15, atk: 8, dmg: 11, resist: ["poison"], vuln: ["fire"], xp: 170, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["VATS_DESTROYED", "SCAFFOLD_LOOSE"] },
         choices: [
-          { t: "Toss silverleaf into the main incense brazier to break Bonabella's trance!", badge: "Lore / Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 4, fail: 4, passMsg: "Clean white smoke floods the altar—shattering Bonabella's dark ward!", failMsg: "Dark fumes billow back as Bonabella turns with eyes blazing!" }, onPass: { cw: "ALTAR_PURGED" } },
-          { t: "Confront Mother Speaker Bonabella at the stone altar!", to: 4 }
+          { t: "Slip into the quiet sacristy alcove beside the flickering apse!", to: 4 }
         ]
       },
       4: {
-        zone: "High Altar of the Goat",
-        title: "Mother Speaker Bonabella",
-        text: "Draped in braided black wool and crowned with twisted ram-horns, Mother Speaker Bonabella calls down eldritch lightning to defend her profane fane!",
-        enemy: { name: "Mother Speaker Bonabella", desc: "High priestess of the Blasted Forest's dark cathedral.", hp: 82, ac: 16, atk: 9, dmg: 13, xp: 245, gold: 165, items: ["bq_black_goat_censer"], weakCw: ["VATS_DESTROYED", "ALTAR_PURGED"] },
+        zone: "Sacristy Alcove",
+        title: "Purifying Silverleaf",
+        text: "Behind a barred oak vestry door you free a captive village herbalist named Lyra. From her hidden satchel she draws bundles of pure silverleaf—the one herb that neutralizes Bonabella's toxic brew—and brews a quick restorative draft.",
+        onEnter: { healHp: 14, msg: "Lyra's pure silverleaf tea restores +14 HP!" },
         choices: [
-          { t: "Topple the dark altar and burn the remaining tainted supplies.", to: 5 }
+          { t: "Crush the silverleaf into the main incense brazier to shatter Bonabella's dark trance!", badge: "Herbalism DC 14", check: { stat: "arcana", skill: "Herbalism", dc: 14, pass: 5, fail: 6, passMsg: "Clean white smoke floods the altar—shattering Bonabella's dark ward!", failMsg: "Sour fumes billow back as Bonabella wheels around with eyes blazing!" }, onPass: { cw: "ALTAR_PURGED" } },
+          { t: "[Firebolt] Ignite the silverleaf bundles inside the swinging altar censer from cover!", reqSpell: "Firebolt", onPass: { cw: "ALTAR_PURGED" }, to: 5 },
+          { t: "Trace a purifying counter-ward across the blackened goat-runes on the threshold.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 6, passMsg: "Pale gold sparks race down the flagstones, cracking Bonabella's profaned circle!", failMsg: "Dark lightning snaps off the stone as Bonabella summons her power!" }, onPass: { cw: "ALTAR_PURGED" } },
+          { t: "Step straight into the apse to confront Mother Speaker Bonabella at the stone altar!", to: 6 }
         ]
       },
       5: {
-        zone: "Blasted Forest Clearing",
-        title: "Clean Air Returns",
-        text: "The sickly mist lifts from the shattered cathedral roof as freed laborers hurry homeward.",
+        zone: "Purified Apse",
+        title: "Clean White Smoke",
+        text: "Fragrant silverleaf smoke rolls across the high altar like morning mist! Bonabella gasps as her profane ward cracks and the foul green glow fades from her braided wool vestments.",
+        onEnter: { cw: "ALTAR_PURGED", msg: "Mother Speaker Bonabella's dark ward is shattered!" },
         choices: [
-          { t: "Deliver the antidote herbs to the afflicted border villages.", to: 6 }
+          { t: "Press forward and bring down Mother Speaker Bonabella!", to: 6 }
         ]
       },
       6: {
-        zone: "Border Village Green",
-        title: "Grateful Folk",
-        text: "The village healers weep with relief as the silverleaf brew cures every afflicted family.",
+        zone: "High Altar of the Goat",
+        title: "Mother Speaker Bonabella",
+        text: "Draped in braided black wool and crowned with twisted ram-horns, Mother Speaker Bonabella calls down eldritch storm-sparks to defend her profane fane!",
+        enemy: { name: "Mother Speaker Bonabella", desc: "High priestess of the Blasted Forest's dark cathedral.", isBoss: true, hp: 82, ac: 16, atk: 9, dmg: 13, abilities: ["poison_spit", "summon_minion"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 245, gold: 165, items: ["bq_black_goat_censer"], weakCw: ["VATS_DESTROYED", "ALTAR_PURGED"] },
         choices: [
-          { t: "Collect your reward and return to Oakhaven.", to: 7 }
+          { t: "Topple the dark altar and inspect the iron-chained tithe chest beneath!", to: 7 }
         ]
       },
       7: {
+        zone: "Toppled High Altar",
+        title: "The Cult's Tithe-Coffer",
+        text: "With Bonabella defeated, an iron-banded tithe chest sits bolted inside the shattered pedestal—its clasp woven with brittle briar-thorns.",
+        choices: [
+          { t: "Pick the thorn-warded lock to recover the stolen silver and supplies inside.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 8, fail: 8, failDmg: 8, passMsg: "The clasp clicks open cleanly—yielding 55 GP and a fresh Health Potion!", failMsg: "A poisoned briar-spring nicks your wrist (-8 HP) before the lid flies open." }, onPass: { gold: 55, item: "health_potion" } },
+          { t: "Burn the remaining tainted barrels and lead the freed captives out of the cathedral.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Blasted Forest Clearing",
+        title: "Clean Air Returns",
+        text: "The sickly mist lifts from the shattered cathedral roof as freed laborers and herbalist Lyra hurry down the pine trail toward the border villages.",
+        choices: [
+          { t: "Deliver the silverleaf antidote herbs to the afflicted border villages.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Border Village Green",
+        title: "Grateful Folk",
+        text: "Village healers weep with relief as Lyra's silverleaf brew cures every afflicted family before sundown. Elders pool their gratitude into a heavy purse of silver.",
+        onEnter: { healMp: 10, msg: "The village's warm gratitude restores your spirit (+10 MP)." },
+        choices: [
+          { t: "Rest through the night and watch dawn break clean over the Blasted Forest.", to: 10 },
+          { t: "Collect your reward and ride back to Oakhaven.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Forest Road at Dawn",
+        title: "Rain on the Pines",
+        text: "Clean morning rain washes the ash and sour smoke from the dark pines—the Blasted Forest breathes easy once more.",
+        choices: [
+          { t: "Return to Oakhaven.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Fane Cast Down",
-        text: "Mother Speaker Bonabella's cult is scattered, and the Blasted Forest's dark cathedral lies silent.",
+        text: "Mother Speaker Bonabella's cult is scattered, the border villages are cured, and the Blasted Forest's dark cathedral lies silent.",
         ending: { type: "true", title: "Purifier of the Blasted Forest", xp: 345, gold: 255, trophy: "Cleansed Silverleaf Censer" },
         choices: []
       }

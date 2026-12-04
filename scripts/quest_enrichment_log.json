@@ -1,5 +1,5 @@
 {
-  "totalPasses": 93,
+  "totalPasses": 94,
   "history": [
     {
       "pass": 1,
@@ -641,6 +641,13 @@
       "title": "Whispers of the Tumultuous Dark",
       "file": "data/quests/books_quests_batch_014.js",
       "summary": "Expanded from 6 terse pages to 11 branching rescue pages with Survival/Perception ravine scouting (HIDDEN_LEDGE bypass / CHANT_READ), Hall of Cracked Mirrors Persuasion locket appeal (SYLPHIE_DOUBT), Turn Undead / Arcana mirror shattering (MIRRORS_BROKEN) vs boss Calviana (isBoss, summon_minion, breath), and Arcana rift-sealing (+50 GP)."
+    },
+    {
+      "pass": 94,
+      "questId": "bk_b25_cathedral_black_goat",
+      "title": "Cathedral of the Black Goat",
+      "file": "data/quests/books_quests_batch_025.js",
+      "summary": "Expanded from 7 linear pages to 11 branching infiltration pages with herbalist Rowan, Stealth larder sabotage (VATS_DESTROYED), Perception scaffolding counterweight bypass (SCAFFOLD_LOOSE), freed herbalist Lyra & silverleaf Herbalism/Firebolt/Arcana censer purge (ALTAR_PURGED) vs boss Mother Speaker Bonabella (isBoss, poison_spit, summon_minion), and Lockpicking tithe-coffer (+55 GP)."
     }
   ],
   "questPasses": {
@@ -736,6 +743,7 @@
     "bk_b9_prep_8_burning_crater": 1,
     "bk_bol_23_sky_stairs": 1,
     "bk_b11_sc_4_bat_caverns": 1,
-    "bk_b14_tumultuous_dark": 1
+    "bk_b14_tumultuous_dark": 1,
+    "bk_b25_cathedral_black_goat": 1
   }
 }
