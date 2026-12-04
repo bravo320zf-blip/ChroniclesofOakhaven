@@ -1,5 +1,5 @@
 {
-  "totalPasses": 94,
+  "totalPasses": 95,
   "history": [
     {
       "pass": 1,
@@ -648,6 +648,13 @@
       "title": "Cathedral of the Black Goat",
       "file": "data/quests/books_quests_batch_025.js",
       "summary": "Expanded from 7 linear pages to 11 branching infiltration pages with herbalist Rowan, Stealth larder sabotage (VATS_DESTROYED), Perception scaffolding counterweight bypass (SCAFFOLD_LOOSE), freed herbalist Lyra & silverleaf Herbalism/Firebolt/Arcana censer purge (ALTAR_PURGED) vs boss Mother Speaker Bonabella (isBoss, poison_spit, summon_minion), and Lockpicking tithe-coffer (+55 GP)."
+    },
+    {
+      "pass": 95,
+      "questId": "bk_b15_crystalline_sepulcher",
+      "title": "The Crystalline Sepulcher",
+      "file": "data/quests/books_quests_batch_015.js",
+      "summary": "Expanded from 6 terse pages to 11 branching tower-delve pages with salvager Bramwell, Arcana alarm-ward shatter (CRYSTAL_CHIME), Perception submerged boathouse service-spiral bypass (WATERGATE_FOUND), Glass Conservatory elixir condenser and Firebolt/Lockpicking/Arcana prism-conduit sabotage (LENS_CRACKED) vs boss Prismatic Arch-Warden (isBoss, shield_wall, breath, resist: lightning/cold, vuln: fire), and Detect Traps relic-drawer (+60 GP, runed_shards)."
     }
   ],
   "questPasses": {
@@ -744,6 +751,7 @@
     "bk_bol_23_sky_stairs": 1,
     "bk_b11_sc_4_bat_caverns": 1,
     "bk_b14_tumultuous_dark": 1,
-    "bk_b25_cathedral_black_goat": 1
+    "bk_b25_cathedral_black_goat": 1,
+    "bk_b15_crystalline_sepulcher": 1
   }
 }

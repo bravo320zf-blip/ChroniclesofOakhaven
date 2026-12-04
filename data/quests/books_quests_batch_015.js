@@ -115,7 +115,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 2. THE CRYSTALLINE SEPULCHER (6 PAGES • LV 7)
+  // 2. THE CRYSTALLINE SEPULCHER (11 PAGES • LV 7)
   // ==========================================================
   bk_b15_crystalline_sepulcher: {
     id: "bk_b15_crystalline_sepulcher",
@@ -126,57 +126,106 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Arcane Salvager (Rusty Flagon Tavern)",
     summary: "Cross a glassy lake to a remote island tower abandoned during the ancient Mage Wars—where runaway arcane experiments crystallized the entire sanctum and its prismatic guardians!",
-    totalPages: 6,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Mirror Lake • Crystalline Isle",
         title: "Spire of Frozen Magic",
         safeRetreat: true,
-        text: "Rising from the center of a still, glassy lake stands an ancient mage-war tower encrusted in razor-bright magenta crystal! Its master fled centuries ago, leaving volatile item-experiments ticking inside the sealed sepulcher.",
+        text: "Rising from the center of glassy Mirror Lake stands a slender alabaster tower crusted from base to spire in razor-bright magenta crystal. Arcane salvager Bramwell warned you before you launched your skiff: centuries ago the tower's master vanished during the Mage Wars, leaving volatile experiments ticking behind sealed wards that hum across the water like struck glass.",
         choices: [
-          { t: "Tune a resonant pitch against the outer crystal archway to shatter its prismatic alarm-wards!", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "A pure chime cracks the outer wards, dulling the tower's crystal constructs!", failMsg: "Refracted beams flare violet as faceted guardians step out of the walls!" }, onPass: { cw: "CRYSTAL_CHIME" } },
-          { t: "Shatter the crystallized door and stride straight into the tower!", to: 2 }
+          { t: "Tap a resonant pitch against the outer crystal archway to crack its prismatic alarm-wards.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 3, passMsg: "A pure chime ripples up the facade, shattering the sentry-wards!", failMsg: "Violet beams snap off the doorway as faceted constructs step from the crystal walls!" }, onPass: { cw: "CRYSTAL_CHIME" } },
+          { t: "Scout the half-submerged boathouse arch beneath the tower's eastern pier.", badge: "Perception DC 14", check: { stat: "agility", skill: "Perception", dc: 14, pass: 2, fail: 3, passMsg: "Behind hanging lake-ferns you spot an unsealed service spiral leading straight above the lower stair!", failMsg: "Brittle crystal chimes underfoot, alerting the constructs patrolling the main stair!" }, onPass: { cw: "WATERGATE_FOUND" } },
+          { t: "Smash the crystallized front doors and stride boldly onto the foyer stair!", to: 3 }
         ]
       },
       2: {
-        zone: "Crystalline Tower • Prismatic Stair",
-        title: "Faceted Constructs",
-        text: "Towering crystal golems and refracted arcane sparks glide down the spiraling steps, slicing the air with prismatic edges!",
-        enemy: { name: "Prismatic Crystal Constructs", desc: "Living quartz-and-magic guardians born from runaway experiments.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_CHIME"] },
+        zone: "Crystalline Isles • Boathouse Arch",
+        title: "Silence in the Quartz",
+        text: "Your careful approach keeps the tower's magenta lattice calm, pulsing only with a slow tidal glow. Above you, the lower stair hums with heavy crystal footsteps, while a narrow maintenance shaft rises beside the pier.",
         choices: [
-          { t: "Ascend to the Crystalline Sepulcher at the tower's peak!", to: 3 }
+          { t: "Ascend the wet service spiral behind the lake-ferns to bypass the lower stair guardians!", reqCw: "WATERGATE_FOUND", to: 4 },
+          { t: "Climb from the boathouse arch to ambush the patrolling constructs on the Prismatic Stair!", to: 3 }
         ]
       },
       3: {
-        zone: "Tower Peak • The Crystalline Sepulcher",
-        title: "The Heart of Refracted Arcana",
-        text: "At the center of the blinding chamber floats a sentient Prismatic Arch-Warden, coalesced from a century of leaking Mage War artifacts!",
-        enemy: { name: "Prismatic Arch-Warden", desc: "Sentient crystalline entity commanding beams of pure refracted magic.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 310, gold: 195, items: ["bq_crystalline_prism_core"], weakCw: ["CRYSTAL_CHIME"] },
+        zone: "Crystalline Tower • Prismatic Stair",
+        title: "Faceted Constructs",
+        text: "Towering crystal golems and refracted arcane sparks glide down the spiraling alabaster steps, slicing the air with blinding prismatic edges!",
+        enemy: { name: "Prismatic Crystal Constructs", desc: "Living quartz-and-magic guardians born from runaway Mage War experiments.", hp: 60, ac: 15, atk: 8, dmg: 9, resist: ["lightning", "poison"], vuln: ["fire"], xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_CHIME"] },
         choices: [
-          { t: "Harvest the stabilized arcane relics from the quieted sepulcher!", to: 4 }
+          { t: "Climb past the shattered quartz shards into the Alchemist's Conservatory!", to: 4 }
         ]
       },
       4: {
-        zone: "Mirror Lake • Boat Landing",
-        title: "Still Waters",
-        text: "The blinding glow softens to a gentle lavender gleam as you row back to shore with a fortune in Mage War curios.",
-        onEnter: { healHp: 15, msg: "Pure crystalline resonance mends your wounds (+15 HP)!" },
+        zone: "Mid-Tower • Glass Conservatory",
+        title: "Sanctum of Suspended Experiments",
+        text: "Rows of crystal-grown bell jars line a quiet circular workshop midway up the spire. A cool mana-condenser still drips pale blue elixir into a silver catch-bowl, while three thick arcane prism-cables feed glowing magenta light straight into the ceiling vault above.",
+        onEnter: { healHp: 15, msg: "You sip a cool elixir from the intact condenser (+15 HP)!" },
         choices: [
-          { t: "Return to Oakhaven with your spoils.", to: 5 }
+          { t: "[Firebolt] Superheat the central prism-cable so thermal stress cracks the upper sanctum mirror!", reqSpell: "Firebolt", onPass: { cw: "LENS_CRACKED" }, to: 5 },
+          { t: "Uncouple the brass harmonic Dampener clamped around the main conduit.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 5, fail: 6, failDmg: 8, passMsg: "Click! The harmonic clamp releases cleanly, draining power from the Arch-Warden above!", failMsg: "A needle-bolt of stored arcana zaps your fingers (-8 HP) as the vault doors unlock!" }, onPass: { cw: "LENS_CRACKED" } },
+          { t: "Reverse the polarity runes etched around the conservatory's focus pedestal.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 6, passMsg: "Violet arcs turn inward—fracturing the Arch-Warden's refracting shield overhead!", failMsg: "The pedestal sparks wildly and slams the upper hatch open!" }, onPass: { cw: "LENS_CRACKED" } },
+          { t: "Kick open the crystal hatch and mount the steps straight into the peak sepulcher!", to: 6 }
         ]
       },
       5: {
-        zone: "Lakeshore Road",
-        title: "Legacy of the Mage Wars",
-        text: "The island tower stands silent at last.",
+        zone: "Sepulcher Antechamber",
+        title: "Shattered Refraction",
+        text: "A deep musical boom shakes the tower! Overhead, hairline fractures spiderweb across the great violet focusing crystal, robbing the Arch-Warden of half its shimmering light before the battle even begins.",
+        onEnter: { cw: "LENS_CRACKED", msg: "The Prismatic Arch-Warden's refracting barrier is fractured!" },
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Step through the cracked doorway into the Crystalline Sepulcher!", to: 6 }
         ]
       },
       6: {
+        zone: "Tower Peak • The Crystalline Sepulcher",
+        title: "The Heart of Refracted Arcana",
+        text: "At the center of the blinding domed chamber hovers a towering Prismatic Arch-Warden, coalesced from centuries of leaking Mage War artifacts and razor quartz!",
+        enemy: { name: "Prismatic Arch-Warden", desc: "Sentient crystalline entity commanding beams of pure refracted magic.", isBoss: true, hp: 74, ac: 16, atk: 9, dmg: 10, abilities: ["shield_wall", "breath"], resist: ["lightning", "cold"], vuln: ["fire"], xp: 310, gold: 195, items: ["bq_crystalline_prism_core"], weakCw: ["CRYSTAL_CHIME", "LENS_CRACKED"] },
+        choices: [
+          { t: "Claim the fallen Prism Core and examine the sealed relic-drawer in the workbench!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Quieted Sepulcher",
+        title: "The Master's Lockbox",
+        text: "With the Arch-Warden's blinding light extinguished, the tower's workbench reveals a lead-lined drawer bound by a delicate crystal trip-filament.",
+        choices: [
+          { t: "Snip the crystal trip-filament cleanly and collect the ancient Mage War pouch inside.", badge: "Detect Traps DC 14", check: { stat: "agility", skill: "Detect Traps", dc: 14, pass: 8, fail: 8, failDmg: 8, passMsg: "You disarm the filament and recover 60 GP in Mage War gold plus fresh Runed Shards!", failMsg: "The hair-thin filament snaps with a freezing sting (-8 HP), though the drawer pops open." }, onPass: { gold: 60, item: "runed_shards" } },
+          { t: "Leave the sealed drawer alone and carry the stabilized Prism Core down the stairs.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Mirror Lake • Boat Landing",
+        title: "Still Waters",
+        text: "The blinding magenta glow softens to a gentle lavender gleam across the isle as you stow your Mage War curios in the wooden skiff and push back out onto the mirrored water.",
+        onEnter: { healMp: 12, msg: "Pure crystalline harmony clears your mind (+12 MP)!" },
+        choices: [
+          { t: "Row back to the pebble shore and check your boat moorings.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Lakeshore Road",
+        title: "Legacy of the Mage Wars",
+        text: "From the lakeshore reeds you glance back once at the spire. No jagged sparks answer the wind now—only soft evening light gleaming on silent quartz.",
+        choices: [
+          { t: "Camp briefly by the shore before walking back to Oakhaven.", to: 10 },
+          { t: "Return directly to Oakhaven with your Mage War spoils.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Gate",
+        title: "Bramwell's Salute",
+        text: "At the Rusty Flagon, salvager Bramwell whistles low at the steady luster of your salvaged prism, raising his mug to the first adventurer to quiet the island spire in three generations.",
+        choices: [
+          { t: "Complete the adventure!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Conqueror of the Sepulcher",
-        text: "You tamed the Crystalline Sepulcher and claimed its ancient Mage War treasures!",
+        text: "You tamed the Crystalline Sepulcher, silenced its runaway Mage War constructs, and claimed its ancient treasures!",
         ending: { type: "true", title: "Breaker of the Crystal Spire", xp: 345, gold: 300, trophy: "Faceted Mage-War Prism" },
         choices: []
       }
