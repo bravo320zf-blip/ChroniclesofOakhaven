@@ -1716,7 +1716,7 @@
                 }
                 renderSheet();
                 if (activeCombat) renderCombatPanel();
-                saveHero();
+                saveToSlot(activeSaveSlot, true);
                 renderInventoryFullModal();
               };
             });
@@ -1740,7 +1740,7 @@
             addLog(`Picked up ${newIt.name}${added > 1 ? ` ×${added}` : ""}.`, "gold");
             renderSheet();
             if (activeCombat) renderCombatPanel();
-            saveHero();
+            saveToSlot(activeSaveSlot, true);
             closeOrAdvanceInventoryFullModal();
           }
         };
