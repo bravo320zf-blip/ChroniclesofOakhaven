@@ -7956,6 +7956,210 @@
               }
             }
           };
+        },
+        // 56. The Root-Bound Wagon Axle (Thornwood Wilds)
+        () => {
+          const foeHp = Math.max(14, Math.round(14 + lv * 3.9));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Root-Bound Wagon Axle",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Snared in the Briar-Ruts",
+                safeRetreat: true,
+                text: `An abandoned timber-hauler's wagon sits tilted in a muddy rut along ${zone.name}, thick iron-briar roots coiled tight around its spoked wheels. Snorting loudly from the fern-hollow beside the spilled crates, two bristling Bramble-Back Boars guard the scattered cargo!`,
+                choices: [
+                  { t: "Step into the ruts and drive the Bramble-Back Boars off the spilled wagon!", to: 2 },
+                  {
+                    t: "Heave the cracked tailgate free and hook the driver's strongbox before the boars charge.",
+                    badge: `Athletics / Survival DC ${dc}`,
+                    check: {
+                      stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                      passMsg: "One clean heave wrenches the oak strongbox loose as you vault safely onto the high bank!",
+                      failMsg: "Splintering wood snaps loud—both Bramble-Back Boars lower their tusks and charge!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 0.95) }
+                  },
+                  { t: "Skirt the muddy rut along the dry pine roots and leave the boars to their salvage.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Bramble-Back Boars",
+                text: `Thorn-matted hides bristling, the Bramble-Back Boars plow through the mud with flashing tusks!`,
+                enemy: {
+                  name: "Bramble-Back Boars",
+                  desc: "Fierce woodland tuskers nesting beside a wrecked timber wagon.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  resist: ["poison"], vuln: ["fire"],
+                  xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Pry open the timber-hauler's oak strongbox beneath the seat!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Wagoner's Strongbox",
+                text: `Inside the dry iron-lined box rest frontier toll-silver, ${altMatName}, and a spare Health Potion.`,
+                onEnter: { items: [altMatId, "health_potion"], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Salvaged the Root-Bound Wagon", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "High Pine Bank",
+                text: `You pocket stray ${matName} along the pine bank and continue down the trail.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed the Mired Wagon", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 57. The Barnacle-Locked Sea-Bell (Saltfang Coast & Cliffs)
+        () => {
+          const foeHp = Math.max(15, Math.round(15 + lv * 3.9));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.95));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Barnacle-Locked Sea-Bell",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Brass in the Tide-Stones",
+                safeRetreat: true,
+                text: `Wedged between wet basalt boulders along ${zone.name} lies a dented brass salvage diving-bell, its bronze hatch sealed by thick barnacles. Hissing from the foaming tide-crevice behind it, a pair of sleek Salt-Scale Snap-Drakes snap electrified jaws!`,
+                choices: [
+                  { t: "Stand firm on the wet stone and slay the Salt-Scale Snap-Drakes!", to: 2 },
+                  {
+                    t: "Slip behind the bell's lee side to pick the corroded bronze hatch quietly.",
+                    badge: `Lockpicking / Perception DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Lockpicking", dc, pass: 3, fail: 2,
+                      passMsg: "The salt-caked latch gives without a sound—you scoop the diver's waterproof satchel clean!",
+                      failMsg: "The heavy bronze hatch clangs against the rock—both Snap-Drakes lunge through the surf!"
+                    },
+                    onPass: { items: [matId, altMatId], gold: Math.round(baseGold * 1.0) }
+                  },
+                  { t: "Leave the slick surf-boulders behind and climb back onto the dry cliff road.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Salt-Scale Snap-Drakes",
+                text: `Sea-spray hisses off shimmering blue-grey scales as the Salt-Scale Snap-Drakes dart across the tidal rocks!`,
+                enemy: {
+                  name: "Salt-Scale Snap-Drakes",
+                  desc: "Territorial coastal drakes hunting among tide-pool wreckage.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  resist: ["cold"], vuln: ["lightning"],
+                  xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.0),
+                  items: [matId, "torch"], flee: 4
+                },
+                choices: [{ t: "Wrench open the barnacle-crusted hatch of the diving-bell!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Diver's Salvage Satchel",
+                text: `Inside the dry leather pouch you recover minted coastal silver, ${altMatName}, and a Pitch Torch.`,
+                onEnter: { items: [altMatId, "torch"], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Opened the Sea-Bell", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Basalt Ledge",
+                text: `You gather fresh ${matName} from the spray-washed stones and press onward.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Passed the Sea-Bell", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+        // 58. The Cracked Watch-Cairn (Old Abbey Moorlands)
+        () => {
+          const foeHp = Math.max(15, Math.round(15 + lv * 4.0));
+          const foeAc = Math.min(18, 10 + Math.floor(lv / 2));
+          const foeAtk = Math.min(12, 3 + Math.floor(lv * 0.65));
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.95));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Cracked Watch-Cairn",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Blue Sparks in the Heather",
+                safeRetreat: true,
+                text: `Frost has split an ancient boundary cairn beside ${zone.name}, leaking pale blue ley-sparks across a tarnished bronze reliquary-tube wedged inside. Low growls echo from the fog as two Cairn-Bound Barrow Hounds materialize around the stones!`,
+                choices: [
+                  { t: "Draw steel and scatter the Cairn-Bound Barrow Hounds back to dust!", to: 2 },
+                  {
+                    t: "Trace a soothing ley-seal across the split capstone to lay the hounds to rest.",
+                    badge: `Arcana / Spirit DC ${dc}`,
+                    check: {
+                      stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                      passMsg: "The blue sparks settle into a warm glow—the spectral hounds bow and dissolve into the mist!",
+                      failMsg: "A crackle of cold shadow snaps back as the Barrow Hounds leap across the heather!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 1.0) }
+                  },
+                  { t: "Keep a respectful distance from the humming cairn and follow the fog-wrapped road.", to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Cairn-Bound Barrow Hounds",
+                text: `Pale blue fire trails from skeletal ribs as the Cairn-Bound Barrow Hounds lunge out of the moorland fog!`,
+                enemy: {
+                  name: "Cairn-Bound Barrow Hounds",
+                  desc: "Spectral hounds bound to an ancient moorland boundary cairn.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  resist: ["necrotic"], vuln: ["radiant"],
+                  xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Pull the tarnished bronze reliquary-tube from the cracked cairn!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Cairn Reliquary-Tube",
+                text: `Inside the waxed bronze cylinder rest old abbey silver, ${altMatName}, and a calm pulse of ley-warmth (+10 MP).`,
+                onEnter: { healMp: 10, items: [altMatId], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Quieted the Watch-Cairn", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Misty Verge",
+                text: `You collect loose ${matName} along the heather edge and continue down the road.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Skirted the Watch-Cairn", xp: Math.round(baseXp * 0.85), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
