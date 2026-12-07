@@ -1168,13 +1168,92 @@
     let forgeCraftableOnly = false;
     let currentForgeSort = "rarity_desc";
 
-    // Ensures `state.stashTabs` exists and migrates legacy single `state.stash` saves
+    const VAULT_ITEM_TYPES = [
+      { id: "material",     label: "Resources / Materials", icon: "⚒️" },
+      { id: "consumable",   label: "Consumables",           icon: "🧪" },
+      { id: "bomb",         label: "Bombs & Throwables",    icon: "💣" },
+      { id: "weapon",       label: "Weapons",               icon: "⚔️" },
+      { id: "armor",        label: "Armor",                 icon: "🛡️" },
+      { id: "offhand",      label: "Shields & Off-Hand",    icon: "🔰" },
+      { id: "cloak",        label: "Cloaks & Boots",        icon: "🧥" },
+      { id: "accessory",    label: "Accessories & Rings",   icon: "💍" },
+      { id: "valuable",     label: "Valuables & Treasure",  icon: "💎" },
+      { id: "schematic",    label: "Crafting Schematics",   icon: "📜" },
+      { id: "spell_scroll", label: "Spell Scrolls",         icon: "✨" }
+    ];
+    const VAULT_VALID_TYPES = new Set(VAULT_ITEM_TYPES.map(t => t.id));
+
+    const VAULT_TAB_COLORS = {
+      amber:   { id: "amber",   label: "Amber",    swatch: "bg-amber-500",   activeCls: "bg-amber-900/70 border-amber-400 text-amber-100 shadow",     idleCls: "bg-stone-950 border-amber-800/60 text-amber-200/80 hover:border-amber-500/70",     panelBorder: "border-amber-600/50",   badgeCls: "bg-amber-950/90 border-amber-600/50 text-amber-200" },
+      emerald: { id: "emerald", label: "Emerald",  swatch: "bg-emerald-500", activeCls: "bg-emerald-900/70 border-emerald-400 text-emerald-100 shadow", idleCls: "bg-stone-950 border-emerald-800/60 text-emerald-200/80 hover:border-emerald-500/70", panelBorder: "border-emerald-600/50", badgeCls: "bg-emerald-950/90 border-emerald-600/50 text-emerald-200" },
+      sky:     { id: "sky",     label: "Azure",    swatch: "bg-sky-500",     activeCls: "bg-sky-900/70 border-sky-400 text-sky-100 shadow",           idleCls: "bg-stone-950 border-sky-800/60 text-sky-200/80 hover:border-sky-500/70",           panelBorder: "border-sky-600/50",     badgeCls: "bg-sky-950/90 border-sky-600/50 text-sky-200" },
+      violet:  { id: "violet",  label: "Amethyst", swatch: "bg-violet-500",  activeCls: "bg-violet-900/70 border-violet-400 text-violet-100 shadow",   idleCls: "bg-stone-950 border-violet-800/60 text-violet-200/80 hover:border-violet-500/70",   panelBorder: "border-violet-600/50",  badgeCls: "bg-violet-950/90 border-violet-600/50 text-violet-200" },
+      rose:    { id: "rose",    label: "Crimson",  swatch: "bg-rose-500",    activeCls: "bg-rose-900/70 border-rose-400 text-rose-100 shadow",       idleCls: "bg-stone-950 border-rose-800/60 text-rose-200/80 hover:border-rose-500/70",       panelBorder: "border-rose-600/50",    badgeCls: "bg-rose-950/90 border-rose-600/50 text-rose-200" },
+      teal:    { id: "teal",    label: "Teal",     swatch: "bg-teal-500",    activeCls: "bg-teal-900/70 border-teal-400 text-teal-100 shadow",       idleCls: "bg-stone-950 border-teal-800/60 text-teal-200/80 hover:border-teal-500/70",       panelBorder: "border-teal-600/50",    badgeCls: "bg-teal-950/90 border-teal-600/50 text-teal-200" },
+      orange:  { id: "orange",  label: "Copper",   swatch: "bg-orange-500",  activeCls: "bg-orange-900/70 border-orange-400 text-orange-100 shadow",   idleCls: "bg-stone-950 border-orange-800/60 text-orange-200/80 hover:border-orange-500/70",   panelBorder: "border-orange-600/50",  badgeCls: "bg-orange-950/90 border-orange-600/50 text-orange-200" },
+      stone:   { id: "stone",   label: "Slate",    swatch: "bg-stone-500",   activeCls: "bg-stone-800 border-stone-300 text-stone-100 shadow",       idleCls: "bg-stone-950 border-stone-700 text-stone-300/80 hover:border-stone-500",           panelBorder: "border-stone-600/50",   badgeCls: "bg-stone-900 border-stone-600/50 text-stone-200" }
+    };
+
+    function sanitizeVaultTabFilters(filters) {
+      if (!Array.isArray(filters)) return [];
+      const seen = new Set();
+      filters.forEach(f => { if (typeof f === "string" && VAULT_VALID_TYPES.has(f)) seen.add(f); });
+      return [...seen];
+    }
+
+    // Ensures `state.stashTabs`, `state.vaultCapacity`, and `state.stashTabMeta` exist and stay synced
     function ensureStashTabs(target = state) {
       if (!target) return [];
       if (!Array.isArray(target.stashTabs) || target.stashTabs.length === 0) {
         const legacy = Array.isArray(target.stash) ? target.stash : [];
         target.stashTabs = [legacy];
       }
+      target.stashTabs = target.stashTabs.map(t => (Array.isArray(t) ? t : []));
+
+      const hasValidCap = typeof target.vaultCapacity === "number" && target.vaultCapacity >= 20;
+      let totalCap = hasValidCap
+        ? Math.floor(target.vaultCapacity)
+        : Math.max(20, target.stashTabs.length * 20);
+
+      const rawMeta = Array.isArray(target.stashTabMeta) ? target.stashTabMeta : [];
+      const nextMeta = [];
+      let customSum = 0;
+
+      for (let i = 0; i < target.stashTabs.length; i++) {
+        const tabArr = target.stashTabs[i];
+        const m = (rawMeta[i] && typeof rawMeta[i] === "object") ? rawMeta[i] : {};
+        const color = VAULT_TAB_COLORS[m.color] ? m.color : "amber";
+        if (i === 0) {
+          nextMeta.push({
+            name: (typeof m.name === "string" && m.name.trim()) ? m.name.trim().slice(0, 24) : "General",
+            slots: 20, // dynamically computed below
+            filters: [], // Tab 0 is always the General fallback
+            color,
+            isGeneral: true
+          });
+        } else {
+          const minNeeded = Math.max(1, tabArr.length);
+          const requestedSlots = (typeof m.slots === "number" && m.slots >= 1) ? Math.floor(m.slots) : Math.max(20, minNeeded);
+          const slots = Math.max(minNeeded, requestedSlots);
+          customSum += slots;
+          nextMeta.push({
+            name: (typeof m.name === "string" && m.name.trim()) ? m.name.trim().slice(0, 24) : `Tab ${i + 1}`,
+            slots,
+            filters: sanitizeVaultTabFilters(m.filters),
+            color,
+            isGeneral: false
+          });
+        }
+      }
+
+      const minTotal = customSum + target.stashTabs[0].length;
+      if (totalCap < minTotal) totalCap = minTotal;
+      if (totalCap < 20) totalCap = 20;
+      nextMeta[0].slots = Math.max(target.stashTabs[0].length, totalCap - customSum);
+
+      target.vaultCapacity = totalCap;
+      target.stashTabMeta = nextMeta;
+
       if (
         typeof target.activeStashTab !== "number" ||
         target.activeStashTab < 0 ||
@@ -1182,15 +1261,51 @@
       ) {
         target.activeStashTab = 0;
       }
-      // Keep legacy pointer synced to Tab 1
+      // Keep legacy pointer synced to Tab 0 (General)
       target.stash = target.stashTabs[0];
       return target.stashTabs;
     }
 
-    // Cost of the next Stash Tab: 500 -> 1000 -> 2000 -> 4000 -> ...
-    function getNextStashTabCost() {
-      const tabs = ensureStashTabs();
-      return 500 * Math.pow(2, tabs.length - 1);
+    // Cost of the next +20 Vault Slots upgrade: 500 -> 1,000 -> 2,000 -> 4,000...
+    function getNextVaultSlotUpgradeCost(target = state) {
+      ensureStashTabs(target);
+      const cap = Math.max(20, Number(target?.vaultCapacity) || 20);
+      const upgradesBought = Math.max(0, Math.floor((cap - 20) / 20));
+      return 500 * Math.pow(2, upgradesBought);
+    }
+
+    function getNextStashTabCost(target = state) {
+      return getNextVaultSlotUpgradeCost(target);
+    }
+
+    function getTabMeta(tabIdx, target = state) {
+      ensureStashTabs(target);
+      return target?.stashTabMeta?.[tabIdx] || target?.stashTabMeta?.[0] || { name: "General", slots: 20, filters: [], color: "amber", isGeneral: true };
+    }
+
+    function getTabSlotCapacity(tabIdx, target = state) {
+      return Math.max(1, getTabMeta(tabIdx, target).slots || 20);
+    }
+
+    function getGeneralFreeSlots(target = state) {
+      const tabs = ensureStashTabs(target);
+      const genCap = getTabSlotCapacity(0, target);
+      return Math.max(0, genCap - tabs[0].length);
+    }
+
+    function formatVaultFilterNames(tabIdx, target = state) {
+      const meta = getTabMeta(tabIdx, target);
+      if (!meta.filters || !meta.filters.length) return "All Item Types";
+      return meta.filters.map(fid => VAULT_ITEM_TYPES.find(t => t.id === fid)?.label || fid).join(", ");
+    }
+
+    function doesTabAcceptItem(tabIdx, itemId, target = state) {
+      ensureStashTabs(target);
+      const it = ITEMS_DB[itemId];
+      if (!it) return false;
+      const meta = getTabMeta(tabIdx, target);
+      if (meta.isGeneral || !Array.isArray(meta.filters) || meta.filters.length === 0) return true;
+      return meta.filters.includes(it.type || "valuable");
     }
 
     // Resolves "backpack", "stash" (active tab), or "stash:<idx>" to its array
@@ -1206,32 +1321,88 @@
     }
 
     function getContainerMaxSlots(containerKey) {
-      return containerKey === "backpack" ? 12 : 20;
+      if (containerKey === "backpack") return 12;
+      ensureStashTabs();
+      if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
+        const idx = parseInt(containerKey.split(":")[1], 10);
+        return getTabSlotCapacity(idx);
+      }
+      return getTabSlotCapacity(state?.activeStashTab || 0);
     }
 
     function getContainerLabel(containerKey) {
       if (containerKey === "backpack") return "Backpack";
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
         const idx = parseInt(containerKey.split(":")[1], 10);
-        return `Stash Tab ${idx + 1}`;
+        return getTabMeta(idx).name;
       }
-      return `Stash Tab ${(state?.activeStashTab || 0) + 1}`;
+      return getTabMeta(state?.activeStashTab || 0).name;
     }
 
-    // Adds an item into the active Stash Tab first, then tries other unlocked tabs
-    function addItemToAnyStashTab(itemId, qty = 1) {
-      const tabs = ensureStashTabs();
-      let remaining = qty;
-      const order = [state.activeStashTab];
+    // Smart deposit routing: matching auto-filtered tabs first, then General/unfiltered tabs only when filtered tabs are full
+    function getSmartDepositOrder(itemId, target = state) {
+      const tabs = ensureStashTabs(target);
+      const it = ITEMS_DB[itemId];
+      const filteredMatches = [];
+      const unfilteredTabs = [];
       for (let i = 0; i < tabs.length; i++) {
-        if (i !== state.activeStashTab) order.push(i);
+        const meta = target.stashTabMeta[i];
+        if (!meta.isGeneral && Array.isArray(meta.filters) && meta.filters.length > 0) {
+          if (it && meta.filters.includes(it.type || "valuable")) filteredMatches.push(i);
+        } else {
+          unfilteredTabs.push(i);
+        }
       }
+      // Put Tab 0 General right after any unfiltered custom tabs if activeStashTab isn't unfiltered,
+      // or prioritize activeStashTab first among unfiltered tabs if it's General/unfiltered
+      unfilteredTabs.sort((a, b) => {
+        if (a === target.activeStashTab) return -1;
+        if (b === target.activeStashTab) return 1;
+        return a - b;
+      });
+      return [...filteredMatches, ...unfilteredTabs];
+    }
+
+    function canTabAcceptMore(tabIdx, itemId, target = state) {
+      if (!doesTabAcceptItem(tabIdx, itemId, target)) return false;
+      const arr = target.stashTabs[tabIdx];
+      const cap = getTabSlotCapacity(tabIdx, target);
+      if (isStackableMaterial(itemId)) {
+        for (const entry of arr) {
+          if (getEntryId(entry) === itemId && getEntryQty(entry) < MAX_MAT_STACK) return true;
+        }
+      }
+      return arr.length < cap;
+    }
+
+    function getSmartDepositTargetLabel(itemId, target = state) {
+      const order = getSmartDepositOrder(itemId, target);
+      for (const idx of order) {
+        if (canTabAcceptMore(idx, itemId, target)) return getTabMeta(idx, target).name;
+      }
+      return order.length ? getTabMeta(order[0], target).name : "Vault Full";
+    }
+
+    function addItemToVaultSmart(itemId, qty = 1) {
+      const tabs = ensureStashTabs();
+      if (!ITEMS_DB[itemId] || qty <= 0) return { added: 0, destinations: [] };
+      let remaining = qty;
+      const destinations = [];
+      const order = getSmartDepositOrder(itemId, state);
       for (const tabIdx of order) {
         if (remaining <= 0) break;
-        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, 20);
-        remaining -= added;
+        const cap = getTabSlotCapacity(tabIdx, state);
+        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, cap);
+        if (added > 0) {
+          remaining -= added;
+          destinations.push({ tabIdx, name: getTabMeta(tabIdx).name, qty: added });
+        }
       }
-      return qty - remaining;
+      return { added: qty - remaining, destinations };
+    }
+
+    function addItemToAnyStashTab(itemId, qty = 1) {
+      return addItemToVaultSmart(itemId, qty).added;
     }
 
     // Adds `qty` of `itemId` to a container ("backpack" or "stash"), filling
@@ -1310,6 +1481,17 @@
       const dstId = getEntryId(dstEntry);
       const srcQty = getEntryQty(srcEntry);
       const dstQty = getEntryQty(dstEntry);
+
+      if (String(dstContainer).startsWith("stash")) {
+        const dstTabIdx = dstContainer === "stash"
+          ? (state.activeStashTab || 0)
+          : parseInt(String(dstContainer).split(":")[1], 10);
+        if (!doesTabAcceptItem(dstTabIdx, srcId)) {
+          const meta = getTabMeta(dstTabIdx);
+          toast(`⛔ "${meta.name}" only accepts: ${formatVaultFilterNames(dstTabIdx)}!`, "bad");
+          return;
+        }
+      }
 
       if (srcId === dstId && isStackableMaterial(srcId)) {
         const space = MAX_MAT_STACK - dstQty;
@@ -2462,7 +2644,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -8896,39 +9078,373 @@
       });
     }
 
+    let vaultTabModalState = { editIdx: null, box: null, color: "amber", slots: 10, filters: [] };
+
+    function closeVaultTabModal() {
+      document.getElementById("modal-vault-tab")?.classList.add("hidden");
+    }
+
+    function openVaultTabModal(editIdx, box) {
+      const tabs = ensureStashTabs();
+      const isEdit = typeof editIdx === "number" && editIdx >= 0 && editIdx < tabs.length;
+      const isGeneral = isEdit && editIdx === 0;
+      const meta = isEdit ? getTabMeta(editIdx) : { name: "Resources", slots: 0, filters: [], color: "emerald", isGeneral: false };
+      const generalFree = getGeneralFreeSlots();
+      const tabArr = isEdit ? tabs[editIdx] : [];
+      const minSlots = isEdit ? Math.max(1, tabArr.length) : 1;
+      const maxSlots = isEdit ? (meta.slots + generalFree) : generalFree;
+      const initialSlots = isEdit
+        ? meta.slots
+        : Math.max(1, Math.min(generalFree, 10));
+
+      if (!isEdit && generalFree < 1) {
+        return toast("No free General slots available to allocate! Expand the Vault (+20 Slots) or reduce another tab's slots first.", "bad");
+      }
+
+      vaultTabModalState = {
+        editIdx: isEdit ? editIdx : null,
+        box,
+        color: VAULT_TAB_COLORS[meta.color] ? meta.color : "amber",
+        slots: initialSlots,
+        filters: isGeneral ? [] : sanitizeVaultTabFilters(meta.filters)
+      };
+
+      const modal = document.getElementById("modal-vault-tab");
+      if (!modal) return;
+      const titleEl = document.getElementById("vault-tab-modal-title");
+      const nameInput = document.getElementById("vault-tab-name");
+      const colorsEl = document.getElementById("vault-tab-colors");
+      const slotsSec = document.getElementById("vault-tab-slots-section");
+      const genSlotsNote = document.getElementById("vault-tab-general-slots-note");
+      const slotsInput = document.getElementById("vault-tab-slots-input");
+      const boundsEl = document.getElementById("vault-tab-slots-bounds");
+      const poolPrevEl = document.getElementById("vault-tab-pool-preview");
+      const filtersSec = document.getElementById("vault-tab-filters-section");
+      const filtersGrid = document.getElementById("vault-tab-filters-grid");
+      const genFilterNote = document.getElementById("vault-tab-general-filter-note");
+      const delBtn = document.getElementById("btn-vault-tab-delete");
+      const saveBtn = document.getElementById("btn-vault-tab-save");
+
+      if (titleEl) titleEl.textContent = isEdit ? `⚙️ Configure "${meta.name}"` : "➕ Create New Vault Tab";
+      if (nameInput) nameInput.value = isEdit ? meta.name : "";
+
+      const renderColors = () => {
+        if (!colorsEl) return;
+        colorsEl.innerHTML = "";
+        Object.values(VAULT_TAB_COLORS).forEach(c => {
+          const picked = vaultTabModalState.color === c.id;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `p-1.5 rounded-lg border flex flex-col items-center gap-1 transition ${
+            picked ? "bg-stone-800 border-amber-300 ring-2 ring-amber-400/70" : "bg-stone-950 border-stone-800 hover:border-stone-600"
+          }`;
+          b.innerHTML = `<span class="w-5 h-5 rounded-full ${c.swatch} border border-black/40 shadow"></span><span class="text-[9px] font-semibold ${picked ? "text-amber-200" : "text-stone-400"}">${c.label}</span>`;
+          b.onclick = () => {
+            vaultTabModalState.color = c.id;
+            renderColors();
+          };
+          colorsEl.appendChild(b);
+        });
+      };
+      renderColors();
+
+      const updateSlotsPreview = (nextVal) => {
+        const clamped = Math.max(minSlots, Math.min(maxSlots, Math.floor(Number(nextVal) || minSlots)));
+        vaultTabModalState.slots = clamped;
+        if (slotsInput) slotsInput.value = String(clamped);
+        const remainingGenFree = isEdit
+          ? Math.max(0, generalFree + meta.slots - clamped)
+          : Math.max(0, generalFree - clamped);
+        const totalGenAfter = tabs[0].length + remainingGenFree;
+        if (poolPrevEl) {
+          poolPrevEl.textContent = `General Slots After: ${totalGenAfter} (${remainingGenFree} free)`;
+          poolPrevEl.className = `text-[11px] font-semibold ${remainingGenFree > 0 ? "text-emerald-300" : "text-amber-300"}`;
+        }
+      };
+
+      if (isGeneral) {
+        slotsSec?.classList.add("hidden");
+        if (genSlotsNote) {
+          genSlotsNote.classList.remove("hidden");
+          genSlotsNote.innerHTML = `<strong>General Tab Capacity:</strong> Holds all unallocated General Slots automatically (currently <strong>${tabs[0].length} / ${meta.slots}</strong> used out of <strong>${state.vaultCapacity}</strong> total Vault Slots). Expand the Vault (+20 Slots) or reduce custom tabs to increase this pool.`;
+        }
+        filtersSec?.classList.add("hidden");
+        genFilterNote?.classList.remove("hidden");
+        delBtn?.classList.add("hidden");
+      } else {
+        slotsSec?.classList.remove("hidden");
+        genSlotsNote?.classList.add("hidden");
+        filtersSec?.classList.remove("hidden");
+        genFilterNote?.classList.add("hidden");
+        if (delBtn) delBtn.classList.toggle("hidden", !isEdit);
+
+        if (slotsInput) {
+          slotsInput.min = String(minSlots);
+          slotsInput.max = String(maxSlots);
+          slotsInput.oninput = () => updateSlotsPreview(slotsInput.value);
+        }
+        if (boundsEl) {
+          boundsEl.textContent = isEdit
+            ? `Allowed: ${minSlots}–${maxSlots} slots (currently storing ${tabArr.length}; ${generalFree} free in General pool).`
+            : `Available to allocate: ${minSlots}–${maxSlots} slots from General pool.`;
+        }
+        const m5 = document.getElementById("vault-tab-slots-minus5");
+        const m1 = document.getElementById("vault-tab-slots-minus1");
+        const p1 = document.getElementById("vault-tab-slots-plus1");
+        const p5 = document.getElementById("vault-tab-slots-plus5");
+        if (m5) m5.onclick = () => updateSlotsPreview(vaultTabModalState.slots - 5);
+        if (m1) m1.onclick = () => updateSlotsPreview(vaultTabModalState.slots - 1);
+        if (p1) p1.onclick = () => updateSlotsPreview(vaultTabModalState.slots + 1);
+        if (p5) p5.onclick = () => updateSlotsPreview(vaultTabModalState.slots + 5);
+        updateSlotsPreview(initialSlots);
+
+        const renderFilters = () => {
+          if (!filtersGrid) return;
+          filtersGrid.innerHTML = "";
+          VAULT_ITEM_TYPES.forEach(t => {
+            const checked = vaultTabModalState.filters.includes(t.id);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `px-2.5 py-2 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition ${
+              checked
+                ? "bg-emerald-950/85 border-emerald-500/80 text-emerald-100 font-semibold"
+                : "bg-stone-950/90 border-stone-800 text-stone-300 hover:border-stone-600"
+            }`;
+            btn.innerHTML = `<span class="truncate">${t.icon} ${t.label}</span><span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${checked ? "bg-emerald-600 border-emerald-400 text-white" : "bg-stone-900 border-stone-700 text-transparent"}">✓</span>`;
+            btn.onclick = () => {
+              const i = vaultTabModalState.filters.indexOf(t.id);
+              if (i >= 0) vaultTabModalState.filters.splice(i, 1);
+              else vaultTabModalState.filters.push(t.id);
+              renderFilters();
+            };
+            filtersGrid.appendChild(btn);
+          });
+        };
+        renderFilters();
+        const clearBtn = document.getElementById("vault-tab-filters-clear");
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            vaultTabModalState.filters = [];
+            renderFilters();
+          };
+        }
+      }
+
+      const cancelBtn = document.getElementById("btn-vault-tab-cancel");
+      const closeBtn = document.getElementById("close-vault-tab");
+      if (cancelBtn) cancelBtn.onclick = closeVaultTabModal;
+      if (closeBtn) closeBtn.onclick = closeVaultTabModal;
+      modal.onclick = (e) => { if (e.target === modal) closeVaultTabModal(); };
+
+      if (delBtn) {
+        delBtn.onclick = () => {
+          if (!isEdit || isGeneral) return;
+          const curTabs = ensureStashTabs();
+          const curMeta = state.stashTabMeta;
+          const delArr = curTabs[editIdx] || [];
+          const delName = curMeta[editIdx]?.name || `Tab ${editIdx + 1}`;
+          const returnedSlots = curMeta[editIdx]?.slots || 0;
+          // Free the custom tab's slots back into General before moving its items into General (guaranteed to fit)
+          curMeta.splice(editIdx, 1);
+          curTabs.splice(editIdx, 1);
+          ensureStashTabs(state);
+          delArr.forEach(entry => {
+            const id = getEntryId(entry);
+            const qty = getEntryQty(entry);
+            if (id && qty > 0) addItemToContainer("stash:0", id, qty, getTabSlotCapacity(0));
+          });
+          state.activeStashTab = 0;
+          persistVaultChange();
+          closeVaultTabModal();
+          toast(`🗑️ Deleted "${delName}" — ${delArr.length ? `moved ${delArr.length} stack(s) & ` : ""}returned ${returnedSlots} slots to ${getTabMeta(0).name}!`, "info");
+          if (vaultTabModalState.box) renderDistrictStash(vaultTabModalState.box);
+          renderSheet();
+        };
+      }
+
+      if (saveBtn) {
+        saveBtn.onclick = () => {
+          const curTabs = ensureStashTabs();
+          const rawName = (nameInput?.value || "").trim().slice(0, 24);
+          const fallbackName = isGeneral ? "General" : (isEdit ? `Tab ${editIdx + 1}` : `Tab ${curTabs.length + 1}`);
+          const nextName = rawName || fallbackName;
+          const nextColor = VAULT_TAB_COLORS[vaultTabModalState.color] ? vaultTabModalState.color : "amber";
+
+          if (isGeneral) {
+            state.stashTabMeta[0].name = nextName;
+            state.stashTabMeta[0].color = nextColor;
+            persistVaultChange();
+            closeVaultTabModal();
+            toast(`✅ Updated "${nextName}"!`, "good");
+            if (vaultTabModalState.box) renderDistrictStash(vaultTabModalState.box);
+            renderSheet();
+            return;
+          }
+
+          const nextFilters = sanitizeVaultTabFilters(vaultTabModalState.filters);
+          const nextSlots = Math.max(minSlots, Math.min(maxSlots, Math.floor(Number(slotsInput?.value || vaultTabModalState.slots) || minSlots)));
+
+          if (isEdit) {
+            // Check if any existing items inside this tab no longer match nextFilters
+            const tabArr = curTabs[editIdx];
+            const mismatched = [];
+            const kept = [];
+            tabArr.forEach(entry => {
+              const id = getEntryId(entry);
+              const it = ITEMS_DB[id];
+              const ok = !nextFilters.length || (it && nextFilters.includes(it.type || "valuable"));
+              if (ok) kept.push(entry);
+              else mismatched.push(entry);
+            });
+
+            if (mismatched.length > 0) {
+              // Tentatively check whether General / other matching tabs can absorb mismatched items after slot adjustment
+              const newGenCap = Math.max(0, state.stashTabMeta[0].slots + state.stashTabMeta[editIdx].slots - nextSlots);
+              const genFreeAfter = Math.max(0, newGenCap - curTabs[0].length);
+              if (mismatched.length > genFreeAfter) {
+                // Might still fit via stacking or other matching tabs, let's simulate!
+                const simArr = curTabs[0].map(e => (e && typeof e === "object" ? { ...e } : e));
+                let simFail = false;
+                for (const entry of mismatched) {
+                  const id = getEntryId(entry);
+                  let rem = getEntryQty(entry);
+                  if (isStackableMaterial(id)) {
+                    for (let k = 0; k < simArr.length && rem > 0; k++) {
+                      if (getEntryId(simArr[k]) === id && getEntryQty(simArr[k]) < MAX_MAT_STACK) {
+                        const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(simArr[k]));
+                        simArr[k] = { id, qty: getEntryQty(simArr[k]) + add };
+                        rem -= add;
+                      }
+                    }
+                    while (rem > 0 && simArr.length < newGenCap) {
+                      const add = Math.min(rem, MAX_MAT_STACK);
+                      simArr.push({ id, qty: add });
+                      rem -= add;
+                    }
+                  } else {
+                    while (rem > 0 && simArr.length < newGenCap) {
+                      simArr.push(id);
+                      rem--;
+                    }
+                  }
+                  if (rem > 0) { simFail = true; break; }
+                }
+                if (simFail) {
+                  return toast(`Cannot filter out ${mismatched.length} existing item(s) — not enough space in ${getTabMeta(0).name}!`, "bad");
+                }
+              }
+            }
+
+            state.stashTabMeta[editIdx].name = nextName;
+            state.stashTabMeta[editIdx].color = nextColor;
+            state.stashTabMeta[editIdx].slots = nextSlots;
+            state.stashTabMeta[editIdx].filters = nextFilters;
+            curTabs[editIdx] = kept;
+            ensureStashTabs(state);
+
+            // Re-route mismatched items into matching filtered tabs or General
+            if (mismatched.length > 0) {
+              mismatched.forEach(entry => {
+                const id = getEntryId(entry);
+                const qty = getEntryQty(entry);
+                if (id && qty > 0) addItemToVaultSmart(id, qty);
+              });
+              toast(`✅ Updated "${nextName}" & moved ${mismatched.length} non-matching stack(s) to General!`, "good");
+            } else {
+              toast(`✅ Updated "${nextName}" (${nextSlots} slots)!`, "good");
+            }
+          } else {
+            curTabs.push([]);
+            state.stashTabMeta.push({
+              name: nextName,
+              slots: nextSlots,
+              filters: nextFilters,
+              color: nextColor,
+              isGeneral: false
+            });
+            state.activeStashTab = curTabs.length - 1;
+            ensureStashTabs(state);
+            toast(`✨ Created tab "${nextName}" with ${nextSlots} slots!`, "gold");
+          }
+
+          persistVaultChange();
+          closeVaultTabModal();
+          if (vaultTabModalState.box) renderDistrictStash(vaultTabModalState.box);
+          renderSheet();
+        };
+      }
+
+      modal.classList.remove("hidden");
+    }
+
     function renderDistrictStash(box) {
       const tabs = ensureStashTabs();
       const activeIdx = state.activeStashTab;
       const activeTabArr = tabs[activeIdx];
-      const nextCost = getNextStashTabCost();
+      const activeMeta = getTabMeta(activeIdx);
+      const activeColor = VAULT_TAB_COLORS[activeMeta.color] || VAULT_TAB_COLORS.amber;
+      const activeCap = getTabSlotCapacity(activeIdx);
+      const upgradeCost = getNextVaultSlotUpgradeCost();
       const totalGold = (state.gold || 0) + (state.vaultGold || 0);
-      const canBuyTab = totalGold >= nextCost;
+      const canBuySlots = totalGold >= upgradeCost;
       const totalUsed = tabs.reduce((sum, t) => sum + t.length, 0);
-      const totalCap = tabs.length * 20;
+      const totalCap = state.vaultCapacity || 20;
+      const generalFree = getGeneralFreeSlots();
+      const generalCap = getTabSlotCapacity(0);
 
       const tabButtonsHtml = tabs.map((tabArr, idx) => {
         const on = idx === activeIdx;
+        const meta = getTabMeta(idx);
+        const cap = getTabSlotCapacity(idx);
+        const col = VAULT_TAB_COLORS[meta.color] || VAULT_TAB_COLORS.amber;
+        const filterIcons = (!meta.isGeneral && meta.filters.length)
+          ? meta.filters.slice(0, 3).map(fid => VAULT_ITEM_TYPES.find(t => t.id === fid)?.icon || "").join("")
+          : (meta.isGeneral ? "🏛️" : "📦");
         return `
-          <button data-stash-tab="${idx}" class="stash-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-            on
-              ? "bg-amber-900/60 border-amber-400 text-amber-100 shadow"
-              : "bg-stone-950 border-stone-800 text-stone-400 hover:text-amber-200 hover:border-amber-700/50"
-          }" title="Click to view Tab ${idx + 1} • Drop an item here to move it into Tab ${idx + 1}">
-            📦 Tab ${idx + 1} <span class="text-[10px] opacity-80">(${tabArr.length}/20)</span>
-          </button>
+          <div class="inline-flex items-stretch rounded-lg border overflow-hidden transition ${on ? col.activeCls : col.idleCls}">
+            <button type="button" data-stash-tab="${idx}" class="stash-tab-btn px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition" title="View ${meta.name} (${formatVaultFilterNames(idx)}) • Drop items here to move">
+              <span>${filterIcons}</span>
+              <span class="truncate max-w-[110px]">${meta.name}</span>
+              <span class="text-[10px] opacity-85">(${tabArr.length}/${cap})</span>
+            </button>
+            <button type="button" data-stash-gear="${idx}" class="stash-gear-btn px-1.5 py-1.5 border-l border-white/10 hover:bg-white/15 text-[11px] opacity-85 hover:opacity-100 transition" title="Configure ${meta.name} (Name, Color, Slots &amp; Filters)">
+              ⚙️
+            </button>
+          </div>
         `;
       }).join("");
 
+      const activeFilterBadgesHtml = activeMeta.isGeneral
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${activeColor.badgeCls}">🏛️ General Fallback (All Item Types)</span>`
+        : (activeMeta.filters.length
+          ? activeMeta.filters.map(fid => {
+              const info = VAULT_ITEM_TYPES.find(t => t.id === fid);
+              return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${activeColor.badgeCls}">${info?.icon || "📦"} ${info?.label || fid}</span>`;
+            }).join("")
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${activeColor.badgeCls}">📦 Unfiltered (Accepts All Types)</span>`);
+
+      const matchingBackpackCount = (!activeMeta.isGeneral && activeMeta.filters.length)
+        ? state.backpack.filter(e => {
+            const it = ITEMS_DB[getEntryId(e)];
+            return it && activeMeta.filters.includes(it.type || "valuable");
+          }).length
+        : 0;
+
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <h3 class="font-display text-xl font-bold ${state.hardcore ? "text-rose-300" : "text-amber-300"}">${state.hardcore ? "💀 Hardcore Personal Vault &amp; Stash Tabs" : "Shared Account Vault &amp; Stash Tabs"}</h3>
-          <span class="px-2.5 py-1 rounded-full bg-stone-950 border ${state.hardcore ? "border-rose-700/50 text-rose-300" : "border-emerald-700/40 text-emerald-300"} text-xs font-semibold">
-            Total Stored: ${totalUsed} / ${totalCap}
-          </span>
+          <h3 class="font-display text-xl font-bold ${state.hardcore ? "text-rose-300" : "text-amber-300"}">${state.hardcore ? "💀 Hardcore Personal Vault" : "Shared Account Vault"}</h3>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-stone-950 border ${state.hardcore ? "border-rose-700/50 text-rose-300" : "border-emerald-700/40 text-emerald-300"} text-xs font-semibold">
+              Total Stored: ${totalUsed} / ${totalCap}
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-xs font-semibold text-amber-200">
+              General Free: ${generalFree} / ${generalCap}
+            </span>
+          </div>
         </div>
         <p class="text-xs ${state.hardcore ? "text-rose-300/90" : "text-emerald-300/90"} mb-4">${state.hardcore
           ? `🔒 Private to <strong>${state.name}</strong> only — isolated from the Shared Account Vault. If this Hardcore hero falls in battle, this vault is lost with them!`
-          : `🛡️ 100% SAFE from death &amp; shared across ALL standard (non-Hardcore) heroes on your account! Drag items onto another Tab button to organize.`}</p>
+          : `🛡️ 100% SAFE from death &amp; shared across ALL standard heroes! Expand total Vault slots (+20), create custom tabs from your General pool, and click ⚙️ to set auto-filters &amp; colors.`}</p>
 
         <!-- Gold Vault -->
         <div class="p-4 rounded-xl bg-stone-950 border border-amber-600/40 mb-4">
@@ -8948,24 +9464,40 @@
           </div>
         </div>
 
-        <!-- Stash Tab Bar + Unlock New Tab Button -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-amber-700/30">
-          <div class="flex flex-wrap gap-1.5">${tabButtonsHtml}</div>
-          <button id="btn-unlock-stash-tab" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-            canBuyTab ? "btn-gold shadow" : "bg-stone-900 border border-stone-700 text-stone-500 cursor-not-allowed"
-          }" ${canBuyTab ? "" : "disabled"} title="Uses Carried Gold + Vaulted Gold (${totalGold} GP total)">
-            🔓 Unlock Tab ${tabs.length + 1} (${nextCost.toLocaleString()} GP)
-          </button>
+        <!-- Stash Tab Bar + Expand Slots / Create Tab Actions -->
+        <div class="space-y-2.5 pb-3 mb-4 border-b border-amber-700/30">
+          <div class="flex flex-wrap items-center gap-1.5">${tabButtonsHtml}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-create-vault-tab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+              generalFree > 0
+                ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
+                : "bg-stone-900 border-stone-700 text-stone-500 cursor-not-allowed"
+            }" ${generalFree > 0 ? "" : "disabled"} title="${generalFree > 0 ? `Allocate slots from your ${generalFree} free General slots into a new custom tab` : "No free General slots left to allocate — Expand Vault (+20 Slots) first"}">
+              ➕ New Tab ${generalFree > 0 ? `(${generalFree} free to allocate)` : "(0 free)"}
+            </button>
+            <button id="btn-unlock-stash-tab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              canBuySlots ? "btn-gold shadow" : "bg-stone-900 border border-stone-700 text-stone-500 cursor-not-allowed"
+            }" ${canBuySlots ? "" : "disabled"} title="Adds +20 General Vault Slots (${totalCap} → ${totalCap + 20}). Uses Carried + Vaulted Gold (${totalGold} GP total)">
+              🔓 +20 Vault Slots (${upgradeCost.toLocaleString()} GP)
+            </button>
+          </div>
         </div>
 
         <!-- Active Stash Tab vs Backpack -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h4 class="font-display text-xs uppercase text-amber-400 mb-2">Stash Tab ${activeIdx + 1} (${activeTabArr.length} / 20)</h4>
+          <div class="p-3 rounded-xl bg-stone-950/55 border ${activeColor.panelBorder}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <h4 class="font-display text-xs uppercase text-amber-300 font-bold">${activeMeta.name} (${activeTabArr.length} / ${activeCap})</h4>
+              <div class="flex items-center gap-1.5">
+                ${matchingBackpackCount > 0 ? `<button id="btn-deposit-matching" type="button" class="px-2 py-0.5 rounded bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-500/60 text-[10px] font-bold text-emerald-100">📥 Deposit Matching (${matchingBackpackCount})</button>` : ""}
+                <button id="btn-edit-active-tab" type="button" class="px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[10px] font-semibold text-stone-300">⚙️ Edit Tab</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1 mb-2.5">${activeFilterBadgesHtml}</div>
             <div id="stash-items-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
-          <div>
-            <h4 class="font-display text-xs uppercase text-sky-400 mb-2">Deposit From Backpack (${state.backpack.length} / 12)</h4>
+          <div class="p-3 rounded-xl bg-stone-950/55 border border-stone-800">
+            <h4 class="font-display text-xs uppercase text-sky-400 font-bold mb-2">Deposit From Backpack (${state.backpack.length} / 12)</h4>
             <div id="stash-pack-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -8987,7 +9519,7 @@
         renderDistrictStash(box); renderSheet();
       });
 
-      // Stash Tab Switching + Drag-Onto-Tab Transfer
+      // Stash Tab Switching + Drag-Onto-Tab Transfer (respecting auto-filters & slot caps)
       box.querySelectorAll(".stash-tab-btn").forEach(btn => {
         const targetTabIdx = parseInt(btn.dataset.stashTab, 10);
         btn.onclick = () => {
@@ -8997,14 +9529,17 @@
         btn.addEventListener("dragover", (e) => {
           if (!dragStackInfo) return;
           e.preventDefault();
-          btn.classList.add("ring-2", "ring-emerald-400");
+          const srcArr = getContainerArray(dragStackInfo.container);
+          const srcId = getEntryId(srcArr?.[dragStackInfo.index]);
+          const ok = srcId && doesTabAcceptItem(targetTabIdx, srcId);
+          btn.classList.add("ring-2", ok ? "ring-emerald-400" : "ring-rose-500");
         });
         btn.addEventListener("dragleave", () => {
-          btn.classList.remove("ring-2", "ring-emerald-400");
+          btn.classList.remove("ring-2", "ring-emerald-400", "ring-rose-500");
         });
         btn.addEventListener("drop", (e) => {
           e.preventDefault();
-          btn.classList.remove("ring-2", "ring-emerald-400");
+          btn.classList.remove("ring-2", "ring-emerald-400", "ring-rose-500");
           if (!dragStackInfo) return;
           const { container, index: srcIdx } = dragStackInfo;
           dragStackInfo = null;
@@ -9015,30 +9550,74 @@
           if (!srcEntry) return;
           const id = getEntryId(srcEntry);
           const qty = getEntryQty(srcEntry);
-          const added = addItemToContainer(dstKey, id, qty, 20);
-          if (added <= 0) return toast(`Stash Tab ${targetTabIdx + 1} is full (20/20)!`, "bad");
+          const targetMeta = getTabMeta(targetTabIdx);
+          const targetCap = getTabSlotCapacity(targetTabIdx);
+          if (!doesTabAcceptItem(targetTabIdx, id)) {
+            return toast(`⛔ "${targetMeta.name}" only accepts: ${formatVaultFilterNames(targetTabIdx)}!`, "bad");
+          }
+          const added = addItemToContainer(dstKey, id, qty, targetCap);
+          if (added <= 0) return toast(`"${targetMeta.name}" is full (${tabs[targetTabIdx].length}/${targetCap})!`, "bad");
           if (added >= qty) srcArr.splice(srcIdx, 1);
           else srcArr[srcIdx] = { id, qty: qty - added };
           persistVaultChange();
-          toast(`Moved ${added}x ${ITEMS_DB[id].name} to Stash Tab ${targetTabIdx + 1}!`, "good");
+          toast(`Moved ${added}x ${ITEMS_DB[id].name} → ${targetMeta.name}!`, "good");
           renderDistrictStash(box);
           renderSheet();
         });
       });
 
-      // Unlock Next Stash Tab Button (500, 1000, 2000, 4000...)
+      // Gear Icon Buttons + Create New Tab + Edit Active Tab
+      box.querySelectorAll(".stash-gear-btn").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const idx = parseInt(btn.dataset.stashGear, 10);
+          sfx("click");
+          openVaultTabModal(idx, box);
+        };
+      });
+      box.querySelector("#btn-create-vault-tab")?.addEventListener("click", () => {
+        sfx("click");
+        openVaultTabModal(null, box);
+      });
+      box.querySelector("#btn-edit-active-tab")?.addEventListener("click", () => {
+        sfx("click");
+        openVaultTabModal(activeIdx, box);
+      });
+      box.querySelector("#btn-deposit-matching")?.addEventListener("click", () => {
+        let movedCount = 0;
+        for (let i = state.backpack.length - 1; i >= 0; i--) {
+          const entry = state.backpack[i];
+          const id = getEntryId(entry);
+          const qty = getEntryQty(entry);
+          const it = ITEMS_DB[id];
+          if (!it || !activeMeta.filters.includes(it.type || "valuable")) continue;
+          const res = addItemToVaultSmart(id, qty);
+          if (res.added > 0) {
+            movedCount += res.added;
+            if (res.added >= qty) state.backpack.splice(i, 1);
+            else state.backpack[i] = { id, qty: qty - res.added };
+          }
+        }
+        if (movedCount <= 0) return toast("Matching vault tabs & General are full!", "bad");
+        sfx("coin");
+        persistVaultChange();
+        toast(`📥 Auto-deposited ${movedCount} matching item(s)!`, "good");
+        renderDistrictStash(box); renderSheet();
+      });
+
+      // Upgrade Total Vault Slots (+20 General Slots: 500, 1000, 2000, 4000...)
       const unlockBtn = box.querySelector("#btn-unlock-stash-tab");
       if (unlockBtn) {
         unlockBtn.onclick = () => {
-          const cost = getNextStashTabCost();
+          const cost = getNextVaultSlotUpgradeCost();
           const curTotalGold = (state.gold || 0) + (state.vaultGold || 0);
-          if (curTotalGold < cost) return toast(`Need ${cost.toLocaleString()} GP to unlock Tab ${tabs.length + 1}!`, "bad");
+          if (curTotalGold < cost) return toast(`Need ${cost.toLocaleString()} GP to expand Vault (+20 Slots)!`, "bad");
           spendGoldWithVault(cost);
-          tabs.push([]);
-          state.activeStashTab = tabs.length - 1;
+          state.vaultCapacity = (state.vaultCapacity || 20) + 20;
+          ensureStashTabs(state);
           persistVaultChange();
-          toast(`🔓 Unlocked Shared Stash Tab ${tabs.length} (+20 Safe Slots)!`, "gold");
-          addLog(`Unlocked Shared Stash Tab ${tabs.length} for ${cost.toLocaleString()} GP.`, "gold");
+          toast(`🔓 Expanded Vault to ${state.vaultCapacity} Total Slots (+20 in ${getTabMeta(0).name})!`, "gold");
+          addLog(`Expanded Vault by +20 Slots (${state.vaultCapacity} total) for ${cost.toLocaleString()} GP.`, "gold");
           renderDistrictStash(box);
           renderSheet();
         };
@@ -9048,7 +9627,7 @@
       const activeContainerKey = `stash:${activeIdx}`;
       const sList = box.querySelector("#stash-items-list");
       if (!activeTabArr.length) {
-        sList.innerHTML = `<div class="text-xs text-stone-500 italic p-3 text-center">Stash Tab ${activeIdx + 1} is empty.</div>`;
+        sList.innerHTML = `<div class="text-xs text-stone-500 italic p-3 text-center">"${activeMeta.name}" is empty (0/${activeCap} slots used).</div>`;
       } else {
         activeTabArr.forEach((entry, i) => {
           const id = getEntryId(entry);
@@ -9057,10 +9636,10 @@
           if (!it) return;
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs cursor-grab active:cursor-grabbing";
-          r.innerHTML = `<div><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
+          r.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(it, "w-8 h-8", "text-base")}<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400 truncate">${it.desc}</div></div></div>
             <button class="px-2.5 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[11px] shrink-0">Withdraw</button>`;
           attachStackInteractions(r, activeContainerKey, i);
-          bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: `Stash Tab ${activeIdx + 1}` });
+          bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: activeMeta.name });
           r.querySelector("button").onclick = () => {
             const added = addItemToContainer("backpack", id, qty, 12);
             if (added <= 0) return toast("Backpack full (12/12)!", "bad");
@@ -9073,7 +9652,7 @@
         });
       }
 
-      // Deposit from Backpack into Active Stash Tab
+      // Deposit from Backpack using Smart Auto-Filter Routing (matching filtered tab first, then General)
       const pList = box.querySelector("#stash-pack-list");
       if (!state.backpack.length) {
         pList.innerHTML = `<div class="text-xs text-stone-500 italic p-3 text-center">Backpack is empty.</div>`;
@@ -9083,18 +9662,21 @@
           const qty = getEntryQty(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
+          const destLabel = getSmartDepositTargetLabel(id);
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs cursor-grab active:cursor-grabbing";
-          r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
+          r.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(it, "w-8 h-8", "text-base")}<div class="min-w-0"><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400 truncate">${ITEM_TYPE_META[it.type]?.label || it.type || "Item"} &bull; → ${destLabel}</div></div></div>
             <button class="px-2.5 py-1 rounded bg-emerald-900 hover:bg-emerald-800 text-emerald-100 text-[11px] shrink-0">Deposit</button>`;
           attachStackInteractions(r, "backpack", i);
           bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: "Backpack" });
           r.querySelector("button").onclick = () => {
-            const added = addItemToContainer(activeContainerKey, id, qty, 20);
-            if (added <= 0) return toast(`Stash Tab ${activeIdx + 1} is full (20/20)!`, "bad");
-            if (added >= qty) state.backpack.splice(i, 1);
-            else state.backpack[i] = { id, qty: qty - added };
+            const res = addItemToVaultSmart(id, qty);
+            if (res.added <= 0) return toast(`Vault is full (${totalUsed}/${totalCap})! Expand Vault (+20 Slots) to store more.`, "bad");
+            if (res.added >= qty) state.backpack.splice(i, 1);
+            else state.backpack[i] = { id, qty: qty - res.added };
             persistVaultChange();
+            const destNames = res.destinations.map(d => d.name).join(" + ");
+            toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "good");
             renderDistrictStash(box); renderSheet();
           };
           pList.appendChild(r);
@@ -11700,12 +12282,13 @@
             addLog(`Learned Spell from Scroll: ${spellName}!`, "gold");
             if (currentDistrict === "guild" && buildingModalOpen) renderTown();
           } else if (act === "stash") {
-            const added = addItemToAnyStashTab(id, qty);
-            if (added <= 0) return toast("All Stash Tabs are full!", "bad");
-            if (added >= qty) state.backpack.splice(i, 1);
-            else state.backpack[i] = { id, qty: qty - added };
+            const res = addItemToVaultSmart(id, qty);
+            if (res.added <= 0) return toast(`Vault is full (${state.vaultCapacity || 20} slots)!`, "bad");
+            if (res.added >= qty) state.backpack.splice(i, 1);
+            else state.backpack[i] = { id, qty: qty - res.added };
             persistVaultChange();
-            toast(`Stored ${added}x ${it.name} in ${state.hardcore ? "Hardcore Personal Vault" : "Shared Account Vault"}.`, "info");
+            const destNames = res.destinations.map(d => d.name).join(" + ");
+            toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "info");
             if (currentDistrict === "stash") renderTown();
           } else if (act === "drop") {
             state.backpack.splice(i, 1);
@@ -11952,7 +12535,7 @@
       document.getElementById("sheet-vault-gold").textContent = `${state.vaultGold} GP`;
       const allStashTabs = ensureStashTabs();
       const totalStashed = allStashTabs.reduce((sum, t) => sum + t.length, 0);
-      document.getElementById("sheet-vault-items").textContent = `${totalStashed} / ${allStashTabs.length * 20} (${allStashTabs.length} Tab${allStashTabs.length === 1 ? "" : "s"})`;
+      document.getElementById("sheet-vault-items").textContent = `${totalStashed} / ${state.vaultCapacity || 20} (${allStashTabs.length} Tab${allStashTabs.length === 1 ? "" : "s"})`;
       document.getElementById("sheet-kills").textContent = state.kills;
       document.getElementById("sheet-deaths").textContent = state.deaths;
     }
@@ -12092,11 +12675,60 @@
       return tabs.map(tab => (Array.isArray(tab) ? tab.map(e => (e && typeof e === "object" ? { ...e } : e)) : []));
     }
 
+    function cloneVaultTabMeta(metaArr) {
+      if (!Array.isArray(metaArr)) return [];
+      return metaArr.map(m => ({
+        name: m?.name || "General",
+        slots: Math.max(1, Number(m?.slots) || 20),
+        filters: Array.isArray(m?.filters) ? [...m.filters] : [],
+        color: m?.color || "amber",
+        isGeneral: !!m?.isGeneral
+      }));
+    }
+
     function normalizeSharedVaultData(raw) {
       const tabsRaw = Array.isArray(raw?.stashTabs) && raw.stashTabs.length > 0
         ? raw.stashTabs
         : [Array.isArray(raw?.stash) ? raw.stash : []];
-      const stashTabs = tabsRaw.map(tab => compactContainerStacks(tab, 20));
+      const metaRaw = Array.isArray(raw?.stashTabMeta) ? raw.stashTabMeta : [];
+      const hasValidCap = typeof raw?.vaultCapacity === "number" && raw.vaultCapacity >= 20;
+      let totalCap = hasValidCap
+        ? Math.floor(raw.vaultCapacity)
+        : Math.max(20, tabsRaw.length * 20);
+
+      // Compute per-tab slot caps BEFORE calling compactContainerStacks so >20-slot tabs are never truncated
+      const stashTabMeta = [];
+      let customSum = 0;
+      for (let i = 0; i < tabsRaw.length; i++) {
+        const len = Array.isArray(tabsRaw[i]) ? tabsRaw[i].length : 0;
+        const m = (metaRaw[i] && typeof metaRaw[i] === "object") ? metaRaw[i] : {};
+        const color = VAULT_TAB_COLORS[m.color] ? m.color : "amber";
+        if (i === 0) {
+          stashTabMeta.push({
+            name: (typeof m.name === "string" && m.name.trim()) ? m.name.trim().slice(0, 24) : "General",
+            slots: Math.max(20, len),
+            filters: [],
+            color,
+            isGeneral: true
+          });
+        } else {
+          const slots = Math.max(1, len, (typeof m.slots === "number" && m.slots >= 1) ? Math.floor(m.slots) : 20);
+          customSum += slots;
+          stashTabMeta.push({
+            name: (typeof m.name === "string" && m.name.trim()) ? m.name.trim().slice(0, 24) : `Tab ${i + 1}`,
+            slots,
+            filters: sanitizeVaultTabFilters(m.filters),
+            color,
+            isGeneral: false
+          });
+        }
+      }
+      const tab0Len = Array.isArray(tabsRaw[0]) ? tabsRaw[0].length : 0;
+      if (totalCap < customSum + tab0Len) totalCap = customSum + tab0Len;
+      if (totalCap < 20) totalCap = 20;
+      stashTabMeta[0].slots = Math.max(tab0Len, totalCap - customSum);
+
+      const stashTabs = tabsRaw.map((tab, i) => compactContainerStacks(tab, stashTabMeta[i].slots));
       if (stashTabs.length === 0) stashTabs.push([]);
       const activeTab = typeof raw?.activeStashTab === "number" && raw.activeStashTab >= 0 && raw.activeStashTab < stashTabs.length
         ? raw.activeStashTab
@@ -12106,7 +12738,9 @@
         : [];
       return {
         vaultGold: Math.max(0, Number(raw?.vaultGold) || 0),
+        vaultCapacity: totalCap,
         stashTabs,
+        stashTabMeta,
         activeStashTab: activeTab,
         unlockedRecipes: recipes,
         updatedAt: raw?.updatedAt || new Date().toISOString()
@@ -12188,6 +12822,7 @@
       });
       const migrated = normalizeSharedVaultData({
         vaultGold: totalGold,
+        vaultCapacity: Math.max(20, combinedTabs.length * 20),
         stashTabs: combinedTabs,
         activeStashTab: 0,
         unlockedRecipes: collectRecipesFromSlots(slots),
@@ -12231,9 +12866,11 @@
       }
       const sv = getSharedVault();
       target.vaultGold = sv.vaultGold;
+      target.vaultCapacity = sv.vaultCapacity;
       target.stashTabs = cloneVaultTabs(sv.stashTabs);
+      target.stashTabMeta = cloneVaultTabMeta(sv.stashTabMeta);
       target.activeStashTab = Math.min(sv.activeStashTab, target.stashTabs.length - 1);
-      target.stash = target.stashTabs[0];
+      ensureStashTabs(target);
       const mergedRecipes = new Set(sv.unlockedRecipes || []);
       let addedNew = false;
       if (Array.isArray(target.unlockedRecipes)) {
@@ -12258,7 +12895,9 @@
       const tabs = ensureStashTabs(target);
       const vaultObj = normalizeSharedVaultData({
         vaultGold: target.vaultGold || 0,
+        vaultCapacity: target.vaultCapacity || 20,
         stashTabs: cloneVaultTabs(tabs),
+        stashTabMeta: cloneVaultTabMeta(target.stashTabMeta),
         activeStashTab: target.activeStashTab || 0,
         unlockedRecipes: Array.isArray(target.unlockedRecipes) ? target.unlockedRecipes : [],
         updatedAt: new Date().toISOString()
