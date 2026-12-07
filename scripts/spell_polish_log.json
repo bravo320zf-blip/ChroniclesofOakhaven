@@ -1,6 +1,6 @@
 {
-  "totalPasses": 20,
-  "totalSpellsPolished": 100,
+  "totalPasses": 21,
+  "totalSpellsPolished": 105,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -102,7 +102,12 @@
     "Bitter Chains": 1,
     "Black Goat's Blessing": 1,
     "Black Sunshine": 1,
-    "Black Swan Storm": 1
+    "Black Swan Storm": 1,
+    "Blade of My Brother": 1,
+    "Blade of Wrath": 1,
+    "Blazing Chariot": 1,
+    "Bleating Call": 1,
+    "Bleed": 1
   },
   "history": [
     {
@@ -328,6 +333,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells: Biting Arrow (90ft cold sniper+chill), Bitter Chains (60ft cold pull+root), Black Goat's Blessing (bonus shield+evade), Black Sunshine (90ft 20ft eclipse AoE necrotic stun+chill+evade), Black Swan Storm (15ft self-nova force knockback)."
+    },
+    {
+      "pass": 21,
+      "spells": [
+        "Blade of My Brother",
+        "Blade of Wrath",
+        "Blazing Chariot",
+        "Bleating Call",
+        "Bleed"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells with high VTT 5e diversity: Blade of My Brother (Summon Spectral Blade-Spirit), Blade of Wrath (Bonus 10ft Radiant Strike + 2x Undead + Chill), Blazing Chariot (10ft Self-Nova + Fire Hazard + 10ft Push + Shield/Evade), Bleating Call (60ft Ranged Lure Difficult Zone + 15ft Pull + Stun + Chill), and Bleed (Bonus 10ft Necrotic Slash + Bleeding Wound DoT)."
     }
   ]
 }
