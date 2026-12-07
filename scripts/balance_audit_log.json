@@ -1,5 +1,5 @@
 {
-  "lastAudit": "2026-12-03",
+  "lastAudit": "2026-12-07",
   "totalQuests": 325,
   "curveByLevel": {
     "1": {
@@ -40,7 +40,7 @@
     },
     "5": {
       "quests": 42,
-      "enemies": 96,
+      "enemies": 97,
       "avgHp": 48.3,
       "avgDmg": 7.7,
       "avgAc": 14.1,
@@ -149,5 +149,6 @@
   },
   "hardLv1Outliers": 0,
   "weakHighLvBosses": 0,
-  "notes": "Smooth monotonic progression across Lv 1-14; all 4 difficulty modes (Adventurer/Veteran/Tactician/Nightmare) and 6 stackable Challenge Modifiers verified."
+  "notes": "Smooth monotonic progression across Lv 1-14; all 4 difficulty modes (Adventurer/Veteran/Tactician/Nightmare) and 6 stackable Challenge Modifiers verified.",
+  "integrityFixes": "Fixed 4 invalid healing_potion item IDs in choice rewards (books_quests_batch_017.js, books_quests_batch_022.js) and 3 invalid reqSkill names (Lore -> Arcana in core_quests.js, Intimidation -> Persuasion in expansion_frontier_quests.js)."
 }

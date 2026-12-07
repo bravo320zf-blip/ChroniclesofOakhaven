@@ -425,7 +425,7 @@ window.OAKHAVEN.registerQuests({
           6: { zone:"Mid Spire", title:"The Hall of Mirrors", text:"Seven tall silver mirrors reflect versions of you wearing crowns, chains, and wings. An inscription reads: 'Touch the mirror that never lies, and the path to the Apex opens.'", choices:[
             { t:"Touch the cracked mirror showing your bruised, true self.", to:8, onChoose:{ cw:"MIRROR_TRUE", msg:"The true mirror parts like liquid silver!" } },
             { t:"Touch the gilded mirror showing a crowned monarch.", to:9 },
-            { t:"Use Lore or Detect Traps to shatter the illusion.", reqSkill:"Lore", badge:"Lore", to:8, onChoose:{ cw:"MIRROR_TRUE", msg:"You see through the vanity illusion!" } }
+            { t:"Use Arcana to shatter the mirror illusion.", reqSkill:"Arcana", badge:"Arcana", to:8, onChoose:{ cw:"MIRROR_TRUE", msg:"You see through the vanity illusion!" } }
           ]},
           7: { zone:"Mid Spire", title:"Alchemical Conservatory", text:"Crystalline flasks bubble over blue flame. You can brew a quick restorative or search the glass cabinets.", choices:[
             { t:"Distill a Greater Health Potion with Herbalism.", reqSkill:"Herbalism", badge:"Herbalism", to:10, onChoose:{ items:["greater_potion","glowcap_spores"], msg:"Distilled a Greater Health Potion!" } },
@@ -612,7 +612,7 @@ window.OAKHAVEN.registerQuests({
           3: { zone:"Bell Tower", title:"The Three Bronze Bells", text:"Three ropes hang beneath bronze bells labeled Dawn, Noon, and Dusk. A carved hymn reads: 'Ring first the waking sun, then the fading light, to open St. Jude's hidden reliquary.'", choices:[
             { t:"Pull Dawn, then Dusk.", to:5, onChoose:{ cw:"BELL_SOLVED", gold:30, items:["golden_censer"], msg:"A secret niche opens! Found BELL_SOLVED, Golden Censer & 30 GP!" } },
             { t:"Pull Noon, then Dawn.", to:2, onChoose:{ dmg:2, msg:"The sour clang alerts the cultists and shakes loose mortar (-2 HP)!" } },
-            { t:"Use Lore to verify the hymn before pulling.", reqSkill:"Lore", badge:"Lore", to:5, onChoose:{ cw:"BELL_SOLVED", gold:30, items:["golden_censer"], msg:"Solved cleanly! Found Golden Censer & 30 GP!" } }
+            { t:"Use Arcana to verify the hymn before pulling.", reqSkill:"Arcana", badge:"Arcana", to:5, onChoose:{ cw:"BELL_SOLVED", gold:30, items:["golden_censer"], msg:"Solved cleanly! Found Golden Censer & 30 GP!" } }
           ]},
           4: { zone:"Abbey Cellars", title:"The Alchemical Drain", text:"Green sludge drips from shattered glass retorts. A quivering Caustic Ooze blocks the passage!", enemy:{ name:"Caustic Ooze", desc:"Acidic alchemical slime.", hp:18, ac:9, atk:3, dmg:4, xp:36, gold:16, items:["glowcap_spores"], flee:1 }, choices:[
             { t:"Enter the Main Catacombs.", to:6 }

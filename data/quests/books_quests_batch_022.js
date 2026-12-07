@@ -581,7 +581,7 @@ window.OAKHAVEN.registerQuests({
         text: "Stablemaster Darash Ilvari stands outside his bolted timber barn, knuckles white on a pitchfork and eyes wide with dread. Inside the splintered rear stall, black scorch-marks brand the hay in the shape of giant cloven hooves—and a line of smoldering brimstone tracks cuts straight through the orchard fence toward a ruined limestone watchtower on the ridge.",
         choices: [
           { t: "Study the scorched hoof-prints and sulfur ash to read the trail.", badge: "Survival / Perception DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 8, fail: 8, failDmg: 3, passMsg: "You spot a concealed service-path behind the watchtower and trace the cult's patrols (BRIMSTONE_TRACKED)!", failMsg: "A lingering puff of caustic sulfur burns your lungs (-3 HP) as you follow the main slope." }, onPass: { cw: "BRIMSTONE_TRACKED", xp: 25 } },
-          { t: "Calm Darash and ask about the hooded strangers who visited the stables.", reqSkill: "Persuasion", badge: "Persuasion", to: 8, onChoose: { cw: "BRIMSTONE_TRACKED", gold: 40, items: ["healing_potion"], msg: "Darash describes the red-robed gnome buyers and presses 40 GP and a Healing Potion into your palm!" } },
+          { t: "Calm Darash and ask about the hooded strangers who visited the stables.", reqSkill: "Persuasion", badge: "Persuasion", to: 8, onChoose: { cw: "BRIMSTONE_TRACKED", gold: 40, items: ["health_potion"], msg: "Darash describes the red-robed gnome buyers and presses 40 GP and a Health Potion into your palm!" } },
           { t: "Follow the smoking hoof-prints straight up the ridge toward the ruin.", to: 8 }
         ]
       },
@@ -651,7 +651,7 @@ window.OAKHAVEN.registerQuests({
         text: "Charred parchment, brass calipers, and red chalk circles cover the collapsed stone desks. Open on a lectern lies the diabolists' creature-fusion blueprint—showing the exact brimstone-sigil anchoring their hellfire wards.",
         choices: [
           { t: "Decipher the unstable brimstone-sigil to expose the ritual's flaw!", badge: "Arcana / Perception DC 13", check: { stat: "arcana", skill: "Perception", dc: 13, pass: 8, fail: 8, failDmg: 6, passMsg: "You pinpoint the unstable binding rune—giving you a lethal edge against both cultists and centaur (RITUAL_DECODED)!", failMsg: "An infernal ward-spark snaps across your fingers (-6 HP) as the diagram chars!" }, onPass: { cw: "RITUAL_DECODED", xp: 30 } },
-          { t: "Snuff the mind-warping brimstone incense burners with herbal lore.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "RITUAL_DECODED", items: ["healing_potion"], msg: "You neutralize the toxic censers (RITUAL_DECODED) and salvage a clean Healing Potion!" } },
+          { t: "Snuff the mind-warping brimstone incense burners with herbal lore.", reqSkill: "Herbalism", badge: "Herbalism", to: 8, onChoose: { cw: "RITUAL_DECODED", items: ["health_potion"], msg: "You neutralize the toxic censers (RITUAL_DECODED) and salvage a clean Health Potion!" } },
           { t: "Leave the library and climb straight for the watchtower stairs.", to: 2 }
         ]
       },

@@ -254,7 +254,7 @@ window.OAKHAVEN.registerQuests({
           ]},
           7: { zone:"Great Hall", title:"The Undying Red Baron", text:"Clad in crimson-enameled plate, the Red Baron rises from a charred iron chair, drawing the massive Red Baron's Greatsword. 'Another challenger for my ashes! Show me your steel!'", choices:[
             { t:"Invoke his broken oath to shatter his ember-shield!", reqCw:"OATH_KNOWN", badge:"OATH_KNOWN", to:8 },
-            { t:"Shake his undead guard with Intimidation!", reqSkill:"Intimidation", badge:"Intimidation", to:8, onChoose:{ msg:"Your battle-cry rattles the Baron's dark resolve!" } },
+            { t:"Shake his undead guard with Persuasion!", reqSkill:"Persuasion", badge:"Persuasion", to:8, onChoose:{ msg:"Your commanding words rattle the Baron's dark resolve!" } },
             { t:"Cross blades with the Red Baron at full strength!", to:9 }
           ]},
           8: { zone:"Great Hall", title:"The Cracked Oath", text:"His crimson aura flickers as the Baron roars and charges across the ash-strewn flagstones!", enemy:{ name:"The Red Baron (Weakened)", desc:"Undying warlord whose dark oath falters.", hp:27, ac:12, atk:5, dmg:6, undead:true, xp:115, gold:95, items:["baron_greatsword", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[

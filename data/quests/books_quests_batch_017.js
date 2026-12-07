@@ -222,7 +222,7 @@ window.OAKHAVEN.registerQuests({
         text: "Rows of pickled turnips and stoneware cider jugs line the cool earthen cellar. Overhead, boot-heels pace across the kitchen trapdoor—guarded by a tin-cup trip-bell rigged by the jailbreakers!",
         choices: [
           { t: "Snip the trip-bell wire and lift the trapdoor right behind the Ringleader!", badge: "Detect Traps / Stealth DC 11", check: { stat: "agility", skill: "Detect Traps", dc: 11, pass: 3, fail: 7, failDmg: 2, passMsg: "You pop up behind the oak table with complete surprise (CELLAR_FLANK)!", failMsg: "A stoneware jug tips and cracks your shin (-2 HP) before you duck back outside!" }, onPass: { cw: "CELLAR_FLANK", xp: 20 } },
-          { t: "Pack a crock of Grandma Hundedel's spiced honey-tonic and slip up the trapdoor.", reqSkill: "Herbalism", badge: "Herbalism", to: 3, onChoose: { cw: "CELLAR_FLANK", items: ["healing_potion"], msg: "Pocketed a Healing Potion and flanked the kitchen (CELLAR_FLANK)!" } },
+          { t: "Pack a crock of Grandma Hundedel's spiced honey-tonic and slip up the trapdoor.", reqSkill: "Herbalism", badge: "Herbalism", to: 3, onChoose: { cw: "CELLAR_FLANK", items: ["health_potion"], msg: "Pocketed a Health Potion and flanked the kitchen (CELLAR_FLANK)!" } },
           { t: "Climb back out to the farmyard.", to: 7 }
         ]
       },
@@ -231,7 +231,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Dragonettes' Shiny Stash",
         text: "High in the sweet-smelling hayloft, two sheepish Shovel Dragonettes huddle beside a stolen magistrate's lockbox while a grumpy bandit lookout dozes against a pitchfork.",
         choices: [
-          { t: "Signal the dragonettes to drop a hay-bale squarely onto the sleeping lookout!", reqCw: "DRAGONETTE_TRUCE", badge: "DRAGONETTE_TRUCE", to: 7, onChoose: { cw: "BANDIT_DISARMED", gold: 35, items: ["healing_potion"], msg: "THUMP! The dragonettes flatten the lookout—netting 35 GP, a Healing Potion, and the outlaws' spare powder (BANDIT_DISARMED)!" } },
+          { t: "Signal the dragonettes to drop a hay-bale squarely onto the sleeping lookout!", reqCw: "DRAGONETTE_TRUCE", badge: "DRAGONETTE_TRUCE", to: 7, onChoose: { cw: "BANDIT_DISARMED", gold: 35, items: ["health_potion"], msg: "THUMP! The dragonettes flatten the lookout—netting 35 GP, a Health Potion, and the outlaws' spare powder (BANDIT_DISARMED)!" } },
           { t: "Pick the stolen lockbox silently without waking the lookout.", badge: "Lockpicking / Stealth DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 7, fail: 10, passMsg: "You slip the brass clasp cleanly—claiming 35 GP, a Pitch Torch, and the Ringleader's spare knives (BANDIT_DISARMED)!", failMsg: "A hay-fork clatters down—the lookout lunges awake with his hound!" }, onPass: { cw: "BANDIT_DISARMED", gold: 35, items: ["torch"] } },
           { t: "Climb quietly back down to the yard.", to: 7 }
         ]
