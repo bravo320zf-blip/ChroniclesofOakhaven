@@ -13,6 +13,7 @@
   const SHARED_POUCH_SLOTS = 5;
   const UPKEEP_PER_COMPANION = 50;
   const BRAM_TIP_COST = 10;
+  const RECRUIT_GEAR_TIER_VERSION = 2;
 
   const CLASS_STAT_PROFILE = {
     warrior:   { base: { might: 6, agility: 4, arcana: 2, spirit: 3, luck: 3 }, order: ["might", "agility", "spirit", "luck", "arcana"], role: "Vanguard" },
@@ -250,6 +251,7 @@
     raw.recruitable = !!raw.recruitable;
     raw.bark = raw.bark || pickRandom(raw.recruitable ? RECRUIT_BARKS : GENERIC_BARKS);
     raw.bio = raw.bio || "";
+    raw.gearTierV = raw.gearTierV || 1;
     raw.shieldTurns = raw.shieldTurns || 0;
     raw.evadeTurns = raw.evadeTurns || 0;
     const tok = getCompanionTokenPaths(raw);
@@ -264,49 +266,123 @@
 
   function ensurePartyState(st, itemsDb) {
     if (!st || typeof st !== "object") return st;
+    const db = itemsDb || global.OAKHAVEN?.items;
+    const hasDb = !!(db && Object.keys(db).length > 0);
     if (!Array.isArray(st.party)) st.party = [];
     st.party = st.party
-      .map(c => normalizeCompanion(c, itemsDb || global.OAKHAVEN?.items))
+      .map(c => normalizeCompanion(c, db))
       .filter(Boolean)
       .slice(0, MAX_COMPANIONS);
     if (!Array.isArray(st.sharedPouch)) st.sharedPouch = [];
     st.sharedPouch = st.sharedPouch.filter(e => {
       const id = getItemId(e);
-      return id && (!itemsDb || itemsDb[id]);
+      return id && (!db || db[id]);
     }).slice(0, SHARED_POUCH_SLOTS);
     if (!Array.isArray(st.tavernAdventurers)) st.tavernAdventurers = [];
+    const classesList = Array.isArray(global.OAKHAVEN?.classes) ? global.OAKHAVEN.classes : [];
     st.tavernAdventurers = st.tavernAdventurers
-      .map(c => normalizeCompanion(c, itemsDb || global.OAKHAVEN?.items))
-      .filter(Boolean);
+      .map(c => normalizeCompanion(c, db))
+      .filter(Boolean)
+      .map(c => {
+        if (hasDb && (!c.gearTierV || c.gearTierV < RECRUIT_GEAR_TIER_VERSION)) {
+          const cls = classesList.find(cl => cl && cl.id === c.classId) || { id: c.classId || "warrior", gear: {} };
+          c.equipment = pickLevelGearForClass(cls, c.level, db);
+          const gearVal = Object.values(c.equipment).reduce((sum, id) => sum + (db[id]?.value || 0), 0);
+          c.hireCost = Math.round(75 + c.level * 80 + Math.min(250, gearVal * 0.35));
+          c.gearTierV = RECRUIT_GEAR_TIER_VERSION;
+          const nd = getCompanionDerived(c, db);
+          c.hp = Math.min(nd.maxHp, c.hp ?? nd.maxHp);
+          c.mp = Math.min(nd.maxMp, c.mp ?? nd.maxMp);
+        }
+        return c;
+      });
     if (typeof st.tavernTipRevealed !== "boolean") st.tavernTipRevealed = false;
     return st;
   }
 
   function pickLevelGearForClass(cls, level, itemsDb) {
-    const equipment = Object.assign({ weapon: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
-    if (!itemsDb) return equipment;
-    const allItems = Object.entries(itemsDb).filter(([, it]) => it && typeof it.value === "number");
-    const maxBudget = 40 + level * 45;
-    const minBudget = level >= 4 ? level * 15 : 0;
-    const dummyComp = { classId: cls?.id || "warrior" };
+    const starter = Object.assign({ weapon: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
+    const equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+    if (!itemsDb) return Object.assign(equipment, starter);
 
-    const pickBestForSlot = (slotType, allowEmptyChance = 0) => {
-      if (allowEmptyChance > 0 && Math.random() < allowEmptyChance) return equipment[slotType] || null;
-      const pool = allItems.filter(([, it]) => it.type === slotType && it.value >= minBudget && it.value <= maxBudget);
-      if (!pool.length) return equipment[slotType] || null;
+    const lvl = clamp(parseInt(level, 10) || 1, 1, 20);
+    const dummyComp = { classId: cls?.id || "warrior" };
+    const getRarity = (it) => String(it?.rarity || "common").toLowerCase();
+    const allItems = Object.entries(itemsDb).filter(([, it]) => it && typeof it.value === "number");
+
+    const pickByRarity = (slotType, allowedRarities, maxVal = null) => {
+      let pool = allItems.filter(([, it]) =>
+        it.type === slotType &&
+        allowedRarities.includes(getRarity(it)) &&
+        (maxVal == null || it.value <= maxVal)
+      );
+      if (!pool.length && maxVal != null) {
+        pool = allItems.filter(([, it]) => it.type === slotType && allowedRarities.includes(getRarity(it)));
+      }
+      if (!pool.length) return null;
       pool.sort((a, b) => scoreEquipmentItem(b[0], dummyComp, itemsDb) - scoreEquipmentItem(a[0], dummyComp, itemsDb));
-      const topSlice = pool.slice(0, Math.min(6, pool.length));
-      const picked = pickRandom(topSlice);
-      if (!picked) return equipment[slotType] || null;
-      const curScore = equipment[slotType] ? scoreEquipmentItem(equipment[slotType], dummyComp, itemsDb) : 0;
-      return scoreEquipmentItem(picked[0], dummyComp, itemsDb) >= curScore ? picked[0] : equipment[slotType];
+      // Broad upper slice (~60%) keeps class weapons appropriate without picking only min-maxed top items
+      const sliceCount = slotType === "weapon" ? Math.max(4, Math.ceil(pool.length * 0.6)) : pool.length;
+      const picked = pickRandom(pool.slice(0, Math.min(sliceCount, pool.length)));
+      return picked ? picked[0] : null;
     };
 
-    equipment.weapon = pickBestForSlot("weapon", 0);
-    equipment.armor = pickBestForSlot("armor", 0);
-    if (cls?.gear?.offhand || level >= 2) equipment.offhand = pickBestForSlot("offhand", level >= 3 ? 0.2 : 0.45);
-    if (level >= 2 || cls?.gear?.cloak) equipment.cloak = pickBestForSlot("cloak", 0.3);
-    if (level >= 3 || cls?.gear?.accessory) equipment.accessory = pickBestForSlot("accessory", 0.35);
+    // Determine active slots (weapon & armor always populated; extras scale modestly)
+    const activeSlots = ["weapon", "armor"];
+    if (starter.offhand || (lvl >= 3 && Math.random() < 0.35)) activeSlots.push("offhand");
+    if (starter.cloak || (lvl >= 2 && Math.random() < 0.55)) activeSlots.push("cloak");
+    if (starter.accessory || (lvl >= 3 && Math.random() < (lvl >= 7 ? 0.5 : 0.25))) activeSlots.push("accessory");
+
+    // Fill all active slots with modest base gear (Common at Lv 1-3; Common/Uncommon at Lv 4+)
+    activeSlots.forEach(slot => {
+      const starterId = starter[slot];
+      const starterRarity = starterId && itemsDb[starterId] ? getRarity(itemsDb[starterId]) : null;
+      if (lvl <= 2 && starterId && starterRarity === "common" && Math.random() < 0.55) {
+        equipment[slot] = starterId;
+        return;
+      }
+      if (lvl <= 3) {
+        equipment[slot] = pickByRarity(slot, ["common"], 55) || (starterRarity === "common" ? starterId : null);
+      } else if (lvl <= 5) {
+        const useUncommon = Math.random() < 0.35;
+        equipment[slot] = pickByRarity(slot, useUncommon ? ["uncommon"] : ["common"], useUncommon ? 85 : 55)
+          || pickByRarity(slot, ["common"]);
+      } else {
+        const uncommonChance = lvl <= 10 ? 0.5 : 0.78;
+        const useUncommon = Math.random() < uncommonChance;
+        equipment[slot] = pickByRarity(slot, useUncommon ? ["uncommon"] : ["common"], useUncommon ? 115 : null)
+          || pickByRarity(slot, ["common", "uncommon"]);
+      }
+    });
+
+    // Strict rarity milestones:
+    //  Lv <= 5  -> 0 rare, 0 legendary
+    //  Lv 6..10 -> 1 rare
+    //  Lv 11..15-> 2 rare
+    //  Lv 16..20-> 1 legendary + 1 rare
+    const upgradePool = activeSlots.slice();
+    for (let i = upgradePool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [upgradePool[i], upgradePool[j]] = [upgradePool[j], upgradePool[i]];
+    }
+    // Prefer putting landmark upgrades on weapon/armor more often when tied
+    upgradePool.sort((a, b) => ((a === "weapon" || a === "armor") ? 0 : 1) - ((b === "weapon" || b === "armor") ? 0 : 1) + (Math.random() - 0.5));
+
+    if (lvl > 15) {
+      const legSlot = upgradePool[0] || "weapon";
+      const rareSlot = upgradePool[1] || (legSlot === "weapon" ? "armor" : "weapon");
+      equipment[legSlot] = pickByRarity(legSlot, ["legendary"]) || equipment[legSlot];
+      equipment[rareSlot] = pickByRarity(rareSlot, ["rare"]) || equipment[rareSlot];
+    } else if (lvl > 10) {
+      const rareSlot1 = upgradePool[0] || "weapon";
+      const rareSlot2 = upgradePool[1] || (rareSlot1 === "weapon" ? "armor" : "weapon");
+      equipment[rareSlot1] = pickByRarity(rareSlot1, ["rare"]) || equipment[rareSlot1];
+      equipment[rareSlot2] = pickByRarity(rareSlot2, ["rare"]) || equipment[rareSlot2];
+    } else if (lvl > 5) {
+      const rareSlot = upgradePool[0] || "weapon";
+      equipment[rareSlot] = pickByRarity(rareSlot, ["rare"]) || equipment[rareSlot];
+    }
+
     return equipment;
   }
 
@@ -404,6 +480,7 @@
       skills,
       spells,
       hireCost,
+      gearTierV: RECRUIT_GEAR_TIER_VERSION,
       recruitable,
       bark: pickRandom(recruitable ? RECRUIT_BARKS : GENERIC_BARKS),
       bio: `${race.name} ${cls.name} (${profile.role}) traveling the Oakhaven frontier.`
