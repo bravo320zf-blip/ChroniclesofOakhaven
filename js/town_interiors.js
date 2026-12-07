@@ -1103,6 +1103,10 @@
         this.refreshTavernPatrons(false);
       }
 
+      if (global.OAKHAVEN_AUDIO?.setAmbience && global.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
+        global.OAKHAVEN_AUDIO.setAmbience(global.OAKHAVEN_AUDIO.resolveAmbienceForContext(locationId, def.zoneId, def.name));
+      }
+
       this.heroTrail = [];
       this.partyFollowers = [];
       this.syncPartyFollowers();
@@ -1137,6 +1141,9 @@
       this.heroTrail = [];
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
+      if (global.OAKHAVEN_AUDIO?.setAmbience) {
+        global.OAKHAVEN_AUDIO.setAmbience("village");
+      }
       if (this.hooks?.onExit) this.hooks.onExit(prevId);
     },
 

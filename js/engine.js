@@ -250,6 +250,7 @@
   const sfx = (name) => window.OAKHAVEN_AUDIO?.playSfx(name);
   const sfxSpell = (dt, isH, isS) => window.OAKHAVEN_AUDIO?.playSpellByType(dt, isH, isS);
   const bgm = (theme) => window.OAKHAVEN_AUDIO?.setMusic(theme);
+  const amb = (profileId) => window.OAKHAVEN_AUDIO?.setAmbience?.(profileId);
 
   function updateHeaderTotals() {
     const subText = "Solo Fantasy Gamebook RPG • Frontier Tales & Rumors";
@@ -2369,6 +2370,9 @@
       townCameraManualPan = false;
       sfx("door");
       if (info.id === "tavern") bgm("tavern");
+      if (window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
+        amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(info.id));
+      }
       if (TI.enter(info.id)) {
         updateMapHud();
         return true;
@@ -2399,6 +2403,9 @@
       if (window.OAKHAVEN?.Interiors?.active) window.OAKHAVEN.Interiors.stopWalk();
       sfx("door");
       if (info.id === "tavern") bgm("tavern");
+      if (window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
+        amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(info.id));
+      }
 
       const modalIcon = opts.focusNpc?.icon || info.icon;
       const modalTitle = opts.focusNpc?.name ? `${opts.focusNpc.name} — ${opts.focusNpc.role || info.name}` : info.name;
@@ -2449,6 +2456,14 @@
         const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern";
         if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
         if (state && state.mode === "town" && !inTavernInterior) bgm("town");
+        if (state && state.mode === "town") {
+          const TI = window.OAKHAVEN?.Interiors;
+          if (TI?.active && window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
+            amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(TI.locationId, TI.def?.zoneId, TI.def?.name));
+          } else {
+            amb("village");
+          }
+        }
       }
       updateMapHud();
     }
@@ -3602,6 +3617,7 @@
       window.OAKHAVEN_NARRATOR?.stop(true);
       lastNarratedPageKey = "";
       bgm("town");
+      amb(district === "outskirts" ? "pack_forest" : "village");
       state.mode = "town";
       state.activeAdv = null;
       activeCombat = null;
@@ -10530,6 +10546,11 @@
       activeCombat = null;
       sfx("quest");
       bgm("adventure");
+      if (window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
+        const expZone = state.outskirtsExpedition?.zoneId || "";
+        const hint = `${adv.title || ""} ${adv.subtitle || ""} ${adv.summary || ""}`;
+        amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(state.outskirtsExpedition?.currentMapId, expZone, hint));
+      }
       document.getElementById("town-hub-view").classList.add("hidden");
       document.getElementById("adventure-view").classList.remove("hidden");
       addLog(`Embarked on ${adv.title}!`, "gold");
@@ -15295,6 +15316,7 @@
           sfx("door");
           if (state && state.mode === "town") {
             bgm("town");
+            amb("village");
             state.outskirtsExpedition = null;
             resetTripSkillChecks(state);
           }
