@@ -294,8 +294,34 @@
     let currentDistrict = "square";
     let currentShop = "armory";
     let currentSheetTab = "gear";
+    let sheetView = { mode: "hero", id: null };
     let activeNpcDialogue = null;
     let buildingModalOpen = false;
+
+    function setSheetTab(tabName) {
+      currentSheetTab = tabName || "gear";
+      document.querySelectorAll(".sheet-tab-btn").forEach(b => {
+        const on = b.dataset.tab === currentSheetTab;
+        b.className = `sheet-tab-btn py-1.5 rounded-lg transition ${on ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}`;
+      });
+      ["gear", "magic", "quests"].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== currentSheetTab);
+      });
+    }
+
+    function closeCharacterSheet() {
+      hideItemTooltip(true);
+      document.getElementById("sheet-sidebar")?.classList.add("hidden");
+      sheetView = { mode: "hero", id: null };
+    }
+
+    function openUnifiedNpcSheet(mode, id) {
+      if (!state) return;
+      sheetView = { mode: mode || "companion", id };
+      setSheetTab("gear");
+      renderSheet();
+      document.getElementById("sheet-sidebar")?.classList.remove("hidden");
+    }
 
     /* ------------------------------------------------------------
        4B. INTERACTIVE TOWN MAP GRID (24 COLS x 18 ROWS)
@@ -633,13 +659,13 @@
 
     function getHeroClassAbility(hero = state) {
       if (!hero) return null;
-      const cls = ARCHETYPES.find(a => a.id === hero.archId || a.name === hero.className);
+      const cls = ARCHETYPES.find(a => a.id === hero.archId || a.id === hero.classId || a.name === hero.className);
       return cls?.signatureAbility || null;
     }
 
     function isSpellcasterClass(hero = state) {
       if (!hero) return false;
-      const cls = ARCHETYPES.find(a => a.id === hero.archId || a.name === hero.className);
+      const cls = ARCHETYPES.find(a => a.id === hero.archId || a.id === hero.classId || a.name === hero.className);
       return !!(cls && (cls.mpRegen || (cls.bonusMp || 0) > 0));
     }
 
@@ -3092,6 +3118,7 @@
         itemsDb: ITEMS_DB,
         races: RACES,
         classes: ARCHETYPES,
+        subclasses: SUBCLASSES,
         skills: SKILLS_LIST,
         spells: SPELLS_LIST,
         getHeroDerived: getDerived,
@@ -3107,10 +3134,12 @@
         getState: () => state,
         vtt: window.OAKHAVEN?.VTT,
         vttState: window.OAKHAVEN?.VTT?.state,
+        openUnifiedNpcSheet,
         openHeroSheet: () => {
           if (!state) return;
-          document.getElementById("sheet-sidebar")?.classList.remove("hidden");
+          sheetView = { mode: "hero", id: null };
           renderSheet();
+          document.getElementById("sheet-sidebar")?.classList.remove("hidden");
         },
         onPartyChanged: () => {
           syncTownPartyFollowers();
@@ -12674,44 +12703,84 @@
     function renderSheet() {
       hideItemTooltip(true);
       if (!state) return;
-      const d = getDerived(state);
-      if (state.hp > d.maxHp) state.hp = d.maxHp;
-      if (state.mp > d.maxMp) state.mp = d.maxMp;
-      if (state.currentLuck > d.maxLuck) state.currentLuck = d.maxLuck;
+      const _partyMod = window.OAKHAVEN?.Party;
+      if (_partyMod) _partyMod.ensurePartyState(state, ITEMS_DB);
+
+      let activeChar = state;
+      if (sheetView.mode === "companion") {
+        const comp = (state.party || []).find(c => c.id === sheetView.id);
+        if (comp) activeChar = comp;
+        else sheetView = { mode: "hero", id: null };
+      } else if (sheetView.mode === "recruit") {
+        const cand = (state.tavernAdventurers || []).find(c => c.id === sheetView.id);
+        if (cand) activeChar = cand;
+        else sheetView = { mode: "hero", id: null };
+      }
+
+      const isHero = sheetView.mode === "hero";
+      const isRecruit = sheetView.mode === "recruit";
+      const isCompanion = sheetView.mode === "companion";
+      const d = isHero ? getDerived(state) : (_partyMod?.getCompanionDerived?.(activeChar, ITEMS_DB) || getDerived(activeChar));
+
+      if (isHero) {
+        if (state.hp > d.maxHp) state.hp = d.maxHp;
+        if (state.mp > d.maxMp) state.mp = d.maxMp;
+        if (state.currentLuck > d.maxLuck) state.currentLuck = d.maxLuck;
+      }
 
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
-      document.getElementById("sheet-name").textContent = state.name;
-      const racePart = state.raceName ? `${state.raceName} • ` : "";
-      const subPart = state.subclassName ? ` (${state.subclassName})` : "";
-      document.getElementById("sheet-class").textContent = `${racePart}${state.className}${subPart}${state.hardcore ? " • 💀 Hardcore" : ""}`;
-      const tokPaths = getHeroTokenPaths(state);
-      const sht = document.getElementById("sheet-hero-token");
-      if (sht) setImgWithFallback(sht, tokPaths.primarySrc, tokPaths.fallbackSrc);
-      if (state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
-      document.getElementById("sheet-level").textContent = state.level;
-      document.getElementById("sheet-gold").textContent = state.gold;
+      document.getElementById("sheet-name").textContent = activeChar.name;
+      const racePart = activeChar.raceName ? `${activeChar.raceName} • ` : "";
+      const subObj = getHeroSubclass(activeChar);
+      const subLabel = activeChar.subclassName || subObj?.name || "";
+      const subPart = subLabel ? ` (${subLabel})` : "";
+      document.getElementById("sheet-class").textContent = `${racePart}${activeChar.className}${subPart}${isHero && state.hardcore ? " • 💀 Hardcore" : ""}`;
 
-      document.getElementById("sheet-hp-text").textContent = `${state.hp} / ${d.maxHp}`;
-      document.getElementById("sheet-hp-bar").style.width = `${Math.max(0, Math.round((state.hp/d.maxHp)*100))}%`;
-      document.getElementById("sheet-mp-text").textContent = `${state.mp} / ${d.maxMp}`;
-      document.getElementById("sheet-mp-bar").style.width = `${Math.max(0, Math.round((state.mp/d.maxMp)*100))}%`;
-      if (state.level >= MAX_HERO_LEVEL) {
+      const sht = document.getElementById("sheet-hero-token");
+      if (sht) {
+        if (isHero) {
+          const tokPaths = getHeroTokenPaths(state);
+          setImgWithFallback(sht, tokPaths.primarySrc, tokPaths.fallbackSrc);
+        } else {
+          const tok = _partyMod?.getCompanionTokenPaths ? _partyMod.getCompanionTokenPaths(activeChar) : { primarySrc: activeChar.portraitSrc, fallbackSrc: activeChar.fallbackSrc };
+          setImgWithFallback(sht, activeChar.portraitSrc || tok.primarySrc, activeChar.fallbackSrc || tok.fallbackSrc);
+        }
+      }
+
+      if (isHero && state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
+      const curLevel = activeChar.level || 1;
+      document.getElementById("sheet-level").textContent = curLevel;
+      const goldBadge = document.getElementById("sheet-gold-badge");
+      if (goldBadge) {
+        if (isHero) goldBadge.innerHTML = `🪙 <span id="sheet-gold">${state.gold}</span> GP`;
+        else if (isRecruit) goldBadge.innerHTML = `🪙 <span id="sheet-gold">${activeChar.hireCost}</span> GP`;
+        else goldBadge.innerHTML = `🪙 <span id="sheet-gold">${_partyMod?.UPKEEP_PER_COMPANION || 50}</span> GP/q`;
+      }
+
+      const curHp = activeChar.hp ?? d.maxHp;
+      const curMp = activeChar.mp ?? d.maxMp;
+      document.getElementById("sheet-hp-text").textContent = `${curHp} / ${d.maxHp}`;
+      document.getElementById("sheet-hp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curHp/d.maxHp)*100)))}%`;
+      document.getElementById("sheet-mp-text").textContent = `${curMp} / ${d.maxMp}`;
+      document.getElementById("sheet-mp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curMp/d.maxMp)*100)))}%`;
+      if (curLevel >= MAX_HERO_LEVEL) {
         document.getElementById("sheet-xp-text").textContent = "MAX LEVEL";
         document.getElementById("sheet-xp-bar").style.width = "100%";
       } else {
-        const xpNeed = state.level * 100;
-        document.getElementById("sheet-xp-text").textContent = `${state.xp} / ${xpNeed}`;
-        document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((state.xp/xpNeed)*100))}%`;
+        const xpNeed = curLevel * 100;
+        const curXp = activeChar.xp || 0;
+        document.getElementById("sheet-xp-text").textContent = `${curXp} / ${xpNeed}`;
+        document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((curXp/xpNeed)*100))}%`;
       }
 
       document.getElementById("sheet-ac").textContent = d.ac;
       document.getElementById("sheet-atk").textContent = `+${d.atk}`;
       const initEl = document.getElementById("sheet-init");
       if (initEl) initEl.textContent = `+${Math.floor((d.s.agility || 0) / 5)}`;
-      document.getElementById("sheet-luck").textContent = `${state.currentLuck}/${d.maxLuck}`;
+      document.getElementById("sheet-luck").textContent = isHero ? `${state.currentLuck}/${d.maxLuck}` : `${d.s.luck}/${d.s.luck}`;
 
       const ptsBanner = document.getElementById("stat-points-banner");
-      ptsBanner.classList.toggle("hidden", state.unspentStatPts <= 0);
+      ptsBanner.classList.toggle("hidden", !isHero || state.unspentStatPts <= 0);
       document.getElementById("unspent-pts").textContent = state.unspentStatPts;
 
       const sRow = document.getElementById("sheet-stats-row");
@@ -12721,7 +12790,7 @@
         box.className = "p-1.5 rounded-lg bg-stone-950 border border-stone-800";
         box.innerHTML = `<div class="text-[9px] text-stone-400 font-semibold">${lbl}</div>
           <div class="font-display text-sm font-bold ${col}">${d.s[k]}</div>
-          ${state.unspentStatPts>0 ? `<button class="mt-0.5 w-full rounded bg-emerald-800 hover:bg-emerald-700 text-[10px] font-bold text-white">+</button>` : ""}`;
+          ${isHero && state.unspentStatPts>0 ? `<button class="mt-0.5 w-full rounded bg-emerald-800 hover:bg-emerald-700 text-[10px] font-bold text-white">+</button>` : ""}`;
         const plus = box.querySelector("button");
         if (plus) plus.onclick = () => {
           state.baseStats[k]++;
@@ -12733,12 +12802,18 @@
         sRow.appendChild(box);
       });
 
-      // Equipment 5 slots
+      document.querySelectorAll(".sheet-tab-btn").forEach(b => {
+        if (b.dataset.tab === "gear") b.textContent = isHero ? "Gear & Pack" : "Gear";
+        else if (b.dataset.tab === "magic") b.textContent = "Skills/Magic";
+        else if (b.dataset.tab === "quests") b.textContent = isHero ? "Vault/Quests" : (isRecruit ? "Contract" : "Party");
+      });
+
+      // Equipment 5 slots (Identical for Hero, Companion, and Recruit)
       const eqEl = document.getElementById("equipment-slots");
       eqEl.innerHTML = "";
       const slotFallbackIcons = { weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
       [["weapon","Weapon"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
-        const itemId = state.equipment[k];
+        const itemId = activeChar.equipment?.[k];
         const it = itemId ? ITEMS_DB[itemId] : null;
         const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
         const fallbackIcon = (it && it.icon) || slotFallbackIcons[k] || "🎒";
@@ -12747,6 +12822,7 @@
         const statHtml = pills.length
           ? `<div class="flex flex-wrap gap-1 mt-0.5">${pills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
           : `<span class="text-[10px] text-stone-500 block">Click to inspect</span>`;
+        const canUnequip = !!it && (isHero || isCompanion);
         const r = document.createElement("div");
         r.className = `flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-stone-950 border border-stone-800 ${it ? "hover:border-amber-500/60 transition" : ""} text-xs`;
         r.innerHTML = `
@@ -12765,19 +12841,39 @@
               ${it ? statHtml : ""}
             </div>
           </div>
-          ${it ? `<button type="button" class="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}`;
+          ${canUnequip ? `<button type="button" class="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}`;
         const u = r.querySelector("button");
         if (u) u.onclick = (e) => {
           e.stopPropagation();
-          if (!addToPack(state.equipment[k], 1, { silent: true })) return;
-          state.equipment[k] = null;
-          renderSheet();
+          hideItemTooltip(true);
+          if (isHero) {
+            if (!addToPack(state.equipment[k], 1, { silent: true })) return;
+            state.equipment[k] = null;
+            renderSheet();
+          } else if (isCompanion) {
+            let moved = false;
+            if (state.backpack.length < 12) { state.backpack.push(itemId); moved = true; }
+            else if (state.sharedPouch.length < (_partyMod?.SHARED_POUCH_SLOTS || 5)) { state.sharedPouch.push(itemId); moved = true; }
+            if (!moved) return toast("Both your Backpack and Shared Pouch are full!", "bad");
+            activeChar.equipment[k] = null;
+            const nd = _partyMod?.getCompanionDerived?.(activeChar, ITEMS_DB);
+            if (nd) {
+              activeChar.hp = Math.min(nd.maxHp, activeChar.hp);
+              activeChar.mp = Math.min(nd.maxMp, activeChar.mp);
+            }
+            sfx("click");
+            toast(`Took ${it.name} from ${activeChar.name}.`, "info");
+            getPartyUiContext().onPartyChanged?.();
+          }
         };
         const inspectEl = r.querySelector("[data-inspect-slot]");
         if (it && inspectEl) bindItemTooltip(inspectEl, itemId, { slotLabel: `Equipped (${lbl})` });
         eqEl.appendChild(r);
       });
 
+      const invWrap = document.getElementById("sheet-hero-inventory-wrap");
+      if (invWrap) invWrap.classList.toggle("hidden", !isHero);
+      if (isHero) {
       // Backpack 12 slots
       document.getElementById("backpack-count").textContent = `${state.backpack.length} / 12 Slots`;
       const bpEl = document.getElementById("backpack-grid");
@@ -12969,24 +13065,27 @@
         }
       }
 
+      }
+
       // 1. Class Signature Ability (1/Quest) + Spellcaster Passive
       const classAbEl = document.getElementById("sheet-class-ability");
-      const classAb = getHeroClassAbility(state);
+      const classAb = getHeroClassAbility(activeChar);
       if (classAbEl) {
         classAbEl.innerHTML = "";
         if (classAb) {
-          const usedThisQuest = state.mode === "adventure" && !!state.activeAdv?.classAbilityUsed;
+          const usedThisQuest = isHero && state.mode === "adventure" && !!state.activeAdv?.classAbilityUsed;
+          const statusLbl = isHero ? (usedThisQuest ? "Used (1/Quest)" : "Ready (1/Quest)") : (classAb.passive ? "Passive" : "Signature");
           const sigCard = document.createElement("div");
           sigCard.className = `p-2 rounded-lg border text-xs ${usedThisQuest ? "bg-stone-950 border-stone-800 opacity-65" : "bg-amber-950/35 border-amber-500/60"}`;
           sigCard.innerHTML = `
             <div class="flex items-center justify-between gap-1.5">
-              <span class="font-bold ${usedThisQuest ? "text-stone-400" : "text-amber-300"}">${classAb.icon} ${classAb.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedThisQuest ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${usedThisQuest ? "Used (1/Quest)" : "Ready (1/Quest)"}</span>
+              <span class="font-bold ${usedThisQuest ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedThisQuest ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
             <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
           classAbEl.appendChild(sigCard);
         }
-        if (isSpellcasterClass(state)) {
+        if (isSpellcasterClass(activeChar)) {
           const regenCard = document.createElement("div");
           regenCard.className = "p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50";
           regenCard.innerHTML = `
@@ -13006,7 +13105,7 @@
       const raceEl = document.getElementById("sheet-racial-traits");
       if (raceEl) {
         raceEl.innerHTML = "";
-        const race = RACES.find(r => r.id === state.raceId);
+        const race = RACES.find(r => r.id === activeChar.raceId || r.name === activeChar.raceName);
         if (!race) {
           raceEl.innerHTML = `<div class="text-xs text-stone-500 italic">No racial traits recorded.</div>`;
         } else {
@@ -13036,13 +13135,13 @@
       const subAbEl = document.getElementById("sheet-subclass-abilities");
       if (subAbEl) {
         subAbEl.innerHTML = "";
-        const sub = getHeroSubclass(state);
+        const sub = getHeroSubclass(activeChar);
         if (!sub || !Array.isArray(sub.abilities) || !sub.abilities.length) {
           subAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">No subclass abilities active.</div>`;
         } else {
           sub.abilities.forEach(ab => {
-            const unlocked = (state.level || 1) >= ab.level;
-            const canUseOoc = unlocked && ab.ooc && !activeCombat;
+            const unlocked = (activeChar.level || 1) >= ab.level;
+            const canUseOoc = isHero && unlocked && ab.ooc && !activeCombat;
             const card = document.createElement("div");
             card.className = `p-2 rounded-lg border text-xs ${unlocked ? "bg-purple-950/35 border-purple-500/50" : "bg-stone-950 border-stone-800 opacity-60"}`;
             card.innerHTML = `
@@ -13061,23 +13160,23 @@
         }
       }
 
-      // 4. Item-Granted Abilities (Active & Passive — clearly displays which equipped item grants each!)
+      // 4. Item-Granted Abilities (Active & Passive)
       const itemAbEl = document.getElementById("sheet-item-abilities");
       if (itemAbEl) {
         itemAbEl.innerHTML = "";
-        const equippedAbs = getEquippedItemAbilities(state);
+        const equippedAbs = getEquippedItemAbilities(activeChar);
         const shownIds = new Set();
         equippedAbs.forEach(({ itemId, itemName, ab }) => {
           shownIds.add(itemId);
           const maxCh = ab.charges || 0;
-          const usedCh = (state.activeAdv?.itemCharges?.[itemId]) || 0;
+          const usedCh = isHero ? ((state.activeAdv?.itemCharges?.[itemId]) || 0) : 0;
           const leftCh = maxCh > 0 ? Math.max(0, maxCh - usedCh) : null;
           const isBonus = isBonusAbility(ab);
-          const canUseOoc = !!ab.ooc && !activeCombat && (maxCh <= 0 || leftCh > 0);
+          const canUseOoc = isHero && !!ab.ooc && !activeCombat && (maxCh <= 0 || leftCh > 0);
           const metaParts = [];
           metaParts.push(isBonus ? "⚡ Bonus" : "Action");
           if (ab.mp) metaParts.push(`${ab.mp} MP`);
-          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} Charges`);
+          if (maxCh > 0) metaParts.push(isHero ? `${leftCh}/${maxCh} Charges` : `${maxCh} Charges`);
           const card = document.createElement("div");
           card.className = "p-2 rounded-lg border text-xs bg-teal-950/35 border-teal-500/50";
           card.innerHTML = `
@@ -13094,8 +13193,7 @@
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
         });
-        // Also surface any equipped item passive/special effects not already listed above
-        Object.values(state.equipment || {}).forEach(eqId => {
+        Object.values(activeChar.equipment || {}).forEach(eqId => {
           if (!eqId || shownIds.has(eqId)) return;
           const it = ITEMS_DB[eqId];
           if (!it || (!it.special && !it.passive && !it.onHit)) return;
@@ -13117,98 +13215,248 @@
       }
 
       // 5. Trained Skills & Spells
-      document.getElementById("sheet-skills").innerHTML = state.skills.map(n => {
-        const s = SKILLS_LIST.find(x => x.name === n);
-        if (!s) return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${n}</div></div>`;
-        return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${s.name}</div><div class="text-[10px] text-stone-400">${s.desc}</div></div>`;
-      }).join("");
+      const skillNames = (activeChar.skills || [])
+        .map(sk => (typeof sk === "string" ? sk : sk?.name))
+        .filter(Boolean);
+      document.getElementById("sheet-skills").innerHTML = !skillNames.length
+        ? `<div class="text-xs text-stone-500 italic">No trained skills.</div>`
+        : skillNames.map(n => {
+            const s = SKILLS_LIST.find(x => x.name === n);
+            if (!s) return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${n}</div></div>`;
+            return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${s.name}</div><div class="text-[10px] text-stone-400">${s.desc}</div></div>`;
+          }).join("");
 
-      ensureHeroProgressionState(state);
       const spEl = document.getElementById("sheet-spells");
       spEl.innerHTML = "";
-      const inTownNow = state.mode === "town";
-      const prepHdr = document.createElement("div");
-      prepHdr.className = "flex items-center justify-between text-[10px] px-2 py-1 rounded-lg bg-stone-950/80 border border-sky-800/40 text-sky-300 mb-1.5";
-      prepHdr.innerHTML = `<span>Prepared Spells: <strong>${state.preparedSpells.length} / ${MAX_PREPARED_SPELLS}</strong></span>
-        <span class="text-stone-400">${inTownNow ? "Swap freely in Town" : "Locked while adventuring"}</span>`;
-      spEl.appendChild(prepHdr);
+      if (isHero) {
+        ensureHeroProgressionState(state);
+        const inTownNow = state.mode === "town";
+        const prepHdr = document.createElement("div");
+        prepHdr.className = "flex items-center justify-between text-[10px] px-2 py-1 rounded-lg bg-stone-950/80 border border-sky-800/40 text-sky-300 mb-1.5";
+        prepHdr.innerHTML = `<span>Prepared Spells: <strong>${state.preparedSpells.length} / ${MAX_PREPARED_SPELLS}</strong></span>
+          <span class="text-stone-400">${inTownNow ? "Swap freely in Town" : "Locked while adventuring"}</span>`;
+        spEl.appendChild(prepHdr);
 
-      state.spells.forEach(n => {
-        const sp = SPELLS_LIST.find(x => x.name === n);
-        if (!sp) return;
-        const isPrepared = state.preparedSpells.includes(n);
-        const r = document.createElement("div");
-        r.className = `p-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${isPrepared ? "bg-sky-950/35 border-sky-500/50" : "bg-stone-950 border-stone-800 opacity-75"}`;
-        r.innerHTML = `<div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold ${isPrepared ? "text-sky-300" : "text-stone-300"}">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</span>
-              ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
+        state.spells.forEach(n => {
+          const sp = SPELLS_LIST.find(x => x.name === n);
+          if (!sp) return;
+          const isPrepared = state.preparedSpells.includes(n);
+          const r = document.createElement("div");
+          r.className = `p-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${isPrepared ? "bg-sky-950/35 border-sky-500/50" : "bg-stone-950 border-stone-800 opacity-75"}`;
+          r.innerHTML = `<div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold ${isPrepared ? "text-sky-300" : "text-stone-300"}">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</span>
+                ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
+              </div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>
             </div>
-            <div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
-            ${sp.ooc && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
-          </div>`;
+            <div class="flex items-center gap-1 shrink-0">
+              ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
+              ${sp.ooc && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
+            </div>`;
 
-        const pb = r.querySelector('[data-act="prep"]');
-        if (pb) pb.onclick = () => {
-          if (state.mode !== "town") return toast("You can only change prepared spells while in Oakhaven!", "bad");
-          if (isPrepared) {
-            state.preparedSpells = state.preparedSpells.filter(x => x !== n);
-            toast(`Unprepared ${sp.name}.`, "info");
-          } else {
-            if (state.preparedSpells.length >= MAX_PREPARED_SPELLS) {
-              return toast(`You can only prepare up to ${MAX_PREPARED_SPELLS} spells! Unprepare one first.`, "bad");
+          const pb = r.querySelector('[data-act="prep"]');
+          if (pb) pb.onclick = () => {
+            if (state.mode !== "town") return toast("You can only change prepared spells while in Oakhaven!", "bad");
+            if (isPrepared) {
+              state.preparedSpells = state.preparedSpells.filter(x => x !== n);
+              toast(`Unprepared ${sp.name}.`, "info");
+            } else {
+              if (state.preparedSpells.length >= MAX_PREPARED_SPELLS) {
+                return toast(`You can only prepare up to ${MAX_PREPARED_SPELLS} spells! Unprepare one first.`, "bad");
+              }
+              state.preparedSpells.push(n);
+              toast(`Prepared ${sp.name}!`, "good");
             }
-            state.preparedSpells.push(n);
-            toast(`Prepared ${sp.name}!`, "good");
+            renderSheet();
+          };
+
+          const cb = r.querySelector('[data-act="cast"]');
+          if (cb) cb.onclick = () => {
+            if (!state.preparedSpells.includes(n)) return toast(`${sp.name} must be prepared to cast!`, "bad");
+            if (state.mp < sp.mp) return toast(`Need ${sp.mp} MP!`, "bad");
+            state.mp -= sp.mp;
+            const curD = getDerived(state);
+            if (sp.healDice || sp.healBase) {
+              const statVal = curD.s[sp.healStat || sp.stat || "spirit"] || 0;
+              const bonus = (sp.healBonus || 0) + (sp.healBase || 0);
+              const dr = sp.healDice ? rollDiceSpec(sp.healDice) : { total: 0, label: "" };
+              const h = dr.total + bonus + statVal;
+              state.hp = Math.min(curD.maxHp, state.hp + h);
+              sfx("heal");
+              toast(`${sp.name} ${dr.label} (+${h} HP)!`, "good");
+            }
+            if (sp.shieldTurns) {
+              state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
+              sfx("shield");
+              toast(`${sp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
+            }
+            renderSheet();
+          };
+          spEl.appendChild(r);
+        });
+      } else {
+        const npcSpells = activeChar.spells || [];
+        if (!npcSpells.length) {
+          spEl.innerHTML = `<div class="text-xs text-stone-500 italic">No spells known.</div>`;
+        } else {
+          npcSpells.forEach(spName => {
+            const sp = SPELLS_LIST.find(x => x.name === spName);
+            const r = document.createElement("div");
+            r.className = "p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50";
+            r.innerHTML = `
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
+                ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>`}
+              </div>
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>` : ""}`;
+            spEl.appendChild(r);
+          });
+        }
+      }
+
+      // Tab 3: Hero Vault/Quests vs NPC Contract/Party
+      const heroQuestsWrap = document.getElementById("sheet-hero-quests-wrap");
+      const npcTab3Wrap = document.getElementById("sheet-npc-tab3-wrap");
+      if (heroQuestsWrap) heroQuestsWrap.classList.toggle("hidden", !isHero);
+      if (npcTab3Wrap) npcTab3Wrap.classList.toggle("hidden", isHero);
+
+      if (isHero) {
+        const cqEl = document.getElementById("sheet-completed-quests");
+        const doneEntries = Object.entries(state.completedQuests);
+        cqEl.innerHTML = !doneEntries.length ? `<div class="text-stone-500 italic">None completed yet.</div>` :
+          doneEntries.map(([id, tr]) => `<div class="text-emerald-300">🏆 ${ADVENTURES[id]?.title} <span class="text-stone-400">(${tr})</span></div>`).join("");
+
+        const cws = state.activeAdv?.codewords || [];
+        document.getElementById("sheet-codewords").innerHTML = !cws.length
+          ? `<span class="text-xs text-stone-500 italic">None active.</span>`
+          : cws.map(w => `<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-600/40 text-[10px] font-mono text-amber-300">${w}</span>`).join("");
+
+        document.getElementById("sheet-vault-gold").textContent = `${state.vaultGold} GP`;
+        const allStashTabs = ensureStashTabs();
+        const totalStashed = allStashTabs.reduce((sum, t) => sum + t.length, 0);
+        document.getElementById("sheet-vault-items").textContent = `${totalStashed} / ${state.vaultCapacity || 20} (${allStashTabs.length} Tab${allStashTabs.length === 1 ? "" : "s"})`;
+        document.getElementById("sheet-kills").textContent = state.kills;
+        document.getElementById("sheet-deaths").textContent = state.deaths;
+      } else if (npcTab3Wrap) {
+        const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
+        const stanceOpts = _partyMod?.STANCE_OPTIONS || [];
+        if (isCompanion) {
+          npcTab3Wrap.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
+                <span class="text-[10px] text-stone-400">Acts autonomously in battle</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="comp-stance-row">
+                ${stanceOpts.map(opt => `
+                  <button type="button" data-stance="${opt.id}" title="${opt.desc}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                    activeChar.stance === opt.id
+                      ? "bg-emerald-900/80 border-emerald-400 text-emerald-100"
+                      : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"
+                  }">${opt.label}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
+              <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-300">${upkeepCost} GP / quest</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Progression:</span><strong class="text-emerald-300">Auto-levels stats on level up</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Tactics:</span><strong class="text-sky-300">AI Controlled + Shared Pouch</strong></div>
+            </div>
+            <button id="btn-dismiss-companion" type="button" class="w-full py-2 rounded-lg bg-stone-900 hover:bg-red-950/60 border border-red-900/50 text-xs text-red-300 transition">
+              Dismiss Companion
+            </button>
+          `;
+          npcTab3Wrap.querySelectorAll("#comp-stance-row button").forEach(btn => {
+            btn.onclick = () => {
+              activeChar.stance = btn.dataset.stance;
+              sfx("click");
+              toast(`${activeChar.name} switched to ${btn.textContent} stance.`, "info");
+              getPartyUiContext().onPartyChanged?.();
+            };
+          });
+          const dismissBtn = npcTab3Wrap.querySelector("#btn-dismiss-companion");
+          if (dismissBtn) {
+            dismissBtn.onclick = () => {
+              const idx = (state.party || []).findIndex(c => c.id === activeChar.id);
+              if (idx !== -1) state.party.splice(idx, 1);
+              closeCharacterSheet();
+              sfx("click");
+              toast(`${activeChar.name} parted ways with your company.`, "info");
+              addLog(`${activeChar.name} left the party.`, "info");
+              getPartyUiContext().onPartyChanged?.();
+            };
           }
-          renderSheet();
-        };
+        } else {
+          const specLabel = subLabel || activeChar.archetype || activeChar.className;
+          npcTab3Wrap.innerHTML = `
+            <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
+              <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${activeChar.hireCost} GP</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${upkeepCost} GP / quest</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${specLabel}</strong></div>
+            </div>
+            ${activeChar.bio || activeChar.quote ? `
+              <div class="p-2.5 rounded-lg bg-stone-950/80 border border-stone-800 text-[11px] text-stone-300 italic leading-relaxed">
+                "${activeChar.bio || activeChar.quote}"
+              </div>
+            ` : `
+              <div class="p-2.5 rounded-lg bg-stone-950/80 border border-stone-800 text-[11px] text-stone-400 leading-relaxed">
+                This seasoned ${activeChar.raceName} ${activeChar.className} travels beside you on battle maps and fights autonomously according to their build, auto-allocating stats as they gain XP.
+              </div>
+            `}
+          `;
+        }
+      }
 
-        const cb = r.querySelector('[data-act="cast"]');
-        if (cb) cb.onclick = () => {
-          if (!state.preparedSpells.includes(n)) return toast(`${sp.name} must be prepared to cast!`, "bad");
-          if (state.mp < sp.mp) return toast(`Need ${sp.mp} MP!`, "bad");
-          state.mp -= sp.mp;
-          const curD = getDerived(state);
-          if (sp.healDice || sp.healBase) {
-            const statVal = curD.s[sp.healStat || sp.stat || "spirit"] || 0;
-            const bonus = (sp.healBonus || 0) + (sp.healBase || 0);
-            const dr = sp.healDice ? rollDiceSpec(sp.healDice) : { total: 0, label: "" };
-            const h = dr.total + bonus + statVal;
-            state.hp = Math.min(curD.maxHp, state.hp + h);
-            sfx("heal");
-            toast(`${sp.name} ${dr.label} (+${h} HP)!`, "good");
-          }
-          if (sp.shieldTurns) {
-            state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
-            sfx("shield");
-            toast(`${sp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
-          }
-          renderSheet();
-        };
-        spEl.appendChild(r);
-      });
+      // NPC Modal Footer (Hire / Not Today for recruits; Done for companions; hidden for Hero)
+      const npcFooter = document.getElementById("sheet-npc-footer");
+      if (npcFooter) {
+        npcFooter.classList.toggle("hidden", isHero);
+        if (isHero) {
+          npcFooter.innerHTML = "";
+        } else if (isRecruit) {
+          const townGold = getTownGold();
+          const maxComps = _partyMod?.MAX_COMPANIONS || 5;
+          const partyFull = (state.party || []).length >= maxComps;
+          const canAfford = townGold >= activeChar.hireCost;
+          const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
+          npcFooter.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2">
+              <span>Sign-on: <strong class="text-amber-300">${activeChar.hireCost} GP</strong> + <strong class="text-amber-200">${upkeepCost} GP/quest</strong></span>
+              <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
+              <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
+                (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
+              }">${partyFull ? `Party Full (${maxComps}/${maxComps})` : `🤝 Hire (${activeChar.hireCost} GP)`}</button>
+            </div>
+          `;
+          npcFooter.querySelector("#btn-decline-recruit").onclick = closeCharacterSheet;
+          npcFooter.querySelector("#btn-confirm-hire").onclick = () => {
+            if ((state.party || []).length >= maxComps) return toast("Your party is full!", "bad");
+            if (getTownGold() < activeChar.hireCost) return toast(`Need ${activeChar.hireCost} GP to hire ${activeChar.name}.`, "bad");
+            spendGoldWithVault(activeChar.hireCost);
+            const tIdx = (state.tavernAdventurers || []).findIndex(c => c.id === activeChar.id);
+            if (tIdx !== -1) state.tavernAdventurers.splice(tIdx, 1);
+            state.party.push(activeChar);
+            closeCharacterSheet();
+            sfx("victory");
+            toast(`🤝 ${activeChar.name} (Lv.${activeChar.level} ${activeChar.className}) joined your party!`, "gold");
+            addLog(`Hired ${activeChar.name} (Lv.${activeChar.level} ${activeChar.raceName} ${activeChar.className}) for ${activeChar.hireCost} GP.`, "gold");
+            getPartyUiContext().onHired?.(activeChar);
+          };
+        } else {
+          npcFooter.innerHTML = `
+            <div class="flex items-center justify-end gap-2">
+              <button id="btn-done-npc-sheet" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Done</button>
+            </div>
+          `;
+          npcFooter.querySelector("#btn-done-npc-sheet").onclick = closeCharacterSheet;
+        }
+      }
 
-      // Quests & Flags
-      const cqEl = document.getElementById("sheet-completed-quests");
-      const doneEntries = Object.entries(state.completedQuests);
-      cqEl.innerHTML = !doneEntries.length ? `<div class="text-stone-500 italic">None completed yet.</div>` :
-        doneEntries.map(([id, tr]) => `<div class="text-emerald-300">🏆 ${ADVENTURES[id]?.title} <span class="text-stone-400">(${tr})</span></div>`).join("");
-
-      const cws = state.activeAdv?.codewords || [];
-      document.getElementById("sheet-codewords").innerHTML = !cws.length
-        ? `<span class="text-xs text-stone-500 italic">None active.</span>`
-        : cws.map(w => `<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-600/40 text-[10px] font-mono text-amber-300">${w}</span>`).join("");
-
-      document.getElementById("sheet-vault-gold").textContent = `${state.vaultGold} GP`;
-      const allStashTabs = ensureStashTabs();
-      const totalStashed = allStashTabs.reduce((sum, t) => sum + t.length, 0);
-      document.getElementById("sheet-vault-items").textContent = `${totalStashed} / ${state.vaultCapacity || 20} (${allStashTabs.length} Tab${allStashTabs.length === 1 ? "" : "s"})`;
-      document.getElementById("sheet-kills").textContent = state.kills;
-      document.getElementById("sheet-deaths").textContent = state.deaths;
       renderPartyBar();
     }
 
@@ -14446,7 +14694,7 @@
         if (journalModal && !journalModal.classList.contains("hidden")) { journalModal.classList.add("hidden"); return; }
         if (helpModal && !helpModal.classList.contains("hidden")) { helpModal.classList.add("hidden"); return; }
         if (menuModal && !menuModal.classList.contains("hidden")) { menuModal.classList.add("hidden"); return; }
-        if (sheet && !sheet.classList.contains("hidden")) { sheet.classList.add("hidden"); return; }
+        if (sheet && !sheet.classList.contains("hidden")) { closeCharacterSheet(); return; }
         if (buildingModalOpen) { e.preventDefault(); closeBuildingModal(); return; }
         if (window.OAKHAVEN?.Interiors?.active) { e.preventDefault(); window.OAKHAVEN.Interiors.exit(); return; }
       }
@@ -14484,27 +14732,27 @@
     // Character Sheet Tabs
     document.querySelectorAll(".sheet-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        currentSheetTab = btn.dataset.tab;
-        document.querySelectorAll(".sheet-tab-btn").forEach(b => {
-          const on = b.dataset.tab === currentSheetTab;
-          b.className = `sheet-tab-btn py-1.5 rounded-lg transition ${on ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}`;
-        });
-        ["gear", "magic", "quests"].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== currentSheetTab);
-        });
+        hideItemTooltip(true);
+        setSheetTab(btn.dataset.tab);
       });
     });
 
     // Character Sheet Modal Toggle (Bottom-Center Dock)
     const sidebar = document.getElementById("sheet-sidebar");
     document.getElementById("btn-toggle-sheet")?.addEventListener("click", () => {
-      sidebar.classList.toggle("hidden");
+      if (sidebar.classList.contains("hidden") || sheetView.mode !== "hero") {
+        sheetView = { mode: "hero", id: null };
+        renderSheet();
+        sidebar.classList.remove("hidden");
+      } else {
+        closeCharacterSheet();
+      }
     });
     document.getElementById("btn-close-mobile-sheet")?.addEventListener("click", () => {
-      sidebar.classList.add("hidden");
+      closeCharacterSheet();
     });
     sidebar?.addEventListener("click", (e) => {
-      if (e.target.id === "sheet-sidebar") sidebar.classList.add("hidden");
+      if (e.target.id === "sheet-sidebar") closeCharacterSheet();
     });
 
     // Launch Screen & 5-Slot Save Modal Controls

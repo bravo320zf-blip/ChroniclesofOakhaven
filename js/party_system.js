@@ -112,6 +112,23 @@
     let atk = (comp?.bonusAtk || 0);
     let hpB = comp?.bonusHp || 0;
     let mpB = comp?.bonusMp || 0;
+    const lvl = Math.max(1, comp?.level || 1);
+    const subclasses = Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : [];
+    const sub = comp?.subclassId ? subclasses.find(sc => sc && sc.id === comp.subclassId) : null;
+    if (sub && Array.isArray(sub.abilities)) {
+      sub.abilities.forEach(ab => {
+        if (!ab || lvl < (ab.level || 1)) return;
+        if (ab.statBonuses) {
+          Object.entries(ab.statBonuses).forEach(([k, v]) => {
+            if (s[k] !== undefined) s[k] += (v || 0);
+          });
+        }
+        if (ab.bonusAc) ac += ab.bonusAc;
+        if (ab.bonusAtk) atk += ab.bonusAtk;
+        if (ab.bonusHp) hpB += ab.bonusHp;
+        if (ab.bonusMp) mpB += ab.bonusMp;
+      });
+    }
     Object.values(comp?.equipment || {}).forEach(id => {
       const it = id && itemsDb ? itemsDb[id] : null;
       if (!it) return;
@@ -129,7 +146,6 @@
     if ((comp?.shieldTurns || 0) > 0) ac += 3;
     if ((comp?.evadeTurns || 0) > 0) ac += 2;
     atk += Math.max(s.might, s.agility);
-    const lvl = Math.max(1, comp?.level || 1);
     const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
     const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
     const initMod = Math.floor((s.agility || 0) / 5);
@@ -206,7 +222,27 @@
       accessory: raw.equipment?.accessory || null,
       cloak: raw.equipment?.cloak || null
     };
-    raw.skills = Array.isArray(raw.skills) ? raw.skills.filter(Boolean).slice(0, 5) : [];
+    const rawSkills = Array.isArray(raw.skills) ? raw.skills : [];
+    const seenSkills = new Set();
+    raw.skills = rawSkills
+      .map(sk => (typeof sk === "string" ? sk : sk?.name))
+      .filter(skName => {
+        if (!skName || seenSkills.has(skName)) return false;
+        seenSkills.add(skName);
+        return true;
+      })
+      .slice(0, 5);
+    const subclasses = Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : [];
+    const matchedSub = raw.subclassId
+      ? subclasses.find(sc => sc && sc.id === raw.subclassId)
+      : subclasses.find(sc => sc && sc.classId === classId);
+    if (matchedSub) {
+      raw.subclassId = matchedSub.id;
+      raw.subclassName = raw.subclassName || matchedSub.name;
+    } else {
+      raw.subclassId = raw.subclassId || null;
+      raw.subclassName = raw.subclassName || null;
+    }
     raw.spells = Array.isArray(raw.spells) ? raw.spells.filter(Boolean).slice(0, 6) : [];
     raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance) ? raw.stance : (HEALER_CLASSES.has(classId) ? "support" : (RANGED_CLASSES.has(classId) ? "ranged" : "balanced"));
     raw.downed = !!raw.downed;
@@ -310,11 +346,19 @@
     }
 
     const equipment = pickLevelGearForClass(cls, lvl, itemsDb);
-    const skills = Array.isArray(cls.skills) ? cls.skills.slice() : ["Perception"];
+    const skills = (Array.isArray(cls.skills) ? cls.skills : ["Perception"])
+      .map(sk => (typeof sk === "string" ? sk : sk?.name))
+      .filter(Boolean);
     while (skills.length < Math.min(4, 2 + Math.floor(lvl / 4)) && skillsList.length > skills.length) {
       const sk = pickRandom(skillsList);
-      if (sk && !skills.includes(sk)) skills.push(sk);
+      const skName = typeof sk === "string" ? sk : sk?.name;
+      if (skName && !skills.includes(skName)) skills.push(skName);
     }
+    const allSubclasses = Array.isArray(ctx?.subclasses)
+      ? ctx.subclasses
+      : (Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : []);
+    const availSubs = allSubclasses.filter(sc => sc && sc.classId === cls.id);
+    const pickedSub = pickRandom(availSubs) || null;
 
     const spells = Array.isArray(cls.spells) ? cls.spells.slice() : [];
     const spellEntries = Object.values(spellsDb || {});
@@ -348,6 +392,8 @@
       raceName: race.name,
       classId: cls.id,
       className: cls.name,
+      subclassId: pickedSub?.id || null,
+      subclassName: pickedSub?.name || null,
       level: lvl,
       xp: 0,
       baseStats: stats,
@@ -1383,11 +1429,13 @@
         skWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No trained skills.</div>`;
       } else {
         skWrap.innerHTML = char.skills.map(sk => {
-          const sObj = Array.isArray(skillsList) ? skillsList.find(x => x && x.name === sk) : null;
+          const skName = typeof sk === "string" ? sk : (sk?.name || "");
+          if (!skName) return "";
+          const sObj = Array.isArray(skillsList) ? skillsList.find(x => x && x.name === skName) : null;
           return `
             <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-amber-300">🎯 ${sk}</span>
+                <span class="font-bold text-amber-300">🎯 ${skName}</span>
                 <span class="text-[10px] text-emerald-300 font-semibold">+2 Party Check Aid</span>
               </div>
               ${sObj?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${sObj.desc}</div>` : ""}
@@ -1461,22 +1509,30 @@
   }
 
   function openCompanionSheet(compId, st, ctx) {
+    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
+    const comp = st?.party?.find(c => c.id === compId);
+    if (!comp) return;
+    if (typeof ctx?.openUnifiedNpcSheet === "function") {
+      ctx.openUnifiedNpcSheet("companion", comp.id);
+      return;
+    }
     const modal = document.getElementById("modal-companion-sheet");
     const body = document.getElementById("companion-sheet-body");
     if (!modal || !body || !st) return;
-    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
-    const comp = st.party.find(c => c.id === compId);
-    if (!comp) return;
     renderAdventurerSheetModal(modal, body, comp, "companion", st, ctx, "gear");
   }
 
   function openRecruitInspectModal(travelerId, st, ctx) {
+    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
+    const cand = st?.tavernAdventurers?.find(c => c.id === travelerId);
+    if (!cand) return;
+    if (typeof ctx?.openUnifiedNpcSheet === "function") {
+      ctx.openUnifiedNpcSheet("recruit", cand.id);
+      return;
+    }
     const modal = document.getElementById("modal-recruit-inspect");
     const body = document.getElementById("recruit-inspect-body");
     if (!modal || !body || !st) return;
-    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
-    const cand = st.tavernAdventurers.find(c => c.id === travelerId);
-    if (!cand) return;
     renderAdventurerSheetModal(modal, body, cand, "recruit", st, ctx, "gear");
   }
 
