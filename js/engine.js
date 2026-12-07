@@ -3826,8 +3826,138 @@
       });
     }
 	
+    const BRAM_USELESS_ADVICE = [
+      "Never stare a mimic in the hinge unless you intend to blink first.",
+      "Always count your boots before and after crossing a bog. Odd numbers mean trouble.",
+      "If a dungeon door has three keyholes and no lock, knock politely before kicking it.",
+      "Never challenge a dwarf to a staring contest over lukewarm porridge.",
+      "Keep your sword drier than your humor; rust ruins steel faster than wit.",
+      "Should an owl address you by your middle name, pay your tab and switch inns.",
+      "Always smell a healing draught before drinking it—unless it smells like cheese, in which case drink faster.",
+      "Never accept directions from a skeleton pointing with two different hands.",
+      "A torch burns twice as long if you remember to light the pitch end instead of the handle.",
+      "If the goblin drops his dagger and starts knitting, leave the cave at once.",
+      "Store your rope in a figure-eight; bandits despise disorganized knots.",
+      "Never sharpen a mace—the blacksmiths hate watching it and it ruins the philosophy of the weapon.",
+      "If a gargoyle sweats during winter, someone upstairs overcooked the soup.",
+      "Whenever two bridges cross the same canyon, pick the one with fewer toothmarks.",
+      "Never ask a necromancer what they do on their day off.",
+      "If your shadow stands up before you do, finish your ale and walk backward to town.",
+      "Keep one pebble in your left boot so you never forget which leg gets tired first.",
+      "Never borrow money from an elf who remembers your grandfather's haircut.",
+      "Before opening an ancient sarcophagus, rehearse an apology just in case the occupant is merely napping.",
+      "If the wolves in Thornwood are walking on their hind legs, cancel your afternoon picnic.",
+      "Always buy healing potions from someone with all ten fingers—nine is negotiable, five is a warning.",
+      "Never trust an altar that asks you to stand right in the mopped puddle.",
+      "When haggling with a merchant, squint slightly at their kneecaps; they will lower prices out of sheer confusion.",
+      "A heavy shield blocks arrows best when held between yourself and the archer.",
+      "Never roast salted pork over an arcane brazier unless you enjoy purple gravy.",
+      "If the road signs start pointing toward yesterday, turn east until lunch.",
+      "Always pat the mule twice before entering ruins; mules hold grudges longer than dragons.",
+      "If a chest breathes out before you lift the lid, close it and tip the thief extra.",
+      "Never polish plate armor with bacon grease in bear country.",
+      "Count your arrows in camp; counting them mid-charge builds character but loses teeth.",
+      "If a wizard asks you to hold a glowing jar 'for just a second,' leave the parish.",
+      "Never insult a tavern goose—geese remember faces and own half the docks.",
+      "If the dungeon puddle ripples upward, stop admiring your reflection.",
+      "Carry two spoons on every contract: one for stew, and one for digging out when everything goes sideways.",
+      "Never whistle near sleeping bats; hum a dignified tune instead.",
+      "If an iron lever is labeled 'Do Not Pull,' pull it with someone else's polearm.",
+      "Buy good wool socks before buying a cape—frostbite cares nothing for billowing dramatics.",
+      "Never sleep under a crooked chandelier in a ruin built by perfectionists.",
+      "If your compass spins like a top, either a storm is brewing or you're standing on a magnet.",
+      "Never play dice with a halfling who keeps an extra elbow on the table.",
+      "If a potion labels itself 'Surprise!' it is rarely a pleasant kind of birthday.",
+      "Tie your cloak loose at the collar—nothing humbles a hero faster than being strangled by laundry.",
+      "When lost in fog, follow the downhill slope; at worst you will find the river or a very confused goat.",
+      "Never name a pack horse after an ex-sweetheart unless you enjoy walking home.",
+      "If a crow follows you three miles wearing a tiny brass ring, offer it a breadcrumb and say nothing.",
+      "Check under the feather pillow before resting; previous guests sometimes leave caltrops or poetry.",
+      "Never forge silverware during a thunderstorm unless you want haunted forks.",
+      "If a ghost asks for directions to the nearest library, point toward the bakery and run.",
+      "Carry chalk in dungeons: drawing arrows works, drawing polite insults confuses pursuers.",
+      "Never trust a bridge named 'Probably Fine' by locals who swim to work.",
+      "If the innkeeper polishes the same mug for four hours, he is listening to someone else's secrets.",
+      "Always keep five copper pieces in your coat lining—not for bribes, just to confuse pickpockets."
+    ];
+
+    function pickBramUselessAdvice(st) {
+      if (!st || typeof st !== "object") return BRAM_USELESS_ADVICE[0];
+      if (!Array.isArray(st.bramAdviceSeen) || st.bramAdviceSeen.length >= BRAM_USELESS_ADVICE.length) {
+        st.bramAdviceSeen = [];
+      }
+      const seenSet = new Set(st.bramAdviceSeen);
+      const pool = [];
+      for (let i = 0; i < BRAM_USELESS_ADVICE.length; i++) {
+        if (!seenSet.has(i)) pool.push(i);
+      }
+      const pickIdx = pool.length
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : Math.floor(Math.random() * BRAM_USELESS_ADVICE.length);
+      st.bramAdviceSeen.push(pickIdx);
+      return BRAM_USELESS_ADVICE[pickIdx];
+    }
+
+    function rollBramTavernTip(st, forcedRoll = null) {
+      if (!st) return null;
+      const roll = (forcedRoll === 1 || forcedRoll === 2 || forcedRoll === 3)
+        ? forcedRoll
+        : (Math.floor(Math.random() * 3) + 1);
+
+      if (roll === 1) {
+        const recruits = (st.tavernAdventurers || []).filter(t => t && t.recruitable);
+        if (recruits.length) {
+          const namesHtml = recruits.map(r => `<strong class="text-amber-300">${r.name}</strong>`).join(" and ");
+          const spoken = `Between us, ${recruits.map(r => r.name).join(" and ")} ${recruits.length === 1 ? "is" : "are"} looking for a party to join. Look around the tables.`;
+          return {
+            roll: 1,
+            tag: "🎲 D3: 1 • Party Seekers",
+            html: `🍺 <strong>Bram whispers:</strong> “Between us, ${namesHtml} ${recruits.length === 1 ? "is" : "are"} looking for an adventuring company. Find them at the tables.”`,
+            spoken
+          };
+        }
+        return {
+          roll: 1,
+          tag: "🎲 D3: 1 • Party Seekers",
+          html: `🍺 <strong>Bram whispers:</strong> “Quiet bunch tonight, friend — nobody at the tables is looking to join a party right now. Rest or check back after a quest!”`,
+          spoken: "Quiet bunch tonight — nobody at the tables is looking to join a party right now."
+        };
+      }
+
+      if (roll === 2) {
+        const workPatrons = (st.tavernPatrons || [])
+          .map(id => TAVERN_NPCS.find(n => n && n.id === id))
+          .filter(n => n && n.id !== "bram" && n.discoverQuest && !st.discoveredQuests.includes(n.discoverQuest) && !st.completedQuests[n.discoverQuest]);
+        if (workPatrons.length) {
+          const namesHtml = workPatrons.map(p => `<strong class="text-emerald-300">${p.name}</strong> (${p.role})`).join(" and ");
+          const spoken = `If you're hunting work, go bend the ear of ${workPatrons.map(p => p.name).join(" and ")}. They've got a contract brewing.`;
+          return {
+            roll: 2,
+            tag: "🎲 D3: 2 • Looking for Work",
+            html: `📜 <strong>Bram leans in:</strong> “If you want honest coin, go speak with ${namesHtml}. They've got a job waiting for bold steel.”`,
+            spoken
+          };
+        }
+        return {
+          roll: 2,
+          tag: "🎲 D3: 2 • Looking for Work",
+          html: `📜 <strong>Bram shrugs:</strong> “All the patrons sitting here already handed out their contracts — or the room's just drinking tonight. Rest or check back after a quest!”`,
+          spoken: "All the patrons here already handed out their contracts, or the room is just drinking tonight."
+        };
+      }
+
+      const advice = pickBramUselessAdvice(st);
+      return {
+        roll: 3,
+        tag: "🎲 D3: 3 • Bram's Wisdom",
+        html: `🧙 <strong>Bram taps the bar solemnly:</strong> “${advice}”`,
+        spoken: advice
+      };
+    }
+
     function rollTavernPatrons() {
       if (!state) return;
+      state.bramLastTip = null;
       if (window.OAKHAVEN?.Party?.rollTavernAdventurers) {
         window.OAKHAVEN.Party.rollTavernAdventurers(state, getPartyUiContext());
       }
@@ -4088,7 +4218,6 @@
                 <div>
                   <span class="font-display text-lg font-bold text-amber-300">${npc.name}</span>
                   <span class="text-xs text-stone-400 ml-1.5">— ${npc.role}</span>
-                  ${hasNewLead ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/60 text-[10px] text-amber-300 font-bold">❗ Quest Lead</span>` : ""}
                 </div>
                 <button id="btn-speak-npc" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition">🔊 Speak</button>
               </div>
@@ -4134,21 +4263,19 @@
           </button>
         </div>
         <div class="mb-3 p-3 rounded-xl bg-stone-950/85 border border-amber-700/40 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-stone-300 min-w-0 flex-1" id="tavern-bram-tip-text">
-            ${state.tavernTipRevealed
-              ? (() => {
-                  const recruits = (state.tavernAdventurers || []).filter(t => t.recruitable);
-                  return recruits.length
-                    ? `🍺 <strong>Bram whispers:</strong> “Between us, <strong class="text-amber-300">${recruits.map(r => r.name).join("</strong> and <strong class='text-amber-300'>")}</strong> ${recruits.length === 1 ? "is" : "are"} looking for an adventuring company. Find them at the tables.”`
-                    : `🍺 <strong>Bram whispers:</strong> “Quiet crowd tonight, friend — nobody at the tables is looking for a contract right now. Rest or return after a quest!”`;
-                })()
-              : `🍺 <strong>Bram's Bar Rumor:</strong> Travelers come and go every night. Slip Bram 10 GP to learn who's looking to join a party.`
+          <div class="text-xs text-stone-300 min-w-0 flex-1 space-y-1" id="tavern-bram-tip-text">
+            ${state.bramLastTip
+              ? `<div class="flex flex-wrap items-center gap-1.5">
+                   <span class="px-2 py-0.5 rounded bg-stone-900 border border-amber-600/50 text-[10px] font-bold text-amber-300">${state.bramLastTip.tag}</span>
+                 </div>
+                 <div>${state.bramLastTip.html}</div>`
+              : `🍺 <strong>Bram's Bar Rumor:</strong> Travelers come and go every night. Slip Bram 10 GP for a <strong>1d3 rumor roll</strong> (Party Seekers, Work Leads, or Bram's solemn “wisdom”).`
             }
           </div>
-          ${!state.tavernTipRevealed
-            ? `<button id="btn-bram-tip" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 shrink-0 transition">🪙 Tip Bram (10 GP)</button>`
-            : `<span class="px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-600/40 text-[10px] font-bold text-emerald-300 shrink-0">✓ Tip Heard</span>`
-          }
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${state.bramLastTip ? `<button id="btn-speak-bram-tip" type="button" class="px-2 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition" title="Hear Bram speak his tip">🔊</button>` : ""}
+            <button id="btn-bram-tip" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 shrink-0 transition">🪙 ${state.bramLastTip ? "Tip Bram Again (10 GP)" : "Tip Bram (10 GP)"}</button>
+          </div>
         </div>
         <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-stone-950/70 border border-amber-800/35 text-xs text-amber-100/85 italic font-story leading-relaxed flex items-center justify-between gap-2">
           <span>🔥 ${tavernBark}</span>
@@ -4162,14 +4289,22 @@
       if (barkBtn) {
         barkBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", tavernBark, { name: "Rusty Flagon Patron" });
       }
+      const speakBramBtn = box.querySelector("#btn-speak-bram-tip");
+      if (speakBramBtn && state.bramLastTip?.spoken) {
+        speakBramBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("bram", state.bramLastTip.spoken, { name: "Innkeeper Bram", role: "Innkeeper" });
+      }
       const bramTipBtn = box.querySelector("#btn-bram-tip");
       if (bramTipBtn) {
         bramTipBtn.onclick = () => {
-          if (state.tavernTipRevealed) return;
           if (getTownGold() < 10) return toast("Need 10 GP to tip Innkeeper Bram!", "bad");
           spendGoldWithVault(10);
+          state.bramLastTip = rollBramTavernTip(state);
           state.tavernTipRevealed = true;
           sfx("coin");
+          if (state.bramLastTip?.spoken) {
+            window.OAKHAVEN_NARRATOR?.speakAs("bram", state.bramLastTip.spoken, { name: "Innkeeper Bram", role: "Innkeeper", autoOnly: true });
+          }
+          toast(`${state.bramLastTip.tag}!`, state.bramLastTip.roll === 3 ? "info" : "gold");
           renderDistrictTavern(box);
           renderSheet();
         };
@@ -4270,7 +4405,6 @@
         c.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="font-display text-sm font-bold text-amber-200">${npc.name}</span>
-            ${hasNewLead ? `<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/60 text-[10px] text-amber-300 font-bold">❗ New Quest</span>` : ""}
           </div>
           <div class="text-[11px] text-stone-400 mt-0.5">${npc.role}</div>
         `;
