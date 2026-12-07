@@ -443,7 +443,7 @@
           name: "High Cleric Aurelia",
           role: "Healing & Dawn Blessings",
           icon: "☀️",
-          tokenImg: "images/tokens/human_cleric.png",
+          tokenImg: "images/tokens/kariv_human_cleric.jpg",
           color: "#eab308",
           accent: "#fef08a",
           waypoints: [{ x: 8, y: 3 }, { x: 9, y: 3 }, { x: 7, y: 3 }, { x: 10, y: 3 }],
