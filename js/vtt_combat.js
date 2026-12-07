@@ -1966,9 +1966,12 @@
         camBtn.textContent = this.cameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
       }
 
-      // Reserve safe clearance for Top Floating HUD and Bottom Tactical Dock so tiles are never obscured
-      const topSafe = isPortrait ? 92 : 76;
-      const botSafe = isPortrait ? 136 : 126;
+      // Reserve safe clearance for Top Floating HUD and Bottom Tactical Dock (incl. Turn Order bar) so tiles are never obscured
+      const dockEl = document.getElementById("vtt-combat-dock");
+      const topSafe = isPortrait ? 86 : 74;
+      const botSafe = (dockEl && dockEl.offsetHeight > 0)
+        ? Math.min(Math.round(h * 0.42), dockEl.offsetHeight + 14)
+        : (isPortrait ? 168 : 156);
       const usableH = Math.max(180, h - topSafe - botSafe);
 
       if (isPortrait && this.cameraMode === "follow") {

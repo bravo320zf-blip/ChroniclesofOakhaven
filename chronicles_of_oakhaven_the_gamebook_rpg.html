@@ -515,10 +515,7 @@
                   <button id="btn-vtt-cam-mode" type="button" class="hidden fantasy-hud-pill px-2 py-0.5 rounded-lg text-[10px] text-amber-200 font-semibold" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">🔍 Fit Map</button>
                 </div>
 
-                <!-- Row 3: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
-                <div id="vtt-initiative-bar" class="hidden pointer-events-auto fantasy-hud-pill px-2 py-1 rounded-xl flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full"></div>
-
-                <!-- Row 4: Active Unit Switcher (only shown when summoned allies are active) -->
+                <!-- Row 3: Active Unit Switcher (only shown when summoned allies are active) -->
                 <div id="vtt-unit-switcher" class="hidden pointer-events-auto fantasy-hud-pill px-2 py-1 rounded-xl flex flex-wrap items-center gap-1.5 w-fit max-w-full"></div>
               </div>
 
@@ -535,6 +532,8 @@
 
                 <!-- Main Dock Panel -->
                 <div class="pointer-events-auto fantasy-hud-pill rounded-2xl p-2 sm:p-2.5 space-y-1.5 shadow-2xl">
+                  <!-- Header Row: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
+                  <div id="vtt-initiative-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 border-b border-amber-700/30"></div>
                   <!-- Row 1: Hero HP / MP Vitals + Latest Log Ticker + Log Toggle -->
                   <div class="flex items-center gap-2 sm:gap-3">
                     <!-- Hero HP -->
@@ -1349,7 +1348,7 @@
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="data/maps/world_map.js?v=3"></script>
   <script src="js/combat_vfx.js?v=2"></script>
-  <script src="js/vtt_combat.js?v=14"></script>
+  <script src="js/vtt_combat.js?v=15"></script>
   <script src="js/town_interiors.js?v=20"></script>
   <script src="js/party_system.js?v=10"></script>
   <script src="js/engine.js?v=108"></script>
