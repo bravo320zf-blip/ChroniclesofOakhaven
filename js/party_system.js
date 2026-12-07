@@ -63,6 +63,94 @@
     "My last company disbanded at Zobeck. Pay my modest sign-on fee and 50 GP a contract at the inn, and I'm yours."
   ];
 
+  const PERSONALITY_TRAITS = [
+    "Boisterous", "Stoic", "Scholarly", "Witty", "Devout", "Mercenary", "Kindhearted", "Restless"
+  ];
+
+  const COMPANION_BUILDS = {
+    warrior: [
+      { id: "bulwark_tank", name: "Iron Bulwark", icon: "🛡️", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(sword|axe|mace|hammer|flail|spear|halberd)/, preferShield: true, preferArmor: "heavy", preferSpells: /(shield|ward|aegis|mend)/, stance: "guard", blurb: "Anchors the front line with heavy plate, shield, and steadfast defense." },
+      { id: "greatsword_slayer", name: "Vanguard Cleaver", icon: "⚔️", statOrder: ["might", "agility", "luck", "spirit", "arcana"], preferredWeapons: /(greatsword|greataxe|maul|halberd|blade|sword)/, preferShield: false, preferArmor: "heavy", preferSpells: /(strike|cleave|smite)/, stance: "aggressive", blurb: "Hunts high-impact blades and raw Might to break enemy lines fast." }
+    ],
+    barbarian: [
+      { id: "blood_reaver", name: "Storm Reaver", icon: "🪓", statOrder: ["might", "agility", "luck", "spirit", "arcana"], preferredWeapons: /(axe|greataxe|maul|hammer|cleaver|sword)/, preferShield: false, preferArmor: "light", preferSpells: /(fury|rage)/, stance: "aggressive", blurb: "Stacks Might and brutal two-handed steel to smash foes first." },
+      { id: "warden_fury", name: "Ironhide Brawler", icon: "🐺", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(axe|hammer|spear|club|mace)/, preferShield: true, preferArmor: "heavy", preferSpells: /(mend|ward)/, stance: "balanced", blurb: "Balances fierce strikes with toughness and survivability." }
+    ],
+    paladin: [
+      { id: "dawn_bastion", name: "Dawn Bastion", icon: "☀️", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(sword|mace|hammer|flail|lance)/, preferShield: true, preferArmor: "heavy", preferSpells: /(heal|mend|radiant|sun|smite|holy|bless|shield)/, stance: "guard", blurb: "Guards the Hero with radiant blessings, plate, and shield." },
+      { id: "oath_crusader", name: "Radiant Crusader", icon: "⚖️", statOrder: ["might", "spirit", "luck", "agility", "arcana"], preferredWeapons: /(greatsword|hammer|halberd|sword|mace)/, preferShield: false, preferArmor: "heavy", preferSpells: /(smite|sun|holy|flame|light)/, stance: "aggressive", blurb: "Channels Spirit and Might into sacred martial smites." }
+    ],
+    monk: [
+      { id: "wind_striker", name: "Gale Striker", icon: "💨", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(staff|quarterstaff|knuckle|cestus|dagger|spear|club)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|dash|mend|shield)/, stance: "aggressive", blurb: "Relies on high Agility dodge and swift relentless strikes." },
+      { id: "lotus_ascetic", name: "Lotus Ascetic", icon: "🪷", statOrder: ["spirit", "agility", "might", "luck", "arcana"], preferredWeapons: /(staff|quarterstaff|spear|mace|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(heal|mend|ward|light|serene)/, stance: "balanced", blurb: "Blends inner Spirit discipline with agile evasion." }
+    ],
+    rogue: [
+      { id: "shadow_assassin", name: "Shadow Assassin", icon: "🗡️", statOrder: ["agility", "luck", "might", "spirit", "arcana"], preferredWeapons: /(dagger|shortsword|rapier|dirk|stiletto|blade)/, preferShield: false, preferArmor: "light", preferSpells: /(shadow|veil|poison|step)/, stance: "aggressive", blurb: "Chases critical hits, daggers, and blinding initiative speed." },
+      { id: "treasure_duelist", name: "Lucky Duelist", icon: "🎲", statOrder: ["agility", "luck", "spirit", "might", "arcana"], preferredWeapons: /(rapier|shortsword|dagger|crossbow|bow)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|veil|fortune)/, stance: "balanced", blurb: "Stacks Luck and Agility for dodges, crits, and field checks." }
+    ],
+    ranger: [
+      { id: "hawkeye_sniper", name: "Hawkeye Marksman", icon: "🏹", statOrder: ["agility", "might", "luck", "spirit", "arcana"], preferredWeapons: /(bow|longbow|crossbow|shortbow|sling)/, preferShield: false, preferArmor: "light", preferSpells: /(mark|thorn|wind|arrow)/, stance: "ranged", blurb: "Holds the backline with precision bows and high Agility." },
+      { id: "thornwood_stalker", name: "Wilds Stalker", icon: "🌲", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(bow|crossbow|spear|shortsword|dagger)/, preferShield: false, preferArmor: "light", preferSpells: /(mend|vine|thorn|nature)/, stance: "balanced", blurb: "Self-reliant frontier tracker balancing ranged and survival craft." }
+    ],
+    arcanist: [
+      { id: "pyro_evoker", name: "Pyromancer Evoker", icon: "🔥", statOrder: ["arcana", "spirit", "agility", "luck", "might"], preferredWeapons: /(staff|wand|rod|orb|grimoire|tome|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(fire|flame|ember|pyro|meteor|bolt|blast|arc)/, stance: "ranged", blurb: "Pours everything into Arcana, MP reserves, and destructive spells." },
+      { id: "void_scholar", name: "Aether Tactician", icon: "🔮", statOrder: ["arcana", "agility", "spirit", "luck", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(arcane|frost|lightning|shield|ward|bolt)/, stance: "ranged", blurb: "Combines spell power with arcane shields and crisp control." }
+    ],
+    sorcerer: [
+      { id: "storm_blood", name: "Stormborn Weaver", icon: "⚡", statOrder: ["arcana", "agility", "luck", "spirit", "might"], preferredWeapons: /(staff|wand|rod|orb|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(lightning|storm|shock|arc|fire|frost|bolt)/, stance: "ranged", blurb: "Channels raw innate Arcana and crit luck into elemental bursts." },
+      { id: "starfire_mage", name: "Starfire Channeler", icon: "✨", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(star|radiant|fire|arcane|shield)/, stance: "ranged", blurb: "Prioritizes high max MP and sustained spellcasting." }
+    ],
+    warlock: [
+      { id: "crimson_hexblade", name: "Crimson Hexblade", icon: "🩸", statOrder: ["arcana", "might", "agility", "spirit", "luck"], preferredWeapons: /(blade|sword|dagger|staff|rod|glaive)/, preferShield: false, preferArmor: "light", preferSpells: /(hex|curse|shadow|drain|soul|flame|eldritch)/, stance: "balanced", blurb: "Weaves dark pact curses alongside lethal runed blades." },
+      { id: "pact_binder", name: "Abyssal Binder", icon: "🕯️", statOrder: ["arcana", "spirit", "agility", "luck", "might"], preferredWeapons: /(rod|staff|wand|orb|grimoire)/, preferShield: false, preferArmor: "robe", preferSpells: /(shadow|hex|curse|eldritch|bolt|fear)/, stance: "ranged", blurb: "Focuses on debilitating curses and distant eldritch bolts." }
+    ],
+    witch: [
+      { id: "briar_hexer", name: "Briar Hexer", icon: "🌿", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|wand|rod|dagger|orb)/, preferShield: false, preferArmor: "robe", preferSpells: /(hex|curse|poison|thorn|mend|frost)/, stance: "ranged", blurb: "Brews potent potions while weaving hexes and restorative salves." },
+      { id: "moon_seer", name: "Moonlight Seer", icon: "🌙", statOrder: ["spirit", "arcana", "luck", "agility", "might"], preferredWeapons: /(staff|wand|orb|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(moon|light|heal|ward|hex|frost)/, stance: "support", blurb: "Wards allies under silver starlight while chilling enemies." }
+    ],
+    cleric: [
+      { id: "dawnlight_healer", name: "Dawnlight Healer", icon: "🕊️", statOrder: ["spirit", "arcana", "might", "luck", "agility"], preferredWeapons: /(mace|staff|rod|hammer|tome)/, preferShield: true, preferArmor: "heavy", preferSpells: /(heal|mend|radiant|sun|bless|ward|holy|light)/, stance: "support", blurb: "Keeps the whole party standing with Spirit-boosted heals and wards." },
+      { id: "battle_templar", name: "Warpriest Templar", icon: "🔨", statOrder: ["spirit", "might", "agility", "arcana", "luck"], preferredWeapons: /(mace|hammer|flail|morningstar|spear)/, preferShield: true, preferArmor: "heavy", preferSpells: /(smite|sun|holy|mend|shield|radiant)/, stance: "guard", blurb: "Steps beside tanks in heavy mail with mace, shield, and prayers." }
+    ],
+    druid: [
+      { id: "grove_keeper", name: "Grove Keeper", icon: "🍃", statOrder: ["spirit", "arcana", "might", "agility", "luck"], preferredWeapons: /(staff|spear|club|scimitar|sickle|rod)/, preferShield: true, preferArmor: "light", preferSpells: /(heal|mend|thorn|vine|earth|storm|nature)/, stance: "support", blurb: "Nurtures allies with living magic and Thornwood remedies." },
+      { id: "storm_warden", name: "Tempest Warden", icon: "🌩️", statOrder: ["arcana", "spirit", "agility", "might", "luck"], preferredWeapons: /(staff|spear|scimitar|bow|rod)/, preferShield: false, preferArmor: "light", preferSpells: /(lightning|storm|frost|thorn|wind|vine)/, stance: "ranged", blurb: "Calls down wild lightning and frost from behind the vanguard." }
+    ],
+    bard: [
+      { id: "silver_minstrel", name: "Silver Minstrel", icon: "🎶", statOrder: ["spirit", "agility", "luck", "arcana", "might"], preferredWeapons: /(rapier|sword|dagger|bow|lute|harp|flute|staff)/, preferShield: false, preferArmor: "light", preferSpells: /(song|inspire|mend|heal|charm|light|wind)/, stance: "support", blurb: "Lifts party spirits with inspiring hymns, agility, and lucky strikes." },
+      { id: "blade_skald", name: "Dashing Skald", icon: "🎭", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(rapier|shortsword|sword|dagger|spear)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|ward|flame|inspire|strike)/, stance: "balanced", blurb: "Dances through combat with steel and spirited battle verses." }
+    ],
+    theurge: [
+      { id: "celestial_mystic", name: "Celestial Mystic", icon: "🌟", statOrder: ["spirit", "arcana", "agility", "luck", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(heal|mend|sun|light|arcane|ward|star)/, stance: "support", blurb: "Harmonizes Spirit miracles with deep Arcana reserves." },
+      { id: "twilight_sage", name: "Twilight Sage", icon: "🌗", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|orb|wand|tome|rod)/, preferShield: false, preferArmor: "robe", preferSpells: /(bolt|arcane|frost|radiant|shadow|mend)/, stance: "ranged", blurb: "Balances versatile offensive spells with backup healing." }
+    ]
+  };
+
+  function getBuildsForClass(classId) {
+    return COMPANION_BUILDS[(classId || "warrior").toLowerCase()] || COMPANION_BUILDS.warrior;
+  }
+
+  function resolveCompanionBuild(comp) {
+    const list = getBuildsForClass(comp?.classId);
+    if (comp?.buildId) {
+      const hit = list.find(b => b.id === comp.buildId);
+      if (hit) return hit;
+    }
+    const clsProfile = CLASS_STAT_PROFILE[(comp?.classId || "warrior").toLowerCase()] || CLASS_STAT_PROFILE.warrior;
+    return list[0] || {
+      id: "generalist",
+      name: clsProfile.role || "Adventurer",
+      icon: "⚔️",
+      statOrder: clsProfile.order,
+      preferredWeapons: /(sword|staff|bow|dagger|mace)/,
+      preferShield: false,
+      preferArmor: "light",
+      preferSpells: /./,
+      stance: "balanced",
+      blurb: "Balances combat readiness and frontier survivability."
+    };
+  }
+
   const STANCE_OPTIONS = [
     { id: "balanced", label: "⚖️ Balanced", desc: "Fights smartly based on class & distance" },
     { id: "aggressive", label: "⚔️ Aggressive", desc: "Chases weakest or closest foe relentlessly" },
@@ -175,23 +263,48 @@
     const it = itemsDb?.[itemId];
     if (!it) return 0;
     const cls = (comp?.classId || "warrior").toLowerCase();
-    const profile = CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior;
-    const topStat = profile.order[0];
-    let score = (it.ac || 0) * 3 + (it.atk || 0) * 3 + (it.maxHp || 0) * 0.4 + (it.maxMp || 0) * 0.4;
-    score += (it.might || 0) * (topStat === "might" ? 3.5 : 1.5);
-    score += (it.agility || 0) * (topStat === "agility" ? 3.5 : 1.5);
-    score += (it.arcana || 0) * (topStat === "arcana" ? 3.5 : 1.5);
-    score += (it.spirit || 0) * (topStat === "spirit" ? 3.5 : 1.5);
-    score += (it.luck || 0) * 1.5;
-    // Penalty for bow/staff on brute melee or heavy melee weapon on pure caster
+    const build = resolveCompanionBuild(comp);
+    const order = build?.statOrder || (CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior).order;
+    const w0 = order[0], w1 = order[1], w2 = order[2];
+    const statWeight = (k) => (k === w0 ? 3.8 : (k === w1 ? 2.6 : (k === w2 ? 1.6 : 1.0)));
+
+    let score = (it.ac || 0) * (build.preferArmor === "heavy" ? 3.5 : 2.8)
+      + (it.atk || 0) * 3.1
+      + (it.maxHp || 0) * (build.preferArmor === "heavy" ? 0.55 : 0.35)
+      + (it.maxMp || 0) * (CASTER_CLASSES.has(cls) ? 0.65 : 0.2);
+
+    score += (it.might || 0) * statWeight("might");
+    score += (it.agility || 0) * statWeight("agility");
+    score += (it.arcana || 0) * statWeight("arcana");
+    score += (it.spirit || 0) * statWeight("spirit");
+    score += (it.luck || 0) * statWeight("luck");
+
     const nm = (it.name || "").toLowerCase();
     if (it.type === "weapon") {
-      if (CASTER_CLASSES.has(cls) && /(staff|wand|rod|mace|orb|dagger)/.test(nm)) score += 3;
-      if (cls === "ranger" && /(bow|crossbow|blade|spear)/.test(nm)) score += 3;
-      if (cls === "rogue" && /(dagger|shortsword|rapier|bow)/.test(nm)) score += 3;
+      if (build.preferredWeapons && build.preferredWeapons.test(nm)) score += 4.5;
+      else if (CASTER_CLASSES.has(cls) && /(greataxe|maul|greatsword|halberd|warhammer)/.test(nm)) score -= 2.5;
+      else if (!CASTER_CLASSES.has(cls) && /(wand|orb|grimoire|tome)/.test(nm)) score -= 2.5;
+    } else if (it.type === "offhand") {
+      const isShield = /(shield|buckler|aegis|bulwark|pavise)/.test(nm);
+      if (build.preferShield && isShield) score += 3.5;
+      else if (!build.preferShield && CASTER_CLASSES.has(cls) && /(tome|orb|focus|grimoire|codex|lantern)/.test(nm)) score += 3.5;
+      else if (!build.preferShield && isShield && !CASTER_CLASSES.has(cls)) score += 1.0;
+    } else if (it.type === "armor") {
+      const isHeavy = /(plate|mail|hauberk|cuirass|breastplate|scale|brigandine)/.test(nm);
+      const isRobe = /(robe|vestment|shroud|mantle|cassock|silk|weave)/.test(nm);
+      if (build.preferArmor === "heavy" && isHeavy) score += 2.5;
+      else if (build.preferArmor === "robe" && isRobe) score += 2.5;
+      else if (build.preferArmor === "light" && !isHeavy) score += 1.8;
     }
-    score += Math.min(8, Math.floor((it.value || 10) / 35));
+    score += Math.min(9, Math.floor((it.value || 10) / 30));
     return score;
+  }
+
+  function recordCompanionActivity(comp, text) {
+    if (!comp || !text) return;
+    if (!Array.isArray(comp.recentActivity)) comp.recentActivity = [];
+    comp.recentActivity.unshift(String(text));
+    if (comp.recentActivity.length > 6) comp.recentActivity.length = 6;
   }
 
   function normalizeCompanion(raw, itemsDb) {
@@ -246,7 +359,32 @@
       raw.subclassName = raw.subclassName || null;
     }
     raw.spells = Array.isArray(raw.spells) ? raw.spells.filter(Boolean).slice(0, 6) : [];
-    raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance) ? raw.stance : (HEALER_CLASSES.has(classId) ? "support" : (RANGED_CLASSES.has(classId) ? "ranged" : "balanced"));
+    const buildsForCls = getBuildsForClass(classId);
+    let buildHit = raw.buildId ? buildsForCls.find(b => b.id === raw.buildId) : null;
+    if (!buildHit) {
+      const seedIdx = Math.abs(String(raw.name).split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % buildsForCls.length;
+      buildHit = buildsForCls[seedIdx] || buildsForCls[0];
+    }
+    raw.buildId = buildHit.id;
+    raw.buildGoal = {
+      id: buildHit.id,
+      name: buildHit.name,
+      icon: buildHit.icon,
+      blurb: buildHit.blurb,
+      statOrder: buildHit.statOrder.slice()
+    };
+    if (!raw.personality || !PERSONALITY_TRAITS.includes(raw.personality)) {
+      const pIdx = Math.abs(String(raw.name).split("").reduce((acc, ch, idx) => acc + ch.charCodeAt(0) * (idx + 1), 0)) % PERSONALITY_TRAITS.length;
+      raw.personality = PERSONALITY_TRAITS[pIdx];
+    }
+    raw.gold = (typeof raw.gold === "number" && Number.isFinite(raw.gold))
+      ? Math.max(0, Math.floor(raw.gold))
+      : Math.round(55 + raw.level * 30);
+    raw.recentActivity = Array.isArray(raw.recentActivity) ? raw.recentActivity.filter(Boolean).slice(0, 6) : [];
+    raw.guildStatDrills = Math.max(0, parseInt(raw.guildStatDrills, 10) || 0);
+    raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance)
+      ? raw.stance
+      : (buildHit.stance || (HEALER_CLASSES.has(classId) ? "support" : (RANGED_CLASSES.has(classId) ? "ranged" : "balanced")));
     raw.downed = !!raw.downed;
     raw.hireCost = Math.max(40, parseInt(raw.hireCost, 10) || 120);
     raw.recruitable = !!raw.recruitable;
@@ -398,6 +536,8 @@
     const race = pickRandom(races) || { id: "human", name: "Human", statBonuses: { luck: 1 }, bonusHp: 2, bonusMp: 0 };
     const cls = pickRandom(classes) || { id: "warrior", name: "Warrior", bonusHp: 4, bonusMp: 0, skills: ["Athletics", "Perception"], spells: ["Mend Wounds"] };
     const profile = CLASS_STAT_PROFILE[cls.id] || CLASS_STAT_PROFILE.warrior;
+    const pickedBuild = pickRandom(getBuildsForClass(cls.id)) || resolveCompanionBuild({ classId: cls.id });
+    const personality = pickRandom(PERSONALITY_TRAITS) || "Stoic";
 
     // Pick unique full name
     let name = "Kaelen Ashwind";
@@ -417,9 +557,10 @@
         if (stats[k] !== undefined) stats[k] += v;
       });
     }
-    // Allocate (lvl - 1) level-up points along class priority
+    // Allocate (lvl - 1) level-up points along build priority
+    const statOrder = pickedBuild.statOrder || profile.order;
     for (let lv = 2; lv <= lvl; lv++) {
-      const pickOrder = (lv % 3 === 0) ? profile.order[1] : (lv % 5 === 0 ? profile.order[2] : profile.order[0]);
+      const pickOrder = (lv % 3 === 0) ? statOrder[1] : (lv % 5 === 0 ? statOrder[2] : statOrder[0]);
       stats[pickOrder] = (stats[pickOrder] || 3) + 1;
     }
 
@@ -454,7 +595,6 @@
         tries++;
         const sp = pickRandom(eligibleSpells);
         if (sp && !spells.includes(sp.name)) {
-          // Casters pick combat/heal/control spells cleanly
           if (CASTER_CLASSES.has(cls.id) || (sp.mp || 1) <= 4) spells.push(sp.name);
         }
       }
@@ -472,6 +612,10 @@
       className: cls.name,
       subclassId: pickedSub?.id || null,
       subclassName: pickedSub?.name || null,
+      buildId: pickedBuild.id,
+      personality,
+      stance: pickedBuild.stance,
+      gold: Math.round(40 + lvl * 28 + randInt(0, 35)),
       level: lvl,
       xp: 0,
       baseStats: stats,
@@ -485,7 +629,7 @@
       gearTierV: RECRUIT_GEAR_TIER_VERSION,
       recruitable,
       bark: pickRandom(recruitable ? RECRUIT_BARKS : GENERIC_BARKS),
-      bio: `${race.name} ${cls.name} (${profile.role}) traveling the Oakhaven frontier.`
+      bio: `${personality} ${race.name} ${cls.name} (${pickedBuild.name}) traveling the Oakhaven frontier.`
     }, itemsDb);
     return comp;
   }
@@ -521,23 +665,30 @@
       comp.xp = (comp.xp || 0) + amt;
       let needed = comp.level * 100;
       let leveled = false;
+      const build = resolveCompanionBuild(comp);
+      const statOrder = build?.statOrder || (CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior).order;
       while (comp.level < 20 && comp.xp >= needed) {
         comp.xp -= needed;
         comp.level++;
         leveled = true;
-        const profile = CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior;
-        const statPick = (comp.level % 3 === 0) ? profile.order[1] : (comp.level % 5 === 0 ? profile.order[2] : profile.order[0]);
+        const statPick = (comp.level % 3 === 0) ? statOrder[1] : (comp.level % 5 === 0 ? statOrder[2] : statOrder[0]);
         comp.baseStats[statPick] = (comp.baseStats[statPick] || 3) + 1;
 
-        // Learn a new spell on odd levels for casters
+        // Learn a new build-aligned spell on odd levels for casters
         if (comp.level % 2 === 1 && CASTER_CLASSES.has(comp.classId)) {
           const maxSpLv = Math.ceil(comp.level / 2);
           const candidates = Object.values(spellsDb).filter(sp =>
             sp && sp.name && sp.combat && (sp.spellLevel == null || sp.spellLevel <= maxSpLv) && !comp.spells.includes(sp.name)
           );
           if (candidates.length && comp.spells.length < 6) {
-            const learned = pickRandom(candidates);
-            if (learned) comp.spells.push(learned.name);
+            const aligned = build?.preferSpells
+              ? candidates.filter(sp => build.preferSpells.test(`${sp.name} ${sp.desc || ""}`.toLowerCase()))
+              : [];
+            const learned = pickRandom(aligned.length ? aligned : candidates);
+            if (learned) {
+              comp.spells.push(learned.name);
+              recordCompanionActivity(comp, `Learned ${learned.name} at Lv.${comp.level}`);
+            }
           }
         }
 
@@ -547,13 +698,29 @@
         comp.downed = false;
 
         const statName = statPick.charAt(0).toUpperCase() + statPick.slice(1);
+        recordCompanionActivity(comp, `Reached Lv.${comp.level} (+1 ${statName})`);
         toast(`⭐ ${comp.name} reached Lv.${comp.level}! (+1 ${statName}, full HP/MP)`, "gold");
-        addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} auto-assigned)!`, "gold");
+        addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} toward ${build.name})!`, "gold");
         needed = comp.level * 100;
       }
       if (leveled) sfx("levelUp");
       if (comp.level >= 20) comp.xp = 0;
     }
+  }
+
+  function awardPartyGold(st, heroGoldAmt, ctx) {
+    if (!st || !heroGoldAmt || heroGoldAmt <= 0 || !Array.isArray(st.party) || st.party.length === 0) return 0;
+    const share = Math.max(4, Math.round(heroGoldAmt * 0.45));
+    let rewarded = 0;
+    for (const comp of st.party) {
+      if (!comp || comp.downed || comp.hp <= 0) continue;
+      comp.gold = Math.max(0, Math.floor((comp.gold || 0) + share));
+      rewarded++;
+    }
+    if (rewarded > 0 && share >= 15) {
+      ctx?.addLog?.(`💰 Companions earned +${share} GP each into their personal purses.`, "info");
+    }
+    return rewarded > 0 ? share : 0;
   }
 
   function canPlaceInSharedPouch(itemId, itemsDb) {
@@ -779,6 +946,7 @@
         const cd = getCompanionDerived(comp, itemsDb);
         comp.hp = Math.min(cd.maxHp, comp.hp);
         comp.mp = Math.min(cd.maxMp, comp.mp);
+        recordCompanionActivity(comp, `Equipped ${it.name}`);
       }
       ctx?.sfx?.("equip");
       return { ok: true, msg: `${targetName} equipped ${it.name}${prevId && itemsDb[prevId] ? ` (returned ${itemsDb[prevId].name})` : ""}!` };
@@ -791,8 +959,23 @@
       }
       consumeOneFromArray(srcArr, srcIdx);
       comp.spells.push(it.unlocksSpell);
+      recordCompanionActivity(comp, `Learned ${it.unlocksSpell} from ${it.name}`);
       ctx?.sfx?.("scroll");
       return { ok: true, msg: `${comp.name} learned ${it.unlocksSpell} from ${it.name}!` };
+    }
+
+    // 3b. Crafting Schematic: unlock account-wide Forge schematic!
+    if (it.type === "schematic" && it.unlocksRecipe) {
+      if (!Array.isArray(st.unlockedRecipes)) st.unlockedRecipes = [];
+      if (st.unlockedRecipes.includes(it.unlocksRecipe)) {
+        return { ok: false, msg: `Your company already knows how to craft ${itemsDb[it.unlocksRecipe]?.name || it.name}!` };
+      }
+      consumeOneFromArray(srcArr, srcIdx);
+      st.unlockedRecipes.push(it.unlocksRecipe);
+      ctx?.persistVaultChange?.();
+      if (comp) recordCompanionActivity(comp, `Studied schematic: ${itemsDb[it.unlocksRecipe]?.name || it.name}`);
+      ctx?.sfx?.("scroll");
+      return { ok: true, msg: `${targetName} studied ${it.name} — unlocked Forge recipe for the party!` };
     }
 
     // 4. Bombs / Crafting Materials dragged from Backpack -> place into Shared Pouch!
@@ -1056,6 +1239,58 @@
         if (triggeredLong) { triggeredLong = false; return; }
         if (isHero) ctx?.openHeroSheet?.();
         else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
+      });
+
+      // Native HTML5 Drag-and-Drop target (supports Backpack AND Shared Party Pouch rows!)
+      const parseDropPayload = (e) => {
+        const activeInfo = ctx?.getDragStackInfo ? ctx.getDragStackInfo() : null;
+        if (activeInfo && (activeInfo.container === "backpack" || activeInfo.container === "sharedPouch") && Number.isInteger(activeInfo.index)) {
+          return activeInfo;
+        }
+        try {
+          const raw = e?.dataTransfer?.getData("text/plain") || "";
+          const sep = raw.lastIndexOf(":");
+          if (sep > 0) {
+            const container = raw.slice(0, sep);
+            const idx = parseInt(raw.slice(sep + 1), 10);
+            if ((container === "backpack" || container === "sharedPouch") && Number.isInteger(idx) && idx >= 0) {
+              return { container, index: idx };
+            }
+          }
+        } catch (_) {}
+        return null;
+      };
+
+      card.addEventListener("dragover", (e) => {
+        const activeInfo = ctx?.getDragStackInfo ? ctx.getDragStackInfo() : null;
+        const hasTextPayload = e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("text/plain");
+        const allowed = activeInfo
+          ? (activeInfo.container === "backpack" || activeInfo.container === "sharedPouch")
+          : hasTextPayload;
+        if (!allowed) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        card.classList.add("party-drop-hover");
+      });
+
+      card.addEventListener("dragleave", (e) => {
+        if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+        card.classList.remove("party-drop-hover");
+      });
+
+      card.addEventListener("drop", (e) => {
+        clearDragDropHighlights();
+        const payload = parseDropPayload(e);
+        if (!payload) return;
+        e.preventDefault();
+        e.stopPropagation();
+        ctx?.clearDragStackInfo?.();
+        const res = giveItemToCompanion(ctx?.getState ? ctx.getState() : st, payload.container, payload.index, id, ctx);
+        ctx?.toast?.(res.msg, res.ok ? "gold" : "bad");
+        if (res.ok) {
+          ctx?.addLog?.(res.msg, "info");
+          ctx?.onPartyChanged?.();
+        }
       });
 
       return card;
@@ -1738,6 +1973,615 @@
     modal.classList.remove("hidden");
   }
 
+  // ============================================================
+  // AUTONOMOUS GOALS, TOWN ERRANDS & LIVING CHAT BUBBLES
+  // ============================================================
+  const EQUIP_SLOT_SET = new Set(["weapon", "armor", "offhand", "accessory", "cloak"]);
+  const MARKET_SHOP_LIST = [
+    { shopId: "armory", npcId: "npc_borin", npcName: "Master Smith Borin" },
+    { shopId: "apothecary", npcId: "npc_miri", npcName: "Herbalist Miri" },
+    { shopId: "curios", npcId: "npc_orin", npcName: "Arcanist Orin" }
+  ];
+  const GUILD_SPELL_COST_COMP = 90;
+  const GUILD_SKILL_COST_COMP = 85;
+  const GUILD_STAT_COST_COMP = 160;
+  const TEMPLE_HEAL_COST_COMP = 20;
+
+  function evaluateEquipmentUpgrade(comp, itemId, itemsDb) {
+    const it = itemsDb?.[itemId];
+    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return { gain: -999 };
+    const curId = comp.equipment?.[it.type] || null;
+    if (curId === itemId) return { curId, curScore: 0, newScore: 0, gain: -999 };
+    const curScore = curId ? scoreEquipmentItem(curId, comp, itemsDb) : -1;
+    const newScore = scoreEquipmentItem(itemId, comp, itemsDb);
+    const gain = curId ? (newScore - curScore) : (newScore + 5);
+    return { curId, curScore, newScore, gain };
+  }
+
+  function findBestAffordableShopUpgrade(comp, shops, itemsDb) {
+    let best = null;
+    for (const sInfo of MARKET_SHOP_LIST) {
+      const shop = shops?.[sInfo.shopId];
+      if (!shop || !Array.isArray(shop.stock)) continue;
+      for (const entry of shop.stock) {
+        const it = itemsDb?.[entry?.id];
+        if (!it || !EQUIP_SLOT_SET.has(it.type)) continue;
+        const ev = evaluateEquipmentUpgrade(comp, entry.id, itemsDb);
+        if (ev.gain >= 3.5 && (!best || ev.gain > best.gain)) {
+          best = { ...sInfo, entry, item: it, ...ev };
+        }
+      }
+    }
+    return best;
+  }
+
+  function getCompanionWishlistSummary(comp, st, ctx) {
+    if (!comp) return "Ready for adventure";
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const shops = ctx?.shops || global.OAKHAVEN?.shops || {};
+    const recipes = ctx?.recipes || global.OAKHAVEN?.recipes || [];
+    const gold = comp.gold || 0;
+
+    if (ctx?.getUnlockedVaultEntries) {
+      const unlocked = ctx.getUnlockedVaultEntries() || [];
+      const vUp = unlocked.find(e => e?.item && evaluateEquipmentUpgrade(comp, e.id, itemsDb).gain >= 3.5);
+      if (vUp) return `Eyeing unlocked ${vUp.item.name} in the Vault`;
+    }
+
+    if (ctx?.countUnlockedMaterial && Array.isArray(recipes)) {
+      const unlockedList = Array.isArray(st?.unlockedRecipes) ? st.unlockedRecipes : [];
+      for (const rec of recipes) {
+        if (!rec || (rec.requiresSchematic && !unlockedList.includes(rec.result))) continue;
+        const it = itemsDb[rec.result];
+        if (!it || !EQUIP_SLOT_SET.has(it.type)) continue;
+        if (evaluateEquipmentUpgrade(comp, rec.result, itemsDb).gain < 3.5) continue;
+        const hasMats = Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
+        if (hasMats) {
+          if (gold >= (rec.gold || 0)) return `Ready to craft ${it.name} at the Forge!`;
+          return `Saving to craft ${it.name} (${gold}/${rec.gold} GP)`;
+        }
+      }
+    }
+
+    const mktBest = findBestAffordableShopUpgrade(comp, shops, itemsDb);
+    if (mktBest) {
+      if (gold >= mktBest.entry.price) return `Ready to buy ${mktBest.item.name} (${mktBest.entry.price} GP)`;
+      return `Saving for ${mktBest.item.name} (${gold}/${mktBest.entry.price} GP)`;
+    }
+
+    if (CASTER_CLASSES.has(comp.classId) && (comp.spells || []).length < 6) {
+      return gold >= GUILD_SPELL_COST_COMP
+        ? "Ready to study a new spell at the Guildhall"
+        : `Saving for Guildhall spell study (${gold}/${GUILD_SPELL_COST_COMP} GP)`;
+    }
+    if (gold >= GUILD_STAT_COST_COMP && (comp.guildStatDrills || 0) < Math.floor((comp.level || 1) / 2) + 1) {
+      return "Wants attribute drills at the Guildhall";
+    }
+    return "Gear tuned for build — ready to delve!";
+  }
+
+  function planCompanionBuildingErrand(comp, locationId, st, ctx) {
+    if (!comp || !st || comp.downed || comp.hp <= 0) return null;
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const shops = ctx?.shops || global.OAKHAVEN?.shops || {};
+    const recipes = ctx?.recipes || global.OAKHAVEN?.recipes || [];
+    const build = resolveCompanionBuild(comp);
+    const firstName = comp.name.split(" ")[0];
+
+    // 1. MARKET
+    if (locationId === "market") {
+      let bestGear = null;
+      for (const sInfo of MARKET_SHOP_LIST) {
+        const shop = shops?.[sInfo.shopId];
+        if (!shop || !Array.isArray(shop.stock)) continue;
+        for (const entry of shop.stock) {
+          const it = itemsDb?.[entry?.id];
+          if (!it || !EQUIP_SLOT_SET.has(it.type) || (comp.gold || 0) < (entry.price || 0)) continue;
+          const ev = evaluateEquipmentUpgrade(comp, entry.id, itemsDb);
+          if (ev.gain >= 3.5 && (!bestGear || ev.gain > bestGear.gain)) {
+            bestGear = { ...sInfo, entry, item: it, ...ev };
+          }
+        }
+      }
+      if (bestGear) {
+        return {
+          kind: "market_buy",
+          targetNpcId: bestGear.npcId,
+          targetLabel: bestGear.npcName,
+          bubbleWalk: `Heading over to check ${bestGear.item.name}!`,
+          bubbleWork: `${bestGear.entry.price} GP for ${bestGear.item.name}? Fair!`,
+          npcReply: `Fine choice, ${firstName}! Built to last.`,
+          bubbleDone: `Equipped ${bestGear.item.name}!`,
+          execute() {
+            const price = bestGear.entry.price || 0;
+            if ((comp.gold || 0) < price) return { ok: false, bubble: "Short a few coins after all..." };
+            const prevId = comp.equipment[bestGear.item.type] || null;
+            const resale = prevId && itemsDb[prevId] ? Math.max(1, Math.round((itemsDb[prevId].value || 0) * 0.6)) : 0;
+            comp.gold = Math.max(0, (comp.gold || 0) - price + resale);
+            comp.equipment[bestGear.item.type] = bestGear.entry.id;
+            const cd = getCompanionDerived(comp, itemsDb);
+            comp.hp = Math.min(cd.maxHp, comp.hp);
+            comp.mp = Math.min(cd.maxMp, comp.mp);
+            const resaleNote = resale > 0 ? ` (sold old gear +${resale} GP)` : "";
+            recordCompanionActivity(comp, `Bought ${bestGear.item.name} (-${price} GP${resale > 0 ? `, +${resale} resale` : ""})`);
+            ctx?.sfx?.("coin");
+            ctx?.toast?.(`🛍️ ${comp.name} bought & equipped ${bestGear.item.name}!`, "gold");
+            ctx?.addLog?.(`🛍️ ${comp.name} bought ${bestGear.item.name} at ${bestGear.npcName} for ${price} GP${resaleNote}.`, "info");
+            return { ok: true, bubble: `Bought ${bestGear.item.name}!` };
+          }
+        };
+      }
+
+      const curiosShop = shops?.curios;
+      if (curiosShop && Array.isArray(curiosShop.stock) && comp.spells.length < 6 && (CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId))) {
+        const scrollEntry = curiosShop.stock.find(entry => {
+          const it = itemsDb?.[entry?.id];
+          return it?.type === "spell_scroll" && it.unlocksSpell && !comp.spells.includes(it.unlocksSpell) && (comp.gold || 0) >= (entry.price || 0);
+        });
+        if (scrollEntry) {
+          const sItem = itemsDb[scrollEntry.id];
+          return {
+            kind: "market_scroll",
+            targetNpcId: "npc_orin",
+            targetLabel: "Arcanist Orin",
+            bubbleWalk: `Orin! Still got that ${sItem.unlocksSpell} scroll?`,
+            bubbleWork: "Let me trace these glyphs...",
+            npcReply: "Handle that parchment with care, mage!",
+            bubbleDone: `Learned ${sItem.unlocksSpell}!`,
+            execute() {
+              const price = scrollEntry.price || 0;
+              if ((comp.gold || 0) < price || comp.spells.includes(sItem.unlocksSpell)) return { ok: false };
+              comp.gold -= price;
+              comp.spells.push(sItem.unlocksSpell);
+              recordCompanionActivity(comp, `Bought scroll & learned ${sItem.unlocksSpell} (-${price} GP)`);
+              ctx?.sfx?.("scroll");
+              ctx?.toast?.(`✨ ${comp.name} bought & learned ${sItem.unlocksSpell}!`, "info");
+              ctx?.addLog?.(`✨ ${comp.name} bought ${sItem.name} from Orin (-${price} GP) and learned ${sItem.unlocksSpell}.`, "info");
+              return { ok: true, bubble: `Mastered ${sItem.unlocksSpell}!` };
+            }
+          };
+        }
+      }
+
+      const apoth = shops?.apothecary;
+      const pouchHeals = (st.sharedPouch || []).filter(e => (itemsDb?.[getItemId(e)]?.healHp || 0) > 0).length;
+      if (apoth && Array.isArray(apoth.stock) && pouchHeals < 2 && (st.sharedPouch || []).length < SHARED_POUCH_SLOTS) {
+        const potEntry = apoth.stock.find(entry => {
+          const it = itemsDb?.[entry?.id];
+          return it?.type === "consumable" && (it.healHp || 0) > 0 && (comp.gold || 0) >= (entry.price || 0);
+        });
+        if (potEntry) {
+          const pItem = itemsDb[potEntry.id];
+          return {
+            kind: "market_potion",
+            targetNpcId: "npc_miri",
+            targetLabel: "Herbalist Miri",
+            bubbleWalk: "Better pick up a healing draught for the pouch!",
+            bubbleWork: "One healing vial for the party pouch, Miri!",
+            npcReply: "Fresh Thornwood brew — stay safe out there!",
+            bubbleDone: `Tucked ${pItem.name} in Pouch!`,
+            execute() {
+              const price = potEntry.price || 0;
+              if ((comp.gold || 0) < price) return { ok: false };
+              const added = addToSharedPouch(st, potEntry.id, 1, itemsDb, ctx?.isStackableMaterial);
+              if (added <= 0) return { ok: false };
+              comp.gold -= price;
+              recordCompanionActivity(comp, `Bought ${pItem.name} for Shared Pouch (-${price} GP)`);
+              ctx?.sfx?.("coin");
+              ctx?.toast?.(`🧪 ${comp.name} bought ${pItem.name} for the Shared Pouch!`, "good");
+              ctx?.addLog?.(`🧪 ${comp.name} bought ${pItem.name} from Miri (-${price} GP) and added it to the Shared Pouch.`, "info");
+              return { ok: true, bubble: `${pItem.name} stocked!` };
+            }
+          };
+        }
+      }
+      return null;
+    }
+
+    // 2. FORGE: Strictly uses UNLOCKED Vault + Shared Pouch materials ONLY!
+    if (locationId === "forge" && ctx?.countUnlockedMaterial && ctx?.consumeUnlockedMaterial) {
+      const unlockedRecipes = Array.isArray(st.unlockedRecipes) ? st.unlockedRecipes : [];
+      let bestCraft = null;
+      for (const rec of recipes) {
+        if (!rec || (rec.requiresSchematic && !unlockedRecipes.includes(rec.result))) continue;
+        const it = itemsDb?.[rec.result];
+        if (!it || !EQUIP_SLOT_SET.has(it.type) || (comp.gold || 0) < (rec.gold || 0)) continue;
+        const hasMats = Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
+        if (!hasMats) continue;
+        const ev = evaluateEquipmentUpgrade(comp, rec.result, itemsDb);
+        if (ev.gain >= 3.5 && (!bestCraft || ev.gain > bestCraft.gain)) {
+          bestCraft = { rec, item: it, ...ev };
+        }
+      }
+      if (bestCraft) {
+        return {
+          kind: "forge_craft",
+          targetNpcId: "npc_forgemaster",
+          targetLabel: "Master Artificer Haldor",
+          bubbleWalk: `Found unlocked ore! Time to forge ${bestCraft.item.name}!`,
+          bubbleWork: "*clang* Working the bellows on this piece...",
+          npcReply: `Hah! Good steel and clean hammerwork, ${firstName}!`,
+          bubbleDone: `Forged ${bestCraft.item.name}!`,
+          execute() {
+            const rec = bestCraft.rec;
+            if ((comp.gold || 0) < (rec.gold || 0)) return { ok: false, bubble: "Short on coin for the forge fee!" };
+            const stillHasMats = Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
+            if (!stillHasMats) return { ok: false, bubble: "Those materials were already used!" };
+            Object.entries(rec.mats || {}).forEach(([mid, need]) => ctx.consumeUnlockedMaterial(mid, need));
+            const prevId = comp.equipment[bestCraft.item.type] || null;
+            const resale = prevId && itemsDb[prevId] ? Math.max(1, Math.round((itemsDb[prevId].value || 0) * 0.5)) : 0;
+            comp.gold = Math.max(0, (comp.gold || 0) - (rec.gold || 0) + resale);
+            comp.equipment[bestCraft.item.type] = rec.result;
+            const cd = getCompanionDerived(comp, itemsDb);
+            comp.hp = Math.min(cd.maxHp, comp.hp);
+            comp.mp = Math.min(cd.maxMp, comp.mp);
+            recordCompanionActivity(comp, `Forged ${bestCraft.item.name} (-${rec.gold || 0} GP)`);
+            ctx?.sfx?.("equip");
+            ctx?.toast?.(`⚒️ ${comp.name} forged & equipped ${bestCraft.item.name} using unlocked materials!`, "gold");
+            ctx?.addLog?.(`⚒️ ${comp.name} crafted ${bestCraft.item.name} at the Forge (-${rec.gold || 0} GP, unlocked party mats).`, "gold");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: `Forged ${bestCraft.item.name}!` };
+          }
+        };
+      }
+
+      const pouchSupplies = (st.sharedPouch || []).filter(e => {
+        const t = itemsDb?.[getItemId(e)]?.type;
+        return t === "consumable" || t === "bomb";
+      }).length;
+      if (pouchSupplies < 2 && (st.sharedPouch || []).length < SHARED_POUCH_SLOTS) {
+        const brewRec = recipes.find(rec => {
+          if (!rec || (rec.requiresSchematic && !unlockedRecipes.includes(rec.result))) return false;
+          const it = itemsDb?.[rec.result];
+          if (!it || (it.type !== "consumable" && it.type !== "bomb") || (comp.gold || 0) < (rec.gold || 0)) return false;
+          return Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
+        });
+        if (brewRec) {
+          const brewItem = itemsDb[brewRec.result];
+          return {
+            kind: "forge_brew",
+            targetNpcId: "npc_enchanter",
+            targetLabel: "Runesmith Elara",
+            bubbleWalk: `Time to brew ${brewItem.name} from unlocked herbs!`,
+            bubbleWork: "Decanting and binding the arcane salts...",
+            npcReply: "Steady flame, steady pour — well brewed!",
+            bubbleDone: `Brewed ${brewItem.name}!`,
+            execute() {
+              if ((comp.gold || 0) < (brewRec.gold || 0)) return { ok: false };
+              const stillHasMats = Object.entries(brewRec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
+              if (!stillHasMats) return { ok: false };
+              const added = addToSharedPouch(st, brewRec.result, 1, itemsDb, ctx?.isStackableMaterial);
+              if (added <= 0) return { ok: false };
+              Object.entries(brewRec.mats || {}).forEach(([mid, need]) => ctx.consumeUnlockedMaterial(mid, need));
+              comp.gold = Math.max(0, (comp.gold || 0) - (brewRec.gold || 0));
+              recordCompanionActivity(comp, `Crafted ${brewItem.name} for Shared Pouch`);
+              ctx?.sfx?.("potion");
+              ctx?.toast?.(`✨ ${comp.name} crafted ${brewItem.name} for the Shared Pouch!`, "good");
+              ctx?.addLog?.(`✨ ${comp.name} crafted ${brewItem.name} using unlocked materials & placed it in the Shared Pouch.`, "info");
+              ctx?.refreshOpenBuildingModal?.();
+              return { ok: true, bubble: `${brewItem.name} ready!` };
+            }
+          };
+        }
+      }
+      return null;
+    }
+
+    // 3. STASH / VAULT: Strictly uses UNLOCKED (shared: true) Vault items ONLY!
+    if (locationId === "stash" && ctx?.getUnlockedVaultEntries && ctx?.takeUnlockedVaultEntry) {
+      const unlocked = ctx.getUnlockedVaultEntries() || [];
+      let bestVaultGear = null;
+      for (const ve of unlocked) {
+        if (!ve?.item || !EQUIP_SLOT_SET.has(ve.item.type)) continue;
+        const ev = evaluateEquipmentUpgrade(comp, ve.id, itemsDb);
+        if (ev.gain >= 3.5 && (!bestVaultGear || ev.gain > bestVaultGear.gain)) {
+          bestVaultGear = { ...ve, ...ev };
+        }
+      }
+      if (bestVaultGear) {
+        return {
+          kind: "vault_equip",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: `Gareth! Is that unlocked ${bestVaultGear.item.name} free to claim?`,
+          bubbleWork: "Signing the vault ledger...",
+          npcReply: `Unlocked by your captain — handle ${bestVaultGear.item.name} well!`,
+          bubbleDone: `Claimed ${bestVaultGear.item.name}!`,
+          execute() {
+            const taken = ctx.takeUnlockedVaultEntry(bestVaultGear.tabIdx, bestVaultGear.idx, 1);
+            if (!taken) return { ok: false, bubble: "Already claimed or locked!" };
+            const prevId = comp.equipment[bestVaultGear.item.type] || null;
+            comp.equipment[bestVaultGear.item.type] = taken.id;
+            if (prevId) ctx.returnItemToUnlockedVault?.(prevId);
+            const cd = getCompanionDerived(comp, itemsDb);
+            comp.hp = Math.min(cd.maxHp, comp.hp);
+            comp.mp = Math.min(cd.maxMp, comp.mp);
+            recordCompanionActivity(comp, `Equipped unlocked ${bestVaultGear.item.name} from Vault`);
+            ctx?.sfx?.("equip");
+            ctx?.toast?.(`🔓 ${comp.name} equipped unlocked ${bestVaultGear.item.name} from Vault!`, "gold");
+            ctx?.addLog?.(`🔓 ${comp.name} took & equipped unlocked ${bestVaultGear.item.name} from the Vault${prevId && itemsDb[prevId] ? ` (returned ${itemsDb[prevId].name})` : ""}.`, "info");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: `Using ${bestVaultGear.item.name}!` };
+          }
+        };
+      }
+
+      if (comp.spells.length < 6 && (CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId))) {
+        const scrollVe = unlocked.find(ve => ve?.item?.type === "spell_scroll" && ve.item.unlocksSpell && !comp.spells.includes(ve.item.unlocksSpell));
+        if (scrollVe) {
+          return {
+            kind: "vault_scroll",
+            targetNpcId: "npc_steward",
+            targetLabel: "Vault Steward Gareth",
+            bubbleWalk: `Ooh, an unlocked scroll of ${scrollVe.item.unlocksSpell}!`,
+            bubbleWork: "Transcribing the unlocked scroll...",
+            npcReply: "Mind the ink on the ledger counter!",
+            bubbleDone: `Learned ${scrollVe.item.unlocksSpell}!`,
+            execute() {
+              if (comp.spells.includes(scrollVe.item.unlocksSpell)) return { ok: false };
+              const taken = ctx.takeUnlockedVaultEntry(scrollVe.tabIdx, scrollVe.idx, 1);
+              if (!taken) return { ok: false };
+              comp.spells.push(scrollVe.item.unlocksSpell);
+              recordCompanionActivity(comp, `Learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll`);
+              ctx?.sfx?.("scroll");
+              ctx?.toast?.(`🔓✨ ${comp.name} learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll!`, "info");
+              ctx?.addLog?.(`🔓✨ ${comp.name} studied unlocked Vault scroll ${scrollVe.item.name} (${scrollVe.item.unlocksSpell}).`, "info");
+              ctx?.refreshOpenBuildingModal?.();
+              return { ok: true, bubble: `Learned ${scrollVe.item.unlocksSpell}!` };
+            }
+          };
+        }
+      }
+
+      const unlockedRecipes = Array.isArray(st.unlockedRecipes) ? st.unlockedRecipes : [];
+      const schemVe = unlocked.find(ve => ve?.item?.type === "schematic" && ve.item.unlocksRecipe && !unlockedRecipes.includes(ve.item.unlocksRecipe));
+      if (schemVe) {
+        return {
+          kind: "vault_schematic",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: `That unlocked ${schemVe.item.name} hasn't been studied yet!`,
+          bubbleWork: "Copying the forge blueprint for the whole party...",
+          npcReply: "A craftsman's eye saves lives in Oakhaven.",
+          bubbleDone: "Unlocked Forge Schematic!",
+          execute() {
+            if (!Array.isArray(st.unlockedRecipes)) st.unlockedRecipes = [];
+            if (st.unlockedRecipes.includes(schemVe.item.unlocksRecipe)) return { ok: false };
+            const taken = ctx.takeUnlockedVaultEntry(schemVe.tabIdx, schemVe.idx, 1);
+            if (!taken) return { ok: false };
+            st.unlockedRecipes.push(schemVe.item.unlocksRecipe);
+            ctx?.persistVaultChange?.();
+            const resName = itemsDb[schemVe.item.unlocksRecipe]?.name || schemVe.item.name;
+            recordCompanionActivity(comp, `Unlocked Forge schematic: ${resName}`);
+            ctx?.sfx?.("scroll");
+            ctx?.toast?.(`📜 ${comp.name} studied unlocked schematic: ${resName}!`, "gold");
+            ctx?.addLog?.(`📜 ${comp.name} studied unlocked Vault schematic ${schemVe.item.name}, unlocking ${resName}!`, "gold");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: "Schematic learned!" };
+          }
+        };
+      }
+      return null;
+    }
+
+    // 4. GUILDHALL
+    if (locationId === "guild") {
+      const spellsList = ctx?.spells || global.OAKHAVEN?.spells || [];
+      const skillsList = ctx?.skills || global.OAKHAVEN?.skills || [];
+      if (CASTER_CLASSES.has(comp.classId) && comp.spells.length < 6 && (comp.gold || 0) >= GUILD_SPELL_COST_COMP) {
+        const pool = (Array.isArray(spellsList) ? spellsList : Object.values(spellsList)).filter(sp => sp && sp.name && !sp.scrollOnly && !comp.spells.includes(sp.name));
+        if (pool.length) {
+          const aligned = build?.preferSpells ? pool.filter(sp => build.preferSpells.test(`${sp.name} ${sp.desc || ""}`.toLowerCase())) : [];
+          const pickSp = pickRandom(aligned.length ? aligned : pool);
+          return {
+            kind: "guild_spell",
+            targetNpcId: "npc_guild_spells",
+            targetLabel: "Archivist Seraphina",
+            bubbleWalk: `Seraphina! Ready to study ${pickSp.name}!`,
+            bubbleWork: `Practicing incantations for ${pickSp.name}...`,
+            npcReply: "Good cadence — hold the final syllable firm!",
+            bubbleDone: `Learned ${pickSp.name}!`,
+            execute() {
+              if ((comp.gold || 0) < GUILD_SPELL_COST_COMP || comp.spells.includes(pickSp.name)) return { ok: false };
+              comp.gold -= GUILD_SPELL_COST_COMP;
+              comp.spells.push(pickSp.name);
+              recordCompanionActivity(comp, `Studied ${pickSp.name} at Guildhall (-${GUILD_SPELL_COST_COMP} GP)`);
+              ctx?.sfx?.("scroll");
+              ctx?.toast?.(`📖 ${comp.name} trained ${pickSp.name} at the Guildhall!`, "info");
+              ctx?.addLog?.(`📖 ${comp.name} paid ${GUILD_SPELL_COST_COMP} GP to learn ${pickSp.name} from Archivist Seraphina.`, "info");
+              return { ok: true, bubble: `Learned ${pickSp.name}!` };
+            }
+          };
+        }
+      }
+      if (comp.skills.length < 5 && (comp.gold || 0) >= GUILD_SKILL_COST_COMP) {
+        const pool = (Array.isArray(skillsList) ? skillsList : []).filter(sk => sk && sk.name && !comp.skills.includes(sk.name));
+        if (pool.length) {
+          const pickSk = pickRandom(pool);
+          return {
+            kind: "guild_skill",
+            targetNpcId: "npc_guild_skills",
+            targetLabel: "Ranger-Captain Thorne",
+            bubbleWalk: `Thorne! Time to sharpen my ${pickSk.name}!`,
+            bubbleWork: `Drilling ${pickSk.name} techniques...`,
+            npcReply: "Eyes up, footwork tight — good form!",
+            bubbleDone: `Mastered ${pickSk.name}!`,
+            execute() {
+              if ((comp.gold || 0) < GUILD_SKILL_COST_COMP || comp.skills.includes(pickSk.name)) return { ok: false };
+              comp.gold -= GUILD_SKILL_COST_COMP;
+              comp.skills.push(pickSk.name);
+              recordCompanionActivity(comp, `Mastered ${pickSk.name} (-${GUILD_SKILL_COST_COMP} GP)`);
+              ctx?.sfx?.("scroll");
+              ctx?.toast?.(`🏹 ${comp.name} mastered ${pickSk.name} at the Guildhall!`, "good");
+              ctx?.addLog?.(`🏹 ${comp.name} trained ${pickSk.name} with Thorne (-${GUILD_SKILL_COST_COMP} GP).`, "info");
+              return { ok: true, bubble: `Trained ${pickSk.name}!` };
+            }
+          };
+        }
+      }
+      const drillCap = Math.floor((comp.level || 1) / 2) + 1;
+      if ((comp.gold || 0) >= GUILD_STAT_COST_COMP && (comp.guildStatDrills || 0) < drillCap) {
+        const topStat = build.statOrder[0] || "might";
+        const statLabel = topStat.charAt(0).toUpperCase() + topStat.slice(1);
+        return {
+          kind: "guild_stat",
+          targetNpcId: "npc_guild_stats",
+          targetLabel: "Master-at-Arms Varek",
+          bubbleWalk: `Varek! Put me through ${statLabel} drills!`,
+          bubbleWork: `Sparring hard to push my ${statLabel} higher!`,
+          npcReply: "Again! No slouching on the pivot!",
+          bubbleDone: `+1 ${statLabel}!`,
+          execute() {
+            if ((comp.gold || 0) < GUILD_STAT_COST_COMP) return { ok: false };
+            comp.gold -= GUILD_STAT_COST_COMP;
+            comp.baseStats[topStat] = (comp.baseStats[topStat] || 3) + 1;
+            comp.guildStatDrills = (comp.guildStatDrills || 0) + 1;
+            const cd = getCompanionDerived(comp, itemsDb);
+            comp.hp = Math.min(cd.maxHp, comp.hp + 2);
+            recordCompanionActivity(comp, `Trained +1 ${statLabel} at Guildhall (-${GUILD_STAT_COST_COMP} GP)`);
+            ctx?.sfx?.("coin");
+            ctx?.toast?.(`⚔️ ${comp.name} trained +1 ${statLabel} at the Guildhall!`, "gold");
+            ctx?.addLog?.(`⚔️ ${comp.name} completed Varek's ${statLabel} drill (-${GUILD_STAT_COST_COMP} GP, +1 ${statLabel}).`, "gold");
+            return { ok: true, bubble: `Stronger already! (+1 ${statLabel})` };
+          }
+        };
+      }
+      return null;
+    }
+
+    // 5. TEMPLE
+    if (locationId === "temple") {
+      const cd = getCompanionDerived(comp, itemsDb);
+      if ((comp.downed || comp.hp < cd.maxHp) && (comp.gold || 0) >= TEMPLE_HEAL_COST_COMP) {
+        return {
+          kind: "temple_heal",
+          targetNpcId: "npc_cleric",
+          targetLabel: "High Cleric Aurelia",
+          bubbleWalk: "Need the Dawn's mending before our next march...",
+          bubbleWork: "Kneeling beside the Dawn brazier...",
+          npcReply: `May the Dawn light mend your spirit, ${firstName}.`,
+          bubbleDone: "Good as new!",
+          execute() {
+            if ((comp.gold || 0) < TEMPLE_HEAL_COST_COMP) return { ok: false };
+            comp.gold -= TEMPLE_HEAL_COST_COMP;
+            const dNow = getCompanionDerived(comp, itemsDb);
+            comp.hp = dNow.maxHp;
+            comp.mp = dNow.maxMp;
+            comp.downed = false;
+            recordCompanionActivity(comp, `Healed at Temple of the Dawn (-${TEMPLE_HEAL_COST_COMP} GP)`);
+            ctx?.sfx?.("heal");
+            ctx?.toast?.(`☀️ ${comp.name} received Temple healing (-${TEMPLE_HEAL_COST_COMP} GP).`, "good");
+            ctx?.addLog?.(`☀️ ${comp.name} paid ${TEMPLE_HEAL_COST_COMP} GP at the Temple to restore full HP/MP.`, "info");
+            return { ok: true, bubble: "Restored by the Dawn!" };
+          }
+        };
+      }
+      return null;
+    }
+
+    return null;
+  }
+
+  function pickCompanionChatExchange(comp, locationId, target, st) {
+    const firstName = comp ? comp.name.split(" ")[0] : "Companion";
+    const build = resolveCompanionBuild(comp);
+    const tName = target?.name || "";
+    const tShort = tName.split(" ")[0];
+    const tKind = target?.kind || "npc";
+    const gold = comp?.gold || 0;
+
+    if (tKind === "companion" && tShort) {
+      return pickRandom([
+        { line: `How's the purse looking, ${tShort}?`, reply: gold > 120 ? "Heavy enough to browse Borin's racks!" : "Always room for another contract." },
+        { line: `My ${build.name} training is paying off.`, reply: `Glad to have you at my flank, ${firstName}!` },
+        { line: "Think our captain's packing enough healing draughts?", reply: "Check the Shared Pouch before we hit the road!" },
+        { line: "After this, first round at the Rusty Flagon's on me!", reply: "Hah! Holding you to that!" }
+      ]);
+    }
+
+    if (locationId === "tavern") {
+      if (target?.id === "npc_innkeeper") {
+        return pickRandom([
+          { line: "Bram! Pour a flagon of your darkest stout!", reply: `Coming right up, ${firstName}! Drink hearty.` },
+          { line: "Any warm stew left in the kettle, Bram?", reply: "Simmering since dawn — pull up a stool!" },
+          { line: "Keeping a room warm for our company tonight?", reply: "Fresh straw & bolted shutters, just say when." }
+        ]);
+      }
+      if (target?.id === "npc_tavern_bard") {
+        return pickRandom([
+          { line: "Play something bold for the Margreve road, Lyra!", reply: "♪ For steel and banner, raise the song! ♪" },
+          { line: "Have you heard any new ballads from Zobeck?", reply: "Aye — one of frost giants and sunken bells!" }
+        ]);
+      }
+      return pickRandom([
+        { line: `What's the word on the road, ${tShort || "friend"}?`, reply: "Wolves near the Creek — watch your flanks!" },
+        { line: "Good fire tonight, isn't it?", reply: `Beats sleeping under Saltfang sleet, ${firstName}!` },
+        { line: "Seen any trouble out by the Old Abbey?", reply: "Strange lights past midnight. Keep steel handy." },
+        { line: "Cheers to surviving another quest!", reply: "Cheers, traveler! To gold and dry boots!" }
+      ]);
+    }
+
+    if (locationId === "market") {
+      if (target?.id === "npc_borin") {
+        return pickRandom([
+          { line: "Just admiring the edge on those blades, Borin.", reply: `Oakhaven tempered! Come back with ${firstName}'s gold when ready!` },
+          { line: "Got anything heavier coming off the anvil?", reply: "Next caravan brings dwarven mail — check back soon!" }
+        ]);
+      }
+      if (target?.id === "npc_miri") {
+        return pickRandom([
+          { line: "Smells like crushed sage and sun-petal today, Miri!", reply: "Fresh from Thornwood glades — best tonics in town!" },
+          { line: "Just checking potion prices for the next delve.", reply: "Never skimp on healing vials, traveler!" }
+        ]);
+      }
+      if (target?.id === "npc_orin") {
+        return pickRandom([
+          { line: "That ruby charm nearly buzzed at my belt!", reply: "Keen arcane senses! Careful what you touch." },
+          { line: "Any scrolls for a growing build?", reply: "My curio shelf rotates often — browse anytime!" }
+        ]);
+      }
+      return pickRandom([
+        { line: "Fine weather for browsing the stalls today.", reply: `Aye, ${firstName}! Heard fresh wares just arrived.` },
+        { line: `Keeping busy, ${tShort || "neighbor"}?`, reply: "Haggling for spices before noon!" },
+        { line: `Saving up ${gold} GP toward my next upgrade.`, reply: "Smart coin wins long roads!" }
+      ]);
+    }
+
+    if (locationId === "forge") {
+      return pickRandom([
+        { line: "Love the heat of the forge — smells like progress!", reply: "Unlock spare ore in the Vault if you want us smithing!" },
+        { line: "Can feel the runes humming off that workbench.", reply: "Good craft takes patience and sharp iron!" },
+        { line: "Checking if there's unlocked iron to work...", reply: "Stoke the coals when the captain shares materials!" }
+      ]);
+    }
+
+    if (locationId === "guild") {
+      return pickRandom([
+        { line: "Time to sharpen technique between contracts.", reply: "Discipline keeps adventurers breathing!" },
+        { line: `Drilling for my ${build.name} form!`, reply: "Looking crisp on the footwork!" }
+      ]);
+    }
+
+    if (locationId === "stash") {
+      return pickRandom([
+        { line: "Keeping an eye on the captain's vault ledgers.", reply: "Everything's locked tight unless marked for Party!" },
+        { line: "Hope we unlock a spare schematic soon!", reply: "All seals intact down here." }
+      ]);
+    }
+
+    if (locationId === "temple") {
+      return pickRandom([
+        { line: "Taking a quiet moment by the Dawn brazier.", reply: "May the Dawn steady your step." },
+        { line: "Feels peaceful in here after the ruins.", reply: "Walk in light, traveler." }
+      ]);
+    }
+
+    return pickRandom([
+      { line: "Always something happening in Oakhaven!", reply: "Keep sharp out there!" },
+      { line: "Ready whenever the captain leads out!", reply: "Safe travels!" }
+    ]);
+  }
+
   global.OAKHAVEN = global.OAKHAVEN || {};
   global.OAKHAVEN.Party = {
     MAX_COMPANIONS,
@@ -1749,14 +2593,19 @@
     CASTER_CLASSES,
     RANGED_CLASSES,
     HEALER_CLASSES,
+    COMPANION_BUILDS,
+    PERSONALITY_TRAITS,
     ensurePartyState,
     normalizeCompanion,
+    resolveCompanionBuild,
+    recordCompanionActivity,
     getCompanionTokenPaths,
     getCompanionDerived,
     getCompanionWeaponProfile,
     scoreEquipmentItem,
     rollTavernAdventurers,
     awardPartyXp,
+    awardPartyGold,
     canPlaceInSharedPouch,
     addToSharedPouch,
     consumeOneFromArray,
@@ -1768,6 +2617,9 @@
     openCompanionSheet,
     openRecruitInspectModal,
     settlePartyUpkeep,
-    openPartyUpkeepModal
+    openPartyUpkeepModal,
+    getCompanionWishlistSummary,
+    planCompanionBuildingErrand,
+    pickCompanionChatExchange
   };
 })(window);

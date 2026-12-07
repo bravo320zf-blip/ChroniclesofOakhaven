@@ -1194,6 +1194,25 @@
       return isStackableMaterial(itemId) ? { id: itemId, qty } : itemId;
     }
 
+    function isVaultEntryShared(entry) {
+      return !!(entry && typeof entry === "object" && entry.shared === true);
+    }
+
+    function makeVaultEntry(itemId, qty = 1, shared = false) {
+      const q = Math.max(1, qty || 1);
+      if (shared) return { id: itemId, qty: q, shared: true };
+      return isStackableMaterial(itemId) ? { id: itemId, qty: q } : itemId;
+    }
+
+    function setVaultEntryShared(arr, idx, shared) {
+      if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return false;
+      const id = getEntryId(arr[idx]);
+      const qty = getEntryQty(arr[idx]);
+      if (!id) return false;
+      arr[idx] = makeVaultEntry(id, qty, !!shared);
+      return true;
+    }
+
     // Safely consumes 1 item from a slot (decrements stack or removes if qty === 1)
     function consumeOneFromSlot(containerKey, index) {
       const arr = state[containerKey];
@@ -1449,48 +1468,52 @@
 
     // Adds `qty` of `itemId` to a container ("backpack" or "stash"), filling
     // existing stacks up to 20 before occupying new slots. Returns qty added.
-    function addItemToContainer(containerKey, itemId, qty = 1, maxSlots = null) {
+    // For Vault (`stash`), newly added entries default to Locked (shared=false) and never merge into unlocked stacks.
+    function addItemToContainer(containerKey, itemId, qty = 1, maxSlots = null, shared = false) {
       if (!state || !ITEMS_DB[itemId] || qty <= 0) return 0;
       const arr = getContainerArray(containerKey);
       const limit = maxSlots ?? getContainerMaxSlots(containerKey);
+      const isStash = String(containerKey).startsWith("stash");
+      const wantShared = isStash && !!shared;
       let remaining = qty;
 
       if (isStackableMaterial(itemId)) {
         for (let i = 0; i < arr.length && remaining > 0; i++) {
-          if (getEntryId(arr[i]) === itemId) {
+          if (getEntryId(arr[i]) === itemId && (!isStash || isVaultEntryShared(arr[i]) === wantShared)) {
             const cur = getEntryQty(arr[i]);
             if (cur < MAX_MAT_STACK) {
               const add = Math.min(remaining, MAX_MAT_STACK - cur);
-              arr[i] = { id: itemId, qty: cur + add };
+              arr[i] = isStash ? makeVaultEntry(itemId, cur + add, wantShared) : { id: itemId, qty: cur + add };
               remaining -= add;
             }
           }
         }
         while (remaining > 0 && arr.length < limit) {
           const add = Math.min(remaining, MAX_MAT_STACK);
-          arr.push({ id: itemId, qty: add });
+          arr.push(isStash ? makeVaultEntry(itemId, add, wantShared) : { id: itemId, qty: add });
           remaining -= add;
         }
       } else {
         while (remaining > 0 && arr.length < limit) {
-          arr.push(itemId);
+          arr.push(wantShared ? makeVaultEntry(itemId, 1, true) : itemId);
           remaining--;
         }
       }
       return qty - remaining;
     }
 
-    // Compacts loose material strings from older saves into stacks of up to 20
+    // Compacts loose material strings from older saves into stacks of up to 20 while preserving Vault shared flags
     function compactContainerStacks(arr, maxSlots) {
       if (!Array.isArray(arr)) return [];
       const out = [];
       for (const entry of arr) {
         const id = getEntryId(entry);
         let rem = getEntryQty(entry);
+        const sh = isVaultEntryShared(entry);
         if (!id || !ITEMS_DB[id]) continue;
         if (isStackableMaterial(id)) {
           for (let i = 0; i < out.length && rem > 0; i++) {
-            if (getEntryId(out[i]) === id && getEntryQty(out[i]) < MAX_MAT_STACK) {
+            if (getEntryId(out[i]) === id && isVaultEntryShared(out[i]) === sh && getEntryQty(out[i]) < MAX_MAT_STACK) {
               const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(out[i]));
               out[i].qty += add;
               rem -= add;
@@ -1498,11 +1521,11 @@
           }
           while (rem > 0 && out.length < maxSlots) {
             const add = Math.min(rem, MAX_MAT_STACK);
-            out.push({ id, qty: add });
+            out.push(sh ? { id, qty: add, shared: true } : { id, qty: add });
             rem -= add;
           }
         } else if (out.length < maxSlots) {
-          out.push(id);
+          out.push(sh ? { id, qty: 1, shared: true } : id);
         }
       }
       return out;
@@ -1523,8 +1546,12 @@
       const dstId = getEntryId(dstEntry);
       const srcQty = getEntryQty(srcEntry);
       const dstQty = getEntryQty(dstEntry);
+      const srcInStash = String(srcContainer).startsWith("stash");
+      const dstInStash = String(dstContainer).startsWith("stash");
+      const srcShared = srcInStash && isVaultEntryShared(srcEntry);
+      const dstShared = dstInStash && isVaultEntryShared(dstEntry);
 
-      if (String(dstContainer).startsWith("stash")) {
+      if (dstInStash) {
         const dstTabIdx = dstContainer === "stash"
           ? (state.activeStashTab || 0)
           : parseInt(String(dstContainer).split(":")[1], 10);
@@ -1542,25 +1569,27 @@
           return;
         }
         const moved = Math.min(srcQty, space);
-        dstArr[dstIdx] = { id: dstId, qty: dstQty + moved };
+        dstArr[dstIdx] = dstInStash ? makeVaultEntry(dstId, dstQty + moved, dstShared) : { id: dstId, qty: dstQty + moved };
         if (srcQty - moved <= 0) srcArr.splice(srcIdx, 1);
-        else srcArr[srcIdx] = { id: srcId, qty: srcQty - moved };
+        else srcArr[srcIdx] = srcInStash ? makeVaultEntry(srcId, srcQty - moved, srcShared) : { id: srcId, qty: srcQty - moved };
         toast(`Merged ${ITEMS_DB[dstId].name} into a stack of ${dstQty + moved}!`, "good");
       } else if (srcContainer === dstContainer) {
         srcArr[srcIdx] = dstEntry;
         dstArr[dstIdx] = srcEntry;
       } else {
-        const added = addItemToContainer(dstContainer, srcId, srcQty);
+        // Items moved from Backpack into Vault default Locked (false); between Vault tabs preserve shared state
+        const preserveShared = (srcInStash && dstInStash) ? srcShared : false;
+        const added = addItemToContainer(dstContainer, srcId, srcQty, null, preserveShared);
         if (added <= 0) {
           toast(`${getContainerLabel(dstContainer)} is full!`, "bad");
           return;
         }
         if (added >= srcQty) srcArr.splice(srcIdx, 1);
-        else srcArr[srcIdx] = { id: srcId, qty: srcQty - added };
+        else srcArr[srcIdx] = srcInStash ? makeVaultEntry(srcId, srcQty - added, srcShared) : { id: srcId, qty: srcQty - added };
         toast(`Moved ${added}x ${ITEMS_DB[srcId].name} to ${getContainerLabel(dstContainer)}.`, "info");
       }
 
-      if (String(srcContainer).startsWith("stash") || String(dstContainer).startsWith("stash")) {
+      if (srcInStash || dstInStash) {
         persistVaultChange();
       }
       if (buildingModalOpen && (currentDistrict === "stash" || currentDistrict === "forge" || currentDistrict === "market")) {
@@ -1579,9 +1608,11 @@
 
       el.setAttribute("draggable", "true");
       if (stackable) {
-        el.title = qty > 1
-          ? "Drag onto another stack or Stash Tab • Right-click to split stack"
-          : "Drag onto another stack or Stash Tab to move/merge";
+        el.title = containerKey === "backpack"
+          ? "Drag onto a Party Portrait to equip/use, drag to merge/stash, or right-click to split"
+          : (qty > 1 ? "Drag onto another stack or Stash Tab • Right-click to split stack" : "Drag onto another stack or Stash Tab to move/merge");
+      } else if (containerKey === "backpack") {
+        el.title = "Drag onto a Party Portrait to give/equip directly, or drag to Vault";
       }
 
       el.addEventListener("dragstart", (e) => {
@@ -1589,11 +1620,15 @@
         e.dataTransfer.effectAllowed = "move";
         try { e.dataTransfer.setData("text/plain", `${containerKey}:${index}`); } catch (_) {}
         el.classList.add("opacity-50");
+        if (containerKey === "backpack" || containerKey === "sharedPouch") {
+          document.querySelectorAll("[data-party-drop]").forEach(p => p.classList.add("party-drop-ready"));
+        }
       });
 
       el.addEventListener("dragend", () => {
         dragStackInfo = null;
         el.classList.remove("opacity-50");
+        document.querySelectorAll("[data-party-drop]").forEach(p => p.classList.remove("party-drop-ready", "party-drop-hover"));
       });
 
       el.addEventListener("dragover", (e) => {
@@ -1696,9 +1731,11 @@
 
       modal.querySelector("#split-confirm").onclick = () => {
         const take = Math.max(1, Math.min(maxTake, parseInt(numEl.value, 10) || 1));
-        arr[index] = { id, qty: qty - take };
-        arr.push({ id, qty: take });
-        if (String(containerKey).startsWith("stash")) persistVaultChange();
+        const isStash = String(containerKey).startsWith("stash");
+        const keepShared = isStash && isVaultEntryShared(entry);
+        arr[index] = isStash ? makeVaultEntry(id, qty - take, keepShared) : { id, qty: qty - take };
+        arr.push(isStash ? makeVaultEntry(id, take, keepShared) : { id, qty: take });
+        if (isStash) persistVaultChange();
         close();
         toast(`Split ${take}x ${item.name} into a new slot.`, "gold");
         if (buildingModalOpen && currentDistrict === "stash") renderTown();
@@ -3207,6 +3244,8 @@
     function getPartyUiContext() {
       return {
         itemsDb: ITEMS_DB,
+        shops: SHOPS,
+        recipes: CRAFT_RECIPES,
         races: RACES,
         classes: ARCHETYPES,
         subclasses: SUBCLASSES,
@@ -3222,6 +3261,15 @@
         getTownGold,
         spendGold: spendGoldWithVault,
         isStackableMaterial,
+        getDragStackInfo: () => dragStackInfo,
+        clearDragStackInfo: () => { dragStackInfo = null; },
+        persistVaultChange,
+        getUnlockedVaultEntries,
+        countUnlockedMaterial,
+        consumeUnlockedMaterial,
+        takeUnlockedVaultEntry,
+        returnItemToUnlockedVault,
+        refreshOpenBuildingModal: () => { if (buildingModalOpen) renderTown(); },
         getTripChecksRemaining: (actorKey) => getActorTripChecksRemaining(actorKey, state),
         getState: () => state,
         vtt: window.OAKHAVEN?.VTT,
@@ -3323,8 +3371,28 @@
       });
     }
 
+    let nextTownPartyChatTs = 0;
+
     function drawTownPartyFollowers(ctx, cw, ch, ts) {
       if (!townPartyFollowers.length) return;
+      if (state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active && ts > nextTownPartyChatTs) {
+        nextTownPartyChatTs = ts + 7500 + Math.random() * 6500;
+        const speaker = townPartyFollowers[Math.floor(Math.random() * townPartyFollowers.length)];
+        const comp = speaker ? (state.party || []).find(c => c.id === speaker.id) : null;
+        if (speaker && comp) {
+          const buildName = comp.buildGoal?.name || comp.className;
+          const lines = [
+            "Checking Borin's racks next?",
+            "Got coin burning a hole in my pouch!",
+            `Honing my ${buildName} kit!`,
+            "Let's swing by the Rusty Flagon soon.",
+            "Unlocked Vault mats at the Forge next?",
+            "Ready whenever you lead out, captain!"
+          ];
+          speaker.speech = lines[Math.floor(Math.random() * lines.length)];
+          speaker.speechUntil = ts + 3200;
+        }
+      }
       for (const f of townPartyFollowers) {
         f.vx += (f.x - f.vx) * 0.25;
         f.vy += (f.y - f.vy) * 0.25;
@@ -3357,6 +3425,26 @@
         ctx.beginPath();
         ctx.arc(fx, fy + bob, r, 0, Math.PI * 2);
         ctx.stroke();
+
+        if (f.speech && ts < (f.speechUntil || 0)) {
+          ctx.globalAlpha = 1;
+          ctx.font = `600 ${Math.max(9, Math.round(ch * 0.28))}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const bw = ctx.measureText(f.speech).width + 14;
+          const bx = Math.max(bw * 0.5 + 6, Math.min(ctx.canvas.width - bw * 0.5 - 6, fx));
+          const by = Math.max(16, fy - r - 15);
+          ctx.fillStyle = "rgba(236, 253, 245, 0.96)";
+          ctx.strokeStyle = "#059669";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx - bw * 0.5, by - 9, bw, 19, 6);
+          else ctx.rect(bx - bw * 0.5, by - 9, bw, 19);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#064e3b";
+          ctx.fillText(f.speech, bx, by + 1);
+        }
         ctx.restore();
       }
     }
@@ -9212,12 +9300,101 @@
       if (tookFromVault > 0) persistVaultChange();
     }
 
-    // Counts materials across Backpack + Shared Pouch + ALL unlocked Stash Tabs
+    // Counts materials across Backpack + Shared Pouch + ALL Vault Tabs (for the Hero)
     function countMaterialSplit(matId) {
       const sum = (arr) => (arr || []).reduce((acc, e) => acc + (getEntryId(e) === matId ? getEntryQty(e) : 0), 0);
       const pack = sum(state.backpack) + sum(state.sharedPouch);
       const vault = ensureStashTabs().reduce((acc, tab) => acc + sum(tab), 0);
       return { pack, vault, total: pack + vault };
+    }
+
+    // Companion-Safe Vault Access: strictly exposes ONLY Vault entries explicitly unlocked (`shared: true`) + Shared Pouch
+    function getUnlockedVaultEntries() {
+      const out = [];
+      ensureStashTabs().forEach((tab, tabIdx) => {
+        tab.forEach((entry, idx) => {
+          if (!isVaultEntryShared(entry)) return;
+          const id = getEntryId(entry);
+          const item = ITEMS_DB[id];
+          if (!id || !item) return;
+          out.push({ tabIdx, idx, id, qty: getEntryQty(entry), item });
+        });
+      });
+      return out;
+    }
+
+    function countUnlockedMaterial(matId) {
+      if (!state) return 0;
+      const sumShared = (arr) => (arr || []).reduce((acc, e) => acc + ((isVaultEntryShared(e) && getEntryId(e) === matId) ? getEntryQty(e) : 0), 0);
+      const pouchSum = (state.sharedPouch || []).reduce((acc, e) => acc + (getEntryId(e) === matId ? getEntryQty(e) : 0), 0);
+      const vaultSum = ensureStashTabs().reduce((acc, tab) => acc + sumShared(tab), 0);
+      return pouchSum + vaultSum;
+    }
+
+    function consumeUnlockedMaterial(matId, qty) {
+      if (!state || qty <= 0) return 0;
+      let left = qty;
+      if (Array.isArray(state.sharedPouch)) {
+        for (let i = state.sharedPouch.length - 1; i >= 0 && left > 0; i--) {
+          if (getEntryId(state.sharedPouch[i]) !== matId) continue;
+          const cur = getEntryQty(state.sharedPouch[i]);
+          if (cur <= left) { left -= cur; state.sharedPouch.splice(i, 1); }
+          else { state.sharedPouch[i] = { id: matId, qty: cur - left }; left = 0; }
+        }
+      }
+      let tookVault = 0;
+      ensureStashTabs().forEach(tab => {
+        for (let i = tab.length - 1; i >= 0 && left > 0; i--) {
+          if (!isVaultEntryShared(tab[i]) || getEntryId(tab[i]) !== matId) continue;
+          const cur = getEntryQty(tab[i]);
+          if (cur <= left) {
+            left -= cur;
+            tookVault += cur;
+            tab.splice(i, 1);
+          } else {
+            tab[i] = makeVaultEntry(matId, cur - left, true);
+            tookVault += left;
+            left = 0;
+          }
+        }
+      });
+      if (tookVault > 0) persistVaultChange();
+      return qty - left;
+    }
+
+    function takeUnlockedVaultEntry(tabIdx, idx, qty = 1) {
+      const tabs = ensureStashTabs();
+      const tab = tabs[tabIdx];
+      const entry = tab?.[idx];
+      if (!entry || !isVaultEntryShared(entry)) return null;
+      const id = getEntryId(entry);
+      const cur = getEntryQty(entry);
+      const take = Math.min(cur, Math.max(1, qty));
+      if (cur <= take) tab.splice(idx, 1);
+      else tab[idx] = makeVaultEntry(id, cur - take, true);
+      persistVaultChange();
+      return { id, qty: take, item: ITEMS_DB[id] };
+    }
+
+    function returnItemToUnlockedVault(itemId) {
+      if (!itemId || !ITEMS_DB[itemId]) return false;
+      const order = getSmartDepositOrder(itemId, state);
+      for (const tabIdx of order) {
+        const cap = getTabSlotCapacity(tabIdx, state);
+        if (addItemToContainer(`stash:${tabIdx}`, itemId, 1, cap, true) > 0) {
+          persistVaultChange();
+          return true;
+        }
+      }
+      if ((state.sharedPouch || []).length < 5) {
+        state.sharedPouch.push(itemId);
+        return true;
+      }
+      if (state.backpack.length < 12) {
+        state.backpack.push(itemId);
+        return true;
+      }
+      return false;
     }
 
     // Spends carried Gold first, then draws any remainder from your Shared Gold Vault
@@ -9873,11 +10050,22 @@
         </div>
 
         <!-- Active Stash Tab vs Backpack -->
+        <div class="mb-3 px-3 py-2 rounded-lg bg-stone-950/75 border border-stone-800 text-[11px] text-stone-300 flex flex-wrap items-center justify-between gap-2">
+          <span>🔒 Vault items are locked to your <strong>Hero Only</strong> by default. Click <strong>🔒 Hero</strong> on any item (or unlock a tab) to let companions craft, study scrolls, or equip upgrades from it.</span>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3 rounded-xl bg-stone-950/55 border ${activeColor.panelBorder}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <h4 class="font-display text-xs uppercase text-amber-300 font-bold">${activeMeta.name} (${activeTabArr.length} / ${activeCap})</h4>
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${activeTabArr.length > 0 ? (() => {
+                  const anyLocked = activeTabArr.some(e => !isVaultEntryShared(e));
+                  return `<button id="btn-toggle-tab-lock" type="button" class="px-2 py-0.5 rounded border text-[10px] font-bold transition ${
+                    anyLocked
+                      ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
+                      : "bg-stone-900 hover:bg-stone-800 border-stone-600 text-stone-200"
+                  }" title="${anyLocked ? "Allow party companions to use all items in this tab" : "Lock all items in this tab to your Hero only"}">${anyLocked ? "🔓 Unlock Tab" : "🔒 Lock Tab"}</button>`;
+                })() : ""}
                 ${matchingBackpackCount > 0 ? `<button id="btn-deposit-matching" type="button" class="px-2 py-0.5 rounded bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-500/60 text-[10px] font-bold text-emerald-100">📥 Deposit Matching (${matchingBackpackCount})</button>` : ""}
                 <button id="btn-edit-active-tab" type="button" class="px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[10px] font-semibold text-stone-300">⚙️ Edit Tab</button>
               </div>
@@ -9944,10 +10132,10 @@
           if (!doesTabAcceptItem(targetTabIdx, id)) {
             return toast(`⛔ "${targetMeta.name}" only accepts: ${formatVaultFilterNames(targetTabIdx)}!`, "bad");
           }
-          const added = addItemToContainer(dstKey, id, qty, targetCap);
+          const added = addItemToContainer(dstKey, id, qty, targetCap, container.startsWith("stash") ? isVaultEntryShared(srcEntry) : false);
           if (added <= 0) return toast(`"${targetMeta.name}" is full (${tabs[targetTabIdx].length}/${targetCap})!`, "bad");
           if (added >= qty) srcArr.splice(srcIdx, 1);
-          else srcArr[srcIdx] = { id, qty: qty - added };
+          else srcArr[srcIdx] = container.startsWith("stash") ? makeVaultEntry(id, qty - added, isVaultEntryShared(srcEntry)) : { id, qty: qty - added };
           persistVaultChange();
           toast(`Moved ${added}x ${ITEMS_DB[id].name} → ${targetMeta.name}!`, "good");
           renderDistrictStash(box);
@@ -9955,7 +10143,19 @@
         });
       });
 
-      // Gear Icon Buttons + Create New Tab + Edit Active Tab
+      // Gear Icon Buttons + Create New Tab + Edit Active Tab + Tab-wide Lock Toggle
+      box.querySelector("#btn-toggle-tab-lock")?.addEventListener("click", () => {
+        if (!activeTabArr.length) return;
+        const unlockAll = activeTabArr.some(e => !isVaultEntryShared(e));
+        for (let i = 0; i < activeTabArr.length; i++) {
+          setVaultEntryShared(activeTabArr, i, unlockAll);
+        }
+        sfx("click");
+        persistVaultChange();
+        toast(unlockAll ? `🔓 Unlocked all items in "${activeMeta.name}" for party companions!` : `🔒 Locked "${activeMeta.name}" to Hero Only.`, unlockAll ? "good" : "info");
+        renderDistrictStash(box);
+        renderSheet();
+      });
       box.querySelectorAll(".stash-gear-btn").forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -10021,19 +10221,37 @@
         activeTabArr.forEach((entry, i) => {
           const id = getEntryId(entry);
           const qty = getEntryQty(entry);
+          const shared = isVaultEntryShared(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
           const r = document.createElement("div");
-          r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs cursor-grab active:cursor-grabbing";
+          r.className = `flex items-center justify-between gap-2 p-2 rounded-lg text-xs cursor-grab active:cursor-grabbing border ${
+            shared ? "bg-emerald-950/20 border-emerald-700/60" : "bg-stone-950 border-stone-800"
+          }`;
           r.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(it, "w-8 h-8", "text-base")}<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400 truncate">${it.desc}</div></div></div>
-            <button class="px-2.5 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[11px] shrink-0">Withdraw</button>`;
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-act="toggle_lock" type="button" class="px-2 py-1 rounded border text-[10px] font-bold transition ${
+                shared
+                  ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/70 text-emerald-200"
+                  : "bg-stone-900 hover:bg-stone-800 border-stone-700 text-stone-300"
+              }" title="${shared ? "Unlocked for Party (crafting, scrolls & gear) — click to lock to Hero Only" : "Locked to Hero Only — click to unlock for Party"}">${shared ? "🔓 Party" : "🔒 Hero"}</button>
+              <button data-act="withdraw" type="button" class="px-2.5 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[11px]">Withdraw</button>
+            </div>`;
           attachStackInteractions(r, activeContainerKey, i);
-          bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: activeMeta.name });
-          r.querySelector("button").onclick = () => {
+          bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: `${activeMeta.name} • ${shared ? "Party Shared" : "Hero Locked"}` });
+          r.querySelector('[data-act="toggle_lock"]').onclick = (ev) => {
+            ev.stopPropagation();
+            setVaultEntryShared(activeTabArr, i, !shared);
+            sfx("click");
+            persistVaultChange();
+            toast(!shared ? `🔓 Unlocked ${it.name} for party companions!` : `🔒 Locked ${it.name} to Hero Only.`, !shared ? "good" : "info");
+            renderDistrictStash(box);
+          };
+          r.querySelector('[data-act="withdraw"]').onclick = () => {
             const added = addItemToContainer("backpack", id, qty, 12);
             if (added <= 0) return toast("Backpack full (12/12)!", "bad");
             if (added >= qty) activeTabArr.splice(i, 1);
-            else activeTabArr[i] = { id, qty: qty - added };
+            else activeTabArr[i] = makeVaultEntry(id, qty - added, shared);
             persistVaultChange();
             renderDistrictStash(box); renderSheet();
           };
@@ -10213,6 +10431,7 @@
         const endGold = Math.round((page.ending.gold || 0) * endScale);
         const endXp = Math.round((page.ending.xp || 0) * endScale);
         state.gold += endGold;
+        if (endGold > 0) window.OAKHAVEN?.Party?.awardPartyGold?.(state, endGold, getPartyUiContext());
         gainXp(endXp);
         const bonusMatIds = [];
         if (adv.isRandomEncounter) {
@@ -10287,6 +10506,7 @@
       if (eff.cw && !state.activeAdv.codewords.includes(eff.cw)) state.activeAdv.codewords.push(eff.cw);
       if (eff.gold) {
         state.gold += eff.gold;
+        window.OAKHAVEN?.Party?.awardPartyGold?.(state, eff.gold, getPartyUiContext());
         if (state.activeAdv) state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + eff.gold;
       }
       if (eff.xp) {
@@ -11835,6 +12055,7 @@
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const xpAward = Math.round((c.xp || 25) * rMult);
       state.gold += goldAward;
+      if (goldAward > 0) window.OAKHAVEN?.Party?.awardPartyGold?.(state, goldAward, getPartyUiContext());
       gainXp(xpAward);
       if (state.activeAdv) {
         state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + goldAward;
@@ -13444,6 +13665,8 @@
             const pqBadge = pqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-900/80 border border-emerald-500/60 text-[10px] font-bold text-emerald-200">x${pqty}</span>` : "";
             const pr = document.createElement("div");
             pr.className = "flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-emerald-800/45 text-xs cursor-grab active:cursor-grabbing transition";
+            pr.setAttribute("draggable", "true");
+            pr.title = "Companions auto-use in battle • Drag directly onto a Party Portrait to use/equip now";
             pr.innerHTML = `<div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span data-item-name class="text-emerald-100 font-semibold truncate">${pit.name}</span>
@@ -13457,6 +13680,20 @@
                 <button data-act="to_bag" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-200" title="Move back to Personal Backpack">→ Bag</button>
                 <button data-act="drop_pouch" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400">✕</button>
               </div>`;
+            pr.addEventListener("dragstart", (e) => {
+              dragStackInfo = { container: "sharedPouch", index: pIdx };
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                try { e.dataTransfer.setData("text/plain", `sharedPouch:${pIdx}`); } catch (_) {}
+              }
+              pr.classList.add("opacity-50");
+              document.querySelectorAll("[data-party-drop]").forEach(p => p.classList.add("party-drop-ready"));
+            });
+            pr.addEventListener("dragend", () => {
+              dragStackInfo = null;
+              pr.classList.remove("opacity-50");
+              document.querySelectorAll("[data-party-drop]").forEach(p => p.classList.remove("party-drop-ready", "party-drop-hover"));
+            });
             bindItemTooltip(pr.querySelector("[data-item-name]"), pid, { qty: pqty, slotLabel: "Shared Party Pouch" });
             PartyMod?.bindLongPressDrag?.(pr, { container: "sharedPouch", index: pIdx, itemId: pid, itemName: pit.name, icon: "", ctx: getPartyUiContext() });
             pr.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -13774,7 +14011,28 @@
         const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
         const stanceOpts = _partyMod?.STANCE_OPTIONS || [];
         if (isCompanion) {
+          const buildInfo = _partyMod?.resolveCompanionBuild
+            ? _partyMod.resolveCompanionBuild(activeChar)
+            : (activeChar.buildGoal || { icon: "⚔️", name: activeChar.className, blurb: "" });
+          const wishlistText = _partyMod?.getCompanionWishlistSummary
+            ? _partyMod.getCompanionWishlistSummary(activeChar, state, getPartyUiContext())
+            : "Ready for adventure";
+          const recentLog = Array.isArray(activeChar.recentActivity) ? activeChar.recentActivity : [];
           npcTab3Wrap.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-stone-950 border border-amber-700/40 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">${buildInfo.icon || "⚔️"} ${buildInfo.name}</span>
+                <span class="px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-[10px] text-stone-300">${activeChar.personality || "Stoic"}</span>
+              </div>
+              ${buildInfo.blurb ? `<div class="text-[11px] text-stone-300">${buildInfo.blurb}</div>` : ""}
+              <div class="flex items-center justify-between pt-1 border-t border-stone-800/80 text-xs">
+                <span class="text-stone-400">Personal Purse:</span>
+                <strong class="text-amber-300">🪙 ${activeChar.gold ?? 0} GP</strong>
+              </div>
+              <div class="text-[11px] text-emerald-300 bg-emerald-950/30 border border-emerald-800/40 rounded-lg px-2 py-1">
+                <span class="text-stone-400">Goal:</span> ${wishlistText}
+              </div>
+            </div>
             <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
@@ -13791,9 +14049,15 @@
               </div>
             </div>
             <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
+              <div class="font-display text-[10px] uppercase tracking-wider text-stone-400 font-bold">Recent Activity</div>
+              ${recentLog.length
+                ? recentLog.map(line => `<div class="text-[11px] text-stone-300">• ${line}</div>`).join("")
+                : `<div class="text-[11px] text-stone-500 italic">No purchases, crafts, or drills recorded yet. Visit the Market, Forge, Guildhall, or unlock Vault items!</div>`}
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
               <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-300">${upkeepCost} GP / quest</strong></div>
-              <div class="flex justify-between"><span class="text-stone-400">Progression:</span><strong class="text-emerald-300">Auto-levels stats on level up</strong></div>
-              <div class="flex justify-between"><span class="text-stone-400">Tactics:</span><strong class="text-sky-300">AI Controlled + Shared Pouch</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Town Behavior:</span><strong class="text-emerald-300">Shops, Crafts &amp; Chats on own</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Battle Gear:</span><strong class="text-sky-300">Auto-uses Shared Pouch &amp; Drops</strong></div>
             </div>
             <button id="btn-dismiss-companion" type="button" class="w-full py-2 rounded-lg bg-stone-900 hover:bg-red-950/60 border border-red-900/50 text-xs text-red-300 transition">
               Dismiss Companion
@@ -14849,6 +15113,22 @@
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
       window.OAKHAVEN.Interiors.init({
+        planCompanionErrand: (compId, locationId) => {
+          const comp = state?.party?.find(c => c && c.id === compId);
+          return comp ? window.OAKHAVEN?.Party?.planCompanionBuildingErrand?.(comp, locationId, state, getPartyUiContext()) : null;
+        },
+        getCompanionChat: (compId, locationId, target) => {
+          const comp = state?.party?.find(c => c && c.id === compId);
+          return comp ? window.OAKHAVEN?.Party?.pickCompanionChatExchange?.(comp, locationId, target, state) : null;
+        },
+        onCompanionErrandDone: () => {
+          renderSheet();
+          renderPartyBar();
+          if (buildingModalOpen) renderTown();
+        },
+        onInspectCompanion: (compId) => {
+          if (compId) openUnifiedNpcSheet("companion", compId);
+        },
         onExit: () => {
           sfx("door");
           if (state && state.mode === "town") {

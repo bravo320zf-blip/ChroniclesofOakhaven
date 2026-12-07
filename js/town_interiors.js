@@ -88,6 +88,8 @@
   }
 
   // 18x12 grids: '#' = wall/counter/obstacle, '.' = walkable, 'E' = exit door to Oakhaven
+  const LIVING_TOWN_INTERIORS = new Set(["tavern", "market", "forge", "guild", "stash", "temple", "square"]);
+
   const INTERIOR_DEFS = {
     tavern: {
       id: "tavern",
@@ -949,38 +951,108 @@
       return { x: this.hero.x, y: this.hero.y };
     },
 
+    findFreeAdjacentTile(tx, ty, selfId) {
+      const rx = Math.round(tx), ry = Math.round(ty);
+      const taken = new Set([`${this.hero.x},${this.hero.y}`]);
+      for (const f of (this.partyFollowers || [])) {
+        if (!f || f.id === selfId) continue;
+        taken.add(`${Math.round(f.destX ?? f.x)},${Math.round(f.destY ?? f.y)}`);
+      }
+      const candidates = [];
+      for (let r = 1; r <= 2; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const cx = rx + dx, cy = ry + dy;
+            if (!this.isWalkable(cx, cy) || taken.has(`${cx},${cy}`)) continue;
+            candidates.push({ x: cx, y: cy, d: Math.hypot(dx, dy) });
+          }
+        }
+      }
+      if (candidates.length) {
+        candidates.sort((a, b) => a.d - b.d);
+        return { x: candidates[0].x, y: candidates[0].y };
+      }
+      if (this.isWalkable(rx, ry)) return { x: rx, y: ry };
+      return null;
+    },
+
+    findFreeApproachTileForNpc(npc, selfId) {
+      if (!npc) return null;
+      const taken = new Set([`${this.hero.x},${this.hero.y}`]);
+      for (const f of (this.partyFollowers || [])) {
+        if (!f || f.id === selfId) continue;
+        taken.add(`${Math.round(f.destX ?? f.x)},${Math.round(f.destY ?? f.y)}`);
+      }
+      if (npc.interactTile && this.isWalkable(npc.interactTile.x, npc.interactTile.y)) {
+        const ix = npc.interactTile.x, iy = npc.interactTile.y;
+        if (!taken.has(`${ix},${iy}`)) return { x: ix, y: iy };
+        return this.findFreeAdjacentTile(ix, iy, selfId) || { x: ix, y: iy };
+      }
+      return this.findFreeAdjacentTile(npc.x, npc.y, selfId) || this.findApproachTileForNpc(npc);
+    },
+
     syncPartyFollowers() {
       if (!this.active || !this.def) {
         this.partyFollowers = [];
         return;
       }
       const party = this.hooks?.getPartyCompanions ? (this.hooks.getPartyCompanions() || []) : [];
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       const next = [];
       party.forEach((comp, idx) => {
         if (!comp) return;
         const prev = this.partyFollowers.find(f => f.id === comp.id);
         const trailPos = this.heroTrail[Math.min(idx + 1, Math.max(0, this.heroTrail.length - 1))] || null;
-        const spot = this.findFollowerTile(prev ? prev.x : trailPos?.x, prev ? prev.y : trailPos?.y, occupied);
+        const spot = (prev && isLiving && this.isWalkable(Math.round(prev.x), Math.round(prev.y)))
+          ? { x: Math.round(prev.x), y: Math.round(prev.y) }
+          : this.findFollowerTile(prev ? prev.x : trailPos?.x, prev ? prev.y : trailPos?.y, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
-        next.push({
-          id: comp.id,
-          name: comp.name.split(" ")[0],
-          portraitSrc: comp.portraitSrc,
-          fallbackSrc: comp.fallbackSrc,
-          downed: !!comp.downed || (comp.hp || 0) <= 0,
-          x: spot.x,
-          y: spot.y,
-          rx: prev ? prev.rx : spot.x,
-          ry: prev ? prev.ry : spot.y
-        });
+        if (prev && isLiving) {
+          prev.name = comp.name.split(" ")[0];
+          prev.portraitSrc = comp.portraitSrc;
+          prev.fallbackSrc = comp.fallbackSrc;
+          prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
+          next.push(prev);
+        } else {
+          next.push({
+            id: comp.id,
+            name: comp.name.split(" ")[0],
+            portraitSrc: comp.portraitSrc,
+            fallbackSrc: comp.fallbackSrc,
+            downed: !!comp.downed || (comp.hp || 0) <= 0,
+            x: spot.x,
+            y: spot.y,
+            rx: prev ? prev.rx : spot.x,
+            ry: prev ? prev.ry : spot.y,
+            destX: spot.x,
+            destY: spot.y,
+            mode: isLiving ? "idle" : "follow",
+            path: [],
+            moveAcc: 0,
+            speed: 2.3 + (idx % 3) * 0.25,
+            nextThinkAt: now + 700 + idx * 750,
+            pauseUntil: 0,
+            errand: null,
+            errandCount: 0,
+            targetRef: null,
+            lastTargetKey: null,
+            replyPending: null,
+            speech: "",
+            speechUntil: 0
+          });
+        }
       });
       this.partyFollowers = next;
     },
 
     updatePartyFollowers() {
       if (!this.active || !this.partyFollowers.length) return;
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      if (isLiving) return; // In living town buildings, companions act & walk independently!
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       this.partyFollowers.forEach((f, idx) => {
         const trailPos = this.heroTrail[idx] || this.heroTrail[this.heroTrail.length - 1] || null;
@@ -1141,6 +1213,17 @@
       return null;
     },
 
+    findCompanionAtPixel(px, py, w, h) {
+      const cw = w / COLS, ch = h / ROWS;
+      const hitR = Math.min(cw, ch) * 0.65;
+      for (const f of (this.partyFollowers || [])) {
+        const fx = (f.rx + 0.5) * cw;
+        const fy = (f.ry + 0.5) * ch;
+        if (Math.hypot(px - fx, py - fy) <= hitR) return f;
+      }
+      return null;
+    },
+
     findTriggerZoneAtTile(tx, ty) {
       const zones = this.def?.triggerZones;
       if (!Array.isArray(zones) || !zones.length) return null;
@@ -1230,6 +1313,18 @@
         }
         this.triggerNpc(npc);
         return;
+      }
+
+      const clickedComp = this.findCompanionAtPixel(px, py, rect.width, rect.height);
+      if (clickedComp && Math.hypot(this.hero.x - clickedComp.x, this.hero.y - clickedComp.y) <= 2.5) {
+        clickedComp.speech = clickedComp.speech && performance.now() < clickedComp.speechUntil
+          ? clickedComp.speech
+          : "Need me to check my gear, captain?";
+        clickedComp.speechUntil = performance.now() + 2600;
+        if (this.hooks?.onInspectCompanion) {
+          this.hooks.onInspectCompanion(clickedComp.id);
+          return;
+        }
       }
 
       const tx = Math.floor((px / rect.width) * COLS);
@@ -1403,9 +1498,176 @@
       if (this.hooks?.onInteract) this.hooks.onInteract(npc);
     },
 
+    updateLivingCompanions(ts, dt) {
+      if (!LIVING_TOWN_INTERIORS.has(this.locationId)) return;
+      for (const f of (this.partyFollowers || [])) {
+        if (!f || f.downed) continue;
+
+        if (f.replyPending && ts >= f.replyPending.at) {
+          const rp = f.replyPending;
+          f.replyPending = null;
+          if (rp.targetKind === "npc" && rp.targetRef) {
+            rp.targetRef.speech = rp.text;
+            rp.targetRef.speechUntil = ts + 3000;
+            rp.targetRef.pauseUntil = Math.max(rp.targetRef.pauseUntil || 0, ts + 2400);
+          } else if (rp.targetKind === "wanderer" && rp.targetRef) {
+            rp.targetRef.speech = rp.text;
+            rp.targetRef.speechUntil = ts + 2800;
+            rp.targetRef.pauseUntil = Math.max(rp.targetRef.pauseUntil || 0, ts + 2400);
+          } else if (rp.targetKind === "companion" && rp.targetRef) {
+            rp.targetRef.speech = rp.text;
+            rp.targetRef.speechUntil = ts + 2800;
+          }
+        }
+
+        if (f.mode === "errand_walk" || f.mode === "social_walk") {
+          f.moveAcc = (f.moveAcc || 0) + (f.speed || 2.3) * dt;
+          while (f.moveAcc >= 1 && f.path && f.path.length) {
+            f.moveAcc -= 1;
+            const step = f.path.shift();
+            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+              f.x += step.dx;
+              f.y += step.dy;
+            }
+          }
+          if (!f.path || f.path.length === 0) {
+            f.moveAcc = 0;
+            if (f.mode === "errand_walk" && f.errand) {
+              f.mode = "errand_act";
+              f.pauseUntil = ts + 1650;
+              f.speech = f.errand.bubbleWork || "Taking care of this...";
+              f.speechUntil = ts + 2600;
+              const npc = this.npcs.find(n => n.id === f.errand.targetNpcId);
+              if (npc) {
+                npc.pauseUntil = Math.max(npc.pauseUntil || 0, ts + 2600);
+                if (f.errand.npcReply) {
+                  npc.speech = f.errand.npcReply;
+                  npc.speechUntil = ts + 2800;
+                }
+              }
+            } else {
+              f.mode = "social_chat";
+              f.pauseUntil = ts + 3400 + Math.random() * 2200;
+              const chat = this.hooks?.getCompanionChat
+                ? this.hooks.getCompanionChat(f.id, this.locationId, f.targetRef)
+                : null;
+              if (chat?.line) {
+                f.speech = chat.line;
+                f.speechUntil = ts + 3200;
+                if (chat.reply && f.targetRef?.obj) {
+                  f.replyPending = {
+                    at: ts + 1050,
+                    targetKind: f.targetRef.kind,
+                    targetRef: f.targetRef.obj,
+                    text: chat.reply
+                  };
+                }
+              }
+            }
+          }
+          continue;
+        }
+
+        if (f.mode === "errand_act") {
+          if (ts >= (f.pauseUntil || 0)) {
+            const err = f.errand;
+            f.errand = null;
+            f.errandCount = (f.errandCount || 0) + 1;
+            let res = null;
+            try { res = err?.execute ? err.execute() : null; } catch (_) {}
+            f.speech = res?.bubble || err?.bubbleDone || "All set!";
+            f.speechUntil = ts + 3400;
+            if (res?.ok && this.hooks?.onCompanionErrandDone) {
+              this.hooks.onCompanionErrandDone(res);
+            }
+            f.mode = "idle";
+            f.nextThinkAt = ts + 2600 + Math.random() * 1400;
+          }
+          continue;
+        }
+
+        if (f.mode === "social_chat") {
+          if (ts >= (f.pauseUntil || 0)) {
+            f.mode = "idle";
+            f.targetRef = null;
+            f.nextThinkAt = ts + 1600 + Math.random() * 2200;
+          }
+          continue;
+        }
+
+        // Idle: decide next errand or social conversation!
+        if (ts < (f.nextThinkAt || 0)) continue;
+        f.nextThinkAt = ts + 2500 + Math.random() * 1500;
+
+        if ((f.errandCount || 0) < 2 && this.hooks?.planCompanionErrand) {
+          const errand = this.hooks.planCompanionErrand(f.id, this.locationId);
+          if (errand && errand.targetNpcId) {
+            const targetNpc = this.npcs.find(n => n.id === errand.targetNpcId);
+            if (targetNpc) {
+              const dest = this.findFreeApproachTileForNpc(targetNpc, f.id);
+              if (dest) {
+                const path = (dest.x === f.x && dest.y === f.y)
+                  ? []
+                  : this.findPath(f.x, f.y, dest.x, dest.y);
+                if (path.length || (dest.x === f.x && dest.y === f.y)) {
+                  f.errand = errand;
+                  f.destX = dest.x;
+                  f.destY = dest.y;
+                  f.path = path;
+                  f.moveAcc = 0;
+                  f.mode = "errand_walk";
+                  f.speech = errand.bubbleWalk || "Be right back!";
+                  f.speechUntil = ts + 2600;
+                  continue;
+                }
+              }
+            }
+          }
+        }
+
+        // Otherwise wander to socialize with NPCs, tavern/market crowd, or fellow companions
+        const pool = [];
+        for (const n of this.npcs) {
+          pool.push({ key: `npc:${n.id}`, kind: "npc", id: n.id, name: n.name, obj: n, tx: n.x, ty: n.y, isCounter: !!n.behindCounter });
+        }
+        for (const w of this.wanderers) {
+          pool.push({ key: `w:${w.name}`, kind: "wanderer", id: w.name, name: w.name, obj: w, tx: w.x, ty: w.y });
+        }
+        for (const peer of (this.partyFollowers || [])) {
+          if (peer.id !== f.id) {
+            pool.push({ key: `c:${peer.id}`, kind: "companion", id: peer.id, name: peer.name, obj: peer, tx: peer.x, ty: peer.y });
+          }
+        }
+        const filtered = pool.length > 1 ? pool.filter(p => p.key !== f.lastTargetKey) : pool;
+        const pick = filtered[Math.floor(Math.random() * filtered.length)];
+        if (pick) {
+          const dest = pick.isCounter
+            ? this.findFreeApproachTileForNpc(pick.obj, f.id)
+            : this.findFreeAdjacentTile(pick.tx, pick.ty, f.id);
+          if (dest) {
+            const path = (dest.x === f.x && dest.y === f.y)
+              ? []
+              : this.findPath(f.x, f.y, dest.x, dest.y);
+            if (path.length || (dest.x === f.x && dest.y === f.y)) {
+              f.lastTargetKey = pick.key;
+              f.targetRef = pick;
+              f.destX = dest.x;
+              f.destY = dest.y;
+              f.path = path;
+              f.moveAcc = 0;
+              f.mode = "social_walk";
+              if (pick.kind === "wanderer") pick.obj.pauseUntil = Math.max(pick.obj.pauseUntil || 0, ts + 4500);
+            }
+          }
+        }
+      }
+    },
+
     updateActors(ts) {
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
+
+      this.updateLivingCompanions(ts, dt);
 
       const lerp = Math.min(1, dt * 16);
       this.hero.rx += (this.hero.x - this.hero.rx) * lerp;
@@ -1529,7 +1791,9 @@
       // 3. No code-generated props — pure map art + living NPC tokens!
 
       // 4. Wandering Townsfolk / Customers (painted circular hero tokens!)
+      const speechQueue = [];
       for (const wr of this.wanderers) {
+        const sp = ts < wr.speechUntil ? wr.speech : "";
         this.drawToken(ctx, wr.x, wr.y, cw, ch, {
           icon: wr.icon,
           tokenImg: wr.tokenImg,
@@ -1538,28 +1802,30 @@
           scale: 0.40,
           label: wr.name,
           isWanderer: true,
-          speech: ts < wr.speechUntil ? wr.speech : "",
           ts
         });
+        if (sp) speechQueue.push({ gx: wr.x, gy: wr.y, scale: 0.40, text: sp, variant: "npc" });
       }
 
       // 5. Interactive NPC Tokens (painted circular hero tokens!)
       for (const npc of this.npcs) {
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
+        const sc = isHover ? 0.52 : 0.46;
+        const sp = ts < npc.speechUntil ? npc.speech : "";
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
           icon: npc.icon,
           tokenImg: npc.tokenImg,
           fallbackImg: npc.fallbackImg,
           color: npc.color,
           accent: npc.accent,
-          scale: isHover ? 0.52 : 0.46,
+          scale: sc,
           label: npc.name,
           sublabel: npc.role,
           highlight: isHover,
           hasLead: npc.hasLead,
-          speech: ts < npc.speechUntil ? npc.speech : "",
           ts
         });
+        if (sp) speechQueue.push({ gx: npc.x, gy: npc.y, scale: sc, text: sp, variant: "npc" });
       }
 
       // 5b. Uncompleted One-Time Tile Scene Shimmer Spots (subtle golden glow, disappears once completed!)
@@ -1591,7 +1857,7 @@
         }
       }
 
-      // 5.9 Party Companions Trailing Hero (1-3 tiles behind, never overlapping!)
+      // 5.9 Party Companions (Autonomous inside Town buildings, Trailing 1-3 tiles on Wilderness roads!)
       for (const f of (this.partyFollowers || [])) {
         const fx = (f.rx + 0.5) * cw;
         const fy = (f.ry + 0.5) * ch;
@@ -1617,7 +1883,7 @@
           ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : "#34d399";
+        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : "#34d399");
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
@@ -1629,6 +1895,9 @@
         ctx.fillStyle = "#a7f3d0";
         ctx.fillText(f.name, fx, fy + frad + 9);
         ctx.restore();
+        if (f.speech && ts < (f.speechUntil || 0)) {
+          speechQueue.push({ gx: f.rx, gy: f.ry, scale: 0.42, text: f.speech, variant: "party" });
+        }
       }
 
       // 6. Hero Token
@@ -1662,6 +1931,48 @@
         ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // 7. Overhead Chat Bubbles (drawn above ALL tokens & clamped cleanly to canvas!)
+      for (const b of speechQueue) {
+        this.drawSpeechBubble(ctx, b.gx, b.gy, cw, ch, b.scale, b.text, b.variant);
+      }
+    },
+
+    drawSpeechBubble(ctx, gx, gy, cw, ch, scale, text, variant) {
+      if (!text) return;
+      ctx.save();
+      const px = (gx + 0.5) * cw;
+      const py = (gy + 0.5) * ch;
+      const r = Math.min(cw, ch) * (scale || 0.44);
+      const isParty = variant === "party";
+      ctx.font = `600 ${Math.max(9, Math.round(ch * 0.18))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const bw = Math.min(cw * 6.5, ctx.measureText(text).width + 14);
+      const bx = Math.max(bw * 0.5 + 6, Math.min(cw * COLS - bw * 0.5 - 6, px));
+      const by = Math.max(15, py - r - 18);
+      ctx.fillStyle = isParty ? "rgba(236, 253, 245, 0.96)" : "rgba(254, 252, 232, 0.96)";
+      ctx.strokeStyle = isParty ? "#059669" : "#78350f";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx - bw * 0.5, by - 10, bw, 20, 6);
+      else ctx.rect(bx - bw * 0.5, by - 10, bw, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      // Little speech pointer triangle
+      const tipX = Math.max(bx - bw * 0.35, Math.min(bx + bw * 0.35, px));
+      ctx.beginPath();
+      ctx.moveTo(tipX - 4, by + 10);
+      ctx.lineTo(tipX + 4, by + 10);
+      ctx.lineTo(tipX, by + 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isParty ? "#064e3b" : "#1c1917";
+      ctx.fillText(text, bx, by + 0.5, bw - 8);
+      ctx.restore();
     },
 
     drawProp(ctx, p, cw, ch) {
