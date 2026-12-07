@@ -491,7 +491,10 @@
     hoverTile: null,
     showGrid: true,
     autoEndTurn: false,
-    fx: [], // floating texts & attack beams/slashes
+    fx: [], // floating texts & legacy beams/slashes
+    vfxList: [], // multi-stage CombatVFX animations & particles
+    shakeUntil: 0,
+    shakeMag: 0,
     rafId: null,
     callbacks: null,
     cameraMode: "follow", // "follow" (portrait auto-follow + 1-finger drag pan) | "fit" (whole map)
@@ -671,7 +674,9 @@
         enemy: enemies[0],
         weapon: getHeroWeaponProfile(heroState, itemsDb),
         zones: [], // persistent AoE spell hazard zones: [{ tiles: Set, hazard, label, dmg, turns, difficult, color }]
-        targetMode: null, // { type: "aoe"|"teleport", spell, rangeFt, radiusSq, color, onConfirm }
+        targetMode: null, // { type: "aoe"|"teleport"|"ranged"|"melee", key, spellName, rangeFt, radiusSq, needsLos, onConfirm }
+        rangePreview: null, // hover range preview on board without overriding targetMode
+        rangeFlash: null, // brief reach perimeter flash when melee is out of reach
         reachable: null
       };
 
@@ -681,6 +686,9 @@
       this.recomputeHeroReachable();
       this.active = true;
       this.fx = [];
+      this.vfxList = [];
+      this.shakeUntil = 0;
+      this.shakeMag = 0;
 
       const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
       activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
@@ -707,6 +715,9 @@
       this.state = null;
       this.hoverTile = null;
       this.fx = [];
+      this.vfxList = [];
+      this.shakeUntil = 0;
+      this.shakeMag = 0;
       document.body?.classList.remove("overflow-hidden");
       document.getElementById("combat-log-popover")?.classList.add("hidden");
       if (this.rafId) {
@@ -799,6 +810,15 @@
           this.cancelTargetMode();
         }
       });
+      if (!window._vttEscBound) {
+        window._vttEscBound = true;
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && this.active && this.state?.targetMode) {
+            e.preventDefault();
+            this.cancelTargetMode();
+          }
+        });
+      }
 
       const camBtn = document.getElementById("btn-vtt-cam-mode");
       if (camBtn && !camBtn._vttBound) {
@@ -849,6 +869,16 @@
       return sel;
     },
 
+    selectEnemy(enemyObj) {
+      const s = this.state;
+      if (!s || !enemyObj) return;
+      const idx = s.enemies.indexOf(enemyObj);
+      if (idx >= 0) {
+        s.selectedEnemyIdx = idx;
+        s.enemy = enemyObj;
+      }
+    },
+
     getActiveUnit() {
       const s = this.state;
       if (!s) return null;
@@ -887,6 +917,7 @@
       const cfg = Object.assign({}, base, custom || {});
       const blocked = this.getBlockedSet(null);
       // Find nearest open footprint to Hero respecting canonical summon size
+      const summonKey = typeof keyOrTpl === "string" ? keyOrTpl : "";
       const sSizeInfo = window.OAKHAVEN?.monsterSizes?.summons?.[summonKey] || { size: "Medium", tiles: 1 };
       const fit = findNearestFit(s.grid, s.hero.x, s.hero.y, sSizeInfo.tiles || 1, blocked);
       if (!fit) return null;
@@ -1026,7 +1057,9 @@
     startTargetMode(cfg) {
       if (!this.active || !this.state) return false;
       this.state.targetMode = cfg;
+      this.state.rangePreview = null;
       this.render();
+      if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
       return true;
     },
 
@@ -1034,6 +1067,36 @@
       if (!this.state) return;
       this.state.targetMode = null;
       this.render();
+      if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
+    },
+
+    setRangePreview(cfg) {
+      if (!this.active || !this.state) return;
+      this.state.rangePreview = cfg || null;
+    },
+
+    clearRangePreview() {
+      if (!this.state) return;
+      this.state.rangePreview = null;
+    },
+
+    flashMeleeRange(reachFt = 5) {
+      if (!this.state) return;
+      this.state.rangeFlash = { reachFt: reachFt || 5, born: performance.now(), dur: 950 };
+    },
+
+    getEnemiesInRange(rangeFt, needsLos = false, fromUnit = null) {
+      const s = this.state;
+      if (!s) return [];
+      const origin = fromUnit || s.hero;
+      return this.getLivingEnemies().filter(e => {
+        if (unitDistFt(origin, e) > rangeFt) return false;
+        if (needsLos) {
+          const los = checkLineAndCover(s.grid, origin.x, origin.y, e.x, e.y);
+          if (los.blocked) return false;
+        }
+        return true;
+      });
     },
 
     getAoeTiles(cx, cy, radiusSq) {
@@ -1048,26 +1111,41 @@
       return tiles;
     },
 
-    addHazardZone(tiles, aoeCfg, label) {
-      if (!this.state || !aoeCfg) return;
+    addHazardZone(tiles, aoeCfg, label, sp = null, delayMs = 0) {
+      if (!this.state || !aoeCfg || !Array.isArray(tiles) || tiles.length === 0) return;
+      const resolvedHazard = window.OAKHAVEN?.CombatVFX?.resolveHazardType
+        ? window.OAKHAVEN.CombatVFX.resolveHazardType(aoeCfg, sp)
+        : (typeof aoeCfg.hazard === "string" ? aoeCfg.hazard : "fire");
       const colorMap = {
         fire: "rgba(249, 115, 22, 0.34)",
-        oil: "rgba(234, 88, 12, 0.42)",
+        oil: "rgba(250, 204, 21, 0.44)",
         frost: "rgba(56, 189, 248, 0.34)",
         acid: "rgba(132, 204, 22, 0.34)",
         poison: "rgba(34, 197, 94, 0.32)",
         web: "rgba(226, 232, 240, 0.32)",
-        darkness: "rgba(88, 28, 135, 0.45)",
-        radiant: "rgba(250, 204, 21, 0.32)"
+        gravity: "rgba(79, 70, 229, 0.36)",
+        shadow: "rgba(88, 28, 135, 0.45)",
+        psychic: "rgba(236, 72, 153, 0.32)",
+        radiant: "rgba(250, 204, 21, 0.32)",
+        swarm: "rgba(148, 163, 184, 0.32)"
       };
+      let cx = 0, cy = 0;
+      for (const t of tiles) { cx += t.x; cy += t.y; }
+      cx /= tiles.length; cy /= tiles.length;
       this.state.zones.push({
         tiles: new Set(tiles.map(t => `${t.x},${t.y}`)),
-        hazard: aoeCfg.hazard || "fire",
+        tileList: tiles,
+        centerX: cx,
+        centerY: cy,
+        radiusSq: aoeCfg.radiusSq || 1,
+        hazard: resolvedHazard,
         label: aoeCfg.label || label || "Spell Zone",
         dmg: aoeCfg.hazardDmg || 0,
+        hazardDmg: aoeCfg.hazardDmg || 0,
         turns: aoeCfg.turns || 3,
         difficult: !!aoeCfg.difficult,
-        color: colorMap[aoeCfg.hazard] || "rgba(249, 115, 22, 0.34)"
+        born: performance.now() + Math.max(0, delayMs || 0),
+        color: colorMap[resolvedHazard] || "rgba(249, 115, 22, 0.34)"
       });
       this.recomputeHeroReachable();
     },
@@ -1196,29 +1274,57 @@
       const s = this.state;
       if (!s || s.turn !== "hero" || s.moving) return;
 
-      // Handle interactive AoE or Teleport target mode first!
+      // Handle interactive Teleport / AoE / Ranged / Melee target mode first!
       if (s.targetMode) {
         const tm = s.targetMode;
-        const dFt = distFt(s.hero.x, s.hero.y, tx, ty);
-        if (dFt > (tm.rangeFt || 30)) return;
         if (tm.type === "teleport") {
+          const dFt = distFt(s.hero.x, s.hero.y, tx, ty);
+          if (dFt > (tm.rangeFt || 30)) {
+            this.spawnFloat(tx, ty, `OUT OF RANGE (${dFt}ft)`, "#f87171");
+            return;
+          }
           if (!isWalkable(s.grid, tx, ty, this.getBlockedSet(s.hero))) return;
           const ox = s.hero.x, oy = s.hero.y;
           s.hero.x = tx; s.hero.y = ty;
           s.hero.vx = tx; s.hero.vy = ty;
           s.targetMode = null;
           this.recomputeHeroReachable();
-          this.spawnAttackFx(ox, oy, tx, ty, "#c084fc", true);
+          this.playAbilityVfx({ kind: "spell", obj: { name: tm.spellName, teleportFt: tm.rangeFt, dmgType: "shadow" }, fromTile: { x: ox, y: oy }, toTile: { x: tx, y: ty }, targeting: { mode: "teleport", rangeFt: tm.rangeFt } });
           this.spawnFloat(tx, ty, "✨ BLINK!", "#e879f9");
           if (tm.onConfirm) tm.onConfirm({ x: tx, y: ty, hitEnemies: [], hitEnemy: false, tiles: [] });
           return;
         }
         if (tm.type === "aoe") {
+          const dFt = distFt(s.hero.x, s.hero.y, tx, ty);
+          if (dFt > (tm.rangeFt || 30)) {
+            this.spawnFloat(tx, ty, `OUT OF RANGE (${dFt}ft)`, "#f87171");
+            return;
+          }
           const tiles = this.getAoeTiles(tx, ty, tm.radiusSq || 1);
           const hitEnemies = this.getEnemiesInTiles(tiles);
           s.targetMode = null;
-          this.spawnAttackFx(s.hero.x, s.hero.y, tx, ty, "#fb923c", true);
           if (tm.onConfirm) tm.onConfirm({ x: tx, y: ty, hitEnemies, hitEnemy: hitEnemies.length > 0, tiles });
+          return;
+        }
+        if (tm.type === "ranged" || tm.type === "melee") {
+          const clickedEnemy = s.enemies.find(e => e.hp > 0 && unitContainsTile(e, tx, ty));
+          if (!clickedEnemy) {
+            this.cancelTargetMode();
+            return;
+          }
+          const dFt = unitDistFt(s.hero, clickedEnemy);
+          if (dFt > (tm.rangeFt || 5)) {
+            this.spawnFloat(clickedEnemy.x, clickedEnemy.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt}ft)`, "#f87171");
+            return;
+          }
+          const los = checkLineAndCover(s.grid, s.hero.x, s.hero.y, clickedEnemy.x, clickedEnemy.y);
+          if (tm.needsLos && los.blocked) {
+            this.spawnFloat(clickedEnemy.x, clickedEnemy.y, "FULL COVER!", "#f87171");
+            return;
+          }
+          this.selectEnemy(clickedEnemy);
+          s.targetMode = null;
+          if (tm.onConfirm) tm.onConfirm({ target: clickedEnemy, x: clickedEnemy.x, y: clickedEnemy.y, distFt: dFt, los });
           return;
         }
       }
@@ -1612,6 +1718,15 @@
     spawnFloat(gx, gy, text, color = "#fef08a") {
       this.fx.push({ type: "float", x: (gx + 0.5) * TILE, y: (gy + 0.25) * TILE, text, color, born: performance.now(), dur: 1050 });
     },
+    spawnFloatDelayed(gx, gy, text, color = "#fef08a", delayMs = 0) {
+      this.fx.push({ type: "float", x: (gx + 0.5) * TILE, y: (gy + 0.25) * TILE, text, color, born: performance.now() + Math.max(0, delayMs || 0), dur: 1100 });
+    },
+    playAbilityVfx(opts) {
+      if (window.OAKHAVEN?.CombatVFX?.play) {
+        return window.OAKHAVEN.CombatVFX.play(this, opts);
+      }
+      return { impactMs: 0 };
+    },
     spawnAttackFx(fromX, fromY, toX, toY, color = "#f87171", isRanged = false) {
       this.fx.push({
         type: isRanged ? "beam" : "slash",
@@ -1863,6 +1978,11 @@
       ctx.rect(0, 0, vp.drawW, vp.drawH);
       ctx.clip();
       ctx.scale(vp.drawW / W, vp.drawH / H);
+      if (now < (this.shakeUntil || 0) && this.shakeMag > 0) {
+        const sx = (Math.random() - 0.5) * this.shakeMag * 2;
+        const sy = (Math.random() - 0.5) * this.shakeMag * 2;
+        ctx.translate(sx, sy);
+      }
 
       // 1. Background Battle Map Image (or atmospheric fallback)
       const bgImg = s.mapUrl ? getImg(s.mapUrl) : null;
@@ -1879,10 +1999,47 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. Reachable movement overlay (blue for Hero, emerald-teal for selected Summoned Companion!)
+      // 2. Reachable movement overlay (blue for Hero, emerald for Summon) OR Yellow Range Overlay!
       const activeUnit = this.getActiveUnit() || s.hero;
       const isSummonSelected = s.activeAllyIdx >= 0 && activeUnit !== s.hero;
-      if (s.turn === "hero" && activeUnit && activeUnit.moveLeft > 0 && s.reachable) {
+      const rangeOverlay = (s.turn === "hero" && (s.targetMode || s.rangePreview)) ? (s.targetMode || s.rangePreview) : null;
+      if (rangeOverlay && (rangeOverlay.mode || rangeOverlay.type) && (rangeOverlay.mode || rangeOverlay.type) !== "self") {
+        const rMode = rangeOverlay.mode || rangeOverlay.type;
+        const rFt = rangeOverlay.rangeFt || 30;
+        const rNeedsLos = !!rangeOverlay.needsLos;
+        const blockedUnits = this.getBlockedSet(s.hero);
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const tileT = s.grid[y][x];
+            if (tileT === "wall") continue;
+            const dFt = distFt(s.hero.x, s.hero.y, x, y);
+            if (rMode === "pbaoe") {
+              const radSq = rangeOverlay.radiusSq || 1;
+              if (chebyshev(s.hero.x, s.hero.y, x, y) <= radSq) {
+                ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+                ctx.strokeStyle = "rgba(253, 224, 71, 0.72)";
+                ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+                ctx.lineWidth = 1.8;
+                ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+              }
+            } else if (dFt <= rFt) {
+              if (rMode === "teleport" && !isWalkable(s.grid, x, y, blockedUnits)) continue;
+              if ((rMode === "melee" || rMode === "ranged") && dFt === 0) continue;
+              const losCheck = rNeedsLos ? checkLineAndCover(s.grid, s.hero.x, s.hero.y, x, y) : { blocked: false };
+              if (losCheck.blocked) {
+                ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
+                ctx.strokeStyle = "rgba(248, 113, 113, 0.25)";
+              } else {
+                ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+                ctx.strokeStyle = "rgba(253, 224, 71, 0.62)";
+              }
+              ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+              ctx.lineWidth = 1.6;
+              ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+            }
+          }
+        }
+      } else if (s.turn === "hero" && activeUnit && activeUnit.moveLeft > 0 && s.reachable) {
         for (let y = 0; y < ROWS; y++) {
           for (let x = 0; x < COLS; x++) {
             const c = s.reachable.dist[y][x];
@@ -1900,6 +2057,27 @@
             }
           }
         }
+      }
+
+      // 2.5 Out-of-reach Melee Flash Ring
+      if (s.rangeFlash && (now - s.rangeFlash.born) < (s.rangeFlash.dur || 950)) {
+        const fp = 1 - (now - s.rangeFlash.born) / (s.rangeFlash.dur || 950);
+        const reachSq = Math.max(1, Math.floor((s.rangeFlash.reachFt || 5) / FT_PER_SQ));
+        ctx.save();
+        ctx.globalAlpha = fp * 0.85;
+        ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.6;
+        for (let y = Math.max(0, s.hero.y - reachSq); y <= Math.min(ROWS - 1, s.hero.y + reachSq); y++) {
+          for (let x = Math.max(0, s.hero.x - reachSq); x <= Math.min(COLS - 1, s.hero.x + reachSq); x++) {
+            if (x === s.hero.x && y === s.hero.y) continue;
+            if (chebyshev(s.hero.x, s.hero.y, x, y) <= reachSq && s.grid[y][x] !== "wall") {
+              ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+              ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+            }
+          }
+        }
+        ctx.restore();
       }
 
       // 3. Tactical Terrain Tiles (Clean translucent overlays — no ugly floating boxes over real map art!)
@@ -1964,58 +2142,87 @@
         }
       }
 
-      // 4.5 Persistent AoE Spell Hazard Zones (Boiling Oil, Frost Fields, Webs, Acid, etc.)
+      // 4.5 Persistent AoE Spell Hazard Zones (Boiling Oil, Acid Gate, Frost Fields, Webs, etc.)
       if (s.zones && s.zones.length) {
-        for (const z of s.zones) {
-          for (const key of z.tiles) {
-            const [zx, zy] = key.split(",").map(Number);
-            const px = zx * TILE, py = zy * TILE;
-            ctx.fillStyle = z.color;
-            ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-            ctx.strokeStyle = "rgba(251, 146, 60, 0.75)";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
+        if (window.OAKHAVEN?.CombatVFX?.renderZones) {
+          window.OAKHAVEN.CombatVFX.renderZones(ctx, s, TILE, now);
+        } else {
+          for (const z of s.zones) {
+            for (const key of z.tiles) {
+              const [zx, zy] = key.split(",").map(Number);
+              const px = zx * TILE, py = zy * TILE;
+              ctx.fillStyle = z.color;
+              ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = "rgba(251, 146, 60, 0.75)";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
+            }
           }
         }
       }
 
-      // 4.6 Interactive AoE / Teleport Targeting Preview
+      // 4.6 Interactive Targeting Preview (Yellow Range Reticles, AoE Footprint & Top Banner)
       if (s.targetMode) {
         const tm = s.targetMode;
-        // Highlight valid targeting range
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            if (distFt(s.hero.x, s.hero.y, x, y) <= (tm.rangeFt || 30)) {
-              if (tm.type === "teleport" && !isWalkable(s.grid, x, y, s.enemy)) continue;
-              ctx.fillStyle = tm.type === "teleport" ? "rgba(192, 132, 252, 0.22)" : "rgba(251, 146, 60, 0.10)";
-              ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
-            }
-          }
-        }
-        // Preview AoE footprint under hovered square
         if (tm.type === "aoe" && this.hoverTile && distFt(s.hero.x, s.hero.y, this.hoverTile.x, this.hoverTile.y) <= (tm.rangeFt || 30)) {
           const prevTiles = this.getAoeTiles(this.hoverTile.x, this.hoverTile.y, tm.radiusSq || 1);
           for (const pt of prevTiles) {
-            ctx.fillStyle = "rgba(249, 115, 22, 0.42)";
+            ctx.fillStyle = "rgba(250, 204, 21, 0.44)";
             ctx.fillRect(pt.x * TILE + 2, pt.y * TILE + 2, TILE - 4, TILE - 4);
-            ctx.strokeStyle = "#fde047";
+            ctx.strokeStyle = "#fef08a";
             ctx.lineWidth = 2.5;
             ctx.strokeRect(pt.x * TILE + 2, pt.y * TILE + 2, TILE - 4, TILE - 4);
           }
+          const hcx = (this.hoverTile.x + 0.5) * TILE;
+          const hcy = (this.hoverTile.y + 0.5) * TILE;
+          ctx.strokeStyle = "#fef9c3";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hcx, hcy, 12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        if (tm.type === "ranged" || tm.type === "melee") {
+          const pulse = 0.5 + 0.5 * Math.sin(now / 180);
+          for (const e of this.getLivingEnemies()) {
+            const dFt = unitDistFt(s.hero, e);
+            const inRange = dFt <= (tm.rangeFt || 5);
+            const losOk = !tm.needsLos || !checkLineAndCover(s.grid, s.hero.x, s.hero.y, e.x, e.y).blocked;
+            if (!inRange || !losOk) continue;
+            const esz = unitSize(e);
+            const ex = (e.vx + esz / 2) * TILE;
+            const ey = (e.vy + esz / 2) * TILE;
+            const er = (esz > 1 ? esz * TILE * 0.48 : 34) + pulse * 5;
+            const hovered = !!(this.hoverTile && unitContainsTile(e, this.hoverTile.x, this.hoverTile.y));
+            ctx.save();
+            ctx.strokeStyle = hovered ? "#fef08a" : "#facc15";
+            ctx.lineWidth = hovered ? 3.8 : 2.6;
+            ctx.beginPath();
+            ctx.arc(ex, ey, er, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(ex - er - 6, ey); ctx.lineTo(ex - er + 6, ey);
+            ctx.moveTo(ex + er - 6, ey); ctx.lineTo(ex + er + 6, ey);
+            ctx.moveTo(ex, ey - er - 6); ctx.lineTo(ex, ey - er + 6);
+            ctx.moveTo(ex, ey + er - 6); ctx.lineTo(ex, ey + er + 6);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
         // Top targeting banner
-        ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
+        ctx.fillStyle = "rgba(12, 10, 9, 0.90)";
         ctx.fillRect(14, 10, W - 28, 30);
-        ctx.strokeStyle = tm.type === "teleport" ? "#c084fc" : "#fb923c";
+        ctx.strokeStyle = tm.type === "teleport" ? "#c084fc" : "#facc15";
         ctx.lineWidth = 2;
         ctx.strokeRect(14, 10, W - 28, 30);
-        ctx.fillStyle = "#fef3c7";
-        ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#fef9c3";
+        ctx.font = "bold 13.5px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const bannerTxt = tm.type === "teleport"
-          ? `✨ ${tm.spellName}: Click any highlighted tile within ${tm.rangeFt}ft to Teleport (Right-click to cancel)`
-          : `🎯 ${tm.spellName}: Click a tile within ${tm.rangeFt}ft to place AoE zone (Right-click to cancel)`;
+          ? `✨ ${tm.spellName}: Click a yellow tile within ${tm.rangeFt}ft to Teleport (Right-click / Esc to cancel)`
+          : (tm.type === "aoe"
+            ? `🎯 ${tm.spellName} (${tm.rangeFt}ft): Click a yellow tile to target AoE (Right-click / Esc to cancel)`
+            : `🎯 ${tm.spellName} (${tm.rangeFt}ft): Click an enemy inside the yellow range (Right-click / Esc to cancel)`);
         ctx.fillText(bannerTxt, W / 2, 25);
       }
 
@@ -2291,9 +2498,18 @@
         ctx.restore();
       }
 
-      // 9. Visual FX (Slash / Beam / Floating Numbers)
-      this.fx = this.fx.filter(f => now - f.born < f.dur);
+      // 8.5 Token Status Auras & Debuff Cues
+      if (window.OAKHAVEN?.CombatVFX?.renderTokenAuras) {
+        window.OAKHAVEN.CombatVFX.renderTokenAuras(ctx, s, ac, TILE, now);
+      }
+
+      // 9. Multi-Stage CombatVFX + Legacy Floating Numbers
+      if (window.OAKHAVEN?.CombatVFX?.renderEffects) {
+        window.OAKHAVEN.CombatVFX.renderEffects(ctx, this, now);
+      }
+      this.fx = this.fx.filter(f => now < f.born + f.dur);
       for (const f of this.fx) {
+        if (now < f.born) continue;
         const p = (now - f.born) / f.dur;
         ctx.save();
         if (f.type === "beam") {

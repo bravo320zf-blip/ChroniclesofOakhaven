@@ -11259,6 +11259,7 @@
           getHeroTokenPath: () => getHeroTokenPaths(state).primarySrc,
           getActiveCombat: () => activeCombat,
           onClickEnemy: () => {
+            if (!activeCombat || activeCombat.victoryPending) return;
             const v = window.OAKHAVEN.VTT;
             if (!v.state || v.state.turn !== "hero") return;
             // If player is controlling a Summoned Ally, make THAT ally attack!
@@ -11270,7 +11271,7 @@
             const dist = v.getDistFt();
             const wp = v.state.weapon;
             if (wp?.mode === "ranged" || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft) {
-              combatRangedStrike();
+              combatRangedStrike(v.getSelectedEnemy());
             } else {
               combatStrike(false);
             }
@@ -11325,6 +11326,115 @@
     function checkVttActionReady() { return checkVttSlotReady("action"); }
     function consumeVttAction() { consumeVttSlot("action"); }
 
+    // Unified VTT Targeting Router: enforces strict Melee reach, opens Yellow Range targeting for Ranged/AoE/Teleport
+    function beginAbilityTargeting(kind, obj, ctx = {}, onExecute) {
+      const v = window.OAKHAVEN?.VTT;
+      const cVfx = window.OAKHAVEN?.CombatVFX;
+      const wp = v?.state?.weapon || {};
+      const fullCtx = { ...ctx, weapon: ctx.weapon || wp };
+      const tgt = cVfx?.getTargeting ? cVfx.getTargeting(kind, obj, fullCtx) : { mode: "ranged", rangeFt: 45, radiusSq: 0, needsLos: true, badge: "🎯 Range 45ft", hazardType: null };
+
+      if (!v || !v.active || !v.state) {
+        onExecute({ target: null, x: 0, y: 0, tiles: [], hitEnemies: null, hitEnemy: true, tgt, los: { blocked: false, halfCover: false }, distFt: 5 });
+        return;
+      }
+      if (v.state.turn !== "hero") { toast("Wait for your turn in the initiative order!", "info"); return; }
+
+      const key = ctx.key || `${kind}:${obj?.id || obj?.name || "act"}`;
+      if (v.state.targetMode && v.state.targetMode.key === key) {
+        v.cancelTargetMode();
+        return;
+      }
+
+      if (tgt.mode === "self" || tgt.mode === "summon") {
+        onExecute({ target: null, x: v.state.hero.x, y: v.state.hero.y, tiles: [], hitEnemies: [], hitEnemy: false, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
+        return;
+      }
+
+      if (tgt.mode === "pbaoe") {
+        const tiles = v.getAoeTiles(v.state.hero.x, v.state.hero.y, tgt.radiusSq || 2);
+        const hitEnemies = v.getEnemiesInTiles(tiles);
+        onExecute({ target: hitEnemies[0] || v.getSelectedEnemy(), x: v.state.hero.x, y: v.state.hero.y, tiles, hitEnemies, hitEnemy: hitEnemies.length > 0, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
+        return;
+      }
+
+      if (tgt.mode === "melee") {
+        const inReach = v.getEnemiesInRange(tgt.rangeFt || 5, false);
+        if (inReach.length === 0) {
+          const living = v.getLivingEnemies();
+          const minDist = living.length ? Math.min(...living.map(e => v.getUnitDistFt(v.state.hero, e))) : 99;
+          v.flashMeleeRange(tgt.rangeFt || 5);
+          toast(`⚔️ ${obj?.name || "This skill"} is MELEE only (${tgt.rangeFt || 5} ft reach) — nearest enemy is ${minDist} ft away! Move adjacent first.`, "bad");
+          return;
+        }
+        const sel = v.getSelectedEnemy();
+        const chosen = (sel && inReach.includes(sel)) ? sel : (inReach.length === 1 ? inReach[0] : null);
+        if (chosen) {
+          v.selectEnemy(chosen);
+          onExecute({ target: chosen, x: chosen.x, y: chosen.y, tiles: [], hitEnemies: [chosen], hitEnemy: true, tgt, los: { blocked: false, halfCover: false }, distFt: v.getUnitDistFt(v.state.hero, chosen) });
+          return;
+        }
+        v.startTargetMode({
+          type: "melee",
+          key,
+          spellName: obj?.name || "Melee Skill",
+          rangeFt: tgt.rangeFt || 5,
+          needsLos: false,
+          onConfirm: ({ target, x, y, distFt: dFt, los }) => {
+            onExecute({ target, x, y, tiles: [], hitEnemies: [target], hitEnemy: true, tgt, los, distFt: dFt });
+          }
+        });
+        toast(`⚔️ ${obj?.name || "Skill"} (${tgt.rangeFt}ft): Click an adjacent foe inside the yellow reach!`, "info");
+        return;
+      }
+
+      if (tgt.mode === "teleport") {
+        v.startTargetMode({
+          type: "teleport",
+          key,
+          spellName: obj?.name || "Teleport",
+          rangeFt: tgt.rangeFt || 30,
+          onConfirm: ({ x, y }) => {
+            onExecute({ target: null, x, y, tiles: [], hitEnemies: [], hitEnemy: false, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
+          }
+        });
+        toast(`✨ Click a yellow tile within ${tgt.rangeFt}ft to cast ${obj?.name || "Teleport"}!`, "info");
+        return;
+      }
+
+      if (tgt.mode === "aoe") {
+        v.startTargetMode({
+          type: "aoe",
+          key,
+          spellName: obj?.name || "AoE Spell",
+          rangeFt: tgt.rangeFt || 30,
+          radiusSq: tgt.radiusSq || 1,
+          hazardType: tgt.hazardType || null,
+          onConfirm: ({ x, y, hitEnemies, hitEnemy, tiles }) => {
+            onExecute({ target: hitEnemies[0] || v.getSelectedEnemy(), x, y, tiles, hitEnemies, hitEnemy, tgt, los: { blocked: false, halfCover: false }, distFt: Math.max(Math.abs(v.state.hero.x - x), Math.abs(v.state.hero.y - y)) * 5 });
+          }
+        });
+        toast(`🎯 Click any yellow tile within ${tgt.rangeFt || 30}ft to target ${obj?.name || "AoE"}!`, "info");
+        return;
+      }
+
+      // Standard Ranged single-target yellow range highlighting
+      const inRange = v.getEnemiesInRange(tgt.rangeFt || 45, !!tgt.needsLos);
+      v.startTargetMode({
+        type: "ranged",
+        key,
+        spellName: obj?.name || "Ranged Skill",
+        rangeFt: tgt.rangeFt || 45,
+        needsLos: !!tgt.needsLos,
+        onConfirm: ({ target, x, y, distFt: dFt, los }) => {
+          onExecute({ target, x, y, tiles: [], hitEnemies: [target], hitEnemy: true, tgt, los, distFt: dFt });
+        }
+      });
+      if (inRange.length === 0) {
+        toast(`🎯 ${obj?.name || "Ability"} (${tgt.rangeFt}ft): No enemies in yellow range / Line of Sight — move closer or right-click to cancel.`, "info");
+      }
+    }
+
     function isBonusSpell(sp) {
       if (!sp) return false;
       if (sp.castingTime === "bonus") return true;
@@ -11360,7 +11470,13 @@
       const r = roll2d6();
       const tot = r.total + (ally.atk || 5);
       const isCrit = r.total === 12;
-      v.spawnAttackFx(ally.x, ally.y, target.x, target.y, maxRange > 10 ? "#34d399" : "#6ee7b7", maxRange > 10);
+      const fxRes = v.playAbilityVfx({
+        kind: "subclass",
+        obj: { name: ally.name, dmgType: ally.dmgType || "physical" },
+        fromUnit: ally,
+        toUnit: target,
+        targeting: { mode: maxRange > 10 ? "ranged" : "melee", rangeFt: maxRange }
+      });
 
       if (tot >= effEnemyAc || isCrit) {
         const dr = rollDiceSpec(ally.dmgDice || "2d6");
@@ -11369,7 +11485,7 @@
         if (isCrit) dmg = Math.round(dmg * 1.5);
         sfx(isCrit ? "crit" : "sword");
         applyCombatDamage(dmg, [target]);
-        v.spawnFloat(target.x, target.y, `${ally.icon} -${dmg}`, "#6ee7b7");
+        v.spawnFloatDelayed(target.x, target.y, `${ally.icon} -${dmg}`, "#6ee7b7", fxRes.impactMs);
         const extras = [];
         if (ally.stunChance && Math.random() < ally.stunChance) {
           activeCombat.stunned = Math.max(activeCombat.stunned, 1);
@@ -11451,53 +11567,69 @@
       renderSheet();
     }
 
-    function combatRangedStrike() {
-      if (!activeCombat) return;
+    function combatRangedStrike(directTarget = null) {
+      if (!activeCombat || activeCombat.victoryPending) return;
       if (!checkVttActionReady()) return;
       const v = window.OAKHAVEN?.VTT;
-      const maxRange = v?.state?.weapon?.mode === "ranged" ? 60 : 45;
-      const dist = v?.active ? v.getDistFt() : 20;
-      if (dist > maxRange) return toast(`Target is ${dist} ft away (max Ranged Shot: ${maxRange} ft). Move closer first!`, "bad");
-      const los = v?.active ? v.getLineOfSightHeroToEnemy() : { blocked: false, halfCover: false };
-      if (los.blocked) return toast("Full Cover blocks your Line of Sight! Move to a clear angle.", "bad");
+      const maxRange = v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.rangeFt || 60) : 45;
+      const executeRanged = (target, dist, los) => {
+        if (!activeCombat || activeCombat.victoryPending) return;
+        if (!checkVttActionReady()) return;
+        consumeVttAction();
+        const d = getDerived(state);
+        const subP = getSubclassPassiveTotals(state);
+        const effAtk = d.atk + Math.floor((d.s.agility || 0) / 2)
+          + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
+          + (activeCombat.huntersMark ? 3 : 0);
+        const hasPerception = (state.skills || []).includes("Perception");
+        const coverBonus = los?.halfCover ? (hasPerception ? 1 : 2) : 0;
+        const effEnemyAc = (activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac) + coverBonus;
+        const r = roll2d6();
+        const tot = r.total + effAtk;
+        const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
+        const isCrit = r.total >= critThreshold;
 
-      consumeVttAction();
-      const d = getDerived(state);
-      const subP = getSubclassPassiveTotals(state);
-      const effAtk = d.atk + Math.floor((d.s.agility || 0) / 2)
-        + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
-        + (activeCombat.huntersMark ? 3 : 0);
-      const hasPerception = (state.skills || []).includes("Perception");
-      const coverBonus = los.halfCover ? (hasPerception ? 1 : 2) : 0;
-      const effEnemyAc = (activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac) + coverBonus;
-      const r = roll2d6();
-      const tot = r.total + effAtk;
-      const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
-      const isCrit = r.total >= critThreshold;
+        const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
+        const fxRes = v?.state
+          ? v.playAbilityVfx({ kind: "ranged", obj: { name: v.state.weapon?.name || "Ranged Shot", dmgType: "piercing", guaranteedCrit: isCrit }, toUnit: target, ctx: { weapon: v.state.weapon, item: wItem }, targeting: { mode: "ranged", rangeFt: maxRange } })
+          : { impactMs: 0 };
 
-      if (v?.state) v.spawnAttackFx(v.state.hero.x, v.state.hero.y, v.state.enemy.x, v.state.enemy.y, "#fbbf24", true);
+        if (tot >= effEnemyAc || isCrit) {
+          let dmg = roll(6) + Math.max(1, Math.floor((d.s.agility || 1) / 2) + Math.floor(effAtk / 4));
+          if (activeCombat.huntersMark) dmg += 4;
+          if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
+          if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
+          if (isCrit) dmg = Math.round(dmg * 1.5);
+          sfx(isCrit ? "crit" : "sword");
+          applyCombatDamage(dmg, target ? [target] : null);
+          const selE = target || v?.getSelectedEnemy?.();
+          if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#fb923c", fxRes.impactMs);
+          activeCombat.log.unshift(`🏹 ${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!`);
+        } else {
+          sfx("miss");
+          const selE = target || v?.state?.enemy;
+          if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
+          activeCombat.log.unshift(`🏹 Ranged Shot missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
+        }
+        combatAfterPlayer(fxRes.impactMs);
+      };
 
-      if (tot >= effEnemyAc || isCrit) {
-        let dmg = roll(6) + Math.max(1, Math.floor((d.s.agility || 1) / 2) + Math.floor(effAtk / 4));
-        if (activeCombat.huntersMark) dmg += 4;
-        if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
-        if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
-        if (isCrit) dmg = Math.round(dmg * 1.5);
-        sfx(isCrit ? "crit" : "sword");
-        applyCombatDamage(dmg);
-        const selE = v?.getSelectedEnemy?.();
-        if (v?.state && selE) v.spawnFloat(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#fb923c");
-        activeCombat.log.unshift(`🏹 ${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!`);
-      } else {
-        sfx("miss");
-        if (v?.state) v.spawnFloat(v.state.enemy.x, v.state.enemy.y, "MISS", "#94a3b8");
-        activeCombat.log.unshift(`🏹 Ranged Shot missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
+      if (directTarget && v?.active && v.state) {
+        const dist = v.getUnitDistFt(v.state.hero, directTarget);
+        if (dist > maxRange) return toast(`Target is ${dist} ft away (max Ranged Shot: ${maxRange} ft). Move closer first!`, "bad");
+        const los = v.getLineOfSightHeroToEnemy();
+        if (los.blocked) return toast("Full Cover blocks your Line of Sight! Move to a clear angle.", "bad");
+        executeRanged(directTarget, dist, los);
+        return;
       }
-      combatAfterPlayer();
+
+      beginAbilityTargeting("ranged", { name: v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.name || "Ranged Attack") : "Ranged Attack" }, { key: "core:ranged", weapon: v?.state?.weapon }, ({ target, distFt: tgtDist, los }) => {
+        executeRanged(target, tgtDist ?? 20, los || { blocked: false, halfCover: false });
+      });
     }
 
     function combatStrike(lucky = false) {
-      if (!activeCombat) return;
+      if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
       // If controlling a Summoned Ally, Strike commands that Summoned Ally!
       if (v?.active && v.state && v.state.activeAllyIdx >= 0) {
@@ -11509,12 +11641,13 @@
         if (v.state.moving) return;
         const wp = v.state.weapon;
         if (wp?.mode === "ranged") {
-          const los = v.getLineOfSightHeroToEnemy();
-          if (los.blocked) return toast("Full Cover blocks Line of Sight! Move to a clear angle.", "bad");
+          combatRangedStrike(v.getSelectedEnemy());
+          return;
         } else {
           const reach = wp?.meleeReach || 5;
           const approach = v.tryAutoApproach(reach);
           if (!approach.ok) {
+            v.flashMeleeRange(reach);
             return toast(`Out of melee reach (${approach.distFt}ft away, ${approach.moveLeft}ft move left). Move closer, Dash, or use 🏹 Ranged!`, "bad");
           }
           if (approach.path && approach.path.length > 0) {
@@ -11530,7 +11663,7 @@
     }
 
     function executeMeleeStrike(lucky = false) {
-      if (!activeCombat) return;
+      if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
       const selE = v?.getSelectedEnemy?.();
       consumeVttAction();
@@ -11552,7 +11685,10 @@
       const tot = r.total + effAtk;
       const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
       const isCrit = r.total >= critThreshold;
-      if (v?.state && selE) v.spawnAttackFx(v.state.hero.x, v.state.hero.y, selE.x, selE.y, isCrit ? "#fde047" : "#f87171", v.state.weapon?.mode === "ranged");
+      const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
+      const fxRes = (v?.state && selE)
+        ? v.playAbilityVfx({ kind: "strike", obj: { name: v.state.weapon?.name || "Melee Strike", dmgType: "physical", guaranteedCrit: isCrit }, toUnit: selE, ctx: { weapon: v.state.weapon, item: wItem } })
+        : { impactMs: 0 };
       if (tot >= effEnemyAc || bonus > 0 || isCrit) {
         let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus;
         if (activeCombat.huntersMark) dmg += 4;
@@ -11562,8 +11698,8 @@
         if (isCrit) dmg = Math.round(dmg * 1.5);
         if (activeCombat.rageActive) dmg *= 2;
         sfx(isCrit ? "crit" : "sword");
-        applyCombatDamage(dmg);
-        if (v?.state && selE) v.spawnFloat(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#f87171");
+        applyCombatDamage(dmg, selE ? [selE] : null);
+        if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#f87171", fxRes.impactMs);
         let extra = "";
         if (activeCombat.rageActive) extra += " [🔥 RAGE 2x!]";
         if (subP.lifesteal > 0) {
@@ -11573,14 +11709,14 @@
         activeCombat.log.unshift(`⚔ ${isCrit ? "CRIT! " : ""}Hit ${selE?.name || activeCombat.name} [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${extra}`);
       } else {
         sfx("miss");
-        if (v?.state && selE) v.spawnFloat(selE.x, selE.y, "MISS", "#94a3b8");
+        if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
         activeCombat.log.unshift(`⚔ Missed ${selE?.name || activeCombat.name} [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
       }
-      combatAfterPlayer();
+      combatAfterPlayer(fxRes.impactMs);
     }
 
     function combatSpell(name) {
-      if (!activeCombat) return;
+      if (!activeCombat || activeCombat.victoryPending) return;
       ensureHeroProgressionState(state);
       if (!state.preparedSpells.includes(name)) {
         return toast(`${name} is not prepared! Prepare spells in Oakhaven.`, "bad");
@@ -11592,83 +11728,65 @@
       if (!checkVttSlotReady(slot)) return;
       const v = window.OAKHAVEN?.VTT;
 
-      // Summoning Spells (spawn a real player-controlled sourcebook creature token on the VTT!)
-      if (sp.summonKey && v?.active && v.state) {
-        consumeVttSlot(slot);
-        state.mp -= mpCost;
-        sfx("summon");
-        const ally = v.spawnAlly(sp.summonKey);
-        if (ally) {
-          activeCombat.log.unshift(`${ally.icon} [${sp.name}] Summoned ${ally.name} (${ally.hp} HP, AC ${ally.ac}, ${ally.speed}ft) onto the battlemap — click its token to move & attack!`);
-          toast(`${ally.icon} Summoned ${ally.name}! Click its token on the map to control it.`, "good");
-        }
-        v.updateHud(activeCombat);
-        renderCombatPanel();
-        renderSheet();
-        return;
-      }
+      beginAbilityTargeting("spell", sp, { key: `spell:${sp.name}`, weapon: v?.state?.weapon }, (tInfo) => {
+        if (!activeCombat || activeCombat.victoryPending) return;
+        const freshCost = getEffectiveSpellMp(sp, state);
+        if (state.mp < freshCost) return toast(`Need ${freshCost} MP!`, "bad");
+        if (!checkVttSlotReady(slot)) return;
 
-      // Interactive VTT Teleport Spell (e.g., Misty Step, Shadow Step)
-      if (sp.teleportFt && v?.active && v.state) {
-        v.startTargetMode({
-          type: "teleport",
-          spellName: sp.name,
-          rangeFt: sp.teleportFt,
-          onConfirm: () => {
-            consumeVttSlot(slot);
-            state.mp -= mpCost;
-            sfxSpell(sp.dmgType, false, true);
-            if (sp.evadeTurns) state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
-            if (sp.shieldTurns) state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
-            activeCombat.log.unshift(`${sp.icon || "✨"} ${sp.name}: Teleported cleanly across the battlefield (no Opportunity Attack)!`);
-            combatAfterPlayer();
+        // Summoning Spells
+        if (sp.summonKey && v?.active && v.state) {
+          consumeVttSlot(slot);
+          state.mp -= freshCost;
+          sfx("summon");
+          const ally = v.spawnAlly(sp.summonKey);
+          if (ally) {
+            v.playAbilityVfx({ kind: "spell", obj: sp, toUnit: ally, targeting: tInfo.tgt });
+            activeCombat.log.unshift(`${ally.icon} [${sp.name}] Summoned ${ally.name} (${ally.hp} HP, AC ${ally.ac}, ${ally.speed}ft) onto the battlemap — click its token to move & attack!`);
+            toast(`${ally.icon} Summoned ${ally.name}! Click its token on the map to control it.`, "good");
           }
-        });
-        toast(`✨ Click a highlighted tile within ${sp.teleportFt}ft to cast ${sp.name}!`, "info");
-        return;
-      }
-
-      // Self-Centered PBAoE Spell (e.g., Frost Nova, Thunderwave — erupts instantly around Hero!)
-      if (sp.aoe && sp.aoe.selfCentered && v?.active && v.state) {
-        const radSq = sp.aoe.radiusSq || 1;
-        const tiles = v.getAoeTiles(v.state.hero.x, v.state.hero.y, radSq);
-        const hitEnemies = v.getEnemiesInTiles(tiles);
-        v.spawnRingFx(v.state.hero.x, v.state.hero.y, radSq, sp.dmgType === "frost" ? "#38bdf8" : "#facc15");
-        if (sp.aoe.turns > 0 && (sp.aoe.hazardDmg > 0 || sp.aoe.difficult)) {
-          v.addHazardZone(tiles, sp.aoe, sp.name);
+          v.updateHud(activeCombat);
+          renderCombatPanel();
+          renderSheet();
+          return;
         }
-        executeCombatSpellEffect(sp, mpCost, slot, hitEnemies.length > 0, hitEnemies);
-        return;
-      }
 
-      // Interactive VTT AoE / Hazard Zone Spell (e.g., Boiling Oil, Web, Grease)
-      if (sp.aoe && v?.active && v.state) {
-        v.startTargetMode({
-          type: "aoe",
-          spellName: sp.name,
-          rangeFt: sp.rangeFt || 30,
-          radiusSq: sp.aoe.radiusSq || 1,
-          onConfirm: ({ hitEnemies, hitEnemy, tiles }) => {
-            v.addHazardZone(tiles, sp.aoe, sp.name);
-            executeCombatSpellEffect(sp, mpCost, slot, hitEnemy, hitEnemies);
+        // Interactive VTT Teleport Spell
+        if (sp.teleportFt && v?.active && v.state) {
+          consumeVttSlot(slot);
+          state.mp -= freshCost;
+          sfxSpell(sp.dmgType, false, true);
+          if (sp.evadeTurns) state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
+          if (sp.shieldTurns) state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
+          activeCombat.log.unshift(`${sp.icon || "✨"} ${sp.name}: Teleported cleanly across the battlefield (no Opportunity Attack)!`);
+          combatAfterPlayer(220);
+          return;
+        }
+
+        // AoE & Self-Centered PBAoE Spells (e.g. Boiling Oil, Acid Gate, Frost Nova)
+        let fxImpactMs = 0;
+        if (sp.aoe && v?.active && v.state) {
+          const isSelfPbaoe = tInfo.tgt.mode === "pbaoe";
+          const fxRes = v.playAbilityVfx({
+            kind: "spell",
+            obj: sp,
+            toTile: isSelfPbaoe ? { x: v.state.hero.x, y: v.state.hero.y } : { x: tInfo.x, y: tInfo.y },
+            targeting: tInfo.tgt,
+            targets: tInfo.hitEnemies
+          });
+          fxImpactMs = fxRes.impactMs || 0;
+          if (!isSelfPbaoe || (sp.aoe.turns > 0 && (sp.aoe.hazardDmg > 0 || sp.aoe.difficult))) {
+            v.addHazardZone(tInfo.tiles, sp.aoe, sp.name, sp, fxImpactMs);
           }
-        });
-        toast(`🎯 Click a tile within ${sp.rangeFt || 30}ft to place ${sp.name}!`, "info");
-        return;
-      }
+          executeCombatSpellEffect(sp, freshCost, slot, tInfo.hitEnemy, tInfo.hitEnemies, { ...tInfo, impactMs: fxImpactMs });
+          return;
+        }
 
-      // Standard single-target range & LoS check
-      if ((sp.dmgDice || sp.dmgBase) && v?.active && v.state) {
-        const maxRange = sp.rangeFt || 45;
-        const dist = v.getDistFt();
-        if (dist > maxRange) return toast(`${sp.name} has ${maxRange} ft range (target is ${dist} ft away). Move closer first!`, "bad");
-        const los = v.getLineOfSightHeroToEnemy();
-        if (los.blocked) return toast("Full Cover blocks Line of Sight for your spell! Move to a clear angle.", "bad");
-      }
-      executeCombatSpellEffect(sp, mpCost, slot, true, null);
+        executeCombatSpellEffect(sp, freshCost, slot, true, tInfo.target ? [tInfo.target] : null, tInfo);
+      });
     }
 
-    function executeCombatSpellEffect(sp, mpCost, slot, hitEnemy = true, hitEnemies = null) {
+    function executeCombatSpellEffect(sp, mpCost, slot, hitEnemy = true, hitEnemies = null, targetInfo = null) {
       const v = window.OAKHAVEN?.VTT;
       consumeVttSlot(slot);
       state.mp -= mpCost;
@@ -11676,6 +11794,19 @@
       const subP = getSubclassPassiveTotals(state);
       const icon = sp.icon || "✨";
       sfxSpell(sp.dmgType, !!(sp.healDice || sp.healBase), !!(sp.shieldTurns || sp.evadeTurns));
+
+      let fxImpactMs = targetInfo?.impactMs || 0;
+      const primaryTarget = targetInfo?.target || (Array.isArray(hitEnemies) ? hitEnemies[0] : v?.getSelectedEnemy?.());
+      if (v?.state && !sp.aoe) {
+        const fxRes = v.playAbilityVfx({
+          kind: "spell",
+          obj: sp,
+          toUnit: primaryTarget,
+          targeting: targetInfo?.tgt,
+          targets: Array.isArray(hitEnemies) ? hitEnemies : (primaryTarget ? [primaryTarget] : [])
+        });
+        fxImpactMs = fxRes.impactMs || 0;
+      }
 
       if ((sp.dmgDice || sp.dmgBase) && hitEnemy) {
         const dmgStatKey = sp.dmgStat || sp.stat || "arcana";
@@ -11717,8 +11848,7 @@
         if (v?.state) {
           const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
           for (const te of targets) {
-            if (!sp.aoe) v.spawnAttackFx(v.state.hero.x, v.state.hero.y, te.x, te.y, "#38bdf8", true);
-            v.spawnFloat(te.x, te.y, `-${dmg}`, "#7dd3fc");
+            v.spawnFloatDelayed(te.x, te.y, `-${dmg}`, sp.dmgType === "fire" ? "#fde047" : "#7dd3fc", fxImpactMs);
           }
         }
         const typeStr = sp.dmgType ? ` ${sp.dmgType}` : "";
@@ -11741,7 +11871,7 @@
         }
         const heal = rolled + bonus + statVal;
         state.hp = Math.min(d.maxHp, state.hp + heal);
-        if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80");
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", fxImpactMs);
         activeCombat.log.unshift(`💚 ${sp.name} rolls ${rollText} = +${heal} HP restored!`);
       }
 
@@ -11778,18 +11908,20 @@
       }
       if (sp.shieldTurns) {
         state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", 80);
         activeCombat.log.unshift(`🛡️ ${sp.name} grants +3 AC for ${sp.shieldTurns} turns!`);
       }
       if (sp.evadeTurns) {
         state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", 80);
         activeCombat.log.unshift(`🌑 ${sp.name} grants +2 AC for ${sp.evadeTurns} turns!`);
       }
 
-      combatAfterPlayer();
+      combatAfterPlayer(fxImpactMs);
     }
 
     function combatItem(kind) {
-      if (!activeCombat) return;
+      if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
       const subP = getSubclassPassiveTotals(state);
       if (kind === "potion") {
@@ -11814,7 +11946,10 @@
         state.hp = Math.min(d.maxHp, state.hp + healAmt);
         if (it.healMp) state.mp = Math.min(d.maxMp, state.mp + it.healMp);
         sfx("potion");
-        if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, `+${healAmt} HP`, "#4ade80");
+        if (v?.state) {
+          v.playAbilityVfx({ kind: "potion", obj: it, targeting: { mode: "self", rangeFt: 0 } });
+          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${healAmt} HP`, "#4ade80", 90);
+        }
         activeCombat.log.unshift(`🧪 [Bonus Action] Used ${it.name} (+${healAmt} HP${it.healMp ? `, +${it.healMp} MP` : ""})!`);
         renderCombatPanel();
         renderSheet();
@@ -11823,54 +11958,74 @@
         if (!checkVttActionReady()) return;
         const i = state.backpack.findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb");
         if (i === -1) return toast("No bombs or throwables in backpack!", "bad");
-        consumeVttAction();
-        const usedId = consumeOneFromSlot("backpack", i);
-        const it = ITEMS_DB[usedId];
-        const diceSpec = it.dmgDice || (usedId === "alchemist_bomb" ? "2d6" : null);
-        let rollInfo = "";
-        let dmg = 0;
-        if (diceSpec) {
-          const br = rollDiceSpec(diceSpec);
-          dmg = br.total + (subP.bombDmgBonus || 0);
-          rollInfo = ` (${br.label}${subP.bombDmgBonus ? `+${subP.bombDmgBonus}` : ""})`;
-        } else {
-          dmg = (it.dmg || 10) + (subP.bombDmgBonus || 0);
-        }
-        if (activeCombat.rageActive) dmg *= 2;
-        sfx("bomb");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        if (v?.state) {
-          v.spawnAttackFx(v.state.hero.x, v.state.hero.y, v.state.enemy.x, v.state.enemy.y, "#fb923c", true);
-          v.spawnFloat(v.state.enemy.x, v.state.enemy.y, `💣 -${dmg}`, "#fb923c");
-        }
-        let extra = activeCombat.rageActive ? " [🔥 RAGE 2x!]" : "";
-        if (subP.bombChillTurns > 0) {
-          activeCombat.chilled = Math.max(activeCombat.chilled, subP.bombChillTurns);
-          extra += ` & weakens foe (-2 Atk, ${subP.bombChillTurns}t)`;
-        }
-        activeCombat.log.unshift(`💣 Threw ${it.name}${rollInfo} for ${dmg} dmg${extra}!`);
+        const peekId = getEntryId(state.backpack[i]);
+        const peekIt = ITEMS_DB[peekId];
+        beginAbilityTargeting("bomb", { name: peekIt?.name || "Alchemist Bomb", icon: "💣" }, { key: "item:bomb", weapon: v?.state?.weapon }, ({ target }) => {
+          if (!activeCombat || activeCombat.victoryPending) return;
+          if (!checkVttActionReady()) return;
+          const slotIdx = state.backpack.findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb");
+          if (slotIdx === -1) return toast("No bombs or throwables in backpack!", "bad");
+          consumeVttAction();
+          const usedId = consumeOneFromSlot("backpack", slotIdx);
+          const it = ITEMS_DB[usedId];
+          const diceSpec = it.dmgDice || (usedId === "alchemist_bomb" ? "2d6" : null);
+          let rollInfo = "";
+          let dmg = 0;
+          if (diceSpec) {
+            const br = rollDiceSpec(diceSpec);
+            dmg = br.total + (subP.bombDmgBonus || 0);
+            rollInfo = ` (${br.label}${subP.bombDmgBonus ? `+${subP.bombDmgBonus}` : ""})`;
+          } else {
+            dmg = (it.dmg || 10) + (subP.bombDmgBonus || 0);
+          }
+          if (activeCombat.rageActive) dmg *= 2;
+          sfx("bomb");
+          const tgt = target || v?.getSelectedEnemy?.();
+          const fxRes = v?.state
+            ? v.playAbilityVfx({ kind: "bomb", obj: { ...it, name: it.name || "Alchemist Bomb" }, toUnit: tgt, targeting: { mode: "ranged", rangeFt: 30 } })
+            : { impactMs: 0 };
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          if (v?.state && tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `💣 -${dmg}`, "#fb923c", fxRes.impactMs);
+          let extra = activeCombat.rageActive ? " [🔥 RAGE 2x!]" : "";
+          if (subP.bombChillTurns > 0) {
+            activeCombat.chilled = Math.max(activeCombat.chilled, subP.bombChillTurns);
+            extra += ` & weakens foe (-2 Atk, ${subP.bombChillTurns}t)`;
+          }
+          activeCombat.log.unshift(`💣 Threw ${it.name}${rollInfo} at ${tgt?.name || activeCombat.name} for ${dmg} dmg${extra}!`);
+          combatAfterPlayer(fxRes.impactMs);
+        });
+        return;
       } else if (kind === "torch") {
         if (!checkVttActionReady()) return;
         const i = state.backpack.findIndex(e => getEntryId(e) === "torch");
         if (i === -1) return toast("No Pitch Torches in backpack!", "bad");
-        consumeVttAction();
-        consumeOneFromSlot("backpack", i);
-        let dmg = 6 + (subP.bombDmgBonus || 0);
-        const undeadDouble = !!activeCombat.undead;
-        if (undeadDouble) dmg *= 2;
-        if (activeCombat.rageActive) dmg *= 2;
-        sfx("bomb");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        if (v?.state) {
-          v.spawnAttackFx(v.state.hero.x, v.state.hero.y, v.state.enemy.x, v.state.enemy.y, "#f59e0b", true);
-          v.spawnFloat(v.state.enemy.x, v.state.enemy.y, `🔥 -${dmg}`, "#fbbf24");
-        }
-        activeCombat.dot = { dmg: 3, turns: 3, label: "Burning" };
-        activeCombat.chilled = Math.max(activeCombat.chilled, 2);
-        const mods = [];
-        if (undeadDouble) mods.push("2x Undead!");
-        if (activeCombat.rageActive) mods.push("🔥 RAGE 2x!");
-        activeCombat.log.unshift(`🔥 Hurled Pitch Torch for ${dmg} fire dmg${mods.length ? ` (${mods.join(" ")})` : ""}, igniting foe (3 Burning/t, 3t) & dazzling (-2 Enemy ATK, 2t)!`);
+        beginAbilityTargeting("torch", { name: "Pitch Torch", icon: "🔥" }, { key: "item:torch", weapon: v?.state?.weapon }, ({ target }) => {
+          if (!activeCombat || activeCombat.victoryPending) return;
+          if (!checkVttActionReady()) return;
+          const slotIdx = state.backpack.findIndex(e => getEntryId(e) === "torch");
+          if (slotIdx === -1) return toast("No Pitch Torches in backpack!", "bad");
+          consumeVttAction();
+          consumeOneFromSlot("backpack", slotIdx);
+          let dmg = 6 + (subP.bombDmgBonus || 0);
+          const undeadDouble = !!activeCombat.undead;
+          if (undeadDouble) dmg *= 2;
+          if (activeCombat.rageActive) dmg *= 2;
+          sfx("bomb");
+          const tgt = target || v?.getSelectedEnemy?.();
+          const fxRes = v?.state
+            ? v.playAbilityVfx({ kind: "torch", obj: { name: "Pitch Torch", dmgType: "fire" }, toUnit: tgt, targeting: { mode: "ranged", rangeFt: 25 } })
+            : { impactMs: 0 };
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          if (v?.state && tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `🔥 -${dmg}`, "#fbbf24", fxRes.impactMs);
+          activeCombat.dot = { dmg: 3, turns: 3, label: "Burning" };
+          activeCombat.chilled = Math.max(activeCombat.chilled, 2);
+          const mods = [];
+          if (undeadDouble) mods.push("2x Undead!");
+          if (activeCombat.rageActive) mods.push("🔥 RAGE 2x!");
+          activeCombat.log.unshift(`🔥 Hurled Pitch Torch at ${tgt?.name || activeCombat.name} for ${dmg} fire dmg${mods.length ? ` (${mods.join(" ")})` : ""}, igniting foe (3 Burning/t, 3t) & dazzling (-2 Enemy ATK, 2t)!`);
+          combatAfterPlayer(fxRes.impactMs);
+        });
+        return;
       }
       combatAfterPlayer();
     }
@@ -11910,8 +12065,8 @@
       renderSheet();
     }
 
-    function combatSubclassAbility(ab) {
-      if (!activeCombat || !ab) return;
+    function combatSubclassAbility(ab, opts = {}) {
+      if (!activeCombat || activeCombat.victoryPending || !ab) return;
       if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) {
         return toast(`${ab.name} can only be used once per combat!`, "info");
       }
@@ -11919,339 +12074,458 @@
       if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
       const slot = isBonusAbility(ab) ? "bonus" : "action";
       if (!checkVttSlotReady(slot)) return;
-      consumeVttSlot(slot);
-      if (ab.craftItem && !ab.dmgDice && !ab.healDice && !ab.multiStrike) {
-        if (!addToPack(ab.craftItem, ab.craftQty || 1)) return;
-      }
-      state.mp -= cost;
-      if (ab.oncePerCombat) activeCombat.usedAbilities.push(ab.name);
-      const d = getDerived(state);
-      const subP = getSubclassPassiveTotals(state);
-      const icon = ab.icon || "🌟";
-      if (ab.summon) sfx("summon");
-      else if (ab.stunTurns) sfx("stun");
-      else if (ab.guaranteedCrit) sfx("crit");
-      else if (ab.multiStrike) sfx("sword");
-      else if (ab.craftItem && !ab.dmgDice) sfx("potion");
-      else sfxSpell(ab.dmgType, !!(ab.healDice || ab.healBase), !!(ab.shieldTurns || ab.evadeTurns));
+      const v = window.OAKHAVEN?.VTT;
+      const abKind = opts.item ? "item" : "subclass";
+      const abKey = opts.itemId ? `item:${opts.itemId}` : `sub:${ab.name}`;
+      const abCtx = { key: abKey, weapon: v?.state?.weapon, item: opts.item || null, classId: state.archId || state.classId };
 
-      if (ab.craftItem) {
-        const added = (ab.dmgDice || ab.healDice || ab.multiStrike) ? addToPack(ab.craftItem, ab.craftQty || 1) : true;
-        if (added) {
-          const itemName = ITEMS_DB[ab.craftItem]?.name || ab.craftItem;
-          activeCombat.log.unshift(`${icon} [${ab.name}] conjured ${ab.craftQty || 1}x ${itemName} into your pack!`);
+      beginAbilityTargeting(abKind, ab, abCtx, (tInfo) => {
+        if (!activeCombat || activeCombat.victoryPending) return;
+        if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) return;
+        if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
+        if (!checkVttSlotReady(slot)) return;
+        if (ab.craftItem && !ab.dmgDice && !ab.healDice && !ab.multiStrike) {
+          if (!addToPack(ab.craftItem, ab.craftQty || 1)) return;
         }
-      }
+        consumeVttSlot(slot);
+        state.mp -= cost;
+        if (ab.oncePerCombat) activeCombat.usedAbilities.push(ab.name);
+        if (opts.onCommit) opts.onCommit();
 
-      if (ab.multiStrike) {
-        const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
-        const effEnemyAc = activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac;
-        let totalDmg = 0, hits = 0;
-        for (let k = 0; k < ab.multiStrike; k++) {
-          const r = roll2d6();
-          if (r.total + effAtk >= effEnemyAc || r.total >= (subP.critRange || 12)) {
-            let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
-            if (r.total >= (subP.critRange || 12)) sd = Math.round(sd * 1.5);
-            if (activeCombat.rageActive) sd *= 2;
-            totalDmg += sd;
-            hits++;
+        const d = getDerived(state);
+        const subP = getSubclassPassiveTotals(state);
+        const icon = ab.icon || "🌟";
+        if (ab.summon) sfx("summon");
+        else if (ab.stunTurns) sfx("stun");
+        else if (ab.guaranteedCrit) sfx("crit");
+        else if (ab.multiStrike) sfx("sword");
+        else if (ab.craftItem && !ab.dmgDice) sfx("potion");
+        else sfxSpell(ab.dmgType, !!(ab.healDice || ab.healBase), !!(ab.shieldTurns || ab.evadeTurns));
+
+        const primaryTarget = tInfo.target || v?.getSelectedEnemy?.();
+        const targetList = (Array.isArray(tInfo.hitEnemies) && tInfo.hitEnemies.length > 0)
+          ? tInfo.hitEnemies
+          : (primaryTarget ? [primaryTarget] : null);
+        const fxRes = v?.state
+          ? v.playAbilityVfx({
+              kind: abKind,
+              obj: ab,
+              toUnit: primaryTarget,
+              toTile: (tInfo.x !== undefined && tInfo.tgt?.mode === "aoe") ? { x: tInfo.x, y: tInfo.y } : null,
+              targeting: tInfo.tgt,
+              ctx: abCtx,
+              targets: targetList || []
+            })
+          : { impactMs: 0 };
+        const impMs = fxRes.impactMs || 0;
+
+        if (ab.craftItem) {
+          const added = (ab.dmgDice || ab.healDice || ab.multiStrike) ? addToPack(ab.craftItem, ab.craftQty || 1) : true;
+          if (added) {
+            const itemName = ITEMS_DB[ab.craftItem]?.name || ab.craftItem;
+            activeCombat.log.unshift(`${icon} [${ab.name}] conjured ${ab.craftQty || 1}x ${itemName} into your pack!`);
           }
         }
-        activeCombat.hp = Math.max(0, activeCombat.hp - totalDmg);
-        activeCombat.log.unshift(`${icon} [${ab.name}] unleashed ${ab.multiStrike} strikes (${hits} hit) for ${totalDmg} dmg${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
-      }
 
-      if (ab.guaranteedCrit) {
-        const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
-        let dmg = Math.round((roll(6) + roll(6) + Math.max(2, Math.floor(effAtk / 2))) * 1.5);
-        if (activeCombat.rageActive) dmg *= 2;
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`${icon} [${ab.name}] CRITICAL STRIKE for ${dmg} dmg${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
-      }
-
-      if (ab.dmgDice || ab.dmgBase) {
-        const statKey = ab.dmgStat || "might";
-        const statVal = d.s[statKey] || 0;
-        const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0);
-        const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0, label: "" };
-        let dmg = dr.total + bonus + statVal;
-        if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
-        if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
-        const doubled = !!(ab.undeadDouble && activeCombat.undead);
-        if (doubled) dmg *= 2;
-        if (activeCombat.rageActive) dmg *= 2;
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        const typeStr = ab.dmgType ? ` ${ab.dmgType}` : "";
-        activeCombat.log.unshift(`${icon} [${ab.name}] rolls ${dr.label}${bonus ? `+${bonus}` : ""}+${statVal} = ${dmg}${typeStr} dmg${doubled ? " (2x Undead!)" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
-      }
-
-      if (ab.healDice || ab.healBase) {
-        const statKey = ab.healStat || "spirit";
-        const statVal = d.s[statKey] || 0;
-        const bonus = (ab.healBonus || 0) + (ab.healBase || 0) + (subP.healBonus || 0);
-        const hr = ab.healDice ? rollDiceSpec(ab.healDice) : { total: 0, label: "" };
-        const heal = hr.total + bonus + statVal;
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        activeCombat.log.unshift(`💚 [${ab.name}] rolls ${hr.label}${bonus ? `+${bonus}` : ""}+${statVal} = +${heal} HP!`);
-      }
-
-      if (ab.restoreMp) {
-        state.mp = Math.min(d.maxMp, state.mp + ab.restoreMp);
-        activeCombat.log.unshift(`🔷 [${ab.name}] restored +${ab.restoreMp} MP!`);
-      }
-      if (ab.restoreLuck) {
-        state.currentLuck = Math.min(d.maxLuck, state.currentLuck + ab.restoreLuck);
-        activeCombat.log.unshift(`🍀 [${ab.name}] restored +${ab.restoreLuck} Current Luck!`);
-      }
-      if (ab.dot) {
-        activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || "Afflicted" };
-        activeCombat.log.unshift(`☠️ ${activeCombat.name} is ${activeCombat.dot.label} (${ab.dot.dmg} dmg/turn for ${ab.dot.turns}t)!`);
-      }
-      if (ab.summon) {
-        const v = window.OAKHAVEN?.VTT;
-        if (v?.active && v.state) {
-          const ally = v.spawnAlly(null, {
-            name: ab.summon.name,
-            icon: ab.summon.icon || "🐾",
-            hp: Math.max(18, (ab.summon.dmg || 6) * 4),
-            ac: 13,
-            speed: 35,
-            atk: Math.max(4, Math.floor((state.level || 1) / 2) + 4),
-            dmgDice: "2d6",
-            dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)),
-            dmgType: "physical",
-            rangeFt: 5
-          });
-          if (ally) {
-            activeCombat.log.unshift(`${ally.icon} Summoned ${ally.name} (${ally.hp} HP, ${ally.speed}ft) onto the battlemap — click its token to control it!`);
+        if (ab.multiStrike) {
+          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+          const effEnemyAc = activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac;
+          let totalDmg = 0, hits = 0;
+          for (let k = 0; k < ab.multiStrike; k++) {
+            const r = roll2d6();
+            if (r.total + effAtk >= effEnemyAc || r.total >= (subP.critRange || 12)) {
+              let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
+              if (r.total >= (subP.critRange || 12)) sd = Math.round(sd * 1.5);
+              if (activeCombat.rageActive) sd *= 2;
+              totalDmg += sd;
+              hits++;
+            }
           }
-        } else {
-          activeCombat.summon = { name: ab.summon.name, icon: ab.summon.icon || "🐾", dmg: ab.summon.dmg, turns: ab.summon.turns };
-          activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${activeCombat.summon.name} (${ab.summon.dmg} dmg/turn for ${ab.summon.turns}t)!`);
+          applyCombatDamage(totalDmg, targetList);
+          if (v?.state && primaryTarget) {
+            v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, totalDmg > 0 ? `${icon} -${totalDmg}` : "MISS", totalDmg > 0 ? "#fde047" : "#94a3b8", impMs);
+          }
+          activeCombat.log.unshift(`${icon} [${ab.name}] unleashed ${ab.multiStrike} strikes (${hits} hit) for ${totalDmg} dmg${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
         }
-      }
-      if (ab.selfBuffAtk) {
-        activeCombat.heroAtkBuff = ab.selfBuffAtk.atk;
-        activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, ab.selfBuffAtk.turns);
-        activeCombat.log.unshift(`🔥 [${ab.name}] grants +${ab.selfBuffAtk.atk} Attack for ${ab.selfBuffAtk.turns} turns!`);
-      }
-      if (ab.stunTurns) {
-        activeCombat.stunned = Math.max(activeCombat.stunned, ab.stunTurns);
-        activeCombat.log.unshift(`⚡ ${activeCombat.name} is STUNNED (${ab.stunTurns}t)!`);
-      }
-      if (ab.chillTurns) {
-        activeCombat.chilled = Math.max(activeCombat.chilled, ab.chillTurns);
-        activeCombat.log.unshift(`❄️ ${activeCombat.name} weakened (-2 Enemy Atk for ${ab.chillTurns}t)!`);
-      }
-      if (ab.shieldTurns) {
-        state.shieldTurns = Math.max(state.shieldTurns, ab.shieldTurns);
-        activeCombat.log.unshift(`🛡️ [${ab.name}] grants +3 AC for ${ab.shieldTurns} turns!`);
-      }
-      if (ab.evadeTurns) {
-        state.evadeTurns = Math.max(state.evadeTurns, ab.evadeTurns);
-        activeCombat.log.unshift(`🌑 [${ab.name}] grants +2 AC for ${ab.evadeTurns} turns!`);
-      }
-      combatAfterPlayer();
+
+        if (ab.guaranteedCrit) {
+          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+          let dmg = Math.round((roll(6) + roll(6) + Math.max(2, Math.floor(effAtk / 2))) * 1.5);
+          if (activeCombat.rageActive) dmg *= 2;
+          applyCombatDamage(dmg, targetList);
+          if (v?.state && primaryTarget) v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, `CRIT -${dmg}!`, "#fde047", impMs);
+          activeCombat.log.unshift(`${icon} [${ab.name}] CRITICAL STRIKE for ${dmg} dmg${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
+        }
+
+        if (ab.dmgDice || ab.dmgBase) {
+          const statKey = ab.dmgStat || "might";
+          const statVal = d.s[statKey] || 0;
+          const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0);
+          const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0, label: "" };
+          let dmg = dr.total + bonus + statVal;
+          if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
+          if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
+          const doubled = !!(ab.undeadDouble && activeCombat.undead);
+          if (doubled) dmg *= 2;
+          if (activeCombat.rageActive) dmg *= 2;
+          applyCombatDamage(dmg, targetList);
+          if (v?.state && targetList) {
+            targetList.forEach(te => v.spawnFloatDelayed(te.x, te.y, `-${dmg}`, "#7dd3fc", impMs));
+          }
+          const typeStr = ab.dmgType ? ` ${ab.dmgType}` : "";
+          activeCombat.log.unshift(`${icon} [${ab.name}] rolls ${dr.label}${bonus ? `+${bonus}` : ""}+${statVal} = ${dmg}${typeStr} dmg${doubled ? " (2x Undead!)" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
+        }
+
+        if (ab.healDice || ab.healBase) {
+          const statKey = ab.healStat || "spirit";
+          const statVal = d.s[statKey] || 0;
+          const bonus = (ab.healBonus || 0) + (ab.healBase || 0) + (subP.healBonus || 0);
+          const hr = ab.healDice ? rollDiceSpec(ab.healDice) : { total: 0, label: "" };
+          const heal = hr.total + bonus + statVal;
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", impMs);
+          activeCombat.log.unshift(`💚 [${ab.name}] rolls ${hr.label}${bonus ? `+${bonus}` : ""}+${statVal} = +${heal} HP!`);
+        }
+
+        if (ab.restoreMp) {
+          state.mp = Math.min(d.maxMp, state.mp + ab.restoreMp);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.restoreMp} MP`, "#38bdf8", 80);
+          activeCombat.log.unshift(`🔷 [${ab.name}] restored +${ab.restoreMp} MP!`);
+        }
+        if (ab.restoreLuck) {
+          state.currentLuck = Math.min(d.maxLuck, state.currentLuck + ab.restoreLuck);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.restoreLuck} LUCK`, "#fde047", 80);
+          activeCombat.log.unshift(`🍀 [${ab.name}] restored +${ab.restoreLuck} Current Luck!`);
+        }
+        if (ab.dot) {
+          activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || "Afflicted" };
+          activeCombat.log.unshift(`☠️ ${activeCombat.name} is ${activeCombat.dot.label} (${ab.dot.dmg} dmg/turn for ${ab.dot.turns}t)!`);
+        }
+        if (ab.summon) {
+          if (v?.active && v.state) {
+            const ally = v.spawnAlly(null, {
+              name: ab.summon.name,
+              icon: ab.summon.icon || "🐾",
+              hp: Math.max(18, (ab.summon.dmg || 6) * 4),
+              ac: 13,
+              speed: 35,
+              atk: Math.max(4, Math.floor((state.level || 1) / 2) + 4),
+              dmgDice: "2d6",
+              dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)),
+              dmgType: "physical",
+              rangeFt: 5
+            });
+            if (ally) {
+              v.playAbilityVfx({ kind: abKind, obj: ab, toUnit: ally, targeting: tInfo.tgt });
+              activeCombat.log.unshift(`${ally.icon} Summoned ${ally.name} (${ally.hp} HP, ${ally.speed}ft) onto the battlemap — click its token to control it!`);
+            }
+          } else {
+            activeCombat.summon = { name: ab.summon.name, icon: ab.summon.icon || "🐾", dmg: ab.summon.dmg, turns: ab.summon.turns };
+            activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${activeCombat.summon.name} (${ab.summon.dmg} dmg/turn for ${ab.summon.turns}t)!`);
+          }
+        }
+        if (ab.selfBuffAtk) {
+          activeCombat.heroAtkBuff = ab.selfBuffAtk.atk;
+          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, ab.selfBuffAtk.turns);
+          activeCombat.log.unshift(`🔥 [${ab.name}] grants +${ab.selfBuffAtk.atk} Attack for ${ab.selfBuffAtk.turns} turns!`);
+        }
+        if (ab.stunTurns) {
+          activeCombat.stunned = Math.max(activeCombat.stunned, ab.stunTurns);
+          activeCombat.log.unshift(`⚡ ${activeCombat.name} is STUNNED (${ab.stunTurns}t)!`);
+        }
+        if (ab.chillTurns) {
+          activeCombat.chilled = Math.max(activeCombat.chilled, ab.chillTurns);
+          activeCombat.log.unshift(`❄️ ${activeCombat.name} weakened (-2 Enemy Atk for ${ab.chillTurns}t)!`);
+        }
+        if (ab.shieldTurns) {
+          state.shieldTurns = Math.max(state.shieldTurns, ab.shieldTurns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", 80);
+          activeCombat.log.unshift(`🛡️ [${ab.name}] grants +3 AC for ${ab.shieldTurns} turns!`);
+        }
+        if (ab.evadeTurns) {
+          state.evadeTurns = Math.max(state.evadeTurns, ab.evadeTurns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", 80);
+          activeCombat.log.unshift(`🌑 [${ab.name}] grants +2 AC for ${ab.evadeTurns} turns!`);
+        }
+        combatAfterPlayer(impMs);
+      });
     }
 
     function combatClassAbility(ab) {
-      if (!activeCombat || !ab || !state.activeAdv) return;
+      if (!activeCombat || activeCombat.victoryPending || !ab || !state.activeAdv) return;
       if (state.activeAdv.classAbilityUsed) {
         return toast(`${ab.name} can only be used once per quest!`, "info");
       }
-      state.activeAdv.classAbilityUsed = true;
-      const d = getDerived(state);
-      const subP = getSubclassPassiveTotals(state);
-      const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0);
-      const effEnemyAc = activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac;
       const id = ab.id;
-
       const v = window.OAKHAVEN?.VTT;
-      if (id === "rage") {
-        if (v?.active && v.state && v.state.hero.bonusUsed) { state.activeAdv.classAbilityUsed = false; return toast("Rage requires your Bonus Action!", "info"); }
-        if (v?.state) { v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable(); }
-        activeCombat.rageActive = true;
-        sfx("crit");
-        activeCombat.log.unshift(`🔥 [RAGE! • Bonus Action] Primal fury erupts (+10ft Fast Movement, 2x Damage Dealt & 2x Taken)!`);
-        toast("🔥 RAGE ACTIVE! +10ft Move & 2x Damage!", "gold");
-        renderCombatPanel();
-        renderSheet();
-        return;
+      const needsBonus = id === "rage" || id === "arcane_surge" || id === "metamagic_overcharge" || id === "wild_shape";
+      if (needsBonus && v?.active && v.state && v.state.hero.bonusUsed) {
+        return toast(`${ab.name} requires your Bonus Action!`, "info");
       }
 
-      if (id === "arcane_surge") {
-        if (v?.active && v.state && v.state.hero.bonusUsed) { state.activeAdv.classAbilityUsed = false; return toast("Arcane Surge requires your Bonus Action!", "info"); }
-        if (v?.state) v.state.hero.bonusUsed = true;
-        const mpGain = Math.max(5, Math.ceil(d.maxMp * 0.5));
-        state.mp = Math.min(d.maxMp, state.mp + mpGain);
-        activeCombat.nextSpellDouble = true;
-        sfx("heal");
-        activeCombat.log.unshift(`🔮 [ARCANE SURGE! • Bonus Action] Restored +${mpGain} MP! Your next Action Spell deals DOUBLE damage!`);
-        toast(`🔮 Arcane Surge! +${mpGain} MP & 2x Next Spell!`, "info");
-        renderCombatPanel();
-        renderSheet();
-        return;
-      }
+      const clsCtx = { key: `class:${id}`, weapon: v?.state?.weapon, classId: state.archId || state.classId };
+      beginAbilityTargeting("class", ab, clsCtx, (tInfo) => {
+        if (!activeCombat || activeCombat.victoryPending || state.activeAdv.classAbilityUsed) return;
+        const d = getDerived(state);
+        const subP = getSubclassPassiveTotals(state);
+        const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0);
+        const effEnemyAc = activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac;
 
-      if (id === "metamagic_overcharge") {
-        if (v?.active && v.state && v.state.hero.bonusUsed) { state.activeAdv.classAbilityUsed = false; return toast("Metamagic Overcharge requires your Bonus Action!", "info"); }
-        if (v?.state) v.state.hero.bonusUsed = true;
-        activeCombat.overchargeTurns = 2;
-        sfx("crit");
-        activeCombat.log.unshift(`☄️ [METAMAGIC OVERCHARGE! • Bonus Action] For 2 turns, Spells cost 0 MP and deal +50% damage!`);
-        toast("☄️ Metamagic Overcharge! 0 MP Spells & +50% Spell DMG (2t)!", "info");
-        renderCombatPanel();
-        renderSheet();
-        return;
-      }
-
-      if (id === "wild_shape") {
-        if (v?.active && v.state && v.state.hero.bonusUsed) { state.activeAdv.classAbilityUsed = false; return toast("Wild Shape requires your Bonus Action!", "info"); }
-        if (v?.state) { v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable(); }
-        const hpGain = Math.max(10, Math.ceil(d.maxHp * 0.4));
-        state.hp = Math.min(d.maxHp, state.hp + hpGain);
-        activeCombat.wildShapeActive = true;
-        sfx("heal");
-        activeCombat.log.unshift(`🐻 [WILD SHAPE! • Bonus Action] Dire Bear form (+${hpGain} HP, +3 AC, +4 Strike DMG, +10ft Move)!`);
-        toast(`🐻 Wild Shape! +${hpGain} HP, +3 AC, +10ft Move!`, "good");
-        renderCombatPanel();
-        renderSheet();
-        return;
-      }
-
-      if (id === "action_surge") {
-        // True 5e VTT Action Surge: refreshes your Action + adds +15ft Movement + +2 ATK!
-        if (v?.active && v.state) {
-          v.state.hero.actionUsed = false;
-          v.state.hero.moveLeft += 15;
-          v.recomputeHeroReachable();
-          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff, 2);
-          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, 1);
+        if (id === "rage") {
+          if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Rage requires your Bonus Action!", "info");
+          state.activeAdv.classAbilityUsed = true;
+          if (v?.state) {
+            v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable();
+            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🔥 RAGE 2x!", "#f87171", 80);
+          }
+          activeCombat.rageActive = true;
           sfx("crit");
-          v.spawnFloat(v.state.hero.x, v.state.hero.y, "⚔️ ACTION SURGE!", "#fde047");
-          activeCombat.log.unshift(`⚔️ [ACTION SURGE! • Free] Action REFRESHED (+15ft Move, +2 ATK this turn) — take a second full Action!`);
-          toast("⚔️ ACTION SURGE! Your Action is Ready again (+15ft Move)!", "gold");
+          activeCombat.log.unshift(`🔥 [RAGE! • Bonus Action] Primal fury erupts (+10ft Fast Movement, 2x Damage Dealt & 2x Taken)!`);
+          toast("🔥 RAGE ACTIVE! +10ft Move & 2x Damage!", "gold");
           renderCombatPanel();
           renderSheet();
           return;
         }
-        const surgeAtk = effAtk + 2;
-        let totalDmg = 0, hits = 0;
-        for (let k = 0; k < 2; k++) {
-          const r = roll2d6();
-          const isCrit = r.total >= (subP.critRange || 12);
-          if (r.total + surgeAtk >= effEnemyAc || isCrit) {
-            let sd = roll(6) + Math.max(1, Math.floor(surgeAtk / 3));
-            if (isCrit) sd = Math.round(sd * 1.5);
-            totalDmg += sd;
-            hits++;
+
+        if (id === "arcane_surge") {
+          if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Arcane Surge requires your Bonus Action!", "info");
+          state.activeAdv.classAbilityUsed = true;
+          const mpGain = Math.max(5, Math.ceil(d.maxMp * 0.5));
+          state.mp = Math.min(d.maxMp, state.mp + mpGain);
+          activeCombat.nextSpellDouble = true;
+          sfx("heal");
+          if (v?.state) {
+            v.state.hero.bonusUsed = true;
+            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🔮 +${mpGain} MP • 2x`, "#38bdf8", 80);
           }
+          activeCombat.log.unshift(`🔮 [ARCANE SURGE! • Bonus Action] Restored +${mpGain} MP! Your next Action Spell deals DOUBLE damage!`);
+          toast(`🔮 Arcane Surge! +${mpGain} MP & 2x Next Spell!`, "info");
+          renderCombatPanel();
+          renderSheet();
+          return;
         }
-        sfx("sword");
-        activeCombat.hp = Math.max(0, activeCombat.hp - totalDmg);
-        activeCombat.log.unshift(`⚔️ [ACTION SURGE!] Unleashed 2 surging weapon strikes at +${surgeAtk} ATK (${hits}/2 hit) for ${totalDmg} dmg!`);
-      } else if (id === "assassinate") {
-        // 5e VTT Shadow-Blink behind target (up to 30ft) + Guaranteed 2x Crit!
-        if (v?.active && v.state) {
-          const tgt = v.getSelectedEnemy();
-          if (tgt) {
+
+        if (id === "metamagic_overcharge") {
+          if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Metamagic Overcharge requires your Bonus Action!", "info");
+          state.activeAdv.classAbilityUsed = true;
+          if (v?.state) {
+            v.state.hero.bonusUsed = true;
+            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "☄️ OVERCHARGE!", "#818cf8", 80);
+          }
+          activeCombat.overchargeTurns = 2;
+          sfx("crit");
+          activeCombat.log.unshift(`☄️ [METAMAGIC OVERCHARGE! • Bonus Action] For 2 turns, Spells cost 0 MP and deal +50% damage!`);
+          toast("☄️ Metamagic Overcharge! 0 MP Spells & +50% Spell DMG (2t)!", "info");
+          renderCombatPanel();
+          renderSheet();
+          return;
+        }
+
+        if (id === "wild_shape") {
+          if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
+          state.activeAdv.classAbilityUsed = true;
+          const hpGain = Math.max(10, Math.ceil(d.maxHp * 0.4));
+          state.hp = Math.min(d.maxHp, state.hp + hpGain);
+          activeCombat.wildShapeActive = true;
+          sfx("heal");
+          if (v?.state) {
+            v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable();
+            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🐻 +${hpGain} HP`, "#34d399", 80);
+          }
+          activeCombat.log.unshift(`🐻 [WILD SHAPE! • Bonus Action] Dire Bear form (+${hpGain} HP, +3 AC, +4 Strike DMG, +10ft Move)!`);
+          toast(`🐻 Wild Shape! +${hpGain} HP, +3 AC, +10ft Move!`, "good");
+          renderCombatPanel();
+          renderSheet();
+          return;
+        }
+
+        if (id === "action_surge") {
+          state.activeAdv.classAbilityUsed = true;
+          if (v?.active && v.state) {
+            v.state.hero.actionUsed = false;
+            v.state.hero.moveLeft += 15;
+            v.recomputeHeroReachable();
+            activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff, 2);
+            activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, 1);
+            sfx("crit");
+            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloat(v.state.hero.x, v.state.hero.y, "⚔️ ACTION SURGE!", "#fde047");
+            activeCombat.log.unshift(`⚔️ [ACTION SURGE! • Free] Action REFRESHED (+15ft Move, +2 ATK this turn) — take a second full Action!`);
+            toast("⚔️ ACTION SURGE! Your Action is Ready again (+15ft Move)!", "gold");
+            renderCombatPanel();
+            renderSheet();
+            return;
+          }
+          const surgeAtk = effAtk + 2;
+          let totalDmg = 0, hits = 0;
+          for (let k = 0; k < 2; k++) {
+            const r = roll2d6();
+            const isCrit = r.total >= (subP.critRange || 12);
+            if (r.total + surgeAtk >= effEnemyAc || isCrit) {
+              let sd = roll(6) + Math.max(1, Math.floor(surgeAtk / 3));
+              if (isCrit) sd = Math.round(sd * 1.5);
+              totalDmg += sd;
+              hits++;
+            }
+          }
+          sfx("sword");
+          applyCombatDamage(totalDmg);
+          activeCombat.log.unshift(`⚔️ [ACTION SURGE!] Unleashed 2 surging weapon strikes at +${surgeAtk} ATK (${hits}/2 hit) for ${totalDmg} dmg!`);
+          combatAfterPlayer();
+          return;
+        }
+
+        state.activeAdv.classAbilityUsed = true;
+        const tgt = tInfo.target || v?.getSelectedEnemy?.();
+        let fxRes = { impactMs: 0 };
+
+        if (id === "assassinate") {
+          const ox = v?.state?.hero?.x ?? 0, oy = v?.state?.hero?.y ?? 0;
+          if (v?.active && v.state && tgt) {
             const blk = v.getBlockedSet(v.state.hero);
             for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
               const nx = tgt.x + dx, ny = tgt.y + dy;
               if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
-                v.spawnAttackFx(v.state.hero.x, v.state.hero.y, nx, ny, "#c084fc", true);
                 v.state.hero.x = nx; v.state.hero.y = ny;
                 v.state.hero.vx = nx; v.state.hero.vy = ny;
                 v.recomputeHeroReachable();
                 break;
               }
             }
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, guaranteedCrit: true }, fromTile: { x: ox, y: oy }, toUnit: tgt, targeting: tInfo.tgt });
+            v.state.hero.actionUsed = true;
           }
-          v.state.hero.actionUsed = true;
-        }
-        const dmg = Math.round((roll(6) + roll(6) + Math.max(2, Math.floor(effAtk / 2))) * 2);
-        state.shieldTurns = Math.max(state.shieldTurns, 2);
-        sfx("crit");
-        applyCombatDamage(dmg);
-        activeCombat.log.unshift(`🗡️ [ASSASSINATE!] Shadow-stepped onto target for ${dmg} CRITICAL dmg & Shadow Veil (+3 AC, 2t)!`);
-      } else if (id === "divine_intervention") {
-        const heal = Math.max(12, Math.ceil(d.maxHp * 0.5));
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        state.shieldTurns = Math.max(state.shieldTurns, 3);
-        const dr = rollDiceSpec("2d6");
-        let dmg = dr.total + (d.s.spirit || 0);
-        if (activeCombat.undead) dmg *= 2;
-        sfx("heal");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`☀️ [DIVINE INTERVENTION!] Restored +${heal} HP, Sacred Ward (+3 AC, 3t), and blasted foe for ${dmg} radiant dmg${activeCombat.undead ? " (2x Undead!)" : ""}!`);
-      } else if (id === "hunters_mark") {
-        activeCombat.huntersMark = true;
-        const shotAtk = effAtk + 3;
-        const dmg = roll(6) + Math.max(2, Math.floor(shotAtk / 3)) + 4;
-        sfx("sword");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`🏹 [HUNTER'S MARK!] Aimed shot strikes for ${dmg} dmg! Prey is marked for the entire combat (+3 ATK, +4 strike DMG, Crit 10+)!`);
-      } else if (id === "bardic_inspiration") {
-        state.currentLuck = Math.min(d.maxLuck, state.currentLuck + 3);
-        activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff, 3);
-        activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, 3);
-        activeCombat.bardAcTurns = 3;
-        activeCombat.chilled = Math.max(activeCombat.chilled, 3);
-        sfx("heal");
-        activeCombat.log.unshift(`🎵 [BARDIC INSPIRATION!] +3 Luck, +3 ATK & +2 AC (3t), and foe rattled (-2 Enemy ATK, 3t)!`);
-      } else if (id === "flurry_of_blows") {
-        let totalDmg = 0, hits = 0;
-        for (let k = 0; k < 3; k++) {
-          const r = roll2d6();
-          const isCrit = r.total >= (subP.critRange || 12);
-          if (r.total + effAtk >= effEnemyAc || isCrit) {
-            let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
-            if (isCrit) sd = Math.round(sd * 1.5);
-            totalDmg += sd;
-            hits++;
+          const dmg = Math.round((roll(6) + roll(6) + Math.max(2, Math.floor(effAtk / 2))) * 2);
+          state.shieldTurns = Math.max(state.shieldTurns, 2);
+          sfx("crit");
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          if (v?.state && tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `🗡️ CRIT -${dmg}!`, "#e879f9", fxRes.impactMs);
+          activeCombat.log.unshift(`🗡️ [ASSASSINATE!] Shadow-stepped onto ${tgt?.name || activeCombat.name} for ${dmg} CRITICAL dmg & Shadow Veil (+3 AC, 2t)!`);
+        } else if (id === "divine_intervention") {
+          const heal = Math.max(12, Math.ceil(d.maxHp * 0.5));
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          state.shieldTurns = Math.max(state.shieldTurns, 3);
+          const dr = rollDiceSpec("2d6");
+          let dmg = dr.total + (d.s.spirit || 0);
+          if (activeCombat.undead) dmg *= 2;
+          sfx("heal");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "radiant", healDice: "2d6" }, toUnit: tgt, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", 90);
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `☀️ -${dmg}`, "#fde047", fxRes.impactMs);
           }
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`☀️ [DIVINE INTERVENTION!] Restored +${heal} HP, Sacred Ward (+3 AC, 3t), and blasted ${tgt?.name || activeCombat.name} for ${dmg} radiant dmg${activeCombat.undead ? " (2x Undead!)" : ""}!`);
+        } else if (id === "hunters_mark") {
+          activeCombat.huntersMark = true;
+          const shotAtk = effAtk + 3;
+          const dmg = roll(6) + Math.max(2, Math.floor(shotAtk / 3)) + 4;
+          sfx("sword");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "piercing" }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `🏹 MARKED -${dmg}`, "#facc15", fxRes.impactMs);
+          }
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`🏹 [HUNTER'S MARK!] Aimed shot strikes ${tgt?.name || activeCombat.name} for ${dmg} dmg! Prey is marked (+3 ATK, +4 DMG, Crit 10+)!`);
+        } else if (id === "bardic_inspiration") {
+          state.currentLuck = Math.min(d.maxLuck, state.currentLuck + 3);
+          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff, 3);
+          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, 3);
+          activeCombat.bardAcTurns = 3;
+          activeCombat.chilled = Math.max(activeCombat.chilled, 3);
+          sfx("heal");
+          if (v?.state) {
+            fxRes = v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🎵 INSPIRED!", "#f472b6", 80);
+          }
+          activeCombat.log.unshift(`🎵 [BARDIC INSPIRATION!] +3 Luck, +3 ATK & +2 AC (3t), and foe rattled (-2 Enemy ATK, 3t)!`);
+        } else if (id === "flurry_of_blows") {
+          let totalDmg = 0, hits = 0;
+          for (let k = 0; k < 3; k++) {
+            const r = roll2d6();
+            const isCrit = r.total >= (subP.critRange || 12);
+            if (r.total + effAtk >= effEnemyAc || isCrit) {
+              let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
+              if (isCrit) sd = Math.round(sd * 1.5);
+              totalDmg += sd;
+              hits++;
+            }
+          }
+          activeCombat.stunned = Math.max(activeCombat.stunned, 1);
+          sfx("stun");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, multiStrike: 3, dmgType: "force" }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `👊 -${totalDmg} • STUN!`, "#fde047", fxRes.impactMs);
+          }
+          applyCombatDamage(totalDmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`👊 [FLURRY OF BLOWS!] 3 rapid ki strikes (${hits}/3 hit) on ${tgt?.name || activeCombat.name} for ${totalDmg} dmg & STUNNED (1t)!`);
+        } else if (id === "divine_smite") {
+          const dr = rollDiceSpec("3d6");
+          let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + dr.total + (d.s.spirit || 0);
+          const doubled = !!(activeCombat.undead || activeCombat.isBoss);
+          if (doubled) dmg *= 2;
+          const heal = Math.max(2, Math.floor(dmg * 0.5));
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          sfx("crit");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "radiant", healBase: heal }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `⚡ SMITE -${dmg}!`, "#fde047", fxRes.impactMs);
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", fxRes.impactMs + 140);
+          }
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`⚡ [DIVINE SMITE!] Radiant blow deals ${dmg} dmg${doubled ? " (2x vs Undead/Boss!)" : ""} and heals you for +${heal} HP!`);
+        } else if (id === "eldritch_pact") {
+          const hpCost = Math.min(Math.max(0, state.hp - 1), Math.max(2, Math.floor(state.hp * 0.2)));
+          state.hp = Math.max(1, state.hp - hpCost);
+          state.mp = d.maxMp;
+          const dr = rollDiceSpec("3d6");
+          const dmg = dr.total + (d.s.arcana || 0) + (d.s.spirit || 0);
+          activeCombat.dot = { dmg: 4, turns: 3, label: "Eldritch Curse" };
+          sfx("crit");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "necrotic" }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `👁️ -${dmg} • HEXED`, "#c084fc", fxRes.impactMs);
+          }
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`👁️ [ELDRITCH PACT!] Paid ${hpCost} HP to unleash ${dmg} necrotic dmg, refill 100% MP, and curse ${tgt?.name || activeCombat.name} (4/t, 3t)!`);
+        } else if (id === "arcane_divine_convergence") {
+          const dr = rollDiceSpec("2d6");
+          const hr = rollDiceSpec("2d6");
+          const dmg = dr.total + (d.s.arcana || 0) + (d.s.spirit || 0);
+          const heal = hr.total + (d.s.spirit || 0);
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          state.mp = Math.min(d.maxMp, state.mp + 4);
+          sfx("heal");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "radiant", healDice: "2d6" }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `⚖️ -${dmg}`, "#fde047", fxRes.impactMs);
+            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP • +4 MP`, "#4ade80", fxRes.impactMs + 80);
+          }
+          applyCombatDamage(dmg, tgt ? [tgt] : null);
+          activeCombat.log.unshift(`⚖️ [ARCANE-DIVINE CONVERGENCE!] Dealt ${dmg} radiant-arcane dmg, healed +${heal} HP, and restored +4 MP!`);
+        } else if (id === "grand_hex") {
+          activeCombat.grandHex = true;
+          sfx("stun");
+          if (v?.state) {
+            v.state.hero.actionUsed = true;
+            fxRes = v.playAbilityVfx({ kind: "class", obj: { ...ab, dmgType: "necrotic" }, toUnit: tgt, targeting: tInfo.tgt });
+            if (tgt) v.spawnFloatDelayed(tgt.x, tgt.y, "🕯️ GRAND HEX!", "#e879f9", fxRes.impactMs);
+          }
+          activeCombat.log.unshift(`🕯️ [GRAND HEX!] ${tgt?.name || activeCombat.name} is cursed for the entire combat (-3 ATK, -2 AC, and 4 hex dmg every turn)!`);
         }
-        activeCombat.stunned = Math.max(activeCombat.stunned, 1);
-        sfx("stun");
-        activeCombat.hp = Math.max(0, activeCombat.hp - totalDmg);
-        activeCombat.log.unshift(`👊 [FLURRY OF BLOWS!] 3 rapid ki strikes (${hits}/3 hit) for ${totalDmg} dmg & STUNNED ${activeCombat.name} (1t)!`);
-      } else if (id === "divine_smite") {
-        const dr = rollDiceSpec("3d6");
-        let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + dr.total + (d.s.spirit || 0);
-        const doubled = !!(activeCombat.undead || activeCombat.isBoss);
-        if (doubled) dmg *= 2;
-        const heal = Math.max(2, Math.floor(dmg * 0.5));
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        sfx("crit");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`⚡ [DIVINE SMITE!] Radiant blow deals ${dmg} dmg${doubled ? " (2x vs Undead/Boss!)" : ""} and heals you for +${heal} HP!`);
-      } else if (id === "eldritch_pact") {
-        const hpCost = Math.min(Math.max(0, state.hp - 1), Math.max(2, Math.floor(state.hp * 0.2)));
-        state.hp = Math.max(1, state.hp - hpCost);
-        state.mp = d.maxMp;
-        const dr = rollDiceSpec("3d6");
-        const dmg = dr.total + (d.s.arcana || 0) + (d.s.spirit || 0);
-        activeCombat.dot = { dmg: 4, turns: 3, label: "Eldritch Curse" };
-        sfx("crit");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`👁️ [ELDRITCH PACT!] Paid ${hpCost} HP to unleash ${dmg} necrotic dmg, refill 100% MP, and curse foe (4/t, 3t)!`);
-      } else if (id === "arcane_divine_convergence") {
-        const dr = rollDiceSpec("2d6");
-        const hr = rollDiceSpec("2d6");
-        const dmg = dr.total + (d.s.arcana || 0) + (d.s.spirit || 0);
-        const heal = hr.total + (d.s.spirit || 0);
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        state.mp = Math.min(d.maxMp, state.mp + 4);
-        sfx("heal");
-        activeCombat.hp = Math.max(0, activeCombat.hp - dmg);
-        activeCombat.log.unshift(`⚖️ [ARCANE-DIVINE CONVERGENCE!] Dealt ${dmg} radiant-arcane dmg, healed +${heal} HP, and restored +4 MP!`);
-      } else if (id === "grand_hex") {
-        activeCombat.grandHex = true;
-        sfx("stun");
-        activeCombat.log.unshift(`🕯️ [GRAND HEX!] ${activeCombat.name} is cursed for the entire combat (-3 ATK, -2 AC, and 4 hex dmg every turn)!`);
-      }
 
-      combatAfterPlayer();
+        combatAfterPlayer(fxRes.impactMs);
+      });
     }
 
     function useEquippedItemAbility(itemId, ab, isOoc = false) {
@@ -12266,14 +12540,17 @@
       }
       const cost = ab.mp || 0;
       if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
-      if (chargesMax > 0 && state.activeAdv) {
-        if (!state.activeAdv.itemCharges) state.activeAdv.itemCharges = {};
-        state.activeAdv.itemCharges[itemId] = (state.activeAdv.itemCharges[itemId] || 0) + 1;
-      }
+      const commitCharge = () => {
+        if (chargesMax > 0 && state.activeAdv) {
+          if (!state.activeAdv.itemCharges) state.activeAdv.itemCharges = {};
+          state.activeAdv.itemCharges[itemId] = (state.activeAdv.itemCharges[itemId] || 0) + 1;
+        }
+      };
       if (isOoc) {
+        commitCharge();
         useOocSubclassAbility(ab);
       } else {
-        combatSubclassAbility(ab);
+        combatSubclassAbility(ab, { itemId, item: ITEMS_DB[itemId] || null, onCommit: commitCharge });
       }
     }
 
@@ -12353,19 +12630,30 @@
       renderSheet();
     }
 
-    function combatAfterPlayer() {
+    function combatAfterPlayer(fxDelayMs = 0) {
       if (!activeCombat) return;
       const v = window.OAKHAVEN?.VTT;
       if (v && v.active && v.state) v.syncHpDelta(activeCombat);
-      if (activeCombat.hp <= 0) return resolveCombatVictory();
+      if (activeCombat.hp <= 0) {
+        if (v && v.active && v.state && fxDelayMs > 0) {
+          if (activeCombat.victoryPending) return;
+          activeCombat.victoryPending = true;
+          v.updateHud(activeCombat);
+          renderCombatPanel();
+          renderSheet();
+          setTimeout(() => { if (activeCombat) resolveCombatVictory(); }, Math.min(680, fxDelayMs));
+          return;
+        }
+        return resolveCombatVictory();
+      }
 
       // In VTT 5e mode: after an Action, let player finish moving / use Bonus Action / click End Turn
-      // (If moveLeft === 0 and bonusUsed, auto-end turn after a short 450ms beat for snappy flow!)
+      // (If moveLeft === 0 and bonusUsed, auto-end turn after a short beat for snappy flow!)
       if (v && v.active && v.state) {
         renderCombatPanel();
         renderSheet();
         if (v.state.hero.moveLeft <= 0 && v.state.hero.bonusUsed) {
-          setTimeout(() => { if (activeCombat && v.active && v.state?.turn === "hero") endHeroTurn(); }, 450);
+          setTimeout(() => { if (activeCombat && !activeCombat.victoryPending && v.active && v.state?.turn === "hero") endHeroTurn(); }, Math.max(450, Math.min(650, fxDelayMs + 120)));
         }
         return;
       }
@@ -12488,8 +12776,8 @@
         activeCombat.bossAcTurns = 2;
         sfx("shield");
         if (v?.state) {
-          v.spawnRingFx(foe.x, foe.y, 1, "#fbbf24");
-          v.spawnFloat(foe.x, foe.y, "🛡️ +3 AC!", "#fde047");
+          v.playAbilityVfx({ kind: "subclass", obj: { name: "Bulwark", shieldTurns: 2 }, fromUnit: foe, targeting: { mode: "self", rangeFt: 0 } });
+          v.spawnFloatDelayed(foe.x, foe.y, "🛡️ +3 AC!", "#fde047", 80);
         }
         activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises a Bulwark (+3 AC for 2 turns)!`);
         return true;
@@ -12498,6 +12786,7 @@
         const spawned = v.spawnReinforcement(foe, activeCombat);
         if (spawned) {
           sfx("summon");
+          v.playAbilityVfx({ kind: "spell", obj: { name: "Summon Thrall", summonKey: "thrall", dmgType: "necrotic" }, fromUnit: foe, toUnit: spawned, targeting: { mode: "summon", rangeFt: 10 } });
           activeCombat.log.unshift(`💀 [BOSS SPECIAL] ${foe.name} summons ${spawned.name} (${spawned.hp} HP) onto the battlefield!`);
           return true;
         }
@@ -12509,8 +12798,8 @@
         activeCombat.heroDot = { dmg: dotDmg, turns: 2, label: "Venom" };
         sfx("enemyHit");
         if (v?.state) {
-          v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, "#4ade80", true);
-          v.spawnFloat(v.state.hero.x, v.state.hero.y, `☠️ -${spitDmg} +VENOM`, "#4ade80");
+          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Venom Spit", dmgType: "poison" }, fromUnit: foe, toUnit: v.state.hero, targeting: { mode: "ranged", rangeFt: 45 } });
+          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `☠️ -${spitDmg} +VENOM`, "#4ade80", fx.impactMs);
         }
         activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} hurls caustic venom for ${spitDmg} dmg & poisons you (${dotDmg}/t, 2t)!`);
         return true;
@@ -12523,9 +12812,8 @@
       sfx(isBreath ? "bomb" : "enemyHit");
       if (v?.state) {
         const fxCol = isBreath ? "#f97316" : "#ef4444";
-        v.spawnRingFx(foe.x, foe.y, isBreath ? 2 : 1, fxCol);
-        v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, fxCol, isBreath);
-        v.spawnFloat(v.state.hero.x, v.state.hero.y, isBreath ? `🔥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`, fxCol);
+        const fx = v.playAbilityVfx({ kind: "spell", obj: { name: isBreath ? "Elemental Surge" : "Sweeping Cleave", dmgType: isBreath ? "fire" : "slashing", aoe: isBreath ? { selfCentered: true, radiusSq: 2 } : null }, fromUnit: foe, toUnit: v.state.hero, targeting: { mode: isBreath ? "pbaoe" : "melee", rangeFt: 10, radiusSq: 2 } });
+        v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, isBreath ? `🔥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`, fxCol, fx.impactMs);
         const splashDmg = Math.max(1, Math.round(finalDmg * (isBreath ? 0.7 : 0.75)));
         for (const ally of (v.state.allies || [])) {
           if (ally.hp > 0) {
@@ -12636,9 +12924,15 @@
       }
 
       if (ai.canAttack && target && target.hp > 0) {
+        const cVfx = window.OAKHAVEN?.CombatVFX;
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
-          .filter(sp => sp && sp.combat && (sp.dmgDice || sp.dmgBase) && (sp.mp || 1) <= compRef.mp);
+          .filter(sp => {
+            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase) || (sp.mp || 1) > compRef.mp) return false;
+            if (!cVfx?.getTargeting) return true;
+            const st = cVfx.getTargeting("spell", sp);
+            return ai.distFt <= (st.rangeFt || 45);
+          });
         const bombIdx = (v.getLivingEnemies().length >= 2)
           ? (state.sharedPouch || []).findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb")
           : -1;
@@ -12655,9 +12949,9 @@
           const elem = applyElementalMod(dmg, sp.dmgType, activeCombat);
           dmg = elem.dmg;
           sfxSpell(sp.dmgType, false, false);
-          v.spawnAttackFx(compUnit.x, compUnit.y, target.x, target.y, "#38bdf8", true);
+          const fx = v.playAbilityVfx({ kind: "spell", obj: sp, fromUnit: compUnit, toUnit: target });
           applyCombatDamage(dmg, [target]);
-          v.spawnFloat(target.x, target.y, `-${dmg}`, "#7dd3fc");
+          v.spawnFloatDelayed(target.x, target.y, `-${dmg}`, "#7dd3fc", fx.impactMs);
           if (sp.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled, sp.chillTurns);
           if (sp.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0, sp.rootTurns);
           if (sp.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned, sp.stunTurns);
@@ -12668,29 +12962,34 @@
           const bDmg = Math.max(6, (bomb?.dmg || 8) + Math.floor((cd.s.agility || 3) / 2));
           const foes = v.getLivingEnemies();
           sfx("bomb");
-          v.spawnAttackFx(compUnit.x, compUnit.y, target.x, target.y, "#fb923c", true);
-          v.spawnRingFx(target.x, target.y, 1, "#fb923c");
+          const fx = v.playAbilityVfx({ kind: "bomb", obj: { ...bomb, name: bomb?.name || "Bomb" }, fromUnit: compUnit, toUnit: target, targeting: { mode: "ranged", rangeFt: 30 } });
           applyCombatDamage(bDmg, foes);
-          foes.forEach(f => v.spawnFloat(f.x, f.y, `💣 -${bDmg}`, "#fb923c"));
+          foes.forEach(f => v.spawnFloatDelayed(f.x, f.y, `💣 -${bDmg}`, "#fb923c", fx.impactMs));
           activeCombat.log.unshift(`💣 ${compRef.name} hurls a ${bomb?.name || "Bomb"} from Shared Pouch (${bDmg} dmg to ${foes.length} foes)!`);
         } else {
           const r = roll2d6();
           const tot = r.total + cd.atk;
           const isCrit = r.total === 12;
-          v.spawnAttackFx(compUnit.x, compUnit.y, target.x, target.y, wp.mode === "ranged" ? "#facc15" : "#6ee7b7", wp.mode === "ranged");
+          const wItem = compRef.equipment?.weapon ? ITEMS_DB[compRef.equipment.weapon] : null;
+          const fx = v.playAbilityVfx({
+            kind: wp.mode === "ranged" ? "ranged" : "strike",
+            obj: { name: wItem?.name || (wp.mode === "ranged" ? "Bow Shot" : "Melee Strike"), dmgType: "physical", guaranteedCrit: isCrit },
+            fromUnit: compUnit,
+            toUnit: target,
+            ctx: { weapon: wp, item: wItem }
+          });
           if (tot >= effEnemyAc || isCrit) {
-            const wItem = compRef.equipment?.weapon ? ITEMS_DB[compRef.equipment.weapon] : null;
             const wAtk = wItem?.atk || 1;
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
             let dmg = roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
             if (isCrit) dmg = Math.round(dmg * 1.5);
             sfx(isCrit ? "crit" : "sword");
             applyCombatDamage(dmg, [target]);
-            v.spawnFloat(target.x, target.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, "#6ee7b7");
+            v.spawnFloatDelayed(target.x, target.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, "#6ee7b7", fx.impactMs);
             activeCombat.log.unshift(`⚔️ ${compRef.name} ${isCrit ? "CRITS" : "strikes"} ${target.name} (${tot} vs AC ${effEnemyAc}) for ${dmg} dmg!`);
           } else {
             sfx("miss");
-            v.spawnFloat(target.x, target.y, "MISS", "#94a3b8");
+            v.spawnFloatDelayed(target.x, target.y, "MISS", "#94a3b8", fx.impactMs);
             activeCombat.log.unshift(`🛡️ ${compRef.name} misses ${target.name} (${tot} vs AC ${effEnemyAc}).`);
           }
         }
@@ -13164,23 +13463,64 @@
         }, true);
       }
 
-      // Bind static combat buttons once for right-click / long-press inspection
-      bindAbilityInspect(document.getElementById("btn-c-strike"), {
+      const cVfx = window.OAKHAVEN?.CombatVFX;
+      const vttInst = window.OAKHAVEN?.VTT;
+      const wpNow = vttS?.weapon || {};
+      const heroClsId = state.archId || state.classId;
+      const getTgt = (kind, obj, ctx = {}) => cVfx?.getTargeting
+        ? cVfx.getTargeting(kind, obj, { weapon: wpNow, classId: heroClsId, ...ctx })
+        : { mode: "ranged", rangeFt: 45, radiusSq: 0, needsLos: true, badge: "🎯 Range 45ft" };
+      const isMeleeOut = (tgt) => !!(vttS && tgt?.mode === "melee" && vttInst?.getEnemiesInRange && vttInst.getEnemiesInRange(tgt.rangeFt || 5, false).length === 0);
+      const bindRangeHover = (el, tgt, btnKey = null) => {
+        if (!el) return;
+        el._rangeTgt = tgt;
+        if (!el._rangeHoverBound) {
+          el._rangeHoverBound = true;
+          el.addEventListener("mouseenter", () => {
+            const v = window.OAKHAVEN?.VTT;
+            if (v && el._rangeTgt && el._rangeTgt.mode !== "self") v.setRangePreview(el._rangeTgt);
+          });
+          el.addEventListener("mouseleave", () => {
+            window.OAKHAVEN?.VTT?.clearRangePreview?.();
+          });
+        }
+        if (btnKey && el.classList) {
+          el.classList.toggle("ring-2", !!(vttS?.targetMode && vttS.targetMode.key === btnKey));
+          el.classList.toggle("ring-yellow-300", !!(vttS?.targetMode && vttS.targetMode.key === btnKey));
+        }
+      };
+
+      // Bind static combat buttons once for right-click / long-press inspection + hover yellow range previews
+      const strikeTgt = getTgt("strike", null);
+      const rangedTgt = getTgt("ranged", null);
+      const bombTgt = getTgt("bomb", null);
+      const torchTgt = getTgt("torch", null);
+      const btnStrikeEl = document.getElementById("btn-c-strike");
+      const btnRangedEl = document.getElementById("btn-c-ranged");
+      const btnLuckEl = document.getElementById("btn-c-luck");
+      const btnBombEl = document.getElementById("btn-c-bomb");
+      bindRangeHover(btnStrikeEl, strikeTgt, "core:strike");
+      bindRangeHover(btnRangedEl, rangedTgt, "core:ranged");
+      bindRangeHover(btnLuckEl, strikeTgt, "core:luck");
+      bindRangeHover(btnBombEl, bombTgt, "item:bomb");
+      bindRangeHover(torchBtn, torchTgt, "item:torch");
+
+      bindAbilityInspect(btnStrikeEl, {
         title: "⚔️ Melee Strike",
         source: "Core Combat Action",
-        badges: ["Action", "Melee Reach (5–10 ft)", "Auto-Approach"],
+        badges: ["Action", strikeTgt.badge, "Auto-Approach"],
         desc: "Attack the selected enemy with your equipped melee weapon. If you have movement left, your hero automatically steps into melee reach before striking."
       });
-      bindAbilityInspect(document.getElementById("btn-c-ranged"), {
+      bindAbilityInspect(btnRangedEl, {
         title: "🏹 Ranged Attack",
         source: "Core Combat Action",
-        badges: ["Action", "45–60 ft Range", "Line of Sight"],
-        desc: "Loose an arrow, bolt, or thrown weapon at the selected enemy from afar. Requires clear Line of Sight; Half Cover grants the target +2 AC."
+        badges: ["Action", rangedTgt.badge, "Line of Sight"],
+        desc: "Highlight your weapon's yellow range on the board and click any enemy in range and Line of Sight. Half Cover grants the target +2 AC."
       });
-      bindAbilityInspect(document.getElementById("btn-c-luck"), {
+      bindAbilityInspect(btnLuckEl, {
         title: "🍀 Test Your Luck Strike",
         source: "Classic Heroic Action",
-        badges: ["Action", "Costs 1 Luck", "High Risk / Reward"],
+        badges: ["Action", strikeTgt.badge, "Costs 1 Luck", "High Risk / Reward"],
         desc: "Spend 1 Current Luck on your strike for a chance to deal devastating extra damage on a lucky roll—or stumble if fortune turns against you."
       });
       bindAbilityInspect(document.getElementById("btn-vtt-dash"), {
@@ -13210,34 +13550,36 @@
       bindAbilityInspect(document.getElementById("btn-c-potion"), {
         title: "🧪 Healing Potion",
         source: "Consumable Item",
-        badges: ["⚡ Bonus Action", "Restores HP"],
+        badges: ["⚡ Bonus Action", "✨ Self", "Restores HP"],
         desc: "Drink a healing potion or food from your backpack to restore HP immediately using your Bonus Action. Disabled when Iron Will Challenge is active."
       });
-      bindAbilityInspect(document.getElementById("btn-c-bomb"), {
+      bindAbilityInspect(btnBombEl, {
         title: "💣 Alchemist Bomb",
         source: "Consumable Throwable",
-        badges: ["Action", "Explosive Damage"],
-        desc: "Hurl a volatile bomb from your backpack for guaranteed explosive damage that bypasses enemy Armor Class."
+        badges: ["Action", bombTgt.badge, "Explosive Damage"],
+        desc: "Hurl a volatile bomb at any enemy in the yellow 30 ft range for guaranteed explosive damage that bypasses Armor Class."
       });
-      bindAbilityInspect(document.getElementById("btn-c-torch"), {
+      bindAbilityInspect(torchBtn, {
         title: "🔥 Pitch Torch",
         source: "Consumable Throwable",
-        badges: ["Action", "Fire • 2x Undead", "Burn + Dazzle"],
-        desc: "Hurl a blazing Pitch Torch for 6 Fire damage (2x vs Undead), igniting the foe for 3 Burning/t (3t) and dazzling them (-2 Enemy ATK, 2t)."
+        badges: ["Action", torchTgt.badge, "Fire • 2x Undead", "Burn + Dazzle"],
+        desc: "Hurl a blazing Pitch Torch within 25 ft for 6 Fire damage (2x vs Undead), igniting the foe for 3 Burning/t (3t) and dazzling them (-2 Enemy ATK, 2t)."
       });
 
       // Helper to mirror any Bonus Action button into the ⚡ Bonus quick-filter tab
-      const addToBonusTray = (label, title, ok, onClick, extraCls = "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200", inspectInfo = null) => {
+      const addToBonusTray = (label, title, ok, onClick, extraCls = "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200", inspectInfo = null, rangeTgt = null, btnKey = null) => {
         if (!bonusRow) return;
         bonusCount++;
         const bb = document.createElement("button");
         bb.type = "button";
-        bb.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? extraCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+        const meleeOut = ok && isMeleeOut(rangeTgt);
+        bb.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? extraCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
         bb.disabled = !ok;
-        bb.title = title;
+        bb.title = meleeOut ? `${title} [Out of Melee Reach]` : title;
         bb.textContent = label;
         bb.onclick = onClick;
         if (inspectInfo) bindAbilityInspect(bb, inspectInfo);
+        if (rangeTgt) bindRangeHover(bb, rangeTgt, btnKey);
         bonusRow.appendChild(bb);
       };
 
@@ -13273,17 +13615,21 @@
         if (classAb) {
           classAbCount++;
           const used = !!state.activeAdv?.classAbilityUsed;
+          const clsTgt = getTgt("class", classAb);
+          const meleeOut = !used && isMeleeOut(clsTgt);
+          const clsKey = `class:${classAb.id}`;
           const b = document.createElement("button");
           b.type = "button";
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = used;
-          b.title = classAb.desc;
+          b.title = `[${clsTgt.badge}] ${classAb.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Quest"})`;
           b.onclick = () => combatClassAbility(classAb);
+          bindRangeHover(b, clsTgt, clsKey);
           bindAbilityInspect(b, {
             title: `${classAb.icon} ${classAb.name}`,
             source: "🌟 Class Signature Ability",
-            badges: [used ? "Used This Quest" : "Ready (1/Quest)", state.className || "Class"],
+            badges: [used ? "Used This Quest" : "Ready (1/Quest)", clsTgt.badge, state.className || "Class"],
             desc: classAb.desc
           });
           abRow.appendChild(b);
@@ -13296,27 +13642,31 @@
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
           const ok = !used && !slotSpent && state.mp >= cost;
+          const subTgt = getTgt("subclass", ab);
+          const meleeOut = ok && isMeleeOut(subTgt);
+          const subKey = `sub:${ab.name}`;
           const b = document.createElement("button");
           b.type = "button";
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-purple-950 hover:bg-purple-900 border-purple-500/60 text-purple-200";
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
+          b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const tag = used ? "Used" : (cost > 0 ? `${cost} MP` : "1/Combat");
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
           b.textContent = label;
           b.onclick = () => combatSubclassAbility(ab);
+          bindRangeHover(b, subTgt, subKey);
           const subInspect = {
             title: `${ab.icon || "🌟"} ${ab.name}`,
             source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
-            badges: [isBonus ? "⚡ Bonus Action" : "Action", cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", subTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
             desc: ab.desc
           };
           bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect);
+          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect, subTgt, subKey);
         });
         if (classAbCount === 0) {
           abRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No active class skills unlocked yet.</span>`;
@@ -13338,14 +13688,17 @@
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
           const ok = hasCharge && !slotSpent && state.mp >= cost;
+          const itemTgt = getTgt("item", ab, { item: ITEMS_DB[itemId] || null });
+          const meleeOut = ok && isMeleeOut(itemTgt);
+          const itemKey = `item:${itemId}`;
           const b = document.createElement("button");
           b.type = "button";
           const colorCls = isBonus
             ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
             : "bg-teal-950 hover:bg-teal-900 border-teal-400/70 text-teal-200";
-          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"}] ${ab.desc}`;
+          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"} • ${itemTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const parts = [];
           if (isBonus) parts.push("⚡");
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
@@ -13353,15 +13706,16 @@
           const label = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
           b.textContent = label;
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
+          bindRangeHover(b, itemTgt, itemKey);
           const gearInspect = {
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
-            badges: [isBonus ? "⚡ Bonus Action" : "Action", cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
             desc: ab.desc || "Activated ability granted by your equipped item."
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect);
+          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect, itemTgt, itemKey);
         });
       }
 
@@ -13383,20 +13737,22 @@
         const isBonus = isBonusSpell(sp);
         const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const ok = !slotSpent && state.mp >= mpCost;
+        const spTgt = getTgt("spell", sp);
+        const meleeOut = ok && isMeleeOut(spTgt);
+        const spKey = `spell:${sp.name}`;
         const b = document.createElement("button");
         b.type = "button";
         const colorCls = isBonus
           ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
           : "bg-sky-950 hover:bg-sky-900 border-sky-500/50 text-sky-200";
-        b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"}`;
+        b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
         b.disabled = !ok;
-        b.title = `[${isBonus ? "Bonus Action" : "Action"}] ${sp.desc || ""}`;
+        b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
         b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
-        const spBadges = [isBonus ? "⚡ Bonus Action" : "Action", `${mpCost} MP`];
-        if (sp.teleportFt) spBadges.push(`Teleport ${sp.teleportFt} ft`);
-        else if (sp.rangeFt) spBadges.push(`Range ${sp.rangeFt} ft`);
+        bindRangeHover(b, spTgt, spKey);
+        const spBadges = [isBonus ? "⚡ Bonus Action" : "Action", spTgt.badge, `${mpCost} MP`];
         if (sp.aoe) spBadges.push(sp.aoe.selfCentered ? `Self AoE` : `Ranged AoE`);
         if (sp.dmgType) spBadges.push(sp.dmgType.charAt(0).toUpperCase() + sp.dmgType.slice(1));
         const spInspect = {
@@ -13407,7 +13763,7 @@
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
-        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name), undefined, spInspect);
+        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name), undefined, spInspect, spTgt, spKey);
       });
       if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
