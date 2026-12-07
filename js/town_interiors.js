@@ -1606,7 +1606,7 @@
         if (ts < (f.nextThinkAt || 0)) continue;
         f.nextThinkAt = ts + 2500 + Math.random() * 1500;
 
-        if ((f.errandCount || 0) < 2 && this.hooks?.planCompanionErrand) {
+        if ((f.errandCount || 0) < 3 && this.hooks?.planCompanionErrand) {
           const errand = this.hooks.planCompanionErrand(f.id, this.locationId);
           if (errand && errand.targetNpcId) {
             const targetNpc = this.npcs.find(n => n.id === errand.targetNpcId);

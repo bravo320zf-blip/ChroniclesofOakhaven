@@ -1445,7 +1445,7 @@
       return order.length ? getTabMeta(order[0], target).name : "Vault Full";
     }
 
-    function addItemToVaultSmart(itemId, qty = 1) {
+    function addItemToVaultSmart(itemId, qty = 1, shared = false) {
       const tabs = ensureStashTabs();
       if (!ITEMS_DB[itemId] || qty <= 0) return { added: 0, destinations: [] };
       let remaining = qty;
@@ -1454,7 +1454,7 @@
       for (const tabIdx of order) {
         if (remaining <= 0) break;
         const cap = getTabSlotCapacity(tabIdx, state);
-        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, cap);
+        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, cap, shared);
         if (added > 0) {
           remaining -= added;
           destinations.push({ tabIdx, name: getTabMeta(tabIdx).name, qty: added });
@@ -3284,6 +3284,18 @@
         consumeUnlockedMaterial,
         takeUnlockedVaultEntry,
         returnItemToUnlockedVault,
+        depositCompanionMaterialToVault: (itemId, qty = 1) => {
+          const res = addItemToVaultSmart(itemId, qty, true);
+          if (res.added > 0) persistVaultChange();
+          return res.added;
+        },
+        awardItemToHero: (itemId) => {
+          if (!itemId || !ITEMS_DB[itemId]) return false;
+          if (addToPack(itemId)) return true;
+          const res = addItemToVaultSmart(itemId, 1, false);
+          if (res.added > 0) { persistVaultChange(); return true; }
+          return false;
+        },
         refreshOpenBuildingModal: () => { if (buildingModalOpen) renderTown(); },
         getTripChecksRemaining: (actorKey) => getActorTripChecksRemaining(actorKey, state),
         getState: () => state,
@@ -10444,6 +10456,12 @@
       const hasStJude = state.discoveredQuests.includes("st_jude");
       const alreadyBlessed = !!(state.templeBlessed || state.blessing);
       const blessDisabledCls = "bg-stone-800/80 border border-stone-700 text-stone-400 cursor-not-allowed";
+      const PartyMod = window.OAKHAVEN?.Party;
+      if (PartyMod) PartyMod.ensurePartyState(state, ITEMS_DB);
+      const deadList = Array.isArray(state.deadParty) ? state.deadParty : [];
+      const hcMemorial = Array.isArray(state.fallenMemorial) ? state.fallenMemorial : [];
+      const townGoldNow = getTownGold();
+
       box.innerHTML = `
         <h3 class="font-display text-xl font-bold text-amber-300 mb-1">The Temple of the Dawn</h3>
         <p class="text-xs text-stone-400 mb-4">Sanctuary of healing, blessings, and soul-resurrection. High Priestess Selene tends the golden brazier.</p>
@@ -10459,7 +10477,7 @@
           ${!hasStJude ? `<button id="btn-selene-quest" class="px-4 py-2 rounded-lg btn-gold text-xs">☀️ Ask about the Quarantined Abbey (New Quest)</button>` : `<span class="text-xs text-emerald-400">✓ You have accepted Selene's lead to St. Jude's Catacombs.</span>`}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800 flex flex-col justify-between gap-2">
             <div><div class="font-display text-sm font-bold text-emerald-300">Prayer of Mending</div><p class="text-[11px] text-stone-400 mt-1">Restore full HP, MP, and Luck.</p></div>
             <button id="btn-temple-heal" class="w-full py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-bold">Pray (5 GP)</button>
@@ -10473,7 +10491,52 @@
             <button id="btn-bless-luck" ${alreadyBlessed ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs ${alreadyBlessed ? blessDisabledCls : "btn-gold"}">${alreadyBlessed ? (state.blessing === "luck" ? "✓ Blessed (+1 Luck) • Quest First" : "Already Blessed • Quest First") : "Bless (25 GP)"}</button>
           </div>
         </div>
+
+        ${(!state.hardcore && deadList.length > 0) ? `
+          <div class="p-4 rounded-xl bg-stone-950/90 border border-rose-700/50 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-display text-sm font-bold text-rose-300">🕯️ Altar of Dawn Resurrection</h4>
+              <span class="text-[11px] text-stone-400">Gold Available: <strong class="text-amber-300">${townGoldNow} GP</strong></span>
+            </div>
+            <p class="text-[11px] text-stone-400">Fallen companions remain lost until revived at this altar (75 GP &times; companion level).</p>
+            <div class="space-y-2">
+              ${deadList.map(dc => {
+                const cost = PartyMod?.getCompanionResurrectCost ? PartyMod.getCompanionResurrectCost(dc) : Math.max(50, (dc.level || 1) * 75);
+                const partyFull = (state.party || []).length >= (PartyMod?.MAX_COMPANIONS || 5);
+                const canAfford = townGoldNow >= cost && !partyFull;
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-stone-900/90 border border-stone-800 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold text-amber-200">${dc.name} <span class="text-stone-400 font-normal">(Lv.${dc.level} ${dc.className})</span></div>
+                      <div class="text-[10px] text-rose-300/90">Fallen: ${dc.deathCause || "Slain in battle"}</div>
+                    </div>
+                    <button type="button" data-res-comp="${dc.id}" ${canAfford ? "" : "disabled"} class="px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${
+                      canAfford ? "btn-gold" : "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed"
+                    }">${partyFull ? "Party Full" : `☀️ Resurrect (${cost} GP)`}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        ` : (state.hardcore && hcMemorial.length > 0 ? `
+          <div class="p-4 rounded-xl bg-stone-950/90 border border-rose-900/60 space-y-2">
+            <h4 class="font-display text-sm font-bold text-rose-400">💀 Hardcore Fallen Memorial</h4>
+            <p class="text-[11px] text-stone-400">In Hardcore mode, fallen companions cannot be resurrected.</p>
+            <div class="space-y-1">
+              ${hcMemorial.map(m => `<div class="text-xs text-stone-300">🪦 <strong class="text-rose-200">${m.name}</strong> (Lv.${m.level} ${m.className}) — <span class="text-stone-400">${m.cause || "Fell in battle"}</span></div>`).join("")}
+            </div>
+          </div>
+        ` : "")}
       `;
+
+      box.querySelectorAll("[data-res-comp]").forEach(btn => {
+        btn.onclick = () => {
+          const res = PartyMod?.resurrectDeadCompanion?.(state, btn.dataset.resComp, getPartyUiContext());
+          if (res && !res.ok && res.msg) toast(res.msg, "bad");
+          renderDistrictTemple(box);
+          renderSheet();
+        };
+      });
 
       const seleneQuote = "May the Dawn guard your steps. Should you fall in the dark, our bells will summon your spirit back to this altar—though whatever gold and gear you carried will be lost.";
       const seleneBtn = box.querySelector("#btn-speak-selene");
@@ -10585,12 +10648,16 @@
         const endScale = getCombatScaling(state).rewardMult || 1;
         const endGold = Math.round((page.ending.gold || 0) * endScale);
         const endXp = Math.round((page.ending.xp || 0) * endScale);
-        state.gold += endGold;
-        if (endGold > 0) window.OAKHAVEN?.Party?.awardPartyGold?.(state, endGold, getPartyUiContext());
+        if (endGold > 0) {
+          if (window.OAKHAVEN?.Party?.splitPartyGold) {
+            window.OAKHAVEN.Party.splitPartyGold(state, endGold, getPartyUiContext());
+          } else {
+            state.gold += endGold;
+          }
+        }
         gainXp(endXp);
-        const bonusMatIds = [];
+        const rawEndItems = [];
         if (adv.isRandomEncounter) {
-          // Outskirts Bonus Forage: guarantee 1 regional bonus crafting resource per completed wilderness encounter
           const expZone = state.outskirtsExpedition
             ? WILDERNESS_ZONES.find(z => z.id === state.outskirtsExpedition.zoneId)
             : WILDERNESS_ZONES.find(z => (adv.title || "").includes(z.name));
@@ -10598,23 +10665,18 @@
             ? expZone.bonusMats
             : (expZone && expZone.mats) || ["iron_ore", "glowcap_spores", "alchemical_oil"];
           const bonusMat = pool[Math.floor(Math.random() * pool.length)];
-          if (bonusMat && addToPack(bonusMat)) {
-            bonusMatIds.push(bonusMat);
-            if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
-            state.activeAdv.lootItems.push(bonusMat);
-          }
+          if (bonusMat) rawEndItems.push(bonusMat);
         } else {
-          // Quest Completion Resource Cache: 2-3 themed crafting materials scaled to quest tier
           const matCount = (adv.recommendedLevel || 1) >= 5 ? 3 : 2;
           const qContext = `${adv.title || ""} ${adv.subtitle || ""} ${adv.summary || ""}`;
           const cacheMats = window.OAKHAVEN?.pickThemedMaterials ? window.OAKHAVEN.pickThemedMaterials(qContext, matCount) : [];
-          cacheMats.forEach(mid => {
-            if (addToPack(mid)) {
-              bonusMatIds.push(mid);
-              if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
-              state.activeAdv.lootItems.push(mid);
-            }
-          });
+          cacheMats.forEach(mid => { if (mid) rawEndItems.push(mid); });
+        }
+        const dropRes = handlePartyLootDrops(rawEndItems);
+        const bonusMatIds = dropRes.allDropped;
+        if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
+        bonusMatIds.forEach(mid => state.activeAdv.lootItems.push(mid));
+        if (!adv.isRandomEncounter) {
           state.completedQuests[adv.id] = page.ending.trophy;
           if (!Array.isArray(state.questJournal)) state.questJournal = [];
           if (!state.questJournal.some(e => e.id === adv.id)) {
@@ -10655,13 +10717,59 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function handlePartyLootDrops(itemIds, opts = {}) {
+      const ids = (itemIds || []).filter(id => id && ITEMS_DB[id]);
+      if (!ids.length) return { heroNames: [], randomShares: [], rollIds: [], allDropped: [] };
+      const PartyMod = window.OAKHAVEN?.Party;
+      const living = Array.isArray(state?.party)
+        ? state.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0)
+        : [];
+      if (!PartyMod || living.length === 0) {
+        const heroNames = [];
+        ids.forEach(id => {
+          if (addToPack(id) && ITEMS_DB[id]?.name) heroNames.push(ITEMS_DB[id].name);
+        });
+        return { heroNames, randomShares: [], rollIds: [], allDropped: ids };
+      }
+
+      const pCtx = getPartyUiContext();
+      const randomShares = [];
+      const rollIds = [];
+      const heroNames = [];
+      ids.forEach(id => {
+        const it = ITEMS_DB[id];
+        if (!it) return;
+        const t = it.type || "valuable";
+        if (t === "material" || t === "consumable" || t === "bomb") {
+          const share = PartyMod.distributeRandomPartyItem(id, state, ITEMS_DB, pCtx);
+          if (share) {
+            randomShares.push(`${it.name} → ${share.winnerName}`);
+            if (share.isHero) heroNames.push(it.name);
+            addLog(`🎒 Party Forage: ${it.name} went to ${share.winnerName}.`, share.isHero ? "good" : "info");
+          }
+        } else {
+          rollIds.push(id);
+        }
+      });
+
+      if (rollIds.length > 0 && typeof PartyMod.openPartyLootRollModal === "function") {
+        setTimeout(() => {
+          PartyMod.openPartyLootRollModal(state, rollIds, pCtx, opts.onRollsDone);
+        }, opts.delayMs || 180);
+      }
+      return { heroNames, randomShares, rollIds, allDropped: ids };
+    }
+
     function applyAdvEffect(eff) {
       if (!eff) return;
       const d = getDerived(state);
       if (eff.cw && !state.activeAdv.codewords.includes(eff.cw)) state.activeAdv.codewords.push(eff.cw);
       if (eff.gold) {
-        state.gold += eff.gold;
-        window.OAKHAVEN?.Party?.awardPartyGold?.(state, eff.gold, getPartyUiContext());
+        if (window.OAKHAVEN?.Party?.splitPartyGold) {
+          window.OAKHAVEN.Party.splitPartyGold(state, eff.gold, getPartyUiContext());
+        } else {
+          state.gold += eff.gold;
+        }
         if (state.activeAdv) state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + eff.gold;
       }
       if (eff.xp) {
@@ -10671,18 +10779,14 @@
       const gainedIds = [];
       if (eff.item) gainedIds.push(eff.item);
       if (Array.isArray(eff.items)) gainedIds.push(...eff.items);
-      const gainedNames = [];
-      gainedIds.forEach(id => {
-        if (id && addToPack(id)) {
-          if (state.activeAdv) {
-            if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
-            state.activeAdv.lootItems.push(id);
-          }
-          if (ITEMS_DB[id]?.name) gainedNames.push(ITEMS_DB[id].name);
-        }
-      });
-      if (gainedNames.length && !eff.msg) {
-        const gainMsg = `⚒️ Obtained: ${gainedNames.join(", ")}`;
+      const dropRes = handlePartyLootDrops(gainedIds);
+      if (state.activeAdv && dropRes.allDropped.length) {
+        if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
+        dropRes.allDropped.forEach(id => state.activeAdv.lootItems.push(id));
+      }
+      const gainedSummary = [...dropRes.heroNames, ...dropRes.randomShares.filter(s => !s.endsWith(`→ ${state.name}`))];
+      if (gainedSummary.length && !eff.msg) {
+        const gainMsg = `⚒️ Obtained: ${gainedSummary.join(", ")}`;
         toast(gainMsg, "good");
         addLog(gainMsg, "good");
       }
@@ -10937,10 +11041,7 @@
             } else if (actor.char) {
               actor.char.hp = Math.max(0, (actor.char.hp ?? 0) - hardDmg);
               if (actor.char.hp <= 0) {
-                actor.char.hp = 0;
-                actor.char.downed = true;
-                toast(`💀 ${actor.name} collapsed from the hazard!`, "bad");
-                addLog(`💀 ${actor.name} was knocked down during the skill check hazard!`, "bad");
+                window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, actor.char.id, desc || "Trap or hazard", getPartyUiContext());
               }
             }
           }
@@ -11059,14 +11160,6 @@
       state.hp = d.maxHp;
       state.mp = d.maxMp;
       state.currentLuck = d.maxLuck;
-      if (Array.isArray(state.party) && window.OAKHAVEN?.Party?.getCompanionDerived) {
-        state.party.forEach(c => {
-          const cd = window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB);
-          c.downed = false;
-          c.hp = cd.maxHp;
-          c.mp = cd.maxMp;
-        });
-      }
 
       toast("Awakened at the Temple of the Dawn. Carried gold & gear lost; Stash is safe!", "bad");
       sfx("heal");
@@ -12209,57 +12302,49 @@
       const baseGold = Math.round((c.gold || 0) * rMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const xpAward = Math.round((c.xp || 25) * rMult);
-      state.gold += goldAward;
-      if (goldAward > 0) window.OAKHAVEN?.Party?.awardPartyGold?.(state, goldAward, getPartyUiContext());
+      const goldSplit = (goldAward > 0 && window.OAKHAVEN?.Party?.splitPartyGold)
+        ? window.OAKHAVEN.Party.splitPartyGold(state, goldAward, getPartyUiContext())
+        : { heroGold: goldAward, compShare: 0, shares: 1 };
+      if (!window.OAKHAVEN?.Party?.splitPartyGold) state.gold += goldAward;
       gainXp(xpAward);
       if (state.activeAdv) {
         state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + goldAward;
         state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + xpAward;
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
       }
-      const names = [];
-      (c.items || []).forEach(id => {
-        if (addToPack(id)) {
-          names.push(ITEMS_DB[id].name);
-          if (state.activeAdv) state.activeAdv.lootItems.push(id);
-        }
-      });
+      const rawLootIds = [...(c.items || [])];
       if (typeof rollEncounterVaultDrop === "function") {
         const bonusDrop = rollEncounterVaultDrop(c);
-        if (bonusDrop && addToPack(bonusDrop)) {
-          names.push(ITEMS_DB[bonusDrop].name);
-          if (state.activeAdv) state.activeAdv.lootItems.push(bonusDrop);
-        }
+        if (bonusDrop) rawLootIds.push(bonusDrop);
       }
       if (window.OAKHAVEN?.rollEncounterMaterialDrops) {
         const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
         const advCtx = curAdv ? `${curAdv.title || ""} ${curAdv.subtitle || ""}` : "";
         const matDrops = window.OAKHAVEN.rollEncounterMaterialDrops(c, advCtx);
-        matDrops.forEach(mid => {
-          if (addToPack(mid)) {
-            names.push(ITEMS_DB[mid]?.name || mid);
-            if (state.activeAdv) state.activeAdv.lootItems.push(mid);
-          }
-        });
+        matDrops.forEach(mid => { if (mid) rawLootIds.push(mid); });
       }
+      const lootRes = handlePartyLootDrops(rawLootIds, { delayMs: 260 });
+      lootRes.allDropped.forEach(id => {
+        if (state.activeAdv) state.activeAdv.lootItems.push(id);
+      });
       if (c.cw && !state.activeAdv.codewords.includes(c.cw)) state.activeAdv.codewords.push(c.cw);
       if (isSpellcasterClass(state)) {
         const vd = getDerived(state);
         if (state.mp < vd.maxMp) state.mp = Math.min(vd.maxMp, state.mp + 1);
       }
-      if (Array.isArray(state.party) && window.OAKHAVEN?.Party?.getCompanionDerived) {
-        state.party.forEach(c => {
-          const cd = window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB);
-          if (c.downed || (c.hp || 0) <= 0) {
-            c.downed = false;
-            c.hp = Math.max(1, Math.round(cd.maxHp * 0.25));
-            addLog(`💚 ${c.name} catches their breath after the victory (${c.hp}/${cd.maxHp} HP).`, "good");
-          }
-          c.shieldTurns = 0;
-          c.evadeTurns = 0;
+      if (Array.isArray(state.party)) {
+        state.party.forEach(comp => {
+          if (!comp) return;
+          comp.shieldTurns = 0;
+          comp.evadeTurns = 0;
         });
       }
-      const msg = `🏆 Defeated ${c.name}! +${xpAward} XP, +${goldAward} GP${names.length?` & ${names.join(", ")}`:""}.`;
+      const goldTxt = goldSplit.shares > 1
+        ? `+${goldSplit.heroGold} GP hero / +${goldSplit.compShare} GP allies`
+        : `+${goldAward} GP`;
+      const lootTags = [...lootRes.heroNames, ...lootRes.randomShares];
+      if (lootRes.rollIds.length > 0) lootTags.push(`🎲 ${lootRes.rollIds.length} Roll Item${lootRes.rollIds.length === 1 ? "" : "s"}`);
+      const msg = `🏆 Defeated ${c.name}! +${xpAward} XP, ${goldTxt}${lootTags.length ? ` • ${lootTags.join(", ")}` : ""}.`;
       sfx("victory");
       bgm("adventure");
       addLog(msg, "good"); toast(msg, "good");
@@ -12455,7 +12540,12 @@
             const ref = (state.party || []).find(p => p.id === cu.id);
             if (ref) {
               ref.hp = cu.hp;
-              if (ref.hp <= 0) { ref.hp = 0; ref.downed = true; cu.downed = true; }
+              if (ref.hp <= 0) {
+                cu.downed = true;
+                v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
+                window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, ref.id, foe.name, getPartyUiContext());
+                activeCombat.log.unshift(`💀 ${cu.name} was slain by ${foe.name}!`);
+              }
             }
           }
         }
@@ -12670,24 +12760,14 @@
               if (v?.state) v.spawnFloat(cu.x, cu.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
               activeCombat.log.unshift(`💥 ${foe.name} strikes ${cu.name} (${tot} vs AC ${targetAc}) for ${hitDmg} dmg!`);
               if (cu.hp <= 0 && compRef) {
-                if (state.hardcore) {
-                  Object.values(compRef.equipment || {}).forEach(eqId => {
-                    if (eqId) {
-                      if (state.backpack.length < 12) state.backpack.push(eqId);
-                      else if (state.sharedPouch.length < 5) state.sharedPouch.push(eqId);
-                    }
-                  });
-                  state.party = (state.party || []).filter(p => p.id !== compRef.id);
-                  v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
-                  activeCombat.log.unshift(`💀 [HARDCORE] ${cu.name} fell in battle and was lost! Gear salvaged.`);
-                  toast(`💀 ${cu.name} fell in Hardcore combat!`, "bad");
-                } else {
-                  compRef.hp = 0;
-                  compRef.downed = true;
-                  cu.downed = true;
-                  v.spawnFloat(cu.x, cu.y, "💀 DOWNED!", "#fca5a5");
-                  activeCombat.log.unshift(`💀 ${cu.name} is knocked unconscious! Heal or win the battle to revive them.`);
-                }
+                cu.downed = true;
+                v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
+                window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, compRef.id, foe.name, getPartyUiContext());
+                activeCombat.log.unshift(
+                  state.hardcore
+                    ? `💀 [HARDCORE] ${cu.name} was slain by ${foe.name} and lost forever!`
+                    : `💀 ${cu.name} was slain by ${foe.name}! Visit the Temple of the Dawn to resurrect them.`
+                );
               }
             } else {
               sfx("shield");
@@ -13666,6 +13746,37 @@
 
       const invWrap = document.getElementById("sheet-hero-inventory-wrap");
       if (invWrap) invWrap.classList.toggle("hidden", !isHero);
+      const npcInvWrap = document.getElementById("sheet-npc-inventory-wrap");
+      if (npcInvWrap) {
+        npcInvWrap.classList.toggle("hidden", !isCompanion);
+        if (isCompanion) {
+          const cInv = Array.isArray(activeChar.inventory) ? activeChar.inventory : [];
+          const cntEl = document.getElementById("npc-inventory-count");
+          const gridEl = document.getElementById("npc-inventory-grid");
+          if (cntEl) cntEl.textContent = `${cInv.length} / ${_partyMod?.COMPANION_INV_SLOTS || 12} Slots`;
+          if (gridEl) {
+            gridEl.innerHTML = "";
+            if (!cInv.length) {
+              gridEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Personal pack is empty.</div>`;
+            } else {
+              cInv.forEach(entry => {
+                const cid = getEntryId(entry);
+                const cqty = getEntryQty(entry);
+                const cit = ITEMS_DB[cid];
+                if (!cit) return;
+                const rBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(cit.rarity) : "";
+                const qBadge = cqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${cqty}</span>` : "";
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(cit, "w-7 h-7", "text-sm")}<div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span data-item-name class="text-stone-100 font-semibold truncate">${cit.name}</span>${qBadge}${rBadge}</div><div class="text-[10px] text-stone-400 truncate">${cit.desc}</div></div></div>
+                  <span class="text-amber-400/80 text-[10px] shrink-0">${(cit.value || 0) * cqty} GP</span>`;
+                bindItemTooltip(row.querySelector("[data-item-name]"), cid, { qty: cqty, slotLabel: `${activeChar.name}'s Personal Pack` });
+                gridEl.appendChild(row);
+              });
+            }
+          }
+        }
+      }
       if (isHero) {
       // Backpack 12 slots
       document.getElementById("backpack-count").textContent = `${state.backpack.length} / 12 Slots`;

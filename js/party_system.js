@@ -11,6 +11,7 @@
 
   const MAX_COMPANIONS = 5;
   const SHARED_POUCH_SLOTS = 5;
+  const COMPANION_INV_SLOTS = 12;
   const UPKEEP_PER_COMPANION = 50;
   const BRAM_TIP_COST = 10;
   const RECRUIT_GEAR_TIER_VERSION = 2;
@@ -380,12 +381,20 @@
     raw.gold = (typeof raw.gold === "number" && Number.isFinite(raw.gold))
       ? Math.max(0, Math.floor(raw.gold))
       : Math.round(55 + raw.level * 30);
+    raw.inventory = Array.isArray(raw.inventory)
+      ? raw.inventory.filter(e => {
+          const eid = getItemId(e);
+          return eid && (!itemsDb || itemsDb[eid]);
+        }).slice(0, COMPANION_INV_SLOTS)
+      : [];
     raw.recentActivity = Array.isArray(raw.recentActivity) ? raw.recentActivity.filter(Boolean).slice(0, 6) : [];
     raw.guildStatDrills = Math.max(0, parseInt(raw.guildStatDrills, 10) || 0);
     raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance)
       ? raw.stance
       : (buildHit.stance || (HEALER_CLASSES.has(classId) ? "support" : (RANGED_CLASSES.has(classId) ? "ranged" : "balanced")));
-    raw.downed = !!raw.downed;
+    raw.dead = !!raw.dead;
+    raw.deathCause = raw.deathCause || "";
+    raw.downed = !!raw.downed || raw.dead;
     raw.hireCost = Math.max(40, parseInt(raw.hireCost, 10) || 120);
     raw.recruitable = !!raw.recruitable;
     raw.bark = raw.bark || pickRandom(raw.recruitable ? RECRUIT_BARKS : GENERIC_BARKS);
@@ -412,6 +421,11 @@
       .map(c => normalizeCompanion(c, db))
       .filter(Boolean)
       .slice(0, MAX_COMPANIONS);
+    if (!Array.isArray(st.deadParty)) st.deadParty = [];
+    st.deadParty = st.deadParty
+      .map(c => normalizeCompanion(c, db))
+      .filter(Boolean);
+    if (!Array.isArray(st.fallenMemorial)) st.fallenMemorial = [];
     if (!Array.isArray(st.sharedPouch)) st.sharedPouch = [];
     st.sharedPouch = st.sharedPouch.filter(e => {
       const id = getItemId(e);
@@ -708,19 +722,64 @@
     }
   }
 
+  function addToCompanionInventory(comp, itemId, qty, itemsDb, isStackableFn, maxStack = 20) {
+    if (!comp || !itemId || qty <= 0) return 0;
+    if (!Array.isArray(comp.inventory)) comp.inventory = [];
+    const it = itemsDb?.[itemId];
+    if (!it) return 0;
+    const stackable = typeof isStackableFn === "function"
+      ? isStackableFn(itemId)
+      : (it.type === "material" || it.type === "consumable" || it.type === "bomb");
+    let remaining = qty;
+    if (stackable) {
+      for (let i = 0; i < comp.inventory.length && remaining > 0; i++) {
+        if (getItemId(comp.inventory[i]) === itemId) {
+          const curQ = getItemQty(comp.inventory[i]);
+          if (curQ < maxStack) {
+            const addAmt = Math.min(remaining, maxStack - curQ);
+            comp.inventory[i] = { id: itemId, qty: curQ + addAmt };
+            remaining -= addAmt;
+          }
+        }
+      }
+    }
+    while (remaining > 0 && comp.inventory.length < COMPANION_INV_SLOTS) {
+      if (stackable) {
+        const chunk = Math.min(remaining, maxStack);
+        comp.inventory.push({ id: itemId, qty: chunk });
+        remaining -= chunk;
+      } else {
+        comp.inventory.push(itemId);
+        remaining -= 1;
+      }
+    }
+    return qty - remaining;
+  }
+
+  function splitPartyGold(st, totalGold, ctx) {
+    if (!st || !totalGold || totalGold <= 0) return { heroGold: 0, compShare: 0, shares: 1 };
+    const living = Array.isArray(st.party)
+      ? st.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0)
+      : [];
+    if (!living.length) {
+      st.gold = Math.max(0, Math.floor((st.gold || 0) + totalGold));
+      return { heroGold: totalGold, compShare: 0, shares: 1 };
+    }
+    const shares = 1 + living.length;
+    const compShare = Math.floor(totalGold / shares);
+    const heroGold = totalGold - compShare * living.length;
+    st.gold = Math.max(0, Math.floor((st.gold || 0) + heroGold));
+    if (compShare > 0) {
+      for (const comp of living) {
+        comp.gold = Math.max(0, Math.floor((comp.gold || 0) + compShare));
+      }
+      ctx?.addLog?.(`💰 Split ${totalGold} GP (${shares} ways → You +${heroGold} GP, allies +${compShare} GP each).`, "info");
+    }
+    return { heroGold, compShare, shares };
+  }
+
   function awardPartyGold(st, heroGoldAmt, ctx) {
-    if (!st || !heroGoldAmt || heroGoldAmt <= 0 || !Array.isArray(st.party) || st.party.length === 0) return 0;
-    const share = Math.max(4, Math.round(heroGoldAmt * 0.45));
-    let rewarded = 0;
-    for (const comp of st.party) {
-      if (!comp || comp.downed || comp.hp <= 0) continue;
-      comp.gold = Math.max(0, Math.floor((comp.gold || 0) + share));
-      rewarded++;
-    }
-    if (rewarded > 0 && share >= 15) {
-      ctx?.addLog?.(`💰 Companions earned +${share} GP each into their personal purses.`, "info");
-    }
-    return rewarded > 0 ? share : 0;
+    return splitPartyGold(st, heroGoldAmt, ctx).compShare;
   }
 
   function canPlaceInSharedPouch(itemId, itemsDb) {
@@ -817,21 +876,28 @@
   }
 
   function autoUseSharedPouchInCombat(comp, st, activeCombat, itemsDb, vtt, logFn) {
-    if (!comp || !st || !Array.isArray(st.sharedPouch) || !st.sharedPouch.length) return false;
+    if (!comp || !st || comp.dead) return false;
     const d = getCompanionDerived(comp, itemsDb);
-    // Priority 1: Emergency Healing Potion if HP <= 45%
-    if (!activeCombat?.noPotions && comp.hp > 0 && comp.hp <= Math.ceil(d.maxHp * 0.45)) {
-      let bestIdx = -1;
-      let bestHeal = 0;
-      st.sharedPouch.forEach((entry, idx) => {
+    const findBestPot = (arr, fn) => {
+      let bestIdx = -1, bestVal = 0;
+      (arr || []).forEach((entry, idx) => {
         const it = itemsDb?.[getItemId(entry)];
-        if (it?.type === "consumable" && (it.healHp || 0) > bestHeal) {
-          bestHeal = it.healHp;
-          bestIdx = idx;
-        }
+        const val = it?.type === "consumable" ? fn(it) : 0;
+        if (val > bestVal) { bestVal = val; bestIdx = idx; }
       });
-      if (bestIdx !== -1) {
-        const usedId = consumeOneFromArray(st.sharedPouch, bestIdx);
+      return bestIdx;
+    };
+
+    // Priority 1: Emergency Healing Potion (personal pack first, then Shared Pouch) if HP <= 45%
+    if (!activeCombat?.noPotions && comp.hp > 0 && comp.hp <= Math.ceil(d.maxHp * 0.45)) {
+      let fromSelf = true;
+      let potIdx = findBestPot(comp.inventory, it => it.healHp || 0);
+      if (potIdx === -1) {
+        fromSelf = false;
+        potIdx = findBestPot(st.sharedPouch, it => it.healHp || 0);
+      }
+      if (potIdx !== -1) {
+        const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, potIdx);
         const it = itemsDb[usedId];
         comp.hp = Math.min(d.maxHp, comp.hp + (it.healHp || 0));
         if (it.healMp) comp.mp = Math.min(d.maxMp, comp.mp + it.healMp);
@@ -843,20 +909,23 @@
             vtt.spawnFloat(u.x, u.y, `🧪 +${it.healHp} HP`, "#4ade80");
           }
         }
-        const line = `🧪 ${comp.name} drinks ${it.name} from Shared Pouch (+${it.healHp} HP → ${comp.hp}/${d.maxHp})!`;
+        const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
+        const line = `🧪 ${comp.name} drinks ${it.name} from ${srcLbl} (+${it.healHp} HP → ${comp.hp}/${d.maxHp})!`;
         if (activeCombat?.log) activeCombat.log.unshift(line);
         if (logFn) logFn(line, "good");
         return true;
       }
     }
-    // Priority 2: Mana potion if caster MP <= 2
+    // Priority 2: Mana potion (personal pack first, then Shared Pouch) if caster MP <= 2
     if (CASTER_CLASSES.has(comp.classId) && comp.mp <= 2 && comp.spells.length > 0) {
-      const mpIdx = st.sharedPouch.findIndex(e => {
-        const it = itemsDb?.[getItemId(e)];
-        return it?.type === "consumable" && (it.healMp || 0) > 0;
-      });
+      let fromSelf = true;
+      let mpIdx = findBestPot(comp.inventory, it => it.healMp || 0);
+      if (mpIdx === -1) {
+        fromSelf = false;
+        mpIdx = findBestPot(st.sharedPouch, it => it.healMp || 0);
+      }
       if (mpIdx !== -1) {
-        const usedId = consumeOneFromArray(st.sharedPouch, mpIdx);
+        const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, mpIdx);
         const it = itemsDb[usedId];
         comp.mp = Math.min(d.maxMp, comp.mp + (it.healMp || 0));
         if (vtt?.state) {
@@ -866,7 +935,8 @@
             vtt.spawnFloat(u.x, u.y, `🔷 +${it.healMp} MP`, "#38bdf8");
           }
         }
-        const line = `🔷 ${comp.name} drinks ${it.name} from Shared Pouch (+${it.healMp} MP)!`;
+        const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
+        const line = `🔷 ${comp.name} drinks ${it.name} from ${srcLbl} (+${it.healMp} MP)!`;
         if (activeCombat?.log) activeCombat.log.unshift(line);
         return true;
       }
@@ -891,6 +961,7 @@
     const isHero = targetId === "hero";
     const comp = isHero ? null : st.party.find(c => c.id === targetId);
     if (!isHero && !comp) return { ok: false, msg: "Party member not found." };
+    if (comp && comp.dead) return { ok: false, msg: `${comp.name} has fallen — resurrect them at the Temple first.` };
 
     const targetName = isHero ? (st.name || "Hero") : comp.name;
 
@@ -2072,8 +2143,77 @@
     const build = resolveCompanionBuild(comp);
     const firstName = comp.name.split(" ")[0];
 
-    // 1. MARKET
+    // 1. MARKET: Sell old/unwanted pack items FIRST, then buy build upgrades / scrolls / potions
     if (locationId === "market") {
+      // 1a. Sell non-upgrade gear, valuables, duplicate scrolls/schematics (keep crafting materials for Vault & up to 2 potions)
+      const inv = Array.isArray(comp.inventory) ? comp.inventory : [];
+      const sellables = [];
+      let keptPotions = 0;
+      inv.forEach((entry, idx) => {
+        const eid = getItemId(entry);
+        const qty = getItemQty(entry);
+        const it = itemsDb?.[eid];
+        if (!it) return;
+        if (it.type === "material") return; // saved for Vault Party deposit!
+        if (it.type === "consumable" && (it.healHp || it.healMp)) {
+          if (keptPotions < 2) { keptPotions++; return; }
+        }
+        if (it.type === "bomb") return;
+        if (EQUIP_SLOT_SET.has(it.type)) {
+          const ev = evaluateEquipmentUpgrade(comp, eid, itemsDb);
+          if (ev.gain >= 2.5) return; // keep potential upgrade
+          sellables.push({ idx, id: eid, qty, item: it });
+          return;
+        }
+        if (it.type === "valuable" ||
+          (it.type === "spell_scroll" && it.unlocksSpell && (comp.spells.includes(it.unlocksSpell) || (!CASTER_CLASSES.has(comp.classId) && !HEALER_CLASSES.has(comp.classId)))) ||
+          (it.type === "schematic" && it.unlocksRecipe && (st.unlockedRecipes || []).includes(it.unlocksRecipe)) ||
+          it.type === "consumable") {
+          sellables.push({ idx, id: eid, qty, item: it });
+        }
+      });
+      if (sellables.length > 0) {
+        const hasGear = sellables.some(s => EQUIP_SLOT_SET.has(s.item.type));
+        const npcId = hasGear ? "npc_borin" : "npc_orin";
+        const npcLabel = hasGear ? "Master Smith Borin" : "Arcanist Orin";
+        const estValue = sellables.reduce((sum, s) => sum + Math.max(1, (s.item.value || 10) * s.qty), 0);
+        return {
+          kind: "market_sell",
+          targetNpcId: npcId,
+          targetLabel: npcLabel,
+          bubbleWalk: sellables.length === 1 ? `Going to sell ${sellables[0].item.name}.` : `Got ${sellables.length} pack items to sell!`,
+          bubbleWork: `What'll you give me for these wares, ${npcLabel.split(" ").pop()}?`,
+          npcReply: `Fair steel and fair coin — ${estValue} GP total!`,
+          bubbleDone: `Sold gear (+${estValue} GP)!`,
+          execute() {
+            const curInv = Array.isArray(comp.inventory) ? comp.inventory : [];
+            let earned = 0;
+            const soldNames = [];
+            const sortedIndices = sellables.map(s => s.idx).sort((a, b) => b - a);
+            for (const idx of sortedIndices) {
+              const entry = curInv[idx];
+              if (!entry) continue;
+              const eid = getItemId(entry);
+              const qty = getItemQty(entry);
+              const it = itemsDb?.[eid];
+              if (!it) continue;
+              const val = Math.max(1, (it.value || 10) * qty);
+              earned += val;
+              soldNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+              curInv.splice(idx, 1);
+            }
+            if (earned <= 0) return { ok: false, bubble: "Nothing left to sell." };
+            comp.gold = Math.max(0, Math.floor((comp.gold || 0) + earned));
+            const shortList = soldNames.slice(0, 2).join(", ") + (soldNames.length > 2 ? ` +${soldNames.length - 2} more` : "");
+            recordCompanionActivity(comp, `Sold ${shortList} (+${earned} GP)`);
+            ctx?.sfx?.("coin");
+            ctx?.toast?.(`💰 ${comp.name} sold ${shortList} at ${npcLabel} (+${earned} GP)!`, "gold");
+            ctx?.addLog?.(`💰 ${comp.name} sold ${soldNames.join(", ")} at ${npcLabel} for +${earned} GP.`, "info");
+            return { ok: true, bubble: `Pocketed +${earned} GP!` };
+          }
+        };
+      }
+
       let bestGear = null;
       for (const sInfo of MARKET_SHOP_LIST) {
         const shop = shops?.[sInfo.shopId];
@@ -2100,17 +2240,16 @@
             const price = bestGear.entry.price || 0;
             if ((comp.gold || 0) < price) return { ok: false, bubble: "Short a few coins after all..." };
             const prevId = comp.equipment[bestGear.item.type] || null;
-            const resale = prevId && itemsDb[prevId] ? Math.max(1, Math.round((itemsDb[prevId].value || 0) * 0.6)) : 0;
-            comp.gold = Math.max(0, (comp.gold || 0) - price + resale);
+            comp.gold = Math.max(0, (comp.gold || 0) - price);
             comp.equipment[bestGear.item.type] = bestGear.entry.id;
+            if (prevId) addToCompanionInventory(comp, prevId, 1, itemsDb, ctx?.isStackableMaterial);
             const cd = getCompanionDerived(comp, itemsDb);
             comp.hp = Math.min(cd.maxHp, comp.hp);
             comp.mp = Math.min(cd.maxMp, comp.mp);
-            const resaleNote = resale > 0 ? ` (sold old gear +${resale} GP)` : "";
-            recordCompanionActivity(comp, `Bought ${bestGear.item.name} (-${price} GP${resale > 0 ? `, +${resale} resale` : ""})`);
+            recordCompanionActivity(comp, `Bought ${bestGear.item.name} (-${price} GP)`);
             ctx?.sfx?.("coin");
-            ctx?.toast?.(`🛍️ ${comp.name} bought & equipped ${bestGear.item.name}!`, "gold");
-            ctx?.addLog?.(`🛍️ ${comp.name} bought ${bestGear.item.name} at ${bestGear.npcName} for ${price} GP${resaleNote}.`, "info");
+            ctx?.toast?.(`🛍️ ${comp.name} bought & equipped ${bestGear.item.name} (-${price} GP)!`, "gold");
+            ctx?.addLog?.(`🛍️ ${comp.name} bought ${bestGear.item.name} at ${bestGear.npcName} for ${price} GP${prevId && itemsDb[prevId] ? ` (${itemsDb[prevId].name} stowed in pack)` : ""}.`, "info");
             return { ok: true, bubble: `Bought ${bestGear.item.name}!` };
           }
         };
@@ -2182,19 +2321,20 @@
       return null;
     }
 
-    // 2. FORGE: Strictly uses UNLOCKED Vault + Shared Pouch materials ONLY!
+    // 2. FORGE: Strictly uses UNLOCKED Vault + Shared Pouch materials ONLY, deducts real craftCost, and puts old gear in comp.inventory!
     if (locationId === "forge" && ctx?.countUnlockedMaterial && ctx?.consumeUnlockedMaterial) {
       const unlockedRecipes = Array.isArray(st.unlockedRecipes) ? st.unlockedRecipes : [];
       let bestCraft = null;
       for (const rec of recipes) {
         if (!rec || (rec.requiresSchematic && !unlockedRecipes.includes(rec.result))) continue;
         const it = itemsDb?.[rec.result];
-        if (!it || !EQUIP_SLOT_SET.has(it.type) || (comp.gold || 0) < (rec.gold || 0)) continue;
+        const craftCost = Math.max(15, Number(rec.gold) || 0);
+        if (!it || !EQUIP_SLOT_SET.has(it.type) || (comp.gold || 0) < craftCost) continue;
         const hasMats = Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
         if (!hasMats) continue;
         const ev = evaluateEquipmentUpgrade(comp, rec.result, itemsDb);
         if (ev.gain >= 3.5 && (!bestCraft || ev.gain > bestCraft.gain)) {
-          bestCraft = { rec, item: it, ...ev };
+          bestCraft = { rec, craftCost, item: it, ...ev };
         }
       }
       if (bestCraft) {
@@ -2202,27 +2342,28 @@
           kind: "forge_craft",
           targetNpcId: "npc_forgemaster",
           targetLabel: "Master Artificer Haldor",
-          bubbleWalk: `Found unlocked ore! Time to forge ${bestCraft.item.name}!`,
+          bubbleWalk: `Found unlocked ore! Time to forge ${bestCraft.item.name} (${bestCraft.craftCost} GP)!`,
           bubbleWork: "*clang* Working the bellows on this piece...",
           npcReply: `Hah! Good steel and clean hammerwork, ${firstName}!`,
           bubbleDone: `Forged ${bestCraft.item.name}!`,
           execute() {
             const rec = bestCraft.rec;
-            if ((comp.gold || 0) < (rec.gold || 0)) return { ok: false, bubble: "Short on coin for the forge fee!" };
+            const craftCost = bestCraft.craftCost;
+            if ((comp.gold || 0) < craftCost) return { ok: false, bubble: "Short on coin for the forge fee!" };
             const stillHasMats = Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
             if (!stillHasMats) return { ok: false, bubble: "Those materials were already used!" };
             Object.entries(rec.mats || {}).forEach(([mid, need]) => ctx.consumeUnlockedMaterial(mid, need));
             const prevId = comp.equipment[bestCraft.item.type] || null;
-            const resale = prevId && itemsDb[prevId] ? Math.max(1, Math.round((itemsDb[prevId].value || 0) * 0.5)) : 0;
-            comp.gold = Math.max(0, (comp.gold || 0) - (rec.gold || 0) + resale);
+            comp.gold = Math.max(0, (comp.gold || 0) - craftCost);
             comp.equipment[bestCraft.item.type] = rec.result;
+            if (prevId) addToCompanionInventory(comp, prevId, 1, itemsDb, ctx?.isStackableMaterial);
             const cd = getCompanionDerived(comp, itemsDb);
             comp.hp = Math.min(cd.maxHp, comp.hp);
             comp.mp = Math.min(cd.maxMp, comp.mp);
-            recordCompanionActivity(comp, `Forged ${bestCraft.item.name} (-${rec.gold || 0} GP)`);
-            ctx?.sfx?.("equip");
-            ctx?.toast?.(`⚒️ ${comp.name} forged & equipped ${bestCraft.item.name} using unlocked materials!`, "gold");
-            ctx?.addLog?.(`⚒️ ${comp.name} crafted ${bestCraft.item.name} at the Forge (-${rec.gold || 0} GP, unlocked party mats).`, "gold");
+            recordCompanionActivity(comp, `Forged ${bestCraft.item.name} (-${craftCost} GP)`);
+            ctx?.sfx?.("forge");
+            ctx?.toast?.(`⚒️ ${comp.name} forged ${bestCraft.item.name} (-${craftCost} GP)!`, "gold");
+            ctx?.addLog?.(`⚒️ ${comp.name} crafted ${bestCraft.item.name} at the Forge (-${craftCost} GP, unlocked party mats${prevId && itemsDb[prevId] ? `, stowed ${itemsDb[prevId].name}` : ""}).`, "gold");
             ctx?.refreshOpenBuildingModal?.();
             return { ok: true, bubble: `Forged ${bestCraft.item.name}!` };
           }
@@ -2237,31 +2378,33 @@
         const brewRec = recipes.find(rec => {
           if (!rec || (rec.requiresSchematic && !unlockedRecipes.includes(rec.result))) return false;
           const it = itemsDb?.[rec.result];
-          if (!it || (it.type !== "consumable" && it.type !== "bomb") || (comp.gold || 0) < (rec.gold || 0)) return false;
+          const craftCost = Math.max(10, Number(rec.gold) || 0);
+          if (!it || (it.type !== "consumable" && it.type !== "bomb") || (comp.gold || 0) < craftCost) return false;
           return Object.entries(rec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
         });
         if (brewRec) {
           const brewItem = itemsDb[brewRec.result];
+          const brewCost = Math.max(10, Number(brewRec.gold) || 0);
           return {
             kind: "forge_brew",
             targetNpcId: "npc_enchanter",
             targetLabel: "Runesmith Elara",
-            bubbleWalk: `Time to brew ${brewItem.name} from unlocked herbs!`,
+            bubbleWalk: `Time to brew ${brewItem.name} (${brewCost} GP)!`,
             bubbleWork: "Decanting and binding the arcane salts...",
             npcReply: "Steady flame, steady pour — well brewed!",
             bubbleDone: `Brewed ${brewItem.name}!`,
             execute() {
-              if ((comp.gold || 0) < (brewRec.gold || 0)) return { ok: false };
+              if ((comp.gold || 0) < brewCost) return { ok: false };
               const stillHasMats = Object.entries(brewRec.mats || {}).every(([mid, need]) => ctx.countUnlockedMaterial(mid) >= need);
               if (!stillHasMats) return { ok: false };
               const added = addToSharedPouch(st, brewRec.result, 1, itemsDb, ctx?.isStackableMaterial);
               if (added <= 0) return { ok: false };
               Object.entries(brewRec.mats || {}).forEach(([mid, need]) => ctx.consumeUnlockedMaterial(mid, need));
-              comp.gold = Math.max(0, (comp.gold || 0) - (brewRec.gold || 0));
-              recordCompanionActivity(comp, `Crafted ${brewItem.name} for Shared Pouch`);
+              comp.gold = Math.max(0, (comp.gold || 0) - brewCost);
+              recordCompanionActivity(comp, `Crafted ${brewItem.name} (-${brewCost} GP)`);
               ctx?.sfx?.("potion");
-              ctx?.toast?.(`✨ ${comp.name} crafted ${brewItem.name} for the Shared Pouch!`, "good");
-              ctx?.addLog?.(`✨ ${comp.name} crafted ${brewItem.name} using unlocked materials & placed it in the Shared Pouch.`, "info");
+              ctx?.toast?.(`✨ ${comp.name} crafted ${brewItem.name} (-${brewCost} GP) for Shared Pouch!`, "good");
+              ctx?.addLog?.(`✨ ${comp.name} crafted ${brewItem.name} (-${brewCost} GP) using unlocked materials & placed it in the Shared Pouch.`, "info");
               ctx?.refreshOpenBuildingModal?.();
               return { ok: true, bubble: `${brewItem.name} ready!` };
             }
@@ -2271,7 +2414,51 @@
       return null;
     }
 
-    // 3. STASH / VAULT: Strictly uses UNLOCKED (shared: true) Vault items ONLY!
+    // 3. STASH / VAULT: Auto-deposit companion crafting materials to UNLOCKED Vault first, then claim unlocked upgrades!
+    if (locationId === "stash") {
+      const matEntries = (Array.isArray(comp.inventory) ? comp.inventory : [])
+        .map((e, idx) => ({ idx, id: getItemId(e), qty: getItemQty(e), item: itemsDb?.[getItemId(e)] }))
+        .filter(m => m.item && m.item.type === "material");
+      if (matEntries.length > 0 && ctx?.depositCompanionMaterialToVault) {
+        return {
+          kind: "vault_deposit_mats",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: "Dropping my crafting materials into the Party Vault!",
+          bubbleWork: "Logging crafting materials onto the open party shelf...",
+          npcReply: `Stored & marked 🔓 Party Shared for everyone, ${firstName}!`,
+          bubbleDone: "Materials shared in Vault!",
+          execute() {
+            const curInv = Array.isArray(comp.inventory) ? comp.inventory : [];
+            let totalStored = 0;
+            const storedNames = [];
+            for (let i = curInv.length - 1; i >= 0; i--) {
+              const entry = curInv[i];
+              const mid = getItemId(entry);
+              const qty = getItemQty(entry);
+              const it = itemsDb?.[mid];
+              if (!it || it.type !== "material") continue;
+              const stored = ctx.depositCompanionMaterialToVault(mid, qty);
+              if (stored > 0) {
+                totalStored += stored;
+                storedNames.push(`${stored}x ${it.name}`);
+                if (stored >= qty) curInv.splice(i, 1);
+                else curInv[i] = { id: mid, qty: qty - stored };
+              }
+            }
+            if (totalStored <= 0) return { ok: false, bubble: "Vault is full right now!" };
+            const summary = storedNames.slice(0, 2).join(", ") + (storedNames.length > 2 ? ` +${storedNames.length - 2} more` : "");
+            recordCompanionActivity(comp, `Shared ${summary} in Vault (🔓 Party)`);
+            ctx?.sfx?.("coin");
+            ctx?.toast?.(`🔓 ${comp.name} stored ${summary} into the Vault (auto-set to Party)!`, "good");
+            ctx?.addLog?.(`🔓 ${comp.name} deposited ${storedNames.join(", ")} into the Shared Vault (unlocked for Party crafting).`, "info");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: `Shared ${totalStored} mats!` };
+          }
+        };
+      }
+    }
+
     if (locationId === "stash" && ctx?.getUnlockedVaultEntries && ctx?.takeUnlockedVaultEntry) {
       const unlocked = ctx.getUnlockedVaultEntries() || [];
       let bestVaultGear = null;
@@ -2296,14 +2483,14 @@
             if (!taken) return { ok: false, bubble: "Already claimed or locked!" };
             const prevId = comp.equipment[bestVaultGear.item.type] || null;
             comp.equipment[bestVaultGear.item.type] = taken.id;
-            if (prevId) ctx.returnItemToUnlockedVault?.(prevId);
+            if (prevId) addToCompanionInventory(comp, prevId, 1, itemsDb, ctx?.isStackableMaterial);
             const cd = getCompanionDerived(comp, itemsDb);
             comp.hp = Math.min(cd.maxHp, comp.hp);
             comp.mp = Math.min(cd.maxMp, comp.mp);
             recordCompanionActivity(comp, `Equipped unlocked ${bestVaultGear.item.name} from Vault`);
             ctx?.sfx?.("equip");
             ctx?.toast?.(`🔓 ${comp.name} equipped unlocked ${bestVaultGear.item.name} from Vault!`, "gold");
-            ctx?.addLog?.(`🔓 ${comp.name} took & equipped unlocked ${bestVaultGear.item.name} from the Vault${prevId && itemsDb[prevId] ? ` (returned ${itemsDb[prevId].name})` : ""}.`, "info");
+            ctx?.addLog?.(`🔓 ${comp.name} took & equipped unlocked ${bestVaultGear.item.name} from the Vault${prevId && itemsDb[prevId] ? ` (${itemsDb[prevId].name} stowed in pack)` : ""}.`, "info");
             ctx?.refreshOpenBuildingModal?.();
             return { ok: true, bubble: `Using ${bestVaultGear.item.name}!` };
           }
@@ -2586,10 +2773,347 @@
     ]);
   }
 
+  // ============================================================
+  // WOW-STYLE NEED / GREED LOOT ROLLS & RANDOM MATERIAL SHARES
+  // ============================================================
+  function decideCompanionLootRoll(comp, itemId, st, itemsDb) {
+    const it = itemsDb?.[itemId];
+    if (!comp || !it) return "greed";
+    if (EQUIP_SLOT_SET.has(it.type)) {
+      const ev = evaluateEquipmentUpgrade(comp, itemId, itemsDb);
+      if (ev.gain >= 2.5) return "need";
+      return "greed";
+    }
+    if (it.type === "spell_scroll" && it.unlocksSpell) {
+      const isCaster = CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId);
+      if (isCaster && !(comp.spells || []).includes(it.unlocksSpell) && (comp.spells || []).length < 6) {
+        return "need";
+      }
+      return "greed";
+    }
+    if (it.type === "schematic" && it.unlocksRecipe) {
+      if (!Array.isArray(st?.unlockedRecipes) || !st.unlockedRecipes.includes(it.unlocksRecipe)) {
+        return "need";
+      }
+      return "greed";
+    }
+    return "greed";
+  }
+
+  function resolveNeedGreedRoll(itemId, heroChoice, st, itemsDb, ctx) {
+    const it = itemsDb?.[itemId];
+    if (!st || !it) return null;
+    ensurePartyState(st, itemsDb);
+    const living = (st.party || []).filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0);
+    const heroValid = ["need", "greed", "pass"].includes(heroChoice) ? heroChoice : "greed";
+
+    const entries = [
+      { id: "hero", name: st.name || "Hero", isHero: true, comp: null, choice: heroValid },
+      ...living.map(comp => ({
+        id: comp.id,
+        name: comp.name.split(" ")[0],
+        fullName: comp.name,
+        isHero: false,
+        comp,
+        choice: decideCompanionLootRoll(comp, itemId, st, itemsDb)
+      }))
+    ];
+
+    const usedRolls = new Set();
+    entries.forEach(e => {
+      if (e.choice === "pass") {
+        e.roll = 0;
+        return;
+      }
+      let r = randInt(1, 100);
+      let guard = 0;
+      while (usedRolls.has(r) && guard < 120) {
+        r = randInt(1, 100);
+        guard++;
+      }
+      usedRolls.add(r);
+      e.roll = r;
+    });
+
+    const needers = entries.filter(e => e.choice === "need");
+    const greeders = entries.filter(e => e.choice === "greed");
+    const contenders = needers.length > 0 ? needers : greeders;
+
+    let winner = null;
+    if (contenders.length > 0) {
+      contenders.sort((a, b) => b.roll - a.roll);
+      winner = contenders[0];
+    }
+
+    let actionDesc = "Nobody claimed it.";
+    if (winner) {
+      if (winner.isHero) {
+        ctx?.awardItemToHero?.(itemId);
+        actionDesc = `You won (${winner.choice === "need" ? "Need" : "Greed"} ${winner.roll})!`;
+      } else {
+        const comp = winner.comp;
+        if (winner.choice === "need" && EQUIP_SLOT_SET.has(it.type)) {
+          const prevId = comp.equipment[it.type] || null;
+          comp.equipment[it.type] = itemId;
+          if (prevId) addToCompanionInventory(comp, prevId, 1, itemsDb, ctx?.isStackableMaterial);
+          const cd = getCompanionDerived(comp, itemsDb);
+          comp.hp = Math.min(cd.maxHp, comp.hp);
+          comp.mp = Math.min(cd.maxMp, comp.mp);
+          recordCompanionActivity(comp, `Won (Need) & equipped ${it.name}`);
+          actionDesc = `${comp.name} won (Need ${winner.roll}) & equipped it!`;
+        } else if (winner.choice === "need" && it.type === "spell_scroll" && it.unlocksSpell && !comp.spells.includes(it.unlocksSpell)) {
+          comp.spells.push(it.unlocksSpell);
+          recordCompanionActivity(comp, `Won (Need) & learned ${it.unlocksSpell}`);
+          actionDesc = `${comp.name} won (Need ${winner.roll}) & learned ${it.unlocksSpell}!`;
+        } else if (winner.choice === "need" && it.type === "schematic" && it.unlocksRecipe) {
+          if (!Array.isArray(st.unlockedRecipes)) st.unlockedRecipes = [];
+          if (!st.unlockedRecipes.includes(it.unlocksRecipe)) st.unlockedRecipes.push(it.unlocksRecipe);
+          ctx?.persistVaultChange?.();
+          recordCompanionActivity(comp, `Won (Need) & learned schematic`);
+          actionDesc = `${comp.name} won (Need ${winner.roll}) & unlocked Forge schematic!`;
+        } else {
+          addToCompanionInventory(comp, itemId, 1, itemsDb, ctx?.isStackableMaterial);
+          recordCompanionActivity(comp, `Won (${winner.choice === "need" ? "Need" : "Greed"}) ${it.name}`);
+          actionDesc = `${comp.name} won (${winner.choice === "need" ? "Need" : "Greed"} ${winner.roll}) → personal pack`;
+        }
+      }
+      ctx?.addLog?.(`🎲 Loot Roll [${it.name}]: ${actionDesc}`, winner.isHero ? "good" : "info");
+    }
+
+    return { itemId, item: it, winner, winningChoice: needers.length > 0 ? "need" : "greed", rolls: entries, actionDesc };
+  }
+
+  function distributeRandomPartyItem(itemId, st, itemsDb, ctx) {
+    const it = itemsDb?.[itemId];
+    if (!st || !it) return null;
+    ensurePartyState(st, itemsDb);
+    const living = (st.party || []).filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0);
+    const recipients = [{ isHero: true, name: st.name || "You", comp: null }, ...living.map(c => ({ isHero: false, name: c.name, comp: c }))];
+    const pick = pickRandom(recipients) || recipients[0];
+    if (pick.isHero) {
+      ctx?.awardItemToHero?.(itemId);
+    } else {
+      addToCompanionInventory(pick.comp, itemId, 1, itemsDb, ctx?.isStackableMaterial);
+      recordCompanionActivity(pick.comp, `Looted ${it.name}`);
+    }
+    return { itemId, item: it, isHero: pick.isHero, winnerName: pick.name };
+  }
+
+  let activeLootQueue = [];
+  let activeLootBatchResults = [];
+
+  function openPartyLootRollModal(st, itemIds, ctx, onDone) {
+    const modal = document.getElementById("modal-loot-roll");
+    const body = document.getElementById("loot-roll-body");
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const validIds = (itemIds || []).filter(id => id && itemsDb[id]);
+    if (!validIds.length) {
+      if (typeof onDone === "function") onDone([]);
+      return;
+    }
+    if (!modal || !body) {
+      const results = validIds.map(id => resolveNeedGreedRoll(id, "greed", st, itemsDb, ctx));
+      ctx?.onPartyChanged?.();
+      if (typeof onDone === "function") onDone(results);
+      return;
+    }
+
+    const slots = validIds.map((id, idx) => ({ idx, itemId: id, item: itemsDb[id], resolved: null }));
+    activeLootQueue = slots;
+    activeLootBatchResults = [];
+
+    const renderModal = () => {
+      const remainingCount = slots.filter(s => !s.resolved).length;
+      body.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-amber-700/35">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">Party Spoils • Need Before Greed</span>
+            <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">🎲 Party Loot Roll (${slots.length} Item${slots.length === 1 ? "" : "s"})</h3>
+          </div>
+          ${remainingCount > 0 ? `<button id="btn-loot-greed-all" type="button" class="px-3 py-1 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-[11px] font-bold text-amber-100">💰 Greed All (${remainingCount})</button>` : ""}
+        </div>
+
+        <div class="space-y-2.5 max-h-[58dvh] overflow-y-auto pr-1" id="loot-roll-list">
+          ${slots.map(s => {
+            const rBadge = ctx?.getRarityBadgeHtml ? ctx.getRarityBadgeHtml(s.item.rarity) : "";
+            if (!s.resolved) {
+              return `
+                <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span data-loot-item="${s.itemId}" class="font-display text-sm font-bold text-amber-200">${s.item.name}</span>
+                        ${rBadge}
+                        <span class="text-[10px] text-amber-400/80">(${s.item.value || 10} GP)</span>
+                      </div>
+                      <div class="text-[11px] text-stone-400 mt-0.5">${s.item.desc || ""}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-roll-slot="${s.idx}" data-roll-choice="need" class="px-3 py-1.5 rounded-lg bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-500/60 text-xs font-bold text-emerald-100">🎲 Need</button>
+                    <button type="button" data-roll-slot="${s.idx}" data-roll-choice="greed" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100">💰 Greed</button>
+                    <button type="button" data-roll-slot="${s.idx}" data-roll-choice="pass" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs text-stone-300">✖ Pass</button>
+                  </div>
+                </div>
+              `;
+            }
+            const res = s.resolved;
+            return `
+              <div class="p-3 rounded-xl border space-y-1.5 ${res.winner?.isHero ? "bg-emerald-950/30 border-emerald-500/60" : "bg-stone-950/85 border-stone-700"}">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-display text-sm font-bold text-amber-200">${s.item.name}</span>
+                    ${rBadge}
+                  </div>
+                  <span class="text-[11px] font-bold ${res.winner?.isHero ? "text-emerald-300" : "text-sky-300"}">${res.actionDesc}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-[10px]">
+                  ${res.rolls.map(r => {
+                    const isWin = res.winner && res.winner.id === r.id;
+                    const chLbl = r.choice === "need" ? "🎲 Need" : (r.choice === "greed" ? "💰 Greed" : "✖ Pass");
+                    return `<span class="px-2 py-0.5 rounded border ${
+                      isWin ? "bg-amber-950/90 border-amber-400 text-amber-200 font-bold" : "bg-stone-900 border-stone-800 text-stone-400"
+                    }">${r.name}: ${chLbl}${r.choice !== "pass" ? ` (${r.roll})` : ""}${isWin ? " ★" : ""}</span>`;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-amber-700/30">
+          <button id="btn-loot-done" type="button" ${remainingCount > 0 ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold ${
+            remainingCount === 0 ? "btn-gold shadow" : "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed"
+          }">${remainingCount === 0 ? "Collect & Continue" : `Roll Remaining (${remainingCount})`}</button>
+        </div>
+      `;
+
+      body.querySelectorAll("[data-loot-item]").forEach(el => {
+        ctx?.bindItemTooltip?.(el, el.dataset.lootItem, { slotLabel: "Party Spoils" });
+      });
+
+      const greedAllBtn = body.querySelector("#btn-loot-greed-all");
+      if (greedAllBtn) {
+        greedAllBtn.onclick = () => {
+          slots.forEach(s => {
+            if (!s.resolved) {
+              s.resolved = resolveNeedGreedRoll(s.itemId, "greed", st, itemsDb, ctx);
+              activeLootBatchResults.push(s.resolved);
+            }
+          });
+          ctx?.sfx?.("dice");
+          ctx?.onPartyChanged?.();
+          renderModal();
+        };
+      }
+
+      body.querySelectorAll("[data-roll-slot]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.dataset.rollSlot, 10);
+          const choice = btn.dataset.rollChoice;
+          const slot = slots[idx];
+          if (!slot || slot.resolved) return;
+          slot.resolved = resolveNeedGreedRoll(slot.itemId, choice, st, itemsDb, ctx);
+          activeLootBatchResults.push(slot.resolved);
+          ctx?.sfx?.("dice");
+          ctx?.onPartyChanged?.();
+          renderModal();
+        };
+      });
+
+      body.querySelector("#btn-loot-done").onclick = () => {
+        modal.classList.add("hidden");
+        ctx?.hideItemTooltip?.(true);
+        if (typeof onDone === "function") onDone(activeLootBatchResults.slice());
+      };
+    };
+
+    renderModal();
+    modal.classList.remove("hidden");
+  }
+
+  // ============================================================
+  // COMPANION DEATH, HARDCORE PERMADEATH & TEMPLE RESURRECTION
+  // ============================================================
+  function getCompanionResurrectCost(comp) {
+    const lvl = clamp(parseInt(comp?.level, 10) || 1, 1, 20);
+    return Math.max(50, lvl * 75);
+  }
+
+  function handleCompanionDeath(st, compId, cause = "Slain in battle", ctx = null) {
+    if (!st || !compId) return null;
+    ensurePartyState(st, ctx?.itemsDb);
+    const idx = (st.party || []).findIndex(c => c && c.id === compId);
+    if (idx === -1) return null;
+    const comp = st.party[idx];
+    st.party.splice(idx, 1);
+    comp.hp = 0;
+    comp.mp = 0;
+    comp.downed = true;
+    comp.dead = true;
+    comp.deathCause = cause;
+
+    if (st.hardcore) {
+      if (!Array.isArray(st.fallenMemorial)) st.fallenMemorial = [];
+      st.fallenMemorial.unshift({
+        id: comp.id,
+        name: comp.name,
+        level: comp.level,
+        className: comp.className,
+        raceName: comp.raceName,
+        cause,
+        fallenAt: new Date().toLocaleDateString()
+      });
+      ctx?.sfx?.("death");
+      ctx?.toast?.(`💀 [HARDCORE] ${comp.name} died (${cause}) and is gone forever!`, "bad");
+      ctx?.addLog?.(`💀 [HARDCORE] ${comp.name} (Lv.${comp.level} ${comp.className}) perished permanently (${cause})!`, "bad");
+    } else {
+      if (!Array.isArray(st.deadParty)) st.deadParty = [];
+      st.deadParty.push(comp);
+      const resCost = getCompanionResurrectCost(comp);
+      ctx?.sfx?.("death");
+      ctx?.toast?.(`💀 ${comp.name} died! Visit the Temple of the Dawn (${resCost} GP) to resurrect them.`, "bad");
+      ctx?.addLog?.(`💀 ${comp.name} (Lv.${comp.level} ${comp.className}) died (${cause}). Resurrect at Temple for ${resCost} GP.`, "bad");
+    }
+    ctx?.onPartyChanged?.();
+    return comp;
+  }
+
+  function resurrectDeadCompanion(st, compId, ctx) {
+    if (!st) return { ok: false, msg: "No active hero." };
+    ensurePartyState(st, ctx?.itemsDb);
+    if (st.hardcore) return { ok: false, msg: "Hardcore companions cannot be resurrected!" };
+    const idx = (st.deadParty || []).findIndex(c => c && c.id === compId);
+    if (idx === -1) return { ok: false, msg: "Fallen companion not found." };
+    if ((st.party || []).length >= MAX_COMPANIONS) {
+      return { ok: false, msg: `Your active party is full (${MAX_COMPANIONS}/${MAX_COMPANIONS}). Dismiss someone first.` };
+    }
+    const comp = st.deadParty[idx];
+    const cost = getCompanionResurrectCost(comp);
+    const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
+    if (townGold < cost) return { ok: false, msg: `Need ${cost} GP to resurrect ${comp.name}.` };
+
+    ctx?.spendGold?.(cost);
+    st.deadParty.splice(idx, 1);
+    comp.dead = false;
+    comp.downed = false;
+    const d = getCompanionDerived(comp, ctx?.itemsDb || global.OAKHAVEN?.items || {});
+    comp.hp = d.maxHp;
+    comp.mp = d.maxMp;
+    recordCompanionActivity(comp, `Resurrected at Temple (-${cost} GP)`);
+    st.party.push(comp);
+    ctx?.sfx?.("heal");
+    ctx?.toast?.(`☀️ ${comp.name} has been resurrected at the Temple of the Dawn (-${cost} GP)!`, "gold");
+    ctx?.addLog?.(`☀️ Resurrected ${comp.name} (Lv.${comp.level} ${comp.className}) at the Temple for ${cost} GP.`, "gold");
+    ctx?.onPartyChanged?.();
+    return { ok: true, comp, cost };
+  }
+
   global.OAKHAVEN = global.OAKHAVEN || {};
   global.OAKHAVEN.Party = {
     MAX_COMPANIONS,
     SHARED_POUCH_SLOTS,
+    COMPANION_INV_SLOTS,
     UPKEEP_PER_COMPANION,
     BRAM_TIP_COST,
     SKILL_CHECKS_PER_TRIP,
@@ -2610,8 +3134,10 @@
     rollTavernAdventurers,
     awardPartyXp,
     awardPartyGold,
+    splitPartyGold,
     canPlaceInSharedPouch,
     addToSharedPouch,
+    addToCompanionInventory,
     consumeOneFromArray,
     autoUpgradeFromSharedPouch,
     autoUseSharedPouchInCombat,
@@ -2624,6 +3150,13 @@
     openPartyUpkeepModal,
     getCompanionWishlistSummary,
     planCompanionBuildingErrand,
-    pickCompanionChatExchange
+    pickCompanionChatExchange,
+    decideCompanionLootRoll,
+    resolveNeedGreedRoll,
+    distributeRandomPartyItem,
+    openPartyLootRollModal,
+    getCompanionResurrectCost,
+    handleCompanionDeath,
+    resurrectDeadCompanion
   };
 })(window);
