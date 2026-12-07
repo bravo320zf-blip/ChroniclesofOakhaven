@@ -3099,6 +3099,7 @@
         setImgWithFallback,
         bindItemTooltip,
         hideItemTooltip,
+        collectItemStatPills: typeof collectItemStatPills === "function" ? collectItemStatPills : null,
         getRarityBadgeHtml: typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml : null,
         getTownGold,
         spendGold: spendGoldWithVault,
@@ -12705,6 +12706,8 @@
 
       document.getElementById("sheet-ac").textContent = d.ac;
       document.getElementById("sheet-atk").textContent = `+${d.atk}`;
+      const initEl = document.getElementById("sheet-init");
+      if (initEl) initEl.textContent = `+${Math.floor((d.s.agility || 0) / 5)}`;
       document.getElementById("sheet-luck").textContent = `${state.currentLuck}/${d.maxLuck}`;
 
       const ptsBanner = document.getElementById("stat-points-banner");
@@ -12733,20 +12736,45 @@
       // Equipment 5 slots
       const eqEl = document.getElementById("equipment-slots");
       eqEl.innerHTML = "";
+      const slotFallbackIcons = { weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
       [["weapon","Weapon"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
-        const it = state.equipment[k] ? ITEMS_DB[state.equipment[k]] : null;
+        const itemId = state.equipment[k];
+        const it = itemId ? ITEMS_DB[itemId] : null;
+        const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
+        const fallbackIcon = (it && it.icon) || slotFallbackIcons[k] || "🎒";
+        const pills = it && typeof collectItemStatPills === "function" ? collectItemStatPills(it) : [];
+        const rarityHtml = it && typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity || "common") : "";
+        const statHtml = pills.length
+          ? `<div class="flex flex-wrap gap-1 mt-0.5">${pills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
+          : `<span class="text-[10px] text-stone-500 block">Click to inspect</span>`;
         const r = document.createElement("div");
-        r.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-        r.innerHTML = `<div class="min-w-0"><span class="text-[9px] uppercase text-stone-500 block">${lbl}</span>
-          <span class="${it?"text-amber-200 font-semibold":"text-stone-600 italic"} truncate block">${it?`<span data-item-name>${it.name}</span> <span class="text-[10px] text-stone-400 font-normal">(${it.desc})</span>`:"Empty"}</span></div>
-          ${it?`<button class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>`:""}`;
+        r.className = `flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-stone-950 border border-stone-800 ${it ? "hover:border-amber-500/60 transition" : ""} text-xs`;
+        r.innerHTML = `
+          <div ${it ? `data-inspect-slot="${k}"` : ""} class="flex items-center gap-2.5 min-w-0 flex-1 ${it ? "cursor-pointer" : ""}">
+            <div class="w-9 h-9 rounded-lg bg-stone-900 border ${it ? "border-amber-700/45" : "border-stone-800"} flex items-center justify-center shrink-0 overflow-hidden">
+              ${it && imgSrc
+                ? `<img src="${imgSrc}" alt="${it.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-base">${fallbackIcon}</span>`
+                : `<span class="text-base ${it ? "" : "opacity-35"}">${fallbackIcon}</span>`}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[9px] uppercase tracking-wider text-stone-500 font-bold">${lbl}</span>
+                ${rarityHtml}
+              </div>
+              <div class="${it ? "text-amber-200 font-semibold" : "text-stone-600 italic"} truncate leading-tight">${it ? it.name : "Empty"}</div>
+              ${it ? statHtml : ""}
+            </div>
+          </div>
+          ${it ? `<button type="button" class="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}`;
         const u = r.querySelector("button");
-        if (u) u.onclick = () => {
+        if (u) u.onclick = (e) => {
+          e.stopPropagation();
           if (!addToPack(state.equipment[k], 1, { silent: true })) return;
           state.equipment[k] = null;
           renderSheet();
         };
-        if (it) bindItemTooltip(r.querySelector("[data-item-name]"), state.equipment[k], { slotLabel: `Equipped (${lbl})` });
+        const inspectEl = r.querySelector("[data-inspect-slot]");
+        if (it && inspectEl) bindItemTooltip(inspectEl, itemId, { slotLabel: `Equipped (${lbl})` });
         eqEl.appendChild(r);
       });
 

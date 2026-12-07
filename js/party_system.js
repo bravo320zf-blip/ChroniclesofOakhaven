@@ -998,6 +998,9 @@
     const isRecruit = mode === "recruit";
     const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
     const spellsList = ctx?.spells || global.OAKHAVEN?.spells || [];
+    const classesList = ctx?.classes || global.OAKHAVEN?.classes || [];
+    const racesList = ctx?.races || global.OAKHAVEN?.races || [];
+    const skillsList = ctx?.skills || global.OAKHAVEN?.skills || [];
     const d = getCompanionDerived(char, itemsDb);
     const tok = getCompanionTokenPaths(char);
     const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
@@ -1013,12 +1016,12 @@
     };
 
     body.innerHTML = `
-      <!-- Identity & Contract Gold -->
+      <!-- Identity & Level Badge (Matches Hero Sheet) -->
       <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
         <div class="flex items-center gap-3 min-w-0">
           <div class="relative w-12 h-12 shrink-0">
-            <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border ${isRecruit ? "border-amber-500/60" : "border-emerald-400/75"}" alt="${char.name}" />
-            <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full ${isRecruit ? "bg-gradient-to-br from-amber-400 to-amber-600" : "bg-gradient-to-br from-emerald-400 to-emerald-600"} border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
+            <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/60" alt="${char.name}" />
+            <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
           </div>
           <div class="min-w-0">
             <h2 class="font-display text-xl font-bold text-amber-200 leading-tight truncate">${char.name}</h2>
@@ -1049,8 +1052,8 @@
         </div>
       </div>
 
-      <!-- Combat Pills -->
-      <div class="grid grid-cols-4 gap-2 mb-3 text-center">
+      <!-- Combat Pills (Matches Hero Sheet 4-Column Row) -->
+      <div class="grid grid-cols-4 gap-1.5 mb-3 text-center">
         <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">AC</div><div class="font-display text-base font-bold text-amber-300">${d.ac}</div></div>
         <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Attack</div><div class="font-display text-base font-bold text-emerald-400">+${d.atk}</div></div>
         <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Init</div><div class="font-display text-base font-bold text-sky-300">+${d.initMod}</div></div>
@@ -1067,23 +1070,57 @@
         `).join("")}
       </div>
 
-      <!-- Sheet Tabs (Matches Hero Sheet Tab Switcher) -->
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-950 border border-stone-800 mb-3 text-xs font-semibold">
-        <button type="button" data-npc-tab="gear" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "gear" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">Gear &amp; ${isRecruit ? "Build" : "Stance"}</button>
+      <!-- Sheet Tabs (Exact Hero Sheet 3-Tab Switcher) -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-950 border border-stone-800 mb-3 text-xs font-semibold">
+        <button type="button" data-npc-tab="gear" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "gear" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">Gear</button>
         <button type="button" data-npc-tab="magic" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "magic" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">Skills / Magic</button>
+        <button type="button" data-npc-tab="party" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "party" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">${isRecruit ? "Contract" : "Party"}</button>
       </div>
 
-      <!-- TAB 1: EQUIPPED GEAR (+ STANCE FOR ACTIVE COMPANIONS) -->
-      <div id="npc-tab-gear" class="${activeTab === "gear" ? "" : "hidden"} space-y-3">
+      <!-- TAB 1: EQUIPPED GEAR -->
+      <div id="npc-tab-gear" class="${activeTab === "gear" ? "" : "hidden"} space-y-4">
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400">Equipped Gear (5 Slots)</h4>
+            <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400">Equipped Gear</h4>
             <span class="text-[10px] text-stone-400">Click item to inspect picture &amp; stats</span>
           </div>
           <div id="npc-equip-list" class="space-y-1.5"></div>
         </div>
+        <div class="p-2.5 rounded-xl bg-stone-950/75 border border-stone-800 text-[11px] text-stone-400">
+          ${isRecruit
+            ? "💡 Hire this adventurer to equip or trade gear with them via the Shared Party Pouch."
+            : "💡 Long-press &amp; drag potions, weapons, armor, or upgrades onto this portrait from your Backpack or Shared Pouch."}
+        </div>
+      </div>
+
+      <!-- TAB 2: SKILLS & MAGIC (Matches Hero Sheet Sections) -->
+      <div id="npc-tab-magic" class="${activeTab === "magic" ? "" : "hidden"} space-y-4">
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">Class Signature Ability</h4>
+          <div id="npc-class-ability" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-300 mb-1.5">Racial Heritage &amp; Traits</h4>
+          <div id="npc-racial-traits" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-teal-300 mb-1.5">Item-Granted Abilities</h4>
+          <div id="npc-item-abilities" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Trained Skills (+2 Check Aid)</h4>
+          <div id="npc-skills-list" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-sky-400 mb-1.5">Known Spells</h4>
+          <div id="npc-spells-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CONTRACT / PARTY STANCE (Matches Hero Sheet Tab 3) -->
+      <div id="npc-tab-party" class="${activeTab === "party" ? "" : "hidden"} space-y-3 text-xs">
         ${!isRecruit ? `
-          <div class="p-2.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+          <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
               <span class="text-[10px] text-stone-400">Acts autonomously in battle</span>
@@ -1098,19 +1135,31 @@
               `).join("")}
             </div>
           </div>
-        ` : ""}
-      </div>
-
-      <!-- TAB 2: TRAINED SKILLS & SPELLS -->
-      <div id="npc-tab-magic" class="${activeTab === "magic" ? "" : "hidden"} space-y-4">
-        <div>
-          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Trained Skills (+2 Party Check Aid)</h4>
-          <div id="npc-skills-list" class="space-y-1.5"></div>
-        </div>
-        <div>
-          <h4 class="font-display text-[11px] uppercase tracking-wider text-sky-400 mb-1.5">Known Spells</h4>
-          <div id="npc-spells-list" class="space-y-1.5"></div>
-        </div>
+          <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
+            <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP / quest</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Progression:</span><strong class="text-emerald-300">Auto-levels stats on level up</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Tactics:</span><strong class="text-sky-300">AI Controlled + Shared Pouch</strong></div>
+          </div>
+          <button id="btn-dismiss-companion" type="button" class="w-full py-2 rounded-lg bg-stone-900 hover:bg-red-950/60 border border-red-900/50 text-xs text-red-300 transition">
+            Dismiss Companion
+          </button>
+        ` : `
+          <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
+            <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${char.hireCost} GP</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP / quest</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${char.archetype || char.className}</strong></div>
+          </div>
+          ${char.bio || char.quote ? `
+            <div class="p-2.5 rounded-lg bg-stone-950/80 border border-stone-800 text-[11px] text-stone-300 italic leading-relaxed">
+              "${char.bio || char.quote}"
+            </div>
+          ` : `
+            <div class="p-2.5 rounded-lg bg-stone-950/80 border border-stone-800 text-[11px] text-stone-400 leading-relaxed">
+              This seasoned ${char.raceName} ${char.className} travels beside you on battle maps and fights autonomously according to their build, auto-allocating stats as they gain XP.
+            </div>
+          `}
+        `}
       </div>
 
       <!-- Footer -->
@@ -1119,15 +1168,14 @@
           <span>Sign-on: <strong class="text-amber-300">${char.hireCost} GP</strong> + <strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP/quest</strong></span>
           <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-amber-700/30">
+        <div class="flex items-center justify-end gap-2 pt-2 mt-2 border-t border-amber-700/30">
           <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
           <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
             (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
           }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${char.hireCost} GP)`}</button>
         </div>
       ` : `
-        <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-amber-700/30">
-          <button id="btn-dismiss-companion" type="button" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-xs text-rose-200 font-semibold transition">Dismiss Companion</button>
+        <div class="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-amber-700/30">
           <button id="btn-done-npc-sheet" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Done</button>
         </div>
       `}
@@ -1155,6 +1203,7 @@
         ctx?.hideItemTooltip?.(true);
         body.querySelector("#npc-tab-gear")?.classList.toggle("hidden", curTab !== "gear");
         body.querySelector("#npc-tab-magic")?.classList.toggle("hidden", curTab !== "magic");
+        body.querySelector("#npc-tab-party")?.classList.toggle("hidden", curTab !== "party");
         body.querySelectorAll(".npc-tab-btn").forEach(b => {
           const active = b.dataset.npcTab === curTab;
           b.className = `npc-tab-btn py-1.5 rounded-lg transition ${active ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}`;
@@ -1162,38 +1211,40 @@
       };
     });
 
-    // Populate 5 Hero-Style Equipment Slots with item artwork thumbnails + clickable tooltip inspector!
+    // Populate 5 Hero-Style Equipment Slots (Icon artwork + Rarity + Compact Stat Chips — NO lore wall of text!)
     const eqWrap = body.querySelector("#npc-equip-list");
     const itemArtMap = global.OAKHAVEN_ITEM_IMAGES || {};
     [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
       const itemId = char.equipment?.[slot];
       const it = itemId ? itemsDb[itemId] : null;
       const artUrl = itemId ? itemArtMap[itemId] : null;
-      const rBadge = (it && ctx?.getRarityBadgeHtml) ? ctx.getRarityBadgeHtml(it.rarity) : "";
+      const fallbackIcon = (it && it.icon) || SLOT_ICON_FALLBACK[slot] || "🎒";
+      const rBadge = (it && ctx?.getRarityBadgeHtml) ? ctx.getRarityBadgeHtml(it.rarity || "common") : "";
+      const pills = it && ctx?.collectItemStatPills ? ctx.collectItemStatPills(it) : [];
+      const statHtml = pills.length
+        ? `<div class="flex flex-wrap gap-1 mt-0.5">${pills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
+        : `<span class="text-[10px] text-stone-500 block">Click to inspect</span>`;
 
       const row = document.createElement("div");
-      row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs ${it ? "hover:border-amber-500/60 transition" : ""}`;
+      row.className = `flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs ${it ? "hover:border-amber-500/60 transition" : ""}`;
       row.innerHTML = `
-        <div class="flex items-center gap-2.5 min-w-0 flex-1" data-inspect-slot>
-          ${it
-            ? (artUrl
-                ? `<img src="${artUrl}" alt="${it.name}" class="w-9 h-9 rounded-lg object-cover border border-amber-500/45 bg-stone-900 shrink-0 shadow" />`
-                : `<span class="w-9 h-9 rounded-lg border border-amber-500/35 bg-stone-900 flex items-center justify-center text-base shrink-0">${SLOT_ICON_FALLBACK[slot] || "🎒"}</span>`)
-            : `<span class="w-9 h-9 rounded-lg border border-stone-800 bg-stone-950 flex items-center justify-center text-sm text-stone-700 shrink-0">${SLOT_ICON_FALLBACK[slot] || "·"}</span>`
-          }
-          <div class="min-w-0 flex-1">
-            <span class="text-[9px] uppercase text-stone-500 block leading-tight">${label}</span>
-            ${it
-              ? `<div class="flex items-center gap-1.5 flex-wrap">
-                   <span data-item-name class="text-amber-200 font-semibold truncate">${it.name}</span>
-                   ${rBadge}
-                 </div>
-                 <div class="text-[10px] text-stone-400 truncate">${it.desc || ""}</div>`
-              : `<span class="text-stone-600 italic block">Empty</span>`
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 ${it ? "cursor-pointer" : ""}" ${it ? `data-inspect-slot="${slot}"` : ""}>
+          <div class="w-9 h-9 rounded-lg bg-stone-900 border ${it ? "border-amber-700/45" : "border-stone-800"} flex items-center justify-center shrink-0 overflow-hidden">
+            ${it && artUrl
+              ? `<img src="${artUrl}" alt="${it.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-base">${fallbackIcon}</span>`
+              : `<span class="text-base ${it ? "" : "opacity-35"}">${fallbackIcon}</span>`
             }
           </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[9px] uppercase tracking-wider text-stone-500 font-bold">${label}</span>
+              ${rBadge}
+            </div>
+            <div class="${it ? "text-amber-200 font-semibold" : "text-stone-600 italic"} truncate leading-tight">${it ? it.name : "Empty"}</div>
+            ${it ? statHtml : ""}
+          </div>
         </div>
-        ${(!isRecruit && it) ? `<button type="button" data-unequip class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}
+        ${(!isRecruit && it) ? `<button type="button" data-unequip class="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}
       `;
 
       if (it) {
@@ -1222,18 +1273,127 @@
       eqWrap.appendChild(row);
     });
 
+    // Populate Class Signature Ability & Arcane Flow
+    const clsAbWrap = body.querySelector("#npc-class-ability");
+    if (clsAbWrap) {
+      const clsObj = classesList.find(c => c && (c.id === char.classId || c.name === char.className));
+      const cards = [];
+      if (clsObj && clsObj.signatureAbility) {
+        const sig = clsObj.signatureAbility;
+        cards.push(`
+          <div class="p-2 rounded-lg border text-xs bg-amber-950/35 border-amber-500/50">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-bold text-amber-200">${sig.icon || "⭐"} ${sig.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-amber-900/80 text-amber-200">${sig.passive ? "Passive" : "Signature"}</span>
+            </div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>
+          </div>
+        `);
+      }
+      if (clsObj && clsObj.mpRegen) {
+        cards.push(`
+          <div class="p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-bold text-sky-300">🔷 Arcane Flow (Spellcaster Passive)</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-sky-900/80 text-sky-200">Passive</span>
+            </div>
+            <div class="text-[10px] text-stone-300 mt-0.5">Regenerate +1 MP every turn in combat and between scenes.</div>
+          </div>
+        `);
+      }
+      clsAbWrap.innerHTML = cards.length
+        ? cards.join("")
+        : `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No class signature ability active.</div>`;
+    }
+
+    // Populate Racial Heritage & Traits
+    const raceWrap = body.querySelector("#npc-racial-traits");
+    if (raceWrap) {
+      const raceObj = racesList.find(r => r && (r.id === char.raceId || r.name === char.raceName));
+      if (!raceObj) {
+        raceWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No racial traits recorded.</div>`;
+      } else {
+        const bonusBits = [];
+        if (raceObj.statBonuses) {
+          Object.entries(raceObj.statBonuses).forEach(([k, v]) => {
+            if (v) bonusBits.push(`${v > 0 ? "+" : ""}${v} ${k.charAt(0).toUpperCase() + k.slice(1)}`);
+          });
+        }
+        if (raceObj.bonusHp) bonusBits.push(`+${raceObj.bonusHp} HP`);
+        if (raceObj.bonusMp) bonusBits.push(`+${raceObj.bonusMp} MP`);
+        if (raceObj.bonusAc) bonusBits.push(`+${raceObj.bonusAc} AC`);
+        if (raceObj.bonusAtk) bonusBits.push(`+${raceObj.bonusAtk} ATK`);
+        raceWrap.innerHTML = `
+          <div class="p-2 rounded-lg border text-xs bg-emerald-950/30 border-emerald-500/45">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <span class="font-bold text-emerald-200">${raceObj.icon || "🌿"} ${raceObj.name} Heritage</span>
+              ${bonusBits.length ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-900/80 text-emerald-200">${bonusBits.join(" • ")}</span>` : ""}
+            </div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${raceObj.trait || raceObj.desc || "Innate ancestry bonuses."}</div>
+          </div>
+        `;
+      }
+    }
+
+    // Populate Item-Granted Abilities
+    const itemAbWrap = body.querySelector("#npc-item-abilities");
+    if (itemAbWrap) {
+      const itemCards = [];
+      Object.values(char.equipment || {}).forEach(eqId => {
+        if (!eqId) return;
+        const it = itemsDb[eqId];
+        if (!it) return;
+        if (it.activeAbility) {
+          const ab = it.activeAbility;
+          const metaParts = [ab.actionType === "bonus" ? "⚡ Bonus" : "Action"];
+          if (ab.mp) metaParts.push(`${ab.mp} MP`);
+          if (ab.charges > 0) metaParts.push(`${ab.charges} Charges`);
+          itemCards.push(`
+            <div class="p-2 rounded-lg border text-xs bg-teal-950/35 border-teal-500/50">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="font-bold text-teal-200">${ab.icon || "⚡"} ${ab.name}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-900/90 border border-teal-600/40 text-teal-300">${metaParts.join(" • ")}</span>
+              </div>
+              <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
+              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>
+            </div>
+          `);
+        } else if (it.special || it.passive || it.onHit) {
+          itemCards.push(`
+            <div class="p-2 rounded-lg border text-xs bg-stone-950/90 border-teal-700/40">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-bold text-teal-200">✨ ${it.name} Trait</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-stone-800 text-teal-300">Passive</span>
+              </div>
+              <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
+              <div class="text-[10px] text-stone-300 mt-0.5">${it.special || it.passive || it.onHit}</div>
+            </div>
+          `);
+        }
+      });
+      itemAbWrap.innerHTML = itemCards.length
+        ? itemCards.join("")
+        : `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No enchanted item abilities currently equipped.</div>`;
+    }
+
     // Populate Skills List (Hero-Sheet Card Style)
     const skWrap = body.querySelector("#npc-skills-list");
     if (skWrap) {
       if (!char.skills.length) {
         skWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No trained skills.</div>`;
       } else {
-        skWrap.innerHTML = char.skills.map(sk => `
-          <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs flex items-center justify-between gap-2">
-            <span class="font-semibold text-amber-200">🎯 ${sk}</span>
-            <span class="text-[10px] text-emerald-300 font-semibold">+2 Party Check Aid</span>
-          </div>
-        `).join("");
+        skWrap.innerHTML = char.skills.map(sk => {
+          const sObj = Array.isArray(skillsList) ? skillsList.find(x => x && x.name === sk) : null;
+          return `
+            <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-amber-300">🎯 ${sk}</span>
+                <span class="text-[10px] text-emerald-300 font-semibold">+2 Party Check Aid</span>
+              </div>
+              ${sObj?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${sObj.desc}</div>` : ""}
+            </div>
+          `;
+        }).join("");
       }
     }
 
