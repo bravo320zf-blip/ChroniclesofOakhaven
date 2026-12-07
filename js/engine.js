@@ -887,26 +887,19 @@
         const sp = SPELLS_LIST.find(s => s.name === it.unlocksSpell);
         if (sp) {
           const alreadyKnown = !!(state && Array.isArray(state.spells) && state.spells.includes(sp.name));
+          const summary = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
           const spTags = [];
-          const fmtDice = d => typeof d === "string" ? d : (d && d.count && d.sides ? `${d.count}d${d.sides}` : "");
-          if (sp.dmgDice) {
-            const dStr = fmtDice(sp.dmgDice);
-            const statStr = sp.dmgStat ? ` + ${sp.dmgStat.charAt(0).toUpperCase() + sp.dmgStat.slice(1)}` : "";
-            const bonusStr = sp.dmgBonus ? ` + ${sp.dmgBonus}` : "";
-            spTags.push(`💥 ${dStr}${bonusStr}${statStr}${sp.dmgType ? ` ${sp.dmgType}` : ""}`);
+          if (summary) {
+            spTags.push({ txt: summary.targetLabel, cls: summary.targetCls });
+            spTags.push({ txt: summary.rangeLabel, cls: "bg-stone-900/80 border-stone-600/50 text-stone-200" });
+            spTags.push({ txt: summary.actionLabel, cls: "bg-amber-950/80 border-amber-600/50 text-amber-200" });
+            summary.formulaTags.forEach(t => spTags.push({ txt: t, cls: "bg-sky-900/60 border-sky-600/40 text-sky-100" }));
+            summary.effectTags.forEach(t => spTags.push({ txt: t, cls: "bg-sky-900/60 border-sky-600/40 text-sky-100" }));
+          } else {
+            const fmtDice = d => typeof d === "string" ? d : (d && d.count && d.sides ? `${d.count}d${d.sides}` : "");
+            if (sp.dmgDice) spTags.push({ txt: `💥 ${fmtDice(sp.dmgDice)}`, cls: "bg-sky-900/60 border-sky-600/40 text-sky-100" });
+            if (sp.healDice) spTags.push({ txt: `💚 Heal ${fmtDice(sp.healDice)}`, cls: "bg-sky-900/60 border-sky-600/40 text-sky-100" });
           }
-          if (sp.healDice) {
-            const hStr = fmtDice(sp.healDice);
-            const statStr = sp.healStat ? ` + ${sp.healStat.charAt(0).toUpperCase() + sp.healStat.slice(1)}` : "";
-            const bonusStr = sp.healBonus ? ` + ${sp.healBonus}` : "";
-            spTags.push(`💚 Heal ${hStr}${bonusStr}${statStr}`);
-          }
-          if (sp.undeadDouble) spTags.push(`☀️ 2× vs Undead`);
-          if (sp.shieldTurns)  spTags.push(`🛡️ +3 AC (${sp.shieldTurns}t)`);
-          if (sp.evadeTurns)   spTags.push(`💨 Evade (${sp.evadeTurns}t)`);
-          if (sp.chillTurns)   spTags.push(`❄️ Chill (${sp.chillTurns}t)`);
-          if (sp.stunTurns)    spTags.push(`💫 Stun (${sp.stunTurns}t)`);
-          if (sp.ooc)          spTags.push(`🏕️ Usable Out of Combat`);
           spellPreviewHtml = `
             <div class="p-2.5 rounded-lg bg-sky-950/60 border border-sky-500/50 space-y-1.5">
               <div class="flex items-center justify-between gap-1.5">
@@ -916,7 +909,7 @@
                   ${alreadyKnown ? `<span class="px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-200 text-[9px] font-bold uppercase">✓ Known</span>` : ""}
                 </div>
               </div>
-              ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded bg-sky-900/60 border border-sky-600/40 text-sky-100 text-[9px] font-semibold">${t}</span>`).join("")}</div>` : ""}
+              ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
               ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
             </div>`;
         }
@@ -3299,8 +3292,19 @@
         refreshOpenBuildingModal: () => { if (buildingModalOpen) renderTown(); },
         getTripChecksRemaining: (actorKey) => getActorTripChecksRemaining(actorKey, state),
         getState: () => state,
+        getActiveCombat: () => activeCombat,
         vtt: window.OAKHAVEN?.VTT,
         vttState: window.OAKHAVEN?.VTT?.state,
+        onPartyPortraitClick: (actorId) => {
+          const v = window.OAKHAVEN?.VTT;
+          if (!v || !v.active || !v.state || v.state.targetMode?.type !== "ally") return false;
+          const res = v.confirmAllyTargetById?.(actorId);
+          if (res?.handled) {
+            if (!res.ok && res.msg) toast(res.msg, "bad");
+            return true;
+          }
+          return false;
+        },
         openUnifiedNpcSheet,
         openHeroSheet: () => {
           if (!state) return;
@@ -9410,9 +9414,18 @@
         } else {
           unlearnedSpells.forEach(sp => {
             const ok = getTownGold() >= GUILD_SPELL_COST && spellsRem > 0;
+            const summary = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
+            const badgesHtml = summary
+              ? `<div class="flex flex-wrap gap-1 mt-1">
+                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${summary.targetCls}">${summary.targetLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${summary.rangeLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${summary.actionLabel}</span>
+                  ${summary.formulaTags.concat(summary.effectTags).slice(0, 3).map(t => `<span class="px-1.5 py-0.5 rounded border border-sky-700/40 bg-sky-950/60 text-sky-200 text-[9px]">${t}</span>`).join("")}
+                </div>`
+              : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-            r.innerHTML = `<div><div class="font-bold text-sky-300">${sp.name} (${sp.mp} MP)</div><div class="text-[10px] text-stone-400">${sp.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SPELL_COST} GP</button>`;
             r.querySelector("button").onclick = () => {
               if (state.guildSpellsLearned >= GUILD_MAX_SPELLS || getTownGold() < GUILD_SPELL_COST) return;
@@ -11351,6 +11364,34 @@
         return;
       }
 
+      if (tgt.mode === "ally") {
+        const livingComps = (v.state.companions || []).filter(c => c.hp > 0);
+        const livingAllies = v.getLivingAllies ? v.getLivingAllies() : [];
+        const hasAllies = livingComps.length > 0 || livingAllies.length > 0;
+        if (!tgt.allowSelf && !hasAllies) {
+          toast(`🤝 ${obj?.name || "This spell"} targets an Ally Only — bring a party companion or summon an ally first!`, "bad");
+          return;
+        }
+        if (tgt.allowSelf && !hasAllies) {
+          onExecute({ allyTarget: { kind: "hero", id: "hero", unit: v.state.hero }, target: null, x: v.state.hero.x, y: v.state.hero.y, tiles: [], hitEnemies: [], hitEnemy: false, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
+          return;
+        }
+        v.startTargetMode({
+          type: "ally",
+          key,
+          spellName: obj?.name || "Support Spell",
+          rangeFt: tgt.rangeFt || 30,
+          allowSelf: !!tgt.allowSelf,
+          onConfirm: ({ allyTarget, x, y, distFt: dFt }) => {
+            onExecute({ allyTarget, target: null, x, y, tiles: [], hitEnemies: [], hitEnemy: false, tgt, los: { blocked: false, halfCover: false }, distFt: dFt });
+          }
+        });
+        toast(tgt.allowSelf
+          ? `💚 ${obj?.name || "Spell"} (${tgt.rangeFt}ft): Click Yourself or an Ally on the map or bottom bar!`
+          : `🤝 ${obj?.name || "Spell"} (${tgt.rangeFt}ft): Click an Ally on the map or bottom bar!`, "info");
+        return;
+      }
+
       if (tgt.mode === "pbaoe") {
         const tiles = v.getAoeTiles(v.state.hero.x, v.state.hero.y, tgt.radiusSq || 2);
         const hitEnemies = v.getEnemiesInTiles(tiles);
@@ -11796,14 +11837,16 @@
       sfxSpell(sp.dmgType, !!(sp.healDice || sp.healBase), !!(sp.shieldTurns || sp.evadeTurns));
 
       let fxImpactMs = targetInfo?.impactMs || 0;
+      const allyTarget = targetInfo?.allyTarget || (v?.state ? { kind: "hero", id: "hero", unit: v.state.hero } : { kind: "hero", id: "hero", unit: null });
       const primaryTarget = targetInfo?.target || (Array.isArray(hitEnemies) ? hitEnemies[0] : v?.getSelectedEnemy?.());
+      const vfxToUnit = (targetInfo?.tgt?.mode === "ally" && allyTarget?.unit) ? allyTarget.unit : primaryTarget;
       if (v?.state && !sp.aoe) {
         const fxRes = v.playAbilityVfx({
           kind: "spell",
           obj: sp,
-          toUnit: primaryTarget,
+          toUnit: vfxToUnit,
           targeting: targetInfo?.tgt,
-          targets: Array.isArray(hitEnemies) ? hitEnemies : (primaryTarget ? [primaryTarget] : [])
+          targets: Array.isArray(hitEnemies) ? hitEnemies : (vfxToUnit ? [vfxToUnit] : [])
         });
         fxImpactMs = fxRes.impactMs || 0;
       }
@@ -11870,9 +11913,28 @@
           rollText = `${bonus}+${statVal}`;
         }
         const heal = rolled + bonus + statVal;
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", fxImpactMs);
-        activeCombat.log.unshift(`💚 ${sp.name} rolls ${rollText} = +${heal} HP restored!`);
+        const PartyMod = window.OAKHAVEN?.Party;
+        if (allyTarget.kind === "companion" && allyTarget.unit) {
+          const compUnit = allyTarget.unit;
+          const compRef = (state.party || []).find(c => c.id === compUnit.id);
+          const compMax = compRef && PartyMod?.getCompanionDerived
+            ? PartyMod.getCompanionDerived(compRef, ITEMS_DB).maxHp
+            : (compUnit.maxHp || 30);
+          const nextHp = Math.min(compMax, (compRef?.hp ?? compUnit.hp) + heal);
+          if (compRef) compRef.hp = nextHp;
+          compUnit.hp = nextHp;
+          if (v?.state) v.spawnFloatDelayed(compUnit.x, compUnit.y, `+${heal} HP`, "#4ade80", fxImpactMs);
+          activeCombat.log.unshift(`💚 ${sp.name} heals ${compRef?.name || compUnit.name} (${rollText} = +${heal} HP → ${nextHp}/${compMax})!`);
+        } else if (allyTarget.kind === "ally" && allyTarget.unit) {
+          const au = allyTarget.unit;
+          au.hp = Math.min(au.maxHp || 30, (au.hp || 0) + heal);
+          if (v?.state) v.spawnFloatDelayed(au.x, au.y, `+${heal} HP`, "#4ade80", fxImpactMs);
+          activeCombat.log.unshift(`💚 ${sp.name} heals ${au.name} (${rollText} = +${heal} HP → ${au.hp}/${au.maxHp})!`);
+        } else {
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", fxImpactMs);
+          activeCombat.log.unshift(`💚 ${sp.name} rolls ${rollText} = +${heal} HP restored!`);
+        }
       }
 
       if (sp.chillTurns && hitEnemy) {
@@ -11907,16 +11969,31 @@
         activeCombat.log.unshift(`${icon} ${sp.name} coats the battlefield in ${sp.aoe.label || sp.name} (${sp.aoe.turns || 3}t)!`);
       }
       if (sp.shieldTurns) {
-        state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
-        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", 80);
-        activeCombat.log.unshift(`🛡️ ${sp.name} grants +3 AC for ${sp.shieldTurns} turns!`);
+        if (allyTarget.kind === "companion" && allyTarget.unit) {
+          const compRef = (state.party || []).find(c => c.id === allyTarget.unit.id);
+          if (compRef) compRef.shieldTurns = Math.max(compRef.shieldTurns || 0, sp.shieldTurns);
+          if (v?.state) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, "🛡️ +3 AC", "#93c5fd", Math.max(80, fxImpactMs));
+          activeCombat.log.unshift(`🛡️ ${sp.name} grants ${compRef?.name || allyTarget.unit.name} +3 AC for ${sp.shieldTurns} turns!`);
+        } else {
+          state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", Math.max(80, fxImpactMs));
+          activeCombat.log.unshift(`🛡️ ${sp.name} grants +3 AC for ${sp.shieldTurns} turns!`);
+        }
       }
       if (sp.evadeTurns) {
-        state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
-        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", 80);
-        activeCombat.log.unshift(`🌑 ${sp.name} grants +2 AC for ${sp.evadeTurns} turns!`);
+        if (allyTarget.kind === "companion" && allyTarget.unit) {
+          const compRef = (state.party || []).find(c => c.id === allyTarget.unit.id);
+          if (compRef) compRef.evadeTurns = Math.max(compRef.evadeTurns || 0, sp.evadeTurns);
+          if (v?.state) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, "🌑 +2 AC", "#c084fc", Math.max(80, fxImpactMs));
+          activeCombat.log.unshift(`🌑 ${sp.name} grants ${compRef?.name || allyTarget.unit.name} +2 AC for ${sp.evadeTurns} turns!`);
+        } else {
+          state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", Math.max(80, fxImpactMs));
+          activeCombat.log.unshift(`🌑 ${sp.name} grants +2 AC for ${sp.evadeTurns} turns!`);
+        }
       }
 
+      renderPartyBar();
       combatAfterPlayer(fxImpactMs);
     }
 
@@ -13738,6 +13815,7 @@
         const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const ok = !slotSpent && state.mp >= mpCost;
         const spTgt = getTgt("spell", sp);
+        const spSum = cVfx?.getSpellSummary ? cVfx.getSpellSummary(sp, { weapon: wpNow }) : null;
         const meleeOut = ok && isMeleeOut(spTgt);
         const spKey = `spell:${sp.name}`;
         const b = document.createElement("button");
@@ -13747,17 +13825,17 @@
           : "bg-sky-950 hover:bg-sky-900 border-sky-500/50 text-sky-200";
         b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
         b.disabled = !ok;
-        b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+        b.title = `[${spSum ? `${spSum.targetLabel} • ${spSum.rangeLabel} • ${spSum.actionLabel}` : `${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}`}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${mpCost} MP)`;
         b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
         bindRangeHover(b, spTgt, spKey);
-        const spBadges = [isBonus ? "⚡ Bonus Action" : "Action", spTgt.badge, `${mpCost} MP`];
-        if (sp.aoe) spBadges.push(sp.aoe.selfCentered ? `Self AoE` : `Ranged AoE`);
-        if (sp.dmgType) spBadges.push(sp.dmgType.charAt(0).toUpperCase() + sp.dmgType.slice(1));
+        const spBadges = spSum
+          ? [spSum.targetLabel, spSum.rangeLabel, spSum.actionLabel, `${mpCost} MP`, ...spSum.formulaTags, ...spSum.effectTags]
+          : [isBonus ? "⚡ Bonus Action" : "Action", spTgt.badge, `${mpCost} MP`];
         const spInspect = {
           title: `${sp.icon || "✨"} ${sp.name}`,
-          source: `✨ Prepared Spell${sp.school ? ` • ${sp.school}` : ""}`,
+          source: `✨ Prepared Spell${spSum?.schoolLabel ? ` • ${spSum.schoolLabel}` : (sp.school ? ` • ${sp.school}` : "")}`,
           badges: spBadges,
           desc: sp.desc || "Arcane spell."
         };
@@ -14524,6 +14602,121 @@
         ? `<div class="text-xs text-stone-500 italic">No trained skills.</div>`
         : [...trainedCards, ...extraGearCards].join("");
 
+      const renderSpellBadgeRow = (sp) => {
+        const sum = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
+        if (!sum) return "";
+        const pills = [
+          `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${sum.targetCls}">${sum.targetLabel}</span>`,
+          `<span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${sum.rangeLabel}</span>`,
+          `<span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${sum.actionLabel}</span>`
+        ];
+        sum.formulaTags.concat(sum.effectTags).slice(0, 4).forEach(t => {
+          pills.push(`<span class="px-1.5 py-0.5 rounded border border-sky-700/40 bg-sky-950/60 text-sky-200 text-[9px]">${t}</span>`);
+        });
+        if (sum.schoolLabel) {
+          pills.push(`<span class="px-1.5 py-0.5 rounded border border-stone-700/70 bg-stone-950 text-stone-400 text-[9px]">${sum.schoolLabel}</span>`);
+        }
+        return `<div class="flex flex-wrap gap-1 mt-1">${pills.join("")}</div>`;
+      };
+
+      const applyOocSpellOnTarget = (sp, targetId) => {
+        if (!sp || state.mp < sp.mp) return toast(`Need ${sp?.mp || 0} MP!`, "bad");
+        const curD = getDerived(state);
+        const PartyMod = window.OAKHAVEN?.Party;
+        state.mp -= sp.mp;
+        let tgtName = state.name;
+        const comp = targetId !== "hero" ? (state.party || []).find(c => c.id === targetId && !c.downed && (c.hp || 0) > 0) : null;
+        if (comp) tgtName = comp.name;
+
+        if (sp.healDice || sp.healBase) {
+          const statVal = curD.s[sp.healStat || sp.stat || "spirit"] || 0;
+          const bonus = (sp.healBonus || 0) + (sp.healBase || 0);
+          const dr = sp.healDice ? rollDiceSpec(sp.healDice) : { total: 0, label: "" };
+          const h = dr.total + bonus + statVal;
+          sfx("heal");
+          if (comp) {
+            const cMax = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(comp, ITEMS_DB).maxHp : (comp.maxHp || 30);
+            comp.hp = Math.min(cMax, (comp.hp || 0) + h);
+            toast(`💚 ${sp.name} heals ${comp.name} ${dr.label} (+${h} HP → ${comp.hp}/${cMax})!`, "good");
+            addLog(`${sp.name}: Healed ${comp.name} for +${h} HP (${comp.hp}/${cMax}).`, "info");
+          } else {
+            state.hp = Math.min(curD.maxHp, state.hp + h);
+            toast(`💚 ${sp.name} ${dr.label} (+${h} HP)!`, "good");
+          }
+        }
+        if (sp.shieldTurns) {
+          sfx("shield");
+          if (comp) {
+            comp.shieldTurns = Math.max(comp.shieldTurns || 0, sp.shieldTurns);
+            toast(`🛡️ ${sp.name} shields ${comp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
+          } else {
+            state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
+            toast(`🛡️ ${sp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
+          }
+        }
+        if (sp.evadeTurns) {
+          sfx("shield");
+          if (comp) {
+            comp.evadeTurns = Math.max(comp.evadeTurns || 0, sp.evadeTurns);
+            toast(`🌑 ${sp.name} wards ${comp.name} (+2 AC for ${sp.evadeTurns} turns)!`, "info");
+          } else {
+            state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
+            toast(`🌑 ${sp.name} (+2 AC for ${sp.evadeTurns} turns)!`, "info");
+          }
+        }
+        renderSheet();
+        renderPartyBar();
+      };
+
+      const openOocSpellTargetPicker = (sp) => {
+        const modal = document.getElementById("modal-spell-target");
+        const listEl = document.getElementById("spell-target-list");
+        const titleEl = document.getElementById("spell-target-title");
+        const subEl = document.getElementById("spell-target-sub");
+        const closeBtn = document.getElementById("close-spell-target");
+        if (!modal || !listEl) return applyOocSpellOnTarget(sp, "hero");
+
+        const sum = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
+        const allowSelf = sum?.targeting ? !!sum.targeting.allowSelf : true;
+        const curD = getDerived(state);
+        const PartyMod = window.OAKHAVEN?.Party;
+        const livingComps = (state.party || []).filter(c => c && !c.downed && (c.hp || 0) > 0);
+        if (!allowSelf && livingComps.length === 0) {
+          return toast(`🤝 ${sp.name} targets an Ally Only — no living companions in party!`, "bad");
+        }
+        if (allowSelf && livingComps.length === 0) {
+          return applyOocSpellOnTarget(sp, "hero");
+        }
+
+        if (titleEl) titleEl.textContent = `${sp.icon || "✨"} Cast ${sp.name} (${sp.mp} MP)`;
+        if (subEl) subEl.textContent = allowSelf ? "Choose Yourself or a Party Companion to target:" : "Choose a Party Companion to target (Ally Only):";
+        listEl.innerHTML = "";
+
+        const addRow = (id, label, hpTxt, badge) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full p-2.5 rounded-xl bg-stone-950/90 hover:bg-emerald-950/70 border border-stone-700 hover:border-emerald-400 text-left flex items-center justify-between gap-2 transition";
+          btn.innerHTML = `<div><div class="font-display text-sm font-bold text-amber-200">${label}</div><div class="text-[11px] text-stone-400">${hpTxt}</div></div><span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-[10px] font-bold shrink-0">${badge}</span>`;
+          btn.onclick = () => {
+            modal.classList.add("hidden");
+            applyOocSpellOnTarget(sp, id);
+          };
+          listEl.appendChild(btn);
+        };
+
+        if (allowSelf) {
+          addRow("hero", `🛡️ ${state.name} (You)`, `HP ${state.hp}/${curD.maxHp} • AC ${curD.ac}`, "Self");
+        }
+        livingComps.forEach(comp => {
+          const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(comp, ITEMS_DB) : { maxHp: comp.maxHp || 30, ac: 12 };
+          addRow(comp.id, `🤝 ${comp.name} (${comp.className})`, `HP ${comp.hp}/${cd.maxHp} • AC ${cd.ac}`, "Ally");
+        });
+
+        if (closeBtn) closeBtn.onclick = () => modal.classList.add("hidden");
+        modal.onclick = (e) => { if (e.target === modal) modal.classList.add("hidden"); };
+        modal.classList.remove("hidden");
+      };
+
       const spEl = document.getElementById("sheet-spells");
       spEl.innerHTML = "";
       if (isHero) {
@@ -14546,7 +14739,8 @@
                 <span class="font-bold ${isPrepared ? "text-sky-300" : "text-stone-300"}">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</span>
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>
+              ${renderSpellBadgeRow(sp)}
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -14573,23 +14767,12 @@
           if (cb) cb.onclick = () => {
             if (!state.preparedSpells.includes(n)) return toast(`${sp.name} must be prepared to cast!`, "bad");
             if (state.mp < sp.mp) return toast(`Need ${sp.mp} MP!`, "bad");
-            state.mp -= sp.mp;
-            const curD = getDerived(state);
-            if (sp.healDice || sp.healBase) {
-              const statVal = curD.s[sp.healStat || sp.stat || "spirit"] || 0;
-              const bonus = (sp.healBonus || 0) + (sp.healBase || 0);
-              const dr = sp.healDice ? rollDiceSpec(sp.healDice) : { total: 0, label: "" };
-              const h = dr.total + bonus + statVal;
-              state.hp = Math.min(curD.maxHp, state.hp + h);
-              sfx("heal");
-              toast(`${sp.name} ${dr.label} (+${h} HP)!`, "good");
+            const sum = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
+            if (sum?.targeting?.mode === "ally") {
+              openOocSpellTargetPicker(sp);
+            } else {
+              applyOocSpellOnTarget(sp, "hero");
             }
-            if (sp.shieldTurns) {
-              state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
-              sfx("shield");
-              toast(`${sp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
-            }
-            renderSheet();
           };
           spEl.appendChild(r);
         });
@@ -14605,9 +14788,10 @@
             r.innerHTML = `
               <div class="flex items-center justify-between gap-1.5 flex-wrap">
                 <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
-                ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>`}
+                <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>` : ""}`;
+              ${sp ? renderSpellBadgeRow(sp) : ""}
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}`;
             spEl.appendChild(r);
           });
         }

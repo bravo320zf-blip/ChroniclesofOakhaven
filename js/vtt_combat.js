@@ -1099,6 +1099,53 @@
       });
     },
 
+    getLivingAlliedTargets(rangeFt = 30, allowSelf = true) {
+      const s = this.state;
+      if (!s) return [];
+      const list = [];
+      if (allowSelf && s.hero) {
+        list.push({ kind: "hero", id: "hero", unit: s.hero, distFt: 0 });
+      }
+      for (const c of (s.companions || [])) {
+        if (!c || c.hp <= 0) continue;
+        const d = unitDistFt(s.hero, c);
+        if (d <= rangeFt) list.push({ kind: "companion", id: c.id, unit: c, distFt: d });
+      }
+      for (const a of (s.allies || [])) {
+        if (!a || a.hp <= 0) continue;
+        const d = unitDistFt(s.hero, a);
+        if (d <= rangeFt) list.push({ kind: "ally", id: a.id, unit: a, distFt: d });
+      }
+      return list;
+    },
+
+    confirmAllyTargetById(actorId) {
+      const s = this.state;
+      if (!this.active || !s || !s.targetMode || s.targetMode.type !== "ally") return { handled: false };
+      const tm = s.targetMode;
+      if (actorId === "hero") {
+        if (!tm.allowSelf) {
+          this.spawnFloat(s.hero.x, s.hero.y, "ALLY ONLY!", "#f87171");
+          return { handled: true, ok: false, msg: `🤝 ${tm.spellName} targets an Ally Only — pick a companion!` };
+        }
+        s.targetMode = null;
+        if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
+        return { handled: true, ok: true };
+      }
+      const comp = (s.companions || []).find(c => c.id === actorId);
+      if (!comp || comp.hp <= 0) {
+        return { handled: true, ok: false, msg: "That companion is fallen and cannot be healed/buffed this way!" };
+      }
+      const dFt = unitDistFt(s.hero, comp);
+      if (dFt > (tm.rangeFt || 30)) {
+        this.spawnFloat(comp.x, comp.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
+        return { handled: true, ok: false, msg: `${comp.name} is ${dFt}ft away (max ${tm.rangeFt || 30}ft)!` };
+      }
+      s.targetMode = null;
+      if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: comp.id, unit: comp }, x: comp.x, y: comp.y, distFt: dFt });
+      return { handled: true, ok: true };
+    },
+
     getAoeTiles(cx, cy, radiusSq) {
       const tiles = [];
       for (let y = Math.max(0, cy - radiusSq); y <= Math.min(ROWS - 1, cy + radiusSq); y++) {
@@ -1304,6 +1351,41 @@
           const hitEnemies = this.getEnemiesInTiles(tiles);
           s.targetMode = null;
           if (tm.onConfirm) tm.onConfirm({ x: tx, y: ty, hitEnemies, hitEnemy: hitEnemies.length > 0, tiles });
+          return;
+        }
+        if (tm.type === "ally") {
+          if (tx === s.hero.x && ty === s.hero.y) {
+            if (!tm.allowSelf) {
+              this.spawnFloat(s.hero.x, s.hero.y, "ALLY ONLY!", "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
+            return;
+          }
+          const clickedComp = (s.companions || []).find(c => c.hp > 0 && unitContainsTile(c, tx, ty));
+          if (clickedComp) {
+            const dFt = unitDistFt(s.hero, clickedComp);
+            if (dFt > (tm.rangeFt || 30)) {
+              this.spawnFloat(clickedComp.x, clickedComp.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: clickedComp.id, unit: clickedComp }, x: clickedComp.x, y: clickedComp.y, distFt: dFt });
+            return;
+          }
+          const clickedAlly = (s.allies || []).find(a => a.hp > 0 && unitContainsTile(a, tx, ty));
+          if (clickedAlly) {
+            const dFt = unitDistFt(s.hero, clickedAlly);
+            if (dFt > (tm.rangeFt || 30)) {
+              this.spawnFloat(clickedAlly.x, clickedAlly.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "ally", id: clickedAlly.id, unit: clickedAlly }, x: clickedAlly.x, y: clickedAlly.y, distFt: dFt });
+            return;
+          }
+          this.cancelTargetMode();
           return;
         }
         if (tm.type === "ranged" || tm.type === "melee") {
@@ -2025,6 +2107,7 @@
             } else if (dFt <= rFt) {
               if (rMode === "teleport" && !isWalkable(s.grid, x, y, blockedUnits)) continue;
               if ((rMode === "melee" || rMode === "ranged") && dFt === 0) continue;
+              if (rMode === "ally" && !rangeOverlay.allowSelf && dFt === 0) continue;
               const losCheck = rNeedsLos ? checkLineAndCover(s.grid, s.hero.x, s.hero.y, x, y) : { blocked: false };
               if (losCheck.blocked) {
                 ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
@@ -2181,6 +2264,41 @@
           ctx.arc(hcx, hcy, 12, 0, Math.PI * 2);
           ctx.stroke();
         }
+        if (tm.type === "ally") {
+          if (tx === s.hero.x && ty === s.hero.y) {
+            if (!tm.allowSelf) {
+              this.spawnFloat(s.hero.x, s.hero.y, "ALLY ONLY!", "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
+            return;
+          }
+          const clickedComp = (s.companions || []).find(c => c.hp > 0 && unitContainsTile(c, tx, ty));
+          if (clickedComp) {
+            const dFt = unitDistFt(s.hero, clickedComp);
+            if (dFt > (tm.rangeFt || 30)) {
+              this.spawnFloat(clickedComp.x, clickedComp.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: clickedComp.id, unit: clickedComp }, x: clickedComp.x, y: clickedComp.y, distFt: dFt });
+            return;
+          }
+          const clickedAlly = (s.allies || []).find(a => a.hp > 0 && unitContainsTile(a, tx, ty));
+          if (clickedAlly) {
+            const dFt = unitDistFt(s.hero, clickedAlly);
+            if (dFt > (tm.rangeFt || 30)) {
+              this.spawnFloat(clickedAlly.x, clickedAlly.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
+              return;
+            }
+            s.targetMode = null;
+            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "ally", id: clickedAlly.id, unit: clickedAlly }, x: clickedAlly.x, y: clickedAlly.y, distFt: dFt });
+            return;
+          }
+          this.cancelTargetMode();
+          return;
+        }
         if (tm.type === "ranged" || tm.type === "melee") {
           const pulse = 0.5 + 0.5 * Math.sin(now / 180);
           for (const e of this.getLivingEnemies()) {
@@ -2208,10 +2326,34 @@
             ctx.restore();
           }
         }
+        if (tm.type === "ally") {
+          const pulse = 0.5 + 0.5 * Math.sin(now / 180);
+          const targets = this.getLivingAlliedTargets(tm.rangeFt || 30, !!tm.allowSelf);
+          for (const t of targets) {
+            const u = t.unit;
+            const usz = unitSize(u);
+            const ux = (u.vx + usz / 2) * TILE;
+            const uy = (u.vy + usz / 2) * TILE;
+            const ur = (usz > 1 ? usz * TILE * 0.48 : 34) + pulse * 5;
+            const hovered = !!(this.hoverTile && unitContainsTile(u, this.hoverTile.x, this.hoverTile.y));
+            ctx.save();
+            ctx.strokeStyle = hovered ? "#fef08a" : "#34d399";
+            ctx.lineWidth = hovered ? 3.8 : 2.8;
+            ctx.beginPath();
+            ctx.arc(ux, uy, ur, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ux, uy, ur + 4, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
         // Top targeting banner
         ctx.fillStyle = "rgba(12, 10, 9, 0.90)";
         ctx.fillRect(14, 10, W - 28, 30);
-        ctx.strokeStyle = tm.type === "teleport" ? "#c084fc" : "#facc15";
+        ctx.strokeStyle = tm.type === "teleport" ? "#c084fc" : (tm.type === "ally" ? "#34d399" : "#facc15");
         ctx.lineWidth = 2;
         ctx.strokeRect(14, 10, W - 28, 30);
         ctx.fillStyle = "#fef9c3";
@@ -2222,7 +2364,11 @@
           ? `✨ ${tm.spellName}: Click a yellow tile within ${tm.rangeFt}ft to Teleport (Right-click / Esc to cancel)`
           : (tm.type === "aoe"
             ? `🎯 ${tm.spellName} (${tm.rangeFt}ft): Click a yellow tile to target AoE (Right-click / Esc to cancel)`
-            : `🎯 ${tm.spellName} (${tm.rangeFt}ft): Click an enemy inside the yellow range (Right-click / Esc to cancel)`);
+            : (tm.type === "ally"
+              ? (tm.allowSelf
+                ? `💚 ${tm.spellName} (${tm.rangeFt}ft): Click Yourself or an Ally on map/bottom bar (Right-click / Esc to cancel)`
+                : `🤝 ${tm.spellName} (${tm.rangeFt}ft): Click an Ally within ${tm.rangeFt}ft on map/bottom bar (Right-click / Esc to cancel)`)
+              : `🎯 ${tm.spellName} (${tm.rangeFt}ft): Click an enemy inside the yellow range (Right-click / Esc to cancel)`));
         ctx.fillText(bannerTxt, W / 2, 25);
       }
 

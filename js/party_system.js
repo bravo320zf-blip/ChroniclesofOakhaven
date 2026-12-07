@@ -1196,6 +1196,51 @@
     });
   }
 
+  function collectActorEffects(id, st, comp, activeCombat, vttState) {
+    const effects = [];
+    const add = (icon, dur, title, cls) => effects.push({ icon, dur, title, cls });
+    const BUFF_SKY = "bg-sky-950/90 border-sky-500/60 text-sky-200";
+    const BUFF_EMERALD = "bg-emerald-950/90 border-emerald-500/60 text-emerald-200";
+    const BUFF_AMBER = "bg-amber-950/90 border-amber-500/60 text-amber-200";
+    const BUFF_PURPLE = "bg-purple-950/90 border-purple-500/60 text-purple-200";
+    const DEBUFF_ROSE = "bg-rose-950/95 border-rose-500/75 text-rose-200";
+
+    if (id === "hero") {
+      if ((st.shieldTurns || 0) > 0) add("🛡️", `${st.shieldTurns}t`, `Arcane Ward (+3 AC) — ${st.shieldTurns} turns left`, BUFF_SKY);
+      if ((st.evadeTurns || 0) > 0) add("🌑", `${st.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${st.evadeTurns} turns left`, BUFF_PURPLE);
+      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing (+1 AC until quest ends)", BUFF_AMBER);
+      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Fortune (+1 Max Luck until quest ends)", BUFF_AMBER);
+      if (st.innBuff) {
+        const bLbl = st.innBuff.charAt(0).toUpperCase() + st.innBuff.slice(1);
+        add("🛏️", "Q", `Well-Rested (+1 ${bLbl} until quest ends)`, BUFF_EMERALD);
+      }
+      if (activeCombat) {
+        if (activeCombat.rageActive) add("🔥", "∞", "Rage Active (2× Damage Dealt / 2× Taken)", DEBUFF_ROSE);
+        if (activeCombat.wildShapeActive) add("🐻", "∞", "Wild Shape: Dire Bear (+3 AC, +4 Strike DMG)", BUFF_EMERALD);
+        if (activeCombat.nextSpellDouble) add("🔮", "1×", "Arcane Surge (Next Spell deals 2× DMG)", BUFF_SKY);
+        if ((activeCombat.overchargeTurns || 0) > 0) add("☄️", `${activeCombat.overchargeTurns}t`, `Metamagic Overcharge (0 MP & +50% Spell DMG, ${activeCombat.overchargeTurns}t)`, BUFF_PURPLE);
+        if ((activeCombat.heroAtkBuffTurns || 0) > 0) add(`⚔️+${activeCombat.heroAtkBuff || 2}`, `${activeCombat.heroAtkBuffTurns}t`, `+${activeCombat.heroAtkBuff || 2} Attack Bonus (${activeCombat.heroAtkBuffTurns}t)`, BUFF_AMBER);
+        if ((activeCombat.bardAcTurns || 0) > 0) add("🎵", `${activeCombat.bardAcTurns}t`, `Bardic Inspiration (+2 AC, ${activeCombat.bardAcTurns}t)`, BUFF_PURPLE);
+        if (activeCombat.heroDot && (activeCombat.heroDot.turns || 0) > 0) {
+          add("☠️", `${activeCombat.heroDot.turns}t`, `${activeCombat.heroDot.label || "Afflicted"} (-${activeCombat.heroDot.dmg} HP/turn, ${activeCombat.heroDot.turns}t)`, DEBUFF_ROSE);
+        }
+      }
+      if (vttState?.hero?.dodging) add("💨", "1t", "Dodging (-3 Enemy ATK until next turn)", BUFF_SKY);
+      if (vttState?.hero?.disengaged) add("🦶", "1t", "Disengaged (No Opportunity Attacks this turn)", BUFF_EMERALD);
+    } else if (comp) {
+      if ((comp.shieldTurns || 0) > 0) add("🛡️", `${comp.shieldTurns}t`, `Arcane Ward (+3 AC) — ${comp.shieldTurns} turns left`, BUFF_SKY);
+      if ((comp.evadeTurns || 0) > 0) add("🌑", `${comp.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${comp.evadeTurns} turns left`, BUFF_PURPLE);
+      if ((comp.atkBuffTurns || 0) > 0) add(`⚔️+${comp.atkBuff || 2}`, `${comp.atkBuffTurns}t`, `+${comp.atkBuff || 2} Attack Bonus (${comp.atkBuffTurns}t)`, BUFF_AMBER);
+      if (comp.dot && (comp.dot.turns || 0) > 0) {
+        add("☠️", `${comp.dot.turns}t`, `${comp.dot.label || "Afflicted"} (-${comp.dot.dmg} HP/turn, ${comp.dot.turns}t)`, DEBUFF_ROSE);
+      }
+      if (comp.downed || (comp.hp || 0) <= 0) {
+        add("💀", "Down", `${comp.name} is fallen — resurrect at the Temple of the Dawn`, DEBUFF_ROSE);
+      }
+    }
+    return effects;
+  }
+
   function renderPartyHudBar(st, ctx) {
     const bar = document.getElementById("party-hud-bar");
     const slotsWrap = document.getElementById("party-hud-slots");
@@ -1211,9 +1256,16 @@
     const hd = ctx?.getHeroDerived ? ctx.getHeroDerived(st) : { maxHp: st.hp || 20, maxMp: st.mp || 10 };
     const heroTok = ctx?.getHeroTokenPaths ? ctx.getHeroTokenPaths(st) : getCompanionTokenPaths(st);
     const vttState = ctx?.vttState || global.OAKHAVEN?.VTT?.state || null;
+    const activeCombat = ctx?.getActiveCombat ? ctx.getActiveCombat() : (ctx?.activeCombat || null);
     const activeTurnActor = (vttState && Array.isArray(vttState.turnOrder)) ? vttState.turnOrder[vttState.turnIdx] : null;
+    const allyTargetMode = (vttState?.targetMode?.type === "ally") ? vttState.targetMode : null;
 
     slotsWrap.innerHTML = "";
+    const row = document.createElement("div");
+    row.id = "party-hud-row";
+    row.className = "mx-auto w-max flex items-center justify-center gap-1.5 sm:gap-2.5 py-0.5";
+    slotsWrap.appendChild(row);
+
     const showCheckBadge = !!(st.mode === "adventure" || st.outskirtsExpedition || Object.values(st.tripSkillChecksUsed || {}).some(v => v > 0));
 
     const buildPortraitCard = ({ id, name, level, hp, maxHp, mp, maxMp, primarySrc, fallbackSrc, isHero, downed, initTotal, isActiveTurn, comp }) => {
@@ -1225,20 +1277,31 @@
       const chkBadgeCls = checksLeft >= 2
         ? "bg-emerald-950/90 border-emerald-600/60 text-emerald-200"
         : (checksLeft === 1 ? "bg-amber-950/90 border-amber-500/70 text-amber-200" : "bg-rose-950/90 border-rose-600/70 text-rose-200");
+      const effects = collectActorEffects(id, st, comp, activeCombat, vttState);
+      const isAllyTargetable = !!(allyTargetMode && !downed && (isHero ? allyTargetMode.allowSelf : true));
+
       const card = document.createElement("div");
       card.setAttribute("data-party-drop", id);
-      card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[116px] sm:min-w-[138px] max-w-[160px] shrink-0 ${
-        isActiveTurn
-          ? "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg"
-          : downed
-            ? "bg-stone-950/95 border-red-800/70 opacity-75"
-            : isHero
-              ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
-              : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
+      card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[132px] sm:min-w-[154px] max-w-[178px] shrink-0 ${
+        isAllyTargetable
+          ? "bg-emerald-950/90 border-emerald-400 ring-2 ring-emerald-400/90 animate-pulse shadow-lg"
+          : isActiveTurn
+            ? "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg"
+            : downed
+              ? "bg-stone-950/95 border-red-800/70 opacity-75"
+              : isHero
+                ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
+                : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
       }`;
-      card.title = isHero
-        ? "Hero • Tap or Hold to open Character Sheet • Drop items to equip/use"
-        : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`;
+      card.title = isAllyTargetable
+        ? `Click to target ${name} with ${allyTargetMode.spellName}!`
+        : (isHero
+          ? "Hero • Tap or Hold to open Character Sheet • Drop items to equip/use"
+          : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
+
+      const buffsHtml = effects.length > 0
+        ? effects.map(ef => `<span class="px-1 py-[1px] rounded border text-[8.5px] sm:text-[9px] font-bold leading-none shrink-0 whitespace-nowrap ${ef.cls}" title="${ef.title}">${ef.icon}${ef.dur}</span>`).join("")
+        : `<span class="text-[8.5px] text-stone-600 italic leading-none">No effects</span>`;
 
       card.innerHTML = `
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
@@ -1247,7 +1310,7 @@
           ${initTotal != null ? `<span class="absolute -top-1 -right-1 px-1 rounded bg-stone-950/95 border border-amber-500/60 text-[9px] font-bold text-amber-300 leading-tight" title="Combat Initiative Roll">🎲${initTotal}</span>` : ""}
           ${downed ? `<span class="absolute inset-0 flex items-center justify-center text-base">💀</span>` : ""}
         </div>
-        <div class="min-w-0 flex-1 space-y-1">
+        <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center justify-between gap-1">
             <span class="font-display text-[11px] font-bold ${isHero ? "text-amber-200" : "text-emerald-200"} truncate">${name}</span>
             ${showCheckBadge ? `<span class="px-1 py-0.5 rounded border text-[9px] font-mono font-bold leading-none shrink-0 ${chkBadgeCls}" title="Skill Checks remaining this trip (refreshes when you return to Oakhaven)">🎲${checksLeft}/2</span>` : ""}
@@ -1262,6 +1325,7 @@
             <span>${hp}/${maxHp}</span>
             <span class="text-sky-300">${mp}/${maxMp}</span>
           </div>
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-h-[15px] pt-0.5">${buffsHtml}</div>
         </div>
       `;
       const imgEl = card.querySelector("img");
@@ -1308,6 +1372,7 @@
       });
       card.addEventListener("click", () => {
         if (triggeredLong) { triggeredLong = false; return; }
+        if (ctx?.onPartyPortraitClick && ctx.onPartyPortraitClick(id)) return;
         if (isHero) ctx?.openHeroSheet?.();
         else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
       });
@@ -1369,7 +1434,7 @@
 
     // Slot 0: Player Hero
     const heroInitEntry = vttState?.turnOrder?.find(t => t.kind === "hero");
-    slotsWrap.appendChild(buildPortraitCard({
+    row.appendChild(buildPortraitCard({
       id: "hero",
       name: st.name || "Hero",
       level: st.level || 1,
@@ -1393,7 +1458,7 @@
       const compInit = vttState?.turnOrder?.find(t => t.kind === "companion" && t.id === comp.id);
       const curHp = compUnit ? compUnit.hp : comp.hp;
       const curMp = compUnit ? compUnit.mp : comp.mp;
-      slotsWrap.appendChild(buildPortraitCard({
+      row.appendChild(buildPortraitCard({
         id: comp.id,
         name: comp.name.split(" ")[0],
         level: comp.level || 1,
@@ -1410,15 +1475,6 @@
         comp
       }));
     });
-
-    // Empty party slot indicators (subtle hint of max 6-hero Baldur's Gate style party)
-    for (let i = st.party.length; i < MAX_COMPANIONS; i++) {
-      const emptySlot = document.createElement("div");
-      emptySlot.className = "hidden sm:flex items-center justify-center w-12 h-11 rounded-xl border border-dashed border-stone-800/90 bg-stone-950/45 text-[11px] text-stone-600 shrink-0";
-      emptySlot.title = "Empty Party Slot — Chat with travelers at the Rusty Flagon Tavern (1-in-5 chance to recruit)";
-      emptySlot.textContent = "+";
-      slotsWrap.appendChild(emptySlot);
-    }
   }
 
   // ============================================================

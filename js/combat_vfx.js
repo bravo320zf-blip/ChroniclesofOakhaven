@@ -70,6 +70,8 @@
   const MELEE_TOUCH_RE = /\b(touch|grasp|smite|blade|bite|claw|fist|punch|slap|cleave|slash|melee|weapon|kiss|palm|maul|gore|rend|chomp|fang|talon|stomp|kick|garrote|stab|thrust|lunge|impale|shove|choke)\b/i;
   const MELEE_AB_RE = /\b(punch|haymaker|knuckle|cestus|gauntlet|fist|kick|palm|claw|bite|fang|maul|cleave|slash|hack|hew|chop|hatchet|axe|sword|blade|dagger|knife|rapier|scimitar|katana|mace|hammer|club|flail|morningstar|gore|bash|slam|crush|stomp|uppercut|stab|backstab|thrust|riposte|parry|pommel|whirlwind|flurry|melee|touch|grasp|smite|shove|tackle|grapple|headbutt|strike)\b/i;
   const AURA_SONG_RE = /\b(aura|revelry|hymn|song|chord|rally|symphony|chant)\b/i;
+  const ALLY_ONLY_RE = /\b(ally aegis|blade of my brother|sacrificial healing|cure beast|heart to heart|other creature|target ally)\b/i;
+  const SELF_ONLY_BUFF_RE = /\b(stone skin|blood armor|alchemical form|aspect of|arcane sight|battle mind|wild shape|detect traps|disguise|alter self|polymorph|mirror image|blink|blur|expeditious|feather fall|fly|gaseous|misty|shadow|stomach|compass|spoor|hound|tent|brew|concoction|mantra|resolve|abhorrent apparition|animate greater)\b/i;
 
   const CLASS_TARGETING = {
     rage:                      { mode: "self",   rangeFt: 0,  radiusSq: 0, needsLos: false },
@@ -113,24 +115,47 @@
     return "fire";
   }
 
-  function makeBadge(mode, rangeFt) {
-    if (mode === "self") return "✨ Self";
+  function makeBadge(mode, rangeFt, allowSelf = true) {
+    if (mode === "ally") return allowSelf ? `💚 Self/Ally ${rangeFt}ft` : `🤝 Ally Only ${rangeFt}ft`;
+    if (mode === "self") return "🧘 Self";
     if (mode === "summon") return "🌀 Summon 10ft";
     if (mode === "teleport") return `✨ Teleport ${rangeFt}ft`;
-    if (mode === "pbaoe") return `💥 Aura ${rangeFt}ft`;
+    if (mode === "pbaoe") return `💥 Self AoE ${rangeFt}ft`;
     if (mode === "aoe") return `💥 AoE ${rangeFt}ft`;
     if (mode === "melee") return rangeFt >= 10 ? `⚔️ Reach ${rangeFt}ft` : `⚔️ Melee ${rangeFt}ft`;
     return `🎯 Range ${rangeFt}ft`;
   }
 
+  function inferTargetMeta(res) {
+    if (res.targetScope && res.targetLabel) {
+      return { targetScope: res.targetScope, targetLabel: res.targetLabel };
+    }
+    if (res.mode === "ally") {
+      return res.allowSelf
+        ? { targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" }
+        : { targetScope: "ally_only", targetLabel: "🤝 Ally Only" };
+    }
+    if (res.mode === "aoe") return { targetScope: "aoe", targetLabel: "💥 AoE" };
+    if (res.mode === "pbaoe") return { targetScope: "self_aoe", targetLabel: "💥 Self AoE" };
+    if (res.mode === "summon") return { targetScope: "summon", targetLabel: "🌀 Summon" };
+    if (res.mode === "teleport") return { targetScope: "self", targetLabel: "✨ Self (Teleport)" };
+    if (res.mode === "self") return { targetScope: "self", targetLabel: "🧘 Self" };
+    return { targetScope: "enemy", targetLabel: "🎯 Enemy" };
+  }
+
   function finalizeTargeting(res) {
+    const allowSelf = res.allowSelf !== undefined ? !!res.allowSelf : (res.mode === "self" || res.mode === "pbaoe" || res.mode === "teleport");
+    const meta = inferTargetMeta(res);
     return {
       mode: res.mode,
+      allowSelf,
       rangeFt: res.rangeFt || 0,
       radiusSq: res.radiusSq || 0,
       needsLos: !!res.needsLos,
-      badge: res.badge || makeBadge(res.mode, res.rangeFt || 0),
-      hazardType: res.hazardType || null
+      badge: res.badge || makeBadge(res.mode, res.rangeFt || 0, allowSelf),
+      hazardType: res.hazardType || null,
+      targetScope: meta.targetScope,
+      targetLabel: meta.targetLabel
     };
   }
 
@@ -174,19 +199,28 @@
         return finalizeTargeting({ mode: "summon", rangeFt: 10 });
       }
       if (obj.teleportFt) {
-        return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt });
+        return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt, targetScope: "self", targetLabel: "✨ Self (Teleport)" });
       }
       if (obj.aoe) {
         const rSq = obj.aoe.radiusSq || (obj.aoe.radiusFt ? Math.max(1, Math.min(3, Math.round(obj.aoe.radiusFt / 5))) : (obj.aoe.selfCentered ? 2 : 1));
         const haz = resolveHazardType(obj.aoe, obj);
         if (obj.aoe.selfCentered) {
-          return finalizeTargeting({ mode: "pbaoe", rangeFt: rSq * 5, radiusSq: rSq, hazardType: haz });
+          return finalizeTargeting({ mode: "pbaoe", rangeFt: rSq * 5, radiusSq: rSq, hazardType: haz, targetScope: "self_aoe", targetLabel: "💥 Self AoE" });
         }
-        return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 35, radiusSq: rSq, needsLos: false, hazardType: haz });
+        return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 35, radiusSq: rSq, needsLos: false, hazardType: haz, targetScope: "aoe", targetLabel: "💥 AoE" });
       }
       const offensive = !!(obj.dmgDice || obj.dmgBase || obj.chillTurns || obj.rootTurns || obj.stunTurns || obj.dot || obj.pushFt || obj.pullFt);
       if (!offensive) {
-        return finalizeTargeting({ mode: "self", rangeFt: 0 });
+        const txt = `${obj.name || ""} ${obj.desc || ""}`;
+        if (obj.targetScope === "ally_only" || ALLY_ONLY_RE.test(txt)) {
+          return finalizeTargeting({ mode: "ally", allowSelf: false, rangeFt: obj.rangeFt || 30, targetScope: "ally_only", targetLabel: "🤝 Ally Only" });
+        }
+        const hasHeal = !!(obj.healDice || obj.healBase);
+        const hasSupportWard = !!(obj.shieldTurns || obj.evadeTurns);
+        if (obj.targetScope === "self_or_ally" || hasHeal || (hasSupportWard && !SELF_ONLY_BUFF_RE.test(txt))) {
+          return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
+        }
+        return finalizeTargeting({ mode: "self", allowSelf: true, rangeFt: 0, targetScope: "self", targetLabel: "🧘 Self" });
       }
       if (obj.rangeFt && obj.rangeFt <= 10) {
         return finalizeTargeting({ mode: "melee", rangeFt: obj.rangeFt, needsLos: false });
@@ -207,18 +241,25 @@
       return finalizeTargeting({ mode: "summon", rangeFt: 10 });
     }
     if (obj.teleportFt) {
-      return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt });
+      return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt, targetScope: "self", targetLabel: "✨ Self (Teleport)" });
     }
     if (obj.aoe) {
       const rSq = obj.aoe.radiusSq || 1;
       const haz = resolveHazardType(obj.aoe, obj);
       if (obj.aoe.selfCentered) {
-        return finalizeTargeting({ mode: "pbaoe", rangeFt: rSq * 5, radiusSq: rSq, hazardType: haz });
+        return finalizeTargeting({ mode: "pbaoe", rangeFt: rSq * 5, radiusSq: rSq, hazardType: haz, targetScope: "self_aoe", targetLabel: "💥 Self AoE" });
       }
-      return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 35, radiusSq: rSq, hazardType: haz });
+      return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 35, radiusSq: rSq, hazardType: haz, targetScope: "aoe", targetLabel: "💥 AoE" });
     }
     const abOff = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.chillTurns || obj.rootTurns || obj.dot || obj.pushFt || obj.pullFt);
     if (!abOff) {
+      const txt = `${obj.name || ""} ${obj.desc || ""}`;
+      if (obj.healDice || obj.healBase) {
+        return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
+      }
+      if ((obj.shieldTurns || obj.evadeTurns) && !SELF_ONLY_BUFF_RE.test(txt)) {
+        return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
+      }
       return finalizeTargeting({ mode: "self", rangeFt: 0 });
     }
     if (obj.rangeFt) {
@@ -260,7 +301,84 @@
     return finalizeTargeting({ mode: "ranged", rangeFt: 35, needsLos: true });
   }
 
-  function detectPaletteKey(obj, kind, targeting) {
+    const fmtDice = d => typeof d === "string" ? d : (d && d.count && d.sides ? `${d.count}d${d.sides}` : "");
+    const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+    const targetClsMap = {
+      self_or_ally: "bg-emerald-950/90 border-emerald-500/60 text-emerald-200",
+      ally_only:    "bg-teal-950/90 border-teal-500/60 text-teal-200",
+      self:         "bg-amber-950/90 border-amber-500/60 text-amber-200",
+      enemy:        "bg-rose-950/90 border-rose-500/60 text-rose-200",
+      aoe:          "bg-orange-950/90 border-orange-500/60 text-orange-200",
+      self_aoe:     "bg-orange-950/90 border-amber-500/60 text-amber-200",
+      summon:       "bg-purple-950/90 border-purple-500/60 text-purple-200"
+    };
+
+    function getSpellSummary(sp, ctx = {}) {
+      if (!sp) return null;
+      const tgt = getTargeting("spell", sp, ctx);
+      const isBonus = sp.castingTime === "bonus" || (sp.castingTime !== "action" && !sp.dmgDice && !sp.dmgBase && !!(sp.shieldTurns || sp.evadeTurns));
+      const actionLabel = isBonus ? "⚡ Bonus" : "Action";
+      const rangeLabel = tgt.mode === "self"
+        ? "Self"
+        : (tgt.mode === "melee" ? `${tgt.rangeFt}ft Melee` : (tgt.mode === "pbaoe" ? `${tgt.rangeFt}ft Radius` : `${tgt.rangeFt}ft`));
+
+      const formulaTags = [];
+      const effectTags = [];
+
+      if (sp.dmgDice || sp.dmgBase) {
+        const dPart = sp.dmgDice ? fmtDice(sp.dmgDice) : `${sp.dmgBase}`;
+        const bonusPart = (sp.dmgDice && (sp.dmgBonus || sp.dmgBase)) ? `+${(sp.dmgBonus || 0) + (sp.dmgBase || 0)}` : "";
+        const statPart = sp.dmgStat ? `+${cap(sp.dmgStat)}` : "";
+        const typePart = sp.dmgType ? ` ${cap(sp.dmgType)}` : "";
+        formulaTags.push(`💥 ${dPart}${bonusPart}${statPart}${typePart}`);
+      }
+      if (sp.healDice || sp.healBase) {
+        const hPart = sp.healDice ? fmtDice(sp.healDice) : `${sp.healBase}`;
+        const bonusPart = (sp.healDice && (sp.healBonus || sp.healBase)) ? `+${(sp.healBonus || 0) + (sp.healBase || 0)}` : "";
+        const statPart = sp.healStat ? `+${cap(sp.healStat)}` : "";
+        formulaTags.push(`💚 Heal ${hPart}${bonusPart}${statPart}`);
+      }
+
+      if (sp.undeadDouble) effectTags.push("☀️ 2× Undead");
+      if (sp.shieldTurns)  effectTags.push(`🛡️ +3 AC (${sp.shieldTurns}t)`);
+      if (sp.evadeTurns)   effectTags.push(`🌑 Evade +2 AC (${sp.evadeTurns}t)`);
+      if (sp.dot)          effectTags.push(`🔥 DoT ${sp.dot.dmg}/t (${sp.dot.turns}t)`);
+      if (sp.chillTurns)   effectTags.push(`❄️ Chill -2 ATK (${sp.chillTurns}t)`);
+      if (sp.rootTurns)    effectTags.push(`🧊 Root (${sp.rootTurns}t)`);
+      if (sp.stunTurns)    effectTags.push(`⚡ Stun (${sp.stunTurns}t)`);
+      if (sp.pushFt)       effectTags.push(`💨 Push ${sp.pushFt}ft`);
+      if (sp.pullFt)       effectTags.push(`🪝 Pull ${sp.pullFt}ft`);
+      if (sp.aoe && sp.aoe.turns > 0) effectTags.push(`🌋 Zone (${sp.aoe.turns}t)`);
+      if (sp.aoe && sp.aoe.difficult) effectTags.push("🪨 Difficult Terrain");
+      if (sp.teleportFt)   effectTags.push(`✨ Teleport ${sp.teleportFt}ft`);
+      if (sp.summonKey)    effectTags.push("🌀 Summon Ally");
+      if (sp.ooc)          effectTags.push("🏕️ Out of Combat");
+      if (sp.combat === false) effectTags.push("📖 Exploration");
+
+      const durTurns = sp.shieldTurns || sp.evadeTurns || sp.dot?.turns || sp.aoe?.turns || sp.chillTurns || sp.rootTurns || sp.stunTurns || 0;
+      const durationLabel = durTurns > 0 ? `${durTurns}t` : "Instant";
+      const schoolLabel = sp.school ? `${sp.school}${sp.spellLevel ? ` Lv.${sp.spellLevel}` : ""}` : "";
+      const targetCls = targetClsMap[tgt.targetScope] || "bg-stone-900 border-stone-600 text-stone-200";
+      const allBadges = [tgt.targetLabel, rangeLabel, actionLabel, ...formulaTags, ...effectTags];
+
+      return {
+        targeting: tgt,
+        targetScope: tgt.targetScope,
+        targetLabel: tgt.targetLabel,
+        targetCls,
+        rangeLabel,
+        actionLabel,
+        mp: sp.mp || 0,
+        schoolLabel,
+        formulaTags,
+        effectTags,
+        durationLabel,
+        isOoc: !!sp.ooc,
+        allBadges
+      };
+    }
+
+    function detectPaletteKey(obj, kind, targeting) {
     const name = String(obj?.name || "").toLowerCase();
     const desc = String(obj?.desc || "").toLowerCase();
     const dt = String(obj?.dmgType || "").toLowerCase();
@@ -347,10 +465,10 @@
       impact = "shockwave";
       flightMs = 260;
       shakes = 5;
-    } else if (tgt.mode === "self") {
+    } else if (tgt.mode === "self" || tgt.mode === "ally") {
       delivery = "self_aura";
       impact = "aura_pulse";
-      flightMs = 240;
+      flightMs = tgt.mode === "ally" ? 220 : 240;
       if (obj?.id === "rage" || obj?.id === "action_surge") shakes = 4;
     } else if (tgt.mode === "melee") {
       flightMs = 170;
@@ -785,11 +903,17 @@
         born: now + 60, speedMin: 35, speedMax: 150, sizeMin: 3, sizeMax: 6.5, durMin: 380, durMax: 700, gravity: -70, shape: "star"
       });
     } else if (prof.delivery === "self_aura") {
-      const auraPal = prof.isRage ? PALETTES.fire : (prof.isWildShape ? PALETTES.nature : (prof.hasHeal ? PALETTES.heal : pal));
-      list.push({ kind: "rune_circle", x: fromPt.x, y: fromPt.y, radius: 44, pal: auraPal, born: now, dur: 640 });
-      list.push({ kind: "shockwave", x: fromPt.x, y: fromPt.y, maxR: prof.isRage || prof.isWildShape ? 88 : 58, pal: auraPal, born: now, dur: 460 });
-      pushParticles(list, fromPt.x, fromPt.y, 22, auraPal, {
-        born: now + 20, speedMin: 30, speedMax: 140, sizeMin: 3, sizeMax: 7, durMin: 360, durMax: 680, gravity: -80, shape: prof.hasHeal ? "star" : "spark"
+      const auraPal = prof.isRage ? PALETTES.fire : (prof.isWildShape ? PALETTES.nature : (prof.hasHeal ? PALETTES.heal : (prof.hasShield ? PALETTES.arcane : pal)));
+      const destX = toPt.x, destY = toPt.y;
+      const castOnOther = Math.hypot(destX - fromPt.x, destY - fromPt.y) > 4;
+      if (castOnOther) {
+        list.push({ kind: "arcane_bolt", x1: fromPt.x, y1: fromPt.y, x2: destX, y2: destY, curve: -22, pal: auraPal, born: now, dur: 220 });
+      }
+      const burstT = castOnOther ? now + 180 : now;
+      list.push({ kind: "rune_circle", x: destX, y: destY, radius: 42, pal: auraPal, born: burstT, dur: 640 });
+      list.push({ kind: "shockwave", x: destX, y: destY, maxR: prof.isRage || prof.isWildShape ? 88 : 58, pal: auraPal, born: burstT, dur: 460 });
+      pushParticles(list, destX, destY, 22, auraPal, {
+        born: burstT + 20, speedMin: 30, speedMax: 140, sizeMin: 3, sizeMax: 7, durMin: 360, durMax: 680, gravity: -80, shape: prof.hasHeal ? "star" : "spark"
       });
     } else {
       // Arcane missile / general ranged spell bolt
@@ -1421,6 +1545,7 @@
     PALETTES,
     resolveHazardType,
     getTargeting,
+    getSpellSummary,
     buildProfile,
     play,
     renderZones,
