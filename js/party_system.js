@@ -1,0 +1,1399 @@
+/* ============================================================
+   CHRONICLES OF OAKHAVEN — AUTONOMOUS PARTY & TAVERN RECRUITS
+   Handles NPC adventurer generation (1-in-5 tavern recruit roll),
+   bottom Baldur's Gate / Icewind Dale party portrait bar,
+   5-slot Shared Party Pouch, long-press drag-to-portrait equip/use,
+   long-press companion equipment sheet, autonomous XP leveling,
+   and 50 GP/companion end-of-quest upkeep settlement.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  const MAX_COMPANIONS = 5;
+  const SHARED_POUCH_SLOTS = 5;
+  const UPKEEP_PER_COMPANION = 50;
+  const BRAM_TIP_COST = 10;
+
+  const CLASS_STAT_PROFILE = {
+    warrior:   { base: { might: 6, agility: 4, arcana: 2, spirit: 3, luck: 3 }, order: ["might", "agility", "spirit", "luck", "arcana"], role: "Vanguard" },
+    barbarian: { base: { might: 7, agility: 4, arcana: 1, spirit: 3, luck: 3 }, order: ["might", "agility", "luck", "spirit", "arcana"], role: "Berserker" },
+    paladin:   { base: { might: 5, agility: 3, arcana: 2, spirit: 5, luck: 3 }, order: ["might", "spirit", "agility", "luck", "arcana"], role: "Templar" },
+    monk:      { base: { might: 4, agility: 6, arcana: 2, spirit: 4, luck: 2 }, order: ["agility", "spirit", "might", "luck", "arcana"], role: "Brawler" },
+    rogue:     { base: { might: 3, agility: 6, arcana: 2, spirit: 2, luck: 5 }, order: ["agility", "luck", "might", "spirit", "arcana"], role: "Skirmisher" },
+    ranger:    { base: { might: 4, agility: 6, arcana: 2, spirit: 3, luck: 3 }, order: ["agility", "might", "spirit", "luck", "arcana"], role: "Marksman" },
+    arcanist:  { base: { might: 2, agility: 3, arcana: 7, spirit: 4, luck: 2 }, order: ["arcana", "spirit", "agility", "luck", "might"], role: "Evoker" },
+    sorcerer:  { base: { might: 2, agility: 4, arcana: 6, spirit: 3, luck: 3 }, order: ["arcana", "agility", "spirit", "luck", "might"], role: "Spellweaver" },
+    warlock:   { base: { might: 2, agility: 4, arcana: 6, spirit: 4, luck: 2 }, order: ["arcana", "agility", "spirit", "luck", "might"], role: "Hexblade" },
+    witch:     { base: { might: 2, agility: 3, arcana: 6, spirit: 4, luck: 3 }, order: ["arcana", "spirit", "luck", "agility", "might"], role: "Hexer" },
+    cleric:    { base: { might: 4, agility: 2, arcana: 3, spirit: 6, luck: 3 }, order: ["spirit", "might", "arcana", "luck", "agility"], role: "Healer" },
+    druid:     { base: { might: 3, agility: 3, arcana: 4, spirit: 6, luck: 2 }, order: ["spirit", "arcana", "might", "agility", "luck"], role: "Warden" },
+    bard:      { base: { might: 2, agility: 5, arcana: 3, spirit: 5, luck: 3 }, order: ["spirit", "agility", "arcana", "luck", "might"], role: "Minstrel" },
+    theurge:   { base: { might: 2, agility: 3, arcana: 5, spirit: 6, luck: 2 }, order: ["spirit", "arcana", "agility", "luck", "might"], role: "Mystic" }
+  };
+
+  const CASTER_CLASSES = new Set(["arcanist", "sorcerer", "warlock", "witch", "cleric", "druid", "bard", "theurge"]);
+  const RANGED_CLASSES = new Set(["arcanist", "sorcerer", "warlock", "witch", "ranger", "bard", "theurge"]);
+  const HEALER_CLASSES = new Set(["cleric", "druid", "paladin", "bard", "theurge"]);
+
+  const FIRST_NAMES = [
+    "Torvald", "Astrid", "Garrick", "Isolde", "Veyra", "Corvin", "Bramwell", "Seraphina",
+    "Dorian", "Kaelen", "Freya", "Theron", "Maren", "Soren", "Lyanna", "Rurik",
+    "Vesper", "Aldric", "Nyx", "Caelum", "Yara", "Fenris", "Elara", "Draven",
+    "Sigrid", "Gideon", "Tamsin", "Orin", "Sabine", "Halvor", "Brielle", "Leoric"
+  ];
+  const EPITHETS = [
+    "Stonehand", "Ashwind", "Ironbrow", "Dawnstrider", "Duskblade", "Briarborn",
+    "Frostveil", "Crowwatch", "Emberheart", "Galewalker", "Blackthorn", "Silverpike",
+    "Mosscloak", "Oakhaven", "Redwater", "Starfall", "Hearthsteel", "Grimward"
+  ];
+
+  const GENERIC_BARKS = [
+    "Ale's warmer than the Crossroads tonight, friend. Pull up a stool if you're resting.",
+    "Seen plenty of strange banners along the Margreve road this week. Keep your blade oiled.",
+    "I'm only here for a hot meal and dry boots before sunrise.",
+    "They say old towers out past the Saltfang Cliffs still hum when the moon rises.",
+    "Bram waters the stout less than most innkeepers, I'll give him that much."
+  ];
+  const RECRUIT_BARKS = [
+    "I'm between contracts right now and tired of drinking alone. Looking to fill out a proper company?",
+    "Word is you're heading past the town walls. My steel and pack are ready if you've coin for my share.",
+    "A lone traveler feeds the wolves. Say the word and inspect my gear — I'll march at your flank.",
+    "My last company disbanded at Zobeck. Pay my modest sign-on fee and 50 GP a contract at the inn, and I'm yours."
+  ];
+
+  const STANCE_OPTIONS = [
+    { id: "balanced", label: "⚖️ Balanced", desc: "Fights smartly based on class & distance" },
+    { id: "aggressive", label: "⚔️ Aggressive", desc: "Chases weakest or closest foe relentlessly" },
+    { id: "guard", label: "🛡️ Guard Hero", desc: "Focuses foes threatening your main Hero" },
+    { id: "support", label: "💚 Support", desc: "Prioritizes healing spells & safe positioning" },
+    { id: "ranged", label: "🏹 Hold Range", desc: "Keeps distance and fires spells or ranged bolts" }
+  ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickRandom(arr) {
+    if (!arr || !arr.length) return null;
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function getItemId(entry) {
+    return typeof entry === "string" ? entry : entry?.id;
+  }
+
+  function getItemQty(entry) {
+    return (typeof entry === "object" && entry) ? Math.max(1, entry.qty || 1) : 1;
+  }
+
+  function getCompanionTokenPaths(comp) {
+    const raceId = comp?.raceId || "human";
+    const classId = comp?.classId || "warrior";
+    return {
+      primarySrc: `images/tokens/${raceId}_${classId}.png`,
+      fallbackSrc: `images/tokens/classes/${classId}.png`
+    };
+  }
+
+  function getCompanionDerived(comp, itemsDb) {
+    const base = comp?.baseStats || { might: 4, agility: 4, arcana: 3, spirit: 3, luck: 3 };
+    const s = {
+      might: base.might || 3,
+      agility: base.agility || 3,
+      arcana: base.arcana || 3,
+      spirit: base.spirit || 3,
+      luck: base.luck || 3
+    };
+    let ac = 7 + (comp?.bonusAc || 0);
+    let atk = (comp?.bonusAtk || 0);
+    let hpB = comp?.bonusHp || 0;
+    let mpB = comp?.bonusMp || 0;
+    Object.values(comp?.equipment || {}).forEach(id => {
+      const it = id && itemsDb ? itemsDb[id] : null;
+      if (!it) return;
+      if (it.ac) ac += it.ac;
+      if (it.atk) atk += it.atk;
+      if (it.might) s.might += it.might;
+      if (it.agility) s.agility += it.agility;
+      if (it.arcana) s.arcana += it.arcana;
+      if (it.spirit) s.spirit += it.spirit;
+      if (it.luck) s.luck += it.luck;
+      if (it.maxHp) hpB += it.maxHp;
+      if (it.maxMp) mpB += it.maxMp;
+    });
+    ac += Math.floor(s.agility / 2);
+    if ((comp?.shieldTurns || 0) > 0) ac += 3;
+    if ((comp?.evadeTurns || 0) > 0) ac += 2;
+    atk += Math.max(s.might, s.agility);
+    const lvl = Math.max(1, comp?.level || 1);
+    const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
+    const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
+    const initMod = Math.floor((s.agility || 0) / 5);
+    return { s, ac, atk, maxHp, maxMp, initMod };
+  }
+
+  function getCompanionWeaponProfile(comp, itemsDb) {
+    const wId = comp?.equipment?.weapon;
+    const w = wId && itemsDb ? itemsDb[wId] : null;
+    const wName = (w?.name || "").toLowerCase();
+    const cls = (comp?.classId || "").toLowerCase();
+    const isRangedWeapon = w?.rangeFt >= 25 || /(bow|crossbow|sling|javelin|blowgun|dart|staff|wand|rod|orb|grimoire|tome)/.test(wName);
+    const isReachWeapon = /(spear|halberd|pike|glaive|lance|whip|polearm|quarterstaff)/.test(wName);
+    const isRangedClass = RANGED_CLASSES.has(cls) || comp?.stance === "ranged" || comp?.stance === "support";
+    if (isRangedWeapon || (isRangedClass && !/(sword|axe|mace|hammer|dagger|flail|club|cudgel)/.test(wName))) {
+      return { mode: "ranged", rangeFt: w?.rangeFt || 45, meleeReach: 5, name: w?.name || "Arcane Bolt", atkBonus: w?.atk || 0 };
+    }
+    if (isReachWeapon) {
+      return { mode: "reach", rangeFt: 10, meleeReach: 10, name: w?.name || "Reach Weapon", atkBonus: w?.atk || 0 };
+    }
+    return { mode: "melee", rangeFt: 5, meleeReach: 5, name: w?.name || "Sidearm", atkBonus: w?.atk || 0 };
+  }
+
+  function scoreEquipmentItem(itemId, comp, itemsDb) {
+    const it = itemsDb?.[itemId];
+    if (!it) return 0;
+    const cls = (comp?.classId || "warrior").toLowerCase();
+    const profile = CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior;
+    const topStat = profile.order[0];
+    let score = (it.ac || 0) * 3 + (it.atk || 0) * 3 + (it.maxHp || 0) * 0.4 + (it.maxMp || 0) * 0.4;
+    score += (it.might || 0) * (topStat === "might" ? 3.5 : 1.5);
+    score += (it.agility || 0) * (topStat === "agility" ? 3.5 : 1.5);
+    score += (it.arcana || 0) * (topStat === "arcana" ? 3.5 : 1.5);
+    score += (it.spirit || 0) * (topStat === "spirit" ? 3.5 : 1.5);
+    score += (it.luck || 0) * 1.5;
+    // Penalty for bow/staff on brute melee or heavy melee weapon on pure caster
+    const nm = (it.name || "").toLowerCase();
+    if (it.type === "weapon") {
+      if (CASTER_CLASSES.has(cls) && /(staff|wand|rod|mace|orb|dagger)/.test(nm)) score += 3;
+      if (cls === "ranger" && /(bow|crossbow|blade|spear)/.test(nm)) score += 3;
+      if (cls === "rogue" && /(dagger|shortsword|rapier|bow)/.test(nm)) score += 3;
+    }
+    score += Math.min(8, Math.floor((it.value || 10) / 35));
+    return score;
+  }
+
+  function normalizeCompanion(raw, itemsDb) {
+    if (!raw || typeof raw !== "object") return null;
+    const classId = raw.classId || "warrior";
+    const raceId = raw.raceId || "human";
+    raw.id = String(raw.id || `comp_${Date.now()}_${Math.floor(Math.random() * 9999)}`);
+    raw.name = String(raw.name || "Sellsword");
+    raw.raceId = raceId;
+    raw.raceName = raw.raceName || "Human";
+    raw.classId = classId;
+    raw.className = raw.className || "Warrior";
+    raw.level = clamp(parseInt(raw.level, 10) || 1, 1, 20);
+    raw.xp = Math.max(0, parseInt(raw.xp, 10) || 0);
+    raw.baseStats = {
+      might: Math.max(1, raw.baseStats?.might || 4),
+      agility: Math.max(1, raw.baseStats?.agility || 4),
+      arcana: Math.max(1, raw.baseStats?.arcana || 3),
+      spirit: Math.max(1, raw.baseStats?.spirit || 3),
+      luck: Math.max(1, raw.baseStats?.luck || 3)
+    };
+    raw.bonusHp = raw.bonusHp || 0;
+    raw.bonusMp = raw.bonusMp || 0;
+    raw.bonusAc = raw.bonusAc || 0;
+    raw.bonusAtk = raw.bonusAtk || 0;
+    raw.equipment = {
+      weapon: raw.equipment?.weapon || null,
+      armor: raw.equipment?.armor || null,
+      offhand: raw.equipment?.offhand || null,
+      accessory: raw.equipment?.accessory || null,
+      cloak: raw.equipment?.cloak || null
+    };
+    raw.skills = Array.isArray(raw.skills) ? raw.skills.filter(Boolean).slice(0, 5) : [];
+    raw.spells = Array.isArray(raw.spells) ? raw.spells.filter(Boolean).slice(0, 6) : [];
+    raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance) ? raw.stance : (HEALER_CLASSES.has(classId) ? "support" : (RANGED_CLASSES.has(classId) ? "ranged" : "balanced"));
+    raw.downed = !!raw.downed;
+    raw.hireCost = Math.max(40, parseInt(raw.hireCost, 10) || 120);
+    raw.recruitable = !!raw.recruitable;
+    raw.bark = raw.bark || pickRandom(raw.recruitable ? RECRUIT_BARKS : GENERIC_BARKS);
+    raw.bio = raw.bio || "";
+    raw.shieldTurns = raw.shieldTurns || 0;
+    raw.evadeTurns = raw.evadeTurns || 0;
+    const tok = getCompanionTokenPaths(raw);
+    raw.portraitSrc = raw.portraitSrc || tok.primarySrc;
+    raw.fallbackSrc = raw.fallbackSrc || tok.fallbackSrc;
+    const d = getCompanionDerived(raw, itemsDb);
+    raw.hp = raw.hp != null ? clamp(raw.hp, 0, d.maxHp) : d.maxHp;
+    raw.mp = raw.mp != null ? clamp(raw.mp, 0, d.maxMp) : d.maxMp;
+    if (raw.hp <= 0) raw.downed = true;
+    return raw;
+  }
+
+  function ensurePartyState(st, itemsDb) {
+    if (!st || typeof st !== "object") return st;
+    if (!Array.isArray(st.party)) st.party = [];
+    st.party = st.party
+      .map(c => normalizeCompanion(c, itemsDb || global.OAKHAVEN?.items))
+      .filter(Boolean)
+      .slice(0, MAX_COMPANIONS);
+    if (!Array.isArray(st.sharedPouch)) st.sharedPouch = [];
+    st.sharedPouch = st.sharedPouch.filter(e => {
+      const id = getItemId(e);
+      return id && (!itemsDb || itemsDb[id]);
+    }).slice(0, SHARED_POUCH_SLOTS);
+    if (!Array.isArray(st.tavernAdventurers)) st.tavernAdventurers = [];
+    st.tavernAdventurers = st.tavernAdventurers
+      .map(c => normalizeCompanion(c, itemsDb || global.OAKHAVEN?.items))
+      .filter(Boolean);
+    if (typeof st.tavernTipRevealed !== "boolean") st.tavernTipRevealed = false;
+    return st;
+  }
+
+  function pickLevelGearForClass(cls, level, itemsDb) {
+    const equipment = Object.assign({ weapon: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
+    if (!itemsDb) return equipment;
+    const allItems = Object.entries(itemsDb).filter(([, it]) => it && typeof it.value === "number");
+    const maxBudget = 40 + level * 45;
+    const minBudget = level >= 4 ? level * 15 : 0;
+    const dummyComp = { classId: cls?.id || "warrior" };
+
+    const pickBestForSlot = (slotType, allowEmptyChance = 0) => {
+      if (allowEmptyChance > 0 && Math.random() < allowEmptyChance) return equipment[slotType] || null;
+      const pool = allItems.filter(([, it]) => it.type === slotType && it.value >= minBudget && it.value <= maxBudget);
+      if (!pool.length) return equipment[slotType] || null;
+      pool.sort((a, b) => scoreEquipmentItem(b[0], dummyComp, itemsDb) - scoreEquipmentItem(a[0], dummyComp, itemsDb));
+      const topSlice = pool.slice(0, Math.min(6, pool.length));
+      const picked = pickRandom(topSlice);
+      if (!picked) return equipment[slotType] || null;
+      const curScore = equipment[slotType] ? scoreEquipmentItem(equipment[slotType], dummyComp, itemsDb) : 0;
+      return scoreEquipmentItem(picked[0], dummyComp, itemsDb) >= curScore ? picked[0] : equipment[slotType];
+    };
+
+    equipment.weapon = pickBestForSlot("weapon", 0);
+    equipment.armor = pickBestForSlot("armor", 0);
+    if (cls?.gear?.offhand || level >= 2) equipment.offhand = pickBestForSlot("offhand", level >= 3 ? 0.2 : 0.45);
+    if (level >= 2 || cls?.gear?.cloak) equipment.cloak = pickBestForSlot("cloak", 0.3);
+    if (level >= 3 || cls?.gear?.accessory) equipment.accessory = pickBestForSlot("accessory", 0.35);
+    return equipment;
+  }
+
+  function buildRandomAdventurer(targetLevel, recruitable, usedNames, ctx) {
+    const races = ctx?.races || global.OAKHAVEN?.races || [];
+    const classes = ctx?.classes || global.OAKHAVEN?.classes || [];
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const skillsList = ctx?.skills || global.OAKHAVEN?.skills || ["Athletics", "Perception", "Survival", "Lockpicking", "Arcana"];
+    const spellsDb = ctx?.spells || global.OAKHAVEN?.spells || {};
+
+    const race = pickRandom(races) || { id: "human", name: "Human", statBonuses: { luck: 1 }, bonusHp: 2, bonusMp: 0 };
+    const cls = pickRandom(classes) || { id: "warrior", name: "Warrior", bonusHp: 4, bonusMp: 0, skills: ["Athletics", "Perception"], spells: ["Mend Wounds"] };
+    const profile = CLASS_STAT_PROFILE[cls.id] || CLASS_STAT_PROFILE.warrior;
+
+    // Pick unique full name
+    let name = "Kaelen Ashwind";
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const candidate = `${pickRandom(FIRST_NAMES)} ${pickRandom(EPITHETS)}`;
+      if (!usedNames.has(candidate)) {
+        name = candidate;
+        break;
+      }
+    }
+    usedNames.add(name);
+
+    const lvl = clamp(targetLevel, 1, 20);
+    const stats = { ...profile.base };
+    if (race.statBonuses) {
+      Object.entries(race.statBonuses).forEach(([k, v]) => {
+        if (stats[k] !== undefined) stats[k] += v;
+      });
+    }
+    // Allocate (lvl - 1) level-up points along class priority
+    for (let lv = 2; lv <= lvl; lv++) {
+      const pickOrder = (lv % 3 === 0) ? profile.order[1] : (lv % 5 === 0 ? profile.order[2] : profile.order[0]);
+      stats[pickOrder] = (stats[pickOrder] || 3) + 1;
+    }
+
+    const equipment = pickLevelGearForClass(cls, lvl, itemsDb);
+    const skills = Array.isArray(cls.skills) ? cls.skills.slice() : ["Perception"];
+    while (skills.length < Math.min(4, 2 + Math.floor(lvl / 4)) && skillsList.length > skills.length) {
+      const sk = pickRandom(skillsList);
+      if (sk && !skills.includes(sk)) skills.push(sk);
+    }
+
+    const spells = Array.isArray(cls.spells) ? cls.spells.slice() : [];
+    const spellEntries = Object.values(spellsDb || {});
+    if (spellEntries.length) {
+      const desiredSpells = CASTER_CLASSES.has(cls.id) ? Math.min(5, 2 + Math.floor(lvl / 2)) : Math.min(3, 2 + Math.floor(lvl / 5));
+      const maxSpellLv = Math.max(1, Math.ceil(lvl / 2));
+      const eligibleSpells = spellEntries.filter(sp =>
+        sp && sp.name && sp.combat && (sp.spellLevel == null || sp.spellLevel <= maxSpellLv) && !spells.includes(sp.name)
+      );
+      if (HEALER_CLASSES.has(cls.id) && !spells.includes("Mend Wounds") && spellsDb["Mend Wounds"]) {
+        spells.unshift("Mend Wounds");
+      }
+      let tries = 0;
+      while (spells.length < desiredSpells && eligibleSpells.length > 0 && tries < 20) {
+        tries++;
+        const sp = pickRandom(eligibleSpells);
+        if (sp && !spells.includes(sp.name)) {
+          // Casters pick combat/heal/control spells cleanly
+          if (CASTER_CLASSES.has(cls.id) || (sp.mp || 1) <= 4) spells.push(sp.name);
+        }
+      }
+    }
+
+    const gearVal = Object.values(equipment).reduce((sum, id) => sum + (itemsDb[id]?.value || 0), 0);
+    const hireCost = Math.round(75 + lvl * 80 + Math.min(250, gearVal * 0.35));
+
+    const comp = normalizeCompanion({
+      id: `adv_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+      name,
+      raceId: race.id,
+      raceName: race.name,
+      classId: cls.id,
+      className: cls.name,
+      level: lvl,
+      xp: 0,
+      baseStats: stats,
+      bonusHp: (cls.bonusHp || 0) + (race.bonusHp || 0),
+      bonusMp: (cls.bonusMp || 0) + (race.bonusMp || 0),
+      bonusAc: race.bonusAc || 0,
+      equipment,
+      skills,
+      spells,
+      hireCost,
+      recruitable,
+      bark: pickRandom(recruitable ? RECRUIT_BARKS : GENERIC_BARKS),
+      bio: `${race.name} ${cls.name} (${profile.role}) traveling the Oakhaven frontier.`
+    }, itemsDb);
+    return comp;
+  }
+
+  function rollTavernAdventurers(st, ctx) {
+    if (!st) return [];
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    ensurePartyState(st, itemsDb);
+    const usedNames = new Set((st.party || []).map(c => c.name));
+    const heroLv = Math.max(1, st.level || 1);
+    const count = 4;
+    const next = [];
+    for (let i = 0; i < count; i++) {
+      const recruitable = Math.random() < 0.20; // exact 1-in-5 chance per tavern traveler
+      const offset = randInt(-1, 1);
+      const lvl = clamp(heroLv + offset, 1, 20);
+      next.push(buildRandomAdventurer(lvl, recruitable, usedNames, ctx));
+    }
+    st.tavernAdventurers = next;
+    st.tavernTipRevealed = false;
+    return next;
+  }
+
+  function awardPartyXp(st, amt, itemsDb, callbacks) {
+    if (!st || !amt || !Array.isArray(st.party) || st.party.length === 0) return;
+    const spellsDb = callbacks?.spellsDb || global.OAKHAVEN?.spells || {};
+    const addLog = callbacks?.addLog || (() => {});
+    const toast = callbacks?.toast || (() => {});
+    const sfx = callbacks?.sfx || (() => {});
+
+    for (const comp of st.party) {
+      if (!comp || comp.level >= 20) continue;
+      comp.xp = (comp.xp || 0) + amt;
+      let needed = comp.level * 100;
+      let leveled = false;
+      while (comp.level < 20 && comp.xp >= needed) {
+        comp.xp -= needed;
+        comp.level++;
+        leveled = true;
+        const profile = CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior;
+        const statPick = (comp.level % 3 === 0) ? profile.order[1] : (comp.level % 5 === 0 ? profile.order[2] : profile.order[0]);
+        comp.baseStats[statPick] = (comp.baseStats[statPick] || 3) + 1;
+
+        // Learn a new spell on odd levels for casters
+        if (comp.level % 2 === 1 && CASTER_CLASSES.has(comp.classId)) {
+          const maxSpLv = Math.ceil(comp.level / 2);
+          const candidates = Object.values(spellsDb).filter(sp =>
+            sp && sp.name && sp.combat && (sp.spellLevel == null || sp.spellLevel <= maxSpLv) && !comp.spells.includes(sp.name)
+          );
+          if (candidates.length && comp.spells.length < 6) {
+            const learned = pickRandom(candidates);
+            if (learned) comp.spells.push(learned.name);
+          }
+        }
+
+        const d = getCompanionDerived(comp, itemsDb);
+        comp.hp = d.maxHp;
+        comp.mp = d.maxMp;
+        comp.downed = false;
+
+        const statName = statPick.charAt(0).toUpperCase() + statPick.slice(1);
+        toast(`⭐ ${comp.name} reached Lv.${comp.level}! (+1 ${statName}, full HP/MP)`, "gold");
+        addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} auto-assigned)!`, "gold");
+        needed = comp.level * 100;
+      }
+      if (leveled) sfx("levelUp");
+      if (comp.level >= 20) comp.xp = 0;
+    }
+  }
+
+  function canPlaceInSharedPouch(itemId, itemsDb) {
+    const it = itemsDb?.[itemId];
+    if (!it) return false;
+    return ["consumable", "bomb", "weapon", "armor", "offhand", "cloak", "accessory", "material", "spell_scroll"].includes(it.type);
+  }
+
+  function addToSharedPouch(st, itemId, qty, itemsDb, isStackableFn, maxStack = 20) {
+    ensurePartyState(st, itemsDb);
+    if (!canPlaceInSharedPouch(itemId, itemsDb) || qty <= 0) return 0;
+    const stackable = typeof isStackableFn === "function"
+      ? isStackableFn(itemId)
+      : (itemsDb[itemId]?.type === "material" || itemsDb[itemId]?.type === "consumable" || itemsDb[itemId]?.type === "bomb");
+    let remaining = qty;
+    if (stackable) {
+      for (let i = 0; i < st.sharedPouch.length && remaining > 0; i++) {
+        if (getItemId(st.sharedPouch[i]) === itemId) {
+          const curQ = getItemQty(st.sharedPouch[i]);
+          if (curQ < maxStack) {
+            const space = maxStack - curQ;
+            const addAmt = Math.min(remaining, space);
+            st.sharedPouch[i] = { id: itemId, qty: curQ + addAmt };
+            remaining -= addAmt;
+          }
+        }
+      }
+    }
+    while (remaining > 0 && st.sharedPouch.length < SHARED_POUCH_SLOTS) {
+      if (stackable) {
+        const chunk = Math.min(remaining, maxStack);
+        st.sharedPouch.push({ id: itemId, qty: chunk });
+        remaining -= chunk;
+      } else {
+        st.sharedPouch.push(itemId);
+        remaining -= 1;
+      }
+    }
+    return qty - remaining;
+  }
+
+  function consumeOneFromArray(arr, idx) {
+    if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return null;
+    const entry = arr[idx];
+    const id = getItemId(entry);
+    const qty = getItemQty(entry);
+    if (qty > 1) arr[idx] = { id, qty: qty - 1 };
+    else arr.splice(idx, 1);
+    return id;
+  }
+
+  function autoUpgradeFromSharedPouch(st, itemsDb, logFn) {
+    ensurePartyState(st, itemsDb);
+    if (!st.party.length || !st.sharedPouch.length) return false;
+    let changed = false;
+    for (let i = 0; i < st.sharedPouch.length; i++) {
+      const entry = st.sharedPouch[i];
+      const id = getItemId(entry);
+      const it = itemsDb?.[id];
+      if (!it || !["weapon", "armor", "offhand", "cloak", "accessory"].includes(it.type)) continue;
+      let bestComp = null;
+      let bestGain = 1.5; // only equip if strictly better (or slot empty)
+      for (const comp of st.party) {
+        if (!comp || comp.downed || comp.hp <= 0) continue;
+        const curId = comp.equipment?.[it.type];
+        const curScore = curId ? scoreEquipmentItem(curId, comp, itemsDb) : -1;
+        const newScore = scoreEquipmentItem(id, comp, itemsDb);
+        const gain = curId ? (newScore - curScore) : (newScore + 5);
+        if (gain > bestGain) {
+          bestGain = gain;
+          bestComp = comp;
+        }
+      }
+      if (bestComp) {
+        const prevId = bestComp.equipment[it.type];
+        bestComp.equipment[it.type] = id;
+        const qty = getItemQty(entry);
+        if (qty > 1) {
+          st.sharedPouch[i] = { id, qty: qty - 1 };
+          if (prevId && st.sharedPouch.length < SHARED_POUCH_SLOTS) st.sharedPouch.push(prevId);
+          else if (prevId && st.backpack.length < 12) st.backpack.push(prevId);
+        } else {
+          if (prevId) st.sharedPouch[i] = prevId;
+          else { st.sharedPouch.splice(i, 1); i--; }
+        }
+        const nd = getCompanionDerived(bestComp, itemsDb);
+        bestComp.hp = Math.min(nd.maxHp, bestComp.hp);
+        bestComp.mp = Math.min(nd.maxMp, bestComp.mp);
+        if (logFn) logFn(`🛡️ ${bestComp.name} equipped ${it.name} from the Shared Party Pouch.`, "info");
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function autoUseSharedPouchInCombat(comp, st, activeCombat, itemsDb, vtt, logFn) {
+    if (!comp || !st || !Array.isArray(st.sharedPouch) || !st.sharedPouch.length) return false;
+    const d = getCompanionDerived(comp, itemsDb);
+    // Priority 1: Emergency Healing Potion if HP <= 45%
+    if (!activeCombat?.noPotions && comp.hp > 0 && comp.hp <= Math.ceil(d.maxHp * 0.45)) {
+      let bestIdx = -1;
+      let bestHeal = 0;
+      st.sharedPouch.forEach((entry, idx) => {
+        const it = itemsDb?.[getItemId(entry)];
+        if (it?.type === "consumable" && (it.healHp || 0) > bestHeal) {
+          bestHeal = it.healHp;
+          bestIdx = idx;
+        }
+      });
+      if (bestIdx !== -1) {
+        const usedId = consumeOneFromArray(st.sharedPouch, bestIdx);
+        const it = itemsDb[usedId];
+        comp.hp = Math.min(d.maxHp, comp.hp + (it.healHp || 0));
+        if (it.healMp) comp.mp = Math.min(d.maxMp, comp.mp + it.healMp);
+        if (vtt?.state) {
+          const u = (vtt.state.companions || []).find(c => c.id === comp.id);
+          if (u) {
+            u.hp = comp.hp;
+            u.mp = comp.mp;
+            vtt.spawnFloat(u.x, u.y, `🧪 +${it.healHp} HP`, "#4ade80");
+          }
+        }
+        const line = `🧪 ${comp.name} drinks ${it.name} from Shared Pouch (+${it.healHp} HP → ${comp.hp}/${d.maxHp})!`;
+        if (activeCombat?.log) activeCombat.log.unshift(line);
+        if (logFn) logFn(line, "good");
+        return true;
+      }
+    }
+    // Priority 2: Mana potion if caster MP <= 2
+    if (CASTER_CLASSES.has(comp.classId) && comp.mp <= 2 && comp.spells.length > 0) {
+      const mpIdx = st.sharedPouch.findIndex(e => {
+        const it = itemsDb?.[getItemId(e)];
+        return it?.type === "consumable" && (it.healMp || 0) > 0;
+      });
+      if (mpIdx !== -1) {
+        const usedId = consumeOneFromArray(st.sharedPouch, mpIdx);
+        const it = itemsDb[usedId];
+        comp.mp = Math.min(d.maxMp, comp.mp + (it.healMp || 0));
+        if (vtt?.state) {
+          const u = (vtt.state.companions || []).find(c => c.id === comp.id);
+          if (u) {
+            u.mp = comp.mp;
+            vtt.spawnFloat(u.x, u.y, `🔷 +${it.healMp} MP`, "#38bdf8");
+          }
+        }
+        const line = `🔷 ${comp.name} drinks ${it.name} from Shared Pouch (+${it.healMp} MP)!`;
+        if (activeCombat?.log) activeCombat.log.unshift(line);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function giveItemToCompanion(st, srcContainer, srcIdx, targetId, ctx) {
+    if (!st) return { ok: false, msg: "No active game." };
+    ensurePartyState(st, ctx?.itemsDb);
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const srcArr = srcContainer === "sharedPouch" ? st.sharedPouch : st.backpack;
+    if (!Array.isArray(srcArr) || srcIdx < 0 || srcIdx >= srcArr.length) {
+      return { ok: false, msg: "Item no longer available." };
+    }
+    const entry = srcArr[srcIdx];
+    const id = getItemId(entry);
+    const qty = getItemQty(entry);
+    const it = itemsDb[id];
+    if (!it) return { ok: false, msg: "Unknown item." };
+
+    const isHero = targetId === "hero";
+    const comp = isHero ? null : st.party.find(c => c.id === targetId);
+    if (!isHero && !comp) return { ok: false, msg: "Party member not found." };
+
+    const targetName = isHero ? (st.name || "Hero") : comp.name;
+
+    // 1. Consumable: drink/use immediately!
+    if (it.type === "consumable") {
+      if (id === "torch") {
+        return { ok: false, msg: "Torches are used from your pack to light dungeons or hurl at foes!" };
+      }
+      if (isHero) {
+        const hd = ctx?.getHeroDerived ? ctx.getHeroDerived(st) : { maxHp: 30, maxMp: 12 };
+        consumeOneFromArray(srcArr, srcIdx);
+        if (it.healHp) st.hp = Math.min(hd.maxHp, st.hp + it.healHp);
+        if (it.healMp) st.mp = Math.min(hd.maxMp, st.mp + it.healMp);
+        ctx?.sfx?.("potion");
+        return { ok: true, msg: `${targetName} used ${it.name}!` };
+      }
+      const d = getCompanionDerived(comp, itemsDb);
+      if (!it.healHp && !it.healMp) {
+        return { ok: false, msg: `${it.name} has no effect when given directly.` };
+      }
+      consumeOneFromArray(srcArr, srcIdx);
+      if (comp.downed && (it.healHp || 0) > 0) comp.downed = false;
+      if (it.healHp) comp.hp = Math.min(d.maxHp, Math.max(0, comp.hp) + it.healHp);
+      if (it.healMp) comp.mp = Math.min(d.maxMp, Math.max(0, comp.mp) + it.healMp);
+      if (ctx?.vtt?.state) {
+        const u = (ctx.vtt.state.companions || []).find(c => c.id === comp.id);
+        if (u) { u.hp = comp.hp; u.mp = comp.mp; u.downed = comp.downed; }
+      }
+      ctx?.sfx?.("potion");
+      return { ok: true, msg: `${comp.name} instantly used ${it.name}! (${comp.hp}/${d.maxHp} HP)` };
+    }
+
+    // 2. Equippable Gear: swap onto Hero or Companion!
+    if (["weapon", "armor", "offhand", "accessory", "cloak"].includes(it.type)) {
+      const targetEquip = isHero ? st.equipment : comp.equipment;
+      const prevId = targetEquip[it.type] || null;
+      targetEquip[it.type] = id;
+      if (qty > 1) {
+        srcArr[srcIdx] = { id, qty: qty - 1 };
+        if (prevId) {
+          if (st.backpack.length < 12) st.backpack.push(prevId);
+          else if (st.sharedPouch.length < SHARED_POUCH_SLOTS) st.sharedPouch.push(prevId);
+        }
+      } else {
+        if (prevId) srcArr[srcIdx] = prevId;
+        else srcArr.splice(srcIdx, 1);
+      }
+      if (isHero) {
+        const hd = ctx?.getHeroDerived ? ctx.getHeroDerived(st) : { maxHp: st.hp, maxMp: st.mp };
+        st.hp = Math.min(hd.maxHp, st.hp);
+        st.mp = Math.min(hd.maxMp, st.mp);
+      } else {
+        const cd = getCompanionDerived(comp, itemsDb);
+        comp.hp = Math.min(cd.maxHp, comp.hp);
+        comp.mp = Math.min(cd.maxMp, comp.mp);
+      }
+      ctx?.sfx?.("equip");
+      return { ok: true, msg: `${targetName} equipped ${it.name}${prevId && itemsDb[prevId] ? ` (returned ${itemsDb[prevId].name})` : ""}!` };
+    }
+
+    // 3. Spell Scroll: teach to companion!
+    if (it.type === "spell_scroll" && it.unlocksSpell && !isHero) {
+      if (comp.spells.includes(it.unlocksSpell)) {
+        return { ok: false, msg: `${comp.name} already knows ${it.unlocksSpell}.` };
+      }
+      consumeOneFromArray(srcArr, srcIdx);
+      comp.spells.push(it.unlocksSpell);
+      ctx?.sfx?.("scroll");
+      return { ok: true, msg: `${comp.name} learned ${it.unlocksSpell} from ${it.name}!` };
+    }
+
+    // 4. Bombs / Crafting Materials dragged from Backpack -> place into Shared Pouch!
+    if ((it.type === "bomb" || it.type === "material") && srcContainer === "backpack") {
+      const added = addToSharedPouch(st, id, qty, itemsDb, ctx?.isStackableMaterial);
+      if (added <= 0) return { ok: false, msg: "Shared Party Pouch is full (5/5 slots)!" };
+      if (added >= qty) srcArr.splice(srcIdx, 1);
+      else srcArr[srcIdx] = { id, qty: qty - added };
+      ctx?.sfx?.("click");
+      return { ok: true, msg: `Moved ${added}x ${it.name} into the Shared Party Pouch for the party.` };
+    }
+
+    return { ok: false, msg: `${targetName} can't use ${it.name} right now.` };
+  }
+
+  // ============================================================
+  // LONG-PRESS DRAG-TO-PORTRAIT & PORTRAIT BAR RENDERING
+  // ============================================================
+  let activeDragState = null;
+
+  function clearDragDropHighlights() {
+    document.querySelectorAll("[data-party-drop]").forEach(el => {
+      el.classList.remove("party-drop-ready", "party-drop-hover");
+    });
+    const ghost = document.getElementById("party-drag-ghost");
+    if (ghost) ghost.classList.add("hidden");
+  }
+
+  function bindLongPressDrag(rowEl, cfg) {
+    if (!rowEl || rowEl._partyDragBound) return;
+    rowEl._partyDragBound = true;
+    let holdTimer = null;
+    let startX = 0;
+    let startY = 0;
+    let suppressNextClick = false;
+
+    const cleanupPending = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    };
+
+    rowEl.addEventListener("pointerdown", (e) => {
+      if (e.button === 2) return;
+      if (e.target && e.target.closest("button")) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      suppressNextClick = false;
+      cleanupPending();
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        suppressNextClick = true;
+        activeDragState = {
+          srcContainer: cfg.container,
+          srcIdx: cfg.index,
+          itemId: cfg.itemId,
+          itemName: cfg.itemName,
+          ctx: cfg.ctx
+        };
+        const ghost = document.getElementById("party-drag-ghost");
+        if (ghost) {
+          ghost.textContent = `${cfg.icon || "🎒"} ${cfg.itemName} → Drop on Portrait`;
+          ghost.style.left = `${startX + 12}px`;
+          ghost.style.top = `${startY - 18}px`;
+          ghost.classList.remove("hidden");
+        }
+        document.querySelectorAll("[data-party-drop]").forEach(el => el.classList.add("party-drop-ready"));
+        rowEl.classList.add("opacity-50", "ring-2", "ring-amber-400");
+        cfg.ctx?.sfx?.("click");
+      }, 340);
+    });
+
+    rowEl.addEventListener("pointermove", (e) => {
+      if (holdTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        cleanupPending();
+      }
+      if (!activeDragState) return;
+      const ghost = document.getElementById("party-drag-ghost");
+      if (ghost) {
+        ghost.style.left = `${e.clientX + 12}px`;
+        ghost.style.top = `${e.clientY - 18}px`;
+      }
+      document.querySelectorAll("[data-party-drop]").forEach(el => el.classList.remove("party-drop-hover"));
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-party-drop]");
+      if (hit) hit.classList.add("party-drop-hover");
+    });
+
+    const finishDrag = (e) => {
+      cleanupPending();
+      if (!activeDragState) return;
+      const drag = activeDragState;
+      activeDragState = null;
+      rowEl.classList.remove("opacity-50", "ring-2", "ring-amber-400");
+      clearDragDropHighlights();
+      const hit = e ? document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-party-drop]") : null;
+      if (hit && drag.ctx) {
+        const targetId = hit.dataset.partyDrop;
+        const res = giveItemToCompanion(drag.ctx.getState(), drag.srcContainer, drag.srcIdx, targetId, drag.ctx);
+        drag.ctx.toast?.(res.msg, res.ok ? "gold" : "bad");
+        if (res.ok) {
+          drag.ctx.addLog?.(res.msg, "info");
+          drag.ctx.onPartyChanged?.();
+        }
+      }
+    };
+
+    rowEl.addEventListener("pointerup", finishDrag);
+    rowEl.addEventListener("pointercancel", () => finishDrag(null));
+    rowEl.addEventListener("click", (e) => {
+      if (suppressNextClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextClick = false;
+      }
+    }, true);
+  }
+
+  // Safety global cleanup if pointer released outside element
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointermove", (e) => {
+      if (!activeDragState) return;
+      const ghost = document.getElementById("party-drag-ghost");
+      if (ghost) {
+        ghost.style.left = `${e.clientX + 12}px`;
+        ghost.style.top = `${e.clientY - 18}px`;
+      }
+      document.querySelectorAll("[data-party-drop]").forEach(el => el.classList.remove("party-drop-hover"));
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-party-drop]");
+      if (hit) hit.classList.add("party-drop-hover");
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (!activeDragState) return;
+      const drag = activeDragState;
+      activeDragState = null;
+      clearDragDropHighlights();
+      document.querySelectorAll("#backpack-grid > div, #shared-pouch-grid > div").forEach(el => {
+        el.classList.remove("opacity-50", "ring-2", "ring-amber-400");
+      });
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-party-drop]");
+      if (hit && drag.ctx) {
+        const targetId = hit.dataset.partyDrop;
+        const res = giveItemToCompanion(drag.ctx.getState(), drag.srcContainer, drag.srcIdx, targetId, drag.ctx);
+        drag.ctx.toast?.(res.msg, res.ok ? "gold" : "bad");
+        if (res.ok) {
+          drag.ctx.addLog?.(res.msg, "info");
+          drag.ctx.onPartyChanged?.();
+        }
+      }
+    });
+  }
+
+  function renderPartyHudBar(st, ctx) {
+    const bar = document.getElementById("party-hud-bar");
+    const slotsWrap = document.getElementById("party-hud-slots");
+    if (!bar || !slotsWrap) return;
+
+    const visible = !!(st && st.name && document.getElementById("main-screen") && !document.getElementById("main-screen").classList.contains("hidden"));
+    bar.classList.toggle("hidden", !visible);
+    if (document.body) document.body.classList.toggle("party-bar-active", visible);
+    if (!visible) return;
+
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    ensurePartyState(st, itemsDb);
+    const hd = ctx?.getHeroDerived ? ctx.getHeroDerived(st) : { maxHp: st.hp || 20, maxMp: st.mp || 10 };
+    const heroTok = ctx?.getHeroTokenPaths ? ctx.getHeroTokenPaths(st) : getCompanionTokenPaths(st);
+    const vttState = ctx?.vttState || global.OAKHAVEN?.VTT?.state || null;
+    const activeTurnActor = (vttState && Array.isArray(vttState.turnOrder)) ? vttState.turnOrder[vttState.turnIdx] : null;
+
+    slotsWrap.innerHTML = "";
+
+    const buildPortraitCard = ({ id, name, level, hp, maxHp, mp, maxMp, primarySrc, fallbackSrc, isHero, downed, initTotal, isActiveTurn, comp }) => {
+      const hpPct = maxHp > 0 ? clamp(Math.round((hp / maxHp) * 100), 0, 100) : 0;
+      const mpPct = maxMp > 0 ? clamp(Math.round((mp / maxMp) * 100), 0, 100) : 0;
+      const card = document.createElement("div");
+      card.setAttribute("data-party-drop", id);
+      card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[116px] sm:min-w-[138px] max-w-[160px] shrink-0 ${
+        isActiveTurn
+          ? "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg"
+          : downed
+            ? "bg-stone-950/95 border-red-800/70 opacity-75"
+            : isHero
+              ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
+              : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
+      }`;
+      card.title = isHero
+        ? "Hero • Tap or Hold to open Character Sheet • Drop items to equip/use"
+        : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`;
+
+      card.innerHTML = `
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
+          <img class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 ${isHero ? "border-amber-400" : "border-emerald-400/80"} ${downed ? "grayscale brightness-50" : ""}" alt="${name}" />
+          <span class="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full ${isHero ? "bg-amber-500 text-stone-950" : "bg-emerald-500 text-stone-950"} border border-stone-950 text-[10px] font-display font-bold flex items-center justify-center leading-none">${level}</span>
+          ${initTotal != null ? `<span class="absolute -top-1 -right-1 px-1 rounded bg-stone-950/95 border border-amber-500/60 text-[9px] font-bold text-amber-300 leading-tight" title="Combat Initiative Roll">🎲${initTotal}</span>` : ""}
+          ${downed ? `<span class="absolute inset-0 flex items-center justify-center text-base">💀</span>` : ""}
+        </div>
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-display text-[11px] font-bold ${isHero ? "text-amber-200" : "text-emerald-200"} truncate">${name}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800">
+            <div class="h-full ${hpPct <= 30 ? "bg-red-500" : "bg-gradient-to-r from-red-700 to-rose-500"} transition-all" style="width:${hpPct}%"></div>
+          </div>
+          <div class="w-full h-1 rounded-full bg-stone-950 overflow-hidden border border-stone-800">
+            <div class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:${mpPct}%"></div>
+          </div>
+          <div class="flex justify-between text-[9px] font-mono text-stone-300 leading-none">
+            <span>${hp}/${maxHp}</span>
+            <span class="text-sky-300">${mp}/${maxMp}</span>
+          </div>
+        </div>
+      `;
+      const imgEl = card.querySelector("img");
+      if (ctx?.setImgWithFallback) ctx.setImgWithFallback(imgEl, primarySrc, fallbackSrc);
+      else if (imgEl) {
+        imgEl.onerror = () => { imgEl.onerror = null; if (fallbackSrc) imgEl.src = fallbackSrc; };
+        imgEl.src = primarySrc;
+      }
+
+      // Long-press (>=350ms) & right-click on portrait opens equipment/sheet modal
+      let pressTimer = null;
+      let triggeredLong = false;
+      let px0 = 0, py0 = 0;
+
+      card.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        triggeredLong = false;
+        px0 = e.clientX;
+        py0 = e.clientY;
+        if (pressTimer) clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          pressTimer = null;
+          triggeredLong = true;
+          ctx?.sfx?.("click");
+          if (isHero) ctx?.openHeroSheet?.();
+          else openCompanionSheet(id, st, ctx);
+        }, 350);
+      });
+      card.addEventListener("pointermove", (e) => {
+        if (pressTimer && Math.hypot(e.clientX - px0, e.clientY - py0) > 10) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      });
+      const cancelPress = () => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      };
+      card.addEventListener("pointerup", cancelPress);
+      card.addEventListener("pointercancel", cancelPress);
+      card.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (isHero) ctx?.openHeroSheet?.();
+        else openCompanionSheet(id, st, ctx);
+      });
+      card.addEventListener("click", () => {
+        if (triggeredLong) { triggeredLong = false; return; }
+        if (isHero) ctx?.openHeroSheet?.();
+        else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
+      });
+
+      return card;
+    };
+
+    // Slot 0: Player Hero
+    const heroInitEntry = vttState?.turnOrder?.find(t => t.kind === "hero");
+    slotsWrap.appendChild(buildPortraitCard({
+      id: "hero",
+      name: st.name || "Hero",
+      level: st.level || 1,
+      hp: Math.max(0, st.hp || 0),
+      maxHp: hd.maxHp || 20,
+      mp: Math.max(0, st.mp || 0),
+      maxMp: hd.maxMp || 10,
+      primarySrc: heroTok.primarySrc,
+      fallbackSrc: heroTok.fallbackSrc,
+      isHero: true,
+      downed: (st.hp || 0) <= 0,
+      initTotal: heroInitEntry ? heroInitEntry.total : null,
+      isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "hero")
+    }));
+
+    // Slots 1..5: Party Companions
+    st.party.forEach(comp => {
+      const cd = getCompanionDerived(comp, itemsDb);
+      const tok = getCompanionTokenPaths(comp);
+      const compUnit = vttState?.companions?.find(u => u.id === comp.id);
+      const compInit = vttState?.turnOrder?.find(t => t.kind === "companion" && t.id === comp.id);
+      const curHp = compUnit ? compUnit.hp : comp.hp;
+      const curMp = compUnit ? compUnit.mp : comp.mp;
+      slotsWrap.appendChild(buildPortraitCard({
+        id: comp.id,
+        name: comp.name.split(" ")[0],
+        level: comp.level || 1,
+        hp: Math.max(0, curHp || 0),
+        maxHp: cd.maxHp,
+        mp: Math.max(0, curMp || 0),
+        maxMp: cd.maxMp,
+        primarySrc: comp.portraitSrc || tok.primarySrc,
+        fallbackSrc: comp.fallbackSrc || tok.fallbackSrc,
+        isHero: false,
+        downed: comp.downed || (curHp || 0) <= 0,
+        initTotal: compInit ? compInit.total : null,
+        isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "companion" && activeTurnActor.id === comp.id),
+        comp
+      }));
+    });
+
+    // Empty party slot indicators (subtle hint of max 6-hero Baldur's Gate style party)
+    for (let i = st.party.length; i < MAX_COMPANIONS; i++) {
+      const emptySlot = document.createElement("div");
+      emptySlot.className = "hidden sm:flex items-center justify-center w-12 h-11 rounded-xl border border-dashed border-stone-800/90 bg-stone-950/45 text-[11px] text-stone-600 shrink-0";
+      emptySlot.title = "Empty Party Slot — Chat with travelers at the Rusty Flagon Tavern (1-in-5 chance to recruit)";
+      emptySlot.textContent = "+";
+      slotsWrap.appendChild(emptySlot);
+    }
+  }
+
+  // ============================================================
+  // COMPANION EQUIPMENT & BUILD MODAL
+  // ============================================================
+  function openCompanionSheet(compId, st, ctx) {
+    const modal = document.getElementById("modal-companion-sheet");
+    const body = document.getElementById("companion-sheet-body");
+    if (!modal || !body || !st) return;
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    ensurePartyState(st, itemsDb);
+    const comp = st.party.find(c => c.id === compId);
+    if (!comp) return;
+
+    const d = getCompanionDerived(comp, itemsDb);
+    const tok = getCompanionTokenPaths(comp);
+    const hpPct = d.maxHp > 0 ? Math.round((comp.hp / d.maxHp) * 100) : 0;
+    const mpPct = d.maxMp > 0 ? Math.round((comp.mp / d.maxMp) * 100) : 0;
+    const neededXp = comp.level >= 20 ? 1 : comp.level * 100;
+    const xpPct = comp.level >= 20 ? 100 : Math.min(100, Math.round(((comp.xp || 0) / neededXp) * 100));
+
+    body.innerHTML = `
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-amber-700/30">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="comp-modal-portrait" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400 shadow-lg shrink-0" alt="${comp.name}" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display text-xl font-bold text-amber-200 leading-tight">${comp.name}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/60 text-[10px] font-bold text-emerald-300">Lv.${comp.level}</span>
+            </div>
+            <p class="text-xs text-emerald-300/85 font-medium">${comp.raceName} ${comp.className} • Autonomous Companion</p>
+            <p class="text-[10px] text-stone-400 mt-0.5">Inn &amp; Food Upkeep: <strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP</strong> per quest</p>
+          </div>
+        </div>
+        <button id="btn-close-companion-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs"><span class="text-rose-300 font-semibold">HP</span><span>${comp.hp} / ${d.maxHp}</span></div>
+        <div class="w-full h-2 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-red-700 to-rose-500" style="width:${hpPct}%"></div></div>
+        <div class="flex justify-between text-xs"><span class="text-sky-300 font-semibold">MP</span><span>${comp.mp} / ${d.maxMp}</span></div>
+        <div class="w-full h-2 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400" style="width:${mpPct}%"></div></div>
+        <div class="flex justify-between text-[11px]"><span class="text-amber-300 font-semibold">XP (Auto-Levels Stats)</span><span class="text-stone-300">${comp.level >= 20 ? "MAX" : `${comp.xp || 0} / ${neededXp}`}</span></div>
+        <div class="w-full h-1.5 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:${xpPct}%"></div></div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-center">
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">AC</div><div class="font-display text-sm font-bold text-amber-300">${d.ac}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">ATK</div><div class="font-display text-sm font-bold text-emerald-400">+${d.atk}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Init</div><div class="font-display text-sm font-bold text-sky-300">+${d.initMod}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Luck</div><div class="font-display text-sm font-bold text-purple-300">${d.s.luck}</div></div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5 text-center">
+        ${[["might", "MGT"], ["agility", "DEX"], ["arcana", "ARC"], ["spirit", "SPR"], ["luck", "LCK"]].map(([k, lbl]) => `
+          <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800">
+            <div class="text-[9px] uppercase text-stone-400">${lbl}</div>
+            <div class="font-display text-sm font-bold text-stone-100">${d.s[k]}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
+          <span class="text-[10px] text-stone-400">Acts autonomously in battle</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="comp-stance-row">
+          ${STANCE_OPTIONS.map(opt => `
+            <button type="button" data-stance="${opt.id}" title="${opt.desc}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+              comp.stance === opt.id
+                ? "bg-emerald-900/80 border-emerald-400 text-emerald-100"
+                : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"
+            }">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Equipped Gear (5 Slots)</h4>
+          <span class="text-[10px] text-stone-400">Hold &amp; drag items onto portrait to swap</span>
+        </div>
+        <div id="comp-equip-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
+          <div class="font-display text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-1">Trained Skills (+2 Assist)</div>
+          <div class="flex flex-wrap gap-1">${comp.skills.length ? comp.skills.map(s => `<span class="px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-[11px] text-amber-200">${s}</span>`).join("") : `<span class="text-[11px] text-stone-500">None</span>`}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
+          <div class="font-display text-[10px] uppercase tracking-wider text-sky-400 font-bold mb-1">Known Spells</div>
+          <div class="flex flex-wrap gap-1">${comp.spells.length ? comp.spells.map(sp => `<span class="px-2 py-0.5 rounded bg-sky-950/60 border border-sky-700/50 text-[11px] text-sky-200">${sp}</span>`).join("") : `<span class="text-[11px] text-stone-500">None</span>`}</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-700/30">
+        <button id="btn-dismiss-companion" type="button" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-xs text-rose-200 font-semibold transition">Dismiss Companion</button>
+        <button id="btn-done-companion-sheet" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Done</button>
+      </div>
+    `;
+
+    const pImg = body.querySelector("#comp-modal-portrait");
+    if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, comp.portraitSrc || tok.primarySrc, comp.fallbackSrc || tok.fallbackSrc);
+    else if (pImg) pImg.src = comp.portraitSrc || tok.primarySrc;
+
+    body.querySelector("#btn-close-companion-sheet").onclick = () => modal.classList.add("hidden");
+    body.querySelector("#btn-done-companion-sheet").onclick = () => modal.classList.add("hidden");
+
+    body.querySelectorAll("#comp-stance-row button").forEach(btn => {
+      btn.onclick = () => {
+        comp.stance = btn.dataset.stance;
+        ctx?.sfx?.("click");
+        ctx?.toast?.(`${comp.name} switched to ${btn.textContent} stance.`, "info");
+        ctx?.onPartyChanged?.();
+        openCompanionSheet(compId, st, ctx);
+      };
+    });
+
+    const eqWrap = body.querySelector("#comp-equip-list");
+    [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring / Amulet"], ["cloak", "Cloak / Boots"]].forEach(([slot, label]) => {
+      const itemId = comp.equipment?.[slot];
+      const it = itemId ? itemsDb[itemId] : null;
+      const row = document.createElement("div");
+      row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+      row.innerHTML = `
+        <div class="min-w-0">
+          <span class="text-[9px] uppercase text-stone-500 block">${label}</span>
+          <span class="${it ? "text-amber-200 font-semibold" : "text-stone-600 italic"} truncate block">
+            ${it ? `<span data-item-name>${it.name}</span> <span class="text-[10px] text-stone-400 font-normal">(${it.desc})</span>` : "Empty"}
+          </span>
+        </div>
+        ${it ? `<button type="button" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}
+      `;
+      if (it) {
+        ctx?.bindItemTooltip?.(row.querySelector("[data-item-name]"), itemId, { slotLabel: `${comp.name}'s ${label}` });
+        row.querySelector("button").onclick = () => {
+          let moved = false;
+          if (st.backpack.length < 12) { st.backpack.push(itemId); moved = true; }
+          else if (st.sharedPouch.length < SHARED_POUCH_SLOTS) { st.sharedPouch.push(itemId); moved = true; }
+          if (!moved) return ctx?.toast?.("Both your Backpack and Shared Pouch are full!", "bad");
+          comp.equipment[slot] = null;
+          const nd = getCompanionDerived(comp, itemsDb);
+          comp.hp = Math.min(nd.maxHp, comp.hp);
+          comp.mp = Math.min(nd.maxMp, comp.mp);
+          ctx?.sfx?.("click");
+          ctx?.toast?.(`Took ${it.name} from ${comp.name}.`, "info");
+          ctx?.onPartyChanged?.();
+          openCompanionSheet(compId, st, ctx);
+        };
+      }
+      eqWrap.appendChild(row);
+    });
+
+    body.querySelector("#btn-dismiss-companion").onclick = () => {
+      const idx = st.party.findIndex(c => c.id === compId);
+      if (idx !== -1) st.party.splice(idx, 1);
+      modal.classList.add("hidden");
+      ctx?.sfx?.("click");
+      ctx?.toast?.(`${comp.name} parted ways with your company.`, "info");
+      ctx?.addLog?.(`${comp.name} left the party.`, "info");
+      ctx?.onPartyChanged?.();
+    };
+
+    modal.classList.remove("hidden");
+  }
+
+  // ============================================================
+  // TAVERN PRE-HIRE INSPECTION MODAL
+  // ============================================================
+  function openRecruitInspectModal(travelerId, st, ctx) {
+    const modal = document.getElementById("modal-recruit-inspect");
+    const body = document.getElementById("recruit-inspect-body");
+    if (!modal || !body || !st) return;
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    ensurePartyState(st, itemsDb);
+    const cand = st.tavernAdventurers.find(c => c.id === travelerId);
+    if (!cand) return;
+
+    const d = getCompanionDerived(cand, itemsDb);
+    const tok = getCompanionTokenPaths(cand);
+    const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
+    const partyFull = st.party.length >= MAX_COMPANIONS;
+    const canAfford = townGold >= cand.hireCost;
+
+    body.innerHTML = `
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-amber-700/30">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="recruit-modal-portrait" class="w-14 h-14 rounded-full object-cover border-2 border-amber-400 shadow-lg shrink-0" alt="${cand.name}" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display text-xl font-bold text-amber-200 leading-tight">${cand.name}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/60 text-[10px] font-bold text-amber-300">Lv.${cand.level}</span>
+            </div>
+            <p class="text-xs text-stone-300">${cand.raceName} ${cand.className}</p>
+            <p class="text-[11px] text-stone-400 italic mt-0.5">${cand.bio}</p>
+          </div>
+        </div>
+        <button id="btn-close-recruit-inspect" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1.5 text-center">
+        ${[["MGT", d.s.might], ["DEX", d.s.agility], ["ARC", d.s.arcana], ["SPR", d.s.spirit], ["LCK", d.s.luck]].map(([l, v]) => `
+          <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">${l}</div><div class="font-display text-sm font-bold text-amber-200">${v}</div></div>
+        `).join("")}
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 text-center">
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">Max HP</div><div class="font-display text-sm font-bold text-rose-300">${d.maxHp}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">Max MP</div><div class="font-display text-sm font-bold text-sky-300">${d.maxMp}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">AC</div><div class="font-display text-sm font-bold text-amber-300">${d.ac}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">ATK / Init</div><div class="font-display text-sm font-bold text-emerald-300">+${d.atk} / +${d.initMod}</div></div>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1">
+        <div class="font-display text-[10px] uppercase tracking-wider text-amber-400 font-bold">Equipped Gear</div>
+        ${[["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Accessory"], ["cloak", "Cloak"]].map(([k, lbl]) => {
+          const it = cand.equipment?.[k] ? itemsDb[cand.equipment[k]] : null;
+          return `<div class="flex justify-between gap-2 text-xs"><span class="text-stone-500">${lbl}:</span><span class="${it ? "text-amber-100 font-semibold" : "text-stone-600 italic"} text-right">${it ? `${it.name} (${it.desc})` : "None"}</span></div>`;
+        }).join("")}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
+          <div class="font-display text-[10px] uppercase text-amber-400 font-bold mb-1">Skills</div>
+          <div class="text-stone-200">${cand.skills.join(", ") || "None"}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
+          <div class="font-display text-[10px] uppercase text-sky-400 font-bold mb-1">Spells</div>
+          <div class="text-sky-200">${cand.spells.join(", ") || "None"}</div>
+        </div>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex items-center justify-between gap-2">
+        <span>Sign-on Contract: <strong class="text-amber-300">${cand.hireCost} GP</strong> (plus <strong>${UPKEEP_PER_COMPANION} GP</strong> inn/food after each quest)</span>
+        <span class="text-[11px] text-stone-300">Gold: ${townGold} GP</span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
+        <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
+          (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
+        }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${cand.hireCost} GP)`}</button>
+      </div>
+    `;
+
+    const pImg = body.querySelector("#recruit-modal-portrait");
+    if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, cand.portraitSrc || tok.primarySrc, cand.fallbackSrc || tok.fallbackSrc);
+    else if (pImg) pImg.src = cand.portraitSrc || tok.primarySrc;
+
+    body.querySelector("#btn-close-recruit-inspect").onclick = () => modal.classList.add("hidden");
+    body.querySelector("#btn-decline-recruit").onclick = () => modal.classList.add("hidden");
+    body.querySelector("#btn-confirm-hire").onclick = () => {
+      if (st.party.length >= MAX_COMPANIONS) return ctx?.toast?.("Your party is full!", "bad");
+      if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < cand.hireCost) return ctx?.toast?.(`Need ${cand.hireCost} GP to hire ${cand.name}.`, "bad");
+      ctx?.spendGold?.(cand.hireCost);
+      const tIdx = st.tavernAdventurers.findIndex(c => c.id === cand.id);
+      if (tIdx !== -1) st.tavernAdventurers.splice(tIdx, 1);
+      st.party.push(cand);
+      modal.classList.add("hidden");
+      ctx?.sfx?.("victory");
+      ctx?.toast?.(`🤝 ${cand.name} (Lv.${cand.level} ${cand.className}) joined your party!`, "gold");
+      ctx?.addLog?.(`Hired ${cand.name} (Lv.${cand.level} ${cand.raceName} ${cand.className}) for ${cand.hireCost} GP.`, "gold");
+      ctx?.onHired?.(cand);
+    };
+
+    modal.classList.remove("hidden");
+  }
+
+  // ============================================================
+  // END-OF-QUEST INN & FOOD UPKEEP SETTLEMENT MODAL (50 GP / COMP)
+  // ============================================================
+  function settlePartyUpkeep(st, paidIds, ctx) {
+    ensurePartyState(st, ctx?.itemsDb);
+    if (!st.party.length) return { paid: [], departed: [] };
+    const paidSet = new Set(paidIds || []);
+    const paid = [];
+    const departed = [];
+    const remaining = [];
+    for (const comp of st.party) {
+      if (paidSet.has(comp.id)) {
+        remaining.push(comp);
+        paid.push(comp);
+      } else {
+        departed.push(comp);
+      }
+    }
+    const cost = paid.length * UPKEEP_PER_COMPANION;
+    if (cost > 0) ctx?.spendGold?.(cost);
+    st.party = remaining;
+    st.pendingPartyUpkeep = false;
+    return { paid, departed, cost };
+  }
+
+  function openPartyUpkeepModal(st, ctx) {
+    const modal = document.getElementById("modal-party-upkeep");
+    const body = document.getElementById("party-upkeep-body");
+    if (!modal || !body || !st || !Array.isArray(st.party) || st.party.length === 0) return;
+    ensurePartyState(st, ctx?.itemsDb);
+
+    const availableGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
+    // Default select as many companions as current gold covers
+    let runningCost = 0;
+    const selectedIds = new Set();
+    for (const comp of st.party) {
+      if (runningCost + UPKEEP_PER_COMPANION <= availableGold) {
+        selectedIds.add(comp.id);
+        runningCost += UPKEEP_PER_COMPANION;
+      }
+    }
+
+    const renderBody = () => {
+      const totalDue = selectedIds.size * UPKEEP_PER_COMPANION;
+      const canPay = totalDue <= availableGold;
+      body.innerHTML = `
+        <div class="border-b border-amber-700/30 pb-3">
+          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">End of Quest Settlement</span>
+          <h3 class="font-display text-xl font-bold text-amber-200">Tavern Room &amp; Hot Meals</h3>
+          <p class="text-xs text-stone-300 mt-1">Each companion expects <strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP</strong> for warm beds and provisions after a quest. Unpaid companions will bid farewell and wander off.</p>
+        </div>
+
+        <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="upkeep-list">
+          ${st.party.map(c => {
+            const checked = selectedIds.has(c.id);
+            return `
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
+                checked ? "bg-emerald-950/35 border-emerald-500/60" : "bg-red-950/30 border-red-700/50"
+              }">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="checkbox" data-upkeep-id="${c.id}" ${checked ? "checked" : ""} class="accent-amber-500 w-4 h-4 shrink-0" />
+                  <div class="min-w-0">
+                    <div class="font-display text-sm font-bold text-amber-100 truncate">${c.name} <span class="text-xs text-emerald-300 font-normal">Lv.${c.level} ${c.className}</span></div>
+                    <div class="text-[10px] ${checked ? "text-emerald-300" : "text-rose-300"}">${checked ? `Staying with party (-${UPKEEP_PER_COMPANION} GP)` : "Unpaid — will wander off"}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold ${checked ? "text-amber-300" : "text-stone-500 line-through"} shrink-0">${UPKEEP_PER_COMPANION} GP</span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs">
+          <span class="text-stone-300">Available Gold: <strong class="text-amber-300">${availableGold} GP</strong></span>
+          <span class="${canPay ? "text-emerald-300" : "text-rose-400"} font-bold">Total Due: ${totalDue} GP</span>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button id="btn-confirm-upkeep" type="button" ${!canPay ? "disabled" : ""} class="px-5 py-2.5 rounded-xl text-xs font-display uppercase font-bold shadow ${
+            canPay ? "btn-gold" : "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed"
+          }">Settle Tavern Tab</button>
+        </div>
+      `;
+
+      body.querySelectorAll("input[data-upkeep-id]").forEach(cb => {
+        cb.onchange = () => {
+          const cid = cb.dataset.upkeepId;
+          if (cb.checked) selectedIds.add(cid);
+          else selectedIds.delete(cid);
+          renderBody();
+        };
+      });
+
+      body.querySelector("#btn-confirm-upkeep").onclick = () => {
+        const res = settlePartyUpkeep(st, Array.from(selectedIds), ctx);
+        modal.classList.add("hidden");
+        if (res.cost > 0) {
+          ctx?.sfx?.("coin");
+          ctx?.addLog?.(`Settled tavern upkeep (-${res.cost} GP) for ${res.paid.length} companion${res.paid.length === 1 ? "" : "s"}.`, "info");
+        }
+        if (res.departed.length > 0) {
+          const names = res.departed.map(d => d.name).join(", ");
+          ctx?.toast?.(`${names} couldn't cover their inn tab and wandered off into the night.`, "bad");
+          ctx?.addLog?.(`${names} left the party (unpaid inn upkeep).`, "bad");
+        } else if (res.paid.length > 0) {
+          ctx?.toast?.(`Settled inn & food (-${res.cost} GP) — your companions remain loyal!`, "good");
+        }
+        ctx?.onPartyChanged?.();
+      };
+    };
+
+    renderBody();
+    modal.classList.remove("hidden");
+  }
+
+  global.OAKHAVEN = global.OAKHAVEN || {};
+  global.OAKHAVEN.Party = {
+    MAX_COMPANIONS,
+    SHARED_POUCH_SLOTS,
+    UPKEEP_PER_COMPANION,
+    BRAM_TIP_COST,
+    STANCE_OPTIONS,
+    CASTER_CLASSES,
+    RANGED_CLASSES,
+    HEALER_CLASSES,
+    ensurePartyState,
+    normalizeCompanion,
+    getCompanionTokenPaths,
+    getCompanionDerived,
+    getCompanionWeaponProfile,
+    scoreEquipmentItem,
+    rollTavernAdventurers,
+    awardPartyXp,
+    canPlaceInSharedPouch,
+    addToSharedPouch,
+    consumeOneFromArray,
+    autoUpgradeFromSharedPouch,
+    autoUseSharedPouchInCombat,
+    giveItemToCompanion,
+    bindLongPressDrag,
+    renderPartyHudBar,
+    openCompanionSheet,
+    openRecruitInspectModal,
+    settlePartyUpkeep,
+    openPartyUpkeepModal
+  };
+})(window);

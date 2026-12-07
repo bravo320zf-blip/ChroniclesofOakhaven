@@ -126,6 +126,36 @@
       opacity: 0;
       transform: translateY(-8px) scale(0.97);
     }
+
+    :root { --party-bar-h: 0px; }
+    body.party-bar-active { --party-bar-h: 76px; }
+    @media (max-width: 639px) {
+      body.party-bar-active { --party-bar-h: 70px; }
+    }
+    body.party-bar-active #town-hub-view,
+    body.party-bar-active #combat-panel,
+    body.party-bar-active #modal-building,
+    body.party-bar-active #sheet-sidebar {
+      bottom: var(--party-bar-h);
+    }
+    body.party-bar-active #vtt-combat-dock {
+      bottom: calc(var(--party-bar-h) + 8px);
+    }
+    body.party-bar-active #adventure-view {
+      padding-bottom: calc(var(--party-bar-h) + 3rem);
+    }
+    body.party-bar-active #toast-container {
+      bottom: calc(var(--party-bar-h) + 12px);
+    }
+    .party-drop-ready {
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.72), 0 0 14px rgba(251, 191, 36, 0.35);
+      transform: translateY(-2px);
+    }
+    .party-drop-hover {
+      box-shadow: 0 0 0 2.5px #34d399, 0 0 20px rgba(52, 211, 153, 0.65) !important;
+      transform: translateY(-4px) scale(1.04);
+      background: rgba(6, 78, 59, 0.78) !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
@@ -482,12 +512,15 @@
                   <button id="btn-vtt-cam-mode" type="button" class="hidden fantasy-hud-pill px-2 py-0.5 rounded-lg text-[10px] text-amber-200 font-semibold" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">🔍 Fit Map</button>
                 </div>
 
-                <!-- Row 3: Active Unit Switcher (only shown when companions/summons are active) -->
+                <!-- Row 3: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
+                <div id="vtt-initiative-bar" class="hidden pointer-events-auto fantasy-hud-pill px-2 py-1 rounded-xl flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full"></div>
+
+                <!-- Row 4: Active Unit Switcher (only shown when summoned allies are active) -->
                 <div id="vtt-unit-switcher" class="hidden pointer-events-auto fantasy-hud-pill px-2 py-1 rounded-xl flex flex-wrap items-center gap-1.5 w-fit max-w-full"></div>
               </div>
 
               <!-- BOTTOM FLOATING ZERO-SCROLL TACTICAL DOCK -->
-              <div class="fixed bottom-2 inset-x-2 sm:inset-x-4 max-w-4xl mx-auto z-20 flex flex-col gap-1.5 pointer-events-none">
+              <div id="vtt-combat-dock" class="fixed bottom-2 inset-x-2 sm:inset-x-4 max-w-4xl mx-auto z-20 flex flex-col gap-1.5 pointer-events-none">
                 <!-- Expandable Combat Log Popover (toggled via Log button, never forces page scroll) -->
                 <div id="combat-log-popover" class="hidden pointer-events-auto fantasy-hud-pill rounded-xl p-2.5 shadow-2xl">
                   <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-amber-700/30">
@@ -715,6 +748,14 @@
                 <span id="backpack-count" class="text-[11px] text-stone-400">0 / 12 Slots</span>
               </div>
               <div id="backpack-grid" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+            <div id="shared-pouch-section" class="pt-2 border-t border-amber-700/25">
+              <div class="flex justify-between items-center mb-1">
+                <h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-400">Shared Party Pouch</h4>
+                <span id="shared-pouch-count" class="text-[11px] text-emerald-300/90 font-semibold">0 / 5 Slots</span>
+              </div>
+              <p class="text-[10px] text-stone-400 mb-1.5">Companions auto-use potions &amp; gear upgrades placed here. Hold &amp; drag any item onto a portrait below to use/equip instantly.</p>
+              <div id="shared-pouch-grid" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
             </div>
           </div>
 
@@ -965,6 +1006,33 @@
     </div>
   </div>
 
+  <!-- BOTTOM PARTY PORTRAIT HUD BAR (Baldur's Gate / Icewind Dale Style) -->
+  <div id="party-hud-bar" class="hidden fixed inset-x-0 bottom-0 z-[65] h-[70px] sm:h-[76px] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-2 sm:px-4 flex items-center justify-between gap-2 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
+    <div id="party-hud-slots" class="flex-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1"></div>
+    <div class="hidden md:flex flex-col items-end justify-center text-[10px] text-stone-400 leading-tight shrink-0 pl-2 border-l border-stone-800">
+      <span class="text-amber-300 font-display font-bold uppercase tracking-wider">Adventuring Party</span>
+      <span>Hold portrait for gear • Drag item to portrait</span>
+    </div>
+  </div>
+
+  <!-- FLOATING ITEM-TO-PORTRAIT DRAG GHOST -->
+  <div id="party-drag-ghost" class="hidden fixed z-[95] pointer-events-none px-3 py-1.5 rounded-xl bg-amber-950/95 border-2 border-amber-400 text-xs font-bold text-amber-100 shadow-2xl whitespace-nowrap"></div>
+
+  <!-- COMPANION EQUIPMENT, BUILD & STANCE MODAL -->
+  <div id="modal-companion-sheet" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div id="companion-sheet-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-emerald-500/65 pop-in space-y-3"></div>
+  </div>
+
+  <!-- TAVERN RECRUIT PRE-HIRE INSPECTION MODAL -->
+  <div id="modal-recruit-inspect" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div id="recruit-inspect-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3"></div>
+  </div>
+
+  <!-- END-OF-QUEST 50 GP/COMPANION TAVERN UPKEEP MODAL -->
+  <div id="modal-party-upkeep" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div id="party-upkeep-body" class="leather-panel rounded-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3.5"></div>
+  </div>
+
   <!-- 5-SLOT HERO SAVE / LOAD MODAL -->
   <div id="modal-slots" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-4">
@@ -1176,8 +1244,9 @@
   <script src="data/maps/monster_sizes.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="data/maps/world_map.js?v=3"></script>
-  <script src="js/vtt_combat.js?v=11"></script>
-  <script src="js/town_interiors.js?v=13"></script>
-  <script src="js/engine.js?v=94"></script>
+  <script src="js/vtt_combat.js?v=12"></script>
+  <script src="js/town_interiors.js?v=14"></script>
+  <script src="js/party_system.js?v=1"></script>
+  <script src="js/engine.js?v=95"></script>
 </body>
 </html>

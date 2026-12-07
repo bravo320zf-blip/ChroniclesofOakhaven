@@ -12,14 +12,22 @@
   const FT_PER_SQ = 5;
 
   const imgCache = {};
-  function getImg(src) {
-    if (!src) return null;
-    if (imgCache[src]) return imgCache[src];
+  function getImg(src, fallbackSrc) {
+    if (!src) return fallbackSrc ? getImg(fallbackSrc) : null;
+    const key = fallbackSrc ? `${src}|${fallbackSrc}` : src;
+    if (imgCache[key]) return imgCache[key];
     const im = new Image();
     im.onload = () => { if (VTT.active) VTT.render(); };
-    im.onerror = () => { im._failed = true; };
+    im.onerror = () => {
+      if (fallbackSrc && !im._triedFallback) {
+        im._triedFallback = true;
+        im.src = fallbackSrc;
+      } else {
+        im._failed = true;
+      }
+    };
     im.src = src;
-    imgCache[src] = im;
+    imgCache[key] = im;
     return im;
   }
 
@@ -468,8 +476,15 @@
     return { blocked, halfCover };
   }
 
+  function rollInitiative(dex) {
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const mod = Math.floor((dex || 0) / 5);
+    return { roll, mod, total: roll + mod, dex: dex || 0 };
+  }
+
   const VTT = {
     active: false,
+    rollInitiative,
     canvas: null,
     ctx: null,
     state: null, // VTT battlefield state attached to activeCombat.vtt
@@ -497,16 +512,13 @@
 
       const heroSpeed = getHeroSpeedFt(heroState);
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
-      const heroInitRoll = Math.floor(Math.random() * 20) + 1;
-      const heroInitMod = Math.floor((heroState?.stats?.agility || 1) / 2);
-      const enemyInitRoll = Math.floor(Math.random() * 20) + 1;
-      const enemyInitMod = Math.floor((activeCombat.atk || 2) / 2);
-      const heroInit = heroInitRoll + heroInitMod;
-      const enemyInit = enemyInitRoll + enemyInitMod;
+      const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
+      const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
+      const heroInitObj = rollInitiative(heroDex);
 
       const baseEnemyCount = detectEnemyCount(activeCombat, page);
       const extraMinions = Math.max(0, activeCombat.extraMinions || 0);
-      const enemyCount = Math.min(5, baseEnemyCount + extraMinions);
+      const enemyCount = Math.min(8, baseEnemyCount + extraMinions);
       const spawns = pickEnemySpawns(grid, built.enemySpawn, built.heroSpawn, enemyCount);
       const artPath = window.OAKHAVEN?.monsterArt?.byName?.[activeCombat.name] || null;
       const icon = pickEnemyIcon(activeCombat);
@@ -523,6 +535,49 @@
       activeCombat.sizeTiles = sizeInfo.tiles || 1;
 
       const occupiedInit = new Set([`${built.heroSpawn.x},${built.heroSpawn.y}`]);
+
+      // Spawn AI-controlled Party Companions near Hero
+      const partyApi = window.OAKHAVEN?.Party;
+      const rawParty = Array.isArray(heroState?.party) ? heroState.party : [];
+      const companions = [];
+      for (const comp of rawParty) {
+        if (!comp || comp.downed || (comp.hp || 0) <= 0) continue;
+        const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit);
+        occupiedInit.add(`${cFit.x},${cFit.y}`);
+        const cd = partyApi?.getCompanionDerived ? partyApi.getCompanionDerived(comp, itemsDb) : { s: comp.baseStats || { agility: 4 }, maxHp: comp.hp || 20, maxMp: comp.mp || 8, ac: 11, atk: 4, initMod: 0 };
+        const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
+        const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
+        if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
+        const initObj = rollInitiative(cd.s?.agility || 1);
+        companions.push({
+          id: comp.id,
+          compRef: comp,
+          name: comp.name,
+          classId: comp.classId,
+          icon: "🛡️",
+          artPath: tok.primarySrc,
+          fallbackArtPath: tok.fallbackSrc,
+          x: cFit.x, y: cFit.y,
+          vx: cFit.x, vy: cFit.y,
+          sizeTiles: 1,
+          hp: comp.hp,
+          maxHp: cd.maxHp,
+          mp: comp.mp,
+          maxMp: cd.maxMp,
+          ac: cd.ac,
+          atk: cd.atk,
+          dex: cd.s?.agility || 1,
+          speed: 30,
+          isCompanion: true,
+          isRanged: wp.mode === "ranged",
+          rangeFt: wp.rangeFt || 5,
+          stance: comp.stance || "balanced",
+          initRoll: initObj.roll,
+          initMod: initObj.mod,
+          initTotal: initObj.total
+        });
+      }
+
       const enemies = spawns.map((sp, i) => {
         const isExtraMinion = i >= baseEnemyCount;
         const desiredTiles = isExtraMinion ? 1 : (sizeInfo.tiles || 1);
@@ -535,6 +590,8 @@
         const hpShare = isExtraMinion
           ? Math.max(6, Math.round(basePerHp * 0.45))
           : ((i === baseEnemyCount - 1) ? Math.max(4, totalHp - basePerHp * (baseEnemyCount - 1)) : basePerHp);
+        const eDex = Math.max(4, Math.min(22, (activeCombat.atk || 3) * 2 + (isRanged && !isExtraMinion ? 3 : 0) + (!isExtraMinion && activeCombat.isBoss ? 2 : 0)));
+        const eInit = rollInitiative(eDex);
         return {
           id: i,
           name: isExtraMinion ? `${activeCombat.name.split(" ")[0]} Minion #${i - baseEnemyCount + 1}` : makeSingularLabel(activeCombat.name, i, baseEnemyCount),
@@ -546,6 +603,10 @@
           maxHp: hpShare,
           dmg: isExtraMinion ? Math.max(2, Math.round(perEnemyDmg * 0.7)) : perEnemyDmg,
           speed: enemySpeed,
+          dex: eDex,
+          initRoll: eInit.roll,
+          initMod: eInit.mod,
+          initTotal: eInit.total,
           isRanged: isExtraMinion ? false : isRanged,
           isAquatic,
           icon: isExtraMinion ? "💀" : icon,
@@ -561,6 +622,21 @@
         activeCombat.maxHp = sumHp;
       }
 
+      // Build unified Initiative Turn Order (Hero + Companions + Enemies: d20 + Math.floor(DEX / 5))
+      const kindRank = { hero: 3, companion: 2, enemy: 1 };
+      const turnOrder = [
+        { kind: "hero", id: "hero", name: heroState?.name || "Hero", icon: "🛡️", total: heroInitObj.total, roll: heroInitObj.roll, mod: heroInitObj.mod, dex: heroDex },
+        ...companions.map(c => ({ kind: "companion", id: c.id, name: c.name.split(" ")[0], icon: "⚔️", total: c.initTotal, roll: c.initRoll, mod: c.initMod, dex: c.dex })),
+        ...enemies.map(e => ({ kind: "enemy", id: e.id, name: e.name, icon: e.icon || "👹", total: e.initTotal, roll: e.initRoll, mod: e.initMod, dex: e.dex }))
+      ].sort((a, b) => {
+        if (b.total !== a.total) return b.total - a.total;
+        if (b.dex !== a.dex) return b.dex - a.dex;
+        return (kindRank[b.kind] || 0) - (kindRank[a.kind] || 0);
+      });
+
+      const firstActor = turnOrder[0] || { kind: "hero" };
+      const topEnemyInit = Math.max(...enemies.map(e => e.initTotal));
+
       const vttState = {
         biome,
         mapUrl: mapInfo.url,
@@ -568,10 +644,12 @@
         hasRealMapGrid: built.hasRealMapGrid,
         grid,
         round: 1,
-        turn: heroInit >= enemyInit ? "hero" : "enemy",
+        turn: firstActor.kind,
+        turnOrder,
+        turnIdx: 0,
         moving: false,
-        heroInit,
-        enemyInit,
+        heroInit: heroInitObj.total,
+        enemyInit: topEnemyInit,
         hero: {
           x: built.heroSpawn.x, y: built.heroSpawn.y,
           vx: built.heroSpawn.x, vy: built.heroSpawn.y, // visual interpolated pos
@@ -585,6 +663,7 @@
           className: (heroState?.className || heroState?.cls || "").toLowerCase(),
           tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null
         },
+        companions, // autonomous AI party members
         allies: [], // player-controlled summoned creature tokens!
         activeAllyIdx: -1, // -1 = Hero, >=0 = summoned ally index
         enemies,
@@ -603,17 +682,18 @@
       this.active = true;
       this.fx = [];
 
-      const countNote = enemies.length > 1 ? ` (${enemies.length} foes on the battlefield!)` : "";
-      activeCombat.log.unshift(
-        `🎲 Initiative: You ${heroInit} (${heroInitRoll}+${heroInitMod}) vs ${activeCombat.name}${countNote} ${enemyInit} (${enemyInitRoll}+${enemyInitMod}) — ${vttState.turn === "hero" ? "Your Turn!" : `Enemies act first!`}`
-      );
+      const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
+      activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
 
       this.bindCanvas();
       this.startLoop();
       this.updateHud(activeCombat);
 
-      // If enemy won initiative, run enemy opening turn after a brief beat
-      if (vttState.turn === "enemy") {
+      if (this.callbacks?.onInitiativeReady) {
+        setTimeout(() => {
+          if (this.active) this.callbacks.onInitiativeReady();
+        }, 450);
+      } else if (vttState.turn !== "hero") {
         setTimeout(() => {
           if (this.active && this.callbacks?.runEnemyTurn) {
             this.callbacks.runEnemyTurn();
@@ -861,6 +941,9 @@
         }
       };
       if (excludeUnit !== s.hero) addUnitTiles(s.hero);
+      for (const c of (s.companions || [])) {
+        if (c.hp > 0 && c !== excludeUnit) addUnitTiles(c);
+      }
       for (const a of (s.allies || [])) {
         if (a.hp > 0 && a !== excludeUnit) addUnitTiles(a);
       }
@@ -1255,13 +1338,13 @@
     },
 
     // Start Hero's new turn (refreshes Hero + all living Summoned Allies!)
-    beginHeroTurn(activeCombat) {
+    beginHeroTurn(activeCombat, incrementRound = true) {
       const s = this.state;
       if (!s) return;
       s.turn = "hero";
       s.moving = false;
       this.cameraManualPan = false;
-      s.round++;
+      if (incrementRound) s.round++;
       s.hero.moveLeft = s.hero.speed;
       s.hero.actionUsed = false;
       s.hero.bonusUsed = false;
@@ -1278,10 +1361,99 @@
       this.updateHud(activeCombat);
     },
 
+    // Move an autonomous Party Companion tactically on the grid during their initiative turn
+    moveCompanionAI(c, activeCombat) {
+      const s = this.state;
+      const livingEnemies = this.getLivingEnemies();
+      if (!s || !c || c.hp <= 0 || !livingEnemies.length) return { targetEnemy: null, canAttack: false, isRanged: false, movedFt: 0 };
+      s.turn = "companion";
+
+      // Target priority based on companion Stance
+      let target = livingEnemies[0];
+      if (c.stance === "aggressive") {
+        target = [...livingEnemies].sort((a, b) => (a.hp - b.hp) || (unitDistFt(c, a) - unitDistFt(c, b)))[0];
+      } else if (c.stance === "guard") {
+        target = [...livingEnemies].sort((a, b) => (unitDistFt(s.hero, a) - unitDistFt(s.hero, b)) || (unitDistFt(c, a) - unitDistFt(c, b)))[0];
+      } else {
+        target = [...livingEnemies].sort((a, b) => unitDistFt(c, a) - unitDistFt(c, b))[0];
+      }
+
+      const compRange = c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5);
+      const curDist = unitDistFt(c, target);
+      const los = checkLineAndCover(s.grid, c.x, c.y, target.x, target.y);
+      const blocked = this.getBlockedSet(c);
+      const isHazard = (tx, ty) => !!(s.zones && s.zones.some(z => z.hazardDmg > 0 && z.tiles.has(`${tx},${ty}`)));
+
+      if (curDist <= compRange && !los.blocked) {
+        if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y))) {
+          const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, {});
+          let best = null, bestScore = Infinity;
+          for (let y = 0; y < ROWS; y++) {
+            for (let x = 0; x < COLS; x++) {
+              if (!isFinite(reach.dist[y][x]) || reach.dist[y][x] <= 0 || blocked.has(`${x},${y}`)) continue;
+              const d = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
+              const l2 = checkLineAndCover(s.grid, x, y, target.x, target.y);
+              if (!l2.blocked && d >= 15 && d <= Math.min(35, compRange)) {
+                const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
+                if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
+              }
+            }
+          }
+          if (best) {
+            c.x = best.x; c.y = best.y;
+            return { targetEnemy: target, canAttack: true, isRanged: true, distFt: tileToUnitChebyshev(c.x, c.y, target) * FT_PER_SQ, movedFt: best.c };
+          }
+        }
+        return { targetEnemy: target, canAttack: true, isRanged: c.isRanged && curDist > 5, distFt: curDist, movedFt: 0 };
+      }
+
+      const reach = computeReachable(s.grid, c.x, c.y, c.speed || 30, blocked, {});
+      let best = null, bestScore = Infinity;
+      const desiredD = c.isRanged ? 25 : (compRange >= 10 ? 10 : 5);
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (!isFinite(reach.dist[y][x]) || blocked.has(`${x},${y}`)) continue;
+          const d = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
+          const l2 = checkLineAndCover(s.grid, x, y, target.x, target.y);
+          const hazPen = isHazard(x, y) ? 45 : 0;
+          const score = Math.abs(d - desiredD) + (l2.blocked ? 100 : 0) + hazPen;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { x, y, c: reach.dist[y][x], d, blocked: l2.blocked };
+          }
+        }
+      }
+
+      if (best && (best.x !== c.x || best.y !== c.y)) {
+        c.x = best.x; c.y = best.y;
+        const canAtk = best.d <= compRange && !best.blocked;
+        if (!canAtk) {
+          const blk2 = this.getBlockedSet(c);
+          const reach2 = computeReachable(s.grid, c.x, c.y, c.speed || 30, blk2, {});
+          let dashBest = null, dashScore = best.d;
+          for (let y = 0; y < ROWS; y++) {
+            for (let x = 0; x < COLS; x++) {
+              if (!isFinite(reach2.dist[y][x]) || blk2.has(`${x},${y}`)) continue;
+              const d2 = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
+              if (d2 < dashScore) { dashScore = d2; dashBest = { x, y, c: reach2.dist[y][x] }; }
+            }
+          }
+          if (dashBest) {
+            c.x = dashBest.x; c.y = dashBest.y;
+            this.spawnFloat(c.x, c.y, "DASH!", "#6ee7b7");
+            return { targetEnemy: target, canAttack: false, isRanged: false, distFt: dashScore, movedFt: best.c + dashBest.c, dashed: true };
+          }
+        }
+        return { targetEnemy: target, canAttack: canAtk, isRanged: c.isRanged && best.d > 5, distFt: best.d, movedFt: best.c };
+      }
+
+      return { targetEnemy: target, canAttack: curDist <= compRange && !los.blocked, isRanged: c.isRanged && curDist > 5, distFt: curDist, movedFt: 0 };
+    },
+
     // Boss Special: Spawn a tactical reinforcement minion onto an open adjacent tile
     spawnReinforcement(boss, activeCombat) {
       const s = this.state;
-      if (!s || !boss || s.enemies.filter(e => e.hp > 0).length >= 5) return null;
+      if (!s || !boss || s.enemies.filter(e => e.hp > 0).length >= 8) return null;
       const blocked = this.getBlockedSet(null);
       let spot = null;
       const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2]];
@@ -1297,6 +1469,8 @@
       if (!spot) return null;
       const minionHp = Math.max(8, Math.round((boss.maxHp || 24) * 0.25));
       const minionDmg = Math.max(2, Math.round((boss.dmg || 5) * 0.6));
+      const mDex = Math.max(5, Math.min(18, (activeCombat.atk || 3) * 2));
+      const mInit = rollInitiative(mDex);
       const minion = {
         id: s.enemies.length,
         name: activeCombat.undead ? "Risen Thrall" : "Reinforcing Minion",
@@ -1306,6 +1480,10 @@
         maxHp: minionHp,
         dmg: minionDmg,
         speed: 30,
+        dex: mDex,
+        initRoll: mInit.roll,
+        initMod: mInit.mod,
+        initTotal: mInit.total,
         isRanged: false,
         isAquatic: !!boss.isAquatic,
         icon: activeCombat.undead ? "💀" : "⚔️",
@@ -1315,6 +1493,9 @@
         rooted: 0
       };
       s.enemies.push(minion);
+      if (Array.isArray(s.turnOrder)) {
+        s.turnOrder.push({ kind: "enemy", id: minion.id, name: minion.name, icon: minion.icon, total: mInit.total, roll: mInit.roll, mod: mInit.mod, dex: mDex });
+      }
       activeCombat.hp += minionHp;
       activeCombat.maxHp += minionHp;
       this.spawnRingFx(spot.x, spot.y, 1, "#a855f7");
@@ -1322,35 +1503,47 @@
       return minion;
     },
 
-    // Move a SINGLE enemy tactically on the grid during its individual turn
+    // Move a SINGLE enemy tactically toward nearest living Hero, Companion, or Summon
     moveSingleEnemyAI(e, activeCombat) {
       const s = this.state;
-      if (!s || !e || e.hp <= 0) return { canAttack: false, isRanged: false, movedFt: 0, hasHalfCover: false };
+      if (!s || !e || e.hp <= 0) return { canAttack: false, isRanged: false, movedFt: 0, hasHalfCover: false, targetUnit: { kind: "hero", unit: s?.hero } };
       s.turn = "enemy";
       e.reactionUsed = false; // 5e rule: creature regains Reaction at start of its turn!
+
+      // Build candidate allied targets (Hero + Living Companions + Living Summons)
+      const candidates = [{ kind: "hero", unit: s.hero, x: s.hero.x, y: s.hero.y, sizeTiles: 1 }];
+      for (const c of (s.companions || [])) {
+        if (c.hp > 0) candidates.push({ kind: "companion", unit: c, x: c.x, y: c.y, sizeTiles: 1 });
+      }
+      for (const a of (s.allies || [])) {
+        if (a.hp > 0) candidates.push({ kind: "ally", unit: a, x: a.x, y: a.y, sizeTiles: a.sizeTiles || 1 });
+      }
+      candidates.sort((a, b) => unitDistFt(e, a) - unitDistFt(e, b));
+      const chosen = candidates[0];
+      const tgt = chosen.unit;
+
       const sz = unitSize(e);
-      const curDist = unitDistFt(e, s.hero);
+      const curDist = unitDistFt(e, tgt);
       const enemyRange = e.isRanged ? 45 : 5;
-      const los = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), s.hero.x, s.hero.y);
+      const los = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), tgt.x, tgt.y);
       const blocked = this.getBlockedSet(e);
       const isHazard = (tx, ty) => !!(s.zones && s.zones.some(z => z.hazardDmg > 0 && z.tiles.has(`${tx},${ty}`)));
-      const anchorDistHero = (ax, ay) => tileToUnitChebyshev(s.hero.x, s.hero.y, { x: ax, y: ay, sizeTiles: sz }) * FT_PER_SQ;
+      const anchorDistTgt = (ax, ay) => tileToUnitChebyshev(tgt.x, tgt.y, { x: ax, y: ay, sizeTiles: sz }) * FT_PER_SQ;
 
       if (activeCombat.rooted > 0 || e.rooted > 0) {
         this.spawnFloat(e.x, e.y, "❄️ ROOTED (0ft)", "#38bdf8");
-        return { canAttack: curDist <= enemyRange && !los.blocked, isRanged: e.isRanged && curDist > 5, movedFt: 0, rooted: true, hasHalfCover: curDist > 5 && los.halfCover };
+        return { targetUnit: chosen, canAttack: curDist <= enemyRange && !los.blocked, isRanged: e.isRanged && curDist > 5, movedFt: 0, rooted: true, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
       if (curDist <= enemyRange && !los.blocked) {
-        // Smarter Ranged/Caster Kiting: maintain 15-30ft spacing instead of standing in melee or hazards!
         if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
           const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, !!e.isAquatic);
           let best = null, bestScore = Infinity;
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
               if (isFinite(reach.dist[y][x]) && reach.dist[y][x] > 0 && canUnitFit(s.grid, x, y, sz, blocked)) {
-                const d = anchorDistHero(x, y);
-                const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), s.hero.x, s.hero.y);
+                const d = anchorDistTgt(x, y);
+                const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
                 if (!l2.blocked && d >= 15 && d <= 35) {
                   const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
                   if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
@@ -1360,12 +1553,12 @@
           }
           if (best) {
             e.x = best.x; e.y = best.y;
-            const l3 = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), s.hero.x, s.hero.y);
+            const l3 = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), tgt.x, tgt.y);
             this.spawnFloat(e.x, e.y, "🏹 KITE!", "#c084fc");
-            return { canAttack: true, isRanged: true, movedFt: best.c, hasHalfCover: l3.halfCover };
+            return { targetUnit: chosen, canAttack: true, isRanged: true, movedFt: best.c, hasHalfCover: l3.halfCover };
           }
         }
-        return { canAttack: true, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: curDist > 5 && los.halfCover };
+        return { targetUnit: chosen, canAttack: true, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
       const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, !!e.isAquatic);
@@ -1373,8 +1566,8 @@
       for (let y = 0; y <= ROWS - sz; y++) {
         for (let x = 0; x <= COLS - sz; x++) {
           if (!isFinite(reach.dist[y][x]) || !canUnitFit(s.grid, x, y, sz, blocked)) continue;
-          const d = anchorDistHero(x, y);
-          const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), s.hero.x, s.hero.y);
+          const d = anchorDistTgt(x, y);
+          const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
           const targetD = e.isRanged ? 25 : 5;
           const hazPen = isHazard(x, y) ? 45 : 0;
           const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen;
@@ -1395,20 +1588,20 @@
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
               if (!isFinite(reach2.dist[y][x]) || !canUnitFit(s.grid, x, y, sz, blk2)) continue;
-              const d2 = anchorDistHero(x, y);
+              const d2 = anchorDistTgt(x, y);
               if (d2 < dashScore) { dashScore = d2; dashBest = { x, y, c: reach2.dist[y][x] }; }
             }
           }
           if (dashBest) {
             e.x = dashBest.x; e.y = dashBest.y;
             this.spawnFloat(e.x, e.y, "DASH!", "#f87171");
-            return { canAttack: false, isRanged: false, movedFt: best.c + dashBest.c, dashed: true, hasHalfCover: false };
+            return { targetUnit: chosen, canAttack: false, isRanged: false, movedFt: best.c + dashBest.c, dashed: true, hasHalfCover: false };
           }
         }
-        return { canAttack: canAtk, isRanged: e.isRanged && best.d > 5, movedFt: best.c, hasHalfCover: best.d > 5 && best.halfCover };
+        return { targetUnit: chosen, canAttack: canAtk, isRanged: e.isRanged && best.d > 5, movedFt: best.c, hasHalfCover: best.d > 5 && best.halfCover };
       }
 
-      return { canAttack: curDist <= enemyRange && !los.blocked, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: los.halfCover };
+      return { targetUnit: chosen, canAttack: curDist <= enemyRange && !los.blocked, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: los.halfCover };
     },
 
     moveEnemyAI(activeCombat) {
@@ -1464,7 +1657,34 @@
       const elDist = document.getElementById("vtt-dist-label");
       const elMap = document.getElementById("vtt-map-label");
 
-      if (elRound) elRound.textContent = `Round ${s.round} • ${s.turn === "hero" ? "Your Turn" : "Enemy Turn"}`;
+      const curTurnEntry = Array.isArray(s.turnOrder) ? s.turnOrder[s.turnIdx] : null;
+      const turnLabel = s.turn === "hero"
+        ? "Your Turn"
+        : (s.turn === "companion" ? `${curTurnEntry?.name || "Companion"}'s Turn` : `${curTurnEntry?.name || "Enemy"} Turn`);
+      if (elRound) elRound.textContent = `Round ${s.round} • ${turnLabel}`;
+
+      const initBar = document.getElementById("vtt-initiative-bar");
+      if (initBar) {
+        if (!Array.isArray(s.turnOrder) || s.turnOrder.length <= 1) {
+          initBar.classList.add("hidden");
+          initBar.innerHTML = "";
+        } else {
+          initBar.classList.remove("hidden");
+          initBar.innerHTML = `<span class="text-[9px] uppercase tracking-wider text-stone-400 font-bold shrink-0">Turn Order:</span>` +
+            s.turnOrder.map((t, idx) => {
+              const active = idx === s.turnIdx;
+              const dead = t.kind === "companion"
+                ? ((s.companions || []).find(c => c.id === t.id)?.hp || 0) <= 0
+                : (t.kind === "enemy" ? ((s.enemies || []).find(e => e.id === t.id)?.hp || 0) <= 0 : false);
+              const baseTone = t.kind === "hero"
+                ? "border-amber-500/70 text-amber-200"
+                : (t.kind === "companion" ? "border-emerald-500/60 text-emerald-200" : "border-rose-600/60 text-rose-200");
+              return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 whitespace-nowrap ${
+                active ? "bg-amber-900/90 border-amber-300 ring-1 ring-amber-300 text-amber-50 font-bold" : `bg-stone-900/85 ${baseTone}`
+              } ${dead ? "opacity-35 line-through" : ""}" title="Roll ${t.roll} + DEX Mod ${t.mod} = ${t.total}">${t.icon} ${t.name} <strong>${t.total}</strong></span>`;
+            }).join("");
+        }
+      }
       if (elMove) {
         const prefix = isSummonSelected ? `${activeUnit.icon || "🐾"} Move` : "Move";
         elMove.textContent = `${prefix}: ${activeUnit.moveLeft} / ${activeUnit.speed} ft`;
@@ -1602,9 +1822,13 @@
         canvas.height = targetH;
       }
 
-      // Smoothly interpolate visual positions for hero, summoned allies & all enemies
+      // Smoothly interpolate visual positions for hero, autonomous companions, summoned allies & all enemies
       s.hero.vx += (s.hero.x - s.hero.vx) * 0.34;
       s.hero.vy += (s.hero.y - s.hero.vy) * 0.34;
+      for (const c of (s.companions || [])) {
+        c.vx += (c.x - c.vx) * 0.32;
+        c.vy += (c.y - c.vy) * 0.32;
+      }
       for (const a of (s.allies || [])) {
         a.vx += (a.x - a.vx) * 0.32;
         a.vy += (a.y - a.vy) * 0.32;
@@ -1838,6 +2062,65 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(label, x * TILE + TILE / 2, Math.max(11, y * TILE - 11));
+      }
+
+      // 5.5 Autonomous Party Companion Tokens (Emerald/Cyan Allied Rings + HP Bars)
+      const curInitTurn = Array.isArray(s.turnOrder) ? s.turnOrder[s.turnIdx] : null;
+      for (const c of (s.companions || [])) {
+        const cx = (c.vx + 0.5) * TILE;
+        const cy = (c.vy + 0.5) * TILE;
+        const cr = 26;
+        const isAlive = c.hp > 0;
+        const isCompTurn = isAlive && curInitTurn && curInitTurn.kind === "companion" && curInitTurn.id === c.id;
+        ctx.save();
+        if (!isAlive) ctx.globalAlpha = 0.45;
+        if (isCompTurn) {
+          const cp = 3 + Math.sin(now / 220) * 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr + cp, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.92)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.fillStyle = "#064e3b";
+        ctx.fill();
+        const cImg = c.artPath ? getImg(c.artPath, c.fallbackArtPath) : null;
+        if (cImg && cImg.complete && cImg.naturalWidth > 0 && !cImg._failed) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr - 1, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(cImg, cx - cr, cy - cr, cr * 2, cr * 2);
+          ctx.restore();
+        } else {
+          ctx.font = "20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(isAlive ? "🛡️" : "💀", cx, cy);
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = isCompTurn ? "#fde047" : (isAlive ? "#34d399" : "#ef4444");
+        ctx.stroke();
+        // Companion name + HP bar
+        ctx.fillStyle = "rgba(0,0,0,0.78)";
+        ctx.fillRect(cx - 26, cy - cr - 15, 52, 12);
+        ctx.fillStyle = isAlive ? "#a7f3d0" : "#fca5a5";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(c.name.split(" ")[0], cx, cy - cr - 9);
+        if (isAlive) {
+          const cPct = Math.max(0, Math.min(1, c.hp / Math.max(1, c.maxHp)));
+          ctx.fillStyle = "rgba(0,0,0,0.8)";
+          ctx.fillRect(cx - 24, cy + cr + 3, 48, 6);
+          ctx.fillStyle = "#34d399";
+          ctx.fillRect(cx - 23, cy + cr + 4, Math.round(46 * cPct), 4);
+        }
+        ctx.restore();
       }
 
       // 6. Player-Controlled Summoned Ally Tokens (Multi-Tile Footprint + Bestiary Portraits + Emerald Rings + HP Bars)

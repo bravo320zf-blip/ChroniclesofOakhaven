@@ -145,14 +145,17 @@
           action: { type: "tavern", mode: "ambient", speaker: "Minstrel Lyra" }
         }
       ],
-      // 6 distinct table seats shuffled every visit so Quest Patrons & random visitors sit at different tables!
+      // 9 distinct table seats shuffled every visit so Quest Patrons, Travelers & random visitors sit around the room!
       tableSeats: [
         { x: 4, y: 7 },
         { x: 4, y: 9 },
         { x: 8, y: 6 },
         { x: 11, y: 7 },
         { x: 11, y: 9 },
-        { x: 13, y: 6 }
+        { x: 13, y: 6 },
+        { x: 6, y: 8 },
+        { x: 15, y: 7 },
+        { x: 2, y: 6 }
       ],
       // Consistent Waitress strolling between bar and tables
       wanderers: [
@@ -785,6 +788,8 @@
     hoverNpcId: null,
     npcs: [],
     wanderers: [],
+    partyFollowers: [],
+    heroTrail: [],
     lastInnVisitorIds: [],
     lastTickTs: 0,
     hooks: null,
@@ -809,7 +814,7 @@
     refreshTavernPatrons(forceRotate = false) {
       if (!this.active || this.locationId !== "tavern" || !this.def) return;
       // Keep consistent house staff: Innkeeper Bram, Waitress Mira & Minstrel Lyra
-      this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_"));
+      this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_") && !String(n.id).startsWith("trav_"));
 
       const now = performance.now();
       const baseSeats = this.def.tableSeats || [{ x: 4, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }];
@@ -881,6 +886,109 @@
           action: { type: "tavern", mode: "ambient", speaker: v.name }
         });
       });
+
+      // 3. Place the Inn's visiting Travelers (NO visual highlight — talk to them or tip Bram 10 GP!)
+      const travelers = this.hooks?.getTavernTravelers ? (this.hooks.getTavernTravelers() || []) : [];
+      travelers.forEach(tr => {
+        if (seatIdx >= seats.length) return;
+        const pos = seats[seatIdx++];
+        if (tr.portraitSrc) getImg(tr.portraitSrc, tr.fallbackSrc);
+        this.npcs.push({
+          id: `trav_${tr.id}`,
+          name: tr.name,
+          role: `${tr.raceName} ${tr.className}`,
+          icon: "🍺",
+          tokenImg: tr.portraitSrc,
+          fallbackImg: tr.fallbackSrc,
+          color: "#64748b",
+          accent: "#cbd5e1",
+          x: pos.x,
+          y: pos.y,
+          waypoints: [{ x: pos.x, y: pos.y }],
+          wpIdx: 0,
+          speed: 0,
+          pauseUntil: Infinity,
+          speech: "",
+          speechUntil: 0,
+          barks: [tr.bark || "Pull up a stool, traveler."],
+          hasLead: false,
+          action: { type: "tavern", mode: "traveler", travelerId: tr.id }
+        });
+      });
+    },
+
+    findFollowerTile(preferredX, preferredY, occupiedSet) {
+      const dist = (x, y) => Math.max(Math.abs(x - this.hero.x), Math.abs(y - this.hero.y));
+      const valid = (x, y) => {
+        const key = `${x},${y}`;
+        if (x === this.hero.x && y === this.hero.y) return false;
+        if (occupiedSet.has(key)) return false;
+        return this.isWalkable(x, y);
+      };
+      if (preferredX != null && preferredY != null && dist(preferredX, preferredY) >= 1 && dist(preferredX, preferredY) <= 3 && valid(preferredX, preferredY)) {
+        return { x: preferredX, y: preferredY };
+      }
+      // Search ring 1..3 around hero
+      const candidates = [];
+      for (let r = 1; r <= 3; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const tx = this.hero.x + dx;
+            const ty = this.hero.y + dy;
+            const d = dist(tx, ty);
+            if (d >= 1 && d <= 3 && valid(tx, ty)) {
+              candidates.push({ x: tx, y: ty, d });
+            }
+          }
+        }
+      }
+      if (candidates.length) {
+        candidates.sort((a, b) => a.d - b.d);
+        return { x: candidates[0].x, y: candidates[0].y };
+      }
+      return { x: this.hero.x, y: this.hero.y };
+    },
+
+    syncPartyFollowers() {
+      if (!this.active || !this.def) {
+        this.partyFollowers = [];
+        return;
+      }
+      const party = this.hooks?.getPartyCompanions ? (this.hooks.getPartyCompanions() || []) : [];
+      const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
+      const next = [];
+      party.forEach((comp, idx) => {
+        if (!comp) return;
+        const prev = this.partyFollowers.find(f => f.id === comp.id);
+        const trailPos = this.heroTrail[Math.min(idx + 1, Math.max(0, this.heroTrail.length - 1))] || null;
+        const spot = this.findFollowerTile(prev ? prev.x : trailPos?.x, prev ? prev.y : trailPos?.y, occupied);
+        occupied.add(`${spot.x},${spot.y}`);
+        if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
+        next.push({
+          id: comp.id,
+          name: comp.name.split(" ")[0],
+          portraitSrc: comp.portraitSrc,
+          fallbackSrc: comp.fallbackSrc,
+          downed: !!comp.downed || (comp.hp || 0) <= 0,
+          x: spot.x,
+          y: spot.y,
+          rx: prev ? prev.rx : spot.x,
+          ry: prev ? prev.ry : spot.y
+        });
+      });
+      this.partyFollowers = next;
+    },
+
+    updatePartyFollowers() {
+      if (!this.active || !this.partyFollowers.length) return;
+      const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
+      this.partyFollowers.forEach((f, idx) => {
+        const trailPos = this.heroTrail[idx] || this.heroTrail[this.heroTrail.length - 1] || null;
+        const spot = this.findFollowerTile(trailPos?.x, trailPos?.y, occupied);
+        occupied.add(`${spot.x},${spot.y}`);
+        f.x = spot.x;
+        f.y = spot.y;
+      });
     },
 
     enter(locationId, opts = {}) {
@@ -923,6 +1031,10 @@
         this.refreshTavernPatrons(false);
       }
 
+      this.heroTrail = [];
+      this.partyFollowers = [];
+      this.syncPartyFollowers();
+
       this.wanderers = (def.wanderers || []).map((w, i) => {
         if (w.tokenImg) getImg(w.tokenImg);
         const start = w.stops[i % w.stops.length] || { x: 8, y: 7 };
@@ -949,6 +1061,8 @@
       this.def = null;
       this.npcs = [];
       this.wanderers = [];
+      this.partyFollowers = [];
+      this.heroTrail = [];
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       if (this.hooks?.onExit) this.hooks.onExit(prevId);
@@ -1219,8 +1333,11 @@
         return false;
       }
 
+      this.heroTrail.unshift({ x: this.hero.x, y: this.hero.y });
+      if (this.heroTrail.length > 14) this.heroTrail.length = 14;
       this.hero.x = nx;
       this.hero.y = ny;
+      this.updatePartyFollowers();
       if (this.hooks?.sfx) this.hooks.sfx("step");
 
       if (this.lastInteractedNpcId) {
@@ -1293,6 +1410,10 @@
       const lerp = Math.min(1, dt * 16);
       this.hero.rx += (this.hero.x - this.hero.rx) * lerp;
       this.hero.ry += (this.hero.y - this.hero.ry) * lerp;
+      for (const f of (this.partyFollowers || [])) {
+        f.rx += (f.x - f.rx) * Math.min(1, dt * 11);
+        f.ry += (f.y - f.ry) * Math.min(1, dt * 11);
+      }
 
       for (const npc of this.npcs) {
         if (!npc.waypoints || npc.waypoints.length <= 1 || npc.speed <= 0) continue;
@@ -1428,6 +1549,7 @@
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
           icon: npc.icon,
           tokenImg: npc.tokenImg,
+          fallbackImg: npc.fallbackImg,
           color: npc.color,
           accent: npc.accent,
           scale: isHover ? 0.52 : 0.46,
@@ -1467,6 +1589,46 @@
           ctx.fillText(sz.icon || "✨", sx, sy);
           ctx.restore();
         }
+      }
+
+      // 5.9 Party Companions Trailing Hero (1-3 tiles behind, never overlapping!)
+      for (const f of (this.partyFollowers || [])) {
+        const fx = (f.rx + 0.5) * cw;
+        const fy = (f.ry + 0.5) * ch;
+        const frad = Math.min(cw, ch) * 0.42;
+        const fbob = Math.sin(ts / 280 + fx) * 1.3;
+        ctx.save();
+        if (f.downed) ctx.globalAlpha = 0.55;
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
+        ctx.beginPath();
+        ctx.ellipse(fx, fy + frad * 0.65, frad * 0.82, frad * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const fIm = f.portraitSrc ? getImg(f.portraitSrc, f.fallbackSrc) : null;
+        if (fIm && fIm._ready) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(fIm, fx - frad, fy + fbob - frad, frad * 2, frad * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#065f46";
+          ctx.beginPath();
+          ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = f.downed ? "#ef4444" : "#34d399";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `700 ${Math.max(9, Math.round(ch * 0.16))}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillText(f.name, fx + 1, fy + frad + 10);
+        ctx.fillStyle = "#a7f3d0";
+        ctx.fillText(f.name, fx, fy + frad + 9);
+        ctx.restore();
       }
 
       // 6. Hero Token
@@ -1594,7 +1756,7 @@
         ctx.stroke();
       }
 
-      const tokIm = opts.tokenImg ? getImg(opts.tokenImg) : null;
+      const tokIm = opts.tokenImg ? getImg(opts.tokenImg, opts.fallbackImg) : null;
       if (tokIm && tokIm._ready) {
         ctx.save();
         ctx.beginPath();
