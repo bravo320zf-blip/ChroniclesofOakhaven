@@ -1796,6 +1796,8 @@
         if (st.party.length >= MAX_COMPANIONS) return ctx?.toast?.("Your party is full!", "bad");
         if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < char.hireCost) return ctx?.toast?.(`Need ${char.hireCost} GP to hire ${char.name}.`, "bad");
         ctx?.spendGold?.(char.hireCost);
+        char.gold = Math.max(0, Math.floor((char.gold || 0) + (char.hireCost || 0)));
+        recordCompanionActivity(char, `Received +${char.hireCost} GP sign-on pay`);
         const tIdx = st.tavernAdventurers.findIndex(c => c.id === char.id);
         if (tIdx !== -1) st.tavernAdventurers.splice(tIdx, 1);
         st.party.push(char);
@@ -1870,6 +1872,8 @@
     const remaining = [];
     for (const comp of st.party) {
       if (paidSet.has(comp.id)) {
+        comp.gold = Math.max(0, Math.floor((comp.gold || 0) + UPKEEP_PER_COMPANION));
+        recordCompanionActivity(comp, `Received +${UPKEEP_PER_COMPANION} GP quest pay`);
         remaining.push(comp);
         paid.push(comp);
       } else {

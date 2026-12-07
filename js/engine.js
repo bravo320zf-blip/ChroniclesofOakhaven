@@ -13308,9 +13308,16 @@
       document.getElementById("sheet-level").textContent = curLevel;
       const goldBadge = document.getElementById("sheet-gold-badge");
       if (goldBadge) {
-        if (isHero) goldBadge.innerHTML = `🪙 <span id="sheet-gold">${state.gold}</span> GP`;
-        else if (isRecruit) goldBadge.innerHTML = `🪙 <span id="sheet-gold">${activeChar.hireCost}</span> GP`;
-        else goldBadge.innerHTML = `🪙 <span id="sheet-gold">${_partyMod?.UPKEEP_PER_COMPANION || 50}</span> GP/q`;
+        if (isHero) {
+          goldBadge.title = "Hero's Carried Gold";
+          goldBadge.innerHTML = `🪙 <span id="sheet-gold">${state.gold}</span> GP`;
+        } else if (isRecruit) {
+          goldBadge.title = "Sign-On Contract Fee";
+          goldBadge.innerHTML = `🪙 <span id="sheet-gold">${activeChar.hireCost}</span> GP`;
+        } else {
+          goldBadge.title = "Companion's personal gold purse (earned from quests & your pay — never draws from your Vault)";
+          goldBadge.innerHTML = `🪙 <span id="sheet-gold">${activeChar.gold ?? 0}</span> GP`;
+        }
       }
 
       const curHp = activeChar.hp ?? d.maxHp;
@@ -14027,8 +14034,13 @@
               ${buildInfo.blurb ? `<div class="text-[11px] text-stone-300">${buildInfo.blurb}</div>` : ""}
               <div class="flex items-center justify-between pt-1 border-t border-stone-800/80 text-xs">
                 <span class="text-stone-400">Personal Purse:</span>
-                <strong class="text-amber-300">🪙 ${activeChar.gold ?? 0} GP</strong>
+                <div class="flex items-center gap-1.5">
+                  <strong class="text-amber-300">🪙 ${activeChar.gold ?? 0} GP</strong>
+                  <button type="button" data-pay-comp="25" class="px-1.5 py-0.5 rounded bg-amber-950/90 hover:bg-amber-900 border border-amber-600/50 text-[10px] font-bold text-amber-200" title="Give 25 GP from your carried purse">+25</button>
+                  <button type="button" data-pay-comp="100" class="px-1.5 py-0.5 rounded bg-amber-950/90 hover:bg-amber-900 border border-amber-600/50 text-[10px] font-bold text-amber-200" title="Give 100 GP from your carried purse">+100</button>
+                </div>
               </div>
+              <div class="text-[10px] text-stone-400">Earns quest shares &amp; your pay — never draws from your Vault gold.</div>
               <div class="text-[11px] text-emerald-300 bg-emerald-950/30 border border-emerald-800/40 rounded-lg px-2 py-1">
                 <span class="text-stone-400">Goal:</span> ${wishlistText}
               </div>
@@ -14063,6 +14075,20 @@
               Dismiss Companion
             </button>
           `;
+          npcTab3Wrap.querySelectorAll("[data-pay-comp]").forEach(btn => {
+            btn.onclick = () => {
+              const amt = parseInt(btn.dataset.payComp, 10) || 0;
+              if (amt <= 0) return;
+              if ((state.gold || 0) < amt) return toast(`Need ${amt} carried GP to pay ${activeChar.name}!`, "bad");
+              state.gold -= amt;
+              activeChar.gold = Math.max(0, Math.floor((activeChar.gold || 0) + amt));
+              _partyMod?.recordCompanionActivity?.(activeChar, `Paid +${amt} GP by Captain`);
+              sfx("coin");
+              toast(`🪙 Paid ${activeChar.name} +${amt} GP into their personal purse!`, "gold");
+              addLog(`Paid ${activeChar.name} +${amt} GP from carried purse.`, "info");
+              getPartyUiContext().onPartyChanged?.();
+            };
+          });
           npcTab3Wrap.querySelectorAll("#comp-stance-row button").forEach(btn => {
             btn.onclick = () => {
               activeChar.stance = btn.dataset.stance;
@@ -14134,6 +14160,8 @@
             if ((state.party || []).length >= maxComps) return toast("Your party is full!", "bad");
             if (getTownGold() < activeChar.hireCost) return toast(`Need ${activeChar.hireCost} GP to hire ${activeChar.name}.`, "bad");
             spendGoldWithVault(activeChar.hireCost);
+            activeChar.gold = Math.max(0, Math.floor((activeChar.gold || 0) + (activeChar.hireCost || 0)));
+            _partyMod?.recordCompanionActivity?.(activeChar, `Received +${activeChar.hireCost} GP sign-on pay`);
             const tIdx = (state.tavernAdventurers || []).findIndex(c => c.id === activeChar.id);
             if (tIdx !== -1) state.tavernAdventurers.splice(tIdx, 1);
             state.party.push(activeChar);
