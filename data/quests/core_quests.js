@@ -3,7 +3,7 @@
    ============================================================ */
 window.OAKHAVEN.registerQuests({
       // ==========================================================
-      // ADVENTURE 1: THE SUNKEN VAULT OF MALAKOR (36 PAGES)
+      // ADVENTURE 1: THE SUNKEN VAULT OF MALAKOR (38 PAGES)
       // ==========================================================
       malakor: {
         id: "malakor",
@@ -13,166 +13,176 @@ window.OAKHAVEN.registerQuests({
         recommendedLevel: 1,
         discoverySource: "Town Crier (Starter Lead)",
         summary: "Descend beneath the Blackspire Marshes into a 4-zone dungeon of goblin watchposts, drowned paladins, obsidian libraries, and Lich-King Malakor's throne.",
-        totalPages: 36,
+        totalPages: 38,
         pages: {
-          1: { zone:"Outer Crypts", title:"The Sunken Steps", safeRetreat:true, text:"Mist curls around moss-slick limestone stairs descending into the flooded tomb of Lich-King Malakor. Ahead stands a rusted iron portcullis; to your left a weeping stone gargoyle clutches a rune tablet; to your right a bronze drainage grate hangs loose.", choices:[
+          1: { zone:"Outer Crypts", title:"The Sunken Steps", safeRetreat:true, text:"Marsh mist curls around moss-slick limestone stairs descending into the half-flooded tomb of Lich-King Malakor. Lantern-light trembles over stagnant black water below. Ahead stands a rusted iron portcullis guarding the main vestibule; to your left a weeping stone gargoyle clutches a rune tablet; to your right a corroded bronze drainage grate hangs slightly ajar.", choices:[
             { t:"Approach the rusted iron portcullis.", to:2 },
-            { t:"Inspect the gargoyle's rune tablet.", to:3, badge:"Lore / Arcana", check:{ stat:"arcana", skill: "Arcana", dc:9, pass:3, fail:3, failMsg:"The script is faint, yet you still spot a hidden glint." } },
-            { t:"Squeeze through the loose bronze grate.", to:4, badge:"Agility / Stealth", check:{ stat:"agility", skill:"Stealth", dc:8, pass:4, fail:4, failDmg:2, failMsg:"Jagged rust scrapes your arm (-2 HP)." } }
+            { t:"Inspect the gargoyle's rune tablet.", to:3, badge:"Arcana", check:{ stat:"arcana", skill: "Arcana", dc:9, pass:3, fail:3, failMsg:"The ancient script is faint beneath decades of moss, yet you still spot a hidden glint." } },
+            { t:"Squeeze through the loose bronze grate.", to:4, badge:"Agility / Stealth", check:{ stat:"agility", skill:"Stealth", dc:8, pass:4, fail:4, failDmg:2, failMsg:"Jagged rust scrapes your arm as you slide inside (-2 HP)." } }
           ]},
-          2: { zone:"Outer Crypts", title:"The Rusted Portcullis", text:"Through iron bars you see a glowing brazier and hear goblin sentries tossing bone dice. A corroded padlock secures the heavy winch wheel.", choices:[
+          2: { zone:"Outer Crypts", title:"The Rusted Portcullis", text:"Through dripping iron bars you glimpse a glowing iron brazier and hear two goblin sentries tossing knucklebone dice beside stacked crates. A corroded padlock secures the heavy gate-winch.", choices:[
             { t:"Pick the padlock silently.", reqSkill:"Lockpicking", badge:"Lockpicking", to:5 },
-            { t:"Heave the jammed winch by brute force.", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:5, fail:6, passMsg:"The gate rises smoothly!", failMsg:"The chain snaps with a loud CLANG!" } },
-            { t:"Retreat to the loose drainage grate.", to:4 }
+            { t:"Heave the jammed winch by brute force.", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:5, fail:6, passMsg:"With a low grind of oiled iron, the gate rises smoothly!", failMsg:"A rusted link snaps and the chain drops with a deafening CLANG!" } },
+            { t:"Retreat quietly to the loose drainage grate.", to:4 }
           ]},
-          3: { zone:"Outer Crypts", title:"The Gargoyle's Inscription", text:"Brushing away moss, you read the Eldritch ward-phrase: 'Vael'korith — the bronze sluice yields to the worthy.' Tucked in the gargoyle's stone palm rests a tarnished Silver Signet.", onEnter:{ cw:"RUNE_KNOWN", items:["silver_signet"], msg:"Learned RUNE_KNOWN & found Silver Signet!" }, choices:[
+          3: { zone:"Outer Crypts", title:"The Gargoyle's Inscription", text:"Brushing cold wet moss from the tablet, you trace an ancient Eldritch ward-phrase etched in fading silver leaf: 'Vael'korith — the bronze sluice yields to the worthy.' Tucked inside the weeping gargoyle's stone palm rests a tarnished Silver Signet.", onEnter:{ cw:"RUNE_KNOWN", items:["silver_signet"], msg:"Learned RUNE_KNOWN & found Silver Signet!" }, choices:[
             { t:"Advance to the rusted portcullis.", to:2 },
             { t:"Slip into the bronze drainage grate.", to:4 }
           ]},
-          4: { zone:"Outer Crypts", title:"The Damp Crawlway", text:"You crouch along a mossy aqueduct toward the rear of the guardroom. Beneath murky water glints a jagged iron bear trap!", choices:[
-            { t:"Disarm the bear trap cleanly.", reqSkill:"Perception", badge:"Perception", to:5 },
-            { t:"Test Your Luck stepping over the water.", badge:"Test Your Luck", luck:{ pass:5, fail:7, failDmg:3, passMsg:"Your boot clears the jaws!", failMsg:"SNAP! Rusty teeth graze your calf (-3 HP)." } },
-            { t:"Slip into the tiled side corridor instead.", to:7 }
+          4: { zone:"Outer Crypts", title:"The Damp Crawlway", text:"You crouch along a narrow mossy aqueduct winding toward the rear of the goblin guardroom. Beneath murky ankle-deep water glints the jagged teeth of an iron bear trap!", choices:[
+            { t:"Disarm the submerged bear trap cleanly.", reqSkill:"Perception", badge:"Perception", to:5 },
+            { t:"Test Your Luck stepping over the dark water.", badge:"Test Your Luck", luck:{ pass:5, fail:7, failDmg:3, passMsg:"Your boot lands squarely on dry stone, clearing the jaws!", failMsg:"SNAP! Rusty iron teeth graze your calf (-3 HP)." } },
+            { t:"Slip into the quiet tiled side corridor instead.", to:7 }
           ]},
-          5: { zone:"Outer Crypts", title:"The Goblin Watchpost", text:"Two wiry Goblin Sentries leap up from a cracked barrel, drawing notched scimitars. A heavy Iron Key dangles from the leader's belt!", enemy:{ name:"Goblin Sentries", vuln: ["fire"], desc:"Scavenging crypt scouts.", hp:13, ac:9, atk:2, dmg:3, xp:25, gold:16, items:["bone_dust"], cw:"IRON_KEY", flee:4 }, choices:[
+          5: { zone:"Outer Crypts", title:"The Goblin Watchpost", text:"Coal-sparks scatter as two wiry Goblin Sentries kick over their dice crate, leaping up with notched scimitars drawn! A heavy Iron Key dangles from the patrol leader's belt.", enemy:{ name:"Goblin Sentries", vuln: ["fire"], desc:"Scavenging crypt scouts.", hp:13, ac:9, atk:2, dmg:3, xp:25, gold:16, items:["bone_dust"], cw:"IRON_KEY", flee:4 }, choices:[
             { t:"Enter the Forgotten Armory to the west.", to:8 },
             { t:"Follow warm lantern light into a side alcove.", to:9 },
             { t:"March down the tiled eastern corridor.", to:7 }
           ]},
-          6: { zone:"Outer Crypts", title:"The Clattering Alarm", text:"The echoing clang summons a scarred Goblin Brute in a kettle-helm! He charges down the entry arch swinging a heavy axe!", enemy:{ name:"Goblin Brute", abilities: ["cleave"], vuln: ["fire"], desc:"Hulking crypt guard captain.", hp:16, ac:10, atk:3, dmg:4, xp:32, gold:22, items:["iron_ore"], cw:"IRON_KEY", flee:1 }, choices:[
+          6: { zone:"Outer Crypts", title:"The Clattering Alarm", text:"The echoing crash of snapping chains brings a scarred Goblin Brute in a dented kettle-helm barreling out of the shadows, swinging a notched camp-axe!", enemy:{ name:"Goblin Brute", abilities: ["cleave"], vuln: ["fire"], desc:"Hulking crypt guard captain.", hp:16, ac:10, atk:3, dmg:4, xp:32, gold:22, items:["iron_ore"], cw:"IRON_KEY", flee:1 }, choices:[
             { t:"Search the Forgotten Armory.", to:8 },
             { t:"Check the lantern-lit alcove nearby.", to:9 },
             { t:"Take the tiled corridor east.", to:7 }
           ]},
-          7: { zone:"Outer Crypts", title:"Corridor of Whistling Darts", text:"Checkered flagstones stretch between walls peppered with tiny dart-holes. Beyond lies a collapsed ossuary.", choices:[
-            { t:"Cast Arcane Shield and stride through.", reqSpell:"Arcane Shield", mp:3, badge:"Arcane Shield (3 MP)", to:10 },
-            { t:"Trace the safe flagstones carefully.", badge:"Agility / Perception DC 10", check:{ stat:"agility", skill:"Perception", dc:10, pass:10, fail:10, failDmg:4, passMsg:"Not a single dart fires!", failMsg:"Whistling darts graze your ribs (-4 HP)!" } },
-            { t:"Test Your Luck and sprint through!", badge:"Test Your Luck", luck:{ pass:10, fail:10, failDmg:5, passMsg:"You roll cleanly past the volley!", failMsg:"Two darts catch your shoulder (-5 HP)!" } }
+          7: { zone:"Outer Crypts", title:"Corridor of Whistling Darts", text:"Checkered alabaster flagstones stretch between damp limestone walls peppered with tiny dark blow-holes. Beyond the scorched threshold lies a collapsed ossuary.", choices:[
+            { t:"Cast Arcane Shield and stride through unharmed.", reqSpell:"Arcane Shield", mp:3, badge:"Arcane Shield (3 MP)", to:10 },
+            { t:"Trace the dust-free safe flagstones carefully.", badge:"Agility / Perception DC 10", check:{ stat:"agility", skill:"Perception", dc:10, pass:10, fail:10, failDmg:4, passMsg:"Every pressure plate stays still—not a single dart fires!", failMsg:"Whistling darts graze your ribs as plates click underfoot (-4 HP)!" } },
+            { t:"Test Your Luck and sprint straight through!", badge:"Test Your Luck", luck:{ pass:10, fail:10, failDmg:5, passMsg:"You dive cleanly beneath the whistling volley!", failMsg:"Two stinging darts catch your shoulder (-5 HP)!" } }
           ]},
-          8: { zone:"Outer Crypts", title:"The Forgotten Armory", text:"Splintered racks hold rusted blades, yet a Fine Steel Sword still gleams on an oak peg. In the corner sits a locked iron strongbox.", onEnter:{ items:["fine_steel_blade"], msg:"Found a Fine Steel Sword!" }, choices:[
+          8: { zone:"Outer Crypts", title:"The Forgotten Armory", text:"Moldering oak racks hold brittle, rust-eaten spears, yet one well-oiled Fine Steel Sword still gleams upon a brass peg beside a faded banner. In the far corner sits a heavy iron strongbox.", onEnter:{ items:["fine_steel_blade"], msg:"Found a Fine Steel Sword!" }, choices:[
             { t:"Unlock the strongbox with your Iron Key.", reqCw:"IRON_KEY", badge:"IRON_KEY", to:11 },
             { t:"Pick the strongbox padlock.", reqSkill:"Lockpicking", badge:"Lockpicking", to:11 },
             { t:"Visit the lantern-lit alcove nearby.", to:9 },
-            { t:"Descend to the Flooded Cistern.", to:12 }
+            { t:"Descend the wet stone steps to the Flooded Cistern.", to:12 }
           ]},
-          9: { zone:"Outer Crypts", title:"Vexx's Peddler Alcove", safeRetreat:true, merchant:true, text:"A grinning gnome peddler named Vexx waves from behind a lantern-lit rug piled with vials and steel. 'Break Malakor's Soul Phylactery near his throne before fighting him,' Vexx whispers. 'Care to trade?'", choices:[
+          9: { zone:"Outer Crypts", title:"Vexx's Peddler Alcove", safeRetreat:true, merchant:true, text:"Tucked behind an old tapestry, a grinning gnome peddler named Vexx waves from beside a brass lantern and a rug piled with vials and spare steel. 'Shatter Malakor's Soul Phylactery behind the red curtain before crossing blades with the Lich-King himself,' Vexx whispers. 'Care to trade before heading deeper?'", choices:[
             { t:"Return to the Forgotten Armory.", to:8 },
             { t:"Descend to the Flooded Cistern (Zone 2).", to:12 },
             { t:"Take the maintenance stair to the Hall of Echoes.", reqCw:"ECHOES_REACHED", badge:"Shortcut", to:21 }
           ]},
-          10: { zone:"Outer Crypts", title:"The Collapsed Ossuary", text:"Green soulfire ignites inside a visored skull! Bones clatter together into a Skeleton Sentinel guarding a Jeweled Goblet.", enemy:{ name:"Skeleton Sentinel", resist: ["necrotic", "poison"], vuln: ["radiant"], desc:"Animated crypt guardian.", hp:15, ac:10, atk:3, dmg:4, undead:true, xp:30, gold:18, items:["jeweled_goblet","bone_dust"], flee:8 }, choices:[
-            { t:"Inspect the hidden niche behind the bier.", to:11 },
+          10: { zone:"Outer Crypts", title:"The Collapsed Ossuary", text:"Cold green soulfire flares inside a cracked visored skull! Fallen bones snap together into a clattering Skeleton Sentinel rising between fallen pillars to guard a Jeweled Goblet.", enemy:{ name:"Skeleton Sentinel", resist: ["necrotic", "poison"], vuln: ["radiant"], desc:"Animated crypt guardian.", hp:15, ac:10, atk:3, dmg:4, undead:true, xp:30, gold:18, items:["jeweled_goblet","bone_dust"], flee:8 }, choices:[
+            { t:"Inspect the hidden niche behind the stone bier.", to:11 },
             { t:"Descend toward the Flooded Cistern.", to:12 }
           ]},
-          11: { zone:"Outer Crypts", title:"The Commander's Strongbox", text:"Velvet lining protects a warm Ring of Vitality, a fresh Health Potion, and 25 imperial gold pieces.", onEnter:{ gold:25, items:["ring_vitality","health_potion"], msg:"Looted Ring of Vitality, Health Potion & 25 GP!" }, choices:[
+          11: { zone:"Outer Crypts", title:"The Commander's Strongbox", text:"Inside the cedar-lined box, dry crimson velvet cushions a warm Ring of Vitality, a corked Health Potion, and 25 imperial gold coins.", onEnter:{ gold:25, items:["ring_vitality","health_potion"], msg:"Looted Ring of Vitality, Health Potion & 25 GP!" }, choices:[
             { t:"Stop by Vexx's Peddler Alcove.", to:9 },
             { t:"Descend to the Flooded Cistern.", to:12 }
           ]},
-          12: { zone:"Flooded Cistern", title:"The Subterranean Riverbank", text:"Black subterranean water laps against mossy piers. A rotting ferry raft bobs ahead, a hanging iron cage dangles to the left, and a web-choked footpath hugs the right cliff.", choices:[
-            { t:"Pole the rotting ferry across the river.", to:14 },
+          12: { zone:"Flooded Cistern", title:"The Subterranean Riverbank", text:"Cold black water laps softly against mossy mooring stones inside a vaulted subterranean cistern. A rotting plank ferry bobs by an iron ring, a hanging iron cage sways over the dark edge to your left, and a web-draped footpath hugs the right cliff.", choices:[
+            { t:"Pole the rotting ferry across the dark water.", to:14 },
             { t:"Investigate the hanging iron cage.", to:13 },
-            { t:"Take the web-choked cliff footpath.", to:15 },
-            { t:"Return to Vexx's Alcove.", to:9 }
+            { t:"Follow the web-choked cliff footpath.", to:15 },
+            { t:"Return up the steps to Vexx's Alcove.", to:9 }
           ]},
-          13: { zone:"Flooded Cistern", title:"Snaggle the Prisoner", text:"A scrawny goblin rattles the cage bars. 'Free Snaggle, and Snaggle helps you beat the big spider and shows you the smuggler's drain!'", choices:[
-            { t:"Unlock the cage with your Iron Key.", reqCw:"IRON_KEY", badge:"IRON_KEY", to:15, onChoose:{ cw:"GOBLIN_ALLY", items:["mana_elixir"], msg:"Freed Snaggle! Gained GOBLIN_ALLY & Mana Elixir." } },
-            { t:"Pry the rusted bars apart.", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:15, fail:12, passMsg:"The bars bend! Snaggle hands you a Mana Elixir!", failMsg:"The iron holds fast." }, onPass:{ cw:"GOBLIN_ALLY", items:["mana_elixir"] } },
+          13: { zone:"Flooded Cistern", title:"Snaggle the Prisoner", text:"A scrawny, wide-eyed goblin rattles the cage bars frantically. 'Big boots! Free Snaggle from the rust-box, and Snaggle throws pepper-soot in the big spider's eyes and shows you the smuggler's dry drain!'", choices:[
+            { t:"Unlock the cage cleanly with your Iron Key.", reqCw:"IRON_KEY", badge:"IRON_KEY", to:15, onChoose:{ cw:"GOBLIN_ALLY", items:["mana_elixir"], msg:"Freed Snaggle! Gained GOBLIN_ALLY & Mana Elixir." } },
+            { t:"Pry the rusted cage bars apart.", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:15, fail:12, passMsg:"The rusted bars groan wide! Snaggle presses a dusty Mana Elixir into your palm!", failMsg:"The stubborn iron holds fast above the dark water." }, onPass:{ cw:"GOBLIN_ALLY", items:["mana_elixir"] } },
             { t:"Leave him and take the ferry raft.", to:14 }
           ]},
-          14: { zone:"Flooded Cistern", title:"The Rotting Ferry", text:"Halfway across, black water erupts as a tentacled Cistern Lurker slams onto the creaking planks!", enemy:{ name:"Cistern Lurker", resist: ["cold"], vuln: ["lightning"], desc:"Blind river predator.", hp:18, ac:10, atk:3, dmg:4, xp:35, gold:20, items:["sea_salt","glowcap_spores"], flee:12 }, choices:[
-            { t:"Dock by the flooded marble chapel.", to:17 },
+          14: { zone:"Flooded Cistern", title:"The Rotting Ferry", text:"Halfway across the still black current, murky water boils upward as a tentacled Cistern Lurker slaps cold suckers onto the creaking ferry planks!", enemy:{ name:"Cistern Lurker", resist: ["cold"], vuln: ["lightning"], desc:"Blind river predator.", hp:18, ac:10, atk:3, dmg:4, xp:35, gold:20, items:["sea_salt","glowcap_spores"], flee:12 }, choices:[
+            { t:"Dock beside the flooded marble chapel.", to:17 },
             { t:"Step ashore in the Glowing Mushroom Grotto.", to:18 }
           ]},
-          15: { zone:"Flooded Cistern", title:"The Web-Choked Passage", text:"Curtains of sticky white silk drape the tunnel. Chittering echoes from the dome ahead.", choices:[
-            { t:"Burn the webs with Firebolt!", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:16, onChoose:{ cw:"SPIDER_BURNED", msg:"Your Firebolt scorches the lair!" } },
-            { t:"Slip silently between the strands.", badge:"Agility / Stealth DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:16, fail:16, failDmg:2, passMsg:"You glide through untouched.", failMsg:"Spiderlings nip your hand (-2 HP)." } },
-            { t:"Hack straight through.", to:16 }
+          15: { zone:"Flooded Cistern", title:"The Web-Choked Passage", text:"Thick curtains of sticky white silk blanket the narrow cliff gallery. Wet chittering echoes from a cavernous dome just ahead.", choices:[
+            { t:"Incinerate the silk curtains with Firebolt!", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:16, onChoose:{ cw:"SPIDER_BURNED", msg:"Your Firebolt scorches the lair and singes the broodmother!" } },
+            { t:"Slip silently between the taut silk strands.", badge:"Agility / Stealth DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:16, fail:16, failDmg:2, passMsg:"You glide through the strands without quivering a single thread.", failMsg:"Tiny spiderlings nip your hand from the ceiling (-2 HP)." } },
+            { t:"Hack straight through the sticky webs.", to:16 }
           ]},
-          16: { zone:"Flooded Cistern", title:"Broodmother's Lair", text:"A horse-sized Giant Cave Spider drops from the ceiling, mandibles dripping venom! Behind it glints a Ruby Idol.", enemy:{ name:"Giant Cave Spider", abilities: ["poison_spit"], resist: ["poison"], vuln: ["fire"], desc:"Venomous cavern broodmother.", hp:20, ac:11, atk:3, dmg:5, xp:40, gold:25, items:["ruby_idol","antidote"], weakCw:["GOBLIN_ALLY","SPIDER_BURNED"], flee:12 }, choices:[
-            { t:"Enter the Drowned Paladin's Tomb.", to:17 },
+          16: { zone:"Flooded Cistern", title:"Broodmother's Lair", text:"A horse-sized Giant Cave Spider drops out of the dark dome on a thick silken line, mandibles dripping green venom! Behind its egg-cluster glints a carved Ruby Idol.", enemy:{ name:"Giant Cave Spider", abilities: ["poison_spit"], resist: ["poison"], vuln: ["fire"], desc:"Venomous cavern broodmother.", hp:20, ac:11, atk:3, dmg:5, xp:40, gold:25, items:["ruby_idol","antidote"], weakCw:["GOBLIN_ALLY","SPIDER_BURNED"], flee:12 }, choices:[
+            { t:"Step into the Drowned Paladin's Tomb.", to:17 },
             { t:"Explore the Glowing Mushroom Grotto.", to:18 }
           ]},
-          17: { zone:"Flooded Cistern", title:"The Drowned Paladin's Tomb", text:"Ankle-deep crystal water surrounds a marble sarcophagus sculpted with a sunburst. 'Only the reverent may bear the Dawn against the Undying King.'", choices:[
-            { t:"Cast Turn Undead to honor the paladin's light.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:19 },
-            { t:"Kneel and offer a prayer of peace.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:19, fail:20, passMsg:"Golden warmth answers your prayer!", failMsg:"Freezing mist rises in wrath!" } },
-            { t:"Pry open the tomb by force.", to:20 }
+          17: { zone:"Flooded Cistern", title:"The Drowned Paladin's Tomb", text:"Ankle-deep crystal water laps around a pale marble sarcophagus carved with a radiant sunburst. Chiseled along the lid in faint gold: 'Only the reverent may bear the Dawn against the Undying King.'", choices:[
+            { t:"Cast Turn Undead in reverence to honor the paladin's light.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:19 },
+            { t:"Kneel in the shallow water and offer a quiet prayer of peace.", badge:"Spirit / Arcana DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:19, fail:20, passMsg:"Warm golden light answers your prayer across the chapel water!", failMsg:"Chilling mist rises angrily from the disturbed tomb!" } },
+            { t:"Pry open the heavy marble lid by brute force.", to:20 }
           ]},
-          18: { zone:"Flooded Cistern", title:"Glowing Mushroom Grotto", text:"Azure fungi light a breathtaking grotto. Silver-gilled restorative caps grow beside toxic lookalikes.", choices:[
-            { t:"Harvest pure caps with Herbalism.", reqSkill:"Herbalism", badge:"Herbalism", to:20, onChoose:{ healHp:10, healMp:5, items:["glowcap_spores","health_potion"], msg:"Restored 10 HP, 5 MP & gathered Glowcap Spores!" } },
-            { t:"Test Your Luck tasting a glowing cap.", badge:"Test Your Luck", luck:{ pass:20, fail:20, failDmg:4, passMsg:"Sweet nectar restores 6 HP!", failMsg:"Bitter spores burn your throat (-4 HP)!", onPass:{ healHp:6 } } },
+          18: { zone:"Flooded Cistern", title:"Glowing Mushroom Grotto", text:"Soft azure fungi light a vaulted limestone grotto beside the cistern. Silver-gilled restorative caps cluster near pale toxic lookalikes.", choices:[
+            { t:"Harvest the pure silver-gilled caps cleanly.", reqSkill:"Herbalism", badge:"Herbalism", to:20, onChoose:{ healHp:10, healMp:5, items:["glowcap_spores","health_potion"], msg:"Restored 10 HP, 5 MP & gathered Glowcap Spores!" } },
+            { t:"Test Your Luck tasting a glowing blue cap.", badge:"Test Your Luck", luck:{ pass:20, fail:20, failDmg:4, passMsg:"Cool sweet nectar restores +6 HP!", failMsg:"Bitter spores sear your throat (-4 HP)!", onPass:{ healHp:6 } } },
             { t:"Head directly to the Bronze Sluice Gate.", to:20 }
           ]},
-          19: { zone:"Flooded Cistern", title:"The Dawnbringer's Blessing", text:"A spectral paladin bows and bestows his Sunfire Amulet and Sun-Forged Buckler before dissolving into golden motes.", onEnter:{ cw:"SUN_RELIC", items:["sunfire_amulet","sun_buckler"], healHp:8, msg:"Received SUN_RELIC, Sunfire Amulet & Sun-Forged Buckler!" }, choices:[
+          19: { zone:"Flooded Cistern", title:"The Dawnbringer's Blessing", text:"A tall spectral paladin rises in silver armor, bowing his plumed helm before laying a Sunfire Amulet and Sun-Forged Buckler into your hands. Warmth floods your wounds as the spirit dissolves into golden motes.", onEnter:{ cw:"SUN_RELIC", items:["sunfire_amulet","sun_buckler"], healHp:8, msg:"Received SUN_RELIC, Sunfire Amulet & Sun-Forged Buckler!" }, choices:[
             { t:"Advance to the Rune-Sealed Sluice Gate.", to:20 }
           ]},
-          20: { zone:"Flooded Cistern", title:"The Rune-Sealed Sluice Gate", text:"Massive bronze double doors hum with eldritch runes, barring the way to the obsidian upper vaults.", choices:[
-            { t:"Speak the ward-phrase: 'Vael'korith!'", reqCw:"RUNE_KNOWN", badge:"RUNE_KNOWN", to:21 },
-            { t:"Follow Snaggle's smuggler drain around the gate.", reqCw:"GOBLIN_ALLY", badge:"GOBLIN_ALLY", to:21, onChoose:{ gold:30, msg:"Found 30 GP in the smuggler's drain!" } },
-            { t:"Unravel the runes with Detect Traps.", reqSpell:"Detect Traps", mp:2, badge:"Detect Traps (2 MP)", to:21 },
-            { t:"Force the bronze wheel with Might.", badge:"Might DC 11", check:{ stat:"might", skill:"Athletics", dc:11, pass:21, fail:21, failDmg:4, passMsg:"The doors grind open!", failMsg:"Arcane sparks scorch you (-4 HP) as you force the seal!" } }
+          20: { zone:"Flooded Cistern", title:"The Rune-Sealed Sluice Gate", text:"Massive bronze double doors hum with crackling eldritch runes, barring the climb into Malakor's obsidian upper vaults.", choices:[
+            { t:"Speak the ancient ward-phrase: 'Vael'korith!'", reqCw:"RUNE_KNOWN", badge:"RUNE_KNOWN", to:21 },
+            { t:"Follow Snaggle's dry smuggler drain beneath the gate.", reqCw:"GOBLIN_ALLY", badge:"GOBLIN_ALLY", to:21, onChoose:{ gold:30, msg:"Found 30 GP tucked inside the smuggler's drain!" } },
+            { t:"Unravel the door runes with Detect Traps.", reqSpell:"Detect Traps", mp:2, badge:"Detect Traps (2 MP)", to:21 },
+            { t:"Force the rusted bronze sluice wheel by brute strength.", badge:"Might DC 11", check:{ stat:"might", skill:"Athletics", dc:11, pass:21, fail:21, failDmg:4, passMsg:"The heavy bronze doors grind wide!", failMsg:"Violet sparks lash your gauntlets (-4 HP) as you force the seal!" } }
           ]},
-          21: { zone:"Hall of Echoes", title:"The Hall of Echoes", onEnter:{ cw:"ECHOES_REACHED" }, text:"Polished obsidian pillars vanish into shadow. Ahead sits a colossal Stone Gargoyle atop the vault stair; east lies the Obsidian Library; west hangs a crimson reliquary.", choices:[
+          21: { zone:"Hall of Echoes", title:"The Hall of Echoes", onEnter:{ cw:"ECHOES_REACHED" }, text:"Mirror-polished obsidian pillars soar into subterranean shadow. Ahead crouches a colossal Stone Gargoyle atop the grand vault stair; east arched doors open into the Obsidian Library; west hangs a crimson-draped reliquary.", choices:[
             { t:"Approach the Stone Gargoyle on the central stair.", to:22 },
             { t:"Enter the Obsidian Library to the east.", to:23 },
             { t:"Inspect the Cursed Reliquary to the west.", to:24 },
-            { t:"Take the maintenance stair back to Vexx's Alcove.", to:9 }
+            { t:"Slip down the maintenance stair back to Vexx's Alcove.", to:9 }
           ]},
-          22: { zone:"Hall of Echoes", title:"Riddle of the Gargoyle", text:"Amber eyes ignite in stone. 'Answer true: I have cities, but no houses; mountains, but no trees; water, but no fish. What am I?'", choices:[
-            { t:"Answer: 'A Map.'", to:26, onChoose:{ cw:"GARGOYLE_PASS", msg:"The Gargoyle folds its wings and lets you pass!" } },
+          22: { zone:"Hall of Echoes", title:"Riddle of the Gargoyle", text:"Cold amber eyes ignite in carved obsidian. 'Answer true, mortal,' rumbles the sentinel. 'I have cities, but no houses; mountains, but no trees; water, but no fish. What am I?'", choices:[
+            { t:"Answer clearly: 'A Map.'", to:26, onChoose:{ cw:"GARGOYLE_PASS", msg:"The Gargoyle folds its heavy wings and steps aside!" } },
             { t:"Answer: 'A Mirage.'", to:25 },
-            { t:"Use Lore to confirm the answer.", reqSkill:"Lore", badge:"Lore", to:26, onChoose:{ cw:"GARGOYLE_PASS", msg:"Your Lore mastery answers cleanly: 'A Map!'" } }
+            { t:"Recall ancient riddle-craft through your Arcana training.", reqSkill:"Arcana", badge:"Arcana", to:26, onChoose:{ cw:"GARGOYLE_PASS", msg:"Your Arcana training answers cleanly: 'A Map!'" } }
           ]},
-          23: { zone:"Hall of Echoes", title:"The Obsidian Library", text:"Chained grimoires line towering mahogany stacks beneath cold blue orbs.", choices:[
-            { t:"Cast Detect Traps to reveal a hidden bookcase.", reqSpell:"Detect Traps", mp:2, badge:"Detect Traps (2 MP)", to:27 },
-            { t:"Search the necromancy ledger.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:27, fail:28, passMsg:"You find Malakor's ritual ledger!", failMsg:"A spectral duelist materializes!" } },
+          23: { zone:"Hall of Echoes", title:"The Obsidian Library", text:"Iron-chained grimoires line towering mahogany stacks beneath drifting cold blue mage-orbs. Beside the carved lectern, a bronze sconce sits slightly crooked.", choices:[
+            { t:"Cast Detect Traps to reveal the hidden bookcase latch.", reqSpell:"Detect Traps", mp:2, badge:"Detect Traps (2 MP)", to:27 },
+            { t:"Search Malakor's iron-clasped necromancy ledger.", badge:"Arcana DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:27, fail:28, passMsg:"You unlock Malakor's hidden ritual ledger!", failMsg:"A ward triggers—a spectral duelist steps out of the shadows!" } },
+            { t:"Inspect the crooked bronze sconce beside the eastern alcove.", to:37 },
             { t:"Return to the Hall of Echoes.", to:21 }
           ]},
-          24: { zone:"Hall of Echoes", title:"The Cursed Reliquary", text:"Necrotic mist curls around a Golden Censer on a black altar.", choices:[
-            { t:"Purify it with Turn Undead.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:21, onChoose:{ items:["golden_censer","greater_potion"], msg:"Claimed Golden Censer & Greater Potion!" } },
-            { t:"Test Your Luck snatching it.", badge:"Test Your Luck", luck:{ pass:21, fail:28, failDmg:4, passMsg:"Wrapped safely in your cloak!", failMsg:"Cold fire burns you (-4 HP) and wakes a ghost!", onPass:{ items:["golden_censer"] } } },
-            { t:"Leave it and visit the Library.", to:23 }
+          24: { zone:"Hall of Echoes", title:"The Cursed Reliquary", text:"Cold necrotic mist curls tightly around a filigree Golden Censer resting upon a black basalt altar.", choices:[
+            { t:"Purify the altar with Turn Undead.", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:21, onChoose:{ items:["golden_censer","greater_potion"], msg:"Claimed Golden Censer & Greater Health Potion!" } },
+            { t:"Test Your Luck snatching the censer before the mist wakes.", badge:"Test Your Luck", luck:{ pass:21, fail:28, failDmg:4, passMsg:"You wrap the censer cleanly in your cloak!", failMsg:"Cold shadow-fire sears your hand (-4 HP) and wakes a guardian!", onPass:{ items:["golden_censer"] } } },
+            { t:"Leave the altar undisturbed and visit the Library.", to:23 }
           ]},
-          25: { zone:"Hall of Echoes", title:"Awakening of the Gargoyle", text:"'FALSE!' The obsidian sentinel leaps from its pedestal with grinding claws!", enemy:{ name:"Stone Gargoyle", abilities: ["shield_wall"], resist: ["poison"], vuln: ["lightning"], desc:"Living obsidian guardian.", hp:22, ac:12, atk:4, dmg:5, xp:48, gold:30, items:["runed_shards"], flee:21 }, choices:[
+          25: { zone:"Hall of Echoes", title:"Awakening of the Gargoyle", text:"'FALSE!' thunders the sentinel, leaping from its pedestal with grinding obsidian claws!", enemy:{ name:"Stone Gargoyle", abilities: ["shield_wall"], resist: ["poison"], vuln: ["lightning"], desc:"Living obsidian guardian.", hp:22, ac:12, atk:4, dmg:5, xp:48, gold:30, items:["runed_shards"], flee:21 }, choices:[
             { t:"Enter the Gilded Treasury Vault.", to:26 },
-            { t:"March to the Gates of the Sanctum.", to:29 }
+            { t:"March onward to the Gates of the Sanctum.", to:29 }
           ]},
-          26: { zone:"Hall of Echoes", title:"The Gilded Treasury", text:"Mounds of gold glitter beneath a domed ceiling. One ornate chest in the center seems to be... gently breathing.", choices:[
-            { t:"Spot the Mimic with Perception & loot outer tables.", reqSkill:"Perception", badge:"Perception", to:29, onChoose:{ gold:75, items:["ruby_idol"], msg:"Avoided the Mimic! Looted 75 GP & Ruby Idol." } },
-            { t:"Take loose coins from the edge and leave.", to:29, onChoose:{ gold:50, msg:"Gathered 50 GP safely." } },
-            { t:"Pry open the magnificent central chest!", to:28 }
+          26: { zone:"Hall of Echoes", title:"The Gilded Treasury", text:"Mounds of tarnished gold glitter beneath a vaulted obsidian dome. At the very center rests an ornate mahogany chest whose lid appears to be... slowly breathing.", choices:[
+            { t:"Spot the hidden Mimic with Perception & loot the outer tables.", reqSkill:"Perception", badge:"Perception", to:29, onChoose:{ gold:75, items:["ruby_idol"], msg:"Avoided the Mimic! Looted 75 GP & Ruby Idol." } },
+            { t:"Gather loose sovereigns from the outer rim and leave quietly.", to:29, onChoose:{ gold:50, msg:"Gathered 50 GP safely." } },
+            { t:"Pry open the magnificent breathing central chest!", to:28 }
           ]},
-          27: { zone:"Hall of Echoes", title:"Malakor's Ledger", text:"Malakor's black ledger reveals the counter-runes to his Sanctum Ward and the crimson tapestry hiding his Phylactery! Beside it rests a crackling Staff of Embers.", onEnter:{ cw:"RUNE_KNOWN", items:["ember_staff","runed_shards"], msg:"Learned Sanctum secrets & found Staff of Embers!" }, choices:[
-            { t:"Take the secret passage to the Sanctum Gates.", to:29 }
+          27: { zone:"Hall of Echoes", title:"Malakor's Ledger", text:"Malakor's black leather ledger reveals the exact counter-runes to his Sanctum Ward—and notes the crimson tapestry behind his throne concealing his Phylactery! Beside the book leans a crackling Staff of Embers.", onEnter:{ cw:"RUNE_KNOWN", items:["ember_staff","runed_shards"], msg:"Learned Sanctum secrets & found Staff of Embers!" }, choices:[
+            { t:"Take the secret passage straight to the Sanctum Gates.", to:29 }
           ]},
-          28: { zone:"Hall of Echoes", title:"The Vault Guardian", text:"A Spectral Duelist glides from the shadows with a frost-rimmed blade!", enemy:{ name:"Spectral Duelist", resist: ["necrotic", "cold"], vuln: ["radiant"], desc:"Ghost of Malakor's fencing master.", hp:22, ac:12, atk:4, dmg:5, undead:true, xp:50, gold:40, items:["shadow_essence"], flee:21 }, choices:[
+          28: { zone:"Hall of Echoes", title:"The Vault Guardian", text:"Frost mists around a shimmering Spectral Duelist gliding out of the alcove with a moon-pale rapier raised!", enemy:{ name:"Spectral Duelist", resist: ["necrotic", "cold"], vuln: ["radiant"], desc:"Ghost of Malakor's fencing master.", hp:22, ac:12, atk:4, dmg:5, undead:true, xp:50, gold:40, items:["shadow_essence"], flee:21 }, choices:[
             { t:"Advance to the Gates of the Sanctum.", to:29 }
           ]},
-          29: { zone:"Malakor's Sanctum", title:"Gates of the Sanctum", text:"Blackened bronze doors hum with violet lightning. Beyond lies Lich-King Malakor's inner court. Prepare your spells and potions before entering.", choices:[
+          29: { zone:"Malakor's Sanctum", title:"Gates of the Sanctum", text:"Blackened bronze doors hum with arcs of violet lightning. Beyond lies Lich-King Malakor's inner throne court. Ready your steel, spells, and potions before crossing the threshold.", choices:[
             { t:"Enter the Arcane Ward Chamber.", to:30 },
             { t:"Return to the Hall of Echoes.", to:21 }
           ]},
-          30: { zone:"Malakor's Sanctum", title:"The Arcane Ward", text:"Violet force crackles between two runic obelisks, powering a towering Bone Golem behind the barrier. A warm alabaster shrine sits to your left.", choices:[
-            { t:"Shatter the ward with the Unbinding Runes.", reqCw:"RUNE_KNOWN", badge:"RUNE_KNOWN", to:31, onChoose:{ cw:"WARD_BROKEN", msg:"Shattered the Sanctum Ward!" } },
-            { t:"Rest briefly at the side Shrine of Dawn.", to:31, onChoose:{ healHp:12, healMp:6, msg:"Shrine restored 12 HP & 6 MP!" } },
-            { t:"Smash straight through the barrier!", to:31, onChoose:{ dmg:5, msg:"Lightning scorches you (-5 HP)!" } }
+          30: { zone:"Malakor's Sanctum", title:"The Arcane Ward", text:"Violet force crackles between two runic obelisks, channeling energy into a towering Bone Golem behind the barrier. A quiet alabaster Shrine of the Dawn glows softly along the left wall.", choices:[
+            { t:"Shatter the obelisk links with the Unbinding Runes.", reqCw:"RUNE_KNOWN", badge:"RUNE_KNOWN", to:31, onChoose:{ cw:"WARD_BROKEN", msg:"Shattered the Sanctum Ward!" } },
+            { t:"[Turn Undead] Flood the dark obelisks with radiant Dawn-light!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:31, onChoose:{ cw:"WARD_BROKEN", msg:"Golden light fractures both runic obelisks!" } },
+            { t:"Rest briefly beside the alabaster Shrine of Dawn.", to:31, onChoose:{ healHp:12, healMp:6, msg:"Shrine restored 12 HP & 6 MP!" } },
+            { t:"Smash straight through the crackling lightning barrier!", to:31, onChoose:{ dmg:5, msg:"Violet lightning scorches you (-5 HP)!" } }
           ]},
-          31: { zone:"Malakor's Sanctum", title:"The Bone Golem", text:"Fused marrow and iron rivets grind as a ten-foot Bone Golem strides forward to bar the throne!", enemy:{ name:"Bone Golem", isBoss: true, abilities: ["cleave", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant"], desc:"Malakor's necromantic juggernaut.", hp:26, ac:12, atk:5, dmg:6, undead:true, xp:60, gold:45, items:["obsidian_core","bone_dust"], weakCw:["WARD_BROKEN"], flee:29 }, choices:[
-            { t:"Slip behind the crimson tapestry (Phylactery Alcove).", to:32 },
-            { t:"Stride straight to the Throne of Embers.", to:33 }
+          31: { zone:"Malakor's Sanctum", title:"The Bone Golem", text:"Fused marrow and iron rivets grind louder than thunder as a ten-foot Bone Golem strides across the black tiles to bar the Lich-King's throne!", enemy:{ name:"Bone Golem", isBoss: true, abilities: ["cleave", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant"], desc:"Malakor's necromantic juggernaut.", hp:26, ac:12, atk:5, dmg:6, undead:true, xp:60, gold:45, items:["obsidian_core","bone_dust"], weakCw:["WARD_BROKEN"], flee:29 }, choices:[
+            { t:"Slip behind the heavy crimson tapestry into the Phylactery Alcove.", to:32 },
+            { t:"Stride directly up the steps to the Throne of Embers.", to:33 }
           ]},
-          32: { zone:"Malakor's Sanctum", title:"The Soul Phylactery", text:"Floating above a silver brazier pulses an obsidian soul-gem—Malakor's Phylactery!", choices:[
-            { t:"Destroy it with Turn Undead!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:33, onChoose:{ cw:"PHYLACTERY_DESTROYED", msg:"Phylactery shattered in golden light!" } },
-            { t:"Smash it with your weapon!", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:33, fail:33, failDmg:4, passMsg:"The soul-gem splits cleanly!", failMsg:"Arcane backlash burns you (-4 HP), yet it shatters!" }, onPass:{ cw:"PHYLACTERY_DESTROYED" } },
-            { t:"Unravel it with Arcana.", badge:"Arcana DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:33, fail:33, failDmg:3, passMsg:"Siphoned +4 MP as it turns to ash!", failMsg:"Sparks sting (-3 HP), yet it crumbles!" }, onPass:{ cw:"PHYLACTERY_DESTROYED", healMp:4 } }
+          32: { zone:"Malakor's Sanctum", title:"The Soul Phylactery", text:"Hovering above a silver spirit-brazier pulses a fist-sized obsidian soul-gem—Lich-King Malakor's hidden Phylactery!", choices:[
+            { t:"Purify and shatter it with Turn Undead!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:33, onChoose:{ cw:"PHYLACTERY_DESTROYED", msg:"Phylactery shattered in pure golden light!" } },
+            { t:"Cleave the obsidian soul-gem in two with your weapon!", badge:"Might DC 10", check:{ stat:"might", skill:"Athletics", dc:10, pass:33, fail:33, failDmg:4, passMsg:"The soul-gem splits cleanly with a hollow shriek!", failMsg:"Necrotic backlash burns your arms (-4 HP), yet it still shatters!" }, onPass:{ cw:"PHYLACTERY_DESTROYED" } },
+            { t:"Unravel its anchoring threads with Arcana.", badge:"Arcana DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:33, fail:33, failDmg:3, passMsg:"You siphon +4 MP cleanly as the phylactery turns to grey ash!", failMsg:"Sparks sting your fingers (-3 HP), yet the vessel crumbles!" }, onPass:{ cw:"PHYLACTERY_DESTROYED", healMp:4 } }
           ]},
-          33: { zone:"Malakor's Sanctum", title:"Lich-King Malakor", text:"Atop the obsidian dais rises Lich-King Malakor, the Crown of Embers blazing upon his skull. 'Kneel, mortal, or join my eternal court!'", enemy:{ name:"Lich-King Malakor", isBoss: true, abilities: ["breath", "summon_minion", "shield_wall"], resist: ["necrotic", "cold", "poison"], vuln: ["radiant", "fire"], desc:"Sovereign of the Sunken Vault.", hp:34, ac:13, atk:5, dmg:6, undead:true, xp:120, gold:120, items:["sunfire_blade","runed_shards"], weakCw:["PHYLACTERY_DESTROYED","SUN_RELIC","WARD_BROKEN"] }, choices:[
-            { t:"Purify the Crown with the Sunfire Relic! (True Ending)", reqCw:"SUN_RELIC", badge:"True Ending", to:35 },
-            { t:"Seize the Crown of Embers and escape! (Victory)", to:34 },
-            { t:"Loot the side vault and slip out the smuggler shaft.", to:36 }
+          33: { zone:"Malakor's Sanctum", title:"Lich-King Malakor", text:"Atop the obsidian dais rises Lich-King Malakor, the Crown of Embers blazing like a dying sun upon his brow. 'Kneel, mortal, or join my eternal court beneath the marsh!'", enemy:{ name:"Lich-King Malakor", isBoss: true, abilities: ["breath", "summon_minion", "shield_wall"], resist: ["necrotic", "cold", "poison"], vuln: ["radiant", "fire"], desc:"Sovereign of the Sunken Vault.", hp:34, ac:13, atk:5, dmg:6, undead:true, xp:120, gold:120, items:["sunfire_blade","runed_shards"], weakCw:["PHYLACTERY_DESTROYED","SUN_RELIC","WARD_BROKEN"] }, choices:[
+            { t:"Purify the Crown with the Dawnbringer's Sunfire Relic! (True Ending)", reqCw:"SUN_RELIC", badge:"True Ending", to:35 },
+            { t:"Seize the Crown of Embers and sprint for the surface! (Victory)", to:34 },
+            { t:"Inspect the crumbling escape shaft behind the throne before the ceiling falls!", to:38 }
           ]},
-          34: { zone:"Epilogue", title:"Conqueror of the Sunken Vault", text:"You sprint up the shuddering stairs and burst into cool moonlight as the Sunken Vault collapses behind you. Held high in your hands, the Crown of Embers blazes like a captured star!", ending:{ type:"victory", title:"Conqueror of the Sunken Vault", xp:90, gold:100, trophy:"Crown of Embers" }, choices:[] },
-          35: { zone:"Epilogue", title:"The Dawn Restored", text:"Laying the Crown within the golden beam of the Sunfire Amulet breaks Malakor's curse forever. Tormented spirits bow in gratitude and fade into morning light. Oakhaven hails you as Sanctifier of the Realm!", ending:{ type:"true", title:"Sanctifier of Malakor's Vault", xp:140, gold:150, trophy:"Sanctified Crown" }, choices:[] },
-          36: { zone:"Epilogue", title:"The Smuggler's Haul", text:"Leaving the collapsing throne behind, you haul a heavy coffer of royal sovereigns up the escape shaft beneath the stars—wealthy, alive, and already plotting your next expedition.", ending:{ type:"rogue", title:"Master Vault-Raider", xp:75, gold:160, trophy:"Malakor's Coffer" }, choices:[] }
+          34: { zone:"Epilogue", title:"Conqueror of the Sunken Vault", text:"You sprint up the shuddering limestone stairs and burst into cool marsh moonlight just as the Sunken Vault collapses into the mire behind you. Held high in your hands, the Crown of Embers blazes like a captured star!", ending:{ type:"victory", title:"Conqueror of the Sunken Vault", xp:90, gold:100, trophy:"Crown of Embers" }, choices:[] },
+          35: { zone:"Epilogue", title:"The Dawn Restored", text:"Laying the Crown within the golden beam of the Sunfire Amulet breaks Malakor's curse forever. Tormented crypt spirits bow in gratitude and dissolve into soft morning light. Oakhaven hails you as Sanctifier of the Realm!", ending:{ type:"true", title:"Sanctifier of Malakor's Vault", xp:140, gold:150, trophy:"Sanctified Crown" }, choices:[] },
+          36: { zone:"Epilogue", title:"The Smuggler's Haul", text:"Leaving the collapsing throne behind, you haul a heavy iron coffer of royal sovereigns up the old smuggler escape shaft beneath clear stars—wealthy, alive, and already plotting your next expedition.", ending:{ type:"rogue", title:"Master Vault-Raider", xp:75, gold:160, trophy:"Malakor's Coffer" }, choices:[] },
+          37: { zone:"Hall of Echoes", title:"The Scribe's Hidden Niche", text:"Turning the crooked bronze sconce swings open a narrow dust-choked study tucked beside the Obsidian Library. An intact crystal inkwell hums softly next to a silver-bound copy of the vault's ward-seal.", onEnter:{ healMp:6, msg:"Soothing ambient arcana restores +6 MP!" }, choices:[
+            { t:"Copy the counter-ward seal into your notes before rejoining the main hall.", badge:"Perception / Arcana DC 10", check:{ stat:"arcana", skill:"Arcana", dc:10, pass:21, fail:21, passMsg:"Memorized the vault's counter-runes (RUNE_KNOWN)!", failMsg:"The faded silver ink smudges away, though you slip back cleanly into the Hall of Echoes." }, onPass:{ cw:"RUNE_KNOWN" } },
+            { t:"Step straight back into the Obsidian Library.", to:23 }
+          ]},
+          38: { zone:"Malakor's Sanctum", title:"The Crumbling Escape Shaft", text:"Loose masonry crashes down behind the fallen throne, revealing an ancient smuggler's rope-hoist dangling beside a half-buried iron pay-chest of imperial sovereigns.", choices:[
+            { t:"Hook the heavy pay-chest onto the hoist and climb for the stars!", to:36 },
+            { t:"Leave the chest behind and race back up the main stair with the Crown of Embers!", to:34 }
+          ]}
         }
       },
 

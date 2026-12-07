@@ -1,5 +1,5 @@
 {
-  "totalPasses": 95,
+  "totalPasses": 96,
   "history": [
     {
       "pass": 1,
@@ -655,6 +655,13 @@
       "title": "The Crystalline Sepulcher",
       "file": "data/quests/books_quests_batch_015.js",
       "summary": "Expanded from 6 terse pages to 11 branching tower-delve pages with salvager Bramwell, Arcana alarm-ward shatter (CRYSTAL_CHIME), Perception submerged boathouse service-spiral bypass (WATERGATE_FOUND), Glass Conservatory elixir condenser and Firebolt/Lockpicking/Arcana prism-conduit sabotage (LENS_CRACKED) vs boss Prismatic Arch-Warden (isBoss, shield_wall, breath, resist: lightning/cold, vuln: fire), and Detect Traps relic-drawer (+60 GP, runed_shards)."
+    },
+    {
+      "pass": 96,
+      "questId": "malakor",
+      "title": "The Sunken Vault of Malakor",
+      "file": "data/quests/core_quests.js",
+      "summary": "Deepened atmospheric prose across all 4 zones (Outer Crypts, Flooded Cistern, Hall of Echoes, Malakor's Sanctum), fixed Page 22 reqSkill Lore -> Arcana, added Turn Undead Arcane Ward shortcut on Page 30, and expanded to 38 pages with The Scribe's Hidden Niche (Page 37) and The Crumbling Escape Shaft (Page 38)."
     }
   ],
   "questPasses": {
@@ -752,6 +759,7 @@
     "bk_b11_sc_4_bat_caverns": 1,
     "bk_b14_tumultuous_dark": 1,
     "bk_b25_cathedral_black_goat": 1,
-    "bk_b15_crystalline_sepulcher": 1
+    "bk_b15_crystalline_sepulcher": 1,
+    "malakor": 1
   }
 }
