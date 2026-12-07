@@ -1,5 +1,5 @@
 {
-  "totalPasses": 96,
+  "totalPasses": 97,
   "history": [
     {
       "pass": 1,
@@ -662,6 +662,13 @@
       "title": "The Sunken Vault of Malakor",
       "file": "data/quests/core_quests.js",
       "summary": "Deepened atmospheric prose across all 4 zones (Outer Crypts, Flooded Cistern, Hall of Echoes, Malakor's Sanctum), fixed Page 22 reqSkill Lore -> Arcana, added Turn Undead Arcane Ward shortcut on Page 30, and expanded to 38 pages with The Scribe's Hidden Niche (Page 37) and The Crumbling Escape Shaft (Page 38)."
+    },
+    {
+      "pass": 97,
+      "questId": "bk_b12_zob_rebuilding_man",
+      "title": "Rebuilding a Good Man",
+      "file": "data/quests/books_quests_batch_012.js",
+      "summary": "Expanded from 6 terse pages to 11 branching midnight-heist pages with Painted Man Persuasion / Stealth rooftop chassis grab (PAINTED_MAN_PASS / CHASSIS_SECURED), Silk Scabbard laundry-chute bypass, Hommal's Conservatory Firebolt/Herbalism/Lockpicking sabotage (VINES_SCORCHED / WARD_STALLED) vs boss Conservatory Warden (isBoss, cleave, poison_spit, resist: poison, vuln: fire), Arcana reagent cabinet (+70 GP, alchemical_oil), and live soul-transfer climax."
     }
   ],
   "questPasses": {
@@ -760,6 +767,7 @@
     "bk_b14_tumultuous_dark": 1,
     "bk_b25_cathedral_black_goat": 1,
     "bk_b15_crystalline_sepulcher": 1,
-    "malakor": 1
+    "malakor": 1,
+    "bk_b12_zob_rebuilding_man": 1
   }
 }

@@ -607,57 +607,107 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Steward Michul at the Docks (Rusty Flagon Tavern)",
     summary: "Race against dawn to transfer dying philanthropist Heet Nul's soul into a gearforged body—ambushing foreign thieves at the Black Lotus, grabbing gearsmith Shean Dulak from the Silk Scabbard, and raiding Hommal's botanical rooftop!",
-    totalPages: 6,
+    totalPages: 11,
     pages: {
       1: {
         zone: "Lower City • The Black Lotus",
         title: "One Night Left to Live",
         safeRetreat: true,
-        text: "Steward Michul swears his kind-hearted master Heet Nul will die before sunrise—unless you intercept a stolen gearforged chassis at the Black Lotus, kidnap drunken gearsmith Shean Dulak from the Silk Scabbard, and snag rare alchemical oils from Hommal's upscale rooftop gala!",
+        text: "Harbor mist drapes the cobblestones as Steward Michul presses a heavy brass pocketwatch into your hand. Kindly philanthropist Heet Nul will die before sunrise unless three impossible errands finish tonight: recover a stolen gearforged chassis from foreign smugglers at the Black Lotus, haul master gearsmith Shean Dulak out of the Silk Scabbard tavern, and seize rare soul-binding oils from Hommal's guarded botanical gala!",
         choices: [
-          { t: "Strike a quiet accord with the Painted Man's guards at the Black Lotus to ambush the foreign chassis-thieves cleanly!", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 2, passMsg: "The Painted Man looks the other way while you seize the incomplete chassis without extra bloodshed!", failMsg: "The thieves spot you at the doorway and scatter smoke bombs!" }, onPass: { cw: "PAINTED_MAN_PASS" } },
-          { t: "Kick in the Black Lotus side door and snatch the gearforged body by force!", to: 2 }
+          { t: "Strike a quiet accord with the Painted Man's doormen at the Black Lotus to corner the chassis-thieves cleanly.", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 2, fail: 3, passMsg: "Coin and a nod from the Painted Man open the back courtyard—letting you pack the chassis without tipping off Remmee's spies!", failMsg: "Spies in the smokehouse spot you at the doorway—a shrill whistle alerts greedy grandson Remmee's street crew!" }, onPass: { cw: "PAINTED_MAN_PASS" } },
+          { t: "Slip across the slick slate eaves above the Black Lotus crate-yard to drop onto the wagon.", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 2, fail: 3, passMsg: "Lowering from the rafters, you snag the crated brass chassis and vanish down the fog-bound dock alley!", failMsg: "Loose roof tiles clatter into the yard—bells ring down the Silk Scabbard lane!" }, onPass: { cw: "CHASSIS_SECURED" } },
+          { t: "Kick in the Black Lotus side door and haul the gearforged body out by force!", to: 3 }
         ]
       },
       2: {
-        zone: "The Silk Scabbard • Street Chase",
-        title: "Remmee's Bully Boys",
-        text: "With drunken genius Shean Dulak slung over your shoulder, greedy grandson Remmee's hired killers box you in—determined to inherit Heet Nul's fortune by sunrise!",
-        enemy: { name: "Remmee's Hired Killers", desc: "Well-paid urban mercenaries sent to ensure Heet Nul dies tonight.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 300, gold: 175, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PAINTED_MAN_PASS"] },
+        zone: "The Silk Scabbard • Velvet Parlor",
+        title: "The Drunken Gearsmith",
+        text: "With the brass chassis stowed in Michul's covered handcart, you slip inside the Silk Scabbard and hoist sleepy master gearsmith Shean Dulak out of a velvet booth before he can order another flagon. Out in the street, lanterns swing wildly—Remmee's hired killers are scouring the corner!",
         choices: [
-          { t: "Crash Hommal's moonlit botanical rooftop gala for the final soul-binding oils!", to: 3 }
+          { t: "Duck through the tavern's narrow laundry chute to bypass Remmee's alley ambush!", reqCw: "CHASSIS_SECURED", to: 4 },
+          { t: "Dash straight out the front doors with Shean Dulak over your shoulder to clear the street!", to: 3 }
         ]
       },
       3: {
-        zone: "Hommal's Botanical Rooftop",
-        title: "Guardian of the Glass Conservatory",
-        text: "Exotic carnivorous vines whip from crystal planters as Hommal's arcane conservatory guardian and Remmee's elite enforcer lunge to block your escape with the golden oils!",
-        enemy: { name: "Conservatory Warden & Vine Horrors", desc: "Enchanted rooftop guardian and venomous botanical beasts.", hp: 86, ac: 16, atk: 10, dmg: 12, xp: 385, gold: 240, items: ["bq_hommal_botanical_vial"], weakCw: ["PAINTED_MAN_PASS"] },
+        zone: "The Silk Scabbard • Street Chase",
+        title: "Remmee's Bully Boys",
+        text: "Balancing groggy Shean Dulak against a lamppost, you are boxed in by greedy grandson Remmee's hired street-killers—clanking steel and grinning coldly under the gas-lamps, determined to collect Heet Nul's fortune by sunrise!",
+        enemy: { name: "Remmee's Hired Killers", desc: "Well-paid urban mercenaries sent to ensure Heet Nul dies tonight.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 300, gold: 175, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PAINTED_MAN_PASS"] },
         choices: [
-          { t: "Sprint back to the Nul docks office before dawn breaks!", to: 4 }
+          { t: "Cut through the fog-shrouded service stairs toward Hommal's rooftop conservatory!", to: 4 }
         ]
       },
       4: {
-        zone: "Nul Company Office • Sunrise",
-        title: "A Soul Reborn in Brass",
-        text: "With seconds to spare, Shean Dulak seals the soul-gem! The gearforged eyes flare warm amber as Heet Nul draws his first metallic breath and thanks you with a booming laugh.",
-        onEnter: { healHp: 16, msg: "Heet Nul's grateful household tends every wound (+16 HP)!" },
+        zone: "Hommal's Conservatory • Skylight Terrace",
+        title: "Glass Above the Midnight City",
+        text: "Two hours left till sunrise. High above the marble avenues glows Hommal's glass botanical rooftop—lush with exotic night-blooms and warm sulfur lamps. Shean Dulak splashes cold fountain water over his face and pockets a restorative draught while pointing at two sealed brass valves beside the conservatory dome.",
+        onEnter: { healHp: 16, msg: "Shean Dulak shares a sobering tonic on the terrace (+16 HP)!" },
         choices: [
-          { t: "Claim your lavish reward as the sun rises over the docks.", to: 5 }
+          { t: "[Firebolt] Crisp the carnivorous vine-clusters sprouting beside the central cistern!", reqSpell: "Firebolt", onPass: { cw: "VINES_SCORCHED" }, to: 5 },
+          { t: "Cut the fragrant sleep-pollen sacs from the moon-orchids to sedate the rooftop beasts.", badge: "Herbalism DC 15", check: { stat: "arcana", skill: "Herbalism", dc: 15, pass: 5, fail: 6, passMsg: "Pale silver pollen drifts across the planters—wilting the snapping vine horrors!", failMsg: "The orchid pods burst too loud—green tendrils lash down from the rafters!" }, onPass: { cw: "VINES_SCORCHED" } },
+          { t: "Jam the conservatory's arcane sprinkler-ward before stepping beneath the glass dome.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 5, fail: 6, passMsg: "Click! The pressure runes go dark, stalling the Conservatory Warden's armor!", failMsg: "Brass pins shear off—alarms chime across the moonlit glasshouse!" }, onPass: { cw: "WARD_STALLED" } },
+          { t: "Crash straight through Hommal's moonlit conservatory doors for the golden oils!", to: 6 }
         ]
       },
       5: {
-        zone: "Free City Docks",
-        title: "A Good Man Lives On",
-        text: "Remmee's inheritance scheme lies in ruins as the reborn Heet Nul resumes his charities.",
+        zone: "Shattered Glasshouse Walk",
+        title: "Pollen & Sparks",
+        text: "Your sabotage tears straight through the conservatory's defenses! Smoke and silver pollen curl under the glass dome while the towering Conservatory Warden gears down in stuttering fits.",
+        onEnter: { cw: "VINES_SCORCHED", msg: "The Conservatory Warden and vine horrors are weakened!" },
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Rush the botanical plinth to claim the golden soul-binding oils!", to: 6 }
         ]
       },
       6: {
+        zone: "Hommal's Botanical Rooftop",
+        title: "Guardian of the Glass Conservatory",
+        text: "Exotic carnivorous vines whip from crystal planters as Hommal's arcane Conservatory Warden and Remmee's last elite enforcer lunge across the wet flagstones to bar your escape with the golden oils!",
+        enemy: { name: "Conservatory Warden & Vine Horrors", desc: "Enchanted rooftop guardian and venomous botanical beasts.", isBoss: true, hp: 86, ac: 16, atk: 10, dmg: 12, abilities: ["cleave", "poison_spit"], resist: ["poison"], vuln: ["fire"], xp: 385, gold: 240, items: ["bq_hommal_botanical_vial"], weakCw: ["PAINTED_MAN_PASS", "VINES_SCORCHED", "WARD_STALLED"] },
+        choices: [
+          { t: "Snatch the sealed golden oil decanter and inspect Hommal's private reagent cabinet!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Rooftop Plinth",
+        title: "The Apothecary's Safebox",
+        text: "Mounted below the botanical bell-jar sits a velvet-lined reagent cabinet gleaming with amber alchemical oils and minted merchant marks.",
+        choices: [
+          { t: "Trace the counter-seal cleanly to unlock the bonus reagents without shattering the glass.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 8, fail: 8, passMsg: "The crystal clasp parts softly—yielding Alchemical Oil and 70 GP in guild notes!", failMsg: "The lock snaps shut tight—there is no time to lose before dawn breaks over the harbor!" }, onPass: { item: "alchemical_oil", gold: 70 } },
+          { t: "Vault straight over the balustrade onto the rooftops and race Michul's cart back to the docks!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Docks Warehouse • Five Minutes to Dawn",
+        title: "Sparks & Gear-Grease",
+        text: "Pale grey light ribs the eastern harbor mist as you burst into the Nul docks office. Steward Michul swings the oil lamps low while Shean Dulak hands you the copper conductor-rod—every heartbeat counts if Heet Nul's fading spirit is to anchor inside the brass chest!",
+        choices: [
+          { t: "Steady the brass soul-cradle and channel crisp arcane focus into Dulak's binding needles!", badge: "Arcana / Spirit DC 14", check: { stat: "spirit", skill: "Arcana", dc: 14, pass: 9, fail: 9, passMsg: "Warm golden sparks thread smoothly into the gearforged heart (+12 MP)!", failMsg: "The transfer sputters wildly until Shean jams the final copper pin home just in time!" }, onPass: { healMp: 12 } },
+          { t: "Brace the shuddering chassis steady while Shean Dulak drives the binding seal shut!", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Nul Company Office • Sunrise",
+        title: "A Soul Reborn in Brass",
+        text: "With three heartbeats to spare, Shean Dulak locks the soul-gem into place! The brass eyelids snap open to reveal eyes glowing warm amber as Heet Nul draws his first ringing metallic breath—and lets out a booming, tear-filled laugh.",
+        onEnter: { healHp: 16, msg: "Heet Nul's grateful household tends every scrape (+16 HP)!" },
+        choices: [
+          { t: "Watch greedy grandson Remmee's crestfallen arrival at the warehouse doors.", to: 10 },
+          { t: "Claim your lavish reward and stroll out onto the sunlit docks.", to: 11 }
+        ]
+      },
+      10: {
+        zone: "Free City Docks",
+        title: "A Good Man Lives On",
+        text: "With his inheritance scheme shattered cleanly before the harbor bells chime six, Remmee slinks back into the fog while the reborn Heet Nul opens his charity vaults and presses a gleaming brass pocketwatch into your coat.",
+        choices: [
+          { t: "Complete the adventure!", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Savior of Heet Nul",
-        text: "You beat the sunrise and gave a good man a second life in brass and steel!",
+        text: "You beat the sunrise across three districts of midnight intrigue and gave a good man a second life in brass and steel!",
         ending: { type: "true", title: "Architect of a Second Life", xp: 430, gold: 380, trophy: "Heet Nul's Brass Pocketwatch" },
         choices: []
       }
