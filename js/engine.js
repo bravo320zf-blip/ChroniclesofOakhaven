@@ -584,7 +584,7 @@
         spellDmgBonus: 0, spellCostReduce: 0, healBonus: 0,
         critRange: 12, lifesteal: 0, thornsDmg: 0,
         undeadDmgBonus: 0, bossDmgBonus: 0, goldFindPct: 0,
-        dmgReduce: 0, mpRegen: 0, skillBonuses: {}
+        dmgReduce: 0, mpRegen: 0, hpRegen: 0, skillBonuses: {}
       };
       const unlocked = getUnlockedSubclassAbilities(hero);
       unlocked.forEach(ab => {
@@ -608,6 +608,9 @@
         if (ab.undeadDmgBonus) totals.undeadDmgBonus += ab.undeadDmgBonus;
         if (ab.bossDmgBonus) totals.bossDmgBonus += ab.bossDmgBonus;
         if (ab.goldFindPct) totals.goldFindPct += ab.goldFindPct;
+        if (ab.dmgReduce) totals.dmgReduce += ab.dmgReduce;
+        if (ab.mpRegen) totals.mpRegen += (typeof ab.mpRegen === "number" ? ab.mpRegen : 1);
+        if (ab.hpRegen) totals.hpRegen += (typeof ab.hpRegen === "number" ? ab.hpRegen : 1);
       });
       // Merge passive effects from all equipped items
       if (hero && hero.equipment) {
@@ -627,7 +630,8 @@
           if (p.bossDmgBonus) totals.bossDmgBonus += p.bossDmgBonus;
           if (p.goldFindPct) totals.goldFindPct += p.goldFindPct;
           if (p.dmgReduce) totals.dmgReduce += p.dmgReduce;
-          if (p.mpRegen) totals.mpRegen += p.mpRegen;
+          if (p.mpRegen) totals.mpRegen += (typeof p.mpRegen === "number" ? p.mpRegen : 1);
+          if (p.hpRegen) totals.hpRegen += (typeof p.hpRegen === "number" ? p.hpRegen : 1);
           if (p.skillBonus) {
             Object.entries(p.skillBonus).forEach(([sk, val]) => {
               totals.skillBonuses[sk] = (totals.skillBonuses[sk] || 0) + (val || 0);
@@ -2693,7 +2697,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker", "modal-sheet-help"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -13008,6 +13012,29 @@
     /* ------------------------------------------------------------
        10. CHARACTER SHEET SIDEBAR & LOG RENDERERS
        ------------------------------------------------------------ */
+    function getCharSpeedFt(ch) {
+      const raceStr = `${ch?.raceId || ""} ${ch?.raceName || ""} ${ch?.race || ""}`.toLowerCase();
+      const clsStr = `${ch?.archId || ""} ${ch?.classId || ""} ${ch?.className || ""}`.toLowerCase();
+      let spd = 30;
+      if (/dwarf|gnome|halfling|kobold|derro/.test(raceStr)) spd = 25;
+      if (/elf|centaur|tabaxi|catfolk|satyr/.test(raceStr)) spd = 35;
+      if (/monk|barbarian|ranger/.test(clsStr)) spd += 5;
+      return spd;
+    }
+
+    function getCharWeaponRangeLabel(ch) {
+      const wId = ch?.equipment?.weapon;
+      const w = wId ? ITEMS_DB[wId] : null;
+      const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
+      if ((w?.rangeFt || 0) >= 25 || /bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay)) {
+        return `${w?.rangeFt || 60} ft Ranged`;
+      }
+      if (/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay)) {
+        return "10 ft Reach";
+      }
+      return "5 ft Melee";
+    }
+
     function renderSheet() {
       hideItemTooltip(true);
       if (!state) return;
@@ -13081,11 +13108,19 @@
         document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((curXp/xpNeed)*100))}%`;
       }
 
-      document.getElementById("sheet-ac").textContent = d.ac;
-      document.getElementById("sheet-atk").textContent = `+${d.atk}`;
+      const acEl = document.getElementById("sheet-ac");
+      const atkEl = document.getElementById("sheet-atk");
       const initEl = document.getElementById("sheet-init");
-      if (initEl) initEl.textContent = `+${Math.floor((d.s.agility || 0) / 5)}`;
-      document.getElementById("sheet-luck").textContent = isHero ? `${state.currentLuck}/${d.maxLuck}` : `${d.s.luck}/${d.s.luck}`;
+      const luckEl = document.getElementById("sheet-luck");
+      acEl.textContent = d.ac;
+      atkEl.textContent = `+${d.atk}`;
+      const initMod = Math.floor((d.s.agility || 0) / 5);
+      if (initEl) initEl.textContent = `+${initMod}`;
+      luckEl.textContent = isHero ? `${state.currentLuck}/${d.maxLuck}` : `${d.s.luck}/${d.s.luck}`;
+      if (acEl.parentElement) acEl.parentElement.title = `Armor Class = 7 base + ${Math.floor((d.s.agility || 0) / 2)} (Agility/2) + Gear/Race/Subclass`;
+      if (atkEl.parentElement) atkEl.parentElement.title = `Attack Bonus = max(Might, Agility) (${Math.max(d.s.might || 0, d.s.agility || 0)}) + Gear/Race/Subclass`;
+      if (initEl?.parentElement) initEl.parentElement.title = `Initiative = d20 + floor(Agility/5) (+${initMod})`;
+      if (luckEl.parentElement) luckEl.parentElement.title = `Current / Max Luck pool (determines Test Your Luck odds & Luck checks)`;
 
       const ptsBanner = document.getElementById("stat-points-banner");
       ptsBanner.classList.toggle("hidden", !isHero || state.unspentStatPts <= 0);
@@ -13093,12 +13128,27 @@
 
       const sRow = document.getElementById("sheet-stats-row");
       sRow.innerHTML = "";
-      [["might","STR","text-rose-300"],["agility","DEX","text-emerald-300"],["arcana","INT","text-sky-300"],["spirit","WIS","text-amber-300"],["luck","LCK","text-purple-300"]].forEach(([k,lbl,col]) => {
+      [
+        ["might",   "Might",   "text-rose-300",    "Boosts Max HP (+2/pt), Melee Attack, and Might/Athletics checks"],
+        ["agility", "Agility", "text-emerald-300", "Boosts AC (+1 per 2), Initiative (+1 per 5), Ranged/Finesse Attack, and Agility/Stealth/Lockpicking checks"],
+        ["arcana",  "Arcana",  "text-sky-300",     "Boosts Max MP (+2/pt), arcane Spell DMG, and Arcana/Lore checks"],
+        ["spirit",  "Spirit",  "text-amber-300",   "Boosts Healing/Divine magic and Spirit/Perception/Persuasion/Survival/Herbalism checks"],
+        ["luck",    "Luck",    "text-purple-300",  "Sets Max Luck pool, Test Your Luck odds, and Luck checks"]
+      ].forEach(([k, lbl, col, desc]) => {
+        const baseVal = activeChar.baseStats?.[k] ?? d.s[k];
+        const bonusVal = (d.s[k] || 0) - baseVal;
+        const subText = bonusVal > 0
+          ? `<div class="text-[9px] font-mono text-emerald-300/90 leading-none mt-0.5">${baseVal}+${bonusVal}</div>`
+          : (bonusVal < 0
+            ? `<div class="text-[9px] font-mono text-rose-300/90 leading-none mt-0.5">${baseVal}${bonusVal}</div>`
+            : `<div class="text-[9px] font-mono text-stone-500 leading-none mt-0.5">Base ${baseVal}</div>`);
         const box = document.createElement("div");
-        box.className = "p-1.5 rounded-lg bg-stone-950 border border-stone-800";
-        box.innerHTML = `<div class="text-[9px] text-stone-400 font-semibold">${lbl}</div>
-          <div class="font-display text-sm font-bold ${col}">${d.s[k]}</div>
-          ${isHero && state.unspentStatPts>0 ? `<button class="mt-0.5 w-full rounded bg-emerald-800 hover:bg-emerald-700 text-[10px] font-bold text-white">+</button>` : ""}`;
+        box.className = "px-1 py-1.5 rounded-lg bg-stone-950 border border-stone-800";
+        box.title = desc;
+        box.innerHTML = `<div class="text-[9px] tracking-tight text-stone-400 font-semibold truncate">${lbl}</div>
+          <div class="font-display text-sm font-bold ${col} leading-tight">${d.s[k]}</div>
+          ${subText}
+          ${isHero && state.unspentStatPts>0 ? `<button class="mt-1 w-full rounded bg-emerald-800 hover:bg-emerald-700 text-[10px] font-bold text-white">+</button>` : ""}`;
         const plus = box.querySelector("button");
         if (plus) plus.onclick = () => {
           state.baseStats[k]++;
@@ -13109,6 +13159,58 @@
         };
         sRow.appendChild(box);
       });
+
+      // Hidden & Passive Stats Summary
+      const passives = getSubclassPassiveTotals(activeChar);
+      const hiddenEl = document.getElementById("sheet-hidden-stats");
+      if (hiddenEl) {
+        const speedFt = getCharSpeedFt(activeChar);
+        const critRange = passives.critRange || 12;
+        const rangeLbl = getCharWeaponRangeLabel(activeChar);
+        const tripLeft = isRecruit ? SKILL_CHECKS_PER_TRIP : getActorTripChecksRemaining(isHero ? "hero" : activeChar.id);
+        const mpRegenTotal = (passives.mpRegen || 0) + (isSpellcasterClass(activeChar) ? 1 : 0);
+
+        const bonusChips = [];
+        const addChip = (lbl, cls, tip = "") => bonusChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${cls}">${lbl}</span>`);
+
+        if (passives.dmgReduce > 0)     addChip(`🛡️ -${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
+        if (passives.lifesteal > 0)     addChip(`🩸 +${passives.lifesteal} Drain/Hit`, "bg-rose-950/75 border-rose-600/50 text-rose-200");
+        if (passives.thornsDmg > 0)     addChip(`🌵 ${passives.thornsDmg} Thorns`, "bg-amber-950/75 border-amber-600/50 text-amber-200");
+        if (passives.spellDmgBonus > 0) addChip(`✨ +${passives.spellDmgBonus} Spell DMG`, "bg-indigo-950/75 border-indigo-500/50 text-indigo-200");
+        if (passives.spellCostReduce > 0) addChip(`🔷 -${passives.spellCostReduce} Spell MP`, "bg-cyan-950/75 border-cyan-600/50 text-cyan-200");
+        if (passives.healBonus > 0)     addChip(`💚 +${passives.healBonus} Heal Power`, "bg-emerald-950/75 border-emerald-600/50 text-emerald-200");
+        if (mpRegenTotal > 0)           addChip(`🔷 +${mpRegenTotal} MP/Turn`, "bg-sky-950/75 border-sky-500/50 text-sky-200");
+        if (passives.hpRegen > 0)       addChip(`❤️ +${passives.hpRegen} HP/Turn`, "bg-rose-950/75 border-rose-500/50 text-rose-200");
+        if (passives.bossDmgBonus > 0)  addChip(`💀 +${passives.bossDmgBonus} vs Bosses`, "bg-purple-950/75 border-purple-500/50 text-purple-200");
+        if (passives.undeadDmgBonus > 0)addChip(`☀️ +${passives.undeadDmgBonus} vs Undead`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
+        if (passives.bombDmgBonus > 0)  addChip(`💣 +${passives.bombDmgBonus} Bomb DMG`, "bg-orange-950/75 border-orange-500/50 text-orange-200");
+        if (passives.goldFindPct > 0)   addChip(`🪙 +${passives.goldFindPct}% Gold Find`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
+
+        Object.entries(passives.skillBonuses || {}).forEach(([sk, val]) => {
+          if (val) addChip(`🎲 +${val} ${sk}`, "bg-teal-950/75 border-teal-500/50 text-teal-200", `Gear/Relic Skill Check Bonus`);
+        });
+
+        if (isHero && state.blessing) {
+          addChip(state.blessing === "ac" ? "☀️ Blessing +1 AC" : "🍀 Blessing +1 Luck", "bg-amber-950/80 border-amber-400/60 text-amber-200");
+        }
+        if (isHero && state.innBuff) {
+          const bLbl = state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1);
+          addChip(`🛏️ Rested +1 ${bLbl}`, "bg-emerald-950/80 border-emerald-500/60 text-emerald-200");
+        }
+
+        hiddenEl.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 flex-wrap text-[10px]">
+            <span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700/80 text-stone-200 font-semibold" title="VTT Tactical Movement Speed">⚡ Speed ${speedFt}ft</span>
+            <span class="px-1.5 py-0.5 rounded border font-semibold ${critRange < 12 ? "bg-amber-950/80 border-amber-500/60 text-amber-200" : "bg-stone-900 border-stone-700/80 text-stone-300"}" title="2d6 Critical Hit Threshold">🎯 Crit ${critRange}+</span>
+            <span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700/80 text-stone-200 font-semibold" title="Equipped Weapon Attack Reach / Range">⚔️ ${rangeLbl}</span>
+            <span class="px-1.5 py-0.5 rounded border font-semibold ${tripLeft >= 2 ? "bg-emerald-950/70 border-emerald-600/50 text-emerald-200" : (tripLeft === 1 ? "bg-amber-950/70 border-amber-500/50 text-amber-200" : "bg-rose-950/70 border-rose-600/50 text-rose-200")}" title="Skill Checks remaining per trip away from Oakhaven">🎲 Checks ${tripLeft}/${SKILL_CHECKS_PER_TRIP}</span>
+          </div>
+          ${bonusChips.length
+            ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-stone-800/80">${bonusChips.join("")}</div>`
+            : `<div class="text-[10px] text-stone-500 italic">No active gear/trait passive bonuses yet — equip enchanted gear to stack bonuses here.</div>`
+          }
+        `;
+      }
 
       document.querySelectorAll(".sheet-tab-btn").forEach(b => {
         if (b.dataset.tab === "gear") b.textContent = isHero ? "Gear & Pack" : "Gear";
@@ -13522,17 +13624,39 @@
         }
       }
 
-      // 5. Trained Skills & Spells
+      // 5. Trained Skills & Item Skill Bonuses & Spells
       const skillNames = (activeChar.skills || [])
         .map(sk => (typeof sk === "string" ? sk : sk?.name))
         .filter(Boolean);
-      document.getElementById("sheet-skills").innerHTML = !skillNames.length
+      const gearSkEntries = Object.entries(passives.skillBonuses || {}).filter(([sk, v]) => v && !skillNames.includes(sk));
+      const trainedCards = skillNames.map(n => {
+        const s = SKILLS_LIST.find(x => x.name === n);
+        const gearBonus = passives.skillBonuses?.[n] || 0;
+        const gearPill = gearBonus ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-500/50 text-[9px] font-bold text-teal-200">+${gearBonus} Gear</span>` : "";
+        return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <span class="font-bold text-amber-300">${s ? s.name : n}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-700/40 text-[9px] font-semibold text-amber-200">+2 Trained</span>
+              ${gearPill}
+            </div>
+          </div>
+          ${s?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${s.desc}</div>` : ""}
+        </div>`;
+      });
+      const extraGearCards = gearSkEntries.map(([sk, val]) => {
+        const s = SKILLS_LIST.find(x => x.name === sk);
+        return `<div class="p-2 rounded-lg bg-stone-950/90 border border-teal-700/40 text-xs">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <span class="font-bold text-teal-200">🎲 ${sk}</span>
+            <span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-500/50 text-[9px] font-bold text-teal-200">+${val} Gear Bonus</span>
+          </div>
+          ${s?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${s.desc}</div>` : ""}
+        </div>`;
+      });
+      document.getElementById("sheet-skills").innerHTML = (!trainedCards.length && !extraGearCards.length)
         ? `<div class="text-xs text-stone-500 italic">No trained skills.</div>`
-        : skillNames.map(n => {
-            const s = SKILLS_LIST.find(x => x.name === n);
-            if (!s) return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${n}</div></div>`;
-            return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs"><div class="font-bold text-amber-300">${s.name}</div><div class="text-[10px] text-stone-400">${s.desc}</div></div>`;
-          }).join("");
+        : [...trainedCards, ...extraGearCards].join("");
 
       const spEl = document.getElementById("sheet-spells");
       spEl.innerHTML = "";
@@ -15002,8 +15126,10 @@
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
       if (e.key === "Escape") {
+        const sheetHelp = document.getElementById("modal-sheet-help");
         const skillPicker = document.getElementById("modal-skill-check-picker");
         const sheet = document.getElementById("sheet-sidebar");
+        if (sheetHelp && !sheetHelp.classList.contains("hidden")) { sheetHelp.classList.add("hidden"); return; }
         if (skillPicker && !skillPicker.classList.contains("hidden")) { skillPicker.classList.add("hidden"); return; }
         if (journalModal && !journalModal.classList.contains("hidden")) { journalModal.classList.add("hidden"); return; }
         if (helpModal && !helpModal.classList.contains("hidden")) { helpModal.classList.add("hidden"); return; }
@@ -15014,7 +15140,7 @@
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
-      const anyModalOpen = ["modal-skill-check-picker", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
+      const anyModalOpen = ["modal-sheet-help", "modal-skill-check-picker", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
         id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }
       );
       if (anyModalOpen) return;
@@ -15068,6 +15194,13 @@
     sidebar?.addEventListener("click", (e) => {
       if (e.target.id === "sheet-sidebar") closeCharacterSheet();
     });
+    const sheetHelpModal = document.getElementById("modal-sheet-help");
+    document.getElementById("btn-sheet-help")?.addEventListener("click", () => {
+      sheetHelpModal?.classList.remove("hidden");
+    });
+    document.getElementById("close-sheet-help")?.addEventListener("click", () => sheetHelpModal?.classList.add("hidden"));
+    document.getElementById("close-sheet-help-btn")?.addEventListener("click", () => sheetHelpModal?.classList.add("hidden"));
+    sheetHelpModal?.addEventListener("click", (e) => { if (e.target.id === "modal-sheet-help") sheetHelpModal.classList.add("hidden"); });
 
     // Launch Screen & 5-Slot Save Modal Controls
     document.getElementById("btn-launch-new")?.addEventListener("click", () => {

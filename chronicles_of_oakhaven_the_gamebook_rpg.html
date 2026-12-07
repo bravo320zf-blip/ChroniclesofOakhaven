@@ -136,7 +136,8 @@
     body.party-bar-active #combat-panel,
     body.party-bar-active #modal-building,
     body.party-bar-active #sheet-sidebar,
-    body.party-bar-active #modal-skill-check-picker {
+    body.party-bar-active #modal-skill-check-picker,
+    body.party-bar-active #modal-sheet-help {
       bottom: var(--party-bar-h);
     }
     body.party-bar-active #vtt-combat-dock {
@@ -695,6 +696,7 @@
               <div id="sheet-gold-badge" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
                 🪙 <span id="sheet-gold">35</span> GP
               </div>
+              <button id="btn-sheet-help" type="button" title="Character Sheet Guide" class="w-7 h-7 rounded-lg bg-stone-800 hover:bg-amber-900/70 border border-amber-500/45 text-amber-200 text-xs font-bold flex items-center justify-center transition">?</button>
               <button id="btn-close-mobile-sheet" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
             </div>
           </div>
@@ -729,7 +731,10 @@
           </div>
 
           <!-- 5 Core Stats -->
-          <div id="sheet-stats-row" class="grid grid-cols-5 gap-1.5 mb-4 text-center"></div>
+          <div id="sheet-stats-row" class="grid grid-cols-5 gap-1.5 mb-2.5 text-center"></div>
+
+          <!-- Hidden & Passive Stats Summary -->
+          <div id="sheet-hidden-stats" class="mb-3 p-2 rounded-xl bg-stone-950/85 border border-stone-800 space-y-1.5"></div>
 
           <!-- Sheet Tabs -->
           <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-950 border border-stone-800 mb-3 text-xs font-semibold">
@@ -1046,6 +1051,67 @@
     <div id="skill-check-picker-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3"></div>
   </div>
 
+  <!-- CHARACTER SHEET GUIDE MODAL (?) -->
+  <div id="modal-sheet-help" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3.5 text-xs text-stone-300 leading-relaxed">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-amber-700/35">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">Reference Guide</span>
+          <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">📜 Character Sheet Explained</h3>
+        </div>
+        <button id="close-sheet-help" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1">
+        <h4 class="font-display text-[11px] uppercase tracking-wider text-rose-300 font-bold">Vitals &amp; Leveling</h4>
+        <p><strong class="text-rose-200">HP:</strong> <code>14 + Might×2 + (Lv−1)×4 + race/subclass/gear</code>. Reaching 0 HP knocks companions down (or triggers Temple resurrection / Hardcore permadeath for the Hero).</p>
+        <p><strong class="text-sky-200">MP:</strong> <code>4 + Arcana×2 + (Lv−1)×2 + race/subclass/gear</code>. Spent on spells and activated abilities.</p>
+        <p><strong class="text-amber-200">XP:</strong> Level up at <code>Level × 100 XP</code> (up to Lv. 20), gaining +4 Max HP, +2 Max MP, and +1 Stat Point (companions auto-allocate stats).</p>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1">
+        <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-300 font-bold">Combat Pills</h4>
+        <p><strong class="text-amber-200">AC (Armor Class):</strong> <code>7 + ⌊Agility/2⌋ + gear/race/subclass</code>. Attacks must meet or exceed AC to hit.</p>
+        <p><strong class="text-emerald-300">Attack:</strong> <code>max(Might, Agility) + gear/race/subclass</code> added to weapon attack rolls.</p>
+        <p><strong class="text-sky-300">Init (Initiative):</strong> Battle turn order rolls <code>1d20 + ⌊Agility/5⌋</code> at the start of VTT combat.</p>
+        <p><strong class="text-purple-300">Luck:</strong> Current / Max Luck pool. Spent in battle for <em>Test Your Luck Strike</em> and rolled against for Luck checks.</p>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1">
+        <h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-300 font-bold">The 5 Core Attributes (Base + Bonus)</h4>
+        <p>Each card shows your total stat and breakdown underneath (<code>Base + Bonus</code> from gear, subclass passives, shrines, and inn buffs):</p>
+        <ul class="list-disc list-inside space-y-0.5 text-[11px] text-stone-300">
+          <li><strong class="text-rose-300">Might:</strong> Boosts Max HP (+2/pt), Melee Attack, and Might / Athletics checks.</li>
+          <li><strong class="text-emerald-300">Agility:</strong> Boosts AC (+1 per 2), Initiative (+1 per 5), Ranged/Finesse Attack, and Agility / Stealth / Lockpicking checks.</li>
+          <li><strong class="text-sky-300">Arcana:</strong> Boosts Max MP (+2/pt), arcane Spell DMG, and Arcana / Lore checks.</li>
+          <li><strong class="text-amber-300">Spirit:</strong> Boosts healing/divine power and Spirit / Perception / Persuasion / Survival / Herbalism checks.</li>
+          <li><strong class="text-purple-300">Luck:</strong> Sets Max Luck pool, Test Your Luck odds, and Luck checks.</li>
+        </ul>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1">
+        <h4 class="font-display text-[11px] uppercase tracking-wider text-teal-300 font-bold">Bonuses &amp; Hidden Stats</h4>
+        <ul class="list-disc list-inside space-y-0.5 text-[11px] text-stone-300">
+          <li><strong class="text-stone-100">Speed &amp; Reach:</strong> Tactical VTT movement per turn (base 30 ft, adjusted by race/class) and weapon reach/range (5 ft Melee, 10 ft Reach, 60 ft Ranged).</li>
+          <li><strong class="text-amber-200">Crit Threshold:</strong> Doubles weapon damage when 2d6 meets this number (default 12+, lowered by Champion/Shadowblade traits or relics).</li>
+          <li><strong class="text-emerald-200">Trip Checks:</strong> Every hero gets <code>2/2</code> Skill Checks per expedition away from Oakhaven (resets on return to the village; if all standing heroes hit 0/2, Fatigued Effort applies −2).</li>
+          <li><strong class="text-sky-200">Gear &amp; Trait Passives:</strong> All hidden bonuses stack here: Damage Reduction, HP Drain (Lifesteal), Thorns Retaliation, Spell DMG, Spell −MP Cost, Healing Bonus, MP/HP Regen per turn, +DMG vs Bosses/Undead, Bomb DMG, Gold Find %, and Item Skill Bonuses (including boosts to untrained skills).</li>
+        </ul>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 space-y-1">
+        <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Tabs, Equipment &amp; Party Sharing</h4>
+        <p><strong class="text-amber-200">Gear &amp; Pack:</strong> Tap any equipped or carried item to inspect its picture, full stats, and passives. Long-press and drag items onto a bottom portrait to equip companions or heal them instantly.</p>
+        <p><strong class="text-sky-300">Skills / Magic:</strong> Lists Class Signature (1/quest), Arcane Flow, Racial Heritage, Subclass Abilities (Lv. 1 / 5 / 10), Item Abilities, Trained Skills (+2 bonus + gear bonuses), and Prepared/Known Spells.</p>
+        <p><strong class="text-emerald-300">Vault / Party / Contract:</strong> Tracks safe Vault gold/slots, active codewords, companion Combat AI Stance, or recruit sign-on contract details.</p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="close-sheet-help-btn" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 5-SLOT HERO SAVE / LOAD MODAL -->
   <div id="modal-slots" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-4">
@@ -1260,6 +1326,6 @@
   <script src="js/vtt_combat.js?v=12"></script>
   <script src="js/town_interiors.js?v=14"></script>
   <script src="js/party_system.js?v=6"></script>
-  <script src="js/engine.js?v=99"></script>
+  <script src="js/engine.js?v=100"></script>
 </body>
 </html>
