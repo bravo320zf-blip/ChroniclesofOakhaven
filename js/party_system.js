@@ -983,271 +983,341 @@
   }
 
   // ============================================================
-  // COMPANION EQUIPMENT & BUILD MODAL
+  // SHARED HERO-STYLE SHEET RENDERER (COMPANION & TAVERN RECRUIT)
   // ============================================================
-  function openCompanionSheet(compId, st, ctx) {
-    const modal = document.getElementById("modal-companion-sheet");
-    const body = document.getElementById("companion-sheet-body");
-    if (!modal || !body || !st) return;
-    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
-    ensurePartyState(st, itemsDb);
-    const comp = st.party.find(c => c.id === compId);
-    if (!comp) return;
+  const SLOT_ICON_FALLBACK = {
+    weapon: "⚔️",
+    armor: "🛡️",
+    offhand: "🔰",
+    accessory: "💍",
+    cloak: "🧥"
+  };
 
-    const d = getCompanionDerived(comp, itemsDb);
-    const tok = getCompanionTokenPaths(comp);
-    const hpPct = d.maxHp > 0 ? Math.round((comp.hp / d.maxHp) * 100) : 0;
-    const mpPct = d.maxMp > 0 ? Math.round((comp.mp / d.maxMp) * 100) : 0;
-    const neededXp = comp.level >= 20 ? 1 : comp.level * 100;
-    const xpPct = comp.level >= 20 ? 100 : Math.min(100, Math.round(((comp.xp || 0) / neededXp) * 100));
+  function renderAdventurerSheetModal(modal, body, char, mode, st, ctx, activeTab = "gear") {
+    if (!modal || !body || !char || !st) return;
+    const isRecruit = mode === "recruit";
+    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
+    const spellsList = ctx?.spells || global.OAKHAVEN?.spells || [];
+    const d = getCompanionDerived(char, itemsDb);
+    const tok = getCompanionTokenPaths(char);
+    const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
+    const mpPct = d.maxMp > 0 ? clamp(Math.round(((char.mp ?? d.maxMp) / d.maxMp) * 100), 0, 100) : 0;
+    const neededXp = char.level >= 20 ? 1 : char.level * 100;
+    const xpPct = char.level >= 20 ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
+    const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
+    const partyFull = (st.party || []).length >= MAX_COMPANIONS;
+    const canAfford = townGold >= char.hireCost;
+    const closeSheet = () => {
+      ctx?.hideItemTooltip?.(true);
+      modal.classList.add("hidden");
+    };
 
     body.innerHTML = `
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-amber-700/30">
+      <!-- Identity & Contract Gold -->
+      <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
         <div class="flex items-center gap-3 min-w-0">
-          <img id="comp-modal-portrait" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400 shadow-lg shrink-0" alt="${comp.name}" />
+          <div class="relative w-12 h-12 shrink-0">
+            <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border ${isRecruit ? "border-amber-500/60" : "border-emerald-400/75"}" alt="${char.name}" />
+            <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full ${isRecruit ? "bg-gradient-to-br from-amber-400 to-amber-600" : "bg-gradient-to-br from-emerald-400 to-emerald-600"} border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
+          </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-display text-xl font-bold text-amber-200 leading-tight">${comp.name}</h3>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/60 text-[10px] font-bold text-emerald-300">Lv.${comp.level}</span>
-            </div>
-            <p class="text-xs text-emerald-300/85 font-medium">${comp.raceName} ${comp.className} • Autonomous Companion</p>
-            <p class="text-[10px] text-stone-400 mt-0.5">Inn &amp; Food Upkeep: <strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP</strong> per quest</p>
+            <h2 class="font-display text-xl font-bold text-amber-200 leading-tight truncate">${char.name}</h2>
+            <p class="text-xs text-amber-400/80 font-medium truncate">${char.raceName} • ${char.className}</p>
           </div>
         </div>
-        <button id="btn-close-companion-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
+            🪙 ${isRecruit ? `${char.hireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
+          </div>
+          <button id="btn-close-npc-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
+        </div>
       </div>
 
-      <div class="space-y-1.5">
-        <div class="flex justify-between text-xs"><span class="text-rose-300 font-semibold">HP</span><span>${comp.hp} / ${d.maxHp}</span></div>
-        <div class="w-full h-2 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-red-700 to-rose-500" style="width:${hpPct}%"></div></div>
-        <div class="flex justify-between text-xs"><span class="text-sky-300 font-semibold">MP</span><span>${comp.mp} / ${d.maxMp}</span></div>
-        <div class="w-full h-2 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400" style="width:${mpPct}%"></div></div>
-        <div class="flex justify-between text-[11px]"><span class="text-amber-300 font-semibold">XP (Auto-Levels Stats)</span><span class="text-stone-300">${comp.level >= 20 ? "MAX" : `${comp.xp || 0} / ${neededXp}`}</span></div>
-        <div class="w-full h-1.5 rounded-full bg-stone-950 border border-stone-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:${xpPct}%"></div></div>
+      <!-- HP / MP / XP Bars (Matches Hero Sheet) -->
+      <div class="space-y-2 mb-4">
+        <div>
+          <div class="flex justify-between text-xs mb-0.5"><span class="text-rose-300 font-semibold">HP</span><span class="font-bold">${char.hp ?? d.maxHp} / ${d.maxHp}</span></div>
+          <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:${hpPct}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-0.5"><span class="text-sky-300 font-semibold">MP</span><span class="font-bold">${char.mp ?? d.maxMp} / ${d.maxMp}</span></div>
+          <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:${mpPct}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= 20 ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
+          <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-amber-400 transition-all" style="width:${xpPct}%"></div></div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 text-center">
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">AC</div><div class="font-display text-sm font-bold text-amber-300">${d.ac}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">ATK</div><div class="font-display text-sm font-bold text-emerald-400">+${d.atk}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Init</div><div class="font-display text-sm font-bold text-sky-300">+${d.initMod}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Luck</div><div class="font-display text-sm font-bold text-purple-300">${d.s.luck}</div></div>
+      <!-- Combat Pills -->
+      <div class="grid grid-cols-4 gap-2 mb-3 text-center">
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">AC</div><div class="font-display text-base font-bold text-amber-300">${d.ac}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Attack</div><div class="font-display text-base font-bold text-emerald-400">+${d.atk}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Init</div><div class="font-display text-base font-bold text-sky-300">+${d.initMod}</div></div>
+        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Luck</div><div class="font-display text-base font-bold text-purple-300">${d.s.luck}</div></div>
       </div>
 
-      <div class="grid grid-cols-5 gap-1.5 text-center">
-        ${[["might", "MGT"], ["agility", "DEX"], ["arcana", "ARC"], ["spirit", "SPR"], ["luck", "LCK"]].map(([k, lbl]) => `
+      <!-- 5 Core Stats (Exact Hero Sheet Colors & Labels) -->
+      <div class="grid grid-cols-5 gap-1.5 mb-4 text-center">
+        ${[["might", "STR", "text-rose-300"], ["agility", "DEX", "text-emerald-300"], ["arcana", "INT", "text-sky-300"], ["spirit", "WIS", "text-amber-300"], ["luck", "LCK", "text-purple-300"]].map(([k, lbl, col]) => `
           <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800">
-            <div class="text-[9px] uppercase text-stone-400">${lbl}</div>
-            <div class="font-display text-sm font-bold text-stone-100">${d.s[k]}</div>
+            <div class="text-[9px] text-stone-400 font-semibold">${lbl}</div>
+            <div class="font-display text-sm font-bold ${col}">${d.s[k]}</div>
           </div>
         `).join("")}
       </div>
 
-      <div class="p-2.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
-          <span class="text-[10px] text-stone-400">Acts autonomously in battle</span>
+      <!-- Sheet Tabs (Matches Hero Sheet Tab Switcher) -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-950 border border-stone-800 mb-3 text-xs font-semibold">
+        <button type="button" data-npc-tab="gear" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "gear" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">Gear &amp; ${isRecruit ? "Build" : "Stance"}</button>
+        <button type="button" data-npc-tab="magic" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "magic" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">Skills / Magic</button>
+      </div>
+
+      <!-- TAB 1: EQUIPPED GEAR (+ STANCE FOR ACTIVE COMPANIONS) -->
+      <div id="npc-tab-gear" class="${activeTab === "gear" ? "" : "hidden"} space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400">Equipped Gear (5 Slots)</h4>
+            <span class="text-[10px] text-stone-400">Click item to inspect picture &amp; stats</span>
+          </div>
+          <div id="npc-equip-list" class="space-y-1.5"></div>
         </div>
-        <div class="flex flex-wrap gap-1.5" id="comp-stance-row">
-          ${STANCE_OPTIONS.map(opt => `
-            <button type="button" data-stance="${opt.id}" title="${opt.desc}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
-              comp.stance === opt.id
-                ? "bg-emerald-900/80 border-emerald-400 text-emerald-100"
-                : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"
-            }">${opt.label}</button>
-          `).join("")}
+        ${!isRecruit ? `
+          <div class="p-2.5 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Combat AI Stance</span>
+              <span class="text-[10px] text-stone-400">Acts autonomously in battle</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="comp-stance-row">
+              ${STANCE_OPTIONS.map(opt => `
+                <button type="button" data-stance="${opt.id}" title="${opt.desc}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                  char.stance === opt.id
+                    ? "bg-emerald-900/80 border-emerald-400 text-emerald-100"
+                    : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"
+                }">${opt.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+
+      <!-- TAB 2: TRAINED SKILLS & SPELLS -->
+      <div id="npc-tab-magic" class="${activeTab === "magic" ? "" : "hidden"} space-y-4">
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Trained Skills (+2 Party Check Aid)</h4>
+          <div id="npc-skills-list" class="space-y-1.5"></div>
+        </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-sky-400 mb-1.5">Known Spells</h4>
+          <div id="npc-spells-list" class="space-y-1.5"></div>
         </div>
       </div>
 
-      <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">Equipped Gear (5 Slots)</h4>
-          <span class="text-[10px] text-stone-400">Hold &amp; drag items onto portrait to swap</span>
+      <!-- Footer -->
+      ${isRecruit ? `
+        <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2 mt-3">
+          <span>Sign-on: <strong class="text-amber-300">${char.hireCost} GP</strong> + <strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP/quest</strong></span>
+          <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
         </div>
-        <div id="comp-equip-list" class="space-y-1.5"></div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
-          <div class="font-display text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-1">Trained Skills (+2 Assist)</div>
-          <div class="flex flex-wrap gap-1">${comp.skills.length ? comp.skills.map(s => `<span class="px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-[11px] text-amber-200">${s}</span>`).join("") : `<span class="text-[11px] text-stone-500">None</span>`}</div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-amber-700/30">
+          <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
+          <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
+            (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
+          }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${char.hireCost} GP)`}</button>
         </div>
-        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
-          <div class="font-display text-[10px] uppercase tracking-wider text-sky-400 font-bold mb-1">Known Spells</div>
-          <div class="flex flex-wrap gap-1">${comp.spells.length ? comp.spells.map(sp => `<span class="px-2 py-0.5 rounded bg-sky-950/60 border border-sky-700/50 text-[11px] text-sky-200">${sp}</span>`).join("") : `<span class="text-[11px] text-stone-500">None</span>`}</div>
+      ` : `
+        <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-amber-700/30">
+          <button id="btn-dismiss-companion" type="button" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-xs text-rose-200 font-semibold transition">Dismiss Companion</button>
+          <button id="btn-done-npc-sheet" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Done</button>
         </div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-700/30">
-        <button id="btn-dismiss-companion" type="button" class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-xs text-rose-200 font-semibold transition">Dismiss Companion</button>
-        <button id="btn-done-companion-sheet" type="button" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold">Done</button>
-      </div>
+      `}
     `;
 
-    const pImg = body.querySelector("#comp-modal-portrait");
-    if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, comp.portraitSrc || tok.primarySrc, comp.fallbackSrc || tok.fallbackSrc);
-    else if (pImg) pImg.src = comp.portraitSrc || tok.primarySrc;
+    // Portrait image with fallback
+    const pImg = body.querySelector("#npc-sheet-portrait");
+    if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, char.portraitSrc || tok.primarySrc, char.fallbackSrc || tok.fallbackSrc);
+    else if (pImg) pImg.src = char.portraitSrc || tok.primarySrc;
 
-    body.querySelector("#btn-close-companion-sheet").onclick = () => modal.classList.add("hidden");
-    body.querySelector("#btn-done-companion-sheet").onclick = () => modal.classList.add("hidden");
+    // Close controls
+    body.querySelector("#btn-close-npc-sheet").onclick = closeSheet;
+    if (!modal._backdropCloseBound) {
+      modal._backdropCloseBound = true;
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeSheet();
+      });
+    }
 
-    body.querySelectorAll("#comp-stance-row button").forEach(btn => {
+    // Tab switching
+    let curTab = activeTab;
+    body.querySelectorAll(".npc-tab-btn").forEach(btn => {
       btn.onclick = () => {
-        comp.stance = btn.dataset.stance;
-        ctx?.sfx?.("click");
-        ctx?.toast?.(`${comp.name} switched to ${btn.textContent} stance.`, "info");
-        ctx?.onPartyChanged?.();
-        openCompanionSheet(compId, st, ctx);
+        curTab = btn.dataset.npcTab;
+        ctx?.hideItemTooltip?.(true);
+        body.querySelector("#npc-tab-gear")?.classList.toggle("hidden", curTab !== "gear");
+        body.querySelector("#npc-tab-magic")?.classList.toggle("hidden", curTab !== "magic");
+        body.querySelectorAll(".npc-tab-btn").forEach(b => {
+          const active = b.dataset.npcTab === curTab;
+          b.className = `npc-tab-btn py-1.5 rounded-lg transition ${active ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}`;
+        });
       };
     });
 
-    const eqWrap = body.querySelector("#comp-equip-list");
-    [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring / Amulet"], ["cloak", "Cloak / Boots"]].forEach(([slot, label]) => {
-      const itemId = comp.equipment?.[slot];
+    // Populate 5 Hero-Style Equipment Slots with item artwork thumbnails + clickable tooltip inspector!
+    const eqWrap = body.querySelector("#npc-equip-list");
+    const itemArtMap = global.OAKHAVEN_ITEM_IMAGES || {};
+    [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
+      const itemId = char.equipment?.[slot];
       const it = itemId ? itemsDb[itemId] : null;
+      const artUrl = itemId ? itemArtMap[itemId] : null;
+      const rBadge = (it && ctx?.getRarityBadgeHtml) ? ctx.getRarityBadgeHtml(it.rarity) : "";
+
       const row = document.createElement("div");
-      row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+      row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs ${it ? "hover:border-amber-500/60 transition" : ""}`;
       row.innerHTML = `
-        <div class="min-w-0">
-          <span class="text-[9px] uppercase text-stone-500 block">${label}</span>
-          <span class="${it ? "text-amber-200 font-semibold" : "text-stone-600 italic"} truncate block">
-            ${it ? `<span data-item-name>${it.name}</span> <span class="text-[10px] text-stone-400 font-normal">(${it.desc})</span>` : "Empty"}
-          </span>
+        <div class="flex items-center gap-2.5 min-w-0 flex-1" data-inspect-slot>
+          ${it
+            ? (artUrl
+                ? `<img src="${artUrl}" alt="${it.name}" class="w-9 h-9 rounded-lg object-cover border border-amber-500/45 bg-stone-900 shrink-0 shadow" />`
+                : `<span class="w-9 h-9 rounded-lg border border-amber-500/35 bg-stone-900 flex items-center justify-center text-base shrink-0">${SLOT_ICON_FALLBACK[slot] || "🎒"}</span>`)
+            : `<span class="w-9 h-9 rounded-lg border border-stone-800 bg-stone-950 flex items-center justify-center text-sm text-stone-700 shrink-0">${SLOT_ICON_FALLBACK[slot] || "·"}</span>`
+          }
+          <div class="min-w-0 flex-1">
+            <span class="text-[9px] uppercase text-stone-500 block leading-tight">${label}</span>
+            ${it
+              ? `<div class="flex items-center gap-1.5 flex-wrap">
+                   <span data-item-name class="text-amber-200 font-semibold truncate">${it.name}</span>
+                   ${rBadge}
+                 </div>
+                 <div class="text-[10px] text-stone-400 truncate">${it.desc || ""}</div>`
+              : `<span class="text-stone-600 italic block">Empty</span>`
+            }
+          </div>
         </div>
-        ${it ? `<button type="button" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}
+        ${(!isRecruit && it) ? `<button type="button" data-unequip class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-300 shrink-0">Unequip</button>` : ""}
       `;
+
       if (it) {
-        ctx?.bindItemTooltip?.(row.querySelector("[data-item-name]"), itemId, { slotLabel: `${comp.name}'s ${label}` });
-        row.querySelector("button").onclick = () => {
-          let moved = false;
-          if (st.backpack.length < 12) { st.backpack.push(itemId); moved = true; }
-          else if (st.sharedPouch.length < SHARED_POUCH_SLOTS) { st.sharedPouch.push(itemId); moved = true; }
-          if (!moved) return ctx?.toast?.("Both your Backpack and Shared Pouch are full!", "bad");
-          comp.equipment[slot] = null;
-          const nd = getCompanionDerived(comp, itemsDb);
-          comp.hp = Math.min(nd.maxHp, comp.hp);
-          comp.mp = Math.min(nd.maxMp, comp.mp);
-          ctx?.sfx?.("click");
-          ctx?.toast?.(`Took ${it.name} from ${comp.name}.`, "info");
-          ctx?.onPartyChanged?.();
-          openCompanionSheet(compId, st, ctx);
-        };
+        const clickBox = row.querySelector("[data-inspect-slot]");
+        ctx?.bindItemTooltip?.(clickBox, itemId, { slotLabel: `Equipped (${label})` });
+        const unBtn = row.querySelector("[data-unequip]");
+        if (unBtn) {
+          unBtn.onclick = (e) => {
+            e.stopPropagation();
+            ctx?.hideItemTooltip?.(true);
+            let moved = false;
+            if (st.backpack.length < 12) { st.backpack.push(itemId); moved = true; }
+            else if (st.sharedPouch.length < SHARED_POUCH_SLOTS) { st.sharedPouch.push(itemId); moved = true; }
+            if (!moved) return ctx?.toast?.("Both your Backpack and Shared Pouch are full!", "bad");
+            char.equipment[slot] = null;
+            const nd = getCompanionDerived(char, itemsDb);
+            char.hp = Math.min(nd.maxHp, char.hp);
+            char.mp = Math.min(nd.maxMp, char.mp);
+            ctx?.sfx?.("click");
+            ctx?.toast?.(`Took ${it.name} from ${char.name}.`, "info");
+            ctx?.onPartyChanged?.();
+            renderAdventurerSheetModal(modal, body, char, mode, st, ctx, curTab);
+          };
+        }
       }
       eqWrap.appendChild(row);
     });
 
-    body.querySelector("#btn-dismiss-companion").onclick = () => {
-      const idx = st.party.findIndex(c => c.id === compId);
-      if (idx !== -1) st.party.splice(idx, 1);
-      modal.classList.add("hidden");
-      ctx?.sfx?.("click");
-      ctx?.toast?.(`${comp.name} parted ways with your company.`, "info");
-      ctx?.addLog?.(`${comp.name} left the party.`, "info");
-      ctx?.onPartyChanged?.();
-    };
+    // Populate Skills List (Hero-Sheet Card Style)
+    const skWrap = body.querySelector("#npc-skills-list");
+    if (skWrap) {
+      if (!char.skills.length) {
+        skWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No trained skills.</div>`;
+      } else {
+        skWrap.innerHTML = char.skills.map(sk => `
+          <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs flex items-center justify-between gap-2">
+            <span class="font-semibold text-amber-200">🎯 ${sk}</span>
+            <span class="text-[10px] text-emerald-300 font-semibold">+2 Party Check Aid</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    // Populate Spells List (Hero-Sheet Card Style)
+    const spWrap = body.querySelector("#npc-spells-list");
+    if (spWrap) {
+      const spArr = Array.isArray(spellsList) ? spellsList : Object.values(spellsList || {});
+      if (!char.spells.length) {
+        spWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No spells known.</div>`;
+      } else {
+        spWrap.innerHTML = char.spells.map(spName => {
+          const sp = spArr.find(x => x && x.name === spName);
+          return `
+            <div class="p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
+                ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : ""}
+              </div>
+              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Mode-specific actions
+    if (isRecruit) {
+      body.querySelector("#btn-decline-recruit").onclick = closeSheet;
+      body.querySelector("#btn-confirm-hire").onclick = () => {
+        if (st.party.length >= MAX_COMPANIONS) return ctx?.toast?.("Your party is full!", "bad");
+        if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < char.hireCost) return ctx?.toast?.(`Need ${char.hireCost} GP to hire ${char.name}.`, "bad");
+        ctx?.spendGold?.(char.hireCost);
+        const tIdx = st.tavernAdventurers.findIndex(c => c.id === char.id);
+        if (tIdx !== -1) st.tavernAdventurers.splice(tIdx, 1);
+        st.party.push(char);
+        closeSheet();
+        ctx?.sfx?.("victory");
+        ctx?.toast?.(`🤝 ${char.name} (Lv.${char.level} ${char.className}) joined your party!`, "gold");
+        ctx?.addLog?.(`Hired ${char.name} (Lv.${char.level} ${char.raceName} ${char.className}) for ${char.hireCost} GP.`, "gold");
+        ctx?.onHired?.(char);
+      };
+    } else {
+      body.querySelectorAll("#comp-stance-row button").forEach(btn => {
+        btn.onclick = () => {
+          char.stance = btn.dataset.stance;
+          ctx?.sfx?.("click");
+          ctx?.toast?.(`${char.name} switched to ${btn.textContent} stance.`, "info");
+          ctx?.onPartyChanged?.();
+          renderAdventurerSheetModal(modal, body, char, mode, st, ctx, curTab);
+        };
+      });
+      body.querySelector("#btn-done-npc-sheet").onclick = closeSheet;
+      body.querySelector("#btn-dismiss-companion").onclick = () => {
+        const idx = st.party.findIndex(c => c.id === char.id);
+        if (idx !== -1) st.party.splice(idx, 1);
+        closeSheet();
+        ctx?.sfx?.("click");
+        ctx?.toast?.(`${char.name} parted ways with your company.`, "info");
+        ctx?.addLog?.(`${char.name} left the party.`, "info");
+        ctx?.onPartyChanged?.();
+      };
+    }
 
     modal.classList.remove("hidden");
   }
 
-  // ============================================================
-  // TAVERN PRE-HIRE INSPECTION MODAL
-  // ============================================================
+  function openCompanionSheet(compId, st, ctx) {
+    const modal = document.getElementById("modal-companion-sheet");
+    const body = document.getElementById("companion-sheet-body");
+    if (!modal || !body || !st) return;
+    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
+    const comp = st.party.find(c => c.id === compId);
+    if (!comp) return;
+    renderAdventurerSheetModal(modal, body, comp, "companion", st, ctx, "gear");
+  }
+
   function openRecruitInspectModal(travelerId, st, ctx) {
     const modal = document.getElementById("modal-recruit-inspect");
     const body = document.getElementById("recruit-inspect-body");
     if (!modal || !body || !st) return;
-    const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
-    ensurePartyState(st, itemsDb);
+    ensurePartyState(st, ctx?.itemsDb || global.OAKHAVEN?.items || {});
     const cand = st.tavernAdventurers.find(c => c.id === travelerId);
     if (!cand) return;
-
-    const d = getCompanionDerived(cand, itemsDb);
-    const tok = getCompanionTokenPaths(cand);
-    const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
-    const partyFull = st.party.length >= MAX_COMPANIONS;
-    const canAfford = townGold >= cand.hireCost;
-
-    body.innerHTML = `
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-amber-700/30">
-        <div class="flex items-center gap-3 min-w-0">
-          <img id="recruit-modal-portrait" class="w-14 h-14 rounded-full object-cover border-2 border-amber-400 shadow-lg shrink-0" alt="${cand.name}" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-display text-xl font-bold text-amber-200 leading-tight">${cand.name}</h3>
-              <span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/60 text-[10px] font-bold text-amber-300">Lv.${cand.level}</span>
-            </div>
-            <p class="text-xs text-stone-300">${cand.raceName} ${cand.className}</p>
-            <p class="text-[11px] text-stone-400 italic mt-0.5">${cand.bio}</p>
-          </div>
-        </div>
-        <button id="btn-close-recruit-inspect" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
-      </div>
-
-      <div class="grid grid-cols-5 gap-1.5 text-center">
-        ${[["MGT", d.s.might], ["DEX", d.s.agility], ["ARC", d.s.arcana], ["SPR", d.s.spirit], ["LCK", d.s.luck]].map(([l, v]) => `
-          <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">${l}</div><div class="font-display text-sm font-bold text-amber-200">${v}</div></div>
-        `).join("")}
-      </div>
-
-      <div class="grid grid-cols-4 gap-1.5 text-center">
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">Max HP</div><div class="font-display text-sm font-bold text-rose-300">${d.maxHp}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">Max MP</div><div class="font-display text-sm font-bold text-sky-300">${d.maxMp}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">AC</div><div class="font-display text-sm font-bold text-amber-300">${d.ac}</div></div>
-        <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] text-stone-400">ATK / Init</div><div class="font-display text-sm font-bold text-emerald-300">+${d.atk} / +${d.initMod}</div></div>
-      </div>
-
-      <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800 space-y-1">
-        <div class="font-display text-[10px] uppercase tracking-wider text-amber-400 font-bold">Equipped Gear</div>
-        ${[["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Accessory"], ["cloak", "Cloak"]].map(([k, lbl]) => {
-          const it = cand.equipment?.[k] ? itemsDb[cand.equipment[k]] : null;
-          return `<div class="flex justify-between gap-2 text-xs"><span class="text-stone-500">${lbl}:</span><span class="${it ? "text-amber-100 font-semibold" : "text-stone-600 italic"} text-right">${it ? `${it.name} (${it.desc})` : "None"}</span></div>`;
-        }).join("")}
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
-          <div class="font-display text-[10px] uppercase text-amber-400 font-bold mb-1">Skills</div>
-          <div class="text-stone-200">${cand.skills.join(", ") || "None"}</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-stone-950 border border-stone-800">
-          <div class="font-display text-[10px] uppercase text-sky-400 font-bold mb-1">Spells</div>
-          <div class="text-sky-200">${cand.spells.join(", ") || "None"}</div>
-        </div>
-      </div>
-
-      <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex items-center justify-between gap-2">
-        <span>Sign-on Contract: <strong class="text-amber-300">${cand.hireCost} GP</strong> (plus <strong>${UPKEEP_PER_COMPANION} GP</strong> inn/food after each quest)</span>
-        <span class="text-[11px] text-stone-300">Gold: ${townGold} GP</span>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
-        <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
-          (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
-        }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${cand.hireCost} GP)`}</button>
-      </div>
-    `;
-
-    const pImg = body.querySelector("#recruit-modal-portrait");
-    if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, cand.portraitSrc || tok.primarySrc, cand.fallbackSrc || tok.fallbackSrc);
-    else if (pImg) pImg.src = cand.portraitSrc || tok.primarySrc;
-
-    body.querySelector("#btn-close-recruit-inspect").onclick = () => modal.classList.add("hidden");
-    body.querySelector("#btn-decline-recruit").onclick = () => modal.classList.add("hidden");
-    body.querySelector("#btn-confirm-hire").onclick = () => {
-      if (st.party.length >= MAX_COMPANIONS) return ctx?.toast?.("Your party is full!", "bad");
-      if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < cand.hireCost) return ctx?.toast?.(`Need ${cand.hireCost} GP to hire ${cand.name}.`, "bad");
-      ctx?.spendGold?.(cand.hireCost);
-      const tIdx = st.tavernAdventurers.findIndex(c => c.id === cand.id);
-      if (tIdx !== -1) st.tavernAdventurers.splice(tIdx, 1);
-      st.party.push(cand);
-      modal.classList.add("hidden");
-      ctx?.sfx?.("victory");
-      ctx?.toast?.(`🤝 ${cand.name} (Lv.${cand.level} ${cand.className}) joined your party!`, "gold");
-      ctx?.addLog?.(`Hired ${cand.name} (Lv.${cand.level} ${cand.raceName} ${cand.className}) for ${cand.hireCost} GP.`, "gold");
-      ctx?.onHired?.(cand);
-    };
-
-    modal.classList.remove("hidden");
+    renderAdventurerSheetModal(modal, body, cand, "recruit", st, ctx, "gear");
   }
 
   // ============================================================

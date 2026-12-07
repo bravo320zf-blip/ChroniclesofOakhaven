@@ -3098,6 +3098,8 @@
         getHeroTokenPaths,
         setImgWithFallback,
         bindItemTooltip,
+        hideItemTooltip,
+        getRarityBadgeHtml: typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml : null,
         getTownGold,
         spendGold: spendGoldWithVault,
         isStackableMaterial,
