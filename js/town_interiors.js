@@ -992,6 +992,48 @@
       return this.findFreeAdjacentTile(npc.x, npc.y, selfId) || this.findApproachTileForNpc(npc);
     },
 
+    getHeroHeading() {
+      const prev = this.heroTrail[0];
+      if (!prev || (prev.x === this.hero.x && prev.y === this.hero.y)) {
+        return { dirX: 0, dirY: 1 };
+      }
+      return {
+        dirX: Math.sign(this.hero.x - prev.x),
+        dirY: Math.sign(this.hero.y - prev.y)
+      };
+    },
+
+    pickOrganicFollowerTile(f, dirX, dirY, occupied) {
+      const hx = this.hero.x, hy = this.hero.y;
+      const sideX = -dirY, sideY = dirX;
+      const flank = f.flankSign || 1;
+      const back = f.backDist || 1;
+      const anchorX = hx - dirX * back + sideX * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+      const anchorY = hy - dirY * back + sideY * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+
+      let best = null;
+      let bestScore = Infinity;
+      for (let r = 1; r <= 3; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const tx = hx + dx, ty = hy + dy;
+            const dH = Math.max(Math.abs(tx - hx), Math.abs(ty - hy));
+            if (dH < 1 || dH > 3 || (tx === hx && ty === hy)) continue;
+            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty)) continue;
+            const dAnchor = Math.hypot(tx - anchorX, ty - anchorY);
+            const dPrev = Math.hypot(tx - (f.x ?? hx), ty - (f.y ?? hy));
+            const singleFilePen = (dx * sideX + dy * sideY === 0 && (dx * dirX + dy * dirY) < 0) ? 0.85 : 0;
+            const score = dAnchor + dPrev * 0.45 + singleFilePen + Math.random() * 1.1;
+            if (score < bestScore) {
+              bestScore = score;
+              best = { x: tx, y: ty };
+            }
+          }
+        }
+      }
+      return best || { x: hx, y: hy };
+    },
+
     syncPartyFollowers() {
       if (!this.active || !this.def) {
         this.partyFollowers = [];
@@ -999,16 +1041,21 @@
       }
       const party = this.hooks?.getPartyCompanions ? (this.hooks.getPartyCompanions() || []) : [];
       const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const { dirX, dirY } = this.getHeroHeading();
       const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       const next = [];
       party.forEach((comp, idx) => {
         if (!comp) return;
         const prev = this.partyFollowers.find(f => f.id === comp.id);
-        const trailPos = this.heroTrail[Math.min(idx + 1, Math.max(0, this.heroTrail.length - 1))] || null;
+        const seedF = prev || {
+          x: this.hero.x, y: this.hero.y,
+          flankSign: idx % 2 === 0 ? -1 : 1,
+          backDist: idx < 2 ? 1 : 2
+        };
         const spot = (prev && isLiving && this.isWalkable(Math.round(prev.x), Math.round(prev.y)))
           ? { x: Math.round(prev.x), y: Math.round(prev.y) }
-          : this.findFollowerTile(prev ? prev.x : trailPos?.x, prev ? prev.y : trailPos?.y, occupied);
+          : this.pickOrganicFollowerTile(seedF, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
         if (prev && isLiving) {
@@ -1034,6 +1081,15 @@
             path: [],
             moveAcc: 0,
             speed: 2.3 + (idx % 3) * 0.25,
+            flankSign: prev ? (prev.flankSign || (idx % 2 === 0 ? -1 : 1)) : (idx % 2 === 0 ? -1 : 1),
+            backDist: idx < 2 ? 1 : 2,
+            pace: prev ? (prev.pace || 10) : (7.5 + Math.random() * 5.0),
+            bobPhase: prev ? (prev.bobPhase || 0) : (Math.random() * Math.PI * 2),
+            offX: prev ? (prev.offX || 0) : ((Math.random() - 0.5) * 0.34),
+            offY: prev ? (prev.offY || 0) : ((Math.random() - 0.5) * 0.34),
+            curOffX: prev ? (prev.curOffX || 0) : 0,
+            curOffY: prev ? (prev.curOffY || 0) : 0,
+            nextMillTs: prev ? (prev.nextMillTs || 0) : (now + 2600 + Math.random() * 4200),
             nextThinkAt: now + 700 + idx * 750,
             pauseUntil: 0,
             errand: null,
@@ -1053,13 +1109,18 @@
       if (!this.active || !this.partyFollowers.length) return;
       const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
       if (isLiving) return; // In living town buildings, companions act & walk independently!
+      const { dirX, dirY } = this.getHeroHeading();
+      const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
-      this.partyFollowers.forEach((f, idx) => {
-        const trailPos = this.heroTrail[idx] || this.heroTrail[this.heroTrail.length - 1] || null;
-        const spot = this.findFollowerTile(trailPos?.x, trailPos?.y, occupied);
+      this.partyFollowers.forEach((f) => {
+        if (Math.random() < 0.14) f.flankSign = -(f.flankSign || 1);
+        f.offX = Math.max(-0.18, Math.min(0.18, (f.offX || 0) + (Math.random() - 0.5) * 0.16));
+        f.offY = Math.max(-0.18, Math.min(0.18, (f.offY || 0) + (Math.random() - 0.5) * 0.16));
+        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
+        f.nextMillTs = now + 2200 + Math.random() * 3500;
       });
     },
 
@@ -1679,9 +1740,39 @@
       const lerp = Math.min(1, dt * 16);
       this.hero.rx += (this.hero.x - this.hero.rx) * lerp;
       this.hero.ry += (this.hero.y - this.hero.ry) * lerp;
+      const isLivingLoc = LIVING_TOWN_INTERIORS.has(this.locationId);
       for (const f of (this.partyFollowers || [])) {
-        f.rx += (f.x - f.rx) * Math.min(1, dt * 11);
-        f.ry += (f.y - f.ry) * Math.min(1, dt * 11);
+        if (!isLivingLoc && f.mode === "follow" && ts > (f.nextMillTs || 0)) {
+          f.nextMillTs = ts + 3200 + Math.random() * 4800;
+          if (Math.random() < 0.6) {
+            const taken = new Set([`${this.hero.x},${this.hero.y}`]);
+            for (const peer of (this.partyFollowers || [])) {
+              if (peer !== f) taken.add(`${peer.x},${peer.y}`);
+            }
+            const opts = [];
+            for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
+              const nx = f.x + dx, ny = f.y + dy;
+              const dHero = Math.max(Math.abs(nx - this.hero.x), Math.abs(ny - this.hero.y));
+              if (dHero >= 1 && dHero <= 2 && !taken.has(`${nx},${ny}`) && this.isWalkable(nx, ny)) {
+                opts.push({ x: nx, y: ny });
+              }
+            }
+            if (opts.length) {
+              const pick = opts[Math.floor(Math.random() * opts.length)];
+              f.x = pick.x;
+              f.y = pick.y;
+              f.offX = (Math.random() - 0.5) * 0.34;
+              f.offY = (Math.random() - 0.5) * 0.34;
+            }
+          }
+        }
+        const fPace = Math.min(1, dt * (f.pace || 10));
+        f.rx += (f.x - f.rx) * fPace;
+        f.ry += (f.y - f.ry) * fPace;
+        if (!isLivingLoc) {
+          f.curOffX = (f.curOffX || 0) + ((f.offX || 0) - (f.curOffX || 0)) * Math.min(1, dt * 6);
+          f.curOffY = (f.curOffY || 0) + ((f.offY || 0) - (f.curOffY || 0)) * Math.min(1, dt * 6);
+        }
       }
 
       for (const npc of this.npcs) {
@@ -1864,12 +1955,12 @@
         }
       }
 
-      // 5.9 Party Companions (Autonomous inside Town buildings, Trailing 1-3 tiles on Wilderness roads!)
+      // 5.9 Party Companions (Autonomous inside Town buildings, Loose flanking formation on Wilderness roads!)
       for (const f of (this.partyFollowers || [])) {
-        const fx = (f.rx + 0.5) * cw;
-        const fy = (f.ry + 0.5) * ch;
+        const fx = (f.rx + 0.5 + (f.curOffX || 0)) * cw;
+        const fy = (f.ry + 0.5 + (f.curOffY || 0)) * ch;
         const frad = Math.min(cw, ch) * 0.42;
-        const fbob = Math.sin(ts / 280 + fx) * 1.3;
+        const fbob = Math.sin(ts / 280 + (f.bobPhase || fx)) * 1.3;
         ctx.save();
         if (f.downed) ctx.globalAlpha = 0.55;
         ctx.fillStyle = "rgba(0,0,0,0.42)";

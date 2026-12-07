@@ -3341,27 +3341,47 @@
       }
     }
 
-    function findTownFollowerTile(heroPos, prefX, prefY, occupied) {
-      const dist = (x, y) => Math.max(Math.abs(x - heroPos.x), Math.abs(y - heroPos.y));
-      const ok = (x, y) => !(x === heroPos.x && y === heroPos.y) && !occupied.has(`${x},${y}`) && isTileWalkable(x, y);
-      if (prefX != null && prefY != null && dist(prefX, prefY) >= 1 && dist(prefX, prefY) <= 3 && ok(prefX, prefY)) {
-        return { x: prefX, y: prefY };
+    function getTownHeroHeading(heroPos) {
+      const prev = townHeroTrail[0];
+      if (!prev || (prev.x === heroPos.x && prev.y === heroPos.y)) {
+        return { dirX: 0, dirY: 1 };
       }
-      const candidates = [];
+      return {
+        dirX: Math.sign(heroPos.x - prev.x),
+        dirY: Math.sign(heroPos.y - prev.y)
+      };
+    }
+
+    function pickOrganicTownFollowerTile(heroPos, f, dirX, dirY, occupied) {
+      const sideX = -dirY, sideY = dirX;
+      const flank = f.flankSign || 1;
+      const back = f.backDist || 1;
+      const anchorX = heroPos.x - dirX * back + sideX * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+      const anchorY = heroPos.y - dirY * back + sideY * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+
+      const distHero = (x, y) => Math.max(Math.abs(x - heroPos.x), Math.abs(y - heroPos.y));
+      const ok = (x, y) => !(x === heroPos.x && y === heroPos.y) && !occupied.has(`${x},${y}`) && isTileWalkable(x, y);
+
+      let best = null;
+      let bestScore = Infinity;
       for (let r = 1; r <= 3; r++) {
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
             const tx = heroPos.x + dx, ty = heroPos.y + dy;
-            const d = dist(tx, ty);
-            if (d >= 1 && d <= 3 && ok(tx, ty)) candidates.push({ x: tx, y: ty, d });
+            const dH = distHero(tx, ty);
+            if (dH < 1 || dH > 3 || !ok(tx, ty)) continue;
+            const dAnchor = Math.hypot(tx - anchorX, ty - anchorY);
+            const dPrev = Math.hypot(tx - (f.x ?? heroPos.x), ty - (f.y ?? heroPos.y));
+            const singleFilePen = (dx * sideX + dy * sideY === 0 && (dx * dirX + dy * dirY) < 0) ? 0.85 : 0;
+            const score = dAnchor + dPrev * 0.45 + singleFilePen + Math.random() * 1.1;
+            if (score < bestScore) {
+              bestScore = score;
+              best = { x: tx, y: ty };
+            }
           }
         }
       }
-      if (candidates.length) {
-        candidates.sort((a, b) => a.d - b.d);
-        return { x: candidates[0].x, y: candidates[0].y };
-      }
-      return { x: heroPos.x, y: heroPos.y };
+      return best || { x: heroPos.x, y: heroPos.y };
     }
 
     function syncTownPartyFollowers() {
@@ -3370,11 +3390,17 @@
         return;
       }
       const heroPos = state.townPos || { x: 11, y: 11 };
+      const { dirX, dirY } = getTownHeroHeading(heroPos);
+      const now = performance.now();
       const occupied = new Set([`${heroPos.x},${heroPos.y}`]);
       townPartyFollowers = state.party.map((comp, idx) => {
         const prev = townPartyFollowers.find(f => f.id === comp.id);
-        const trailPos = townHeroTrail[Math.min(idx + 1, Math.max(0, townHeroTrail.length - 1))] || null;
-        const spot = findTownFollowerTile(heroPos, prev ? prev.x : trailPos?.x, prev ? prev.y : trailPos?.y, occupied);
+        const seedF = prev || {
+          x: heroPos.x, y: heroPos.y,
+          flankSign: idx % 2 === 0 ? -1 : 1,
+          backDist: idx < 2 ? 1 : 2
+        };
+        const spot = pickOrganicTownFollowerTile(heroPos, seedF, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         return {
           id: comp.id,
@@ -3384,7 +3410,16 @@
           downed: !!comp.downed || (comp.hp || 0) <= 0,
           x: spot.x, y: spot.y,
           vx: prev ? prev.vx : spot.x,
-          vy: prev ? prev.vy : spot.y
+          vy: prev ? prev.vy : spot.y,
+          flankSign: prev ? prev.flankSign : (idx % 2 === 0 ? -1 : 1),
+          backDist: idx < 2 ? 1 : 2,
+          pace: prev ? prev.pace : (0.13 + Math.random() * 0.10),
+          bobPhase: prev ? prev.bobPhase : (Math.random() * Math.PI * 2),
+          offX: prev ? prev.offX : ((Math.random() - 0.5) * 0.34),
+          offY: prev ? prev.offY : ((Math.random() - 0.5) * 0.34),
+          curOffX: prev ? prev.curOffX : 0,
+          curOffY: prev ? prev.curOffY : 0,
+          nextMillTs: prev ? prev.nextMillTs : (now + 2600 + Math.random() * 4200)
         };
       });
     }
@@ -3392,13 +3427,18 @@
     function updateTownPartyFollowers() {
       if (!state || !townPartyFollowers.length) return;
       const heroPos = state.townPos || { x: 11, y: 11 };
+      const { dirX, dirY } = getTownHeroHeading(heroPos);
+      const now = performance.now();
       const occupied = new Set([`${heroPos.x},${heroPos.y}`]);
-      townPartyFollowers.forEach((f, idx) => {
-        const trailPos = townHeroTrail[idx] || townHeroTrail[townHeroTrail.length - 1] || null;
-        const spot = findTownFollowerTile(heroPos, trailPos?.x, trailPos?.y, occupied);
+      townPartyFollowers.forEach((f) => {
+        if (Math.random() < 0.14) f.flankSign = -(f.flankSign || 1);
+        f.offX = Math.max(-0.18, Math.min(0.18, (f.offX || 0) + (Math.random() - 0.5) * 0.16));
+        f.offY = Math.max(-0.18, Math.min(0.18, (f.offY || 0) + (Math.random() - 0.5) * 0.16));
+        const spot = pickOrganicTownFollowerTile(heroPos, f, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
+        f.nextMillTs = now + 2200 + Math.random() * 3500;
       });
     }
 
@@ -3406,7 +3446,9 @@
 
     function drawTownPartyFollowers(ctx, cw, ch, ts) {
       if (!townPartyFollowers.length) return;
-      if (state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active && ts > nextTownPartyChatTs) {
+      const heroPos = state?.townPos || { x: 11, y: 11 };
+      const isTownIdleNow = state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active;
+      if (isTownIdleNow && ts > nextTownPartyChatTs) {
         nextTownPartyChatTs = ts + 7500 + Math.random() * 6500;
         const speaker = townPartyFollowers[Math.floor(Math.random() * townPartyFollowers.length)];
         const comp = speaker ? (state.party || []).find(c => c.id === speaker.id) : null;
@@ -3424,13 +3466,44 @@
           speaker.speechUntil = ts + 3200;
         }
       }
+      if (isTownIdleNow) {
+        for (const f of townPartyFollowers) {
+          if (ts > (f.nextMillTs || 0)) {
+            f.nextMillTs = ts + 3200 + Math.random() * 4800;
+            if (Math.random() < 0.65) {
+              const taken = new Set([`${heroPos.x},${heroPos.y}`]);
+              for (const peer of townPartyFollowers) {
+                if (peer !== f) taken.add(`${peer.x},${peer.y}`);
+              }
+              const opts = [];
+              for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
+                const nx = f.x + dx, ny = f.y + dy;
+                const dHero = Math.max(Math.abs(nx - heroPos.x), Math.abs(ny - heroPos.y));
+                if (dHero >= 1 && dHero <= 2 && !taken.has(`${nx},${ny}`) && isTileWalkable(nx, ny)) {
+                  opts.push({ x: nx, y: ny });
+                }
+              }
+              if (opts.length) {
+                const pick = opts[Math.floor(Math.random() * opts.length)];
+                f.x = pick.x;
+                f.y = pick.y;
+                f.offX = (Math.random() - 0.5) * 0.34;
+                f.offY = (Math.random() - 0.5) * 0.34;
+              }
+            }
+          }
+        }
+      }
       for (const f of townPartyFollowers) {
-        f.vx += (f.x - f.vx) * 0.25;
-        f.vy += (f.y - f.vy) * 0.25;
-        const fx = (f.vx + 0.5) * cw;
-        const fy = (f.vy + 0.5) * ch;
+        const pace = f.pace || 0.18;
+        f.vx += (f.x - f.vx) * pace;
+        f.vy += (f.y - f.vy) * pace;
+        f.curOffX = (f.curOffX || 0) + ((f.offX || 0) - (f.curOffX || 0)) * 0.08;
+        f.curOffY = (f.curOffY || 0) + ((f.offY || 0) - (f.curOffY || 0)) * 0.08;
+        const fx = (f.vx + 0.5 + f.curOffX) * cw;
+        const fy = (f.vy + 0.5 + f.curOffY) * ch;
         const r = Math.min(cw, ch) * 0.46;
-        const bob = Math.sin(ts / 290 + fx) * 1.4;
+        const bob = Math.sin(ts / 280 + (f.bobPhase || 0)) * 1.4;
         ctx.save();
         if (f.downed) ctx.globalAlpha = 0.55;
         ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
