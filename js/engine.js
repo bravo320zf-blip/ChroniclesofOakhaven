@@ -2279,6 +2279,7 @@
         tavernAdventurers: [],
         tavernTipRevealed: false,
         pendingPartyUpkeep: false,
+        tripSkillChecksUsed: {},
         mode: "town",
         townPos: { x: 11, y: 11 },
         activeAdv: null,
@@ -2692,7 +2693,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -3113,6 +3114,92 @@
     let townHeroTrail = [];
     let townPartyFollowers = [];
 
+    const SKILL_CHECKS_PER_TRIP = 2;
+
+    function ensureTripSkillChecks(st = state) {
+      if (!st || typeof st !== "object") return {};
+      if (!st.tripSkillChecksUsed || typeof st.tripSkillChecksUsed !== "object") {
+        st.tripSkillChecksUsed = {};
+      }
+      return st.tripSkillChecksUsed;
+    }
+
+    function getActorTripChecksUsed(actorKey, st = state) {
+      const map = ensureTripSkillChecks(st);
+      return Math.max(0, parseInt(map[actorKey], 10) || 0);
+    }
+
+    function getActorTripChecksRemaining(actorKey, st = state) {
+      return Math.max(0, SKILL_CHECKS_PER_TRIP - getActorTripChecksUsed(actorKey, st));
+    }
+
+    function consumeActorTripCheck(actorKey, st = state) {
+      if (!st || !actorKey) return 0;
+      const map = ensureTripSkillChecks(st);
+      const cur = Math.max(0, parseInt(map[actorKey], 10) || 0);
+      if (cur < SKILL_CHECKS_PER_TRIP) map[actorKey] = cur + 1;
+      else map[actorKey] = SKILL_CHECKS_PER_TRIP;
+      return getActorTripChecksRemaining(actorKey, st);
+    }
+
+    function resetTripSkillChecks(st = state) {
+      if (!st) return;
+      st.tripSkillChecksUsed = {};
+      if (typeof renderPartyBar === "function") renderPartyBar();
+    }
+
+    function calc2d6PassPct(mod, dc) {
+      let wins = 0;
+      for (let d1 = 1; d1 <= 6; d1++) {
+        for (let d2 = 1; d2 <= 6; d2++) {
+          if (d1 + d2 + mod >= dc) wins++;
+        }
+      }
+      return Math.round((wins / 36) * 100);
+    }
+
+    function getSkillCheckPartyRoster() {
+      if (!state) return [];
+      const PartyMod = window.OAKHAVEN?.Party;
+      const roster = [{
+        key: "hero",
+        isHero: true,
+        char: state,
+        name: state.name || "Hero",
+        level: state.level || 1,
+        className: state.className || "Adventurer",
+        derived: getDerived(state),
+        skills: Array.isArray(state.skills) ? state.skills : [],
+        downed: (state.hp || 0) <= 0,
+        tok: getHeroTokenPaths(state)
+      }];
+      (state.party || []).forEach(comp => {
+        if (!comp) return;
+        const derived = PartyMod?.getCompanionDerived
+          ? PartyMod.getCompanionDerived(comp, ITEMS_DB)
+          : getDerived(comp);
+        const tok = PartyMod?.getCompanionTokenPaths
+          ? PartyMod.getCompanionTokenPaths(comp)
+          : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
+        const compSkills = (Array.isArray(comp.skills) ? comp.skills : [])
+          .map(sk => (typeof sk === "string" ? sk : sk?.name))
+          .filter(Boolean);
+        roster.push({
+          key: comp.id,
+          isHero: false,
+          char: comp,
+          name: comp.name,
+          level: comp.level || 1,
+          className: comp.className || "Companion",
+          derived,
+          skills: compSkills,
+          downed: !!comp.downed || (comp.hp || 0) <= 0,
+          tok: { primarySrc: comp.portraitSrc || tok.primarySrc, fallbackSrc: comp.fallbackSrc || tok.fallbackSrc }
+        });
+      });
+      return roster;
+    }
+
     function getPartyUiContext() {
       return {
         itemsDb: ITEMS_DB,
@@ -3131,6 +3218,7 @@
         getTownGold,
         spendGold: spendGoldWithVault,
         isStackableMaterial,
+        getTripChecksRemaining: (actorKey) => getActorTripChecksRemaining(actorKey, state),
         getState: () => state,
         vtt: window.OAKHAVEN?.VTT,
         vttState: window.OAKHAVEN?.VTT?.state,
@@ -3418,13 +3506,16 @@
       mapAnimFrame = requestAnimationFrame(tick);
     }
 
-    function enterTown(district = "square", openModal = false) {
+    function enterTown(district = "square", openModal = false, opts = {}) {
       window.OAKHAVEN_NARRATOR?.stop(true);
       lastNarratedPageKey = "";
       bgm("town");
       state.mode = "town";
       state.activeAdv = null;
       activeCombat = null;
+      if (!opts?.keepTripChecks && state) {
+        resetTripSkillChecks(state);
+      }
       currentDistrict = district;
       stopAutoWalk();
       townCameraOx = null;
@@ -8803,7 +8894,7 @@
         runOutskirtsTransition(
           { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the frontier map..." },
           () => {
-            enterTown("square", false);
+            enterTown("square", false, { keepTripChecks: true });
             if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y } })) {
               updateMapHud();
               toast("✨ Returned to the exact spot where you explored that scene.", "info");
@@ -8828,7 +8919,7 @@
         }
         const resumeMapId = exp.currentMapId || "outskirts_thornwood_bridge";
         const resumeDir = exp.spawnDir || "south";
-        enterTown("square", false);
+        enterTown("square", false, { keepTripChecks: true });
         if (window.OAKHAVEN?.Interiors?.enter(resumeMapId, { spawnDir: resumeDir })) {
           updateMapHud();
           toast(`🗺️ Back on the trail (${exp.mapsVisited}/${exp.maxMaps} Maps • ${exp.encountersDone}/${exp.encountersTarget} Enc.) — pick your next path!`, "info");
@@ -10222,7 +10313,207 @@
       if (eff.msg) { toast(eff.msg, eff.dmg ? "bad" : "good"); addLog(eff.msg, eff.dmg ? "bad" : "good"); }
     }
 
+    function openSkillCheckPicker(ch, mode = "check") {
+      const modal = document.getElementById("modal-skill-check-picker");
+      const body = document.getElementById("skill-check-picker-body");
+      if (!modal || !body || !state) {
+        return executeAdvChoice(ch, null);
+      }
+
+      const closePicker = () => modal.classList.add("hidden");
+      const roster = getSkillCheckPartyRoster();
+      const isCheckMode = mode === "check" && !!ch.check;
+      const c = ch.check || {};
+      const reqSkillName = ch.reqSkill || c.skill || null;
+
+      if (isCheckMode) {
+        const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
+        const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
+        const anyStandingWithChecks = roster.some(a => !a.downed && getActorTripChecksRemaining(a.key) > 0);
+
+        const evaluated = roster.map(actor => {
+          const remaining = getActorTripChecksRemaining(actor.key);
+          const statVal = actor.derived?.s?.[c.stat] || 0;
+          const trained = !!(c.skill && actor.skills.includes(c.skill));
+          const skBonus = trained ? 2 : 0;
+          const itemSkBonus = (actor.isHero && c.skill) ? (getSubclassPassiveTotals(state).skillBonuses?.[c.skill] || 0) : 0;
+          const disabled = actor.downed || (remaining <= 0 && anyStandingWithChecks);
+          const fatigued = !actor.downed && remaining <= 0 && !anyStandingWithChecks;
+          const fatiguePenalty = fatigued ? -2 : 0;
+          const totalMod = statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
+          const passPct = calc2d6PassPct(totalMod, scaledDc);
+          return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct };
+        });
+
+        let bestKey = null;
+        let bestScore = -9999;
+        evaluated.forEach(ev => {
+          if (ev.disabled) return;
+          const score = ev.totalMod * 100 + ev.remaining * 5 + (ev.actor.isHero ? 1 : 0);
+          if (score > bestScore) {
+            bestScore = score;
+            bestKey = ev.actor.key;
+          }
+        });
+
+        body.innerHTML = `
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-amber-700/35">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-widest text-amber-400 font-bold">
+                ${c.stat.toUpperCase()} Check${c.skill ? ` • ${c.skill}` : ""} • DC ${scaledDc}
+              </div>
+              <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">Choose Who Attempts This Check</h3>
+            </div>
+            <button id="btn-close-skill-picker" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+          </div>
+          <p class="font-story text-sm text-stone-200 leading-snug bg-stone-950/75 border border-stone-800 rounded-xl p-2.5">${ch.t}</p>
+          <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/85 border ${anyStandingWithChecks ? "border-amber-700/40 text-stone-300" : "border-rose-600/60 text-rose-200"} text-[11px] flex items-center justify-between gap-2 flex-wrap">
+            <span>${anyStandingWithChecks ? "🎲 Each hero gets <strong>2 checks per trip</strong> until returning to Oakhaven." : "⚠️ All standing heroes have <strong>0/2</strong> checks left — <strong>Fatigued Effort (-2)</strong> active until you return to Oakhaven."}</span>
+          </div>
+          <div id="skill-picker-list" class="space-y-2"></div>
+        `;
+
+        const listEl = body.querySelector("#skill-picker-list");
+        evaluated.forEach(ev => {
+          const { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct } = ev;
+          const isBest = !disabled && actor.key === bestKey;
+          const chkBadgeCls = remaining >= 2
+            ? "bg-emerald-950 border-emerald-500/60 text-emerald-200"
+            : (remaining === 1 ? "bg-amber-950 border-amber-500/60 text-amber-200" : "bg-rose-950 border-rose-600/70 text-rose-200");
+          const pctCls = passPct >= 75 ? "text-emerald-300" : (passPct >= 45 ? "text-amber-300" : "text-rose-300");
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = disabled;
+          btn.className = `w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition ${
+            disabled
+              ? "bg-stone-950/70 border-stone-800/80 opacity-50 cursor-not-allowed"
+              : isBest
+                ? "bg-amber-950/35 hover:bg-amber-900/40 border-amber-500/70 shadow"
+                : "bg-stone-950/90 hover:bg-stone-900 border-stone-700 hover:border-amber-500/60"
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <img class="w-10 h-10 rounded-full object-cover border ${actor.isHero ? "border-amber-400" : "border-emerald-400/80"} shrink-0" alt="${actor.name}" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-display text-sm font-bold ${actor.isHero ? "text-amber-200" : "text-emerald-200"} truncate">${actor.name}</span>
+                  ${isBest ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-400/60 text-[9px] font-bold text-amber-200 uppercase">★ Best</span>` : ""}
+                  ${trained ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[9px] font-bold text-emerald-300">+2 ${c.skill}</span>` : ""}
+                  ${fatigued ? `<span class="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-600/60 text-[9px] font-bold text-rose-200">Fatigued -2</span>` : ""}
+                  ${actor.downed ? `<span class="px-1.5 py-0.5 rounded bg-red-950 border border-red-700 text-[9px] font-bold text-red-200">💀 Downed</span>` : ""}
+                </div>
+                <div class="text-[11px] text-stone-400 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                  <span>Lv.${actor.level} ${actor.className}</span>
+                  <span>• ${c.stat.toUpperCase()} +${statVal}${skBonus ? ` +2` : ""}${itemSkBonus ? ` +${itemSkBonus}` : ""}${torchBonus ? ` +${torchBonus}🔥` : ""}${fatiguePenalty ? ` ${fatiguePenalty}` : ""} = <strong class="text-stone-200">${totalMod >= 0 ? "+" : ""}${totalMod}</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${chkBadgeCls}">${remaining}/${SKILL_CHECKS_PER_TRIP} Left</span>
+              <span class="text-xs font-bold ${pctCls}">${disabled ? (actor.downed ? "Unavailable" : "Out of Checks") : `${passPct}% Pass`}</span>
+            </div>
+          `;
+          setImgWithFallback(btn.querySelector("img"), actor.tok.primarySrc, actor.tok.fallbackSrc);
+          if (!disabled) {
+            btn.onclick = () => {
+              closePicker();
+              executeAdvChoice(ch, { actor, fatiguePenalty });
+            };
+          }
+          listEl.appendChild(btn);
+        });
+      } else {
+        const trainedRoster = roster.filter(a => reqSkillName && a.skills.includes(reqSkillName));
+        if (!trainedRoster.length) {
+          return executeAdvChoice(ch, null);
+        }
+        const anyTrainedWithChecks = trainedRoster.some(a => !a.downed && getActorTripChecksRemaining(a.key) > 0);
+
+        body.innerHTML = `
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-amber-700/35">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-widest text-amber-400 font-bold">
+                Trained Skill Shortcut • ${reqSkillName}
+              </div>
+              <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">Choose Trained Specialist</h3>
+            </div>
+            <button id="btn-close-skill-picker" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+          </div>
+          <p class="font-story text-sm text-stone-200 leading-snug bg-stone-950/75 border border-stone-800 rounded-xl p-2.5">${ch.t}</p>
+          <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/85 border border-amber-700/40 text-[11px] text-stone-300">
+            ${anyTrainedWithChecks
+              ? `🎯 Uses <strong>1 trip skill check</strong> for the chosen specialist (refreshes upon returning to Oakhaven).`
+              : `⚠️ All trained specialists have <strong>0/2</strong> checks left — you may still force an exhausted attempt.`}
+          </div>
+          <div id="skill-picker-list" class="space-y-2"></div>
+        `;
+
+        const listEl = body.querySelector("#skill-picker-list");
+        trainedRoster.forEach(actor => {
+          const remaining = getActorTripChecksRemaining(actor.key);
+          const disabled = actor.downed || (remaining <= 0 && anyTrainedWithChecks);
+          const chkBadgeCls = remaining >= 2
+            ? "bg-emerald-950 border-emerald-500/60 text-emerald-200"
+            : (remaining === 1 ? "bg-amber-950 border-amber-500/60 text-amber-200" : "bg-rose-950 border-rose-600/70 text-rose-200");
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = disabled;
+          btn.className = `w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition ${
+            disabled
+              ? "bg-stone-950/70 border-stone-800/80 opacity-50 cursor-not-allowed"
+              : "bg-stone-950/90 hover:bg-stone-900 border-amber-600/50 hover:border-amber-400"
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <img class="w-10 h-10 rounded-full object-cover border ${actor.isHero ? "border-amber-400" : "border-emerald-400/80"} shrink-0" alt="${actor.name}" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-display text-sm font-bold ${actor.isHero ? "text-amber-200" : "text-emerald-200"} truncate">${actor.name}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[9px] font-bold text-emerald-300">✓ ${reqSkillName}</span>
+                  ${actor.downed ? `<span class="px-1.5 py-0.5 rounded bg-red-950 border border-red-700 text-[9px] font-bold text-red-200">💀 Downed</span>` : ""}
+                </div>
+                <div class="text-[11px] text-stone-400 mt-0.5">Lv.${actor.level} ${actor.className}</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${chkBadgeCls}">${remaining}/${SKILL_CHECKS_PER_TRIP} Left</span>
+              <span class="text-xs font-bold ${disabled ? "text-rose-300" : "text-emerald-300"}">${disabled ? "Unavailable" : "Auto-Pass"}</span>
+            </div>
+          `;
+          setImgWithFallback(btn.querySelector("img"), actor.tok.primarySrc, actor.tok.fallbackSrc);
+          if (!disabled) {
+            btn.onclick = () => {
+              closePicker();
+              const remAfter = consumeActorTripCheck(actor.key);
+              addLog(`🎯 ${actor.name} used trained ${reqSkillName}! (${remAfter}/${SKILL_CHECKS_PER_TRIP} trip checks left)`, "good");
+              renderPartyBar();
+              executeAdvChoice(ch, { actor, skipCheck: true });
+            };
+          }
+          listEl.appendChild(btn);
+        });
+      }
+
+      body.querySelector("#btn-close-skill-picker").onclick = closePicker;
+      if (!modal._backdropBound) {
+        modal._backdropBound = true;
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+      modal.classList.remove("hidden");
+    }
+
     function handleAdvChoice(ch) {
+      if (ch.mp && state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
+      if (ch.check) return openSkillCheckPicker(ch, "check");
+      if (ch.reqSkill) return openSkillCheckPicker(ch, "reqSkill");
+      executeAdvChoice(ch, null);
+    }
+
+    function executeAdvChoice(ch, actorCtx = null) {
       if (ch.mp) {
         if (state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
         state.mp -= ch.mp;
@@ -10239,37 +10530,42 @@
       if (ch.check) {
         sfx("dice");
         const c = ch.check;
-        const d = getDerived(state);
-        const statVal = d.s[c.stat] || 0;
-        const skBonus = (c.skill && state.skills.includes(c.skill)) ? 2 : 0;
-        const itemSkBonus = (c.skill && getSubclassPassiveTotals(state).skillBonuses?.[c.skill]) || 0;
+        const actor = actorCtx?.actor || getSkillCheckPartyRoster()[0];
+        const fatiguePenalty = actorCtx?.fatiguePenalty || 0;
+        const remAfter = consumeActorTripCheck(actor.key);
+        const statVal = actor.derived?.s?.[c.stat] || 0;
+        const skBonus = (c.skill && actor.skills.includes(c.skill)) ? 2 : 0;
+        const itemSkBonus = (actor.isHero && c.skill) ? (getSubclassPassiveTotals(state).skillBonuses?.[c.skill] || 0) : 0;
         const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
-        // Companion Party Aid (+2 if any active companion has matching skill or >= 7 in check stat)
-        let partyHelper = null;
-        if (Array.isArray(state.party) && state.party.length > 0 && window.OAKHAVEN?.Party?.getCompanionDerived) {
-          partyHelper = state.party.find(comp => {
-            if (!comp || comp.downed || (comp.hp || 0) <= 0) return false;
-            if (c.skill && Array.isArray(comp.skills) && comp.skills.includes(c.skill)) return true;
-            const cd = window.OAKHAVEN.Party.getCompanionDerived(comp, ITEMS_DB);
-            return (cd.s?.[c.stat] || 0) >= 7;
-          }) || null;
-        }
-        const partyBonus = partyHelper ? 2 : 0;
         const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
         const r = roll2d6();
-        const tot = r.total + statVal + skBonus + itemSkBonus + torchBonus + partyBonus;
+        const tot = r.total + statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
         const ok = tot >= scaledDc;
-        const desc = `🎲 ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${partyBonus?`+${partyBonus}(🤝${partyHelper.name.split(" ")[0]})`:""}=${tot} vs DC ${scaledDc} — ${ok?"SUCCESS!":"FAILED!"}`;
+        const actorShort = (actor.name || "Hero").split(" ")[0];
+        const desc = `🎲 ${actorShort} • ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${fatiguePenalty?`${fatiguePenalty}(Fatigued)`:""}=${tot} vs DC ${scaledDc} (${remAfter}/${SKILL_CHECKS_PER_TRIP} left) — ${ok?"SUCCESS!":"FAILED!"}`;
         addLog(desc, ok ? "good" : "bad");
+        renderPartyBar();
         if (ok) {
           if (ch.onPass) applyAdvEffect(ch.onPass);
+          renderSheet();
           goToAdvPage(c.pass, { type:"good", text:`${desc} ${c.passMsg||""}` });
         } else {
           if (c.failDmg) {
             const hardDmg = Math.max(c.failDmg + 1, Math.round(c.failDmg * DIFFICULTY.hazardDmgMult));
-            state.hp = Math.max(0, state.hp - hardDmg);
+            if (actor.isHero) {
+              state.hp = Math.max(0, state.hp - hardDmg);
+              if (state.hp <= 0) return triggerDeath(desc);
+            } else if (actor.char) {
+              actor.char.hp = Math.max(0, (actor.char.hp ?? 0) - hardDmg);
+              if (actor.char.hp <= 0) {
+                actor.char.hp = 0;
+                actor.char.downed = true;
+                toast(`💀 ${actor.name} collapsed from the hazard!`, "bad");
+                addLog(`💀 ${actor.name} was knocked down during the skill check hazard!`, "bad");
+              }
+            }
           }
-          if (state.hp <= 0) return triggerDeath(desc);
+          renderSheet();
           goToAdvPage(c.fail, { type:"bad", text:`${desc} ${c.failMsg||""}` });
         }
         return;
@@ -12243,14 +12539,26 @@
         const list = document.getElementById("adv-choices-list");
         list.innerHTML = "";
         ensureHeroProgressionState(state);
+        const roster = getSkillCheckPartyRoster();
         (page.choices || []).forEach(ch => {
-          if (ch.reqSkill && !state.skills.includes(ch.reqSkill)) return;
+          if (ch.reqSkill && !roster.some(a => !a.downed && a.skills.includes(ch.reqSkill))) return;
           if (ch.reqSpell && !state.preparedSpells.includes(ch.reqSpell)) return;
           if (ch.reqCw && !state.activeAdv.codewords.includes(ch.reqCw)) return;
           const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge);
+          let badgeText = ch.badge || "";
+          if (ch.reqSkill && !state.skills.includes(ch.reqSkill)) {
+            const trainedNames = roster
+              .filter(a => !a.downed && !a.isHero && a.skills.includes(ch.reqSkill))
+              .map(a => a.name.split(" ")[0]);
+            if (trainedNames.length) {
+              badgeText = `${badgeText || ch.reqSkill} • 🤝 ${trainedNames.join("/")}`;
+            }
+          } else if (ch.check && state.party?.length > 0) {
+            badgeText = badgeText ? `${badgeText} • Choose Hero` : "Choose Hero";
+          }
           const btn = document.createElement("button");
           btn.className = `w-full text-left px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-2 ${sp?"choice-btn choice-btn-special":"choice-btn"}`;
-          btn.innerHTML = `<span class="font-story text-base sm:text-lg font-semibold">${ch.t}</span>${ch.badge?`<span class="px-2 py-0.5 rounded bg-[#241910] text-amber-300 text-[11px] font-bold">${ch.badge}</span>`:""}`;
+          btn.innerHTML = `<span class="font-story text-base sm:text-lg font-semibold">${ch.t}</span>${badgeText?`<span class="px-2 py-0.5 rounded bg-[#241910] text-amber-300 text-[11px] font-bold">${badgeText}</span>`:""}`;
           btn.onclick = () => handleAdvChoice(ch);
           list.appendChild(btn);
         });
@@ -14419,7 +14727,11 @@
       window.OAKHAVEN.Interiors.init({
         onExit: () => {
           sfx("door");
-          if (state && state.mode === "town") bgm("town");
+          if (state && state.mode === "town") {
+            bgm("town");
+            state.outskirtsExpedition = null;
+            resetTripSkillChecks(state);
+          }
           updateMapHud();
         },
         onPathTransition: (nextDef, tz) => {
@@ -14690,7 +15002,9 @@
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
       if (e.key === "Escape") {
+        const skillPicker = document.getElementById("modal-skill-check-picker");
         const sheet = document.getElementById("sheet-sidebar");
+        if (skillPicker && !skillPicker.classList.contains("hidden")) { skillPicker.classList.add("hidden"); return; }
         if (journalModal && !journalModal.classList.contains("hidden")) { journalModal.classList.add("hidden"); return; }
         if (helpModal && !helpModal.classList.contains("hidden")) { helpModal.classList.add("hidden"); return; }
         if (menuModal && !menuModal.classList.contains("hidden")) { menuModal.classList.add("hidden"); return; }
@@ -14700,7 +15014,7 @@
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
-      const anyModalOpen = ["modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
+      const anyModalOpen = ["modal-skill-check-picker", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
         id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }
       );
       if (anyModalOpen) return;

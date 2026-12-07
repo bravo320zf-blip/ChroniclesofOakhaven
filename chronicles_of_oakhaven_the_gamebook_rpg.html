@@ -135,7 +135,8 @@
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
     body.party-bar-active #modal-building,
-    body.party-bar-active #sheet-sidebar {
+    body.party-bar-active #sheet-sidebar,
+    body.party-bar-active #modal-skill-check-picker {
       bottom: var(--party-bar-h);
     }
     body.party-bar-active #vtt-combat-dock {
@@ -1040,6 +1041,11 @@
     <div id="party-upkeep-body" class="leather-panel rounded-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3.5"></div>
   </div>
 
+  <!-- PARTY SKILL CHECK HERO SELECTOR MODAL -->
+  <div id="modal-skill-check-picker" class="hidden fixed inset-0 z-[78] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div id="skill-check-picker-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3"></div>
+  </div>
+
   <!-- 5-SLOT HERO SAVE / LOAD MODAL -->
   <div id="modal-slots" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-4">
@@ -1253,7 +1259,7 @@
   <script src="data/maps/world_map.js?v=3"></script>
   <script src="js/vtt_combat.js?v=12"></script>
   <script src="js/town_interiors.js?v=14"></script>
-  <script src="js/party_system.js?v=5"></script>
-  <script src="js/engine.js?v=98"></script>
+  <script src="js/party_system.js?v=6"></script>
+  <script src="js/engine.js?v=99"></script>
 </body>
 </html>

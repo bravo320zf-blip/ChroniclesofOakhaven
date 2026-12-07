@@ -14,6 +14,7 @@
   const UPKEEP_PER_COMPANION = 50;
   const BRAM_TIP_COST = 10;
   const RECRUIT_GEAR_TIER_VERSION = 2;
+  const SKILL_CHECKS_PER_TRIP = 2;
 
   const CLASS_STAT_PROFILE = {
     warrior:   { base: { might: 6, agility: 4, arcana: 2, spirit: 3, luck: 3 }, order: ["might", "agility", "spirit", "luck", "arcana"], role: "Vanguard" },
@@ -297,6 +298,7 @@
         return c;
       });
     if (typeof st.tavernTipRevealed !== "boolean") st.tavernTipRevealed = false;
+    if (!st.tripSkillChecksUsed || typeof st.tripSkillChecksUsed !== "object") st.tripSkillChecksUsed = {};
     return st;
   }
 
@@ -958,10 +960,17 @@
     const activeTurnActor = (vttState && Array.isArray(vttState.turnOrder)) ? vttState.turnOrder[vttState.turnIdx] : null;
 
     slotsWrap.innerHTML = "";
+    const showCheckBadge = !!(st.mode === "adventure" || st.outskirtsExpedition || Object.values(st.tripSkillChecksUsed || {}).some(v => v > 0));
 
     const buildPortraitCard = ({ id, name, level, hp, maxHp, mp, maxMp, primarySrc, fallbackSrc, isHero, downed, initTotal, isActiveTurn, comp }) => {
       const hpPct = maxHp > 0 ? clamp(Math.round((hp / maxHp) * 100), 0, 100) : 0;
       const mpPct = maxMp > 0 ? clamp(Math.round((mp / maxMp) * 100), 0, 100) : 0;
+      const checksLeft = ctx?.getTripChecksRemaining
+        ? ctx.getTripChecksRemaining(id)
+        : Math.max(0, SKILL_CHECKS_PER_TRIP - ((st.tripSkillChecksUsed || {})[id] || 0));
+      const chkBadgeCls = checksLeft >= 2
+        ? "bg-emerald-950/90 border-emerald-600/60 text-emerald-200"
+        : (checksLeft === 1 ? "bg-amber-950/90 border-amber-500/70 text-amber-200" : "bg-rose-950/90 border-rose-600/70 text-rose-200");
       const card = document.createElement("div");
       card.setAttribute("data-party-drop", id);
       card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[116px] sm:min-w-[138px] max-w-[160px] shrink-0 ${
@@ -987,6 +996,7 @@
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex items-center justify-between gap-1">
             <span class="font-display text-[11px] font-bold ${isHero ? "text-amber-200" : "text-emerald-200"} truncate">${name}</span>
+            ${showCheckBadge ? `<span class="px-1 py-0.5 rounded border text-[9px] font-mono font-bold leading-none shrink-0 ${chkBadgeCls}" title="Skill Checks remaining this trip (refreshes when you return to Oakhaven)">🎲${checksLeft}/2</span>` : ""}
           </div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800">
             <div class="h-full ${hpPct <= 30 ? "bg-red-500" : "bg-gradient-to-r from-red-700 to-rose-500"} transition-all" style="width:${hpPct}%"></div>
@@ -1734,6 +1744,7 @@
     SHARED_POUCH_SLOTS,
     UPKEEP_PER_COMPANION,
     BRAM_TIP_COST,
+    SKILL_CHECKS_PER_TRIP,
     STANCE_OPTIONS,
     CASTER_CLASSES,
     RANGED_CLASSES,
