@@ -127,6 +127,21 @@ window.OAKHAVEN.battleMaps = {
     "bk_b6_eldritch_2_green_shadows_p4": "images/battlemaps/source/biome_dungeon.jpg",
     "bk_b6_eldritch_2_green_shadows_p7": "images/battlemaps/source/p2_ooze_tomb.jpg",
     "bk_b6_eldritch_3_qorgeth_p2": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_b6_eldritch_3_qorgeth_p3": "images/battlemaps/source/ms_blood_source.jpg",
+    "bk_b6_eldritch_4_devils_thumb_p3": "images/battlemaps/source/ms_archway.jpg",
+    "bk_b6_eldritch_4_devils_thumb_p5": "images/battlemaps/source/biome_dungeon.jpg",
+    "bk_b6_eldritch_5_indigo_star_p1": "images/battlemaps/source/pt_solanna_bael.jpg",
+    "bk_b6_eldritch_5_indigo_star_p3": "images/battlemaps/source/sc_howling_halls.jpg",
+    "bk_b6_eldritch_5_indigo_star_p11": "images/battlemaps/source/biome_ruins.jpg",
+    "bk_b6_eldritch_6_wind_lords_p2": "images/battlemaps/source/pt_windward_tower.jpg",
+    "bk_b6_eldritch_6_wind_lords_p3": "images/battlemaps/source/pt_lunar_knight.jpg",
+    "bk_b6_eldritch_7_undying_tourney_p2": "images/battlemaps/source/pt_bloodstone_tower.jpg",
+    "bk_b6_eldritch_7_undying_tourney_p3": "images/battlemaps/source/sc_dwarven_barracks.jpg",
+    "bk_b6_frozen_castle_p3": "images/battlemaps/source/biome_arctic.jpg",
+    "bk_b6_frozen_castle_p5": "images/battlemaps/source/pt_grimspire_ruins.jpg",
+    "bk_b6_grimalkin_1_p2": "images/battlemaps/source/biome_city.jpg",
+    "bk_b6_grimalkin_2_p1": "images/battlemaps/source/ms_madman.jpg",
+    "bk_b6_grimalkin_2_p2": "images/battlemaps/source/ms_lounge.jpg",
     "bk_bol_01_rat_gang_p2": "images/battlemaps/source/biome_harbor.jpg",
     "bk_bol_01_rat_gang_p3": "images/battlemaps/source/pt_rough_run_respite.jpg",
     "bk_bol_03_rotten_kings_p2": "images/battlemaps/source/p2_ooze_tomb.jpg",
@@ -183,21 +198,21 @@ window.OAKHAVEN.battleMaps = {
   "mapGrids": {
     "images/battlemaps/source/biome_arctic.jpg": {
       "rows": [
-        "WWWWWWWWWWWW",
-        "WWWWWWWWWWWW",
-        "WWWWWWWWWWWW",
-        "W.WWWWWWWWWW",
-        "WWWWWWWWWWWW",
-        "WWWWWWWWWWWW",
-        "WWWWWWWWWWWW",
-        "WWWWWWWWWWWW"
+        ".....WWWWWWW",
+        "......WWWWWW",
+        "...C...WWWWW",
+        ".......WWWWW",
+        "......WWWWWW",
+        "...C...WWWWW",
+        "...C...WWWWW",
+        ".......WWWWW"
       ],
       "heroSpawn": [
         2,
         4
       ],
       "enemySpawn": [
-        8,
+        5,
         3
       ]
     },

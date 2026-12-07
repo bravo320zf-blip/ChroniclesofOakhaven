@@ -1,7 +1,7 @@
 {
-  "totalPasses": 12,
-  "totalAudited": 180,
-  "totalEncounters": 752,
+  "totalPasses": 13,
+  "totalAudited": 195,
+  "totalEncounters": 768,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
     "bk_pt_01_marblehead_p6": 1,
@@ -302,7 +302,22 @@
     "bk_b6_eldritch_1_dust_goblins_p3": 1,
     "bk_b6_eldritch_2_green_shadows_p4": 1,
     "bk_b6_eldritch_2_green_shadows_p7": 1,
-    "bk_b6_eldritch_3_qorgeth_p2": 1
+    "bk_b6_eldritch_3_qorgeth_p2": 1,
+    "bk_b6_eldritch_3_qorgeth_p3": 1,
+    "bk_b6_eldritch_4_devils_thumb_p3": 1,
+    "bk_b6_eldritch_4_devils_thumb_p5": 1,
+    "bk_b6_eldritch_5_indigo_star_p1": 1,
+    "bk_b6_eldritch_5_indigo_star_p3": 1,
+    "bk_b6_eldritch_5_indigo_star_p11": 1,
+    "bk_b6_eldritch_6_wind_lords_p2": 1,
+    "bk_b6_eldritch_6_wind_lords_p3": 1,
+    "bk_b6_eldritch_7_undying_tourney_p2": 1,
+    "bk_b6_eldritch_7_undying_tourney_p3": 1,
+    "bk_b6_frozen_castle_p3": 1,
+    "bk_b6_frozen_castle_p5": 1,
+    "bk_b6_grimalkin_1_p2": 1,
+    "bk_b6_grimalkin_2_p1": 1,
+    "bk_b6_grimalkin_2_p2": 1
   },
   "history": [
     {
@@ -439,6 +454,30 @@
         "bk_b6_eldritch_3_qorgeth_p2"
       ],
       "summary": "Verified 2 Court of the Lunar Knight maps and added 13 explicit overrides across Sky Stairs of Beldestan, Shadow Fey III (Bridge of Night -> pt_lunar_knight, Well of Night -> p2_ooze_tomb), Ice Maiden's Kiss (arctic), King of Ill Fortune (ruins/grimspire), Trollkin Hunt (swamp), and Feycircle I-III (cavern/dungeon/ooze_tomb/blood_source)."
+    },
+    {
+      "pass": 13,
+      "timestamp": "2026-12-07T20:17:53.867Z",
+      "auditedCount": 15,
+      "overridesAdded": 15,
+      "encounters": [
+        "bk_b6_eldritch_3_qorgeth_p3",
+        "bk_b6_eldritch_4_devils_thumb_p3",
+        "bk_b6_eldritch_4_devils_thumb_p5",
+        "bk_b6_eldritch_5_indigo_star_p1",
+        "bk_b6_eldritch_5_indigo_star_p3",
+        "bk_b6_eldritch_5_indigo_star_p11",
+        "bk_b6_eldritch_6_wind_lords_p2",
+        "bk_b6_eldritch_6_wind_lords_p3",
+        "bk_b6_eldritch_7_undying_tourney_p2",
+        "bk_b6_eldritch_7_undying_tourney_p3",
+        "bk_b6_frozen_castle_p3",
+        "bk_b6_frozen_castle_p5",
+        "bk_b6_grimalkin_1_p2",
+        "bk_b6_grimalkin_2_p1",
+        "bk_b6_grimalkin_2_p2"
+      ],
+      "summary": "Added 15 explicit encounter battlemap overrides across Feycircle III (Qorgeth summoning pit), Under the Devil's Thumb (canal arch & Tiberesh vault), Leystone of the Indigo Star (teleport circle, void rift, waystone), Palace of the Wind Lords (sky colonnade & wind throne), Undying Tournament (arena pit & mine-lift gatehouse), The Frozen Castle (Skyreach glacier & upper keep), and Grimalkin I-II (spice alley, Sand River bank, chime-den), plus aligned biome_arctic.jpg mapGrid snowfield & enemySpawn."
     }
   ]
 }
