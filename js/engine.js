@@ -3312,12 +3312,14 @@
           renderSheet();
           document.getElementById("sheet-sidebar")?.classList.remove("hidden");
         },
+        saveSilent: () => { if (state) saveToSlot(activeSaveSlot, true); },
         onPartyChanged: () => {
           syncTownPartyFollowers();
           window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();
           renderSheet();
           renderPartyBar();
           if (currentDistrict === "tavern" && buildingModalOpen) renderTown();
+          if (state) saveToSlot(activeSaveSlot, true);
         },
         onHired: () => {
           syncTownPartyFollowers();
@@ -14270,7 +14272,7 @@
       }
 
       document.querySelectorAll(".sheet-tab-btn").forEach(b => {
-        if (b.dataset.tab === "gear") b.textContent = isHero ? "Gear & Pack" : "Gear";
+        if (b.dataset.tab === "gear") b.textContent = isRecruit ? "Gear" : "Gear & Pack";
         else if (b.dataset.tab === "magic") b.textContent = "Skills/Magic";
         else if (b.dataset.tab === "quests") b.textContent = isHero ? "Vault/Quests" : (isRecruit ? "Contract" : "Party");
       });
@@ -14345,9 +14347,15 @@
         npcInvWrap.classList.toggle("hidden", !isCompanion);
         if (isCompanion) {
           const cInv = Array.isArray(activeChar.inventory) ? activeChar.inventory : [];
+          const maxInvSlots = _partyMod?.COMPANION_INV_SLOTS || 20;
           const cntEl = document.getElementById("npc-inventory-count");
+          const hintEl = document.getElementById("npc-inventory-hint");
           const gridEl = document.getElementById("npc-inventory-grid");
-          if (cntEl) cntEl.textContent = `${cInv.length} / ${_partyMod?.COMPANION_INV_SLOTS || 12} Slots`;
+          if (cntEl) cntEl.textContent = `${cInv.length} / ${maxInvSlots} Slots`;
+          if (hintEl) {
+            const cBuild = _partyMod?.resolveCompanionBuild?.(activeChar);
+            hintEl.innerHTML = `${cBuild ? `<span class="text-emerald-300 font-semibold">${cBuild.icon} ${cBuild.name}:</span> ` : ""}Auto-equips upgrades fitting their build &amp; stows swapped gear here. Sells spares in the Market and shares materials in the Vault.`;
+          }
           if (gridEl) {
             gridEl.innerHTML = "";
             if (!cInv.length) {
@@ -14360,11 +14368,17 @@
                 if (!cit) return;
                 const rBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(cit.rarity) : "";
                 const qBadge = cqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${cqty}</span>` : "";
+                const cPills = ["weapon", "armor", "offhand", "accessory", "cloak"].includes(cit.type) && typeof collectItemStatPills === "function"
+                  ? collectItemStatPills(cit)
+                  : [];
+                const subHtml = cPills.length
+                  ? `<div class="flex flex-wrap gap-1 mt-0.5">${cPills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
+                  : `<div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>`;
                 const row = document.createElement("div");
-                row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-                row.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(cit, "w-7 h-7", "text-sm")}<div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span data-item-name class="text-stone-100 font-semibold truncate">${cit.name}</span>${qBadge}${rBadge}</div><div class="text-[10px] text-stone-400 truncate">${cit.desc}</div></div></div>
+                row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 hover:border-amber-500/60 cursor-pointer text-xs transition";
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0 flex-1">${renderItemThumbHtml(cit, "w-7 h-7", "text-sm")}<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span data-item-name class="text-stone-100 font-semibold truncate">${cit.name}</span>${qBadge}${rBadge}</div>${subHtml}</div></div>
                   <span class="text-amber-400/80 text-[10px] shrink-0">${(cit.value || 0) * cqty} GP</span>`;
-                bindItemTooltip(row.querySelector("[data-item-name]"), cid, { qty: cqty, slotLabel: `${activeChar.name}'s Personal Pack` });
+                bindItemTooltip(row, cid, { qty: cqty, slotLabel: `${activeChar.name}'s Personal Pack` });
                 gridEl.appendChild(row);
               });
             }

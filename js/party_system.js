@@ -11,8 +11,9 @@
 
   const MAX_COMPANIONS = 5;
   const SHARED_POUCH_SLOTS = 5;
-  const COMPANION_INV_SLOTS = 12;
+  const COMPANION_INV_SLOTS = 20;
   const UPKEEP_PER_COMPANION = 50;
+  const EQUIP_SLOT_SET = new Set(["weapon", "armor", "offhand", "accessory", "cloak"]);
   const BRAM_TIP_COST = 10;
   const RECRUIT_GEAR_TIER_VERSION = 2;
   const SKILL_CHECKS_PER_TRIP = 2;
@@ -260,6 +261,91 @@
     return { mode: "melee", rangeFt: 5, meleeReach: 5, name: w?.name || "Sidearm", atkBonus: w?.atk || 0 };
   }
 
+  function doesEquipmentFitCompanionBuild(comp, itemId, itemsDb) {
+    const it = itemsDb?.[itemId];
+    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return false;
+    const cls = (comp?.classId || "warrior").toLowerCase();
+    const build = resolveCompanionBuild(comp);
+    const order = build?.statOrder || (CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior).order;
+    const isCasterOrHealer = CASTER_CLASSES.has(cls) || HEALER_CLASSES.has(cls);
+    const isPureCaster = CASTER_CLASSES.has(cls) && !HEALER_CLASSES.has(cls) && build.id !== "crimson_hexblade";
+
+    const statKeys = ["might", "agility", "arcana", "spirit", "luck"];
+    const presentStats = statKeys.filter(k => (it[k] || 0) > 0);
+    const onlyDumpStats = presentStats.length > 0 && presentStats.every(k => k === order[3] || k === order[4]) && !(it.ac || it.atk || it.maxHp);
+
+    if (!isCasterOrHealer && presentStats.length > 0 && presentStats.every(k => k === "arcana") && !(it.ac || it.atk || it.maxHp)) {
+      return false;
+    }
+    if (isPureCaster && presentStats.length > 0 && presentStats.every(k => k === "might") && !(it.ac || it.maxMp)) {
+      return false;
+    }
+
+    const nm = (it.name || "").toLowerCase();
+    if (it.type === "weapon") {
+      const isCasterWeapon = /(wand|orb|grimoire|tome|scepter|focus)/.test(nm)
+        || (/(staff|rod)/.test(nm) && (it.arcana || 0) > (it.might || 0) && (it.arcana || 0) > (it.agility || 0));
+      const isBow = /(bow|longbow|shortbow|crossbow|sling|blowgun|dart|arbalest)/.test(nm)
+        || ((it.rangeFt || 0) >= 25 && !isCasterWeapon && !/(staff|rod)/.test(nm));
+      const isHeavyMartial = /(greataxe|greatsword|maul|halberd|warhammer|lance|claymore|zweihander|battleaxe|waraxe|cleaver|flail|morningstar|pike|glaive)/.test(nm);
+      const isMeleeMartial = isHeavyMartial || /(sword|axe|mace|hammer|spear|blade|club|cudgel)/.test(nm);
+      const matchesPref = !!(build.preferredWeapons && build.preferredWeapons.test(nm));
+
+      if (isCasterWeapon && !isCasterOrHealer && !matchesPref) return false;
+      if (isBow && !matchesPref && cls !== "ranger") return false;
+      if (isHeavyMartial && !matchesPref && (isPureCaster || cls === "rogue" || cls === "monk" || cls === "ranger")) return false;
+      if (isMeleeMartial && !matchesPref && isPureCaster) return false;
+      if (build.id === "hawkeye_sniper" && !isBow && !matchesPref) return false;
+      if (isPureCaster && !isCasterWeapon && !matchesPref && (it.arcana || 0) <= 0 && (it.maxMp || 0) <= 0) return false;
+      return !onlyDumpStats;
+    }
+
+    if (it.type === "armor") {
+      const isHeavy = /(plate|hauberk|cuirass|breastplate|splint|lamellar|brigandine|pauldron|full\s*plate|half\s*plate|scale\s*plate|dread-plate)/.test(nm)
+        && !(it.arcana > 0 && isPureCaster)
+        && !(it.agility >= 2 && build.preferArmor === "light");
+      const isRobe = /(robe|vestment|cassock|silk|raiment|gown|habit)/.test(nm)
+        && !(it.might > 0 && build.preferArmor === "heavy");
+
+      if (build.preferArmor === "heavy") {
+        if (isRobe) return false;
+        if ((it.arcana || 0) > 0 && !(it.might || 0) && !(it.spirit || 0) && !isCasterOrHealer) return false;
+        return true;
+      }
+      if (build.preferArmor === "robe") {
+        if (isHeavy) return false;
+        if ((it.might || 0) > 0 && !(it.arcana || 0) && !(it.spirit || 0)) return false;
+        return true;
+      }
+      // preferArmor === "light"
+      if (isHeavy) return false;
+      if (isRobe && !isCasterOrHealer && (it.arcana || 0) > 0 && !(it.agility || 0)) return false;
+      return true;
+    }
+
+    if (it.type === "offhand") {
+      const isShield = /(shield|buckler|aegis|bulwark|pavise|targe)/.test(nm);
+      const isFocus = /(tome|orb|focus|grimoire|codex|lantern|candle|chalice|phylactery|censer|censor|mirror|crystal|idol|relic|talisman)/.test(nm);
+      if (isShield) {
+        if (build.preferShield) return true;
+        if (isPureCaster) return false;
+        return !["greatsword_slayer", "blood_reaver", "oath_crusader", "hawkeye_sniper", "shadow_assassin"].includes(build.id);
+      }
+      if (isFocus) {
+        if (!isCasterOrHealer) return false;
+        if ((it.arcana || 0) > 0 && !(it.spirit || 0) && !(it.ac || 0) && !CASTER_CLASSES.has(cls)) return false;
+        return true;
+      }
+      return !onlyDumpStats;
+    }
+
+    // accessory / cloak
+    if (!isCasterOrHealer && ((it.maxMp || 0) > 0 || (it.arcana || 0) > 0) && !(it.ac || it.atk || it.maxHp || it.might || it.agility || it.spirit || it.luck)) {
+      return false;
+    }
+    return !onlyDumpStats;
+  }
+
   function scoreEquipmentItem(itemId, comp, itemsDb) {
     const it = itemsDb?.[itemId];
     if (!it) return 0;
@@ -297,7 +383,10 @@
       else if (build.preferArmor === "robe" && isRobe) score += 2.5;
       else if (build.preferArmor === "light" && !isHeavy) score += 1.8;
     }
-    score += Math.min(9, Math.floor((it.value || 10) / 30));
+    if (EQUIP_SLOT_SET.has(it.type) && !doesEquipmentFitCompanionBuild(comp, itemId, itemsDb)) {
+      score -= 8;
+    }
+    score += Math.min(5, Math.floor((it.value || 10) / 45));
     return score;
   }
 
@@ -756,6 +845,93 @@
     return qty - remaining;
   }
 
+  function storeCompanionItem(comp, itemId, qty, st, itemsDb, ctx) {
+    const count = Math.max(1, qty || 1);
+    if (!comp || !itemId || !itemsDb?.[itemId]) {
+      return { addedToComp: 0, addedToPouch: 0, addedToHero: 0, totalAdded: 0, destLabel: "personal pack" };
+    }
+    const addedToComp = addToCompanionInventory(comp, itemId, count, itemsDb, ctx?.isStackableMaterial);
+    let remaining = count - addedToComp;
+    let addedToPouch = 0;
+    let addedToHero = 0;
+
+    if (remaining > 0 && st) {
+      addedToPouch = addToSharedPouch(st, itemId, remaining, itemsDb, ctx?.isStackableMaterial);
+      remaining -= addedToPouch;
+    }
+    if (remaining > 0 && typeof ctx?.awardItemToHero === "function") {
+      for (let k = 0; k < remaining; k++) {
+        if (ctx.awardItemToHero(itemId)) addedToHero++;
+      }
+      remaining -= addedToHero;
+    }
+
+    const totalAdded = addedToComp + addedToPouch + addedToHero;
+    let destLabel = "personal pack";
+    if (addedToComp <= 0 && addedToPouch > 0) destLabel = "Shared Pouch (pack full)";
+    else if (addedToComp <= 0 && addedToHero > 0) destLabel = "Hero Pack/Vault (pack full)";
+    else if (addedToComp > 0 && (addedToPouch > 0 || addedToHero > 0)) destLabel = "personal pack + overflow";
+
+    return { addedToComp, addedToPouch, addedToHero, totalAdded, destLabel };
+  }
+
+  function tryAutoEquipCompanionItem(comp, itemId, st, itemsDb, ctx) {
+    const it = itemsDb?.[itemId];
+    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return { equipped: false };
+    const ev = evaluateEquipmentUpgrade(comp, itemId, itemsDb);
+    if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
+
+    if (!comp.equipment || typeof comp.equipment !== "object") {
+      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+    }
+    const prevId = comp.equipment[it.type] || null;
+    comp.equipment[it.type] = itemId;
+    let prevStore = null;
+    if (prevId) {
+      prevStore = storeCompanionItem(comp, prevId, 1, st, itemsDb, ctx);
+    }
+    const cd = getCompanionDerived(comp, itemsDb);
+    comp.hp = Math.min(cd.maxHp, comp.hp ?? cd.maxHp);
+    comp.mp = Math.min(cd.maxMp, comp.mp ?? cd.maxMp);
+    return { equipped: true, slot: it.type, prevId, prevStore, ev };
+  }
+
+  function autoEquipCompanionInventory(comp, st, itemsDb, ctx) {
+    if (!comp || comp.dead || comp.downed || (comp.hp || 0) <= 0 || !Array.isArray(comp.inventory) || !comp.inventory.length) {
+      return false;
+    }
+    let changed = false;
+    let guard = 0;
+    while (guard < COMPANION_INV_SLOTS + 2) {
+      guard++;
+      let best = null;
+      comp.inventory.forEach((entry, idx) => {
+        const eid = getItemId(entry);
+        const it = itemsDb?.[eid];
+        if (!it || !EQUIP_SLOT_SET.has(it.type)) return;
+        const ev = evaluateEquipmentUpgrade(comp, eid, itemsDb);
+        if (!ev.fitsBuild || !ev.isUpgrade) return;
+        if (!best || ev.gain > best.ev.gain) {
+          best = { idx, eid, it, ev };
+        }
+      });
+      if (!best) break;
+      const pulledId = consumeOneFromArray(comp.inventory, best.idx);
+      if (!pulledId) break;
+      const eqRes = tryAutoEquipCompanionItem(comp, pulledId, st, itemsDb, ctx);
+      if (eqRes.equipped) {
+        const prevName = eqRes.prevId && itemsDb[eqRes.prevId] ? itemsDb[eqRes.prevId].name : null;
+        recordCompanionActivity(comp, `Auto-equipped ${best.it.name}${prevName ? ` (stowed ${prevName})` : ""}`);
+        ctx?.addLog?.(`🛡️ ${comp.name} equipped ${best.it.name} from their Personal Pack${prevName ? ` (stowed ${prevName})` : ""}.`, "info");
+        changed = true;
+      } else {
+        storeCompanionItem(comp, pulledId, 1, st, itemsDb, ctx);
+        break;
+      }
+    }
+    return changed;
+  }
+
   function splitPartyGold(st, totalGold, ctx) {
     if (!st || !totalGold || totalGold <= 0) return { heroGold: 0, compShare: 0, shares: 1 };
     const living = Array.isArray(st.party)
@@ -821,6 +997,93 @@
     return qty - remaining;
   }
 
+  function storeCompanionItem(comp, itemId, qty, st, itemsDb, ctx) {
+    const count = Math.max(1, qty || 1);
+    if (!comp || !itemId || !itemsDb?.[itemId]) {
+      return { addedToComp: 0, addedToPouch: 0, addedToHero: 0, totalAdded: 0, destLabel: "personal pack" };
+    }
+    const addedToComp = addToCompanionInventory(comp, itemId, count, itemsDb, ctx?.isStackableMaterial);
+    let remaining = count - addedToComp;
+    let addedToPouch = 0;
+    let addedToHero = 0;
+
+    if (remaining > 0 && st) {
+      addedToPouch = addToSharedPouch(st, itemId, remaining, itemsDb, ctx?.isStackableMaterial);
+      remaining -= addedToPouch;
+    }
+    if (remaining > 0 && typeof ctx?.awardItemToHero === "function") {
+      for (let k = 0; k < remaining; k++) {
+        if (ctx.awardItemToHero(itemId)) addedToHero++;
+      }
+      remaining -= addedToHero;
+    }
+
+    const totalAdded = addedToComp + addedToPouch + addedToHero;
+    let destLabel = "personal pack";
+    if (addedToComp <= 0 && addedToPouch > 0) destLabel = "Shared Pouch (pack full)";
+    else if (addedToComp <= 0 && addedToHero > 0) destLabel = "Hero Pack/Vault (pack full)";
+    else if (addedToComp > 0 && (addedToPouch > 0 || addedToHero > 0)) destLabel = "personal pack + overflow";
+
+    return { addedToComp, addedToPouch, addedToHero, totalAdded, destLabel };
+  }
+
+  function tryAutoEquipCompanionItem(comp, itemId, st, itemsDb, ctx) {
+    const it = itemsDb?.[itemId];
+    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return { equipped: false };
+    const ev = evaluateEquipmentUpgrade(comp, itemId, itemsDb);
+    if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
+
+    if (!comp.equipment || typeof comp.equipment !== "object") {
+      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+    }
+    const prevId = comp.equipment[it.type] || null;
+    comp.equipment[it.type] = itemId;
+    let prevStore = null;
+    if (prevId) {
+      prevStore = storeCompanionItem(comp, prevId, 1, st, itemsDb, ctx);
+    }
+    const cd = getCompanionDerived(comp, itemsDb);
+    comp.hp = Math.min(cd.maxHp, comp.hp ?? cd.maxHp);
+    comp.mp = Math.min(cd.maxMp, comp.mp ?? cd.maxMp);
+    return { equipped: true, slot: it.type, prevId, prevStore, ev };
+  }
+
+  function autoEquipCompanionInventory(comp, st, itemsDb, ctx) {
+    if (!comp || comp.dead || comp.downed || (comp.hp || 0) <= 0 || !Array.isArray(comp.inventory) || !comp.inventory.length) {
+      return false;
+    }
+    let changed = false;
+    let guard = 0;
+    while (guard < COMPANION_INV_SLOTS + 2) {
+      guard++;
+      let best = null;
+      comp.inventory.forEach((entry, idx) => {
+        const eid = getItemId(entry);
+        const it = itemsDb?.[eid];
+        if (!it || !EQUIP_SLOT_SET.has(it.type)) return;
+        const ev = evaluateEquipmentUpgrade(comp, eid, itemsDb);
+        if (!ev.fitsBuild || !ev.isUpgrade) return;
+        if (!best || ev.gain > best.ev.gain) {
+          best = { idx, eid, it, ev };
+        }
+      });
+      if (!best) break;
+      const pulledId = consumeOneFromArray(comp.inventory, best.idx);
+      if (!pulledId) break;
+      const eqRes = tryAutoEquipCompanionItem(comp, pulledId, st, itemsDb, ctx);
+      if (eqRes.equipped) {
+        const prevName = eqRes.prevId && itemsDb[eqRes.prevId] ? itemsDb[eqRes.prevId].name : null;
+        recordCompanionActivity(comp, `Auto-equipped ${best.it.name}${prevName ? ` (stowed ${prevName})` : ""}`);
+        ctx?.addLog?.(`🛡️ ${comp.name} equipped ${best.it.name} from their Personal Pack${prevName ? ` (stowed ${prevName})` : ""}.`, "info");
+        changed = true;
+      } else {
+        storeCompanionItem(comp, pulledId, 1, st, itemsDb, ctx);
+        break;
+      }
+    }
+    return changed;
+  }
+
   function consumeOneFromArray(arr, idx) {
     if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return null;
     const entry = arr[idx];
@@ -833,42 +1096,46 @@
 
   function autoUpgradeFromSharedPouch(st, itemsDb, logFn) {
     ensurePartyState(st, itemsDb);
-    if (!st.party.length || !st.sharedPouch.length) return false;
+    if (!st.party.length) return false;
     let changed = false;
-    for (let i = 0; i < st.sharedPouch.length; i++) {
-      const entry = st.sharedPouch[i];
-      const id = getItemId(entry);
-      const it = itemsDb?.[id];
-      if (!it || !["weapon", "armor", "offhand", "cloak", "accessory"].includes(it.type)) continue;
-      let bestComp = null;
-      let bestGain = 1.5; // only equip if strictly better (or slot empty)
-      for (const comp of st.party) {
-        if (!comp || comp.downed || comp.hp <= 0) continue;
-        const curId = comp.equipment?.[it.type];
-        const curScore = curId ? scoreEquipmentItem(curId, comp, itemsDb) : -1;
-        const newScore = scoreEquipmentItem(id, comp, itemsDb);
-        const gain = curId ? (newScore - curScore) : (newScore + 5);
-        if (gain > bestGain) {
-          bestGain = gain;
-          bestComp = comp;
+    if (st.sharedPouch.length) {
+      for (let i = 0; i < st.sharedPouch.length; i++) {
+        const entry = st.sharedPouch[i];
+        const id = getItemId(entry);
+        const it = itemsDb?.[id];
+        if (!it || !EQUIP_SLOT_SET.has(it.type)) continue;
+        let bestComp = null;
+        let bestGain = 1.0; // only equip if strictly better for their build
+        for (const comp of st.party) {
+          if (!comp || comp.dead || comp.downed || comp.hp <= 0) continue;
+          const ev = evaluateEquipmentUpgrade(comp, id, itemsDb);
+          if (ev.fitsBuild && ev.isUpgrade && ev.gain >= bestGain) {
+            bestGain = ev.gain;
+            bestComp = comp;
+          }
+        }
+        if (bestComp) {
+          const prevId = bestComp.equipment[it.type];
+          bestComp.equipment[it.type] = id;
+          const qty = getItemQty(entry);
+          if (qty > 1) {
+            st.sharedPouch[i] = { id, qty: qty - 1 };
+            if (prevId && st.sharedPouch.length < SHARED_POUCH_SLOTS) st.sharedPouch.push(prevId);
+            else if (prevId) storeCompanionItem(bestComp, prevId, 1, st, itemsDb, null);
+          } else {
+            if (prevId) st.sharedPouch[i] = prevId;
+            else { st.sharedPouch.splice(i, 1); i--; }
+          }
+          const nd = getCompanionDerived(bestComp, itemsDb);
+          bestComp.hp = Math.min(nd.maxHp, bestComp.hp);
+          bestComp.mp = Math.min(nd.maxMp, bestComp.mp);
+          if (logFn) logFn(`🛡️ ${bestComp.name} equipped ${it.name} from the Shared Party Pouch.`, "info");
+          changed = true;
         }
       }
-      if (bestComp) {
-        const prevId = bestComp.equipment[it.type];
-        bestComp.equipment[it.type] = id;
-        const qty = getItemQty(entry);
-        if (qty > 1) {
-          st.sharedPouch[i] = { id, qty: qty - 1 };
-          if (prevId && st.sharedPouch.length < SHARED_POUCH_SLOTS) st.sharedPouch.push(prevId);
-          else if (prevId && st.backpack.length < 12) st.backpack.push(prevId);
-        } else {
-          if (prevId) st.sharedPouch[i] = prevId;
-          else { st.sharedPouch.splice(i, 1); i--; }
-        }
-        const nd = getCompanionDerived(bestComp, itemsDb);
-        bestComp.hp = Math.min(nd.maxHp, bestComp.hp);
-        bestComp.mp = Math.min(nd.maxMp, bestComp.mp);
-        if (logFn) logFn(`🛡️ ${bestComp.name} equipped ${it.name} from the Shared Party Pouch.`, "info");
+    }
+    for (const comp of st.party) {
+      if (autoEquipCompanionInventory(comp, st, itemsDb, { addLog: logFn })) {
         changed = true;
       }
     }
@@ -1572,7 +1839,7 @@
         <button type="button" data-npc-tab="party" class="npc-tab-btn py-1.5 rounded-lg transition ${activeTab === "party" ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}">${isRecruit ? "Contract" : "Party"}</button>
       </div>
 
-      <!-- TAB 1: EQUIPPED GEAR -->
+      <!-- TAB 1: EQUIPPED GEAR & PERSONAL PACK -->
       <div id="npc-tab-gear" class="${activeTab === "gear" ? "" : "hidden"} space-y-4">
         <div>
           <div class="flex items-center justify-between mb-1.5">
@@ -1581,6 +1848,15 @@
           </div>
           <div id="npc-equip-list" class="space-y-1.5"></div>
         </div>
+        ${!isRecruit ? `
+          <div class="pt-2 border-t border-amber-700/25 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-400">Personal Pack (View Only)</h4>
+              <span class="text-[10px] text-stone-400">${(char.inventory || []).length} / ${COMPANION_INV_SLOTS} Slots</span>
+            </div>
+            <div id="npc-modal-inventory-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+        ` : ""}
         <div class="p-2.5 rounded-xl bg-stone-950/75 border border-stone-800 text-[11px] text-stone-400">
           ${isRecruit
             ? "💡 Hire this adventurer to equip or trade gear with them via the Shared Party Pouch."
@@ -1767,6 +2043,46 @@
       }
       eqWrap.appendChild(row);
     });
+
+    const modalInvWrap = body.querySelector("#npc-modal-inventory-list");
+    if (modalInvWrap) {
+      const cInv = Array.isArray(char.inventory) ? char.inventory : [];
+      if (!cInv.length) {
+        modalInvWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center rounded-lg bg-stone-950 border border-stone-800">Personal pack is empty.</div>`;
+      } else {
+        cInv.forEach(entry => {
+          const cid = getItemId(entry);
+          const cqty = getItemQty(entry);
+          const cit = itemsDb[cid];
+          if (!cit) return;
+          const artUrl = itemArtMap[cid] || null;
+          const fallbackIcon = cit.icon || SLOT_ICON_FALLBACK[cit.type] || "🎒";
+          const rBadge = ctx?.getRarityBadgeHtml ? ctx.getRarityBadgeHtml(cit.rarity || "common") : "";
+          const qBadge = cqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${cqty}</span>` : "";
+          const iRow = document.createElement("div");
+          iRow.className = "flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-stone-950 border border-stone-800 hover:border-amber-500/60 cursor-pointer text-xs transition";
+          iRow.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-lg bg-stone-900 border border-stone-800 flex items-center justify-center shrink-0 overflow-hidden">
+                ${artUrl
+                  ? `<img src="${artUrl}" alt="${cit.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-sm">${fallbackIcon}</span>`
+                  : `<span class="text-sm">${fallbackIcon}</span>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-stone-100 font-semibold truncate">${cit.name}</span>
+                  ${qBadge}${rBadge}
+                </div>
+                <div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>
+              </div>
+            </div>
+            <span class="text-amber-400/80 text-[10px] shrink-0">${(cit.value || 0) * cqty} GP</span>
+          `;
+          ctx?.bindItemTooltip?.(iRow, cid, { qty: cqty, slotLabel: `${char.name}'s Personal Pack` });
+          modalInvWrap.appendChild(iRow);
+        });
+      }
+    }
 
     // Populate Class Signature Ability & Arcane Flow
     const clsAbWrap = body.querySelector("#npc-class-ability");
@@ -2107,7 +2423,6 @@
   // ============================================================
   // AUTONOMOUS GOALS, TOWN ERRANDS & LIVING CHAT BUBBLES
   // ============================================================
-  const EQUIP_SLOT_SET = new Set(["weapon", "armor", "offhand", "accessory", "cloak"]);
   const MARKET_SHOP_LIST = [
     { shopId: "armory", npcId: "npc_borin", npcName: "Master Smith Borin" },
     { shopId: "apothecary", npcId: "npc_miri", npcName: "Herbalist Miri" },
@@ -2120,13 +2435,15 @@
 
   function evaluateEquipmentUpgrade(comp, itemId, itemsDb) {
     const it = itemsDb?.[itemId];
-    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return { gain: -999 };
+    if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return { curId: null, curScore: 0, newScore: 0, gain: -999, fitsBuild: false, isUpgrade: false };
     const curId = comp.equipment?.[it.type] || null;
-    if (curId === itemId) return { curId, curScore: 0, newScore: 0, gain: -999 };
+    if (curId === itemId) return { curId, curScore: 0, newScore: 0, gain: -999, fitsBuild: false, isUpgrade: false };
+    const fitsBuild = doesEquipmentFitCompanionBuild(comp, itemId, itemsDb);
     const curScore = curId ? scoreEquipmentItem(curId, comp, itemsDb) : -1;
     const newScore = scoreEquipmentItem(itemId, comp, itemsDb);
     const gain = curId ? (newScore - curScore) : (newScore + 5);
-    return { curId, curScore, newScore, gain };
+    const isUpgrade = fitsBuild && (curId ? newScore > curScore : newScore > 0);
+    return { curId, curScore, newScore, gain, fitsBuild, isUpgrade };
   }
 
   function findBestAffordableShopUpgrade(comp, shops, itemsDb) {
@@ -2837,7 +3154,7 @@
     if (!comp || !it) return "greed";
     if (EQUIP_SLOT_SET.has(it.type)) {
       const ev = evaluateEquipmentUpgrade(comp, itemId, itemsDb);
-      if (ev.gain >= 2.5) return "need";
+      if (ev.fitsBuild && ev.isUpgrade && ev.gain >= 1.0) return "need";
       return "greed";
     }
     if (it.type === "spell_scroll" && it.unlocksSpell) {
@@ -2903,20 +3220,25 @@
 
     let actionDesc = "Nobody claimed it.";
     if (winner) {
+      const choiceLbl = winner.choice === "need" ? "Need" : "Greed";
       if (winner.isHero) {
         ctx?.awardItemToHero?.(itemId);
-        actionDesc = `You won (${winner.choice === "need" ? "Need" : "Greed"} ${winner.roll})!`;
+        actionDesc = `You won (${choiceLbl} ${winner.roll})!`;
       } else {
         const comp = winner.comp;
-        if (winner.choice === "need" && EQUIP_SLOT_SET.has(it.type)) {
-          const prevId = comp.equipment[it.type] || null;
-          comp.equipment[it.type] = itemId;
-          if (prevId) addToCompanionInventory(comp, prevId, 1, itemsDb, ctx?.isStackableMaterial);
-          const cd = getCompanionDerived(comp, itemsDb);
-          comp.hp = Math.min(cd.maxHp, comp.hp);
-          comp.mp = Math.min(cd.maxMp, comp.mp);
-          recordCompanionActivity(comp, `Won (Need) & equipped ${it.name}`);
-          actionDesc = `${comp.name} won (Need ${winner.roll}) & equipped it!`;
+        if (EQUIP_SLOT_SET.has(it.type)) {
+          const eqRes = tryAutoEquipCompanionItem(comp, itemId, st, itemsDb, ctx);
+          if (eqRes.equipped) {
+            const prevName = eqRes.prevId && itemsDb[eqRes.prevId] ? itemsDb[eqRes.prevId].name : null;
+            const prevDest = eqRes.prevStore?.destLabel || "personal pack";
+            const prevNote = prevName ? ` (stowed ${prevName} in ${prevDest})` : "";
+            recordCompanionActivity(comp, `Won (${choiceLbl}) & equipped ${it.name}${prevName ? ` (stowed ${prevName})` : ""}`);
+            actionDesc = `${comp.name} won (${choiceLbl} ${winner.roll}) & equipped it${prevNote}!`;
+          } else {
+            const stored = storeCompanionItem(comp, itemId, 1, st, itemsDb, ctx);
+            recordCompanionActivity(comp, `Won (${choiceLbl}) ${it.name} → ${stored.destLabel}`);
+            actionDesc = `${comp.name} won (${choiceLbl} ${winner.roll}) → ${stored.destLabel}`;
+          }
         } else if (winner.choice === "need" && it.type === "spell_scroll" && it.unlocksSpell && !comp.spells.includes(it.unlocksSpell)) {
           comp.spells.push(it.unlocksSpell);
           recordCompanionActivity(comp, `Won (Need) & learned ${it.unlocksSpell}`);
@@ -2928,9 +3250,9 @@
           recordCompanionActivity(comp, `Won (Need) & learned schematic`);
           actionDesc = `${comp.name} won (Need ${winner.roll}) & unlocked Forge schematic!`;
         } else {
-          addToCompanionInventory(comp, itemId, 1, itemsDb, ctx?.isStackableMaterial);
-          recordCompanionActivity(comp, `Won (${winner.choice === "need" ? "Need" : "Greed"}) ${it.name}`);
-          actionDesc = `${comp.name} won (${winner.choice === "need" ? "Need" : "Greed"} ${winner.roll}) → personal pack`;
+          const stored = storeCompanionItem(comp, itemId, 1, st, itemsDb, ctx);
+          recordCompanionActivity(comp, `Won (${choiceLbl}) ${it.name} → ${stored.destLabel}`);
+          actionDesc = `${comp.name} won (${choiceLbl} ${winner.roll}) → ${stored.destLabel}`;
         }
       }
       ctx?.addLog?.(`🎲 Loot Roll [${it.name}]: ${actionDesc}`, winner.isHero ? "good" : "info");
@@ -2948,15 +3270,26 @@
     const pick = pickRandom(recipients) || recipients[0];
     if (pick.isHero) {
       ctx?.awardItemToHero?.(itemId);
+    } else if (EQUIP_SLOT_SET.has(it.type)) {
+      const eqRes = tryAutoEquipCompanionItem(pick.comp, itemId, st, itemsDb, ctx);
+      if (eqRes.equipped) {
+        const prevName = eqRes.prevId && itemsDb[eqRes.prevId] ? itemsDb[eqRes.prevId].name : null;
+        recordCompanionActivity(pick.comp, `Found & equipped ${it.name}${prevName ? ` (stowed ${prevName})` : ""}`);
+      } else {
+        const stored = storeCompanionItem(pick.comp, itemId, 1, st, itemsDb, ctx);
+        recordCompanionActivity(pick.comp, `Looted ${it.name} → ${stored.destLabel}`);
+      }
     } else {
-      addToCompanionInventory(pick.comp, itemId, 1, itemsDb, ctx?.isStackableMaterial);
-      recordCompanionActivity(pick.comp, `Looted ${it.name}`);
+      const stored = storeCompanionItem(pick.comp, itemId, 1, st, itemsDb, ctx);
+      recordCompanionActivity(pick.comp, `Looted ${it.name} → ${stored.destLabel}`);
     }
     return { itemId, item: it, isHero: pick.isHero, winnerName: pick.name };
   }
 
   let activeLootQueue = [];
   let activeLootBatchResults = [];
+  let activeLootOnDoneCallbacks = [];
+  let activeLootRenderFn = null;
 
   function openPartyLootRollModal(st, itemIds, ctx, onDone) {
     const modal = document.getElementById("modal-loot-roll");
@@ -2970,13 +3303,25 @@
     if (!modal || !body) {
       const results = validIds.map(id => resolveNeedGreedRoll(id, "greed", st, itemsDb, ctx));
       ctx?.onPartyChanged?.();
+      ctx?.saveSilent?.();
       if (typeof onDone === "function") onDone(results);
+      return;
+    }
+
+    if (!modal.classList.contains("hidden") && activeLootQueue.length > 0 && typeof activeLootRenderFn === "function") {
+      const startIdx = activeLootQueue.length;
+      validIds.forEach((id, k) => {
+        activeLootQueue.push({ idx: startIdx + k, itemId: id, item: itemsDb[id], resolved: null });
+      });
+      if (typeof onDone === "function") activeLootOnDoneCallbacks.push(onDone);
+      activeLootRenderFn();
       return;
     }
 
     const slots = validIds.map((id, idx) => ({ idx, itemId: id, item: itemsDb[id], resolved: null }));
     activeLootQueue = slots;
     activeLootBatchResults = [];
+    activeLootOnDoneCallbacks = typeof onDone === "function" ? [onDone] : [];
 
     const renderModal = () => {
       const remainingCount = slots.filter(s => !s.resolved).length;
@@ -3018,7 +3363,7 @@
               <div class="p-3 rounded-xl border space-y-1.5 ${res.winner?.isHero ? "bg-emerald-950/30 border-emerald-500/60" : "bg-stone-950/85 border-stone-700"}">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5">
-                    <span class="font-display text-sm font-bold text-amber-200">${s.item.name}</span>
+                    <span data-loot-item="${s.itemId}" class="font-display text-sm font-bold text-amber-200 cursor-pointer">${s.item.name}</span>
                     ${rBadge}
                   </div>
                   <span class="text-[11px] font-bold ${res.winner?.isHero ? "text-emerald-300" : "text-sky-300"}">${res.actionDesc}</span>
@@ -3059,6 +3404,7 @@
           });
           ctx?.sfx?.("dice");
           ctx?.onPartyChanged?.();
+          ctx?.saveSilent?.();
           renderModal();
         };
       }
@@ -3073,6 +3419,7 @@
           activeLootBatchResults.push(slot.resolved);
           ctx?.sfx?.("dice");
           ctx?.onPartyChanged?.();
+          ctx?.saveSilent?.();
           renderModal();
         };
       });
@@ -3080,10 +3427,17 @@
       body.querySelector("#btn-loot-done").onclick = () => {
         modal.classList.add("hidden");
         ctx?.hideItemTooltip?.(true);
-        if (typeof onDone === "function") onDone(activeLootBatchResults.slice());
+        const batch = activeLootBatchResults.splice(0);
+        const cbs = activeLootOnDoneCallbacks.splice(0);
+        activeLootQueue = [];
+        activeLootRenderFn = null;
+        ctx?.onPartyChanged?.();
+        ctx?.saveSilent?.();
+        cbs.forEach(cb => cb(batch));
       };
     };
 
+    activeLootRenderFn = renderModal;
     renderModal();
     modal.classList.remove("hidden");
   }
@@ -3186,7 +3540,9 @@
     getCompanionTokenPaths,
     getCompanionDerived,
     getCompanionWeaponProfile,
+    doesEquipmentFitCompanionBuild,
     scoreEquipmentItem,
+    evaluateEquipmentUpgrade,
     rollTavernAdventurers,
     awardPartyXp,
     awardPartyGold,
@@ -3194,6 +3550,9 @@
     canPlaceInSharedPouch,
     addToSharedPouch,
     addToCompanionInventory,
+    storeCompanionItem,
+    tryAutoEquipCompanionItem,
+    autoEquipCompanionInventory,
     consumeOneFromArray,
     autoUpgradeFromSharedPouch,
     autoUseSharedPouchInCombat,
