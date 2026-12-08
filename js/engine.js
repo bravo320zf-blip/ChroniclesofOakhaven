@@ -16224,6 +16224,15 @@
           }
           toast(`${nextDef.icon || "🌲"} ${nextDef.name} (🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Enc.)`, "info");
         },
+        hasPerceptionSkill: () => {
+          if (!state) return false;
+          if (Array.isArray(state.skills) && state.skills.includes("Perception")) return true;
+          return (state.party || []).some(c => c && !c.downed && (c.hp || 0) > 0 && Array.isArray(c.skills) && c.skills.includes("Perception"));
+        },
+        companionHasPerception: (compId) => {
+          const comp = (state?.party || []).find(c => c && c.id === compId);
+          return !!(comp && !comp.downed && (comp.hp || 0) > 0 && Array.isArray(comp.skills) && comp.skills.includes("Perception"));
+        },
         getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
         onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
           if (!state || !enc) return;

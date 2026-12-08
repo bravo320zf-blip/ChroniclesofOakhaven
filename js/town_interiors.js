@@ -581,7 +581,7 @@
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
       ],
       sceneZones: [
-        { id: "sz_bridge", sceneId: "scene_thornwood_bridge", icon: "🌉", label: "Mossy Bridge Arch", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
+        { id: "sz_bridge", sceneId: "scene_thornwood_bridge", icon: "🌉", label: "Mossy Bridge Arch", spotDc: 11, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -619,7 +619,7 @@
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
       ],
       sceneZones: [
-        { id: "sz_stones", sceneId: "scene_standing_stones", icon: "✨", label: "Humming Ley-Obelisk", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
+        { id: "sz_stones", sceneId: "scene_standing_stones", icon: "✨", label: "Humming Ley-Obelisk", spotDc: 10, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -657,7 +657,7 @@
         { id: "tr_south", label: "🍂 Golden Amber Hollow",      x1: 5,  y1: 10, x2: 8,  y2: 11, walkTo: { x: 7, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts_amber_hollow", "outskirts"] }
       ],
       sceneZones: [
-        { id: "sz_cove", sceneId: "scene_saltfang_cove", icon: "⚓", label: "Driftwood Tide-Cache", x1: 7, y1: 5, x2: 8, y2: 5, walkTo: { x: 7, y: 5 } }
+        { id: "sz_cove", sceneId: "scene_saltfang_cove", icon: "⚓", label: "Driftwood Tide-Cache", spotDc: 14, x1: 7, y1: 5, x2: 8, y2: 5, walkTo: { x: 7, y: 5 } }
       ]
     },
 
@@ -695,7 +695,7 @@
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "ruins",     spawnDir: "north", nextMaps: ["outskirts", "outskirts_standing_stones"] }
       ],
       sceneZones: [
-        { id: "sz_abbey", sceneId: "scene_abbey_crossroads", icon: "🔔", label: "Fallen Abbey Bell", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
+        { id: "sz_abbey", sceneId: "scene_abbey_crossroads", icon: "🔔", label: "Fallen Abbey Bell", spotDc: 13, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -733,7 +733,7 @@
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "cliffs",    spawnDir: "north", nextMaps: ["outskirts", "outskirts_saltfang_cove"] }
       ],
       sceneZones: [
-        { id: "sz_watchtower", sceneId: "scene_watchtower_ridge", icon: "🔥", label: "Ruined Signal-Brazier", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
+        { id: "sz_watchtower", sceneId: "scene_watchtower_ridge", icon: "🔥", label: "Ruined Signal-Brazier", spotDc: 12, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     },
 
@@ -771,7 +771,7 @@
         { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
       ],
       sceneZones: [
-        { id: "sz_hollow", sceneId: "scene_amber_hollow", icon: "🍄", label: "Glowing Fairy Ring", x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
+        { id: "sz_hollow", sceneId: "scene_amber_hollow", icon: "🍄", label: "Glowing Fairy Ring", spotDc: 15, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
       ]
     }
   };
@@ -1193,6 +1193,14 @@
       this.partyFollowers = [];
       this.syncPartyFollowers();
 
+      this.sceneSpotChecks = {};
+      if (Array.isArray(def.sceneZones) && def.sceneZones.length) {
+        for (const sz of def.sceneZones) {
+          if (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(sz.sceneId)) continue;
+          this.sceneSpotChecks[sz.sceneId] = this.rollSilentPerception(sz.spotDc || 12);
+        }
+      }
+
       if (locationId.startsWith("outskirts_") && global.OAKHAVEN?.OutskirtsEncounters) {
         const seenIds = this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [];
         const rolled = global.OAKHAVEN.OutskirtsEncounters.rollForMap(
@@ -1204,6 +1212,7 @@
           { skipRandomRoll: !!opts.skipRandomRoll }
         );
         if (rolled) {
+          rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
           this.activeRandomEncounter = rolled;
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
           if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
@@ -1240,6 +1249,7 @@
       this.partyFollowers = [];
       this.heroTrail = [];
       this.activeRandomEncounter = null;
+      this.sceneSpotChecks = {};
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       if (global.OAKHAVEN_AUDIO?.setAmbience) {
@@ -1338,6 +1348,45 @@
       return zones.find(z => tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) || null;
     },
 
+    rollSilentPerception(spotDc = 12) {
+      const hasPerc = !!(this.hooks?.hasPerceptionSkill && this.hooks.hasPerceptionSkill());
+      if (!hasPerc) {
+        return { hasPerception: false, roll: 0, total: 0, dc: spotDc, passed: false };
+      }
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const total = roll + 2;
+      return { hasPerception: true, roll, total, dc: spotDc, passed: total >= spotDc };
+    },
+
+    isSpotWithinPerceptionRange(gx, gy) {
+      const hx = typeof this.hero.rx === "number" ? this.hero.rx : this.hero.x;
+      const hy = typeof this.hero.ry === "number" ? this.hero.ry : this.hero.y;
+      if (Math.hypot(hx - gx, hy - gy) <= 4.05) return true;
+      for (const f of (this.partyFollowers || [])) {
+        if (!f || f.downed) continue;
+        if (this.hooks?.companionHasPerception && !this.hooks.companionHasPerception(f.id)) continue;
+        const fx = typeof f.rx === "number" ? f.rx : f.x;
+        const fy = typeof f.ry === "number" ? f.ry : f.y;
+        if (Math.hypot(fx - gx, fy - gy) <= 4.05) return true;
+      }
+      return false;
+    },
+
+    isSceneZoneSpotted(sz) {
+      if (!sz || (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(sz.sceneId))) return false;
+      const chk = this.sceneSpotChecks?.[sz.sceneId];
+      if (!chk?.passed) return false;
+      const cx = (sz.x1 + sz.x2) * 0.5;
+      const cy = (sz.y1 + sz.y2) * 0.5;
+      return this.isSpotWithinPerceptionRange(cx, cy);
+    },
+
+    isRandomEncounterSpotted(enc) {
+      if (!enc || enc.phase !== "armed") return false;
+      if (!enc.perceptionCheck?.passed) return false;
+      return this.isSpotWithinPerceptionRange(enc.x, enc.y);
+    },
+
     findSceneZoneAtTile(tx, ty) {
       const zones = this.def?.sceneZones;
       if (!Array.isArray(zones) || !zones.length) return null;
@@ -1386,18 +1435,18 @@
       this.hoverNpcId = npc ? npc.id : null;
       if (npc) return true;
       const re = this.activeRandomEncounter;
-      if (re && re.phase === "armed" && re.kind === "discovery") {
+      if (re && this.isRandomEncounterSpotted(re)) {
         const cw = rect.width / COLS, ch = rect.height / ROWS;
         if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 0.95) {
-          this.hoverTriggerLabel = `${re.entry?.icon || "✨"} ${re.entry?.propLabel || re.entry?.title || "Investigate"}`;
+          this.hoverTriggerLabel = "✨ Something glints nearby...";
           return true;
         }
       }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
-      if (sz) {
-        this.hoverTriggerLabel = `${sz.icon || "✨"} ${sz.label}`;
+      if (sz && this.isSceneZoneSpotted(sz)) {
+        this.hoverTriggerLabel = "✨ Something glints nearby...";
         return true;
       }
       const tz = this.findTriggerZoneAtTile(tx, ty);
@@ -1433,10 +1482,10 @@
       }
 
       const re = this.activeRandomEncounter;
-      if (re && re.phase === "armed" && re.kind === "discovery") {
+      if (re && re.phase === "armed" && this.isRandomEncounterSpotted(re)) {
         const cw = rect.width / COLS, ch = rect.height / ROWS;
         if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 1.1) {
-          if (Math.hypot(this.hero.x - re.x, this.hero.y - re.y) <= 1.8) {
+          if (Math.hypot(this.hero.x - re.x, this.hero.y - re.y) <= (re.triggerRadius || 0.95)) {
             this.startRandomEncounterAnimation(re, "hero", performance.now());
             return;
           }
@@ -1465,7 +1514,7 @@
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
-      if (sz && sz.walkTo) {
+      if (sz && sz.walkTo && this.isSceneZoneSpotted(sz)) {
         if (this.findSceneZoneAtTile(this.hero.x, this.hero.y)?.id === sz.id) {
           this.triggerSceneZone(sz);
           return;
@@ -1985,14 +2034,14 @@
       if (enc.phase === "armed") {
         if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
         const dHero = Math.hypot(this.hero.x - enc.x, this.hero.y - enc.y);
-        if (dHero <= (enc.triggerRadius || 2.0)) {
+        if (dHero <= (enc.triggerRadius || 0.95)) {
           this.startRandomEncounterAnimation(enc, "hero", ts);
           return;
         }
         for (const f of (this.partyFollowers || [])) {
           if (!f || f.downed || f.mode !== "explore") continue;
           const dComp = Math.hypot(f.rx - enc.x, f.ry - enc.y);
-          if (dComp <= 1.45) {
+          if (dComp <= 0.95) {
             this.startRandomEncounterAnimation(enc, f, ts);
             return;
           }
@@ -2258,32 +2307,13 @@
         if (sp) speechQueue.push({ gx: npc.x, gy: npc.y, scale: sc, text: sp, variant: "npc" });
       }
 
-      // 5b. Uncompleted One-Time Tile Scene Shimmer Spots (subtle golden glow, disappears once completed!)
+      // 5b. Uncompleted One-Time Tile Scene Sparkles (HIDDEN unless Perception d20+2 passed AND within 4 tiles!)
       if (Array.isArray(this.def.sceneZones) && this.def.sceneZones.length) {
         for (const sz of this.def.sceneZones) {
-          if (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(sz.sceneId)) continue;
+          if (!this.isSceneZoneSpotted(sz)) continue;
           const sx = ((sz.x1 + sz.x2 + 1) * 0.5) * cw;
           const sy = ((sz.y1 + sz.y2 + 1) * 0.5) * ch;
-          const sr = Math.min(cw, ch) * (0.42 + 0.12 * pulse);
-          ctx.save();
-          const grad = ctx.createRadialGradient(sx, sy, sr * 0.15, sx, sy, sr * 1.45);
-          grad.addColorStop(0, `rgba(253, 224, 71, ${0.42 + 0.25 * pulse})`);
-          grad.addColorStop(0.6, `rgba(245, 158, 11, ${0.18 + 0.12 * pulse})`);
-          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr * 1.45, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = `rgba(254, 240, 138, ${0.55 + 0.35 * pulse})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(sx, sy, sr * 0.65, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.font = `${Math.max(11, Math.round(ch * 0.28))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(sz.icon || "✨", sx, sy);
-          ctx.restore();
+          this.drawHiddenSparkle(ctx, sx, sy, Math.min(cw, ch), ts, pulse);
         }
       }
 
@@ -2373,11 +2403,51 @@
       }
     },
 
+    drawHiddenSparkle(ctx, px, py, u, ts, pulse) {
+      ctx.save();
+      const glint = 0.45 + 0.55 * Math.abs(Math.sin(ts / 280));
+      const grad = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * 0.58);
+      grad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * glint})`);
+      grad.addColorStop(0.6, `rgba(250, 204, 21, ${0.16 * pulse})`);
+      grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4-point twinkling star sparkle (zero emoji, subtle terrain glint)
+      const r = u * (0.19 + 0.08 * glint);
+      ctx.fillStyle = `rgba(254, 249, 195, ${0.7 + 0.3 * glint})`;
+      ctx.beginPath();
+      ctx.moveTo(px, py - r);
+      ctx.quadraticCurveTo(px, py, px + r, py);
+      ctx.quadraticCurveTo(px, py, px, py + r);
+      ctx.quadraticCurveTo(px, py, px - r, py);
+      ctx.quadraticCurveTo(px, py, px, py - r);
+      ctx.fill();
+
+      // Two smaller orbiting dust glints
+      const m1 = 0.5 + 0.5 * Math.sin(ts / 340 + 1.2);
+      ctx.fillStyle = `rgba(253, 224, 71, ${0.75 * m1})`;
+      ctx.beginPath();
+      ctx.arc(px + u * 0.19, py - u * 0.16, u * 0.036 * (0.6 + 0.4 * m1), 0, Math.PI * 2);
+      ctx.arc(px - u * 0.17, py + u * 0.15, u * 0.03 * (0.6 + 0.4 * (1 - m1)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    },
+
     drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue) {
       const enc = this.activeRandomEncounter;
       if (!enc) return;
 
-      if (enc.kind === "discovery") {
+      // Invisible while armed unless Perception d20+2 beat spotDc AND Hero/Perception Ally is within 4 tiles
+      if (enc.phase === "armed") {
+        if (!this.isRandomEncounterSpotted(enc)) return;
+        this.drawHiddenSparkle(ctx, (enc.x + 0.5) * cw, (enc.y + 0.5) * ch, Math.min(cw, ch), ts, pulse);
+        return;
+      }
+
+      if (enc.kind === "discovery" && enc.phase === "animating") {
         const px = (enc.x + 0.5) * cw;
         const py = (enc.y + 0.5) * ch;
         const u = Math.min(cw, ch);
@@ -2396,23 +2466,19 @@
         ctx.arc(px, py, haloR, 0, Math.PI * 2);
         ctx.fill();
 
-        if (enc.phase === "animating") {
-          const el = Math.min(1, (ts - (enc.animStartTs || ts)) / 850);
-          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - el) * 0.9})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(px, py, u * (0.45 + el * 1.15), 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        const el = Math.min(1, (ts - (enc.animStartTs || ts)) / 850);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - el) * 0.9})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, u * (0.45 + el * 1.15), 0, Math.PI * 2);
+        ctx.stroke();
 
         // Custom miniature Canvas 2D prop per type
         if (propType === "buried_box") {
-          // Dirt mound
           ctx.fillStyle = "#5c4033";
           ctx.beginPath();
           ctx.ellipse(px, py + u * 0.2, u * 0.42, u * 0.19, 0, 0, Math.PI * 2);
           ctx.fill();
-          // Tilted oak box sticking half out of soil
           ctx.save();
           ctx.translate(px, py - u * 0.04);
           ctx.rotate(-0.42);
@@ -2427,7 +2493,6 @@
           ctx.fillStyle = "#fbbf24";
           ctx.fillRect(-u * 0.04, -u * 0.02, u * 0.08, u * 0.08);
           ctx.restore();
-          // Loose dirt ridge overlapping front edge
           ctx.fillStyle = "#3f2a1d";
           ctx.beginPath();
           ctx.ellipse(px + u * 0.06, py + u * 0.19, u * 0.36, u * 0.12, 0.12, 0, Math.PI * 2);
@@ -2533,7 +2598,6 @@
           ctx.fillText(enc.entry?.icon || "✨", px, py + 1);
         }
 
-        // Glinting sparkle on top of discovery props
         const glint = Math.max(0, Math.sin(ts / 380));
         if (glint > 0.3) {
           ctx.fillStyle = `rgba(254, 240, 138, ${glint})`;
@@ -2545,22 +2609,8 @@
         return;
       }
 
-      // Ambush: subtle atmospheric clue when armed
-      if (enc.phase === "armed") {
-        const px = (enc.x + 0.5) * cw;
-        const py = (enc.y + 0.5) * ch;
-        const drift = Math.sin(ts / 550) * cw * 0.14;
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-        ctx.beginPath();
-        ctx.arc(px + drift, py, cw * 0.12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        return;
-      }
-
       // Ambush Animating: crimson danger vignette + rushing surrounding enemy tokens!
-      if (enc.phase === "animating") {
+      if (enc.phase === "animating" && enc.kind === "ambush") {
         ctx.save();
         ctx.strokeStyle = `rgba(220, 38, 38, ${0.42 + 0.28 * pulse})`;
         ctx.lineWidth = 8;

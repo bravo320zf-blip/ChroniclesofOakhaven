@@ -197,18 +197,19 @@
       tab: "world",
       group: "Frontier Expeditions",
       icon: "🌲",
-      title: "Oakhaven Outskirts, Unique Scenes & 30 Random Encounters",
-      keywords: "outskirts trailhead thornwood abbey saltfang cliffs tile scene random encounter 1 in 6 ambush goblin wooden box",
-      summary: "Six connected frontier battlemaps, one-time landmarks, and animated 1-in-6 wilderness encounters.",
+      title: "Oakhaven Outskirts, Hidden Events & Perception Sparkles",
+      keywords: "outskirts trailhead thornwood abbey saltfang cliffs tile scene random encounter 1 in 6 ambush goblin wooden box hidden perception sparkle d20",
+      summary: "Six connected battlemaps with hidden map events, 1-in-6 random encounters, and silent Perception checks.",
       html: `
         <ul class="space-y-1.5 text-xs text-stone-300 list-disc list-inside">
           <li><strong>The Frontier Trail:</strong> Leave Oakhaven's northern gate into the safe <em>Outskirts Trailhead</em>, then branch across 6 connected battlemaps spanning <strong>Thornwood Forest</strong>, <strong>Old Abbey Ruins</strong>, and <strong>Saltfang Cliffs</strong>.</li>
           <li><strong>Active Quest Leads:</strong> Walking road transitions advances your Outskirts Expedition toward a Journal Lead (or discovers a brand-new frontier quest at the finale!).</li>
-          <li><strong>One-Time Tile Scenes:</strong> Shimmering landmarks on specific maps launch unique one-time encounters and return you safely to the exact tile you stood on.</li>
+          <li><strong>Hidden Map Events &amp; Silent Perception Rolls (<code class="text-amber-300">d20 + 2</code>):</strong> Both battlemap-specific landmark scenes and random encounters are <strong>completely invisible</strong>—without the <strong>Perception</strong> skill, you will stumble onto them unknowingly right when you step on top of them!</li>
+          <li><strong>4-Tile Sparkle Warning:</strong> If your Hero or an active Companion has <strong>Perception</strong>, entering a battlemap silently rolls <code class="text-amber-300">d20 + 2</code> against each event's concealment DC (harder secrets have higher DCs, so even trained scouts can still miss one). On a success, a subtle golden sparkle shimmers when you get within <strong>4 spaces</strong>!</li>
           <li><strong>30 Animated Random Encounters (1-in-6 Chance):</strong> Roughly <strong>1 in every 6 Outskirts battlemaps</strong> hides a unique random encounter:
             <ul class="ml-5 mt-1 space-y-1 list-circle text-stone-300">
-              <li><strong>Ambushes (14 types):</strong> Approach or let exploring companions wander near cover and enemy packs burst onto the map to surround you, shriek an animated battle-cry bubble, and transition into tactical combat!</li>
-              <li><strong>Interactive Discoveries (16 types):</strong> Animated props right on the terrain (such as a <em>Half-Buried Wooden Box</em>, glowing toadstool ring, or wounded courier) with Skill Checks, potions, gold, and secret twists.</li>
+              <li><strong>Ambushes (14 types):</strong> Stumble near hidden foes and they burst onto the map to surround you, shriek an animated battle-cry bubble, and launch combat!</li>
+              <li><strong>Interactive Discoveries (16 types):</strong> Hidden stashes &amp; encounters (such as a <em>Half-Buried Wooden Box</em>, glowing toadstool ring, or wounded courier) animate upon discovery with Skill Checks and rewards.</li>
             </ul>
           </li>
         </ul>

@@ -14,6 +14,40 @@
     outskirts_watchtower_ridge: "cliffs"
   };
 
+  // Concealment DCs tested silently via d20 + 2 when hero/party has the Perception skill
+  const SPOT_DCS = {
+    abandoned_campfire_satchel: 9,
+    mysterious_peddler: 9,
+    overturned_apothecary_cart: 10,
+    mossy_dawn_shrine: 10,
+    wounded_guild_courier: 10,
+    goblin_gambling_stump: 11,
+    runic_ley_monolith: 11,
+    trollkin_raider_scouts: 11,
+    fairy_mushroom_ring: 12,
+    crumbling_wishing_well: 12,
+    washed_up_sea_barrel: 12,
+    skeleton_patrol: 12,
+    gnoll_hyena_pack: 12,
+    buried_wooden_box: 13,
+    caged_owlbear_cub: 13,
+    highwaymen_toll: 13,
+    timber_wolf_pack: 13,
+    pirate_pressgang: 13,
+    harpy_swoop: 14,
+    cultist_tax: 14,
+    sunken_knight_remains: 14,
+    goblin_surround: 15,
+    ghoul_scavengers: 15,
+    rogue_automaton: 15,
+    whispering_scarecrow: 15,
+    marsh_kobold_snare: 16,
+    thorn_blight_ambush: 16,
+    hollow_oak_stash: 16,
+    giant_spider_drop: 17,
+    mimic_strongbox: 17
+  };
+
   function getBiomeForMap(mapId) {
     return MAP_BIOMES[mapId] || "thornwood";
   }
@@ -2226,14 +2260,19 @@
       kind: entry.kind,
       x: spot.x,
       y: spot.y,
+      spotDc: entry.spotDc || SPOT_DCS[entry.id] || 12,
       phase: "armed", // "armed" -> "animating" -> "done"
       animStartTs: 0,
       launched: false,
       actors: [],
-      triggerRadius: entry.kind === "ambush" ? 2.55 : 1.65,
+      triggerRadius: entry.kind === "ambush" ? 1.15 : 0.95,
       triggeredBy: null
     };
   }
+
+  ENCOUNTERS.forEach((e) => {
+    e.spotDc = SPOT_DCS[e.id] || 12;
+  });
 
   function buildEncounterAdventure(encOrEntry, lv, mapName) {
     const entry = encOrEntry?.entry || encOrEntry;
