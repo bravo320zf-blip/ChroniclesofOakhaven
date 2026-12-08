@@ -1,0 +1,17 @@
+{
+  "currentStage": "5A_trails_and_ring1",
+  "legacyMidgardScrapped": false,
+  "questBiomesAssigned": false,
+  "counts": {
+    "totalTrails": 32,
+    "completedTrails": 0,
+    "totalPoiMaps": 73,
+    "completedPoiMaps": 0,
+    "totalQuestEntrances": 325,
+    "completedQuestEntrances": 0
+  },
+  "completedTrails": [],
+  "completedPoiMaps": [],
+  "completedQuestEntrances": [],
+  "history": []
+}

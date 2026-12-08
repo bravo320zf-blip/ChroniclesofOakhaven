@@ -1,0 +1,2186 @@
+{
+  "worldName": "Nortaria",
+  "sourceMap": "images/NortariaWorldMap.jpeg",
+  "mapDimensions": {
+    "width": 2720,
+    "height": 1530
+  },
+  "starterLocationId": "oakhaven_village",
+  "legacyTestMapsToScrap": [
+    "images/interiors/outskirts_thornwood_bridge.jpg",
+    "images/interiors/outskirts_amber_hollow.jpg",
+    "images/interiors/outskirts_standing_stones.jpg",
+    "images/interiors/outskirts_abbey_crossroads.jpg",
+    "images/interiors/outskirts_saltfang_cove.jpg",
+    "images/interiors/outskirts_watchtower_ridge.jpg"
+  ],
+  "scrapMilestone": "Scrap the 6 legacy Midgard test maps immediately once Emerald Heartland trails (4 maps) + Ring 1 starter POIs around Oakhaven (Briarwatch, Riverwood, Stonebridge, Emberton, Whispering Crypts) are generated and wired into data/maps/world_map.js and js/town_interiors.js.",
+  "biomes": [
+    {
+      "id": "emerald_heartland",
+      "name": "The Emerald Heartland & Riverlands",
+      "icon": "🌿",
+      "color": "#15803d",
+      "styleHint": "Lush sunlit green meadows, winding rivers, stone bridges, thatched timber hamlets, cobblestone royal roads"
+    },
+    {
+      "id": "shadowfen",
+      "name": "The Shadowfen & Murkwater",
+      "icon": "🪷",
+      "color": "#0f766e",
+      "styleHint": "Misty peat marshes, cypress roots, sunken brick causeways, lantern-lit boardwalks, murky teal waterways"
+    },
+    {
+      "id": "highland_moors",
+      "name": "The Highland Moors & Lochs",
+      "icon": "🪨",
+      "color": "#7c3aed",
+      "styleHint": "Purple heather moors, wind-carved crags, mist-ringed highland lochs, weathered standing stones"
+    },
+    {
+      "id": "ironreach",
+      "name": "The Ironreach Mountains",
+      "icon": "⛰️",
+      "color": "#78716c",
+      "styleHint": "Granite mountainswitchbacks, dwarven basalt masonry, iron braziers, pine-lined abyssal bridges"
+    },
+    {
+      "id": "sylvan_canopy",
+      "name": "The Sylvan Canopy & Elderwood",
+      "icon": "🌳",
+      "color": "#166534",
+      "styleHint": "Colossal ancient elderwoods, dappled emerald sunbeams, mossy bough-bridges, fey-carved glades"
+    },
+    {
+      "id": "mystic_reach",
+      "name": "The Mystic Reach",
+      "icon": "✨",
+      "color": "#0284c7",
+      "styleHint": "Coastal azure cliffs, silver-barked groves, crystalline ley-monoliths, pale marble terraces"
+    },
+    {
+      "id": "frostbound_marches",
+      "name": "The Frostbound Marches",
+      "icon": "❄️",
+      "color": "#38bdf8",
+      "styleHint": "Packed glacial snowfields, jagged ice ridges, dark timber trade posts, frozen sea floes"
+    },
+    {
+      "id": "ashlands",
+      "name": "The Ashlands & Volcanic Crags",
+      "icon": "🌋",
+      "color": "#dc2626",
+      "styleHint": "Charred basalt ridges, glowing magma fissures, soot-draped obsidian ruins, smoldering volcanic ash"
+    }
+  ],
+  "biomeTrailTemplates": [
+    {
+      "key": "straight_ew",
+      "label": "West-East Road",
+      "desc": "A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge.",
+      "exits": [
+        "west",
+        "east"
+      ]
+    },
+    {
+      "key": "straight_ns",
+      "label": "North-South Road",
+      "desc": "A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge.",
+      "exits": [
+        "north",
+        "south"
+      ]
+    },
+    {
+      "key": "fork_t",
+      "label": "Forking Junction Trail",
+      "desc": "A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges.",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ]
+    },
+    {
+      "key": "crossroads_4way",
+      "label": "Four-Way Crossroads",
+      "desc": "An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges.",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    }
+  ],
+  "biomeTrailMaps": [
+    {
+      "id": "trail_emerald_heartland_straight_ew",
+      "biome": "emerald_heartland",
+      "template": "straight_ew",
+      "name": "Emerald Heartland & Riverlands — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/emerald_heartland_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Emerald Heartland & Riverlands: Lush sunlit green meadows, winding rivers, stone bridges, thatched timber hamlets, cobblestone royal roads. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_emerald_heartland_straight_ns",
+      "biome": "emerald_heartland",
+      "template": "straight_ns",
+      "name": "Emerald Heartland & Riverlands — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/emerald_heartland_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Emerald Heartland & Riverlands: Lush sunlit green meadows, winding rivers, stone bridges, thatched timber hamlets, cobblestone royal roads. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_emerald_heartland_fork_t",
+      "biome": "emerald_heartland",
+      "template": "fork_t",
+      "name": "Emerald Heartland & Riverlands — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/emerald_heartland_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Emerald Heartland & Riverlands: Lush sunlit green meadows, winding rivers, stone bridges, thatched timber hamlets, cobblestone royal roads. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_emerald_heartland_crossroads_4way",
+      "biome": "emerald_heartland",
+      "template": "crossroads_4way",
+      "name": "Emerald Heartland & Riverlands — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Emerald Heartland & Riverlands: Lush sunlit green meadows, winding rivers, stone bridges, thatched timber hamlets, cobblestone royal roads. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_shadowfen_straight_ew",
+      "biome": "shadowfen",
+      "template": "straight_ew",
+      "name": "Shadowfen & Murkwater — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/shadowfen_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Shadowfen & Murkwater: Misty peat marshes, cypress roots, sunken brick causeways, lantern-lit boardwalks, murky teal waterways. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_shadowfen_straight_ns",
+      "biome": "shadowfen",
+      "template": "straight_ns",
+      "name": "Shadowfen & Murkwater — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/shadowfen_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Shadowfen & Murkwater: Misty peat marshes, cypress roots, sunken brick causeways, lantern-lit boardwalks, murky teal waterways. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_shadowfen_fork_t",
+      "biome": "shadowfen",
+      "template": "fork_t",
+      "name": "Shadowfen & Murkwater — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/shadowfen_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Shadowfen & Murkwater: Misty peat marshes, cypress roots, sunken brick causeways, lantern-lit boardwalks, murky teal waterways. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_shadowfen_crossroads_4way",
+      "biome": "shadowfen",
+      "template": "crossroads_4way",
+      "name": "Shadowfen & Murkwater — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/shadowfen_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Shadowfen & Murkwater: Misty peat marshes, cypress roots, sunken brick causeways, lantern-lit boardwalks, murky teal waterways. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_highland_moors_straight_ew",
+      "biome": "highland_moors",
+      "template": "straight_ew",
+      "name": "Highland Moors & Lochs — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/highland_moors_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Highland Moors & Lochs: Purple heather moors, wind-carved crags, mist-ringed highland lochs, weathered standing stones. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_highland_moors_straight_ns",
+      "biome": "highland_moors",
+      "template": "straight_ns",
+      "name": "Highland Moors & Lochs — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/highland_moors_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Highland Moors & Lochs: Purple heather moors, wind-carved crags, mist-ringed highland lochs, weathered standing stones. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_highland_moors_fork_t",
+      "biome": "highland_moors",
+      "template": "fork_t",
+      "name": "Highland Moors & Lochs — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/highland_moors_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Highland Moors & Lochs: Purple heather moors, wind-carved crags, mist-ringed highland lochs, weathered standing stones. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_highland_moors_crossroads_4way",
+      "biome": "highland_moors",
+      "template": "crossroads_4way",
+      "name": "Highland Moors & Lochs — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/highland_moors_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Highland Moors & Lochs: Purple heather moors, wind-carved crags, mist-ringed highland lochs, weathered standing stones. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ironreach_straight_ew",
+      "biome": "ironreach",
+      "template": "straight_ew",
+      "name": "Ironreach Mountains — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ironreach_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Ironreach Mountains: Granite mountainswitchbacks, dwarven basalt masonry, iron braziers, pine-lined abyssal bridges. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ironreach_straight_ns",
+      "biome": "ironreach",
+      "template": "straight_ns",
+      "name": "Ironreach Mountains — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ironreach_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Ironreach Mountains: Granite mountainswitchbacks, dwarven basalt masonry, iron braziers, pine-lined abyssal bridges. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ironreach_fork_t",
+      "biome": "ironreach",
+      "template": "fork_t",
+      "name": "Ironreach Mountains — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ironreach_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Ironreach Mountains: Granite mountainswitchbacks, dwarven basalt masonry, iron braziers, pine-lined abyssal bridges. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ironreach_crossroads_4way",
+      "biome": "ironreach",
+      "template": "crossroads_4way",
+      "name": "Ironreach Mountains — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ironreach_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Ironreach Mountains: Granite mountainswitchbacks, dwarven basalt masonry, iron braziers, pine-lined abyssal bridges. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_sylvan_canopy_straight_ew",
+      "biome": "sylvan_canopy",
+      "template": "straight_ew",
+      "name": "Sylvan Canopy & Elderwood — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Sylvan Canopy & Elderwood: Colossal ancient elderwoods, dappled emerald sunbeams, mossy bough-bridges, fey-carved glades. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_sylvan_canopy_straight_ns",
+      "biome": "sylvan_canopy",
+      "template": "straight_ns",
+      "name": "Sylvan Canopy & Elderwood — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/sylvan_canopy_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Sylvan Canopy & Elderwood: Colossal ancient elderwoods, dappled emerald sunbeams, mossy bough-bridges, fey-carved glades. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_sylvan_canopy_fork_t",
+      "biome": "sylvan_canopy",
+      "template": "fork_t",
+      "name": "Sylvan Canopy & Elderwood — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/sylvan_canopy_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Sylvan Canopy & Elderwood: Colossal ancient elderwoods, dappled emerald sunbeams, mossy bough-bridges, fey-carved glades. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_sylvan_canopy_crossroads_4way",
+      "biome": "sylvan_canopy",
+      "template": "crossroads_4way",
+      "name": "Sylvan Canopy & Elderwood — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/sylvan_canopy_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Sylvan Canopy & Elderwood: Colossal ancient elderwoods, dappled emerald sunbeams, mossy bough-bridges, fey-carved glades. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_mystic_reach_straight_ew",
+      "biome": "mystic_reach",
+      "template": "straight_ew",
+      "name": "Mystic Reach — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/mystic_reach_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Mystic Reach: Coastal azure cliffs, silver-barked groves, crystalline ley-monoliths, pale marble terraces. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_mystic_reach_straight_ns",
+      "biome": "mystic_reach",
+      "template": "straight_ns",
+      "name": "Mystic Reach — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/mystic_reach_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Mystic Reach: Coastal azure cliffs, silver-barked groves, crystalline ley-monoliths, pale marble terraces. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_mystic_reach_fork_t",
+      "biome": "mystic_reach",
+      "template": "fork_t",
+      "name": "Mystic Reach — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/mystic_reach_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Mystic Reach: Coastal azure cliffs, silver-barked groves, crystalline ley-monoliths, pale marble terraces. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_mystic_reach_crossroads_4way",
+      "biome": "mystic_reach",
+      "template": "crossroads_4way",
+      "name": "Mystic Reach — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/mystic_reach_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Mystic Reach: Coastal azure cliffs, silver-barked groves, crystalline ley-monoliths, pale marble terraces. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_frostbound_marches_straight_ew",
+      "biome": "frostbound_marches",
+      "template": "straight_ew",
+      "name": "Frostbound Marches — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/frostbound_marches_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Frostbound Marches: Packed glacial snowfields, jagged ice ridges, dark timber trade posts, frozen sea floes. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_frostbound_marches_straight_ns",
+      "biome": "frostbound_marches",
+      "template": "straight_ns",
+      "name": "Frostbound Marches — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/frostbound_marches_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Frostbound Marches: Packed glacial snowfields, jagged ice ridges, dark timber trade posts, frozen sea floes. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_frostbound_marches_fork_t",
+      "biome": "frostbound_marches",
+      "template": "fork_t",
+      "name": "Frostbound Marches — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/frostbound_marches_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Frostbound Marches: Packed glacial snowfields, jagged ice ridges, dark timber trade posts, frozen sea floes. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_frostbound_marches_crossroads_4way",
+      "biome": "frostbound_marches",
+      "template": "crossroads_4way",
+      "name": "Frostbound Marches — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/frostbound_marches_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Frostbound Marches: Packed glacial snowfields, jagged ice ridges, dark timber trade posts, frozen sea floes. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ashlands_straight_ew",
+      "biome": "ashlands",
+      "template": "straight_ew",
+      "name": "Ashlands & Volcanic Crags — West-East Road",
+      "exits": [
+        "west",
+        "east"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ashlands_straight_ew.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a west-east road in The Ashlands & Volcanic Crags: Charred basalt ridges, glowing magma fissures, soot-draped obsidian ruins, smoldering volcanic ash. A continuous main road entering straight from the middle of the west edge and exiting the middle of the east edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ashlands_straight_ns",
+      "biome": "ashlands",
+      "template": "straight_ns",
+      "name": "Ashlands & Volcanic Crags — North-South Road",
+      "exits": [
+        "north",
+        "south"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ashlands_straight_ns.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a north-south road in The Ashlands & Volcanic Crags: Charred basalt ridges, glowing magma fissures, soot-draped obsidian ruins, smoldering volcanic ash. A continuous main road entering straight from the middle of the north edge and exiting the middle of the south edge. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ashlands_fork_t",
+      "biome": "ashlands",
+      "template": "fork_t",
+      "name": "Ashlands & Volcanic Crags — Forking Junction Trail",
+      "exits": [
+        "west",
+        "east",
+        "north"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ashlands_fork_t.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a forking junction trail in The Ashlands & Volcanic Crags: Charred basalt ridges, glowing magma fissures, soot-draped obsidian ruins, smoldering volcanic ash. A scenic 3-way T-junction where a main road forks cleanly off toward west, east, and north edges. Zero text, zero labels, zero grid lines."
+    },
+    {
+      "id": "trail_ashlands_crossroads_4way",
+      "biome": "ashlands",
+      "template": "crossroads_4way",
+      "name": "Ashlands & Volcanic Crags — Four-Way Crossroads",
+      "exits": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "imgPath": "images/interiors/nortaria/trails/ashlands_crossroads_4way.jpg",
+      "artPromptHint": "Top-down gridless painted 2D RPG VTT battlemap (1200x800, 3:2) of a four-way crossroads in The Ashlands & Volcanic Crags: Charred basalt ridges, glowing magma fissures, soot-draped obsidian ruins, smoldering volcanic ash. An open four-way cardinal crossroads with clear exits on north, south, east, and west map edges. Zero text, zero labels, zero grid lines."
+    }
+  ],
+  "locations": [
+    {
+      "id": "oakhaven_village",
+      "name": "Oakhaven Village",
+      "mapLabel": "Oakhaven Village",
+      "type": "starter_village",
+      "biome": "emerald_heartland",
+      "ring": 0,
+      "mapPos": {
+        "xPct": 46.2,
+        "yPct": 72.5
+      },
+      "battlemapCount": 0,
+      "submaps": []
+    },
+    {
+      "id": "briarwatch",
+      "name": "Briarwatch",
+      "mapLabel": "Briarwatch",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 43.2,
+        "yPct": 69.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "briarwatch_01",
+          "name": "Briarwatch Palisade Gate",
+          "imgPath": "images/interiors/nortaria/pois/briarwatch.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "riverwood",
+      "name": "Riverwood",
+      "mapLabel": "Riverwood",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 43.8,
+        "yPct": 61.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "riverwood_01",
+          "name": "Riverwood Mill & Timber Bridge",
+          "imgPath": "images/interiors/nortaria/pois/riverwood.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "stonebridge",
+      "name": "Stonebridge",
+      "mapLabel": "Stonebridge",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 44.2,
+        "yPct": 81.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "stonebridge_01",
+          "name": "Stonebridge Delta Crossing",
+          "imgPath": "images/interiors/nortaria/pois/stonebridge.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "bramblewood",
+      "name": "Bramblewood",
+      "mapLabel": "Bramblewood",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 40.5,
+        "yPct": 86.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "bramblewood_01",
+          "name": "Bramblewood Thicket Hamlet",
+          "imgPath": "images/interiors/nortaria/pois/bramblewood.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "millers_crossing",
+      "name": "Miller's Crossing",
+      "mapLabel": "Miller's Crossing",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 40.1,
+        "yPct": 56.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "millers_crossing_01",
+          "name": "Miller's Ford & Grain Yard",
+          "imgPath": "images/interiors/nortaria/pois/millers_crossing.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "whispering_crypts",
+      "name": "Whispering Crypts",
+      "mapLabel": "Whispering Crypts",
+      "type": "dungeon",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 52.8,
+        "yPct": 63.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "whispering_crypts_01",
+          "name": "Whispering Crypts Entrance",
+          "imgPath": "images/interiors/nortaria/pois/whispering_crypts.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "emberton",
+      "name": "Emberton",
+      "mapLabel": "Emberton",
+      "type": "village",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 54.5,
+        "yPct": 70.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "emberton_01",
+          "name": "Emberton Hearth Square",
+          "imgPath": "images/interiors/nortaria/pois/emberton.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "aethelgard_ruin",
+      "name": "Aethelgard Ruin",
+      "mapLabel": "Aethelgard Ruin",
+      "type": "ruin",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 61.8,
+        "yPct": 68.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "aethelgard_ruin_01",
+          "name": "Aethelgard Sunken Colonnade",
+          "imgPath": "images/interiors/nortaria/pois/aethelgard_ruin.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "crown_reach",
+      "name": "Crown Reach",
+      "mapLabel": "Crown Reach",
+      "type": "capital_city",
+      "biome": "emerald_heartland",
+      "ring": 1,
+      "mapPos": {
+        "xPct": 60.8,
+        "yPct": 50.8
+      },
+      "battlemapCount": 6,
+      "submaps": [
+        {
+          "id": "crown_reach_01",
+          "name": "South Gate Market",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_01.jpg",
+          "connectsTo": [
+            "crown_reach_02"
+          ]
+        },
+        {
+          "id": "crown_reach_02",
+          "name": "Riverfront Docks",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_02.jpg",
+          "connectsTo": [
+            "crown_reach_01",
+            "crown_reach_03"
+          ]
+        },
+        {
+          "id": "crown_reach_03",
+          "name": "Guild Artisan Quarter",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_03.jpg",
+          "connectsTo": [
+            "crown_reach_02",
+            "crown_reach_04"
+          ]
+        },
+        {
+          "id": "crown_reach_04",
+          "name": "Grand Crown Plaza",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_04.jpg",
+          "connectsTo": [
+            "crown_reach_03",
+            "crown_reach_05"
+          ]
+        },
+        {
+          "id": "crown_reach_05",
+          "name": "Bridge of Kings",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_05.jpg",
+          "connectsTo": [
+            "crown_reach_04",
+            "crown_reach_06"
+          ]
+        },
+        {
+          "id": "crown_reach_06",
+          "name": "High Citadel Approach",
+          "imgPath": "images/interiors/nortaria/pois/crown_reach_06.jpg",
+          "connectsTo": [
+            "crown_reach_05"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunken_keep",
+      "name": "Sunken Keep",
+      "mapLabel": "Sunken Keep",
+      "type": "fortress",
+      "biome": "shadowfen",
+      "ring": 2,
+      "mapPos": {
+        "xPct": 48.8,
+        "yPct": 89.2
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "sunken_keep_01",
+          "name": "Flooded Causeway",
+          "imgPath": "images/interiors/nortaria/pois/sunken_keep_01.jpg",
+          "connectsTo": [
+            "sunken_keep_02"
+          ]
+        },
+        {
+          "id": "sunken_keep_02",
+          "name": "Half-Submerged Bastion",
+          "imgPath": "images/interiors/nortaria/pois/sunken_keep_02.jpg",
+          "connectsTo": [
+            "sunken_keep_01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blackwater",
+      "name": "Blackwater",
+      "mapLabel": "Blackwater",
+      "type": "village",
+      "biome": "shadowfen",
+      "ring": 2,
+      "mapPos": {
+        "xPct": 57.8,
+        "yPct": 88.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "blackwater_01",
+          "name": "Blackwater Stilted Docks",
+          "imgPath": "images/interiors/nortaria/pois/blackwater.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "bogsend",
+      "name": "Bogsend",
+      "mapLabel": "Bogsend",
+      "type": "village",
+      "biome": "shadowfen",
+      "ring": 2,
+      "mapPos": {
+        "xPct": 67.8,
+        "yPct": 88.8
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "bogsend_01",
+          "name": "Bogsend Marsh Outpost",
+          "imgPath": "images/interiors/nortaria/pois/bogsend.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "brahrwatch",
+      "name": "Brahrwatch",
+      "mapLabel": "Brrahrwatch",
+      "type": "village",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 33.2,
+        "yPct": 73.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "brahrwatch_01",
+          "name": "Brahrwatch River Post",
+          "imgPath": "images/interiors/nortaria/pois/brahrwatch.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "misty_loch",
+      "name": "Misty Loch",
+      "mapLabel": "Misty Loch",
+      "type": "landmark",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 29.5,
+        "yPct": 65.8
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "misty_loch_01",
+          "name": "Misty Loch Fogshore",
+          "imgPath": "images/interiors/nortaria/pois/misty_loch.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "standing_stones_of_elen",
+      "name": "Standing Stones of Elen",
+      "mapLabel": "Standing Stones of Elen",
+      "type": "ruin",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 25.4,
+        "yPct": 74.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "standing_stones_of_elen_01",
+          "name": "Standing Stones of Elen Circle",
+          "imgPath": "images/interiors/nortaria/pois/standing_stones_of_elen.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "kinnaird_keep",
+      "name": "Kinnaird Keep",
+      "mapLabel": "Kinnaird Keep",
+      "type": "fortress",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 25,
+        "yPct": 84.5
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "kinnaird_keep_01",
+          "name": "Kinnaird Seaward Bailey",
+          "imgPath": "images/interiors/nortaria/pois/kinnaird_keep_01.jpg",
+          "connectsTo": [
+            "kinnaird_keep_02"
+          ]
+        },
+        {
+          "id": "kinnaird_keep_02",
+          "name": "Kinnaird Watchtower Hall",
+          "imgPath": "images/interiors/nortaria/pois/kinnaird_keep_02.jpg",
+          "connectsTo": [
+            "kinnaird_keep_01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cragside",
+      "name": "Cragside",
+      "mapLabel": "Cragside",
+      "type": "village",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 15.5,
+        "yPct": 80.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "cragside_01",
+          "name": "Cragside Cliff Cottages",
+          "imgPath": "images/interiors/nortaria/pois/cragside.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "greyhaven_port",
+      "name": "Greyhaven Port",
+      "mapLabel": "Greyhaven Port",
+      "type": "city",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 10.2,
+        "yPct": 67.5
+      },
+      "battlemapCount": 4,
+      "submaps": [
+        {
+          "id": "greyhaven_port_01",
+          "name": "Harbor Quays",
+          "imgPath": "images/interiors/nortaria/pois/greyhaven_port_01.jpg",
+          "connectsTo": [
+            "greyhaven_port_02"
+          ]
+        },
+        {
+          "id": "greyhaven_port_02",
+          "name": "Sailmakers Row",
+          "imgPath": "images/interiors/nortaria/pois/greyhaven_port_02.jpg",
+          "connectsTo": [
+            "greyhaven_port_01",
+            "greyhaven_port_03"
+          ]
+        },
+        {
+          "id": "greyhaven_port_03",
+          "name": "Cliffside Watch",
+          "imgPath": "images/interiors/nortaria/pois/greyhaven_port_03.jpg",
+          "connectsTo": [
+            "greyhaven_port_02",
+            "greyhaven_port_04"
+          ]
+        },
+        {
+          "id": "greyhaven_port_04",
+          "name": "East Gate Plaza",
+          "imgPath": "images/interiors/nortaria/pois/greyhaven_port_04.jpg",
+          "connectsTo": [
+            "greyhaven_port_03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dun_kaelen_ruin",
+      "name": "Dun-Kaelen Ruin",
+      "mapLabel": "Dun-Kaelen Ruin",
+      "type": "ruin",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 9.2,
+        "yPct": 50.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "dun_kaelen_ruin_01",
+          "name": "Dun-Kaelen Shattered Keep",
+          "imgPath": "images/interiors/nortaria/pois/dun_kaelen_ruin.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "shrouded_lochs",
+      "name": "Dun-Shrouded Lochs",
+      "mapLabel": "Dum-shrouded Lochs",
+      "type": "ruin",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 17.2,
+        "yPct": 50.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "shrouded_lochs_01",
+          "name": "Dun-Shrouded Loch Causeway",
+          "imgPath": "images/interiors/nortaria/pois/shrouded_lochs.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "loch_caledon",
+      "name": "Loch Caledon",
+      "mapLabel": "Loch Caledon",
+      "type": "village",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 13.2,
+        "yPct": 39.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "loch_caledon_01",
+          "name": "Loch Caledon Sea-Haven",
+          "imgPath": "images/interiors/nortaria/pois/loch_caledon.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "varad_loch",
+      "name": "Varad Loch",
+      "mapLabel": "Fwra (Varad)",
+      "type": "village",
+      "biome": "highland_moors",
+      "ring": 3,
+      "mapPos": {
+        "xPct": 27.2,
+        "yPct": 46.8
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "varad_loch_01",
+          "name": "Varad Loch Camp",
+          "imgPath": "images/interiors/nortaria/pois/varad_loch.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "ironvein",
+      "name": "Ironvein",
+      "mapLabel": "Ironvein",
+      "type": "village",
+      "biome": "ironreach",
+      "ring": 4,
+      "mapPos": {
+        "xPct": 43.2,
+        "yPct": 43.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "ironvein_01",
+          "name": "Ironvein Mining Camp",
+          "imgPath": "images/interiors/nortaria/pois/ironvein.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "mountain_pass",
+      "name": "Mountain Pass",
+      "mapLabel": "Mountain Pass",
+      "type": "outpost",
+      "biome": "ironreach",
+      "ring": 4,
+      "mapPos": {
+        "xPct": 45.8,
+        "yPct": 37.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "mountain_pass_01",
+          "name": "Ironreach Switchback Gate",
+          "imgPath": "images/interiors/nortaria/pois/mountain_pass.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "highpass_keep",
+      "name": "Highpass Keep",
+      "mapLabel": "Highpass Keep",
+      "type": "fortress",
+      "biome": "ironreach",
+      "ring": 4,
+      "mapPos": {
+        "xPct": 59.5,
+        "yPct": 34.2
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "highpass_keep_01",
+          "name": "Highpass Snow Gatehouse",
+          "imgPath": "images/interiors/nortaria/pois/highpass_keep_01.jpg",
+          "connectsTo": [
+            "highpass_keep_02"
+          ]
+        },
+        {
+          "id": "highpass_keep_02",
+          "name": "Highpass Battlements",
+          "imgPath": "images/interiors/nortaria/pois/highpass_keep_02.jpg",
+          "connectsTo": [
+            "highpass_keep_01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ironhammer_citadel",
+      "name": "Ironhammer Citadel",
+      "mapLabel": "Ironhammer Citadel",
+      "type": "capital_city",
+      "biome": "ironreach",
+      "ring": 4,
+      "mapPos": {
+        "xPct": 50.2,
+        "yPct": 30.2
+      },
+      "battlemapCount": 5,
+      "submaps": [
+        {
+          "id": "ironhammer_citadel_01",
+          "name": "Great Anvil Gate",
+          "imgPath": "images/interiors/nortaria/pois/ironhammer_citadel_01.jpg",
+          "connectsTo": [
+            "ironhammer_citadel_02"
+          ]
+        },
+        {
+          "id": "ironhammer_citadel_02",
+          "name": "Magma Forge Terraces",
+          "imgPath": "images/interiors/nortaria/pois/ironhammer_citadel_02.jpg",
+          "connectsTo": [
+            "ironhammer_citadel_01",
+            "ironhammer_citadel_03"
+          ]
+        },
+        {
+          "id": "ironhammer_citadel_03",
+          "name": "Deepvault Bazaar",
+          "imgPath": "images/interiors/nortaria/pois/ironhammer_citadel_03.jpg",
+          "connectsTo": [
+            "ironhammer_citadel_02",
+            "ironhammer_citadel_04"
+          ]
+        },
+        {
+          "id": "ironhammer_citadel_04",
+          "name": "Rune-Carved Bridge",
+          "imgPath": "images/interiors/nortaria/pois/ironhammer_citadel_04.jpg",
+          "connectsTo": [
+            "ironhammer_citadel_03",
+            "ironhammer_citadel_05"
+          ]
+        },
+        {
+          "id": "ironhammer_citadel_05",
+          "name": "Hall of the Mountain King",
+          "imgPath": "images/interiors/nortaria/pois/ironhammer_citadel_05.jpg",
+          "connectsTo": [
+            "ironhammer_citadel_04"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sylvanor",
+      "name": "Sylvanor",
+      "mapLabel": "Sylvanor",
+      "type": "city",
+      "biome": "sylvan_canopy",
+      "ring": 5,
+      "mapPos": {
+        "xPct": 70.2,
+        "yPct": 48.2
+      },
+      "battlemapCount": 4,
+      "submaps": [
+        {
+          "id": "sylvanor_01",
+          "name": "Bough-Arch Gate",
+          "imgPath": "images/interiors/nortaria/pois/sylvanor_01.jpg",
+          "connectsTo": [
+            "sylvanor_02"
+          ]
+        },
+        {
+          "id": "sylvanor_02",
+          "name": "Moonbow Market",
+          "imgPath": "images/interiors/nortaria/pois/sylvanor_02.jpg",
+          "connectsTo": [
+            "sylvanor_01",
+            "sylvanor_03"
+          ]
+        },
+        {
+          "id": "sylvanor_03",
+          "name": "Elder Tree Sanctuary",
+          "imgPath": "images/interiors/nortaria/pois/sylvanor_03.jpg",
+          "connectsTo": [
+            "sylvanor_02",
+            "sylvanor_04"
+          ]
+        },
+        {
+          "id": "sylvanor_04",
+          "name": "Canopy Bridges",
+          "imgPath": "images/interiors/nortaria/pois/sylvanor_04.jpg",
+          "connectsTo": [
+            "sylvanor_03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duskwood",
+      "name": "Duskwood",
+      "mapLabel": "Duskwood",
+      "type": "village",
+      "biome": "sylvan_canopy",
+      "ring": 5,
+      "mapPos": {
+        "xPct": 74.5,
+        "yPct": 49.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "duskwood_01",
+          "name": "Duskwood Hollow Square",
+          "imgPath": "images/interiors/nortaria/pois/duskwood.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "pirate_bay_east",
+      "name": "Pirate Bay (Elderwood Coast)",
+      "mapLabel": "Pirate Bay",
+      "type": "town",
+      "biome": "sylvan_canopy",
+      "ring": 5,
+      "mapPos": {
+        "xPct": 78.5,
+        "yPct": 57.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "pirate_bay_east_01",
+          "name": "Elderwood Corsair Docks",
+          "imgPath": "images/interiors/nortaria/pois/pirate_bay_east.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "eldergrove",
+      "name": "Eldergrove",
+      "mapLabel": "Eldergrove",
+      "type": "village",
+      "biome": "mystic_reach",
+      "ring": 6,
+      "mapPos": {
+        "xPct": 82.5,
+        "yPct": 48
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "eldergrove_01",
+          "name": "Eldergrove Fey Bridge",
+          "imgPath": "images/interiors/nortaria/pois/eldergrove.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "starfall",
+      "name": "Starfall",
+      "mapLabel": "Starfall",
+      "type": "ruin",
+      "biome": "mystic_reach",
+      "ring": 6,
+      "mapPos": {
+        "xPct": 88.8,
+        "yPct": 53.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "starfall_01",
+          "name": "Starfall Cliff Tower",
+          "imgPath": "images/interiors/nortaria/pois/starfall.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "highperch",
+      "name": "Highperch",
+      "mapLabel": "Highperch",
+      "type": "fortress",
+      "biome": "mystic_reach",
+      "ring": 6,
+      "mapPos": {
+        "xPct": 91.8,
+        "yPct": 37.2
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "highperch_01",
+          "name": "Highperch Sea-Cliff Gate",
+          "imgPath": "images/interiors/nortaria/pois/highperch_01.jpg",
+          "connectsTo": [
+            "highperch_02"
+          ]
+        },
+        {
+          "id": "highperch_02",
+          "name": "Highperch Beacon Summit",
+          "imgPath": "images/interiors/nortaria/pois/highperch_02.jpg",
+          "connectsTo": [
+            "highperch_01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aetheris",
+      "name": "Aetheris",
+      "mapLabel": "Aetheris",
+      "type": "capital_city",
+      "biome": "mystic_reach",
+      "ring": 6,
+      "mapPos": {
+        "xPct": 90.8,
+        "yPct": 22.8
+      },
+      "battlemapCount": 5,
+      "submaps": [
+        {
+          "id": "aetheris_01",
+          "name": "Starlit Causeway",
+          "imgPath": "images/interiors/nortaria/pois/aetheris_01.jpg",
+          "connectsTo": [
+            "aetheris_02"
+          ]
+        },
+        {
+          "id": "aetheris_02",
+          "name": "Crystal Spire Bazaar",
+          "imgPath": "images/interiors/nortaria/pois/aetheris_02.jpg",
+          "connectsTo": [
+            "aetheris_01",
+            "aetheris_03"
+          ]
+        },
+        {
+          "id": "aetheris_03",
+          "name": "Astral Conservatory",
+          "imgPath": "images/interiors/nortaria/pois/aetheris_03.jpg",
+          "connectsTo": [
+            "aetheris_02",
+            "aetheris_04"
+          ]
+        },
+        {
+          "id": "aetheris_04",
+          "name": "Skycliff Harbor",
+          "imgPath": "images/interiors/nortaria/pois/aetheris_04.jpg",
+          "connectsTo": [
+            "aetheris_03",
+            "aetheris_05"
+          ]
+        },
+        {
+          "id": "aetheris_05",
+          "name": "Aether Citadel",
+          "imgPath": "images/interiors/nortaria/pois/aetheris_05.jpg",
+          "connectsTo": [
+            "aetheris_04"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirate_bay_north",
+      "name": "Pirate Bay (Northwater Cove)",
+      "mapLabel": "Pirate Bay",
+      "type": "town",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 25.5,
+        "yPct": 27.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "pirate_bay_north_01",
+          "name": "Northwater Smuggler Cove",
+          "imgPath": "images/interiors/nortaria/pois/pirate_bay_north.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "northport",
+      "name": "Northport",
+      "mapLabel": "Northport",
+      "type": "city",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 16.8,
+        "yPct": 23.8
+      },
+      "battlemapCount": 3,
+      "submaps": [
+        {
+          "id": "northport_01",
+          "name": "Icebreaker Docks",
+          "imgPath": "images/interiors/nortaria/pois/northport_01.jpg",
+          "connectsTo": [
+            "northport_02"
+          ]
+        },
+        {
+          "id": "northport_02",
+          "name": "Fur-Traders Square",
+          "imgPath": "images/interiors/nortaria/pois/northport_02.jpg",
+          "connectsTo": [
+            "northport_01",
+            "northport_03"
+          ]
+        },
+        {
+          "id": "northport_03",
+          "name": "South Palisade Gate",
+          "imgPath": "images/interiors/nortaria/pois/northport_03.jpg",
+          "connectsTo": [
+            "northport_02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wyrmtooth_crags",
+      "name": "Wyrmtooth Crags",
+      "mapLabel": "The Wyrmtooth Crags",
+      "type": "dungeon",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 34.5,
+        "yPct": 16.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "wyrmtooth_crags_01",
+          "name": "Wyrmtooth Glacial Pass",
+          "imgPath": "images/interiors/nortaria/pois/wyrmtooth_crags.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "frostfall_citadel",
+      "name": "Frostfall Citadel",
+      "mapLabel": "Frostfall Citadel",
+      "type": "capital_city",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 18.5,
+        "yPct": 10.5
+      },
+      "battlemapCount": 4,
+      "submaps": [
+        {
+          "id": "frostfall_citadel_01",
+          "name": "Frozen Barbican",
+          "imgPath": "images/interiors/nortaria/pois/frostfall_citadel_01.jpg",
+          "connectsTo": [
+            "frostfall_citadel_02"
+          ]
+        },
+        {
+          "id": "frostfall_citadel_02",
+          "name": "Frostguard Courtyard",
+          "imgPath": "images/interiors/nortaria/pois/frostfall_citadel_02.jpg",
+          "connectsTo": [
+            "frostfall_citadel_01",
+            "frostfall_citadel_03"
+          ]
+        },
+        {
+          "id": "frostfall_citadel_03",
+          "name": "Ice-Hall Causeway",
+          "imgPath": "images/interiors/nortaria/pois/frostfall_citadel_03.jpg",
+          "connectsTo": [
+            "frostfall_citadel_02",
+            "frostfall_citadel_04"
+          ]
+        },
+        {
+          "id": "frostfall_citadel_04",
+          "name": "Citadel Keep",
+          "imgPath": "images/interiors/nortaria/pois/frostfall_citadel_04.jpg",
+          "connectsTo": [
+            "frostfall_citadel_03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icewind_vale",
+      "name": "Icewind Vale",
+      "mapLabel": "Icewind W Vac",
+      "type": "village",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 65.2,
+        "yPct": 13.8
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "icewind_vale_01",
+          "name": "Icewind Frozen Camp",
+          "imgPath": "images/interiors/nortaria/pois/icewind_vale.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "whitepeak",
+      "name": "Whitepeak",
+      "mapLabel": "Whitepeak",
+      "type": "ruin",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 67.8,
+        "yPct": 8.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "whitepeak_01",
+          "name": "Whitepeak Twin Spires",
+          "imgPath": "images/interiors/nortaria/pois/whitepeak.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "glaciers_vault",
+      "name": "Glacier's Vault",
+      "mapLabel": "Glacier's Vault",
+      "type": "dungeon",
+      "biome": "frostbound_marches",
+      "ring": 7,
+      "mapPos": {
+        "xPct": 80.8,
+        "yPct": 12.2
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "glaciers_vault_01",
+          "name": "Glacier's Vault Ice-Gate",
+          "imgPath": "images/interiors/nortaria/pois/glaciers_vault.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "ashlands_caldera",
+      "name": "Volcanic Caldera Road",
+      "mapLabel": "The Ashlands & Volcanic Crags",
+      "type": "landmark",
+      "biome": "ashlands",
+      "ring": 8,
+      "mapPos": {
+        "xPct": 79.5,
+        "yPct": 67.5
+      },
+      "battlemapCount": 1,
+      "submaps": [
+        {
+          "id": "ashlands_caldera_01",
+          "name": "Caldera Ash-Ridge Trail",
+          "imgPath": "images/interiors/nortaria/pois/ashlands_caldera.jpg",
+          "connectsTo": []
+        }
+      ]
+    },
+    {
+      "id": "ruined_obsidian_outposts",
+      "name": "Ruined Obsidian Outposts",
+      "mapLabel": "Ruined obsidian outposts",
+      "type": "dungeon",
+      "biome": "ashlands",
+      "ring": 8,
+      "mapPos": {
+        "xPct": 89.2,
+        "yPct": 82.8
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "ruined_obsidian_outposts_01",
+          "name": "Sunken Obsidian Yard",
+          "imgPath": "images/interiors/nortaria/pois/ruined_obsidian_outposts_01.jpg",
+          "connectsTo": [
+            "ruined_obsidian_outposts_02"
+          ]
+        },
+        {
+          "id": "ruined_obsidian_outposts_02",
+          "name": "Lava-Lit Inner Forge",
+          "imgPath": "images/interiors/nortaria/pois/ruined_obsidian_outposts_02.jpg",
+          "connectsTo": [
+            "ruined_obsidian_outposts_01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shattered_isles",
+      "name": "The Shattered Isles",
+      "mapLabel": "The Shattered Isles",
+      "type": "dungeon",
+      "biome": "ashlands",
+      "ring": 8,
+      "mapPos": {
+        "xPct": 91.5,
+        "yPct": 68.2
+      },
+      "battlemapCount": 2,
+      "submaps": [
+        {
+          "id": "shattered_isles_01",
+          "name": "Smugglers Coral Cove",
+          "imgPath": "images/interiors/nortaria/pois/shattered_isles_01.jpg",
+          "connectsTo": [
+            "shattered_isles_02"
+          ]
+        },
+        {
+          "id": "shattered_isles_02",
+          "name": "Sea-Stack Watch",
+          "imgPath": "images/interiors/nortaria/pois/shattered_isles_02.jpg",
+          "connectsTo": [
+            "shattered_isles_01"
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "from": "oakhaven_village",
+      "to": "briarwatch",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "oakhaven_village",
+      "to": "emberton",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "oakhaven_village",
+      "to": "stonebridge",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "briarwatch",
+      "to": "riverwood",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "briarwatch",
+      "to": "stonebridge",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "briarwatch",
+      "to": "brahrwatch",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "riverwood",
+      "to": "millers_crossing",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "riverwood",
+      "to": "whispering_crypts",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "stonebridge",
+      "to": "bramblewood",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "bramblewood",
+      "to": "brahrwatch",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "millers_crossing",
+      "to": "ironvein",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "whispering_crypts",
+      "to": "emberton",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "whispering_crypts",
+      "to": "crown_reach",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "emberton",
+      "to": "aethelgard_ruin",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "aethelgard_ruin",
+      "to": "crown_reach",
+      "biome": "emerald_heartland",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "stonebridge",
+      "to": "sunken_keep",
+      "biome": "shadowfen",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "sunken_keep",
+      "to": "blackwater",
+      "biome": "shadowfen",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "blackwater",
+      "to": "bogsend",
+      "biome": "shadowfen",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "aethelgard_ruin",
+      "to": "bogsend",
+      "biome": "shadowfen",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "brahrwatch",
+      "to": "standing_stones_of_elen",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "brahrwatch",
+      "to": "misty_loch",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "standing_stones_of_elen",
+      "to": "kinnaird_keep",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "standing_stones_of_elen",
+      "to": "cragside",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "cragside",
+      "to": "greyhaven_port",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "greyhaven_port",
+      "to": "dun_kaelen_ruin",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "greyhaven_port",
+      "to": "shrouded_lochs",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "dun_kaelen_ruin",
+      "to": "shrouded_lochs",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "dun_kaelen_ruin",
+      "to": "loch_caledon",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "shrouded_lochs",
+      "to": "varad_loch",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "shrouded_lochs",
+      "to": "standing_stones_of_elen",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "varad_loch",
+      "to": "ironvein",
+      "biome": "highland_moors",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "varad_loch",
+      "to": "northport",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "loch_caledon",
+      "to": "northport",
+      "biome": "frostbound_marches",
+      "travelType": "sea_lane",
+      "distanceMaps": 2
+    },
+    {
+      "from": "greyhaven_port",
+      "to": "loch_caledon",
+      "biome": "highland_moors",
+      "travelType": "sea_lane",
+      "distanceMaps": 3
+    },
+    {
+      "from": "ironvein",
+      "to": "mountain_pass",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "mountain_pass",
+      "to": "ironhammer_citadel",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "mountain_pass",
+      "to": "crown_reach",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "crown_reach",
+      "to": "highpass_keep",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "ironhammer_citadel",
+      "to": "highpass_keep",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "ironvein",
+      "to": "pirate_bay_north",
+      "biome": "ironreach",
+      "travelType": "road",
+      "distanceMaps": 4
+    },
+    {
+      "from": "crown_reach",
+      "to": "sylvanor",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "highpass_keep",
+      "to": "sylvanor",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "sylvanor",
+      "to": "duskwood",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "duskwood",
+      "to": "pirate_bay_east",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "crown_reach",
+      "to": "pirate_bay_east",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "duskwood",
+      "to": "eldergrove",
+      "biome": "sylvan_canopy",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "pirate_bay_east",
+      "to": "eldergrove",
+      "biome": "mystic_reach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "eldergrove",
+      "to": "starfall",
+      "biome": "mystic_reach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "starfall",
+      "to": "highperch",
+      "biome": "mystic_reach",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "highperch",
+      "to": "aetheris",
+      "biome": "mystic_reach",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "highpass_keep",
+      "to": "aetheris",
+      "biome": "mystic_reach",
+      "travelType": "road",
+      "distanceMaps": 6
+    },
+    {
+      "from": "northport",
+      "to": "pirate_bay_north",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "northport",
+      "to": "frostfall_citadel",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "frostfall_citadel",
+      "to": "wyrmtooth_crags",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "wyrmtooth_crags",
+      "to": "ironhammer_citadel",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "wyrmtooth_crags",
+      "to": "icewind_vale",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 6
+    },
+    {
+      "from": "icewind_vale",
+      "to": "whitepeak",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 1
+    },
+    {
+      "from": "icewind_vale",
+      "to": "glaciers_vault",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "glaciers_vault",
+      "to": "aetheris",
+      "biome": "frostbound_marches",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "bogsend",
+      "to": "ashlands_caldera",
+      "biome": "ashlands",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "aethelgard_ruin",
+      "to": "ashlands_caldera",
+      "biome": "ashlands",
+      "travelType": "road",
+      "distanceMaps": 3
+    },
+    {
+      "from": "ashlands_caldera",
+      "to": "ruined_obsidian_outposts",
+      "biome": "ashlands",
+      "travelType": "road",
+      "distanceMaps": 2
+    },
+    {
+      "from": "ruined_obsidian_outposts",
+      "to": "shattered_isles",
+      "biome": "ashlands",
+      "travelType": "sea_lane",
+      "distanceMaps": 2
+    },
+    {
+      "from": "pirate_bay_east",
+      "to": "shattered_isles",
+      "biome": "ashlands",
+      "travelType": "sea_lane",
+      "distanceMaps": 3
+    }
+  ],
+  "questStumbleSpec": {
+    "stumbleChance": 0.2,
+    "preservesRandomEncounters": true,
+    "biomeAssignmentFile": "data/maps/quest_biomes.js",
+    "entranceImageDir": "images/interiors/quest_entrances/",
+    "rules": "When traveling along a biome trail step between Nortaria POIs (not when stepping directly onto the destination POI), roll Math.random() < 0.20. If triggered and an uncompleted/undiscovered quest exists for the current travel biome with a generated entrance battlemap (1200x800 3:2 in images/interiors/quest_entrances/<questId>.jpg), divert onto that Quest Entrance Battlemap with a trigger zone to start the quest plus road exit triggers to keep traveling. All existing random road encounter rolls remain intact alongside trail travel."
+  }
+}
