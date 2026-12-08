@@ -1,5 +1,5 @@
 {
-  "totalPasses": 98,
+  "totalPasses": 99,
   "history": [
     {
       "pass": 1,
@@ -676,6 +676,13 @@
       "title": "Rogues in Remballo",
       "file": "data/quests/books_quests_batch_012.js",
       "summary": "Expanded from 6 terse pages to 11 richly branching urban-capers pages with Alessia & Vesper Corvo's Dead Fiddler Square briefing, Ozzerd's Culvert (Lockpicking/Perception cache + Firebolt RAFTERS_SMOKED), Aralt's Gables (Stealth ROOF_FLANK, lamplighter BARTO_PASS, Athletics BALES_DROPPED, Detect Traps ALARMS_SNIPPED), Ledger Counting-Room (LEDGER_SEIZED +35 GP Borgandy bounty, Arcana CIPHER_BROKEN), Cellar Wine-Grate (GRATE_AMBUSH / CASKS_ROLLED), and Savario's Wall-Niche rescue payoff."
+    },
+    {
+      "pass": 99,
+      "questId": "bk_bol_25_triangle_shadows",
+      "title": "A Triangle in Shadows",
+      "file": "data/quests/books_quests_batch_004.js",
+      "summary": "Replaced 3 one-line filler pages (including removing an out-of-world title reference) and expanded into 12 branching Gothic tower pages with Turn Undead veil-peel (SHADOW_VEIL_TORN), Perception rosewood hairpin clue (ZENOBIA_SCENT), wounded woodcutter Dain Stonehew (Persuasion JEALOUSY_LEVERAGED), Detect Traps stairwell disarm (STAIR_TRAPS_CLEARED), Firebolt/Athletics/Arcana Soul Organ & Void Countersong routes, Starless Slate Gargoyle fight, Stealth alcove ambush, Lockpicking skylight latch, Jealousy/Void boss-splitting payoffs, and Caragorn's trapped tripartite coffer."
     }
   ],
   "questPasses": {
@@ -776,6 +783,7 @@
     "bk_b15_crystalline_sepulcher": 1,
     "malakor": 1,
     "bk_b12_zob_rebuilding_man": 1,
-    "bk_b12_remballo_rogues": 1
+    "bk_b12_remballo_rogues": 1,
+    "bk_bol_25_triangle_shadows": 1
   }
 }

@@ -1071,7 +1071,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 25. A TRIANGLE IN SHADOWS (8 PAGES • LV 15)
+  // 25. A TRIANGLE IN SHADOWS (12 PAGES • LV 15)
   // ==========================================================
   bk_bol_25_triangle_shadows: {
     id: "bk_bol_25_triangle_shadows",
@@ -1081,76 +1081,123 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 15,
     autoDiscover: false,
     discoverySource: "Carpenter Galon (Rusty Flagon Tavern)",
-    summary: "Enter the pitch-black forest north of town to find three missing dwarven woodcutters, breach Caragorn's bizarre alternating-triangle shadow tower, destroy the Soul Organ, and survive the deadly love-triangle of umbral vampires Caragorn, Philadon, and Zenobia!",
-    totalPages: 8,
+    summary: "Enter the pitch-black forest north of town to rescue Carpenter Galon's missing dwarven cousins, infiltrate Caragorn's alternating-triangle shadow spire, shatter the Soul Organ, and break the deadly intrigue of umbral vampires Caragorn, Philadon, and Zenobia!",
+    totalPages: 12,
     pages: {
       1: {
         zone: "The Forest in Shadow",
         title: "Utter Blackness",
         safeRetreat: true,
-        text: "Sad-faced carpenter Galon begged you to find his three missing dwarven cousins in the northern woods—never realizing he is an unwitting pawn of umbral vampire Zenobia! Within a half-mile of the strange windowless triangular tower, even torchlight dims to twilight as tenebrous Shadows swarm from the pines!",
-        enemy: { name: "Caragorn's Forest Shadows", desc: "Tenebrous undead remnants of the tower's recent victims.", hp: 108, ac: 18, atk: 13, dmg: 14, undead: true, xp: 390, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Sad-faced carpenter Galon begged you to find his three missing dwarven woodcutters in the northern pines—never suspecting the silver signet around his own finger carries umbral vampire Zenobia's subtle charm! Within a half-mile of a windowless, three-sided spire whose basalt tiers twist at impossible angles, even pitch-torches shrink to pale pinpricks as hungry Shadows erupt from the black needles!",
+        enemy: { name: "Caragorn's Forest Shadows", desc: "Tenebrous undead remnants of the tower's recent victims.", hp: 108, ac: 18, atk: 13, dmg: 14, undead: true, resist: ["necrotic"], vuln: ["radiant"], xp: 390, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
-          { t: "Step into the strange alternating-triangle shadow tower!", to: 2 }
+          { t: "Search the splintered timber-sledge and silver boot-tracks around the blind triangular plinth.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "Beneath frozen sap you unearth a silver rosewood hairpin and a lost Moonstone Shard—someone jealous hunts these woods (ZENOBIA_SCENT)!", failMsg: "Dragged axe-marks and frostbite gouges lead straight to a hidden seam at the spire's base." }, onPass: { cw: "ZENOBIA_SCENT", items: ["moonstone_shard"], xp: 90 } },
+          { t: "Speak a Turn Undead litany to peel back the living shroud sealing the ground-floor portal.", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "SHADOW_VEIL_TORN", xp: 100, msg: "Pure dawn-light flares across the basalt seam, burning away the tower's sentinel shadow-veil (SHADOW_VEIL_TORN)!" } },
+          { t: "Pry open the frost-rimmed iron seam into the alternating-triangle tower.", to: 7 }
         ]
       },
       2: {
-        zone: "Second Triangle Floor",
-        title: "Writhing Statues & Void Speech",
-        text: "Each triangular story points opposite the one below it! Writhing stone statues line shelves of Void Speech grimoires, while an eerie bone-and-silver Soul Organ pulses with dark music powering the forest's gloom!",
+        zone: "Third Triangle • Gallery",
+        title: "Gallery of Living Stone",
+        text: "Up the counter-rotated spiral stretches Caragorn's twilight sculpture gallery, where two petrified dwarven woodcutters stand motionless beside an Animated Gargoyle Sentinel chiselled from starless slate!",
+        enemy: { name: "Starless Slate Gargoyle", desc: "A jagged nocturnal construct guarding the umbral vampires' sanctum stairs.", hp: 118, ac: 18, atk: 14, dmg: 15, resist: ["cold"], vuln: ["lightning"], xp: 430, gold: 210, items: ["health_potion"], flee: 8, weakCw: ["SHADOW_VEIL_TORN", "STAIR_TRAPS_CLEARED"] },
         choices: [
-          { t: "Smash the Soul Organ immediately to trap the tower and break its dark aura!", badge: "Might / Arcana DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 3, fail: 3, failDmg: 10, passMsg: "Discordant shrieks fade—the tower's shadow magic collapses!", failMsg: "Necrotic chords blast back (-10 HP) as the pipes finally shatter!" }, onPass: { cw: "SOUL_ORGAN_BROKEN" } },
-          { t: "Ascend directly toward the top-floor balcony.", to: 3 }
+          { t: "Creep behind the velvet shadow-tapestry toward the upper dressing-alcove unseen.", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 9, fail: 9, passMsg: "You ghost silently through the velvet curtain without disturbing a single silver chime (ALCOVE_SURPRISE)!", failMsg: "A loose slate shard clicks beneath your boot, echoing faint footsteps upward." }, onPass: { cw: "ALCOVE_SURPRISE", xp: 100 } },
+          { t: "Pass beneath the crimson archway into Philadon's Sun-Ward Study.", to: 9 }
         ]
       },
       3: {
         zone: "Top Triangle Balcony",
         title: "Caragorn, Philadon & Zenobia",
-        text: "In the apex salon, umbral vampires Caragorn and Philadon leap up from a shadowed divan—just as jealous Zenobia bursts through the mist behind you! 'Clear the mortals first!' Zenobia hisses, fangs bared as all three shadow-vampires strike!",
-        enemy: { name: "The Umbral Vampire Triangle", desc: "Caragorn, Philadon, and vengeful Zenobia—fiendish umbral vampires.", hp: 148, ac: 19, atk: 15, dmg: 17, undead: true, xp: 640, gold: 460, items: ["bq_umbral_soul_harp"], weakCw: ["SOUL_ORGAN_BROKEN"] },
+        text: "In the apex salon, umbral vampires Caragorn and Philadon leap up from a shadowed divan—just as jealous Zenobia bursts through the mist behind you! Snarling through bared fangs, all three shadow-vampires wheel around as one to tear you apart!",
+        enemy: { name: "The Umbral Vampire Triangle", desc: "Caragorn, Philadon, and vengeful Zenobia—fiendish umbral vampires.", hp: 148, ac: 19, atk: 15, dmg: 17, undead: true, isBoss: true, abilities: ["cleave", "summon_minion"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 640, gold: 460, items: ["bq_umbral_soul_harp"], flee: 9, weakCw: ["SOUL_ORGAN_BROKEN", "ALCOVE_SURPRISE", "SKYLIGHT_LATCHED", "TRIANGLE_DIVIDED", "SHADOWS_UNBOUND"] },
         choices: [
-          { t: "Shatter the shadow-illusion balcony and let pure sunlight flood the tower!", to: 4 }
+          { t: "Shatter the shadow-illusion balcony canopy and flood the tower with pure sunlight!", to: 4 }
         ]
       },
       4: {
         zone: "Shattered Balcony",
         title: "Sunlight Returns to the Woods",
-        text: "Golden daylight pours over the northern canopy as the umbral vampires turn to drifting ash. Below in the cellar, you recover the fallen woodcutters' signets and Caragorn's priceless esoteric library.",
-        onEnter: { gold: 180, msg: "Claimed 180 GP in archaic art and Void Speech tomes!" },
+        text: "Golden afternoon light pours across the northern canopy as all three umbral vampires burst into drifting silver ash. Below in the gallery, the petrified woodcutters gasp back into warm flesh while you gather Caragorn's priceless esoteric library.",
+        onEnter: { gold: 180, healHp: 12, msg: "Freed the woodcutters and claimed 180 GP in archaic art and Void Speech tomes (+12 HP)!" },
         choices: [
-          { t: "Return to carpenter Galon with solemn truth and peace for his kin.", to: 5 }
+          { t: "Inspect the hidden triangular wall-niche behind Caragorn's overturned divan.", to: 11 },
+          { t: "Escort Dain and his brothers straight down out of the silent shadow spire.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Outskirts",
+        zone: "Northern Timberline",
         title: "End of the Shadow Swath",
-        text: "Sunlight once again warms the northern timberline, and travelers pass safely beneath clear skies.",
+        text: "Sunlight warms the northern pines once more as the unnatural night dissolves into clean forest air. Recovering their axes along the timber road, Galon's relieved cousins walk beside you back toward Oakhaven's gates.",
         choices: [
-          { t: "Accept the town's mythic bounty.", to: 6 }
+          { t: "Bring the surviving woodcutters into the Rusty Flagon Tavern!", to: 12 }
         ]
       },
       6: {
-        zone: "Oakhaven Guildhall",
-        title: "Book of Lairs Conquered",
-        text: "Every single lair from the riverfront docks to the orbital void and shadow-woods has bowed before your blade!",
-        choices: [
-          { t: "Celebrate your triumph!", to: 7 }
-        ]
+        zone: "Epilogue",
+        title: "Vanquisher of the Shadow Triangle",
+        text: "Caragorn's baleful tower stands inert under bright sky, the Soul Organ lies shattered, and the umbral vampires' deadly intrigue ends forever.",
+        ending: { type: "true", title: "Breaker of the Shadow Triangle", xp: 680, gold: 640, trophy: "Shattered Pipe of the Soul Organ" },
+        choices: []
       },
       7: {
-        zone: "Rusty Flagon Tavern",
-        title: "Legend of Oakhaven",
-        text: "Tankards rise high as your name joins the greatest heroes of the realm.",
+        zone: "Ground Triangle • Woodyard",
+        title: "The Charnel Lumber Floor",
+        text: "Frost-rimmed logging chains coil beside stacked heartwood and a bronze counterweight-well turning the upper triangular stories in silent precision. Behind an overturned log-cart huddles wounded woodcutter Dain Stonehew, whispering that his two cousins were dragged upward just after a silver-cloaked woman vanished outside.",
+        onEnter: { healHp: 14, msg: "Dain shares dwarven pine-salve and bandages your cuts (+14 HP)!" },
         choices: [
-          { t: "Complete the adventure!", to: 8 }
+          { t: "Show Dain the silver charm pattern from Galon's ring and pry out what he overheard.", badge: "Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 8, fail: 8, passMsg: "Dain presses 65 GP of salvage silver into your hand and whispers the name Zenobia cursed outside—Caragorn betrayed her for Philadon (JEALOUSY_LEVERAGED)!", failMsg: "Weak from blood loss, Dain can only wave toward the rotating bronze stairs above." }, onPass: { cw: "JEALOUSY_LEVERAGED", gold: 65, xp: 100 } },
+          { t: "Spot and disarm the barbed shadow-needle tripwires woven up the spiral stair.", reqSkill: "Detect Traps", badge: "Detect Traps", to: 8, onChoose: { cw: "STAIR_TRAPS_CLEARED", items: ["alchemist_bomb"], xp: 90, msg: "Snipped three poisoned needle-wires on the stairwell and salvaged an Alchemist's Bomb (STAIR_TRAPS_CLEARED)!" } },
+          { t: "Ascend the counterweight stairs into the rotated second story.", to: 8 }
         ]
       },
       8: {
-        zone: "Epilogue",
-        title: "Vanquisher of the Shadow Triangle",
-        text: "Caragorn's baleful tower stands inert, and the umbral vampires' deadly intrigue ends forever.",
-        ending: { type: "true", title: "Breaker of the Shadow Triangle", xp: 680, gold: 640, trophy: "Shattered Pipe of the Soul Organ" },
-        choices: []
+        zone: "Second Triangle Floor",
+        title: "Writhing Statues & Void Speech",
+        text: "Each triangular story points sixty degrees opposite the one beneath it! Writhing stone statues line shelves of Void Speech grimoires, while an eerie bone-and-silver Soul Organ pulses with freezing chords powering the forest's unnatural gloom!",
+        choices: [
+          { t: "Smash the Soul Organ's bone pipes immediately to break the tower's dark aura!", badge: "Athletics DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 2, fail: 2, failDmg: 10, passMsg: "Discordant shrieks shudder and fade—the tower's shadow magic cracks open (SOUL_ORGAN_BROKEN)!", failMsg: "Necrotic chords detonate across your gauntlet (-10 HP) as the ivory pipes shatter!" }, onPass: { cw: "SOUL_ORGAN_BROKEN", xp: 110 } },
+          { t: "Send a searing Firebolt straight down the silver wind-chest of the Soul Organ!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 2, onChoose: { cw: "SOUL_ORGAN_BROKEN", xp: 110, msg: "Amber fire ruptures the frozen bellows—silencing Caragorn's Soul Organ cleanly (SOUL_ORGAN_BROKEN)!" } },
+          { t: "Decode the Void Speech tuning-ciphers etched onto the organ's lectern.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 2, fail: 2, passMsg: "You master the Void countersong that binds shadow-stepping vampires and pocket Runed Shards (VOID_COUNTERSONG)!", failMsg: "The sibilant glyphs twist away from sight, stinging your mind as you move upward." }, onPass: { cw: "VOID_COUNTERSONG", items: ["runed_shards"], xp: 115 } }
+        ]
+      },
+      9: {
+        zone: "Fourth Triangle • Sun-Ward Study",
+        title: "Shuttered Dawn & Silver Locks",
+        text: "Philadon's gilded study smells of spiced clove and ozone: wall-turned mirrors surround a silvered skylight winch locked behind twin platinum tumblers, beside an iron-banded cabinet brimming with sun-distilled reagents.",
+        choices: [
+          { t: "Pick the twin platinum tumblers securing the silvered skylight shutter-winch.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 10, fail: 10, failDmg: 8, passMsg: "Both tumblers click free—priming the roof shutters to drop open and yielding a Health Potion plus Shadow Essence (SKYLIGHT_LATCHED)!", failMsg: "A frost-ward snaps across your picks (-8 HP) before you wrench the shutter lever loose." }, onPass: { cw: "SKYLIGHT_LATCHED", items: ["health_potion", "shadow_essence"], xp: 120 } },
+          { t: "Shatter the glass reagent case and pocket an intact Alchemist's Bomb before climbing.", to: 10, onChoose: { items: ["alchemist_bomb"], xp: 80, msg: "Grabbed an Alchemist's Bomb from Philadon's dawn-alembic case!" } },
+          { t: "Mount the final narrow stair toward the Apex Triangle Balcony.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Apex Approach • Silver Threshold",
+        title: "Bitter Voices Through the Mist",
+        text: "Through filigree silver doors beneath the spire roof, furious voices cut through the freezing hush! Caragorn and Philadon glare across a shadowed divan as Zenobia materializes in swirling mist—three jealous immortals teetering on the edge of turning fangs on one another!",
+        choices: [
+          { t: "Speak Zenobia's bitter secret aloud and toss Galon's name into their quarrel!", reqCw: "JEALOUSY_LEVERAGED", badge: "Truth • Split the Triangle", to: 3, onChoose: { cw: "TRIANGLE_DIVIDED", xp: 140, msg: "Furious at the mortal truth laid bare, Zenobia lashes Philadon aside before turning her cold eyes on you (TRIANGLE_DIVIDED)!" } },
+          { t: "Chant the Void countersong into the silver chamber to pin their shadow-forms solid!", reqCw: "VOID_COUNTERSONG", badge: "Arcana • Void Countersong", to: 3, onChoose: { cw: "SHADOWS_UNBOUND", xp: 140, msg: "The ancient Void syllables lock all three umbral vampires out of mist-form as steel meets fang (SHADOWS_UNBOUND)!" } },
+          { t: "Kick open the silver-filigree doors and strike before the triangle closes ranks!", to: 3 }
+        ]
+      },
+      11: {
+        zone: "Apex Vault • Hidden Reliquary",
+        title: "Caragorn's Tripartite Coffer",
+        text: "Behind a sliding panel of cold marble rests an ironbound strongbox etched with three interlocking triangles—cold rime hissing faintly along its silver keyhole.",
+        choices: [
+          { t: "Unravel the interlocking shadow-ward sealing the tripartite lock.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 5, fail: 5, failDmg: 8, passMsg: "The three silver lines uncoil harmlessly—revealing 140 GP, Runed Shards, and a shimmering Moonstone Shard!", failMsg: "A sting of freezing starlight bites your knuckles (-8 HP) as the coffer snaps shut." }, onPass: { gold: 140, items: ["runed_shards", "moonstone_shard"], xp: 120 } },
+          { t: "Disarm the spring-loaded needle hidden inside the velvet strongbox lip.", badge: "Detect Traps DC 15", check: { stat: "agility", skill: "Detect Traps", dc: 15, pass: 5, fail: 5, failDmg: 6, passMsg: "Pinched the venom needle clear—claiming 120 GP and a pristine Health Potion!", failMsg: "A thin needle grazes your thumb (-6 HP) as you wrench the latch free." }, onPass: { gold: 120, items: ["health_potion"], xp: 100 } },
+          { t: "Leave the ominous coffer undisturbed and descend to the waiting dwarves.", to: 5 }
+        ]
+      },
+      12: {
+        zone: "Rusty Flagon Tavern",
+        title: "Broken Pawn & Paid Debt",
+        text: "Tears cut tracks through sawdust on carpenter Galon's cheeks as his three dwarven cousins shoulder into the Rusty Flagon alive! When you lay Zenobia's rosewood hairpin beside his enchanted silver ring, the vampire's lingering veil snaps like frosted glass—clearing his mind as the whole taproom erupts in roaring cheers.",
+        choices: [
+          { t: "Claim Galon's heavy velvet guild-purse and Oakhaven's enduring honors!", to: 6 }
+        ]
       }
     }
   }
