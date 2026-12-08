@@ -8,6 +8,8 @@
 
   const SAVE_SLOTS_KEY = "chronicles_of_oakhaven_slots_v1";
   const SHARED_VAULT_KEY = "chronicles_of_oakhaven_shared_vault_v1";
+  const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
+  const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
   const MAX_SAVE_SLOTS = 5;
 
   let auth = null;
@@ -104,6 +106,39 @@
     return null;
   }
 
+  function isValidHcLegend(entry) {
+    return !!(
+      entry &&
+      typeof entry === "object" &&
+      (entry.level || 0) >= 20 &&
+      (entry.status === "fallen" || entry.status === "retired")
+    );
+  }
+
+  function readLocalHcLegends() {
+    try { localStorage.removeItem(HC_LEGENDS_LEGACY_KEY); } catch (_) {}
+    try {
+      const raw = localStorage.getItem(HC_LEGENDS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(isValidHcLegend).slice(0, 30);
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function parseCloudHcLegends(data) {
+    if (!data) return null;
+    if (typeof data.hcLegendsJson === "string") {
+      try {
+        const parsed = JSON.parse(data.hcLegendsJson);
+        if (Array.isArray(parsed)) return parsed.filter(isValidHcLegend).slice(0, 30);
+      } catch (_) {}
+    }
+    if (Array.isArray(data.hcLegends)) return data.hcLegends.filter(isValidHcLegend).slice(0, 30);
+    return null;
+  }
+
   function serializeSlotsPayload(slots, sharedVault) {
     const normalized = [];
     for (let i = 0; i < MAX_SAVE_SLOTS; i++) normalized.push((slots && slots[i]) || null);
@@ -111,6 +146,7 @@
     return {
       slotsJson: JSON.stringify(normalized),
       sharedVaultJson: vault ? JSON.stringify(vault) : null,
+      hcLegendsJson: JSON.stringify(readLocalHcLegends()),
       updatedAt: new Date().toISOString()
     };
   }
@@ -127,6 +163,8 @@
       const snapData = snap.exists ? snap.data() : null;
       const cloudSlots = snapData ? parseCloudSlots(snapData) : null;
       const cloudVault = snapData ? parseCloudSharedVault(snapData) : null;
+      const localLegends = readLocalHcLegends();
+      const cloudLegends = snapData ? parseCloudHcLegends(snapData) : null;
 
       let mergedSlots = localSlots;
       let mergedVault = localVault;
@@ -197,6 +235,17 @@
           localHadNewer = true;
         }
         localStorage.setItem(SHARED_VAULT_KEY, JSON.stringify(mergedVault));
+      }
+
+      if (cloudLegends || localLegends.length) {
+        const byId = new Map();
+        (cloudLegends || []).forEach(e => { if (e?.id) byId.set(e.id, e); });
+        localLegends.forEach(e => {
+          if (e?.id && !byId.has(e.id)) localHadNewer = true;
+          if (e?.id) byId.set(e.id, e);
+        });
+        const mergedLegends = Array.from(byId.values()).filter(isValidHcLegend).slice(0, 30);
+        try { localStorage.setItem(HC_LEGENDS_KEY, JSON.stringify(mergedLegends)); } catch (_) {}
       }
 
       if (localHadNewer) {

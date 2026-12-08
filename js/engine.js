@@ -584,7 +584,9 @@
       druid_green_spirit: "druid_circle_of_the_green"
     };
 
-    const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v1";
+    const MAX_HERO_LEVEL = 20;
+    const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
+    const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
 
     function getHardcoreTitle(level = 1, bossKills = 0) {
       if (level >= 20) return "Living Legend";
@@ -594,29 +596,59 @@
       return "Iron-Blooded";
     }
 
+    function isValidHallLegend(entry) {
+      return !!(
+        entry &&
+        typeof entry === "object" &&
+        (entry.level || 0) >= MAX_HERO_LEVEL &&
+        (entry.status === "fallen" || entry.status === "retired")
+      );
+    }
+
     function loadHardcoreLegends() {
+      try {
+        localStorage.removeItem(HC_LEGENDS_LEGACY_KEY);
+      } catch (_) {}
       try {
         const raw = localStorage.getItem(HC_LEGENDS_KEY);
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
+        return Array.isArray(arr) ? arr.filter(isValidHallLegend) : [];
       } catch (_) { return []; }
     }
 
-    function saveHardcoreLegends(arr) {
-      try {
-        localStorage.setItem(HC_LEGENDS_KEY, JSON.stringify((arr || []).slice(0, 30)));
-      } catch (_) {}
+    function getHallOfLegendsBonus() {
+      const list = loadHardcoreLegends();
+      const count = list.length;
+      const stacks = Math.min(3, count);
+      return {
+        count,
+        stacks,
+        xpPct: stacks * 0.05,
+        goldPct: stacks * 0.05
+      };
     }
 
-    function recordHardcoreLegend(hero, status = "alive", cause = "") {
-      if (!hero || !hero.hardcore) return;
+    function saveHardcoreLegends(arr) {
+      const clean = (arr || []).filter(isValidHallLegend).slice(0, 30);
+      try {
+        localStorage.setItem(HC_LEGENDS_KEY, JSON.stringify(clean));
+      } catch (_) {}
+      if (window.OAKHAVEN_CLOUD && typeof getSaveSlots === "function" && typeof getSharedVault === "function") {
+        window.OAKHAVEN_CLOUD.pushSlotsToCloud(getSaveSlots(), getSharedVault());
+      }
+    }
+
+    function recordHardcoreLegend(hero, status = "fallen", cause = "") {
+      if (!hero || !hero.hardcore) return false;
+      if ((hero.level || 1) < MAX_HERO_LEVEL) return false;
+      if (status !== "fallen" && status !== "retired") return false;
       const list = loadHardcoreLegends();
       const key = hero.hcLegendId || (hero.hcLegendId = `hc_${Date.now()}_${Math.floor(Math.random() * 9999)}`);
       const title = getHardcoreTitle(hero.level || 1, hero.bossKills || 0);
       const entry = {
         id: key,
         name: hero.name,
-        level: hero.level || 1,
+        level: hero.level || MAX_HERO_LEVEL,
         title,
         raceName: hero.raceName || "",
         className: hero.className || "",
@@ -625,13 +657,14 @@
         bossKills: hero.bossKills || 0,
         quests: Object.keys(hero.completedQuests || {}).length,
         status,
-        cause: cause || "",
+        cause: cause || (status === "retired" ? "Retired in glory at Level 20" : ""),
         updatedAt: new Date().toLocaleDateString()
       };
       const idx = list.findIndex(e => e && e.id === key);
       if (idx !== -1) list[idx] = entry;
       else list.unshift(entry);
       saveHardcoreLegends(list);
+      return true;
     }
 
     function openHallOfLegendsModal() {
@@ -639,31 +672,79 @@
       const body = document.getElementById("hall-of-legends-body");
       if (!modal || !body) return;
       const list = loadHardcoreLegends();
+      const bonus = getHallOfLegendsBonus();
+      const bonusPct = Math.round(bonus.xpPct * 100);
       list.sort((a, b) => (b.level - a.level) || (b.bossKills - a.bossKills));
-      body.innerHTML = !list.length
-        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Hardcore legends recorded yet. Start a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero (+20% XP, +25% Gold, Boosted Rare Drops) to etch your name here!</div>`
+      const bonusBanner = `
+        <div class="p-3 rounded-xl bg-amber-950/35 border border-amber-500/45 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display font-bold text-amber-200">✨ Account Legacy Blessing</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-900/70 border border-amber-500/50 text-[10px] font-bold text-amber-100">${bonus.stacks} / 3 Legends (${bonusPct > 0 ? `+${bonusPct}% XP & +${bonusPct}% Gold` : "Inactive"})</span>
+          </div>
+          <p class="text-[11px] text-stone-300 leading-snug">Only Hardcore heroes who reach <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> are enshrined here. Each Legend grants <strong class="text-amber-200">+5% XP &amp; +5% Gold</strong> across all heroes (max <strong class="text-amber-200">+15%</strong>).</p>
+        </div>
+      `;
+      const entriesHtml = !list.length
+        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> in glory (or fall in battle at Lv. 20) to earn the permanent account blessing!</div>`
         : list.map(e => {
-            const fallen = e.status === "fallen";
+            const retired = e.status === "retired";
             return `
-              <div class="p-3 rounded-xl border ${fallen ? "bg-stone-950/95 border-red-900/60" : "bg-red-950/35 border-amber-500/60"} flex items-start justify-between gap-2 text-xs">
+              <div class="p-3 rounded-xl border ${retired ? "bg-amber-950/25 border-amber-500/60" : "bg-stone-950/95 border-red-900/60"} flex items-start justify-between gap-2 text-xs">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-display font-bold text-sm ${fallen ? "text-stone-300 line-through decoration-rose-500/70" : "text-amber-200"}">${fallen ? "💀" : "👑"} ${e.name}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-red-950 border border-red-500/50 text-[9px] font-bold uppercase text-rose-200">${e.title}</span>
+                    <span class="font-display font-bold text-sm ${retired ? "text-amber-200" : "text-stone-300 line-through decoration-rose-500/70"}">${retired ? "👑" : "💀"} ${e.name}</span>
+                    <span class="px-1.5 py-0.5 rounded ${retired ? "bg-amber-950 border-amber-500/50 text-amber-200" : "bg-red-950 border-red-500/50 text-rose-200"} border text-[9px] font-bold uppercase">${e.title}</span>
                     <span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-[9px] text-amber-300 font-bold">Lv.${e.level}</span>
                   </div>
                   <div class="text-[11px] text-stone-400 mt-0.5">${[e.raceName, e.className, e.subclassName ? `(${e.subclassName})` : ""].filter(Boolean).join(" • ")}</div>
-                  ${fallen && e.cause ? `<div class="text-[10px] text-rose-300/90 italic mt-0.5">Epitaph: ${e.cause}</div>` : ""}
+                  ${e.cause ? `<div class="text-[10px] ${retired ? "text-emerald-300/90" : "text-rose-300/90"} italic mt-0.5">${retired ? "Legacy:" : "Epitaph:"} ${e.cause}</div>` : ""}
                 </div>
                 <div class="text-right text-[10px] text-stone-400 shrink-0 space-y-0.5">
                   <div>🏆 ${e.quests} Quests</div>
                   <div>🐉 ${e.bossKills} Bosses</div>
-                  <div class="${fallen ? "text-rose-400 font-semibold" : "text-emerald-400 font-semibold"}">${fallen ? "Fallen" : "Living"}</div>
+                  <div class="${retired ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}">${retired ? "Retired" : "Fallen"}</div>
                 </div>
               </div>
             `;
           }).join("");
+      body.innerHTML = bonusBanner + entriesHtml;
       modal.classList.remove("hidden");
+    }
+
+    function retireHardcoreHero(slotIdx = null) {
+      const targetIdx = slotIdx === null ? activeSaveSlot : slotIdx;
+      const isActive = (slotIdx === null) || (state && activeSaveSlot === slotIdx);
+      const slots = getSaveSlots();
+      const targetHero = isActive ? state : slots[targetIdx];
+      if (!targetHero || !targetHero.hardcore || (targetHero.level || 1) < MAX_HERO_LEVEL) {
+        toast(`Only Level ${MAX_HERO_LEVEL} Hardcore heroes can retire to the Hall of Legends.`, "bad");
+        return;
+      }
+      if (!confirm(`Retire "${targetHero.name}" in glory?\n\nThey will be permanently enshrined in the Hall of Legends (granting +5% XP & +5% Gold across all heroes, up to +15%) and removed from Slot ${targetIdx + 1}. Your Shared Vault & recipes stay safe. This cannot be undone.`)) {
+        return;
+      }
+      recordHardcoreLegend(targetHero, "retired", `Retired in glory at Level ${targetHero.level}`);
+      slots[targetIdx] = null;
+      writeSaveSlots(slots);
+      try {
+        const legacyRaw = localStorage.getItem(SAVE_KEY);
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          if (leg && leg.name === targetHero.name && leg.hardcore) localStorage.removeItem(SAVE_KEY);
+        }
+      } catch (_) {}
+      sfx("levelUp");
+      toast(`👑 ${targetHero.name} has retired in glory to the Hall of Legends!`, "gold");
+      if (isActive) {
+        document.getElementById("sheet-sidebar")?.classList.add("hidden");
+        document.getElementById("modal-slots")?.classList.add("hidden");
+        returnToLaunchScreen();
+        openHallOfLegendsModal();
+      } else {
+        initLaunchScreen();
+        renderSlotsModal();
+        openHallOfLegendsModal();
+      }
     }
 
     function getEffectiveEnemyAc(c = activeCombat, coverBonus = 0) {
@@ -1406,8 +1487,6 @@
       return { s, ac, atk, maxHp, maxMp, maxLuck: s.luck };
     }
 
-    const MAX_HERO_LEVEL = 20;
-
     function gainXp(amt) {
       if (!amt || !state) return;
       if (window.OAKHAVEN?.Party?.awardPartyXp) {
@@ -1439,11 +1518,14 @@
           });
         }
         if (state.hardcore) {
-          recordHardcoreLegend(state, "alive");
           if ([5, 10, 15, 20].includes(state.level)) {
             const hcTitle = getHardcoreTitle(state.level, state.bossKills || 0);
             toast(`👑 HARDCORE MILESTONE: You earned the "${hcTitle}" title!`, "gold");
             addLog(`👑 Hardcore Legend Milestone (Lv.${state.level}): "${hcTitle}"!`, "gold");
+          }
+          if (state.level >= MAX_HERO_LEVEL) {
+            toast(`👑 MAX LEVEL! You can now Retire ${state.name} into the Hall of Legends from your Character Sheet or Hero Slots!`, "gold");
+            addLog(`👑 ${state.name} reached Level ${MAX_HERO_LEVEL}! Eligible to Retire in glory to the Hall of Legends.`, "gold");
           }
         }
         if (state.level >= MAX_HERO_LEVEL) {
@@ -2628,7 +2710,6 @@
 
       state.mode = "town";
       saveToSlot(activeSaveSlot, true);
-      if (state.hardcore) recordHardcoreLegend(state, "alive");
       addLog(`${state.name} arrives in the frontier town of Oakhaven.`, "gold");
       saveToSlot(activeSaveSlot, true);
       showMainScreen();
@@ -11053,8 +11134,9 @@
       if (page.ending && !state.activeAdv.entered.includes(`end_${pageNum}`)) {
         state.activeAdv.entered.push(`end_${pageNum}`);
         const endScale = getCombatScaling(state).rewardMult || 1;
-        const hcGoldMult = state.hardcore ? 1.25 : 1;
-        const hcXpMult = state.hardcore ? 1.20 : 1;
+        const legendBonus = getHallOfLegendsBonus();
+        const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct;
+        const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct;
         const endGold = Math.round((page.ending.gold || 0) * endScale * hcGoldMult);
         const endXp = Math.round((page.ending.xp || 0) * endScale * hcXpMult);
         if (endGold > 0) {
@@ -11114,7 +11196,6 @@
           }
           rollTavernPatrons(); // Refreshes Tavern rumors & travelers after completing a quest!
           window.OAKHAVEN?.Interiors?.resetTavernCrowd();
-          if (state.hardcore) recordHardcoreLegend(state, "alive");
         }
         state.activeAdv.endingBonusMats = bonusMatIds;
         const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
@@ -11512,7 +11593,7 @@
       state.activeAdv.dead = true;
       if (state.hardcore) {
         const causeStr = lastNote || `Slain in ${ADVENTURES[state.activeAdv.id]?.title || "battle"}`;
-        recordHardcoreLegend(state, "fallen", causeStr);
+        const enshrined = (state.level || 1) >= MAX_HERO_LEVEL && recordHardcoreLegend(state, "fallen", causeStr);
         // Hardcore Permadeath: immediately erase this hero slot (Shared Vault & Crafting Recipes remain 100% intact!)
         const slots = getSaveSlots();
         slots[activeSaveSlot] = null;
@@ -11524,7 +11605,12 @@
             if (leg && leg.name === state.name && leg.hardcore) localStorage.removeItem(SAVE_KEY);
           }
         } catch (_) {}
-        addLog(`💀 HARDCORE PERMADEATH: ${state.name} perished in ${ADVENTURES[state.activeAdv.id].title} (immortalized in Hall of Legends)!`, "bad");
+        addLog(
+          enshrined
+            ? `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title} and was immortalized in the Hall of Legends!`
+            : `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level || 1} in ${ADVENTURES[state.activeAdv.id].title} (only Level ${MAX_HERO_LEVEL} heroes enter the Hall of Legends).`,
+          "bad"
+        );
       } else {
         addLog(`💀 ${state.name} perished in ${ADVENTURES[state.activeAdv.id].title}!`, "bad");
       }
@@ -13239,8 +13325,9 @@
       state.kills++;
       if (c.isBoss) state.bossKills = (state.bossKills || 0) + 1;
       const rMult = c.rewardMult || 1;
-      const hcGoldMult = state.hardcore ? 1.25 : 1;
-      const hcXpMult = state.hardcore ? 1.20 : 1;
+      const legendBonus = getHallOfLegendsBonus();
+      const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct;
+      const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct;
       const baseGold = Math.round((c.gold || 0) * rMult * hcGoldMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const xpAward = Math.round((c.xp || 25) * rMult * hcXpMult);
@@ -13266,7 +13353,6 @@
           }
         }
       }
-      if (state.hardcore) recordHardcoreLegend(state, "alive");
       if (window.OAKHAVEN?.rollEncounterMaterialDrops) {
         const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
         const advCtx = curAdv ? `${curAdv.title || ""} ${curAdv.subtitle || ""}` : "";
@@ -14683,6 +14769,11 @@
       if (atkEl.parentElement) atkEl.parentElement.title = `Attack Bonus = max(Might, Agility) (${Math.max(d.s.might || 0, d.s.agility || 0)}) + Gear/Race/Subclass`;
       if (initEl?.parentElement) initEl.parentElement.title = `Initiative = d20 + floor(Agility/5) (+${initMod})`;
       if (luckEl.parentElement) luckEl.parentElement.title = `Current / Max Luck pool (determines Test Your Luck odds & Luck checks)`;
+
+      const retireBanner = document.getElementById("sheet-retire-banner");
+      if (retireBanner) {
+        retireBanner.classList.toggle("hidden", !isHero || !state.hardcore || curLevel < MAX_HERO_LEVEL);
+      }
 
       const ptsBanner = document.getElementById("stat-points-banner");
       ptsBanner.classList.toggle("hidden", !isHero || state.unspentStatPts <= 0);
@@ -16132,10 +16223,13 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button data-act="load" class="px-2.5 py-1.5 rounded-lg btn-gold text-[11px] font-display uppercase">▶ Play</button>
+            ${slotData.hardcore && (slotData.level || 1) >= MAX_HERO_LEVEL ? `<button data-act="retire" class="px-2 py-1.5 rounded-lg bg-amber-950 hover:bg-amber-900 border border-amber-500/60 text-[10px] font-bold text-amber-200" title="Retire Lv. 20 Hero to Hall of Legends">👑 Retire</button>` : ""}
             ${mode === "modal" && state ? `<button data-act="save" class="px-2 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/50 text-[10px] font-semibold text-emerald-200">Save</button>` : ""}
             <button data-act="del" class="px-2 py-1.5 rounded-lg bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400 hover:text-red-200" title="Delete Slot">✕</button>
           </div>`;
         row.querySelector('[data-act="load"]').onclick = () => loadFromSlot(idx);
+        const rt = row.querySelector('[data-act="retire"]');
+        if (rt) rt.onclick = () => retireHardcoreHero(idx);
         const sb = row.querySelector('[data-act="save"]');
         if (sb) sb.onclick = () => { saveToSlot(idx); renderSlotsModal(); };
         row.querySelector('[data-act="del"]').onclick = () => deleteSlot(idx);
@@ -16321,12 +16415,12 @@
       if (creation.hardcore) {
         btn.className = "w-full p-3.5 rounded-xl bg-red-950/85 hover:bg-red-950 border-2 border-red-500/80 text-left flex items-center justify-between gap-3 transition shadow-lg";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: ON (Iron-Will Fortune & Permadeath)"; titleEl.className = "font-display text-sm font-bold text-rose-200"; }
-        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, Crimson-Gold Crest & Titles, + Hall of Legends. Risk: Permadeath & Private Vault."; descEl.className = "text-[11px] text-amber-200/90"; }
+        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & Hall of Legends Legacy Bonus at Lv. 20 (Retire or Fall). Risk: Permadeath & Private Vault."; descEl.className = "text-[11px] text-amber-200/90"; }
         if (pillEl) { pillEl.textContent = "💀 Hardcore"; pillEl.className = "px-2.5 py-1 rounded-full bg-red-900 border border-red-400 text-[10px] font-bold uppercase text-rose-100 shrink-0"; }
       } else {
         btn.className = "w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: OFF"; titleEl.className = "font-display text-sm font-bold text-stone-200"; }
-        if (descEl) { descEl.textContent = "Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore Iron-Will (+20% XP, +25% Gold, Boosted Rare Loot & Hall of Legends)."; descEl.className = "text-[11px] text-stone-400"; }
+        if (descEl) { descEl.textContent = "Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore (+20% XP, +25% Gold, Boosted Rare Loot & Lv. 20 Hall of Legends Legacy Bonus)."; descEl.className = "text-[11px] text-stone-400"; }
         if (pillEl) { pillEl.textContent = "Standard"; pillEl.className = "px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0"; }
       }
     }
@@ -16336,6 +16430,7 @@
       renderHardcoreToggle();
       renderCreationDifficulty();
     });
+    document.getElementById("btn-retire-hc-hero")?.addEventListener("click", () => retireHardcoreHero(null));
     document.getElementById("btn-hall-of-legends-create")?.addEventListener("click", (e) => {
       e.stopPropagation();
       openHallOfLegendsModal();
