@@ -1158,6 +1158,7 @@
       const enterNow = performance.now();
       this.lastTickTs = enterNow;
       this.lastHeroMoveTs = enterNow;
+      this.exploreRecalled = false;
       this.activeRandomEncounter = null;
 
       if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
@@ -1568,13 +1569,6 @@
       this.hero.x = nx;
       this.hero.y = ny;
       this.lastHeroMoveTs = performance.now();
-      for (const f of (this.partyFollowers || [])) {
-        if (f && f.mode === "explore") {
-          f.mode = "follow";
-          f.path = [];
-          f.moveAcc = 0;
-        }
-      }
       this.updatePartyFollowers();
       if (this.hooks?.sfx) this.hooks.sfx("step");
 
@@ -1806,12 +1800,39 @@
       }
     },
 
+    recallParty() {
+      if (!this.active || LIVING_TOWN_INTERIORS.has(this.locationId)) {
+        return { anyRecalled: false, count: 0 };
+      }
+      const now = performance.now();
+      this.exploreRecalled = true;
+      this.lastHeroMoveTs = now;
+      let count = 0;
+      let firstLiving = null;
+      for (const f of (this.partyFollowers || [])) {
+        if (!f) continue;
+        if (!firstLiving && !f.downed) firstLiving = f;
+        if (f.mode === "explore") {
+          f.mode = "follow";
+          f.path = [];
+          f.moveAcc = 0;
+          count++;
+        }
+      }
+      if (count > 0 && firstLiving) {
+        firstLiving.speech = "Regrouping, captain!";
+        firstLiving.speechUntil = now + 2600;
+      }
+      this.updatePartyFollowers();
+      return { anyRecalled: count > 0, count };
+    },
+
     updateOutskirtsExplorers(ts, dt) {
       if (!this.isOutskirtsMap() || LIVING_TOWN_INTERIORS.has(this.locationId)) return;
+      if (this.exploreRecalled) return;
       if (this.activeRandomEncounter?.phase === "animating") return;
       if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
       const idleElapsed = ts - (this.lastHeroMoveTs || ts);
-      if (idleElapsed < 3000) return;
 
       const taken = new Set([`${this.hero.x},${this.hero.y}`]);
       for (const peer of (this.partyFollowers || [])) {
@@ -1830,6 +1851,7 @@
       (this.partyFollowers || []).forEach((f, idx) => {
         if (!f || f.downed) return;
         if (f.mode !== "explore") {
+          if (idleElapsed < 3000) return;
           f.mode = "explore";
           f.path = [];
           f.moveAcc = 0;
@@ -1869,9 +1891,8 @@
             if (!this.isWalkable(x, y) || this.isExit(x, y)) continue;
             if (taken.has(`${x},${y}`)) continue;
             if (this.findTriggerZoneAtTile(x, y) || this.findSceneZoneAtTile(x, y)) continue;
-            const dHero = Math.hypot(x - this.hero.x, y - this.hero.y);
             const dSelf = Math.hypot(x - f.x, y - f.y);
-            if (dHero >= 2.0 && dHero <= 7.2 && dSelf >= 2.0 && dSelf <= 6.5) {
+            if (dSelf >= 2.0 && dSelf <= 9.0) {
               candidates.push({ x, y });
               if (re && re.phase === "armed" && Math.hypot(x - re.x, y - re.y) <= 2.2) {
                 nearRe.push({ x, y });

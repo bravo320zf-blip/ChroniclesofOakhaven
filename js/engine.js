@@ -16085,7 +16085,11 @@
 
     document.getElementById("btn-help-modal")?.addEventListener("click", () => {
       closeMenu();
-      helpModal?.classList.remove("hidden");
+      if (window.OAKHAVEN?.Manual?.open) {
+        window.OAKHAVEN.Manual.open("index");
+      } else {
+        helpModal?.classList.remove("hidden");
+      }
     });
     document.getElementById("close-help")?.addEventListener("click", () => helpModal?.classList.add("hidden"));
     helpModal?.addEventListener("click", (e) => { if (e.target.id === "modal-help") helpModal.classList.add("hidden"); });
@@ -16094,11 +16098,21 @@
       document.getElementById(id)?.addEventListener("click", closeMenu);
     });
 
-    // Grid Overlay Toggle (inside Help modal)
-    document.getElementById("btn-toggle-grid")?.addEventListener("click", (e) => {
-      showGridOverlay = !showGridOverlay;
-      e.target.textContent = showGridOverlay ? "Grid: On" : "Grid: Off";
-    });
+    if (window.OAKHAVEN?.Manual?.init) {
+      window.OAKHAVEN.Manual.init({
+        getGridOn: () => showGridOverlay,
+        onToggleGrid: () => {
+          showGridOverlay = !showGridOverlay;
+          return showGridOverlay;
+        }
+      });
+    } else {
+      // Fallback Grid Overlay Toggle
+      document.getElementById("btn-toggle-grid")?.addEventListener("click", (e) => {
+        showGridOverlay = !showGridOverlay;
+        e.target.textContent = showGridOverlay ? "Grid: On" : "Grid: Off";
+      });
+    }
 
     document.getElementById("btn-outskirts-landmark")?.addEventListener("click", () => {
       useOutskirtsLandmark();
@@ -16403,6 +16417,7 @@
     townCanvasEl.addEventListener("pointerup", endTownDrag);
     townCanvasEl.addEventListener("pointercancel", endTownDrag);
 
+    let lastOutskirtsTap = { ts: 0, x: 0, y: 0 };
     townCanvasEl.addEventListener("click", (e) => {
       if (townDragMoved) {
         townDragMoved = false;
@@ -16411,6 +16426,21 @@
       townCameraManualPan = false;
       const mapRect = getTownMapVirtualRect(e.currentTarget);
       if (window.OAKHAVEN?.Interiors?.active) {
+        if (window.OAKHAVEN.Interiors.isOutskirtsMap?.()) {
+          const now = performance.now();
+          if (now - lastOutskirtsTap.ts <= 360 && Math.hypot(e.clientX - lastOutskirtsTap.x, e.clientY - lastOutskirtsTap.y) <= 44) {
+            lastOutskirtsTap = { ts: 0, x: 0, y: 0 };
+            window.OAKHAVEN.Interiors.stopWalk();
+            const res = window.OAKHAVEN.Interiors.recallParty();
+            sfx("click");
+            toast(res.anyRecalled
+              ? "📣 Party recalled! Companions are regrouping into formation."
+              : "📣 Party is already regrouped in formation with you.", "info");
+            updateMapHud();
+            return;
+          }
+          lastOutskirtsTap = { ts: now, x: e.clientX, y: e.clientY };
+        }
         window.OAKHAVEN.Interiors.handleClick(e.clientX, e.clientY, mapRect);
         updateMapHud();
         return;
@@ -16459,6 +16489,14 @@
         else if (key === "arrowdown" || key === "s")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(0, 1); updateMapHud(); }
         else if (key === "arrowleft" || key === "a")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(-1, 0); updateMapHud(); }
         else if (key === "arrowright" || key === "d") { e.preventDefault(); TI.stopWalk(); TI.moveHero(1, 0); updateMapHud(); }
+        else if (key === "r" && TI.isOutskirtsMap?.()) {
+          e.preventDefault();
+          TI.stopWalk();
+          const res = TI.recallParty();
+          sfx("click");
+          toast(res.anyRecalled ? "📣 Party recalled to formation!" : "📣 Party is already regrouped with you.", "info");
+          updateMapHud();
+        }
         else if (key === "enter" || key === " ")      { e.preventDefault(); TI.interactNearest(); }
         return;
       }
