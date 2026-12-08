@@ -3354,13 +3354,21 @@
 
     function pickOrganicTownFollowerTile(heroPos, f, dirX, dirY, occupied) {
       const sideX = -dirY, sideY = dirX;
-      const flank = f.flankSign || 1;
-      const back = f.backDist || 1;
-      const anchorX = heroPos.x - dirX * back + sideX * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
-      const anchorY = heroPos.y - dirY * back + sideY * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+      const slots = [
+        { back: 1, side: -1 },
+        { back: 1, side: 1 },
+        { back: 2, side: -1 },
+        { back: 2, side: 1 },
+        { back: 2, side: 0 }
+      ];
+      const slot = slots[(f.slotIdx || 0) % slots.length];
+      const prefX = heroPos.x - dirX * slot.back + sideX * slot.side;
+      const prefY = heroPos.y - dirY * slot.back + sideY * slot.side;
 
       const distHero = (x, y) => Math.max(Math.abs(x - heroPos.x), Math.abs(y - heroPos.y));
       const ok = (x, y) => !(x === heroPos.x && y === heroPos.y) && !occupied.has(`${x},${y}`) && isTileWalkable(x, y);
+
+      if (ok(prefX, prefY)) return { x: prefX, y: prefY };
 
       let best = null;
       let bestScore = Infinity;
@@ -3370,10 +3378,9 @@
             const tx = heroPos.x + dx, ty = heroPos.y + dy;
             const dH = distHero(tx, ty);
             if (dH < 1 || dH > 3 || !ok(tx, ty)) continue;
-            const dAnchor = Math.hypot(tx - anchorX, ty - anchorY);
+            const dPref = Math.hypot(tx - prefX, ty - prefY);
             const dPrev = Math.hypot(tx - (f.x ?? heroPos.x), ty - (f.y ?? heroPos.y));
-            const singleFilePen = (dx * sideX + dy * sideY === 0 && (dx * dirX + dy * dirY) < 0) ? 0.85 : 0;
-            const score = dAnchor + dPrev * 0.45 + singleFilePen + Math.random() * 1.1;
+            const score = dPref + dPrev * 0.14;
             if (score < bestScore) {
               bestScore = score;
               best = { x: tx, y: ty };
@@ -3391,15 +3398,19 @@
       }
       const heroPos = state.townPos || { x: 11, y: 11 };
       const { dirX, dirY } = getTownHeroHeading(heroPos);
-      const now = performance.now();
       const occupied = new Set([`${heroPos.x},${heroPos.y}`]);
+      const baseMicro = [
+        { ox: -0.05, oy: -0.03 },
+        { ox: 0.05, oy: 0.03 },
+        { ox: -0.06, oy: 0.04 },
+        { ox: 0.06, oy: -0.04 },
+        { ox: 0.0, oy: 0.05 }
+      ];
       townPartyFollowers = state.party.map((comp, idx) => {
         const prev = townPartyFollowers.find(f => f.id === comp.id);
-        const seedF = prev || {
-          x: heroPos.x, y: heroPos.y,
-          flankSign: idx % 2 === 0 ? -1 : 1,
-          backDist: idx < 2 ? 1 : 2
-        };
+        const slotIdx = idx % 5;
+        const micro = baseMicro[slotIdx];
+        const seedF = prev ? { ...prev, slotIdx } : { x: heroPos.x, y: heroPos.y, slotIdx };
         const spot = pickOrganicTownFollowerTile(heroPos, seedF, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         return {
@@ -3408,18 +3419,16 @@
           portraitSrc: comp.portraitSrc,
           fallbackSrc: comp.fallbackSrc,
           downed: !!comp.downed || (comp.hp || 0) <= 0,
+          slotIdx,
           x: spot.x, y: spot.y,
           vx: prev ? prev.vx : spot.x,
           vy: prev ? prev.vy : spot.y,
-          flankSign: prev ? prev.flankSign : (idx % 2 === 0 ? -1 : 1),
-          backDist: idx < 2 ? 1 : 2,
-          pace: prev ? prev.pace : (0.13 + Math.random() * 0.10),
-          bobPhase: prev ? prev.bobPhase : (Math.random() * Math.PI * 2),
-          offX: prev ? prev.offX : ((Math.random() - 0.5) * 0.34),
-          offY: prev ? prev.offY : ((Math.random() - 0.5) * 0.34),
-          curOffX: prev ? prev.curOffX : 0,
-          curOffY: prev ? prev.curOffY : 0,
-          nextMillTs: prev ? prev.nextMillTs : (now + 2600 + Math.random() * 4200)
+          walkCycle: prev ? (prev.walkCycle || 0) : 0,
+          isMoving: false,
+          curOffX: micro.ox,
+          curOffY: micro.oy,
+          speech: prev ? prev.speech : "",
+          speechUntil: prev ? (prev.speechUntil || 0) : 0
         };
       });
     }
@@ -3428,25 +3437,23 @@
       if (!state || !townPartyFollowers.length) return;
       const heroPos = state.townPos || { x: 11, y: 11 };
       const { dirX, dirY } = getTownHeroHeading(heroPos);
-      const now = performance.now();
       const occupied = new Set([`${heroPos.x},${heroPos.y}`]);
       townPartyFollowers.forEach((f) => {
-        if (Math.random() < 0.14) f.flankSign = -(f.flankSign || 1);
-        f.offX = Math.max(-0.18, Math.min(0.18, (f.offX || 0) + (Math.random() - 0.5) * 0.16));
-        f.offY = Math.max(-0.18, Math.min(0.18, (f.offY || 0) + (Math.random() - 0.5) * 0.16));
         const spot = pickOrganicTownFollowerTile(heroPos, f, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
-        f.nextMillTs = now + 2200 + Math.random() * 3500;
       });
     }
 
     let nextTownPartyChatTs = 0;
+    let lastTownFollowersTs = 0;
+    let townHeroRender = { rx: null, ry: null, walkCycle: 0, lastTs: 0 };
 
     function drawTownPartyFollowers(ctx, cw, ch, ts) {
       if (!townPartyFollowers.length) return;
-      const heroPos = state?.townPos || { x: 11, y: 11 };
+      const dt = Math.min(0.1, Math.max(0.001, (ts - (lastTownFollowersTs || ts)) / 1000));
+      lastTownFollowersTs = ts;
       const isTownIdleNow = state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active;
       if (isTownIdleNow && ts > nextTownPartyChatTs) {
         nextTownPartyChatTs = ts + 7500 + Math.random() * 6500;
@@ -3466,44 +3473,31 @@
           speaker.speechUntil = ts + 3200;
         }
       }
-      if (isTownIdleNow) {
-        for (const f of townPartyFollowers) {
-          if (ts > (f.nextMillTs || 0)) {
-            f.nextMillTs = ts + 3200 + Math.random() * 4800;
-            if (Math.random() < 0.65) {
-              const taken = new Set([`${heroPos.x},${heroPos.y}`]);
-              for (const peer of townPartyFollowers) {
-                if (peer !== f) taken.add(`${peer.x},${peer.y}`);
-              }
-              const opts = [];
-              for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
-                const nx = f.x + dx, ny = f.y + dy;
-                const dHero = Math.max(Math.abs(nx - heroPos.x), Math.abs(ny - heroPos.y));
-                if (dHero >= 1 && dHero <= 2 && !taken.has(`${nx},${ny}`) && isTileWalkable(nx, ny)) {
-                  opts.push({ x: nx, y: ny });
-                }
-              }
-              if (opts.length) {
-                const pick = opts[Math.floor(Math.random() * opts.length)];
-                f.x = pick.x;
-                f.y = pick.y;
-                f.offX = (Math.random() - 0.5) * 0.34;
-                f.offY = (Math.random() - 0.5) * 0.34;
-              }
-            }
-          }
-        }
-      }
       for (const f of townPartyFollowers) {
-        const pace = f.pace || 0.18;
-        f.vx += (f.x - f.vx) * pace;
-        f.vy += (f.y - f.vy) * pace;
-        f.curOffX = (f.curOffX || 0) + ((f.offX || 0) - (f.curOffX || 0)) * 0.08;
-        f.curOffY = (f.curOffY || 0) + ((f.offY || 0) - (f.curOffY || 0)) * 0.08;
-        const fx = (f.vx + 0.5 + f.curOffX) * cw;
-        const fy = (f.vy + 0.5 + f.curOffY) * ch;
+        const fdx = f.x - f.vx;
+        const fdy = f.y - f.vy;
+        const fDist = Math.hypot(fdx, fdy);
+        if (fDist > 4.5) {
+          f.vx = f.x;
+          f.vy = f.y;
+          f.isMoving = false;
+          f.walkCycle = 0;
+        } else if (fDist > 0.035) {
+          const step = Math.min(fDist, 4.5 * dt);
+          f.vx += (fdx / fDist) * step;
+          f.vy += (fdy / fDist) * step;
+          f.isMoving = true;
+          f.walkCycle = (f.walkCycle || 0) + dt * 12.5;
+        } else {
+          f.vx = f.x;
+          f.vy = f.y;
+          f.isMoving = false;
+          f.walkCycle = 0;
+        }
+        const fx = (f.vx + 0.5 + (f.curOffX || 0)) * cw;
+        const fy = (f.vy + 0.5 + (f.curOffY || 0)) * ch;
         const r = Math.min(cw, ch) * 0.46;
-        const bob = Math.sin(ts / 280 + (f.bobPhase || 0)) * 1.4;
+        const bob = f.isMoving ? -Math.abs(Math.sin(f.walkCycle || 0)) * 2.2 : 0;
         ctx.save();
         if (f.downed) ctx.globalAlpha = 0.55;
         ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
@@ -3637,10 +3631,32 @@
 
       // 3. Hero Round Character Token (Race Token + Class Crest Badge)
       const pos = state.townPos || { x: 11, y: 11 };
-      const px = (pos.x + 0.5 + bumpOffset.x) * cw;
-      const py = (pos.y + 0.5 + bumpOffset.y) * ch;
+      const hdt = Math.min(0.1, Math.max(0.001, (ts - (townHeroRender.lastTs || ts)) / 1000));
+      townHeroRender.lastTs = ts;
+      if (townHeroRender.rx === null || Math.hypot(pos.x - townHeroRender.rx, pos.y - townHeroRender.ry) > 4.5) {
+        townHeroRender.rx = pos.x;
+        townHeroRender.ry = pos.y;
+        townHeroRender.walkCycle = 0;
+      }
+      const hdx = pos.x - townHeroRender.rx;
+      const hdy = pos.y - townHeroRender.ry;
+      const hDist = Math.hypot(hdx, hdy);
+      let heroIsMoving = false;
+      if (hDist > 0.03) {
+        const hStep = Math.min(hDist, 6.2 * hdt);
+        townHeroRender.rx += (hdx / hDist) * hStep;
+        townHeroRender.ry += (hdy / hDist) * hStep;
+        heroIsMoving = true;
+        townHeroRender.walkCycle = (townHeroRender.walkCycle || 0) + hdt * 13.5;
+      } else {
+        townHeroRender.rx = pos.x;
+        townHeroRender.ry = pos.y;
+        townHeroRender.walkCycle = 0;
+      }
+      const px = (townHeroRender.rx + 0.5 + bumpOffset.x) * cw;
+      const py = (townHeroRender.ry + 0.5 + bumpOffset.y) * ch;
       const radius = Math.min(cw, ch) * 0.56;
-      const bob = Math.sin(ts / 260) * 1.8;
+      const bob = heroIsMoving ? -Math.abs(Math.sin(townHeroRender.walkCycle || 0)) * 2.2 : 0;
 
       // Ground shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
@@ -9226,7 +9242,7 @@
           { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the frontier map..." },
           () => {
             enterTown("square", false, { keepTripChecks: true });
-            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y } })) {
+            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll })) {
               updateMapHud();
               toast("✨ Returned to the exact spot where you explored that scene.", "info");
             }
@@ -16122,6 +16138,38 @@
             return;
           }
           toast(`${nextDef.icon || "🌲"} ${nextDef.name} (🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Enc.)`, "info");
+        },
+        getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
+        onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
+          if (!state || !enc) return;
+          const adv = window.OAKHAVEN?.OutskirtsEncounters?.buildEncounterAdventure?.(
+            enc,
+            state.level || 1,
+            window.OAKHAVEN?.Interiors?.def?.name || "Oakhaven Outskirts"
+          );
+          if (!adv) return;
+          if (!Array.isArray(state.seenOutskirtsEncounters)) state.seenOutskirtsEncounters = [];
+          if (!state.seenOutskirtsEncounters.includes(enc.id)) {
+            state.seenOutskirtsEncounters.push(enc.id);
+          }
+          if (state.seenOutskirtsEncounters.length >= (window.OAKHAVEN?.OutskirtsEncounters?.LIST?.length || 30)) {
+            state.seenOutskirtsEncounters = [enc.id];
+          }
+          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+          ADVENTURES._wilderness_encounter = adv;
+          sfx(enc.kind === "ambush" ? "sword" : "scroll");
+          addLog(`Outskirts encounter: ${enc.entry?.title || adv.title}!`, "gold");
+          runOutskirtsTransition(
+            {
+              icon: enc.entry?.icon || (enc.kind === "ambush" ? "⚔️" : "✨"),
+              title: enc.entry?.title || adv.title,
+              subtitle: enc.kind === "ambush" ? "Ambush! Prepare for battle!" : (enc.entry?.subtitle || "Outskirts Discovery")
+            },
+            () => {
+              window.OAKHAVEN.Interiors.active = false;
+              startAdventure("_wilderness_encounter");
+            }
+          );
         },
         isSceneCompleted: (sceneId) => !!(state?.completedTileScenes?.[sceneId]),
         onSceneTrigger: (sz, mapId, heroX, heroY) => {

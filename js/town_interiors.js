@@ -992,6 +992,10 @@
       return this.findFreeAdjacentTile(npc.x, npc.y, selfId) || this.findApproachTileForNpc(npc);
     },
 
+    isOutskirtsMap() {
+      return typeof this.locationId === "string" && this.locationId.startsWith("outskirts");
+    },
+
     getHeroHeading() {
       const prev = this.heroTrail[0];
       if (!prev || (prev.x === this.hero.x && prev.y === this.hero.y)) {
@@ -1006,10 +1010,20 @@
     pickOrganicFollowerTile(f, dirX, dirY, occupied) {
       const hx = this.hero.x, hy = this.hero.y;
       const sideX = -dirY, sideY = dirX;
-      const flank = f.flankSign || 1;
-      const back = f.backDist || 1;
-      const anchorX = hx - dirX * back + sideX * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
-      const anchorY = hy - dirY * back + sideY * flank * (0.9 + Math.random() * 0.7) + (Math.random() - 0.5) * 0.8;
+      const slots = [
+        { back: 1, side: -1 },
+        { back: 1, side: 1 },
+        { back: 2, side: -1 },
+        { back: 2, side: 1 },
+        { back: 2, side: 0 }
+      ];
+      const slot = slots[(f.slotIdx || 0) % slots.length];
+      const prefX = hx - dirX * slot.back + sideX * slot.side;
+      const prefY = hy - dirY * slot.back + sideY * slot.side;
+
+      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY)) {
+        return { x: prefX, y: prefY };
+      }
 
       let best = null;
       let bestScore = Infinity;
@@ -1020,10 +1034,9 @@
             const dH = Math.max(Math.abs(tx - hx), Math.abs(ty - hy));
             if (dH < 1 || dH > 3 || (tx === hx && ty === hy)) continue;
             if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty)) continue;
-            const dAnchor = Math.hypot(tx - anchorX, ty - anchorY);
+            const dPref = Math.hypot(tx - prefX, ty - prefY);
             const dPrev = Math.hypot(tx - (f.x ?? hx), ty - (f.y ?? hy));
-            const singleFilePen = (dx * sideX + dy * sideY === 0 && (dx * dirX + dy * dirY) < 0) ? 0.85 : 0;
-            const score = dAnchor + dPrev * 0.45 + singleFilePen + Math.random() * 1.1;
+            const score = dPref + dPrev * 0.14;
             if (score < bestScore) {
               bestScore = score;
               best = { x: tx, y: ty };
@@ -1044,15 +1057,20 @@
       const { dirX, dirY } = this.getHeroHeading();
       const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
+      const baseMicro = [
+        { ox: -0.05, oy: -0.03 },
+        { ox: 0.05, oy: 0.03 },
+        { ox: -0.06, oy: 0.04 },
+        { ox: 0.06, oy: -0.04 },
+        { ox: 0.0, oy: 0.05 }
+      ];
       const next = [];
       party.forEach((comp, idx) => {
         if (!comp) return;
         const prev = this.partyFollowers.find(f => f.id === comp.id);
-        const seedF = prev || {
-          x: this.hero.x, y: this.hero.y,
-          flankSign: idx % 2 === 0 ? -1 : 1,
-          backDist: idx < 2 ? 1 : 2
-        };
+        const slotIdx = idx % 5;
+        const micro = baseMicro[slotIdx];
+        const seedF = prev ? { ...prev, slotIdx } : { x: this.hero.x, y: this.hero.y, slotIdx };
         const spot = (prev && isLiving && this.isWalkable(Math.round(prev.x), Math.round(prev.y)))
           ? { x: Math.round(prev.x), y: Math.round(prev.y) }
           : this.pickOrganicFollowerTile(seedF, dirX, dirY, occupied);
@@ -1063,6 +1081,7 @@
           prev.portraitSrc = comp.portraitSrc;
           prev.fallbackSrc = comp.fallbackSrc;
           prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
+          prev.slotIdx = slotIdx;
           next.push(prev);
         } else {
           next.push({
@@ -1071,6 +1090,7 @@
             portraitSrc: comp.portraitSrc,
             fallbackSrc: comp.fallbackSrc,
             downed: !!comp.downed || (comp.hp || 0) <= 0,
+            slotIdx,
             x: spot.x,
             y: spot.y,
             rx: prev ? prev.rx : spot.x,
@@ -1080,16 +1100,13 @@
             mode: isLiving ? "idle" : "follow",
             path: [],
             moveAcc: 0,
-            speed: 2.3 + (idx % 3) * 0.25,
-            flankSign: prev ? (prev.flankSign || (idx % 2 === 0 ? -1 : 1)) : (idx % 2 === 0 ? -1 : 1),
-            backDist: idx < 2 ? 1 : 2,
-            pace: prev ? (prev.pace || 10) : (7.5 + Math.random() * 5.0),
-            bobPhase: prev ? (prev.bobPhase || 0) : (Math.random() * Math.PI * 2),
-            offX: prev ? (prev.offX || 0) : ((Math.random() - 0.5) * 0.34),
-            offY: prev ? (prev.offY || 0) : ((Math.random() - 0.5) * 0.34),
-            curOffX: prev ? (prev.curOffX || 0) : 0,
-            curOffY: prev ? (prev.curOffY || 0) : 0,
-            nextMillTs: prev ? (prev.nextMillTs || 0) : (now + 2600 + Math.random() * 4200),
+            speed: isLiving ? (2.3 + (idx % 3) * 0.25) : 4.4,
+            walkCycle: prev ? (prev.walkCycle || 0) : 0,
+            isMoving: false,
+            curOffX: isLiving ? 0 : micro.ox,
+            curOffY: isLiving ? 0 : micro.oy,
+            nextExploreAt: now + 350 + idx * 650,
+            explorePauseUntil: 0,
             nextThinkAt: now + 700 + idx * 750,
             pauseUntil: 0,
             errand: null,
@@ -1110,17 +1127,16 @@
       const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
       if (isLiving) return; // In living town buildings, companions act & walk independently!
       const { dirX, dirY } = this.getHeroHeading();
-      const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       this.partyFollowers.forEach((f) => {
-        if (Math.random() < 0.14) f.flankSign = -(f.flankSign || 1);
-        f.offX = Math.max(-0.18, Math.min(0.18, (f.offX || 0) + (Math.random() - 0.5) * 0.16));
-        f.offY = Math.max(-0.18, Math.min(0.18, (f.offY || 0) + (Math.random() - 0.5) * 0.16));
+        if (f.mode === "explore") {
+          occupied.add(`${f.x},${f.y}`);
+          return;
+        }
         const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
-        f.nextMillTs = now + 2200 + Math.random() * 3500;
       });
     },
 
@@ -1134,16 +1150,19 @@
       const sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
         ? opts.spawnPos
         : ((opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn);
-      this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y };
+      this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y, walkCycle: 0, isMoving: false };
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       this.hoverNpcId = null;
       this.hoverTriggerLabel = null;
-      this.lastTickTs = performance.now();
+      const enterNow = performance.now();
+      this.lastTickTs = enterNow;
+      this.lastHeroMoveTs = enterNow;
+      this.activeRandomEncounter = null;
 
       if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
 
-      const now = performance.now();
+      const now = enterNow;
       this.npcs = (def.npcs || []).map((n, i) => {
         if (n.tokenImg) getImg(n.tokenImg);
         const start = (n.waypoints && n.waypoints[0]) || { x: 8, y: 5 };
@@ -1153,6 +1172,7 @@
           y: start.y,
           wpIdx: 0,
           speed: n.speed != null ? n.speed : 1.35,
+          isMoving: false,
           pauseUntil: now + 1200 + i * 700,
           speech: "",
           speechUntil: 0,
@@ -1172,6 +1192,23 @@
       this.partyFollowers = [];
       this.syncPartyFollowers();
 
+      if (locationId.startsWith("outskirts_") && global.OAKHAVEN?.OutskirtsEncounters) {
+        const seenIds = this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [];
+        const rolled = global.OAKHAVEN.OutskirtsEncounters.rollForMap(
+          locationId,
+          def,
+          this.hero,
+          (x, y) => this.isWalkable(x, y),
+          seenIds,
+          { skipRandomRoll: !!opts.skipRandomRoll }
+        );
+        if (rolled) {
+          this.activeRandomEncounter = rolled;
+          if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
+          if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
+        }
+      }
+
       this.wanderers = (def.wanderers || []).map((w, i) => {
         if (w.tokenImg) getImg(w.tokenImg);
         const start = w.stops[i % w.stops.length] || { x: 8, y: 7 };
@@ -1181,6 +1218,7 @@
           y: start.y,
           stopIdx: i % w.stops.length,
           speed: 1.55 + (i % 3) * 0.2,
+          isMoving: false,
           pauseUntil: now + 900 + i * 650,
           speech: "",
           speechUntil: 0
@@ -1200,6 +1238,7 @@
       this.wanderers = [];
       this.partyFollowers = [];
       this.heroTrail = [];
+      this.activeRandomEncounter = null;
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       if (global.OAKHAVEN_AUDIO?.setAmbience) {
@@ -1345,6 +1384,14 @@
       const npc = this.findNpcAtPixel(px, py, rect.width, rect.height);
       this.hoverNpcId = npc ? npc.id : null;
       if (npc) return true;
+      const re = this.activeRandomEncounter;
+      if (re && re.phase === "armed" && re.kind === "discovery") {
+        const cw = rect.width / COLS, ch = rect.height / ROWS;
+        if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 0.95) {
+          this.hoverTriggerLabel = `${re.entry?.icon || "✨"} ${re.entry?.propLabel || re.entry?.title || "Investigate"}`;
+          return true;
+        }
+      }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
@@ -1359,6 +1406,7 @@
 
     handleClick(clientX, clientY, rect) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return;
+      if (this.activeRandomEncounter?.phase === "animating") return;
       this.stopWalk();
       const px = clientX - rect.left;
       const py = clientY - rect.top;
@@ -1381,6 +1429,24 @@
         }
         this.triggerNpc(npc);
         return;
+      }
+
+      const re = this.activeRandomEncounter;
+      if (re && re.phase === "armed" && re.kind === "discovery") {
+        const cw = rect.width / COLS, ch = rect.height / ROWS;
+        if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 1.1) {
+          if (Math.hypot(this.hero.x - re.x, this.hero.y - re.y) <= 1.8) {
+            this.startRandomEncounterAnimation(re, "hero", performance.now());
+            return;
+          }
+          const path = this.findPath(this.hero.x, this.hero.y, re.x, re.y);
+          if (path.length) {
+            this.lastInteractedNpcId = null;
+            this.walkQueue = path;
+            this.stepWalk();
+            return;
+          }
+        }
       }
 
       const clickedComp = this.findCompanionAtPixel(px, py, rect.width, rect.height);
@@ -1476,6 +1542,7 @@
 
     moveHero(dx, dy, fromAutoWalk = false) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return false;
+      if (this.activeRandomEncounter?.phase === "animating") return false;
       const nx = this.hero.x + dx;
       const ny = this.hero.y + dy;
 
@@ -1500,6 +1567,14 @@
       if (this.heroTrail.length > 14) this.heroTrail.length = 14;
       this.hero.x = nx;
       this.hero.y = ny;
+      this.lastHeroMoveTs = performance.now();
+      for (const f of (this.partyFollowers || [])) {
+        if (f && f.mode === "explore") {
+          f.mode = "follow";
+          f.path = [];
+          f.moveAcc = 0;
+        }
+      }
       this.updatePartyFollowers();
       if (this.hooks?.sfx) this.hooks.sfx("step");
 
@@ -1731,56 +1806,280 @@
       }
     },
 
+    updateOutskirtsExplorers(ts, dt) {
+      if (!this.isOutskirtsMap() || LIVING_TOWN_INTERIORS.has(this.locationId)) return;
+      if (this.activeRandomEncounter?.phase === "animating") return;
+      if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
+      const idleElapsed = ts - (this.lastHeroMoveTs || ts);
+      if (idleElapsed < 3000) return;
+
+      const taken = new Set([`${this.hero.x},${this.hero.y}`]);
+      for (const peer of (this.partyFollowers || [])) {
+        if (peer) taken.add(`${Math.round(peer.destX ?? peer.x)},${Math.round(peer.destY ?? peer.y)}`);
+      }
+
+      const barks = [
+        "Checking the brush...",
+        "Fresh tracks over here.",
+        "Keeping watch on the flank.",
+        "Let's scout ahead a pace.",
+        "Wind's carrying strange scents...",
+        "Hmm, something glinted nearby."
+      ];
+
+      (this.partyFollowers || []).forEach((f, idx) => {
+        if (!f || f.downed) return;
+        if (f.mode !== "explore") {
+          f.mode = "explore";
+          f.path = [];
+          f.moveAcc = 0;
+          f.explorePauseUntil = ts + 220 + idx * 620;
+          return;
+        }
+        if (f.path && f.path.length) {
+          f.moveAcc = (f.moveAcc || 0) + 2.05 * dt;
+          while (f.moveAcc >= 1 && f.path.length) {
+            f.moveAcc -= 1;
+            const step = f.path.shift();
+            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+              f.x += step.dx;
+              f.y += step.dy;
+            }
+          }
+          if (!f.path.length) {
+            f.moveAcc = 0;
+            f.explorePauseUntil = ts + 2400 + Math.random() * 2000;
+            if (Math.random() < 0.34 && ts > (f.speechUntil || 0)) {
+              f.speech = barks[Math.floor(Math.random() * barks.length)];
+              f.speechUntil = ts + 2600;
+            }
+          }
+          return;
+        }
+
+        if (ts < (f.explorePauseUntil || 0)) return;
+        f.explorePauseUntil = ts + 2200 + Math.random() * 1800;
+
+        // Pick a safe walkable spot on the battlemap to wander & explore
+        const re = this.activeRandomEncounter;
+        const candidates = [];
+        const nearRe = [];
+        for (let y = 2; y <= ROWS - 3; y++) {
+          for (let x = 2; x <= COLS - 3; x++) {
+            if (!this.isWalkable(x, y) || this.isExit(x, y)) continue;
+            if (taken.has(`${x},${y}`)) continue;
+            if (this.findTriggerZoneAtTile(x, y) || this.findSceneZoneAtTile(x, y)) continue;
+            const dHero = Math.hypot(x - this.hero.x, y - this.hero.y);
+            const dSelf = Math.hypot(x - f.x, y - f.y);
+            if (dHero >= 2.0 && dHero <= 7.2 && dSelf >= 2.0 && dSelf <= 6.5) {
+              candidates.push({ x, y });
+              if (re && re.phase === "armed" && Math.hypot(x - re.x, y - re.y) <= 2.2) {
+                nearRe.push({ x, y });
+              }
+            }
+          }
+        }
+        const pickPool = (nearRe.length && Math.random() < 0.28) ? nearRe : candidates;
+        if (pickPool.length) {
+          const dest = pickPool[Math.floor(Math.random() * pickPool.length)];
+          const path = this.findPath(f.x, f.y, dest.x, dest.y);
+          if (path.length) {
+            taken.add(`${dest.x},${dest.y}`);
+            f.destX = dest.x;
+            f.destY = dest.y;
+            f.path = path;
+            f.moveAcc = 0;
+          }
+        }
+      });
+    },
+
+    startRandomEncounterAnimation(enc, triggeredBy, ts) {
+      if (!enc || enc.phase !== "armed") return;
+      this.stopWalk();
+      const now = ts || performance.now();
+      enc.phase = "animating";
+      enc.animStartTs = now;
+      enc.triggeredBy = triggeredBy || "hero";
+      if (this.hooks?.sfx) {
+        this.hooks.sfx(enc.kind === "ambush" ? "sword" : "scroll");
+      }
+
+      if (enc.kind === "ambush") {
+        const cx = this.hero.x;
+        const cy = this.hero.y;
+        const n = Math.max(3, Math.min(5, enc.entry?.count || 4));
+        const actors = [];
+        const baseAngle = Math.atan2(enc.y - cy, enc.x - cx);
+        for (let i = 0; i < n; i++) {
+          const ang = baseAngle + (i * (Math.PI * 2)) / n;
+          const startDist = 4.6 + (i % 2) * 0.9;
+          const endDist = i === 0 ? 1.55 : 1.78;
+          const sx = Math.max(0.8, Math.min(COLS - 1.8, cx + Math.cos(ang) * startDist));
+          const sy = Math.max(0.8, Math.min(ROWS - 1.8, cy + Math.sin(ang) * startDist));
+          const tx = Math.max(0.8, Math.min(COLS - 1.8, cx + Math.cos(ang) * endDist));
+          const ty = Math.max(0.8, Math.min(ROWS - 1.8, cy + Math.sin(ang) * endDist));
+          actors.push({
+            isLeader: i === 0,
+            name: i === 0 ? (enc.entry.leaderName || "Ambush Leader") : (enc.entry.enemyName || "Raider"),
+            icon: i === 0 ? (enc.entry.leaderIcon || enc.entry.icon) : (enc.entry.minionIcon || enc.entry.icon),
+            img: i === 0 ? enc.entry.leaderImg : enc.entry.minionImg,
+            rx: sx,
+            ry: sy,
+            tx,
+            ty,
+            walkCycle: i * 1.1,
+            isMoving: true,
+            speech: ""
+          });
+        }
+        enc.actors = actors;
+
+        // Party reaction bark
+        const alive = (this.partyFollowers || []).filter(f => f && !f.downed);
+        if (alive.length && enc.entry?.companionReaction) {
+          const speaker = (triggeredBy && typeof triggeredBy === "object" && !triggeredBy.downed)
+            ? triggeredBy
+            : alive[0];
+          speaker.speech = enc.entry.companionReaction;
+          speaker.speechUntil = now + 1900;
+        }
+      } else {
+        // Discovery prop callout
+        const alive = (this.partyFollowers || []).filter(f => f && !f.downed);
+        if (alive.length) {
+          const speaker = (triggeredBy && typeof triggeredBy === "object" && !triggeredBy.downed)
+            ? triggeredBy
+            : alive[0];
+          speaker.speech = enc.entry?.companionCallout || enc.entry?.discoverLine || "Look what we found!";
+          speaker.speechUntil = now + 1800;
+        }
+      }
+    },
+
+    updateRandomEncounter(ts, dt) {
+      const enc = this.activeRandomEncounter;
+      if (!enc || enc.phase === "done") return;
+
+      if (enc.phase === "armed") {
+        if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
+        const dHero = Math.hypot(this.hero.x - enc.x, this.hero.y - enc.y);
+        if (dHero <= (enc.triggerRadius || 2.0)) {
+          this.startRandomEncounterAnimation(enc, "hero", ts);
+          return;
+        }
+        for (const f of (this.partyFollowers || [])) {
+          if (!f || f.downed || f.mode !== "explore") continue;
+          const dComp = Math.hypot(f.rx - enc.x, f.ry - enc.y);
+          if (dComp <= 1.45) {
+            this.startRandomEncounterAnimation(enc, f, ts);
+            return;
+          }
+        }
+        return;
+      }
+
+      if (enc.phase === "animating") {
+        const elapsed = ts - (enc.animStartTs || ts);
+        if (enc.kind === "ambush") {
+          let allArrived = true;
+          for (const a of (enc.actors || [])) {
+            const dx = a.tx - a.rx;
+            const dy = a.ty - a.ry;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.05) {
+              allArrived = false;
+              a.isMoving = true;
+              const step = Math.min(dist, 4.8 * dt);
+              a.rx += (dx / dist) * step;
+              a.ry += (dy / dist) * step;
+              a.walkCycle = (a.walkCycle || 0) + dt * 15;
+            } else {
+              a.rx = a.tx;
+              a.ry = a.ty;
+              a.isMoving = false;
+              a.walkCycle = 0;
+            }
+          }
+          if ((elapsed >= 850 || allArrived) && enc.actors?.[0] && !enc.actors[0].speech) {
+            enc.actors[0].speech = enc.entry?.cry || "AMBUSH! ATTACK!";
+          }
+          if (elapsed >= 2200 && !enc.launched) {
+            enc.launched = true;
+            enc.phase = "done";
+            if (this.hooks?.onRandomMapEncounter) {
+              this.hooks.onRandomMapEncounter(enc, this.locationId, this.hero.x, this.hero.y);
+            }
+          }
+        } else {
+          if (elapsed >= 920 && !enc.launched) {
+            enc.launched = true;
+            enc.phase = "done";
+            if (this.hooks?.onRandomMapEncounter) {
+              this.hooks.onRandomMapEncounter(enc, this.locationId, this.hero.x, this.hero.y);
+            }
+          }
+        }
+      }
+    },
+
     updateActors(ts) {
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
 
       this.updateLivingCompanions(ts, dt);
+      this.updateOutskirtsExplorers(ts, dt);
+      this.updateRandomEncounter(ts, dt);
 
-      const lerp = Math.min(1, dt * 16);
-      this.hero.rx += (this.hero.x - this.hero.rx) * lerp;
-      this.hero.ry += (this.hero.y - this.hero.ry) * lerp;
+      const hdx = this.hero.x - this.hero.rx;
+      const hdy = this.hero.y - this.hero.ry;
+      const hDist = Math.hypot(hdx, hdy);
+      if (hDist > 0.03) {
+        const hStep = Math.min(hDist, 6.2 * dt);
+        this.hero.rx += (hdx / hDist) * hStep;
+        this.hero.ry += (hdy / hDist) * hStep;
+        this.hero.isMoving = true;
+        this.hero.walkCycle = (this.hero.walkCycle || 0) + dt * 13.5;
+      } else {
+        this.hero.rx = this.hero.x;
+        this.hero.ry = this.hero.y;
+        this.hero.isMoving = false;
+        this.hero.walkCycle = 0;
+      }
+
       const isLivingLoc = LIVING_TOWN_INTERIORS.has(this.locationId);
       for (const f of (this.partyFollowers || [])) {
-        if (!isLivingLoc && f.mode === "follow" && ts > (f.nextMillTs || 0)) {
-          f.nextMillTs = ts + 3200 + Math.random() * 4800;
-          if (Math.random() < 0.6) {
-            const taken = new Set([`${this.hero.x},${this.hero.y}`]);
-            for (const peer of (this.partyFollowers || [])) {
-              if (peer !== f) taken.add(`${peer.x},${peer.y}`);
-            }
-            const opts = [];
-            for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
-              const nx = f.x + dx, ny = f.y + dy;
-              const dHero = Math.max(Math.abs(nx - this.hero.x), Math.abs(ny - this.hero.y));
-              if (dHero >= 1 && dHero <= 2 && !taken.has(`${nx},${ny}`) && this.isWalkable(nx, ny)) {
-                opts.push({ x: nx, y: ny });
-              }
-            }
-            if (opts.length) {
-              const pick = opts[Math.floor(Math.random() * opts.length)];
-              f.x = pick.x;
-              f.y = pick.y;
-              f.offX = (Math.random() - 0.5) * 0.34;
-              f.offY = (Math.random() - 0.5) * 0.34;
-            }
-          }
-        }
-        const fPace = Math.min(1, dt * (f.pace || 10));
-        f.rx += (f.x - f.rx) * fPace;
-        f.ry += (f.y - f.ry) * fPace;
-        if (!isLivingLoc) {
-          f.curOffX = (f.curOffX || 0) + ((f.offX || 0) - (f.curOffX || 0)) * Math.min(1, dt * 6);
-          f.curOffY = (f.curOffY || 0) + ((f.offY || 0) - (f.curOffY || 0)) * Math.min(1, dt * 6);
+        const fdx = f.x - f.rx;
+        const fdy = f.y - f.ry;
+        const fDist = Math.hypot(fdx, fdy);
+        const speed = isLivingLoc ? (f.speed || 2.3) : (f.mode === "explore" ? 2.15 : 4.5);
+        if (fDist > 0.035) {
+          const fStep = Math.min(fDist, speed * dt);
+          f.rx += (fdx / fDist) * fStep;
+          f.ry += (fdy / fDist) * fStep;
+          f.isMoving = true;
+          f.walkCycle = (f.walkCycle || 0) + dt * (f.mode === "explore" ? 9.5 : 12.5);
+        } else {
+          f.rx = f.x;
+          f.ry = f.y;
+          f.isMoving = false;
+          f.walkCycle = 0;
         }
       }
 
       for (const npc of this.npcs) {
-        if (!npc.waypoints || npc.waypoints.length <= 1 || npc.speed <= 0) continue;
-        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8) || this.hoverNpcId === npc.id) {
+        if (!npc.waypoints || npc.waypoints.length <= 1 || npc.speed <= 0) {
+          npc.isMoving = false;
           continue;
         }
-        if (ts < npc.pauseUntil) continue;
+        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8) || this.hoverNpcId === npc.id) {
+          npc.isMoving = false;
+          continue;
+        }
+        if (ts < npc.pauseUntil) {
+          npc.isMoving = false;
+          continue;
+        }
         const target = npc.waypoints[npc.wpIdx % npc.waypoints.length];
         const dx = target.x - npc.x;
         const dy = target.y - npc.y;
@@ -1788,6 +2087,7 @@
         if (dist <= 0.06) {
           npc.x = target.x;
           npc.y = target.y;
+          npc.isMoving = false;
           npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
           npc.pauseUntil = ts + 1800 + Math.random() * 2600;
           if (npc.barks && npc.barks.length && Math.random() < 0.35 && ts > npc.speechUntil) {
@@ -1795,6 +2095,7 @@
             npc.speechUntil = ts + 2800;
           }
         } else {
+          npc.isMoving = true;
           const step = Math.min(dist, npc.speed * dt);
           npc.x += (dx / dist) * step;
           npc.y += (dy / dist) * step;
@@ -1802,8 +2103,14 @@
       }
 
       for (const w of this.wanderers) {
-        if (!w.stops || !w.stops.length) continue;
-        if (ts < w.pauseUntil) continue;
+        if (!w.stops || !w.stops.length) {
+          w.isMoving = false;
+          continue;
+        }
+        if (ts < w.pauseUntil) {
+          w.isMoving = false;
+          continue;
+        }
         const target = w.stops[w.stopIdx % w.stops.length];
         const dx = target.x - w.x;
         const dy = target.y - w.y;
@@ -1811,6 +2118,7 @@
         if (dist <= 0.08) {
           w.x = target.x;
           w.y = target.y;
+          w.isMoving = false;
           w.stopIdx = (w.stopIdx + 1) % w.stops.length;
           w.pauseUntil = ts + 2400 + Math.random() * 3200;
           if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
@@ -1824,6 +2132,7 @@
             }
           }
         } else {
+          w.isMoving = true;
           const step = Math.min(dist, w.speed * dt);
           w.x += (dx / dist) * step;
           w.y += (dy / dist) * step;
@@ -1900,6 +2209,7 @@
           scale: 0.40,
           label: wr.name,
           isWanderer: true,
+          isMoving: !!wr.isMoving,
           ts
         });
         if (sp) speechQueue.push({ gx: wr.x, gy: wr.y, scale: 0.40, text: sp, variant: "npc" });
@@ -1921,6 +2231,7 @@
           sublabel: npc.role,
           highlight: isHover,
           hasLead: npc.hasLead,
+          isMoving: !!npc.isMoving,
           ts
         });
         if (sp) speechQueue.push({ gx: npc.x, gy: npc.y, scale: sc, text: sp, variant: "npc" });
@@ -1955,12 +2266,17 @@
         }
       }
 
-      // 5.9 Party Companions (Autonomous inside Town buildings, Loose flanking formation on Wilderness roads!)
+      // 5c. Animated Outskirts Random Encounter Prop / Ambush Tell / Surrounding Enemies
+      if (this.activeRandomEncounter && this.activeRandomEncounter.phase !== "done") {
+        this.drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue);
+      }
+
+      // 5.9 Party Companions (Autonomous inside Town buildings, Smooth flanking/exploration in Outskirts!)
       for (const f of (this.partyFollowers || [])) {
         const fx = (f.rx + 0.5 + (f.curOffX || 0)) * cw;
         const fy = (f.ry + 0.5 + (f.curOffY || 0)) * ch;
         const frad = Math.min(cw, ch) * 0.42;
-        const fbob = Math.sin(ts / 280 + (f.bobPhase || fx)) * 1.3;
+        const fbob = f.isMoving ? -Math.abs(Math.sin(f.walkCycle || 0)) * 2.2 : 0;
         ctx.save();
         if (f.downed) ctx.globalAlpha = 0.55;
         ctx.fillStyle = "rgba(0,0,0,0.42)";
@@ -1981,7 +2297,7 @@
           ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : "#34d399");
+        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399"));
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
@@ -1990,11 +2306,11 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "rgba(0,0,0,0.75)";
         ctx.fillText(f.name, fx + 1, fy + frad + 10);
-        ctx.fillStyle = "#a7f3d0";
+        ctx.fillStyle = f.mode === "explore" ? "#bae6fd" : "#a7f3d0";
         ctx.fillText(f.name, fx, fy + frad + 9);
         ctx.restore();
         if (f.speech && ts < (f.speechUntil || 0)) {
-          speechQueue.push({ gx: f.rx, gy: f.ry, scale: 0.42, text: f.speech, variant: "party" });
+          speechQueue.push({ gx: f.rx + (f.curOffX || 0), gy: f.ry + (f.curOffY || 0), scale: 0.42, text: f.speech, variant: "party" });
         }
       }
 
@@ -2002,7 +2318,7 @@
       const hx = (this.hero.rx + 0.5) * cw;
       const hy = (this.hero.ry + 0.5) * ch;
       const rad = Math.min(cw, ch) * 0.48;
-      const bob = Math.sin(ts / 250) * 1.6;
+      const bob = this.hero.isMoving ? -Math.abs(Math.sin(this.hero.walkCycle || 0)) * 2.2 : 0;
 
       ctx.fillStyle = "rgba(0,0,0,0.48)";
       ctx.beginPath();
@@ -2036,6 +2352,250 @@
       }
     },
 
+    drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue) {
+      const enc = this.activeRandomEncounter;
+      if (!enc) return;
+
+      if (enc.kind === "discovery") {
+        const px = (enc.x + 0.5) * cw;
+        const py = (enc.y + 0.5) * ch;
+        const u = Math.min(cw, ch);
+        const propType = enc.entry?.propType || "chest";
+        ctx.save();
+
+        // Warm golden or turquoise discovery aura pulse
+        const haloR = u * (0.72 + 0.14 * pulse);
+        const isFey = propType === "mushrooms" || propType === "monolith" || propType === "well";
+        const glowRgba = isFey ? "56, 189, 248" : "251, 191, 36";
+        const grad = ctx.createRadialGradient(px, py, haloR * 0.1, px, py, haloR);
+        grad.addColorStop(0, `rgba(${glowRgba}, ${0.32 + 0.2 * pulse})`);
+        grad.addColorStop(1, `rgba(${glowRgba}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (enc.phase === "animating") {
+          const el = Math.min(1, (ts - (enc.animStartTs || ts)) / 850);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - el) * 0.9})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(px, py, u * (0.45 + el * 1.15), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Custom miniature Canvas 2D prop per type
+        if (propType === "buried_box") {
+          // Dirt mound
+          ctx.fillStyle = "#5c4033";
+          ctx.beginPath();
+          ctx.ellipse(px, py + u * 0.2, u * 0.42, u * 0.19, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Tilted oak box sticking half out of soil
+          ctx.save();
+          ctx.translate(px, py - u * 0.04);
+          ctx.rotate(-0.42);
+          ctx.fillStyle = "#7c4a21";
+          ctx.strokeStyle = "#29180a";
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(-u * 0.26, -u * 0.16, u * 0.52, u * 0.32);
+          ctx.strokeRect(-u * 0.26, -u * 0.16, u * 0.52, u * 0.32);
+          ctx.fillStyle = "#4b5563";
+          ctx.fillRect(-u * 0.18, -u * 0.16, u * 0.06, u * 0.32);
+          ctx.fillRect(u * 0.12, -u * 0.16, u * 0.06, u * 0.32);
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(-u * 0.04, -u * 0.02, u * 0.08, u * 0.08);
+          ctx.restore();
+          // Loose dirt ridge overlapping front edge
+          ctx.fillStyle = "#3f2a1d";
+          ctx.beginPath();
+          ctx.ellipse(px + u * 0.06, py + u * 0.19, u * 0.36, u * 0.12, 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (propType === "campfire" || propType === "npc_campfire") {
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            ctx.fillStyle = "#78716c";
+            ctx.beginPath();
+            ctx.arc(px + Math.cos(a) * u * 0.24, py + Math.sin(a) * u * 0.18, u * 0.07, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const flicker = Math.sin(ts / 95) * 0.06;
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(px - u * 0.14, py + u * 0.08);
+          ctx.quadraticCurveTo(px, py - u * (0.34 + flicker), px + u * 0.14, py + u * 0.08);
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(px, py, u * (0.09 + flicker * 0.3), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (propType === "mushrooms") {
+          for (let i = 0; i < 5; i++) {
+            const a = (i * Math.PI * 2) / 5 + 0.3;
+            const mx = px + Math.cos(a) * u * 0.26;
+            const my = py + Math.sin(a) * u * 0.2;
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(mx - u * 0.02, my, u * 0.04, u * 0.08);
+            ctx.fillStyle = i % 2 === 0 ? "#2dd4bf" : "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(mx, my, u * 0.085, Math.PI, 0);
+            ctx.fill();
+          }
+        } else if (propType === "shrine" || propType === "monolith") {
+          ctx.fillStyle = propType === "shrine" ? "#78716c" : "#334155";
+          ctx.strokeStyle = propType === "shrine" ? "#fde047" : "#38bdf8";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px - u * 0.16, py + u * 0.25);
+          ctx.lineTo(px - u * 0.11, py - u * 0.26);
+          ctx.lineTo(px, py - u * 0.34);
+          ctx.lineTo(px + u * 0.11, py - u * 0.26);
+          ctx.lineTo(px + u * 0.16, py + u * 0.25);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (propType === "chest") {
+          ctx.fillStyle = "#92400e";
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.fillRect(px - u * 0.25, py - u * 0.14, u * 0.5, u * 0.3);
+          ctx.strokeRect(px - u * 0.25, py - u * 0.14, u * 0.5, u * 0.3);
+          ctx.fillStyle = "#fde047";
+          ctx.fillRect(px - u * 0.05, py - u * 0.02, u * 0.1, u * 0.1);
+        } else if (propType === "cart" || propType === "lantern_cart") {
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(px - u * 0.12, py + u * 0.08, u * 0.18, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(px - u * 0.26, py - u * 0.16, u * 0.44, u * 0.2);
+          ctx.fillStyle = propType === "lantern_cart" ? "#fde047" : "#34d399";
+          ctx.beginPath();
+          ctx.arc(px + u * 0.22, py - u * 0.1, u * (0.07 + 0.02 * pulse), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (propType === "well") {
+          ctx.fillStyle = "#57534e";
+          ctx.beginPath();
+          ctx.arc(px, py, u * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0ea5e9";
+          ctx.beginPath();
+          ctx.arc(px, py, u * 0.17, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (propType === "cage") {
+          ctx.fillStyle = "rgba(28, 25, 23, 0.85)";
+          ctx.strokeStyle = "#78716c";
+          ctx.lineWidth = 2;
+          ctx.fillRect(px - u * 0.24, py - u * 0.2, u * 0.48, u * 0.38);
+          ctx.strokeRect(px - u * 0.24, py - u * 0.2, u * 0.48, u * 0.38);
+          for (const bx of [-0.12, 0, 0.12]) {
+            ctx.beginPath();
+            ctx.moveTo(px + u * bx, py - u * 0.2);
+            ctx.lineTo(px + u * bx, py + u * 0.18);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(px - u * 0.07, py - u * 0.03, u * 0.04, u * 0.04);
+          ctx.fillRect(px + u * 0.03, py - u * 0.03, u * 0.04, u * 0.04);
+        } else {
+          ctx.fillStyle = "rgba(28, 25, 23, 0.86)";
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, u * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = `${Math.max(12, Math.round(u * 0.44))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(enc.entry?.icon || "✨", px, py + 1);
+        }
+
+        // Glinting sparkle on top of discovery props
+        const glint = Math.max(0, Math.sin(ts / 380));
+        if (glint > 0.3) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${glint})`;
+          ctx.beginPath();
+          ctx.arc(px + u * 0.2, py - u * 0.2, u * 0.055 * glint, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Ambush: subtle atmospheric clue when armed
+      if (enc.phase === "armed") {
+        const px = (enc.x + 0.5) * cw;
+        const py = (enc.y + 0.5) * ch;
+        const drift = Math.sin(ts / 550) * cw * 0.14;
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.beginPath();
+        ctx.arc(px + drift, py, cw * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      // Ambush Animating: crimson danger vignette + rushing surrounding enemy tokens!
+      if (enc.phase === "animating") {
+        ctx.save();
+        ctx.strokeStyle = `rgba(220, 38, 38, ${0.42 + 0.28 * pulse})`;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+        ctx.restore();
+
+        for (const a of (enc.actors || [])) {
+          const ax = (a.rx + 0.5) * cw;
+          const ay = (a.ry + 0.5) * ch;
+          const arad = Math.min(cw, ch) * (a.isLeader ? 0.48 : 0.39);
+          const abob = a.isMoving ? -Math.abs(Math.sin(a.walkCycle || 0)) * 2.5 : 0;
+          ctx.save();
+          ctx.fillStyle = "rgba(0,0,0,0.52)";
+          ctx.beginPath();
+          ctx.ellipse(ax, ay + arad * 0.68, arad * 0.85, arad * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const aIm = a.img ? getImg(a.img) : null;
+          if (aIm && aIm._ready) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(ax, ay + abob, arad, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(aIm, ax - arad, ay + abob - arad, arad * 2, arad * 2);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = a.isLeader ? "#991b1b" : "#7f1d1d";
+            ctx.beginPath();
+            ctx.arc(ax, ay + abob, arad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = `${Math.round(arad * 1.1)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(a.icon || "👺", ax, ay + abob + 1);
+          }
+
+          ctx.strokeStyle = a.isLeader ? "#fbbf24" : "#ef4444";
+          ctx.lineWidth = a.isLeader ? 3 : 2.2;
+          ctx.beginPath();
+          ctx.arc(ax, ay + abob, arad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (a.isLeader) {
+            ctx.font = `${Math.max(10, Math.round(arad * 0.72))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.fillText("👑", ax, ay + abob - arad - 4);
+          }
+          ctx.restore();
+
+          if (a.speech) {
+            speechQueue.push({ gx: a.rx, gy: a.ry, scale: a.isLeader ? 0.48 : 0.4, text: a.speech, variant: "enemy" });
+          }
+        }
+      }
+    },
+
     drawSpeechBubble(ctx, gx, gy, cw, ch, scale, text, variant) {
       if (!text) return;
       ctx.save();
@@ -2043,33 +2603,36 @@
       const py = (gy + 0.5) * ch;
       const r = Math.min(cw, ch) * (scale || 0.44);
       const isParty = variant === "party";
-      ctx.font = `600 ${Math.max(9, Math.round(ch * 0.18))}px Inter, sans-serif`;
+      const isEnemy = variant === "enemy";
+      ctx.font = `${isEnemy ? "800" : "600"} ${Math.max(9, Math.round(ch * (isEnemy ? 0.21 : 0.18)))}px Inter, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const bw = Math.min(cw * 6.5, ctx.measureText(text).width + 14);
+      const maxBw = isEnemy ? cw * 8.2 : cw * 6.5;
+      const bw = Math.min(maxBw, ctx.measureText(text).width + 18);
       const bx = Math.max(bw * 0.5 + 6, Math.min(cw * COLS - bw * 0.5 - 6, px));
-      const by = Math.max(15, py - r - 18);
-      ctx.fillStyle = isParty ? "rgba(236, 253, 245, 0.96)" : "rgba(254, 252, 232, 0.96)";
-      ctx.strokeStyle = isParty ? "#059669" : "#78350f";
-      ctx.lineWidth = 1.6;
+      const bh = isEnemy ? 23 : 20;
+      const by = Math.max(16, py - r - (isEnemy ? 24 : 18));
+      ctx.fillStyle = isEnemy ? "rgba(127, 29, 29, 0.96)" : (isParty ? "rgba(236, 253, 245, 0.96)" : "rgba(254, 252, 232, 0.96)");
+      ctx.strokeStyle = isEnemy ? "#fbbf24" : (isParty ? "#059669" : "#78350f");
+      ctx.lineWidth = isEnemy ? 2.2 : 1.6;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(bx - bw * 0.5, by - 10, bw, 20, 6);
-      else ctx.rect(bx - bw * 0.5, by - 10, bw, 20);
+      if (ctx.roundRect) ctx.roundRect(bx - bw * 0.5, by - bh * 0.5, bw, bh, 6);
+      else ctx.rect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
       ctx.fill();
       ctx.stroke();
 
       // Little speech pointer triangle
       const tipX = Math.max(bx - bw * 0.35, Math.min(bx + bw * 0.35, px));
       ctx.beginPath();
-      ctx.moveTo(tipX - 4, by + 10);
-      ctx.lineTo(tipX + 4, by + 10);
-      ctx.lineTo(tipX, by + 15);
+      ctx.moveTo(tipX - 4, by + bh * 0.5);
+      ctx.lineTo(tipX + 4, by + bh * 0.5);
+      ctx.lineTo(tipX, by + bh * 0.5 + 5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isParty ? "#064e3b" : "#1c1917";
-      ctx.fillText(text, bx, by + 0.5, bw - 8);
+      ctx.fillStyle = isEnemy ? "#fef08a" : (isParty ? "#064e3b" : "#1c1917");
+      ctx.fillText(text, bx, by + 0.5, bw - 10);
       ctx.restore();
     },
 
@@ -2149,7 +2712,7 @@
       const px = (gx + 0.5) * cw;
       const py = (gy + 0.5) * ch;
       const r = Math.min(cw, ch) * (opts.scale || 0.45);
-      const bob = Math.sin(opts.ts / 320 + gx + gy) * 1.4;
+      const bob = opts.isMoving ? -Math.abs(Math.sin(opts.ts / 140 + gx + gy)) * 1.8 : 0;
 
       ctx.save();
       ctx.fillStyle = "rgba(0,0,0,0.5)";

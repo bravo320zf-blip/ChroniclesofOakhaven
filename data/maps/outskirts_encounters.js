@@ -1,0 +1,2258 @@
+// Animated, interactive, story-driven Random Encounters for Oakhaven Outskirts battlemaps
+// 14 animated ambushes + 16 animated discoveries = 30 unique encounters (1-in-6 chance per outskirts battlemap)
+(function (global) {
+  "use strict";
+
+  const CHANCE = 1 / 6; // 1 in every 6 Outskirts battlemaps
+
+  const MAP_BIOMES = {
+    outskirts_thornwood_bridge: "thornwood",
+    outskirts_amber_hollow: "thornwood",
+    outskirts_standing_stones: "ruins",
+    outskirts_abbey_crossroads: "ruins",
+    outskirts_saltfang_cove: "cliffs",
+    outskirts_watchtower_ridge: "cliffs"
+  };
+
+  function getBiomeForMap(mapId) {
+    return MAP_BIOMES[mapId] || "thornwood";
+  }
+
+  function scaleStats(lv, tier) {
+    const level = Math.max(1, Number(lv) || 1);
+    const hard = tier === "hard";
+    const easy = tier === "easy";
+    const dc = hard ? 11 : easy ? 9 : 10;
+    const hp = Math.max(13, Math.round((hard ? 18 : easy ? 12 : 15) + level * (hard ? 4.3 : easy ? 3.2 : 3.8)));
+    const ac = Math.min(18, (hard ? 11 : 10) + Math.floor(level / 2));
+    const atk = Math.min(13, (hard ? 4 : 3) + Math.floor(level * 0.6));
+    const dmg = Math.max(3, Math.round((hard ? 4 : 3) + level * (hard ? 0.95 : easy ? 0.72 : 0.85)));
+    const xp = Math.round((hard ? 36 : easy ? 24 : 30) + level * 13);
+    const gp = Math.round((hard ? 26 : easy ? 16 : 21) + level * 8);
+    return { level, dc, hp, ac, atk, dmg, xp, gp };
+  }
+
+  function makeAmbushAdventure(cfg, lv, mapName) {
+    const s = scaleStats(lv, cfg.tier || "medium");
+    const zone = mapName || "Oakhaven Outskirts";
+    const hp = Math.max(12, Math.round(s.hp * (cfg.hpMult || 1)));
+    const ac = Math.min(19, s.ac + (cfg.acMod || 0));
+    const atk = s.atk + (cfg.atkMod || 0);
+    const dmg = Math.max(3, Math.round(s.dmg * (cfg.dmgMult || 1)));
+    const xp = Math.round(s.xp * (cfg.xpMult || 1.15));
+    const gp = Math.round(s.gp * (cfg.gpMult || 1.05));
+    const weakHp = Math.max(8, Math.round(hp * 0.68));
+    const parley = cfg.parley || {
+      label: `Bark an authoritative challenge to rattle the ${cfg.leaderName}'s pack.`,
+      stat: "might",
+      skill: "Intimidation",
+      dc: s.dc,
+      passMsg: "Half the ambushers flinch and scatter into the brush, leaving their leader exposed!",
+      failMsg: "They jeer back with weapons raised—no talk will stop this fight!"
+    };
+
+    return {
+      id: "_wilderness_encounter",
+      title: cfg.title,
+      subtitle: `${zone} • Outskirts Ambush`,
+      difficulty: cfg.tier === "hard" ? "Hard" : "Medium",
+      recommendedLevel: s.level,
+      isRandomEncounter: true,
+      isOutskirtsRandom: true,
+      randomEncounterId: cfg.id,
+      totalPages: 5,
+      pages: {
+        1: {
+          zone,
+          title: cfg.sceneHeading || cfg.title,
+          text: `${cfg.intro} ${cfg.leaderName} bares steel at the head of ${cfg.count} raiders: "${cfg.cry}"`,
+          choices: [
+            { t: `Draw steel and meet ${cfg.enemyName} head-on!`, to: 2 },
+            {
+              t: parley.label,
+              badge: `${parley.skill} DC ${parley.dc}`,
+              check: {
+                stat: parley.stat,
+                skill: parley.skill,
+                dc: parley.dc,
+                pass: 3,
+                fail: 2,
+                passMsg: parley.passMsg,
+                failMsg: parley.failMsg
+              }
+            }
+          ]
+        },
+        2: {
+          zone,
+          title: cfg.enemyName,
+          text: cfg.combatText || `${cfg.enemyName} lunges from cover to close the ring around your party!`,
+          enemy: {
+            name: cfg.enemyName,
+            desc: cfg.enemyDesc,
+            hp,
+            ac,
+            atk,
+            dmg,
+            undead: !!cfg.undead,
+            resist: cfg.resist || [],
+            vuln: cfg.vuln || [],
+            xp,
+            gold: gp,
+            items: cfg.drops || ["health_potion"],
+            flee: 5
+          },
+          choices: [{ t: "Search the scattered packs and claim their spoils!", to: 4 }]
+        },
+        3: {
+          zone,
+          title: `${cfg.enemyName} (Rattled)`,
+          text: `${parley.passMsg} Only the cornered ${cfg.leaderName} still stands between you and their stash!`,
+          enemy: {
+            name: `${cfg.leaderName} (Rattled)`,
+            desc: cfg.enemyDesc,
+            hp: weakHp,
+            ac: Math.max(9, ac - 1),
+            atk: Math.max(2, atk - 1),
+            dmg: Math.max(3, dmg - 1),
+            undead: !!cfg.undead,
+            resist: cfg.resist || [],
+            vuln: cfg.vuln || [],
+            xp,
+            gold: Math.round(gp * 1.15),
+            items: cfg.drops || ["health_potion"],
+            flee: 5
+          },
+          choices: [{ t: "Gather the loot dropped by the fleeing ambushers!", to: 4 }]
+        },
+        4: {
+          zone,
+          title: "Spoils of the Ambush",
+          text: cfg.victoryText || "With the ambush broken, your party recovers coin, supplies, and crafting salvage before returning to the trail.",
+          onEnter: {
+            items: cfg.rewardItems || ["health_potion", cfg.drops?.[0] || "iron_ore"],
+            gold: Math.round(gp * 0.65)
+          },
+          ending: { type: "true", title: `Survived: ${cfg.title}`, xp: Math.round(xp * 0.75), gold: Math.round(gp * 0.4), trophy: "" },
+          choices: []
+        },
+        5: {
+          zone,
+          title: "Broken Through the Ring",
+          text: "Your party slips past the closing circle through dense cover and regroups safely back on the path.",
+          ending: { type: "true", title: `Evaded: ${cfg.title}`, xp: Math.round(xp * 0.25), gold: 0, trophy: "" },
+          choices: []
+        }
+      }
+    };
+  }
+
+  const ENCOUNTERS = [
+    // ==================== 14 ANIMATED AMBUSH ENCOUNTERS ====================
+    {
+      id: "goblin_surround",
+      kind: "ambush",
+      biomes: ["thornwood", "ruins", "cliffs"],
+      icon: "👺",
+      title: "Goblin Warren Ambush",
+      subtitle: "Skritch's Cutters Spring the Trap",
+      tellType: "rustle",
+      enemyName: "Skritch's Goblin Ambushers",
+      leaderName: "Skritch the Ear-Biter",
+      leaderIcon: "👑",
+      minionIcon: "👺",
+      leaderImg: "images/monsters/source/cc_goblin_shadow.jpg",
+      minionImg: "images/monsters/source/tov_goblins.jpg",
+      count: 5,
+      cry: "SHRIEEEK! SHINY BOOTS! STAB 'EM ALL, BOYS!",
+      companionReaction: "Look out—goblins from every bush!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Surrounded in the Brush!",
+          intro: "Bent silhouettes with jagged knives scramble out from hollow logs and briars, sealing every lane of retreat around your boots.",
+          enemyDesc: "Cunning Thornwood goblin raiders armed with rusty curved daggers and pilfered pouches.",
+          combatText: "Skritch hops atop a tree root, shrieking orders as four grin-toothed cutters rush your flank!",
+          victoryText: "The surviving goblins bolt into rabbit burrows, leaving behind clinking pouches and a stolen Oakhaven potion crate.",
+          drops: ["health_potion", "iron_ore"],
+          rewardItems: ["health_potion", "alchemical_oil"],
+          parley: {
+            label: "Clang steel against your shield and roar a ferocious warning at Skritch.",
+            stat: "might",
+            skill: "Intimidation",
+            dc: 10,
+            passMsg: "Three cutters drop their rusty cleavers and dive headfirst into the ferns, leaving Skritch yelping alone!",
+            failMsg: "Skritch cackles wildly and points both knives straight at your throat!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "highwaymen_toll",
+      kind: "ambush",
+      biomes: ["all"],
+      icon: "🗡️",
+      title: "Red-Scarf Toll Collectors",
+      subtitle: "Cutthroats on the High Road",
+      tellType: "tracks",
+      enemyName: "Black-Tooth Vane's Highwaymen",
+      leaderName: "Black-Tooth Vane",
+      leaderIcon: "🏴‍☠️",
+      minionIcon: "🗡️",
+      leaderImg: "images/monsters/source/cc_mercenary.jpg",
+      minionImg: "images/monsters/source/tov_thug.jpg",
+      count: 4,
+      cry: "DROP YOUR PURSES OR BLEED ON THE ROAD!",
+      companionReaction: "Red-scarf brigands! Cover the rear!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Four cloaked brigands step smoothly from behind roadside boulders with drawn crossbows and notched falchions.",
+          enemyDesc: "Ex-caravan deserters taxing Oakhaven travelers with cold steel.",
+          drops: ["health_potion", "torch"],
+          rewardItems: ["health_potion", "iron_ore"],
+          parley: {
+            label: "Bluff that an Oakhaven Warden patrol is riding fifty paces behind you.",
+            stat: "spirit",
+            skill: "Persuasion",
+            dc: 10,
+            passMsg: "Two lookouts curse and sprint uphill, leaving only Vane stubbornly holding the toll!",
+            failMsg: "Vane spits on the dirt: 'Nice try—no hooves on that wind!'"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "timber_wolf_pack",
+      kind: "ambush",
+      biomes: ["thornwood", "cliffs"],
+      icon: "🐺",
+      title: "Frostfang Timber Pack",
+      subtitle: "Silver-Coated Stalkers Circle In",
+      tellType: "tracks",
+      enemyName: "Frostfang Alpha & Pack",
+      leaderName: "Ashback Alpha",
+      leaderIcon: "🐺",
+      minionIcon: "🐾",
+      leaderImg: "images/monsters/source/tov_worg.jpg",
+      minionImg: "images/monsters/source/tov_worg.jpg",
+      count: 4,
+      cry: "GRRRAAAWWL! *The scarred alpha snaps its jaws!*",
+      companionReaction: "Wolves on the flank—keep tight formation!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Low growls roll from four corners as silver-pelted timber worgs pad silently from the pines to form a closing ring.",
+          enemyDesc: "Lean, battle-scarred ridge wolves hunting in disciplined crescent formation.",
+          drops: ["health_potion"],
+          rewardItems: ["antidote", "alchemical_oil"],
+          parley: {
+            label: "Spread dried provisions and lock steady eye-contact to deter the pack.",
+            stat: "spirit",
+            skill: "Survival",
+            dc: 10,
+            passMsg: "The younger wolves back off snarling for the scraps, leaving only the proud Ashback Alpha to test your mettle!",
+            failMsg: "Too hungry to care for scraps, the pack closes in together!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "marsh_kobold_snare",
+      kind: "ambush",
+      biomes: ["thornwood", "ruins"],
+      icon: "🦎",
+      title: "Soot-Snout Kobold Sappers",
+      subtitle: "Fire-Pots & Burrow Snares",
+      tellType: "glint",
+      enemyName: "Spark-Keeper Zik's Sappers",
+      leaderName: "Spark-Keeper Zik",
+      leaderIcon: "🔥",
+      minionIcon: "🦎",
+      leaderImg: "images/monsters/source/tob2_kobold_spellclerk.jpg",
+      minionImg: "images/monsters/source/tov_kobolds.jpg",
+      count: 5,
+      cry: "YIP-YIP! TRAP SPRUNG! LIGHT THE POTS!",
+      companionReaction: "Kobolds with oil-flasks—watch your footing!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Hidden turf hatches pop open around your feet as scaled kobold sappers scramble out waving clay pitch-pots and spiked slings.",
+          enemyDesc: "Crafty tunnel-kobolds armed with oil bombs and razor-tipped javelins.",
+          drops: ["alchemical_oil", "torch"],
+          rewardItems: ["alchemical_oil", "health_potion"],
+          parley: {
+            label: "Spot and kick away their lit fuse-cords before they ignite!",
+            stat: "agility",
+            skill: "Tinkering",
+            dc: 10,
+            passMsg: "Two oil-pots roll harmlessly into wet moss! Half the sappers panic and flee into their burrows!",
+            failMsg: "Spark-Keeper Zik touches a glowing ember straight to his sling-pot!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "skeleton_patrol",
+      kind: "ambush",
+      biomes: ["ruins"],
+      icon: "💀",
+      title: "Risen Abbey Patrol",
+      subtitle: "Ancient Sentries Mist-Bound",
+      tellType: "mist",
+      enemyName: "Banner-Wight Halden & Watchers",
+      leaderName: "Banner-Wight Halden",
+      leaderIcon: "⚔️",
+      minionIcon: "💀",
+      leaderImg: "images/monsters/source/tob2_veteran_swordbreaker_skeleton.jpg",
+      minionImg: "images/monsters/source/tov_skeletons.jpg",
+      count: 4,
+      cry: "TRESPASSERS! STAND FOR JUDGMENT!",
+      companionReaction: "Cold mist—those bones are moving!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          undead: true,
+          resist: ["necrotic"],
+          vuln: ["radiant"],
+          intro: "Pale graveyard fog curls across broken paving stones as armored skeletons march smoothly into a lockstep square around your boots.",
+          enemyDesc: "Oath-bound skeletal soldiers wearing rusted Oakhaven border livery.",
+          drops: ["bone_dust", "iron_ore"],
+          rewardItems: ["bone_dust", "mana_elixir"],
+          parley: {
+            label: "Recite the Old Warden's Sunset Watchword to stand down the footmen.",
+            stat: "arcana",
+            skill: "Lore",
+            dc: 10,
+            passMsg: "Three rusted sentries lower their halberds and crumble back into dust—only the corrupted Banner-Wight refuses release!",
+            failMsg: "The Banner-Wight screeches and drives his rusted squad forward!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "thorn_blight_ambush",
+      kind: "ambush",
+      biomes: ["thornwood"],
+      icon: "🌿",
+      title: "Bramble-Heart Spriggans",
+      subtitle: "Uprooted Guardians of the Deep Glade",
+      tellType: "rustle",
+      enemyName: "Root-Warden Briarmaw & Blights",
+      leaderName: "Root-Warden Briarmaw",
+      leaderIcon: "🌳",
+      minionIcon: "🌿",
+      leaderImg: "images/monsters/source/tov_treant.jpg",
+      minionImg: "images/monsters/source/tob2_golem_vine.jpg",
+      count: 4,
+      cry: "CRACKK! FLESH FEEDS THE ROOTS!",
+      companionReaction: "Those thickets aren't swaying with the wind!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          hpMult: 1.08,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          vuln: ["fire"],
+          resist: ["poison"],
+          intro: "Gnarled thorn-mounds shudder and heave upright into twisted bark-bodies, boxing your party in behind walls of razor briars.",
+          enemyDesc: "Savagely overgrown forest spirits animated by dark sap.",
+          drops: ["glowcap_spores", "antidote"],
+          rewardItems: ["glowcap_spores", "greater_potion"],
+          parley: {
+            label: "Splash lamp oil and toss a crackling flint-spark into the outer roots!",
+            stat: "agility",
+            skill: "Survival",
+            dc: 11,
+            passMsg: "Smoke and heat drive the lesser vine-kin back, leaving only Briarmaw thrashing forward!",
+            failMsg: "Damp moss smothers the spark as wicked thorns lash out!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "trollkin_raider_scouts",
+      kind: "ambush",
+      biomes: ["thornwood", "cliffs"],
+      icon: "🪓",
+      title: "Mossback Raider Vanguard",
+      subtitle: "Heavy Cleavers From the Ridge",
+      tellType: "tracks",
+      enemyName: "Krag Iron-Tusk's Raiders",
+      leaderName: "Krag Iron-Tusk",
+      leaderIcon: "🪓",
+      minionIcon: "👹",
+      leaderImg: "images/monsters/source/cc_trollkin.jpg",
+      minionImg: "images/monsters/source/cc_trollkin.jpg",
+      count: 4,
+      cry: "ROOOAR! FRESH TROPHIES FOR THE CLAN!",
+      companionReaction: "Trollkin raiders—brace for heavy swings!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          hpMult: 1.1,
+          dmgMult: 1.05,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          vuln: ["fire"],
+          intro: "Broad-shouldered moss-skinned raiders drop down boulders with bone-hilted axes, stamping shut every narrow gap.",
+          enemyDesc: "Fierce northern trollkin border scouts seeking iron and glory.",
+          drops: ["iron_ore", "health_potion"],
+          rewardItems: ["iron_ore", "elixir_heroism"],
+          parley: {
+            label: "Challenge Krag to honor the old Northern Single-Blood duel instead of a pack brawl.",
+            stat: "might",
+            skill: "Intimidation",
+            dc: 11,
+            passMsg: "Krag bellows approval, ordering his flankers to fold their arms while he steps forward alone!",
+            failMsg: "Krag laughs hoarsely—his scouts want spoils too badly to wait!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "harpy_swoop",
+      kind: "ambush",
+      biomes: ["cliffs", "ruins"],
+      icon: "🪶",
+      title: "Saltfang Crag Harpies",
+      subtitle: "Shrieking Talons From Overhead",
+      tellType: "shadow",
+      enemyName: "Screech-Queen Vexa's Flock",
+      leaderName: "Screech-Queen Vexa",
+      leaderIcon: "🦅",
+      minionIcon: "🪶",
+      leaderImg: "images/monsters/source/tob1_harpy_owl.jpg",
+      minionImg: "images/monsters/source/tob1_harpy_owl.jpg",
+      count: 4,
+      cry: "KREEE-AAAH! PRETTY SHINIES FOR THE NEST!",
+      companionReaction: "Look up! Wings diving from the ledges!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Feathered shadows spiral down from jagged overhangs, kicking up grit as four owl-eyed harpies land in a tight circle.",
+          enemyDesc: "Razor-taloned crag harpies drawn by metal armor and lantern-light.",
+          drops: ["sea_salt", "moonstone_shard"],
+          rewardItems: ["moonstone_shard", "health_potion"],
+          parley: {
+            label: "Fling a shiny brass decoy coin into a nearby thicket to split their flock!",
+            stat: "agility",
+            skill: "Perception",
+            dc: 10,
+            passMsg: "Two greedy harpies dive into the brambles fighting over the decoy, leaving Vexa isolated!",
+            failMsg: "Vexa shrieks right through your feint—her flock spots the real gold at your belt!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "ghoul_scavengers",
+      kind: "ambush",
+      biomes: ["ruins"],
+      icon: "🧟",
+      title: "Grave-Gnawer Scavengers",
+      subtitle: "Crawling Horrors in the Rubble",
+      tellType: "mist",
+      enemyName: "Marrow-Chewer & Ghouls",
+      leaderName: "Marrow-Chewer",
+      leaderIcon: "🩸",
+      minionIcon: "🧟",
+      leaderImg: "images/monsters/source/tob1_ghoul_iron.jpg",
+      minionImg: "images/monsters/source/tov_ghoul.jpg",
+      count: 4,
+      cry: "HSSSS! WARM MARROW ON THE ROAD!",
+      companionReaction: "Something crawled out of the flagstones—shields up!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          undead: true,
+          resist: ["necrotic"],
+          vuln: ["radiant"],
+          intro: "Clawed hands haul pale, iron-collared scavengers out from collapsed crypt steps, closing fast with clicking teeth.",
+          enemyDesc: "Cunning ash-skinned ghouls lingering near forgotten moorland shrines.",
+          drops: ["bone_dust", "shadow_essence"],
+          rewardItems: ["antidote", "bone_dust"],
+          parley: {
+            label: "Hurl a blessed Dawn-candle and salt ring across the stones to break their charge!",
+            stat: "spirit",
+            skill: "Survival",
+            dc: 11,
+            passMsg: "Hissing in the sudden sear, the lesser ghouls recoil, leaving only Marrow-Chewer lunging blindly!",
+            failMsg: "Wind snuffs the flame before the salt settles—the pack pounces!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "rogue_automaton",
+      kind: "ambush",
+      biomes: ["ruins", "cliffs"],
+      icon: "⚙️",
+      title: "Runaway Brass Sentinels",
+      subtitle: "Ancient Gears Awoken",
+      tellType: "glint",
+      enemyName: "Warden-Unit VII & Clockwork Hounds",
+      leaderName: "Warden-Unit VII",
+      leaderIcon: "⚙️",
+      minionIcon: "🤖",
+      leaderImg: "images/monsters/source/tob1_clockwork_myrmidon.jpg",
+      minionImg: "images/monsters/source/cc_clockwork.jpg",
+      count: 3,
+      cry: "INTRUDERS DETECTED! INITIATING PURGE!",
+      companionReaction: "Ticking brass—old watch-constructs are locking on!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          acMod: 1,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          resist: ["poison"],
+          vuln: ["lightning"],
+          intro: "Steam vents hiss between mossy cobbles as tarnished brass hounds and a tall clockwork myrmidon unfold and encircle your party.",
+          enemyDesc: "Pre-collapse guardian automata running corroded patrol directives.",
+          drops: ["runed_shards", "iron_ore"],
+          rewardItems: ["runed_shards", "iron_ore"],
+          parley: {
+            label: "Tap the recessed maintenance-key sequence on the outer brass hound's plate!",
+            stat: "arcana",
+            skill: "Tinkering",
+            dc: 11,
+            passMsg: "With a crisp chime, both brass hounds lock their knees and power down, leaving Warden-Unit VII alone!",
+            failMsg: "Arcane static bites your fingers as Warden-Unit VII spins its halberd!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "cultist_tax",
+      kind: "ambush",
+      biomes: ["ruins", "thornwood"],
+      icon: "🕯️",
+      title: "Dusk-Veil Zealots",
+      subtitle: "Hooded Robes From the Fog",
+      tellType: "mist",
+      enemyName: "Cantor Malrik & Zealots",
+      leaderName: "Cantor Malrik",
+      leaderIcon: "🕯️",
+      minionIcon: "🦇",
+      leaderImg: "images/monsters/source/cc_war_priest.jpg",
+      minionImg: "images/monsters/source/tob3_cultist_psychophant.jpg",
+      count: 4,
+      cry: "THE VEIL CLAIMS ITS TITHE IN BLOOD!",
+      companionReaction: "Obsidian masks—Dusk-Veil fanatics surrounding us!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Black-cowled figures glide from ruined pillars bearing censer-flails and wicked ritual daggers.",
+          enemyDesc: "Fanatical Dusk-Veil wanderers preying on solitary travelers beyond Oakhaven's gates.",
+          drops: ["shadow_essence", "mana_elixir"],
+          rewardItems: ["shadow_essence", "mana_elixir"],
+          parley: {
+            label: "Expose the flaw in Malrik's Dusk-canticle to break his novices' nerve.",
+            stat: "arcana",
+            skill: "Lore",
+            dc: 10,
+            passMsg: "The novices whisper in alarm and scatter through the brush, leaving Cantor Malrik furiously alone!",
+            failMsg: "Malrik raises a smoking censer and chants them into frenzy!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "giant_spider_drop",
+      kind: "ambush",
+      biomes: ["thornwood", "ruins"],
+      icon: "🕷️",
+      title: "Canopy Silk-Spinners",
+      subtitle: "Wait-Webs Above the Trail",
+      tellType: "web",
+      enemyName: "Gossamer Broodmother & Spinners",
+      leaderName: "Gossamer Broodmother",
+      leaderIcon: "🕸️",
+      minionIcon: "🕷️",
+      leaderImg: "images/monsters/source/tov_phase_spider.jpg",
+      minionImg: "images/monsters/source/tov_spider.jpg",
+      count: 4,
+      cry: "SKITTER-HISS! *Sticky silk whips taut around you!*",
+      companionReaction: "Look above—spiders dropping on silk lines!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          vuln: ["fire"],
+          intro: "Thick silver strands snap tight behind you as sleek spiders drop from gnarled limbs to box the road.",
+          enemyDesc: "Venomous canopy ambush spiders hunting along the shaded Thornwood verges.",
+          drops: ["antidote", "alchemical_oil"],
+          rewardItems: ["antidote", "health_potion"],
+          parley: {
+            label: "Sweep a flaming torch across the anchor strands before the brood settles!",
+            stat: "agility",
+            skill: "Athletics",
+            dc: 10,
+            passMsg: "Blazing silk snaps upward—half the lesser spinners recoil into the canopy, leaving only the Broodmother!",
+            failMsg: "The Broodmother spits sticky webbing over your boot before you can swing!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "gnoll_hyena_pack",
+      kind: "ambush",
+      biomes: ["thornwood", "cliffs"],
+      icon: "🦴",
+      title: "Bone-Laugher Gnoll Pack",
+      subtitle: "Cackling Hunters on the Rise",
+      tellType: "tracks",
+      enemyName: "Snarl-Fang Yeen's Pack",
+      leaderName: "Snarl-Fang Yeen",
+      leaderIcon: "🦴",
+      minionIcon: "🦊",
+      leaderImg: "images/monsters/source/tov_gnoll.jpg",
+      minionImg: "images/monsters/source/tov_gnoll.jpg",
+      count: 4,
+      cry: "HYA-HA-HA! RUN, LITTLE PREY, RUN!",
+      companionReaction: "Gnolls encircling us—don't break formation!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Bent, hyena-faced marauders lope from tall grass in a cackling pincher ring, snapping hooked spears.",
+          enemyDesc: "Relentless pack hunters that roam the hills beyond Oakhaven.",
+          drops: ["bone_dust", "health_potion"],
+          rewardItems: ["greater_potion", "iron_ore"],
+          parley: {
+            label: "Drop a ringing flash-charge or booming war-cry to rattle the hyena pack's ears!",
+            stat: "might",
+            skill: "Intimidation",
+            dc: 11,
+            passMsg: "Two young pack-runners bolt downhill yelping, leaving Snarl-Fang Yeen baring his teeth alone!",
+            failMsg: "They answer your shout with a deafening chorus of war-cackles!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "pirate_pressgang",
+      kind: "ambush",
+      biomes: ["cliffs"],
+      icon: "⚓",
+      title: "Ruby Sea Pressgang",
+      subtitle: "Corsair Raiders in the Cove",
+      tellType: "tracks",
+      enemyName: "Bosun Red-Hook's Corsairs",
+      leaderName: "Bosun Red-Hook",
+      leaderIcon: "🏴‍☠️",
+      minionIcon: "⚓",
+      leaderImg: "images/monsters/source/cc_mercenary.jpg",
+      minionImg: "images/monsters/source/tov_thug.jpg",
+      count: 4,
+      cry: "OY! NEW HANDS FOR THE OARS—OR SHARK BAIT!",
+      companionReaction: "Corsairs out of the sea-spray! Draw steel!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          intro: "Salt-crusted smugglers with boarding axes and gaff-hooks sprint out from behind sea-boulders to cut off the cliff trail.",
+          enemyDesc: "Unscrupulous Ruby Sea deck-rats looking for captives and coined silver.",
+          drops: ["sea_salt", "health_potion"],
+          rewardItems: ["sea_salt", "greater_potion"],
+          parley: {
+            label: "Drop Harbor-Marshal Oakhaven signet bluff to spook the shore-crew!",
+            stat: "spirit",
+            skill: "Persuasion",
+            dc: 10,
+            passMsg: "Three greenhands scramble down toward their skiff, leaving Bosun Red-Hook cursing alone!",
+            failMsg: "Red-Hook laughs: 'No harbor cutters brave Saltfang shoals today!'"
+          }
+        }, lv, mapName);
+      }
+    },
+
+    // ==================== 16 ANIMATED DISCOVERY / INTERACTIVE ENCOUNTERS ====================
+    {
+      id: "buried_wooden_box",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "📦",
+      title: "The Half-Buried Wooden Box",
+      subtitle: "An Old Stash Sticking Out of Turned Earth",
+      propType: "buried_box",
+      propLabel: "Half-Buried Box",
+      discoverLine: "Whoa—there's a wooden box sticking half out of the dirt!",
+      companionCallout: "Hold up! Something's half-buried in the dirt right here!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        const trapDmg = Math.max(3, 3 + Math.floor(s.level * 0.6));
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Roadside Discovery`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 5,
+          pages: {
+            1: {
+              zone,
+              title: "Half-Sticking Out of the Dirt",
+              safeRetreat: true,
+              text: "Between exposed tree roots and freshly scuffed gravel sits a weathered, iron-banded wooden box canted at an angle—nearly half-buried in damp soil. Tarnished brass clasps gleam under dried mud.",
+              choices: [
+                {
+                  t: "Clean the mud from the brass keyhole and pick the lock carefully.",
+                  badge: `Lockpicking DC ${s.dc}`,
+                  check: {
+                    stat: "agility",
+                    skill: "Lockpicking",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Two crisp clicks! You disarm a tiny hidden needle-latch and lift the oak lid wide!",
+                    failMsg: "TWANG! Your pick slips and trips a rusted spring-needle in the clasp!"
+                  }
+                },
+                {
+                  t: "Jam a blade under the lid and heave it out of the earth by sheer strength!",
+                  badge: `Athletics DC ${s.dc}`,
+                  check: {
+                    stat: "might",
+                    skill: "Athletics",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "CRACK! The swollen oak lid pops free of its rusted staple, spilling cushioned glass vials!",
+                    failMsg: "Wood splinters awkwardly—a rusted catch slices your glove as the box jerks open!"
+                  }
+                },
+                {
+                  t: "Inspect the mud, hinges, and false seams before touching the clasp.",
+                  badge: `Perception DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Perception",
+                    dc: s.dc,
+                    pass: 4,
+                    fail: 3,
+                    passMsg: "Sharp eyes! You bypass the spring-trap AND spot a hollow false bottom beneath the waxed cloth!",
+                    failMsg: "As you tip the box over, a rusted latch needle snaps across your thumb!"
+                  }
+                },
+                { t: "Leave the buried box undisturbed and return to the road.", to: 5 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Potions & Buried Coin",
+              text: `Wrapped in oilcloth inside the oak box rest two stoppered Health Potions, a Mana Elixir, and a heavy leather pouch holding ${s.gp} Gold!`,
+              onEnter: { items: ["health_potion", "health_potion", "mana_elixir"], gold: s.gp },
+              ending: { type: "true", title: "Opened the Half-Buried Box", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Sprung Catch, Intact Stash",
+              text: `The sting of the rusted clasp (-${trapDmg} HP) fades as you wrench the lid open—still salvaging a Health Potion, Iron Ore, and ${Math.round(s.gp * 0.7)} Gold inside.`,
+              onEnter: { dmg: trapDmg, items: ["health_potion", "iron_ore"], gold: Math.round(s.gp * 0.7) },
+              ending: { type: "true", title: "Forced the Buried Box", xp: Math.round(s.xp * 0.8), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "The Hidden False Bottom!",
+              text: `Beneath the ordinary tray, the hollow bottom holds a Greater Potion, Alchemical Oil, a Health Potion, and ${Math.round(s.gp * 1.45)} Gold in crisp stamped sovereigns!`,
+              onEnter: { items: ["greater_potion", "health_potion", "alchemical_oil"], gold: Math.round(s.gp * 1.45) },
+              ending: { type: "true", title: "Mastered the Smuggler's Box", xp: Math.round(s.xp * 1.3), gold: Math.round(s.gp * 0.5), trophy: "" },
+              choices: []
+            },
+            5: {
+              zone,
+              title: "Left Beneath the Roots",
+              text: "Some caches are best left sleeping in the mud. Your party steps clear back onto the trail.",
+              ending: { type: "true", title: "Passed the Buried Box", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "overturned_apothecary_cart",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "⚗️",
+      title: "Overturned Apothecary Cart",
+      subtitle: "Spilled Vials & Shattered Glass",
+      propType: "cart",
+      propLabel: "Spilled Cart",
+      discoverLine: "Look—an apothecary's supply cart toppled off the verge!",
+      companionCallout: "Hey! Look at this wrecked apothecary wagon!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Wrecked Wagon`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 5,
+          pages: {
+            1: {
+              zone,
+              title: "Amber Glass in the Mud",
+              safeRetreat: true,
+              text: "A wooden handcart lies snapped on one axle beside the path, woven baskets of dried herbs and padded alchemist crates spilled through the grass. Something rustles under the torn canvas tarp.",
+              choices: [
+                {
+                  t: "Identify intact reagents and rescue unbroken potions from the straw.",
+                  badge: `Alchemy DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Alchemy",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "You carefully lift the safest corked bottles without mixing reactive spills!",
+                    failMsg: "You disturb a venom-sac spider nesting under the warm herbal tarp!"
+                  }
+                },
+                {
+                  t: "Sort through the spilled root-bundles cleanly by scent and leaf.",
+                  badge: `Herbalism DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Herbalism",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "You gather clean antidotes, oil, and unbroken healing draughts!",
+                    failMsg: "HISS! A bloated spider bursts from the spilled herb crate!"
+                  }
+                },
+                { t: "Move along quietly without lifting the tarp.", to: 5 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Salvaged Alchemist Stores",
+              text: "Nestled inside straw dividers sit a Health Potion, Antidote, Alchemical Oil, and loose trade coins!",
+              onEnter: { items: ["health_potion", "antidote", "alchemical_oil"], gold: s.gp },
+              ending: { type: "true", title: "Salvaged the Apothecary Cart", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Crate-Nesting Venom Weaver",
+              text: "A fist-thick black spider drops from the spilled straw, jaws dripping acid!",
+              enemy: {
+                name: "Crate Venom-Weaver",
+                desc: "A giant arachnid drawn to warm herbal spills inside the wrecked cart.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                xp: s.xp, gold: s.gp, items: ["antidote", "alchemical_oil"], flee: 5
+              },
+              choices: [{ t: "Gather the remaining unbroken vials inside the crate!", to: 4 }]
+            },
+            4: {
+              zone,
+              title: "Saved From the Wreckage",
+              text: "With the spider dealt with, you claim a Greater Potion and Alchemical Oil from the padded drawer.",
+              onEnter: { items: ["greater_potion", "alchemical_oil"], gold: Math.round(s.gp * 0.6) },
+              ending: { type: "true", title: "Cleared the Apothecary Cart", xp: Math.round(s.xp * 1.15), gold: 0, trophy: "" },
+              choices: []
+            },
+            5: {
+              zone,
+              title: "Broken Spokes Behind",
+              text: "You leave the splintered cart to the weeds and stay alert along the road.",
+              ending: { type: "true", title: "Passed the Wrecked Cart", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "abandoned_campfire_satchel",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "🔥",
+      title: "Smoldering Wayfarer's Camp",
+      subtitle: "Embers Still Warm Beside a Satchel",
+      propType: "campfire",
+      propLabel: "Smoldering Camp",
+      discoverLine: "Smoke's still curling from that fire ring—someone bolted in a hurry.",
+      companionCallout: "Over here! That campfire's still warm!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Abandoned Camp`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Fresh Embers & Muddy Bootprints",
+              safeRetreat: true,
+              text: "Stone-ringed coals glow orange beneath a forgotten tin kettle and a mud-stained leather pack. Fresh tracks scatter into the brush.",
+              choices: [
+                {
+                  t: "Read the bootprints around the fire to see who fled and where they buried supplies.",
+                  badge: `Tracking DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Tracking",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "One set of prints stops twice by the ash pile—you uncover a hidden satchel beneath flat slate!",
+                    failMsg: "While sifting the cold ashes, a hasty bandit look-out spots your lantern from the ridge!"
+                  }
+                },
+                {
+                  t: "Rest briefly by the warm stones and patch travel scrapes.",
+                  badge: `Survival DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Survival",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "You tend the coals, warm a kettle broth (+10 HP), and spot a coin-pouch tucked under a log!",
+                    failMsg: "Green wood pops loudly, drawing a stray camp-prowler back to investigate!"
+                  }
+                },
+                { t: "Kick dirt over the embers and continue on.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Warm Broth & Forgotten Pack",
+              text: "You recover +10 HP by the fire and pocket a Health Potion, Torch, Iron Ore, and stray travel silver.",
+              onEnter: { healHp: 10, items: ["health_potion", "torch", "iron_ore"], gold: s.gp },
+              ending: { type: "true", title: "Searched the Wayfarer's Camp", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Returning Camp-Prowler",
+              text: "A knife-wielding cutpurse darts back into the firelight to reclaim his stolen gear!",
+              enemy: {
+                name: "Camp Cutpurse",
+                desc: "A nervous robber who bolted at your boots and crept back too bold.",
+                hp: Math.round(s.hp * 0.9), ac: s.ac, atk: s.atk, dmg: s.dmg,
+                xp: s.xp, gold: s.gp, items: ["health_potion"], flee: 4
+              },
+              choices: [{ t: "Claim the buried satchel under the flat slate!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Doused Embers",
+              text: "With the fire safely covered in loam, your party moves back onto the trail.",
+              ending: { type: "true", title: "Left the Campfire", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "mossy_dawn_shrine",
+      kind: "discovery",
+      biomes: ["thornwood", "ruins"],
+      icon: "☀️",
+      title: "Mossy Dawn-Stone Shrine",
+      subtitle: "Warm Gold Light in Forgotten Stone",
+      propType: "shrine",
+      propLabel: "Dawn Shrine",
+      discoverLine: "Look at the gold glow pulsing in that old Dawn-stone!",
+      companionCallout: "Captain, an untouched Dawn-shrine is glowing over here!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Roadside Shrine`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Sunbeams Through Ancient Moss",
+              safeRetreat: true,
+              text: "An ankle-deep basin surrounds a carved stone Sun-pillar, untouched by shadow. Golden warmth hums faintly along its weathered inscription.",
+              choices: [
+                {
+                  t: "Clear the moss and speak the ancient Dawn Benediction etched around the plinth.",
+                  badge: `Lore DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Lore",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Sunlight bursts gently from the carved ring, knitting wounds and filling the basin with a Starlight Vial!",
+                    failMsg: "You misread the weathered verse, receiving only a faint soothing warmth."
+                  }
+                },
+                {
+                  t: "Place 10 Gold coins upon the dry altar step and bow your head in respect.",
+                  cost: 10,
+                  badge: "10g Offering",
+                  to: 2
+                },
+                { t: "Bow in passing and return to the road.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Grace of the Frontier Dawn",
+              text: "Golden warmth restores +14 HP and +8 MP to your hero, and a luminous Starlight Vial & Elixir of Heroism gleam beside the basin!",
+              onEnter: { healHp: 14, healMp: 8, items: ["starlight_vial", "elixir_heroism"] },
+              ending: { type: "true", title: "Blessed at the Dawn-Stone", xp: s.xp, gold: 0, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Faint Amber Spark",
+              text: "A gentle pulse restores +6 HP and leaves a single Health Potion behind in the niche.",
+              onEnter: { healHp: 6, items: ["health_potion"] },
+              ending: { type: "true", title: "Rested at the Dawn-Stone", xp: Math.round(s.xp * 0.7), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Quiet Sunbeams",
+              text: "The golden shimmer fades behind your shoulders as the party rejoins the path.",
+              ending: { type: "true", title: "Passed the Shrine", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "fairy_mushroom_ring",
+      kind: "discovery",
+      biomes: ["thornwood"],
+      icon: "🍄",
+      title: "Luminous Toadstool Ring",
+      subtitle: "Humming Turquoise Caps in the Shade",
+      propType: "mushrooms",
+      propLabel: "Glowcap Ring",
+      discoverLine: "Those turquoise mushrooms are humming like tiny bells!",
+      companionCallout: "Whoa—check out this glowing toadstool ring!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Thornwood Verge";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Fey Phenomenon`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Dew-Lit Ring of Bells",
+              safeRetreat: true,
+              text: "Twenty glowing turquoise mushrooms form an unbroken circle over silvered grass. Faint laughter chimes whenever your footsteps draw close.",
+              choices: [
+                {
+                  t: "Trim only the outer mature caps gently with a clean knife without breaking the ring.",
+                  badge: `Herbalism DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Herbalism",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Luminous spores drift harmlessly into your pouch—two clean harvests plus a Mana Elixir!",
+                    failMsg: "You snag a root-thread—indignant thorny sprites pop out of the grass!"
+                  }
+                },
+                {
+                  t: "Greet the unseen forest folk courteously and offer a cheerful road-ballad.",
+                  badge: `Persuasion DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Persuasion",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Invisible applause chimes like glass! Silver coins and luminous vials appear neatly at the ring's center!",
+                    failMsg: "A squeaky voice yells 'OFF-KEY!' before thorn-sprites rush out!"
+                  }
+                },
+                { t: "Step around the circle carefully without disturbing a blade of grass.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Moon-Dew Harvest",
+              text: `You gather rare Glowcap Spores, a Starlight Vial, a Mana Elixir, and ${s.gp} Gold left nestled in velvet moss.`,
+              onEnter: { items: ["glowcap_spores", "starlight_vial", "mana_elixir"], gold: s.gp },
+              ending: { type: "true", title: "Honored the Toadstool Ring", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Offended Thorn-Sprites",
+              text: "Shrill laughter echoes as spiky moss-clad sprites dive at your knees!",
+              enemy: {
+                name: "Ring-Guardian Thorn Sprites",
+                desc: "Quick, prickly forest sprites fiercely protective of their spore circle.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                xp: s.xp, gold: s.gp, items: ["glowcap_spores"], flee: 4
+              },
+              choices: [{ t: "Gather the remaining glowing spores after they scatter!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Polite Distance",
+              text: "The tiny chimes fade softly behind you as your boots return to dirt.",
+              ending: { type: "true", title: "Skirted the Fey Ring", xp: Math.round(s.xp * 0.3), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "caged_owlbear_cub",
+      kind: "discovery",
+      biomes: ["thornwood", "cliffs"],
+      icon: "🦉",
+      title: "Poacher's Iron Cage",
+      subtitle: "Soft Hoots Inside Rusty Bars",
+      propType: "cage",
+      propLabel: "Trapped Cage",
+      discoverLine: "Easy—there's something trembling inside that iron trap cage!",
+      companionCallout: "Listen! Something small is trapped in this poacher cage!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Creature Rescue`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Wide Amber Eyes Through Rust",
+              safeRetreat: true,
+              text: "Hidden under cut pine boughs sits a heavy iron poacher cage. Inside, a downy owlbear cub blinks wide amber eyes and hoots softly whenever twigs snap nearby.",
+              choices: [
+                {
+                  t: "Pick the heavy brass padlock quietly before the poachers—or its mother—return.",
+                  badge: `Lockpicking DC ${s.dc}`,
+                  check: {
+                    stat: "agility",
+                    skill: "Lockpicking",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "The gate swings wide silently! The cub bounds into the pines—and a huge shadow nudges an old adventurer's pack toward you in gratitude!",
+                    failMsg: "CLANK! The snapped chain rings across the ridge—a furious Dire Owlbear Mother bursts through the trees!"
+                  }
+                },
+                {
+                  t: "Wrench the bent hinge pin out silently by steady leverage.",
+                  badge: `Athletics DC ${s.dc}`,
+                  check: {
+                    stat: "might",
+                    skill: "Athletics",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "With a dull pop, the door falls clear—the mother owlbear watches calmly from the pines and pushes a shiny satchel at your boots!",
+                    failMsg: "Iron groans loudly—the panicked cub screeches, bringing its furious mother crashing down!"
+                  }
+                },
+                { t: "Keep clear and let the woods settle.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "A Mother's Quiet Thanks",
+              text: `The cub scurries to a towering feathered silhouette in the shadows. Before vanishing, the great beast nudges a torn poacher's pack toward your party: Elixir of Heroism, Health Potion, and ${s.gp} Gold!`,
+              onEnter: { items: ["elixir_heroism", "health_potion"], gold: s.gp },
+              ending: { type: "true", title: "Freed the Owlbear Cub", xp: Math.round(s.xp * 1.25), gold: Math.round(s.gp * 0.5), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Furious Dire Owlbear",
+              text: "Feathers puffed twice her width, the towering mother owlbear charges—and you break the gate mid-clash so her cub escapes while you fight defensively!",
+              enemy: {
+                name: "Protective Dire Owlbear",
+                desc: "A massive feathered forest apex beast defending her alarmed young.",
+                hp: Math.round(s.hp * 1.15), ac: s.ac, atk: s.atk, dmg: s.dmg,
+                xp: Math.round(s.xp * 1.3), gold: s.gp, items: ["greater_potion"], flee: 4
+              },
+              choices: [{ t: "Check the poachers' dropped gear beside the empty cage!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Silent Retreat",
+              text: "You back quietly up the trail before anything else investigates the trap.",
+              ending: { type: "true", title: "Left the Cage Alone", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "mimic_strongbox",
+      kind: "discovery",
+      biomes: ["ruins", "cliffs", "thornwood"],
+      icon: "🧰",
+      title: "Gilded Strongbox in the Weeds",
+      subtitle: "Suspiciously Spotless Brass Trim",
+      propType: "chest",
+      propLabel: "Gilded Chest",
+      discoverLine: "Hold on... why is a spotless gold chest sitting right in the mud?",
+      companionCallout: "Huh! Somebody dropped a fancy chest right here!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "hard");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Suspicious Treasure`,
+          difficulty: "Hard",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Too Clean for the Mud",
+              safeRetreat: true,
+              text: "Unlike anything rusted by frontier rain, a heavy brass-trimmed chest gleams spotless amidst briars. Faint wetness glistens along the crack where the lid meets the base.",
+              choices: [
+                {
+                  t: "Study the hinges and surrounding grass closely before laying a hand on it!",
+                  badge: `Perception DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Perception",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Good grief—those brass rivets are blinking eyes! You catch the Roadside Mimic flat-footed AND spot a real pouch hidden behind it!",
+                    failMsg: "You lean in too close—SLAP! A sticky violet tongue whips straight out of the keyhole!"
+                  }
+                },
+                { t: "Flip the latch wide and claim the treasure!", to: 3 },
+                { t: "Leave the uncanny strongbox right where it sits.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Outsmarted Mimic!",
+              text: "Pinned cleanly before it can lunge, the surprised chest-beast shrieks and oozes away into the rocks—leaving behind the Greater Potion, Moonstone Shard, and genuine Gold Pouch caught in its previous meal!",
+              onEnter: { items: ["greater_potion", "moonstone_shard"], gold: Math.round(s.gp * 1.25) },
+              ending: { type: "true", title: "Outwitted the Roadside Mimic", xp: Math.round(s.xp * 1.3), gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Roadside Mimic!",
+              text: "Wooden ribs crack open into rows of jagged ivory teeth as the chest springs off the mud on pseudopod limbs!",
+              enemy: {
+                name: "Roadside Chest-Mimic",
+                desc: "A greedy ambush shapeshifter masquerading as lost merchant coin.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                xp: Math.round(s.xp * 1.35), gold: Math.round(s.gp * 1.15), items: ["greater_potion", "moonstone_shard"], flee: 4
+              },
+              choices: [{ t: "Gather the coins & vials gleaming inside the defeated shapeshifter!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Wise Caution",
+              text: "As you walk away, you could swear the strongbox nudges an inch deeper into the weeds.",
+              ending: { type: "true", title: "Avoided the Mimic", xp: Math.round(s.xp * 0.3), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "wounded_guild_courier",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "📯",
+      title: "Wounded Oakhaven Courier",
+      subtitle: "Waving From a Fallen Log",
+      propType: "npc_campfire",
+      propLabel: "Injured Courier",
+      discoverLine: "That's an Oakhaven Guild runner waving for help!",
+      companionCallout: "Hey! An Oakhaven messenger's hurt over there!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Roadside Rescue`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "A Torn Satchel & Arrow-Graze",
+              safeRetreat: true,
+              text: "\"Thank the Dawn!\" gasps Pip, a young Oakhaven dispatch rider clutching a bandaged shoulder beside a leather post-bag. \"Brigands clipped my boot-strap half a mile back—if you can bind this cleanly, take my spare bounty-coin!\"",
+              choices: [
+                {
+                  t: "Clean the arrow-graze with herbs and splint his shoulder cleanly.",
+                  badge: `Herbalism DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Herbalism",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Stanching the wound in moments, Pip grins weakly and presses his Guild pouch and extra Runed Shards into your palm!",
+                    failMsg: "Voices shout down the trail—one of the brigand scouts caught up right as you wrap the bandage!"
+                  }
+                },
+                {
+                  t: "Listen for his pursuers and hide Pip swiftly off the trail.",
+                  badge: `Survival DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Survival",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "You mask his trail with pine needles and escort him past the bend safely—he insists you keep his spare potion and bounty!",
+                    failMsg: "A snapped twig gives away your position—a brigand hunter leaps down the bank!"
+                  }
+                },
+                { t: "Share a quick nod and wish him luck on the road.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Guild Gratitude",
+              text: `"Oakhaven owes you one, captain!" Pip salutes cheerfully after pressing ${s.gp} Gold, a Health Potion, and Runed Shards into your pack before limping homeward.`,
+              onEnter: { items: ["health_potion", "runed_shards"], gold: s.gp },
+              ending: { type: "true", title: "Aided the Guild Courier", xp: Math.round(s.xp * 1.15), gold: Math.round(s.gp * 0.5), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Pursuing Road-Stalker",
+              text: "\"There's the runner!\" a scarred scout yells, lunging from the weeds while Pip ducks behind a boulder!",
+              enemy: {
+                name: "Brigand Bounty-Stalker",
+                desc: "A ruthless courier-hunter trailing Oakhaven's dispatch bags.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
+                xp: s.xp, gold: s.gp, items: ["health_potion"], flee: 4
+              },
+              choices: [{ t: "Check on Pip once the stalker drops!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Safe Parting",
+              text: "Pip tucks into a hollow log to wait until dark as you move onward.",
+              ending: { type: "true", title: "Greeted the Courier", xp: Math.round(s.xp * 0.3), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "mysterious_peddler",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "🏮",
+      title: "Lantern-Draped Peddler",
+      subtitle: "Odd Curios Along the Verge",
+      propType: "lantern_cart",
+      propLabel: "Road Peddler",
+      discoverLine: "Someone's hung brass lanterns all over a handcart right off the road!",
+      companionCallout: "Wait—there's a strange lantern-peddler waving us over!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Wandering Tinker`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Tinkling Bottles & Velvet Parcels",
+              safeRetreat: true,
+              text: "\"Fine day for oddities!\" chuckles Old Marla beside a handcart festooned with brass lanterns. She lays out two waxed parcels—one genuine alchemist's draught, one dud—and winks: \"Test your eye or bargain fairly!\"",
+              choices: [
+                {
+                  t: "Inspect the wax seals and swirl the vials against lantern-light.",
+                  badge: `Perception DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Perception",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "\"Sharp eye!\" Marla beams and wraps the real Greater Potion and Moonstone Shard at no charge for impressing her!",
+                    failMsg: "She chuckles gently as you pick the ginger-water sample—still good for a quick refresh (+8 HP) and a chuckle!"
+                  }
+                },
+                {
+                  t: "Trade trail stories and charm Marla into sharing her finest travel brew.",
+                  badge: `Persuasion DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Persuasion",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Delighted by news from Oakhaven Square, Marla presses a Greater Potion and Alchemical Oil into your hands!",
+                    failMsg: "Marla smiles crookedly and hands over a warm spiced tonic (+8 HP) instead."
+                  }
+                },
+                { t: "Tip your hat politely and move down the road.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Peddler's Finest Curio",
+              text: "Inside the crimson silk wrapper sit a Greater Potion, a Moonstone Shard, and Alchemical Oil!",
+              onEnter: { items: ["greater_potion", "moonstone_shard", "alchemical_oil"], gold: Math.round(s.gp * 0.4) },
+              ending: { type: "true", title: "Traded With Old Marla", xp: s.xp, gold: 0, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Warm Spiced Road-Tea",
+              text: "Even her consolation ginger-tonic restores +8 HP and clears your head, along with a Torch for the road ahead.",
+              onEnter: { healHp: 8, items: ["torch"] },
+              ending: { type: "true", title: "Met the Lantern Peddler", xp: Math.round(s.xp * 0.65), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Jangling Brass Behind",
+              text: "Her brass lanterns sway gently like fireflies as you continue onward.",
+              ending: { type: "true", title: "Waved to the Peddler", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "sunken_knight_remains",
+      kind: "discovery",
+      biomes: ["ruins", "thornwood"],
+      icon: "🛡️",
+      title: "Sunken Knight's Cairn",
+      subtitle: "A Gauntleted Fist in the Moss",
+      propType: "cairn",
+      propLabel: "Knight's Cairn",
+      discoverLine: "Look at the rusted shield half-buried in those stones...",
+      companionCallout: "Wait—there's an old knight's shield jutting from that cairn!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "hard");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Forgotten Grave`,
+          difficulty: "Hard",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "An Oath Unfinished",
+              safeRetreat: true,
+              text: "Beneath a weathered stone cairn sits a corroded silver crest-shield and an engraved pommel. Cold wind murmurs over the grave as faint frost gathers on your armor.",
+              choices: [
+                {
+                  t: "Read the Oakhaven crest-motto aloud and offer the knight honorable release.",
+                  badge: `Lore DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Lore",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "A pale knightly figure inclines his helm in gratitude, fading peacefully while his cairn yields gold and sacred oils!",
+                    failMsg: "Disturbed without proper rites, iron gauntlets clatter upright—the Restless Cairn-Knight draws his blade!"
+                  }
+                },
+                { t: "Pull the tarnished iron belt-pouch free from the cairn stones.", to: 3 },
+                { t: "Stand a moment in silent respect and leave the cairn whole.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Legacy of the Frontier Knight",
+              text: `Resting cleanly beneath the split shield are an Elixir of Heroism, Iron Ore, Obsidian Dust, and ${s.gp} Gold in heavy antique sovereigns!`,
+              onEnter: { items: ["elixir_heroism", "iron_ore", "obsidian_dust"], gold: s.gp },
+              ending: { type: "true", title: "Honored the Fallen Knight", xp: Math.round(s.xp * 1.25), gold: Math.round(s.gp * 0.45), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Restless Cairn-Knight",
+              text: "Frost-bound mail clangs up from the earth as a proud, grieving revenant raises his chipped greatsword!",
+              enemy: {
+                name: "Restless Cairn-Knight",
+                desc: "An oath-bound spirit still guarding the old border roads of Oakhaven.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                xp: Math.round(s.xp * 1.3), gold: s.gp, items: ["iron_ore", "bone_dust"], flee: 4
+              },
+              choices: [{ t: "Claim the fallen knight's antique war-pouch!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Peace Among the Stones",
+              text: "The cold breeze warms as your party steps respectfully back onto the path.",
+              ending: { type: "true", title: "Respected the Cairn", xp: Math.round(s.xp * 0.35), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "crumbling_wishing_well",
+      kind: "discovery",
+      biomes: ["ruins", "thornwood"],
+      icon: "🪣",
+      title: "Crumbling Moss-Well",
+      subtitle: "Silver Chimes From Deep Below",
+      propType: "well",
+      propLabel: "Mossy Well",
+      discoverLine: "Did you hear water chiming inside that old stone well?",
+      companionCallout: "There's a mossy stone well over here—hear that chime?",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Ancient Wellspring`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Coins Gleaming in Clear Spring Water",
+              safeRetreat: true,
+              text: "Ivy spills over a low moss-covered well beside an ancient foundation. Down in the crystal spring below, sunken silver glints beside a rope-tangled iron bucket.",
+              choices: [
+                {
+                  t: "Haul up the heavy sunken bucket slowly before the damp hemp snaps!",
+                  badge: `Athletics DC ${s.dc}`,
+                  check: {
+                    stat: "might",
+                    skill: "Athletics",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Up it comes! The iron pail clanks onto the coping filled with old silver, Moonstone Shard, and sealed oil!",
+                    failMsg: "SNAP! The hemp parts with a splash—yet pure spring mist sprays upward, refreshing your stamina (+8 HP)!"
+                  }
+                },
+                {
+                  t: "Toss 5 Gold into the spring and trace the Old Wellspring Blessing.",
+                  cost: 5,
+                  badge: `Lore DC ${s.dc} (5g)`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Lore",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Your coin sinks in turquoise ripples as the well-spirit rises softly, crowning the rim with potions and crystal!",
+                    failMsg: "Your coin lands softly; cool spring mist leaves your brow wonderfully refreshed (+8 HP)."
+                  }
+                },
+                { t: "Drink a quick palmful of cool water (+5 HP) and move on.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Wellspring Bounty",
+              text: `You gather ${s.gp} Gold in tarnished silver, a Mana Elixir, a Health Potion, and a shimmering Moonstone Shard!`,
+              onEnter: { items: ["mana_elixir", "health_potion", "moonstone_shard"], gold: s.gp },
+              ending: { type: "true", title: "Claimed the Wellspring Cache", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Cooling Spring Mist",
+              text: "Crystal-clean well water restores +8 HP and +5 MP, and you scrape a handful of Sea Salt from the dry stone lip.",
+              onEnter: { healHp: 8, healMp: 5, items: ["sea_salt"] },
+              ending: { type: "true", title: "Refreshed at the Moss-Well", xp: Math.round(s.xp * 0.65), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Clear Refreshment",
+              text: "A quick sip of pure frontier spring water eases your steps (+5 HP) as you set back out.",
+              onEnter: { healHp: 5 },
+              ending: { type: "true", title: "Drank From the Well", xp: Math.round(s.xp * 0.3), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "hollow_oak_stash",
+      kind: "discovery",
+      biomes: ["thornwood"],
+      icon: "🕳️",
+      title: "Smuggler's Hollow Oak",
+      subtitle: "Chalk Thief-Marks on Ancient Bark",
+      propType: "hollow_tree",
+      propLabel: "Hollow Oak",
+      discoverLine: "Look at the thief-marks carved beside that dark hollow!",
+      companionCallout: "Hey! Someone carved chalk marks by that hollow oak!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Thornwood";
+        const snareDmg = Math.max(3, 3 + Math.floor(s.level * 0.6));
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Thief Cache`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Hooks in the Knot-Hole",
+              safeRetreat: true,
+              text: "Three slanted chalk lines—the old Border-Runner mark for 'Live Dead-Drop'—sit below a black hollow in an enormous oak. Faint metal wire gleams inside the dark slot.",
+              choices: [
+                {
+                  t: "Slip slender tools inside to unhook the razor-wire snare safely.",
+                  badge: `Lockpicking DC ${s.dc}`,
+                  check: {
+                    stat: "agility",
+                    skill: "Lockpicking",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Pinched cleanly aside! Your hand lifts a heavy oiled canvas parcel right out of the hollow!",
+                    failMsg: "TWANG! A barbed fish-hook wire snaps across your sleeve before you yank the bag free!"
+                  }
+                },
+                {
+                  t: "Probe quietly in the dark bark using thieves' cant spacing.",
+                  badge: `Stealth DC ${s.dc}`,
+                  check: {
+                    stat: "agility",
+                    skill: "Stealth",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Deft fingers slide past the trigger-cord and pull out the runner's entire bundle!",
+                    failMsg: "The taut cord snaps against your knuckles—still, you hook the strap of the bag!"
+                  }
+                },
+                { t: "Leave the border-runners' tree untouched.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Clean Drop Extraction",
+              text: `Wrapped inside greased leather rest Shadow Essence, a Health Potion, Phoenix Tonic, and ${s.gp} Gold!`,
+              onEnter: { items: ["shadow_essence", "health_potion", "phoenix_tonic"], gold: s.gp },
+              ending: { type: "true", title: "Emptied the Hollow Oak", xp: Math.round(s.xp * 1.15), gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Barbed Wire & Salvage",
+              text: `Despite a nasty scratch (-${snareDmg} HP), you drag out Shadow Essence and ${Math.round(s.gp * 0.75)} Gold from the knot-hole.`,
+              onEnter: { dmg: snareDmg, items: ["shadow_essence", "health_potion"], gold: Math.round(s.gp * 0.75) },
+              ending: { type: "true", title: "Braved the Snared Oak", xp: Math.round(s.xp * 0.9), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Marked Bark",
+              text: "Let the smugglers keep their wires. You move along beneath the green canopy.",
+              ending: { type: "true", title: "Left the Hollow Oak", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "whispering_scarecrow",
+      kind: "discovery",
+      biomes: ["thornwood", "ruins"],
+      icon: "🎃",
+      title: "Tattered Crossroads Scarecrow",
+      subtitle: "Lantern Swaying Against the Wind",
+      propType: "scarecrow",
+      propLabel: "Odd Scarecrow",
+      discoverLine: "Wait... why is that scarecrow lantern swaying against the wind?",
+      companionCallout: "Hold up—that crossroads scarecrow just twitched!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Eerie Landmark`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Straw Coat & Brass Lantern",
+              safeRetreat: true,
+              text: "Bound to a crooked ash post stands a tattered scarecrow wearing an old watchman's coat and cradling a brass oil lantern. Inside its stuffed vest pocket peeks the corner of an Oakhaven wax seal.",
+              choices: [
+                {
+                  t: "Inspect the stitching and lantern handle carefully before pulling the coat open.",
+                  badge: `Perception DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Perception",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "You spot a bound blight-twig inside its sleeve and pin it cleanly before extracting the watchman's valuables!",
+                    failMsg: "The straw ribs twist violently—a Blight-Straw Effigy rips free of the post!"
+                  }
+                },
+                {
+                  t: "Snarl a sharp command and smash the ash post flat before anything animates!",
+                  badge: `Intimidation DC ${s.dc}`,
+                  check: {
+                    stat: "might",
+                    skill: "Intimidation",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "One decisive strike drops the lantern intact and spills the watchman's sealed stash into the grass!",
+                    failMsg: "Green sap flares inside the straw chest as the Effigy drops down fighting!"
+                  }
+                },
+                { t: "Keep a careful berth around the post.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Watchman's Brass & Runes",
+              text: `Beneath the wool coat sit a fine brass Torch, Runed Shards, a Greater Potion, and ${s.gp} Gold.`,
+              onEnter: { items: ["torch", "runed_shards", "greater_potion"], gold: s.gp },
+              ending: { type: "true", title: "Searched the Crossroads Effigy", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Blight-Straw Effigy",
+              text: "Dry reeds hiss as wicked briar-claws burst from the coat sleeves!",
+              enemy: {
+                name: "Blight-Straw Effigy",
+                desc: "A cursed border scarecrow woven around a dark Thornwood sprig.",
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                xp: Math.round(s.xp * 1.25), gold: s.gp, items: ["torch", "runed_shards"], flee: 4
+              },
+              choices: [{ t: "Retrieve the watchman's stash from the fallen coat!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Quiet Crossroads",
+              text: "The brass lantern clicks once in the mist behind you as you step back onto the trail.",
+              ending: { type: "true", title: "Left the Scarecrow", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "washed_up_sea_barrel",
+      kind: "discovery",
+      biomes: ["cliffs"],
+      icon: "🛢️",
+      title: "Barnacled Sea-Barrel",
+      subtitle: "Wax-Sealed Merchant Cask",
+      propType: "barrel",
+      propLabel: "Sea-Cask",
+      discoverLine: "Look at that wax-sealed merchant barrel wedged in the rocks!",
+      companionCallout: "Captain, a sealed cargo cask washed up right over here!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Saltfang Cliffs";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Coastal Salvage`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Pitch, Hoops & Ruby Sea Brine",
+              safeRetreat: true,
+              text: "Wedged firmly between coastal shale rocks lies a tar-sealed oak ship's barrel stamped with an old Silverharbor Guild anchor. Heavy liquid sloshes behind thick iron hoops.",
+              choices: [
+                {
+                  t: "Tap the swollen oak bung cleanly using smart leverage without shattering glass inside.",
+                  badge: `Tinkering DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Tinkering",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "With a crisp pop, the oak head lifts whole—revealing wax-dipped medicine bottles cushioned in cork!",
+                    failMsg: "A swollen stave snaps suddenly, pinching your wrist and waking a giant coastal pincer-crab underneath!"
+                  }
+                },
+                {
+                  t: "Shoulder the cask up onto flat rock and pry an iron hoop free!",
+                  badge: `Athletics DC ${s.dc}`,
+                  check: {
+                    stat: "might",
+                    skill: "Athletics",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "IRON GROANS! You lift off the top intact, uncovering untouched cargo vials and silver!",
+                    failMsg: "Heavy kelp gives way beneath the barrel—revealing a snapping Tide-Crusher Crab beneath it!"
+                  }
+                },
+                { t: "Leave the heavy cask wedged in the surf.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Dry Merchant Cargo",
+              text: `Nestled in dry cork shavings sit a Greater Potion, Sea Salt, Alchemical Oil, and ${s.gp} Gold in coastal trade coin!`,
+              onEnter: { items: ["greater_potion", "sea_salt", "alchemical_oil"], gold: s.gp },
+              ending: { type: "true", title: "Salvaged the Sea-Cask", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Shell-Armored Tide-Crusher",
+              text: "Spiny slate legs surge out from under the tilted cask as a cliff crab clacks massive pincers!",
+              enemy: {
+                name: "Rock-Back Tide-Crusher",
+                desc: "A jagged-shelled coastal crab sheltering under drifted timber.",
+                hp: s.hp, ac: s.ac + 1, atk: s.atk, dmg: s.dmg, vuln: ["lightning"],
+                xp: Math.round(s.xp * 1.15), gold: s.gp, items: ["sea_salt"], flee: 4
+              },
+              choices: [{ t: "Crack open the barrel top and claim the corked cargo!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Left to the Surf",
+              text: "Spray cools your boots as you climb back toward the dry cliff path.",
+              ending: { type: "true", title: "Left the Sea-Barrel", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "runic_ley_monolith",
+      kind: "discovery",
+      biomes: ["ruins", "cliffs"],
+      icon: "🔷",
+      title: "Humming Ley-Stone Monolith",
+      subtitle: "Blue Sparks Along Carved Stone",
+      propType: "monolith",
+      propLabel: "Ley Monolith",
+      discoverLine: "Feel the air humming? That carved pillar is shedding sparks!",
+      companionCallout: "Careful—that rune-stone's pulsing with bright blue sparks!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Oakhaven Outskirts";
+        const shockDmg = Math.max(3, 3 + Math.floor(s.level * 0.65));
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Arcane Node`,
+          difficulty: "Medium",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "Cracked Crystal & Loose Shards",
+              safeRetreat: true,
+              text: "Azure lightning trails up the spiral grooves of a split boundary stone. Around its base lie loose crystallized shards—still fizzing with unstable arcane static.",
+              choices: [
+                {
+                  t: "Trace the grounding rune sequence cleanly before gathering the crystal shards.",
+                  badge: `Lore DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Lore",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "The arcs dim into a soothing indigo hum (+12 MP) as you lift free Runed Shards and a Moonstone cleanly!",
+                    failMsg: "ZAP! A sharp blue spark leaps across your knuckles before you pull clear with one crystal shard!"
+                  }
+                },
+                {
+                  t: "Ground the brass copper-cap at the stone's foot to discharge static safely.",
+                  badge: `Tinkering DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Tinkering",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Clean contact drains the excess current (+12 MP) and frees every loose shard undamaged!",
+                    failMsg: "Arcane static bites back sharply before the stone falls quiet!"
+                  }
+                },
+                { t: "Step well clear of the humming monolith.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Harmonized Ley-Harvest",
+              text: "Pure spirit resonance restores +12 MP and +6 HP as you pocket Runed Shards, a Moonstone Shard, and a Mana Elixir!",
+              onEnter: { healMp: 12, healHp: 6, items: ["runed_shards", "moonstone_shard", "mana_elixir"] },
+              ending: { type: "true", title: "Grounded the Ley-Monolith", xp: Math.round(s.xp * 1.15), gold: Math.round(s.gp * 0.3), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Arcane Discharge",
+              text: `An angry spark jolts your arm (-${shockDmg} HP) before the pillar dims—still yielding Runed Shards from the soot.`,
+              onEnter: { dmg: shockDmg, items: ["runed_shards"] },
+              ending: { type: "true", title: "Braved the Ley-Sparks", xp: Math.round(s.xp * 0.8), gold: 0, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Static Behind",
+              text: "The hair on your neck settles down as your party puts distance between yourselves and the stone.",
+              ending: { type: "true", title: "Bypassed the Monolith", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "goblin_gambling_stump",
+      kind: "discovery",
+      biomes: ["all"],
+      icon: "🎲",
+      title: "Goblin Dice-Stump",
+      subtitle: "Bone Dice & Forgotten Coin-Pot",
+      propType: "stump",
+      propLabel: "Dice Stump",
+      discoverLine: "Haha—some goblins bolted mid-dice game and left the pot!",
+      companionCallout: "Look! Bone dice and a silver pot left right on that stump!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Roadside Humor`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              title: "A Half-Eaten Pie & Tarnished Goblet",
+              safeRetreat: true,
+              text: "Carved knuckle-bone dice lie frozen mid-roll on a wide flat tree stump beside a dented silver goblet, two clinking coin heaps, and three half-chewed blackberry pies. Whatever spooked the players happened seconds ago.",
+              choices: [
+                {
+                  t: "Check which way the small clawed prints fled so you can scoop the pot cleanly!",
+                  badge: `Tracking DC ${s.dc}`,
+                  check: {
+                    stat: "spirit",
+                    skill: "Tracking",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "They sprinted straight south toward the creek! You pocket the entire dice-pot cleanly without a soul noticing!",
+                    failMsg: "\"HEY! DAT'S MY BET!\" screeches a bold goblin sneaker springing from behind the stump!"
+                  }
+                },
+                {
+                  t: "Slip quietly around the stump to snatch the coin-pot and potions unseen.",
+                  badge: `Stealth DC ${s.dc}`,
+                  check: {
+                    stat: "agility",
+                    skill: "Stealth",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "Quick hands clear the stump silently—leaving only the blackberry pie behind for the goblins!",
+                    failMsg: "A tin cup clatters off the bark—an angry goblin sore-loser leaps from the ferns!"
+                  }
+                },
+                { t: "Roll the bone dice once for luck and move along.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Winner Takes the Pot",
+              text: `The forgotten wager yields ${Math.round(s.gp * 1.2)} Gold in mixed copper and silver, a Health Potion, and Bone Dust!`,
+              onEnter: { items: ["health_potion", "bone_dust"], gold: Math.round(s.gp * 1.2) },
+              ending: { type: "true", title: "Swept the Goblin Dice-Pot", xp: s.xp, gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Sore-Loser Goblin Gambler",
+              text: "Waving a stolen skillet and jagged shiv, a furious goblin bursts back to protect his lucky dice!",
+              enemy: {
+                name: "Sore-Loser Goblin Gambler",
+                desc: "A pint-sized brawler convinced his pair of bone sixes was about to pay out.",
+                hp: Math.round(s.hp * 0.9), ac: s.ac, atk: s.atk, dmg: s.dmg,
+                xp: s.xp, gold: s.gp, items: ["health_potion", "bone_dust"], flee: 4
+              },
+              choices: [{ t: "Sweep up the dice-pot and goblet from the stump!", to: 2 }]
+            },
+            4: {
+              zone,
+              title: "Double Sixes!",
+              text: "Both bone dice tumble up gleaming sixes—lifting your party's spirits (+4 HP, +4 MP) as you walk away grinning.",
+              onEnter: { healHp: 4, healMp: 4 },
+              ending: { type: "true", title: "Rolled the Goblin Dice", xp: Math.round(s.xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    }
+  ];
+
+  function isZoneNearTile(zones, x, y) {
+    if (!Array.isArray(zones)) return false;
+    for (const z of zones) {
+      const x1 = typeof z.x1 === "number" ? z.x1 : z.x;
+      const y1 = typeof z.y1 === "number" ? z.y1 : z.y;
+      const x2 = typeof z.x2 === "number" ? z.x2 : (x1 + (z.w || 1) - 1);
+      const y2 = typeof z.y2 === "number" ? z.y2 : (y1 + (z.h || 1) - 1);
+      if (typeof x1 === "number" && typeof y1 === "number") {
+        if (x >= x1 - 1 && x <= x2 + 1 && y >= y1 - 1 && y <= y2 + 1) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function rollForMap(mapId, def, heroPos, isWalkableFn, seenIds, opts) {
+    const o = opts || {};
+    if (!mapId || !mapId.startsWith("outskirts_") || o.skipRandomRoll) return null;
+    if (!o.force && Math.random() >= CHANCE) return null;
+    if (!def || typeof isWalkableFn !== "function") return null;
+
+    const biome = getBiomeForMap(mapId);
+    const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
+    let candidates = ENCOUNTERS.filter(e => e.biomes.includes("all") || e.biomes.includes(biome));
+    if (o.kind) candidates = candidates.filter(e => e.kind === o.kind);
+    if (!candidates.length) candidates = ENCOUNTERS.slice();
+
+    const unseen = candidates.filter(e => !seenSet.has(e.id));
+    const pool = unseen.length ? unseen : candidates;
+    const entry = pool[Math.floor(Math.random() * pool.length)];
+    if (!entry) return null;
+
+    const hx0 = heroPos && typeof heroPos.x === "number" ? heroPos.x : 9;
+    const hy0 = heroPos && typeof heroPos.y === "number" ? heroPos.y : 6;
+
+    const preferredSpots = [];
+    const fallbackSpots = [];
+    for (let y = 2; y <= 9; y++) {
+      for (let x = 2; x <= 15; x++) {
+        if (!isWalkableFn(x, y)) continue;
+        if (def.grid?.[y]?.[x] === "E") continue;
+        if (isZoneNearTile(def.triggerZones, x, y) || isZoneNearTile(def.sceneZones, x, y)) continue;
+        const dist = Math.hypot(x - hx0, y - hy0);
+        if (dist >= 4.2 && dist <= 11.5) preferredSpots.push({ x, y });
+        else if (dist >= 2.8) fallbackSpots.push({ x, y });
+      }
+    }
+    const spotPool = preferredSpots.length ? preferredSpots : fallbackSpots;
+    if (!spotPool.length) return null;
+
+    const spot = spotPool[Math.floor(Math.random() * spotPool.length)];
+    return {
+      id: entry.id,
+      entry,
+      kind: entry.kind,
+      x: spot.x,
+      y: spot.y,
+      phase: "armed", // "armed" -> "animating" -> "done"
+      animStartTs: 0,
+      launched: false,
+      actors: [],
+      triggerRadius: entry.kind === "ambush" ? 2.55 : 1.65,
+      triggeredBy: null
+    };
+  }
+
+  function buildEncounterAdventure(encOrEntry, lv, mapName) {
+    const entry = encOrEntry?.entry || encOrEntry;
+    if (!entry || typeof entry.build !== "function") return null;
+    const adv = entry.build(lv || 1, mapName || "Oakhaven Outskirts");
+    if (!adv) return null;
+    adv.id = "_wilderness_encounter";
+    adv.isRandomEncounter = true;
+    adv.isOutskirtsRandom = true;
+    adv.randomEncounterId = entry.id;
+    return adv;
+  }
+
+  global.OAKHAVEN = global.OAKHAVEN || {};
+  global.OAKHAVEN.OutskirtsEncounters = {
+    CHANCE,
+    LIST: ENCOUNTERS,
+    getBiomeForMap,
+    rollForMap,
+    buildEncounterAdventure
+  };
+})(window);
