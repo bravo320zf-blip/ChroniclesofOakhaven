@@ -632,15 +632,15 @@
       bgImg: "images/battlemaps/source/biome_harbor.jpg",
       floorStyle: "stone",
       spawn: { x: 2, y: 5 },
-      spawnsByDir: { south: { x: 7, y: 9 }, north: { x: 7, y: 2 }, west: { x: 2, y: 5 }, east: { x: 11, y: 5 } },
+      spawnsByDir: { south: { x: 7, y: 9 }, north: { x: 7, y: 2 }, west: { x: 2, y: 5 } },
       grid: [
         "#####....#########",
         "#####....#########",
         "#####....#########",
         "#####....#########",
+        "............######",
         ".............#####",
-        "..............####",
-        ".............#####",
+        "............######",
         "#####....#########",
         "#####....#########",
         "#####....#########",
@@ -653,7 +653,6 @@
       triggerZones: [
         { id: "tr_west",  label: "🌲 Oakhaven Trailhead",       x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts", "outskirts_thornwood_bridge"] },
         { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 5,  y1: 0, x2: 8,  y2: 1, walkTo: { x: 7,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_abbey_crossroads"] },
-        { id: "tr_east",  label: "🌊 Sea-Cliff Tide Overlook",  x1: 12, y1: 4, x2: 13, y2: 6, walkTo: { x: 13, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_standing_stones"] },
         { id: "tr_south", label: "🍂 Golden Amber Hollow",      x1: 5,  y1: 10, x2: 8,  y2: 11, walkTo: { x: 7, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts_amber_hollow", "outskirts"] }
       ],
       sceneZones: [
