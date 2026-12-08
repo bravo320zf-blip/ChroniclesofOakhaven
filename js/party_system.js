@@ -1535,11 +1535,16 @@
     const activeCombat = ctx?.getActiveCombat ? ctx.getActiveCombat() : (ctx?.activeCombat || null);
     const activeTurnActor = (vttState && Array.isArray(vttState.turnOrder)) ? vttState.turnOrder[vttState.turnIdx] : null;
     const allyTargetMode = (vttState?.targetMode?.type === "ally") ? vttState.targetMode : null;
+    const canOverworld = ctx?.canUseOverworldPartyActions
+      ? !!ctx.canUseOverworldPartyActions()
+      : (st.mode === "town" && !activeCombat && !vttState);
+    const hasLivingCompanions = (st.party || []).some(c => c && !c.downed && (c.hp || 0) > 0);
+    if (document.body) document.body.classList.toggle("party-actions-visible", visible && canOverworld && hasLivingCompanions);
 
     slotsWrap.innerHTML = "";
     const row = document.createElement("div");
     row.id = "party-hud-row";
-    row.className = "mx-auto w-max flex items-center justify-center gap-1.5 sm:gap-2.5 py-0.5";
+    row.className = "mx-auto w-max flex items-end justify-center gap-1.5 sm:gap-2.5 py-0.5";
     slotsWrap.appendChild(row);
 
     const showCheckBadge = !!(st.mode === "adventure" || st.outskirtsExpedition || Object.values(st.tripSkillChecksUsed || {}).some(v => v > 0));
@@ -1709,6 +1714,49 @@
           ctx?.onPartyChanged?.();
         }
       });
+
+      if (!isHero && !downed && canOverworld) {
+        const wrap = document.createElement("div");
+        wrap.className = "flex flex-col items-stretch gap-0.5 shrink-0";
+        const actState = ctx?.getCompanionActionState ? ctx.getCompanionActionState(id) : { mode: "follow", isMoveTargeting: false };
+        const isExploring = actState?.mode === "explore";
+        const isMoveTargeting = !!actState?.isMoveTargeting;
+        const isMoveHold = actState?.mode === "move_hold";
+
+        const strip = document.createElement("div");
+        strip.className = "grid grid-cols-3 gap-0.5 w-full";
+        strip.innerHTML = `
+          <button type="button" data-party-act="explore" title="Send ${name} out to explore the map" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition ${
+            isExploring
+              ? "bg-sky-900/95 border-sky-400 text-sky-100 shadow"
+              : "bg-stone-900/95 hover:bg-sky-950/90 border-stone-700 hover:border-sky-500/70 text-sky-200/90"
+          }">Explore</button>
+          <button type="button" data-party-act="move" title="${isMoveTargeting ? "Click or tap any spot on the map to move there (Esc to cancel)" : `Click Move then click anywhere on the map to position ${name}`}" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition ${
+            isMoveTargeting
+              ? "bg-amber-700/95 border-amber-300 text-amber-50 ring-1 ring-amber-300 animate-pulse shadow"
+              : isMoveHold
+                ? "bg-amber-950/95 border-amber-500/80 text-amber-200"
+                : "bg-stone-900/95 hover:bg-amber-950/90 border-stone-700 hover:border-amber-500/70 text-amber-200/90"
+          }">Move</button>
+          <button type="button" data-party-act="tome" title="Recall your whole party back into formation around you" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition bg-stone-900/95 hover:bg-emerald-950/90 border-stone-700 hover:border-emerald-500/70 text-emerald-200/90">To Me</button>
+        `;
+
+        strip.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const act = btn.getAttribute("data-party-act");
+            if (act === "explore") ctx?.onCompanionExplore?.(id);
+            else if (act === "move") ctx?.onCompanionMoveToggle?.(id);
+            else if (act === "tome") ctx?.onPartyRecallAll?.();
+          });
+        });
+
+        wrap.appendChild(strip);
+        wrap.appendChild(card);
+        return wrap;
+      }
 
       return card;
     };

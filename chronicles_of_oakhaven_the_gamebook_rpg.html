@@ -129,8 +129,10 @@
 
     :root { --party-bar-h: 0px; }
     body.party-bar-active { --party-bar-h: 124px; }
+    body.party-bar-active.party-actions-visible { --party-bar-h: 148px; }
     @media (max-width: 639px) {
       body.party-bar-active { --party-bar-h: 116px; }
+      body.party-bar-active.party-actions-visible { --party-bar-h: 140px; }
     }
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
@@ -1027,7 +1029,7 @@
   </div>
 
   <!-- BOTTOM PARTY PORTRAIT HUD BAR + CHARACTER/MENU ACTION STRIP (Centered Desktop & Mobile) -->
-  <div id="party-hud-bar" class="hidden fixed inset-x-0 bottom-0 z-[65] h-[116px] sm:h-[124px] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-center gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
+  <div id="party-hud-bar" style="height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-end gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
     <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar"></div>
     <div id="bottom-dock" class="w-full flex items-center justify-center gap-2 pt-0.5 border-t border-amber-800/30">
       <button id="btn-toggle-sheet" type="button" class="hidden px-3 sm:px-4 py-1 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
@@ -1354,9 +1356,9 @@
   <script src="data/maps/outskirts_encounters.js?v=2"></script>
   <script src="js/combat_vfx.js?v=3"></script>
   <script src="js/vtt_combat.js?v=17"></script>
-  <script src="js/town_interiors.js?v=24"></script>
-  <script src="js/party_system.js?v=13"></script>
-  <script src="js/manual.js?v=2"></script>
-  <script src="js/engine.js?v=118"></script>
+  <script src="js/town_interiors.js?v=25"></script>
+  <script src="js/party_system.js?v=14"></script>
+  <script src="js/manual.js?v=3"></script>
+  <script src="js/engine.js?v=119"></script>
 </body>
 </html>

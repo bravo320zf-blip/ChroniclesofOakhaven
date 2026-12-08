@@ -1128,7 +1128,7 @@
       const { dirX, dirY } = this.getHeroHeading();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       this.partyFollowers.forEach((f) => {
-        if (f.mode === "explore") {
+        if (f.mode === "explore" || f.mode === "move_hold") {
           occupied.add(`${f.x},${f.y}`);
           return;
         }
@@ -1687,6 +1687,9 @@
       if (!LIVING_TOWN_INTERIORS.has(this.locationId)) return;
       for (const f of (this.partyFollowers || [])) {
         if (!f || f.downed) continue;
+        if (f.mode === "explore" || f.mode === "move_hold" || (f.mode === "follow" && ts < (f.recallUntil || 0))) {
+          continue;
+        }
 
         if (f.replyPending && ts >= f.replyPending.at) {
           const rp = f.replyPending;
@@ -1848,39 +1851,129 @@
       }
     },
 
+    getCompanionMode(compId) {
+      const f = (this.partyFollowers || []).find(p => p && p.id === compId);
+      return f?.mode || "follow";
+    },
+
+    commandExplore(compId) {
+      if (!this.active) return { ok: false, reason: "inactive" };
+      const f = (this.partyFollowers || []).find(p => p && p.id === compId);
+      if (!f || f.downed) return { ok: false, reason: "unavailable" };
+      const now = performance.now();
+      this.exploreRecalled = false;
+      f.mode = "explore";
+      f.errand = null;
+      f.targetRef = null;
+      f.replyPending = null;
+      f.path = [];
+      f.moveAcc = 0;
+      f.explorePauseUntil = now + 60;
+      f.speech = "Scouting ahead!";
+      f.speechUntil = now + 2400;
+      return { ok: true, name: f.name };
+    },
+
+    commandMoveTo(compId, tx, ty) {
+      if (!this.active) return { ok: false, reason: "inactive" };
+      const f = (this.partyFollowers || []).find(p => p && p.id === compId);
+      if (!f || f.downed) return { ok: false, reason: "unavailable" };
+      const gx = Math.max(1, Math.min(COLS - 2, Math.floor(tx)));
+      const gy = Math.max(1, Math.min(ROWS - 2, Math.floor(ty)));
+      let dest = null;
+      if (this.isWalkable(gx, gy)) {
+        dest = { x: gx, y: gy };
+      } else {
+        let bestDist = Infinity;
+        for (let r = 1; r <= 2 && !dest; r++) {
+          for (let dy = -r; dy <= r; dy++) {
+            for (let dx = -r; dx <= r; dx++) {
+              const cx = gx + dx, cy = gy + dy;
+              if (this.isWalkable(cx, cy)) {
+                const d = Math.hypot(dx, dy);
+                if (d < bestDist) {
+                  bestDist = d;
+                  dest = { x: cx, y: cy };
+                }
+              }
+            }
+          }
+        }
+      }
+      if (!dest) return { ok: false, reason: "blocked" };
+      const path = (dest.x === f.x && dest.y === f.y) ? [] : this.findPath(f.x, f.y, dest.x, dest.y);
+      if (!path.length && !(dest.x === f.x && dest.y === f.y)) {
+        return { ok: false, reason: "unreachable" };
+      }
+      const now = performance.now();
+      this.exploreRecalled = false;
+      f.mode = "move_hold";
+      f.errand = null;
+      f.targetRef = null;
+      f.replyPending = null;
+      f.destX = dest.x;
+      f.destY = dest.y;
+      f.path = path;
+      f.moveAcc = 0;
+      f.announceArrive = path.length > 0;
+      f.speech = "Moving there!";
+      f.speechUntil = now + 2200;
+      return { ok: true, name: f.name, x: dest.x, y: dest.y };
+    },
+
+    handleMoveCommandClick(compId, clientX, clientY, rect) {
+      if (!this.active || !rect || !rect.width || !rect.height) return { ok: false, reason: "inactive" };
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      if (px < 0 || py < 0 || px > rect.width || py > rect.height) return { ok: false, reason: "outside" };
+      const tx = Math.floor((px / rect.width) * COLS);
+      const ty = Math.floor((py / rect.height) * ROWS);
+      return this.commandMoveTo(compId, tx, ty);
+    },
+
     recallParty() {
-      if (!this.active || LIVING_TOWN_INTERIORS.has(this.locationId)) {
+      if (!this.active) {
         return { anyRecalled: false, count: 0 };
       }
       const now = performance.now();
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
       this.exploreRecalled = true;
       this.lastHeroMoveTs = now;
       let count = 0;
       let firstLiving = null;
+      const { dirX, dirY } = this.getHeroHeading();
+      const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       for (const f of (this.partyFollowers || [])) {
         if (!f) continue;
         if (!firstLiving && !f.downed) firstLiving = f;
-        if (f.mode === "explore") {
-          f.mode = "follow";
-          f.path = [];
-          f.moveAcc = 0;
-          count++;
-        }
+        const wasAway = (f.mode === "explore" || f.mode === "move_hold" || f.mode === "errand_walk" || f.mode === "errand_act" || f.mode === "social_walk" || f.mode === "social_chat");
+        f.mode = "follow";
+        f.errand = null;
+        f.targetRef = null;
+        f.replyPending = null;
+        f.path = [];
+        f.moveAcc = 0;
+        f.announceArrive = false;
+        f.recallUntil = isLiving ? (now + 8000) : 0;
+        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
+        occupied.add(`${spot.x},${spot.y}`);
+        f.x = spot.x;
+        f.y = spot.y;
+        f.destX = spot.x;
+        f.destY = spot.y;
+        if (wasAway) count++;
       }
-      if (count > 0 && firstLiving) {
+      if (firstLiving) {
         firstLiving.speech = "Regrouping, captain!";
         firstLiving.speechUntil = now + 2600;
       }
-      this.updatePartyFollowers();
       return { anyRecalled: count > 0, count };
     },
 
     updateOutskirtsExplorers(ts, dt) {
-      if (!this.isOutskirtsMap() || LIVING_TOWN_INTERIORS.has(this.locationId)) return;
-      if (this.exploreRecalled) return;
+      if (!this.active) return;
       if (this.activeRandomEncounter?.phase === "animating") return;
       if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
-      const idleElapsed = ts - (this.lastHeroMoveTs || ts);
 
       const taken = new Set([`${this.hero.x},${this.hero.y}`]);
       for (const peer of (this.partyFollowers || [])) {
@@ -1896,16 +1989,31 @@
         "Hmm, something glinted nearby."
       ];
 
-      (this.partyFollowers || []).forEach((f, idx) => {
+      (this.partyFollowers || []).forEach((f) => {
         if (!f || f.downed) return;
-        if (f.mode !== "explore") {
-          if (idleElapsed < 3000) return;
-          f.mode = "explore";
-          f.path = [];
-          f.moveAcc = 0;
-          f.explorePauseUntil = ts + 220 + idx * 620;
+        if (f.mode === "move_hold") {
+          if (f.path && f.path.length) {
+            f.moveAcc = (f.moveAcc || 0) + 3.2 * dt;
+            while (f.moveAcc >= 1 && f.path.length) {
+              f.moveAcc -= 1;
+              const step = f.path.shift();
+              if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+                f.x += step.dx;
+                f.y += step.dy;
+              }
+            }
+            if (!f.path.length) {
+              f.moveAcc = 0;
+              if (f.announceArrive) {
+                f.announceArrive = false;
+                f.speech = "In position!";
+                f.speechUntil = ts + 2000;
+              }
+            }
+          }
           return;
         }
+        if (f.mode !== "explore") return;
         if (f.path && f.path.length) {
           f.moveAcc = (f.moveAcc || 0) + 2.05 * dt;
           while (f.moveAcc >= 1 && f.path.length) {
@@ -1930,7 +2038,7 @@
         if (ts < (f.explorePauseUntil || 0)) return;
         f.explorePauseUntil = ts + 2200 + Math.random() * 1800;
 
-        // Pick a safe walkable spot on the battlemap to wander & explore
+        // Pick a safe walkable spot on the map to wander & explore
         const re = this.activeRandomEncounter;
         const candidates = [];
         const nearRe = [];
@@ -2038,7 +2146,7 @@
           return;
         }
         for (const f of (this.partyFollowers || [])) {
-          if (!f || f.downed || f.mode !== "explore") continue;
+          if (!f || f.downed || (f.mode !== "explore" && f.mode !== "move_hold")) continue;
           const dComp = Math.hypot(f.rx - enc.x, f.ry - enc.y);
           if (dComp <= 0.95) {
             this.startRandomEncounterAnimation(enc, f, ts);
@@ -2121,7 +2229,11 @@
         const fdx = f.x - f.rx;
         const fdy = f.y - f.ry;
         const fDist = Math.hypot(fdx, fdy);
-        const speed = isLivingLoc ? (f.speed || 2.3) : (f.mode === "explore" ? 2.15 : 4.5);
+        const speed = f.mode === "move_hold"
+          ? 3.2
+          : f.mode === "explore"
+            ? 2.15
+            : (isLivingLoc && f.mode !== "follow" ? (f.speed || 2.3) : 4.5);
         if (fDist > 0.035) {
           const fStep = Math.min(fDist, speed * dt);
           f.rx += (fdx / fDist) * fStep;
@@ -2323,6 +2435,17 @@
 
       // 5.9 Party Companions (Autonomous inside Town buildings, Smooth flanking/exploration in Outskirts!)
       for (const f of (this.partyFollowers || [])) {
+        if (f.mode === "move_hold" && f.path && f.path.length && typeof f.destX === "number") {
+          const wx = (f.destX + 0.5) * cw;
+          const wy = (f.destY + 0.5) * ch;
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + 0.35 * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(wx, wy, Math.min(cw, ch) * (0.28 + 0.08 * pulse), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         const fx = (f.rx + 0.5 + (f.curOffX || 0)) * cw;
         const fy = (f.ry + 0.5 + (f.curOffY || 0)) * ch;
         const frad = Math.min(cw, ch) * 0.42;
@@ -2347,7 +2470,7 @@
           ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399"));
+        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399")));
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
@@ -2356,7 +2479,7 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "rgba(0,0,0,0.75)";
         ctx.fillText(f.name, fx + 1, fy + frad + 10);
-        ctx.fillStyle = f.mode === "explore" ? "#bae6fd" : "#a7f3d0";
+        ctx.fillStyle = f.mode === "move_hold" ? "#fde68a" : (f.mode === "explore" ? "#bae6fd" : "#a7f3d0");
         ctx.fillText(f.name, fx, fy + frad + 9);
         ctx.restore();
         if (f.speech && ts < (f.speechUntil || 0)) {

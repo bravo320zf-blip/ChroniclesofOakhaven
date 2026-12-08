@@ -53,15 +53,16 @@
       tab: "controls",
       group: "Navigation & Movement",
       icon: "📣",
-      title: "Outskirts Exploration & Double-Tap Party Recall",
-      keywords: "outskirts explore wander idle 3 seconds double click double tap recall regroup formation r key",
-      summary: "How companions scout ahead in the wilds and how to call them back with Double-Tap / Double-Click.",
+      title: "Party Commands: Explore, Move & To Me",
+      keywords: "outskirts explore move to me wander click recall regroup formation r key party buttons",
+      summary: "Use Explore, Move, and To Me above each companion's portrait card in Town and Outskirts.",
       html: `
         <ul class="space-y-1.5 text-xs text-stone-300 list-disc list-inside">
-          <li><strong>Automatic Scouting (3 Seconds):</strong> If you stand still on an Outskirts map for more than <strong>3 seconds</strong>, your companions break off into <span class="text-sky-300 font-semibold">Explore Mode</span> (sky-blue portrait rings) and wander across the battlemap checking the brush.</li>
-          <li><strong>Persistent Exploration:</strong> Once your companions start exploring, they <strong>keep scouting independently even as you walk around</strong>—until you either cross into the next map or recall them!</li>
-          <li><strong>Double-Click / Double-Tap to Recall:</strong> Double-click (Desktop) or double-tap anywhere on the map canvas (Mobile), or press <kbd class="px-1.5 py-0.5 rounded bg-stone-800 border border-stone-600 text-[10px]">R</kbd>, to immediately blow the regroup call. All companions return to flanking formation behind you and stay grouped until you leave for the next battlemap.</li>
-          <li><strong>Interactive Finds:</strong> Either you or an exploring companion can stumble onto hidden ambushes or glinting roadside discoveries!</li>
+          <li><strong>Overworld Action Buttons:</strong> Above each living companion's portrait card in the bottom Party Bar (while in Town, Town Interiors, or the Outskirts — hidden during battle), you have three direct commands:</li>
+          <li><strong>Explore:</strong> Sends that companion out to independently roam and scout around the current map (keeping watch and uncovering hidden Outskirts encounters).</li>
+          <li><strong>Move:</strong> Click <strong>Move</strong>, then click or tap anywhere on the map to march that companion to that exact spot and hold position.</li>
+          <li><strong>To Me (or Double-Tap / <kbd class="px-1.5 py-0.5 rounded bg-stone-800 border border-stone-600 text-[10px]">R</kbd>):</strong> Immediately recalls your entire party back into formation around you.</li>
+          <li><strong>Interactive Finds:</strong> Either you or a scouting companion can trigger hidden ambushes or glinting roadside discoveries in the Outskirts!</li>
         </ul>
       `
     },
@@ -495,7 +496,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[11px] text-stone-200">
           <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Walk / Interact:</strong> WASD / Arrows / Click or Tap</div>
-          <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Outskirts Recall:</strong> Double-Click / Double-Tap (or <kbd class="px-1 rounded bg-stone-800 border border-stone-600">R</kbd>)</div>
+          <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Party Orders:</strong> Explore / Move / To Me buttons (or Double-Tap / <kbd class="px-1 rounded bg-stone-800 border border-stone-600">R</kbd>)</div>
           <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Target Frame:</strong> Tap any unit to inspect Top-Center</div>
           <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Inspect Ability:</strong> Right-Click or Long-Press button</div>
           <div class="px-2.5 py-1.5 rounded-lg bg-stone-950/80 border border-stone-800"><strong>Companion Sheet:</strong> Hold or Right-Click portrait</div>

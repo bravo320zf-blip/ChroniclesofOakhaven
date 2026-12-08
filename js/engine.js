@@ -2763,6 +2763,7 @@
     function enterTownInterior(districtId) {
       const TI = window.OAKHAVEN?.Interiors;
       if (!TI) return openBuildingModal(districtId);
+      clearPendingPartyMove(false);
       const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
       currentDistrict = info.id;
       stopAutoWalk();
@@ -2775,6 +2776,7 @@
       }
       if (TI.enter(info.id)) {
         updateMapHud();
+        renderPartyBar();
         return true;
       }
       return openBuildingModal(districtId);
@@ -3740,8 +3742,152 @@
         },
         sfx,
         toast,
-        addLog
+        addLog,
+        canUseOverworldPartyActions: () => !!(state && state.mode === "town" && !activeCombat && !window.OAKHAVEN?.VTT?.active),
+        getCompanionActionState: (compId) => {
+          const TI = window.OAKHAVEN?.Interiors;
+          const mode = (TI && TI.active && typeof TI.getCompanionMode === "function")
+            ? TI.getCompanionMode(compId)
+            : (townPartyFollowers.find(f => f.id === compId)?.mode || "follow");
+          return {
+            mode,
+            isMoveTargeting: pendingPartyMoveCompId === compId
+          };
+        },
+        onCompanionExplore: (compId) => {
+          if (!state || state.mode !== "town" || activeCombat || window.OAKHAVEN?.VTT?.active) return;
+          if (buildingModalOpen) closeBuildingModal();
+          clearPendingPartyMove(false);
+          const TI = window.OAKHAVEN?.Interiors;
+          const res = (TI && TI.active && typeof TI.commandExplore === "function")
+            ? TI.commandExplore(compId)
+            : commandTownCompanionExplore(compId);
+          if (res?.ok) {
+            sfx("click");
+            toast(`🧭 ${res.name} is exploring the area.`, "info");
+          }
+          renderPartyBar();
+        },
+        onCompanionMoveToggle: (compId) => {
+          if (!state || state.mode !== "town" || activeCombat || window.OAKHAVEN?.VTT?.active) return;
+          if (buildingModalOpen) closeBuildingModal();
+          if (pendingPartyMoveCompId === compId) {
+            clearPendingPartyMove(true);
+            sfx("click");
+            toast("Cancelled Move order.", "info");
+            return;
+          }
+          const comp = (state.party || []).find(c => c && c.id === compId);
+          if (!comp || comp.downed || (comp.hp || 0) <= 0) return;
+          pendingPartyMoveCompId = compId;
+          if (townCanvasEl) townCanvasEl.style.cursor = "crosshair";
+          sfx("click");
+          toast(`📍 Click or tap anywhere on the map to move ${comp.name.split(" ")[0]} there.`, "info");
+          renderPartyBar();
+        },
+        onPartyRecallAll: () => {
+          if (!state || state.mode !== "town" || activeCombat || window.OAKHAVEN?.VTT?.active) return;
+          if (buildingModalOpen) closeBuildingModal();
+          clearPendingPartyMove(false);
+          const TI = window.OAKHAVEN?.Interiors;
+          const res = (TI && TI.active && typeof TI.recallParty === "function")
+            ? TI.recallParty()
+            : recallTownParty();
+          sfx("click");
+          toast(res?.anyRecalled
+            ? "📣 Party recalled! Companions are regrouping with you."
+            : "📣 Party is moving back to formation around you.", "info");
+          renderPartyBar();
+        }
       };
+    }
+
+    let pendingPartyMoveCompId = null;
+
+    function clearPendingPartyMove(rerender = false) {
+      const had = !!pendingPartyMoveCompId;
+      pendingPartyMoveCompId = null;
+      const cv = document.getElementById("town-map-canvas");
+      if (cv && cv.style.cursor === "crosshair") cv.style.cursor = "";
+      if (rerender && typeof renderPartyBar === "function") renderPartyBar();
+      return had;
+    }
+
+    function commandTownCompanionExplore(compId) {
+      if (!townPartyFollowers.length) syncTownPartyFollowers();
+      const f = townPartyFollowers.find(p => p && p.id === compId);
+      if (!f || f.downed) return { ok: false };
+      const now = performance.now();
+      f.mode = "explore";
+      f.path = [];
+      f.moveAcc = 0;
+      f.explorePauseUntil = now + 80;
+      f.announceArrive = false;
+      f.speech = "Scouting town!";
+      f.speechUntil = now + 2400;
+      return { ok: true, name: f.name };
+    }
+
+    function commandTownCompanionMove(compId, tx, ty) {
+      if (!townPartyFollowers.length) syncTownPartyFollowers();
+      const f = townPartyFollowers.find(p => p && p.id === compId);
+      if (!f || f.downed) return { ok: false, reason: "unavailable" };
+      const gx = Math.max(1, Math.min(MAP_COLS - 2, Math.floor(tx)));
+      const gy = Math.max(1, Math.min(MAP_ROWS - 2, Math.floor(ty)));
+      let dest = null;
+      if (isTileWalkable(gx, gy)) {
+        dest = { x: gx, y: gy };
+      } else {
+        let bestD = Infinity;
+        for (let r = 1; r <= 2 && !dest; r++) {
+          for (let dy = -r; dy <= r; dy++) {
+            for (let dx = -r; dx <= r; dx++) {
+              const cx = gx + dx, cy = gy + dy;
+              if (isTileWalkable(cx, cy)) {
+                const d = Math.hypot(dx, dy);
+                if (d < bestD) { bestD = d; dest = { x: cx, y: cy }; }
+              }
+            }
+          }
+        }
+      }
+      if (!dest) return { ok: false, reason: "blocked" };
+      const path = (dest.x === f.x && dest.y === f.y) ? [] : findPathBFS(f.x, f.y, dest.x, dest.y);
+      if (!path.length && !(dest.x === f.x && dest.y === f.y)) {
+        return { ok: false, reason: "unreachable" };
+      }
+      const now = performance.now();
+      f.mode = "move_hold";
+      f.destX = dest.x;
+      f.destY = dest.y;
+      f.path = path;
+      f.moveAcc = 0;
+      f.announceArrive = path.length > 0;
+      f.speech = "Moving there!";
+      f.speechUntil = now + 2200;
+      return { ok: true, name: f.name, x: dest.x, y: dest.y };
+    }
+
+    function recallTownParty() {
+      if (!state || !townPartyFollowers.length) return { anyRecalled: false, count: 0 };
+      const now = performance.now();
+      let count = 0;
+      let firstLiving = null;
+      for (const f of townPartyFollowers) {
+        if (!f) continue;
+        if (!firstLiving && !f.downed) firstLiving = f;
+        if (f.mode === "explore" || f.mode === "move_hold") count++;
+        f.mode = "follow";
+        f.path = [];
+        f.moveAcc = 0;
+        f.announceArrive = false;
+      }
+      updateTownPartyFollowers();
+      if (firstLiving) {
+        firstLiving.speech = "Regrouping, captain!";
+        firstLiving.speechUntil = now + 2600;
+      }
+      return { anyRecalled: count > 0, count };
     }
 
     function renderPartyBar() {
@@ -3829,9 +3975,16 @@
           fallbackSrc: comp.fallbackSrc,
           downed: !!comp.downed || (comp.hp || 0) <= 0,
           slotIdx,
-          x: spot.x, y: spot.y,
+          x: prev ? prev.x : spot.x, y: prev ? prev.y : spot.y,
           vx: prev ? prev.vx : spot.x,
           vy: prev ? prev.vy : spot.y,
+          mode: prev ? (prev.mode || "follow") : "follow",
+          path: prev ? (prev.path || []) : [],
+          moveAcc: prev ? (prev.moveAcc || 0) : 0,
+          destX: prev ? (prev.destX ?? spot.x) : spot.x,
+          destY: prev ? (prev.destY ?? spot.y) : spot.y,
+          explorePauseUntil: prev ? (prev.explorePauseUntil || 0) : 0,
+          announceArrive: prev ? !!prev.announceArrive : false,
           walkCycle: prev ? (prev.walkCycle || 0) : 0,
           isMoving: false,
           curOffX: micro.ox,
@@ -3848,6 +4001,10 @@
       const { dirX, dirY } = getTownHeroHeading(heroPos);
       const occupied = new Set([`${heroPos.x},${heroPos.y}`]);
       townPartyFollowers.forEach((f) => {
+        if (f.mode === "explore" || f.mode === "move_hold") {
+          occupied.add(`${f.x},${f.y}`);
+          return;
+        }
         const spot = pickOrganicTownFollowerTile(heroPos, f, dirX, dirY, occupied);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
@@ -3859,11 +4016,95 @@
     let lastTownFollowersTs = 0;
     let townHeroRender = { rx: null, ry: null, walkCycle: 0, lastTs: 0 };
 
+    function updateTownExplorerCommands(ts, dt) {
+      if (!state || !townPartyFollowers.length) return;
+      const heroPos = state.townPos || { x: 11, y: 11 };
+      const taken = new Set([`${heroPos.x},${heroPos.y}`]);
+      for (const peer of townPartyFollowers) {
+        if (peer) taken.add(`${Math.round(peer.destX ?? peer.x)},${Math.round(peer.destY ?? peer.y)}`);
+      }
+      const barks = [
+        "Strolling the cobbles...",
+        "Checking the market stalls.",
+        "Keeping watch around the square.",
+        "Lots of bustle in Oakhaven today!"
+      ];
+      for (const f of townPartyFollowers) {
+        if (!f || f.downed) continue;
+        if (f.mode === "move_hold") {
+          if (f.path && f.path.length) {
+            f.moveAcc = (f.moveAcc || 0) + 3.4 * dt;
+            while (f.moveAcc >= 1 && f.path.length) {
+              f.moveAcc -= 1;
+              const step = f.path.shift();
+              if (step && isTileWalkable(f.x + step.dx, f.y + step.dy)) {
+                f.x += step.dx;
+                f.y += step.dy;
+              }
+            }
+            if (!f.path.length) {
+              f.moveAcc = 0;
+              if (f.announceArrive) {
+                f.announceArrive = false;
+                f.speech = "In position!";
+                f.speechUntil = ts + 2000;
+              }
+            }
+          }
+          continue;
+        }
+        if (f.mode !== "explore") continue;
+        if (f.path && f.path.length) {
+          f.moveAcc = (f.moveAcc || 0) + 2.1 * dt;
+          while (f.moveAcc >= 1 && f.path.length) {
+            f.moveAcc -= 1;
+            const step = f.path.shift();
+            if (step && isTileWalkable(f.x + step.dx, f.y + step.dy)) {
+              f.x += step.dx;
+              f.y += step.dy;
+            }
+          }
+          if (!f.path.length) {
+            f.moveAcc = 0;
+            f.explorePauseUntil = ts + 2200 + Math.random() * 1800;
+            if (Math.random() < 0.28 && ts > (f.speechUntil || 0)) {
+              f.speech = barks[Math.floor(Math.random() * barks.length)];
+              f.speechUntil = ts + 2600;
+            }
+          }
+          continue;
+        }
+        if (ts < (f.explorePauseUntil || 0)) continue;
+        f.explorePauseUntil = ts + 2200 + Math.random() * 1800;
+        const cands = [];
+        for (let y = 2; y <= MAP_ROWS - 3; y++) {
+          for (let x = 2; x <= MAP_COLS - 3; x++) {
+            if (!isTileWalkable(x, y) || TILE_TO_BUILDING[getMapTile(x, y)]) continue;
+            if (taken.has(`${x},${y}`)) continue;
+            const dSelf = Math.hypot(x - f.x, y - f.y);
+            if (dSelf >= 2.2 && dSelf <= 9.0) cands.push({ x, y });
+          }
+        }
+        if (cands.length) {
+          const dest = cands[Math.floor(Math.random() * cands.length)];
+          const path = findPathBFS(f.x, f.y, dest.x, dest.y);
+          if (path.length) {
+            taken.add(`${dest.x},${dest.y}`);
+            f.destX = dest.x;
+            f.destY = dest.y;
+            f.path = path;
+            f.moveAcc = 0;
+          }
+        }
+      }
+    }
+
     function drawTownPartyFollowers(ctx, cw, ch, ts) {
       if (!townPartyFollowers.length) return;
       const dt = Math.min(0.1, Math.max(0.001, (ts - (lastTownFollowersTs || ts)) / 1000));
       lastTownFollowersTs = ts;
       const isTownIdleNow = state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active;
+      if (isTownIdleNow) updateTownExplorerCommands(ts, dt);
       if (isTownIdleNow && ts > nextTownPartyChatTs) {
         nextTownPartyChatTs = ts + 7500 + Math.random() * 6500;
         const speaker = townPartyFollowers[Math.floor(Math.random() * townPartyFollowers.length)];
@@ -3883,20 +4124,33 @@
         }
       }
       for (const f of townPartyFollowers) {
+        if (f.mode === "move_hold" && f.path && f.path.length && typeof f.destX === "number") {
+          const wx = (f.destX + 0.5) * cw;
+          const wy = (f.destY + 0.5) * ch;
+          const pulse = 0.5 + 0.5 * Math.sin(ts / 260);
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.45 + 0.35 * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(wx, wy, Math.min(cw, ch) * (0.3 + 0.08 * pulse), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         const fdx = f.x - f.vx;
         const fdy = f.y - f.vy;
         const fDist = Math.hypot(fdx, fdy);
-        if (fDist > 4.5) {
+        if (fDist > 12) {
           f.vx = f.x;
           f.vy = f.y;
           f.isMoving = false;
           f.walkCycle = 0;
         } else if (fDist > 0.035) {
-          const step = Math.min(fDist, 4.5 * dt);
+          const spd = f.mode === "explore" ? 2.15 : (f.mode === "move_hold" ? 3.5 : 4.8);
+          const step = Math.min(fDist, spd * dt);
           f.vx += (fdx / fDist) * step;
           f.vy += (fdy / fDist) * step;
           f.isMoving = true;
-          f.walkCycle = (f.walkCycle || 0) + dt * 12.5;
+          f.walkCycle = (f.walkCycle || 0) + dt * (f.mode === "explore" ? 9.5 : 12.5);
         } else {
           f.vx = f.x;
           f.vy = f.y;
@@ -3927,7 +4181,7 @@
           ctx.arc(fx, fy + bob, r, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : "#34d399";
+        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "explore" ? "#38bdf8" : "#34d399"));
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + bob, r, 0, Math.PI * 2);
@@ -4140,6 +4394,7 @@
       }
       currentDistrict = district;
       stopAutoWalk();
+      clearPendingPartyMove(false);
       townCameraOx = null;
       townCameraManualPan = false;
       if (window.OAKHAVEN?.Interiors?.active) {
@@ -11133,6 +11388,7 @@
       }
       document.getElementById("town-hub-view").classList.add("hidden");
       document.getElementById("adventure-view").classList.remove("hidden");
+      clearPendingPartyMove(true);
       addLog(`Embarked on ${adv.title}!`, "gold");
       goToAdvPage(1);
     }
@@ -11813,6 +12069,7 @@
           onStateChange: () => { renderCombatPanel(); renderSheet(); }
         });
       }
+      clearPendingPartyMove(true);
     }
 
     function applyCombatDamage(dmg, targetEnemies = null) {
@@ -16828,10 +17085,12 @@
             state.outskirtsExpedition = null;
             resetTripSkillChecks(state);
           }
+          clearPendingPartyMove(true);
           updateMapHud();
         },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
+          clearPendingPartyMove(true);
           if (nextDef?.id) ensureWorldTileDiscovered(nextDef.id);
           if (!nextDef || nextDef.id === "outskirts") {
             if (state) state.outskirtsExpedition = null;
@@ -17117,6 +17376,28 @@
       }
       townCameraManualPan = false;
       const mapRect = getTownMapVirtualRect(e.currentTarget);
+      if (pendingPartyMoveCompId) {
+        const moveCompId = pendingPartyMoveCompId;
+        clearPendingPartyMove(false);
+        let moveRes = null;
+        if (window.OAKHAVEN?.Interiors?.active && typeof window.OAKHAVEN.Interiors.handleMoveCommandClick === "function") {
+          moveRes = window.OAKHAVEN.Interiors.handleMoveCommandClick(moveCompId, e.clientX, e.clientY, mapRect);
+        } else {
+          const nxM = (e.clientX - mapRect.left) / mapRect.width;
+          const nyM = (e.clientY - mapRect.top) / mapRect.height;
+          if (nxM >= 0 && nxM <= 1 && nyM >= 0 && nyM <= 1) {
+            moveRes = commandTownCompanionMove(moveCompId, Math.floor(nxM * MAP_COLS), Math.floor(nyM * MAP_ROWS));
+          }
+        }
+        sfx("click");
+        if (moveRes?.ok) {
+          toast(`📍 Moving ${moveRes.name} to (${moveRes.x}, ${moveRes.y}).`, "info");
+        } else {
+          toast("Couldn't find a walkable path there.", "bad");
+        }
+        renderPartyBar();
+        return;
+      }
       if (window.OAKHAVEN?.Interiors?.active) {
         if (window.OAKHAVEN.Interiors.isOutskirtsMap?.()) {
           const now = performance.now();
@@ -17129,6 +17410,7 @@
               ? "📣 Party recalled! Companions are regrouping into formation."
               : "📣 Party is already regrouped in formation with you.", "info");
             updateMapHud();
+            renderPartyBar();
             return;
           }
           lastOutskirtsTap = { ts: now, x: e.clientX, y: e.clientY };
@@ -17155,6 +17437,11 @@
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
       if (e.key === "Escape") {
+        if (clearPendingPartyMove(true)) {
+          e.preventDefault();
+          toast("Cancelled Move order.", "info");
+          return;
+        }
         const hallLegends = document.getElementById("modal-hall-of-legends");
         const sheetHelp = document.getElementById("modal-sheet-help");
         const skillPicker = document.getElementById("modal-skill-check-picker");
@@ -17183,13 +17470,14 @@
         else if (key === "arrowdown" || key === "s")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(0, 1); updateMapHud(); }
         else if (key === "arrowleft" || key === "a")  { e.preventDefault(); TI.stopWalk(); TI.moveHero(-1, 0); updateMapHud(); }
         else if (key === "arrowright" || key === "d") { e.preventDefault(); TI.stopWalk(); TI.moveHero(1, 0); updateMapHud(); }
-        else if (key === "r" && TI.isOutskirtsMap?.()) {
+        else if (key === "r") {
           e.preventDefault();
           TI.stopWalk();
           const res = TI.recallParty();
           sfx("click");
           toast(res.anyRecalled ? "📣 Party recalled to formation!" : "📣 Party is already regrouped with you.", "info");
           updateMapHud();
+          renderPartyBar();
         }
         else if (key === "enter" || key === " ")      { e.preventDefault(); TI.interactNearest(); }
         return;
@@ -17199,6 +17487,14 @@
       else if (key === "arrowdown" || key === "s")  { e.preventDefault(); stopAutoWalk(); movePlayer(0, 1); }
       else if (key === "arrowleft" || key === "a")  { e.preventDefault(); stopAutoWalk(); movePlayer(-1, 0); }
       else if (key === "arrowright" || key === "d") { e.preventDefault(); stopAutoWalk(); movePlayer(1, 0); }
+      else if (key === "r") {
+        e.preventDefault();
+        stopAutoWalk();
+        const res = recallTownParty();
+        sfx("click");
+        toast(res.anyRecalled ? "📣 Party recalled to formation!" : "📣 Party is already regrouped with you.", "info");
+        renderPartyBar();
+      }
       else if (key === "enter" || key === " ") {
         const t = getMapTile(state.townPos.x, state.townPos.y);
         if (TILE_TO_BUILDING[t]) {
