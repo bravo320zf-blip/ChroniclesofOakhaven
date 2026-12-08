@@ -862,7 +862,7 @@
       if (rp.spellDmgBonus) passivePills.push(`🔮 +${rp.spellDmgBonus} Spell DMG`);
       if (rp.healBonus) passivePills.push(`💚 +${rp.healBonus} Healing`);
       if (rp.thornsDmg) passivePills.push(`🌵 ${rp.thornsDmg} Thorns`);
-      if (rp.critRange) passivePills.push(`🎯 Crit on ${20 - rp.critRange}+`);
+      if (rp.critRange && rp.critRange < 12) passivePills.push(`🎯 Crit on ${rp.critRange}+`);
       if (rp.bossDmgBonus) passivePills.push(`👑 +${rp.bossDmgBonus} vs Bosses`);
       if (rp.undeadDmgBonus) passivePills.push(`💀 +${rp.undeadDmgBonus} vs Undead`);
       if (rp.bombDmgBonus) passivePills.push(`💣 +${rp.bombDmgBonus} Bomb DMG`);
@@ -14617,6 +14617,8 @@
         if (state.currentLuck > d.maxLuck) state.currentLuck = d.maxLuck;
       }
 
+      if (isHero && state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
+      const curLevel = activeChar.level || 1;
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
       const racePart = activeChar.raceName ? `${activeChar.raceName} • ` : "";
@@ -14637,8 +14639,6 @@
         }
       }
 
-      if (isHero && state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
-      const curLevel = activeChar.level || 1;
       document.getElementById("sheet-level").textContent = curLevel;
       const goldBadge = document.getElementById("sheet-gold-badge");
       if (goldBadge) {
