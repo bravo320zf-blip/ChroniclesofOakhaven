@@ -14905,7 +14905,11 @@
 
     let activeCombatTab = "combat";
     function applyCombatCategoryTab(tab = null) {
-      if (tab) activeCombatTab = tab;
+      if (tab) {
+        activeCombatTab = tab;
+        const tray = document.getElementById("combat-action-tray");
+        if (tray) tray.scrollLeft = 0;
+      }
       const map = {
         combat: "combat-tab-combat",
         spells: "combat-spells",
@@ -17566,6 +17570,66 @@
         }
       });
     }
+
+    function enableMouseDragScroll(el) {
+      if (!el || el._dragScrollBound) return;
+      el._dragScrollBound = true;
+      let isDown = false;
+      let didDrag = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let suppressClickUntil = 0;
+
+      el.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target?.closest?.('[draggable="true"]')) return;
+        if (el.scrollWidth <= el.clientWidth + 1) return;
+        isDown = true;
+        didDrag = false;
+        startX = e.clientX;
+        startScrollLeft = el.scrollLeft;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (!didDrag && Math.abs(dx) > 5) {
+          didDrag = true;
+          el.classList.add("is-dragging");
+        }
+        if (didDrag) {
+          el.scrollLeft = startScrollLeft - dx;
+          e.preventDefault();
+        }
+      });
+
+      const stopDrag = () => {
+        if (!isDown) return;
+        if (didDrag) suppressClickUntil = performance.now() + 100;
+        isDown = false;
+        didDrag = false;
+        el.classList.remove("is-dragging");
+      };
+      window.addEventListener("mouseup", stopDrag);
+      window.addEventListener("blur", stopDrag);
+
+      el.addEventListener("click", (e) => {
+        if (performance.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      el.addEventListener("wheel", (e) => {
+        if (el.scrollWidth <= el.clientWidth + 1) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          el.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+    }
+
+    document.querySelectorAll(".drag-scroll-x").forEach(enableMouseDragScroll);
 
     // Initialize Narrator UI, Launch Screen & queue Town Theme music
     window.OAKHAVEN_NARRATOR?.initUI();

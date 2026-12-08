@@ -113,6 +113,9 @@
     ::-webkit-scrollbar-thumb:hover { background: #7a5e39; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .drag-scroll-x { cursor: grab; }
+    .drag-scroll-x.is-dragging { cursor: grabbing; user-select: none; }
+    .drag-scroll-x.is-dragging * { cursor: grabbing !important; }
     .item-gain-card {
       opacity: 0;
       transform: translateY(-10px) scale(0.96);
@@ -523,9 +526,9 @@
                   <!-- Active Unit Switcher (only shown when summoned allies are active) -->
                   <div id="vtt-unit-switcher" class="hidden flex flex-wrap items-center gap-1.5 pb-1 border-b border-amber-700/25"></div>
                   <!-- Header Row: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
-                  <div id="vtt-initiative-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 border-b border-amber-700/30"></div>
+                  <div id="vtt-initiative-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar drag-scroll-x pb-1.5 border-b border-amber-700/30"></div>
                   <!-- Tactical Economy Micro-Row -->
-                  <div class="flex items-center justify-between gap-1.5 text-[10px] overflow-x-auto no-scrollbar pb-0.5">
+                  <div class="flex items-center justify-between gap-1.5 text-[10px] overflow-x-auto no-scrollbar drag-scroll-x pb-0.5">
                     <div class="flex items-center gap-1 shrink-0">
                       <span id="vtt-round-label" class="px-1.5 py-0.5 rounded bg-stone-900/90 border border-amber-700/40 text-amber-200 font-bold whitespace-nowrap">Round 1 • Your Turn</span>
                       <span id="vtt-move-label" class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/60 text-sky-200 font-bold whitespace-nowrap">Move: 30/30 ft</span>
@@ -572,7 +575,7 @@
 
                   <!-- Row 2: Minimalist Category Tabs + Pinned End Turn -->
                   <div class="flex items-center gap-1.5">
-                    <div id="combat-category-tabs" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    <div id="combat-category-tabs" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar drag-scroll-x">
                       <button type="button" data-combat-tab="combat" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">⚔️ Combat</button>
                       <button type="button" data-combat-tab="spells" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">✨ Spells <span id="combat-count-spells" class="opacity-80"></span></button>
                       <button type="button" data-combat-tab="class" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">🌟 Class <span id="combat-count-class" class="opacity-80"></span></button>
@@ -583,7 +586,7 @@
                   </div>
 
                   <!-- Row 3: Active Category Action Tray (Shows ONLY the selected category) -->
-                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-h-[34px]">
+                  <div id="combat-action-tray" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar drag-scroll-x py-0.5 min-h-[34px]">
                     <!-- Tab 1: Core Combat & Tactical Moves -->
                     <div id="combat-tab-combat" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button id="btn-c-strike" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-crimson text-[11px] sm:text-xs font-display whitespace-nowrap">⚔ Strike</button>
@@ -1030,7 +1033,7 @@
 
   <!-- BOTTOM PARTY PORTRAIT HUD BAR + CHARACTER/MENU ACTION STRIP (Centered Desktop & Mobile) -->
   <div id="party-hud-bar" style="height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-end gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
-    <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar"></div>
+    <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar drag-scroll-x"></div>
     <div id="bottom-dock" class="w-full flex items-center justify-center gap-2 pt-0.5 border-t border-amber-800/30">
       <button id="btn-toggle-sheet" type="button" class="hidden px-3 sm:px-4 py-1 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
         <span>📜</span><span>Character</span>
@@ -1359,6 +1362,6 @@
   <script src="js/town_interiors.js?v=25"></script>
   <script src="js/party_system.js?v=14"></script>
   <script src="js/manual.js?v=3"></script>
-  <script src="js/engine.js?v=119"></script>
+  <script src="js/engine.js?v=120"></script>
 </body>
 </html>
