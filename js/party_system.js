@@ -243,13 +243,17 @@
       if (it.maxHp) hpB += it.maxHp;
       if (it.maxMp) mpB += it.maxMp;
     });
+    const skills = Array.isArray(comp?.skills) ? comp.skills : [];
+    if (skills.includes("Athletics")) hpB += 4;
+    if (skills.includes("Perception")) atk += 1;
+    if (skills.includes("Tinkering")) ac += 1;
     ac += Math.floor(s.agility / 2);
     if ((comp?.shieldTurns || 0) > 0) ac += 3;
     if ((comp?.evadeTurns || 0) > 0) ac += 2;
     atk += Math.max(s.might, s.agility);
     const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
     const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
-    const initMod = Math.floor((s.agility || 0) / 5);
+    const initMod = Math.floor((s.agility || 0) / 5) + (skills.includes("Stealth") ? 2 : 0) + (skills.includes("Perception") ? 1 : 0);
     return { s, ac, atk, maxHp, maxMp, initMod };
   }
 
@@ -1832,8 +1836,9 @@
     const neededXp = char.level >= 20 ? 1 : char.level * 100;
     const xpPct = char.level >= 20 ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
     const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
+    const effHireCost = ctx?.getEffectiveHireCost ? ctx.getEffectiveHireCost(char.hireCost) : char.hireCost;
     const partyFull = (st.party || []).length >= MAX_COMPANIONS;
-    const canAfford = townGold >= char.hireCost;
+    const canAfford = townGold >= effHireCost;
     const closeSheet = () => {
       ctx?.hideItemTooltip?.(true);
       modal.classList.add("hidden");
@@ -1854,7 +1859,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
-            🪙 ${isRecruit ? `${char.hireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
+            🪙 ${isRecruit ? `${effHireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
           </div>
           <button id="btn-close-npc-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
         </div>
@@ -1978,7 +1983,7 @@
           </button>
         ` : `
           <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
-            <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${char.hireCost} GP</strong></div>
+            <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${effHireCost} GP${effHireCost < char.hireCost ? ` <span class="text-[10px] text-emerald-300">(Persuasion -15%)</span>` : ""}</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP / quest</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${char.archetype || char.className}</strong></div>
@@ -1998,14 +2003,14 @@
       <!-- Footer -->
       ${isRecruit ? `
         <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2 mt-3">
-          <span>Sign-on: <strong class="text-amber-300">${char.hireCost} GP</strong> + <strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP/quest</strong></span>
+          <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong> + <strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP/quest</strong></span>
           <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 mt-2 border-t border-amber-700/30">
           <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
           <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
             (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
-          }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${char.hireCost} GP)`}</button>
+          }">${partyFull ? `Party Full (${MAX_COMPANIONS}/${MAX_COMPANIONS})` : `🤝 Hire (${effHireCost} GP)`}</button>
         </div>
       ` : `
         <div class="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-amber-700/30">
@@ -2299,17 +2304,17 @@
       body.querySelector("#btn-decline-recruit").onclick = closeSheet;
       body.querySelector("#btn-confirm-hire").onclick = () => {
         if (st.party.length >= MAX_COMPANIONS) return ctx?.toast?.("Your party is full!", "bad");
-        if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < char.hireCost) return ctx?.toast?.(`Need ${char.hireCost} GP to hire ${char.name}.`, "bad");
-        ctx?.spendGold?.(char.hireCost);
-        char.gold = Math.max(0, Math.floor((char.gold || 0) + (char.hireCost || 0)));
-        recordCompanionActivity(char, `Received +${char.hireCost} GP sign-on pay`);
+        if ((ctx?.getTownGold ? ctx.getTownGold() : st.gold) < effHireCost) return ctx?.toast?.(`Need ${effHireCost} GP to hire ${char.name}.`, "bad");
+        ctx?.spendGold?.(effHireCost);
+        char.gold = Math.max(0, Math.floor((char.gold || 0) + effHireCost));
+        recordCompanionActivity(char, `Received +${effHireCost} GP sign-on pay`);
         const tIdx = st.tavernAdventurers.findIndex(c => c.id === char.id);
         if (tIdx !== -1) st.tavernAdventurers.splice(tIdx, 1);
         st.party.push(char);
         closeSheet();
         ctx?.sfx?.("victory");
         ctx?.toast?.(`🤝 ${char.name} (Lv.${char.level} ${char.className}) joined your party!`, "gold");
-        ctx?.addLog?.(`Hired ${char.name} (Lv.${char.level} ${char.raceName} ${char.className}) for ${char.hireCost} GP.`, "gold");
+        ctx?.addLog?.(`Hired ${char.name} (Lv.${char.level} ${char.raceName} ${char.className}) for ${effHireCost} GP.`, "gold");
         ctx?.onHired?.(char);
       };
     } else {

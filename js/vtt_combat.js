@@ -179,12 +179,13 @@
   }
 
   function getHeroSpeedFt(heroState) {
-    const race = (heroState?.race || "").toLowerCase();
-    const cls = (heroState?.className || heroState?.cls || "").toLowerCase();
+    const race = `${heroState?.race || ""} ${heroState?.raceId || ""} ${heroState?.raceName || ""}`.toLowerCase();
+    const cls = `${heroState?.className || ""} ${heroState?.cls || ""}`.toLowerCase();
     let spd = 30;
     if (/dwarf|gnome|halfling|kobold|derro/.test(race)) spd = 25;
     if (/elf|centaur|tabaxi|catfolk|satyr/.test(race)) spd = 35;
     if (/monk|barbarian|ranger/.test(cls)) spd += 5;
+    if (Array.isArray(heroState?.skills) && heroState.skills.includes("Athletics")) spd += 5;
     return spd;
   }
 
@@ -476,9 +477,9 @@
     return { blocked, halfCover };
   }
 
-  function rollInitiative(dex) {
+  function rollInitiative(dex, bonus = 0) {
     const roll = Math.floor(Math.random() * 20) + 1;
-    const mod = Math.floor((dex || 0) / 5);
+    const mod = Math.floor((dex || 0) / 5) + (bonus || 0);
     return { roll, mod, total: roll + mod, dex: dex || 0 };
   }
 
@@ -517,7 +518,9 @@
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
       const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
       const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
-      const heroInitObj = rollInitiative(heroDex);
+      const heroSkills = Array.isArray(heroState?.skills) ? heroState.skills : [];
+      const heroInitBonus = (heroSkills.includes("Stealth") ? 2 : 0) + (heroSkills.includes("Perception") ? 1 : 0);
+      const heroInitObj = rollInitiative(heroDex, heroInitBonus);
 
       const baseEnemyCount = detectEnemyCount(activeCombat, page);
       const extraMinions = Math.max(0, activeCombat.extraMinions || 0);
@@ -551,7 +554,9 @@
         const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
         const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
         if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
-        const initObj = rollInitiative(cd.s?.agility || 1);
+        const cSkills = Array.isArray(comp.skills) ? comp.skills : [];
+        const cInitBonus = (cSkills.includes("Stealth") ? 2 : 0) + (cSkills.includes("Perception") ? 1 : 0);
+        const initObj = rollInitiative(cd.s?.agility || 1, cInitBonus);
         companions.push({
           id: comp.id,
           compRef: comp,

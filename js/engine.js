@@ -863,13 +863,84 @@
 
     function setCreationTooltipAccent(tip, tone) {
       if (!tip) return;
-      tip.classList.remove("border-purple-500/70", "border-emerald-500/70", "border-amber-500/70");
+      tip.classList.remove("border-purple-500/70", "border-emerald-500/70", "border-amber-500/70", "border-teal-500/70", "border-sky-500/70");
       const cls = tone === "race"
         ? "border-emerald-500/70"
         : tone === "class"
           ? "border-amber-500/70"
-          : "border-purple-500/70";
+          : tone === "skill"
+            ? "border-teal-500/70"
+            : tone === "spell"
+              ? "border-sky-500/70"
+              : "border-purple-500/70";
       tip.classList.add(cls);
+    }
+
+    function showSkillTooltip(sk, evt) {
+      const tip = document.getElementById("subclass-tooltip");
+      if (!tip || !sk) return;
+      setCreationTooltipAccent(tip, "skill");
+      const perks = Array.isArray(sk.perks) ? sk.perks : [];
+      const tagColors = {
+        Checks: "bg-amber-950 text-amber-300 border-amber-600/60",
+        Town: "bg-emerald-950 text-emerald-300 border-emerald-600/60",
+        Economy: "bg-amber-950 text-amber-200 border-amber-500/60",
+        Party: "bg-emerald-950 text-emerald-200 border-emerald-500/60",
+        Outskirts: "bg-teal-950 text-teal-300 border-teal-500/60",
+        Combat: "bg-rose-950 text-rose-300 border-rose-500/60",
+        Forge: "bg-orange-950 text-orange-300 border-orange-500/60",
+        Loot: "bg-purple-950 text-purple-300 border-purple-500/60",
+        Escape: "bg-indigo-950 text-indigo-300 border-indigo-500/60",
+        Progression: "bg-sky-950 text-sky-300 border-sky-500/60",
+        Vitality: "bg-rose-950 text-rose-200 border-rose-500/60",
+        Recovery: "bg-emerald-950 text-emerald-300 border-emerald-500/60",
+        Defense: "bg-sky-950 text-sky-200 border-sky-500/60"
+      };
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-teal-700/40 pb-1.5">
+          <span class="font-display text-sm font-bold text-teal-200">${sk.icon || "🎯"} ${sk.name}</span>
+          ${sk.category ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-stone-900 border border-teal-700/50 text-teal-300 uppercase font-bold">${sk.category}</span>` : ""}
+        </div>
+        ${sk.checkDesc ? `<div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-300 leading-snug"><span class="font-bold text-amber-300">Skill Checks:</span> ${sk.checkDesc}</div>` : ""}
+        ${perks.length ? `
+          <div class="space-y-1.5">
+            <div class="text-[9px] uppercase tracking-wider text-teal-300/85 font-bold">Gameplay Benefits</div>
+            ${perks.map(p => `
+              <div class="p-1.5 rounded-lg bg-stone-900/80 border border-stone-800 flex items-start gap-1.5">
+                <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${tagColors[p.tag] || "bg-stone-900 text-stone-300 border-stone-700"}">${p.tag}</span>
+                <span class="text-[11px] text-stone-200 leading-snug">${p.text}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="text-[11px] text-stone-300">${sk.desc || ""}</div>`}
+      `;
+      tip.classList.remove("hidden");
+      positionSubclassTooltip(evt);
+    }
+
+    function showSpellTooltip(sp, evt) {
+      const tip = document.getElementById("subclass-tooltip");
+      if (!tip || !sp) return;
+      setCreationTooltipAccent(tip, "spell");
+      const summary = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
+      const badges = summary
+        ? [
+            `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${summary.targetCls}">${summary.targetLabel}</span>`,
+            `<span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${summary.rangeLabel}</span>`,
+            `<span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${summary.actionLabel}</span>`,
+            ...summary.formulaTags.concat(summary.effectTags).slice(0, 4).map(t => `<span class="px-1.5 py-0.5 rounded border border-sky-700/40 bg-sky-950/60 text-sky-200 text-[9px]">${t}</span>`)
+          ]
+        : [];
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-sky-700/40 pb-1.5">
+          <span class="font-display text-sm font-bold text-sky-200">${sp.icon || "✨"} ${sp.name}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 border border-sky-500/60 text-sky-200 font-bold shrink-0">${sp.mp || 1} MP</span>
+        </div>
+        ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+      `;
+      tip.classList.remove("hidden");
+      positionSubclassTooltip(evt);
     }
 
     function showSubclassTooltip(sc, evt) {
@@ -1452,6 +1523,55 @@
       }
     });
 
+    function hasSkill(ch, skillName) {
+      return !!(ch && Array.isArray(ch.skills) && ch.skills.includes(skillName));
+    }
+
+    function partyHasSkill(skillName, st = state) {
+      if (!st) return false;
+      if (hasSkill(st, skillName)) return true;
+      return Array.isArray(st.party) && st.party.some(c => c && !c.downed && (c.hp || 0) > 0 && hasSkill(c, skillName));
+    }
+
+    function getEffectiveShopBuyPrice(basePrice, itemId, st = state) {
+      const raw = Math.max(1, Math.round(Number(basePrice) || 1));
+      if (!partyHasSkill("Persuasion", st)) return raw;
+      const discounted = Math.max(1, Math.round(raw * 0.90));
+      const sellVal = ITEMS_DB[itemId]?.value || 0;
+      return sellVal > 0 ? Math.max(sellVal + 1, discounted) : discounted;
+    }
+
+    function getEffectiveForgeGold(baseGold, st = state) {
+      const raw = Math.max(1, Math.round(Number(baseGold) || 0));
+      if (!raw) return 0;
+      const pct = Math.min(0.25, (partyHasSkill("Tinkering", st) ? 0.15 : 0) + (partyHasSkill("Intimidation", st) ? 0.10 : 0));
+      return pct > 0 ? Math.max(1, Math.round(raw * (1 - pct))) : raw;
+    }
+
+    function getEffectiveGuildCost(baseCost, kind = "stat", st = state) {
+      const raw = Math.max(1, Math.round(Number(baseCost) || 0));
+      const pct = (partyHasSkill("Intimidation", st) ? 0.10 : 0) + (kind === "spell" && partyHasSkill("Lore", st) ? 0.15 : 0);
+      return pct > 0 ? Math.max(1, Math.round(raw * (1 - pct))) : raw;
+    }
+
+    function getEffectiveTempleCost(baseCost, st = state) {
+      const raw = Math.max(1, Math.round(Number(baseCost) || 0));
+      return partyHasSkill("Persuasion", st) ? Math.max(1, Math.round(raw * 0.80)) : raw;
+    }
+
+    function getEffectiveHireCost(baseCost, st = state) {
+      const raw = Math.max(10, Math.round(Number(baseCost) || 10));
+      return partyHasSkill("Persuasion", st) ? Math.max(10, Math.round(raw * 0.85)) : raw;
+    }
+
+    function getEffectiveInnRestCost(st = state) {
+      return partyHasSkill("Survival", st) ? 0 : 10;
+    }
+
+    function getEffectiveBramTipCost(st = state) {
+      return partyHasSkill("Persuasion", st) ? 5 : 10;
+    }
+
     function getDerived(hero) {
       const s = { ...hero.baseStats };
       const subB = getSubclassPassiveTotals(hero);
@@ -1461,6 +1581,9 @@
       s.spirit += subB.spirit;
       s.luck += subB.luck;
       let ac = 7 + (hero.bonusAc || 0) + subB.ac, atk = (hero.bonusAtk || 0) + subB.atk, hpB = subB.hp, mpB = subB.mp;
+      if (hasSkill(hero, "Athletics")) hpB += 4;
+      if (hasSkill(hero, "Perception")) atk += 1;
+      if (hasSkill(hero, "Tinkering")) ac += 1;
       Object.values(hero.equipment || {}).forEach(id => {
         if (!id || !ITEMS_DB[id]) return;
         const it = ITEMS_DB[id];
@@ -2551,13 +2674,19 @@
       document.getElementById("skill-counter").textContent = `${creation.skills.length}/2`;
       const skEl = document.getElementById("skills-selector");
       skEl.innerHTML = "";
+      skEl.onmouseleave = () => hideSubclassTooltip();
       SKILLS_LIST.forEach(sk => {
         const on = creation.skills.includes(sk.name);
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-amber-900/35 border-amber-400 text-amber-100" : "bg-stone-900 border-stone-800 text-stone-300"}`;
-        b.innerHTML = `<div class="font-bold ${on?"text-amber-300":""}">${on?"✓ ":""}${sk.name}</div><div class="text-[10px] text-stone-400">${sk.desc}</div>`;
+        b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-amber-900/35 border-amber-400 text-amber-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-teal-600/60"}`;
+        b.innerHTML = `<div class="font-bold ${on?"text-amber-300":""}">${on?"✓ ":""}${sk.icon ? `${sk.icon} ` : ""}${sk.name}</div><div class="text-[10px] text-stone-400 line-clamp-2">${sk.desc}</div>`;
+        b.onmouseenter = (e) => { sfx("hover"); showSkillTooltip(sk, e); };
+        b.onmousemove = (e) => positionSubclassTooltip(e);
+        b.onmouseleave = () => hideSubclassTooltip();
+        b.onblur = () => hideSubclassTooltip();
         b.onclick = () => {
+          hideSubclassTooltip();
           if (on) creation.skills = creation.skills.filter(x => x !== sk.name);
           else if (creation.skills.length < 2) creation.skills.push(sk.name);
           else toast("Deselect a skill first (max 2 starting skills).", "info");
@@ -2570,13 +2699,19 @@
       document.getElementById("spell-counter").textContent = `${creation.spells.length}/2`;
       const spEl = document.getElementById("spells-selector");
       spEl.innerHTML = "";
+      spEl.onmouseleave = () => hideSubclassTooltip();
       SPELLS_LIST.filter(sp => !sp.scrollOnly).forEach(sp => {
         const on = creation.spells.includes(sp.name);
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300"}`;
-        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400">${sp.desc}</div>`;
+        b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-sky-600/60"}`;
+        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>`;
+        b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e); };
+        b.onmousemove = (e) => positionSubclassTooltip(e);
+        b.onmouseleave = () => hideSubclassTooltip();
+        b.onblur = () => hideSubclassTooltip();
         b.onclick = () => {
+          hideSubclassTooltip();
           if (on) creation.spells = creation.spells.filter(x => x !== sp.name);
           else if (creation.spells.length < 2) creation.spells.push(sp.name);
           else toast("Deselect a spell first (max 2 starting spells).", "info");
@@ -3009,7 +3144,8 @@
         }
         const maxHp = getEffectiveMaxHp();
         const maxMp = getEffectiveMaxMp();
-        const healHp = Math.max(1, Math.round(maxHp * 0.35));
+        const herbRestBonus = partyHasSkill("Herbalism") ? 3 : 0;
+        const healHp = Math.max(1, Math.round(maxHp * 0.35)) + herbRestBonus;
         const healMp = Math.max(1, Math.round(maxMp * 0.35));
         state.hp = Math.min(maxHp, (state.hp || 0) + healHp);
         state.mp = Math.min(maxMp, (state.mp || 0) + healMp);
@@ -3676,6 +3812,7 @@
         collectItemStatPills: typeof collectItemStatPills === "function" ? collectItemStatPills : null,
         getRarityBadgeHtml: typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml : null,
         getTownGold,
+        getEffectiveHireCost: (cost) => getEffectiveHireCost(cost),
         spendGold: spendGoldWithVault,
         isStackableMaterial,
         getDragStackInfo: () => dragStackInfo,
@@ -5037,6 +5174,8 @@
       const buffLbl = state.innBuff ? state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1) : "";
       const tavernBark = getTavernAmbientBark();
       const hidePatronGrid = focusMode === "inn";
+      const innCost = getEffectiveInnRestCost();
+      const bramCost = getEffectiveBramTipCost();
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -5044,7 +5183,7 @@
             <p class="text-xs text-stone-400">${hidePatronGrid ? "Rest for the night to restore HP/MP/Luck and welcome fresh frontier travelers to the tables." : "Hearthfire, warm beds, and frontier rumors from seasoned travelers."}</p>
           </div>
           <button id="btn-inn-rest" ${alreadyRested ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-display uppercase shadow ${alreadyRested ? "bg-stone-800/80 border border-stone-700 text-stone-400 cursor-not-allowed" : "btn-gold"}">
-            ${alreadyRested ? `✓ Rested${buffLbl ? ` (+1 ${buffLbl})` : ""} • Quest to Rest Again` : "🛏️ Rest at Inn (10 GP)"}
+            ${alreadyRested ? `✓ Rested${buffLbl ? ` (+1 ${buffLbl})` : ""} • Quest to Rest Again` : (innCost === 0 ? "🏕️ Rest at Inn (Free • Survival)" : `🛏️ Rest at Inn (${innCost} GP)`)}
           </button>
         </div>
         <div class="mb-3 p-3 rounded-xl bg-stone-950/85 border border-amber-700/40 flex flex-wrap items-center justify-between gap-2">
@@ -5054,12 +5193,12 @@
                    <span class="px-2 py-0.5 rounded bg-stone-900 border border-amber-600/50 text-[10px] font-bold text-amber-300">${state.bramLastTip.tag}</span>
                  </div>
                  <div>${state.bramLastTip.html}</div>`
-              : `🍺 <strong>Bram's Bar Rumor:</strong> Travelers come and go every night. Slip Bram 10 GP for a <strong>1d3 rumor roll</strong> (Party Seekers, Work Leads, or Bram's solemn “wisdom”).`
+              : `🍺 <strong>Bram's Bar Rumor:</strong> Travelers come and go every night. Slip Bram ${bramCost} GP for a <strong>1d3 rumor roll</strong> (Party Seekers, Work Leads, or Bram's solemn “wisdom”).`
             }
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             ${state.bramLastTip ? `<button id="btn-speak-bram-tip" type="button" class="px-2 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition" title="Hear Bram speak his tip">🔊</button>` : ""}
-            <button id="btn-bram-tip" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 shrink-0 transition">🪙 ${state.bramLastTip ? "Tip Bram Again (10 GP)" : "Tip Bram (10 GP)"}</button>
+            <button id="btn-bram-tip" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 shrink-0 transition">🪙 ${state.bramLastTip ? `Tip Bram Again (${bramCost} GP)` : `Tip Bram (${bramCost} GP)`}</button>
           </div>
         </div>
         <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-stone-950/70 border border-amber-800/35 text-xs text-amber-100/85 italic font-story leading-relaxed flex items-center justify-between gap-2">
@@ -5081,8 +5220,9 @@
       const bramTipBtn = box.querySelector("#btn-bram-tip");
       if (bramTipBtn) {
         bramTipBtn.onclick = () => {
-          if (getTownGold() < 10) return toast("Need 10 GP to tip Innkeeper Bram!", "bad");
-          spendGoldWithVault(10);
+          const tipCost = getEffectiveBramTipCost();
+          if (getTownGold() < tipCost) return toast(`Need ${tipCost} GP to tip Innkeeper Bram!`, "bad");
+          if (tipCost > 0) spendGoldWithVault(tipCost);
           state.bramLastTip = rollBramTavernTip(state);
           state.tavernTipRevealed = true;
           sfx("coin");
@@ -5099,8 +5239,9 @@
         if (state.innRested || state.innBuff) {
           return toast("You've already rested! Go on a quest before resting at the inn again.", "info");
         }
-        if (getTownGold() < 10) return toast("Need 10 GP for a room at the Rusty Flagon.", "bad");
-        spendGoldWithVault(10);
+        const restCost = getEffectiveInnRestCost();
+        if (getTownGold() < restCost) return toast(`Need ${restCost} GP for a room at the Rusty Flagon.`, "bad");
+        if (restCost > 0) spendGoldWithVault(restCost);
         const statPool = [
           ["might", "Might"],
           ["agility", "Agility"],
@@ -5117,7 +5258,7 @@
         window.OAKHAVEN?.Interiors?.resetTavernCrowd();
         sfx("heal");
         toast(`Rested! Full HP/MP/Luck & Well-Rested Buff: +1 ${statLabel} for your next adventure!`, "good");
-        addLog(`Rested at the Rusty Flagon (-10 GP) — Well-Rested: +1 ${statLabel} for next adventure.`, "good");
+        addLog(`Rested at the Rusty Flagon (${restCost === 0 ? "Free • Survival" : `-${restCost} GP`}) — Well-Rested: +1 ${statLabel} for next adventure.`, "good");
         renderTown();
         renderSheet();
       };
@@ -10010,20 +10151,21 @@
       const buyEl = box.querySelector("#mkt-buy");
       shop.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
-        const ok = getTownGold() >= entry.price && state.backpack.length < 12;
+        const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
+        const ok = getTownGold() >= effPrice && state.backpack.length < 12;
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${entry.price} GP</button>`;
+          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
         r.querySelector("button").onclick = () => {
-          if (getTownGold() < entry.price) return toast("Not enough gold!", "bad");
+          if (getTownGold() < effPrice) return toast("Not enough gold!", "bad");
           if (!addToPack(entry.id)) return;
-          spendGoldWithVault(entry.price);
+          spendGoldWithVault(effPrice);
           sfx("coin");
           toast(`Bought ${it.name}!`, "gold");
           renderDistrictMarket(box); renderSheet();
         };
-        bindItemTooltip(r.querySelector("[data-item-name]"), entry.id, { price: entry.price });
+        bindItemTooltip(r.querySelector("[data-item-name]"), entry.id, { price: effPrice });
         buyEl.appendChild(r);
       });
 
@@ -10072,13 +10214,15 @@
       const showSkills = focus === "all" || focus === "skills";
       const showSpells = focus === "all" || focus === "spells";
 
+      const effSkillCost = getEffectiveGuildCost(GUILD_SKILL_COST, "skill");
+      const effSpellCost = getEffectiveGuildCost(GUILD_SPELL_COST, "spell");
       const headerMeta = focus === "stats"
         ? { title: "⚔️ Attribute Training — Master-at-Arms Varek", desc: "Hone your core Attributes through disciplined drills (max 3 upgrades per stat: 500 / 1,000 / 1,500 GP)." }
         : focus === "skills"
-        ? { title: "🏹 Skill Mastery — Ranger-Captain Thorne", desc: `Master practical frontier fieldcraft (${GUILD_SKILL_COST} GP each • ${skillsRem}/${GUILD_MAX_SKILLS} Guild trainings remaining).` }
+        ? { title: "🏹 Skill Mastery — Ranger-Captain Thorne", desc: `Master practical frontier fieldcraft (${effSkillCost} GP each • ${skillsRem}/${GUILD_MAX_SKILLS} Guild trainings remaining).` }
         : focus === "spells"
-        ? { title: "📖 Arcane Spell Study — Archivist Seraphina", desc: `Study foundational combat and utility incantations (${GUILD_SPELL_COST} GP each • ${spellsRem}/${GUILD_MAX_SPELLS} remaining). Additional spells can be learned from Rare Spell Scrolls in dungeon loot.` }
-        : { title: "The Adventurer's Guildhall", desc: `Spend Gold to train Attributes (500 / 1000 / 1500 GP), master up to ${GUILD_MAX_SKILLS} Skills (${GUILD_SKILL_COST} GP), or study up to ${GUILD_MAX_SPELLS} Spells (${GUILD_SPELL_COST} GP).` };
+        ? { title: "📖 Arcane Spell Study — Archivist Seraphina", desc: `Study foundational combat and utility incantations (${effSpellCost} GP each • ${spellsRem}/${GUILD_MAX_SPELLS} remaining). Additional spells can be learned from Rare Spell Scrolls in dungeon loot.` }
+        : { title: "The Adventurer's Guildhall", desc: `Spend Gold to train Attributes, master up to ${GUILD_MAX_SKILLS} Skills (${effSkillCost} GP), or study up to ${GUILD_MAX_SPELLS} Spells (${effSpellCost} GP).` };
 
       box.innerHTML = `
         <h3 class="font-display text-xl font-bold text-amber-300 mb-1">${headerMeta.title}</h3>
@@ -10090,11 +10234,11 @@
           </div>` : ""}
           ${(showSkills || showSpells) ? `<div class="grid grid-cols-1 ${showSkills && showSpells ? "md:grid-cols-2" : ""} gap-4">
             ${showSkills ? `<div>
-              <h4 class="font-display text-xs uppercase text-amber-400 mb-2">Learn New Skills (${GUILD_SKILL_COST} GP &bull; ${skillsRem}/${GUILD_MAX_SKILLS} Left)</h4>
+              <h4 class="font-display text-xs uppercase text-amber-400 mb-2">Learn New Skills (${effSkillCost} GP &bull; ${skillsRem}/${GUILD_MAX_SKILLS} Left)</h4>
               <div id="guild-skills" class="space-y-1.5"></div>
             </div>` : ""}
             ${showSpells ? `<div>
-              <h4 class="font-display text-xs uppercase text-sky-400 mb-2">Learn New Spells (${GUILD_SPELL_COST} GP &bull; ${spellsRem}/${GUILD_MAX_SPELLS} Left)</h4>
+              <h4 class="font-display text-xs uppercase text-sky-400 mb-2">Learn New Spells (${effSpellCost} GP &bull; ${spellsRem}/${GUILD_MAX_SPELLS} Left)</h4>
               <div id="guild-spells" class="space-y-1.5"></div>
             </div>` : ""}
           </div>` : ""}
@@ -10107,7 +10251,8 @@
         const used = state.guildStatUpgrades[k] || 0;
         const maxUp = GUILD_STAT_UPGRADE_COSTS.length;
         const maxed = used >= maxUp;
-        const cost = maxed ? null : GUILD_STAT_UPGRADE_COSTS[used];
+        const baseCost = maxed ? null : GUILD_STAT_UPGRADE_COSTS[used];
+        const cost = maxed ? null : getEffectiveGuildCost(baseCost, "stat");
         const ok = !maxed && getTownGold() >= cost;
         const c = document.createElement("div");
         c.className = "p-2.5 rounded-xl bg-stone-950 border border-stone-800 text-center";
@@ -10138,14 +10283,18 @@
           gsk.innerHTML = `<div class="text-xs text-emerald-400 italic">All skills mastered!</div>`;
         } else {
           unlearnedSkills.forEach(sk => {
-            const ok = getTownGold() >= GUILD_SKILL_COST && skillsRem > 0;
+            const ok = getTownGold() >= effSkillCost && skillsRem > 0;
             const r = document.createElement("div");
-            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-            r.innerHTML = `<div><div class="font-bold text-amber-200">${sk.name}</div><div class="text-[10px] text-stone-400">${sk.desc}</div></div>
-              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SKILL_COST} GP</button>`;
+            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-teal-600/50 text-xs transition";
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-amber-200">${sk.icon ? `${sk.icon} ` : ""}${sk.name}</div><div class="text-[10px] text-stone-400">${sk.desc}</div></div>
+              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSkillCost} GP</button>`;
+            r.onmouseenter = (e) => showSkillTooltip(sk, e);
+            r.onmousemove = (e) => positionSubclassTooltip(e);
+            r.onmouseleave = () => hideSubclassTooltip();
             r.querySelector("button").onclick = () => {
-              if (state.guildSkillsLearned >= GUILD_MAX_SKILLS || getTownGold() < GUILD_SKILL_COST) return;
-              spendGoldWithVault(GUILD_SKILL_COST);
+              if (state.guildSkillsLearned >= GUILD_MAX_SKILLS || getTownGold() < effSkillCost) return;
+              hideSubclassTooltip();
+              spendGoldWithVault(effSkillCost);
               state.skills.push(sk.name);
               state.guildSkillsLearned++;
               sfx("scroll");
@@ -10166,7 +10315,7 @@
           gsp.innerHTML = `<div class="text-xs text-sky-400 italic">All Guildhall spells learned!</div>`;
         } else {
           unlearnedSpells.forEach(sp => {
-            const ok = getTownGold() >= GUILD_SPELL_COST && spellsRem > 0;
+            const ok = getTownGold() >= effSpellCost && spellsRem > 0;
             const summary = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
             const badgesHtml = summary
               ? `<div class="flex flex-wrap gap-1 mt-1">
@@ -10177,12 +10326,16 @@
                 </div>`
               : "";
             const r = document.createElement("div");
-            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
+            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-sky-600/50 text-xs transition";
             r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
-              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${GUILD_SPELL_COST} GP</button>`;
+              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
+            r.onmouseenter = (e) => showSpellTooltip(sp, e);
+            r.onmousemove = (e) => positionSubclassTooltip(e);
+            r.onmouseleave = () => hideSubclassTooltip();
             r.querySelector("button").onclick = () => {
-              if (state.guildSpellsLearned >= GUILD_MAX_SPELLS || getTownGold() < GUILD_SPELL_COST) return;
-              spendGoldWithVault(GUILD_SPELL_COST);
+              if (state.guildSpellsLearned >= GUILD_MAX_SPELLS || getTownGold() < effSpellCost) return;
+              hideSubclassTooltip();
+              spendGoldWithVault(effSpellCost);
               state.spells.push(sp.name);
               state.guildSpellsLearned++;
               if (state.preparedSpells.length < MAX_PREPARED_SPELLS && !state.preparedSpells.includes(sp.name)) {
@@ -10363,7 +10516,7 @@
 
       const canAffordRecipe = (rec) => {
         const hasSpace = state.backpack.length < 12 || tabs.some(t => t.length < 20);
-        if (!hasSpace || totalGold < rec.gold) return false;
+        if (!hasSpace || totalGold < getEffectiveForgeGold(rec.gold)) return false;
         return Object.entries(rec.mats).every(([mid, need]) => countMaterial(mid) >= need);
       };
 
@@ -10499,8 +10652,9 @@
         const resItem = ITEMS_DB[rec.result];
         if (!resItem) return;
 
+        const forgeGold = getEffectiveForgeGold(rec.gold);
         const hasSpace = state.backpack.length < 12 || tabs.some(t => t.length < 20);
-        let canCraft = totalGold >= rec.gold && hasSpace;
+        let canCraft = totalGold >= forgeGold && hasSpace;
 
         const matBadges = Object.entries(rec.mats).map(([mid, need]) => {
           const { pack, vault, total } = countMaterialSplit(mid);
@@ -10529,13 +10683,14 @@
             <div class="flex flex-wrap gap-1">${matBadges}</div>
           </div>
           <button class="w-full py-2 rounded-lg text-xs font-bold ${canCraft ? "btn-gold" : "bg-stone-800 text-stone-500 cursor-not-allowed"}" ${canCraft ? "" : "disabled"}>
-            ⚒️ Craft (${rec.gold} GP)
+            ⚒️ Craft (${forgeGold} GP${forgeGold < rec.gold ? ` • Saved ${rec.gold - forgeGold}` : ""})
           </button>
         `;
 
         c.querySelector("button").onclick = () => {
           const curTotalGold = (state.gold || 0) + (state.vaultGold || 0);
-          if (curTotalGold < rec.gold) return toast("Not enough Gold (carried + Vault)!", "bad");
+          const craftGold = getEffectiveForgeGold(rec.gold);
+          if (curTotalGold < craftGold) return toast("Not enough Gold (carried + Vault)!", "bad");
           for (const [mid, need] of Object.entries(rec.mats)) {
             if (countMaterial(mid) < need) return toast(`Not enough ${ITEMS_DB[mid]?.name || mid}!`, "bad");
           }
@@ -10550,12 +10705,28 @@
             sentToVault = true;
           }
 
-          const { fromVault } = spendGoldWithVault(rec.gold);
+          const { fromVault } = spendGoldWithVault(craftGold);
           if (sentToVault) persistVaultChange();
           const notes = [];
           const vaultLabel = state.hardcore ? "Personal Hardcore Vault" : "Shared Vault";
           if (fromVault > 0) notes.push(`drew ${fromVault} GP from ${vaultLabel}`);
           if (sentToVault) notes.push(`sent to ${vaultLabel}`);
+
+          const spentMatIds = Object.keys(rec.mats || {});
+          if (spentMatIds.length > 0 && partyHasSkill("Tinkering") && Math.random() < 0.25) {
+            const salvageId = spentMatIds[Math.floor(Math.random() * spentMatIds.length)];
+            if (addItemToContainer("backpack", salvageId, 1, 12) > 0 || addItemToAnyStashTab(salvageId, 1) > 0) {
+              notes.push(`⚙️ Tinkering salvaged 1x ${ITEMS_DB[salvageId]?.name || salvageId}`);
+              persistVaultChange();
+            }
+          }
+          if ((resItem.type === "consumable" || resItem.type === "bomb") && partyHasSkill("Alchemy") && Math.random() < 0.25) {
+            if (addItemToContainer("backpack", rec.result, 1, 12) > 0 || addItemToAnyStashTab(rec.result, 1) > 0) {
+              notes.push(`⚗️ Alchemy brewed +1 bonus ${resItem.name}`);
+              persistVaultChange();
+            }
+          }
+
           sfx("forge");
           showItemGainedPopup(rec.result, 1);
           toast(`Crafted ${resItem.name}!${notes.length ? ` (${notes.join(", ")})` : ""}`, "good");
@@ -11234,6 +11405,8 @@
       const hcMemorial = Array.isArray(state.fallenMemorial) ? state.fallenMemorial : [];
       const townGoldNow = getTownGold();
 
+      const prayerCost = getEffectiveTempleCost(5);
+      const blessCost = getEffectiveTempleCost(25);
       box.innerHTML = `
         <h3 class="font-display text-xl font-bold text-amber-300 mb-1">The Temple of the Dawn</h3>
         <p class="text-xs text-stone-400 mb-4">Sanctuary of healing, blessings, and soul-resurrection. High Priestess Selene tends the golden brazier.</p>
@@ -11252,15 +11425,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800 flex flex-col justify-between gap-2">
             <div><div class="font-display text-sm font-bold text-emerald-300">Prayer of Mending</div><p class="text-[11px] text-stone-400 mt-1">Restore full HP, MP, and Luck.</p></div>
-            <button id="btn-temple-heal" class="w-full py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-bold">Pray (5 GP)</button>
+            <button id="btn-temple-heal" class="w-full py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-bold">Pray (${prayerCost} GP)</button>
           </div>
           <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800 flex flex-col justify-between gap-2">
             <div><div class="font-display text-sm font-bold text-amber-300">Blessing of Aegis</div><p class="text-[11px] text-stone-400 mt-1">Gain +1 AC for your next adventure. (1 blessing between quests)</p></div>
-            <button id="btn-bless-ac" ${alreadyBlessed ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs ${alreadyBlessed ? blessDisabledCls : "btn-gold"}">${alreadyBlessed ? (state.blessing === "ac" ? "✓ Blessed (+1 AC) • Quest First" : "Already Blessed • Quest First") : "Bless (25 GP)"}</button>
+            <button id="btn-bless-ac" ${alreadyBlessed ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs ${alreadyBlessed ? blessDisabledCls : "btn-gold"}">${alreadyBlessed ? (state.blessing === "ac" ? "✓ Blessed (+1 AC) • Quest First" : "Already Blessed • Quest First") : `Bless (${blessCost} GP)`}</button>
           </div>
           <div class="p-3.5 rounded-xl bg-stone-950 border border-stone-800 flex flex-col justify-between gap-2">
             <div><div class="font-display text-sm font-bold text-purple-300">Blessing of Fortune</div><p class="text-[11px] text-stone-400 mt-1">Gain +1 Luck for your next adventure. (1 blessing between quests)</p></div>
-            <button id="btn-bless-luck" ${alreadyBlessed ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs ${alreadyBlessed ? blessDisabledCls : "btn-gold"}">${alreadyBlessed ? (state.blessing === "luck" ? "✓ Blessed (+1 Luck) • Quest First" : "Already Blessed • Quest First") : "Bless (25 GP)"}</button>
+            <button id="btn-bless-luck" ${alreadyBlessed ? "disabled" : ""} class="w-full py-2 rounded-lg text-xs ${alreadyBlessed ? blessDisabledCls : "btn-gold"}">${alreadyBlessed ? (state.blessing === "luck" ? "✓ Blessed (+1 Luck) • Quest First" : "Already Blessed • Quest First") : `Bless (${blessCost} GP)`}</button>
           </div>
         </div>
 
@@ -11322,8 +11495,8 @@
       if (sq) sq.onclick = () => { discoverAdventure("st_jude", "High Priestess Selene"); renderDistrictTemple(box); };
 
       box.querySelector("#btn-temple-heal").onclick = () => {
-        if (getTownGold() < 5) return toast("Need 5 GP for a Temple offering.", "bad");
-        spendGoldWithVault(5);
+        if (getTownGold() < prayerCost) return toast(`Need ${prayerCost} GP for a Temple offering.`, "bad");
+        spendGoldWithVault(prayerCost);
         const d = getDerived(state);
         state.hp = d.maxHp; state.mp = d.maxMp; state.currentLuck = d.maxLuck;
         toast("Golden light restores your HP, MP & Luck!", "good");
@@ -11333,27 +11506,27 @@
         if (state.templeBlessed || state.blessing) {
           return toast("You've already received a Temple blessing! Embark on a quest before receiving another.", "info");
         }
-        if (getTownGold() < 25) return toast("Need 25 GP.", "bad");
-        spendGoldWithVault(25);
+        if (getTownGold() < blessCost) return toast(`Need ${blessCost} GP.`, "bad");
+        spendGoldWithVault(blessCost);
         state.blessing = "ac";
         state.templeBlessed = true;
         sfx("heal");
         toast("Blessed with +1 AC for your next adventure!", "gold");
-        addLog("Received Blessing of Aegis (+1 AC) at the Temple of the Dawn (-25 GP).", "gold");
+        addLog(`Received Blessing of Aegis (+1 AC) at the Temple of the Dawn (-${blessCost} GP).`, "gold");
         renderDistrictTemple(box); renderTown(); renderSheet();
       };
       box.querySelector("#btn-bless-luck").onclick = () => {
         if (state.templeBlessed || state.blessing) {
           return toast("You've already received a Temple blessing! Embark on a quest before receiving another.", "info");
         }
-        if (getTownGold() < 25) return toast("Need 25 GP.", "bad");
-        spendGoldWithVault(25);
+        if (getTownGold() < blessCost) return toast(`Need ${blessCost} GP.`, "bad");
+        spendGoldWithVault(blessCost);
         state.blessing = "luck";
         state.templeBlessed = true;
         state.currentLuck = getDerived(state).maxLuck;
         sfx("heal");
         toast("Blessed with +1 Luck for your next adventure!", "gold");
-        addLog("Received Blessing of Fortune (+1 Luck) at the Temple of the Dawn (-25 GP).", "gold");
+        addLog(`Received Blessing of Fortune (+1 Luck) at the Temple of the Dawn (-${blessCost} GP).`, "gold");
         renderDistrictTemple(box); renderTown(); renderSheet();
       };
     }
@@ -11420,8 +11593,10 @@
         state.activeAdv.entered.push(`end_${pageNum}`);
         const endScale = getCombatScaling(state).rewardMult || 1;
         const legendBonus = getHallOfLegendsBonus();
-        const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct;
-        const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct;
+        const lockGoldMult = partyHasSkill("Lockpicking") ? 0.15 : 0;
+        const loreXpMult = partyHasSkill("Lore") ? 0.10 : 0;
+        const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct + lockGoldMult;
+        const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct + loreXpMult;
         const endGold = Math.round((page.ending.gold || 0) * endScale * hcGoldMult);
         const endXp = Math.round((page.ending.xp || 0) * endScale * hcXpMult);
         if (endGold > 0) {
@@ -11990,6 +12165,8 @@
       if (tactics.resist.length) notes.push(`🛡️ Resists (50%): ${tactics.resist.join(", ")}`);
       if (tactics.vuln.length) notes.push(`💥 Vulnerable (150%): ${tactics.vuln.join(", ")}`);
       if (tpl.undead) notes.push("🌑 Dread Aura: Hits can drain 1 MP!");
+      const rattledTurns = (!isBoss && partyHasSkill("Intimidation")) ? 2 : 0;
+      if (rattledTurns > 0) notes.push("😠 Intimidation: Foe starts Rattled (-1 ATK, 2t)!");
 
       bgm("combat");
       activeCombat = {
@@ -12017,6 +12194,8 @@
         heroDot: null,
         enraged: false,
         chilled: 0,
+        rattledTurns,
+        ambushUsed: false,
         stunned: 0,
         rooted: 0,
         dot: null,
@@ -12072,12 +12251,27 @@
       clearPendingPartyMove(true);
     }
 
-    function applyCombatDamage(dmg, targetEnemies = null) {
+    function applyCombatDamage(dmg, targetEnemies = null, opts = {}) {
       if (!activeCombat) return;
-      const finalDmg = (activeCombat.heroDmgMult && activeCombat.heroDmgMult !== 1)
-        ? Math.max(1, Math.round(dmg * activeCombat.heroDmgMult))
-        : dmg;
       const v = window.OAKHAVEN?.VTT;
+      const isHeroActive = (!v?.active || !v?.state || (v.state.turn === "hero" && (v.state.activeAllyIdx ?? -1) < 0)) && !opts?.passive;
+      let bonusDmg = 0;
+      if (isHeroActive && dmg > 0) {
+        const curRound = v?.state?.round || 1;
+        if (hasSkill(state, "Stealth") && !activeCombat.ambushUsed && curRound <= 1) {
+          activeCombat.ambushUsed = true;
+          bonusDmg += 2;
+          activeCombat.log?.unshift("🥷 Stealth Ambush: +2 bonus damage on opening strike!");
+        }
+        if (hasSkill(state, "Tracking")) {
+          const isBossOrBeast = !!(activeCombat.isBoss || /wolf|warg|bear|boar|spider|rat|hound|hawk|eagle|snake|serpent|wyvern|basilisk|manticore|beast|stag|owlbear|drake|hydra|scorpion|crab|shark/i.test(`${activeCombat.name || ""} ${activeCombat.desc || ""}`));
+          if (isBossOrBeast) bonusDmg += 2;
+        }
+      }
+      const scaledBase = Math.max(0, dmg) + bonusDmg;
+      const finalDmg = (activeCombat.heroDmgMult && activeCombat.heroDmgMult !== 1)
+        ? Math.max(1, Math.round(scaledBase * activeCombat.heroDmgMult))
+        : scaledBase;
       if (v && v.active && v.state) {
         if (Array.isArray(targetEnemies)) {
           for (const e of targetEnemies) v.applyDamageToEnemy(e, finalDmg, activeCombat);
@@ -12341,7 +12535,7 @@
       const subP = getSubclassPassiveTotals(state);
       const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.wildShapeActive ? 3 : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
-      const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.grandHex ? 3 : 0);
+      const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
       const tot = er.total + atk;
       if (tot >= targetAc || er.total === 12) {
         let hitDmg = Math.max(1, (foe.dmg || activeCombat.dmg) - (allyVictim ? 0 : (subP.dmgReduce || 0)));
@@ -12792,15 +12986,19 @@
         const usedId = consumeOneFromSlot("backpack", i);
         const it = ITEMS_DB[usedId];
         const d = getDerived(state);
-        const healAmt = (it.healHp || 0) + (subP.healBonus || 0);
+        const herbBonus = hasSkill(state, "Herbalism") ? 3 : 0;
+        const alchHpBonus = hasSkill(state, "Alchemy") ? 3 : 0;
+        const alchMpBonus = hasSkill(state, "Alchemy") ? 2 : 0;
+        const healAmt = (it.healHp || 0) + (subP.healBonus || 0) + herbBonus + alchHpBonus;
+        const mpGainAmt = (it.healMp || 0) + alchMpBonus;
         state.hp = Math.min(d.maxHp, state.hp + healAmt);
-        if (it.healMp) state.mp = Math.min(d.maxMp, state.mp + it.healMp);
+        if (mpGainAmt > 0) state.mp = Math.min(d.maxMp, state.mp + mpGainAmt);
         sfx("potion");
         if (v?.state) {
           v.playAbilityVfx({ kind: "potion", obj: it, targeting: { mode: "self", rangeFt: 0 } });
           v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${healAmt} HP`, "#4ade80", 90);
         }
-        activeCombat.log.unshift(`🧪 [Bonus Action] Used ${it.name} (+${healAmt} HP${it.healMp ? `, +${it.healMp} MP` : ""})!`);
+        activeCombat.log.unshift(`🧪 [Bonus Action] Used ${it.name} (+${healAmt} HP${mpGainAmt ? `, +${mpGainAmt} MP` : ""})!`);
         renderCombatPanel();
         renderSheet();
         return;
@@ -12818,15 +13016,16 @@
           consumeVttAction();
           const usedId = consumeOneFromSlot("backpack", slotIdx);
           const it = ITEMS_DB[usedId];
+          const alchBombBonus = hasSkill(state, "Alchemy") ? 3 : 0;
           const diceSpec = it.dmgDice || (usedId === "alchemist_bomb" ? "2d6" : null);
           let rollInfo = "";
           let dmg = 0;
           if (diceSpec) {
             const br = rollDiceSpec(diceSpec);
-            dmg = br.total + (subP.bombDmgBonus || 0);
-            rollInfo = ` (${br.label}${subP.bombDmgBonus ? `+${subP.bombDmgBonus}` : ""})`;
+            dmg = br.total + (subP.bombDmgBonus || 0) + alchBombBonus;
+            rollInfo = ` (${br.label}${(subP.bombDmgBonus || alchBombBonus) ? `+${(subP.bombDmgBonus || 0) + alchBombBonus}` : ""})`;
           } else {
-            dmg = (it.dmg || 10) + (subP.bombDmgBonus || 0);
+            dmg = (it.dmg || 10) + (subP.bombDmgBonus || 0) + alchBombBonus;
           }
           if (activeCombat.rageActive) dmg *= 2;
           sfx("bomb");
@@ -12856,7 +13055,7 @@
           if (slotIdx === -1) return toast("No Pitch Torches in backpack!", "bad");
           consumeVttAction();
           consumeOneFromSlot("backpack", slotIdx);
-          let dmg = 6 + (subP.bombDmgBonus || 0);
+          let dmg = 6 + (subP.bombDmgBonus || 0) + (hasSkill(state, "Alchemy") ? 3 : 0);
           const undeadDouble = !!activeCombat.undead;
           if (undeadDouble) dmg *= 2;
           if (activeCombat.rageActive) dmg *= 2;
@@ -13612,8 +13811,10 @@
       if (c.isBoss) state.bossKills = (state.bossKills || 0) + 1;
       const rMult = c.rewardMult || 1;
       const legendBonus = getHallOfLegendsBonus();
-      const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct;
-      const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct;
+      const lockGoldMult = partyHasSkill("Lockpicking") ? 0.15 : 0;
+      const loreXpMult = partyHasSkill("Lore") ? 0.10 : 0;
+      const hcGoldMult = (state.hardcore ? 1.25 : 1) + legendBonus.goldPct + lockGoldMult;
+      const hcXpMult = (state.hardcore ? 1.20 : 1) + legendBonus.xpPct + loreXpMult;
       const baseGold = Math.round((c.gold || 0) * rMult * hcGoldMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const xpAward = Math.round((c.xp || 25) * rMult * hcXpMult);
@@ -13638,6 +13839,13 @@
             addLog(`💀 Hardcore Fortune uncovered extra loot: ${ITEMS_DB[hcDrop]?.name || hcDrop}!`, "gold");
           }
         }
+        if (partyHasSkill("Lockpicking") && Math.random() < 0.15) {
+          const lockDrop = rollEncounterVaultDrop(c);
+          if (lockDrop) {
+            rawLootIds.push(lockDrop);
+            addLog(`🗝️ Lockpicking pried open a hidden cache: ${ITEMS_DB[lockDrop]?.name || lockDrop}!`, "gold");
+          }
+        }
       }
       if (window.OAKHAVEN?.rollEncounterMaterialDrops) {
         const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
@@ -13660,6 +13868,21 @@
           comp.shieldTurns = 0;
           comp.evadeTurns = 0;
         });
+      }
+      if (partyHasSkill("Survival")) {
+        const sd = getDerived(state);
+        const hGain = Math.max(1, Math.round(sd.maxHp * 0.15));
+        const mGain = Math.max(1, Math.round(sd.maxMp * 0.15));
+        state.hp = Math.min(sd.maxHp, (state.hp || 0) + hGain);
+        state.mp = Math.min(sd.maxMp, (state.mp || 0) + mGain);
+        const PartyMod = window.OAKHAVEN?.Party;
+        (state.party || []).forEach(comp => {
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
+          comp.hp = Math.min(cd.maxHp, comp.hp + Math.max(1, Math.round(cd.maxHp * 0.15)));
+          comp.mp = Math.min(cd.maxMp, comp.mp + Math.max(1, Math.round(cd.maxMp * 0.15)));
+        });
+        addLog(`🏕️ Survival Recovery: Party restored +${hGain} HP & +${mGain} MP after battle.`, "good");
       }
       const goldTxt = goldSplit.shares > 1
         ? `+${goldSplit.heroGold} GP hero / +${goldSplit.compShare} GP allies`
@@ -13749,6 +13972,7 @@
       }
       if (activeCombat.stunned > 0) activeCombat.stunned--;
       if (activeCombat.chilled > 0) activeCombat.chilled--;
+      if (activeCombat.rattledTurns > 0) activeCombat.rattledTurns--;
       if (activeCombat.rooted > 0) activeCombat.rooted--;
       if (activeCombat.heroAtkBuffTurns > 0) activeCombat.heroAtkBuffTurns--;
       if (activeCombat.overchargeTurns > 0) activeCombat.overchargeTurns--;
@@ -14098,7 +14322,7 @@
         if (!usedBossSpecial) {
           const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
           const er = roll2d6();
-          const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.grandHex ? 3 : 0);
+          const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
           const coverBonus = ai.hasHalfCover ? 2 : 0;
           const enemyCrit = er.total === 12;
 
@@ -14169,12 +14393,12 @@
               }
               if (subP.thornsDmg > 0 && !ai.isRanged) {
                 const retDmg = activeCombat.rageActive ? subP.thornsDmg * 2 : subP.thornsDmg;
-                applyCombatDamage(retDmg, v?.active ? [foe] : null);
+                applyCombatDamage(retDmg, v?.active ? [foe] : null, { passive: true });
                 extra += ` [Retaliated ${retDmg} dmg!]`;
               }
               if ((activeCombat.reflectTurns || 0) > 0) {
                 const refDmg = Math.max(2, Math.round(hitDmg * 0.5));
-                applyCombatDamage(refDmg, v?.active ? [foe] : null);
+                applyCombatDamage(refDmg, v?.active ? [foe] : null, { passive: true });
                 if (v?.state) v.spawnFloatDelayed(foe.x, foe.y, `🪩 -${refDmg}`, "#facc15", 90);
                 extra += ` [🪩 Reflected ${refDmg} dmg!]`;
               }
@@ -14469,6 +14693,7 @@
             tags.push(`<span class="px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-400/60 text-[10px] text-cyan-200 font-semibold" title="Rooted — 0ft movement">🧊 Rooted (${rt}t)</span>`);
           }
           if (activeCombat.chilled > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/50 text-[10px] text-sky-200 font-semibold" title="-2 Enemy ATK">❄️ Weakened (${activeCombat.chilled}t)</span>`);
+          if (activeCombat.rattledTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-500/50 text-[10px] text-rose-200 font-semibold" title="Intimidation: -1 Enemy ATK">😠 Rattled (${activeCombat.rattledTurns}t)</span>`);
           if (activeCombat.dot && activeCombat.dot.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/55 text-[10px] text-emerald-200 font-semibold" title="${activeCombat.dot.dmg} damage per turn">☠️ ${activeCombat.dot.label} (${activeCombat.dot.turns}t)</span>`);
           if (activeCombat.huntersMark) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Marked (+3 ATK, +4 DMG, Crit 10+)">🏹 Marked</span>`);
           if (activeCombat.grandHex) tags.push(`<span class="px-1.5 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-400/70 text-[10px] text-fuchsia-200 font-semibold" title="Grand Hex (-3 ATK, -2 AC, 4/t)">🕯️ Grand Hex</span>`);
@@ -14945,6 +15170,7 @@
       if (/dwarf|gnome|halfling|kobold|derro/.test(raceStr)) spd = 25;
       if (/elf|centaur|tabaxi|catfolk|satyr/.test(raceStr)) spd = 35;
       if (/monk|barbarian|ranger/.test(clsStr)) spd += 5;
+      if (hasSkill(ch, "Athletics")) spd += 5;
       if (ch) {
         const subP = getSubclassPassiveTotals(ch);
         spd += (subP.bonusSpeedFt || 0);
@@ -15052,12 +15278,12 @@
       const luckEl = document.getElementById("sheet-luck");
       acEl.textContent = d.ac;
       atkEl.textContent = `+${d.atk}`;
-      const initMod = Math.floor((d.s.agility || 0) / 5);
+      const initMod = Math.floor((d.s.agility || 0) / 5) + (hasSkill(activeChar, "Stealth") ? 2 : 0) + (hasSkill(activeChar, "Perception") ? 1 : 0);
       if (initEl) initEl.textContent = `+${initMod}`;
       luckEl.textContent = isHero ? `${state.currentLuck}/${d.maxLuck}` : `${d.s.luck}/${d.s.luck}`;
-      if (acEl.parentElement) acEl.parentElement.title = `Armor Class = 7 base + ${Math.floor((d.s.agility || 0) / 2)} (Agility/2) + Gear/Race/Subclass`;
-      if (atkEl.parentElement) atkEl.parentElement.title = `Attack Bonus = max(Might, Agility) (${Math.max(d.s.might || 0, d.s.agility || 0)}) + Gear/Race/Subclass`;
-      if (initEl?.parentElement) initEl.parentElement.title = `Initiative = d20 + floor(Agility/5) (+${initMod})`;
+      if (acEl.parentElement) acEl.parentElement.title = `Armor Class = 7 base + ${Math.floor((d.s.agility || 0) / 2)} (Agility/2) + Gear/Race/Subclass/Tinkering`;
+      if (atkEl.parentElement) atkEl.parentElement.title = `Attack Bonus = max(Might, Agility) (${Math.max(d.s.might || 0, d.s.agility || 0)}) + Gear/Race/Subclass/Perception`;
+      if (initEl?.parentElement) initEl.parentElement.title = `Initiative = d20 + floor(Agility/5) + Skill bonuses (+${initMod})`;
       if (luckEl.parentElement) luckEl.parentElement.title = `Current / Max Luck pool (determines Test Your Luck odds & Luck checks)`;
 
       const retireBanner = document.getElementById("sheet-retire-banner");
@@ -15652,15 +15878,18 @@
         const s = SKILLS_LIST.find(x => x.name === n);
         const gearBonus = passives.skillBonuses?.[n] || 0;
         const gearPill = gearBonus ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-500/50 text-[9px] font-bold text-teal-200">+${gearBonus} Gear</span>` : "";
+        const perksHtml = Array.isArray(s?.perks) && s.perks.length
+          ? `<div class="mt-1 space-y-0.5">${s.perks.map(p => `<div class="text-[10px] text-stone-300 leading-snug"><span class="text-teal-300 font-semibold">[${p.tag}]</span> ${p.text}</div>`).join("")}</div>`
+          : (s?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${s.desc}</div>` : "");
         return `<div class="p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
-            <span class="font-bold text-amber-300">${s ? s.name : n}</span>
+            <span class="font-bold text-amber-300">${s?.icon ? `${s.icon} ` : ""}${s ? s.name : n}</span>
             <div class="flex items-center gap-1 shrink-0">
               <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-700/40 text-[9px] font-semibold text-amber-200">+2 Trained</span>
               ${gearPill}
             </div>
           </div>
-          ${s?.desc ? `<div class="text-[10px] text-stone-400 mt-0.5">${s.desc}</div>` : ""}
+          ${perksHtml}
         </div>`;
       });
       const extraGearCards = gearSkEntries.map(([sk, val]) => {
@@ -15992,9 +16221,10 @@
           }
         } else {
           const specLabel = subLabel || activeChar.archetype || activeChar.className;
+          const effHireCost = getEffectiveHireCost(activeChar.hireCost);
           npcTab3Wrap.innerHTML = `
             <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
-              <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${activeChar.hireCost} GP</strong></div>
+              <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${effHireCost} GP${effHireCost < activeChar.hireCost ? ` <span class="text-[10px] text-emerald-300">(Persuasion -15%)</span>` : ""}</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${upkeepCost} GP / quest</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${specLabel}</strong></div>
@@ -16020,36 +16250,37 @@
           npcFooter.innerHTML = "";
         } else if (isRecruit) {
           const townGold = getTownGold();
+          const effHireCost = getEffectiveHireCost(activeChar.hireCost);
           const maxComps = _partyMod?.MAX_COMPANIONS || 5;
           const partyFull = (state.party || []).length >= maxComps;
-          const canAfford = townGold >= activeChar.hireCost;
+          const canAfford = townGold >= effHireCost;
           const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
           npcFooter.innerHTML = `
             <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2">
-              <span>Sign-on: <strong class="text-amber-300">${activeChar.hireCost} GP</strong> + <strong class="text-amber-200">${upkeepCost} GP/quest</strong></span>
+              <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong> + <strong class="text-amber-200">${upkeepCost} GP/quest</strong></span>
               <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
             </div>
             <div class="flex items-center justify-end gap-2">
               <button id="btn-decline-recruit" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs text-stone-200 font-semibold">Not Today</button>
               <button id="btn-confirm-hire" type="button" ${(!canAfford || partyFull) ? "disabled" : ""} class="px-5 py-2 rounded-xl text-xs font-display uppercase font-bold shadow ${
                 (!canAfford || partyFull) ? "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed" : "btn-gold"
-              }">${partyFull ? `Party Full (${maxComps}/${maxComps})` : `🤝 Hire (${activeChar.hireCost} GP)`}</button>
+              }">${partyFull ? `Party Full (${maxComps}/${maxComps})` : `🤝 Hire (${effHireCost} GP)`}</button>
             </div>
           `;
           npcFooter.querySelector("#btn-decline-recruit").onclick = closeCharacterSheet;
           npcFooter.querySelector("#btn-confirm-hire").onclick = () => {
             if ((state.party || []).length >= maxComps) return toast("Your party is full!", "bad");
-            if (getTownGold() < activeChar.hireCost) return toast(`Need ${activeChar.hireCost} GP to hire ${activeChar.name}.`, "bad");
-            spendGoldWithVault(activeChar.hireCost);
-            activeChar.gold = Math.max(0, Math.floor((activeChar.gold || 0) + (activeChar.hireCost || 0)));
-            _partyMod?.recordCompanionActivity?.(activeChar, `Received +${activeChar.hireCost} GP sign-on pay`);
+            if (getTownGold() < effHireCost) return toast(`Need ${effHireCost} GP to hire ${activeChar.name}.`, "bad");
+            spendGoldWithVault(effHireCost);
+            activeChar.gold = Math.max(0, Math.floor((activeChar.gold || 0) + effHireCost));
+            _partyMod?.recordCompanionActivity?.(activeChar, `Received +${effHireCost} GP sign-on pay`);
             const tIdx = (state.tavernAdventurers || []).findIndex(c => c.id === activeChar.id);
             if (tIdx !== -1) state.tavernAdventurers.splice(tIdx, 1);
             state.party.push(activeChar);
             closeCharacterSheet();
             sfx("victory");
             toast(`🤝 ${activeChar.name} (Lv.${activeChar.level} ${activeChar.className}) joined your party!`, "gold");
-            addLog(`Hired ${activeChar.name} (Lv.${activeChar.level} ${activeChar.raceName} ${activeChar.className}) for ${activeChar.hireCost} GP.`, "gold");
+            addLog(`Hired ${activeChar.name} (Lv.${activeChar.level} ${activeChar.raceName} ${activeChar.className}) for ${effHireCost} GP.`, "gold");
             getPartyUiContext().onHired?.(activeChar);
           };
         } else {
@@ -16098,17 +16329,18 @@
       buyEl.innerHTML = "";
       SHOPS.vexx_dungeon.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
-        const ok = state.gold >= entry.price && state.backpack.length < 12;
+        const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
+        const ok = state.gold >= effPrice && state.backpack.length < 12;
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div><div class="font-bold text-amber-200">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${entry.price} GP</button>`;
+          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
         r.querySelector("button").onclick = () => {
           if (!addToPack(entry.id)) return;
-          state.gold -= entry.price;
+          state.gold -= effPrice;
           sfx("coin");
           toast(`Bought ${it.name} from Vexx!`, "gold");
-          addLog(`Bought ${it.name} from Vexx (-${entry.price} GP).`, "gold");
+          addLog(`Bought ${it.name} from Vexx (-${effPrice} GP).`, "gold");
           renderDungeonMerchant();
           renderSheet();
         };
@@ -17158,6 +17390,48 @@
 
           // 50% Path Battle Map outcome
           exp.mapsVisited = (exp.mapsVisited || 0) + 1;
+
+          // Outskirts Wilderness Skill Perks (Herbalism forage, Tracking trails, Survival campcraft)
+          const trailFinds = [];
+          if (partyHasSkill("Herbalism") && Math.random() < 0.40) {
+            const herbPool = ["glowcap_spores", "alchemical_oil", "frost_essence", "sea_salt", "health_potion"];
+            const herbId = herbPool[Math.floor(Math.random() * herbPool.length)];
+            if (ITEMS_DB[herbId] && (addToPack(herbId, 1, { silent: true }) || addItemToAnyStashTab(herbId, 1) > 0)) {
+              trailFinds.push(`🌿 Herbalism foraged ${ITEMS_DB[herbId].name}`);
+            }
+          }
+          if (partyHasSkill("Tracking") && Math.random() < 0.30) {
+            const trackPool = ["iron_ore", "bone_dust", "shadow_essence", "runed_shards"];
+            if ((state.level || 1) >= 10) trackPool.push("dragonscale_scrap");
+            const matId = trackPool[Math.floor(Math.random() * trackPool.length)];
+            if (ITEMS_DB[matId] && (addToPack(matId, 1, { silent: true }) || addItemToAnyStashTab(matId, 1) > 0)) {
+              trailFinds.push(`🐾 Tracking found ${ITEMS_DB[matId].name}`);
+            }
+          }
+          if (partyHasSkill("Survival")) {
+            const sd = getDerived(state);
+            const hGain = Math.max(1, Math.round(sd.maxHp * 0.15));
+            const mGain = Math.max(1, Math.round(sd.maxMp * 0.15));
+            if (state.hp < sd.maxHp || state.mp < sd.maxMp) {
+              state.hp = Math.min(sd.maxHp, (state.hp || 0) + hGain);
+              state.mp = Math.min(sd.maxMp, (state.mp || 0) + mGain);
+              trailFinds.push(`🏕️ Survival recovered +${hGain} HP / +${mGain} MP`);
+            }
+            const PartyMod = window.OAKHAVEN?.Party;
+            (state.party || []).forEach(comp => {
+              if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+              const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
+              comp.hp = Math.min(cd.maxHp, comp.hp + Math.max(1, Math.round(cd.maxHp * 0.15)));
+              comp.mp = Math.min(cd.maxMp, comp.mp + Math.max(1, Math.round(cd.maxMp * 0.15)));
+            });
+          }
+          if (trailFinds.length) {
+            addLog(trailFinds.join(" • "), "good");
+            toast(trailFinds.join(" • "), "gold");
+            renderSheet();
+            renderPartyBar();
+          }
+
           updateMapHud();
           if (exp.mapsVisited >= exp.maxMaps || exp.encountersDone >= exp.encountersTarget) {
             toast(`✨ ${nextDef.icon || "🌲"} ${nextDef.name} (${exp.mapsVisited}/${exp.maxMaps}) — You spot a hidden frontier quest!`, "gold");
