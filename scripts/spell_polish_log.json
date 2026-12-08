@@ -1,6 +1,6 @@
 {
-  "totalPasses": 21,
-  "totalSpellsPolished": 105,
+  "totalPasses": 22,
+  "totalSpellsPolished": 110,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -107,7 +107,12 @@
     "Blade of Wrath": 1,
     "Blazing Chariot": 1,
     "Bleating Call": 1,
-    "Bleed": 1
+    "Bleed": 1,
+    "Cloak of Serpents": 1,
+    "Earth Glide": 1,
+    "Scale Rot": 1,
+    "Shadow Metamorphosis": 1,
+    "Treasure Chasm": 1
   },
   "history": [
     {
@@ -345,6 +350,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells with high VTT 5e diversity: Blade of My Brother (Summon Spectral Blade-Spirit), Blade of Wrath (Bonus 10ft Radiant Strike + 2x Undead + Chill), Blazing Chariot (10ft Self-Nova + Fire Hazard + 10ft Push + Shield/Evade), Bleating Call (60ft Ranged Lure Difficult Zone + 15ft Pull + Stun + Chill), and Bleed (Bonus 10ft Necrotic Slash + Bleeding Wound DoT)."
+    },
+    {
+      "pass": 22,
+      "spells": [
+        "Cloak of Serpents",
+        "Scale Rot",
+        "Treasure Chasm",
+        "Earth Glide",
+        "Shadow Metamorphosis"
+      ],
+      "file": "data/spells/books_deep_magic_1.js, data/spells/books_deep_magic_2.js",
+      "summary": "Polished 5 spells across distinct VTT 5e archetypes: Cloak of Serpents (10ft Venomous Self-Nova + Poison Hazard + DoT + 5ft Push + Shield/Evade), Scale Rot (60ft Necrotic 35% Life-Drain + Rot DoT + Chill), Treasure Chasm (60ft Ranged Psychic Lure Chasm + 15ft Pull + Root + Stun), Earth Glide (Bonus Action 30ft Subterranean Teleport + Shield/Evade), and Shadow Metamorphosis (15ft Umbral Self-Nova + 50% Life-Drain + 10ft Push + Difficult Necrotic Zone + Evade/Chill)."
     }
   ]
 }
