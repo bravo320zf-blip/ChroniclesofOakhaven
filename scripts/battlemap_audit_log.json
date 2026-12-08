@@ -1,7 +1,7 @@
 {
-  "totalPasses": 13,
-  "totalAudited": 195,
-  "totalEncounters": 768,
+  "totalPasses": 14,
+  "totalAudited": 210,
+  "totalEncounters": 769,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
     "bk_pt_01_marblehead_p6": 1,
@@ -317,7 +317,22 @@
     "bk_b6_frozen_castle_p5": 1,
     "bk_b6_grimalkin_1_p2": 1,
     "bk_b6_grimalkin_2_p1": 1,
-    "bk_b6_grimalkin_2_p2": 1
+    "bk_b6_grimalkin_2_p2": 1,
+    "bk_bol_25_triangle_shadows_p2": 1,
+    "bk_b6_grimalkin_3_p2": 1,
+    "bk_b6_grimalkin_3_p3": 1,
+    "bk_b7_eog_1_undercity_p2": 1,
+    "bk_b7_eog_1_undercity_p3": 1,
+    "bk_b7_eog_2_sister_adelind_p2": 1,
+    "bk_b7_eog_2_sister_adelind_p3": 1,
+    "bk_b7_eog_3_blood_marriage_p4": 1,
+    "bk_b7_eog_3_blood_marriage_p7": 1,
+    "bk_b7_eog_4_ghul_king_p2": 1,
+    "bk_b7_eog_4_ghul_king_p3": 1,
+    "bk_b7_eog_5_fuligin_realm_p3": 1,
+    "bk_b7_eog_5_fuligin_realm_p6": 1,
+    "bk_b7_eog_6_vandekhul_p2": 1,
+    "bk_b7_eog_6_vandekhul_p3": 1
   },
   "history": [
     {
@@ -478,6 +493,30 @@
         "bk_b6_grimalkin_2_p2"
       ],
       "summary": "Added 15 explicit encounter battlemap overrides across Feycircle III (Qorgeth summoning pit), Under the Devil's Thumb (canal arch & Tiberesh vault), Leystone of the Indigo Star (teleport circle, void rift, waystone), Palace of the Wind Lords (sky colonnade & wind throne), Undying Tournament (arena pit & mine-lift gatehouse), The Frozen Castle (Skyreach glacier & upper keep), and Grimalkin I-II (spice alley, Sand River bank, chime-den), plus aligned biome_arctic.jpg mapGrid snowfield & enemySpawn."
+    },
+    {
+      "pass": 14,
+      "timestamp": "2026-12-08T20:18:11.000Z",
+      "auditedCount": 15,
+      "overridesAdded": 15,
+      "encounters": [
+        "bk_bol_25_triangle_shadows_p2",
+        "bk_b6_grimalkin_3_p2",
+        "bk_b6_grimalkin_3_p3",
+        "bk_b7_eog_1_undercity_p2",
+        "bk_b7_eog_1_undercity_p3",
+        "bk_b7_eog_2_sister_adelind_p2",
+        "bk_b7_eog_2_sister_adelind_p3",
+        "bk_b7_eog_3_blood_marriage_p4",
+        "bk_b7_eog_3_blood_marriage_p7",
+        "bk_b7_eog_4_ghul_king_p2",
+        "bk_b7_eog_4_ghul_king_p3",
+        "bk_b7_eog_5_fuligin_realm_p3",
+        "bk_b7_eog_5_fuligin_realm_p6",
+        "bk_b7_eog_6_vandekhul_p2",
+        "bk_b7_eog_6_vandekhul_p3"
+      ],
+      "summary": "Added 15 explicit encounter battlemap overrides across A Triangle in Shadows (p2 sculpture gallery -> pt_grimspire_ruins), Grimalkin III (Hall of Great Cats & Idol Sanctum -> sc_dwarven_barracks & pt_spire_sungod), and Empire of the Ghouls I-VI (Undercity, Temple of Marena, Yarosbirg Ruins, Orzelbirg Chapel, Glacier Canyon, Midnight Temple, Siwal Catacombs, The Bowl, Fuligin Chasm, Dragon Graveyard, Bone Cathedral Nave, and High Altar of Vardesain)."
     }
   ]
 }
