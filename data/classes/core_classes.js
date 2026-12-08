@@ -7,7 +7,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "warrior",
     name: "Warrior",
-    desc: "+4 Max HP. Starts with Iron Longsword & Wooden Shield.",
+    desc: "+4 Max HP. Frontline Steel & Action Surge champion. Starts with Iron Longsword & Wooden Buckler.",
     bonusHp: 4,
     bonusMp: 0,
     gear: { weapon: "iron_sword", armor: "leather_armor", offhand: "wooden_shield", accessory: null, cloak: "travel_cloak" },
@@ -23,7 +23,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "rogue",
     name: "Rogue",
-    desc: "+1 Luck. Starts with Steel Dagger & Lucky Coin.",
+    desc: "+1 Luck. Deadly ambush & Shadow Veil specialist. Starts with Steel Dagger & Lucky Coin.",
     bonusHp: 0,
     bonusMp: 0,
     bonusLuck: 1,
@@ -40,7 +40,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "arcanist",
     name: "Wizard",
-    desc: "+4 Max MP. Master of arcane study. Starts with Runed Staff & Spellbook.",
+    desc: "+4 Max MP & Arcane Flow (+1 MP/t). Master of elemental, necromantic, and arcane study. Starts with Runed Staff & Grimoire.",
     bonusHp: -2,
     bonusMp: 4,
     mpRegen: true,
@@ -58,7 +58,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "cleric",
     name: "Cleric",
-    desc: "+2 HP, +2 MP. Starts with Blessed Mace & Shield.",
+    desc: "+2 HP, +2 MP & Arcane Flow. Radiant healer & scourge of the undead. Starts with Blessed Mace & Buckler.",
     bonusHp: 2,
     bonusMp: 2,
     mpRegen: true,
@@ -75,7 +75,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "ranger",
     name: "Ranger",
-    desc: "+2 HP. Starts with Hunting Blade & Scout Cloak.",
+    desc: "+2 HP. Precision tracker & Hunter's Mark sniper. Starts with Hunting Blade & Thornwood Cloak.",
     bonusHp: 2,
     bonusMp: 0,
     gear: { weapon: "hunting_blade", armor: "leather_armor", offhand: null, accessory: null, cloak: "scout_cloak" },

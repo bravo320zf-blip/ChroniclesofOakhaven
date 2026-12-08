@@ -205,6 +205,15 @@
     let hpB = comp?.bonusHp || 0;
     let mpB = comp?.bonusMp || 0;
     const lvl = Math.max(1, comp?.level || 1);
+    const races = Array.isArray(global.OAKHAVEN?.races) ? global.OAKHAVEN.races : [];
+    const race = races.find(r => r && (r.id === comp?.raceId || r.name === comp?.raceName));
+    if (race && race.passives) {
+      const rp = race.passives;
+      if (rp.bonusAc) ac += rp.bonusAc;
+      if (rp.bonusAtk) atk += rp.bonusAtk;
+      if (rp.bonusHp) hpB += rp.bonusHp;
+      if (rp.bonusMp) mpB += rp.bonusMp;
+    }
     const subclasses = Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : [];
     const sub = comp?.subclassId ? subclasses.find(sc => sc && sc.id === comp.subclassId) : null;
     if (sub && Array.isArray(sub.abilities)) {
@@ -1547,23 +1556,28 @@
       const effects = collectActorEffects(id, st, comp, activeCombat, vttState);
       const isAllyTargetable = !!(allyTargetMode && !downed && (isHero ? allyTargetMode.allowSelf : true));
 
+      const isHardcoreHero = !!(isHero && st?.hardcore);
       const card = document.createElement("div");
       card.setAttribute("data-party-drop", id);
       card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[132px] sm:min-w-[154px] max-w-[178px] shrink-0 ${
         isAllyTargetable
           ? "bg-emerald-950/90 border-emerald-400 ring-2 ring-emerald-400/90 animate-pulse shadow-lg"
           : isActiveTurn
-            ? "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg"
+            ? (isHardcoreHero
+              ? "bg-red-950/90 border-amber-400 ring-2 ring-rose-500/80 shadow-lg"
+              : "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg")
             : downed
               ? "bg-stone-950/95 border-red-800/70 opacity-75"
-              : isHero
-                ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
-                : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
+              : isHardcoreHero
+                ? "bg-red-950/60 border-rose-500/85 ring-1 ring-amber-400/45 hover:border-amber-400 shadow"
+                : isHero
+                  ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
+                  : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
       }`;
       card.title = isAllyTargetable
         ? `Click to target ${name} with ${allyTargetMode.spellName}!`
         : (isHero
-          ? "Hero • Tap or Hold to open Character Sheet • Drop items to equip/use"
+          ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}Tap or Hold to open Character Sheet • Drop items to equip/use`
           : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
 
       const buffsHtml = effects.length > 0
@@ -1572,14 +1586,14 @@
 
       card.innerHTML = `
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
-          <img class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 ${isHero ? "border-amber-400" : "border-emerald-400/80"} ${downed ? "grayscale brightness-50" : ""}" alt="${name}" />
-          <span class="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full ${isHero ? "bg-amber-500 text-stone-950" : "bg-emerald-500 text-stone-950"} border border-stone-950 text-[10px] font-display font-bold flex items-center justify-center leading-none">${level}</span>
+          <img class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 ${isHardcoreHero ? "border-rose-400 ring-2 ring-amber-400/60" : (isHero ? "border-amber-400" : "border-emerald-400/80")} ${downed ? "grayscale brightness-50" : ""}" alt="${name}" />
+          <span class="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full ${isHardcoreHero ? "bg-gradient-to-br from-rose-500 to-amber-500 text-stone-950" : (isHero ? "bg-amber-500 text-stone-950" : "bg-emerald-500 text-stone-950")} border border-stone-950 text-[10px] font-display font-bold flex items-center justify-center leading-none">${level}</span>
           ${initTotal != null ? `<span class="absolute -top-1 -right-1 px-1 rounded bg-stone-950/95 border border-amber-500/60 text-[9px] font-bold text-amber-300 leading-tight" title="Combat Initiative Roll">🎲${initTotal}</span>` : ""}
           ${downed ? `<span class="absolute inset-0 flex items-center justify-center text-base">💀</span>` : ""}
         </div>
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-display text-[11px] font-bold ${isHero ? "text-amber-200" : "text-emerald-200"} truncate">${name}</span>
+            <span class="font-display text-[11px] font-bold ${isHardcoreHero ? "text-rose-200" : (isHero ? "text-amber-200" : "text-emerald-200")} truncate">${isHardcoreHero ? "💀 " : ""}${name}</span>
             ${showCheckBadge ? `<span class="px-1 py-0.5 rounded border text-[9px] font-mono font-bold leading-none shrink-0 ${chkBadgeCls}" title="Skill Checks remaining this trip (refreshes when you return to Oakhaven)">🎲${checksLeft}/2</span>` : ""}
           </div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800">

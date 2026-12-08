@@ -91,7 +91,7 @@
   };
 
   function resolveHazardType(aoeCfg, sp) {
-    const valid = new Set(["oil", "fire", "acid", "frost", "poison", "web", "gravity", "shadow", "psychic", "radiant", "swarm"]);
+    const valid = new Set(["oil", "fire", "acid", "frost", "poison", "necrotic", "web", "gravity", "shadow", "psychic", "radiant", "swarm"]);
     if (typeof aoeCfg?.hazard === "string") {
       const low = aoeCfg.hazard.toLowerCase();
       if (low === "cold") return "frost";
@@ -99,16 +99,17 @@
     }
     const hay = `${aoeCfg?.label || ""} ${sp?.name || ""} ${sp?.dmgType || ""} ${sp?.desc || ""}`.toLowerCase();
     if (/\b(oil|grease|pitch|tar|slick)\b/.test(hay)) return "oil";
+    if (/\b(necrotic|blight|rot|grave|wailing|wither|miasma|undead)\b/.test(hay)) return "necrotic";
     if (/\b(acid|caustic|vitriol|corros)\b/.test(hay)) return "acid";
-    if (/\b(gravity|crushing|heavy)\b/.test(hay)) return "gravity";
+    if (/\b(gravity|crushing|heavy|crater|force well|vortex)\b/.test(hay)) return "gravity";
     if (/\b(swarm|animated object|blades|knives)\b/.test(hay)) return "swarm";
-    if (/\b(web|snare|briar|entangle|root|vine|bleating)\b/.test(hay)) return "web";
-    if (/\b(frost|ice|cold|snow|blizzard|chill|sleet)\b/.test(hay)) return "frost";
-    if (/\b(poison|venom|miasma|spore|noxious|stinking|fume)\b/.test(hay)) return "poison";
+    if (/\b(web|snare|briar|entangle|root|vine|caltrop|bleating)\b/.test(hay)) return "web";
+    if (/\b(frost|ice|cold|snow|blizzard|chill|sleet|permafrost)\b/.test(hay)) return "frost";
+    if (/\b(poison|venom|spore|noxious|stinking|fume)\b/.test(hay)) return "poison";
     if (/\b(shadow|shade|darkness|black|night|umbral|void)\b/.test(hay)) return "shadow";
     if (/\b(psychic|babble|mind|madness|phantasm|hypnotic)\b/.test(hay)) return "psychic";
-    if (/\b(radiant|sun|light|dawn|holy|sacred|glory)\b/.test(hay)) return "radiant";
-    if (/\b(fire|flame|blaze|burn|chariot|firebird|ember|lava|magma|pyre|boil)\b/.test(hay)) return "fire";
+    if (/\b(radiant|sun|light|dawn|holy|sacred|glory|consecrated)\b/.test(hay)) return "radiant";
+    if (/\b(fire|flame|blaze|burn|chariot|firebird|ember|lava|magma|pyre|boil|cinder|dragonfire)\b/.test(hay)) return "fire";
     const dt = (sp?.dmgType || "").toLowerCase();
     if (dt === "cold" || dt === "frost") return "frost";
     if (valid.has(dt)) return dt;
@@ -237,11 +238,12 @@
     }
 
     // Subclass & Equipment-Granted Abilities
-    if (obj.summon) {
+    const hasAttack = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.chillTurns || obj.rootTurns || obj.dot || obj.pushFt || obj.pullFt || obj.armorShred);
+    if ((obj.summon || obj.summonKey) && !obj.aoe && !hasAttack) {
       return finalizeTargeting({ mode: "summon", rangeFt: 10 });
     }
     if (obj.teleportFt) {
-      return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt, targetScope: "self", targetLabel: "✨ Self (Teleport)" });
+      return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt, radiusSq: obj.aoe?.radiusSq || 1, targetScope: "self", targetLabel: "✨ Self (Teleport)" });
     }
     if (obj.aoe) {
       const rSq = obj.aoe.radiusSq || 1;
@@ -251,13 +253,16 @@
       }
       return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 35, radiusSq: rSq, hazardType: haz, targetScope: "aoe", targetLabel: "💥 AoE" });
     }
-    const abOff = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.chillTurns || obj.rootTurns || obj.dot || obj.pushFt || obj.pullFt);
+    const abOff = hasAttack;
     if (!abOff) {
       const txt = `${obj.name || ""} ${obj.desc || ""}`;
-      if (obj.healDice || obj.healBase) {
+      if (obj.partyBuff && !obj.healDice && !obj.healBase) {
+        return finalizeTargeting({ mode: "self", rangeFt: 0, targetScope: "self", targetLabel: "🛡️ Party Aura" });
+      }
+      if ((obj.healDice || obj.healBase) && !obj.partyBuff) {
         return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
       }
-      if ((obj.shieldTurns || obj.evadeTurns) && !SELF_ONLY_BUFF_RE.test(txt)) {
+      if ((obj.shieldTurns || obj.evadeTurns) && !obj.partyBuff && !obj.reflectTurns && !SELF_ONLY_BUFF_RE.test(txt)) {
         return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
       }
       return finalizeTargeting({ mode: "self", rangeFt: 0 });
@@ -623,6 +628,315 @@
     }
   }
 
+  // Grandiose multi-stage Canvas 2D spectacles exclusively for Subclass abilities
+  function playEpicSubclassVfx(vtt, opts, prof, fromPt, toPt, targeting) {
+    const obj = opts.obj || {};
+    const list = vtt.vfxList;
+    const now = performance.now();
+    const pal = prof.palette || PALETTES.arcane;
+    const rawKey = obj.epicVfx || "";
+
+    // Infer epic preset cleanly if a custom ability didn't specify one
+    let key = rawKey;
+    if (!key) {
+      if (obj.summonKey || obj.summon) key = prof.palKey === "necrotic" ? "necromancer_raise" : "epic_beast_spirit";
+      else if (obj.partyBuff) key = "epic_party_rally";
+      else if (obj.teleportFt) key = prof.palKey === "chronal" ? "epic_chrono" : "epic_shadow_assault";
+      else if (obj.guaranteedCrit) key = "epic_execute";
+      else if (obj.reflectTurns) key = "epic_fortress";
+      else if (prof.palKey === "fire") key = "epic_meteor";
+      else if (prof.palKey === "frost" || prof.palKey === "lightning") key = "epic_storm";
+      else if (prof.palKey === "necrotic") key = "necrotic_cataclysm";
+      else if (prof.palKey === "radiant") key = "epic_divine";
+      else if (prof.palKey === "nature") key = "epic_nature";
+      else if (prof.palKey === "gravity") key = "epic_void_rift";
+      else key = "epic_blade_storm";
+    }
+
+    const shake = (mag, dur = 420) => {
+      vtt.shakeUntil = Math.max(vtt.shakeUntil || 0, now + dur);
+      vtt.shakeMag = Math.max(vtt.shakeMag || 0, mag);
+    };
+
+    const tgtPts = (Array.isArray(opts.targets) && opts.targets.length > 0)
+      ? opts.targets.map(unitCenterPx)
+      : [toPt];
+    const center = (obj.aoe?.selfCentered || key === "epic_fortress" || key === "epic_party_rally" || key === "necromancer_raise")
+      ? fromPt
+      : toPt;
+
+    if (key === "necromancer_raise" || key === "lich_legion") {
+      const necPal = PALETTES.necrotic;
+      const isLich = key === "lich_legion";
+      list.push({ kind: "screen_flash", pal: necPal, alpha: isLich ? 0.36 : 0.22, born: now, dur: 460 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: isLich ? 132 : 98, sides: 6, pal: necPal, born: now, dur: 980 });
+      list.push({ kind: "sky_pillar", x: center.x, y: center.y, width: isLich ? 78 : 54, pal: PALETTES.poison, born: now + 70, dur: 660 });
+      tgtPts.forEach((pt, idx) => {
+        list.push({ kind: "epic_sigil", x: pt.x, y: pt.y, radius: 72, sides: 5, pal: PALETTES.poison, born: now + 90 + idx * 55, dur: 760 });
+        list.push({ kind: "shockwave", x: pt.x, y: pt.y, maxR: 120, pal: necPal, born: now + 180 + idx * 55, dur: 520 });
+      });
+      if (isLich && (fromPt.x !== center.x || fromPt.y !== center.y)) {
+        list.push({ kind: "tendril_beam", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, pal: necPal, seed: prof.seed, born: now, dur: 420 });
+      }
+      pushParticles(list, center.x, center.y, isLich ? 44 : 28, necPal, {
+        born: now + 110, speedMin: 40, speedMax: 210, sizeMin: 3, sizeMax: 8, durMin: 450, durMax: 820, gravity: -85, shape: "star"
+      });
+      shake(isLich ? 8 : 4, 520);
+      return 340;
+    }
+
+    if (key === "necrotic_cataclysm") {
+      const necPal = PALETTES.necrotic;
+      list.push({ kind: "screen_flash", pal: necPal, alpha: 0.32, born: now, dur: 420 });
+      list.push({ kind: "epic_sigil", x: fromPt.x, y: fromPt.y, radius: 68, sides: 6, pal: necPal, born: now, dur: 480 });
+      list.push({ kind: "tendril_beam", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, pal: necPal, seed: prof.seed, born: now, dur: 380 });
+      list.push({ kind: "epic_vortex", x: center.x, y: center.y, radius: 125, pal: necPal, born: now + 120, dur: 760 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 155, pal: PALETTES.poison, born: now + 300, dur: 540 });
+      pushParticles(list, center.x, center.y, 38, necPal, {
+        born: now + 260, speedMin: 55, speedMax: 240, sizeMin: 3.5, sizeMax: 8.5, durMin: 400, durMax: 760, gravity: -45, shape: "circle"
+      });
+      for (let i = 0; i < 4; i++) {
+        list.push({ kind: "arcane_bolt", x1: center.x, y1: center.y, x2: fromPt.x, y2: fromPt.y, curve: (i - 1.5) * 32, pal: PALETTES.blood, born: now + 340 + i * 50, dur: 320 });
+      }
+      shake(6, 520);
+      return 320;
+    }
+
+    if (key === "epic_meteor") {
+      const firePal = PALETTES.fire;
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 125, sides: 8, pal: firePal, born: now, dur: 760 });
+      list.push({ kind: "epic_meteor", x1: center.x - 180, y1: Math.max(-160, center.y - 420), x2: center.x, y2: center.y, size: 32, pal: firePal, born: now + 60, dur: 360 });
+      const impT = now + 410;
+      list.push({ kind: "screen_flash", pal: firePal, alpha: 0.4, born: impT, dur: 440 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 185, pal: firePal, born: impT, dur: 580 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 125, pal: PALETTES.radiant, born: impT + 80, dur: 480 });
+      pushParticles(list, center.x, center.y, 46, firePal, {
+        born: impT, speedMin: 80, speedMax: 310, sizeMin: 4, sizeMax: 10, durMin: 420, durMax: 840, gravity: 110, shape: "shard"
+      });
+      shake(10, 720);
+      return 420;
+    }
+
+    if (key === "epic_execute") {
+      const exPal = PALETTES.blood;
+      list.push({ kind: "screen_flash", pal: exPal, alpha: 0.34, born: now + 90, dur: 360 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 95, sides: 4, pal: exPal, born: now, dur: 640 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: -0.65, size: 96, pal: exPal, born: now + 60, dur: 380 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: 0.92, size: 102, pal: PALETTES.radiant, born: now + 130, dur: 380 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 135, pal: exPal, born: now + 150, dur: 460 });
+      pushParticles(list, center.x, center.y, 34, exPal, {
+        born: now + 140, speedMin: 90, speedMax: 270, sizeMin: 3, sizeMax: 8, durMin: 320, durMax: 640, gravity: 70, shape: "shard"
+      });
+      shake(8, 520);
+      return 240;
+    }
+
+    if (key === "epic_blade_storm") {
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 105, sides: 8, pal, born: now, dur: 760 });
+      for (let i = 0; i < 6; i++) {
+        list.push({
+          kind: "epic_scythe",
+          x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y,
+          angle: i * (Math.PI / 3),
+          size: 78 + (i % 2) * 18,
+          pal: i % 2 === 0 ? pal : PALETTES.steel,
+          born: now + i * 60,
+          dur: 280
+        });
+      }
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 135, pal, born: now + 220, dur: 440 });
+      pushParticles(list, center.x, center.y, 30, pal, {
+        born: now + 140, speedMin: 80, speedMax: 250, sizeMin: 3, sizeMax: 7, durMin: 300, durMax: 600, gravity: 25, shape: "star"
+      });
+      shake(7, 500);
+      return 260;
+    }
+
+    if (key === "epic_quake") {
+      const qPal = PALETTES.fire;
+      list.push({ kind: "screen_flash", pal: PALETTES.steel, alpha: 0.28, born: now + 60, dur: 380 });
+      list.push({ kind: "epic_fissure", x: center.x, y: center.y, maxR: 155, rays: 8, seed: prof.seed, pal: qPal, born: now + 50, dur: 780 });
+      for (let w = 0; w < 3; w++) {
+        list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 110 + w * 42, pal: PALETTES.steel, born: now + 60 + w * 85, dur: 460 });
+      }
+      pushParticles(list, center.x, center.y, 38, qPal, {
+        born: now + 60, speedMin: 90, speedMax: 270, sizeMin: 4, sizeMax: 9, durMin: 360, durMax: 720, gravity: 180, upLift: 85, shape: "shard"
+      });
+      shake(10, 620);
+      return 220;
+    }
+
+    if (key === "epic_storm") {
+      const stPal = pal.primary === PALETTES.frost.primary ? PALETTES.frost : PALETTES.lightning;
+      list.push({ kind: "screen_flash", pal: stPal, alpha: 0.34, born: now + 80, dur: 400 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 130, sides: 10, pal: stPal, born: now, dur: 860 });
+      for (let b = 0; b < 5; b++) {
+        const ang = (b * Math.PI * 2) / 5;
+        list.push({
+          kind: "lightning_bolt",
+          x1: center.x + Math.cos(ang) * 40,
+          y1: Math.max(-100, center.y - 260),
+          x2: center.x + Math.cos(ang) * (b === 0 ? 0 : 72),
+          y2: center.y + Math.sin(ang) * (b === 0 ? 0 : 72),
+          pal: stPal,
+          seed: prof.seed + b * 41,
+          born: now + b * 55,
+          dur: 380
+        });
+      }
+      list.push({ kind: "frost_nova", x: center.x, y: center.y, maxR: 170, pal: stPal, born: now + 130, dur: 540 });
+      pushParticles(list, center.x, center.y, 36, stPal, {
+        born: now + 120, speedMin: 80, speedMax: 280, sizeMin: 3, sizeMax: 8, durMin: 320, durMax: 660, gravity: 20, shape: "shard"
+      });
+      shake(8, 540);
+      return 250;
+    }
+
+    if (key === "epic_dragon_breath") {
+      const drPal = pal;
+      list.push({ kind: "screen_flash", pal: drPal, alpha: 0.25, born: now + 70, dur: 340 });
+      list.push({ kind: "epic_cone", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, spread: 0.56, pal: drPal, born: now, dur: 580 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 108, sides: 6, pal: drPal, born: now + 110, dur: 700 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 145, pal: drPal, born: now + 180, dur: 480 });
+      pushParticles(list, center.x, center.y, 34, drPal, {
+        born: now + 150, speedMin: 70, speedMax: 240, sizeMin: 4, sizeMax: 8.5, durMin: 340, durMax: 680, gravity: 45, shape: "spark"
+      });
+      shake(7, 480);
+      return 280;
+    }
+
+    if (key === "epic_chrono") {
+      const chPal = PALETTES.chronal;
+      list.push({ kind: "epic_clock", x: center.x, y: center.y, radius: 112, pal: chPal, born: now, dur: 880 });
+      list.push({ kind: "epic_sigil", x: fromPt.x, y: fromPt.y, radius: 80, sides: 12, pal: chPal, born: now, dur: 720 });
+      if (fromPt.x !== center.x || fromPt.y !== center.y) {
+        list.push({ kind: "beam", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, width: 14, pal: chPal, born: now + 80, dur: 320 });
+      }
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 130, pal: chPal, born: now + 180, dur: 520 });
+      pushParticles(list, center.x, center.y, 30, chPal, {
+        born: now + 120, speedMin: 45, speedMax: 185, sizeMin: 3, sizeMax: 7, durMin: 380, durMax: 740, gravity: -35, shape: "star"
+      });
+      shake(4, 380);
+      return 240;
+    }
+
+    if (key === "epic_void_rift") {
+      const vPal = PALETTES.gravity;
+      list.push({ kind: "screen_flash", pal: vPal, alpha: 0.34, born: now + 160, dur: 400 });
+      list.push({ kind: "epic_vortex", x: center.x, y: center.y, radius: 138, pal: vPal, born: now, dur: 760 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 118, sides: 8, pal: PALETTES.arcane, born: now + 90, dur: 820 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 175, pal: PALETTES.arcane, born: now + 260, dur: 520 });
+      pushParticles(list, center.x, center.y, 38, vPal, {
+        born: now + 220, speedMin: 70, speedMax: 260, sizeMin: 3, sizeMax: 8, durMin: 380, durMax: 740, gravity: 0, shape: "star"
+      });
+      shake(8, 560);
+      return 300;
+    }
+
+    if (key === "epic_divine" || key === "epic_party_rally") {
+      const rPal = key === "epic_party_rally" ? PALETTES.heal : PALETTES.radiant;
+      list.push({ kind: "screen_flash", pal: rPal, alpha: 0.3, born: now + 60, dur: 400 });
+      list.push({ kind: "sky_pillar", x: center.x, y: center.y, width: 92, pal: PALETTES.radiant, born: now, dur: 640 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 124, sides: 8, pal: PALETTES.radiant, born: now, dur: 900 });
+      if (key === "epic_party_rally") {
+        list.push({ kind: "epic_dome", x: fromPt.x, y: fromPt.y, radius: 96, pal: PALETTES.heal, born: now + 80, dur: 720 });
+        for (const cu of (vtt.state?.companions || []).concat(vtt.state?.allies || [])) {
+          if (!cu || cu.hp <= 0) continue;
+          const cp = unitCenterPx(cu);
+          list.push({ kind: "arcane_bolt", x1: fromPt.x, y1: fromPt.y, x2: cp.x, y2: cp.y, curve: -24, pal: PALETTES.radiant, born: now + 60, dur: 260 });
+          list.push({ kind: "rune_circle", x: cp.x, y: cp.y, radius: 48, pal: PALETTES.heal, born: now + 200, dur: 640 });
+        }
+      } else {
+        list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 155, pal: PALETTES.radiant, born: now + 150, dur: 520 });
+      }
+      pushParticles(list, center.x, center.y, 34, PALETTES.radiant, {
+        born: now + 100, speedMin: 40, speedMax: 210, sizeMin: 3.5, sizeMax: 8, durMin: 420, durMax: 820, gravity: -95, shape: "star"
+      });
+      shake(6, 460);
+      return 260;
+    }
+
+    if (key === "epic_nature") {
+      const nPal = PALETTES.nature;
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 118, sides: 6, pal: nPal, born: now, dur: 820 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        list.push({
+          kind: "tendril_beam",
+          x1: center.x, y1: center.y,
+          x2: center.x + Math.cos(a) * 115, y2: center.y + Math.sin(a) * 115,
+          pal: nPal, seed: prof.seed + i * 29, born: now + 40 + i * 35, dur: 460
+        });
+      }
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 150, pal: nPal, born: now + 160, dur: 480 });
+      pushParticles(list, center.x, center.y, 32, nPal, {
+        born: now + 120, speedMin: 50, speedMax: 210, sizeMin: 3, sizeMax: 7.5, durMin: 380, durMax: 760, gravity: -40, shape: "star"
+      });
+      shake(5, 420);
+      return 240;
+    }
+
+    if (key === "epic_beast_spirit") {
+      const bPal = PALETTES.nature;
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 106, sides: 5, pal: bPal, born: now, dur: 780 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: -0.5, size: 84, pal: PALETTES.radiant, born: now + 70, dur: 320 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: 0.5, size: 84, pal: bPal, born: now + 120, dur: 320 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 130, pal: bPal, born: now + 150, dur: 460 });
+      pushParticles(list, center.x, center.y, 28, bPal, {
+        born: now + 120, speedMin: 60, speedMax: 220, sizeMin: 3, sizeMax: 7.5, durMin: 340, durMax: 660, gravity: -30, shape: "spark"
+      });
+      shake(6, 440);
+      return 240;
+    }
+
+    if (key === "epic_shadow_assault") {
+      const shPal = PALETTES.shadow;
+      list.push({ kind: "epic_vortex", x: fromPt.x, y: fromPt.y, radius: 75, pal: shPal, born: now, dur: 420 });
+      list.push({ kind: "tendril_beam", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, pal: shPal, seed: prof.seed, born: now + 40, dur: 340 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 96, sides: 6, pal: shPal, born: now + 100, dur: 700 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: -0.7, size: 90, pal: shPal, born: now + 140, dur: 320 });
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, angle: 0.7, size: 90, pal: PALETTES.necrotic, born: now + 190, dur: 320 });
+      pushParticles(list, center.x, center.y, 32, shPal, {
+        born: now + 140, speedMin: 70, speedMax: 240, sizeMin: 3.5, sizeMax: 8, durMin: 320, durMax: 640, gravity: 10, shape: "shard"
+      });
+      shake(6, 440);
+      return 260;
+    }
+
+    if (key === "epic_barrage") {
+      const arPal = PALETTES.radiant;
+      for (let i = 0; i < 9; i++) {
+        list.push({
+          kind: "arrow_bolt",
+          x1: fromPt.x, y1: fromPt.y,
+          x2: center.x + (i - 4) * 10, y2: center.y + ((i % 3) - 1) * 12,
+          curve: (i - 4) * 18,
+          pal: i % 2 === 0 ? arPal : pal,
+          born: now + i * 38,
+          dur: 220
+        });
+      }
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 88, sides: 6, pal: arPal, born: now + 180, dur: 580 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 135, pal: arPal, born: now + 240, dur: 420 });
+      pushParticles(list, center.x, center.y, 30, arPal, {
+        born: now + 220, speedMin: 70, speedMax: 240, sizeMin: 2.5, sizeMax: 6.5, durMin: 280, durMax: 560, gravity: 35, shape: "star"
+      });
+      shake(6, 440);
+      return 280;
+    }
+
+    // epic_fortress & fallback
+    const fPal = PALETTES.steel;
+    list.push({ kind: "epic_dome", x: fromPt.x, y: fromPt.y, radius: 98, pal: PALETTES.radiant, born: now, dur: 820 });
+    list.push({ kind: "epic_sigil", x: fromPt.x, y: fromPt.y, radius: 110, sides: 8, pal: fPal, born: now, dur: 840 });
+    list.push({ kind: "shockwave", x: fromPt.x, y: fromPt.y, maxR: 148, pal: PALETTES.radiant, born: now + 120, dur: 480 });
+    pushParticles(list, fromPt.x, fromPt.y, 30, PALETTES.radiant, {
+      born: now + 80, speedMin: 55, speedMax: 205, sizeMin: 3, sizeMax: 7.5, durMin: 340, durMax: 680, gravity: -45, shape: "star"
+    });
+    shake(6, 460);
+    return 240;
+  }
+
   // Enqueues full multi-stage choreography on vtt.vfxList
   function play(vtt, opts = {}) {
     if (!vtt || !vtt.state) return { impactMs: 0 };
@@ -652,6 +966,12 @@
     if (prof.shakes > 0) {
       vtt.shakeUntil = Math.max(vtt.shakeUntil || 0, now + impactMs + 220);
       vtt.shakeMag = Math.max(vtt.shakeMag || 0, prof.shakes);
+    }
+
+    // 0. Epic Subclass Spectacles (larger, multi-layered & showstopping!)
+    if (opts.kind === "subclass" || opts.obj?.epicVfx) {
+      const epicImp = playEpicSubclassVfx(vtt, opts, prof, fromPt, toPt, targeting);
+      if (epicImp > 0) return { impactMs: epicImp, profile: prof };
     }
 
     // 1. Cast Aura Flash on Caster
@@ -1125,6 +1445,28 @@
           ctx.beginPath();
           ctx.arc(cx, cy, 18 + Math.sin(now / 380) * 1.5, 0, Math.PI * 2);
           ctx.stroke();
+        } else if (haz === "necrotic") {
+          ctx.fillStyle = "rgba(88, 28, 135, 0.36)";
+          ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
+          const pulse = 0.5 + 0.5 * Math.sin(now / 340 + cellSeed);
+          ctx.strokeStyle = `rgba(168, 85, 247, ${0.42 + pulse * 0.35})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18 + pulse * 6, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let w = 0; w < 3; w++) {
+            const wp = ((now / 1200 + w * 0.33 + (cellSeed % 11) * 0.1) % 1);
+            const wx = cx + Math.sin(wp * 6 + w * 2.1) * 18;
+            const wy = cy + 16 - wp * 34;
+            ctx.fillStyle = w % 2 === 0
+              ? `rgba(74, 222, 128, ${(1 - wp) * 0.65})`
+              : `rgba(192, 132, 252, ${(1 - wp) * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(wx, wy, 3 + wp * 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.68)";
+          ctx.strokeRect(px + 2, py + 2, T - 4, T - 4);
         } else if (haz === "gravity" || haz === "shadow") {
           ctx.fillStyle = haz === "gravity" ? "rgba(79, 70, 229, 0.32)" : "rgba(88, 28, 135, 0.38)";
           ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
@@ -1505,6 +1847,202 @@
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
+        ctx.stroke();
+      } else if (f.kind === "screen_flash") {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const w = ctx.canvas?.width || 1200;
+        const h = ctx.canvas?.height || 800;
+        ctx.globalAlpha = Math.sin(p * Math.PI) * (f.alpha || 0.32);
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.08, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+        g.addColorStop(0, hexToRgba(pal.glow, 0.25));
+        g.addColorStop(0.6, hexToRgba(pal.primary, 0.65));
+        g.addColorStop(1, hexToRgba(pal.dark, 0.9));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (f.kind === "epic_sigil") {
+        ctx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI) * 0.95;
+        const r = (f.radius || 96) * (0.7 + Math.min(0.35, p * 0.6));
+        const sides = f.sides || 8;
+        ctx.translate(f.x, f.y);
+        // Outer halo glow
+        const g = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.15);
+        g.addColorStop(0, hexToRgba(pal.glow, 0.35));
+        g.addColorStop(0.65, hexToRgba(pal.primary, 0.18));
+        g.addColorStop(1, hexToRgba(pal.secondary, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer rotating ring & spokes
+        ctx.save();
+        ctx.rotate(p * Math.PI * 1.5);
+        ctx.strokeStyle = pal.glow;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = pal.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const a = (i * Math.PI * 2) / sides;
+          ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner counter-rotating polygon star
+        ctx.save();
+        ctx.rotate(-p * Math.PI * 2);
+        ctx.strokeStyle = pal.secondary;
+        ctx.lineWidth = 2.6;
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          const pts = Math.max(3, Math.floor(sides / 2));
+          for (let i = 0; i <= pts; i++) {
+            const a = (i * Math.PI * 2) / pts + pass * (Math.PI / pts);
+            const rx = Math.cos(a) * r * 0.78, ry = Math.sin(a) * r * 0.78;
+            if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (f.kind === "epic_meteor") {
+        const cx = lerp(f.x1, f.x2, p);
+        const cy = lerp(f.y1, f.y2, p);
+        for (let t = 1; t <= 8; t++) {
+          const tp = Math.max(0, p - t * 0.04);
+          const tx = lerp(f.x1, f.x2, tp);
+          const ty = lerp(f.y1, f.y2, tp);
+          ctx.fillStyle = hexToRgba(t % 2 === 0 ? pal.glow : pal.primary, (1 - t * 0.11) * 0.85);
+          ctx.beginPath();
+          ctx.arc(tx, ty, Math.max(4, (f.size || 28) * (1 - t * 0.1)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, (f.size || 28) * 1.9);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.4, pal.glow);
+        g.addColorStop(0.75, pal.primary);
+        g.addColorStop(1, hexToRgba(pal.secondary, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (f.size || 28) * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.kind === "epic_scythe") {
+        ctx.globalAlpha = 1 - p * 0.88;
+        ctx.translate(f.x2, f.y2);
+        ctx.rotate(f.angle || 0);
+        const sz = (f.size || 92) + p * 26;
+        ctx.strokeStyle = hexToRgba(pal.primary, 0.5);
+        ctx.lineWidth = 18 * (1 - p) + 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz, -Math.PI * 0.68, Math.PI * 0.68);
+        ctx.stroke();
+        ctx.strokeStyle = pal.glow;
+        ctx.lineWidth = 8 * (1 - p) + 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz, -Math.PI * 0.65, Math.PI * 0.65);
+        ctx.stroke();
+      } else if (f.kind === "epic_fissure") {
+        ctx.globalAlpha = 1 - p;
+        const maxR = f.maxR || 135;
+        const rays = f.rays || 7;
+        for (let r = 0; r < rays; r++) {
+          const baseA = (r * Math.PI * 2) / rays + (f.seed || 1) * 0.3;
+          ctx.strokeStyle = pal.primary;
+          ctx.lineWidth = 5 * (1 - p * 0.4);
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          for (let seg = 1; seg <= 4; seg++) {
+            const dist = (maxR * Math.min(1, p * 2.2) * seg) / 4;
+            const jit = Math.sin(r * 5.7 + seg * 3.1) * 0.22;
+            ctx.lineTo(f.x + Math.cos(baseA + jit) * dist, f.y + Math.sin(baseA + jit) * dist);
+          }
+          ctx.stroke();
+        }
+      } else if (f.kind === "epic_vortex") {
+        ctx.globalAlpha = Math.sin(p * Math.PI) * 0.95;
+        ctx.translate(f.x, f.y);
+        const maxR = f.radius || 108;
+        const spin = p * Math.PI * 5 * (f.reverse ? -1 : 1);
+        for (let arm = 0; arm < 5; arm++) {
+          ctx.strokeStyle = arm % 2 === 0 ? pal.glow : pal.primary;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          for (let s = 0; s <= 18; s++) {
+            const t = s / 18;
+            const rad = lerp(maxR, 6, t) * (1 - p * 0.25);
+            const a = spin + (arm * Math.PI * 2) / 5 + t * Math.PI * 1.4;
+            const vx = Math.cos(a) * rad, vy = Math.sin(a) * rad;
+            if (s === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+          }
+          ctx.stroke();
+        }
+      } else if (f.kind === "epic_dome") {
+        ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
+        const r = (f.radius || 90) * (0.8 + p * 0.3);
+        const g = ctx.createRadialGradient(f.x, f.y, r * 0.25, f.x, f.y, r);
+        g.addColorStop(0, hexToRgba(pal.glow, 0.15));
+        g.addColorStop(0.75, hexToRgba(pal.primary, 0.42));
+        g.addColorStop(1, hexToRgba(pal.glow, 0.8));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pal.glow;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const a = (i * Math.PI) / 3 + p * 0.7;
+          const hx = f.x + Math.cos(a) * r, hy = f.y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.stroke();
+      } else if (f.kind === "epic_cone") {
+        ctx.globalAlpha = (1 - p * 0.85) * 0.85;
+        const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
+        const dist = Math.max(130, Math.hypot(f.x2 - f.x1, f.y2 - f.y1) + 45) * Math.min(1, p * 2.1);
+        const spread = f.spread || 0.52;
+        const g = ctx.createRadialGradient(f.x1, f.y1, 10, f.x1, f.y1, dist);
+        g.addColorStop(0, pal.glow);
+        g.addColorStop(0.55, hexToRgba(pal.primary, 0.78));
+        g.addColorStop(1, hexToRgba(pal.secondary, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(f.x1, f.y1);
+        ctx.arc(f.x1, f.y1, dist, ang - spread, ang + spread);
+        ctx.closePath();
+        ctx.fill();
+      } else if (f.kind === "epic_clock") {
+        ctx.globalAlpha = Math.sin(p * Math.PI) * 0.95;
+        const r = f.radius || 105;
+        ctx.translate(f.x, f.y);
+        ctx.strokeStyle = pal.glow;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = pal.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let t = 0; t < 12; t++) {
+          const a = (t * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.stroke();
+        }
+        // Sweeping minute & hour hands
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(p * Math.PI * 4) * r * 0.72, Math.sin(p * Math.PI * 4) * r * 0.72);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(p * Math.PI * 1.2) * r * 0.48, Math.sin(p * Math.PI * 1.2) * r * 0.48);
         ctx.stroke();
       } else if (f.kind === "particle") {
         const dt = (now - f.born) / 1000;

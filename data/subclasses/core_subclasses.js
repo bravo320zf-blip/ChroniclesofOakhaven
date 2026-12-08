@@ -1,5 +1,6 @@
 /* ============================================================
-   CORE SUBCLASSES (Reworked with Authentic 5E Synergies • Lv 1 / 5 / 10)
+   CORE SUBCLASSES (Build-Defining Synergies • Lv 1 / 5 / 10)
+   Includes the Necromancer arcane tradition for Wizards.
    ============================================================ */
 window.OAKHAVEN.registerSubclasses([
   // Warrior Subclasses
@@ -8,11 +9,25 @@ window.OAKHAVEN.registerSubclasses([
     classId: "warrior",
     name: "Champion",
     source: "Core",
-    desc: "Master of raw weapon precision, expanded critical hits, and relentless action surges.",
+    desc: "Peerless duelist built around expanded Critical Hits, bonus-action momentum surges, and lethal finishers.",
     abilities: [
-      { level: 1, name: "Improved Critical", type: "passive", icon: "⚔️", critRange: 11, bonusAtk: 1, desc: "Passive: Weapon strikes land Critical Hits on 11+ (2d6) and gain +1 Attack." },
-      { level: 5, name: "Action Surge", type: "active", icon: "⚡", mp: 0, oncePerCombat: true, multiStrike: 2, selfBuffAtk: { atk: 2, turns: 2 }, desc: "Active (1/Combat, 0 MP): Immediately strike twice and gain +2 Attack for 2 turns." },
-      { level: 10, name: "Survivor's Triumph", type: "active", icon: "🏆", mp: 4, guaranteedCrit: true, healDice: "1d8", healStat: "might", desc: "Active (4 MP): Guaranteed Critical weapon strike & second-wind heal (1d8 + Might HP)." }
+      {
+        level: 1, name: "Improved Critical", type: "passive", icon: "⚔️",
+        critRange: 11, bonusAtk: 1,
+        desc: "Passive: Weapon strikes land Critical Hits on 11+ (2d6) and gain +1 Attack."
+      },
+      {
+        level: 5, name: "Relentless Surge", type: "active", castingTime: "bonus", icon: "⚡",
+        mp: 2, grantMoveFt: 15, selfBuffAtk: { atk: 3, turns: 2 }, restoreLuck: 1,
+        epicVfx: "epic_blade_storm",
+        desc: "Bonus Action (2 MP): +15ft Movement this turn, +3 Attack (2t), & recover +1 Current Luck."
+      },
+      {
+        level: 10, name: "Executioner's Triumph", type: "active", icon: "🏆",
+        mp: 4, oncePerCombat: true, guaranteedCrit: true, executeBonus: true, healDice: "2d6", healStat: "might",
+        epicVfx: "epic_execute",
+        desc: "Active (4 MP, 1/Combat): Guaranteed Critical strike (2x dmg if target <= 40% HP) & heal 2d6 + Might HP."
+      }
     ]
   },
   {
@@ -20,11 +35,29 @@ window.OAKHAVEN.registerSubclasses([
     classId: "warrior",
     name: "Vanguard",
     source: "Core",
-    desc: "Immovable iron bulwark that punishes attackers with thorns and shield bashes.",
+    desc: "Immovable iron fortress that reflects enemy blows, knocks foes back, and shields the entire party.",
     abilities: [
-      { level: 1, name: "Spiked Bulwark", type: "passive", icon: "🛡️", bonusAc: 1, bonusHp: 4, thornsDmg: 3, desc: "Passive: +1 AC, +4 Max HP, and attackers suffer 3 retaliation dmg when they hit you." },
-      { level: 5, name: "Concussive Shield Bash", type: "active", icon: "🛡️", mp: 3, dmgDice: "1d6", dmgStat: "might", dmgType: "bludgeoning", stunTurns: 1, shieldTurns: 3, desc: "Active (3 MP): Deals 1d6 + Might dmg, STUNS foe for 1 turn, & raises +3 AC (3t)." },
-      { level: 10, name: "Unbreakable Fortress", type: "active", icon: "🏰", mp: 4, oncePerCombat: true, dmgDice: "2d8", dmgStat: "might", dmgType: "bludgeoning", shieldTurns: 4, healDice: "2d6", healStat: "might", desc: "Active (4 MP, 1/Combat): Deals 2d8 + Might dmg, restores 2d6 + Might HP, & +3 AC (4t)." }
+      {
+        level: 1, name: "Spiked Bulwark", type: "passive", icon: "🛡️",
+        bonusAc: 1, bonusHp: 5, thornsDmg: 4, dmgReduce: 1,
+        desc: "Passive: +1 AC, +5 Max HP, -1 DMG Taken, and melee attackers suffer 4 Thorns damage."
+      },
+      {
+        level: 5, name: "Aegis Reflect & Slam", type: "active", icon: "🛡️",
+        mp: 3, dmgDice: "1d8", dmgStat: "might", dmgType: "bludgeoning",
+        shieldTurns: 3, reflectTurns: 2, pushFt: 10, stunTurns: 1,
+        epicVfx: "epic_fortress",
+        desc: "Active (3 MP): Slam for 1d8 + Might, push 10ft, STUN (1t), raise +3 AC (3t), & Reflect 50% dmg (2t)."
+      },
+      {
+        level: 10, name: "Unbreakable Bastion", type: "active", icon: "🏰",
+        mp: 5, oncePerCombat: true,
+        aoe: { radiusSq: 2, selfCentered: true },
+        dmgDice: "2d8", dmgStat: "might", dmgType: "bludgeoning",
+        partyBuff: { ac: 3, atk: 2, healBase: 10, turns: 3 },
+        epicVfx: "epic_quake",
+        desc: "Active (5 MP, 1/Combat): Quake nearby foes for 2d8 + Might & rally all allies (+10 HP, +3 AC, +2 ATK, 3t)."
+      }
     ]
   },
 
@@ -34,11 +67,27 @@ window.OAKHAVEN.registerSubclasses([
     classId: "rogue",
     name: "Shadowblade",
     source: "Core",
-    desc: "Lethal assassin specializing in critical ambushes and lingering venom.",
+    desc: "Phantom assassin blinking across the battlefield to inflict toxic wounds and shatter weakened prey.",
     abilities: [
-      { level: 1, name: "Assassinate", type: "passive", icon: "🗡️", critRange: 11, statBonuses: { agility: 1 }, desc: "Passive: +1 Agility and melee attacks land Critical Hits on 11+ (2d6)." },
-      { level: 5, name: "Venom-Coated Ambush", type: "active", icon: "☠️", mp: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "piercing", dot: { dmg: 4, turns: 3, label: "Poisoned" }, evadeTurns: 2, desc: "Active (2 MP): Deals 2d6 + Agility dmg, poisons foe (4 dmg/t, 3t), & +2 AC (2t)." },
-      { level: 10, name: "Deathmark Execution", type: "active", icon: "💀", mp: 4, oncePerCombat: true, guaranteedCrit: true, dot: { dmg: 6, turns: 3, label: "Bleeding" }, evadeTurns: 2, desc: "Active (4 MP, 1/Combat): Guaranteed Critical ambush + heavy bleed (6 dmg/t, 3t)." }
+      {
+        level: 1, name: "Shadow-Lurk", type: "passive", icon: "🗡️",
+        critRange: 11, statBonuses: { agility: 1 }, bonusSpeedFt: 5,
+        desc: "Passive: +1 Agility, +5ft VTT Speed, and attacks land Critical Hits on 11+ (2d6)."
+      },
+      {
+        level: 5, name: "Phantom Blink-Strike", type: "active", icon: "🌑",
+        mp: 3, teleportFt: 25, dmgDice: "2d6", dmgStat: "agility", dmgType: "piercing",
+        dot: { dmg: 4, turns: 3, label: "Venom" }, evadeTurns: 2,
+        epicVfx: "epic_shadow_assault",
+        desc: "Active (3 MP): Teleport up to 25ft, slash adjacent foes for 2d6 + Agility, Poison (4/t, 3t), & +2 AC (2t)."
+      },
+      {
+        level: 10, name: "Deathmark Execution", type: "active", icon: "💀",
+        mp: 4, oncePerCombat: true, guaranteedCrit: true, executeBonus: true,
+        armorShred: { ac: 3, turns: 3 }, evadeTurns: 3,
+        epicVfx: "epic_execute",
+        desc: "Active (4 MP, 1/Combat): Guaranteed Critical (2x dmg if target <= 40% HP), shred -3 AC (3t), & +2 AC Veil (3t)."
+      }
     ]
   },
   {
@@ -46,25 +95,59 @@ window.OAKHAVEN.registerSubclasses([
     classId: "rogue",
     name: "Arcane Trickster",
     source: "Core",
-    desc: "Clever spell-thief who bends luck, pilfers gold, and siphons arcane power.",
+    desc: "Cunning spell-thief bending luck, blinking out of danger, stealing mana, and overcharging spells.",
     abilities: [
-      { level: 1, name: "Legerdemain", type: "active", ooc: true, icon: "🎭", mp: 4, restoreLuck: 1, statBonuses: { arcana: 1 }, goldFindPct: 20, desc: "Passive: +1 Arcana & +20% Gold from foes. Active (4 MP, anytime): Restore +1 Current Luck." },
-      { level: 5, name: "Magical Ambush", type: "active", icon: "✨", mp: 3, dmgDice: "2d6", dmgStat: "arcana", dmgType: "psychic", chillTurns: 2, restoreMp: 2, desc: "Active (3 MP): Deals 2d6 + Arcana psychic dmg, rattles foe (-2 Atk, 2t), & siphons +2 MP." },
-      { level: 10, name: "Spell Thief", type: "active", icon: "🔮", mp: 4, dmgDice: "2d8", dmgStat: "arcana", dmgType: "psychic", restoreMp: 6, evadeTurns: 3, desc: "Active (4 MP): Steals arcane vigor — deals 2d8 + Arcana dmg, +6 MP, & +2 AC (3t)." }
+      {
+        level: 1, name: "Legerdemain", type: "active", ooc: true, castingTime: "bonus", icon: "🎭",
+        mp: 4, restoreLuck: 1, statBonuses: { arcana: 1 }, goldFindPct: 25,
+        epicVfx: "epic_chrono",
+        desc: "Passive: +1 Arcana & +25% Gold Find. Bonus Action (4 MP, anytime): Recover +1 Current Luck."
+      },
+      {
+        level: 5, name: "Mirage Swap", type: "active", icon: "✨",
+        mp: 2, teleportFt: 25, dmgDice: "1d8", dmgStat: "arcana", dmgType: "psychic",
+        restoreMp: 4, chillTurns: 2, evadeTurns: 2,
+        epicVfx: "epic_chrono",
+        desc: "Active (2 MP): Blink 25ft, blast nearby foe for 1d8 + Arcana (-2 Enemy ATK, 2t), +4 MP, & +2 AC."
+      },
+      {
+        level: 10, name: "Grand Spell-Heist", type: "active", icon: "🔮",
+        mp: 4, aoe: { radiusSq: 1, hazard: "psychic", duration: 2, dmgPerTurn: 4, label: "Mind Snare" },
+        dmgDice: "2d8", dmgStat: "arcana", dmgType: "psychic",
+        restoreMp: 6, empowerNextSpell: true,
+        epicVfx: "epic_void_rift",
+        desc: "Active (4 MP): Spawn Mind Snare AoE (2d8 + Arcana), siphon +6 MP, & double your next Spell's damage!"
+      }
     ]
   },
 
-  // Wizard Subclasses
+  // Wizard Subclasses (including Necromancer!)
   {
     id: "pyromancer",
     classId: "arcanist",
     name: "Pyromancer",
     source: "Core",
-    desc: "Elemental fire specialist whose spells ignite foes with relentless burning damage.",
+    desc: "Inferno archmage who blankets the battlemap in burning cinder fields and calls down solar meteors.",
     abilities: [
-      { level: 1, name: "Heart of Fire", type: "passive", icon: "🔥", spellDmgBonus: 2, bonusMp: 2, desc: "Passive: +2 Max MP and ALL combat spells deal +2 bonus damage." },
-      { level: 5, name: "Combustion Wave", type: "active", icon: "🔥", mp: 3, dmgDice: "2d6", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 4, turns: 3, label: "Burning" }, desc: "Active (3 MP): Deals 2d6 + Arcana fire dmg & ignites foe (4 Burning dmg/t, 3t)." },
-      { level: 10, name: "Solar Cataclysm", type: "active", icon: "☄️", mp: 5, dmgDice: "3d6", dmgBonus: 3, dmgStat: "arcana", dmgType: "fire", dot: { dmg: 6, turns: 3, label: "Inferno" }, desc: "Active (5 MP): Deals 3d6 + 3 + Arcana fire dmg & scorches foe (6 Inferno dmg/t, 3t)." }
+      {
+        level: 1, name: "Heart of Fire", type: "passive", icon: "🔥",
+        spellDmgBonus: 2, bonusMp: 2,
+        desc: "Passive: +2 Max MP and ALL combat spells deal +2 bonus damage."
+      },
+      {
+        level: 5, name: "Scorched Earth", type: "active", icon: "🔥",
+        mp: 4, aoe: { radiusSq: 2, hazard: "fire", duration: 3, dmgPerTurn: 5, label: "Cinder Field" },
+        dmgDice: "2d6", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 4, turns: 3, label: "Burning" },
+        epicVfx: "epic_dragon_breath",
+        desc: "Active (4 MP): Ignites a 3-turn Cinder Field (5 fire/t), deals 2d6 + Arcana dmg & Burns target (4/t)."
+      },
+      {
+        level: 10, name: "Solar Meteor Cataclysm", type: "active", icon: "☄️",
+        mp: 6, aoe: { radiusSq: 2, hazard: "fire", duration: 3, dmgPerTurn: 6, label: "Solar Pyre" },
+        dmgDice: "3d8", dmgBonus: 2, dmgStat: "arcana", dmgType: "fire", armorShred: { ac: 2, turns: 3 },
+        epicVfx: "epic_meteor",
+        desc: "Active (6 MP): Drops a Solar Meteor into an AoE Solar Pyre for 3d8 + 2 + Arcana fire dmg & shreds -2 AC (3t)."
+      }
     ]
   },
   {
@@ -72,11 +155,55 @@ window.OAKHAVEN.registerSubclasses([
     classId: "arcanist",
     name: "Battlemage",
     source: "Core",
-    desc: "Armored war-wizard combining arcane thorns, melee flurries, and concussive force.",
+    desc: "Frontline war-wizard teleporting in steel-warded armor to unleash multi-strikes and gravity shockwaves.",
     abilities: [
-      { level: 1, name: "Arcane Retribution", type: "passive", icon: "🛡️", bonusAc: 1, bonusHp: 3, thornsDmg: 2, desc: "Passive: +1 AC, +3 Max HP, and attackers take 2 arcane backlash dmg on hit." },
-      { level: 5, name: "Spellblade Flurry", type: "active", icon: "⚡", mp: 3, multiStrike: 2, shieldTurns: 3, desc: "Active (3 MP): Strike twice with enchanted steel & raise +3 AC ward for 3 turns." },
-      { level: 10, name: "Forcewave Nova", type: "active", icon: "✨", mp: 5, dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", stunTurns: 1, shieldTurns: 4, desc: "Active (5 MP): Deals 2d8 + Arcana force dmg, STUNS foe (1t), & +3 AC ward (4t)." }
+      {
+        level: 1, name: "Spellblade Plate", type: "passive", icon: "🛡️",
+        bonusAc: 2, bonusHp: 4, thornsDmg: 3,
+        desc: "Passive: +2 AC, +4 Max HP, and melee attackers take 3 arcane Thorns backlash."
+      },
+      {
+        level: 5, name: "Blink-Blade Flurry", type: "active", icon: "⚡",
+        mp: 3, teleportFt: 20, multiStrike: 2, reflectTurns: 2, shieldTurns: 3,
+        epicVfx: "epic_blade_storm",
+        desc: "Active (3 MP): Teleport 20ft into melee, strike twice, raise +3 AC (3t), & Reflect 50% dmg (2t)."
+      },
+      {
+        level: 10, name: "Gravity Forcewave", type: "active", icon: "✨",
+        mp: 5, aoe: { radiusSq: 2, selfCentered: true, hazard: "gravity", duration: 2, dmgPerTurn: 4, label: "Force Well" },
+        dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", pushFt: 15, stunTurns: 1, shieldTurns: 4,
+        epicVfx: "epic_void_rift",
+        desc: "Active (5 MP): Self-AoE Force Well for 2d8 + Arcana, hurl foes back 15ft, STUN (1t), & +3 AC ward (4t)."
+      }
+    ]
+  },
+  {
+    id: "arcanist_necromancer",
+    classId: "arcanist",
+    name: "Necromancer",
+    source: "Core",
+    desc: "Sovereign of grave-runes and bone legions who raises controllable undead thralls, blights earth, and drains life.",
+    abilities: [
+      {
+        level: 1, name: "Raise Bone Thrall", type: "active", icon: "💀",
+        mp: 3, summonKey: "skeleton", summonHpBonus: 10, summonDmgBonus: 2, lifesteal: 2,
+        epicVfx: "necromancer_raise",
+        desc: "Passive: Your summoned allies gain +10 HP & +2 DMG; strikes drain +2 HP. Active (3 MP): Raise a Skeletal Warrior on the battlemap."
+      },
+      {
+        level: 5, name: "Grave-Tide Siphon", type: "active", icon: "☠️",
+        mp: 4, aoe: { radiusSq: 2, hazard: "necrotic", duration: 3, dmgPerTurn: 4, label: "Blighted Ground" },
+        dmgDice: "2d6", dmgStat: "arcana", dmgType: "necrotic", armorShred: { ac: 2, turns: 3 }, lifeDrainPct: 0.6,
+        epicVfx: "necrotic_cataclysm",
+        desc: "Active (4 MP): Creates Blighted Ground AoE (3t), deals 2d6 + Arcana necrotic dmg, shreds -2 AC (3t), & drains 60% dmg as HP."
+      },
+      {
+        level: 10, name: "Army of the Lich Lord", type: "active", icon: "👻",
+        mp: 6, oncePerCombat: true, summonKey: "spectral_dead", summonCount: 2,
+        dmgDice: "3d6", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, lifeDrainPct: 0.5,
+        epicVfx: "lich_legion",
+        desc: "Active (6 MP, 1/Combat): Blasts for 3d6 + Arcana (-2 ATK, 3t), drains 50% dmg as HP, & raises TWO flying Spectral Wraiths!"
+      }
     ]
   },
 
@@ -86,11 +213,27 @@ window.OAKHAVEN.registerSubclasses([
     classId: "cleric",
     name: "Dawnbringer",
     source: "Core",
-    desc: "Radiant temple healer whose prayers amplify all healing and incinerate the undead.",
+    desc: "Radiant cathedral beacon empowering all party healing, consecrating holy ground, and shielding companions.",
     abilities: [
-      { level: 1, name: "Disciple of Life", type: "passive", icon: "☀️", healBonus: 4, undeadDmgBonus: 3, desc: "Passive: All healing spells & potions restore +4 extra HP; +3 dmg vs Undead." },
-      { level: 5, name: "Preserve Life", type: "active", ooc: true, icon: "💚", mp: 4, healDice: "2d6", healBonus: 2, healStat: "spirit", shieldTurns: 2, desc: "Active (4 MP, anytime): Restores 2d6 + 2 + Spirit HP & grants +3 AC (2t)." },
-      { level: 10, name: "Avatar of Dawn", type: "active", icon: "🌟", mp: 5, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", healDice: "2d6", healStat: "spirit", undeadDouble: true, desc: "Active (5 MP): Deals 2d8 + Spirit radiant dmg (2x Undead) & heals 2d6 + Spirit HP." }
+      {
+        level: 1, name: "Disciple of Life", type: "passive", icon: "☀️",
+        healBonus: 4, undeadDmgBonus: 3,
+        desc: "Passive: All healing spells & potions restore +4 extra HP; deal +3 DMG vs Undead."
+      },
+      {
+        level: 5, name: "Sanctuary of Dawn", type: "active", ooc: true, icon: "💚",
+        mp: 4, partyBuff: { ac: 3, healBase: 10, turns: 3 }, healDice: "2d6", healStat: "spirit",
+        epicVfx: "epic_party_rally",
+        desc: "Active (4 MP, anytime): Heal 2d6 + Spirit HP & bathe all companions and summoned allies in +10 HP & +3 AC (3t)."
+      },
+      {
+        level: 10, name: "Cathedral of Radiance", type: "active", icon: "🌟",
+        mp: 5, aoe: { radiusSq: 2, hazard: "radiant", duration: 3, dmgPerTurn: 5, label: "Consecrated Sun" },
+        dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true,
+        partyBuff: { healBase: 14, ac: 2, turns: 3 },
+        epicVfx: "epic_divine",
+        desc: "Active (5 MP): Consecrates AoE Sun Ground (2d8 + Spirit radiant, 2x Undead) & rallies all allies (+14 HP, +2 AC, 3t)."
+      }
     ]
   },
   {
@@ -98,11 +241,27 @@ window.OAKHAVEN.registerSubclasses([
     classId: "cleric",
     name: "Inquisitor",
     source: "Core",
-    desc: "Relentless witch-hunter who stuns heretics and smites undead & bosses.",
+    desc: "Implacable hunter of monsters and undead who pins foes in radiant chains and shatters armor.",
     abilities: [
-      { level: 1, name: "Bane of the Wicked", type: "passive", icon: "⚖️", undeadDmgBonus: 4, bossDmgBonus: 2, bonusAtk: 1, desc: "Passive: +1 Attack, +4 dmg vs Undead, and +2 dmg vs Boss enemies." },
-      { level: 5, name: "Holy Condemnation", type: "active", icon: "☀️", mp: 3, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", stunTurns: 1, undeadDouble: true, desc: "Active (3 MP): Deals 2d6 + Spirit radiant dmg (2x Undead) & STUNS foe (1t)." },
-      { level: 10, name: "Verdict of Light", type: "active", icon: "⚡", mp: 5, guaranteedCrit: true, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "Active (5 MP): Guaranteed Critical weapon smite + 2d6 + Spirit radiant dmg (2x Undead)." }
+      {
+        level: 1, name: "Bane of the Wicked", type: "passive", icon: "⚖️",
+        undeadDmgBonus: 4, bossDmgBonus: 3, bonusAtk: 1,
+        desc: "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Boss enemies."
+      },
+      {
+        level: 5, name: "Chains of Condemnation", type: "active", icon: "⛓️",
+        mp: 3, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant",
+        rootTurns: 2, armorShred: { ac: 3, turns: 3 }, undeadDouble: true,
+        epicVfx: "epic_divine",
+        desc: "Active (3 MP): Deals 2d6 + Spirit radiant dmg (2x Undead), ROOTS foe (0ft move, 2t), & shreds -3 AC (3t)."
+      },
+      {
+        level: 10, name: "Verdict of Light", type: "active", icon: "⚡",
+        mp: 5, guaranteedCrit: true, executeBonus: true, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant",
+        stunTurns: 1, undeadDouble: true,
+        epicVfx: "epic_divine",
+        desc: "Active (5 MP): Guaranteed Critical + 2d6 + Spirit radiant dmg (2x Undead & <= 40% HP Execute) & STUNS (1t)."
+      }
     ]
   },
 
@@ -112,11 +271,27 @@ window.OAKHAVEN.registerSubclasses([
     classId: "ranger",
     name: "Beaststalker",
     source: "Core",
-    desc: "Pack-bonded hunter fighting alongside a summoned wolf companion.",
+    desc: "Pack-bonded frontier hunter fighting alongside timber wolves and hound packs that pin and tear prey.",
     abilities: [
-      { level: 1, name: "Summon Hunting Wolf", type: "active", icon: "🐺", mp: 0, oncePerCombat: true, summon: { name: "Hunting Wolf", icon: "🐺", dmg: 4, turns: 4 }, desc: "Active (1/Combat, 0 MP): Summon your Wolf Companion (4 dmg/turn for 4 turns)." },
-      { level: 5, name: "Twin Volley", type: "active", icon: "🏹", mp: 2, multiStrike: 2, bossDmgBonus: 3, desc: "Passive: +3 dmg vs Bosses. Active (2 MP): Fire two rapid strikes at your quarry." },
-      { level: 10, name: "Alpha Pack Hunt", type: "active", icon: "🐺", mp: 4, dmgDice: "2d6", dmgStat: "agility", dmgType: "piercing", summon: { name: "Dire Wolf Alpha", icon: "🐺", dmg: 7, turns: 5 }, desc: "Active (4 MP): Deals 2d6 + Agility dmg & calls a Dire Wolf Alpha (7 dmg/t, 5t)." }
+      {
+        level: 1, name: "Pack Bond: Timber Wolf", type: "active", icon: "🐺",
+        mp: 0, oncePerCombat: true, summonKey: "wolf", summonHpBonus: 10, summonDmgBonus: 2,
+        epicVfx: "epic_beast_spirit",
+        desc: "Passive: Summoned allies gain +10 HP & +2 DMG. Active (0 MP, 1/Combat): Call a controllable Timber Wolf."
+      },
+      {
+        level: 5, name: "Pinning Twin-Volley", type: "active", icon: "🏹",
+        mp: 2, multiStrike: 2, rootTurns: 2, bossDmgBonus: 3,
+        epicVfx: "epic_barrage",
+        desc: "Passive: +3 DMG vs Bosses. Active (2 MP): Fire two rapid pinning shots that ROOT target (0ft move, 2t)."
+      },
+      {
+        level: 10, name: "Alpha Pack Hunt", type: "active", icon: "🐺",
+        mp: 4, oncePerCombat: true, summonKey: "shadow_mastiff", summonCount: 2,
+        dmgDice: "2d6", dmgStat: "agility", dmgType: "piercing", partyBuff: { atk: 2, turns: 3 },
+        epicVfx: "epic_beast_spirit",
+        desc: "Active (4 MP, 1/Combat): Deal 2d6 + Agility, grant party +2 ATK (3t), & summon TWO Shadow Mastiffs!"
+      }
     ]
   },
   {
@@ -124,11 +299,27 @@ window.OAKHAVEN.registerSubclasses([
     classId: "ranger",
     name: "Wild Warden",
     source: "Core",
-    desc: "Forest guardian who brews herbal remedies, grows briar thorns, and calls treants.",
+    desc: "Old-wood protector who brews remedies, traps enemies in bleeding briar zones, and awakens ironwood treants.",
     abilities: [
-      { level: 1, name: "Briar & Poultice", type: "active", ooc: true, icon: "🌿", mp: 8, craftItem: "health_potion", bonusAc: 1, thornsDmg: 3, desc: "Passive: +1 AC & 3 thorn dmg on hit. Active (8 MP, anytime): Brew a free Health Potion." },
-      { level: 5, name: "Entangling Thorns", type: "active", icon: "🌿", mp: 3, dmgDice: "2d6", dmgStat: "spirit", dmgType: "nature", dot: { dmg: 4, turns: 3, label: "Bleeding" }, chillTurns: 2, desc: "Active (3 MP): Deals 2d6 + Spirit dmg, inflicts Bleed (4/t, 3t), & -2 Enemy Atk (2t)." },
-      { level: 10, name: "Awaken Treant", type: "active", icon: "🌳", mp: 5, shieldTurns: 4, summon: { name: "Awakened Treant", icon: "🌳", dmg: 6, turns: 5 }, desc: "Active (5 MP): Calls an Awakened Treant (6 dmg/t, 5t) & grants +3 AC barkskin (4t)." }
+      {
+        level: 1, name: "Briar & Poultice", type: "active", ooc: true, icon: "🌿",
+        mp: 8, craftItem: "health_potion", bonusAc: 1, thornsDmg: 4,
+        epicVfx: "epic_nature",
+        desc: "Passive: +1 AC & 4 Thorns retaliation. Active (8 MP, anytime): Brew a free Health Potion."
+      },
+      {
+        level: 5, name: "Briar Snare-Field", type: "active", icon: "🌿",
+        mp: 3, aoe: { radiusSq: 2, hazard: "web", duration: 3, dmgPerTurn: 4, label: "Razor Briars" },
+        dmgDice: "2d6", dmgStat: "spirit", dmgType: "nature", rootTurns: 2, dot: { dmg: 4, turns: 3, label: "Bleeding" },
+        epicVfx: "epic_nature",
+        desc: "Active (3 MP): Grow Razor Briars AoE (2d6 + Spirit dmg), ROOT target (2t), & inflict Bleed (4/t, 3t)."
+      },
+      {
+        level: 10, name: "Awaken Ironwood Treant", type: "active", icon: "🌳",
+        mp: 5, summonKey: "forest_defender", shieldTurns: 4, partyBuff: { ac: 2, healBase: 8, turns: 3 },
+        epicVfx: "epic_nature",
+        desc: "Active (5 MP): Summon an Ironwood Forest Defender, gain +3 AC (4t), & fortify all allies (+8 HP, +2 AC, 3t)."
+      }
     ]
   }
 ]);

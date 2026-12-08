@@ -141,6 +141,7 @@
     body.party-bar-active #modal-help,
     body.party-bar-active #modal-skill-check-picker,
     body.party-bar-active #modal-loot-roll,
+    body.party-bar-active #modal-hall-of-legends,
     body.party-bar-active #modal-sheet-help {
       bottom: var(--party-bar-h);
     }
@@ -362,18 +363,21 @@
         <div id="creation-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
-      <!-- Hardcore Mode Toggle -->
-      <div class="mb-4">
+      <!-- Hardcore Mode Toggle + Hall of Legends -->
+      <div class="mb-4 space-y-1.5">
         <button id="btn-toggle-hardcore" type="button" class="w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition">
           <div class="flex items-center gap-3 min-w-0">
             <span id="hardcore-icon" class="text-2xl shrink-0">💀</span>
             <div class="min-w-0">
               <div id="hardcore-title" class="font-display text-sm font-bold text-stone-200">Hardcore Mode: OFF</div>
-              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard Hero — Fallen heroes resurrect at the Temple of the Dawn. Click to enable Permadeath.</div>
+              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore Iron-Will (+20% XP, +25% Gold, Boosted Rare Loot &amp; Hall of Legends).</div>
             </div>
           </div>
           <span id="hardcore-pill" class="px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0">Standard</span>
         </button>
+        <div class="flex justify-end">
+          <button id="btn-hall-of-legends-create" type="button" class="px-3 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-rose-500/45 text-[11px] font-semibold text-rose-200 transition">🏆 View Hardcore Hall of Legends</button>
+        </div>
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-amber-700/30">
@@ -905,6 +909,7 @@
         <button id="btn-load" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900/80 border border-sky-600/50 text-xs font-semibold text-sky-200 transition">📂 Hero Slots (5)</button>
         <button id="btn-io-modal" class="py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 border border-purple-500/50 text-xs font-semibold text-purple-200 transition">📋 Export / Import</button>
         <button id="btn-rules" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-xs font-semibold text-amber-200 transition">📖 Game Rules</button>
+        <button id="btn-hall-of-legends-menu" class="col-span-2 py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-rose-500/50 text-xs font-semibold text-rose-200 transition">💀 Hardcore Hall of Legends</button>
         <button id="btn-help-modal" class="col-span-2 py-2.5 px-3 rounded-xl btn-gold text-xs font-display uppercase tracking-wide">📖 Help &amp; Game Manual</button>
       </div>
     </div>
@@ -1065,6 +1070,20 @@
   <!-- WOW-STYLE NEED / GREED PARTY LOOT ROLL MODAL -->
   <div id="modal-loot-roll" class="hidden fixed inset-0 z-[82] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div id="loot-roll-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3"></div>
+  </div>
+
+  <!-- HARDCORE HALL OF LEGENDS MODAL -->
+  <div id="modal-hall-of-legends" class="hidden fixed inset-0 z-[84] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-rose-500/75 pop-in space-y-3">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-rose-700/35">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Iron-Will Mode • +20% XP &amp; +25% Gold</span>
+          <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">💀 Hardcore Hall of Legends</h3>
+        </div>
+        <button id="close-hall-of-legends" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+      </div>
+      <div id="hall-of-legends-body" class="space-y-2"></div>
+    </div>
   </div>
 
   <!-- CHARACTER SHEET GUIDE MODAL (?) -->
@@ -1256,12 +1275,12 @@
   <script src="data/recipes/expansion_recipes.js"></script>
 
   <!-- Classes, Races & Subclasses -->
-  <script src="data/classes/core_classes.js?v=3"></script>
-  <script src="data/classes/books_classes.js?v=3"></script>
-  <script src="data/races/core_races.js"></script>
-  <script src="data/races/books_races.js"></script>
-  <script src="data/subclasses/core_subclasses.js"></script>
-  <script src="data/subclasses/books_subclasses.js"></script>
+  <script src="data/classes/core_classes.js?v=4"></script>
+  <script src="data/classes/books_classes.js?v=4"></script>
+  <script src="data/races/core_races.js?v=2"></script>
+  <script src="data/races/books_races.js?v=2"></script>
+  <script src="data/subclasses/core_subclasses.js?v=2"></script>
+  <script src="data/subclasses/books_subclasses.js?v=2"></script>
 
   <!-- Tavern NPCs -->
   <script src="data/npcs/core_npcs.js"></script>
@@ -1324,11 +1343,11 @@
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="data/maps/world_map.js?v=3"></script>
   <script src="data/maps/outskirts_encounters.js?v=2"></script>
-  <script src="js/combat_vfx.js?v=2"></script>
-  <script src="js/vtt_combat.js?v=16"></script>
+  <script src="js/combat_vfx.js?v=3"></script>
+  <script src="js/vtt_combat.js?v=17"></script>
   <script src="js/town_interiors.js?v=24"></script>
-  <script src="js/party_system.js?v=12"></script>
+  <script src="js/party_system.js?v=13"></script>
   <script src="js/manual.js?v=2"></script>
-  <script src="js/engine.js?v=113"></script>
+  <script src="js/engine.js?v=114"></script>
 </body>
 </html>

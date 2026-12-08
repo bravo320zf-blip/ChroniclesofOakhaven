@@ -1,48 +1,73 @@
 /* ============================================================
-   BOOK EXPANSION SUBCLASSES (182 Subclasses • Authentic 5E Synergies • Lv 1 / 5 / 10)
+   FRONTIER EXPANSION SUBCLASSES (173 Build-Defining Subclasses • Lv 1 / 5 / 10)
+   Overhauled with zones, summons, teleports, armor shred, roots,
+   reflect shields, party buffs, executes, and custom epic VFX.
    ============================================================ */
 window.OAKHAVEN.registerSubclasses([
   {
     "id": "theurge_dweomercrafter",
     "classId": "theurge",
     "name": "Dweomercrafter",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Artificer-theurge who distills divine and arcane dweomers into elixirs and wards.",
+    "source": "Theurgic Rite",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Dweomer Distillation",
+        "name": "Dweomercrafter Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "🧪",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "mana_elixir",
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg. Active (8 MP, anytime): Distill a free Mana Elixir into your pack."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Runed Ward",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🛡️",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit force dmg & binds a +3 AC dweomer ward (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Masterwork Dweomer",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "✨",
+        "icon": "💥",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
+        },
         "dmgDice": "3d6",
+        "dmgBonus": 3,
         "dmgStat": "spirit",
-        "dmgType": "radiant",
-        "craftItem": "greater_potion",
-        "desc": "Active (5 MP): Deals 3d6 + Spirit radiant dmg & condenses a free Greater Health Potion!"
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -50,43 +75,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "theurge_mystic",
     "classId": "theurge",
     "name": "Mystic",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Deep Magic Vol. 1)",
+    "source": "Theurgic Rite",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Third Eye",
+        "name": "Mystic Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Psychic Blast",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Spirit lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Psychic Storm",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Spirit lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -94,45 +134,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_alkemancer",
     "classId": "arcanist",
     "name": "Alkemancer",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master alchemist who brews free Alchemist's Bombs with mana and empowers explosives.",
+    "source": "Arcane Tradition",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Alchemical Concoction",
+        "name": "Alkemancer Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "🧪",
-        "mp": 10,
+        "icon": "💣",
+        "mp": 8,
         "craftItem": "alchemist_bomb",
-        "desc": "Active (10 MP, in or out of combat): Transmute mana into a free Alchemist's Bomb in your backpack."
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Volatile Formula",
-        "type": "passive",
-        "icon": "💣",
-        "bombDmgBonus": 6,
-        "bombChillTurns": 2,
-        "desc": "Passive: Your thrown Alchemist's Bombs deal +6 bonus damage and weaken foes (-2 Enemy Atk for 2t)."
+        "name": "Caustic Pitch Salvo",
+        "type": "active",
+        "icon": "🧪",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Philosopher's Catalyst",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "⚗️",
-        "mp": 6,
-        "dmgDice": "3d6",
-        "dmgBonus": 4,
-        "dmgStat": "arcana",
-        "dmgType": "acid",
-        "dot": {
-          "dmg": 5,
-          "turns": 3,
-          "label": "Acid Burn"
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
         "craftItem": "alchemist_bomb",
-        "desc": "Active (6 MP): Detonate 3d6 + 4 + Arcana acid dmg, apply Acid Burn (5/t, 3t), & brew a free Alchemist's Bomb!"
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -140,47 +201,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_blood_mage",
     "classId": "arcanist",
     "name": "Blood Mage",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Sanguine Blood Mage specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Blood Savant",
+        "name": "Blood Mage Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Internal Fortitude",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Blood Mage Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Blood Mage Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Thicken or Quicken Blood",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -188,50 +256,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_dragon_mage",
     "classId": "arcanist",
     "name": "Dragon Mage",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Dragon Magic Savant",
+        "name": "Dragon Mage Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Invoke Dragon Mask",
+        "name": "Dragon Mage Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "arcana",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Arcana fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Arcana fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Invoke Dragon Tail",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "arcana",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Arcana fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Arcana fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -239,42 +318,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_elementalist",
     "classId": "arcanist",
     "name": "Elementalist",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Master of volatile elements weaving firefields, arcane cost reduction, and multi-elemental cataclysms.",
     "abilities": [
       {
         "level": 1,
-        "name": "Elemental Savant",
+        "name": "Elementalist Conduit",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
+        "icon": "☄️",
         "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "spellCostReduce": 1,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +2 Spell DMG, and Spells cost -1 MP (min 1)."
       },
       {
         "level": 5,
-        "name": "Elemental Mastery",
+        "name": "Elemental Surge",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "castingTime": "bonus",
+        "icon": "🔥",
+        "mp": 2,
+        "empowerNextSpell": true,
+        "restoreMp": 3,
+        "shieldTurns": 2,
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Bonus Action (2 MP): +3 MP, +3 AC ward (2t), & DOUBLE the damage of your next Spell!"
       },
       {
         "level": 10,
-        "name": "Masteries",
+        "name": "Cataclysmic Convergence",
         "type": "active",
-        "icon": "🌌",
-        "mp": 5,
+        "icon": "💥",
+        "mp": 6,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Elemental Pyre"
+        },
         "dmgDice": "3d8",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "dmgType": "fire",
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (6 MP): Call down Elemental Pyre AoE for 3d8 + Arcana dmg & shred -2 Enemy AC!"
       }
     ]
   },
@@ -282,47 +373,57 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_entropist",
     "classId": "arcanist",
     "name": "Entropist",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Cosmic & void manipulator pulling enemies into crushing gravity wells and overloading subsequent spells.",
     "abilities": [
       {
         "level": 1,
-        "name": "Chaos Magic Savant",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "name": "Entropist Resonance",
+        "type": "passive",
+        "icon": "🌌",
+        "spellDmgBonus": 2,
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and +2 Spell DMG."
       },
       {
         "level": 5,
-        "name": "Long Odds",
+        "name": "Singularity Pull",
         "type": "active",
-        "icon": "⏳",
+        "icon": "🕳️",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Void Well"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
+        "dmgType": "force",
+        "pullFt": 15,
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (3 MP): Drop Void Well AoE (2d6 + Arcana force, 4/t), pull foes 15ft inward, & -2 ATK (2t)."
       },
       {
         "level": 10,
-        "name": "Master of Chaos",
+        "name": "Astral Collapse",
         "type": "active",
-        "icon": "🌀",
+        "icon": "☄️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "dmgDice": "3d8",
         "dmgStat": "arcana",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Arcana dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (5 MP): Crush target for 3d8 + Arcana force, STUN (1t), -2 AC (3t), & 2x next Spell dmg!"
       }
     ]
   },
@@ -330,21 +431,22 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_illuminator",
     "classId": "arcanist",
     "name": "Illuminator",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Illumination Magic Savant",
+        "name": "Illuminator Zeal",
         "type": "passive",
-        "icon": "☀️",
+        "icon": "⚖️",
         "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Omen of Warning",
+        "name": "Sanctified Verdict",
         "type": "active",
         "icon": "☀️",
         "mp": 3,
@@ -352,22 +454,29 @@ window.OAKHAVEN.registerSubclasses([
         "dmgStat": "arcana",
         "dmgType": "radiant",
         "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Arcana radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Comprehension of the Starry Sky",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Arcana radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Arcana radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -375,42 +484,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_master_of_fiends",
     "classId": "arcanist",
     "name": "Master of Fiends",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "Dark Arts",
+        "name": "Master of Fiends Pact-Rune",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
+        "icon": "👁️",
         "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Fiendish Presence",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Arcana), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Master of Dark Conjuration",
+        "name": "Master of Fiends Sovereign Sigil",
         "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
+        "icon": "🌟",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Arcana blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -418,47 +533,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_necrophage",
     "classId": "arcanist",
     "name": "Necrophage",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Blight-weaver of Necrophage decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Undead Familiar",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Necrophage Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Memory of Flesh",
+        "name": "Call Necrophage Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Feed on Life",
+        "name": "Necrophage Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Necrophage Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Necrophage Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -466,42 +601,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_ring_warden",
     "classId": "arcanist",
     "name": "Ring Warden",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of ring magic who reduces spell costs and channels focused arcane rings.",
+    "source": "Arcane Tradition",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Ring Attunement",
+        "name": "Ring Warden Bulwark",
         "type": "passive",
-        "icon": "💍",
-        "spellCostReduce": 1,
-        "bonusAc": 1,
-        "desc": "Passive: +1 AC and all prepared spells cost 1 less MP (minimum 1 MP)."
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Ring of Force",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "💍",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgBonus": 2,
-        "dmgStat": "arcana",
-        "dmgType": "force",
         "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + 2 + Arcana force dmg & projects +3 AC (3t)."
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Sovereign Ring",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "👑",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "3d8",
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
+        "dmgDice": "2d8",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "restoreMp": 4,
-        "desc": "Active (5 MP): Deals 3d8 + Arcana force dmg and recycles +4 MP."
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "arcana",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Arcana dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Arcana HP!"
       }
     ]
   },
@@ -509,47 +657,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_timekeeper",
     "classId": "arcanist",
     "name": "Timekeeper",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Arcane Tradition",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Temporal Magic Savant",
+        "name": "Timekeeper Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Temporal Points",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Arcana force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Time Mastery",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Arcana dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Arcana temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -557,47 +710,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_wyrdsingers",
     "classId": "bard",
     "name": "College of Wyrdsingers",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Bardic College",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "Braggart",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "name": "Wyrdsingers Pact-Rune",
+        "type": "passive",
+        "icon": "👁️",
+        "spellDmgBonus": 2,
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Inspire Greatness",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "⏳",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Luck psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Spirit), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Make Your Own Fate",
+        "name": "Wyrdsingers Sovereign Sigil",
         "type": "active",
-        "icon": "🌀",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "luck",
-        "dmgType": "psychic",
-        "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Luck dmg, STUNS (1t), & +2 Luck."
+        "icon": "🌟",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "arcane",
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Spirit blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -605,21 +759,22 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_angelic_scribe",
     "classId": "cleric",
     "name": "Angelic Scribe",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Wizard or Cleric Specialty",
+        "name": "Angelic Scribe Zeal",
         "type": "passive",
-        "icon": "☀️",
+        "icon": "⚖️",
         "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Angelic Savant",
+        "name": "Sanctified Verdict",
         "type": "active",
         "icon": "☀️",
         "mp": 3,
@@ -627,22 +782,29 @@ window.OAKHAVEN.registerSubclasses([
         "dmgStat": "spirit",
         "dmgType": "radiant",
         "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Spirit radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Angelic Seals",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Spirit radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -650,49 +812,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_beer_domain",
     "classId": "cleric",
     "name": "Beer Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Jovial brew-priest whose sacred ales fortify allies and daze enemies.",
+    "source": "Divine Domain",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Sacred Brew",
+        "name": "Beer Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "🍺",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "health_potion",
-        "bonusHp": 4,
-        "desc": "Passive: +4 Max HP. Active (8 MP, anytime): Bless a mug into a free Health Potion."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Intoxicating Aura",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🍺",
+        "icon": "🧪",
         "mp": 3,
-        "dmgDice": "1d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "poison",
-        "chillTurns": 3,
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Daze foe (-2 Atk, 3t) for 1d8 + Spirit dmg & quaff 1d6 + Spirit HP."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Keg of Liquid Courage",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🍻",
+        "icon": "💥",
         "mp": 5,
-        "oncePerCombat": true,
-        "healDice": "2d8",
-        "healStat": "spirit",
-        "selfBuffAtk": {
-          "atk": 3,
-          "turns": 4
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "shieldTurns": 3,
-        "desc": "Active (5 MP, 1/Combat): +2d8 + Spirit HP, +3 Attack (4t), & +3 AC (3t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -700,53 +879,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_cat_domain",
     "classId": "cleric",
     "name": "Cat Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Silent Claws",
+        "name": "Summon Cat Ally",
         "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "fey_hound",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Cat companion!"
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Feline Finesse",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Emissary of the Cat",
+        "name": "Alpha Cat Stampede",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Spirit, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -754,50 +935,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_dragon_domain",
     "classId": "cleric",
     "name": "Dragon Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Channel Divinity: Charmer of Reptiles",
+        "name": "Dragon Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Dragon's Resistance",
+        "name": "Dragon Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "spirit",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Spirit fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Spirit fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Frightful Presence",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Spirit fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Spirit fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -805,43 +997,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_frost_domain",
     "classId": "cleric",
     "name": "Frost Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "A Cold Wind",
+        "name": "Frost Rime-Guard",
         "type": "passive",
-        "icon": "⚡",
+        "icon": "❄️",
+        "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Snow Walker",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "dmgType": "frost",
+        "rootTurns": 2,
+        "chillTurns": 3,
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Spirit cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Bringer of Winter's Wrath",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🌩️",
-        "mp": 5,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
         "dmgDice": "3d6",
-        "dmgBonus": 2,
         "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "dmgType": "frost",
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Spirit frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -849,47 +1053,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_hunger_domain",
     "classId": "cleric",
     "name": "Hunger Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Sanguine Hunger specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Unsated",
+        "name": "Hunger Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Ferocious Feast",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Hunger Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Hunger Blight AoE (2d6 + Spirit necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Ravening Horde",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Spirit necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -897,53 +1108,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_hunting_domain",
     "classId": "cleric",
     "name": "Hunting Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Forest Master",
-        "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "name": "Hunting Grace",
+        "type": "passive",
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Undetected",
+        "name": "Hunting Sanctuary",
         "type": "active",
-        "icon": "🌿",
+        "ooc": true,
+        "icon": "💚",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
+        "healDice": "2d6",
         "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Spirit HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Deadly Stalker",
+        "name": "Avatar of Hunting",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🌟",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Spirit radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -951,43 +1165,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_justice_domain",
     "classId": "cleric",
     "name": "Justice Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Cryomancer freezing enemies solid and coating themselves in glacial armor. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "Channel Divinity: No Hiding Place",
+        "name": "Justice Rime-Guard",
         "type": "passive",
         "icon": "❄️",
         "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "desc": "Passive: +1 AC frost armor and attackers take 3 frostbite dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Hand of Justice",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "❄️",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "frost",
+        "rootTurns": 2,
         "chillTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit frost dmg & deeply chills foe (-2 Atk, 3t)."
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Spirit cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Channel Divinity: Holy Denunciation",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🧊",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgBonus": 2,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "frost",
-        "stunTurns": 1,
-        "shieldTurns": 3,
-        "desc": "Active (5 MP): Encases foe in ice — 2d8 + 2 + Spirit dmg, STUNS (1t), & +3 AC."
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Spirit frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -995,42 +1221,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_lust_domain",
     "classId": "cleric",
     "name": "Lust Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gifts of Lust",
+        "name": "Lust Zeal",
         "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "icon": "⚖️",
+        "undeadDmgBonus": 4,
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Lustful Distraction",
+        "name": "Sanctified Verdict",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
-        "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "icon": "☀️",
+        "mp": 3,
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Spirit radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Master of Seduction",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg & restores 2d6 + Spirit HP."
+        "undeadDouble": true,
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Spirit radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -1038,47 +1274,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_moon_domain",
     "classId": "cleric",
     "name": "Moon Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Moon Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Moon's Grace",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Moon Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Night's Chill",
+        "name": "Call Moon Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "The Moonlit Way",
+        "name": "Moon Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Moon Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Moon Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -1086,45 +1342,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_mountain_domain",
     "classId": "cleric",
     "name": "Mountain Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tongues of the Mountains",
+        "name": "Mountain Bulwark",
         "type": "passive",
         "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Ever Upward",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Avalanche",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "spirit",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Spirit dmg & +3 AC (4t)."
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -1132,43 +1398,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_ocean_domain",
     "classId": "cleric",
     "name": "Ocean Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "Envoy to the Waves",
+        "name": "Ocean Rime-Guard",
         "type": "passive",
-        "icon": "⚡",
+        "icon": "❄️",
+        "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Sea Speaker",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "dmgType": "frost",
+        "rootTurns": 2,
+        "chillTurns": 3,
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Spirit cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Scales of the Sea",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🌩️",
-        "mp": 5,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
         "dmgDice": "3d6",
-        "dmgBonus": 2,
         "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "dmgType": "frost",
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Spirit frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -1176,47 +1454,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_prophecy_domain",
     "classId": "cleric",
     "name": "Prophecy Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "A Path Foretold",
+        "name": "Prophecy Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: One Move Ahead",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "It Was Foretold",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Spirit dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -1224,47 +1507,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_speed_domain",
     "classId": "cleric",
     "name": "Speed Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Celerity in Thought and Action",
+        "name": "Speed Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Burst of Speed",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Channel Divinity: Time Stop",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Spirit dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -1272,47 +1560,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_time_domain",
     "classId": "cleric",
     "name": "Time Domain",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Deep Magic Vol. 1)",
+    "source": "Divine Domain",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Prescient Glimpses",
+        "name": "Time Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Time Shift",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Master of Time",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Spirit dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -1320,46 +1613,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_oaks",
     "classId": "druid",
     "name": "Circle of Oaks",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Ancient forest guardian with iron-hard oak bark and crushing roots.",
+    "source": "Primal Circle",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Heartwood Bark",
+        "name": "Oaks Bulwark",
         "type": "passive",
-        "icon": "🌳",
-        "bonusAc": 1,
-        "bonusHp": 4,
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
         "thornsDmg": 3,
-        "desc": "Passive: +1 AC, +4 Max HP, and attackers take 3 splintering bark dmg on hit."
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Grasping Oak Roots",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "stunTurns": 1,
         "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg, STUNS foe in roots (1t), & +3 AC (3t)."
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Ancient Oak Sentinel",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌳",
+        "icon": "💥",
         "mp": 5,
-        "summon": {
-          "name": "Ancient Oak Guardian",
-          "icon": "🌳",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "shieldTurns": 4,
-        "desc": "Active (5 MP): Calls an Ancient Oak Guardian (7 dmg/t, 5t) & +3 AC (4t)."
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -1367,53 +1669,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_owls",
     "classId": "druid",
     "name": "Circle of Owls",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Nocturnal Margreve mystic aided by silent great-owl spirits.",
+    "source": "Primal Circle",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spirit Owl Familiar",
+        "name": "Summon Owls Ally",
         "type": "active",
-        "icon": "🦉",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Great Grey Owl",
-          "icon": "🦉",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon your Great Grey Owl (4 dmg/t, 4t)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "spectral_dead",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Owls companion!"
       },
       {
         "level": 5,
-        "name": "Silent Swoop",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🦉",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg, blinds foe (-2 Atk, 2t), & +2 AC (3t)."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Parliament of Night",
+        "name": "Alpha Owls Stampede",
         "type": "active",
-        "icon": "🌙",
+        "icon": "🦁",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "radiant",
-        "summon": {
-          "name": "Spectral Owl Flock",
-          "icon": "🦉",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d8 + Spirit lunar dmg & summons Spectral Owl Flock (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Spirit, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -1421,43 +1725,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_frozen_one",
     "classId": "warlock",
     "name": "Frozen One",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Cryomancer freezing enemies solid and coating themselves in glacial armor. (Deep Magic Vol. 1)",
+    "source": "Eldritch Pact",
+    "desc": "Blight-weaver of Frozen One decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Deflective Ice",
-        "type": "passive",
-        "icon": "❄️",
-        "bonusAc": 1,
-        "thornsDmg": 3,
-        "desc": "Passive: +1 AC frost armor and attackers take 3 frostbite dmg on hit."
+        "name": "Frozen One Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Frozen Path",
+        "name": "Call Frozen One Husk",
         "type": "active",
-        "icon": "❄️",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
-        "dmgType": "frost",
-        "chillTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana frost dmg & deeply chills foe (-2 Atk, 3t)."
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Eldritch Invocations",
+        "name": "Frozen One Cataclysm",
         "type": "active",
-        "icon": "🧊",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgBonus": 2,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Frozen One Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "frost",
-        "stunTurns": 1,
-        "shieldTurns": 3,
-        "desc": "Active (5 MP): Encases foe in ice — 2d8 + 2 + Arcana dmg, STUNS (1t), & +3 AC."
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Frozen One Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -1465,42 +1793,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_genie_lord",
     "classId": "warlock",
     "name": "Genie Lord",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 1)",
+    "source": "Eldritch Pact",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "Genie Lord's Favor",
+        "name": "Genie Lord Pact-Rune",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
+        "icon": "👁️",
         "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Release Energy",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Arcana), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Pact Boons",
+        "name": "Genie Lord Sovereign Sigil",
         "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
+        "icon": "🌟",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Arcana blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -1508,43 +1842,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_griffon_scout",
     "classId": "ranger",
     "name": "Griffon Scout",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Deep Magic Vol. 1)",
+    "source": "Wilds Strider",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Griffon Scout Magic",
+        "name": "Griffon Scout Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Mounted Scout",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "agility",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Agility lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Agility lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Strike and Fade",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "agility",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Agility storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Agility lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -1552,21 +1901,22 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_radiance",
     "classId": "paladin",
     "name": "Oath of Radiance",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Deep Magic Vol. 1)",
+    "source": "Sacred Oath",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of Radiance",
+        "name": "Radiance Zeal",
         "type": "passive",
-        "icon": "☀️",
+        "icon": "⚖️",
         "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Aura of Resolve",
+        "name": "Sanctified Verdict",
         "type": "active",
         "icon": "☀️",
         "mp": 3,
@@ -1574,22 +1924,29 @@ window.OAKHAVEN.registerSubclasses([
         "dmgStat": "might",
         "dmgType": "radiant",
         "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Might radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Might radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Radiant Champion",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Might radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Might radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -1597,47 +1954,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_boreal",
     "classId": "sorcerer",
     "name": "Boreal",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Sorcerous Origin",
+    "desc": "Blight-weaver of Boreal decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Boreal Magic",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Boreal Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Numbing Cold",
+        "name": "Call Boreal Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Winter's Soul",
+        "name": "Boreal Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Boreal Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Boreal Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -1645,47 +2022,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_elemental_essence",
     "classId": "sorcerer",
     "name": "Elemental Essence",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Sorcerous Origin",
+    "desc": "Blight-weaver of Elemental Essence decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Elemental Magic",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Elemental Essence Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Elemental Heritage",
+        "name": "Call Elemental Essence Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Elemental Soul",
+        "name": "Elemental Essence Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Elemental Essence Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Elemental Essence Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -1693,47 +2090,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_farseer",
     "classId": "sorcerer",
     "name": "Farseer",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 1)",
+    "source": "Sorcerous Origin",
+    "desc": "Blight-weaver of Farseer decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Farseer Magic",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Farseer Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Blood of the Seer",
+        "name": "Call Farseer Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Sharing the Dream",
+        "name": "Farseer Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Farseer Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Farseer Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -1741,167 +2158,237 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_serophage",
     "classId": "sorcerer",
     "name": "Serophage",
-    "source": "Deep Magic Vol. 1",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Deep Magic Vol. 1)",
+    "source": "Sorcerous Origin",
+    "desc": "Sanguine Serophage specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Serophage Magic",
+        "name": "Serophage Thirst",
         "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "icon": "🩸",
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Serophage Strike",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "🩸",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Serophage Blight"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "necrotic",
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Serophage Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Serophage Mastery",
+        "name": "Sanguine Feast",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
+        "icon": "💀",
+        "mp": 5,
         "oncePerCombat": true,
         "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "necrotic",
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
+      }
+    ]
+  },
+  {
+    "id": "witch_coven_blighted_briar",
+    "classId": "witch",
+    "name": "Coven of the Blighted Briar",
+    "source": "Witch Coven",
+    "desc": "Ancient bog-coven choking foes in toxic spore clouds, cursed vines, and armor-melting hexes.",
+    "abilities": [
+      {
+        "level": 1,
+        "name": "Thorn-Salve Brew",
+        "type": "active",
+        "ooc": true,
+        "icon": "🧪",
+        "mp": 7,
+        "craftItem": "antidote",
+        "spellDmgBonus": 2,
+        "healBonus": 2,
+        "epicVfx": "epic_nature",
+        "desc": "Passive: +2 Spell DMG & +2 Heal Power. Active (7 MP, anytime): Brew a free Antidote Draught."
+      },
+      {
+        "level": 5,
+        "name": "Wither-Briar Hex",
+        "type": "active",
+        "icon": "🌿",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "poison",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Blight Spores"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "poison",
+        "rootTurns": 2,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Blight Spores AoE (2d6 + Arcana poison), ROOT (2t), & shred -3 AC (3t)."
+      },
+      {
+        "level": 10,
+        "name": "Heart-Rot Cataclysm",
+        "type": "active",
+        "icon": "☠️",
+        "mp": 5,
+        "dmgDice": "3d6",
+        "dmgStat": "arcana",
+        "dmgType": "necrotic",
+        "dot": {
+          "dmg": 6,
+          "turns": 3,
+          "label": "Hex Rot"
+        },
+        "chillTurns": 3,
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (5 MP): 3d6 + Arcana necrotic curse, -2 ATK (3t), 6 Rot/t, & drain 60% damage as HP!"
+      }
+    ]
+  },
+  {
+    "id": "witch_coven_star_spindle",
+    "classId": "witch",
+    "name": "Coven of the Star-Spindle",
+    "source": "Witch Coven",
+    "desc": "Astral weavers who twist fate threads, replenish party Luck, and freeze foes between ticks of time.",
+    "abilities": [
+      {
+        "level": 1,
+        "name": "Fatespun Thread",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "🍀",
+        "mp": 4,
+        "restoreLuck": 1,
+        "statBonuses": {
+          "luck": 1,
+          "arcana": 1
+        },
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +1 Arcana & +1 Luck. Bonus Action (4 MP, anytime): Reweave +1 Current Luck."
+      },
+      {
+        "level": 5,
+        "name": "Starlight Benediction",
+        "type": "active",
+        "ooc": true,
+        "icon": "🌟",
+        "mp": 3,
+        "partyBuff": {
+          "ac": 2,
+          "atk": 2,
+          "healBase": 10,
+          "turns": 3
+        },
+        "restoreLuck": 1,
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Bless party (+10 HP, +2 AC, +2 ATK, 3t) & restore +1 Luck."
+      },
+      {
+        "level": 10,
+        "name": "Sever the Hourglass",
+        "type": "active",
+        "icon": "⏳",
+        "mp": 5,
+        "dmgDice": "3d6",
+        "dmgStat": "arcana",
+        "dmgType": "radiant",
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP): Star-pillar for 3d6 + Arcana, STUN (1t), -2 AC (3t), & double next Spell's dmg!"
       }
     ]
   },
   {
-    "id": "witch_hex",
+    "id": "witch_coven_pale_shroud",
     "classId": "witch",
-    "name": "Hex",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 2)",
+    "name": "Coven of the Pale Shroud",
+    "source": "Witch Coven",
+    "desc": "Spirit-binders commanding flying wraith familiars, mist teleports, and spectral life-tethers.",
     "abilities": [
       {
         "level": 1,
-        "name": "Hex Training",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "name": "Bind Pale Familiar",
+        "type": "active",
+        "icon": "👻",
+        "mp": 3,
+        "summonKey": "spectral_dead",
+        "summonHpBonus": 8,
+        "lifesteal": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Passive: Summons gain +8 HP; melee drains +2 HP. Active (3 MP): Summon a flying Spectral Wraith."
       },
       {
         "level": 5,
-        "name": "Hex Surge",
+        "name": "Shroud-Mist Step",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
+        "icon": "🌑",
+        "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "necrotic",
+        "evadeTurns": 3,
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_shadow_assault",
+        "desc": "Active (3 MP): Teleport 25ft, siphon nearby foes (2d6 + Arcana, 50% HP drain), & +2 AC Veil (3t)."
       },
       {
         "level": 10,
-        "name": "Hex Mastery",
+        "name": "Soul-Harvest Wail",
         "type": "active",
-        "icon": "🌌",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "3d8",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
-      }
-    ]
-  },
-  {
-    "id": "witch_ability_score_improvement",
-    "classId": "witch",
-    "name": "Ability Score Improvement",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 2)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Ability Score Improvement Training",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
-      },
-      {
-        "level": 5,
-        "name": "Ability Score Improvement Surge",
-        "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
-      },
-      {
-        "level": 10,
-        "name": "Ability Score Improvement Mastery",
-        "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
-      }
-    ]
-  },
-  {
-    "id": "witch_greater_binding",
-    "classId": "witch",
-    "name": "Greater Binding",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 2)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Greater Binding Training",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
-      },
-      {
-        "level": 5,
-        "name": "Greater Binding Surge",
-        "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
-      },
-      {
-        "level": 10,
-        "name": "Greater Binding Mastery",
-        "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Wailing Miasma"
+        },
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "necrotic",
+        "chillTurns": 3,
+        "lifeDrainPct": 0.6,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Self-AoE Wailing Miasma (3d6 + Spirit necrotic, -2 ATK 3t) draining 60% dmg as HP!"
       }
     ]
   },
@@ -1909,53 +2396,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "witch_coven_of_the_hidden_moon",
     "classId": "witch",
     "name": "Coven of the Hidden Moon",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Deep Magic Vol. 2)",
+    "source": "Witch Coven",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Coven Spells",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Hidden Moon Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "HIDDEN MOON SPELLS",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Empty Vastness",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "arcana",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "arcana",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Arcana dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Arcana HP!"
       }
     ]
   },
@@ -1963,53 +2452,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "witch_coven_of_the_roiling_hearth",
     "classId": "witch",
     "name": "Coven of the Roiling Hearth",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Deep Magic Vol. 2)",
+    "source": "Witch Coven",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Coven Spells",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Roiling Hearth Grace",
+        "type": "passive",
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "ROILING HEARTH SPELLS",
+        "name": "Roiling Hearth Sanctuary",
         "type": "active",
-        "icon": "🌿",
+        "ooc": true,
+        "icon": "💚",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "healDice": "2d6",
+        "healStat": "arcana",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Arcana HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Blazing Spirit",
+        "name": "Avatar of Roiling Hearth",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🌟",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "arcana",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Arcana radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -2017,47 +2509,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_cuisine",
     "classId": "bard",
     "name": "College of Cuisine",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Adventuring celebrity chef who infuses food and drink with restorative magic.",
+    "source": "Bardic College",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Magical Treats",
+        "name": "Cuisine Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "🍲",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "health_potion",
-        "healBonus": 3,
-        "desc": "Passive: +3 HP from all heals & potions. Active (8 MP, anytime): Cook a free Health Potion."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Hearty Feast",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "ooc": true,
-        "icon": "🍖",
-        "mp": 5,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "selfBuffAtk": {
-          "atk": 2,
+        "icon": "🧪",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
           "turns": 3
         },
-        "desc": "Active (5 MP, anytime): Restore 2d6 + Spirit HP and gain +2 Attack for 3 turns."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Grand Banquet",
+        "name": "Grand Broadside",
         "type": "active",
-        "ooc": true,
-        "icon": "👑",
-        "mp": 10,
-        "craftItem": "greater_potion",
-        "healDice": "2d8",
-        "healStat": "spirit",
-        "restoreLuck": 1,
-        "desc": "Active (10 MP, anytime): Brew a Greater Health Potion, heal 2d8 + Spirit HP, & +1 Luck."
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
+        },
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -2065,45 +2576,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_festivals",
     "classId": "bard",
     "name": "College of Festivals",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Deep Magic Vol. 2)",
+    "source": "Bardic College",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Bastion of Joy",
+        "name": "Festivals Grace",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Infinite Revelry",
+        "name": "Festivals Sanctuary",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "ooc": true,
+        "icon": "💚",
+        "mp": 3,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Spirit HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Make Flow the Wine and Song",
+        "name": "Avatar of Festivals",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "🌟",
+        "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
-        "dmgStat": "luck",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Luck dmg & +3 AC (4t)."
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Spirit radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -2111,47 +2633,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_darkness_domain",
     "classId": "cleric",
     "name": "Darkness Domain",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 2)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Darkness Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Creature of Darkness",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Darkness Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Shadowsight",
+        "name": "Call Darkness Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Shadow Shield",
+        "name": "Darkness Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Darkness Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Darkness Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2159,47 +2701,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_doom_domain",
     "classId": "cleric",
     "name": "Doom Domain",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 2)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Doom Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Herald of the Apocalypse",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Doom Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Damnation",
+        "name": "Call Doom Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Apex of Doom Domain",
+        "name": "Doom Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Doom Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Doom Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2207,43 +2769,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_labyrinth_domain",
     "classId": "cleric",
     "name": "Labyrinth Domain",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Deep Magic Vol. 2)",
+    "source": "Divine Domain",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "First Passage",
+        "name": "Labyrinth Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Wisdom of the Winding Way",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Spirit lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Banish to the Maze",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Spirit lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -2251,52 +2828,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_pestilent_domain",
     "classId": "cleric",
     "name": "Pestilent Domain",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Venom and blight specialist inflicting stacking toxins and brewing remedies. (Deep Magic Vol. 2)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Pestilent Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Remedies Foul and Fair",
+        "name": "Pestilent Plague-Mark",
         "type": "active",
-        "ooc": true,
+        "castingTime": "bonus",
         "icon": "☠️",
-        "mp": 8,
-        "craftItem": "antidote",
-        "thornsDmg": 2,
-        "desc": "Passive: Attackers take 2 toxic splash dmg. Active (8 MP, anytime): Brew a free Antidote."
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Mark of the Unclean",
+        "name": "Call Pestilent Husk",
         "type": "active",
-        "icon": "🧪",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Poisoned"
-        },
-        "desc": "Active (3 MP): Deals 2d6 + Spirit poison dmg & Poisons foe (4 dmg/t, 3t)."
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Poxcaster",
+        "name": "Pestilent Cataclysm",
         "type": "active",
-        "icon": "☠️",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 7,
-          "turns": 4,
-          "label": "Plague Rot"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Pestilent Rot"
         },
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Deals 2d8 + Spirit dmg, Plague Rot (7/t, 4t), & -2 Enemy Atk."
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Pestilent Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2304,42 +2896,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_scavengers",
     "classId": "druid",
     "name": "Circle of Scavengers",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Deep Magic Vol. 2)",
+    "source": "Primal Circle",
+    "desc": "Blight-weaver of Circle of Scavengers decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "CIRCLE OF SCAVENGER SPELLS",
-        "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "name": "Scavengers Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Halo of Feathers",
+        "name": "Call Scavengers Husk",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
+        "icon": "🧟",
         "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
+        "dmgStat": "spirit",
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Decompose",
+        "name": "Scavengers Cataclysm",
         "type": "active",
-        "icon": "🌟",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Scavengers Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg & restores 2d6 + Spirit HP."
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Scavengers Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2347,45 +2964,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_annihilation",
     "classId": "paladin",
     "name": "Oath of Annihilation",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Deep Magic Vol. 2)",
+    "source": "Sacred Oath",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of Annihilation",
+        "name": "Annihilation Grace",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "OATH OF ANNIHILATION SPELLS",
+        "name": "Annihilation Sanctuary",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "ooc": true,
+        "icon": "💚",
+        "mp": 3,
+        "healDice": "2d6",
+        "healStat": "might",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Might HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Harbinger of the End",
+        "name": "Avatar of Annihilation",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "🌟",
+        "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Might radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -2393,47 +3021,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_doomridden",
     "classId": "sorcerer",
     "name": "Doomridden",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 2)",
+    "source": "Sorcerous Origin",
+    "desc": "Blight-weaver of Doomridden decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Doomridden Magic",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Doomridden Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "DOOMRIDDEN SPELLS",
+        "name": "Call Doomridden Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Apocalyptic",
+        "name": "Doomridden Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Doomridden Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Doomridden Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2441,53 +3089,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_swarm_patron",
     "classId": "warlock",
     "name": "Swarm Patron",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Deep Magic Vol. 2)",
+    "source": "Eldritch Pact",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "SWARM EXPANDED SPELLS",
+        "name": "Summon Swarm Patron Ally",
         "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "swarm",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Swarm Patron companion!"
       },
       {
         "level": 5,
-        "name": "Gather the Swarm",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Overwhelm",
+        "name": "Alpha Swarm Patron Stampede",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "swarm",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Arcana, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -2495,47 +3145,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_doomsayer",
     "classId": "arcanist",
     "name": "Doomsayer",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 2)",
+    "source": "Arcane Tradition",
+    "desc": "Blight-weaver of Doomsayer decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Doom Savant",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Doomsayer Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Wicked Presence",
+        "name": "Call Doomsayer Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Power from Darkness",
+        "name": "Doomsayer Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Doomsayer Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Doomsayer Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2543,47 +3213,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_fey_mage",
     "classId": "arcanist",
     "name": "Fey Mage",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Deep Magic Vol. 2)",
+    "source": "Arcane Tradition",
+    "desc": "Blight-weaver of Fey Mage decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Wild Nights",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Fey Mage Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Student of Fey Magics",
+        "name": "Call Fey Mage Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Master of Fey Magics",
+        "name": "Fey Mage Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Fey Mage Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Fey Mage Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2591,42 +3281,57 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_vril_caster",
     "classId": "arcanist",
     "name": "Vril Caster",
-    "source": "Deep Magic Vol. 2",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Deep Magic Vol. 2)",
+    "source": "Arcane Tradition",
+    "desc": "Cosmic & void manipulator pulling enemies into crushing gravity wells and overloading subsequent spells.",
     "abilities": [
       {
         "level": 1,
-        "name": "Vril Vitality",
+        "name": "Vril Caster Resonance",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
+        "icon": "🌌",
         "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and +2 Spell DMG."
       },
       {
         "level": 5,
-        "name": "Vril Transfer",
+        "name": "Singularity Pull",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
+        "icon": "🕳️",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Void Well"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "force",
+        "pullFt": 15,
+        "chillTurns": 2,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (3 MP): Drop Void Well AoE (2d6 + Arcana force, 4/t), pull foes 15ft inward, & -2 ATK (2t)."
       },
       {
         "level": 10,
-        "name": "Vril Caster Mastery",
+        "name": "Astral Collapse",
         "type": "active",
-        "icon": "🌌",
+        "icon": "☄️",
         "mp": 5,
         "dmgDice": "3d8",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (5 MP): Crush target for 3d8 + Arcana force, STUN (1t), -2 AC (3t), & 2x next Spell dmg!"
       }
     ]
   },
@@ -2634,53 +3339,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_ancestors",
     "classId": "barbarian",
     "name": "Path of the Ancestors",
-    "source": "Midgard Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Ancestral Warrior and nature's resilience. (Midgard Heroes)",
+    "source": "Primal Path",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "Path of the Ancestors Training",
-        "type": "active",
-        "icon": "👻",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Ancestral Warrior",
-          "icon": "👻",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Ancestral Warrior (4 dmg/turn for 4 turns)."
+        "name": "Ancestors Pact-Rune",
+        "type": "passive",
+        "icon": "👁️",
+        "spellDmgBonus": 2,
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Path of the Ancestors Surge",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "🌿",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
         "dmgStat": "might",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Might dmg & mends 1d6 + Spirit HP."
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Might), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Path of the Ancestors Mastery",
+        "name": "Ancestors Sovereign Sigil",
         "type": "active",
-        "icon": "👻",
-        "mp": 5,
-        "dmgDice": "2d6",
+        "icon": "🌟",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
         "dmgStat": "might",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Ancestral Warrior",
-          "icon": "👻",
-          "dmg": 7,
-          "turns": 5
-        },
-        "desc": "Active (5 MP): Deals 2d6 + Might dmg & calls Elder Ancestral Warrior (7 dmg/t, 5t)."
+        "dmgType": "arcane",
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Might blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -2688,47 +3388,57 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_entropy",
     "classId": "bard",
     "name": "College of Entropy",
-    "source": "Midgard Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Midgard Heroes)",
+    "source": "Bardic College",
+    "desc": "Cosmic & void manipulator pulling enemies into crushing gravity wells and overloading subsequent spells.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spell",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "name": "Entropy Resonance",
+        "type": "passive",
+        "icon": "🌌",
+        "spellDmgBonus": 2,
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and +2 Spell DMG."
       },
       {
         "level": 5,
-        "name": "Level",
+        "name": "Singularity Pull",
         "type": "active",
-        "icon": "⏳",
+        "icon": "🕳️",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Void Well"
+        },
         "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
+        "dmgStat": "spirit",
+        "dmgType": "force",
+        "pullFt": 15,
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Luck psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (3 MP): Drop Void Well AoE (2d6 + Spirit force, 4/t), pull foes 15ft inward, & -2 ATK (2t)."
       },
       {
         "level": 10,
-        "name": "College of Entropy Mastery",
+        "name": "Astral Collapse",
         "type": "active",
-        "icon": "🌀",
+        "icon": "☄️",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "luck",
-        "dmgType": "psychic",
+        "dmgDice": "3d8",
+        "dmgStat": "spirit",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Luck dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (5 MP): Crush target for 3d8 + Spirit force, STUN (1t), -2 AC (3t), & 2x next Spell dmg!"
       }
     ]
   },
@@ -2736,53 +3446,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_greenleaf_college",
     "classId": "bard",
     "name": "Greenleaf College",
-    "source": "Midgard Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Midgard Heroes)",
+    "source": "Bardic College",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spell",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Greenleaf College Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Level",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Luck dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Weapon. When a creature is hit with an improved",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Luck dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -2790,52 +3502,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_clanking_mercenary",
     "classId": "warrior",
     "name": "Clanking Mercenary",
-    "source": "Midgard Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Midgard Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Armor (Option 1). When the creature wearing the",
+        "name": "Clanking Mercenary Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Armor (Option 2). The creature wearing the armor can",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Might acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Weapon. When a creature is hit with an improved",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "might",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Might shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "might",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Might blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -2843,45 +3569,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_edjet",
     "classId": "warrior",
     "name": "Edjet",
-    "source": "Midgard Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Midgard Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Edjet Training",
+        "name": "Edjet Bulwark",
         "type": "passive",
         "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Edjet Surge",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Edjet Mastery",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -2889,47 +3625,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_ghost_knight",
     "classId": "warrior",
     "name": "Ghost Knight",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Blight-weaver of Ghost Knight decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Ghost Knight Training",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Ghost Knight Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Ghost Knight Surge",
+        "name": "Call Ghost Knight Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "might",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Might necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Might necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Ghost Knight Mastery",
+        "name": "Ghost Knight Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Ghost Knight Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "might",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "might",
-        "desc": "Active (5 MP): Deals 2d8 + Might necrotic dmg & drains 2d6 + Might HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Ghost Knight Rot (3d6 + Might necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2937,47 +3693,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_griffon_knight",
     "classId": "warrior",
     "name": "Griffon Knight",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Blight-weaver of Griffon Knight decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Blackfeather's Fury. When a creature hits you or your",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Griffon Knight Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Sir Andros's Daring Flyby. When you make a melee",
+        "name": "Call Griffon Knight Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "might",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Might necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Might necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Two-Weapon Fighting. You are proficient with",
+        "name": "Griffon Knight Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Griffon Knight Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "might",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "might",
-        "desc": "Active (5 MP): Deals 2d8 + Might necrotic dmg & drains 2d6 + Might HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Griffon Knight Rot (3d6 + Might necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -2985,44 +3761,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_shieldbearer",
     "classId": "warrior",
     "name": "Shieldbearer",
-    "source": "Midgard Heroes",
-    "desc": "Master of heavy shields who crushes foes behind an impenetrable wall.",
+    "source": "Martial Discipline",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Shield Wall",
+        "name": "Shieldbearer Bulwark",
         "type": "passive",
         "icon": "🛡️",
         "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
         "thornsDmg": 3,
-        "desc": "Passive: +2 AC and attackers take 3 shield-rim retaliation dmg when they hit you."
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Staggering Bash",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🛡️",
-        "mp": 2,
-        "dmgDice": "1d8",
-        "dmgStat": "might",
-        "dmgType": "bludgeoning",
-        "stunTurns": 1,
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
         "shieldTurns": 3,
-        "desc": "Active (2 MP): Deals 1d8 + Might dmg, STUNS foe (1t), & +3 AC (3t)."
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Aegis Charge",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🏰",
-        "mp": 4,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
         "dmgType": "bludgeoning",
-        "shieldTurns": 4,
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (4 MP): Deals 2d8 + 3 + Might dmg, STUNS foe (1t), & +3 AC (4t)."
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -3030,39 +3817,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_sword_dancer",
     "classId": "warrior",
     "name": "Sword-Dancer",
-    "source": "Midgard Heroes",
-    "desc": "Whirling blade acrobat chaining rapid critical strikes and graceful parries.",
+    "source": "Martial Discipline",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Whirling Steel",
+        "name": "Sword-Dancer Stance",
         "type": "passive",
         "icon": "⚔️",
         "critRange": 11,
-        "statBonuses": {
-          "agility": 1
-        },
-        "desc": "Passive: +1 Agility and melee strikes score Critical Hits on 11+ (2d6)."
+        "bonusAtk": 1,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Blade Dance",
+        "name": "Sword-Dancer Rush",
         "type": "active",
-        "icon": "🌪️",
+        "castingTime": "bonus",
+        "icon": "💨",
         "mp": 2,
-        "multiStrike": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
         "evadeTurns": 2,
-        "desc": "Active (2 MP): Strike twice in a whirling arc & gain +2 AC evasion for 2 turns."
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Tempest of Blades",
+        "name": "Sword-Dancer Tempest",
         "type": "active",
-        "icon": "⚔️",
+        "icon": "⚡",
         "mp": 4,
         "multiStrike": 3,
-        "evadeTurns": 3,
-        "desc": "Active (4 MP): Unleash 3 rapid weapon strikes & gain +2 AC evasion for 3 turns."
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -3070,46 +3867,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_thunder",
     "classId": "paladin",
     "name": "Oath of Thunder",
-    "source": "Midgard Heroes",
-    "desc": "Storm-sworn paladin whose thunderous smites stun foes and shake the earth.",
+    "source": "Sacred Oath",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Storm-Forged Armament",
+        "name": "Thunder Static",
         "type": "passive",
         "icon": "⚡",
-        "bonusAtk": 1,
         "thornsDmg": 3,
-        "desc": "Passive: +1 Attack and attackers take 3 crackling lightning dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Thunderous Smite",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Might thunder dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Might lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Avatar of the Tempest",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
         "dmgBonus": 3,
         "dmgStat": "might",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "selfBuffAtk": {
-          "atk": 3,
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
           "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Might thunder dmg, STUNS foe (1t), & +3 ATK (3t)."
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Might lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -3117,43 +3926,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_vampire_slayer",
     "classId": "ranger",
     "name": "Vampire Slayer",
-    "source": "Midgard Heroes",
-    "desc": "Relentless hunter of the undead armed with silvered stakes and holy fire.",
+    "source": "Wilds Strider",
+    "desc": "Sanguine Vampire Slayer specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Undead Nemesis",
+        "name": "Vampire Slayer Thirst",
         "type": "passive",
-        "icon": "🧄",
-        "undeadDmgBonus": 5,
-        "critRange": 11,
-        "desc": "Passive: +5 bonus damage vs Undead on all hits/spells & Critical Hits on 11+."
+        "icon": "🩸",
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Heartseeker Stake",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🗡️",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Vampire Slayer Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "radiant",
-        "undeadDouble": true,
-        "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Agility radiant dmg (2x Undead) & STUNS foe (1t)."
+        "dmgType": "necrotic",
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Vampire Slayer Blight AoE (2d6 + Agility necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Dawn's Execution",
+        "name": "Sanguine Feast",
         "type": "active",
-        "icon": "☀️",
+        "icon": "💀",
         "mp": 5,
+        "oncePerCombat": true,
         "guaranteedCrit": true,
-        "dmgDice": "2d8",
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "radiant",
-        "undeadDouble": true,
-        "desc": "Active (5 MP): Guaranteed Critical strike + 2d8 + Agility radiant dmg (2x Undead)."
+        "dmgType": "necrotic",
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Agility necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -3161,47 +3981,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_zobecker_scout",
     "classId": "ranger",
     "name": "Zobecker Scout",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Blight-weaver of Zobecker Scout decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Empowered Strike. Your expertise in fighting undead",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Zobecker Scout Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Straight Through the Heart. When you use an",
+        "name": "Call Zobecker Scout Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "agility",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Agility necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Saving Throws. Some of your techniques require your",
+        "name": "Zobecker Scout Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Zobecker Scout Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "agility",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "agility",
-        "desc": "Active (5 MP): Deals 2d8 + Agility necrotic dmg & drains 2d6 + Agility HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Zobecker Scout Rot (3d6 + Agility necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -3209,43 +4049,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_duelist",
     "classId": "rogue",
     "name": "Duelist",
-    "source": "Midgard Heroes",
-    "desc": "Cryomancer freezing enemies solid and coating themselves in glacial armor. (Midgard Heroes)",
+    "source": "Guild Craft",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Sustained Reaction. These two small vials of paste",
+        "name": "Duelist Stance",
         "type": "passive",
-        "icon": "❄️",
-        "bonusAc": 1,
-        "thornsDmg": 3,
-        "desc": "Passive: +1 AC frost armor and attackers take 3 frostbite dmg on hit."
+        "icon": "⚔️",
+        "critRange": 11,
+        "bonusAtk": 1,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Techniques. You learn three techniques of your choice",
+        "name": "Duelist Rush",
         "type": "active",
-        "icon": "❄️",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "frost",
-        "chillTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Agility frost dmg & deeply chills foe (-2 Atk, 3t)."
+        "castingTime": "bonus",
+        "icon": "💨",
+        "mp": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
+        "evadeTurns": 2,
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Witty Repartee. As a reaction after a creature you can",
+        "name": "Duelist Tempest",
         "type": "active",
-        "icon": "🧊",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgBonus": 2,
-        "dmgStat": "agility",
-        "dmgType": "frost",
-        "stunTurns": 1,
-        "shieldTurns": 3,
-        "desc": "Active (5 MP): Encases foe in ice — 2d8 + 2 + Agility dmg, STUNS (1t), & +3 AC."
+        "icon": "⚡",
+        "mp": 4,
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -3253,40 +4099,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_fixer",
     "classId": "rogue",
     "name": "Fixer",
-    "source": "Midgard Heroes",
-    "desc": "Zobeck underworld broker who profits from every fight and bribes fortune.",
+    "source": "Guild Craft",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Underworld Cut",
+        "name": "Fixer Stance",
         "type": "passive",
-        "icon": "💰",
-        "goldFindPct": 35,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Luck and +35% bonus Gold looted from every defeated enemy."
+        "icon": "⚔️",
+        "critRange": 11,
+        "bonusAtk": 1,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Smuggler's Stash",
+        "name": "Fixer Rush",
         "type": "active",
-        "ooc": true,
-        "icon": "💣",
-        "mp": 8,
-        "craftItem": "alchemist_bomb",
-        "restoreLuck": 1,
-        "desc": "Active (8 MP, anytime): Produce a contraband Alchemist's Bomb & restore +1 Luck."
+        "castingTime": "bonus",
+        "icon": "💨",
+        "mp": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
+        "evadeTurns": 2,
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Loaded Dice",
+        "name": "Fixer Tempest",
         "type": "active",
-        "icon": "🎲",
+        "icon": "⚡",
         "mp": 4,
-        "guaranteedCrit": true,
-        "restoreLuck": 2,
-        "desc": "Active (4 MP): Guaranteed Critical strike and restore +2 Current Luck."
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -3294,47 +4149,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_whisper",
     "classId": "rogue",
     "name": "Whisper",
-    "source": "Midgard Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Midgard Heroes)",
+    "source": "Guild Craft",
+    "desc": "Gloom-stalker blinking behind enemy lines, shedding agro in shadow veils, and executing marked targets.",
     "abilities": [
       {
         "level": 1,
-        "name": "Arcing Slash. When you attack with a greatsword, you",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "name": "Whisper Guile",
+        "type": "passive",
+        "icon": "🌑",
+        "critRange": 11,
+        "goldFindPct": 20,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: Crit on 11+ (2d6), +5ft Speed, and +20% Gold Find from slain foes."
       },
       {
         "level": 5,
-        "name": "Grinding Halt. Whenever you must make a Strength",
+        "name": "Umbral Ambush",
         "type": "active",
-        "icon": "⏳",
+        "icon": "🗡️",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "psychic",
+        "dmgType": "shadow",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Shadow Bleed"
+        },
+        "epicVfx": "epic_shadow_assault",
+        "desc": "Active (3 MP): Teleport 25ft, slash nearby foes (2d6 + Agility shadow, 4/t Bleed), & +2 AC Veil (3t)."
       },
       {
         "level": 10,
-        "name": "Whisper Mastery",
+        "name": "Eclipse Execution",
         "type": "active",
-        "icon": "🌀",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "agility",
-        "dmgType": "psychic",
-        "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Agility dmg, STUNS (1t), & +2 Luck."
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "evadeTurns": 3,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Guaranteed Crit (2x dmg if foe <= 40% HP), shred -3 AC, & +2 AC Veil!"
       }
     ]
   },
@@ -3342,42 +4204,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_apocalypse_domain",
     "classId": "cleric",
     "name": "Apocalypse Domain",
-    "source": "Midgard Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Midgard Heroes)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Apocalypse Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cleric",
-        "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "name": "Apocalypse Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Level",
+        "name": "Call Apocalypse Husk",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
+        "icon": "🧟",
         "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
+        "dmgStat": "spirit",
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Apex of Apocalypse Domain",
+        "name": "Apocalypse Cataclysm",
         "type": "active",
-        "icon": "🌟",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Apocalypse Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg & restores 2d6 + Spirit HP."
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Apocalypse Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -3385,52 +4272,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_clockwork_domain",
     "classId": "cleric",
     "name": "Clockwork Domain",
-    "source": "Midgard Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Midgard Heroes)",
+    "source": "Divine Domain",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cleric Level",
+        "name": "Clockwork Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Clockwork Domain Strike",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Result",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Spirit shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -3438,47 +4339,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_travel_domain",
     "classId": "cleric",
     "name": "Travel Domain",
-    "source": "Midgard Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Midgard Heroes)",
+    "source": "Divine Domain",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cleric Level Spells",
+        "name": "Travel Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Travel Domain Strike",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Travel Domain Mastery",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Spirit dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -3486,47 +4392,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_void_domain",
     "classId": "cleric",
     "name": "Void Domain",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Void Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cleric Level Spells",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Void Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Void Domain Strike",
+        "name": "Call Void Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Druid Level",
+        "name": "Void Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Void Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Void Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -3534,38 +4460,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_the_stones",
     "classId": "druid",
     "name": "Circle of the Stones",
-    "source": "Midgard Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Midgard Heroes)",
+    "source": "Primal Circle",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Druid Level",
+        "name": "the Stones Bulwark",
         "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Circle of the Stones Strike",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Circle of the Stones Mastery",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -3573,47 +4516,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_mazeborn_bloodline",
     "classId": "sorcerer",
     "name": "Mazeborn Bloodline",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Sanguine Mazeborn Bloodline specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spell",
+        "name": "Mazeborn Bloodline Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Level",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Mazeborn Bloodline Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Mazeborn Bloodline Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "• The gem can capture and store elemental power. When",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -3621,100 +4571,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_shadow_bloodline",
     "classId": "sorcerer",
     "name": "Shadow Bloodline",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Sanguine Shadow Bloodline specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spell",
+        "name": "Shadow Bloodline Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Level",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Shadow Bloodline Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Shadow Bloodline Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "• The gem can capture and store elemental power. When",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
-      }
-    ]
-  },
-  {
-    "id": "warlock_the_genie_lord",
-    "classId": "warlock",
-    "name": "The Genie Lord",
-    "source": "Midgard Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Midgard Heroes)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Spell",
-        "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
         "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
-      },
-      {
-        "level": 5,
-        "name": "Level",
-        "type": "active",
-        "icon": "🔧",
-        "mp": 3,
+        "guaranteedCrit": true,
+        "executeBonus": true,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana force dmg & deploys +3 AC plating (3t)."
-      },
-      {
-        "level": 10,
-        "name": "Pact of the Chain: The Great Machine grants a",
-        "type": "active",
-        "icon": "🤖",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
-        },
-        "desc": "Active (5 MP): Deals 2d8 + Arcana shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgType": "necrotic",
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -3722,52 +4626,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_the_great_machine",
     "classId": "warlock",
     "name": "The Great Machine",
-    "source": "Midgard Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Midgard Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Prerequisite: 9th level",
+        "name": "Great Machine Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Spell Level",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Apex of The Great Machine",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Arcana shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -3775,52 +4693,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_the_light_eater",
     "classId": "warlock",
     "name": "The Light Eater",
-    "source": "Midgard Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Midgard Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Pact of the Blade: The blade of the Great Machine is a",
+        "name": "Light Eater Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Pact of the Tome: The Great Machine grants no",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Pact of the Tome: Your",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Arcana shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -3828,21 +4760,22 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_angelic_scribe",
     "classId": "arcanist",
     "name": "Angelic Scribe",
-    "source": "Midgard Heroes",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Midgard Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Pact of the Chain: Your familiar can take the Hide",
+        "name": "Angelic Scribe Zeal",
         "type": "passive",
-        "icon": "☀️",
+        "icon": "⚖️",
         "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Pact of the Blade: The Light",
+        "name": "Sanctified Verdict",
         "type": "active",
         "icon": "☀️",
         "mp": 3,
@@ -3850,22 +4783,29 @@ window.OAKHAVEN.registerSubclasses([
         "dmgStat": "arcana",
         "dmgType": "radiant",
         "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Arcana radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Cantrips",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Arcana radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Arcana radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -3873,51 +4813,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_school_of_clockwork",
     "classId": "arcanist",
     "name": "School of Clockwork",
-    "source": "Midgard Heroes",
-    "desc": "Zobeck gear-mage who deploys clockwork automatons and precision-timed blasts.",
+    "source": "Arcane Tradition",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Clockwork Familiar",
+        "name": "Clockwork Quickstep",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Beetle",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Beetle (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Gear-Bomb Assembly",
+        "name": "Temporal Fold",
         "type": "active",
-        "ooc": true,
-        "icon": "💣",
-        "mp": 9,
-        "craftItem": "alchemist_bomb",
-        "bombDmgBonus": 4,
-        "desc": "Passive: Bombs deal +4 dmg. Active (9 MP, anytime): Assemble a Clockwork Bomb."
+        "icon": "✨",
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Arcana force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Brass Automaton",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🤖",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d6",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Brass Automaton",
-          "icon": "🤖",
-          "dmg": 8,
-          "turns": 5
-        },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana shock dmg & deploys a Brass Automaton (8 dmg/t, 5t)."
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Arcana temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -3925,47 +4866,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_doom_croaker",
     "classId": "arcanist",
     "name": "Doom Croaker",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Blight-weaver of Doom Croaker decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cantrips",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Doom Croaker Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Doom Croaker Strike",
+        "name": "Call Doom Croaker Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Doom Croaker Mastery",
+        "name": "Doom Croaker Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Doom Croaker Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Doom Croaker Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -3973,50 +4934,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_dragon_masks",
     "classId": "arcanist",
     "name": "Dragon Masks",
-    "source": "Midgard Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Midgard Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "• You gain advantage on Wisdom (Perception) checks, as",
+        "name": "Dragon Masks Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "• Any ranged or melee attack spells you cast while",
+        "name": "Dragon Masks Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "arcana",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Arcana fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Arcana fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Damage Type",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "arcana",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Arcana fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Arcana fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -4024,90 +4996,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_elven_high_magic",
     "classId": "arcanist",
     "name": "Elven High Magic",
-    "source": "Midgard Heroes",
-    "desc": "Ancient elven spellweaver wielding effortless, amplified high arcana.",
+    "source": "Arcane Tradition",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "High Arcana",
+        "name": "Elven High Magic Pact-Rune",
         "type": "passive",
-        "icon": "🌟",
-        "spellCostReduce": 1,
+        "icon": "👁️",
         "spellDmgBonus": 2,
-        "desc": "Passive: Spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Starlight Cascade",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "✨",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgBonus": 2,
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
-        "dmgType": "radiant",
-        "evadeTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + 2 + Arcana starlight dmg & +2 AC shimmer (2t)."
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Arcana), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Mythallar Surge",
+        "name": "Elven High Magic Sovereign Sigil",
         "type": "active",
         "icon": "🌟",
-        "mp": 5,
-        "dmgDice": "3d8",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "radiant",
-        "restoreMp": 5,
-        "desc": "Active (5 MP): Deals 3d8 + Arcana radiant dmg & restores +5 MP."
-      }
-    ]
-  },
-  {
-    "id": "arcanist_school_of_entropy",
-    "classId": "arcanist",
-    "name": "School of Entropy",
-    "source": "Midgard Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Midgard Heroes)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "d100",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
-      },
-      {
-        "level": 5,
-        "name": "Effect",
-        "type": "active",
-        "icon": "⏳",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
-      },
-      {
-        "level": 10,
-        "name": "School of Entropy Mastery",
-        "type": "active",
-        "icon": "🌀",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "psychic",
-        "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Arcana dmg, STUNS (1t), & +2 Luck."
+        "dmgType": "arcane",
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Arcana blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -4115,138 +5045,57 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_geomancy",
     "classId": "arcanist",
     "name": "Geomancy",
-    "source": "Midgard Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Midgard Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Cosmic & void manipulator pulling enemies into crushing gravity wells and overloading subsequent spells.",
     "abilities": [
       {
         "level": 1,
-        "name": "Geomancy Training",
+        "name": "Geomancy Resonance",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "🌌",
+        "spellDmgBonus": 2,
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and +2 Spell DMG."
       },
       {
         "level": 5,
-        "name": "Geomancy Surge",
+        "name": "Singularity Pull",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
-          "turns": 3
+        "icon": "🕳️",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Void Well"
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
-      },
-      {
-        "level": 10,
-        "name": "Geomancy Mastery",
-        "type": "active",
-        "icon": "🏆",
-        "mp": 4,
-        "dmgDice": "2d8",
-        "dmgBonus": 3,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Arcana dmg & +3 AC (4t)."
-      }
-    ]
-  },
-  {
-    "id": "arcanist_school_of_illumination",
-    "classId": "arcanist",
-    "name": "School of Illumination",
-    "source": "Midgard Heroes",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Midgard Heroes)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Comet: Comets are the harbingers of change and",
-        "type": "passive",
-        "icon": "☀️",
-        "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
-      },
-      {
-        "level": 5,
-        "name": "Conjunction: Planetary conjunctions destabilize minds",
-        "type": "active",
-        "icon": "☀️",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "radiant",
-        "undeadDouble": true,
+        "pullFt": 15,
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (3 MP): Drop Void Well AoE (2d6 + Arcana force, 4/t), pull foes 15ft inward, & -2 ATK (2t)."
       },
       {
         "level": 10,
-        "name": "Cantrips",
+        "name": "Astral Collapse",
         "type": "active",
-        "icon": "🌟",
+        "icon": "☄️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "dmgDice": "3d8",
         "dmgStat": "arcana",
-        "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Arcana radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
-      }
-    ]
-  },
-  {
-    "id": "arcanist_necrophagy",
-    "classId": "arcanist",
-    "name": "Necrophagy",
-    "source": "Midgard Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Midgard Heroes)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Cantrips",
-        "type": "passive",
-        "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
-      },
-      {
-        "level": 5,
-        "name": "Necrophagy Strike",
-        "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
         },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
-      },
-      {
-        "level": 10,
-        "name": "Necrophagy Mastery",
-        "type": "active",
-        "icon": "💀",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (5 MP): Crush target for 3d8 + Arcana force, STUN (1t), -2 AC (3t), & 2x next Spell dmg!"
       }
     ]
   },
@@ -4254,56 +5103,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_hive_tender",
     "classId": "barbarian",
     "name": "Path of the Hive Tender",
-    "source": "Old Margreve",
-    "desc": "Margreve berserker crowned by a living swarm of giant honey bees.",
+    "source": "Primal Path",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Living Hive",
+        "name": "Summon Hive Tender Ally",
         "type": "active",
-        "icon": "🐝",
-        "mp": 0,
-        "oncePerCombat": true,
-        "thornsDmg": 3,
-        "summon": {
-          "name": "Margreve Bee Swarm",
-          "icon": "🐝",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Passive: Attackers take 3 sting dmg. Active (1/Combat, 0 MP): Release Bee Swarm (4 dmg/t, 4t)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "swarm",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Hive Tender companion!"
       },
       {
         "level": 5,
-        "name": "Royal Jelly Surge",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "ooc": true,
-        "icon": "🍯",
-        "mp": 8,
-        "craftItem": "health_potion",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Venomous Stings"
+        "icon": "🐺",
+        "mp": 3,
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
         },
-        "desc": "Active (8 MP, anytime): Harvest Royal Jelly (free Health Potion) or sting foe in combat (4 dmg/t, 3t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Wrath of the Queen",
+        "name": "Alpha Hive Tender Stampede",
         "type": "active",
-        "icon": "🐝",
-        "mp": 4,
-        "dmgDice": "2d8",
+        "icon": "🦁",
+        "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "swarm",
+        "summonCount": 2,
+        "dmgDice": "2d6",
         "dmgStat": "might",
-        "dmgType": "poison",
-        "summon": {
-          "name": "Giant Hornet Swarm",
-          "icon": "🐝",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (4 MP): Deals 2d8 + Might venom dmg & summons Giant Hornet Swarm (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Might, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -4311,98 +5159,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_shadow_chewer",
     "classId": "barbarian",
     "name": "Path of the Shadow Chewer",
-    "source": "Old Margreve",
-    "desc": "Feral hunter who devours darkness and drains vitality from every strike.",
+    "source": "Primal Path",
+    "desc": "Gloom-stalker blinking behind enemy lines, shedding agro in shadow veils, and executing marked targets.",
     "abilities": [
       {
         "level": 1,
-        "name": "Devour Shadow",
+        "name": "Shadow Chewer Guile",
         "type": "passive",
         "icon": "🌑",
-        "lifesteal": 2,
-        "undeadDmgBonus": 3,
-        "desc": "Passive: Melee hits drain +2 HP and deal +3 bonus damage against Undead."
+        "critRange": 11,
+        "goldFindPct": 20,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: Crit on 11+ (2d6), +5ft Speed, and +20% Gold Find from slain foes."
       },
       {
         "level": 5,
-        "name": "Gloom Fang Frenzy",
+        "name": "Umbral Ambush",
         "type": "active",
-        "icon": "🦷",
-        "mp": 2,
-        "multiStrike": 2,
+        "icon": "🗡️",
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "might",
+        "dmgType": "shadow",
+        "evadeTurns": 3,
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Shadow Rot"
+          "label": "Shadow Bleed"
         },
-        "desc": "Active (2 MP): Bite twice with weapon attacks & inflict Shadow Rot (4 dmg/t, 3t)."
+        "epicVfx": "epic_shadow_assault",
+        "desc": "Active (3 MP): Teleport 25ft, slash nearby foes (2d6 + Might shadow, 4/t Bleed), & +2 AC Veil (3t)."
       },
       {
         "level": 10,
-        "name": "Eclipse Feast",
+        "name": "Eclipse Execution",
         "type": "active",
-        "icon": "🌑",
-        "mp": 4,
-        "dmgDice": "3d6",
-        "dmgStat": "might",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "might",
-        "desc": "Active (4 MP): Deals 3d6 + Might necrotic dmg and devours 2d6 + Might HP."
-      }
-    ]
-  },
-  {
-    "id": "cleric_hunt_domain",
-    "classId": "cleric",
-    "name": "Hunt Domain",
-    "source": "Old Margreve",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Old Margreve)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Hunt Domain Training",
-        "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
-      },
-      {
-        "level": 5,
-        "name": "Hunt Domain Surge",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
-      },
-      {
-        "level": 10,
-        "name": "Hunt Domain Mastery",
-        "type": "active",
-        "icon": "🐆",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "evadeTurns": 3,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Guaranteed Crit (2x dmg if foe <= 40% HP), shred -3 AC, & +2 AC Veil!"
       }
     ]
   },
@@ -4410,53 +5214,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_roses",
     "classId": "druid",
     "name": "Circle of Roses",
-    "source": "Old Margreve",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Old Margreve)",
+    "source": "Primal Circle",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Circle of Roses Training",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Roses Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Circle of Roses Surge",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Circle of Roses Mastery",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -4464,53 +5270,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_grove_warden",
     "classId": "ranger",
     "name": "Grove Warden",
-    "source": "Old Margreve",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Old Margreve)",
+    "source": "Wilds Strider",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Grove Warden Training",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Grove Warden Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Grove Warden Surge",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Agility dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Grove Warden Mastery",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Agility dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "agility",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "agility",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Agility dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Agility HP!"
       }
     ]
   },
@@ -4518,182 +5326,62 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_spear_of_the_weald",
     "classId": "ranger",
     "name": "Spear of the Weald",
-    "source": "Old Margreve",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Old Margreve)",
+    "source": "Wilds Strider",
+    "desc": "Wilderness warden trapping enemies in thorn thickets, brewing remedies, and calling ironwood guardians.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spear of the Weald Training",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
-      },
-      {
-        "level": 5,
-        "name": "Spear of the Weald Surge",
-        "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
-      },
-      {
-        "level": 10,
-        "name": "Spear of the Weald Mastery",
-        "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
-      }
-    ]
-  },
-  {
-    "id": "rogue_the_underfoot",
-    "classId": "rogue",
-    "name": "The Underfoot",
-    "source": "Old Margreve",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Old Margreve)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "The Underfoot Training",
+        "name": "Spear of the Weald Remedy",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
+        "icon": "🌿",
+        "mp": 8,
+        "craftItem": "health_potion",
+        "hpRegen": 2,
+        "thornsDmg": 3,
+        "epicVfx": "epic_nature",
+        "desc": "Passive: +2 HP/Turn Regen & 3 Thorns. Active (8 MP, anytime): Brew free Health Potion."
+      },
+      {
+        "level": 5,
+        "name": "Spear of the Weald Briar-Trap",
+        "type": "active",
+        "icon": "🌲",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "web",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Thorn Tangle"
         },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
-      },
-      {
-        "level": 5,
-        "name": "The Underfoot Surge",
-        "type": "active",
-        "icon": "⏳",
-        "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "psychic",
-        "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
-      },
-      {
-        "level": 10,
-        "name": "The Underfoot Mastery",
-        "type": "active",
-        "icon": "🌀",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "agility",
-        "dmgType": "psychic",
-        "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Agility dmg, STUNS (1t), & +2 Luck."
-      }
-    ]
-  },
-  {
-    "id": "warlock_the_hunter_in_darkness",
-    "classId": "warlock",
-    "name": "The Hunter in Darkness",
-    "source": "Old Margreve",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Old Margreve)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "The Hunter in Darkness Training",
-        "type": "passive",
-        "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
-      },
-      {
-        "level": 5,
-        "name": "The Hunter in Darkness Surge",
-        "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
+        "dmgType": "nature",
+        "rootTurns": 2,
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Withered"
+          "label": "Thorns"
         },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "epic_nature",
+        "desc": "Active (3 MP): Grow Thorn Tangle AoE (2d6 + Agility), ROOT (0ft, 2t), & 4/t Bleed (3t)."
       },
       {
         "level": 10,
-        "name": "The Hunter in Darkness Mastery",
+        "name": "Awaken Spear of the Weald Warden",
         "type": "active",
-        "icon": "💀",
+        "icon": "🌳",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
-      }
-    ]
-  },
-  {
-    "id": "warlock_the_old_wood",
-    "classId": "warlock",
-    "name": "The Old Wood",
-    "source": "Old Margreve",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Old Margreve)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Doom Hound",
-        "type": "passive",
-        "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
-      },
-      {
-        "level": 5,
-        "name": "Entangling Blast",
-        "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
+        "summonKey": "forest_defender",
+        "shieldTurns": 4,
+        "partyBuff": {
+          "ac": 2,
+          "healBase": 10,
+          "turns": 3
         },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
-      },
-      {
-        "level": 10,
-        "name": "Knowledge of the Wood",
-        "type": "active",
-        "icon": "💀",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "epicVfx": "epic_nature",
+        "desc": "Active (5 MP): Summon an Ironwood Forest Defender & bless party (+10 HP, +2 AC, 3t)!"
       }
     ]
   },
@@ -4701,38 +5389,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_courser_mage",
     "classId": "arcanist",
     "name": "Courser Mage",
-    "source": "Old Margreve",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Old Margreve)",
+    "source": "Arcane Tradition",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Courser Mage Training",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Courser Mage Quickstep",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Courser Mage Surge",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "✨",
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Arcana force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Courser Mage Mastery",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
+        "icon": "🕰️",
+        "mp": 5,
         "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "dmgDice": "3d6",
+        "dmgStat": "arcana",
+        "dmgType": "force",
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Arcana temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -4740,43 +5442,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_booming_magnificence",
     "classId": "barbarian",
     "name": "Path of Booming Magnificence",
-    "source": "Tome of Heroes",
-    "desc": "Cryomancer freezing enemies solid and coating themselves in glacial armor. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "Roar of Defiance",
+        "name": "Booming Magnificence Rime-Guard",
         "type": "passive",
         "icon": "❄️",
         "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "desc": "Passive: +1 AC frost armor and attackers take 3 frostbite dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Running Leap",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "❄️",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "frost",
+        "rootTurns": 2,
         "chillTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might frost dmg & deeply chills foe (-2 Atk, 3t)."
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Might cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Victorious Roar",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🧊",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgBonus": 2,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
+        "dmgDice": "3d6",
         "dmgStat": "might",
         "dmgType": "frost",
-        "stunTurns": 1,
-        "shieldTurns": 3,
-        "desc": "Active (5 MP): Encases foe in ice — 2d8 + 2 + Might dmg, STUNS (1t), & +3 AC."
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Might frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -4784,54 +5498,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_hellfire",
     "classId": "barbarian",
     "name": "Path of Hellfire",
-    "source": "Tome of Heroes",
-    "desc": "Infernal berserker wreathed in devil-fire that scorches everyone who strikes them.",
+    "source": "Primal Path",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Hellish Mantle",
+        "name": "Hellfire Scales",
         "type": "passive",
-        "icon": "🔥",
-        "thornsDmg": 4,
-        "bonusHp": 3,
-        "desc": "Passive: +3 Max HP and attackers suffer 4 hellfire burn dmg whenever they hit you."
+        "icon": "🐉",
+        "bonusAc": 1,
+        "spellDmgBonus": 2,
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Brimstone Cleave",
+        "name": "Hellfire Breath",
         "type": "active",
         "icon": "🔥",
-        "mp": 2,
-        "dmgDice": "2d6",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "might",
         "dmgType": "fire",
         "dot": {
-          "dmg": 5,
+          "dmg": 4,
           "turns": 3,
-          "label": "Hellfire"
+          "label": "Dragonfire"
         },
-        "desc": "Active (2 MP): Deals 2d6 + Might fire dmg & ignites foe with Hellfire (5/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Might fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Infernal Juggernaut",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "😈",
-        "mp": 4,
+        "icon": "☄️",
+        "mp": 5,
         "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
         "dmgStat": "might",
         "dmgType": "fire",
-        "selfBuffAtk": {
+        "pushFt": 10,
+        "partyBuff": {
           "atk": 3,
-          "turns": 4
+          "turns": 3
         },
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Hellfire"
-        },
-        "desc": "Active (4 MP, 1/Combat): 3d6 + Might fire dmg, Hellfire (6/t, 3t), & +3 ATK (4t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Might fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -4839,53 +5560,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_mistwood",
     "classId": "barbarian",
     "name": "Path of Mistwood",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Mistwood Defender",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Mistwood Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "From the Mist",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "might",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Might dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "War Band's Passage",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "might",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Might dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "might",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -4893,50 +5616,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_dragon",
     "classId": "barbarian",
     "name": "Path of the Dragon",
-    "source": "Tome of Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Totem Dragon",
+        "name": "Dragon Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Wyrm Teeth",
+        "name": "Dragon Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "might",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Might fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Might fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Wyrm Lungs",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "might",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Might fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Might fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -4944,43 +5678,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_herald",
     "classId": "barbarian",
     "name": "Path of the Herald",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Oral Tradition",
+        "name": "Herald Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Battle Fervor",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Might lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Might lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Thunderous Oratory",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "might",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Might storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Might lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -4988,45 +5737,57 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_the_inner_eye",
     "classId": "barbarian",
     "name": "Path of the Inner Eye",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Cosmic & void manipulator pulling enemies into crushing gravity wells and overloading subsequent spells.",
     "abilities": [
       {
         "level": 1,
-        "name": "Anticipatory Stance",
+        "name": "Inner Eye Resonance",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "🌌",
+        "spellDmgBonus": 2,
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and +2 Spell DMG."
       },
       {
         "level": 5,
-        "name": "Insightful Dodge",
+        "name": "Singularity Pull",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
-          "turns": 3
+        "icon": "🕳️",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Void Well"
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "dmgDice": "2d6",
+        "dmgStat": "might",
+        "dmgType": "force",
+        "pullFt": 15,
+        "chillTurns": 2,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (3 MP): Drop Void Well AoE (2d6 + Might force, 4/t), pull foes 15ft inward, & -2 ATK (2t)."
       },
       {
         "level": 10,
-        "name": "Preemptive Parry",
+        "name": "Astral Collapse",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
-        "dmgDice": "2d8",
-        "dmgBonus": 3,
+        "icon": "☄️",
+        "mp": 5,
+        "dmgDice": "3d8",
         "dmgStat": "might",
         "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (5 MP): Crush target for 3d8 + Might force, STUN (1t), -2 AC (3t), & 2x next Spell dmg!"
       }
     ]
   },
@@ -5034,45 +5795,62 @@ window.OAKHAVEN.registerSubclasses([
     "id": "barbarian_path_of_thorns",
     "classId": "barbarian",
     "name": "Path of Thorns",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Primal Path",
+    "desc": "Wilderness warden trapping enemies in thorn thickets, brewing remedies, and calling ironwood guardians.",
     "abilities": [
       {
         "level": 1,
-        "name": "Blossoming Thorns",
-        "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "name": "Thorns Remedy",
+        "type": "active",
+        "ooc": true,
+        "icon": "🌿",
+        "mp": 8,
+        "craftItem": "health_potion",
+        "hpRegen": 2,
+        "thornsDmg": 3,
+        "epicVfx": "epic_nature",
+        "desc": "Passive: +2 HP/Turn Regen & 3 Thorns. Active (8 MP, anytime): Brew free Health Potion."
       },
       {
         "level": 5,
-        "name": "Thorned Grasp",
+        "name": "Thorns Briar-Trap",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
-          "turns": 3
+        "icon": "🌲",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "web",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Thorn Tangle"
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "dmgDice": "2d6",
+        "dmgStat": "might",
+        "dmgType": "nature",
+        "rootTurns": 2,
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Thorns"
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (3 MP): Grow Thorn Tangle AoE (2d6 + Might), ROOT (0ft, 2t), & 4/t Bleed (3t)."
       },
       {
         "level": 10,
-        "name": "Thorn Barrage",
+        "name": "Awaken Thorns Warden",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
-        "dmgDice": "2d8",
-        "dmgBonus": 3,
-        "dmgStat": "might",
-        "dmgType": "force",
+        "icon": "🌳",
+        "mp": 5,
+        "summonKey": "forest_defender",
         "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "partyBuff": {
+          "ac": 2,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (5 MP): Summon an Ironwood Forest Defender & bless party (+10 HP, +2 AC, 3t)!"
       }
     ]
   },
@@ -5080,53 +5858,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_echoes",
     "classId": "bard",
     "name": "College of Echoes",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Echolocation",
+        "name": "Echoes Quickstep",
         "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Alter Sound",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "🌿",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Luck dmg & mends 1d6 + Spirit HP."
+        "dmgStat": "spirit",
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Reverberating Strikes",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
-        },
-        "desc": "Active (5 MP): Deals 2d6 + Luck dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -5134,42 +5911,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_investigation",
     "classId": "bard",
     "name": "College of Investigation",
-    "source": "Tome of Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Quick Read",
-        "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "name": "Investigation Quickstep",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Bardic Instinct",
+        "name": "Temporal Fold",
         "type": "active",
-        "ooc": true,
         "icon": "✨",
-        "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Hot Pursuit",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌟",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "luck",
-        "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Luck radiant dmg & restores 2d6 + Spirit HP."
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -5177,47 +5964,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_shadows",
     "classId": "bard",
     "name": "College of Shadows",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Blight-weaver of College of Shadows decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Mantle of Shadows",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Shadows Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Cunning Insight",
+        "name": "Call Shadows Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
+        "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Luck necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Shadowed Performance",
+        "name": "Shadows Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "luck",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Shadows Rot"
+        },
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "luck",
-        "desc": "Active (5 MP): Deals 2d8 + Luck necrotic dmg & drains 2d6 + Luck HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Shadows Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -5225,42 +6032,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_sincerity",
     "classId": "bard",
     "name": "College of Sincerity",
-    "source": "Tome of Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Entourage",
+        "name": "Sincerity Grace",
         "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
         "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Kind-Eyed Smile",
+        "name": "Sincerity Sanctuary",
         "type": "active",
         "ooc": true,
-        "icon": "✨",
-        "mp": 4,
+        "icon": "💚",
+        "mp": 3,
         "healDice": "2d6",
         "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Spirit HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Artist of Renown",
+        "name": "Avatar of Sincerity",
         "type": "active",
         "icon": "🌟",
         "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgStat": "luck",
+        "dmgStat": "spirit",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Luck radiant dmg & restores 2d6 + Spirit HP."
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Spirit radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -5268,42 +6089,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_tactics",
     "classId": "bard",
     "name": "College of Tactics",
-    "source": "Tome of Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Combat Tactician",
+        "name": "Tactics Zeal",
         "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "icon": "⚖️",
+        "undeadDmgBonus": 4,
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Setting the Board",
+        "name": "Sanctified Verdict",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
-        "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "icon": "☀️",
+        "mp": 3,
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Spirit radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Ablative Inspiration",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "luck",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Luck radiant dmg & restores 2d6 + Spirit HP."
+        "undeadDouble": true,
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Spirit radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -5311,53 +6142,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "bard_college_of_the_cat",
     "classId": "bard",
     "name": "College of the Cat",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Tome of Heroes)",
+    "source": "Bardic College",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Bonus Proficiencies",
+        "name": "Summon the Cat Ally",
         "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "fey_hound",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable the Cat companion!"
       },
       {
         "level": 5,
-        "name": "Inspired Pounce",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Luck dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "College of the Cat Mastery",
+        "name": "Alpha the Cat Stampede",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
-        "dmgStat": "luck",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "dmgStat": "spirit",
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Luck dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Spirit, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -5365,52 +6198,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_black_powder_domain",
     "classId": "cleric",
     "name": "Black Powder Domain",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gunpowder Blessing",
+        "name": "Black Powder Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Imbue/Remove Explosivity",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Greater Explosive Infusion",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "spirit",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Spirit shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -5418,45 +6265,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_mercy_domain",
     "classId": "cleric",
     "name": "Mercy Domain",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Threshold Guardian",
+        "name": "Mercy Grace",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Involuntary Aid",
+        "name": "Mercy Sanctuary",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "ooc": true,
+        "icon": "💚",
+        "mp": 3,
+        "healDice": "2d6",
+        "healStat": "spirit",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Spirit HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Hand of Grace and Execution",
+        "name": "Avatar of Mercy",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "🌟",
+        "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "spirit",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Spirit dmg & +3 AC (4t)."
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Spirit radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -5464,47 +6322,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_portal_domain",
     "classId": "cleric",
     "name": "Portal Domain",
-    "source": "Tome of Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Portal Magic",
+        "name": "Portal Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Portal Bond",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Spirit force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Portal Mastery",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Spirit dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Spirit temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -5512,52 +6375,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_serpent_domain",
     "classId": "cleric",
     "name": "Serpent Domain",
-    "source": "Tome of Heroes",
-    "desc": "Venom and blight specialist inflicting stacking toxins and brewing remedies. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Envenomed",
+        "name": "Serpent Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "☠️",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "antidote",
-        "thornsDmg": 2,
-        "desc": "Passive: Attackers take 2 toxic splash dmg. Active (8 MP, anytime): Brew a free Antidote."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Ophidian Tongue",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
         "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Poisoned"
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
         },
-        "desc": "Active (3 MP): Deals 2d6 + Spirit poison dmg & Poisons foe (4 dmg/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Transformative Molt",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "☠️",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 7,
-          "turns": 4,
-          "label": "Plague Rot"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Deals 2d8 + Spirit dmg, Plague Rot (7/t, 4t), & -2 Enemy Atk."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -5565,47 +6442,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_shadow_domain",
     "classId": "cleric",
     "name": "Shadow Domain",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Blight-weaver of Shadow Domain decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cover of Night",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Shadow Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Lengthen Shadow",
+        "name": "Call Shadow Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Army of Shadow",
+        "name": "Shadow Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Shadow Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "spirit",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit necrotic dmg & drains 2d6 + Spirit HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Shadow Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -5613,53 +6510,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_vermin_domain",
     "classId": "cleric",
     "name": "Vermin Domain",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "The Unseen",
+        "name": "Summon Vermin Ally",
         "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "swarm",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Vermin companion!"
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Swarm Step",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Verminform Blessing",
+        "name": "Alpha Vermin Stampede",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "swarm",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Spirit, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -5667,43 +6566,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "cleric_wind_domain",
     "classId": "cleric",
     "name": "Wind Domain",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Divine Domain",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Wind's Chosen",
+        "name": "Wind Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Channel Divinity: Grasp Not the Wind",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Spirit lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Wind Domain Mastery",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Spirit lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -5711,50 +6625,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_ash",
     "classId": "druid",
     "name": "Circle of Ash",
-    "source": "Tome of Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Blight-weaver of Circle of Ash decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Ash Cloud",
-        "type": "passive",
-        "icon": "🔥",
-        "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "name": "Ash Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Firesight",
+        "name": "Call Ash Husk",
         "type": "active",
-        "icon": "🔥",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "spirit",
-        "dmgType": "fire",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Burning"
-        },
-        "desc": "Active (3 MP): Deals 2d6 + Spirit fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Spirit necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "From the Ashes",
+        "name": "Ash Cataclysm",
         "type": "active",
-        "icon": "🐉",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "3d6",
-        "dmgBonus": 3,
-        "dmgStat": "spirit",
-        "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Ash Rot"
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Spirit fire dmg & Dragonfire burn (6/t, 3t)."
+        "dmgDice": "3d6",
+        "dmgStat": "spirit",
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Ash Rot (3d6 + Spirit necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -5762,42 +6693,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_bees",
     "classId": "druid",
     "name": "Circle of Bees",
-    "source": "Tome of Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Bee Bond",
-        "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "name": "Summon Bees Ally",
+        "type": "active",
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "swarm",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Bees companion!"
       },
       {
         "level": 5,
-        "name": "Bee Stinger",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
-        "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "icon": "🐺",
+        "mp": 3,
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Mantle of Bees",
+        "name": "Alpha Bees Stampede",
         "type": "active",
-        "icon": "🌟",
+        "icon": "🦁",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "summonKey": "swarm",
+        "summonCount": 2,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg & restores 2d6 + Spirit HP."
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Spirit, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -5805,42 +6749,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_crystals",
     "classId": "druid",
     "name": "Circle of Crystals",
-    "source": "Tome of Heroes",
-    "desc": "Inspiring mystic blending amplified restoration, tactical wards, and radiant bursts. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Resonant Crystal",
+        "name": "Crystals Zeal",
         "type": "passive",
-        "icon": "💚",
-        "healBonus": 3,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and all healing spells & potions restore +3 extra HP."
+        "icon": "⚖️",
+        "undeadDmgBonus": 4,
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Crystalline Skin",
+        "name": "Sanctified Verdict",
         "type": "active",
-        "ooc": true,
-        "icon": "✨",
-        "mp": 4,
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "shieldTurns": 2,
-        "desc": "Active (4 MP, anytime): Restore 2d6 + Spirit HP and raise a +3 AC ward (2t)."
+        "icon": "☀️",
+        "mp": 3,
+        "dmgDice": "2d6",
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Spirit radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "Crystalline Form",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
-        "desc": "Active (5 MP): Deals 2d8 + Spirit radiant dmg & restores 2d6 + Spirit HP."
+        "undeadDouble": true,
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Spirit radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -5848,43 +6802,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_sand",
     "classId": "druid",
     "name": "Circle of Sand",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Sand Form",
+        "name": "Sand Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Diffuse Form",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Spirit lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Sandstorm",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Spirit lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -5892,107 +6861,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_the_green",
     "classId": "druid",
     "name": "Circle of the Green",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Circle Spells",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "the Green Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Summon Green Spirit",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Circle of the Green Mastery",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
-      }
-    ]
-  },
-  {
-    "id": "druid_green_spirit",
-    "classId": "druid",
-    "name": "Green Spirit",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
-    "abilities": [
-      {
-        "level": 1,
-        "name": "Gift of the Green",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
-      },
-      {
-        "level": 5,
-        "name": "Verdant Interference",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "dmgDice": "2d8",
         "dmgStat": "spirit",
-        "dmgType": "nature",
-        "healDice": "1d6",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
         "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Spirit dmg & mends 1d6 + Spirit HP."
-      },
-      {
-        "level": 10,
-        "name": "Spirit Symbiosis",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "spirit",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
-        },
-        "desc": "Active (5 MP): Deals 2d6 + Spirit dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Spirit dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Spirit HP!"
       }
     ]
   },
@@ -6000,52 +6917,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_the_shapeless",
     "classId": "druid",
     "name": "Circle of the Shapeless",
-    "source": "Tome of Heroes",
-    "desc": "Venom and blight specialist inflicting stacking toxins and brewing remedies. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Ooze Form",
+        "name": "the Shapeless Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "☠️",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "antidote",
-        "thornsDmg": 2,
-        "desc": "Passive: Attackers take 2 toxic splash dmg. Active (8 MP, anytime): Brew a free Antidote."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Slimy Pseudopod",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
         "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Poisoned"
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
         },
-        "desc": "Active (3 MP): Deals 2d6 + Spirit poison dmg & Poisons foe (4 dmg/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Spirit acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Engulfing Embrace",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "☠️",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "spirit",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 7,
-          "turns": 4,
-          "label": "Plague Rot"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Deals 2d8 + Spirit dmg, Plague Rot (7/t, 4t), & -2 Enemy Atk."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "spirit",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Spirit blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -6053,96 +6984,128 @@ window.OAKHAVEN.registerSubclasses([
     "id": "druid_circle_of_wind",
     "classId": "druid",
     "name": "Circle of Wind",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Primal Circle",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Bonus Cantrip",
+        "name": "Wind Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Circle Spells",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Spirit lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Spirit lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Circle of Wind Mastery",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "spirit",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Spirit storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Spirit lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
   {
-    "id": "warrior_fighting_style_options",
+    "id": "warrior_ironbreaker",
     "classId": "warrior",
-    "name": "Fighting Style Options",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "name": "Ironbreaker",
+    "source": "Martial Discipline",
+    "desc": "Siege-breaker vanguard who shatters heavy armor with bonus-action sundering blows and seismic leaps.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gunfighting",
+        "name": "Armor-Cracking Blow",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
+        "castingTime": "bonus",
+        "icon": "🔨",
+        "mp": 2,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
         },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "dmgBonus": 2,
+        "bonusAtk": 1,
+        "epicVfx": "epic_quake",
+        "desc": "Passive: +1 Attack. Bonus Action (2 MP): Sunder enemy defenses (-3 Enemy AC for 3 turns)."
       },
       {
         "level": 5,
-        "name": "Fighting Style Options Strike",
+        "name": "Earthshaker Leap",
         "type": "active",
-        "icon": "🔧",
+        "icon": "💥",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "bludgeoning",
+        "pushFt": 10,
+        "stunTurns": 1,
+        "epicVfx": "epic_quake",
+        "desc": "Active (3 MP): Leap up to 25ft, smash landing area for 2d6 + Might dmg, push 10ft, & STUN (1t)."
       },
       {
         "level": 10,
-        "name": "Fighting Style Options Mastery",
+        "name": "Titan's Avalanche",
         "type": "active",
-        "icon": "🤖",
+        "icon": "🏔️",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "might",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "oncePerCombat": true,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Crater Field"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Might shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgStat": "might",
+        "dmgType": "bludgeoning",
+        "armorShred": {
+          "ac": 4,
+          "turns": 3
+        },
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP, 1/Combat): Shatter ground around you (3d6 + Might, -4 AC 3t) & rally party (+2 ATK, +2 AC, 3t)."
       }
     ]
   },
@@ -6150,52 +7113,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_buccaneer",
     "classId": "warrior",
     "name": "Buccaneer",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Black Powder and Sailcloth",
+        "name": "Buccaneer Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Bullet and Blade",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Might acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Vicious Marauder",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "might",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Might shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "might",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Might blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -6203,45 +7180,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_chaplain",
     "classId": "warrior",
     "name": "Chaplain",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Student of Faith",
+        "name": "Chaplain Grace",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Field Medic",
+        "name": "Chaplain Sanctuary",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "ooc": true,
+        "icon": "💚",
+        "mp": 3,
+        "healDice": "2d6",
+        "healStat": "might",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Might HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Hospitaler",
+        "name": "Avatar of Chaplain",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "🌟",
+        "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Might radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -6249,38 +7237,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_legionary",
     "classId": "warrior",
     "name": "Legionary",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Coordinated Fighting",
+        "name": "Legionary Bulwark",
         "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Move As One",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Cooperative Strike",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
+        "dmgDice": "2d8",
+        "dmgStat": "might",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -6288,45 +7293,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_pugilist",
     "classId": "warrior",
     "name": "Pugilist",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Unarmed Warrior",
+        "name": "Pugilist Stance",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "⚔️",
+        "critRange": 11,
+        "bonusAtk": 1,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Resilient Fighter",
+        "name": "Pugilist Rush",
         "type": "active",
-        "icon": "⚔️",
+        "castingTime": "bonus",
+        "icon": "💨",
         "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
+        "grantMoveFt": 15,
         "selfBuffAtk": {
-          "atk": 2,
-          "turns": 3
+          "atk": 3,
+          "turns": 2
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "evadeTurns": 2,
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Opportunistic Brawler",
+        "name": "Pugilist Tempest",
         "type": "active",
-        "icon": "🏆",
+        "icon": "⚡",
         "mp": 4,
-        "dmgDice": "2d8",
-        "dmgBonus": 3,
-        "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -6334,21 +7343,22 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_radiant_pikeman",
     "classId": "warrior",
     "name": "Radiant Pikeman",
-    "source": "Tome of Heroes",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Avenging templar shattering undead & bosses with armor-cracking radiant judgments and self-healing smites.",
     "abilities": [
       {
         "level": 1,
-        "name": "Harassing Strike",
+        "name": "Radiant Pikeman Zeal",
         "type": "passive",
-        "icon": "☀️",
+        "icon": "⚖️",
         "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "bossDmgBonus": 3,
+        "bonusAtk": 1,
+        "desc": "Passive: +1 Attack, +4 DMG vs Undead, and +3 DMG vs Bosses."
       },
       {
         "level": 5,
-        "name": "Radiant Fighting",
+        "name": "Sanctified Verdict",
         "type": "active",
         "icon": "☀️",
         "mp": 3,
@@ -6356,22 +7366,29 @@ window.OAKHAVEN.registerSubclasses([
         "dmgStat": "might",
         "dmgType": "radiant",
         "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Might radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "stunTurns": 1,
+        "epicVfx": "epic_divine",
+        "desc": "Active (3 MP): 2d6 + Might radiant (2x Undead), shred -3 Enemy AC (3t), & STUN (1t)!"
       },
       {
         "level": 10,
-        "name": "The Sun's Protection",
+        "name": "Sovereign Smite",
         "type": "active",
-        "icon": "🌟",
+        "icon": "⚡",
         "mp": 5,
-        "dmgDice": "2d8",
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Might radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "lifeDrainPct": 0.5,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Guaranteed Crit + 2d6 + Might radiant (2x Undead/Execute) healing 50% dmg!"
       }
     ]
   },
@@ -6379,47 +7396,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warrior_timeblade",
     "classId": "warrior",
     "name": "Timeblade",
-    "source": "Tome of Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Tome of Heroes)",
+    "source": "Martial Discipline",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Temporal Strike",
+        "name": "Timeblade Quickstep",
         "type": "active",
         "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
         "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Chronologic Echo",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "⏳",
+        "icon": "✨",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "might",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Might psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Might force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Temporal Warrior",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌀",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "might",
-        "dmgType": "psychic",
+        "dmgType": "force",
         "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Might dmg, STUNS (1t), & +2 Luck."
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Might temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -6427,38 +7449,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_tunnel_watcher",
     "classId": "monk",
     "name": "Tunnel Watcher",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "First Line of Defense",
+        "name": "Tunnel Watcher Bulwark",
         "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Fight for Every Step",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Against the Tide",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
+        "dmgDice": "2d8",
+        "dmgStat": "agility",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "healDice": "2d6",
+        "healStat": "agility",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Agility dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Agility HP!"
       }
     ]
   },
@@ -6466,38 +7505,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_concordant_motion",
     "classId": "monk",
     "name": "Way of Concordant Motion",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cooperative Ki",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Concordant Motion Quickstep",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Deflect Strike",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "✨",
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "agility",
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Agility force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Concordant Mind",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
+        "icon": "🕰️",
+        "mp": 5,
         "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "dmgDice": "3d6",
+        "dmgStat": "agility",
+        "dmgType": "force",
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Agility temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -6505,50 +7558,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_dragon",
     "classId": "monk",
     "name": "Way of the Dragon",
-    "source": "Tome of Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Draconic Affiliation",
+        "name": "Dragon Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Draconic Onslaught",
+        "name": "Dragon Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "agility",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Agility fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Agility fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Scales of the Wyrm",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "agility",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Agility fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Agility fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -6556,38 +7620,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_humble_elephant",
     "classId": "monk",
     "name": "Way of the Humble Elephant",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Slow to Anger",
+        "name": "Humble Elephant Bulwark",
         "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Unyielding Step",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Thick Hide",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
+        "dmgDice": "2d8",
+        "dmgStat": "agility",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "healDice": "2d6",
+        "healStat": "agility",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Agility dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Agility HP!"
       }
     ]
   },
@@ -6595,43 +7676,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_still_waters",
     "classId": "monk",
     "name": "Way of the Still Waters",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "Perfect Calm",
+        "name": "Still Waters Rime-Guard",
         "type": "passive",
-        "icon": "⚡",
+        "icon": "❄️",
+        "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Turbulent Waters",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Agility lightning dmg and STUNS foe for 1 turn!"
+        "dmgType": "frost",
+        "rootTurns": 2,
+        "chillTurns": 3,
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Agility cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Tempestuous Waters",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🌩️",
-        "mp": 5,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
         "dmgDice": "3d6",
-        "dmgBonus": 2,
         "dmgStat": "agility",
-        "dmgType": "lightning",
-        "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Agility storm dmg, STUNS (1t), & +2 AC (2t)."
+        "dmgType": "frost",
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Agility frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -6639,38 +7732,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_tipsy_monkey",
     "classId": "monk",
     "name": "Way of the Tipsy Monkey",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Adaptive Fighting",
+        "name": "Tipsy Monkey Stance",
         "type": "passive",
         "icon": "⚔️",
         "critRange": 11,
         "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Sway and Strike",
+        "name": "Tipsy Monkey Rush",
         "type": "active",
+        "castingTime": "bonus",
         "icon": "💨",
         "mp": 2,
-        "multiStrike": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
         "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Stumbling Stance",
+        "name": "Tipsy Monkey Tempest",
         "type": "active",
         "icon": "⚡",
         "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -6678,38 +7782,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_unerring_arrow",
     "classId": "monk",
     "name": "Way of the Unerring Arrow",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Archery Training",
+        "name": "Unerring Arrow Stance",
         "type": "passive",
         "icon": "⚔️",
         "critRange": 11,
         "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Flurry of Deflection",
+        "name": "Unerring Arrow Rush",
         "type": "active",
+        "castingTime": "bonus",
         "icon": "💨",
         "mp": 2,
-        "multiStrike": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
         "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Improbable Shot",
+        "name": "Unerring Arrow Tempest",
         "type": "active",
         "icon": "⚡",
         "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -6717,106 +7832,117 @@ window.OAKHAVEN.registerSubclasses([
     "id": "monk_way_of_the_wildcat",
     "classId": "monk",
     "name": "Way of the Wildcat",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Tome of Heroes)",
+    "source": "Monastic Way",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Enhanced Agility",
+        "name": "Summon Wildcat Ally",
         "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "fey_hound",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Wildcat companion!"
       },
       {
         "level": 5,
-        "name": "Feline Reflexes",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Agility dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Hundred Step Strike",
+        "name": "Alpha Wildcat Stampede",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Agility dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Agility, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
   {
-    "id": "paladin_fighting_style_options",
+    "id": "paladin_oath_of_dawnwall",
     "classId": "paladin",
-    "name": "Fighting Style Options",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "name": "Oath of the Dawnwall",
+    "source": "Sacred Oath",
+    "desc": "Sacred bulwark champion anchoring the front line with reflective solar shields and consecrated bastions.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gunfighting",
-        "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "name": "Ironwall Vow",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "dmgReduce": 2,
+        "undeadDmgBonus": 3,
+        "desc": "Passive: +2 AC, -2 DMG Taken from all hits, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Fighting Style Options Strike",
+        "name": "Radiant Mirror-Shield",
         "type": "active",
-        "icon": "🔧",
+        "castingTime": "bonus",
+        "icon": "☀️",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "might",
-        "dmgType": "force",
+        "reflectTurns": 3,
         "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might force dmg & deploys +3 AC plating (3t)."
+        "partyBuff": {
+          "ac": 2,
+          "healBase": 6,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Reflect 50% dmg back (3t), +3 AC (3t), & bless all allies (+6 HP, +2 AC)."
       },
       {
         "level": 10,
-        "name": "Fighting Style Options Mastery",
+        "name": "Hallowed Bastion",
         "type": "active",
-        "icon": "🤖",
+        "icon": "🏰",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "might",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dawnwall Ward"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Might shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "spirit",
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 14,
+          "turns": 3
+        },
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate Dawnwall AoE (2d8 + Spirit radiant, 2x Undead) & heal party +14 HP (+3 AC)."
       }
     ]
   },
@@ -6824,43 +7950,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_justice",
     "classId": "paladin",
     "name": "Oath of Justice",
-    "source": "Tome of Heroes",
-    "desc": "Cryomancer freezing enemies solid and coating themselves in glacial armor. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Glacial & tidal tactician freezing enemy movement solid on slick ice fields while bracing behind frost armor.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of Justice",
+        "name": "Justice Rime-Guard",
         "type": "passive",
         "icon": "❄️",
         "bonusAc": 1,
+        "dmgReduce": 1,
+        "chillTurns": 0,
         "thornsDmg": 3,
-        "desc": "Passive: +1 AC frost armor and attackers take 3 frostbite dmg on hit."
+        "desc": "Passive: +1 AC, -1 DMG Taken, and melee attackers suffer 3 frostbite Thorns."
       },
       {
         "level": 5,
-        "name": "Disciplined Pursuant",
+        "name": "Glacial Tomb",
         "type": "active",
-        "icon": "❄️",
+        "icon": "🧊",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "frost",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Permafrost"
+        },
         "dmgDice": "2d6",
         "dmgStat": "might",
         "dmgType": "frost",
+        "rootTurns": 2,
         "chillTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Might frost dmg & deeply chills foe (-2 Atk, 3t)."
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Freeze Permafrost AoE (2d6 + Might cold), ROOT foes (0ft move, 2t), & -2 ATK (3t)."
       },
       {
         "level": 10,
-        "name": "Avatar of Perfect Order",
+        "name": "Colossus of the Ice Sea",
         "type": "active",
-        "icon": "🧊",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgBonus": 2,
+        "icon": "🏔️",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "giant",
+        "dmgDice": "3d6",
         "dmgStat": "might",
         "dmgType": "frost",
-        "stunTurns": 1,
-        "shieldTurns": 3,
-        "desc": "Active (5 MP): Encases foe in ice — 2d8 + 2 + Might dmg, STUNS (1t), & +3 AC."
+        "shieldTurns": 4,
+        "epicVfx": "epic_storm",
+        "desc": "Active (6 MP, 1/Combat): Smash for 3d6 + Might frost, +3 AC (4t), & summon a Frost Giant ally!"
       }
     ]
   },
@@ -6868,45 +8006,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_safeguarding",
     "classId": "paladin",
     "name": "Oath of Safeguarding",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of Safeguarding",
+        "name": "Safeguarding Bulwark",
         "type": "passive",
         "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Aura of Preservation",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Redoubtable Defender",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -6914,45 +8062,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_the_elements",
     "classId": "paladin",
     "name": "Oath of the Elements",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of the Elements",
+        "name": "Elements Grace",
         "type": "passive",
-        "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "icon": "☀️",
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Elemental Language",
+        "name": "Elements Sanctuary",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "ooc": true,
+        "icon": "💚",
+        "mp": 3,
+        "healDice": "2d6",
+        "healStat": "might",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Might HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Elemental Champion",
+        "name": "Avatar of Elements",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "🌟",
+        "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "radiant",
+        "undeadDouble": true,
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Might radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -6960,45 +8119,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_the_guardian",
     "classId": "paladin",
     "name": "Oath of the Guardian",
-    "source": "Tome of Heroes",
-    "desc": "Frontline powerhouse combining hardened armor, battle fury, and crushing strikes. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of the Guardian",
+        "name": "Guardian Bulwark",
         "type": "passive",
         "icon": "🛡️",
-        "bonusAc": 1,
-        "bonusHp": 3,
-        "thornsDmg": 2,
-        "desc": "Passive: +1 AC, +3 Max HP, and attackers take 2 counter-strike dmg on hit."
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Aura of Awareness",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "⚔️",
-        "mp": 2,
-        "oncePerCombat": true,
-        "multiStrike": 2,
-        "selfBuffAtk": {
-          "atk": 2,
+        "castingTime": "bonus",
+        "icon": "🏰",
+        "mp": 3,
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
           "turns": 3
         },
-        "desc": "Active (2 MP, 1/Combat): Strike twice immediately & gain +2 Attack for 3 turns."
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Band of Heroes",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🏆",
-        "mp": 4,
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
+        },
         "dmgDice": "2d8",
-        "dmgBonus": 3,
         "dmgStat": "might",
-        "dmgType": "force",
-        "shieldTurns": 4,
-        "desc": "Active (4 MP): Crushing blow dealing 2d8 + 3 + Might dmg & +3 AC (4t)."
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "might",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Might dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Might HP!"
       }
     ]
   },
@@ -7006,50 +8175,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_the_hearth",
     "classId": "paladin",
     "name": "Oath of the Hearth",
-    "source": "Tome of Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Master of volatile elements weaving firefields, arcane cost reduction, and multi-elemental cataclysms.",
     "abilities": [
       {
         "level": 1,
-        "name": "Tenets of the Hearth",
+        "name": "Hearth Conduit",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "☄️",
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "spellCostReduce": 1,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +2 Spell DMG, and Spells cost -1 MP (min 1)."
       },
       {
         "level": 5,
-        "name": "Divine Sense",
+        "name": "Elemental Surge",
         "type": "active",
+        "castingTime": "bonus",
         "icon": "🔥",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "might",
-        "dmgType": "fire",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Burning"
-        },
-        "desc": "Active (3 MP): Deals 2d6 + Might fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "mp": 2,
+        "empowerNextSpell": true,
+        "restoreMp": 3,
+        "shieldTurns": 2,
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Bonus Action (2 MP): +3 MP, +3 AC ward (2t), & DOUBLE the damage of your next Spell!"
       },
       {
         "level": 10,
-        "name": "Roaring Fire",
+        "name": "Cataclysmic Convergence",
         "type": "active",
-        "icon": "🐉",
-        "mp": 5,
-        "dmgDice": "3d6",
-        "dmgBonus": 3,
+        "icon": "💥",
+        "mp": 6,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Elemental Pyre"
+        },
+        "dmgDice": "3d8",
         "dmgStat": "might",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Might fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (6 MP): Call down Elemental Pyre AoE for 3d8 + Might dmg & shred -2 Enemy AC!"
       }
     ]
   },
@@ -7057,105 +8230,135 @@ window.OAKHAVEN.registerSubclasses([
     "id": "paladin_oath_of_the_plaguetouched",
     "classId": "paladin",
     "name": "Oath of the Plaguetouched",
-    "source": "Tome of Heroes",
-    "desc": "Venom and blight specialist inflicting stacking toxins and brewing remedies. (Tome of Heroes)",
+    "source": "Sacred Oath",
+    "desc": "Blight-weaver of Oath of the Plaguetouched decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Restriction: Non-Darakhul",
+        "name": "Plaguetouched Plague-Mark",
         "type": "active",
-        "ooc": true,
+        "castingTime": "bonus",
         "icon": "☠️",
-        "mp": 8,
-        "craftItem": "antidote",
-        "thornsDmg": 2,
-        "desc": "Passive: Attackers take 2 toxic splash dmg. Active (8 MP, anytime): Brew a free Antidote."
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
+        "lifesteal": 2,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Tenets of the Plaguetouched",
+        "name": "Call Plaguetouched Husk",
         "type": "active",
-        "icon": "🧪",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "might",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Poisoned"
-        },
-        "desc": "Active (3 MP): Deals 2d6 + Might poison dmg & Poisons foe (4 dmg/t, 3t)."
+        "dmgType": "necrotic",
+        "chillTurns": 2,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Might necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Oath of the Plaguetouched Mastery",
+        "name": "Plaguetouched Cataclysm",
         "type": "active",
-        "icon": "☠️",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "might",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 7,
-          "turns": 4,
-          "label": "Plague Rot"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Plaguetouched Rot"
         },
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Deals 2d8 + Might dmg, Plague Rot (7/t, 4t), & -2 Enemy Atk."
+        "dmgDice": "3d6",
+        "dmgStat": "might",
+        "dmgType": "necrotic",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Plaguetouched Rot (3d6 + Might necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
   {
-    "id": "ranger_fighting_style_options",
+    "id": "ranger_briar_trapper",
     "classId": "ranger",
-    "name": "Fighting Style Options",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "name": "Briar Trapper",
+    "source": "Wilds Strider",
+    "desc": "Cunning frontier trapmaster controlling chokepoints with razor caltrops, pitch-traps, and thorn gales.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gunfighting",
+        "name": "Caltrop Snare",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
+        "castingTime": "bonus",
+        "icon": "🕸️",
+        "mp": 2,
+        "aoe": {
+          "radiusSq": 1,
+          "hazard": "web",
+          "duration": 3,
+          "dmgPerTurn": 3,
+          "label": "Iron Caltrops"
         },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "rootTurns": 2,
+        "dmgType": "piercing",
+        "epicVfx": "epic_nature",
+        "desc": "Bonus Action (2 MP): Scatter Iron Caltrops AoE (3/t, 3t) and ROOT caught foes (0ft move, 2t)."
       },
       {
         "level": 5,
-        "name": "Fighting Style Options Strike",
+        "name": "Venomous Pitch-Trap",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "poison",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Venom Mire"
+        },
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Agility force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "poison",
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (3 MP): Detonate a Venom Mire (2d6 + Agility + 5 poison/t, 3t) and corrode -2 AC (3t)."
       },
       {
         "level": 10,
-        "name": "Fighting Style Options Mastery",
+        "name": "Thorn-Gale Barrage",
         "type": "active",
-        "icon": "🤖",
-        "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "agility",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "icon": "🏹",
+        "mp": 4,
+        "multiStrike": 3,
+        "pushFt": 15,
+        "rootTurns": 2,
+        "dot": {
+          "dmg": 5,
+          "turns": 3,
+          "label": "Barbed Bleed"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Agility shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "epicVfx": "epic_barrage",
+        "desc": "Active (4 MP): Loose 3 barbed arrows, hurl target back 15ft, ROOT (2t), & Bleed (5/t, 3t)."
       }
     ]
   },
@@ -7163,43 +8366,58 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_beast_trainer",
     "classId": "ranger",
     "name": "Beast Trainer",
-    "source": "Tome of Heroes",
-    "desc": "Tempest wielder stunning foes with thunderclaps and crackling storm retaliation. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Storm-herald shattering enemy formations with lightning arcs, heavy knockbacks, and crackling stuns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Beast Whisperer",
+        "name": "Beast Trainer Static",
         "type": "passive",
         "icon": "⚡",
         "thornsDmg": 3,
-        "spellDmgBonus": 1,
-        "desc": "Passive: +1 spell dmg and attackers take 3 storm-arc retaliation dmg on hit."
+        "bonusSpeedFt": 5,
+        "bonusAtk": 1,
+        "desc": "Passive: +5ft Speed, +1 Attack, and melee attackers suffer 3 shock Thorns."
       },
       {
         "level": 5,
-        "name": "Trained Animals",
+        "name": "Thunder-Gale Repulse",
         "type": "active",
-        "icon": "⚡",
+        "icon": "🌩️",
         "mp": 3,
         "dmgDice": "2d6",
         "dmgStat": "agility",
         "dmgType": "lightning",
+        "pushFt": 15,
         "stunTurns": 1,
-        "desc": "Active (3 MP): Deals 2d6 + Agility lightning dmg and STUNS foe for 1 turn!"
+        "epicVfx": "epic_storm",
+        "desc": "Active (3 MP): Crackling arc deals 2d6 + Agility lightning, hurls foe back 15ft, & STUNS (1t)!"
       },
       {
         "level": 10,
-        "name": "Primal Whirlwind",
+        "name": "Sky-Shatter Tempest",
         "type": "active",
-        "icon": "🌩️",
+        "icon": "⛈️",
         "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 2,
+          "dmgPerTurn": 5,
+          "label": "Storm Eye"
+        },
         "dmgDice": "3d6",
-        "dmgBonus": 2,
+        "dmgBonus": 3,
         "dmgStat": "agility",
         "dmgType": "lightning",
         "stunTurns": 1,
-        "evadeTurns": 2,
-        "desc": "Active (5 MP): Deals 3d6 + 2 + Agility storm dmg, STUNS (1t), & +2 AC (2t)."
+        "partyBuff": {
+          "atk": 2,
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_storm",
+        "desc": "Active (5 MP): Drop Storm Eye AoE (3d6 + 3 + Agility lightning), STUN (1t), & +2 ATK/AC party aura!"
       }
     ]
   },
@@ -7207,52 +8425,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_gunslinger",
     "classId": "ranger",
     "name": "Gunslinger",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gunslinger Magic",
+        "name": "Gunslinger Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Trick Shot",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Agility force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Agility acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Deadeye",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "agility",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Agility shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "agility",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Agility blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -7260,53 +8492,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_haunted_warden",
     "classId": "ranger",
     "name": "Haunted Warden",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Beyond the Pale",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Haunted Warden Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Haunted Warden Magic",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Agility dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Spirit Usher",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Agility dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "agility",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "agility",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Agility dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Agility HP!"
       }
     ]
   },
@@ -7314,53 +8548,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_spirit_usher",
     "classId": "ranger",
     "name": "Spirit Usher",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Merge Spirit",
+        "name": "Summon Spirit Usher Ally",
         "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "spectral_dead",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Spirit Usher companion!"
       },
       {
         "level": 5,
-        "name": "Guardian Geist",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Agility dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "True Psychopomp",
+        "name": "Alpha Spirit Usher Stampede",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Agility dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Agility, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -7368,38 +8604,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_snake_speaker",
     "classId": "ranger",
     "name": "Snake Speaker",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Snake Speaker Magic",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Summon Snake Speaker Ally",
+        "type": "active",
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "wolf",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Snake Speaker companion!"
       },
       {
         "level": 5,
-        "name": "Scaly Transition",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
+        "icon": "🐺",
+        "mp": 3,
         "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Decoy Skin",
+        "name": "Alpha Snake Speaker Stampede",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
+        "icon": "🦁",
+        "mp": 5,
         "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
+        "dmgDice": "2d6",
+        "dmgStat": "agility",
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Agility, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -7407,38 +8660,62 @@ window.OAKHAVEN.registerSubclasses([
     "id": "ranger_wasteland_strider",
     "classId": "ranger",
     "name": "Wasteland Strider",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Wilds Strider",
+    "desc": "Wilderness warden trapping enemies in thorn thickets, brewing remedies, and calling ironwood guardians.",
     "abilities": [
       {
         "level": 1,
-        "name": "Chaotic Strikes",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Wasteland Strider Remedy",
+        "type": "active",
+        "ooc": true,
+        "icon": "🌿",
+        "mp": 8,
+        "craftItem": "health_potion",
+        "hpRegen": 2,
+        "thornsDmg": 3,
+        "epicVfx": "epic_nature",
+        "desc": "Passive: +2 HP/Turn Regen & 3 Thorns. Active (8 MP, anytime): Brew free Health Potion."
       },
       {
         "level": 5,
-        "name": "Wasteland Strider Strike",
+        "name": "Wasteland Strider Briar-Trap",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "🌲",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "web",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Thorn Tangle"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "agility",
+        "dmgType": "nature",
+        "rootTurns": 2,
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Thorns"
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (3 MP): Grow Thorn Tangle AoE (2d6 + Agility), ROOT (0ft, 2t), & 4/t Bleed (3t)."
       },
       {
         "level": 10,
-        "name": "Wasteland Strider Mastery",
+        "name": "Awaken Wasteland Strider Warden",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "icon": "🌳",
+        "mp": 5,
+        "summonKey": "forest_defender",
+        "shieldTurns": 4,
+        "partyBuff": {
+          "ac": 2,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (5 MP): Summon an Ironwood Forest Defender & bless party (+10 HP, +2 AC, 3t)!"
       }
     ]
   },
@@ -7446,53 +8723,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_cat_burglar",
     "classId": "rogue",
     "name": "Cat Burglar",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Spirit Stalker and nature's resilience. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Up, Over, and In",
+        "name": "Summon Cat Burglar Ally",
         "type": "active",
-        "icon": "🐆",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Spirit Stalker (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "fey_hound",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Cat Burglar companion!"
       },
       {
         "level": 5,
-        "name": "Artful Dodger",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Agility dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Master Burglar",
+        "name": "Alpha Cat Burglar Stampede",
         "type": "active",
-        "icon": "🐆",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Spirit Stalker",
-          "icon": "🐆",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Agility dmg & calls Elder Spirit Stalker (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Agility, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -7500,44 +8779,56 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_dawn_blade",
     "classId": "rogue",
     "name": "Dawn Blade",
-    "source": "Tome of Heroes",
-    "desc": "Radiant champion amplifying healing, smiting undead, and blinding foes in light. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Radiant beacon sustaining the entire party with consecrated ground, barrier domes, and restorative hymns.",
     "abilities": [
       {
         "level": 1,
-        "name": "Eyes of the Dawn",
+        "name": "Dawn Blade Grace",
         "type": "passive",
         "icon": "☀️",
-        "undeadDmgBonus": 4,
-        "healBonus": 3,
-        "desc": "Passive: +4 bonus dmg vs Undead and +3 extra HP from all heals & potions."
+        "healBonus": 4,
+        "undeadDmgBonus": 3,
+        "bonusMp": 2,
+        "desc": "Passive: +2 Max MP, +4 Heal Power on spells & potions, and +3 DMG vs Undead."
       },
       {
         "level": 5,
-        "name": "Dawn Strike",
+        "name": "Dawn Blade Sanctuary",
         "type": "active",
-        "icon": "☀️",
+        "ooc": true,
+        "icon": "💚",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "agility",
-        "dmgType": "radiant",
-        "undeadDouble": true,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility radiant dmg (2x Undead) & blinds (-2 Atk, 2t)."
+        "healDice": "2d6",
+        "healStat": "agility",
+        "partyBuff": {
+          "ac": 3,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_party_rally",
+        "desc": "Active (3 MP, anytime): Heal 2d6 + Agility HP & fortify every ally (+10 HP, +3 AC, 3t)!"
       },
       {
         "level": 10,
-        "name": "Dawn Flare",
+        "name": "Avatar of Dawn Blade",
         "type": "active",
         "icon": "🌟",
         "mp": 5,
+        "summonKey": "celestial_avatar",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "radiant",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Sacred Sun"
+        },
         "dmgDice": "2d8",
         "dmgStat": "agility",
         "dmgType": "radiant",
-        "healDice": "2d6",
-        "healStat": "spirit",
         "undeadDouble": true,
-        "desc": "Active (5 MP): Deals 2d8 + Agility radiant dmg (2x Undead) & heals 2d6 + Spirit HP."
+        "epicVfx": "epic_divine",
+        "desc": "Active (5 MP): Consecrate AoE (2d8 + Agility radiant, 2x Undead) & call a flying Celestial Avatar!"
       }
     ]
   },
@@ -7545,38 +8836,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_sapper",
     "classId": "rogue",
     "name": "Sapper",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Combat Engineer",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Sapper Munitions",
+        "type": "active",
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Sculpt Terrain",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "🧪",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "agility",
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Agility acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "All Clear",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "icon": "💥",
+        "mp": 5,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
+        },
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "agility",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Agility blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -7584,38 +8903,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_smuggler",
     "classId": "rogue",
     "name": "Smuggler",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Gloom-stalker blinking behind enemy lines, shedding agro in shadow veils, and executing marked targets.",
     "abilities": [
       {
         "level": 1,
-        "name": "Dab-handed Dealer",
+        "name": "Smuggler Guile",
         "type": "passive",
-        "icon": "⚔️",
+        "icon": "🌑",
         "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "goldFindPct": 20,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: Crit on 11+ (2d6), +5ft Speed, and +20% Gold Find from slain foes."
       },
       {
         "level": 5,
-        "name": "Smuggler's Legerdemain",
+        "name": "Umbral Ambush",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "🗡️",
+        "mp": 3,
+        "teleportFt": 25,
+        "dmgDice": "2d6",
+        "dmgStat": "agility",
+        "dmgType": "shadow",
+        "evadeTurns": 3,
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Shadow Bleed"
+        },
+        "epicVfx": "epic_shadow_assault",
+        "desc": "Active (3 MP): Teleport 25ft, slash nearby foes (2d6 + Agility shadow, 4/t Bleed), & +2 AC Veil (3t)."
       },
       {
         "level": 10,
-        "name": "Slippery as an Eel",
+        "name": "Eclipse Execution",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
+        "icon": "💀",
+        "mp": 5,
         "oncePerCombat": true,
         "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "evadeTurns": 3,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Guaranteed Crit (2x dmg if foe <= 40% HP), shred -3 AC, & +2 AC Veil!"
       }
     ]
   },
@@ -7623,47 +8958,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_soulspy",
     "classId": "rogue",
     "name": "Soulspy",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Blight-weaver of Soulspy decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Spellcasting",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Soulspy Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Cantrips",
+        "name": "Call Soulspy Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "agility",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Agility necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Life Thief",
+        "name": "Soulspy Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Soulspy Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "agility",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "agility",
-        "desc": "Active (5 MP): Deals 2d8 + Agility necrotic dmg & drains 2d6 + Agility HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Soulspy Rot (3d6 + Agility necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -7671,95 +9026,108 @@ window.OAKHAVEN.registerSubclasses([
     "id": "rogue_underfoot",
     "classId": "rogue",
     "name": "Underfoot",
-    "source": "Tome of Heroes",
-    "desc": "Master of fate and tempo who bends Luck, slips past blows, and disrupts enemy turns. (Tome of Heroes)",
+    "source": "Guild Craft",
+    "desc": "Gloom-stalker blinking behind enemy lines, shedding agro in shadow veils, and executing marked targets.",
     "abilities": [
       {
         "level": 1,
-        "name": "Restriction: Erina",
-        "type": "active",
-        "ooc": true,
-        "icon": "🔮",
-        "mp": 4,
-        "restoreLuck": 1,
-        "statBonuses": {
-          "luck": 1
-        },
-        "desc": "Passive: +1 Max Luck. Active (4 MP, anytime): Bend fate to restore +1 Current Luck."
+        "name": "Underfoot Guile",
+        "type": "passive",
+        "icon": "🌑",
+        "critRange": 11,
+        "goldFindPct": 20,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: Crit on 11+ (2d6), +5ft Speed, and +20% Gold Find from slain foes."
       },
       {
         "level": 5,
-        "name": "Spellcasting",
+        "name": "Umbral Ambush",
         "type": "active",
-        "icon": "⏳",
+        "icon": "🗡️",
         "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "agility",
-        "dmgType": "psychic",
+        "dmgType": "shadow",
         "evadeTurns": 3,
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Agility psychic dmg, -2 Enemy Atk (2t), & +2 AC (3t)."
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Shadow Bleed"
+        },
+        "epicVfx": "epic_shadow_assault",
+        "desc": "Active (3 MP): Teleport 25ft, slash nearby foes (2d6 + Agility shadow, 4/t Bleed), & +2 AC Veil (3t)."
       },
       {
         "level": 10,
-        "name": "Undermine",
+        "name": "Eclipse Execution",
         "type": "active",
-        "icon": "🌀",
+        "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "agility",
-        "dmgType": "psychic",
-        "stunTurns": 1,
-        "restoreLuck": 2,
-        "desc": "Active (5 MP): Fractures tempo — 2d8 + Agility dmg, STUNS (1t), & +2 Luck."
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "evadeTurns": 3,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Guaranteed Crit (2x dmg if foe <= 40% HP), shred -3 AC, & +2 AC Veil!"
       }
     ]
   },
   {
-    "id": "sorcerer_metamagic_options",
+    "id": "sorcerer_spellweaver_savant",
     "classId": "sorcerer",
-    "name": "Metamagic Options",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "name": "Spellweaver Savant",
+    "source": "Sorcerous Origin",
+    "desc": "Arcane prodigy reducing spell costs, chaining free-MP overcharges, and bending mana into singularities.",
     "abilities": [
       {
         "level": 1,
-        "name": "Autonomous Spell",
+        "name": "Effortless Weaving",
         "type": "passive",
-        "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "icon": "✨",
+        "spellCostReduce": 1,
+        "bonusMp": 3,
+        "mpRegen": 1,
+        "desc": "Passive: +3 Max MP, +1 MP/Turn Regen, and all Spells cost -1 MP (min 1 MP)."
       },
       {
         "level": 5,
-        "name": "Bewildering Spell",
+        "name": "Twin-Weave Surge",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "castingTime": "bonus",
+        "icon": "☄️",
+        "mp": 2,
+        "restoreMp": 4,
+        "empowerNextSpell": true,
+        "evadeTurns": 2,
+        "epicVfx": "epic_chrono",
+        "desc": "Bonus Action (2 MP): Restore +4 MP, +2 AC (2t), & DOUBLE the damage of your next Spell!"
       },
       {
         "level": 10,
-        "name": "Shared Hunger Spell",
+        "name": "Prismatic Singularity",
         "type": "active",
-        "icon": "💀",
-        "mp": 5,
-        "dmgDice": "2d8",
+        "icon": "🌌",
+        "mp": 6,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "gravity",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Mana Vortex"
+        },
+        "dmgDice": "3d8",
         "dmgStat": "arcana",
-        "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "dmgType": "force",
+        "pullFt": 15,
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP): Collapse a Mana Vortex (3d8 + Arcana force, pull 15ft, STUN 1t) & double next Spell!"
       }
     ]
   },
@@ -7767,52 +9135,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_black_powder_sorcery",
     "classId": "sorcerer",
     "name": "Black Powder Sorcery",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gun Mage",
+        "name": "Black Powder Sorcery Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Gun Hand",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Ensuing Shot",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Arcana shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -7820,47 +9202,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_cold_blooded",
     "classId": "sorcerer",
     "name": "Cold-Blooded",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Sanguine Cold-Blooded specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Ophidian Metabolism",
+        "name": "Cold-Blooded Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Patterned Scales",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Cold-Blooded Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Cold-Blooded Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Mirrored Lamina",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -7868,47 +9257,54 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_hungering",
     "classId": "sorcerer",
     "name": "Hungering",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Sanguine Hungering specialist who drains life force on hit, shrouds the earth in crimson mist, and feasts on wounded foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Hungry Eyes",
+        "name": "Hungering Thirst",
         "type": "passive",
         "icon": "🩸",
-        "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "lifesteal": 3,
+        "bonusHp": 4,
+        "bossDmgBonus": 2,
+        "desc": "Passive: +4 Max HP, +2 Boss DMG, and strikes drain +3 HP."
       },
       {
         "level": 5,
-        "name": "Thirsty Soul",
+        "name": "Crimson Miasma",
         "type": "active",
-        "icon": "🌑",
+        "icon": "🩸",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Hungering Blight"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
-        "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "lifeDrainPct": 0.6,
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Active (3 MP): Unleash Hungering Blight AoE (2d6 + Arcana necrotic, 4/t 3t) & drain 60% dmg as HP."
       },
       {
         "level": 10,
-        "name": "Greedy Heart",
+        "name": "Sanguine Feast",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
+        "executeBonus": true,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "lifeDrainPct": 0.75,
+        "epicVfx": "epic_execute",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 2d6 + Arcana necrotic (2x <= 40% HP) draining 75% as HP!"
       }
     ]
   },
@@ -7916,53 +9312,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_resonant_body",
     "classId": "sorcerer",
     "name": "Resonant Body",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Reverberating Quintessence",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Resonant Body Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Signature Sound",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Resounding Spellcasting",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "arcana",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "arcana",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Arcana dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Arcana HP!"
       }
     ]
   },
@@ -7970,42 +9368,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_rifthopper",
     "classId": "sorcerer",
     "name": "Rifthopper",
-    "source": "Tome of Heroes",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Teleport Object",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "name": "Rifthopper Quickstep",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Shift Space",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
+        "icon": "✨",
+        "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Arcana force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Dimensional Ambler",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌌",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "3d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Arcana temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   },
@@ -8013,52 +9421,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_spore_sorcery",
     "classId": "sorcerer",
     "name": "Spore Sorcery",
-    "source": "Tome of Heroes",
-    "desc": "Venom and blight specialist inflicting stacking toxins and brewing remedies. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Nature Magic",
+        "name": "Spore Sorcery Munitions",
         "type": "active",
         "ooc": true,
-        "icon": "☠️",
+        "icon": "💣",
         "mp": 8,
-        "craftItem": "antidote",
-        "thornsDmg": 2,
-        "desc": "Passive: Attackers take 2 toxic splash dmg. Active (8 MP, anytime): Brew a free Antidote."
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Spore Transmission",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
         "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Poisoned"
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
         },
-        "desc": "Active (3 MP): Deals 2d6 + Arcana poison dmg & Poisons foe (4 dmg/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Spore Form",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "☠️",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "poison",
-        "dot": {
-          "dmg": 7,
-          "turns": 4,
-          "label": "Plague Rot"
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Deals 2d8 + Arcana dmg, Plague Rot (7/t, 4t), & -2 Enemy Atk."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -8066,38 +9488,62 @@ window.OAKHAVEN.registerSubclasses([
     "id": "sorcerer_wastelander",
     "classId": "sorcerer",
     "name": "Wastelander",
-    "source": "Tome of Heroes",
-    "desc": "Precision skirmisher chaining expanded critical hits and rapid multi-strikes. (Tome of Heroes)",
+    "source": "Sorcerous Origin",
+    "desc": "Wilderness warden trapping enemies in thorn thickets, brewing remedies, and calling ironwood guardians.",
     "abilities": [
       {
         "level": 1,
-        "name": "Alien Alteration",
-        "type": "passive",
-        "icon": "⚔️",
-        "critRange": 11,
-        "bonusAtk": 1,
-        "desc": "Passive: +1 Attack and melee strikes score Critical Hits on 11+ (2d6)."
+        "name": "Wastelander Remedy",
+        "type": "active",
+        "ooc": true,
+        "icon": "🌿",
+        "mp": 8,
+        "craftItem": "health_potion",
+        "hpRegen": 2,
+        "thornsDmg": 3,
+        "epicVfx": "epic_nature",
+        "desc": "Passive: +2 HP/Turn Regen & 3 Thorns. Active (8 MP, anytime): Brew free Health Potion."
       },
       {
         "level": 5,
-        "name": "Wastelander Strike",
+        "name": "Wastelander Briar-Trap",
         "type": "active",
-        "icon": "💨",
-        "mp": 2,
-        "multiStrike": 2,
-        "evadeTurns": 2,
-        "desc": "Active (2 MP): Unleash 2 rapid weapon strikes & gain +2 AC evasion for 2 turns."
+        "icon": "🌲",
+        "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "web",
+          "duration": 3,
+          "dmgPerTurn": 4,
+          "label": "Thorn Tangle"
+        },
+        "dmgDice": "2d6",
+        "dmgStat": "arcana",
+        "dmgType": "nature",
+        "rootTurns": 2,
+        "dot": {
+          "dmg": 4,
+          "turns": 3,
+          "label": "Thorns"
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (3 MP): Grow Thorn Tangle AoE (2d6 + Arcana), ROOT (0ft, 2t), & 4/t Bleed (3t)."
       },
       {
         "level": 10,
-        "name": "Wastelander Mastery",
+        "name": "Awaken Wastelander Warden",
         "type": "active",
-        "icon": "⚡",
-        "mp": 4,
-        "oncePerCombat": true,
-        "guaranteedCrit": true,
-        "stunTurns": 1,
-        "desc": "Active (4 MP, 1/Combat): Guaranteed Critical strike that STUNS the enemy for 1 turn!"
+        "icon": "🌳",
+        "mp": 5,
+        "summonKey": "forest_defender",
+        "shieldTurns": 4,
+        "partyBuff": {
+          "ac": 2,
+          "healBase": 10,
+          "turns": 3
+        },
+        "epicVfx": "epic_nature",
+        "desc": "Active (5 MP): Summon an Ironwood Forest Defender & bless party (+10 HP, +2 AC, 3t)!"
       }
     ]
   },
@@ -8105,50 +9551,61 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_ancient_dragons",
     "classId": "warlock",
     "name": "Ancient Dragons",
-    "source": "Tome of Heroes",
-    "desc": "Blazing elemental specialist amplifying spells and scorching foes with burning fire. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Draconic fury channeling sweeping breath cones, blazing ground zones, and boss-slaying ferocity.",
     "abilities": [
       {
         "level": 1,
-        "name": "Dragon Tongue",
+        "name": "Ancient Dragons Scales",
         "type": "passive",
-        "icon": "🔥",
+        "icon": "🐉",
+        "bonusAc": 1,
         "spellDmgBonus": 2,
-        "bossDmgBonus": 2,
-        "desc": "Passive: +2 bonus damage on all combat spells and +2 dmg vs Boss enemies."
+        "bossDmgBonus": 3,
+        "desc": "Passive: +1 AC, +2 Spell DMG, and +3 DMG vs Boss monsters."
       },
       {
         "level": 5,
-        "name": "Wyrmling Blessing",
+        "name": "Ancient Dragons Breath",
         "type": "active",
         "icon": "🔥",
         "mp": 3,
-        "dmgDice": "2d6",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Dragonfire"
+        },
+        "dmgDice": "2d8",
         "dmgStat": "arcana",
         "dmgType": "fire",
         "dot": {
           "dmg": 4,
           "turns": 3,
-          "label": "Burning"
+          "label": "Dragonfire"
         },
-        "desc": "Active (3 MP): Deals 2d6 + Arcana fire dmg & ignites foe (4 Burning dmg/t, 3t)."
+        "epicVfx": "epic_dragon_breath",
+        "desc": "Active (3 MP): Exhale Dragonfire AoE (2d8 + Arcana fire, 5/t 3t) & ignite foe (4/t)."
       },
       {
         "level": 10,
-        "name": "Draconic Manifestation",
+        "name": "Draconic Apogee",
         "type": "active",
-        "icon": "🐉",
+        "icon": "☄️",
         "mp": 5,
+        "oncePerCombat": true,
+        "guaranteedCrit": true,
         "dmgDice": "3d6",
-        "dmgBonus": 3,
         "dmgStat": "arcana",
         "dmgType": "fire",
-        "dot": {
-          "dmg": 6,
-          "turns": 3,
-          "label": "Dragonfire"
+        "pushFt": 10,
+        "partyBuff": {
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 3d6 + 3 + Arcana fire dmg & Dragonfire burn (6/t, 3t)."
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP, 1/Combat): Critical strike + 3d6 + Arcana fire, shove 10ft, & party +3 ATK (3t)!"
       }
     ]
   },
@@ -8156,42 +9613,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_animal_lords",
     "classId": "warlock",
     "name": "Animal Lords",
-    "source": "Tome of Heroes",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Natural Blessing",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "name": "Summon Animal Lords Ally",
+        "type": "active",
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "wolf",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Animal Lords companion!"
       },
       {
         "level": 5,
-        "name": "Animalistic Insight",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "icon": "🐺",
+        "mp": 3,
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Call the Legions",
+        "name": "Alpha Animal Lords Stampede",
         "type": "active",
-        "icon": "🌌",
+        "icon": "🦁",
         "mp": 5,
-        "dmgDice": "3d8",
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
+        "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Arcana, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -8199,47 +9669,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_hunter_in_darkness",
     "classId": "warlock",
     "name": "Hunter in Darkness",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Blight-weaver of Hunter in Darkness decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Savage Hunter",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Hunter in Darkness Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "The Hunter in Darkness and Your Pact Boons",
+        "name": "Call Hunter in Darkness Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Avatar of Death",
+        "name": "Hunter in Darkness Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Hunter in Darkness Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Hunter in Darkness Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -8247,53 +9737,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_old_wood",
     "classId": "warlock",
     "name": "Old Wood",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Armored bastion absorbing punishment, reflecting incoming strikes, and anchoring the squad behind iron walls.",
     "abilities": [
       {
         "level": 1,
-        "name": "Sap Magic",
-        "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "name": "Old Wood Bulwark",
+        "type": "passive",
+        "icon": "🛡️",
+        "bonusAc": 2,
+        "bonusHp": 5,
+        "dmgReduce": 2,
+        "thornsDmg": 3,
+        "desc": "Passive: +2 AC, +5 Max HP, -2 DMG Taken, and 3 melee Thorns backlash."
       },
       {
         "level": 5,
-        "name": "Forest's Defender",
+        "name": "Mirror Bastion",
         "type": "active",
-        "icon": "🌿",
+        "castingTime": "bonus",
+        "icon": "🏰",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "shieldTurns": 3,
+        "reflectTurns": 3,
+        "partyBuff": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_fortress",
+        "desc": "Bonus Action (3 MP): Raise +3 AC (3t), Reflect 50% incoming dmg (3t), & grant party +2 AC!"
       },
       {
         "level": 10,
-        "name": "Avatar of the Wood",
+        "name": "Bastion Shockwave",
         "type": "active",
-        "icon": "🌿",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "selfCentered": true
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "dmgDice": "2d8",
+        "dmgStat": "arcana",
+        "dmgType": "bludgeoning",
+        "pushFt": 15,
+        "stunTurns": 1,
+        "healDice": "2d6",
+        "healStat": "arcana",
+        "epicVfx": "epic_quake",
+        "desc": "Active (5 MP): Self-AoE 2d8 + Arcana dmg, knock foes 15ft, STUN (1t), & heal 2d6 + Arcana HP!"
       }
     ]
   },
@@ -8301,42 +9793,48 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_primordial",
     "classId": "warlock",
     "name": "Primordial",
-    "source": "Tome of Heroes",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Planar binder calling otherworldly fiends & celestial forces while raining high-arcane sigils.",
     "abilities": [
       {
         "level": 1,
-        "name": "Convulsion of the Worldbuilder",
+        "name": "Primordial Pact-Rune",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
+        "icon": "👁️",
         "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "desc": "Passive: +2 Spell DMG and summoned allies gain +10 Max HP & +2 DMG."
       },
       {
         "level": 5,
-        "name": "Redirection",
+        "name": "Summon Planar Champion",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
+        "icon": "👹",
+        "mp": 4,
+        "summonKey": "fiend",
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "fire",
+        "empowerNextSpell": true,
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe (1d8 + Arcana), 2x next Spell dmg, & summon a ranged Barbed Fiend!"
       },
       {
         "level": 10,
-        "name": "Crushing Regard of the Primordial One",
+        "name": "Primordial Sovereign Sigil",
         "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
+        "icon": "🌟",
+        "mp": 6,
+        "oncePerCombat": true,
+        "summonKey": "eldritch_servitor",
+        "summonCount": 2,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "chillTurns": 3,
+        "epicVfx": "epic_void_rift",
+        "desc": "Active (6 MP, 1/Combat): 3d6 + Arcana blast (-2 ATK 3t) & summon TWO flying Eldritch Servitors!"
       }
     ]
   },
@@ -8344,47 +9842,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "warlock_wyrdweaver",
     "classId": "warlock",
     "name": "Wyrdweaver",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Eldritch Pact",
+    "desc": "Blight-weaver of Wyrdweaver decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Probability Wellspring",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Wyrdweaver Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Appropriate Advantage",
+        "name": "Call Wyrdweaver Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Favored Soul",
+        "name": "Wyrdweaver Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Wyrdweaver Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Wyrdweaver Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -8392,42 +9910,49 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_cantrip_adept",
     "classId": "arcanist",
     "name": "Cantrip Adept",
-    "source": "Tome of Heroes",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Tome of Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Relentless martial artist weaving bonus-action dashes, critical multi-strikes, and ruthless executes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Cantrip Polymath",
+        "name": "Cantrip Adept Stance",
         "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "icon": "⚔️",
+        "critRange": 11,
+        "bonusAtk": 1,
+        "bonusSpeedFt": 5,
+        "desc": "Passive: +1 Attack, +5ft Speed, and strikes land Critical Hits on 11+ (2d6)."
       },
       {
         "level": 5,
-        "name": "Arcane Alacrity",
+        "name": "Cantrip Adept Rush",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "castingTime": "bonus",
+        "icon": "💨",
+        "mp": 2,
+        "grantMoveFt": 15,
+        "selfBuffAtk": {
+          "atk": 3,
+          "turns": 2
+        },
+        "evadeTurns": 2,
+        "epicVfx": "epic_blade_storm",
+        "desc": "Bonus Action (2 MP): +15ft combat Movement, +3 Attack (2t), & +2 AC Evasion (2t)."
       },
       {
         "level": 10,
-        "name": "Empowered Cantrips",
+        "name": "Cantrip Adept Tempest",
         "type": "active",
-        "icon": "🌌",
-        "mp": 5,
-        "dmgDice": "3d8",
-        "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "icon": "⚡",
+        "mp": 4,
+        "multiStrike": 3,
+        "executeBonus": true,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_execute",
+        "desc": "Active (4 MP): Unleash 3 rapid strikes (2x dmg if target <= 40% HP) & shred -2 Enemy AC (3t)!"
       }
     ]
   },
@@ -8435,53 +9960,55 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_familiar_master",
     "classId": "arcanist",
     "name": "Familiar Master",
-    "source": "Tome of Heroes",
-    "desc": "Bond-weaver fighting alongside a summoned Grove Guardian and nature's resilience. (Tome of Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Companion-master fighting alongside summoned creatures while rallying the entire pack.",
     "abilities": [
       {
         "level": 1,
-        "name": "Familiar Savant",
+        "name": "Summon Familiar Master Ally",
         "type": "active",
-        "icon": "🌿",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Grove Guardian",
-          "icon": "🌿",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Summon Grove Guardian (4 dmg/turn for 4 turns)."
+        "icon": "🐾",
+        "mp": 2,
+        "summonKey": "fey_hound",
+        "summonHpBonus": 10,
+        "summonDmgBonus": 2,
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Familiar Master companion!"
       },
       {
         "level": 5,
-        "name": "Greater Familiar",
+        "name": "Pack-Hunt Volley",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🐺",
         "mp": 3,
-        "dmgDice": "2d6",
-        "dmgStat": "arcana",
-        "dmgType": "nature",
-        "healDice": "1d6",
-        "healStat": "spirit",
-        "desc": "Active (3 MP): Deals 2d6 + Arcana dmg & mends 1d6 + Spirit HP."
+        "multiStrike": 2,
+        "rootTurns": 2,
+        "partyBuff": {
+          "atk": 2,
+          "turns": 3
+        },
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (3 MP): Strike twice, ROOT prey (2t), & grant all allies +2 Attack (3t)!"
       },
       {
         "level": 10,
-        "name": "Companion Concentration",
+        "name": "Alpha Familiar Master Stampede",
         "type": "active",
-        "icon": "🌿",
+        "icon": "🦁",
         "mp": 5,
+        "oncePerCombat": true,
+        "summonKey": "shadow_mastiff",
+        "summonCount": 2,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "nature",
-        "summon": {
-          "name": "Elder Grove Guardian",
-          "icon": "🌿",
-          "dmg": 7,
-          "turns": 5
+        "dmgType": "piercing",
+        "partyBuff": {
+          "ac": 2,
+          "atk": 3,
+          "turns": 3
         },
-        "desc": "Active (5 MP): Deals 2d6 + Arcana dmg & calls Elder Grove Guardian (7 dmg/t, 5t)."
+        "epicVfx": "epic_beast_spirit",
+        "desc": "Active (5 MP, 1/Combat): Strike for 2d6 + Arcana, buff party (+3 ATK, +2 AC), & summon TWO elite allies!"
       }
     ]
   },
@@ -8489,47 +10016,67 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_gravebinding",
     "classId": "arcanist",
     "name": "Gravebinding",
-    "source": "Tome of Heroes",
-    "desc": "Dark conduit draining enemy vitality with lifesteal and lingering necrotic rot. (Tome of Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Blight-weaver of Gravebinding decaying armor in cursed ground and calling risen servitors to overwhelm foes.",
     "abilities": [
       {
         "level": 1,
-        "name": "Restriction: The Dead Must Rest",
-        "type": "passive",
-        "icon": "🩸",
+        "name": "Gravebinding Plague-Mark",
+        "type": "active",
+        "castingTime": "bonus",
+        "icon": "☠️",
+        "mp": 2,
+        "armorShred": {
+          "ac": 2,
+          "turns": 3
+        },
+        "dot": {
+          "dmg": 3,
+          "turns": 3,
+          "label": "Blighted"
+        },
         "lifesteal": 2,
-        "bonusMp": 2,
-        "desc": "Passive: +2 Max MP and every melee strike drains +2 HP from your target."
+        "epicVfx": "necrotic_cataclysm",
+        "desc": "Passive: Strikes drain +2 HP. Bonus Action (2 MP): Afflict foe (-2 AC & 3 Blight/t, 3t)."
       },
       {
         "level": 5,
-        "name": "Gravebinder Lore",
+        "name": "Call Gravebinding Husk",
         "type": "active",
-        "icon": "🌑",
-        "mp": 3,
-        "dmgDice": "2d6",
+        "icon": "🧟",
+        "mp": 4,
+        "summonKey": "ghoul",
+        "summonHpBonus": 8,
+        "dmgDice": "1d8",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "dot": {
-          "dmg": 4,
-          "turns": 3,
-          "label": "Withered"
-        },
         "chillTurns": 2,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana necrotic dmg, Withers foe (4/t, 3t), & -2 Atk."
+        "epicVfx": "necromancer_raise",
+        "desc": "Active (4 MP): Blast foe for 1d8 + Arcana necrotic (-2 ATK 2t) & raise a paralyzing Risen Ghoul!"
       },
       {
         "level": 10,
-        "name": "Radiant Nimbus",
+        "name": "Gravebinding Cataclysm",
         "type": "active",
         "icon": "💀",
         "mp": 5,
-        "dmgDice": "2d8",
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "necrotic",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Gravebinding Rot"
+        },
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
         "dmgType": "necrotic",
-        "healDice": "2d6",
-        "healStat": "arcana",
-        "desc": "Active (5 MP): Deals 2d8 + Arcana necrotic dmg & drains 2d6 + Arcana HP."
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "lifeDrainPct": 0.5,
+        "epicVfx": "lich_legion",
+        "desc": "Active (5 MP): Flood area with Gravebinding Rot (3d6 + Arcana necrotic, -3 AC 3t) & drain 50% as HP!"
       }
     ]
   },
@@ -8537,52 +10084,66 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_school_of_black_powder",
     "classId": "arcanist",
     "name": "School of Black Powder",
-    "source": "Tome of Heroes",
-    "desc": "Mechanical innovator deploying clockwork allies, bombs, and armored steel. (Tome of Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Volatile powder & elixir crafter supercharging Alchemist Bombs and drenching arenas in caustic oil.",
     "abilities": [
       {
         "level": 1,
-        "name": "Gun Savant",
+        "name": "Black Powder Munitions",
         "type": "active",
-        "icon": "⚙️",
-        "mp": 0,
-        "oncePerCombat": true,
-        "summon": {
-          "name": "Clockwork Servitor",
-          "icon": "⚙️",
-          "dmg": 4,
-          "turns": 4
-        },
-        "desc": "Active (1/Combat, 0 MP): Deploy a Clockwork Servitor (4 dmg/t for 4 turns)."
+        "ooc": true,
+        "icon": "💣",
+        "mp": 8,
+        "craftItem": "alchemist_bomb",
+        "bombDmgBonus": 5,
+        "bombChillTurns": 2,
+        "epicVfx": "epic_barrage",
+        "desc": "Passive: Bombs deal +5 DMG & apply -2 Enemy ATK (2t). Active (8 MP, anytime): Craft free Alchemist's Bomb."
       },
       {
         "level": 5,
-        "name": "Arcane Arms",
+        "name": "Caustic Pitch Salvo",
         "type": "active",
-        "icon": "🔧",
+        "icon": "🧪",
         "mp": 3,
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "acid",
+          "duration": 3,
+          "dmgPerTurn": 5,
+          "label": "Alchemical Vat"
+        },
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "force",
-        "shieldTurns": 3,
-        "desc": "Active (3 MP): Deals 2d6 + Arcana force dmg & deploys +3 AC plating (3t)."
+        "dmgType": "acid",
+        "armorShred": {
+          "ac": 3,
+          "turns": 3
+        },
+        "epicVfx": "epic_meteor",
+        "desc": "Active (3 MP): Lob Alchemical Vat AoE (2d6 + Arcana acid, 5/t 3t) melting -3 Enemy AC!"
       },
       {
         "level": 10,
-        "name": "Hand Cannon",
+        "name": "Grand Broadside",
         "type": "active",
-        "icon": "🤖",
+        "icon": "💥",
         "mp": 5,
-        "dmgDice": "2d8",
-        "dmgStat": "arcana",
-        "dmgType": "lightning",
-        "summon": {
-          "name": "Arc-Gear Colossus",
-          "icon": "🤖",
-          "dmg": 7,
-          "turns": 5
+        "aoe": {
+          "radiusSq": 2,
+          "hazard": "fire",
+          "duration": 3,
+          "dmgPerTurn": 6,
+          "label": "Powder Scorch"
         },
-        "desc": "Active (5 MP): Deals 2d8 + Arcana shock dmg & deploys Arc-Gear Colossus (7 dmg/t, 5t)."
+        "dmgDice": "3d6",
+        "dmgBonus": 3,
+        "dmgStat": "arcana",
+        "dmgType": "fire",
+        "pushFt": 15,
+        "craftItem": "alchemist_bomb",
+        "epicVfx": "epic_meteor",
+        "desc": "Active (5 MP): Massive 3d6 + 3 + Arcana blast, push 15ft, Scorch AoE (6/t), & forge a free Bomb!"
       }
     ]
   },
@@ -8590,42 +10151,52 @@ window.OAKHAVEN.registerSubclasses([
     "id": "arcanist_school_of_liminality",
     "classId": "arcanist",
     "name": "School of Liminality",
-    "source": "Tome of Heroes",
-    "desc": "Arcane master cutting spell MP costs, amplifying spellcraft, and siphoning mana. (Tome of Heroes)",
+    "source": "Arcane Tradition",
+    "desc": "Temporal skirmisher manipulating turn tempo, teleporting through rifts, and doubling spell bursts.",
     "abilities": [
       {
         "level": 1,
-        "name": "Liminal Savant",
-        "type": "passive",
-        "icon": "✨",
-        "spellCostReduce": 1,
-        "spellDmgBonus": 2,
-        "desc": "Passive: All spells cost 1 less MP (min 1) and deal +2 bonus damage."
+        "name": "Liminality Quickstep",
+        "type": "active",
+        "ooc": true,
+        "castingTime": "bonus",
+        "icon": "⏳",
+        "mp": 3,
+        "grantMoveFt": 15,
+        "restoreLuck": 1,
+        "bonusSpeedFt": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Passive: +5ft Speed. Bonus Action (3 MP, anytime): +15ft combat Move & +1 Current Luck."
       },
       {
         "level": 5,
-        "name": "Mulligan",
+        "name": "Temporal Fold",
         "type": "active",
-        "icon": "🔷",
-        "mp": 0,
-        "oncePerCombat": true,
+        "icon": "✨",
+        "mp": 3,
+        "teleportFt": 25,
         "dmgDice": "2d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "restoreMp": 5,
-        "desc": "Active (1/Combat, 0 MP): Deals 2d6 + Arcana arcane dmg & channels +5 MP."
+        "dmgType": "force",
+        "evadeTurns": 3,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (3 MP): Teleport 25ft, strike adjacent foes for 2d6 + Arcana force, & phase (+2 AC, 3t)."
       },
       {
         "level": 10,
-        "name": "Spell Duality",
+        "name": "Paradox Overdrive",
         "type": "active",
-        "icon": "🌌",
+        "icon": "🕰️",
         "mp": 5,
-        "dmgDice": "3d8",
+        "oncePerCombat": true,
+        "dmgDice": "3d6",
         "dmgStat": "arcana",
-        "dmgType": "arcane",
-        "chillTurns": 2,
-        "desc": "Active (5 MP): Unleashes 3d8 + Arcana arcane dmg & weakens foe (-2 Atk, 2t)."
+        "dmgType": "force",
+        "stunTurns": 1,
+        "empowerNextSpell": true,
+        "restoreMp": 5,
+        "epicVfx": "epic_chrono",
+        "desc": "Active (5 MP, 1/Combat): 3d6 + Arcana temporal blast, STUN (1t), +5 MP, & 2x next Spell dmg!"
       }
     ]
   }

@@ -1,15 +1,16 @@
 /* ============================================================
-   BOOK EXPANSION CLASSES
-   Includes the 2 full new classes from Deep Magic (Theurge, Witch)
-   plus the 7 classic RPG classes supporting all sourcebook subclasses.
+   FRONTIER EXPANSION CLASSES
+   Includes mystic traditions (Theurge, Witch) and seven iconic
+   frontier martial, divine, primal, and arcane classes.
    ============================================================ */
 window.OAKHAVEN.registerClasses([
   {
     id: "barbarian",
     name: "Barbarian",
-    desc: "+6 Max HP. Fierce primal warrior. Starts with Dwarven Waraxe-style heft (Iron Longsword & Studded Leather).",
+    desc: "+6 Max HP, +1 Attack. Reckless Rage bruiser (+10ft Rush & 2x DMG dealt/taken). Starts with Iron Longsword & Studded Leather.",
     bonusHp: 6,
     bonusMp: -2,
+    bonusAtk: 1,
     gear: { weapon: "iron_sword", armor: "leather_armor", offhand: null, accessory: null, cloak: "travel_cloak" },
     skills: ["Athletics", "Survival"],
     spells: ["Mend Wounds", "Arcane Shield"],
@@ -24,7 +25,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "bard",
     name: "Bard",
-    desc: "+2 MP, +1 Luck. Charismatic loremaster. Starts with Steel Dagger & Lucky Coin.",
+    desc: "+2 MP, +1 Luck & Arcane Flow. Inspiring battle-minstrel who bolsters allies & rattles foes. Starts with Steel Dagger & Lucky Coin.",
     bonusHp: 0,
     bonusMp: 2,
     mpRegen: true,
@@ -42,7 +43,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "druid",
     name: "Druid",
-    desc: "+2 HP, +2 MP. Guardian of the wilds. Starts with Runed Staff & Scout Cloak.",
+    desc: "+2 HP, +2 MP & Arcane Flow. Dire-Bear shifter & warden of the wilds. Starts with Runed Staff & Thornwood Cloak.",
     bonusHp: 2,
     bonusMp: 2,
     mpRegen: true,
@@ -60,7 +61,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "monk",
     name: "Monk",
-    desc: "+2 HP, +1 Luck. Agile martial artist. Starts with Steel Dagger & Traveler's Cloak.",
+    desc: "+2 HP, +1 Luck. Lightning-fast ki striker who stuns foes with Flurry of Blows. Starts with Steel Dagger & Traveler's Cloak.",
     bonusHp: 2,
     bonusMp: 0,
     bonusLuck: 1,
@@ -77,7 +78,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "paladin",
     name: "Paladin",
-    desc: "+4 HP, +2 MP. Sacred champion. Starts with Blessed Mace & Wooden Buckler.",
+    desc: "+4 HP, +2 MP & Arcane Flow. Sacred vanguard wielding life-draining Divine Smite. Starts with Blessed Mace & Wooden Buckler.",
     bonusHp: 4,
     bonusMp: 2,
     mpRegen: true,
@@ -94,7 +95,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "sorcerer",
     name: "Sorcerer",
-    desc: "+4 Max MP. Innate arcane conduit. Starts with Runed Staff & Scholar's Robes.",
+    desc: "+4 Max MP & Arcane Flow. Unleashes 0-MP +50% Metamagic Overcharge bursts. Starts with Runed Staff & Scholar's Robes.",
     bonusHp: -2,
     bonusMp: 4,
     mpRegen: true,
@@ -112,7 +113,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "warlock",
     name: "Warlock",
-    desc: "+3 Max MP, +1 Luck. Pact-bound caster. Starts with Runed Staff & Grimoire.",
+    desc: "+3 MP, +1 Luck & Arcane Flow. Blood-pact caster trading HP for full MP & lingering hexes. Starts with Runed Staff & Grimoire.",
     bonusHp: 0,
     bonusMp: 3,
     mpRegen: true,
@@ -130,7 +131,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "theurge",
     name: "Theurge",
-    desc: "+4 Max MP. Blends arcane & divine magic via a Theurgic Libram.",
+    desc: "+4 Max MP & Arcane Flow. Dual master weaving Arcana & Spirit into one Convergence. Starts with Blessed Mace & Grimoire.",
     bonusHp: 0,
     bonusMp: 4,
     mpRegen: true,
@@ -147,7 +148,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "witch",
     name: "Witch",
-    desc: "+4 Max MP. Weaver of hexes, covens, and old-world rituals.",
+    desc: "+4 Max MP & Arcane Flow. Potent brewer & curse-weaver who cripples foes with Grand Hex. Starts with Runed Staff & Grimoire.",
     bonusHp: 0,
     bonusMp: 4,
     mpRegen: true,

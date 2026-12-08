@@ -1,414 +1,410 @@
 /* ============================================================
-   BOOK EXPANSION RACES (Midgard Heroes, Old Margreve, Tome of Heroes)
+   FRONTIER & KINSHIP EXPANSION RACES
+   Every heritage grants distinct stats, racial traits, and real
+   combat/exploration passives across the Oakhaven borderlands.
    ============================================================ */
 window.OAKHAVEN.registerRaces([
   {
-    "id": "bearfolk",
-    "name": "Bearfolk",
-    "source": "Midgard Heroes",
-    "desc": "+2 Might. (Midgard Heroes)",
-    "statBonuses": {
-      "might": 2
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "bearfolk",
+    name: "Bearfolk",
+    icon: "🐻",
+    trait: "Ursol Hide: -1 DMG Taken, 2 Melee Thorns retaliation, and +2 Athletics checks.",
+    desc: "+2 Might, +5 Max HP • -1 DMG Taken, 2 Thorns, +2 Athletics. Towering northern berserkers with thick fur and unyielding grit.",
+    statBonuses: { might: 2 },
+    bonusHp: 5,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { dmgReduce: 1, thornsDmg: 2, skillBonus: { Athletics: 2 } }
   },
   {
-    "id": "centaur",
-    "name": "Centaur",
-    "source": "Midgard Heroes",
-    "desc": "+1 Spirit, +2 Max MP. (Midgard Heroes)",
-    "statBonuses": {
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "centaur",
+    name: "Centaur",
+    icon: "🐎",
+    trait: "Thundering Gallop: +10ft VTT Speed, +1 Attack, and +2 Survival checks.",
+    desc: "+1 Might, +1 Spirit, +2 Max MP • +10ft Speed (45ft), +1 ATK, +2 Survival. Swift plains-riders who outflank any battlefield.",
+    statBonuses: { might: 1, spirit: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { bonusSpeedFt: 10, bonusAtk: 1, skillBonus: { Survival: 2 } }
   },
   {
-    "id": "dhampir",
-    "name": "Dhampir",
-    "source": "Midgard Heroes",
-    "desc": "+2 Might, +1 Spirit. (Midgard Heroes)",
-    "statBonuses": {
-      "might": 2,
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "dhampir",
+    name: "Dhampir",
+    icon: "🩸",
+    trait: "Sanguine Thirst: Melee hits drain +2 HP, +2 DMG vs Undead, +1 Stealth.",
+    desc: "+1 Might, +1 Agility, +1 Spirit • +2 HP Drain/Hit, +2 vs Undead, +1 Stealth. Dusk-born hunters wielding controlled vampiric vigor.",
+    statBonuses: { might: 1, agility: 1, spirit: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { lifesteal: 2, undeadDmgBonus: 2, skillBonus: { Stealth: 1 } }
   },
   {
-    "id": "midgard_dwarf",
-    "name": "Midgard Dwarf",
-    "source": "Midgard Heroes",
-    "desc": "+1 Agility, +2 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "agility": 1,
-      "luck": 2
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "midgard_dwarf",
+    name: "Deepforge Dwarf",
+    icon: "⚒️",
+    trait: "Runeforge Appraisal: +1 AC, +10% Gold Find, and +2 Perception checks.",
+    desc: "+1 Might, +2 Luck, +3 Max HP, +1 AC • +10% Gold Find, +2 Perception. Subterranean smiths keen for hidden seams and lost relics.",
+    statBonuses: { might: 1, luck: 2 },
+    bonusHp: 3,
+    bonusMp: 0,
+    bonusAc: 1,
+    bonusGold: 0,
+    passives: { goldFindPct: 10, skillBonus: { Perception: 2 } }
   },
   {
-    "id": "midgard_elf",
-    "name": "Midgard Elf",
-    "source": "Midgard Heroes",
-    "desc": "+1 Arcana, +2 Max MP. (Midgard Heroes)",
-    "statBonuses": {
-      "arcana": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "midgard_elf",
+    name: "Frostveil Elf",
+    icon: "❄️",
+    trait: "Glacial Poise: +1 Spell DMG, -1 DMG Taken, 35ft Speed, +2 Perception.",
+    desc: "+1 Arcana, +1 Agility, +2 Max MP • +1 Spell DMG, -1 DMG Taken, +2 Perception. Pale rime-touched elves hardened in high snowfields.",
+    statBonuses: { arcana: 1, agility: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { spellDmgBonus: 1, dmgReduce: 1, skillBonus: { Perception: 2 } }
   },
   {
-    "id": "gearforged",
-    "name": "Gearforged",
-    "source": "Midgard Heroes",
-    "desc": "+2 Max HP, +1 AC. (Midgard Heroes)",
-    "statBonuses": {},
-    "bonusHp": 2,
-    "bonusMp": 0,
-    "bonusAc": 1,
-    "bonusGold": 0
+    id: "gearforged",
+    name: "Gearforged",
+    icon: "⚙️",
+    trait: "Brass Chassis: -2 DMG Taken, 2 Thorns backlash, +1 Lockpicking.",
+    desc: "+1 Might, +4 Max HP, +1 AC • -2 DMG Taken, 2 Thorns, +1 Lockpicking. Living clockwork constructs bound with eternal soul-sparks.",
+    statBonuses: { might: 1 },
+    bonusHp: 4,
+    bonusMp: 0,
+    bonusAc: 1,
+    bonusGold: 0,
+    passives: { dmgReduce: 2, thornsDmg: 2, skillBonus: { Lockpicking: 1 } }
   },
   {
-    "id": "gnoll",
-    "name": "Gnoll",
-    "source": "Midgard Heroes",
-    "desc": "+2 Might, +2 Max MP. (Midgard Heroes)",
-    "statBonuses": {
-      "might": 2
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "gnoll",
+    name: "Gnoll",
+    icon: "🐺",
+    trait: "Frenzied Jaws: +1 Attack, Melee hits drain +1 HP, +2 Survival checks.",
+    desc: "+2 Might, +1 Agility • +1 ATK, +1 HP Drain/Hit, +2 Survival. Fierce pack-stalkers whose vicious bites sustain them in battle.",
+    statBonuses: { might: 2, agility: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { lifesteal: 1, bonusAtk: 1, skillBonus: { Survival: 2 } }
   },
   {
-    "id": "midgard_gnome",
-    "name": "Midgard Gnome",
-    "source": "Midgard Heroes",
-    "desc": "+1 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "midgard_gnome",
+    name: "Starlight Gnome",
+    icon: "🌟",
+    trait: "Leyline Spark: Regenerate +1 MP every turn in combat and +2 Arcana checks.",
+    desc: "+1 Arcana, +1 Luck, +3 Max MP • +1 MP/Turn Regen, +2 Arcana. Curious illusionists and rune-tinkers attuned to starry currents.",
+    statBonuses: { arcana: 1, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 3,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { mpRegen: 1, skillBonus: { Arcana: 2 } }
   },
   {
-    "id": "elfmarked_human",
-    "name": "Elfmarked Human",
-    "source": "Midgard Heroes",
-    "desc": "+1 Arcana, +2 Max MP. (Midgard Heroes)",
-    "statBonuses": {
-      "arcana": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "elfmarked_human",
+    name: "Elfmarked Human",
+    icon: "🔮",
+    trait: "Feyspark Blood: +1 Spell DMG, +1 Arcana checks, and +1 Persuasion checks.",
+    desc: "+1 Arcana, +1 Luck, +3 Max MP • +1 Spell DMG, +1 Arcana & Persuasion. Nobly gifted mortals carrying a shimmering elven lineage.",
+    statBonuses: { arcana: 1, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 3,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { spellDmgBonus: 1, skillBonus: { Arcana: 1, Persuasion: 1 } }
   },
   {
-    "id": "kariv_human",
-    "name": "Kariv Human",
-    "source": "Midgard Heroes",
-    "desc": "+1 Luck, +2 Max HP. (Midgard Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 2,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "kariv_human",
+    name: "Wayfarer Human",
+    icon: "🧭",
+    trait: "Crossroads Trader: +15% Gold Find, +10 Starting GP, and +2 Persuasion checks.",
+    desc: "+1 Agility, +1 Luck, +2 Max HP, +10 GP • +15% Gold Find, +2 Persuasion. Silver-tongued caravan scouts who thrive on the open road.",
+    statBonuses: { agility: 1, luck: 1 },
+    bonusHp: 2,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 10,
+    passives: { goldFindPct: 15, skillBonus: { Persuasion: 2 } }
   },
   {
-    "id": "midgard_kobold",
-    "name": "Midgard Kobold",
-    "source": "Midgard Heroes",
-    "desc": "+1 Agility, +1 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "agility": 1,
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "midgard_kobold",
+    name: "Ember-Scale Kobold",
+    icon: "🐉",
+    trait: "Trap-Craft & Cunning: Crit 11+, +3 Bomb DMG, and +2 Detect Traps.",
+    desc: "+2 Agility, +1 Luck • Crit 11+, +3 Bomb DMG, +2 Detect Traps. Clever draconic tunnelers armed with wicked bombs and nimble reflexes.",
+    statBonuses: { agility: 2, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { critRange: 11, bombDmgBonus: 3, skillBonus: { "Detect Traps": 2 } }
   },
   {
-    "id": "minotaur",
-    "name": "Minotaur",
-    "source": "Midgard Heroes",
-    "desc": "+2 Might, +2 Max HP. (Midgard Heroes)",
-    "statBonuses": {
-      "might": 2
-    },
-    "bonusHp": 2,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "minotaur",
+    name: "Minotaur",
+    icon: "🐂",
+    trait: "Labyrinth Charger: +1 Attack, 2 Horn-Thorns retaliation, +2 DMG vs Bosses.",
+    desc: "+2 Might, +5 Max HP • +1 ATK, 2 Thorns, +2 Boss DMG. Horned sea-farers and vanguard shock-troops of terrifying momentum.",
+    statBonuses: { might: 2 },
+    bonusHp: 5,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { bonusAtk: 1, thornsDmg: 2, bossDmgBonus: 2 }
   },
   {
-    "id": "ratfolk",
-    "name": "Ratfolk",
-    "source": "Midgard Heroes",
-    "desc": "+2 Might, +2 Max HP. (Midgard Heroes)",
-    "statBonuses": {
-      "might": 2
-    },
-    "bonusHp": 2,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "ratfolk",
+    name: "Ratfolk",
+    icon: "🐀",
+    trait: "Scavenger Chemist: +20% Gold Find, +3 Bomb DMG, +2 Lockpicking, +1 Stealth.",
+    desc: "+2 Agility, +1 Luck • +20% Gold Find, +3 Bomb DMG, +2 Lockpicking. Shrewd alley-tinkers with an eye for shiny salvage.",
+    statBonuses: { agility: 2, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { goldFindPct: 20, bombDmgBonus: 3, skillBonus: { Lockpicking: 2, Stealth: 1 } }
   },
   {
-    "id": "ravenfolk",
-    "name": "Ravenfolk",
-    "source": "Midgard Heroes",
-    "desc": "+2 Agility, +1 Arcana. (Midgard Heroes)",
-    "statBonuses": {
-      "agility": 2,
-      "arcana": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "ravenfolk",
+    name: "Ravenfolk",
+    icon: "🪶",
+    trait: "Corvid Foresight: Crit on 11+, +2 Perception checks, +1 Stealth.",
+    desc: "+2 Agility, +1 Arcana • Crit 11+, +2 Perception, +1 Stealth. Sharp-eyed feathered scouts who strike at exposed vitals.",
+    statBonuses: { agility: 2, arcana: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { critRange: 11, skillBonus: { Perception: 2, Stealth: 1 } }
   },
   {
-    "id": "shadow_fey",
-    "name": "Shadow Fey",
-    "source": "Midgard Heroes",
-    "desc": "+1 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "shadow_fey",
+    name: "Shadow Fey",
+    icon: "🌙",
+    trait: "Twilight Guile: +1 Spell DMG, Crit on 11+, +2 Stealth checks.",
+    desc: "+1 Agility, +1 Arcana, +1 Luck, +2 Max MP • +1 Spell DMG, Crit 11+, +2 Stealth. Aristocratic twilight courtiers of lethal elegance.",
+    statBonuses: { agility: 1, arcana: 1, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { spellDmgBonus: 1, critRange: 11, skillBonus: { Stealth: 2 } }
   },
   {
-    "id": "trollkin",
-    "name": "Trollkin",
-    "source": "Midgard Heroes",
-    "desc": "+1 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "trollkin",
+    name: "Trollkin",
+    icon: "🪨",
+    trait: "Trollblooded Regeneration: +2 HP/Turn in combat and -1 DMG Taken.",
+    desc: "+1 Might, +1 Spirit, +5 Max HP • +2 HP/Turn Regen, -1 DMG Taken. Scarred northern kin whose bodies knit wounds mid-brawl.",
+    statBonuses: { might: 1, spirit: 1 },
+    bonusHp: 5,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { hpRegen: 2, dmgReduce: 1 }
   },
   {
-    "id": "winterfolk_halfling",
-    "name": "Winterfolk Halfling",
-    "source": "Midgard Heroes",
-    "desc": "+1 Agility, +1 Luck. (Midgard Heroes)",
-    "statBonuses": {
-      "agility": 1,
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "winterfolk_halfling",
+    name: "Winterfolk Halfling",
+    icon: "🏔️",
+    trait: "Hearth-Keeper's Grit: -1 DMG Taken, +2 Heal Power, +2 Survival checks.",
+    desc: "+1 Agility, +1 Spirit, +1 Luck • -1 DMG Taken, +2 Heal Power, +2 Survival. Frost-hardy halflings renowned for warm hearths and steady nerves.",
+    statBonuses: { agility: 1, spirit: 1, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { dmgReduce: 1, healBonus: 2, skillBonus: { Survival: 2 } }
   },
   {
-    "id": "alseid",
-    "name": "Alseid",
-    "source": "Old Margreve",
-    "desc": "+2 Agility, +1 Spirit. (Old Margreve)",
-    "statBonuses": {
-      "agility": 2,
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "alseid",
+    name: "Alseid",
+    icon: "🦌",
+    trait: "Woodland Swiftness: +10ft VTT Speed, +2 Heal Power, +2 Herbalism checks.",
+    desc: "+2 Agility, +1 Spirit • +10ft Speed, +2 Heal Power, +2 Herbalism. Graceful stag-bodied forest guardians swift as autumn wind.",
+    statBonuses: { agility: 2, spirit: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { bonusSpeedFt: 10, healBonus: 2, skillBonus: { Herbalism: 2 } }
   },
   {
-    "id": "erina",
-    "name": "Erina",
-    "source": "Old Margreve",
-    "desc": "+2 Agility, +1 Spirit. (Old Margreve)",
-    "statBonuses": {
-      "agility": 2,
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "erina",
+    name: "Erina",
+    icon: "🦔",
+    trait: "Spiny Defense: 4 Thorns retaliation dmg on melee hits and +2 Detect Traps.",
+    desc: "+1 Agility, +1 Spirit, +3 Max HP • 4 Thorns Retaliation, +2 Detect Traps. Courageous quill-folk who punish reckless attackers.",
+    statBonuses: { agility: 1, spirit: 1 },
+    bonusHp: 3,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { thornsDmg: 4, skillBonus: { "Detect Traps": 2 } }
   },
   {
-    "id": "piney",
-    "name": "Piney",
-    "source": "Old Margreve",
-    "desc": "+1 Spirit, +4 Max HP. (Old Margreve)",
-    "statBonuses": {
-      "spirit": 1
-    },
-    "bonusHp": 4,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "piney",
+    name: "Piney",
+    icon: "🌲",
+    trait: "Ironbark Vitality: +1 AC, +1 HP/Turn Regen, 2 Thorns, +2 Survival.",
+    desc: "+1 Spirit, +5 Max HP, +1 AC • +1 HP/Turn Regen, 2 Thorns, +2 Survival. Living pine-kin rooted in ancient forest resilience.",
+    statBonuses: { spirit: 1 },
+    bonusHp: 5,
+    bonusMp: 0,
+    bonusAc: 1,
+    bonusGold: 0,
+    passives: { hpRegen: 1, thornsDmg: 2, skillBonus: { Survival: 2 } }
   },
   {
-    "id": "catfolk",
-    "name": "Catfolk",
-    "source": "Tome of Heroes",
-    "desc": "+2 Agility, +1 Spirit. (Tome of Heroes)",
-    "statBonuses": {
-      "agility": 2,
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "catfolk",
+    name: "Catfolk",
+    icon: "🐆",
+    trait: "Feline Reflexes: +5ft Speed (40ft), Crit 11+, +2 Stealth, +1 Perception.",
+    desc: "+2 Agility, +1 Luck • +5ft Speed, Crit 11+, +2 Stealth, +1 Perception. Lithe nocturnal hunters who strike swiftly from cover.",
+    statBonuses: { agility: 2, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { bonusSpeedFt: 5, critRange: 11, skillBonus: { Stealth: 2, Perception: 1 } }
   },
   {
-    "id": "darakhul",
-    "name": "Darakhul",
-    "source": "Tome of Heroes",
-    "desc": "+1 Arcana. (Tome of Heroes)",
-    "statBonuses": {
-      "arcana": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "darakhul",
+    name: "Darakhul",
+    icon: "💀",
+    trait: "Hunger of the Grave: Melee hits drain +2 HP and +3 DMG vs Undead.",
+    desc: "+1 Arcana, +1 Might, +3 Max HP • +2 HP Drain/Hit, +3 vs Undead. Disciplined pale scholars who master undeath without losing mind.",
+    statBonuses: { arcana: 1, might: 1 },
+    bonusHp: 3,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { lifesteal: 2, undeadDmgBonus: 3 }
   },
   {
-    "id": "derro",
-    "name": "Derro",
-    "source": "Tome of Heroes",
-    "desc": "+2 Agility. (Tome of Heroes)",
-    "statBonuses": {
-      "agility": 2
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "derro",
+    name: "Derro",
+    icon: "💣",
+    trait: "Mad Alchemist: +4 Bomb DMG and +1 Spell DMG.",
+    desc: "+2 Agility, +1 Arcana • +4 Bomb DMG, +1 Spell DMG. Cunning deep-cavern brewers obsessed with volatile blasts and weird arcana.",
+    statBonuses: { agility: 2, arcana: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { bombDmgBonus: 4, spellDmgBonus: 1 }
   },
   {
-    "id": "drow",
-    "name": "Drow",
-    "source": "Tome of Heroes",
-    "desc": "+1 Spirit. (Tome of Heroes)",
-    "statBonuses": {
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "drow",
+    name: "Drow",
+    icon: "🕷️",
+    trait: "Underdark Craft: +1 Spell DMG, Crit on 11+, +2 Stealth checks.",
+    desc: "+1 Agility, +1 Arcana, +1 Spirit, +2 Max MP • +1 Spell DMG, Crit 11+, +2 Stealth. Subtle subterranean duelists adept in shadow and sorcery.",
+    statBonuses: { agility: 1, arcana: 1, spirit: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { spellDmgBonus: 1, critRange: 11, skillBonus: { Stealth: 2 } }
   },
   {
-    "id": "southlands_dwarf",
-    "name": "Southlands Dwarf",
-    "source": "Tome of Heroes",
-    "desc": "+1 Agility. (Tome of Heroes)",
-    "statBonuses": {
-      "agility": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "southlands_dwarf",
+    name: "Sunstone Dwarf",
+    icon: "🏜️",
+    trait: "Desert Carapace: -1 DMG Taken and +2 Survival checks.",
+    desc: "+1 Might, +1 Agility, +3 Max HP • -1 DMG Taken, +2 Survival. Nimble sandstone artisans hardened under blistering frontier suns.",
+    statBonuses: { might: 1, agility: 1 },
+    bonusHp: 3,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { dmgReduce: 1, skillBonus: { Survival: 2 } }
   },
   {
-    "id": "southlands_elf",
-    "name": "Southlands Elf",
-    "source": "Tome of Heroes",
-    "desc": "+1 Spirit. (Tome of Heroes)",
-    "statBonuses": {
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "southlands_elf",
+    name: "Sunspire Elf",
+    icon: "☀️",
+    trait: "Solar Sanctum: +2 DMG vs Undead, +2 Heal Power, +1 Perception.",
+    desc: "+1 Spirit, +1 Arcana, +2 Max MP • +2 vs Undead, +2 Heal Power, +1 Perception. Radiant desert-tower mystics who purge shadow.",
+    statBonuses: { spirit: 1, arcana: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { undeadDmgBonus: 2, healBonus: 2, skillBonus: { Perception: 1 } }
   },
   {
-    "id": "forest_gnome",
-    "name": "Forest Gnome",
-    "source": "Tome of Heroes",
-    "desc": "+1 Luck. (Tome of Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "forest_gnome",
+    name: "Forest Gnome",
+    icon: "🍄",
+    trait: "Greenwood Cantrip: +1 MP/Turn Regen and +2 Herbalism checks.",
+    desc: "+1 Arcana, +2 Luck, +2 Max MP • +1 MP/Turn Regen, +2 Herbalism. Moss-cloaked woodland illusionists befriended by wild creatures.",
+    statBonuses: { arcana: 1, luck: 2 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { mpRegen: 1, skillBonus: { Herbalism: 2 } }
   },
   {
-    "id": "midgard_halfling",
-    "name": "Midgard Halfling",
-    "source": "Tome of Heroes",
-    "desc": "+1 Spirit, +2 Max MP. (Tome of Heroes)",
-    "statBonuses": {
-      "spirit": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "midgard_halfling",
+    name: "Riverfolk Halfling",
+    icon: "🌊",
+    trait: "Barge-Captain's Charm: +15% Gold Find, +2 Heal Power, +2 Persuasion.",
+    desc: "+1 Spirit, +1 Luck, +2 Max MP • +15% Gold Find, +2 Heal Power, +2 Persuasion. Warmhearted riverboat folk welcomed at every dock.",
+    statBonuses: { spirit: 1, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { healBonus: 2, goldFindPct: 15, skillBonus: { Persuasion: 2 } }
   },
   {
-    "id": "mushroomfolk",
-    "name": "Mushroomfolk",
-    "source": "Tome of Heroes",
-    "desc": "+2 Spirit, +2 Max HP. (Tome of Heroes)",
-    "statBonuses": {
-      "spirit": 2
-    },
-    "bonusHp": 2,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "mushroomfolk",
+    name: "Mushroomfolk",
+    icon: "🍄",
+    trait: "Spore Symbiosis: +2 HP/Turn Regen, +3 Heal Power, +2 Herbalism.",
+    desc: "+2 Spirit, +4 Max HP • +2 HP/Turn Regen, +3 Heal Power, +2 Herbalism. Gentle subterranean myconids radiating restorative spores.",
+    statBonuses: { spirit: 2 },
+    bonusHp: 4,
+    bonusMp: 0,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { hpRegen: 2, healBonus: 3, skillBonus: { Herbalism: 2 } }
   },
   {
-    "id": "satarre",
-    "name": "Satarre",
-    "source": "Tome of Heroes",
-    "desc": "+1 Might, +2 Max MP. (Tome of Heroes)",
-    "statBonuses": {
-      "might": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 2,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "satarre",
+    name: "Satarre",
+    icon: "🕯️",
+    trait: "Star-Touched Ward: +2 Spell DMG and 2 Planar Thorns backlash.",
+    desc: "+1 Might, +1 Arcana, +2 Max MP • +2 Spell DMG, 2 Thorns. Astral-marked pilgrims bearing crackling cosmic resonance.",
+    statBonuses: { might: 1, arcana: 1 },
+    bonusHp: 0,
+    bonusMp: 2,
+    bonusAc: 0,
+    bonusGold: 0,
+    passives: { spellDmgBonus: 2, thornsDmg: 2 }
   },
   {
-    "id": "shade",
-    "name": "Shade",
-    "source": "Tome of Heroes",
-    "desc": "+1 Luck. (Tome of Heroes)",
-    "statBonuses": {
-      "luck": 1
-    },
-    "bonusHp": 0,
-    "bonusMp": 0,
-    "bonusAc": 0,
-    "bonusGold": 0
+    id: "shade",
+    name: "Shade",
+    icon: "🌑",
+    trait: "Gloom Shroud: +1 AC, Melee hits drain +1 HP, and +2 Stealth checks.",
+    desc: "+2 Agility, +1 Luck, +1 AC • +1 HP Drain/Hit, +2 Stealth. Whisper-quiet umbra wanderers wrapped in living twilight.",
+    statBonuses: { agility: 2, luck: 1 },
+    bonusHp: 0,
+    bonusMp: 0,
+    bonusAc: 1,
+    bonusGold: 0,
+    passives: { lifesteal: 1, skillBonus: { Stealth: 2 } }
   }
 ]);
