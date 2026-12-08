@@ -12268,10 +12268,15 @@
         else if (ab.craftItem && !ab.dmgDice) sfx("potion");
         else sfxSpell(ab.dmgType, !!(ab.healDice || ab.healBase), !!(ab.shieldTurns || ab.evadeTurns));
 
-        const primaryTarget = tInfo.target || v?.getSelectedEnemy?.();
+        const allyTarget = tInfo?.allyTarget || null;
+        const allyComp = (allyTarget?.kind === "companion") ? (state.party || []).find(c => c.id === allyTarget.id) : null;
+        const allyMaxHp = allyComp
+          ? (window.OAKHAVEN?.Party?.getCompanionDerived?.(allyComp, ITEMS_DB)?.maxHp || allyTarget?.unit?.maxHp || allyComp.hp || 20)
+          : (allyTarget?.unit?.maxHp || d.maxHp);
+        const primaryTarget = allyTarget?.unit || tInfo.target || v?.getSelectedEnemy?.();
         const targetList = (Array.isArray(tInfo.hitEnemies) && tInfo.hitEnemies.length > 0)
           ? tInfo.hitEnemies
-          : (primaryTarget ? [primaryTarget] : null);
+          : ((tInfo.target || v?.getSelectedEnemy?.()) ? [tInfo.target || v?.getSelectedEnemy?.()] : null);
         const fxRes = v?.state
           ? v.playAbilityVfx({
               kind: abKind,
@@ -12348,9 +12353,20 @@
           const bonus = (ab.healBonus || 0) + (ab.healBase || 0) + (subP.healBonus || 0);
           const hr = ab.healDice ? rollDiceSpec(ab.healDice) : { total: 0, label: "" };
           const heal = hr.total + bonus + statVal;
-          state.hp = Math.min(d.maxHp, state.hp + heal);
-          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", impMs);
-          activeCombat.log.unshift(`💚 [${ab.name}] rolls ${hr.label}${bonus ? `+${bonus}` : ""}+${statVal} = +${heal} HP!`);
+          if (allyTarget?.kind === "companion" && allyComp) {
+            allyComp.hp = Math.min(allyMaxHp, (allyComp.hp || 0) + heal);
+            if (allyTarget.unit) allyTarget.unit.hp = allyComp.hp;
+            if (v?.state && allyTarget.unit) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, `+${heal} HP`, "#4ade80", impMs);
+            activeCombat.log.unshift(`💚 [${ab.name}] heals ${allyComp.name} for +${heal} HP!`);
+          } else if (allyTarget?.kind === "ally" && allyTarget.unit) {
+            allyTarget.unit.hp = Math.min(allyTarget.unit.maxHp || heal, (allyTarget.unit.hp || 0) + heal);
+            if (v?.state) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, `+${heal} HP`, "#4ade80", impMs);
+            activeCombat.log.unshift(`💚 [${ab.name}] heals ${allyTarget.unit.name} for +${heal} HP!`);
+          } else {
+            state.hp = Math.min(d.maxHp, state.hp + heal);
+            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", impMs);
+            activeCombat.log.unshift(`💚 [${ab.name}] rolls ${hr.label}${bonus ? `+${bonus}` : ""}+${statVal} = +${heal} HP!`);
+          }
         }
 
         if (ab.restoreMp) {
@@ -12404,14 +12420,26 @@
           activeCombat.log.unshift(`❄️ ${activeCombat.name} weakened (-2 Enemy Atk for ${ab.chillTurns}t)!`);
         }
         if (ab.shieldTurns) {
-          state.shieldTurns = Math.max(state.shieldTurns, ab.shieldTurns);
-          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", 80);
-          activeCombat.log.unshift(`🛡️ [${ab.name}] grants +3 AC for ${ab.shieldTurns} turns!`);
+          if (allyTarget?.kind === "companion" && allyComp) {
+            allyComp.shieldTurns = Math.max(allyComp.shieldTurns || 0, ab.shieldTurns);
+            if (v?.state && allyTarget.unit) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, "🛡️ +3 AC", "#93c5fd", 80);
+            activeCombat.log.unshift(`🛡️ [${ab.name}] grants ${allyComp.name} +3 AC for ${ab.shieldTurns} turns!`);
+          } else {
+            state.shieldTurns = Math.max(state.shieldTurns, ab.shieldTurns);
+            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🛡️ +3 AC", "#93c5fd", 80);
+            activeCombat.log.unshift(`🛡️ [${ab.name}] grants +3 AC for ${ab.shieldTurns} turns!`);
+          }
         }
         if (ab.evadeTurns) {
-          state.evadeTurns = Math.max(state.evadeTurns, ab.evadeTurns);
-          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", 80);
-          activeCombat.log.unshift(`🌑 [${ab.name}] grants +2 AC for ${ab.evadeTurns} turns!`);
+          if (allyTarget?.kind === "companion" && allyComp) {
+            allyComp.evadeTurns = Math.max(allyComp.evadeTurns || 0, ab.evadeTurns);
+            if (v?.state && allyTarget.unit) v.spawnFloatDelayed(allyTarget.unit.x, allyTarget.unit.y, "🌑 +2 AC", "#c084fc", 80);
+            activeCombat.log.unshift(`🌑 [${ab.name}] grants ${allyComp.name} +2 AC for ${ab.evadeTurns} turns!`);
+          } else {
+            state.evadeTurns = Math.max(state.evadeTurns, ab.evadeTurns);
+            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🌑 +2 AC", "#c084fc", 80);
+            activeCombat.log.unshift(`🌑 [${ab.name}] grants +2 AC for ${ab.evadeTurns} turns!`);
+          }
         }
         combatAfterPlayer(impMs);
       });
@@ -13493,15 +13521,8 @@
 
     function renderCombatPanel() {
       if (!activeCombat) return;
-      if (window.OAKHAVEN?.VTT?.active) window.OAKHAVEN.VTT.updateHud(activeCombat);
-      document.getElementById("enemy-name").textContent = activeCombat.name;
-      document.getElementById("enemy-desc").textContent = activeCombat.desc;
-      const effEnemyAc = activeCombat.grandHex ? Math.max(8, activeCombat.ac - 2) : activeCombat.ac;
-      const effEnemyAtk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.grandHex ? 3 : 0);
-      document.getElementById("enemy-ac").textContent = effEnemyAc;
-      document.getElementById("enemy-atk").textContent = `${effEnemyAtk >= 0 ? "+" : ""}${effEnemyAtk}`;
-      document.getElementById("enemy-hp-text").textContent = `${activeCombat.hp} / ${activeCombat.maxHp}`;
-      document.getElementById("enemy-hp-bar").style.width = `${Math.max(0, Math.round((activeCombat.hp/activeCombat.maxHp)*100))}%`;
+      const vttApi = window.OAKHAVEN?.VTT;
+      if (vttApi?.active) vttApi.updateHud(activeCombat);
 
       const hd = getDerived(state);
       const chHpTxt = document.getElementById("combat-hero-hp-text");
@@ -13513,38 +13534,88 @@
       if (chMpTxt) chMpTxt.textContent = `${state.mp} / ${hd.maxMp}`;
       if (chMpBar) chMpBar.style.width = `${Math.max(0, Math.min(100, Math.round((state.mp / hd.maxMp) * 100)))}%`;
 
-      const tags = [];
-      if (activeCombat.sizeLabel && activeCombat.sizeLabel !== "Medium") {
-        const szTiles = activeCombat.sizeTiles || 1;
-        const szFoot = szTiles > 1 ? ` (${szTiles}×${szTiles})` : "";
-        tags.push(`<span class="px-2 py-0.5 rounded bg-stone-900 border border-amber-500/50 text-[10px] text-amber-200 font-semibold">📏 ${activeCombat.sizeLabel}${szFoot}</span>`);
+      const targetHudEl = document.getElementById("vtt-target-hud");
+      const targetCardEl = document.getElementById("vtt-target-card");
+      const targetIconEl = document.getElementById("target-kind-icon");
+      const enemyNameEl = document.getElementById("enemy-name");
+      const enemyHpTextEl = document.getElementById("enemy-hp-text");
+      const enemyHpBarEl = document.getElementById("enemy-hp-bar");
+      const combatTagsEl = document.getElementById("combat-tags");
+
+      const hudTarget = (vttApi?.active && vttApi.getHudTarget)
+        ? vttApi.getHudTarget()
+        : (activeCombat.hp > 0 ? { kind: "enemy", id: "enemy", unit: activeCombat } : null);
+
+      if (!hudTarget || activeCombat.victoryPending) {
+        targetHudEl?.classList.add("hidden");
+      } else {
+        targetHudEl?.classList.remove("hidden");
+        const u = hudTarget.unit;
+        const isEnemy = hudTarget.kind === "enemy";
+        let tName = u.name || activeCombat.name || "Target";
+        let tHp = u.hp ?? 0;
+        let tMaxHp = Math.max(1, u.maxHp ?? tHp);
+
+        if (hudTarget.kind === "hero") {
+          tName = state.name || "Hero";
+          tHp = state.hp;
+          tMaxHp = Math.max(1, hd.maxHp);
+        } else if (hudTarget.kind === "companion") {
+          const compObj = (state.party || []).find(c => c.id === hudTarget.id);
+          if (compObj) {
+            tName = compObj.name || tName;
+            tHp = compObj.hp ?? tHp;
+            const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(compObj, ITEMS_DB);
+            tMaxHp = Math.max(1, cd?.maxHp || u.maxHp || tHp);
+          }
+        }
+
+        const hpPct = Math.max(0, Math.min(100, Math.round((tHp / tMaxHp) * 100)));
+        if (targetIconEl) {
+          targetIconEl.textContent = isEnemy ? "⚔️" : (hudTarget.kind === "hero" ? "🛡️" : "🤝");
+        }
+        if (enemyNameEl) enemyNameEl.textContent = tName;
+        if (enemyHpTextEl) enemyHpTextEl.textContent = `${tHp} / ${tMaxHp}`;
+        if (enemyHpBarEl) {
+          enemyHpBarEl.style.width = `${hpPct}%`;
+          enemyHpBarEl.className = isEnemy
+            ? "h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all duration-300"
+            : "h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300";
+        }
+        if (targetCardEl) {
+          targetCardEl.classList.toggle("border-rose-500/45", isEnemy);
+          targetCardEl.classList.toggle("border-emerald-500/55", !isEnemy);
+        }
+
+        const tags = [];
+        if (isEnemy) {
+          // Only buffs & debuffs currently affecting the targeted enemy
+          if (activeCombat.enraged) tags.push(`<span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/75 text-[10px] text-red-200 font-bold" title="Enemy Enraged (+DMG)">🔥 Enraged</span>`);
+          if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-bold" title="Bulwark (+3 AC)">🛡️ Bulwark (${activeCombat.bossAcTurns}t)</span>`);
+          if (activeCombat.stunned > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-yellow-950/90 border border-yellow-500/60 text-[10px] text-yellow-200 font-semibold" title="Stunned — skips turn">⚡ Stunned (${activeCombat.stunned}t)</span>`);
+          if ((u.rooted || 0) > 0 || activeCombat.rooted > 0) {
+            const rt = Math.max(u.rooted || 0, activeCombat.rooted || 0);
+            tags.push(`<span class="px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-400/60 text-[10px] text-cyan-200 font-semibold" title="Rooted — 0ft movement">🧊 Rooted (${rt}t)</span>`);
+          }
+          if (activeCombat.chilled > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/50 text-[10px] text-sky-200 font-semibold" title="-2 Enemy ATK">❄️ Weakened (${activeCombat.chilled}t)</span>`);
+          if (activeCombat.dot && activeCombat.dot.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/55 text-[10px] text-emerald-200 font-semibold" title="${activeCombat.dot.dmg} damage per turn">☠️ ${activeCombat.dot.label} (${activeCombat.dot.turns}t)</span>`);
+          if (activeCombat.huntersMark) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Marked (+3 ATK, +4 DMG, Crit 10+)">🏹 Marked</span>`);
+          if (activeCombat.grandHex) tags.push(`<span class="px-1.5 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-400/70 text-[10px] text-fuchsia-200 font-semibold" title="Grand Hex (-3 ATK, -2 AC, 4/t)">🕯️ Grand Hex</span>`);
+        } else if (hudTarget.kind === "hero" || hudTarget.kind === "companion") {
+          const compObj = hudTarget.kind === "companion" ? (state.party || []).find(c => c.id === hudTarget.id) : null;
+          const effs = window.OAKHAVEN?.Party?.collectActorEffects?.(
+            hudTarget.kind === "hero" ? "hero" : hudTarget.id,
+            state,
+            compObj,
+            activeCombat,
+            vttApi?.state
+          ) || [];
+          effs.forEach(ef => {
+            tags.push(`<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${ef.cls}" title="${ef.title}">${ef.icon} ${ef.dur}</span>`);
+          });
+        }
+        if (combatTagsEl) combatTagsEl.innerHTML = tags.join("");
       }
-      if (activeCombat.difficultyId && activeCombat.difficultyId !== "veteran") {
-        const dCfg = DIFFICULTY_MODES[activeCombat.difficultyId];
-        if (dCfg) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-500/60 text-[10px] text-amber-200 font-bold">${dCfg.icon} ${dCfg.label}</span>`);
-      }
-      if (activeCombat.enraged) tags.push(`<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/80 text-[10px] text-red-200 font-bold">🔥 ENRAGED</span>`);
-      if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-400/70 text-[10px] text-amber-200 font-bold">🛡️ Bulwark +3 AC (${activeCombat.bossAcTurns}t)</span>`);
-      if (activeCombat.heroDot) tags.push(`<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-400/70 text-[10px] text-emerald-200">☠️ ${activeCombat.heroDot.label} (${activeCombat.heroDot.dmg}/t)</span>`);
-      if (activeCombat.resist?.length) tags.push(`<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-500/60 text-[10px] text-slate-200">🛡️ Res: ${activeCombat.resist.join(", ")}</span>`);
-      if (activeCombat.vuln?.length) tags.push(`<span class="px-2 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-[10px] text-orange-200">💥 Vuln: ${activeCombat.vuln.join(", ")}</span>`);
-      if (activeCombat.noPotions) tags.push(`<span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-500/70 text-[10px] text-rose-200">🚫 Iron Will</span>`);
-      if (activeCombat.undead) tags.push(`<span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-[10px] text-purple-200">Undead (2x Turn Undead)</span>`);
-      if (activeCombat.stunned > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-yellow-950 border border-yellow-500/50 text-[10px] text-yellow-200">Stunned (${activeCombat.stunned}t)</span>`);
-      if (activeCombat.rooted > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-400/60 text-[10px] text-cyan-200">🧊 Rooted 0ft (${activeCombat.rooted}t)</span>`);
-      if (activeCombat.chilled > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-sky-950 text-[10px] text-sky-200">Weakened (${activeCombat.chilled}t)</span>`);
-      if (activeCombat.dot) tags.push(`<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[10px] text-emerald-200">${activeCombat.dot.label} (${activeCombat.dot.dmg}/t, ${activeCombat.dot.turns}t)</span>`);
-      if (activeCombat.summon) tags.push(`<span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-[10px] text-purple-200">${activeCombat.summon.icon} ${activeCombat.summon.name} (${activeCombat.summon.dmg}/t, ${activeCombat.summon.turns}t)</span>`);
-      if (activeCombat.heroAtkBuffTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-rose-950 text-[10px] text-rose-200">+${activeCombat.heroAtkBuff} ATK (${activeCombat.heroAtkBuffTurns}t)</span>`);
-      if (activeCombat.rageActive) tags.push(`<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/70 text-[10px] text-red-200 font-bold">🔥 RAGE (2x Dealt / 2x Taken)</span>`);
-      if (activeCombat.nextSpellDouble) tags.push(`<span class="px-2 py-0.5 rounded bg-sky-950 border border-sky-400/70 text-[10px] text-sky-200 font-bold">🔮 Arcane Surge (2x Next Spell)</span>`);
-      if (activeCombat.overchargeTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-indigo-950 border border-indigo-400/70 text-[10px] text-indigo-200 font-bold">☄️ Overcharge (0 MP, +50% Spell, ${activeCombat.overchargeTurns}t)</span>`);
-      if (activeCombat.wildShapeActive) tags.push(`<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-400/70 text-[10px] text-emerald-200 font-bold">🐻 Wild Shape (+3 AC, +4 DMG)</span>`);
-      if (activeCombat.huntersMark) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-400/70 text-[10px] text-amber-200 font-bold">🏹 Hunter's Mark (+3 ATK, +4 DMG, Crit 10+)</span>`);
-      if (activeCombat.grandHex) tags.push(`<span class="px-2 py-0.5 rounded bg-fuchsia-950 border border-fuchsia-400/70 text-[10px] text-fuchsia-200 font-bold">🕯️ Grand Hex (-3 ATK, -2 AC, 4/t)</span>`);
-      if (activeCombat.bardAcTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-pink-950 border border-pink-400/60 text-[10px] text-pink-200">🎵 Inspired (+2 AC, ${activeCombat.bardAcTurns}t)</span>`);
-      if (state.shieldTurns > 0) tags.push(`<span class="px-2 py-0.5 rounded bg-amber-950 text-[10px] text-amber-200">Ward (+3 AC)</span>`);
-      document.getElementById("combat-tags").innerHTML = tags.join("");
 
       const fleeBtn = document.getElementById("btn-c-flee");
       fleeBtn.disabled = !activeCombat.flee;

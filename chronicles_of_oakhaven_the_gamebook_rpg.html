@@ -128,14 +128,17 @@
     }
 
     :root { --party-bar-h: 0px; }
-    body.party-bar-active { --party-bar-h: 92px; }
+    body.party-bar-active { --party-bar-h: 124px; }
     @media (max-width: 639px) {
-      body.party-bar-active { --party-bar-h: 86px; }
+      body.party-bar-active { --party-bar-h: 116px; }
     }
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
     body.party-bar-active #modal-building,
     body.party-bar-active #sheet-sidebar,
+    body.party-bar-active #modal-menu,
+    body.party-bar-active #modal-journal,
+    body.party-bar-active #modal-help,
     body.party-bar-active #modal-skill-check-picker,
     body.party-bar-active #modal-loot-roll,
     body.party-bar-active #modal-sheet-help {
@@ -393,8 +396,8 @@
     <div id="town-hub-view" class="fixed inset-0 z-10 bg-stone-950 transition-opacity duration-500 ease-in-out opacity-100 select-none overflow-hidden">
       <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
 
-      <!-- Minimal Fantasy Top-Left Location Crest (leaves top-right clear for Sheet/Menu) -->
-      <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-[175px] sm:right-[250px] z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
+      <!-- Minimal Fantasy Location Crest -->
+      <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-2.5 sm:right-3 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
         <div class="fantasy-hud-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs text-amber-100 flex items-center gap-1.5 max-w-full truncate">
           <span id="map-location-label" class="font-display font-bold tracking-wide truncate">Town Square Path</span>
           <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-300/60">(11, 11)</span>
@@ -412,8 +415,8 @@
       </div>
     </div>
 
-    <!-- MODE B: ACTIVE ADVENTURE PAGE VIEW (top padding keeps top-right Sheet/Menu completely clear) -->
-    <div id="adventure-view" class="hidden max-w-4xl mx-auto px-2.5 sm:px-6 pt-16 sm:pt-18 pb-12 space-y-4">
+    <!-- MODE B: ACTIVE ADVENTURE PAGE VIEW -->
+    <div id="adventure-view" class="hidden max-w-4xl mx-auto px-2.5 sm:px-6 pt-4 sm:pt-6 pb-12 space-y-4">
           <article class="parchment-card rounded-2xl p-5 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-amber-900/25">
               <div>
@@ -481,42 +484,21 @@
                 <canvas id="vtt-battle-canvas" width="960" height="640" class="w-full h-full block cursor-pointer select-none touch-none"></canvas>
               </div>
 
-              <!-- TOP FLOATING MINIMALIST FANTASY HUD (leaves top-right clear for Sheet/Menu) -->
-              <div class="fixed top-2 left-2 sm:top-2.5 sm:left-3 right-[156px] sm:right-[235px] z-20 flex flex-col gap-1 pointer-events-none">
-                <!-- Row 1: Enemy Crest & Slim HP Bar -->
-                <div class="pointer-events-auto fantasy-hud-pill rounded-xl px-2.5 py-1.5 max-w-lg">
+              <!-- TOP-CENTER TARGET HUD (Shows ONLY the currently targeted unit's Health + Buffs/Debuffs) -->
+              <div id="vtt-target-hud" class="hidden fixed top-2 sm:top-2.5 left-1/2 -translate-x-1/2 z-20 w-[min(92vw,340px)] pointer-events-none">
+                <div id="vtt-target-card" class="pointer-events-auto fantasy-hud-pill rounded-xl px-3 py-1.5 shadow-xl border border-rose-500/45">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="text-[10px] text-red-400 shrink-0" title="Combat Encounter">⚔️</span>
-                      <h3 id="enemy-name" class="font-display text-xs sm:text-sm font-bold text-amber-200 truncate">Enemy</h3>
-                      <p id="enemy-desc" class="hidden"></p>
+                      <span id="target-kind-icon" class="text-[11px] shrink-0" title="Current Target">🎯</span>
+                      <h3 id="enemy-name" class="font-display text-xs sm:text-sm font-bold text-amber-200 truncate">Target</h3>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] shrink-0">
-                      <span class="px-1.5 py-0.5 rounded bg-stone-900/90 border border-stone-700/80 text-stone-300">AC <strong id="enemy-ac" class="text-amber-300">10</strong></span>
-                      <span class="px-1.5 py-0.5 rounded bg-stone-900/90 border border-stone-700/80 text-stone-300">ATK <strong id="enemy-atk" class="text-red-300">+2</strong></span>
-                      <span id="enemy-hp-text" class="font-bold text-rose-200 tabular-nums">15 / 15</span>
-                    </div>
+                    <span id="enemy-hp-text" class="text-[11px] font-bold text-rose-200 tabular-nums shrink-0">15 / 15</span>
                   </div>
-                  <div class="w-full h-1.5 mt-1 rounded-full bg-stone-950/90 overflow-hidden border border-stone-800">
+                  <div class="w-full h-2 mt-1 rounded-full bg-stone-950/90 overflow-hidden border border-stone-800">
                     <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all duration-300" style="width:100%"></div>
                   </div>
-                  <div id="combat-tags" class="flex items-center gap-1 mt-1 overflow-x-auto no-scrollbar empty:hidden"></div>
+                  <div id="combat-tags" class="flex flex-wrap items-center justify-center gap-1 mt-1.5 empty:hidden"></div>
                 </div>
-
-                <!-- Row 2: Tactical Turn Economy, Range & Camera Controls -->
-                <div class="pointer-events-auto flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px]">
-                  <span id="vtt-round-label" class="fantasy-hud-pill px-2 py-0.5 rounded-lg text-amber-200 font-bold">Round 1 • Your Turn</span>
-                  <span id="vtt-move-label" class="px-2 py-0.5 rounded-lg bg-sky-950/90 border border-sky-500/60 text-sky-200 font-bold backdrop-blur-sm">Move: 30/30 ft</span>
-                  <span id="vtt-action-badge" class="px-2 py-0.5 rounded-lg font-bold border bg-emerald-950/90 border-emerald-500/70 text-emerald-200 backdrop-blur-sm">Action: Ready</span>
-                  <span id="vtt-bonus-badge" class="px-2 py-0.5 rounded-lg font-bold border bg-amber-950/90 border-amber-500/70 text-amber-200 backdrop-blur-sm">Bonus: Ready</span>
-                  <span id="vtt-dist-label" class="fantasy-hud-pill px-2 py-0.5 rounded-lg text-amber-300/95 font-semibold">Range: 35 ft</span>
-                  <span id="vtt-map-label" class="hidden lg:inline fantasy-hud-pill px-2 py-0.5 rounded-lg text-[10px] text-stone-300">Battle Map</span>
-                  <button id="btn-vtt-grid" type="button" class="fantasy-hud-pill px-2 py-0.5 rounded-lg text-[10px] text-stone-200 hover:text-amber-200 font-semibold" title="Toggle 5ft Square Grid">Grid</button>
-                  <button id="btn-vtt-cam-mode" type="button" class="hidden fantasy-hud-pill px-2 py-0.5 rounded-lg text-[10px] text-amber-200 font-semibold" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">🔍 Fit Map</button>
-                </div>
-
-                <!-- Row 3: Active Unit Switcher (only shown when summoned allies are active) -->
-                <div id="vtt-unit-switcher" class="hidden pointer-events-auto fantasy-hud-pill px-2 py-1 rounded-xl flex flex-wrap items-center gap-1.5 w-fit max-w-full"></div>
               </div>
 
               <!-- BOTTOM FLOATING ZERO-SCROLL TACTICAL DOCK -->
@@ -532,8 +514,24 @@
 
                 <!-- Main Dock Panel -->
                 <div class="pointer-events-auto fantasy-hud-pill rounded-2xl p-2 sm:p-2.5 space-y-1.5 shadow-2xl">
+                  <!-- Active Unit Switcher (only shown when summoned allies are active) -->
+                  <div id="vtt-unit-switcher" class="hidden flex flex-wrap items-center gap-1.5 pb-1 border-b border-amber-700/25"></div>
                   <!-- Header Row: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
                   <div id="vtt-initiative-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 border-b border-amber-700/30"></div>
+                  <!-- Tactical Economy Micro-Row -->
+                  <div class="flex items-center justify-between gap-1.5 text-[10px] overflow-x-auto no-scrollbar pb-0.5">
+                    <div class="flex items-center gap-1 shrink-0">
+                      <span id="vtt-round-label" class="px-1.5 py-0.5 rounded bg-stone-900/90 border border-amber-700/40 text-amber-200 font-bold whitespace-nowrap">Round 1 • Your Turn</span>
+                      <span id="vtt-move-label" class="px-1.5 py-0.5 rounded bg-sky-950/90 border border-sky-500/60 text-sky-200 font-bold whitespace-nowrap">Move: 30/30 ft</span>
+                      <span id="vtt-action-badge" class="px-1.5 py-0.5 rounded font-bold border bg-emerald-950/90 border-emerald-500/70 text-emerald-200 whitespace-nowrap">Action: Ready</span>
+                      <span id="vtt-bonus-badge" class="px-1.5 py-0.5 rounded font-bold border bg-amber-950/90 border-amber-500/70 text-amber-200 whitespace-nowrap">Bonus: Ready</span>
+                      <span id="vtt-dist-label" class="hidden sm:inline px-1.5 py-0.5 rounded bg-stone-900/90 border border-stone-700 text-amber-300/95 font-semibold whitespace-nowrap">Range: 35 ft</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button id="btn-vtt-grid" type="button" class="px-2 py-0.5 rounded bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-[10px] text-stone-200 hover:text-amber-200 font-semibold whitespace-nowrap" title="Toggle 5ft Square Grid">Grid</button>
+                      <button id="btn-vtt-cam-mode" type="button" class="hidden px-2 py-0.5 rounded bg-stone-900/90 border border-amber-500/50 text-[10px] text-amber-200 font-semibold whitespace-nowrap" title="Switch between Follow Camera and Fit Whole Map">🔍 Fit Map</button>
+                    </div>
+                  </div>
                   <!-- Row 1: Hero HP / MP Vitals + Latest Log Ticker + Log Toggle -->
                   <div class="flex items-center gap-2 sm:gap-3">
                     <!-- Hero HP -->
@@ -661,21 +659,7 @@
         </div>
   </div>
 
-  <!-- ============================================================
-       MINIMAL FANTASY TOP-RIGHT ACTION BAR (NEVER COVERS MAP EXIT OR COMBAT CONTROLS)
-       ============================================================ -->
-  <div id="bottom-dock" class="fixed top-2.5 right-2.5 sm:top-3 sm:right-3 z-40 flex items-center gap-1.5 sm:gap-2 p-1 rounded-xl fantasy-hud-pill">
-    <button id="btn-toggle-sheet" class="hidden px-2.5 sm:px-3.5 py-1.5 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1">
-      <span>📜</span><span class="sm:hidden">Sheet</span><span class="hidden sm:inline">Character</span>
-    </button>
-    <button id="btn-open-menu" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-500/45 text-amber-200 font-display text-[11px] sm:text-xs uppercase tracking-wide shadow transition flex items-center gap-1">
-      <span>☰</span><span>Menu</span>
-    </button>
-  </div>
-
-  <!-- ============================================================
-       CHARACTER SHEET MODAL
-       ============================================================ -->
+  <!-- CHARACTER SHEET MODAL -->
   <div id="sheet-sidebar" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
           <!-- Identity & Gold -->
@@ -1028,9 +1012,17 @@
     </div>
   </div>
 
-  <!-- BOTTOM PARTY PORTRAIT HUD BAR (Centered Desktop & Mobile, Buffs & Debuffs) -->
-  <div id="party-hud-bar" class="hidden fixed inset-x-0 bottom-0 z-[65] h-[86px] sm:h-[92px] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 flex items-center justify-center shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
-    <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar py-0.5"></div>
+  <!-- BOTTOM PARTY PORTRAIT HUD BAR + CHARACTER/MENU ACTION STRIP (Centered Desktop & Mobile) -->
+  <div id="party-hud-bar" class="hidden fixed inset-x-0 bottom-0 z-[65] h-[116px] sm:h-[124px] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-center gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
+    <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar"></div>
+    <div id="bottom-dock" class="w-full flex items-center justify-center gap-2 pt-0.5 border-t border-amber-800/30">
+      <button id="btn-toggle-sheet" type="button" class="hidden px-3 sm:px-4 py-1 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
+        <span>📜</span><span>Character</span>
+      </button>
+      <button id="btn-open-menu" type="button" class="px-3 sm:px-4 py-1 rounded-lg bg-stone-900/95 hover:bg-stone-800 border border-amber-500/45 text-amber-200 font-display text-[11px] sm:text-xs uppercase tracking-wide shadow transition flex items-center gap-1.5 leading-tight">
+        <span>☰</span><span>Menu</span>
+      </button>
+    </div>
   </div>
 
   <!-- OUT-OF-COMBAT ALLY SPELL TARGET PICKER MODAL -->
@@ -1349,9 +1341,9 @@
   <script src="data/maps/world_map.js?v=3"></script>
   <script src="data/maps/outskirts_encounters.js?v=1"></script>
   <script src="js/combat_vfx.js?v=2"></script>
-  <script src="js/vtt_combat.js?v=15"></script>
+  <script src="js/vtt_combat.js?v=16"></script>
   <script src="js/town_interiors.js?v=21"></script>
-  <script src="js/party_system.js?v=10"></script>
-  <script src="js/engine.js?v=109"></script>
+  <script src="js/party_system.js?v=11"></script>
+  <script src="js/engine.js?v=110"></script>
 </body>
 </html>

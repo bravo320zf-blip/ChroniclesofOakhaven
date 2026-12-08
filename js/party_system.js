@@ -3199,6 +3199,7 @@
     autoUseSharedPouchInCombat,
     giveItemToCompanion,
     bindLongPressDrag,
+    collectActorEffects,
     renderPartyHudBar,
     openCompanionSheet,
     openRecruitInspectModal,

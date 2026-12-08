@@ -671,6 +671,7 @@
         activeAllyIdx: -1, // -1 = Hero, >=0 = summoned ally index
         enemies,
         selectedEnemyIdx: 0,
+        selectedTarget: enemies[0] ? { kind: "enemy", id: enemies[0].id } : null,
         enemy: enemies[0],
         weapon: getHeroWeaponProfile(heroState, itemsDb),
         zones: [], // persistent AoE spell hazard zones: [{ tiles: Set, hazard, label, dmg, turns, difficult, color }]
@@ -876,7 +877,49 @@
       if (idx >= 0) {
         s.selectedEnemyIdx = idx;
         s.enemy = enemyObj;
+        s.selectedTarget = { kind: "enemy", id: enemyObj.id };
       }
+    },
+
+    setHudTarget(targetSpec) {
+      const s = this.state;
+      if (!s) return;
+      s.selectedTarget = targetSpec || null;
+      if (targetSpec?.kind === "enemy") {
+        const idx = (s.enemies || []).findIndex(e => e.id === targetSpec.id && e.hp > 0);
+        if (idx >= 0) {
+          s.selectedEnemyIdx = idx;
+          s.enemy = s.enemies[idx];
+        }
+      }
+      if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
+    },
+
+    getHudTarget() {
+      const s = this.state;
+      if (!s) return null;
+      const st = s.selectedTarget;
+      if (st?.kind === "hero") {
+        return { kind: "hero", id: "hero", unit: s.hero };
+      }
+      if (st?.kind === "companion") {
+        const comp = (s.companions || []).find(c => c.id === st.id && c.hp > 0);
+        if (comp) return { kind: "companion", id: comp.id, unit: comp };
+      }
+      if (st?.kind === "ally") {
+        const ally = (s.allies || []).find(a => a.id === st.id && a.hp > 0);
+        if (ally) return { kind: "ally", id: ally.id, unit: ally };
+      }
+      if (st?.kind === "enemy") {
+        const en = (s.enemies || []).find(e => e.id === st.id && e.hp > 0);
+        if (en) return { kind: "enemy", id: en.id, unit: en };
+      }
+      const fallbackEnemy = this.getLivingEnemies().length ? this.getSelectedEnemy() : null;
+      if (fallbackEnemy && fallbackEnemy.hp > 0) {
+        s.selectedTarget = { kind: "enemy", id: fallbackEnemy.id };
+        return { kind: "enemy", id: fallbackEnemy.id, unit: fallbackEnemy };
+      }
+      return null;
     },
 
     getActiveUnit() {
@@ -1129,6 +1172,7 @@
           return { handled: true, ok: false, msg: `🤝 ${tm.spellName} targets an Ally Only — pick a companion!` };
         }
         s.targetMode = null;
+        s.selectedTarget = { kind: "hero", id: "hero" };
         if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
         return { handled: true, ok: true };
       }
@@ -1142,6 +1186,7 @@
         return { handled: true, ok: false, msg: `${comp.name} is ${dFt}ft away (max ${tm.rangeFt || 30}ft)!` };
       }
       s.targetMode = null;
+      s.selectedTarget = { kind: "companion", id: comp.id };
       if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: comp.id, unit: comp }, x: comp.x, y: comp.y, distFt: dFt });
       return { handled: true, ok: true };
     },
@@ -1360,6 +1405,7 @@
               return;
             }
             s.targetMode = null;
+            s.selectedTarget = { kind: "hero", id: "hero" };
             if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
             return;
           }
@@ -1371,6 +1417,7 @@
               return;
             }
             s.targetMode = null;
+            s.selectedTarget = { kind: "companion", id: clickedComp.id };
             if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: clickedComp.id, unit: clickedComp }, x: clickedComp.x, y: clickedComp.y, distFt: dFt });
             return;
           }
@@ -1382,6 +1429,7 @@
               return;
             }
             s.targetMode = null;
+            s.selectedTarget = { kind: "ally", id: clickedAlly.id };
             if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "ally", id: clickedAlly.id, unit: clickedAlly }, x: clickedAlly.x, y: clickedAlly.y, distFt: dFt });
             return;
           }
@@ -1411,15 +1459,29 @@
         }
       }
 
-      // Clicking Hero token -> switch control to Hero!
-      if (tx === s.hero.x && ty === s.hero.y && s.activeAllyIdx !== -1) {
-        this.selectUnit(-1);
+      // Clicking Hero token -> switch control or target Hero in HUD!
+      if (tx === s.hero.x && ty === s.hero.y) {
+        if (s.activeAllyIdx !== -1) {
+          this.selectUnit(-1);
+        } else {
+          this.setHudTarget({ kind: "hero", id: "hero" });
+        }
         return;
       }
 
-      // Clicking a living Summoned Ally token (any tile of its footprint) -> switch control to that Ally!
+      // Clicking a living Companion token -> inspect/target Companion in Top-Center Target HUD!
+      const clickedCompIdx = (s.companions || []).findIndex(c => c.hp > 0 && unitContainsTile(c, tx, ty));
+      if (clickedCompIdx >= 0) {
+        const comp = s.companions[clickedCompIdx];
+        this.spawnFloat(tx, ty, "🎯 TARGET", "#34d399");
+        this.setHudTarget({ kind: "companion", id: comp.id });
+        return;
+      }
+
+      // Clicking a living Summoned Ally token (any tile of its footprint) -> switch control & inspect!
       const clickedAllyIdx = (s.allies || []).findIndex(a => a.hp > 0 && unitContainsTile(a, tx, ty));
       if (clickedAllyIdx >= 0) {
+        s.selectedTarget = { kind: "ally", id: s.allies[clickedAllyIdx].id };
         this.selectUnit(clickedAllyIdx);
         return;
       }
@@ -1427,9 +1489,11 @@
       // Clicking a living enemy token (any tile of its 1x1 / 2x2 / 3x3 footprint) -> select or attack!
       const clickedIdx = s.enemies.findIndex(e => e.hp > 0 && unitContainsTile(e, tx, ty));
       if (clickedIdx >= 0) {
-        if (s.selectedEnemyIdx !== clickedIdx) {
+        const clickedE = s.enemies[clickedIdx];
+        if (s.selectedEnemyIdx !== clickedIdx || s.selectedTarget?.kind !== "enemy" || s.selectedTarget?.id !== clickedE.id) {
           s.selectedEnemyIdx = clickedIdx;
-          s.enemy = s.enemies[clickedIdx];
+          s.enemy = clickedE;
+          s.selectedTarget = { kind: "enemy", id: clickedE.id };
           this.spawnFloat(tx, ty, "🎯 TARGET", "#fbbf24");
           if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
           return;
@@ -1951,7 +2015,11 @@
       if (this.rafId) cancelAnimationFrame(this.rafId);
       const tick = (now) => {
         if (!this.active) return;
-        this.render(now);
+        try {
+          this.render(now);
+        } catch (err) {
+          console.error("VTT render error:", err);
+        }
         this.rafId = requestAnimationFrame(tick);
       };
       this.rafId = requestAnimationFrame(tick);
@@ -1966,9 +2034,12 @@
         camBtn.textContent = this.cameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
       }
 
-      // Reserve safe clearance for Top Floating HUD and Bottom Tactical Dock (incl. Turn Order bar) so tiles are never obscured
+      // Reserve safe clearance for Top-Center Target HUD and Bottom Tactical Dock (incl. Turn Order bar) so tiles are never obscured
       const dockEl = document.getElementById("vtt-combat-dock");
-      const topSafe = isPortrait ? 86 : 74;
+      const topHudEl = document.getElementById("vtt-target-hud");
+      const topSafe = (topHudEl && !topHudEl.classList.contains("hidden") && topHudEl.offsetHeight > 0)
+        ? Math.min(96, topHudEl.offsetHeight + 14)
+        : 14;
       const botSafe = (dockEl && dockEl.offsetHeight > 0)
         ? Math.min(Math.round(h * 0.42), dockEl.offsetHeight + 14)
         : (isPortrait ? 168 : 156);
@@ -2266,41 +2337,6 @@
           ctx.beginPath();
           ctx.arc(hcx, hcy, 12, 0, Math.PI * 2);
           ctx.stroke();
-        }
-        if (tm.type === "ally") {
-          if (tx === s.hero.x && ty === s.hero.y) {
-            if (!tm.allowSelf) {
-              this.spawnFloat(s.hero.x, s.hero.y, "ALLY ONLY!", "#f87171");
-              return;
-            }
-            s.targetMode = null;
-            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "hero", id: "hero", unit: s.hero }, x: s.hero.x, y: s.hero.y, distFt: 0 });
-            return;
-          }
-          const clickedComp = (s.companions || []).find(c => c.hp > 0 && unitContainsTile(c, tx, ty));
-          if (clickedComp) {
-            const dFt = unitDistFt(s.hero, clickedComp);
-            if (dFt > (tm.rangeFt || 30)) {
-              this.spawnFloat(clickedComp.x, clickedComp.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
-              return;
-            }
-            s.targetMode = null;
-            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "companion", id: clickedComp.id, unit: clickedComp }, x: clickedComp.x, y: clickedComp.y, distFt: dFt });
-            return;
-          }
-          const clickedAlly = (s.allies || []).find(a => a.hp > 0 && unitContainsTile(a, tx, ty));
-          if (clickedAlly) {
-            const dFt = unitDistFt(s.hero, clickedAlly);
-            if (dFt > (tm.rangeFt || 30)) {
-              this.spawnFloat(clickedAlly.x, clickedAlly.y, `OUT OF RANGE (${dFt}ft / ${tm.rangeFt || 30}ft)`, "#f87171");
-              return;
-            }
-            s.targetMode = null;
-            if (tm.onConfirm) tm.onConfirm({ allyTarget: { kind: "ally", id: clickedAlly.id, unit: clickedAlly }, x: clickedAlly.x, y: clickedAlly.y, distFt: dFt });
-            return;
-          }
-          this.cancelTargetMode();
-          return;
         }
         if (tm.type === "ranged" || tm.type === "melee") {
           const pulse = 0.5 + 0.5 * Math.sin(now / 180);
