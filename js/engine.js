@@ -780,9 +780,21 @@
       return !!(cls && (cls.mpRegen || (cls.bonusMp || 0) > 0));
     }
 
+    function setCreationTooltipAccent(tip, tone) {
+      if (!tip) return;
+      tip.classList.remove("border-purple-500/70", "border-emerald-500/70", "border-amber-500/70");
+      const cls = tone === "race"
+        ? "border-emerald-500/70"
+        : tone === "class"
+          ? "border-amber-500/70"
+          : "border-purple-500/70";
+      tip.classList.add(cls);
+    }
+
     function showSubclassTooltip(sc, evt) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || !sc) return;
+      setCreationTooltipAccent(tip, "subclass");
       const abilities = Array.isArray(sc.abilities) ? sc.abilities : [];
       const lvlBadgeCls = (lv) => lv === 1
         ? "bg-emerald-950 text-emerald-300 border-emerald-500/60"
@@ -810,6 +822,164 @@
       positionSubclassTooltip(evt);
     }
 
+    function showRaceTooltip(race, evt) {
+      const tip = document.getElementById("subclass-tooltip");
+      if (!tip || !race) return;
+      setCreationTooltipAccent(tip, "race");
+      const rp = race.passives || {};
+      const raceHay = `${race.id || ""} ${race.name || ""}`.toLowerCase();
+      let spd = 30;
+      if (/dwarf|gnome|halfling|kobold|derro/.test(raceHay)) spd = 25;
+      if (/elf|centaur|tabaxi|catfolk|satyr/.test(raceHay)) spd = 35;
+      spd += (rp.bonusSpeedFt || 0);
+
+      const statPills = [];
+      if (race.statBonuses) {
+        const statMeta = {
+          might: ["💪", "Might", "bg-rose-950/75 text-rose-200 border-rose-700/50"],
+          agility: ["🏃", "Agility", "bg-emerald-950/75 text-emerald-200 border-emerald-700/50"],
+          arcana: ["🔮", "Arcana", "bg-sky-950/75 text-sky-200 border-sky-700/50"],
+          spirit: ["🌟", "Spirit", "bg-amber-950/75 text-amber-200 border-amber-700/50"],
+          luck: ["🍀", "Luck", "bg-purple-950/75 text-purple-200 border-purple-700/50"]
+        };
+        Object.entries(race.statBonuses).forEach(([k, v]) => {
+          if (!v) return;
+          const m = statMeta[k] || ["✨", k.charAt(0).toUpperCase() + k.slice(1), "bg-stone-900 text-stone-200 border-stone-700"];
+          statPills.push({ lbl: `${m[0]} ${v > 0 ? "+" : ""}${v} ${m[1]}`, cls: m[2] });
+        });
+      }
+      if (race.bonusHp) statPills.push({ lbl: `❤️ ${race.bonusHp > 0 ? "+" : ""}${race.bonusHp} Max HP`, cls: "bg-emerald-950/80 text-emerald-200 border-emerald-600/50" });
+      if (race.bonusMp) statPills.push({ lbl: `🔷 ${race.bonusMp > 0 ? "+" : ""}${race.bonusMp} Max MP`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-600/50" });
+      if (race.bonusAc) statPills.push({ lbl: `🛡️ +${race.bonusAc} AC`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
+      if (race.bonusGold) statPills.push({ lbl: `🪙 +${race.bonusGold} Starting Gold`, cls: "bg-amber-950/80 text-amber-200 border-amber-600/50" });
+
+      const passivePills = [];
+      if (rp.dmgReduce) passivePills.push(`🛡️ -${rp.dmgReduce} DMG Taken`);
+      if (rp.hpRegen) passivePills.push(`❤️ +${rp.hpRegen} HP/turn`);
+      if (rp.mpRegen) passivePills.push(`🔷 +${rp.mpRegen} MP/turn`);
+      if (rp.lifesteal) passivePills.push(`🩸 +${rp.lifesteal} Drain`);
+      if (rp.bonusAtk) passivePills.push(`⚔️ +${rp.bonusAtk} Attack`);
+      if (rp.spellDmgBonus) passivePills.push(`🔮 +${rp.spellDmgBonus} Spell DMG`);
+      if (rp.healBonus) passivePills.push(`💚 +${rp.healBonus} Healing`);
+      if (rp.thornsDmg) passivePills.push(`🌵 ${rp.thornsDmg} Thorns`);
+      if (rp.critRange) passivePills.push(`🎯 Crit on ${20 - rp.critRange}+`);
+      if (rp.bossDmgBonus) passivePills.push(`👑 +${rp.bossDmgBonus} vs Bosses`);
+      if (rp.undeadDmgBonus) passivePills.push(`💀 +${rp.undeadDmgBonus} vs Undead`);
+      if (rp.bombDmgBonus) passivePills.push(`💣 +${rp.bombDmgBonus} Bomb DMG`);
+      if (rp.goldFindPct) passivePills.push(`🪙 +${rp.goldFindPct}% Gold`);
+      if (rp.bonusSpeedFt) passivePills.push(`🦶 +${rp.bonusSpeedFt}ft Speed`);
+      if (rp.skillBonus && typeof rp.skillBonus === "object") {
+        Object.entries(rp.skillBonus).forEach(([sk, val]) => {
+          if (val) passivePills.push(`🎲 +${val} ${sk}`);
+        });
+      }
+
+      const traitText = String(race.trait || "");
+      const colonIdx = traitText.indexOf(":");
+      const traitHtml = colonIdx > 0
+        ? `<span class="font-bold text-emerald-300">${traitText.slice(0, colonIdx)}:</span> ${traitText.slice(colonIdx + 1).trim()}`
+        : traitText;
+      const rawDesc = String(race.desc || "");
+      const lorePart = rawDesc.includes("•") ? rawDesc.split("•").slice(1).join("•").trim() : rawDesc;
+
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-emerald-700/40 pb-1.5">
+          <span class="font-display text-sm font-bold text-emerald-200">${race.icon || "🧬"} ${race.name}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-900 border border-emerald-700/50 text-emerald-300 font-semibold shrink-0">🦶 ${spd}ft</span>
+        </div>
+        ${statPills.length ? `
+          <div class="flex flex-wrap gap-1">
+            ${statPills.map(p => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${p.cls}">${p.lbl}</span>`).join("")}
+          </div>
+        ` : ""}
+        ${traitText || lorePart ? `
+          <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 space-y-1">
+            ${traitText ? `<div class="text-[11px] text-stone-200 leading-snug">${traitHtml}</div>` : ""}
+            ${lorePart ? `<div class="text-[10px] text-stone-400 leading-snug">${lorePart}</div>` : ""}
+          </div>
+        ` : ""}
+        ${passivePills.length ? `
+          <div class="space-y-1">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-300/80 font-bold">Racial Passives</div>
+            <div class="flex flex-wrap gap-1">
+              ${passivePills.map(lbl => `<span class="px-1.5 py-0.5 rounded border bg-emerald-950/60 border-emerald-700/50 text-emerald-200 text-[10px] font-semibold">${lbl}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `;
+      tip.classList.remove("hidden");
+      positionSubclassTooltip(evt);
+    }
+
+    function showClassTooltip(cls, evt) {
+      const tip = document.getElementById("subclass-tooltip");
+      if (!tip || !cls) return;
+      setCreationTooltipAccent(tip, "class");
+      const selRaceId = creation.raceId || "human";
+      const tokenSrc = `images/tokens/${selRaceId}_${cls.id}.png`;
+      const fallbackSrc = `images/tokens/classes/${cls.id}.png`;
+      const subCount = SUBCLASSES.filter(sc => sc.classId === cls.id).length;
+      const sig = cls.signatureAbility;
+
+      const pills = [];
+      if (cls.bonusHp) {
+        const hpCls = cls.bonusHp > 0
+          ? "bg-emerald-950/80 text-emerald-200 border-emerald-600/50"
+          : "bg-rose-950/80 text-rose-200 border-rose-600/50";
+        pills.push({ lbl: `❤️ ${cls.bonusHp > 0 ? "+" : ""}${cls.bonusHp} Max HP`, cls: hpCls });
+      }
+      if (cls.bonusMp) pills.push({ lbl: `🔷 +${cls.bonusMp} Max MP`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-600/50" });
+      if (cls.bonusAtk) pills.push({ lbl: `⚔️ +${cls.bonusAtk} Attack`, cls: "bg-rose-950/80 text-rose-200 border-rose-600/50" });
+      if (cls.bonusLuck) pills.push({ lbl: `🍀 +${cls.bonusLuck} Luck`, cls: "bg-purple-950/80 text-purple-200 border-purple-600/50" });
+      if (cls.mpRegen) pills.push({ lbl: `🔷 +1 MP/turn & +1 MP/choice`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
+      if (/monk|barbarian|ranger/i.test(`${cls.id || ""} ${cls.name || ""}`)) {
+        pills.push({ lbl: `🦶 +5ft Speed`, cls: "bg-emerald-950/80 text-emerald-200 border-emerald-600/50" });
+      }
+
+      const gearNames = cls.gear
+        ? Object.values(cls.gear).filter(Boolean).map(id => ITEMS_DB[id]?.name || id)
+        : [];
+      const skillList = Array.isArray(cls.skills) ? cls.skills : [];
+      const spellList = Array.isArray(cls.spells) ? cls.spells : [];
+
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-amber-700/40 pb-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${tokenSrc}" onerror="this.onerror=null;this.src='${fallbackSrc}'" alt="${cls.name}" class="w-7 h-7 rounded-full object-cover border border-amber-500/60 shrink-0" />
+            <span class="font-display text-sm font-bold text-amber-200 truncate">${cls.name}</span>
+          </div>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-stone-900 border border-purple-700/50 text-purple-300 font-bold uppercase shrink-0">${subCount} Subclass${subCount === 1 ? "" : "es"}</span>
+        </div>
+        ${pills.length ? `
+          <div class="flex flex-wrap gap-1">
+            ${pills.map(p => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${p.cls}">${p.lbl}</span>`).join("")}
+          </div>
+        ` : ""}
+        ${cls.desc ? `<div class="text-[11px] text-stone-300 leading-snug">${cls.desc}</div>` : ""}
+        ${sig ? `
+          <div class="p-2 rounded-lg bg-stone-900/90 border border-amber-700/40">
+            <div class="flex items-center justify-between gap-1.5 mb-0.5">
+              <span class="font-bold text-amber-200">${sig.icon || "✨"} ${sig.name}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${sig.freeAction ? `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-sky-950 text-sky-300 border-sky-500/60">Free Action</span>` : ""}
+                <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-amber-950 text-amber-300 border-amber-500/60">1/Quest</span>
+              </div>
+            </div>
+            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>
+          </div>
+        ` : ""}
+        ${(gearNames.length || skillList.length || spellList.length) ? `
+          <div class="p-2 rounded-lg bg-stone-900/80 border border-stone-800 space-y-1 text-[10px]">
+            ${gearNames.length ? `<div><span class="text-stone-400 font-semibold">Starting Gear:</span> <span class="text-stone-200">${gearNames.join(", ")}</span></div>` : ""}
+            ${skillList.length ? `<div><span class="text-stone-400 font-semibold">Skills:</span> <span class="text-emerald-300">${skillList.join(", ")}</span></div>` : ""}
+            ${spellList.length ? `<div><span class="text-stone-400 font-semibold">Spells:</span> <span class="text-sky-300">${spellList.join(", ")}</span></div>` : ""}
+          </div>
+        ` : ""}
+      `;
+      tip.classList.remove("hidden");
+      positionSubclassTooltip(evt);
+    }
+
     function positionSubclassTooltip(evt) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || tip.classList.contains("hidden") || !evt) return;
@@ -820,6 +990,8 @@
       let y = (evt.clientY || 0) + pad;
       if (x + w > window.innerWidth - 10) x = Math.max(10, (evt.clientX || 0) - w - pad);
       if (y + h > window.innerHeight - 10) y = Math.max(10, window.innerHeight - h - 10);
+      x = Math.max(10, x);
+      y = Math.max(10, y);
       tip.style.left = `${x}px`;
       tip.style.top = `${y}px`;
     }
@@ -2160,14 +2332,20 @@
       const raceGrid = document.getElementById("race-grid");
       if (raceGrid) {
         raceGrid.innerHTML = "";
+        raceGrid.onmouseleave = () => hideSubclassTooltip();
         RACES.forEach(r => {
           const on = creation.raceId === r.id;
           const b = document.createElement("button");
           b.type = "button";
-          b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-amber-900/40 border-amber-400 text-amber-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-amber-700/60"}`;
-          b.innerHTML = `<div class="font-display text-xs font-bold truncate ${on?"text-amber-300":"text-stone-200"}">${r.name}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${r.desc}</div>`;
+          b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-amber-900/40 border-amber-400 text-amber-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-emerald-600/60"}`;
+          b.innerHTML = `<div class="font-display text-xs font-bold truncate ${on?"text-amber-300":"text-stone-200"}">${r.icon ? `${r.icon} ` : ""}${r.name}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${r.desc}</div>`;
+          b.onmouseenter = (e) => { sfx("hover"); showRaceTooltip(r, e); };
+          b.onmousemove = (e) => positionSubclassTooltip(e);
+          b.onmouseleave = () => hideSubclassTooltip();
+          b.onblur = () => hideSubclassTooltip();
           b.onclick = () => {
             creation.raceId = r.id;
+            hideSubclassTooltip();
             initCreation();
           };
           raceGrid.appendChild(b);
@@ -2177,6 +2355,7 @@
       // Classes (Archetypes) — dynamically show the selected Race's version of each Class token!
       const archGrid = document.getElementById("archetype-grid");
       archGrid.innerHTML = "";
+      archGrid.onmouseleave = () => hideSubclassTooltip();
       const selRaceId = creation.raceId || "human";
       ARCHETYPES.forEach(a => {
         const on = creation.archId === a.id;
@@ -2184,15 +2363,19 @@
         b.type = "button";
         const sig = a.signatureAbility;
         b.className = `text-left p-2 rounded-xl border transition flex items-center gap-2.5 ${on ? "bg-amber-900/40 border-amber-400 text-amber-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-amber-700/60"}`;
-        if (sig) b.title = `${sig.icon} ${sig.name}: ${sig.desc}`;
         b.innerHTML = `<img src="images/tokens/${selRaceId}_${a.id}.png" onerror="this.onerror=null;this.src='images/tokens/classes/${a.id}.png'" alt="${a.name}" class="w-10 h-10 rounded-full object-cover shrink-0 shadow" />
           <div class="min-w-0"><div class="font-display text-xs font-bold truncate ${on?"text-amber-300":"text-stone-200"}">${a.name}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${a.desc}</div>${sig ? `<div class="text-[10px] text-amber-300/90 mt-0.5 truncate font-semibold">${sig.icon} ${sig.name} (1/Quest)</div>` : ""}${a.mpRegen ? `<div class="text-[9px] text-sky-300/90 truncate">🔷 Passive: +1 MP/turn &amp; +1 MP/choice</div>` : ""}</div>`;
+        b.onmouseenter = (e) => { sfx("hover"); showClassTooltip(a, e); };
+        b.onmousemove = (e) => positionSubclassTooltip(e);
+        b.onmouseleave = () => hideSubclassTooltip();
+        b.onblur = () => hideSubclassTooltip();
         b.onclick = () => {
           creation.archId = a.id;
           const firstSub = SUBCLASSES.find(sc => sc.classId === a.id);
           creation.subclassId = firstSub ? firstSub.id : null;
           creation.skills = [...a.skills];
           creation.spells = [...a.spells];
+          hideSubclassTooltip();
           initCreation();
         };
         archGrid.appendChild(b);
@@ -2206,6 +2389,7 @@
       }
       if (subGrid) {
         subGrid.innerHTML = "";
+        subGrid.onmouseleave = () => hideSubclassTooltip();
         if (!availSubs.length) {
           subGrid.innerHTML = `<div class="text-xs text-stone-500 italic">No subclasses registered for this class yet.</div>`;
         } else {
