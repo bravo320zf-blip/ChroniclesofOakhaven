@@ -1670,8 +1670,27 @@
       }
 
       const minTotal = customSum + target.stashTabs[0].length;
-      if (totalCap < minTotal) totalCap = minTotal;
-      if (totalCap < 20) totalCap = 20;
+      if (totalCap > 20 && totalCap % 20 !== 0) {
+        const legitCap = Math.max(20, Math.floor(totalCap / 20) * 20);
+        let overflow = (customSum + target.stashTabs[0].length) - legitCap;
+        for (let i = nextMeta.length - 1; i >= 1 && overflow > 0; i--) {
+          const used = target.stashTabs[i].length;
+          const reducible = Math.max(0, nextMeta[i].slots - used);
+          if (reducible <= 0) continue;
+          const trim = Math.min(overflow, reducible);
+          nextMeta[i].slots -= trim;
+          customSum -= trim;
+          overflow -= trim;
+          if (nextMeta[i].slots <= 0 && used === 0) {
+            nextMeta.splice(i, 1);
+            target.stashTabs.splice(i, 1);
+          }
+        }
+        totalCap = Math.max(legitCap, customSum + target.stashTabs[0].length);
+      } else {
+        if (totalCap < minTotal) totalCap = minTotal;
+        if (totalCap < 20) totalCap = 20;
+      }
       nextMeta[0].slots = Math.max(target.stashTabs[0].length, totalCap - customSum);
 
       target.vaultCapacity = totalCap;
@@ -1707,7 +1726,11 @@
     }
 
     function getTabSlotCapacity(tabIdx, target = state) {
-      return Math.max(1, getTabMeta(tabIdx, target).slots || 20);
+      const meta = getTabMeta(tabIdx, target);
+      const raw = (typeof meta.slots === "number" && Number.isFinite(meta.slots))
+        ? Math.floor(meta.slots)
+        : (meta.isGeneral ? 0 : 1);
+      return meta.isGeneral ? Math.max(0, raw) : Math.max(1, raw);
     }
 
     function getGeneralFreeSlots(target = state) {
@@ -1803,7 +1826,7 @@
       for (const idx of order) {
         if (canTabAcceptMore(idx, itemId, target)) return getTabMeta(idx, target).name;
       }
-      return order.length ? getTabMeta(order[0], target).name : "Vault Full";
+      return "Vault Full";
     }
 
     function addItemToVaultSmart(itemId, qty = 1, shared = false) {
@@ -10498,7 +10521,13 @@
           }
 
           const nextFilters = sanitizeVaultTabFilters(vaultTabModalState.filters);
-          const nextSlots = Math.max(minSlots, Math.min(maxSlots, Math.floor(Number(slotsInput?.value || vaultTabModalState.slots) || minSlots)));
+          const liveGeneralFree = getGeneralFreeSlots();
+          const liveMinSlots = isEdit ? Math.max(1, curTabs[editIdx].length) : 1;
+          const liveMaxSlots = isEdit ? (state.stashTabMeta[editIdx].slots + liveGeneralFree) : liveGeneralFree;
+          if (!isEdit && liveGeneralFree < 1) {
+            return toast("No free General slots available to allocate! Expand the Vault (+20 Slots) or reduce another tab's slots first.", "bad");
+          }
+          const nextSlots = Math.max(liveMinSlots, Math.min(liveMaxSlots, Math.floor(Number(slotsInput?.value || vaultTabModalState.slots) || liveMinSlots)));
 
           if (isEdit) {
             // Check if any existing items inside this tab no longer match nextFilters
@@ -15912,13 +15941,19 @@
 
     function cloneVaultTabMeta(metaArr) {
       if (!Array.isArray(metaArr)) return [];
-      return metaArr.map(m => ({
-        name: m?.name || "General",
-        slots: Math.max(1, Number(m?.slots) || 20),
-        filters: Array.isArray(m?.filters) ? [...m.filters] : [],
-        color: m?.color || "amber",
-        isGeneral: !!m?.isGeneral
-      }));
+      return metaArr.map(m => {
+        const isGen = !!m?.isGeneral;
+        const rawSlots = (typeof m?.slots === "number" && Number.isFinite(m.slots))
+          ? Math.floor(m.slots)
+          : (isGen ? 0 : 20);
+        return {
+          name: m?.name || (isGen ? "General" : "Tab"),
+          slots: isGen ? Math.max(0, rawSlots) : Math.max(1, rawSlots),
+          filters: Array.isArray(m?.filters) ? [...m.filters] : [],
+          color: m?.color || "amber",
+          isGeneral: isGen
+        };
+      });
     }
 
     function normalizeSharedVaultData(raw) {
