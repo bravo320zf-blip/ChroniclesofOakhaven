@@ -4,7 +4,7 @@
    ============================================================ */
 window.OAKHAVEN.registerQuests({
   // ==========================================================
-  // 1. ROGUES IN REMBALLO (6 PAGES • LV 1)
+  // 1. ROGUES IN REMBALLO (11 PAGES • LV 1)
   // ==========================================================
   bk_b12_remballo_rogues: {
     id: "bk_b12_remballo_rogues",
@@ -14,60 +14,116 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 1,
     autoDiscover: false,
     discoverySource: "House Borgandy Courier (Rusty Flagon Tavern)",
-    summary: "Investigate the untouchable sanctuary-courtyard of the Four Corners in Remballo, uncover the hidden tunnel beneath Feodric Ozzerd's warehouse, and rescue House Borgandy's missing heir Savario from rival guild cutthroats!",
-    totalPages: 6,
+    summary: "Slip inside Remballo's charter-barred sanctuary-courtyard of the Four Corners, uncover Feodric Ozzerd's smuggler culvert or Aralt's rooftop eaves, seize the Friendly Men syndicate's cipher ledger, and rescue House Borgandy's missing heir Savario.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Remballo • Dead Fiddler Square",
         title: "The Untouchable Courtyard",
         safeRetreat: true,
-        text: "Ancient city charters forbid the Remballo Watch from ever searching the walled courtyard known as the Four Corners. Both House Borgandy and a shadowed agent of the local Thieves' Guild hire you to slip past the crooked alleys of Dead Fiddler Square and find out what the northern syndicate known as the Friendly Men is hiding inside!",
+        text: "Lantern fog clings to the shuttered bowmakers and leaning gables of Dead Fiddler Square. Ancient Remballo charters forbid the City Watch from crossing the arched threshold of the Four Corners sanctuary—a loophole the northern Friendly Men syndicate has exploited to abduct young Savario of House Borgandy. Beside a shuttered doorway, Borgandy's tight-lipped steward Alessia waits beside hooded guild broker Vesper Corvo, who points toward Feodric Ozzerd's silent dyehouse and the moss-tiled roofs of Aralt's Warehouse.",
         choices: [
-          { t: "Pick the rear slate-roofed lock of Feodric Ozzerd's silent warehouse to find the smuggler tunnel.", badge: "Sleight of Hand DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 2, passMsg: "Click! You slip through Ozzerd's hidden basement passage undetected!", failMsg: "The lock snaps loud enough to alert the syndicate lookouts!" }, onPass: { cw: "OZZERD_TUNNEL" } },
+          { t: "Pick the rear iron padlock of Feodric Ozzerd's silent dyehouse to trace the smuggler culvert underneath.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 7, fail: 7, passMsg: "Two crisp clicks release the tumblers—you slip quietly down into Ozzerd's hidden smuggler culvert (OZZERD_TUNNEL)!", failMsg: "The rusted bolt snaps loud enough to echo down the alley before giving way into the cellar!" }, onPass: { cw: "OZZERD_TUNNEL", xp: 15 } },
+          { t: "Parley with off-duty lamplighter Barto at the corner cistern for his guild-chalked alley pass and watch blindspot.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 8, fail: 2, passMsg: "Barto pockets your wink and trades a chalk-marked brass token plus ten forgotten silver pieces for your trouble (BARTO_PASS)!", failMsg: "Barto shrugs nervously and hurries off, leaving you no choice but to scale Aralt's side wall directly." }, onPass: { cw: "BARTO_PASS", gold: 10, xp: 15 } },
+          { t: "Slip along the coal-chute behind the Three Bellflower tavern onto Aralt's slate eaves.", reqSkill: "Stealth", badge: "Stealth", to: 8, onChoose: { cw: "ROOF_FLANK", xp: 15, msg: "Unseen above the cobblestones, you crouch along the gabled roof above the courtyard (ROOF_FLANK)!" } },
           { t: "Scale the half-timbered wall of Aralt's Warehouse and drop directly into the Four Corners!", to: 2 }
         ]
       },
       2: {
         zone: "Four Corners • Underground Warehouse",
         title: "Stolen Cloth & Syndicate Blades",
-        text: "Crates of stolen woolen bolts and smuggled wine barrels fill a lantern-lit subterranean vault. Two nimble footpads of the encroaching Friendly Men drop from the rafters with drawn shortbows and oiled blades!",
-        enemy: { name: "Friendly Men Cutthroats", desc: "Northern syndicate thugs encroaching on Remballo's guild turf.", hp: 20, ac: 12, atk: 4, dmg: 4, xp: 55, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["OZZERD_TUNNEL"] },
+        text: "Bolts of dyed saffron wool, brass-hooped casks of Redport vintage, and iron-bound merchant crates pack a lantern-lit subterranean vault beneath the Four Corners. Two razor-sharp footpads of the encroaching Friendly Men spin around with oiled shortbows and curved boot-daggers!",
+        enemy: { name: "Friendly Men Cutthroats", desc: "Northern syndicate thugs encroaching on Remballo's guild turf.", hp: 20, ac: 12, atk: 4, dmg: 4, xp: 55, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["OZZERD_TUNNEL", "BARTO_PASS", "ROOF_FLANK", "RAFTERS_SMOKED", "BALES_DROPPED", "ALARMS_SNIPPED"] },
         choices: [
-          { t: "Break through the iron-bound south gate into the syndicate captain's cellars!", to: 3 }
+          { t: "Slip through the iron-strapped counting door toward the Friendly Men's Ledger Room.", to: 9 },
+          { t: "Test the rusted service-grate lock in the cellar drain to reach the inner sanctum overpass.", reqSkill: "Lockpicking", badge: "Lockpicking", to: 10, onChoose: { cw: "GRATE_BYPASS", xp: 15, msg: "Picked the cellar service-grate—bypassing the counting room guards!" } }
         ]
       },
       3: {
         zone: "Four Corners • Inner Sanctum",
         title: "The Syndicate Boss & Missing Heir",
-        text: "Bound to a wooden pillar sits young Savario of House Borgandy! Standing over him is the cold-eyed Manas guild lieutenant, flashing a wicked enchanted shortsword: 'You're too late, Watch-dog—Remballo belongs to the Friendly Men now!'",
-        enemy: { name: "Manas Guild Lieutenant", desc: "Fast-handed rogue captain leading the Four Corners heist.", hp: 26, ac: 13, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_borgandy_signet_blade"], weakCw: ["OZZERD_TUNNEL"] },
+        text: "Lashed with tarred hemp to a salt-stained oak stanchion sits young Savario of House Borgandy, bruised yet defiant. Standing before him beneath a swaying tallow chandelier is the cold-eyed Manas Guild Lieutenant, drawing a gleaming guild-etched shortsword: 'Too slow, Watch-hound—Remballo's vaults belong to the Friendly Men tonight!'",
+        enemy: { name: "Manas Guild Lieutenant", desc: "Fast-handed rogue captain leading the Four Corners heist.", hp: 26, ac: 13, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_borgandy_signet_blade"], flee: 10, weakCw: ["OZZERD_TUNNEL", "ROOF_FLANK", "CIPHER_BROKEN", "GRATE_AMBUSH", "CASKS_ROLLED"] },
         choices: [
-          { t: "Cut Savario free and escort him safely back to House Borgandy!", to: 4 }
+          { t: "Cut Savario free and inspect the loose stone wall-niche behind the oak pillar!", to: 11 },
+          { t: "Slice the ropes and escort Savario straight up the secret cellar stair to House Borgandy!", to: 4 }
         ]
       },
       4: {
         zone: "Borgandy Banking House",
         title: "Gratitude of the Bankers",
-        text: "Mayor Catherine and Romero Borgandy welcome Savario home with quiet relief, paying out a generous purse of freshly minted silver and marking you as a trusted friend of the city's mightiest house.",
+        text: "Behind oak doors inlaid with brass scales, Mayor Catherine and Romero Borgandy clasp Savario home in quiet relief. Even Vesper Corvo tips a shadowy finger from across the plaza before melting into the mist. House physicians stitch every cut and pour chilled spiced wine while clerks tally your silver.",
         onEnter: { healHp: 8, msg: "House Borgandy's physicians tend your wounds (+8 HP)!" },
         choices: [
-          { t: "Claim your reward and slip back into the dusk.", to: 5 }
+          { t: "Hand Catherine Borgandy the Friendly Men's seized cipher-ledger revealing their inside contact.", reqCw: "LEDGER_SEIZED", badge: "Ledger Bounty", to: 5, onChoose: { gold: 35, xp: 25, msg: "House Borgandy pays a 35 GP finder's bounty for exposing the bribed gatekeeper!" } },
+          { t: "Claim your purse of freshly minted silver and step back into the Remballo dusk.", to: 5 }
         ]
       },
       5: {
         zone: "Dead Fiddler Square",
         title: "Order Restored in the Alleys",
-        text: "With the Four Corners cell broken, the Friendly Men retreat north across the borderlands.",
+        text: "Steady lantern light warms the shuttered bowmakers of Dead Fiddler Square once more. Before dawn, the surviving northern cutthroats abandon their river-barges and flee north across the borderlands—leaving the Four Corners charter intact and House Borgandy deeply in your debt.",
         choices: [
-          { t: "Complete the adventure!", to: 6 }
+          { t: "Complete the adventure and collect your final honors!", to: 6 }
         ]
       },
       6: {
         zone: "Epilogue",
         title: "Savior of Remballo",
-        text: "You shattered the Four Corners syndicate plot and returned Savario Borgandy alive!",
+        text: "You broke the Friendly Men's grip on the Four Corners, recovered Savario Borgandy alive, and earned an enduring friend among Remballo's banking houses!",
         ending: { type: "true", title: "Breaker of the Four Corners", xp: 105, gold: 95, trophy: "House Borgandy Favor Seal" },
         choices: []
+      },
+      7: {
+        zone: "Dead Fiddler • Ozzerd's Culvert",
+        title: "Below the Dyehouse Stones",
+        text: "Damp brick vaults beneath Feodric Ozzerd's dyehouse smell of crushed indigo and vinegar. Along the drainage channel sits a half-submerged smuggler's slate-box beside an open trough of lamp-oil feeding the warehouse lantern pipes.",
+        choices: [
+          { t: "Probe the loose culvert masonry for the smuggler's hidden drop-box.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "Behind a false keystone you unearth a guild drop-pouch of 25 GP and a stoppered Healing Potion!", failMsg: "Only soggy dye-cloths line the recess—you move silently onward into the vault." }, onPass: { cw: "SMUGGLER_CACHE", gold: 25, items: ["health_potion"], xp: 15 } },
+          { t: "Send a spark of Firebolt along the oil trough to fill the upper rafters with choking smoke!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 2, onChoose: { cw: "RAFTERS_SMOKED", xp: 20, msg: "Thick indigo smoke billows up the flue, coughing the lookouts off their perches (RAFTERS_SMOKED)!" } },
+          { t: "Creep quietly down the mossy culvert steps into the underground warehouse.", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Four Corners • Aralt's Gables",
+        title: "Tiles Over the Sanctuary",
+        text: "From the damp slate ridge above Aralt's Warehouse, you peer down through a cracked skylight onto hanging wool-bale hoists and copper trip-wires strung quietly across the loft catwalk.",
+        choices: [
+          { t: "Slash the weighted hoist-rope so heavy wool-bales thunder onto the syndicate sentries below!", badge: "Athletics DC 11", check: { stat: "might", skill: "Athletics", dc: 11, pass: 2, fail: 2, failDmg: 3, passMsg: "CRACK! A bale of dense wool crashes straight through the loft beams onto the thugs below (BALES_DROPPED)!", failMsg: "The rough hemp rope burns your palms (-3 HP) and drops off-target into the empty aisle." }, onPass: { cw: "BALES_DROPPED", xp: 20 } },
+          { t: "Unhook the trip-wire chime cords and pocket a loose clay Alchemist's Bomb from the catwalk crate.", reqSkill: "Detect Traps", badge: "Detect Traps", to: 2, onChoose: { cw: "ALARMS_SNIPPED", items: ["alchemist_bomb"], xp: 15, msg: "Silenced the rafter alarms and pocketed an Alchemist's Bomb (ALARMS_SNIPPED)!" } },
+          { t: "Drop softly onto the stacked woolen bolts below.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Four Corners • Counting Room",
+        title: "The Friendly Men's Ledger",
+        text: "A scuffed mahogany counting-desk still smolders with clove pipe-ash. Beneath a brass inkwell sits a cipher-sealed harbor manifest listing the Friendly Men's bribed watch-gate, beside a locked brass strongbox bolted into the floorstone.",
+        choices: [
+          { t: "Pick the brass counting-box beneath the desk to claim the syndicate's ledger and strongbox coin.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 10, fail: 10, failDmg: 3, passMsg: "Springs unlatch cleanly—you pocket 30 GP, a satchel of Runed Shards, and the incriminating ledger (LEDGER_SEIZED)!", failMsg: "A hidden ink-needle snaps against your thumb (-3 HP) before you wrench back empty-handed as boots echo down the hall." }, onPass: { cw: "LEDGER_SEIZED", gold: 30, items: ["runed_shards"], xp: 20 } },
+          { t: "Break the arcane wax cipher on the harbor manifest to pinpoint the lieutenant's blind corridor.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 10, fail: 10, passMsg: "The cipher snaps open—revealing a back service-stair above Manas's chamber (CIPHER_BROKEN)!", failMsg: "The scrambled guild ciphers refuse to yield before boots echo down the hall." }, onPass: { cw: "CIPHER_BROKEN", xp: 20 } },
+          { t: "Gather the loose dock receipts and slip down toward the cellar wine-grate.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Four Corners • Cellar Wine-Grate",
+        title: "Above the Sanctum Pillar",
+        text: "Through an iron cellar drainage grate overlooking the inner sanctum, you spot young Savario tied to the oak stanchion while stacked puncheon casks lean right beside the lieutenant's lantern-lit alcove.",
+        choices: [
+          { t: "Unlatch the rusted ceiling grate without a whisper and ambush from the shadows above!", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 3, fail: 3, passMsg: "Hinges oil-smooth, you drop silently onto the rafters directly behind Manas (GRATE_AMBUSH)!", failMsg: "A rusted hinge squeals loudly, drawing Manas's eyes straight up toward your perch." }, onPass: { cw: "GRATE_AMBUSH", xp: 20 } },
+          { t: "Heave the oak chock-beams loose so heavy wine-casks thunder across the sanctum flagstones!", badge: "Athletics DC 11", check: { stat: "might", skill: "Athletics", dc: 11, pass: 3, fail: 3, failDmg: 2, passMsg: "Splintered casks burst across the floor in a blinding crimson wave, knocking Manas off-balance (CASKS_ROLLED)!", failMsg: "An iron hoop tears across your forearm (-2 HP) as the heavy cask jams against the stanchion." }, onPass: { cw: "CASKS_ROLLED", xp: 20 } },
+          { t: "Shoulder open the iron-bound sanctum door and confront the Manas Lieutenant head-on!", to: 3 }
+        ]
+      },
+      11: {
+        zone: "Four Corners • Sanctum Wall-Niche",
+        title: "Savario's Hidden Signet",
+        text: "As you saw through the tarred hemp bonds, Savario rubs his bruised wrists and lifts a loose flagstone behind the oak pillar—revealing an apothecary travel-satchel and a velvet-lined strong-pouch the northern thugs overlooked.",
+        onEnter: { items: ["health_potion"], msg: "Savario presses a recovered Apothecary satchel into your pack (+1 Health Potion)!" },
+        choices: [
+          { t: "Question Savario gently about who unlocked the Four Corners postern so Borgandy can pay hush-coin.", badge: "Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 4, fail: 4, passMsg: "Savario steadies his breath, names the bribed gate-sergeant, and rewards you with his 30 GP signet purse!", failMsg: "Still rattled by the blade at his throat, Savario urges you up the cellar steps toward home." }, onPass: { gold: 30, xp: 15 } },
+          { t: "Pop the brass latch on the silver signet-case wedged behind the mortar.", reqSkill: "Lockpicking", badge: "Lockpicking", to: 4, onChoose: { gold: 25, xp: 15, msg: "Pried open Savario's silver signet-case (+25 GP) before ascending!" } },
+          { t: "Escort Savario quickly out through Ozzerd's cellar toward Borgandy Banking House.", to: 4 }
+        ]
       }
     }
   },
