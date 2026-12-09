@@ -2,8 +2,8 @@
   "totalMonsters": 751,
   "sourcebookMatched": 536,
   "uniqueArtFilesExtracted": 252,
-  "customGenerated": 112,
-  "pendingGeneration": 103,
+  "customGenerated": 215,
+  "pendingGeneration": 0,
   "monsters": [
     {
       "name": "Marblehead Cliff Crabs",
@@ -3481,9 +3481,9 @@
       "name": "The Spelldrinker",
       "desc": "Magic-resistant undead predator that devours arcane essence.",
       "questId": "bk_b19_spelldrinker_cavern",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_spelldrinker.jpg"
     },
     {
       "name": "Doppelganger Staff & Cloaker",
@@ -3521,9 +3521,9 @@
       "name": "Frost-Stricken Travelers",
       "desc": "Frozen undead victims of the coaching house curse.",
       "questId": "bk_b19_seven_steeds",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/frost_stricken_travelers.jpg"
     },
     {
       "name": "The Detached Shadow",
@@ -3553,17 +3553,17 @@
       "name": "Returner Cult Zealots",
       "desc": "Fanatical rebels guarding the tower stairwell.",
       "questId": "bk_b19_returners_tower",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/returner_cult_zealots.jpg"
     },
     {
       "name": "Ralio, Architect of the Beacon",
       "desc": "Desperate cult fanatic channeling the unstable planar orb.",
       "questId": "bk_b19_returners_tower",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/ralio_architect_of_the_beacon.jpg"
     },
     {
       "name": "Infernal Ash-Guardians",
@@ -3593,9 +3593,9 @@
       "name": "Psoglav Crypt-Warden",
       "desc": "Savage abyssal fiend guarding Sianis's sarcophagus.",
       "questId": "bk_b20_rune_crypt_sianis",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/psoglav_crypt_warden.jpg"
     },
     {
       "name": "Desert Trollkin Enforcer",
@@ -3737,9 +3737,9 @@
       "name": "Cinder-Tailed Monkey Spirit",
       "desc": "Fiery elemental trickster bound to an ancient efreeti flask.",
       "questId": "bk_b21_monkey_business",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cinder_tailed_monkey_spirit.jpg"
     },
     {
       "name": "Serpent Wraith & Yig Servant",
@@ -3777,17 +3777,17 @@
       "name": "Thorny Bramble-Hounds",
       "desc": "Fierce plant-beasts sent to hunt the missing crown.",
       "questId": "bk_b21_bramble_king",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/thorny_bramble_hounds.jpg"
     },
     {
       "name": "The Bramble King",
       "desc": "Towering vine-monarch consumed by grief over his lost crown.",
       "questId": "bk_b21_bramble_king",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_bramble_king.jpg"
     },
     {
       "name": "Fungal Elf-Thralls",
@@ -3801,9 +3801,9 @@
       "name": "The Mushroom Queen",
       "desc": "Imperious fungal sovereign wielding the blighted Enoki Scepter.",
       "questId": "bk_b21_mushroom_queen",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_mushroom_queen.jpg"
     },
     {
       "name": "Weft of Shadow Sentinels",
@@ -3833,9 +3833,9 @@
       "name": "The Nameless Warrior",
       "desc": "Vengeful undead survivor of the forgotten naval slaughter.",
       "questId": "bk_b21_illyrian_fleet",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_nameless_warrior.jpg"
     },
     {
       "name": "Fraughashar & Prowling Snowcats",
@@ -3849,9 +3849,9 @@
       "name": "Kettek, Fey Hunter",
       "desc": "Cruel cheshirian stalker terrorizing Fjellgard.",
       "questId": "bk_b21_trollheim_1",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/kettek_fey_hunter.jpg"
     },
     {
       "name": "Howling Sun Werewolves",
@@ -3865,9 +3865,9 @@
       "name": "Mother, Alpha of the Howling Sun",
       "desc": "Cunning werewolf matriarch commanding the northern raiders.",
       "questId": "bk_b21_trollheim_2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/mother_alpha_of_the_howling_sun.jpg"
     },
     {
       "name": "Rune-Forged Thursir Giants",
@@ -3881,25 +3881,25 @@
       "name": "High Flame-Speaker of Surtur",
       "desc": "Apocalyptic fire-zealot igniting the Polar Beacon.",
       "questId": "bk_b21_trollheim_3",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/high_flame_speaker_of_surtur.jpg"
     },
     {
       "name": "Jubb's Market Bruisers",
       "desc": "Crooked auction guards defending the 'magic pig' scam.",
       "questId": "bk_b22_pigs_1",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/jubb_s_market_bruisers.jpg"
     },
     {
       "name": "Jubb-il-Fatmina & Hound",
       "desc": "Scheming pig-farmer determined to cash in on the festival.",
       "questId": "bk_b22_pigs_1",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/jubb_il_fatmina_hound.jpg"
     },
     {
       "name": "Gnoll Alley-Trackers",
@@ -3969,9 +3969,9 @@
       "name": "Fellmire Avian Mutants",
       "desc": "Twisted multi-eyed horrors spawned in Count Yhandoulx's swamp.",
       "questId": "bk_b22_fowl_3",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/fellmire_avian_mutants.jpg"
     },
     {
       "name": "Count Yhandoulx & Yvette",
@@ -3985,9 +3985,9 @@
       "name": "Undead Library Staff",
       "desc": "Shuffling zombie archivists and razor-edged flying tomes.",
       "questId": "bk_b22_sunken_library",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/undead_library_staff.jpg"
     },
     {
       "name": "Amra Zabbas, Head Librarian",
@@ -4001,9 +4001,9 @@
       "name": "Gnome Hell-Cult Fanatics",
       "desc": "Twisted diabolists conducting forbidden creature-fusion rites.",
       "questId": "bk_b22_run_like_hell",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/gnome_hell_cult_fanatics.jpg"
     },
     {
       "name": "Crazed Infernal Centaur",
@@ -4017,33 +4017,33 @@
       "name": "Hallowhall Fiend Garrison",
       "desc": "Infernal squatters defiling Magdar's storied keep.",
       "questId": "bk_b22_hallowhall",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/hallowhall_fiend_garrison.jpg"
     },
     {
       "name": "Maldrath, Abyssal Usurper",
       "desc": "Tyrannical fiend lord claiming Hallowhall as its bastion.",
       "questId": "bk_b22_hallowhall",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/maldrath_abyssal_usurper.jpg"
     },
     {
       "name": "Red Wastes Slavers & Vipers",
       "desc": "Ruthless desert gnolls and venomous boulder-snakes.",
       "questId": "bk_b22_dark_aerie",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/red_wastes_slavers_vipers.jpg"
     },
     {
       "name": "Forresh & Aerie Horrors",
       "desc": "Winged desert tyrant commanding the sinister Aerial Circus.",
       "questId": "bk_b22_dark_aerie",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/forresh_aerie_horrors.jpg"
     },
     {
       "name": "Quolo's Charmed Experiments",
@@ -4065,9 +4065,9 @@
       "name": "Salamondre's Choir-Assassins",
       "desc": "Disciplined killers wearing silver clef-pins beneath their cloaks.",
       "questId": "bk_b23_song_undying",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/salamondre_s_choir_assassins.jpg"
     },
     {
       "name": "Choir Sentinels",
@@ -4105,25 +4105,25 @@
       "name": "Phase-Shifted Stalkers",
       "desc": "Predators flickering unpredictably between the Material and Ethereal realms.",
       "questId": "bk_b23_out_of_phase",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/phase_shifted_stalkers.jpg"
     },
     {
       "name": "Jingar Phase-Warden",
       "desc": "An apex ethereal predator drawn to Zara's shattered planar prism.",
       "questId": "bk_b23_out_of_phase",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/jingar_phase_warden.jpg"
     },
     {
       "name": "Waste-Mutated Shamblers",
       "desc": "Twisted botanical horrors warped by the chaotic magic of the Wastes.",
       "questId": "bk_b23_savage_oasis",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/waste_mutated_shamblers.jpg"
     },
     {
       "name": "Blighted Oasis Guardian",
@@ -4153,17 +4153,17 @@
       "name": "Dorograd Acolytes & Imps",
       "desc": "Fanatical dark-god cultists backed by cackling infernal minions.",
       "questId": "bk_b23_twelve_goats",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/dorograd_acolytes_imps.jpg"
     },
     {
       "name": "Infernal Tower-Warden",
       "desc": "A hell-touched zealot guarding the sacrificial stair.",
       "questId": "bk_b23_twelve_goats",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/infernal_tower_warden.jpg"
     },
     {
       "name": "Dorograd High Priest & Devil",
@@ -4241,9 +4241,9 @@
       "name": "Shadow-Road Stalkers",
       "desc": "Pitch-eyed fey hounds and dark-court raiders pillaging Shimmer.",
       "questId": "bk_b24_longest_shadow",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/shadow_road_stalkers.jpg"
     },
     {
       "name": "Shadow-Fey Huntsman",
@@ -4281,9 +4281,9 @@
       "name": "Planar Optical Construct",
       "desc": "A rogue extradimensional automaton summoned by Uvalius's misfired engine.",
       "questId": "bk_b24_death_of_a_mage",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/planar_optical_construct.jpg"
     },
     {
       "name": "Grave Raider Mercenaries",
@@ -4321,25 +4321,25 @@
       "name": "Sigil-Bound Overseers",
       "desc": "Undead tomb-guards enslaved by Naz'Vaza's glowing profane markings.",
       "questId": "bk_b24_glowing_ossuary",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sigil_bound_overseers.jpg"
     },
     {
       "name": "Naz'Vaza, Masked Tyrant",
       "desc": "A cruel undead overseer empowered by the Heart of the Glowing Ossuary.",
       "questId": "bk_b24_glowing_ossuary",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/naz_vaza_masked_tyrant.jpg"
     },
     {
       "name": "Fey-Bound Hunting Bugbears",
       "desc": "Brutish woodland hunters patrolling Riverbend for a Summer Court lord.",
       "questId": "bk_b24_river_king_1",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/fey_bound_hunting_bugbears.jpg"
     },
     {
       "name": "River King's Eel Hounds",
@@ -4353,25 +4353,25 @@
       "name": "Summer Court Boar Patrol",
       "desc": "Aggressive fey outriders policing the marsh roads of the Summer Lands.",
       "questId": "bk_b24_river_king_2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/summer_court_boar_patrol.jpg"
     },
     {
       "name": "Cutting Quickling Pack",
       "desc": "Blindingly fast fey assassins ambushing travelers bound for the Fair.",
       "questId": "bk_b24_river_king_2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cutting_quickling_pack.jpg"
     },
     {
       "name": "Vile Gnome Saboteurs",
       "desc": "Spiteful fey tricksters hired to keep mortal investigators away from the Queen's pavilion.",
       "questId": "bk_b24_river_king_3",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/vile_gnome_saboteurs.jpg"
     },
     {
       "name": "River King's Raid Recruiter",
@@ -4393,9 +4393,9 @@
       "name": "Fluttering Bridge Warden",
       "desc": "A gale-winged fey sentinel testing all who seek the Source of the River.",
       "questId": "bk_b24_river_king_4",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/fluttering_bridge_warden.jpg"
     },
     {
       "name": "River Court Lancers",
@@ -4457,9 +4457,9 @@
       "name": "The Lord of Ruin",
       "desc": "A colossal oni warlord commanding the iron fortress of Rustspike.",
       "questId": "bk_b25_rustspike",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_lord_of_ruin.jpg"
     },
     {
       "name": "Black Goat Cultists",
@@ -4473,9 +4473,9 @@
       "name": "Mother Speaker Bonabella",
       "desc": "High priestess of the Blasted Forest's dark cathedral.",
       "questId": "bk_b25_cathedral_black_goat",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/mother_speaker_bonabella.jpg"
     },
     {
       "name": "Ghost-Light Mire Fiends",
@@ -4553,17 +4553,17 @@
       "name": "Nygethuaac's Heart-Warden",
       "desc": "The eldritch core intelligence animating the Dread Colossus.",
       "questId": "bk_b25_dread_colossus",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/nygethuaac_s_heart_warden.jpg"
     },
     {
       "name": "Chaos Orbs & Rift Diabolists",
       "desc": "Volatile planar entities guarding the widening Raw Chaos Portal.",
       "questId": "bk_b25_raw_chaos_portal",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/chaos_orbs_rift_diabolists.jpg"
     },
     {
       "name": "Borderland Void Lord",
@@ -4577,9 +4577,9 @@
       "name": "Alchemical Tentacled Crabs",
       "desc": "River crustaceans mutated by volatile runoff into armored horrors.",
       "questId": "bk_b25_river_of_alchemy",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/alchemical_tentacled_crabs.jpg"
     },
     {
       "name": "Mad Alchemist & Abomination",
@@ -4593,9 +4593,9 @@
       "name": "God-King's Warden Automatons",
       "desc": "Ancient empire constructs powered by immortal solar crystals.",
       "questId": "bk_b25_vault_god_king",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/god_king_s_warden_automatons.jpg"
     },
     {
       "name": "The Immortal God-King",
@@ -4633,9 +4633,9 @@
       "name": "Cistern Lurker",
       "desc": "Blind river predator.",
       "questId": "malakor",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cistern_lurker.jpg"
     },
     {
       "name": "Giant Cave Spider",
@@ -4689,9 +4689,9 @@
       "name": "Blight Wolves",
       "desc": "Thorn-corrupted forest hounds.",
       "questId": "thornwood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/blight_wolves.jpg"
     },
     {
       "name": "Druid Wight",
@@ -4729,9 +4729,9 @@
       "name": "Tunnel Crawler",
       "desc": "Armored subterranean centipede.",
       "questId": "karak_zul",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/tunnel_crawler.jpg"
     },
     {
       "name": "Clockwork Sentry",
@@ -4777,9 +4777,9 @@
       "name": "Arcane Wisps",
       "desc": "Volatile orbs of living lightning.",
       "questId": "crimson_spire",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/arcane_wisps.jpg"
     },
     {
       "name": "Mirror Phantom",
@@ -4793,9 +4793,9 @@
       "name": "Astral Elemental",
       "desc": "Being of pure cosmic fire.",
       "questId": "crimson_spire",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/astral_elemental.jpg"
     },
     {
       "name": "Vaelen's Echo (Unstable)",
@@ -4825,25 +4825,25 @@
       "name": "Giant Reef Crab",
       "desc": "Armored tide-pool monster.",
       "questId": "saltfang",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/giant_reef_crab.jpg"
     },
     {
       "name": "Skeletal Buccaneers",
       "desc": "Undead crew of the Dreadtide.",
       "questId": "saltfang",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/skeletal_buccaneers.jpg"
     },
     {
       "name": "Drowned Bosun",
       "desc": "Heavy-chained undead officer.",
       "questId": "saltfang",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/drowned_bosun.jpg"
     },
     {
       "name": "Captain Marrowbone (Weakened)",
@@ -4857,9 +4857,9 @@
       "name": "Captain Marrowbone",
       "desc": "Undying scourge of Saltfang Cove.",
       "questId": "saltfang",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/captain_marrowbone.jpg"
     },
     {
       "name": "Plague Cultists",
@@ -4881,9 +4881,9 @@
       "name": "Cult Alchemist",
       "desc": "Crazed brewer of plague tonics.",
       "questId": "st_jude",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cult_alchemist.jpg"
     },
     {
       "name": "Blight Abomination",
@@ -4897,17 +4897,17 @@
       "name": "Blight Apothecary (Weakened)",
       "desc": "Cornered plague-master.",
       "questId": "st_jude",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/blight_apothecary_weakened.jpg"
     },
     {
       "name": "Master Malgrath",
       "desc": "The Blight Apothecary of St. Jude.",
       "questId": "st_jude",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/master_malgrath.jpg"
     },
     {
       "name": "Frost-Goblin Raiders",
@@ -4921,9 +4921,9 @@
       "name": "Glacier Ice-Stalker",
       "desc": "Crystalline ambush predator.",
       "questId": "frostpeak",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/glacier_ice_stalker.jpg"
     },
     {
       "name": "Jarl Skaldor (Weakened)",
@@ -4945,9 +4945,9 @@
       "name": "Sseth Serpent-Guards",
       "desc": "Fanatical temple wardens.",
       "questId": "sseth_temple",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sseth_serpent_guards.jpg"
     },
     {
       "name": "High Priest Sszar (Shaken)",
@@ -4985,17 +4985,17 @@
       "name": "Arch-Machinist Core (Glitched)",
       "desc": "Overloaded mechanical mastermind.",
       "questId": "brasshaven",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/arch_machinist_core_glitched.jpg"
     },
     {
       "name": "Arch-Machinist Core",
       "desc": "Apex construct of Brasshaven.",
       "questId": "brasshaven",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/arch_machinist_core.jpg"
     },
     {
       "name": "Cinder Knights",
@@ -5017,41 +5017,41 @@
       "name": "The Red Baron (Weakened)",
       "desc": "Undying warlord whose dark oath falters.",
       "questId": "ashen_keep",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_red_baron_weakened.jpg"
     },
     {
       "name": "The Undying Red Baron",
       "desc": "Dread lord of Ashen Keep.",
       "questId": "ashen_keep",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_undying_red_baron.jpg"
     },
     {
       "name": "Giant Bog-Toad",
       "desc": "Morwenna's ravenous swamp guardian.",
       "questId": "gloomfen",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/giant_bog_toad.jpg"
     },
     {
       "name": "Swamp Hag Morwenna (Unwarded)",
       "desc": "Cornered witch of Gloomfen.",
       "questId": "gloomfen",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/swamp_hag_morwenna_unwarded.jpg"
     },
     {
       "name": "Swamp Hag Morwenna",
       "desc": "Ancient ruler of the Gloomfen Bog.",
       "questId": "gloomfen",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/swamp_hag_morwenna.jpg"
     },
     {
       "name": "Crystal Salt-Beetles",
@@ -5073,25 +5073,25 @@
       "name": "Crystal-Bound Overseer",
       "desc": "Resonance-controlled mine boss.",
       "questId": "whispering_mines",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/crystal_bound_overseer.jpg"
     },
     {
       "name": "Drowned Wreckers",
       "desc": "Undead reef-looters.",
       "questId": "sunken_lighthouse",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/drowned_wreckers.jpg"
     },
     {
       "name": "Lantern-Warden (Dimmed)",
       "desc": "Ghostly keeper severed from his beacon.",
       "questId": "sunken_lighthouse",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/lantern_warden_dimmed.jpg"
     },
     {
       "name": "The Lantern-Warden",
@@ -5105,17 +5105,17 @@
       "name": "Black Banner Cutthroats",
       "desc": "Hardened caravan raiders guarding Ravencrest's courtyard.",
       "questId": "bandit_citadel",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/black_banner_cutthroats.jpg"
     },
     {
       "name": "Warlord Vane (Cornered)",
       "desc": "Black Banner commander isolated without his archers.",
       "questId": "bandit_citadel",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/warlord_vane_cornered.jpg"
     },
     {
       "name": "Warlord Vane",
@@ -5129,25 +5129,25 @@
       "name": "Amber-Forged Sentinel",
       "desc": "Ancient sun-temple automaton.",
       "questId": "amber_sanctuary",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/amber_forged_sentinel.jpg"
     },
     {
       "name": "Dusk-Priestess Nyra (Blinded)",
       "desc": "Shadow cultist stripped of her veil.",
       "questId": "amber_sanctuary",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/dusk_priestess_nyra_blinded.jpg"
     },
     {
       "name": "Dusk-Priestess Nyra",
       "desc": "Champion of the Eclipse Cult.",
       "questId": "amber_sanctuary",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/dusk_priestess_nyra.jpg"
     },
     {
       "name": "Cinder-Drake Whelplings",
@@ -5273,17 +5273,17 @@
       "name": "Resonant Sovereign (Cracked)",
       "desc": "Crystalline entity losing its harmonic shield.",
       "questId": "whispering_mines_part2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/resonant_sovereign_cracked.jpg"
     },
     {
       "name": "The Resonant Sovereign",
       "desc": "Immortal ruler of the Crystal Deep.",
       "questId": "whispering_mines_part2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/the_resonant_sovereign.jpg"
     },
     {
       "name": "Magma Wyvern",
@@ -5297,9 +5297,9 @@
       "name": "Ignaroth (Chilled)",
       "desc": "Ancient Ember-Wyrm weakened by glacial steam.",
       "questId": "wyrm_ridge_part2",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/ignaroth_chilled.jpg"
     },
     {
       "name": "Ignaroth the Elder Wyrm",
@@ -5313,17 +5313,17 @@
       "name": "Crystal Mounts Predators",
       "desc": "Starving polar bear and frost-wolves.",
       "questId": "nf_1_secrets_ice",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/crystal_mounts_predators.jpg"
     },
     {
       "name": "Bloodthirsty Krampus Pack",
       "desc": "Feral horned raiders fighting to the death.",
       "questId": "nf_1_secrets_ice",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/bloodthirsty_krampus_pack.jpg"
     },
     {
       "name": "Heathen Horror & Glacier Skeletons",
@@ -5353,33 +5353,33 @@
       "name": "Garnar Bear Warriors",
       "desc": "Desperate enslaved warriors fighting in Murian's pit.",
       "questId": "nf_2_child_blood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/garnar_bear_warriors.jpg"
     },
     {
       "name": "Shadow of the Echoes",
       "desc": "Soul-hungry entity from the Dark Mirror.",
       "questId": "nf_2_child_blood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/shadow_of_the_echoes.jpg"
     },
     {
       "name": "Cursed Fanatics",
       "desc": "Undead cultists stalking the hypogea.",
       "questId": "nf_2_child_blood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cursed_fanatics.jpg"
     },
     {
       "name": "Iximisi Darkeye & Raiders",
       "desc": "Cunning Lyvar guildmaster and assassins.",
       "questId": "nf_2_child_blood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/iximisi_darkeye_raiders.jpg"
     },
     {
       "name": "Murian's Vampire Acolytes",
@@ -5401,17 +5401,17 @@
       "name": "Lesser Strix & Mire Coven",
       "desc": "Ancient bog-witches and rivals of the Wailing Mire.",
       "questId": "nf_2_child_blood",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/lesser_strix_mire_coven.jpg"
     },
     {
       "name": "Mountain Squasc Pack",
       "desc": "Feral white-haired cliff predators.",
       "questId": "nf_3_pale_moon",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/mountain_squasc_pack.jpg"
     },
     {
       "name": "Priest & Servants of the Serpent",
@@ -5449,9 +5449,9 @@
       "name": "Katryna Silvermoon & Defenders",
       "desc": "Radiant champion of Mirithlen.",
       "questId": "nf_3_pale_moon",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/katryna_silvermoon_defenders.jpg"
     },
     {
       "name": "Owlrock Foul Guls",
@@ -5465,17 +5465,17 @@
       "name": "Sepulchral Guls",
       "desc": "Wailing fiends of the Dark Mirror.",
       "questId": "nf_4_curse_owlrock",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sepulchral_guls.jpg"
     },
     {
       "name": "Cemetery Lemures",
       "desc": "Walking corpses animated by the curse.",
       "questId": "nf_4_curse_owlrock",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/cemetery_lemures.jpg"
     },
     {
       "name": "Mirgan Grimfeather & Horror",
@@ -5489,17 +5489,17 @@
       "name": "Vaas Cemetery Lemures",
       "desc": "Risen villagers of forgotten Vaas.",
       "questId": "nf_5_drowning_house",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/vaas_cemetery_lemures.jpg"
     },
     {
       "name": "Vanisia, Enthralled Priestess",
       "desc": "Possessed receptacle of the Echoes of Death.",
       "questId": "nf_5_drowning_house",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/vanisia_enthralled_priestess.jpg"
     },
     {
       "name": "Streghi Badelisk",
@@ -5513,9 +5513,9 @@
       "name": "Arkea, Witch of Mazarol",
       "desc": "Vengeful witch imbued with primordial darkness.",
       "questId": "nf_5_drowning_house",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/arkea_witch_of_mazarol.jpg"
     },
     {
       "name": "Alchemical Fire Elementals",
@@ -5537,25 +5537,25 @@
       "name": "Urid, Unspeakable Revenant",
       "desc": "Vermin-swarming undead fueled by bitter betrayal.",
       "questId": "nf_6_vengeance_mine",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/urid_unspeakable_revenant.jpg"
     },
     {
       "name": "Possessed Enclave Assassins",
       "desc": "Shadow-driven killers puppets of Amelera's daughters.",
       "questId": "nf_6_vengeance_mine",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/possessed_enclave_assassins.jpg"
     },
     {
       "name": "Broken Vault Ghasts",
       "desc": "Cunning undead ambushers haunting the deep ossuary.",
       "questId": "nf_6_vengeance_mine",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/broken_vault_ghasts.jpg"
     },
     {
       "name": "Daughters of Vengeance",
@@ -5569,9 +5569,9 @@
       "name": "Swarm of Maggot Men",
       "desc": "Sentient mounds of flesh-eating abyssal larvae.",
       "questId": "nf_6_vengeance_mine",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/swarm_of_maggot_men.jpg"
     },
     {
       "name": "Amelera, The Ghost Witch",
@@ -5585,17 +5585,17 @@
       "name": "Sorokin Spies & Hounds",
       "desc": "Cultist innkeepers and their hounds.",
       "questId": "ul_sanguine_lodge",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sorokin_spies_hounds.jpg"
     },
     {
       "name": "Red Goddess Raiders",
       "desc": "Escorts bound for Morgau.",
       "questId": "ul_sanguine_lodge",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/red_goddess_raiders.jpg"
     },
     {
       "name": "Veteran Swordbreaker Skeleton",
@@ -5673,9 +5673,9 @@
       "name": "Sabrae & Thriza",
       "desc": "Ambitious drow officers.",
       "questId": "ul_camp_sicarius",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sabrae_thriza.jpg"
     },
     {
       "name": "Nizana, Darakhul Infiltrator",
@@ -5697,9 +5697,9 @@
       "name": "Dinnas Grym (Surprised)",
       "desc": "Necrophage ghast caught off-guard.",
       "questId": "ul_skullcap_forest",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/dinnas_grym_surprised.jpg"
     },
     {
       "name": "Dinnas Grym & Imperial Ghouls",
@@ -5769,9 +5769,9 @@
       "name": "Dru Wytchlight",
       "desc": "Darakhul shadowmancer.",
       "questId": "ul_the_throttle",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/dru_wytchlight.jpg"
     },
     {
       "name": "Pass Ghoul Archers",
@@ -5809,9 +5809,9 @@
       "name": "Order of the Ebon Star",
       "desc": "Rogue darakhul rebels fighting for freedom.",
       "questId": "ul_starlit_chambers",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/order_of_the_ebon_star.jpg"
     },
     {
       "name": "Imperium Executioner Squad",
@@ -5889,9 +5889,9 @@
       "name": "Ilxanthiard, Paragon of Rot",
       "desc": "Fungal-mutated darakhul champion of the Forest of Forgetting.",
       "questId": "ul_fungal_forgetting",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/ilxanthiard_paragon_of_rot.jpg"
     },
     {
       "name": "Gizzard Bone Swarms",
@@ -5961,9 +5961,9 @@
       "name": "Sunseeker Barracks Giants",
       "desc": "Brutal raiders of the Sunseeker Tribe.",
       "questId": "ul_rising_sun",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/sunseeker_barracks_giants.jpg"
     },
     {
       "name": "Shaman Savvess",
@@ -5985,17 +5985,17 @@
       "name": "Stoneboar Assassins",
       "desc": "Fanatical guardians of the first tier.",
       "questId": "ul_dwarven_redoubt",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/stoneboar_assassins.jpg"
     },
     {
       "name": "Stoneboar Archmage",
       "desc": "Ashkreigel's supreme spellcaster.",
       "questId": "ul_dwarven_redoubt",
-      "status": "pending_gen",
-      "source": null,
-      "artPath": null
+      "status": "custom",
+      "source": "custom",
+      "artPath": "images/monsters/custom/stoneboar_archmage.jpg"
     },
     {
       "name": "Ashkreigel, Adult Cave Dragon",
