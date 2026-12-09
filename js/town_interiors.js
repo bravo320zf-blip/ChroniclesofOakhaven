@@ -547,6 +547,16 @@
     }
   };
 
+  const NORTARIA_DEFAULT_SPOTS = {
+    west: { x1: 0, y1: 4, x2: 1, y2: 6, walkTo: { x: 0, y: 5 }, spawn: { x: 2, y: 5 } },
+    east: { x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, spawn: { x: 15, y: 5 } },
+    north: { x1: 7, y1: 0, x2: 10, y2: 1, walkTo: { x: 8, y: 0 }, spawn: { x: 8, y: 2 } },
+    south: { x1: 7, y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, spawn: { x: 8, y: 9 } }
+  };
+  function nortariaExitSpot(node, dir) {
+    return (node.exitSpots && node.exitSpots[dir]) || NORTARIA_DEFAULT_SPOTS[dir];
+  }
+
   function makeNortariaOutskirtsGrid(node) {
     const exits = node.exits || {};
     const hasNorth = !!exits.north;
@@ -570,19 +580,11 @@
           row += ".";
           continue;
         }
-        if (hasNorth && y <= 1 && x >= 7 && x <= 10) {
-          row += ".";
-          continue;
-        }
-        if (hasSouth && y >= 10 && x >= 7 && x <= 10) {
-          row += ".";
-          continue;
-        }
-        if (hasWest && x <= 1 && y >= 4 && y <= 6) {
-          row += ".";
-          continue;
-        }
-        if (hasEast && x >= 16 && y >= 4 && y <= 6) {
+        const inSpot = (dir) => {
+          const s = nortariaExitSpot(node, dir);
+          return x >= s.x1 && x <= s.x2 && y >= s.y1 && y <= s.y2;
+        };
+        if ((hasNorth && inSpot("north")) || (hasSouth && inSpot("south")) || (hasWest && inSpot("west")) || (hasEast && inSpot("east"))) {
           row += ".";
           continue;
         }
@@ -602,9 +604,9 @@
         id: "tr_west",
         dir: "west",
         label: `⬅️ ${exits.west.destLabel || "West Road"}`,
-        x1: 0, y1: 4, x2: 1, y2: 6,
-        walkTo: { x: 0, y: 5 },
-        spawnDir: "east",
+        x1: nortariaExitSpot(node, "west").x1, y1: nortariaExitSpot(node, "west").y1, x2: nortariaExitSpot(node, "west").x2, y2: nortariaExitSpot(node, "west").y2,
+        walkTo: nortariaExitSpot(node, "west").walkTo,
+        spawnDir: exits.west.toDir || "east",
         zoneId,
         nortariaBiome: node.biome,
         targetId: exits.west.targetId
@@ -615,9 +617,9 @@
         id: "tr_east",
         dir: "east",
         label: `➡️ ${exits.east.destLabel || "East Road"}`,
-        x1: 16, y1: 4, x2: 17, y2: 6,
-        walkTo: { x: 17, y: 5 },
-        spawnDir: "west",
+        x1: nortariaExitSpot(node, "east").x1, y1: nortariaExitSpot(node, "east").y1, x2: nortariaExitSpot(node, "east").x2, y2: nortariaExitSpot(node, "east").y2,
+        walkTo: nortariaExitSpot(node, "east").walkTo,
+        spawnDir: exits.east.toDir || "west",
         zoneId,
         nortariaBiome: node.biome,
         targetId: exits.east.targetId
@@ -628,9 +630,9 @@
         id: "tr_north",
         dir: "north",
         label: `⬆️ ${exits.north.destLabel || "North Road"}`,
-        x1: 7, y1: 0, x2: 10, y2: 1,
-        walkTo: { x: 8, y: 0 },
-        spawnDir: "south",
+        x1: nortariaExitSpot(node, "north").x1, y1: nortariaExitSpot(node, "north").y1, x2: nortariaExitSpot(node, "north").x2, y2: nortariaExitSpot(node, "north").y2,
+        walkTo: nortariaExitSpot(node, "north").walkTo,
+        spawnDir: exits.north.toDir || "south",
         zoneId,
         nortariaBiome: node.biome,
         targetId: exits.north.targetId
@@ -641,9 +643,9 @@
         id: "tr_south",
         dir: "south",
         label: `⬇️ ${exits.south.destLabel || "South Road"}`,
-        x1: 7, y1: 10, x2: 10, y2: 11,
-        walkTo: { x: 8, y: 11 },
-        spawnDir: "north",
+        x1: nortariaExitSpot(node, "south").x1, y1: nortariaExitSpot(node, "south").y1, x2: nortariaExitSpot(node, "south").x2, y2: nortariaExitSpot(node, "south").y2,
+        walkTo: nortariaExitSpot(node, "south").walkTo,
+        spawnDir: exits.south.toDir || "north",
         zoneId,
         nortariaBiome: node.biome,
         targetId: exits.south.targetId
@@ -674,7 +676,12 @@
         bgImg: node.fallbackImg || node.img,
         floorStyle: isGrass ? "grass" : (isSwamp ? "stone" : "stone"),
         spawn: node.id === "outskirts" ? { x: 8, y: 10 } : { x: 8, y: 5 },
-        spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+        spawnsByDir: {
+          south: nortariaExitSpot(node, "south").spawn,
+          north: nortariaExitSpot(node, "north").spawn,
+          west: nortariaExitSpot(node, "west").spawn,
+          east: nortariaExitSpot(node, "east").spawn
+        },
         grid: makeNortariaOutskirtsGrid(node),
         props: [],
         npcs: [],
@@ -2308,10 +2315,12 @@
           const th = 22;
           let bx = 9 * cw;
           let by = 0.65 * ch;
-          if (tz.dir === "north") { bx = 9 * cw; by = 0.65 * ch; }
-          else if (tz.dir === "south") { bx = 9 * cw; by = 11.35 * ch; }
-          else if (tz.dir === "west") { bx = Math.max(tw * 0.5 + 8, 1.35 * cw); by = 5.5 * ch; }
-          else if (tz.dir === "east") { bx = Math.min(w - tw * 0.5 - 8, 16.65 * cw); by = 5.5 * ch; }
+          const spotCx = ((tz.x1 + tz.x2 + 1) * 0.5) * cw;
+          const spotCy = ((tz.y1 + tz.y2 + 1) * 0.5) * ch;
+          if (tz.dir === "north") { bx = Math.min(w - tw * 0.5 - 4, Math.max(tw * 0.5 + 4, spotCx)); by = 0.65 * ch; }
+          else if (tz.dir === "south") { bx = Math.min(w - tw * 0.5 - 4, Math.max(tw * 0.5 + 4, spotCx)); by = 11.35 * ch; }
+          else if (tz.dir === "west") { bx = Math.max(tw * 0.5 + 8, 1.35 * cw); by = spotCy; }
+          else if (tz.dir === "east") { bx = Math.min(w - tw * 0.5 - 8, 16.65 * cw); by = spotCy; }
           ctx.fillStyle = hovered ? "rgba(120, 53, 15, 0.94)" : "rgba(12, 10, 9, 0.80)";
           ctx.strokeStyle = hovered ? "rgba(253, 224, 71, 0.95)" : "rgba(217, 119, 6, 0.62)";
           ctx.lineWidth = hovered ? 1.8 : 1.2;

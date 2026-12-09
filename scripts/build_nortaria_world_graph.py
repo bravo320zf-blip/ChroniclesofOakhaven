@@ -98,6 +98,49 @@ CUSTOM_POI_LANDMARKS = {
 }
 
 
+ALL_DIRS = {"north", "south", "east", "west"}
+
+# Ground truth from visual audit of each generated Ring 1 POI battlemap: only these edges have a painted road/bridge.
+POI_ALLOWED_EXITS = {
+    "poi_stonebridge": {"west", "south"},
+    "poi_bramblewood": {"south", "west", "east"},
+    "poi_millers_crossing": {"west", "east", "south"},
+    "poi_whispering_crypts": {"west", "south", "east"},
+    "poi_crown_reach_02": {"north", "west", "east"},
+}
+
+# Painted road mouths that are NOT in the default centered band (grid is 18x12).
+POI_EXIT_SPOTS = {
+    "poi_riverwood": {
+        "west": {"x1": 0, "y1": 5, "x2": 1, "y2": 7, "walkTo": {"x": 0, "y": 6}, "spawn": {"x": 2, "y": 6}},
+        "east": {"x1": 16, "y1": 4, "x2": 17, "y2": 6, "walkTo": {"x": 17, "y": 5}, "spawn": {"x": 15, "y": 5}},
+        "north": {"x1": 1, "y1": 0, "x2": 3, "y2": 1, "walkTo": {"x": 2, "y": 0}, "spawn": {"x": 2, "y": 2}},
+        "south": {"x1": 14, "y1": 10, "x2": 17, "y2": 11, "walkTo": {"x": 16, "y": 11}, "spawn": {"x": 15, "y": 9}},
+    },
+    "poi_millers_crossing": {
+        "south": {"x1": 10, "y1": 10, "x2": 12, "y2": 11, "walkTo": {"x": 11, "y": 11}, "spawn": {"x": 11, "y": 9}},
+    },
+    "poi_crown_reach_02": {
+        "west": {"x1": 0, "y1": 2, "x2": 1, "y2": 4, "walkTo": {"x": 0, "y": 3}, "spawn": {"x": 2, "y": 3}},
+        "east": {"x1": 16, "y1": 2, "x2": 17, "y2": 4, "walkTo": {"x": 17, "y": 3}, "spawn": {"x": 15, "y": 3}},
+    },
+}
+
+
+def supported_exits(node: dict) -> set[str]:
+    """Exits actually painted on the image the node displays."""
+    img = node.get("img", "")
+    if "straight_ew" in img:
+        return {"west", "east"}
+    if "straight_ns" in img:
+        return {"north", "south"}
+    if "fork_t" in img:
+        return {"west", "east", "north"}
+    if "crossroads_4way" in img:
+        return set(ALL_DIRS)
+    return set(POI_ALLOWED_EXITS.get(node["id"], ALL_DIRS))
+
+
 def deterministic_variant(node_id: str, forbidden: set[int]) -> int:
     """Pick 1..5 deterministically while avoiding adjacent collisions."""
     base = (zlib.crc32(node_id.encode("utf-8")) % 5) + 1
@@ -125,14 +168,19 @@ def resolve_existing_art(target_rel: str, biome: str, template: str, variant: in
     if target_path.exists():
         return target_rel, True
 
+    # Never substitute a straight road for a node that needs perpendicular exits.
     candidates = [
         f"images/interiors/nortaria/trails/{biome}_{template}_v{variant}.jpg",
-        f"images/interiors/nortaria/trails/{biome}_straight_ew_v{variant}.jpg",
-        f"images/interiors/nortaria/trails/{biome}_straight_ns_v{variant}.jpg",
         f"images/interiors/nortaria/trails/emerald_heartland_{template}_v{variant}.jpg",
-        f"images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v{variant}.jpg",
-        "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
     ]
+    if template in ("straight_ew", "straight_ns", "fork_t"):
+        candidates.append(f"images/interiors/nortaria/trails/emerald_heartland_{template}_v1.jpg")
+    else:
+        candidates += [
+            f"images/interiors/nortaria/trails/{biome}_crossroads_4way_v{variant}.jpg",
+            f"images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v{variant}.jpg",
+            "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
+        ]
     for cand in candidates:
         if (REPO / cand).exists():
             return cand, False
@@ -290,16 +338,29 @@ def main() -> None:
         nodes[did] = d_node
         cr_nodes.append(did)
 
-    for a_id, b_id in zip(cr_nodes, cr_nodes[1:]):
-        nodes[a_id]["exits"]["north"] = { "targetId": b_id, "destLocId": "crown_reach", "destLabel": nodes[b_id]["name"].replace("Crown Reach — ", "") }
-        nodes[b_id]["exits"]["south"] = { "targetId": a_id, "destLocId": "crown_reach", "destLabel": nodes[a_id]["name"].replace("Crown Reach — ", "") }
-
-    def link_nodes(u_id: str, u_dir: str, v_id: str, dest_u_loc: str, dest_v_loc: str, label_u_to_v: str, label_v_to_u: str) -> None:
-        v_dir = OPP_DIR[u_dir]
+    def link_nodes(u_id: str, u_dir: str, v_id: str, dest_u_loc: str, dest_v_loc: str, label_u_to_v: str, label_v_to_u: str, v_dir: str | None = None) -> None:
+        v_dir = v_dir or OPP_DIR[u_dir]
         assert u_dir not in nodes[u_id]["exits"], f"{u_id} already has {u_dir}"
         assert v_dir not in nodes[v_id]["exits"], f"{v_id} already has {v_dir}"
         nodes[u_id]["exits"][u_dir] = { "targetId": v_id, "destLocId": dest_v_loc, "destLabel": label_u_to_v }
         nodes[v_id]["exits"][v_dir] = { "targetId": u_id, "destLocId": dest_u_loc, "destLabel": label_v_to_u }
+        if v_dir != OPP_DIR[u_dir]:
+            nodes[u_id]["exits"][u_dir]["toDir"] = v_dir
+            nodes[v_id]["exits"][v_dir]["toDir"] = u_dir
+
+    def cr_label(nid: str) -> str:
+        return nodes[nid]["name"].replace("Crown Reach — ", "")
+
+    # Crown Reach districts, wired to match painted roads (Docks has open river to the south).
+    link_nodes(cr_nodes[0], "north", cr_nodes[2], "crown_reach", "crown_reach", cr_label(cr_nodes[2]), cr_label(cr_nodes[0]))
+    link_nodes(cr_nodes[0], "west", cr_nodes[1], "crown_reach", "crown_reach", cr_label(cr_nodes[1]), cr_label(cr_nodes[0]))
+    link_nodes(cr_nodes[2], "north", cr_nodes[3], "crown_reach", "crown_reach", cr_label(cr_nodes[3]), cr_label(cr_nodes[2]))
+
+    def allowed(nid: str) -> set[str]:
+        return POI_ALLOWED_EXITS.get(nid, ALL_DIRS)
+
+    def is_free(nid: str, d: str) -> bool:
+        return d in allowed(nid) and d not in nodes[nid]["exits"]
 
     # 3. Special Oakhaven West Fork so Briarwatch (W) & Stonebridge (S) are each 1 trail map away in true directions
     bw_loc = loc_by_id["briarwatch"]
@@ -327,15 +388,51 @@ def main() -> None:
     }
     link_nodes("outskirts", "west", fork_id, "oakhaven_village", "briarwatch", "Briarwatch / Stonebridge (1 map)", "Oakhaven Trailhead")
     link_nodes(fork_id, "west", "poi_briarwatch", "oakhaven_village", "briarwatch", "Briarwatch", "Oakhaven Fork")
-    link_nodes(fork_id, "south", "poi_stonebridge", "oakhaven_village", "stonebridge", "Stonebridge", "Briarwatch / Oakhaven")
+    # Stonebridge only has painted bridges on its WEST and SOUTH edges: arrive over the west bridge.
+    link_nodes(fork_id, "south", "poi_stonebridge", "oakhaven_village", "stonebridge", "Stonebridge", "Briarwatch / Oakhaven", v_dir="west")
+
+    # Southern delta junction below Stonebridge's south bridge: Bramblewood (W) and Sunken Keep (E).
+    sj_id = "nt_stonebridge_south_fork"
+    bb_loc = loc_by_id["bramblewood"]
+    sk_loc = loc_by_id["sunken_keep"]
+    nodes[sj_id] = {
+        "id": sj_id, "nodeType": "trail", "parentLocId": None, "routeKey": "stonebridge_south_fork",
+        "name": "Emerald Heartland — Stonebridge Delta Fork", "icon": "🌿",
+        "biome": "emerald_heartland", "legacyEncounterBiome": "thornwood",
+        "template": "crossroads_4way", "variant": 3, "ring": 1,
+        "mapPos": { "xPct": round((sb_loc["mapPos"]["xPct"] + sk_loc["mapPos"]["xPct"]) * 0.5, 2), "yPct": round((sb_loc["mapPos"]["yPct"] + sk_loc["mapPos"]["yPct"]) * 0.5 + 1.0, 2) },
+        "desc": "A muddy delta crossroads south of Stonebridge: Bramblewood lies west, the Sunken Keep causeway east.",
+        "exits": {},
+        "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v3.jpg",
+    }
+    link_nodes("poi_stonebridge", "south", sj_id, "stonebridge", "stonebridge", "Bramblewood / Sunken Keep (1 map)", "Stonebridge")
+    link_nodes(sj_id, "west", "poi_bramblewood", "stonebridge", "bramblewood", "Bramblewood", "Stonebridge Delta", v_dir="east")
+    link_nodes(sj_id, "east", "poi_sunken_keep", "stonebridge", "sunken_keep", "Sunken Keep", "Stonebridge Delta")
+
+    # Whispering Crypts has only W/S/E roads: east road meets a fork to Emberton (S) and Crown Reach (E).
+    cf_id = "nt_crypts_east_fork"
+    nodes[cf_id] = {
+        "id": cf_id, "nodeType": "trail", "parentLocId": None, "routeKey": "crypts_east_fork",
+        "name": "Emerald Heartland — Barrow Road Fork", "icon": "🌿",
+        "biome": "emerald_heartland", "legacyEncounterBiome": "thornwood",
+        "template": "crossroads_4way", "variant": 4, "ring": 1,
+        "mapPos": { "xPct": round((loc_by_id["whispering_crypts"]["mapPos"]["xPct"] + loc_by_id["emberton"]["mapPos"]["xPct"]) * 0.5, 2), "yPct": round((loc_by_id["whispering_crypts"]["mapPos"]["yPct"] + loc_by_id["emberton"]["mapPos"]["yPct"]) * 0.5, 2) },
+        "desc": "A mossy fork east of the barrows: Emberton lies south, the Crown Reach highway runs east.",
+        "exits": {},
+        "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
+    }
+    link_nodes("poi_whispering_crypts", "east", cf_id, "whispering_crypts", "whispering_crypts", "Emberton / Crown Reach (1 map)", "Whispering Crypts", v_dir="west")
+    link_nodes(cf_id, "south", "poi_emberton", "whispering_crypts", "emberton", "Emberton", "Barrow Road Fork")
+    crown_chain_start = (cf_id, "east")
 
     # 4. Build all remaining routes with exact distanceMaps intermediate trail nodes
     for r_idx, route in enumerate(routes):
         from_loc_id = route["from"]
         to_loc_id = route["to"]
         pair = {from_loc_id, to_loc_id}
-        if pair in ({"oakhaven_village", "briarwatch"}, {"oakhaven_village", "stonebridge"}):
-            continue  # Handled by the Oakhaven West Fork above!
+        if pair in ({"oakhaven_village", "briarwatch"}, {"oakhaven_village", "stonebridge"}, {"briarwatch", "stonebridge"},
+                    {"stonebridge", "bramblewood"}, {"stonebridge", "sunken_keep"}, {"whispering_crypts", "emberton"}):
+            continue  # Handled by the hand-wired forks above!
 
         dist = max(1, int(route.get("distanceMaps", 1)))
         b_id = route["biome"]
@@ -358,13 +455,11 @@ def main() -> None:
                 candidates = ordered_cr
             for d in prefs:
                 for nid in candidates:
-                    if d not in nodes[nid]["exits"] and OPP_DIR[d] not in nodes[nid]["exits"]:
-                        pass
-                    if d not in nodes[nid]["exits"]:
+                    if is_free(nid, d):
                         return nid, d
             for nid in candidates:
                 for d in prefs:
-                    if d not in nodes[nid]["exits"]:
+                    if is_free(nid, d):
                         return nid, d
             raise RuntimeError(f"No free exit left for location {loc_id} (route {from_loc_id} <-> {to_loc_id})")
 
@@ -375,12 +470,21 @@ def main() -> None:
         elif from_loc_id == "oakhaven_village" and to_loc_id == "emberton":
             u_node, u_dir = "outskirts", "east"
             v_node, v_dir = pick_endpoint_node_and_dir(to_loc_id, -dx, -dy)
+        elif pair == {"whispering_crypts", "crown_reach"}:
+            u_node, u_dir = crown_chain_start
+            from_loc_id, to_loc_id = "whispering_crypts", "crown_reach"
+            from_pos = loc_by_id[from_loc_id]["mapPos"]
+            to_pos = loc_by_id[to_loc_id]["mapPos"]
+            dx = to_pos["xPct"] - from_pos["xPct"]
+            dy = to_pos["yPct"] - from_pos["yPct"]
+            dist = 1
+            v_node, v_dir = pick_endpoint_node_and_dir(to_loc_id, -dx, -dy)
         else:
             u_node, u_dir = pick_endpoint_node_and_dir(from_loc_id, dx, dy)
             v_node, v_dir = pick_endpoint_node_and_dir(to_loc_id, -dx, -dy)
             # If distanceMaps == 1 and both endpoints picked the identical direction, rotate one so chain[0] has 2 distinct ports
             if dist == 1 and u_dir == v_dir:
-                alt_v = next((d for d in best_exit_dirs(-dx, -dy) if d != u_dir and d not in nodes[v_node]["exits"]), None)
+                alt_v = next((d for d in best_exit_dirs(-dx, -dy) if d != u_dir and is_free(v_node, d)), None)
                 if alt_v:
                     v_dir = alt_v
                 else:
@@ -457,7 +561,7 @@ def main() -> None:
         enter_v_from_last = OPP_DIR[v_dir]
         if enter_v_from_last in nodes[last_t]["exits"]:
             free_on_last = [d for d in CARDINAL_VECS if d not in nodes[last_t]["exits"]]
-            chosen_d = next((d for d in free_on_last if OPP_DIR[d] not in nodes[v_node]["exits"]), None)
+            chosen_d = next((d for d in free_on_last if is_free(v_node, OPP_DIR[d])), None)
             if chosen_d is None:
                 raise RuntimeError(f"Exit axis clash at {last_t} -> {v_node}")
             v_dir = OPP_DIR[chosen_d]
@@ -482,6 +586,8 @@ def main() -> None:
         if node["nodeType"] == "trail":
             tmpl = choose_template(exit_dirs)
             node["template"] = tmpl
+            if nid in POI_EXIT_SPOTS:
+                node["exitSpots"] = POI_EXIT_SPOTS[nid]
             if "variant" not in node:
                 forbidden = set()
                 for ex in node["exits"].values():
@@ -491,6 +597,8 @@ def main() -> None:
                 node["variant"] = deterministic_variant(nid, forbidden)
             node["targetImg"] = f"images/interiors/nortaria/trails/{node['biome']}_{tmpl}_v{node['variant']}.jpg"
 
+        if node["nodeType"] == "poi" and nid in POI_EXIT_SPOTS:
+            node["exitSpots"] = POI_EXIT_SPOTS[nid]
         if "img" not in node:
             img_path, has_final = resolve_existing_art(
                 node["targetImg"],
@@ -511,7 +619,7 @@ def main() -> None:
             if v_id == "oakhaven":
                 assert nodes["oakhaven"]["exits"]["north"]["targetId"] == u_id
                 continue
-            opp = OPP_DIR[d]
+            opp = edge.get("toDir") or OPP_DIR[d]
             v_ex = nodes[v_id]["exits"].get(opp)
             assert v_ex and v_ex["targetId"] == u_id, f"Asymmetric edge: {u_id}.{d}->{v_id}, {v_id}.{opp}={v_ex}"
 
@@ -536,6 +644,16 @@ def main() -> None:
     # D. Every image exists on disk
     for nid, node in nodes.items():
         assert (REPO / node["img"]).exists(), f"Missing disk image for {nid}: {node['img']}"
+
+    # F. Exit-vs-Art audit: every active exit must be painted on the displayed image
+    mismatches = []
+    for nid, node in nodes.items():
+        if node["nodeType"] == "town":
+            continue
+        extra = set(node["exits"].keys()) - supported_exits(node)
+        if extra:
+            mismatches.append((nid, sorted(extra), node["img"]))
+    assert not mismatches, f"Exit-vs-art mismatches: {mismatches}"
 
     # E. Zero adjacent same-biome/same-template variant collisions
     for nid, node in nodes.items():

@@ -6,7 +6,7 @@
   global.OAKHAVEN.NORTARIA_WORLD_GRAPH = {
   "worldName": "Nortaria",
   "sourceMap": "images/NortariaWorldMap.jpeg",
-  "generatedAt": "2026-12-09T04:58:28Z",
+  "generatedAt": "2026-12-09T05:21:31Z",
   "biomes": [
     {
       "id": "emerald_heartland",
@@ -1829,11 +1829,6 @@
           "destLocId": "riverwood",
           "destLabel": "Riverwood (1 map)"
         },
-        "south": {
-          "targetId": "nt_briarwatch_to_stonebridge_1",
-          "destLocId": "stonebridge",
-          "destLabel": "Stonebridge (1 map)"
-        },
         "west": {
           "targetId": "nt_briarwatch_to_brahrwatch_1",
           "destLocId": "brahrwatch",
@@ -1888,6 +1883,64 @@
         }
       },
       "targetImg": "images/interiors/nortaria/pois/riverwood.jpg",
+      "exitSpots": {
+        "west": {
+          "x1": 0,
+          "y1": 5,
+          "x2": 1,
+          "y2": 7,
+          "walkTo": {
+            "x": 0,
+            "y": 6
+          },
+          "spawn": {
+            "x": 2,
+            "y": 6
+          }
+        },
+        "east": {
+          "x1": 16,
+          "y1": 4,
+          "x2": 17,
+          "y2": 6,
+          "walkTo": {
+            "x": 17,
+            "y": 5
+          },
+          "spawn": {
+            "x": 15,
+            "y": 5
+          }
+        },
+        "north": {
+          "x1": 1,
+          "y1": 0,
+          "x2": 3,
+          "y2": 1,
+          "walkTo": {
+            "x": 2,
+            "y": 0
+          },
+          "spawn": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "south": {
+          "x1": 14,
+          "y1": 10,
+          "x2": 17,
+          "y2": 11,
+          "walkTo": {
+            "x": 16,
+            "y": 11
+          },
+          "spawn": {
+            "x": 15,
+            "y": 9
+          }
+        }
+      },
       "img": "images/interiors/nortaria/pois/riverwood.jpg",
       "fallbackImg": "images/interiors/nortaria/pois/riverwood.jpg",
       "hasFinalArt": true
@@ -1918,25 +1971,16 @@
       "sceneZones": [],
       "desc": "Stonebridge Delta Crossing — A Delta village perched between twin arched stone bridges on the border of the Shadowfen.",
       "exits": {
-        "north": {
+        "west": {
           "targetId": "nt_oakhaven_west_fork",
           "destLocId": "oakhaven_village",
-          "destLabel": "Briarwatch / Oakhaven"
-        },
-        "west": {
-          "targetId": "nt_briarwatch_to_stonebridge_1",
-          "destLocId": "briarwatch",
-          "destLabel": "Briarwatch (1 map)"
+          "destLabel": "Briarwatch / Oakhaven",
+          "toDir": "south"
         },
         "south": {
-          "targetId": "nt_stonebridge_to_bramblewood_1",
-          "destLocId": "bramblewood",
-          "destLabel": "Bramblewood (1 map)"
-        },
-        "east": {
-          "targetId": "nt_stonebridge_to_sunken_keep_1",
-          "destLocId": "sunken_keep",
-          "destLabel": "Sunken Keep (1 map)"
+          "targetId": "nt_stonebridge_south_fork",
+          "destLocId": "stonebridge",
+          "destLabel": "Bramblewood / Sunken Keep (1 map)"
         }
       },
       "targetImg": "images/interiors/nortaria/pois/stonebridge.jpg",
@@ -1970,10 +2014,10 @@
       "sceneZones": [],
       "desc": "Bramblewood Thicket Hamlet — A secluded woodland hamlet ringed by thorny bramble thickets and ancient oaks.",
       "exits": {
-        "north": {
-          "targetId": "nt_stonebridge_to_bramblewood_1",
+        "east": {
+          "targetId": "nt_stonebridge_south_fork",
           "destLocId": "stonebridge",
-          "destLabel": "Stonebridge (1 map)"
+          "destLabel": "Stonebridge Delta"
         },
         "west": {
           "targetId": "nt_bramblewood_to_brahrwatch_1",
@@ -2017,13 +2061,29 @@
           "destLocId": "riverwood",
           "destLabel": "Riverwood (1 map)"
         },
-        "north": {
+        "east": {
           "targetId": "nt_millers_crossing_to_ironvein_1",
           "destLocId": "ironvein",
           "destLabel": "Ironvein (1 map)"
         }
       },
       "targetImg": "images/interiors/nortaria/pois/millers_crossing.jpg",
+      "exitSpots": {
+        "south": {
+          "x1": 10,
+          "y1": 10,
+          "x2": 12,
+          "y2": 11,
+          "walkTo": {
+            "x": 11,
+            "y": 11
+          },
+          "spawn": {
+            "x": 11,
+            "y": 9
+          }
+        }
+      },
       "img": "images/interiors/nortaria/pois/millers_crossing.jpg",
       "fallbackImg": "images/interiors/nortaria/pois/millers_crossing.jpg",
       "hasFinalArt": true
@@ -2070,6 +2130,11 @@
       ],
       "desc": "Whispering Crypts Entrance — Moss-draped barrow hillsides where ancient iron-gated stairways descend beneath the emerald turf.",
       "exits": {
+        "east": {
+          "targetId": "nt_crypts_east_fork",
+          "destLocId": "whispering_crypts",
+          "destLabel": "Emberton / Crown Reach (1 map)"
+        },
         "south": {
           "targetId": "nt_oakhaven_village_to_whispering_crypts_2",
           "destLocId": "oakhaven_village",
@@ -2079,16 +2144,6 @@
           "targetId": "nt_riverwood_to_whispering_crypts_2",
           "destLocId": "riverwood",
           "destLabel": "Riverwood (2 maps)"
-        },
-        "east": {
-          "targetId": "nt_whispering_crypts_to_emberton_1",
-          "destLocId": "emberton",
-          "destLabel": "Emberton (1 map)"
-        },
-        "north": {
-          "targetId": "nt_whispering_crypts_to_crown_reach_1",
-          "destLocId": "crown_reach",
-          "destLabel": "Crown Reach (2 maps)"
         }
       },
       "targetImg": "images/interiors/nortaria/pois/whispering_crypts.jpg",
@@ -2122,15 +2177,15 @@
       "sceneZones": [],
       "desc": "Emberton Hearth Square — A warm sandstone hearth-square village nestled along the eastern Crown Reach highway.",
       "exits": {
+        "north": {
+          "targetId": "nt_crypts_east_fork",
+          "destLocId": "whispering_crypts",
+          "destLabel": "Barrow Road Fork"
+        },
         "west": {
           "targetId": "nt_oakhaven_village_to_emberton_2",
           "destLocId": "oakhaven_village",
           "destLabel": "Oakhaven Village (2 maps)"
-        },
-        "north": {
-          "targetId": "nt_whispering_crypts_to_emberton_1",
-          "destLocId": "whispering_crypts",
-          "destLabel": "Whispering Crypts (1 map)"
         },
         "east": {
           "targetId": "nt_emberton_to_aethelgard_ruin_1",
@@ -2238,14 +2293,19 @@
       "desc": "The fortified royal capital of Nortaria at the confluence of the emerald riverlands.",
       "exits": {
         "north": {
+          "targetId": "poi_crown_reach_03",
+          "destLocId": "crown_reach",
+          "destLabel": "Guild Artisan Quarter"
+        },
+        "west": {
           "targetId": "poi_crown_reach_02",
           "destLocId": "crown_reach",
           "destLabel": "Riverfront Docks"
         },
         "south": {
-          "targetId": "nt_whispering_crypts_to_crown_reach_2",
+          "targetId": "nt_whispering_crypts_to_crown_reach_1",
           "destLocId": "whispering_crypts",
-          "destLabel": "Whispering Crypts (2 maps)"
+          "destLabel": "Whispering Crypts (1 map)"
         },
         "east": {
           "targetId": "nt_aethelgard_ruin_to_crown_reach_2",
@@ -2300,10 +2360,10 @@
       ],
       "desc": "Flooded Causeway — Sunken Keep in The Shadowfen & Murkwater (Fortress).",
       "exits": {
-        "north": {
-          "targetId": "nt_stonebridge_to_sunken_keep_1",
+        "west": {
+          "targetId": "nt_stonebridge_south_fork",
           "destLocId": "stonebridge",
-          "destLabel": "Stonebridge (1 map)"
+          "destLabel": "Stonebridge Delta"
         },
         "east": {
           "targetId": "nt_sunken_keep_to_blackwater_1",
@@ -2312,8 +2372,8 @@
         }
       },
       "targetImg": "images/interiors/nortaria/pois/sunken_keep_01.jpg",
-      "img": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
+      "img": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
       "hasFinalArt": false
     },
     "poi_blackwater": {
@@ -2354,8 +2414,8 @@
         }
       },
       "targetImg": "images/interiors/nortaria/pois/blackwater.jpg",
-      "img": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
+      "img": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
       "hasFinalArt": false
     },
     "poi_bogsend": {
@@ -2401,8 +2461,8 @@
         }
       },
       "targetImg": "images/interiors/nortaria/pois/bogsend.jpg",
-      "img": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_straight_ew_v1.jpg",
+      "img": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v1.jpg",
       "hasFinalArt": false
     },
     "poi_brahrwatch": {
@@ -3906,18 +3966,43 @@
       "sceneZones": [],
       "desc": "Riverfront Docks — The fortified royal capital of Nortaria at the confluence of the emerald riverlands.",
       "exits": {
-        "south": {
+        "east": {
           "targetId": "poi_crown_reach",
           "destLocId": "crown_reach",
           "destLabel": "South Gate Market"
-        },
-        "north": {
-          "targetId": "poi_crown_reach_03",
-          "destLocId": "crown_reach",
-          "destLabel": "Guild Artisan Quarter"
         }
       },
       "targetImg": "images/interiors/nortaria/pois/crown_reach_02.jpg",
+      "exitSpots": {
+        "west": {
+          "x1": 0,
+          "y1": 2,
+          "x2": 1,
+          "y2": 4,
+          "walkTo": {
+            "x": 0,
+            "y": 3
+          },
+          "spawn": {
+            "x": 2,
+            "y": 3
+          }
+        },
+        "east": {
+          "x1": 16,
+          "y1": 2,
+          "x2": 17,
+          "y2": 4,
+          "walkTo": {
+            "x": 17,
+            "y": 3
+          },
+          "spawn": {
+            "x": 15,
+            "y": 3
+          }
+        }
+      },
       "img": "images/interiors/nortaria/pois/crown_reach_02.jpg",
       "fallbackImg": "images/interiors/nortaria/pois/crown_reach_02.jpg",
       "hasFinalArt": true
@@ -3949,9 +4034,9 @@
       "desc": "Guild Artisan Quarter — The fortified royal capital of Nortaria at the confluence of the emerald riverlands.",
       "exits": {
         "south": {
-          "targetId": "poi_crown_reach_02",
+          "targetId": "poi_crown_reach",
           "destLocId": "crown_reach",
-          "destLabel": "Riverfront Docks"
+          "destLabel": "South Gate Market"
         },
         "north": {
           "targetId": "poi_crown_reach_04",
@@ -4052,12 +4137,91 @@
         "south": {
           "targetId": "poi_stonebridge",
           "destLocId": "stonebridge",
-          "destLabel": "Stonebridge"
+          "destLabel": "Stonebridge",
+          "toDir": "west"
         }
       },
       "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v2.jpg",
       "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v2.jpg",
       "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v2.jpg",
+      "hasFinalArt": true
+    },
+    "nt_stonebridge_south_fork": {
+      "id": "nt_stonebridge_south_fork",
+      "nodeType": "trail",
+      "parentLocId": null,
+      "routeKey": "stonebridge_south_fork",
+      "name": "Emerald Heartland — Stonebridge Delta Fork",
+      "icon": "🌿",
+      "biome": "emerald_heartland",
+      "legacyEncounterBiome": "thornwood",
+      "template": "fork_t",
+      "variant": 3,
+      "ring": 1,
+      "mapPos": {
+        "xPct": 46.5,
+        "yPct": 86.2
+      },
+      "desc": "A muddy delta crossroads south of Stonebridge: Bramblewood lies west, the Sunken Keep causeway east.",
+      "exits": {
+        "north": {
+          "targetId": "poi_stonebridge",
+          "destLocId": "stonebridge",
+          "destLabel": "Stonebridge"
+        },
+        "west": {
+          "targetId": "poi_bramblewood",
+          "destLocId": "bramblewood",
+          "destLabel": "Bramblewood"
+        },
+        "east": {
+          "targetId": "poi_sunken_keep",
+          "destLocId": "sunken_keep",
+          "destLabel": "Sunken Keep"
+        }
+      },
+      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_fork_t_v3.jpg",
+      "img": "images/interiors/nortaria/trails/emerald_heartland_fork_t_v3.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_fork_t_v3.jpg",
+      "hasFinalArt": true
+    },
+    "nt_crypts_east_fork": {
+      "id": "nt_crypts_east_fork",
+      "nodeType": "trail",
+      "parentLocId": null,
+      "routeKey": "crypts_east_fork",
+      "name": "Emerald Heartland — Barrow Road Fork",
+      "icon": "🌿",
+      "biome": "emerald_heartland",
+      "legacyEncounterBiome": "thornwood",
+      "template": "crossroads_4way",
+      "variant": 4,
+      "ring": 1,
+      "mapPos": {
+        "xPct": 53.65,
+        "yPct": 66.85
+      },
+      "desc": "A mossy fork east of the barrows: Emberton lies south, the Crown Reach highway runs east.",
+      "exits": {
+        "west": {
+          "targetId": "poi_whispering_crypts",
+          "destLocId": "whispering_crypts",
+          "destLabel": "Whispering Crypts"
+        },
+        "south": {
+          "targetId": "poi_emberton",
+          "destLocId": "emberton",
+          "destLabel": "Emberton"
+        },
+        "east": {
+          "targetId": "nt_whispering_crypts_to_crown_reach_1",
+          "destLocId": "crown_reach",
+          "destLabel": "Crown Reach (1 map)"
+        }
+      },
+      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
+      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
       "hasFinalArt": true
     },
     "nt_oakhaven_village_to_emberton_1": {
@@ -4240,42 +4404,6 @@
       "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
       "hasFinalArt": true
     },
-    "nt_briarwatch_to_stonebridge_1": {
-      "id": "nt_briarwatch_to_stonebridge_1",
-      "nodeType": "trail",
-      "parentLocId": null,
-      "routeKey": "briarwatch__stonebridge",
-      "routeBiome": "emerald_heartland",
-      "travelType": "road",
-      "name": "Emerald Heartland & Riverlands — Road (Briarwatch → Stonebridge 1/1)",
-      "icon": "🌿",
-      "biome": "emerald_heartland",
-      "legacyEncounterBiome": "thornwood",
-      "ring": 1,
-      "mapPos": {
-        "xPct": 43.7,
-        "yPct": 75.2
-      },
-      "desc": "Part 1 of 1 along the Emerald Heartland & Riverlands route linking Briarwatch and Stonebridge.",
-      "exits": {
-        "north": {
-          "targetId": "poi_briarwatch",
-          "destLocId": "briarwatch",
-          "destLabel": "Briarwatch"
-        },
-        "east": {
-          "targetId": "poi_stonebridge",
-          "destLocId": "stonebridge",
-          "destLabel": "Stonebridge"
-        }
-      },
-      "template": "crossroads_4way",
-      "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": true
-    },
     "nt_briarwatch_to_brahrwatch_1": {
       "id": "nt_briarwatch_to_brahrwatch_1",
       "nodeType": "trail",
@@ -4456,42 +4584,6 @@
       "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
       "hasFinalArt": true
     },
-    "nt_stonebridge_to_bramblewood_1": {
-      "id": "nt_stonebridge_to_bramblewood_1",
-      "nodeType": "trail",
-      "parentLocId": null,
-      "routeKey": "stonebridge__bramblewood",
-      "routeBiome": "emerald_heartland",
-      "travelType": "road",
-      "name": "Emerald Heartland & Riverlands — Road (Stonebridge → Bramblewood 1/1)",
-      "icon": "🌿",
-      "biome": "emerald_heartland",
-      "legacyEncounterBiome": "thornwood",
-      "ring": 1,
-      "mapPos": {
-        "xPct": 42.35,
-        "yPct": 83.7
-      },
-      "desc": "Part 1 of 1 along the Emerald Heartland & Riverlands route linking Stonebridge and Bramblewood.",
-      "exits": {
-        "north": {
-          "targetId": "poi_stonebridge",
-          "destLocId": "stonebridge",
-          "destLabel": "Stonebridge"
-        },
-        "south": {
-          "targetId": "poi_bramblewood",
-          "destLocId": "bramblewood",
-          "destLabel": "Bramblewood"
-        }
-      },
-      "template": "straight_ns",
-      "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": true
-    },
     "nt_bramblewood_to_brahrwatch_1": {
       "id": "nt_bramblewood_to_brahrwatch_1",
       "nodeType": "trail",
@@ -4582,7 +4674,7 @@
       },
       "desc": "Part 1 of 1 along the Ironreach Mountains route linking Miller's Crossing and Ironvein.",
       "exits": {
-        "south": {
+        "west": {
           "targetId": "poi_millers_crossing",
           "destLocId": "millers_crossing",
           "destLabel": "Miller's Crossing"
@@ -4593,48 +4685,12 @@
           "destLabel": "Ironvein"
         }
       },
-      "template": "straight_ns",
-      "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
-    },
-    "nt_whispering_crypts_to_emberton_1": {
-      "id": "nt_whispering_crypts_to_emberton_1",
-      "nodeType": "trail",
-      "parentLocId": null,
-      "routeKey": "whispering_crypts__emberton",
-      "routeBiome": "emerald_heartland",
-      "travelType": "road",
-      "name": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Emberton 1/1)",
-      "icon": "🌿",
-      "biome": "emerald_heartland",
-      "legacyEncounterBiome": "thornwood",
-      "ring": 1,
-      "mapPos": {
-        "xPct": 53.65,
-        "yPct": 66.85
-      },
-      "desc": "Part 1 of 1 along the Emerald Heartland & Riverlands route linking Whispering Crypts and Emberton.",
-      "exits": {
-        "west": {
-          "targetId": "poi_whispering_crypts",
-          "destLocId": "whispering_crypts",
-          "destLabel": "Whispering Crypts"
-        },
-        "south": {
-          "targetId": "poi_emberton",
-          "destLocId": "emberton",
-          "destLabel": "Emberton"
-        }
-      },
       "template": "crossroads_4way",
-      "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v4.jpg",
-      "hasFinalArt": true
+      "variant": 2,
+      "targetImg": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v2.jpg",
+      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v2.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v2.jpg",
+      "hasFinalArt": false
     },
     "nt_whispering_crypts_to_crown_reach_1": {
       "id": "nt_whispering_crypts_to_crown_reach_1",
@@ -4643,55 +4699,19 @@
       "routeKey": "whispering_crypts__crown_reach",
       "routeBiome": "emerald_heartland",
       "travelType": "road",
-      "name": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/2)",
+      "name": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/1)",
       "icon": "🌿",
       "biome": "emerald_heartland",
       "legacyEncounterBiome": "thornwood",
       "ring": 1,
       "mapPos": {
-        "xPct": 55.47,
-        "yPct": 59.27
+        "xPct": 56.8,
+        "yPct": 57.15
       },
-      "desc": "Part 1 of 2 along the Emerald Heartland & Riverlands route linking Whispering Crypts and Crown Reach.",
+      "desc": "Part 1 of 1 along the Emerald Heartland & Riverlands route linking Whispering Crypts and Crown Reach.",
       "exits": {
-        "south": {
-          "targetId": "poi_whispering_crypts",
-          "destLocId": "whispering_crypts",
-          "destLabel": "Whispering Crypts"
-        },
-        "north": {
-          "targetId": "nt_whispering_crypts_to_crown_reach_2",
-          "destLocId": "crown_reach",
-          "destLabel": "Crown Reach"
-        }
-      },
-      "template": "straight_ns",
-      "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": true
-    },
-    "nt_whispering_crypts_to_crown_reach_2": {
-      "id": "nt_whispering_crypts_to_crown_reach_2",
-      "nodeType": "trail",
-      "parentLocId": null,
-      "routeKey": "whispering_crypts__crown_reach",
-      "routeBiome": "emerald_heartland",
-      "travelType": "road",
-      "name": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 2/2)",
-      "icon": "🌿",
-      "biome": "emerald_heartland",
-      "legacyEncounterBiome": "thornwood",
-      "ring": 1,
-      "mapPos": {
-        "xPct": 58.13,
-        "yPct": 55.03
-      },
-      "desc": "Part 2 of 2 along the Emerald Heartland & Riverlands route linking Whispering Crypts and Crown Reach.",
-      "exits": {
-        "south": {
-          "targetId": "nt_whispering_crypts_to_crown_reach_1",
+        "west": {
+          "targetId": "nt_crypts_east_fork",
           "destLocId": "whispering_crypts",
           "destLabel": "Whispering Crypts"
         },
@@ -4701,11 +4721,11 @@
           "destLabel": "Crown Reach"
         }
       },
-      "template": "straight_ns",
-      "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
+      "template": "crossroads_4way",
+      "variant": 5,
+      "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
+      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
       "hasFinalArt": true
     },
     "nt_emberton_to_aethelgard_ruin_1": {
@@ -4814,42 +4834,6 @@
       "targetImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
       "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
       "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v5.jpg",
-      "hasFinalArt": true
-    },
-    "nt_stonebridge_to_sunken_keep_1": {
-      "id": "nt_stonebridge_to_sunken_keep_1",
-      "nodeType": "trail",
-      "parentLocId": null,
-      "routeKey": "stonebridge__sunken_keep",
-      "routeBiome": "shadowfen",
-      "travelType": "road",
-      "name": "Shadowfen & Murkwater — Road (Stonebridge → Sunken Keep 1/1)",
-      "icon": "🪷",
-      "biome": "shadowfen",
-      "legacyEncounterBiome": "ruins",
-      "ring": 2,
-      "mapPos": {
-        "xPct": 46.5,
-        "yPct": 85.2
-      },
-      "desc": "Part 1 of 1 along the Shadowfen & Murkwater route linking Stonebridge and Sunken Keep.",
-      "exits": {
-        "west": {
-          "targetId": "poi_stonebridge",
-          "destLocId": "stonebridge",
-          "destLabel": "Stonebridge"
-        },
-        "south": {
-          "targetId": "poi_sunken_keep",
-          "destLocId": "sunken_keep",
-          "destLabel": "Sunken Keep"
-        }
-      },
-      "template": "crossroads_4way",
-      "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
-      "img": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
       "hasFinalArt": true
     },
     "nt_sunken_keep_to_blackwater_1": {
