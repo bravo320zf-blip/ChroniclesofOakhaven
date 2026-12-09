@@ -9999,6 +9999,213 @@
               }
             }
           };
+        },
+
+        // Encounter: The Broken Milepost Courier
+        () => {
+          const foeHp = Math.max(16, Math.round(14 + lv * 4.5));
+          const foeAc = 10 + Math.min(4, Math.floor(lv / 2));
+          const foeAtk = 2 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Broken Milepost Courier",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Shattered Guild Milestone",
+                safeRetreat: true,
+                text: `A snapped granite milepost marks a rutted bend in ${zone.name}, where a Guildhall dispatch satchel hangs wedged in a lightning-split hawthorn above two prowling Bog-Lurker Drakes snapping at the branches.`,
+                choices: [
+                  { t: "Charge straight through the rushes and drive off the Bog-Lurker Drakes!", to: 2 },
+                  {
+                    t: "Creep low behind the shattered milepost and snip the satchel strap before the drakes look up.",
+                    badge: `Stealth / Agility DC ${dc}`,
+                    check: {
+                      stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
+                      passMsg: "Whisper-quiet in the tall grass, you catch the dispatch satchel cleanly without waking the beasts!",
+                      failMsg: "A dry bracken stem snaps underfoot as the hissing Bog-Lurker Drakes lunge down the slope!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 1.1) }
+                  },
+                  { t: `Leave the hawthorn thicket undisturbed, gather ${matName} by the ditch, and move on.`, to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Bog-Lurker Drakes",
+                text: `Scaly crests flare amber as the Bog-Lurker Drakes splash onto the wagon track, jaws dripping caustic marsh-bile!`,
+                enemy: {
+                  name: "Bog-Lurker Drakes",
+                  desc: "Feral lesser drakes nesting near cracked frontier milestones.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  abilities: ["poison_spit"], resist: ["poison"], vuln: ["cold"],
+                  xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.1),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Lift the wedged Guildhall satchel down from the hawthorn!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Courier's Dispatch Pouch",
+                text: `Inside the oiled leather pouch lie dry courier silver, a bundle of ${altMatName}, and a corked draft of pine tonic (+8 HP).`,
+                onEnter: { healHp: 8, items: [altMatId], gold: Math.round(baseGold * 0.65) },
+                ending: { type: "true", title: "Recovered the Milepost Satchel", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.65), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Rutted Detour",
+                text: `You loop safely past the snapped milestone, pocket fresh ${matName}, and keep marching.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Bypassed the Milepost Drakes", xp: Math.round(baseXp * 0.8), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // Encounter: The Sunken Charcoal Kiln
+        () => {
+          const foeHp = Math.max(17, Math.round(15 + lv * 4.5));
+          const foeAc = 11 + Math.min(4, Math.floor(lv / 2));
+          const foeAtk = 2 + Math.floor(lv * 0.9);
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.95));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Sunken Charcoal Kiln",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Warmth Beneath the Ash",
+                safeRetreat: true,
+                text: `Faint woodsmoke drifts from a dome of collapsed kiln-brick half sunken into ${zone.name}. Clicking mandibles echo inside where giant Cinder-Spore Crawlers have nested around an abandoned apothecary crate.`,
+                choices: [
+                  { t: "Crack open the kiln door with steel drawn and clear the Cinder-Spore Crawlers!", to: 2 },
+                  {
+                    t: "Test the warm soot-crust with an Herbalism bundle to lull the chitinous nest.",
+                    badge: `Herbalism / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Herbalism", dc, pass: 3, fail: 2,
+                      passMsg: "Bitter smoke from your field-herbs drives the crawlers deep underground without a scratch!",
+                      failMsg: "Hot ash swirls upward as the startled Cinder-Spore Crawlers burst from the brickwork!"
+                    },
+                    onPass: { items: [matId, "mana_potion"], gold: Math.round(baseGold * 1.05) }
+                  },
+                  { t: `Skirt the smoldering dome, harvest ${matName} nearby, and head back to the trail.`, to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Cinder-Spore Crawlers",
+                text: `Glowing red vents flare beneath iron-hard carapace plates as the Cinder-Spore Crawlers scuttle out of the kiln ash!`,
+                enemy: {
+                  name: "Cinder-Spore Crawlers",
+                  desc: "Ash-burrowing centipedes feeding on smoldering charcoal embers.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  abilities: ["breath"], resist: ["fire"], vuln: ["cold"],
+                  xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
+                  items: [matId, "mana_potion"], flee: 4
+                },
+                choices: [{ t: "Pull the scorched apothecary crate clear of the warm bricks!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Kiln Apothecary Crate",
+                text: `Beneath ash-dusted straw lie intact apothecary vials, ${altMatName}, and smelted silver slugs plus a breath of dry warmth (+8 MP).`,
+                onEnter: { healMp: 8, items: [altMatId], gold: Math.round(baseGold * 0.7) },
+                ending: { type: "true", title: "Cleared the Charcoal Kiln", xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 0.7), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Cooler Ground",
+                text: `You leave the smoking bricks behind, pocket ${matName} from the verge, and return to the main road.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Passed the Old Kiln", xp: Math.round(baseXp * 0.8), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
+        },
+
+        // Encounter: The Overturned Supply-Wain
+        () => {
+          const foeHp = Math.max(16, Math.round(14 + lv * 4.7));
+          const foeAc = 11 + Math.min(4, Math.floor(lv / 2));
+          const foeAtk = 2 + Math.floor(lv * 0.85);
+          const foeDmg = Math.max(3, Math.round(3 + lv * 0.9));
+          return {
+            id: "_wilderness_encounter",
+            title: "The Overturned Supply-Wain",
+            subtitle: `${zone.name} • Wild Encounter`,
+            difficulty: lv >= 6 ? "Hard" : "Medium",
+            recommendedLevel: lv,
+            isRandomEncounter: true,
+            totalPages: 4,
+            pages: {
+              1: {
+                zone: zone.name,
+                title: "Splintered Spokes in the Mire",
+                safeRetreat: true,
+                text: `An iron-rimmed merchant wain lies half-tipped in a muddy wash of ${zone.name}. Masked Hollow-Bark Brigands pry at a bolted trade-chest in the back while a bruised teamster waves weakly from beneath the axle.`,
+                choices: [
+                  { t: "Leap over the wagon tongue and scatter the Hollow-Bark Brigands!", to: 2 },
+                  {
+                    t: "Shout like an Oakhaven Watch patrol-captain rounding the bend to bluff them off!",
+                    badge: `Persuasion / Spirit DC ${dc}`,
+                    check: {
+                      stat: "spirit", skill: "Persuasion", dc, pass: 3, fail: 2,
+                      passMsg: "Thinking a full militia column is behind you, the panicked brigands bolt into the brush empty-handed!",
+                      failMsg: "Their leader squints up the empty track, laughs harshly, and levels a notched falchion!"
+                    },
+                    onPass: { items: [matId, "health_potion"], gold: Math.round(baseGold * 1.15) }
+                  },
+                  { t: `Keep to the shadowy treeline, forage ${matName}, and circle past unnoticed.`, to: 4 }
+                ]
+              },
+              2: {
+                zone: zone.name,
+                title: "Hollow-Bark Brigands",
+                text: `Bark-masked highwaymen vault off the splintered wagon bed with rusted axes raised!`,
+                enemy: {
+                  name: "Hollow-Bark Brigands",
+                  desc: "Desperate frontier cutthroats stripping bogged-down merchant wagons.",
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
+                  abilities: ["cleave"], resist: ["poison"], vuln: ["fire"],
+                  xp: Math.round(baseXp * 1.45), gold: Math.round(baseGold * 1.15),
+                  items: [matId, "health_potion"], flee: 4
+                },
+                choices: [{ t: "Help the bruised teamster upright and inspect the trade-chest!", to: 3 }]
+              },
+              3: {
+                zone: zone.name,
+                title: "Teamster's Grateful Share",
+                text: `Grateful for the rescue, the teamster insists you take travel silver, a bundle of ${altMatName}, and a spare Pitch Torch from the wain (+10 HP rest).`,
+                onEnter: { healHp: 10, items: [altMatId, "torch"], gold: Math.round(baseGold * 0.75) },
+                ending: { type: "true", title: "Saved the Supply-Wain", xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 0.75), trophy: "" },
+                choices: []
+              },
+              4: {
+                zone: zone.name,
+                title: "Quiet Bypass",
+                text: `You slip silently along the damp ditch, gather ${matName}, and regain the clear trail toward Oakhaven.`,
+                onEnter: { item: matId },
+                ending: { type: "true", title: "Slipped Past the Ambush", xp: Math.round(baseXp * 0.8), gold: 0, trophy: "" },
+                choices: []
+              }
+            }
+          };
         }
       ];
 
