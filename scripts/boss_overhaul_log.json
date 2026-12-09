@@ -1,6 +1,6 @@
 {
-  "totalPasses": 3,
-  "totalOverhauled": 45,
+  "totalPasses": 4,
+  "totalOverhauled": 59,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -136,7 +136,21 @@
     "bk_pt_04_ragannis_redoubt_p2": 1,
     "bk_pt_04_ragannis_redoubt_p3": 1,
     "bk_pt_04_ragannis_redoubt_p6": 1,
-    "bk_pt_04_ragannis_redoubt_p7": 1
+    "bk_pt_04_ragannis_redoubt_p7": 1,
+    "bk_pt_05_grimspire_p2": 1,
+    "bk_pt_05_grimspire_p5": 1,
+    "bk_pt_05_grimspire_p7": 1,
+    "bk_pt_06_rough_run_p3": 1,
+    "bk_pt_06_rough_run_p8": 1,
+    "bk_pt_07_solanna_bael_p2": 1,
+    "bk_pt_07_solanna_bael_p4": 1,
+    "bk_pt_07_solanna_bael_p6": 1,
+    "bk_pt_08_guildmasters_retreat_p2": 1,
+    "bk_pt_08_guildmasters_retreat_p4": 1,
+    "bk_pt_08_guildmasters_retreat_p7": 1,
+    "bk_pt_09_spire_sun_god_p2": 1,
+    "bk_pt_09_spire_sun_god_p4": 1,
+    "bk_pt_09_spire_sun_god_p6": 1
   },
   "history": [
     {
@@ -207,6 +221,28 @@
         "bk_pt_04_ragannis_redoubt_p7"
       ],
       "summary": "Enriched 15 enemies & 4 bosses across Marblehead Lighthouse, Midnight Tree, Usurper's Tower, and Raganni's Redoubt with bespoke tactical abilities (cleave, shield_wall, poison_spit, breath, summon_minion) and elemental resist/vuln profiles."
+    },
+    {
+      "pass": 4,
+      "count": 14,
+      "file": "data/quests/books_quests_batch_001.js",
+      "enemies": [
+        "bk_pt_05_grimspire_p2",
+        "bk_pt_05_grimspire_p5",
+        "bk_pt_05_grimspire_p7",
+        "bk_pt_06_rough_run_p3",
+        "bk_pt_06_rough_run_p8",
+        "bk_pt_07_solanna_bael_p2",
+        "bk_pt_07_solanna_bael_p4",
+        "bk_pt_07_solanna_bael_p6",
+        "bk_pt_08_guildmasters_retreat_p2",
+        "bk_pt_08_guildmasters_retreat_p4",
+        "bk_pt_08_guildmasters_retreat_p7",
+        "bk_pt_09_spire_sun_god_p2",
+        "bk_pt_09_spire_sun_god_p4",
+        "bk_pt_09_spire_sun_god_p6"
+      ],
+      "summary": "Enriched 14 enemies & 5 bosses across Ruins of Grimspire, Respite at Rough Run, Solanna Bael, The Guildmaster's Retreat, and Spire of the Sun God with bespoke tactical abilities, elemental resist/vuln profiles, and boss flags."
     }
   ]
 }
