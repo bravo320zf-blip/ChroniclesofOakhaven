@@ -55,7 +55,7 @@ window.OAKHAVEN.registerClasses([
       name: "Wild Shape",
       icon: "🐻",
       freeAction: true,
-      desc: "Once per quest (Free Action): Shift into a Dire Bear for this combat — restore 40% Max HP (min +10) and gain +3 AC & +4 strike damage!"
+      desc: "Once per quest (Bonus Action): Choose an animal form (Raven, Giant Spider, Fox, Badger, Wolf, Panther, Boar or Brown Bear) for this combat. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
     }
   },
   {

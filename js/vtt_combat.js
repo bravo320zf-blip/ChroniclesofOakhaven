@@ -2639,7 +2639,7 @@
       // 7. Hero Token
       const hx = (s.hero.vx + 0.5) * TILE;
       const hy = (s.hero.vy + 0.5) * TILE;
-      const hr = 30;
+      const hr = 30 * (s.hero.formScale || 1);
       ctx.save();
       // Active turn pulse ring
       if (s.turn === "hero") {
@@ -2656,14 +2656,15 @@
       ctx.fill();
       ctx.save();
       ctx.clip();
-      const heroImg = s.hero.tokenPath ? getImg(s.hero.tokenPath) : null;
+      const heroTokSrc = s.hero.formTokenPath || s.hero.tokenPath;
+      const heroImg = heroTokSrc ? getImg(heroTokSrc) : null;
       if (heroImg && heroImg.complete && heroImg.naturalWidth > 0 && !heroImg._failed) {
         ctx.drawImage(heroImg, hx - hr, hy - hr, hr * 2, hr * 2);
       } else {
         ctx.font = "28px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("🛡️", hx, hy);
+        ctx.fillText(s.hero.formIcon || "🛡️", hx, hy);
       }
       ctx.restore();
       ctx.lineWidth = 3.5;

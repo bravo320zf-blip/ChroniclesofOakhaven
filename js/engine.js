@@ -13122,7 +13122,7 @@
       const foe = attacker || v?.getSelectedEnemy?.() || { name: activeCombat.name, dmg: activeCombat.dmg, x: v?.state?.enemy?.x || 0, y: v?.state?.enemy?.y || 0 };
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
-      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.wildShapeActive ? 3 : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
+      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
       const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
       const tot = er.total + atk;
@@ -13304,7 +13304,7 @@
       if (tot >= effEnemyAc || bonus > 0 || isCrit) {
         let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus;
         if (activeCombat.huntersMark) dmg += 4;
-        if (activeCombat.wildShapeActive) dmg += 4;
+        if (activeCombat.wildShapeActive) dmg += (activeCombat.wildShapeForm?.dmg ?? 4);
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
         if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
         if (nam) {
@@ -14488,6 +14488,34 @@
       });
     }
 
+    function openWildShapePicker(onPick) {
+      const forms = window.OAKHAVEN?.WILD_SHAPE_FORMS || [];
+      if (!forms.length) { onPick({ id: "bear", name: "Brown Bear", icon: "\u{1F43B}", size: "Large", scale: 1.2, hpPct: 0.4, ac: 3, dmg: 4, move: 10, token: "" }); return; }
+      const old = document.getElementById("wildShapePicker");
+      if (old) old.remove();
+      const ov = document.createElement("div");
+      ov.id = "wildShapePicker";
+      ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px;";
+      const sizeOrder = ["Tiny", "Small", "Medium", "Large"];
+      const cards = forms.slice().sort((a, b) => sizeOrder.indexOf(a.size) - sizeOrder.indexOf(b.size)).map((f) => `
+        <button data-form="${f.id}" style="text-align:left;background:#1c1917;border:1px solid #d97706;border-radius:10px;padding:8px 10px;color:#fde68a;cursor:pointer;display:flex;gap:10px;align-items:center;">
+          <span style="width:46px;height:46px;border-radius:50%;border:2px solid #fbbf24;background:#0c0a09 center/cover no-repeat url('${f.token}');display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;">${f.icon}</span>
+          <span style="font:600 13px Inter,sans-serif;"><b>${f.name}</b> <span style="color:#a8a29e;font-weight:500;">• ${f.size}</span><br><span style="font-weight:400;color:#d6d3d1;font-size:12px;">${f.desc}</span></span>
+        </button>`).join("");
+      ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
+        <div style="font:700 17px Inter,sans-serif;color:#fbbf24;margin-bottom:4px;">\u{1F43E} Wild Shape \u2014 choose your form</div>
+        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts for this combat.</div>
+        <div style="display:grid;gap:8px;">${cards}</div>
+        <button data-cancel="1" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;background:#292524;color:#d6d3d1;border:1px solid #57534e;cursor:pointer;">Cancel</button>
+      </div>`;
+      ov.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-form]");
+        if (b) { const f = forms.find((x) => x.id === b.dataset.form); ov.remove(); onPick(f); return; }
+        if (e.target === ov || e.target.closest("button[data-cancel]")) ov.remove();
+      });
+      document.body.appendChild(ov);
+    }
+
     function combatClassAbility(ab) {
       if (!activeCombat || activeCombat.victoryPending || !ab || !state.activeAdv) return;
       if (state.activeAdv.classAbilityUsed) {
@@ -14563,20 +14591,26 @@
 
         if (id === "wild_shape") {
           if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
-          state.activeAdv.classAbilityUsed = true;
-          const hpGain = Math.max(10, Math.ceil(d.maxHp * 0.4));
-          state.hp = Math.min(d.maxHp, state.hp + hpGain);
-          activeCombat.wildShapeActive = true;
-          sfx("heal");
-          if (v?.state) {
-            v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable();
-            v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
-            v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🐻 +${hpGain} HP`, "#34d399", 80);
-          }
-          activeCombat.log.unshift(`🐻 [WILD SHAPE! • Bonus Action] Dire Bear form (+${hpGain} HP, +3 AC, +4 Strike DMG, +10ft Move)!`);
-          toast(`🐻 Wild Shape! +${hpGain} HP, +3 AC, +10ft Move!`, "good");
-          renderCombatPanel();
-          renderSheet();
+          openWildShapePicker((form) => {
+            if (!form || !activeCombat || activeCombat.victoryPending || state.activeAdv.classAbilityUsed) return;
+            if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
+            state.activeAdv.classAbilityUsed = true;
+            activeCombat.wildShapeForm = form;
+            const hpGain = Math.max(8, Math.ceil(d.maxHp * form.hpPct));
+            state.hp = Math.min(d.maxHp, state.hp + hpGain);
+            activeCombat.wildShapeActive = true;
+            sfx("heal");
+            if (v?.state) {
+              v.state.hero.bonusUsed = true; v.state.hero.moveLeft += form.move; v.recomputeHeroReachable();
+              v.state.hero.formTokenPath = form.token; v.state.hero.formIcon = form.icon; v.state.hero.formScale = form.scale;
+              v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
+              v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} +${hpGain} HP`, "#34d399", 80);
+            }
+            activeCombat.log.unshift(`${form.icon} [WILD SHAPE! \u2022 Bonus Action] ${form.name} form (${form.size}): +${hpGain} HP, +${form.ac} AC, +${form.dmg} Strike DMG${form.move ? `, +${form.move}ft Move` : ""}!`);
+            toast(`${form.icon} Wild Shape: ${form.name}! +${hpGain} HP, +${form.ac} AC`, "good");
+            renderCombatPanel();
+            renderSheet();
+          });
           return;
         }
 
@@ -15399,7 +15433,7 @@
           } else {
             const d = getDerived(state);
             const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
-            const heroAc = d.ac + (activeCombat.wildShapeActive ? 3 : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+            const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
             const tot = er.total + atk - dodgePen;
             if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
             if (tot >= heroAc || enemyCrit) {
