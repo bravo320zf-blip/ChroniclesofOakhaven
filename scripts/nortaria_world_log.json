@@ -5,7 +5,7 @@
   "questBiomesAssigned": false,
   "counts": {
     "totalTrails": 160,
-    "completedTrails": 30,
+    "completedTrails": 40,
     "totalPoiMaps": 73,
     "completedPoiMaps": 12,
     "totalQuestEntrances": 325,
@@ -41,7 +41,17 @@
     "trail_shadowfen_straight_ns_v2",
     "trail_shadowfen_straight_ns_v3",
     "trail_shadowfen_straight_ns_v4",
-    "trail_shadowfen_straight_ns_v5"
+    "trail_shadowfen_straight_ns_v5",
+    "trail_shadowfen_fork_t_v1",
+    "trail_shadowfen_fork_t_v2",
+    "trail_shadowfen_fork_t_v3",
+    "trail_shadowfen_fork_t_v4",
+    "trail_shadowfen_fork_t_v5",
+    "trail_shadowfen_crossroads_4way_v1",
+    "trail_shadowfen_crossroads_4way_v2",
+    "trail_shadowfen_crossroads_4way_v3",
+    "trail_shadowfen_crossroads_4way_v4",
+    "trail_shadowfen_crossroads_4way_v5"
   ],
   "completedPoiMaps": [
     "briarwatch_01",
@@ -148,6 +158,24 @@
         "trail_shadowfen_straight_ns_v5"
       ],
       "totalCompletedTrails": 30
+    },
+    {
+      "timestamp": "2026-12-09T04:58:28Z",
+      "action": "ingest_trails",
+      "addedCount": 10,
+      "addedIds": [
+        "trail_shadowfen_fork_t_v1",
+        "trail_shadowfen_fork_t_v2",
+        "trail_shadowfen_fork_t_v3",
+        "trail_shadowfen_fork_t_v4",
+        "trail_shadowfen_fork_t_v5",
+        "trail_shadowfen_crossroads_4way_v1",
+        "trail_shadowfen_crossroads_4way_v2",
+        "trail_shadowfen_crossroads_4way_v3",
+        "trail_shadowfen_crossroads_4way_v4",
+        "trail_shadowfen_crossroads_4way_v5"
+      ],
+      "totalCompletedTrails": 40
     }
   ],
   "incomingBattlemapsDir": "images/battlemaps/Incoming"

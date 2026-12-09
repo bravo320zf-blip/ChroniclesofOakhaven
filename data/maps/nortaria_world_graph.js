@@ -6,7 +6,7 @@
   global.OAKHAVEN.NORTARIA_WORLD_GRAPH = {
   "worldName": "Nortaria",
   "sourceMap": "images/NortariaWorldMap.jpeg",
-  "generatedAt": "2026-12-09T04:46:22Z",
+  "generatedAt": "2026-12-09T04:58:28Z",
   "biomes": [
     {
       "id": "emerald_heartland",
@@ -4848,9 +4848,9 @@
       "template": "crossroads_4way",
       "variant": 5,
       "targetImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
-      "img": "images/interiors/nortaria/trails/shadowfen_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "img": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
+      "fallbackImg": "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v5.jpg",
+      "hasFinalArt": true
     },
     "nt_sunken_keep_to_blackwater_1": {
       "id": "nt_sunken_keep_to_blackwater_1",
