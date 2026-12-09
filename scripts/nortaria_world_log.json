@@ -7,7 +7,7 @@
     "totalTrails": 160,
     "completedTrails": 20,
     "totalPoiMaps": 73,
-    "completedPoiMaps": 4,
+    "completedPoiMaps": 8,
     "totalQuestEntrances": 325,
     "completedQuestEntrances": 0
   },
@@ -37,7 +37,11 @@
     "briarwatch_01",
     "riverwood_01",
     "stonebridge_01",
-    "bramblewood_01"
+    "bramblewood_01",
+    "millers_crossing_01",
+    "whispering_crypts_01",
+    "emberton_01",
+    "aethelgard_ruin_01"
   ],
   "completedQuestEntrances": [],
   "history": [
@@ -88,6 +92,18 @@
         "bramblewood_01"
       ],
       "totalCompletedPois": 4
+    },
+    {
+      "timestamp": "2026-12-09T04:18:25Z",
+      "action": "generate_pois",
+      "addedCount": 4,
+      "addedIds": [
+        "millers_crossing_01",
+        "whispering_crypts_01",
+        "emberton_01",
+        "aethelgard_ruin_01"
+      ],
+      "totalCompletedPois": 8
     }
   ],
   "incomingBattlemapsDir": "images/battlemaps/Incoming"
