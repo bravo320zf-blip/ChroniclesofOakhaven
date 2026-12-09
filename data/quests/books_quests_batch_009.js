@@ -895,8 +895,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 11. CAVERNS OF THE CRYSTALLINE MONOLITH (6 PAGES • LV 7)
-  // Tome of Beasts 2 Lairs #6
+  // 11. CAVERNS OF THE CRYSTALLINE MONOLITH (12 PAGES • LV 7)
   // ==========================================================
   bk_b9_tob2_6_crystalline: {
     id: "bk_b9_tob2_6_crystalline",
@@ -906,56 +905,121 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 7,
     autoDiscover: false,
     discoverySource: "Arcane Sage Commission (Oakhaven Guildhall)",
-    summary: "Venture into dazzling geothermal caves where mineral crystals grow as tall as trees, harvest priceless spell-components, and face the alien entity tending the Crystalline Monolith like a jealous garden!",
-    totalPages: 6,
+    summary: "Venture into dazzling geothermal caves beneath Brimstone Gorge where mineral crystals grow as tall as trees, rescue a missing Guildhall apprentice, harvest priceless singing quartz, and confront the alien entity tending the Crystalline Monolith.",
+    totalPages: 12,
     pages: {
       1: {
-        zone: "Geothermal Crystal Forest",
-        title: "Trees of Singing Quartz",
+        zone: "Brimstone Gorge • Cave Mouth",
+        title: "Commission of the Singing Quartz",
         safeRetreat: true,
-        text: "Steaming mineral vents mist over towering, rainbow-prism crystal pillars! As you chip a loose resonant shard, faceted Crystal Golems detach from the glowing walls!",
-        enemy: { name: "Geothermal Crystal Sentinels", desc: "Razor-edged living mineral constructs guarding the caverns.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Guildhall Arcanist Seraphina Vance has hired you to harvest living spell-quartz from a freshly split geothermal rift—and to bring back Apprentice Corin, who vanished down the vents at dawn. Warm rainbow mist curls out past pillars of singing crystal as a low harmonic hum vibrates beneath your boots. From deep inside echo both rhythmic crystal chimes and the faint tap of a hammer.",
         choices: [
-          { t: "Advance into the blinding central chamber of the Crystalline Monolith!", to: 2 }
+          { t: "Read the damp mineral tracks along the lower basalt ledge to trace Apprentice Corin first.", badge: "Spirit / Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 4, failDmg: 6, passMsg: "You spot scorched boot-prints veering behind a chalcedony overhang and creep toward them safely!", failMsg: "Scalding steam bursts from a hidden fissure (-6 HP), driving you straight into the ringing crystal gallery!" }, onPass: { cw: "CORIN_TRACKED", xp: 30 } },
+          { t: "Strike Seraphina's brass tuning fork against the cave-mouth quartz to map harmonic fault-lines.", badge: "Arcana / Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 3, fail: 4, failDmg: 5, passMsg: "A sympathetic chord echoes down a high acoustic shelf, revealing a structural flaw above the crystal sentries!", failMsg: "Discordant feedback jolts your fingers (-5 HP) and wakes the patrolling guardians below!" }, onPass: { cw: "CHORD_MAPPED", xp: 30 } },
+          { t: "Descend straight into the rainbow-lit crystal gallery, steel drawn.", to: 4 }
         ]
       },
       2: {
-        zone: "Heart of the Monolith",
-        title: "The Alien Crystal-Tender",
-        text: "Hovering before a fifty-foot singing quartz monolith pulses an alien, prism-winged entity that blasts refracted beams of searing light at intruders!",
-        enemy: { name: "Guardian of the Crystalline Monolith", desc: "Alien planar gardener protecting its mineral sanctum.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 185, items: ["bq_monolith_crystal_lens"] },
+        zone: "Fumarole Ledge • Collapsed Survey Camp",
+        title: "Apprentice Corin's Refuge",
+        text: "Behind an overhang of milky chalcedony, you find Apprentice Corin huddled beneath a charred cloak with a scalded wrist and a sputtering oil-lamp. 'Thank the Stars,' he whispers, pressing a cool mineral salve and a chalk cavern sketch into your pack. 'The Crystal Sentinels hunt by harmonic pitch, not sight—and there is an obsidian crawlway behind the eastern grove with a dead prospector's vault and a steam pressure-wheel above the inner sanctum!'",
+        onEnter: { cw: "CORIN_SAVED", healHp: 12, mp: 4, xp: 25, msg: "Rescued Apprentice Corin and received his salve and cavern sketch (CORIN_SAVED, +12 HP, +4 MP, +25 XP)!" },
         choices: [
-          { t: "Harvest the commissioned spell-crystals and exit before a steam-geyser erupts!", to: 3 }
+          { t: "Creep through Corin's hidden obsidian crawlway to outflank the Sentinels and inspect the Prospector's Vault.", badge: "Agility / Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 5, fail: 4, failDmg: 7, passMsg: "You ghost silently behind the vibrating pillars into the cool obsidian fissure unseen!", failMsg: "Loose quartz shards chime underfoot (-7 HP), drawing the Crystal Sentinels straight toward you!" }, onPass: { cw: "SENTRY_FLANKED", xp: 35 } },
+          { t: "Descend to the Trees of Singing Quartz armed with Corin's warning.", to: 4 }
         ]
       },
       3: {
-        zone: "Surface Ridge",
-        title: "Dazzling Haul",
-        text: "Your pack hums softly with luminous, high-grade geothermal crystals.",
+        zone: "Resonant Gallery • Acoustic Alcove",
+        title: "Pitch of the Fault-Line",
+        text: "Following Seraphina's tuning fork, you climb into an upper acoustic hollow where three towering amethyst needles hum in sympathy with the deep Monolith. Directly below, faceted Geothermal Crystal Sentinels glide across the misted floor, every joint trembling to the same rigid frequency as these pillars.",
         choices: [
-          { t: "Deliver the rare components to the Oakhaven sage.", to: 4 }
+          { t: "Flash-chill the superheated amethyst needles with Frost Bolt so thermal shock fractures the Sentinels below!", reqSpell: "Frost Bolt", to: 6 },
+          { t: "Tap the tallest amethyst pillar at the exact counter-pitch to ring-shatter the Sentinels' brittle joints.", badge: "Arcana / Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 6, fail: 4, failDmg: 7, passMsg: "A pure counter-note splits the air, sending visible fractures spiderwebbing down the Sentinels' armor!", failMsg: "The crystal pillar sparks violently (-7 HP) and alerts every guardian in the gallery!" }, onPass: { cw: "QUARTZ_CRACKED", xp: 35 } },
+          { t: "Climb straight down into the Singing Quartz grove on your own terms.", to: 4 }
         ]
       },
       4: {
-        zone: "Oakhaven Guildhall",
-        title: "Sage's Bounty",
-        text: "Overjoyed with the pristine crystals, the sage pays a handsome commission.",
+        zone: "Geothermal Crystal Forest",
+        title: "Trees of Singing Quartz",
+        text: "Steaming mineral vents mist over towering rainbow-prism crystal pillars! As heavy chimes roll across the basalt floor, faceted Geothermal Crystal Sentinels detach from the glowing walls with raised razor-edged quartz blades!",
+        enemy: { name: "Geothermal Crystal Sentinels", desc: "Razor-edged living mineral constructs guarding the caverns.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CORIN_SAVED", "QUARTZ_CRACKED", "SENTRY_FLANKED"] },
         choices: [
-          { t: "Pocket your gold.", to: 5 }
+          { t: "Slip through the eastern obsidian fissure toward the Prospector's Vault and steam pressure-wheel.", to: 5 },
+          { t: "Search the upper crystal canopy for flawless singing star-quartz nodes before entering the sanctum.", badge: "Spirit / Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 7, fail: 8, failDmg: 5, passMsg: "You spot a pristine vein of resonant star-quartz tucked behind a translucent prism-pane!", failMsg: "Razor-edged crystal splinters slice your glove (-5 HP) as you reach the Sanctum Archway empty-handed." }, onPass: { cw: "PRIME_SAMPLES", gold: 65, xp: 35 } },
+          { t: "Advance directly into the Sanctum Archway toward the Crystalline Monolith.", to: 8 }
         ]
       },
       5: {
-        zone: "Oakhaven Market",
-        title: "Prism Light",
-        text: "Your Geothermal Monolith Prism refracts firelight into tiny rainbows.",
+        zone: "Eastern Obsidian Fissure • Harmonic Spillway",
+        title: "Prospector's Vault & Steam-Valve",
+        text: "Cool condensation beads down black volcanic glass behind the Singing Quartz trees. Beside a petrified miner rests an iron-clasped sample chest, while overhead an ancient brass geothermal pressure-wheel hisses above the conduit pouring into the Monolith's sanctum.",
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the heat-seized rune-clasp on the prospector's chest before climbing to the overlook.", badge: "Agility / Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 7, fail: 8, failDmg: 6, passMsg: "The clasp snaps clean! You pocket 95 GP in uncut fire-opals and climb to a hidden prism-pane above the sanctum.", failMsg: "A scorched spring-needle jabs your thumb (-6 HP), forcing you out toward the Sanctum Archway." }, onPass: { cw: "PROSPECTOR_HOARD", gold: 95, xp: 40 } },
+          { t: "Superheat the rusted brass pressure-pipe with Firebolt to blow scalding fog straight into the sanctum!", reqSpell: "Firebolt", to: 9 },
+          { t: "Wrench open the seized brass pressure-wheel by hand to flood the sanctum with blinding steam.", badge: "Might / Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 9, fail: 8, failDmg: 8, passMsg: "The corroded wheel spins free, blasting a thick curtain of blinding steam over the Monolith sanctum!", failMsg: "Blistering steam vents across your forearm (-8 HP) before the valve jams shut." }, onPass: { cw: "STEAM_BLINDED", xp: 40 } },
+          { t: "Follow the fissure out to the Sanctum Archway.", to: 8 }
         ]
       },
       6: {
+        zone: "Resonant Gallery • Shattered Harmonics",
+        title: "Discordant Shards",
+        text: "A bell-clear crack reverberates through the Geothermal Forest as frost and counter-resonance craze the amethyst needles! Chunks of brittle outer quartz sheer off the patrolling Sentinels below, leaving deep glowing fractures across their mineral plates.",
+        onEnter: { cw: "QUARTZ_CRACKED", xp: 35, msg: "Thermal and harmonic shockwaves crack the Sentinels' armor (QUARTZ_CRACKED, +35 XP)!" },
+        choices: [
+          { t: "Drop into the misted gallery to finish the fractured Geothermal Crystal Sentinels!", to: 4 }
+        ]
+      },
+      7: {
+        zone: "Geothermal Canopy • Raw Prism Vein",
+        title: "Singing Star-Quartz",
+        text: "High beneath a crown of rainbow stalactites, you harvest flawless fists of singing star-quartz into Seraphina's padded satchel. Peering down through a paper-thin prism wall into the Monolith's sanctum, you study the Alien Crystal-Tender drifting in slow harmonic arcs, timing every three-beat sweep of its searing light-beams.",
+        onEnter: { cw: "MONOLITH_PATTERN", xp: 30, msg: "Mapped the Crystal-Tender's refractive beam cadence (MONOLITH_PATTERN, +30 XP)!" },
+        choices: [
+          { t: "Climb down to the Sanctum Archway with the timing etched in memory.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Sanctum Archway • Threshold of Refraction",
+        title: "The Blinding Curtain",
+        text: "At the threshold of the inner sanctum, mirrored tourmaline columns bounce crisscrossing beams of white-hot light around the fifty-foot Crystalline Monolith. One last preparation could disrupt the Alien Crystal-Tender's defenses before battle is joined.",
+        choices: [
+          { t: "Trace the invisible trip-beams and tilt a focal mirror-pillar out of alignment.", badge: "Agility / Detect Traps DC 15", check: { stat: "agility", skill: "Detect Traps", dc: 15, pass: 9, fail: 10, failDmg: 8, passMsg: "You turn the tourmaline column silently, flooding the sanctum in blinding prism-glare that dazzles the Tender!", failMsg: "A crossing ray grazes your shoulder (-8 HP) as the Guardian wheels straight toward the archway!" }, onPass: { cw: "MIRROR_TILTED", xp: 40 } },
+          { t: "Hum Seraphina's pruning cadence as you enter—signaling you seek only fallen shards, not the Monolith's ruin.", badge: "Spirit / Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 10, fail: 10, failDmg: 6, passMsg: "The prism-winged entity pauses in uncertain curiosity, lowering its outer light-wards as you close in!", failMsg: "A harsh dissonant shriek answers your chord (-6 HP) as the Guardian charges!" }, onPass: { cw: "GARDENER_HESITATES", xp: 40 } },
+          { t: "Step boldly into the Heart of the Monolith.", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Sanctum Overlook • Steam-Clouded Prism",
+        title: "Veiled in Scalding Mist",
+        text: "White-hot vapor and scattered prism-glare surge across the Monolith chamber, fracturing the deadly laser lattice into harmless floating rainbows! Staggered in metallic chorus, the Guardian of the Crystalline Monolith sweeps blindly through the mist with cracked crystalline wings.",
+        onEnter: { cw: "STEAM_BLINDED", xp: 40, msg: "Scattered the sanctum's refractive beams (STEAM_BLINDED, +40 XP)!" },
+        choices: [
+          { t: "Strike through the mist at the Guardian of the Crystalline Monolith!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Heart of the Monolith",
+        title: "The Alien Crystal-Tender",
+        text: "Hovering before the towering fifty-foot singing quartz monolith pulses an alien, prism-winged entity that channels searing beams of refracted starlight across the cavern floor!",
+        enemy: { name: "Guardian of the Crystalline Monolith", desc: "Alien planar gardener protecting its mineral sanctum.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 185, items: ["bq_monolith_crystal_lens"], weakCw: ["MONOLITH_PATTERN", "STEAM_BLINDED", "MIRROR_TILTED", "GARDENER_HESITATES"] },
+        choices: [
+          { t: "Claim the Geothermal Monolith Prism and ascend through the cooling chimney before the vents surge.", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Oakhaven Guildhall -> Oakhaven Market",
+        title: "Symphony in Quartz",
+        text: "Back beneath Oakhaven's slate eaves, Seraphina Vance gasps as the pure singing quartz fills her Guildhall vault with living rainbows. As Apprentice Corin rushes to fetch fresh ledger-seals, the grateful sage invites you to inspect the resonance of your newly claimed Geothermal Monolith Prism—and leaves room for one shrewd Guildhall counter-offer.",
+        choices: [
+          { t: "Explain the alien gardener's harmonic structure and negotiate a senior researcher's retainer!", badge: "Spirit / Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 12, fail: 12, passMsg: "Impressed by your field notes, Seraphina adds an extra 70 GP Guild retainer to your pouch!", failMsg: "Seraphina smiles warmly and holds firm to the posted Guildhall fee." }, onPass: { gold: 70, xp: 30 } },
+          { t: "Collect the agreed Guildhall commission and step out into the evening market.", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Delver of the Crystalline Monolith",
-        text: "You braved the singing crystal caverns and returned with priceless arcane relics.",
+        text: "Rainbows from your Geothermal Monolith Prism dance across Oakhaven's cobblestones as the Guildhall seals its vault with priceless singing quartz.",
         ending: { type: "true", title: "Harvester of the Crystal Monolith", xp: 295, gold: 285, trophy: "Singing Quartz Spire" },
         choices: []
       }
