@@ -2406,7 +2406,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     agility: 2,
     passives: { critRange: 11, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Summon Capybear", icon: "🐾", charges: 2, summon: { name: "Loyal Capybear", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call a fierce yet friendly Capybear ally (6 dmg/turn for 3 turns)!" },
+    activeAbility: { name: "Summon Capybear", icon: "🐾", charges: 2, summon: { name: "Loyal Capybear", artPath: "images/tokens/wildshape/capybear.png", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call a fierce yet friendly Capybear ally (6 dmg/turn for 3 turns)!" },
     desc: "+2 Might, +2 Agility (Crit 11+, +2 Survival). Silver whistle from Margrave Millard's menagerie that summons a loyal Capybear companion."
   },
   "bq_green_sanctum_bloom": {

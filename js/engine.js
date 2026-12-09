@@ -14422,6 +14422,7 @@
                 dmgBonus: (tpl.dmgBonus || 2) + (subP.summonDmgBonus || 0) + statScale
               } : {
                 name: ab.summon.name,
+                artPath: ab.summon.artPath || null,
                 icon: ab.summon.icon || "🐾",
                 hp: Math.max(18, (ab.summon.dmg || 6) * 4) + (subP.summonHpBonus || 0),
                 ac: 13,
@@ -14502,10 +14503,10 @@
           <span style="width:46px;height:46px;border-radius:50%;border:2px solid #fbbf24;background:#0c0a09 center/cover no-repeat url('${f.token}');display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;">${f.icon}</span>
           <span style="font:600 13px Inter,sans-serif;"><b>${f.name}</b> <span style="color:#a8a29e;font-weight:500;">• ${f.size}</span><br><span style="font-weight:400;color:#d6d3d1;font-size:12px;">${f.desc}</span></span>
         </button>`).join("");
-      ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
+      ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
         <div style="font:700 17px Inter,sans-serif;color:#fbbf24;margin-bottom:4px;">\u{1F43E} Wild Shape \u2014 choose your form</div>
         <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts for this combat.</div>
-        <div style="display:grid;gap:8px;">${cards}</div>
+        <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">${cards}</div>
         <button data-cancel="1" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;background:#292524;color:#d6d3d1;border:1px solid #57534e;cursor:pointer;">Cancel</button>
       </div>`;
       ov.addEventListener("click", (e) => {

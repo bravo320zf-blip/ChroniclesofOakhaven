@@ -55,7 +55,7 @@ window.OAKHAVEN.registerClasses([
       name: "Wild Shape",
       icon: "🐻",
       freeAction: true,
-      desc: "Once per quest (Bonus Action): Choose an animal form (Raven, Giant Spider, Fox, Badger, Wolf, Panther, Boar or Brown Bear) for this combat. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
+      desc: "Once per quest (Bonus Action): Choose an animal form (16 beasts from Tiny ravens and vipers to Large bears, lions, crocodiles and giant eagles) for this combat. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
     }
   },
   {
