@@ -5,14 +5,26 @@
 
   const CHANCE = 1 / 6; // 1 in every 6 Outskirts battlemaps
 
-  const MAP_BIOMES = {
-    outskirts_thornwood_bridge: "thornwood",
-    outskirts_amber_hollow: "thornwood",
-    outskirts_standing_stones: "ruins",
-    outskirts_abbey_crossroads: "ruins",
-    outskirts_saltfang_cove: "cliffs",
-    outskirts_watchtower_ridge: "cliffs"
+  const NORTARIA_BIOME_MAP = {
+    emerald_heartland: "thornwood",
+    sylvan_canopy: "thornwood",
+    shadowfen: "ruins",
+    highland_moors: "ruins",
+    ironreach: "ruins",
+    ashlands: "ruins",
+    mystic_reach: "cliffs",
+    frostbound_marches: "cliffs"
   };
+
+  function getBiomeForMap(mapId, def) {
+    if (def && def.zoneId) return def.zoneId;
+    if (def && def.nortariaBiome && NORTARIA_BIOME_MAP[def.nortariaBiome]) {
+      return NORTARIA_BIOME_MAP[def.nortariaBiome];
+    }
+    const node = global.OAKHAVEN?.worldMap?.BY_ID?.[mapId];
+    if (node?.legacyEncounterBiome) return node.legacyEncounterBiome;
+    return NORTARIA_BIOME_MAP[node?.biome] || "thornwood";
+  }
 
   // Concealment DCs tested silently via d20 + 2 when hero/party has the Perception skill
   const SPOT_DCS = {
@@ -47,10 +59,6 @@
     giant_spider_drop: 17,
     mimic_strongbox: 17
   };
-
-  function getBiomeForMap(mapId) {
-    return MAP_BIOMES[mapId] || "thornwood";
-  }
 
   function scaleStats(lv, tier) {
     const level = Math.max(1, Number(lv) || 1);
@@ -2220,11 +2228,12 @@
 
   function rollForMap(mapId, def, heroPos, isWalkableFn, seenIds, opts) {
     const o = opts || {};
-    if (!mapId || !mapId.startsWith("outskirts_") || o.skipRandomRoll) return null;
+    const isOutskirts = !!(def && (def.isOutskirts || String(mapId || "").startsWith("outskirts_")));
+    if (!mapId || mapId === "outskirts" || !isOutskirts || o.skipRandomRoll) return null;
     if (!o.force && Math.random() >= CHANCE) return null;
     if (!def || typeof isWalkableFn !== "function") return null;
 
-    const biome = getBiomeForMap(mapId);
+    const biome = getBiomeForMap(mapId, def);
     const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
     let candidates = ENCOUNTERS.filter(e => e.biomes.includes("all") || e.biomes.includes(biome));
     if (o.kind) candidates = candidates.filter(e => e.kind === o.kind);

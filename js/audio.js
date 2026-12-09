@@ -1298,13 +1298,7 @@
     guild: "guild",
     temple: "temple",
     stash: "stash",
-    outskirts: "pack_forest",
-    outskirts_thornwood_bridge: "pack_forest",
-    outskirts_amber_hollow: "pack_forest",
-    outskirts_abbey_crossroads: "pack_ruins",
-    outskirts_standing_stones: "pack_ruins",
-    outskirts_saltfang_cove: "pack_coast",
-    outskirts_watchtower_ridge: "pack_coast"
+    outskirts: "pack_forest"
   };
 
   function resolveAmbienceForContext(locationId, zoneId, textHint) {
@@ -1312,12 +1306,12 @@
       return MAP_TO_AMBIENCE[locationId];
     }
     const z = String(zoneId || "").toLowerCase();
-    if (z === "thornwood" || z === "forest") return "pack_forest";
-    if (z === "ruins" || z === "crypt") return "pack_ruins";
-    if (z === "cliffs" || z === "coast") return "pack_coast";
-    if (z === "cavern" || z === "caves") return "pack_cavern";
+    if (z === "emerald_heartland" || z === "sylvan_canopy" || z === "thornwood" || z === "forest") return "pack_forest";
+    if (z === "highland_moors" || z === "ruins" || z === "crypt") return "pack_ruins";
+    if (z === "mystic_reach" || z === "frostbound_marches" || z === "cliffs" || z === "coast") return "pack_coast";
+    if (z === "ironreach" || z === "ashlands" || z === "cavern" || z === "caves") return "pack_cavern";
     if (z === "arcane" || z === "tower") return "pack_arcane";
-    if (z === "swamp" || z === "mire") return "pack_swamp";
+    if (z === "shadowfen" || z === "swamp" || z === "mire") return "pack_swamp";
 
     const txt = String(textHint || "").toLowerCase();
     if (/(cavern|mine|quarry|karak|deep|underground|tunnel|catacomb|barrow|gorge)/.test(txt)) return "pack_cavern";

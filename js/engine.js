@@ -3238,14 +3238,17 @@
     function ensureWorldTileDiscovered(tileId) {
       if (!state || !tileId) return;
       if (!Array.isArray(state.discoveredWorldTiles)) {
-        state.discoveredWorldTiles = ["oakhaven", "outskirts"];
+        state.discoveredWorldTiles = ["oakhaven", "oakhaven_village", "outskirts"];
       }
+      const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[tileId];
       if (!state.discoveredWorldTiles.includes(tileId)) {
         state.discoveredWorldTiles.push(tileId);
-        const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[tileId];
-        if (tile) {
-          addLog(`Charted new frontier region on the World Map: ${tile.icon} ${tile.name}!`, "gold");
+        if (tile && tile.nodeType === "poi") {
+          addLog(`Charted Nortaria location on the World Map: ${tile.icon || "📍"} ${tile.name}!`, "gold");
         }
+      }
+      if (tile?.parentLocId && !state.discoveredWorldTiles.includes(tile.parentLocId)) {
+        state.discoveredWorldTiles.push(tile.parentLocId);
       }
     }
 
@@ -3299,16 +3302,27 @@
       const TI = window.OAKHAVEN?.Interiors;
       const reenterBtn = document.getElementById("btn-reenter-building");
       const landmarkBtn = document.getElementById("btn-outskirts-landmark");
+      const worldMapBtn = document.getElementById("btn-outskirts-worldmap");
       if (TI && TI.active && TI.def) {
         const exp = state.outskirtsExpedition;
-        const isOutskirtsMap = String(TI.def.id || "").startsWith("outskirts");
+        const isOutskirtsMap = !!(TI.def.isOutskirts || String(TI.def.id || "").startsWith("outskirts"));
+        const targetMaps = exp?.questTriggerMaps || exp?.maxMaps || 6;
         const progTxt = (isOutskirtsMap && exp && exp.mode === "trail")
-          ? ` • 🗺️ ${exp.mapsVisited || 0}/${exp.maxMaps || 6} • ⚔️ ${exp.encountersDone || 0}/${exp.encountersTarget || 4}`
+          ? ` • 🗺️ ${exp.mapsVisited || 0}/${targetMaps}`
           : "";
         document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}${progTxt}`;
         document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
-        reenterBtn.classList.remove("hidden");
-        reenterBtn.textContent = "← Exit to Oakhaven";
+
+        if (!isOutskirtsMap || TI.def.id === "outskirts") {
+          reenterBtn.classList.remove("hidden");
+          reenterBtn.textContent = "← Exit to Oakhaven";
+        } else {
+          reenterBtn.classList.add("hidden");
+        }
+
+        if (worldMapBtn) {
+          worldMapBtn.classList.toggle("hidden", !isOutskirtsMap);
+        }
 
         if (landmarkBtn) {
           const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[TI.def.id];
@@ -3330,6 +3344,7 @@
         return;
       }
       if (landmarkBtn) landmarkBtn.classList.add("hidden");
+      if (worldMapBtn) worldMapBtn.classList.add("hidden");
       if (!state.townPos) state.townPos = { x: 11, y: 11 };
       const { x, y } = state.townPos;
       const tile = getMapTile(x, y);
@@ -4678,7 +4693,7 @@
       renderPartyBar();
       startMapLoop();
       window.OAKHAVEN_NARRATOR?.preloadForTown([...getActiveBoardLeads(), ...getPendingOutskirtsEncounters()]);
-      if (state.pendingPartyUpkeep && Array.isArray(state.party) && state.party.length > 0 && window.OAKHAVEN?.Party?.openPartyUpkeepModal) {
+      if (!opts?.returningToOutskirts && state.pendingPartyUpkeep && Array.isArray(state.party) && state.party.length > 0 && window.OAKHAVEN?.Party?.openPartyUpkeepModal) {
         setTimeout(() => {
           if (state && state.mode === "town" && state.pendingPartyUpkeep && state.party?.length > 0) {
             window.OAKHAVEN.Party.openPartyUpkeepModal(state, getPartyUiContext());
@@ -4717,32 +4732,140 @@
         .filter(adv => adv && !target.completedQuests?.[adv.id] && (!adv.reqQuest || !!target.completedQuests?.[adv.reqQuest]));
     }
 
+    function getCurrentWorldNodeId() {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (TI && TI.active && TI.def?.isOutskirts) return TI.def.id;
+      if (state?.questReturnMap?.mapId) return state.questReturnMap.mapId;
+      if (state?.currentOutskirtsNodeId) return state.currentOutskirtsNodeId;
+      return "oakhaven";
+    }
+
+    function renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl) {
+      const wm = window.OAKHAVEN?.worldMap;
+      if (!wm || !canvasEl) return;
+      const allLocs = wm.LOCATIONS || [];
+      if (!Array.isArray(state.discoveredWorldTiles)) {
+        state.discoveredWorldTiles = ["oakhaven", "oakhaven_village", "outskirts"];
+      }
+      const discoveredSet = new Set(state.discoveredWorldTiles);
+      discoveredSet.add("oakhaven");
+      discoveredSet.add("oakhaven_village");
+      discoveredSet.add("outskirts");
+
+      const currentNodeId = getCurrentWorldNodeId();
+      const chartedPoiCount = allLocs.filter(l => l.id === "oakhaven_village" || discoveredSet.has(l.id) || discoveredSet.has(`poi_${l.id}`)).length;
+      if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount}/${allLocs.length}`;
+
+      const curLocId = wm.BY_ID?.[currentNodeId]?.parentLocId || "oakhaven_village";
+      let selectedLocId = curLocId;
+      let mapCtrl = null;
+
+      const updateInspector = (loc, isDiscovered) => {
+        if (!inspectorEl || !loc) return;
+        const biome = wm.BIOMES[loc.biome] || { icon: "🌿", name: "Emerald Heartland" };
+        const targetNodeId = loc.id === "oakhaven_village" ? "oakhaven" : `poi_${loc.id}`;
+        const nodeObj = wm.BY_ID?.[targetNodeId];
+        const pathInfo = wm.getShortestPath ? wm.getShortestPath(currentNodeId, targetNodeId) : null;
+        const curName = wm.BY_ID?.[currentNodeId]?.name || "Oakhaven Village";
+
+        let routeHtml = "";
+        if (currentNodeId === targetNodeId || (loc.id === "oakhaven_village" && currentNodeId === "oakhaven")) {
+          routeHtml = `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/50 text-[11px] text-emerald-200 font-semibold">📍 You are here right now.</div>`;
+        } else if (pathInfo) {
+          const dirWord = pathInfo.nextDir ? pathInfo.nextDir.charAt(0).toUpperCase() + pathInfo.nextDir.slice(1) : pathInfo.dirHint;
+          const mapWord = pathInfo.steps === 1 ? "battlemap" : "battlemaps";
+          routeHtml = `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-950/65 border border-amber-600/45 text-[11px] text-amber-200">🧭 <strong>Distance from ${curName}:</strong> ${pathInfo.steps} ${mapWord} (${pathInfo.dirHint}${pathInfo.nextDir ? ` • Next exit: <strong>${dirWord}</strong>` : ""})</div>`;
+        }
+
+        const isSettle = ["village", "town", "capital_city"].includes(loc.type);
+        const typeLabel = (loc.type || "location").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+        if (isDiscovered) {
+          const descText = nodeObj?.desc || `${loc.name} in ${biome.name}.`;
+          const lm = nodeObj?.landmark;
+          inspectorEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <div class="font-display text-sm font-bold text-amber-200">${nodeObj?.icon || "📍"} ${loc.name} <span class="text-[10px] font-normal text-stone-400">(${typeLabel})</span></div>
+              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name}</span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">${descText}</p>
+            ${routeHtml}
+            ${lm ? `<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${lm.icon} ${lm.name}:</strong> ${lm.desc}</div>` : ""}
+            ${isSettle ? `<div class="mt-1.5 text-[10px] text-stone-400 italic">🏘️ Settlement gate exterior mapped — indoor shops &amp; town binding coming in a future update.</div>` : ""}
+          `;
+        } else {
+          inspectorEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="font-display text-sm font-bold text-stone-200">📍 ${loc.name} <span class="text-[10px] font-normal text-stone-400">(${typeLabel} • Uncharted)</span></div>
+              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name}</span>
+            </div>
+            <p class="text-xs text-stone-400">Marked on the Royal Cartographer's chart of Nortaria. Follow the matching persistent roads outward from Oakhaven to reach and chart ${loc.name}.</p>
+            ${routeHtml}
+          `;
+        }
+        return pathInfo?.path || [];
+      };
+
+      const initialLoc = wm.LOCATIONS_BY_ID?.[selectedLocId] || allLocs[0];
+      const initPath = updateInspector(initialLoc, true);
+      mapCtrl = wm.renderNortariaWorldMap(canvasEl, {
+        discoveredSet,
+        selectedId: selectedLocId,
+        currentNodeId,
+        highlightPath: initPath
+      });
+
+      canvasEl.onclick = (ev) => {
+        if (!mapCtrl) return;
+        const hit = mapCtrl.hitTest(ev.clientX, ev.clientY);
+        if (!hit || !hit.loc) return;
+        sfx("click");
+        selectedLocId = hit.loc.id;
+        const pth = updateInspector(hit.loc, hit.isDiscovered);
+        mapCtrl = wm.renderNortariaWorldMap(canvasEl, {
+          discoveredSet,
+          selectedId: selectedLocId,
+          currentNodeId,
+          highlightPath: pth
+        });
+      };
+    }
+
+    function openOutskirtsWorldMapModal() {
+      const modal = document.getElementById("modal-worldmap");
+      const canvasEl = document.getElementById("modal-worldmap-canvas");
+      const inspectorEl = document.getElementById("modal-worldmap-inspector");
+      const countBadgeEl = document.getElementById("modal-worldmap-count");
+      if (!modal || !canvasEl) return;
+      renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl);
+      modal.classList.remove("hidden");
+    }
+
     function renderDistrictSquare(box) {
       const activeLeads = getActiveBoardLeads();
       const scaling = getCombatScaling(state);
       const rewardPct = Math.round(scaling.rewardMult * 100);
       const activeModIds = Array.isArray(state.activeModifiers) ? state.activeModifiers : [];
       const wm = window.OAKHAVEN?.worldMap;
-      const allTiles = wm?.TILES || [];
+      const allLocs = wm?.LOCATIONS || [];
       if (!Array.isArray(state.discoveredWorldTiles)) {
-        state.discoveredWorldTiles = ["oakhaven", "outskirts"];
+        state.discoveredWorldTiles = ["oakhaven", "oakhaven_village", "outskirts"];
       }
       const discoveredSet = new Set(state.discoveredWorldTiles);
-      allTiles.forEach(t => { if (t.alwaysRevealed) discoveredSet.add(t.id); });
-      const chartedCount = allTiles.filter(t => discoveredSet.has(t.id)).length;
+      const chartedCount = allLocs.filter(l => l.id === "oakhaven_village" || discoveredSet.has(l.id) || discoveredSet.has(`poi_${l.id}`)).length;
 
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="font-display text-xl font-bold text-amber-300">🗺️ Town Square &amp; Frontier World Map</h3>
-            <p class="text-xs text-stone-400">Chart the wilds tile by tile from the Outskirts. Read your Hero Journal for quest rumors and explore matching regions to uncover them.</p>
+            <h3 class="font-display text-xl font-bold text-amber-300">🗺️ Town Square &amp; World Map of Nortaria</h3>
+            <p class="text-xs text-stone-400">Every Outskirts road stays fixed on the chart of Nortaria. Study the map to plan your route, distance, and biome.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-amber-700/40 text-[11px] text-amber-200 font-semibold">
               ${scaling.mode.icon} ${scaling.mode.label} &bull; ${rewardPct}% Rewards
             </span>
-            <span class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-[11px] text-emerald-200 font-semibold">
-              🗺️ Charted: ${chartedCount}/${allTiles.length}
+            <span id="square-worldmap-count" class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-[11px] text-emerald-200 font-semibold">
+              🗺️ Charted: ${chartedCount}/${allLocs.length}
             </span>
           </div>
         </div>
@@ -4750,10 +4873,10 @@
         <div class="mb-4 p-2.5 sm:p-3.5 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-[11px] text-stone-300 leading-snug">
-              <strong class="text-amber-200">🧭 Regions:</strong>
-              <span class="text-emerald-300">W: Thornwood</span> &bull;
-              <span class="text-purple-300">N: Moorlands</span> &bull;
-              <span class="text-sky-300">E: Saltfang Coast</span>
+              <strong class="text-amber-200">🧭 From Oakhaven Gate:</strong>
+              <span class="text-emerald-300">W: Briarwatch &amp; Stonebridge (1)</span> &bull;
+              <span class="text-amber-300">N: Whispering Crypts (2)</span> &bull;
+              <span class="text-sky-300">E: Emberton (2) → Crown Reach</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
               <button id="btn-worldmap-journal" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">
@@ -4765,8 +4888,8 @@
             </div>
           </div>
 
-          <div class="rounded-lg overflow-hidden border border-amber-800/60 bg-[#dccaa4] shadow-inner flex justify-center">
-            <canvas id="world-map-canvas" class="block w-full max-w-[520px] h-auto max-h-[50vh] cursor-pointer touch-manipulation" style="image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
+          <div class="rounded-lg overflow-hidden border border-amber-800/60 bg-stone-950 shadow-inner flex justify-center">
+            <canvas id="world-map-canvas" class="block w-full h-auto max-h-[50vh] cursor-pointer touch-manipulation"></canvas>
           </div>
           <div id="world-map-inspector" class="p-3 rounded-lg bg-stone-900/90 border border-stone-800 text-xs text-stone-300"></div>
         </div>
@@ -4782,7 +4905,6 @@
         </div>
       `;
 
-      // Quick actions: Open Hero Journal or head straight to the Outskirts trailhead
       box.querySelector("#btn-worldmap-journal")?.addEventListener("click", () => {
         sfx("click");
         renderJournalModal();
@@ -4794,47 +4916,11 @@
         enterTownInterior("outskirts");
       });
 
-      // Render crisp 16-bit Pixel-Art World Map Canvas with tap-to-inspect
       const canvasEl = box.querySelector("#world-map-canvas");
       const inspectorEl = box.querySelector("#world-map-inspector");
-      let selectedTileId = "oakhaven";
-
-      const updateInspector = (tile, isDiscovered) => {
-        if (!inspectorEl || !tile) return;
-        if (isDiscovered) {
-          const biome = wm.BIOMES[tile.biome] || wm.BIOMES.thornwood;
-          inspectorEl.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-              <div class="font-display text-sm font-bold text-amber-200">${tile.icon} ${tile.name}</div>
-              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-amber-700/40 text-[10px] text-amber-300 font-semibold">${biome.icon} ${biome.name}</span>
-            </div>
-            <p class="text-xs text-stone-300 leading-relaxed">${tile.desc}</p>
-            ${tile.landmark ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${tile.landmark.icon} Landmark — ${tile.landmark.name}:</strong> ${tile.landmark.desc}</div>` : ""}
-          `;
-        } else {
-          inspectorEl.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="font-display text-sm font-bold text-stone-300">🌫️ Uncharted Frontier</div>
-              <span class="px-2 py-0.5 rounded-full bg-stone-950 border border-stone-700 text-[10px] text-stone-400">(${tile.x}, ${tile.y})</span>
-            </div>
-            <p class="text-xs text-stone-400">Shrouded in Fog of War. Venture down the Outskirts paths in this direction to chart this region onto your World Map.</p>
-          `;
-        }
-      };
-
-      if (canvasEl && wm?.renderPixelWorldMap) {
-        let mapCtrl = wm.renderPixelWorldMap(canvasEl, { discoveredSet, selectedId: selectedTileId });
-        updateInspector(wm.BY_ID[selectedTileId] || allTiles[0], true);
-
-        canvasEl.addEventListener("click", (ev) => {
-          if (!mapCtrl) return;
-          const hit = mapCtrl.hitTest(ev.clientX, ev.clientY);
-          if (!hit) return;
-          sfx("click");
-          selectedTileId = hit.tile.id;
-          mapCtrl = wm.renderPixelWorldMap(canvasEl, { discoveredSet, selectedId: selectedTileId });
-          updateInspector(hit.tile, hit.isDiscovered);
-        });
+      const countBadgeEl = box.querySelector("#square-worldmap-count");
+      if (canvasEl && wm?.renderNortariaWorldMap) {
+        renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl);
       }
 
       // Challenge Modifiers Bar
@@ -5626,7 +5712,12 @@
                   discoverySource: `Discovered in ${zone.name}`
                 },
                 {
-                  t: "🗺️ Record the Lead in Your Hero Journal & Return to Oakhaven",
+                  t: "🗺️ Record Lead in Hero Journal & Stay on the Trail",
+                  markQuestAndStay: dungeonQuest.id,
+                  discoverySource: `Discovered in ${zone.name}`
+                },
+                {
+                  t: "🏘️ Record the Lead & Return to Oakhaven",
                   markQuestAndReturn: dungeonQuest.id,
                   discoverySource: `Discovered in ${zone.name}`
                 }
@@ -10288,56 +10379,71 @@
       }, 520);
     }
 
-    function launchOutskirtsQuestFinale(zone, exp) {
+    function launchOutskirtsQuestFinale(zone, exp, triggerReason = "trail") {
       if (exp) {
         exp.finaleLaunched = true;
-        exp.step = exp.total;
+        exp.step = exp.total || exp.questTriggerMaps || exp.mapsVisited;
       }
 
-      // Prioritize a random Active Lead from the Hero's Journal (preferring leads matching this biome!)
-      const activeLeads = getActiveBoardLeads();
       const wm = window.OAKHAVEN?.worldMap;
+      const targetBiome = exp?.biome || "emerald_heartland";
+      const biomeInfo = wm?.BIOMES?.[targetBiome];
+      const biomeLabel = biomeInfo ? biomeInfo.name : (zone?.name || "Nortaria Wilds");
+      const currentNode = wm?.BY_ID?.[exp?.currentMapId];
+      const spotName = currentNode?.name || biomeLabel;
+
+      // Prioritize a random Active Lead from the Hero's Journal (preferring leads matching this Nortaria biome!)
+      const activeLeads = getActiveBoardLeads();
       const biomeLeads = wm
-        ? activeLeads.filter(adv => wm.inferQuestBiome(adv) === zone.id)
+        ? activeLeads.filter(adv => wm.inferQuestBiome(adv) === targetBiome)
         : [];
       const leadPool = biomeLeads.length > 0 ? biomeLeads : activeLeads;
 
+      const returnLabel = currentNode?.name || "This Trail Map";
+
       if (leadPool.length > 0) {
         const chosen = leadPool[Math.floor(Math.random() * leadPool.length)];
-        const biomeInfo = wm?.BIOMES?.[zone.id];
         const cleanSub = cleanQuestSubtitle(chosen.subtitle);
+        const leadHookText = triggerReason === "quest_entrance"
+          ? `Along the ${spotName}, the terrain parts before an unmistakable landmark straight out of your Hero Journal: ${chosen.summary || `the entrance leading directly into ${chosen.title}.`}`
+          : `After pressing along ${exp?.mapsVisited || 3} persistent road segments through ${biomeLabel}, tracks and landmarks near ${spotName} match the rumors recorded in your Hero Journal. ${chosen.summary || `A fresh trail opens before you — leading straight toward ${chosen.title}.`}`;
         const enc = {
           id: "_wilderness_encounter",
           title: `Lead Uncovered: ${chosen.title}`,
-          subtitle: `${biomeInfo ? `${biomeInfo.icon} ${biomeInfo.name}` : zone.name} • Journal Discovery`,
+          subtitle: `${biomeInfo ? `${biomeInfo.icon} ${biomeInfo.name}` : zone.name} • ${spotName}`,
           difficulty: chosen.difficulty || "Adventure",
           recommendedLevel: chosen.recommendedLevel || state.level || 1,
           totalPages: 1,
           isQuestDiscoveryFinale: true,
           pages: {
             1: {
-              zone: zone.name,
+              zone: spotName,
               title: chosen.title,
-              text: `After pressing deep along the winding paths of ${zone.name}, the landmarks finally match the rumors recorded in your Hero Journal. ${chosen.summary || `A fresh trail opens before you — leading straight toward ${chosen.title}.`} (Recommended Level ${chosen.recommendedLevel || 1}+${cleanSub ? ` • ${cleanSub}` : ""})`,
+              text: `${leadHookText} (Recommended Level ${chosen.recommendedLevel || 1}+${cleanSub ? ` • ${cleanSub}` : ""})`,
               choices: [
                 {
                   t: `⚔️ Embark on "${chosen.title}" Now →`,
                   startQuestDirect: chosen.id,
-                  discoverySource: zone.name
+                  discoverySource: spotName
                 },
                 {
-                  t: "🏘️ Mark the Trail & Return to Oakhaven",
+                  t: `🗺️ Note Lead in Journal & Stay on ${returnLabel}`,
+                  markQuestAndStay: chosen.id,
+                  discoverySource: spotName
+                },
+                {
+                  t: "🏘️ Note Lead & Return to Oakhaven",
                   markQuestAndReturn: chosen.id,
-                  discoverySource: zone.name
+                  discoverySource: spotName
                 }
               ]
             }
           }
         };
         ADVENTURES._wilderness_encounter = enc;
-        addLog(`Your exploration of ${zone.name} uncovered the trail to "${chosen.title}" from your Hero Journal!`, "gold");
+        addLog(`Your exploration of ${spotName} uncovered "${chosen.title}"!`, "gold");
         runOutskirtsTransition(
-          { icon: "🧭", title: "Journal Lead Uncovered!", subtitle: `${chosen.title} • ${zone.name}` },
+          { icon: "🧭", title: triggerReason === "quest_entrance" ? "Quest Entrance Discovered!" : "Journal Lead Uncovered!", subtitle: `${chosen.title} • ${biomeLabel}` },
           () => {
             window.OAKHAVEN.Interiors.active = false;
             startAdventure("_wilderness_encounter");
@@ -10355,9 +10461,9 @@
         total: exp?.total || 1
       });
       ADVENTURES._wilderness_encounter = enc;
-      addLog(`Your trail through ${zone.name} leads to a brand-new frontier quest!`, "gold");
+      addLog(`Your trail near ${spotName} reveals a brand-new frontier quest!`, "gold");
       runOutskirtsTransition(
-        { icon: "🧭", title: "Hidden Quest Discovered!", subtitle: `Exploring ${zone.name}...` },
+        { icon: "🧭", title: "Hidden Quest Discovered!", subtitle: `${spotName} • ${biomeLabel}` },
         () => {
           window.OAKHAVEN.Interiors.active = false;
           startAdventure("_wilderness_encounter");
@@ -10365,19 +10471,49 @@
       );
     }
 
+    function returnHeroToOutskirtsNode(ret, toastMsg) {
+      if (!state || !ret || !ret.mapId) return false;
+      const targetMaps = 3 + Math.floor(Math.random() * 4);
+      state.currentOutskirtsNodeId = ret.mapId;
+      state.outskirtsExpedition = {
+        mode: "trail",
+        biome: ret.biome || "emerald_heartland",
+        zoneId: ret.zoneId || "thornwood",
+        encountersDone: 0,
+        encountersTarget: targetMaps,
+        mapsVisited: 0,
+        questTriggerMaps: targetMaps,
+        maxMaps: targetMaps,
+        step: 0,
+        total: targetMaps,
+        currentMapId: ret.mapId,
+        spawnDir: ret.spawnDir || "south",
+        usedIndices: [],
+        campRestedAt: ret.campRestedAt || {},
+        finaleLaunched: false
+      };
+      enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
+      if (window.OAKHAVEN?.Interiors?.enter(ret.mapId, { spawnDir: ret.spawnDir || "south", skipRandomRoll: true })) {
+        updateMapHud();
+        if (toastMsg) toast(toastMsg, "info");
+        return true;
+      }
+      return false;
+    }
+
     function advanceWildernessExpedition() {
-      // 1. Returning from a ONE-TIME Tile-Assigned Scene Encounter:
-      //    Return the hero right back to the EXACT same tile and (x, y) spot!
+      // 1. Returning from a ONE-TIME Scene / Random Encounter:
+      //    Return the hero right back to the EXACT same battlemap and (x, y) spot!
       if (state && state.outskirtsReturnSpot) {
         const spot = state.outskirtsReturnSpot;
         state.outskirtsReturnSpot = null;
         runOutskirtsTransition(
-          { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the frontier map..." },
+          { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the Nortaria map..." },
           () => {
-            enterTown("square", false, { keepTripChecks: true });
+            enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
             if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll })) {
               updateMapHud();
-              toast("✨ Returned to the exact spot where you explored that scene.", "info");
+              toast("✨ Back on the trail right where that encounter began.", "info");
             }
           }
         );
@@ -10391,18 +10527,18 @@
       }
       const zone = WILDERNESS_ZONES.find(z => z.id === exp.zoneId) || WILDERNESS_ZONES[0];
 
-      // New 3-Path Trail Map Mode: after an encounter, trigger Quest Discovery if 3-6 encounters OR 6 maps reached;
-      // otherwise return the hero right onto the next Outskirts path map to keep exploring!
+      // New Persistent Nortaria Trail Mode: after a road encounter, put hero back on the road battlemap
       if (exp.mode === "trail") {
-        if ((exp.encountersDone || 0) >= (exp.encountersTarget || 4) || (exp.mapsVisited || 0) >= (exp.maxMaps || 6)) {
+        const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
+        if ((exp.mapsVisited || 0) >= triggerAt) {
           return launchOutskirtsQuestFinale(zone, exp);
         }
-        const resumeMapId = exp.currentMapId || "outskirts_thornwood_bridge";
+        const resumeMapId = exp.currentMapId || "outskirts";
         const resumeDir = exp.spawnDir || "south";
-        enterTown("square", false, { keepTripChecks: true });
-        if (window.OAKHAVEN?.Interiors?.enter(resumeMapId, { spawnDir: resumeDir })) {
+        enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
+        if (window.OAKHAVEN?.Interiors?.enter(resumeMapId, { spawnDir: resumeDir, skipRandomRoll: true })) {
           updateMapHud();
-          toast(`🗺️ Back on the trail (${exp.mapsVisited}/${exp.maxMaps} Maps • ${exp.encountersDone}/${exp.encountersTarget} Enc.) — pick your next path!`, "info");
+          toast(`🗺️ Back on the trail (${exp.mapsVisited}/${triggerAt} maps) — pick your next road!`, "info");
         }
         return;
       }
@@ -12402,19 +12538,53 @@
         return;
       }
       if (ch.startQuestDirect) {
+        const prevExp = state.outskirtsExpedition;
+        if (prevExp && prevExp.mode === "trail" && prevExp.currentMapId) {
+          state.questReturnMap = {
+            mapId: prevExp.currentMapId,
+            spawnDir: prevExp.spawnDir || "south",
+            biome: prevExp.biome || "emerald_heartland",
+            zoneId: prevExp.zoneId || "thornwood",
+            campRestedAt: prevExp.campRestedAt || {},
+            isQuestEntrance: !!prevExp.isQuestEntrance
+          };
+        } else {
+          state.questReturnMap = null;
+        }
         state.outskirtsExpedition = null;
         discoverAdventure(ch.startQuestDirect, ch.discoverySource || "Wilderness Exploration");
         startAdventure(ch.startQuestDirect);
         return;
       }
-      if (ch.markQuestAndReturn) {
+      if (ch.markQuestAndStay) {
+        const prevExp = state.outskirtsExpedition;
         state.outskirtsExpedition = null;
+        discoverAdventure(ch.markQuestAndStay, ch.discoverySource || "Wilderness Exploration");
+        if (prevExp && prevExp.currentMapId) {
+          returnHeroToOutskirtsNode({
+            mapId: prevExp.currentMapId,
+            spawnDir: prevExp.spawnDir || "south",
+            biome: prevExp.biome || "emerald_heartland",
+            zoneId: prevExp.zoneId || "thornwood",
+            campRestedAt: prevExp.campRestedAt || {}
+          }, "📓 Lead noted in your Hero Journal — back on the trail!");
+        } else {
+          enterTown("outskirts", false);
+        }
+        return;
+      }
+      if (ch.markQuestAndReturn) {
+        state.questReturnMap = null;
+        state.outskirtsExpedition = null;
+        state.currentOutskirtsNodeId = null;
         discoverAdventure(ch.markQuestAndReturn, ch.discoverySource || "Wilderness Exploration");
         enterTown("square", true);
         return;
       }
       if (ch.returnToTown) {
+        state.questReturnMap = null;
         state.outskirtsExpedition = null;
+        state.currentOutskirtsNodeId = null;
         enterTown("outskirts", false);
         return;
       }
@@ -12496,6 +12666,8 @@
       state.hp = d.maxHp;
       state.mp = d.maxMp;
       state.currentLuck = d.maxLuck;
+      state.questReturnMap = null;
+      state.currentOutskirtsNodeId = null;
 
       toast("Awakened at the Temple of the Dawn. Carried gold & gear lost; Stash is safe!", "bad");
       sfx("heal");
@@ -15408,27 +15580,37 @@
         endPanel.classList.remove("hidden");
         chWrap.classList.add("hidden");
         const exp = adv.isRandomEncounter ? state.outskirtsExpedition : null;
+        const retMap = !adv.isRandomEncounter ? state.questReturnMap : null;
         const isTrailExp = !!(exp && exp.mode === "trail");
         const hasMoreExp = !!(exp && !exp.finaleLaunched && (isTrailExp || exp.step < exp.total));
         const kickerEl = document.getElementById("ending-kicker");
         const primaryBtn = document.getElementById("btn-return-town-victory");
         const earlyReturnBtn = document.getElementById("btn-expedition-return-town");
+        const retNodeName = retMap ? (window.OAKHAVEN?.worldMap?.BY_ID?.[retMap.mapId]?.name || "the Frontier Path") : "";
         if (kickerEl) {
-          kickerEl.textContent = isTrailExp
-            ? `Outskirts Trail • 🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Encounters`
-            : (exp ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete` : "Adventure Complete");
+          if (retMap) {
+            kickerEl.textContent = `Nortaria Adventure Complete • Return to ${retNodeName}`;
+          } else {
+            const targetMaps = exp?.questTriggerMaps || exp?.maxMaps || 6;
+            kickerEl.textContent = isTrailExp
+              ? `Outskirts Trail • 🗺️ ${exp.mapsVisited}/${targetMaps} Maps`
+              : (exp ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete` : "Adventure Complete");
+          }
         }
         document.getElementById("ending-title").textContent = page.ending.title;
         const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
         const bonusMats = Array.isArray(state.activeAdv?.endingBonusMats) ? state.activeAdv.endingBonusMats : [];
         const matsPart = bonusMats.length ? ` • ⚒️ ${bonusMats.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
-        const upkeepDue = (!adv.isRandomEncounter && Array.isArray(state.party) && state.party.length > 0)
+        const upkeepDue = (!adv.isRandomEncounter && !retMap && Array.isArray(state.party) && state.party.length > 0)
           ? ` • 🍺 Inn Upkeep on Return: ${state.party.length * 50} GP`
           : "";
         document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}${upkeepDue}`;
         if (primaryBtn) {
-          if (hasMoreExp && isTrailExp) {
-            const readyForQuest = (exp.encountersDone >= exp.encountersTarget || exp.mapsVisited >= exp.maxMaps);
+          if (retMap) {
+            primaryBtn.textContent = `🗺️ Return to ${retNodeName} →`;
+          } else if (hasMoreExp && isTrailExp) {
+            const targetMaps = exp.questTriggerMaps || exp.maxMaps || 6;
+            const readyForQuest = (exp.mapsVisited >= targetMaps);
             primaryBtn.textContent = readyForQuest
               ? `✨ Follow the Trail to a New Quest! →`
               : `🗺️ Return to Trail Map & Pick Next Path →`;
@@ -18104,13 +18286,29 @@
       if (curAdv && curAdv.isRandomEncounter && exp && !exp.finaleLaunched && (exp.mode === "trail" || exp.step < exp.total)) {
         return advanceWildernessExpedition();
       }
-      if (state) state.outskirtsExpedition = null;
+      if (curAdv && !curAdv.isRandomEncounter && state?.questReturnMap?.mapId) {
+        const ret = state.questReturnMap;
+        state.questReturnMap = null;
+        const retName = window.OAKHAVEN?.worldMap?.BY_ID?.[ret.mapId]?.name || "the Frontier Path";
+        if (returnHeroToOutskirtsNode(ret, `🗺️ Returned to ${retName} — continue your journey across Nortaria!`)) {
+          return;
+        }
+      }
+      if (state) {
+        state.outskirtsExpedition = null;
+        state.questReturnMap = null;
+        state.currentOutskirtsNodeId = null;
+      }
       enterTown("square", false);
     });
     const btnExpReturn = document.getElementById("btn-expedition-return-town");
     if (btnExpReturn) {
       btnExpReturn.addEventListener("click", () => {
-        if (state) state.outskirtsExpedition = null;
+        if (state) {
+          state.outskirtsExpedition = null;
+          state.questReturnMap = null;
+          state.currentOutskirtsNodeId = null;
+        }
         addLog("Headed back to Oakhaven with your wilderness haul.", "info");
         enterTown("outskirts", false);
       });
@@ -18119,6 +18317,8 @@
     document.getElementById("btn-retreat-town").addEventListener("click", () => {
       state.innBuff = null;
       state.outskirtsExpedition = null;
+      state.questReturnMap = null;
+      state.currentOutskirtsNodeId = null;
       addLog("Retreated safely back to Oakhaven.", "info");
       enterTown("square", false);
     });
@@ -18328,6 +18528,18 @@
     document.getElementById("btn-outskirts-landmark")?.addEventListener("click", () => {
       useOutskirtsLandmark();
     });
+    document.getElementById("btn-outskirts-worldmap")?.addEventListener("click", () => {
+      sfx("click");
+      openOutskirtsWorldMapModal();
+    });
+    document.getElementById("close-worldmap")?.addEventListener("click", () => {
+      document.getElementById("modal-worldmap")?.classList.add("hidden");
+    });
+    document.getElementById("modal-worldmap")?.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.id === "modal-worldmap") {
+        ev.target.classList.add("hidden");
+      }
+    });
 
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
@@ -18354,6 +18566,7 @@
             bgm("town");
             amb("village");
             state.outskirtsExpedition = null;
+            state.currentOutskirtsNodeId = null;
             resetTripSkillChecks(state);
           }
           clearPendingPartyMove(true);
@@ -18362,71 +18575,54 @@
         onPathTransition: (nextDef, tz) => {
           sfx("step");
           clearPendingPartyMove(true);
-          if (nextDef?.id) ensureWorldTileDiscovered(nextDef.id);
+          if (nextDef?.id) {
+            state.currentOutskirtsNodeId = nextDef.id;
+            ensureWorldTileDiscovered(nextDef.id);
+          }
           if (!nextDef || nextDef.id === "outskirts") {
-            if (state) state.outskirtsExpedition = null;
+            if (state) {
+              state.outskirtsExpedition = null;
+              state.currentOutskirtsNodeId = "outskirts";
+            }
             updateMapHud();
-            toast("🌲 Back at the Oakhaven Outskirts Trailhead", "info");
+            toast("🧭 Back at the Oakhaven Outskirts Trailhead", "info");
             return;
           }
 
+          const wm = window.OAKHAVEN?.worldMap;
+          const nortariaBiome = nextDef.nortariaBiome || "emerald_heartland";
+          const biomeObj = wm?.BIOMES?.[nortariaBiome];
           const zone = WILDERNESS_ZONES.find(wz => wz.id === (tz?.zoneId || nextDef.zoneId)) || WILDERNESS_ZONES[0];
-          // Initialize a fresh Trail Expedition when stepping out from the Trailhead
+
+          // Initialize persistent Nortaria Trail Expedition (3-6 trail maps before quest encounter, keeping paths static!)
           if (!state.outskirtsExpedition || state.outskirtsExpedition.mode !== "trail") {
-            const encountersTarget = 3 + Math.floor(Math.random() * 4); // 3 to 6 encounters
+            const questTriggerMaps = 3 + Math.floor(Math.random() * 4); // 3 to 6 trail maps before quest encounter
             state.outskirtsExpedition = {
               mode: "trail",
+              biome: nortariaBiome,
               zoneId: zone.id,
               encountersDone: 0,
-              encountersTarget,
+              encountersTarget: questTriggerMaps,
               mapsVisited: 0,
-              maxMaps: 6,
+              questTriggerMaps,
+              maxMaps: questTriggerMaps,
               step: 0,
-              total: encountersTarget,
+              total: questTriggerMaps,
               currentMapId: nextDef.id,
               spawnDir: tz?.spawnDir || "south",
               usedIndices: [],
+              campRestedAt: {},
               finaleLaunched: false
             };
           }
 
           const exp = state.outskirtsExpedition;
+          exp.biome = nortariaBiome;
           exp.zoneId = zone.id;
           exp.currentMapId = nextDef.id;
           exp.spawnDir = tz?.spawnDir || "south";
 
-          // 50% Encounter vs 50% Next Path Map — after 3-6 encounters OR 6 path maps (whichever comes first) -> New Quest!
-          const rollEncounter = Math.random() < 0.5;
-          if (rollEncounter) {
-            exp.encountersDone = (exp.encountersDone || 0) + 1;
-            exp.step = exp.encountersDone;
-            updateMapHud();
-            if (exp.encountersDone >= exp.encountersTarget || exp.mapsVisited >= exp.maxMaps) {
-              return launchOutskirtsQuestFinale(zone, exp);
-            }
-            const enc = buildWildernessEncounter(zone, {
-              noQuest: true,
-              usedIndices: exp.usedIndices,
-              step: exp.encountersDone,
-              total: exp.encountersTarget
-            });
-            if (enc._builderIdx != null) exp.usedIndices.push(enc._builderIdx);
-            enc.subtitle = `Trail Encounter ${exp.encountersDone} of ${exp.encountersTarget} • ${(enc.subtitle || zone.name).replace(/^Encounter \d+ of \d+ • /, "")}`;
-            ADVENTURES._wilderness_encounter = enc;
-            runOutskirtsTransition(
-              { icon: "⚔️", title: enc.title || "Encounter on the Trail!", subtitle: `${zone.name} • Road Encounter ${exp.encountersDone} of ${exp.encountersTarget}` },
-              () => {
-                window.OAKHAVEN.Interiors.active = false;
-                startAdventure("_wilderness_encounter");
-              }
-            );
-            return;
-          }
-
-          // 50% Path Battle Map outcome
-          exp.mapsVisited = (exp.mapsVisited || 0) + 1;
-
-          // Outskirts Wilderness Skill Perks (Herbalism forage, Tracking trails, Survival campcraft)
+          // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
           const trailFinds = [];
           if (partyHasSkill("Herbalism") && Math.random() < 0.40) {
             const herbPool = ["glowcap_spores", "alchemical_oil", "frost_essence", "sea_salt", "health_potion"];
@@ -18467,17 +18663,42 @@
             renderPartyBar();
           }
 
-          updateMapHud();
-          if (exp.mapsVisited >= exp.maxMaps || exp.encountersDone >= exp.encountersTarget) {
-            toast(`✨ ${nextDef.icon || "🌲"} ${nextDef.name} (${exp.mapsVisited}/${exp.maxMaps}) — You spot a hidden frontier quest!`, "gold");
-            setTimeout(() => {
-              if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
-                launchOutskirtsQuestFinale(zone, exp);
-              }
-            }, 450);
+          // Arriving at a Point of Interest lets the player explore the POI freely (no forced quest ambush hijack!)
+          if (nextDef.nodeType === "poi") {
+            updateMapHud();
+            const lmNote = nextDef.landmark ? ` • ${nextDef.landmark.icon} ${nextDef.landmark.name}` : "";
+            toast(`${nextDef.icon || "📍"} Arrived at ${nextDef.name}${lmNote}`, "gold");
             return;
           }
-          toast(`${nextDef.icon || "🌲"} ${nextDef.name} (🗺️ ${exp.mapsVisited}/${exp.maxMaps} Maps • ⚔️ ${exp.encountersDone}/${exp.encountersTarget} Enc.)`, "info");
+
+          // Future 2-in-10 (20%) Quest Entrance Stumble Hook (activates automatically as Quest Entrance maps are registered)
+          const qeReg = window.OAKHAVEN?.questEntrances || {};
+          const matchingEntrances = Object.entries(qeReg).filter(([qid, qe]) => {
+            if (!qe || !qe.imgPath || state.completedQuests?.[qid]) return false;
+            const adv = ADVENTURES[qid];
+            return adv && wm?.inferQuestBiome?.(adv) === nortariaBiome;
+          });
+          if (matchingEntrances.length > 0 && Math.random() < 0.20) {
+            exp.isQuestEntrance = true;
+            updateMapHud();
+            launchOutskirtsQuestFinale(zone, exp, "quest_entrance");
+            return;
+          }
+
+          // Persistent Road Progression: count path battlemaps (3-6) before encountering a quest
+          exp.mapsVisited = (exp.mapsVisited || 0) + 1;
+          const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
+          updateMapHud();
+          if (exp.mapsVisited >= triggerAt) {
+            toast(`✨ ${nextDef.name} (${exp.mapsVisited}/${triggerAt}) — Signs of a nearby quest emerge ahead!`, "gold");
+            setTimeout(() => {
+              if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
+                launchOutskirtsQuestFinale(zone, exp, "trail");
+              }
+            }, 420);
+            return;
+          }
+          toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name} (${exp.mapsVisited}/${triggerAt})`, "info");
         },
         hasPerceptionSkill: () => {
           if (!state) return false;

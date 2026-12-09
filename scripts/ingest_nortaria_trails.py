@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from PIL import Image
@@ -100,6 +102,11 @@ def main() -> None:
         "totalTrails": len(trails),
         "remainingTrails": len(trails) - len(completed_list),
     }, indent=2))
+
+    # Rebuild persistent Nortaria world graph so newly ingested art goes live immediately
+    builder = REPO / "scripts" / "build_nortaria_world_graph.py"
+    if builder.exists():
+        subprocess.run([sys.executable, str(builder)], check=True)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
   "currentStage": "5A_world_map_pois",
   "userGeneratingTrailsManually": true,
-  "legacyMidgardScrapped": false,
+  "legacyMidgardScrapped": true,
   "questBiomesAssigned": false,
   "counts": {
     "totalTrails": 160,

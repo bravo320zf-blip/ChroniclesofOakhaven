@@ -1,532 +1,403 @@
 /* ============================================================
-   CHRONICLES OF OAKHAVEN — LIVING WORLD MAP & PIXEL CARTOGRAPHY
-   Coordinate-based frontier grid centered on Oakhaven (0, 0) in the
-   Crossroads borderlands of Midgard (Margreve edge, Crossroads moors,
-   and Ruby Sea coast).
-   Renders a crisp, mobile-friendly 16-bit pixel-art overworld map
-   directly from TILES — expanding automatically as Phase 5 adds new
-   connected Outskirts maps, until replaced by a full painted world map.
+   CHRONICLES OF OAKHAVEN — NORTARIA WORLD MAP & CARTOGRAPHY
+   Painted World Map renderer using images/NortariaWorldMap.jpeg,
+   persistent cardinal-exit node graph centered on Oakhaven Village,
+   exact battlemap-distance BFS pathfinding, 8-biome quest classifier,
+   and one-time Nortaria POI scene encounters.
    ============================================================ */
 (() => {
   "use strict";
   window.OAKHAVEN = window.OAKHAVEN || {};
+  window.OAKHAVEN.questEntrances = window.OAKHAVEN.questEntrances || {};
 
-  const BIOMES = {
-    town:      { id: "town",      name: "Oakhaven Haven",          icon: "🏘️", dirHint: "Crossroads Borderland",      color: "#d97706" },
-    thornwood: { id: "thornwood", name: "Thornwood Wilds",         icon: "🌲", dirHint: "West — Margreve Edge",       color: "#15803d" },
-    ruins:     { id: "ruins",     name: "Old Abbey Moorlands",     icon: "🏚️", dirHint: "North — Crossroads Barrens", color: "#7e22ce" },
-    cliffs:    { id: "cliffs",    name: "Saltfang Coast & Cliffs", icon: "🌊", dirHint: "East — Ruby Sea Headlands",  color: "#0284c7" },
-    mountains: { id: "mountains", name: "Ironcrag Foothills",      icon: "⛰️", dirHint: "Far North-West Highlands",   color: "#78716c" },
-    marsh:     { id: "marsh",     name: "Bloodfen Marshes",        icon: "🪷", dirHint: "South-East Fens",            color: "#0f766e" },
-    wastes:    { id: "wastes",    name: "Wasted West Borderlands", icon: "🏜️", dirHint: "Far West Dust-Flats",        color: "#b45309" }
-  };
+  const GRAPH = window.OAKHAVEN.NORTARIA_WORLD_GRAPH || { biomes: [], locations: [], routes: [], nodes: {} };
 
-  // Canonical (x, y) world tiles: North is y-1, South is y+1, West is x-1, East is x+1
-  const TILES = [
-    {
-      id: "oakhaven",
-      x: 0, y: 0,
-      name: "Oakhaven",
-      biome: "town",
-      art: "village",
-      icon: "🏘️",
-      img: "images/town_map.jpg",
-      alwaysRevealed: true,
-      desc: "Your frontier home base on the Crossroads border — Inn, Market, Forge, Vault, Guildhall, and Temple of the Dawn."
-    },
-    {
-      id: "outskirts",
-      x: 0, y: -1,
-      name: "Outskirts Trailhead",
-      biome: "thornwood",
-      art: "trailhead",
-      icon: "🧭",
-      img: "images/interiors/town_outskirts.jpg",
-      alwaysRevealed: true,
-      desc: "Three frontier roads branch from Oakhaven's north gate: Thornwood (West), Moorlands (North), and Saltfang Coast (East)."
-    },
-    {
-      id: "outskirts_thornwood_bridge",
-      x: -1, y: -1,
-      name: "Thornwood Creek Crossing",
-      biome: "thornwood",
-      art: "bridge",
-      icon: "🌲",
-      img: "images/interiors/outskirts_thornwood_bridge.jpg",
-      desc: "A mossy stone bridge spanning a sparkling woodland creek along the western eaves of the Margreve forest."
-    },
-    {
-      id: "outskirts_amber_hollow",
-      x: -2, y: -1,
-      name: "Golden Amber Hollow",
-      biome: "thornwood",
-      art: "hollow",
-      icon: "🍂",
-      img: "images/interiors/outskirts_amber_hollow.jpg",
-      landmark: { type: "camp", name: "Wayfarer's Hollow Camp", icon: "🔥", desc: "A sheltered autumn glade where travelers can take a free Short Rest (+35% HP & MP)." },
-      desc: "An autumn birch glade with a hollow log, glowing mushrooms, and a quiet turquoise pond."
-    },
-    {
-      id: "outskirts_standing_stones",
-      x: 0, y: -2,
-      name: "Whispering Waystone Clearing",
-      biome: "ruins",
-      art: "waystones",
-      icon: "🪨",
-      img: "images/interiors/outskirts_standing_stones.jpg",
-      landmark: { type: "waystone", name: "Ancient Waystone", icon: "🏛️", desc: "A humming ley-rune ring where you can safely bank carried gold to your Oakhaven Vault." },
-      desc: "Ancient moss-draped standing stones glowing with faint blue ley-lines in the twilight mist."
-    },
-    {
-      id: "outskirts_abbey_crossroads",
-      x: 0, y: -3,
-      name: "Old Abbey Ruined Crossroads",
-      biome: "ruins",
-      art: "abbey",
-      icon: "🏚️",
-      img: "images/interiors/outskirts_abbey_crossroads.jpg",
-      desc: "Crumbling ivy-draped abbey arches surrounding an ancient cobblestone crossroads in the northern heather."
-    },
-    {
-      id: "outskirts_saltfang_cove",
-      x: 1, y: -1,
-      name: "Saltfang Cliffside Trail",
-      biome: "cliffs",
-      art: "coast",
-      icon: "🌊",
-      img: "images/interiors/outskirts_saltfang_cove.jpg",
-      desc: "Wind-swept coastal cobblestones overlooking foaming turquoise surf, tide-pools, and driftwood."
-    },
-    {
-      id: "outskirts_watchtower_ridge",
-      x: 1, y: -2,
-      name: "Sunken Watchtower Pass",
-      biome: "cliffs",
-      art: "watchtower",
-      icon: "🏔️",
-      img: "images/interiors/outskirts_watchtower_ridge.jpg",
-      landmark: { type: "camp", name: "Highland Watch-Camp", icon: "🔥", desc: "A warm campfire inside a ruined granite watchtower — take a free Short Rest (+35% HP & MP)." },
-      desc: "A rugged granite ridge pass built around the circular ruins of an old border watchtower."
-    }
-  ];
-
-  const BY_ID = {};
-  const BY_COORD = {};
-  TILES.forEach(t => {
-    BY_ID[t.id] = t;
-    BY_COORD[`${t.x},${t.y}`] = t;
+  const BIOMES = {};
+  (GRAPH.biomes || []).forEach((b) => {
+    BIOMES[b.id] = {
+      id: b.id,
+      name: b.name,
+      icon: b.icon,
+      color: b.color,
+      dirHint: b.styleHint || "",
+      styleHint: b.styleHint || ""
+    };
   });
 
-  function getNeighbor(tileId, dir) {
-    const cur = BY_ID[tileId];
-    if (!cur) return null;
-    const d = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }[dir];
-    if (!d) return null;
-    return BY_COORD[`${cur.x + d[0]},${cur.y + d[1]}`] || null;
+  const GRAPH_NODES = GRAPH.nodes || {};
+  const LOCATIONS = GRAPH.locations || [];
+  const ROUTES = GRAPH.routes || [];
+  const TILES = Object.values(GRAPH_NODES);
+  const BY_ID = GRAPH_NODES;
+
+  const LOCATIONS_BY_ID = {};
+  LOCATIONS.forEach((loc) => {
+    const primaryNodeId = loc.id === "oakhaven_village" ? "oakhaven" : `poi_${loc.id}`;
+    LOCATIONS_BY_ID[loc.id] = {
+      ...loc,
+      primaryNodeId,
+      nodeId: loc.id === "oakhaven_village" ? "outskirts" : `poi_${loc.id}`
+    };
+  });
+
+  function getNeighbor(nodeId, dir) {
+    const cur = BY_ID[nodeId];
+    const ex = cur && cur.exits && cur.exits[dir];
+    if (!ex) return null;
+    return BY_ID[ex.targetId] || null;
   }
 
-  // Classify any quest into a frontier biome hint based on its setting/title/summary
-  function inferQuestBiome(adv) {
-    if (!adv) return "thornwood";
-    const hay = `${adv.title || ""} ${adv.subtitle || ""} ${adv.summary || ""}`.toLowerCase();
-    if (/(coast|sea|harbor|port|ship|sail|pirate|lighthouse|cliff|island|reef|cove|salt|tide|ocean|river|water|marsh|bog|swamp|lake|sahuagin|kraken|crab)/.test(hay)) {
-      return "cliffs";
+  function compassDirection(fromPos, toPos) {
+    if (!fromPos || !toPos) return "Across Nortaria";
+    const dx = toPos.xPct - fromPos.xPct;
+    const dy = toPos.yPct - fromPos.yPct;
+    if (Math.hypot(dx, dy) < 0.8) return "Here";
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI; // 0 = East, 90 = South, -90 = North
+    if (deg >= -22.5 && deg < 22.5) return "East";
+    if (deg >= 22.5 && deg < 67.5) return "Southeast";
+    if (deg >= 67.5 && deg < 112.5) return "South";
+    if (deg >= 112.5 && deg < 157.5) return "Southwest";
+    if (deg >= 157.5 || deg < -157.5) return "West";
+    if (deg >= -157.5 && deg < -112.5) return "Northwest";
+    if (deg >= -112.5 && deg < -67.5) return "North";
+    return "Northeast";
+  }
+
+  function getShortestPath(fromId, toId) {
+    const startId = BY_ID[fromId] ? fromId : "outskirts";
+    const goalId = BY_ID[toId] ? toId : (LOCATIONS_BY_ID[toId]?.nodeId || null);
+    if (!goalId || !BY_ID[goalId]) return null;
+    if (startId === goalId) {
+      return { steps: 0, path: [startId], nextDir: null, nextNodeId: null, dirHint: "Here" };
     }
-    if (/(crypt|tomb|abbey|ruin|barrow|grave|undead|lich|ghoul|vampire|tower|citadel|keep|castle|vault|dungeon|catacomb|temple|shrine|shadow|void|rift|astral|obsidian|stone|mine|cavern|underworld|moor|clockwork|golem)/.test(hay)) {
-      return "ruins";
-    }
-    return "thornwood";
-  }
-
-  /* ============================================================
-     16-BIT PROCEDURAL PIXEL-ART OVERWORLD MAP RENDERER
-     Draws crisp, touch-friendly pixel art tiles with roads, biomes,
-     landmarks, fog-of-war clouds, compass rose, and tap selection.
-     ============================================================ */
-  function hash2d(x, y, s = 0) {
-    let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0;
-    n = (n ^ (n >> 13)) * 1274126177;
-    return ((n ^ (n >> 16)) >>> 0) / 4294967296;
-  }
-
-  function pxRect(ctx, x, y, w, h, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
-  }
-
-  function drawPineTree(ctx, cx, cy, pal = ["#14532d", "#166534", "#22c55e"]) {
-    pxRect(ctx, cx - 1, cy + 3, 2, 3, "#5c3a21"); // trunk
-    pxRect(ctx, cx - 4, cy + 1, 8, 2, pal[0]);
-    pxRect(ctx, cx - 3, cy - 1, 6, 2, pal[1]);
-    pxRect(ctx, cx - 2, cy - 3, 4, 2, pal[1]);
-    pxRect(ctx, cx - 1, cy - 4, 2, 1, pal[2]);
-  }
-
-  function drawAutumnTree(ctx, cx, cy) {
-    pxRect(ctx, cx - 1, cy + 2, 2, 4, "#d6d3d1"); // birch trunk
-    pxRect(ctx, cx - 4, cy - 2, 8, 4, "#b45309");
-    pxRect(ctx, cx - 3, cy - 4, 6, 3, "#d97706");
-    pxRect(ctx, cx - 2, cy - 3, 4, 2, "#f59e0b");
-    pxRect(ctx, cx - 1, cy - 4, 2, 1, "#fde68a");
-  }
-
-  function drawCottage(ctx, cx, cy, roof = "#991b1b", wall = "#e7e5e4") {
-    pxRect(ctx, cx - 3, cy, 6, 4, wall);
-    pxRect(ctx, cx - 4, cy - 2, 8, 2, roof);
-    pxRect(ctx, cx - 3, cy - 3, 6, 1, "#b91c1c");
-    pxRect(ctx, cx - 1, cy + 2, 2, 2, "#78350f"); // door
-    pxRect(ctx, cx + 1, cy + 1, 1, 1, "#fbbf24"); // warm window
-  }
-
-  function drawCampfire(ctx, cx, cy) {
-    pxRect(ctx, cx - 3, cy + 2, 6, 1, "#57534e");
-    pxRect(ctx, cx - 2, cy + 1, 4, 1, "#78350f");
-    pxRect(ctx, cx - 2, cy - 1, 4, 2, "#ea580c");
-    pxRect(ctx, cx - 1, cy - 2, 2, 2, "#facc15");
-    pxRect(ctx, cx, cy - 3, 1, 1, "#fef08a");
-  }
-
-  function drawWaystoneIcon(ctx, cx, cy) {
-    pxRect(ctx, cx - 3, cy + 2, 6, 2, "#475569");
-    pxRect(ctx, cx - 2, cy - 3, 4, 5, "#64748b");
-    pxRect(ctx, cx - 1, cy - 4, 2, 1, "#94a3b8");
-    pxRect(ctx, cx - 1, cy - 2, 2, 3, "#38bdf8"); // ley-line rune glow
-    pxRect(ctx, cx, cy - 1, 1, 1, "#e0f2fe");
-  }
-
-  function drawRoadStubs(ctx, ox, oy, S, tile) {
-    const mid = Math.floor(S / 2);
-    const dirs = [
-      { d: "north", x: ox + mid - 2, y: oy,           w: 4, h: mid + 2 },
-      { d: "south", x: ox + mid - 2, y: oy + mid - 2, w: 4, h: S - mid + 2 },
-      { d: "west",  x: ox,           y: oy + mid - 2, w: mid + 2, h: 4 },
-      { d: "east",  x: ox + mid - 2, y: oy + mid - 2, w: S - mid + 2, h: 4 }
-    ];
-    dirs.forEach(s => {
-      if (getNeighbor(tile.id, s.d)) {
-        pxRect(ctx, s.x, s.y, s.w, s.h, "#a8875a");
-        // subtle lighter cobble center
-        if (s.w > s.h) pxRect(ctx, s.x, s.y + 1, s.w, 2, "#c9a875");
-        else pxRect(ctx, s.x + 1, s.y, 2, s.h, "#c9a875");
-      }
-    });
-  }
-
-  function drawDiscoveredTile(ctx, ox, oy, S, tile) {
-    const art = tile.art || tile.biome || "thornwood";
-
-    // 1. Base biome ground + pixel dither texture
-    let base = "#3f6212", speckle1 = "#4d7c0f", speckle2 = "#365314";
-    if (tile.biome === "town")      { base = "#4d7c0f"; speckle1 = "#65a30d"; speckle2 = "#3f6212"; }
-    if (tile.biome === "ruins")     { base = "#4b4453"; speckle1 = "#5b5166"; speckle2 = "#3d3745"; }
-    if (tile.biome === "cliffs")    { base = "#78716c"; speckle1 = "#a8a29e"; speckle2 = "#57534e"; }
-    if (tile.biome === "mountains") { base = "#57534e"; speckle1 = "#78716c"; speckle2 = "#44403c"; }
-    if (tile.biome === "marsh")     { base = "#115e59"; speckle1 = "#0f766e"; speckle2 = "#134e4a"; }
-    if (tile.biome === "wastes")    { base = "#92400e"; speckle1 = "#b45309"; speckle2 = "#78350f"; }
-
-    pxRect(ctx, ox, oy, S, S, base);
-    for (let py = 0; py < S; py += 2) {
-      for (let px = 0; px < S; px += 2) {
-        const r = hash2d(tile.x * 31 + px, tile.y * 31 + py, 7);
-        if (r > 0.78) pxRect(ctx, ox + px, oy + py, 2, 2, speckle1);
-        else if (r < 0.18) pxRect(ctx, ox + px, oy + py, 2, 2, speckle2);
-      }
-    }
-
-    // 2. Special terrain features under roads
-    if (art === "coast") {
-      // Foaming turquoise Ruby Sea on east half
-      pxRect(ctx, ox + 22, oy, S - 22, S, "#0369a1");
-      pxRect(ctx, ox + 25, oy, S - 25, S, "#0284c7");
-      for (let wy = 2; wy < S; wy += 6) {
-        pxRect(ctx, ox + 21 + ((wy >> 1) % 3), oy + wy, 3, 2, "#e0f2fe"); // surf foam
-        pxRect(ctx, ox + 29, oy + wy + 2, 5, 1, "#38bdf8"); // wave highlight
-      }
-      // Sandy cliff edge
-      pxRect(ctx, ox + 19, oy, 3, S, "#d6b888");
-    } else if (art === "bridge") {
-      // Sparkling woodland creek running N-S
-      pxRect(ctx, ox + 16, oy, 8, S, "#0284c7");
-      pxRect(ctx, ox + 18, oy, 4, S, "#38bdf8");
-      for (let wy = 3; wy < S; wy += 7) pxRect(ctx, ox + 19, oy + wy, 2, 2, "#bae6fd");
-    } else if (art === "hollow") {
-      // Autumn amber turf + turquoise forest pond
-      pxRect(ctx, ox + 22, oy + 22, 13, 10, "#0d9488");
-      pxRect(ctx, ox + 24, oy + 24, 9, 6, "#2dd4bf");
-      pxRect(ctx, ox + 26, oy + 25, 3, 1, "#ccfbf1");
-    } else if (art === "watchtower") {
-      // Eastern sea cliff edge
-      pxRect(ctx, ox + 30, oy, S - 30, S, "#0369a1");
-      pxRect(ctx, ox + 28, oy, 2, S, "#cbd5e1");
-    }
-
-    // 3. Connected pixel roads between adjacent tiles
-    drawRoadStubs(ctx, ox, oy, S, tile);
-
-    // 4. Landmark & terrain sprites on top of ground/roads
-    if (art === "village") {
-      // Oakhaven palisade ring + cottages + central Great Oak
-      pxRect(ctx, ox + 5, oy + 5, S - 10, S - 10, "#a8875a");
-      pxRect(ctx, ox + 7, oy + 7, S - 14, S - 14, "#65a30d");
-      pxRect(ctx, ox + 16, oy + 14, 8, 12, "#c9a875"); // square plaza
-      drawCottage(ctx, ox + 11, oy + 12, "#991b1b");
-      drawCottage(ctx, ox + 28, oy + 12, "#1d4ed8");
-      drawCottage(ctx, ox + 11, oy + 26, "#b45309");
-      drawCottage(ctx, ox + 28, oy + 26, "#7e22ce");
-      // Great Oak in center
-      pxRect(ctx, ox + 19, oy + 20, 2, 4, "#5c3a21");
-      pxRect(ctx, ox + 16, oy + 15, 8, 6, "#15803d");
-      pxRect(ctx, ox + 17, oy + 14, 6, 4, "#22c55e");
-      pxRect(ctx, ox + 19, oy + 15, 2, 2, "#86efac");
-    } else if (art === "trailhead") {
-      drawPineTree(ctx, ox + 8, oy + 10);
-      drawPineTree(ctx, ox + 31, oy + 10);
-      drawPineTree(ctx, ox + 9, oy + 30);
-      drawPineTree(ctx, ox + 31, oy + 29);
-      // Wooden frontier signpost at crossroads
-      pxRect(ctx, ox + 22, oy + 14, 2, 7, "#78350f");
-      pxRect(ctx, ox + 19, oy + 14, 7, 2, "#d97706");
-      pxRect(ctx, ox + 20, oy + 17, 6, 2, "#f59e0b");
-    } else if (art === "bridge") {
-      // Stone arch bridge over creek
-      pxRect(ctx, ox + 13, oy + 16, 14, 8, "#78716c");
-      pxRect(ctx, ox + 14, oy + 17, 12, 6, "#d6d3d1");
-      pxRect(ctx, ox + 14, oy + 16, 12, 1, "#57534e");
-      pxRect(ctx, ox + 14, oy + 23, 12, 1, "#57534e");
-      drawPineTree(ctx, ox + 7, oy + 9);
-      drawPineTree(ctx, ox + 8, oy + 30);
-      drawPineTree(ctx, ox + 32, oy + 10);
-      drawPineTree(ctx, ox + 31, oy + 30);
-    } else if (art === "hollow") {
-      drawAutumnTree(ctx, ox + 9, oy + 10);
-      drawAutumnTree(ctx, ox + 29, oy + 9);
-      drawAutumnTree(ctx, ox + 9, oy + 29);
-      // Glowing mushrooms
-      pxRect(ctx, ox + 16, oy + 29, 2, 2, "#38bdf8");
-      pxRect(ctx, ox + 19, oy + 31, 2, 2, "#fbbf24");
-    } else if (art === "waystones") {
-      // Ring of tall grey monoliths
-      const stones = [[10, 11], [29, 11], [9, 27], [30, 27]];
-      stones.forEach(([sx, sy]) => {
-        pxRect(ctx, ox + sx, oy + sy, 4, 7, "#64748b");
-        pxRect(ctx, ox + sx + 1, oy + sy + 1, 2, 4, "#94a3b8");
-        pxRect(ctx, ox + sx + 1, oy + sy + 2, 1, 2, "#38bdf8");
-      });
-    } else if (art === "abbey") {
-      // Ruined abbey walls & broken bell-tower
-      pxRect(ctx, ox + 7, oy + 7, 10, 8, "#57534e");
-      pxRect(ctx, ox + 9, oy + 9, 6, 4, "#292524");
-      pxRect(ctx, ox + 25, oy + 8, 8, 10, "#78716c");
-      pxRect(ctx, ox + 27, oy + 5, 4, 4, "#a8a29e");
-      pxRect(ctx, ox + 26, oy + 11, 2, 3, "#15803d"); // ivy
-      pxRect(ctx, ox + 8, oy + 26, 9, 6, "#57534e");
-      pxRect(ctx, ox + 25, oy + 27, 8, 5, "#64748b");
-    } else if (art === "coast") {
-      drawPineTree(ctx, ox + 8, oy + 10);
-      drawPineTree(ctx, ox + 9, oy + 29);
-      // Driftwood & rocks
-      pxRect(ctx, ox + 15, oy + 8, 4, 3, "#57534e");
-      pxRect(ctx, ox + 14, oy + 28, 5, 2, "#92400e");
-    } else if (art === "watchtower") {
-      // Ruined circular stone watchtower
-      pxRect(ctx, ox + 10, oy + 8, 12, 12, "#57534e");
-      pxRect(ctx, ox + 12, oy + 10, 8, 8, "#a8a29e");
-      pxRect(ctx, ox + 14, oy + 12, 4, 4, "#292524");
-      pxRect(ctx, ox + 7, oy + 28, 7, 4, "#44403c");
-    } else {
-      // Generic fallback for future Phase 5 Midgard tiles
-      if (tile.biome === "thornwood") {
-        drawPineTree(ctx, ox + 9, oy + 10);
-        drawPineTree(ctx, ox + 30, oy + 11);
-        drawPineTree(ctx, ox + 10, oy + 29);
-        drawPineTree(ctx, ox + 29, oy + 29);
-      } else if (tile.biome === "mountains") {
-        pxRect(ctx, ox + 6, oy + 14, 12, 8, "#78716c");
-        pxRect(ctx, ox + 9, oy + 9, 6, 5, "#a8a29e");
-        pxRect(ctx, ox + 11, oy + 8, 2, 2, "#f5f5f4");
-        pxRect(ctx, ox + 22, oy + 16, 12, 8, "#57534e");
-        pxRect(ctx, ox + 25, oy + 11, 6, 5, "#78716c");
-      } else {
-        pxRect(ctx, ox + 10, oy + 10, 6, 6, speckle1);
-        pxRect(ctx, ox + 24, oy + 24, 6, 6, speckle2);
-      }
-    }
-
-    // 5. Landmark sprite overlay (Campfire or Ancient Waystone)
-    if (tile.landmark) {
-      if (tile.landmark.type === "camp") {
-        drawCampfire(ctx, ox + 19, oy + 20);
-      } else if (tile.landmark.type === "waystone") {
-        drawWaystoneIcon(ctx, ox + 20, oy + 20);
-      }
-    }
-
-    // 6. Subtle tile ink border
-    ctx.strokeStyle = "rgba(41, 30, 18, 0.35)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(ox + 0.5, oy + 0.5, S - 1, S - 1);
-  }
-
-  function drawFogTile(ctx, ox, oy, S, gx, gy) {
-    // Aged parchment fog-of-war with pixel clouds and cartographer "?"
-    pxRect(ctx, ox, oy, S, S, "#d6c39c");
-    pxRect(ctx, ox + 2, oy + 2, S - 4, S - 4, "#c8b287");
-    // Pixel cloud puffs
-    pxRect(ctx, ox + 7, oy + 12, 12, 6, "#e7d8b9");
-    pxRect(ctx, ox + 10, oy + 10, 8, 3, "#f3e8d2");
-    pxRect(ctx, ox + 19, oy + 22, 13, 6, "#e7d8b9");
-    pxRect(ctx, ox + 22, oy + 20, 8, 3, "#f3e8d2");
-    // Subtle "?" pixel glyph in center
-    const cx = ox + 18, cy = oy + 14;
-    pxRect(ctx, cx, cy, 4, 1, "#785a32");
-    pxRect(ctx, cx + 3, cy + 1, 1, 2, "#785a32");
-    pxRect(ctx, cx + 1, cy + 3, 2, 1, "#785a32");
-    pxRect(ctx, cx + 1, cy + 4, 1, 2, "#785a32");
-    pxRect(ctx, cx + 1, cy + 7, 1, 1, "#785a32");
-    ctx.strokeStyle = "rgba(120, 90, 50, 0.35)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(ox + 0.5, oy + 0.5, S - 1, S - 1);
-  }
-
-  function drawCompassRose(ctx, cx, cy) {
-    pxRect(ctx, cx - 1, cy - 8, 2, 16, "#5c3d1e");
-    pxRect(ctx, cx - 8, cy - 1, 16, 2, "#5c3d1e");
-    pxRect(ctx, cx - 3, cy - 3, 6, 6, "#b45309");
-    pxRect(ctx, cx - 1, cy - 1, 2, 2, "#fde68a");
-    // North red pointer tip
-    pxRect(ctx, cx - 1, cy - 9, 2, 3, "#b91c1c");
-    ctx.fillStyle = "#451a03";
-    ctx.font = "bold 7px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("N", cx, cy - 13);
-    ctx.fillText("S", cx, cy + 13);
-    ctx.fillText("W", cx - 13, cy);
-    ctx.fillText("E", cx + 13, cy);
-  }
-
-  function renderPixelWorldMap(canvas, opts = {}) {
-    if (!canvas) return null;
-    const discoveredSet = opts.discoveredSet || new Set(["oakhaven", "outskirts"]);
-    const selectedId = opts.selectedId || "oakhaven";
-
-    const xs = TILES.map(t => t.x);
-    const ys = TILES.map(t => t.y);
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const minY = Math.min(...ys), maxY = Math.max(...ys);
-    const cols = maxX - minX + 1;
-    const rows = maxY - minY + 1;
-
-    const S = 40; // 40x40 logical pixels per tile
-    const padX = 24;
-    const padTop = 22;
-    const padBot = 24;
-    const W = cols * S + padX * 2;
-    const H = rows * S + padTop + padBot;
-
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    // Warm antique parchment background
-    pxRect(ctx, 0, 0, W, H, "#dccaa4");
-    // Parchment grain & subtle border frame
-    for (let py = 0; py < H; py += 4) {
-      for (let px = 0; px < W; px += 4) {
-        const r = hash2d(px, py, 19);
-        if (r > 0.85) pxRect(ctx, px, py, 2, 2, "#d1bc91");
-        else if (r < 0.12) pxRect(ctx, px, py, 2, 2, "#e5d7b8");
-      }
-    }
-    // Outer double cartography frame
-    ctx.strokeStyle = "#6b4c28";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(3, 3, W - 6, H - 6);
-    ctx.strokeStyle = "#9a7342";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(6.5, 6.5, W - 13, H - 13);
-
-    // Subtle map title banner at top
-    ctx.fillStyle = "#5c3d1e";
-    ctx.font = "bold 8px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("MIDGARD FRONTIER • OAKHAVEN", W / 2, 13);
-
-    // Draw every tile in bounding box
-    const hitBoxes = [];
-    for (let gy = minY; gy <= maxY; gy++) {
-      for (let gx = minX; gx <= maxX; gx++) {
-        const tile = BY_COORD[`${gx},${gy}`];
-        const ox = padX + (gx - minX) * S;
-        const oy = padTop + (gy - minY) * S;
-        if (!tile) {
-          // Decorative parchment frontier sea/contour
-          if (gx >= maxX && gy <= -1) {
-            // Eastern Ruby Sea tint
-            pxRect(ctx, ox, oy, S, S, "#7ba7bc");
-            pxRect(ctx, ox + 8, oy + 12, 8, 1, "#b8d4e3");
-            pxRect(ctx, ox + 20, oy + 26, 8, 1, "#b8d4e3");
+    const prev = {};
+    const vis = new Set([startId]);
+    const q = [startId];
+    while (q.length) {
+      const cur = q.shift();
+      const node = BY_ID[cur];
+      if (!node || !node.exits) continue;
+      for (const [dir, ex] of Object.entries(node.exits)) {
+        const nxt = ex.targetId;
+        if (!nxt || !BY_ID[nxt]) continue;
+        if (nxt === "oakhaven" && goalId !== "oakhaven") continue;
+        if (vis.has(nxt)) continue;
+        vis.add(nxt);
+        prev[nxt] = { from: cur, dir };
+        if (nxt === goalId) {
+          const path = [goalId];
+          let walk = goalId;
+          let firstStep = null;
+          while (walk !== startId) {
+            firstStep = prev[walk];
+            walk = firstStep.from;
+            path.unshift(walk);
           }
-          continue;
+          return {
+            steps: path.length - 1,
+            path,
+            nextDir: firstStep ? firstStep.dir : null,
+            nextNodeId: path[1] || null,
+            dirHint: compassDirection(BY_ID[startId]?.mapPos, BY_ID[goalId]?.mapPos)
+          };
         }
-        const isDiscovered = !!(tile.alwaysRevealed || discoveredSet.has(tile.id));
-        if (isDiscovered) {
-          drawDiscoveredTile(ctx, ox, oy, S, tile);
-        } else {
-          drawFogTile(ctx, ox, oy, S, gx, gy);
-        }
-
-        // Golden pixel selection bracket around selected tile
-        if (tile.id === selectedId) {
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(ox + 1, oy + 1, S - 2, S - 2);
-          ctx.strokeStyle = "#fef08a";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(ox + 3.5, oy + 3.5, S - 7, S - 7);
-        }
-
-        hitBoxes.push({ tile, isDiscovered, x: ox, y: oy, w: S, h: S });
+        q.push(nxt);
       }
     }
+    return null;
+  }
 
-    // Compass rose in bottom-left parchment corner
-    drawCompassRose(ctx, 18, H - 20);
+  // Classify any quest into one of the 8 Nortaria biomes
+  function inferQuestBiome(adv) {
+    if (!adv) return "emerald_heartland";
+    if (adv.biome && BIOMES[adv.biome]) return adv.biome;
+    const hay = `${adv.title || ""} ${adv.subtitle || ""} ${adv.summary || ""}`.toLowerCase();
+    if (/(volcan|magma|lava|\bash\b|ashland|caldera|obsidian|ember|brimstone|cinder|infernal|fiend|devil|\bhell\b|forge-fire)/.test(hay)) {
+      return "ashlands";
+    }
+    if (/(frost|glacier|\bice\b|snow|blizzard|frozen|winter|northport|tundra|\bcold\b|whitepeak|wyrmtooth)/.test(hay)) {
+      return "frostbound_marches";
+    }
+    if (/(astral|\bley\b|crystal|spire|starfall|arcane|wizard|academy|library|\bsage\b|\brune\b|observatory|\brift\b|illusion|chronicle)/.test(hay)) {
+      return "mystic_reach";
+    }
+    if (/(dwarf|dwarven|\bmine\b|\bmines\b|\biron\b|hammer|quarry|\bore\b|golem|clockwork|automaton|foundry|mountain|crag|cavern|deep)/.test(hay)) {
+      return "ironreach";
+    }
+    if (/(swamp|marsh|\bfen\b|\bbog\b|mire|sludge|toad|\bhag\b|\brot\b|plague|blackwater|sewer|cistern|drowned)/.test(hay)) {
+      return "shadowfen";
+    }
+    if (/(\bfey\b|elderwood|sylvan|dryad|druid|treant|spore|mushroom|glade|canopy|\belf\b|elven|briar|witchwood|\bforest\b)/.test(hay)) {
+      return "sylvan_canopy";
+    }
+    if (/(loch|moor|barrow|crypt|tomb|grave|undead|lich|ghoul|vampire|abbey|catacomb|ghost|harpy|coast|pirate|ship|sail|\bport\b)/.test(hay)) {
+      return "highland_moors";
+    }
+    return "emerald_heartland";
+  }
 
-    // Legend strip along bottom
-    ctx.fillStyle = "#5c3d1e";
-    ctx.font = "bold 7px monospace";
-    ctx.textAlign = "right";
-    ctx.fillText("TAP TILE TO INSPECT", W - 10, H - 10);
+  // Painted Nortaria World Map Image Loader & Canvas Renderer
+  let cachedWorldMapImg = null;
+  function getWorldMapImage(onLoad) {
+    if (!cachedWorldMapImg) {
+      const im = new Image();
+      im._ready = false;
+      im.onload = () => {
+        im._ready = true;
+        if (typeof onLoad === "function") onLoad();
+      };
+      im.src = "images/NortariaWorldMap.jpeg";
+      cachedWorldMapImg = im;
+    } else if (!cachedWorldMapImg._ready && typeof onLoad === "function") {
+      cachedWorldMapImg.addEventListener("load", onLoad, { once: true });
+    }
+    return cachedWorldMapImg;
+  }
+
+  function renderNortariaWorldMap(canvas, opts = {}) {
+    if (!canvas || !canvas.getContext) return null;
+    const W = 960;
+    const H = 540;
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const discoveredSet = opts.discoveredSet || new Set(["oakhaven", "oakhaven_village", "outskirts"]);
+    let selectedId = opts.selectedId || "oakhaven_village";
+    const currentNodeId = opts.currentNodeId || "outskirts";
+    const highlightPath = Array.isArray(opts.highlightPath) ? opts.highlightPath : [];
+    const highlightSet = new Set(highlightPath);
+
+    const isLocDiscovered = (loc) => {
+      if (!loc) return false;
+      if (loc.id === "oakhaven_village") return true;
+      return discoveredSet.has(loc.id) || discoveredSet.has(`poi_${loc.id}`);
+    };
+
+    const drawPinShape = (cx, cy, r, type) => {
+      ctx.beginPath();
+      if (type === "capital_city" || type === "starter_village") {
+        // 5-point star / royal hex marker
+        const pts = type === "starter_village" ? 5 : 6;
+        for (let i = 0; i < pts * 2; i++) {
+          const rad = i % 2 === 0 ? r * 1.25 : r * 0.58;
+          const ang = (Math.PI * i) / pts - Math.PI / 2;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else if (type === "fortress" || type === "pass") {
+        ctx.rect(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8);
+      } else if (type === "ruin" || type === "dungeon" || type === "landmark") {
+        ctx.moveTo(cx, cy - r * 1.2);
+        ctx.lineTo(cx + r * 1.1, cy);
+        ctx.lineTo(cx, cy + r * 1.2);
+        ctx.lineTo(cx - r * 1.1, cy);
+        ctx.closePath();
+      } else {
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(0, 0, W, H);
+
+      const bg = getWorldMapImage(() => draw());
+      if (bg && bg._ready) {
+        ctx.drawImage(bg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = "#d6c39c";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#44403c";
+        ctx.font = "bold 18px Cinzel, serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Loading Nortaria Cartography...", W / 2, H / 2);
+      }
+
+      // Subtle vignette frame for readability
+      const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.65);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(12,10,9,0.28)");
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Draw route overlays between POIs
+      ROUTES.forEach((rt) => {
+        const a = LOCATIONS_BY_ID[rt.from];
+        const b = LOCATIONS_BY_ID[rt.to];
+        if (!a || !b) return;
+        const ax = (a.mapPos.xPct / 100) * W;
+        const ay = (a.mapPos.yPct / 100) * H;
+        const bx = (b.mapPos.xPct / 100) * W;
+        const by = (b.mapPos.yPct / 100) * H;
+        const bothKnown = isLocDiscovered(a) && isLocDiscovered(b);
+        const eitherKnown = isLocDiscovered(a) || isLocDiscovered(b);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        if (rt.travelType === "sea_lane") {
+          ctx.setLineDash([5, 5]);
+        } else {
+          ctx.setLineDash([4, 3]);
+        }
+        ctx.lineWidth = bothKnown ? 2.4 : 1.4;
+        ctx.strokeStyle = bothKnown
+          ? "rgba(251, 191, 36, 0.85)"
+          : (eitherKnown ? "rgba(245, 158, 11, 0.42)" : "rgba(41, 37, 36, 0.25)");
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Highlight shortest path if provided
+      if (highlightPath.length >= 2) {
+        ctx.save();
+        ctx.beginPath();
+        highlightPath.forEach((nid, i) => {
+          const nd = BY_ID[nid];
+          if (!nd?.mapPos) return;
+          const px = (nd.mapPos.xPct / 100) * W;
+          const py = (nd.mapPos.yPct / 100) * H;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.92)";
+        ctx.shadowColor = "rgba(16, 185, 129, 0.85)";
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Draw all 44 POI markers
+      LOCATIONS.forEach((loc) => {
+        const px = (loc.mapPos.xPct / 100) * W;
+        const py = (loc.mapPos.yPct / 100) * H;
+        const known = isLocDiscovered(loc);
+        const selNorm = selectedId === loc.id || selectedId === `poi_${loc.id}` || (selectedId === "oakhaven" && loc.id === "oakhaven_village");
+        const bColor = BIOMES[loc.biome]?.color || "#d97706";
+        const r = loc.type === "starter_village" || loc.type === "capital_city" ? 9 : (loc.type === "fortress" ? 7.5 : 6.2);
+
+        if (selNorm) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, r + 7, 0, Math.PI * 2);
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = "rgba(253, 224, 71, 0.95)";
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        drawPinShape(px, py, r, loc.type);
+        if (loc.id === "oakhaven_village") {
+          ctx.fillStyle = "#f59e0b";
+        } else if (known) {
+          ctx.fillStyle = bColor;
+        } else {
+          ctx.fillStyle = "rgba(28, 25, 23, 0.72)";
+        }
+        ctx.fill();
+        ctx.lineWidth = known ? 2 : 1.3;
+        ctx.strokeStyle = known ? "#fef3c7" : "#a8a29e";
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3. Draw active party position ("You Are Here")
+      const curNode = BY_ID[currentNodeId] || BY_ID.outskirts;
+      if (curNode?.mapPos) {
+        const hx = (curNode.mapPos.xPct / 100) * W;
+        const hy = (curNode.mapPos.yPct / 100) * H;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(16, 185, 129, 0.26)";
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = "#34d399";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ecfdf5";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#065f46";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Subtle dark legend bar top-left
+      ctx.save();
+      ctx.fillStyle = "rgba(12, 10, 9, 0.74)";
+      ctx.fillRect(10, 10, 265, 24);
+      ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10, 10, 265, 24);
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#fde68a";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⭐ Oakhaven   🟢 You   🟡 Charted   ◆ POI", 18, 22);
+      ctx.restore();
+    };
+
+    draw();
 
     return {
-      width: W,
-      height: H,
+      redraw: draw,
+      setSelected(id) {
+        selectedId = id;
+        draw();
+      },
       hitTest(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
-        const lx = ((clientX - rect.left) / rect.width) * W;
-        const ly = ((clientY - rect.top) / rect.height) * H;
-        return hitBoxes.find(b => lx >= b.x && lx <= b.x + b.w && ly >= b.y && ly <= b.y + b.h) || null;
+        const px = ((clientX - rect.left) / rect.width) * W;
+        const py = ((clientY - rect.top) / rect.height) * H;
+        let best = null;
+        let bestDist = 26;
+        LOCATIONS.forEach((loc) => {
+          const lx = (loc.mapPos.xPct / 100) * W;
+          const ly = (loc.mapPos.yPct / 100) * H;
+          const d = Math.hypot(px - lx, py - ly);
+          if (d < bestDist) {
+            bestDist = d;
+            best = loc;
+          }
+        });
+        if (!best) return null;
+        const normNodeId = best.id === "oakhaven_village" ? "outskirts" : `poi_${best.id}`;
+        const tile = BY_ID[normNodeId] || BY_ID.outskirts;
+        return {
+          loc: best,
+          tile,
+          isDiscovered: isLocDiscovered(best)
+        };
       }
     };
   }
 
   /* ============================================================
-     ONE-TIME TILE-ASSIGNED SCENE ENCOUNTERS
+     ONE-TIME NORTARIA POI-ASSIGNED SCENE ENCOUNTERS
      Strictly separate from repeatable road-transition encounters.
-     Each scene is anchored to a specific scenic spot on its tile,
-     triggers at most once per hero (state.completedTileScenes),
-     and returns the hero to the exact same tile & (x, y) spot.
+     Triggers at most once per hero (state.completedTileScenes),
+     and returns the hero to the exact same POI spot.
      ============================================================ */
   const TILE_SCENES = {
-    scene_thornwood_bridge: {
-      id: "scene_thornwood_bridge",
-      tileId: "outskirts_thornwood_bridge",
-      icon: "🌉",
-      label: "Mossy Bridge Arch",
+    scene_whispering_crypts: {
+      id: "scene_whispering_crypts",
+      tileId: "poi_whispering_crypts",
+      icon: "🕯️",
+      label: "Warden's Barrow Niche",
       build(lv) {
         const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
         const hp = Math.max(16, Math.round(16 + lv * 4.2));
@@ -537,59 +408,59 @@
         const gp = Math.round(24 + lv * 9);
         return {
           id: "_wilderness_encounter",
-          title: "The Bridge-Arch Cache",
-          subtitle: "Thornwood Creek Crossing • Unique Tile Scene",
+          title: "The Barrow-Warden's Niche",
+          subtitle: "Whispering Crypts • Unique POI Scene",
           difficulty: "Medium",
           recommendedLevel: lv,
           isRandomEncounter: true,
           isTileScene: true,
-          sceneId: "scene_thornwood_bridge",
+          sceneId: "scene_whispering_crypts",
           totalPages: 4,
           pages: {
             1: {
-              zone: "Thornwood Creek Crossing",
-              title: "Voices Beneath the Stone Arch",
+              zone: "Whispering Crypts Entrance",
+              title: "Voices Beyond the Iron Gate",
               safeRetreat: true,
-              text: "Peering over the mossy stone parapet of Thornwood Creek Crossing, you spot a banded cedar lockbox wedged between the bridge pilings—and a hunched, moss-backed Bridge-Troll fledgling gnawing fish-bones beside it!",
+              text: "Beside the sunken stairways of the Whispering Crypts sits a moss-choked stone alcove cradling a silver reliquary coffer—guarded by a restless Barrow Sentinel rattling ancient bronze chains!",
               choices: [
-                { t: "Drop down to the creekbank and drive the Bridge-Troll off the sunken chest!", to: 2 },
+                { t: "Confront the Barrow Sentinel and clear the crypt threshold!", to: 2 },
                 {
-                  t: "Toss a handful of dried rations upstream to lure the troll away while you hook the chest.",
-                  badge: `Survival / Stealth DC ${dc}`,
+                  t: "Slip quietly past the guardian statues to unlatch the reliquary unseen.",
+                  badge: `Stealth DC ${dc}`,
                   check: {
                     stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
-                    passMsg: "The hungry troll splashes upstream after the scent—leaving the cedar lockbox completely unguarded!",
-                    failMsg: "Wet moss slips beneath your boot! The troll whips around with a guttural snarl!"
+                    passMsg: "Moving with phantom grace along the barrow stones, you free the silver reliquary without waking the dead!",
+                    failMsg: "Loose flagstone chips clatter—the Barrow Sentinel whips around with hollow eyes!"
                   }
                 },
-                { t: "Leave the creekbank undisturbed and step back onto the bridge road.", to: 4 }
+                { t: "Leave the silent crypt stairs and step back onto the emerald path.", to: 4 }
               ]
             },
             2: {
-              zone: "Thornwood Creek Crossing",
-              title: "Moss-Backed Bridge-Troll",
-              text: "Hefting a driftwood club dripping with creekweed, the Bridge-Troll lunges across the slick stones!",
+              zone: "Whispering Crypts Entrance",
+              title: "Barrow Sentinel",
+              text: "Bronze mail scraping against weathered limestone, the Barrow Sentinel raises its notched warhammer!",
               enemy: {
-                name: "Moss-Backed Bridge-Troll",
-                desc: "A territorial young creek-troll hoarding salvaged traveler chests beneath the stone arch.",
-                hp, ac, atk, dmg, vuln: ["fire"], resist: ["cold"],
-                xp: Math.round(xp * 1.3), gold: gp, items: ["health_potion"], flee: 4
+                name: "Barrow Sentinel",
+                desc: "An undying tomb-warden pledged to guard Nortaria's oldest frontier crypts.",
+                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                xp: Math.round(xp * 1.3), gold: gp, items: ["bone_dust"], flee: 4
               },
-              choices: [{ t: "Pry open the banded cedar lockbox beneath the arch!", to: 3 }]
+              choices: [{ t: "Unlock the silver reliquary inside the barrow niche!", to: 3 }]
             },
             3: {
-              zone: "Thornwood Creek Crossing",
-              title: "Salvaged River-Chest",
-              text: "Inside the waxed cedar box you recover dry frontier silver, a bundle of Glowcap Spores, and a corked Health Potion.",
-              onEnter: { items: ["glowcap_spores", "health_potion"], gold: gp },
-              ending: { type: "true", title: "Cleared the Mossy Arch", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
+              zone: "Whispering Crypts Entrance",
+              title: "Salvaged Barrow Reliquary",
+              text: "Inside the velvet-lined coffer rest royal crown-minted coins, Bone Dust, and a sealed Health Potion.",
+              onEnter: { items: ["bone_dust", "health_potion"], gold: gp },
+              ending: { type: "true", title: "Cleared the Barrow Niche", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
               choices: []
             },
             4: {
-              zone: "Thornwood Creek Crossing",
-              title: "Quiet Crossing",
-              text: "You step back onto the dry cobblestones of the bridge as the creek murmurs softly below.",
-              ending: { type: "true", title: "Left the Bridge Arch", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              zone: "Whispering Crypts Entrance",
+              title: "Quiet Barrow Slope",
+              text: "You step back onto the meadow trail as cool drafts drift up from the silent crypt steps.",
+              ending: { type: "true", title: "Left the Crypt Threshold", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
               choices: []
             }
           }
@@ -597,11 +468,11 @@
       }
     },
 
-    scene_amber_hollow: {
-      id: "scene_amber_hollow",
-      tileId: "outskirts_amber_hollow",
-      icon: "🍄",
-      label: "Glowing Fairy Ring",
+    scene_aethelgard_ruin: {
+      id: "scene_aethelgard_ruin",
+      tileId: "poi_aethelgard_ruin",
+      icon: "🏛️",
+      label: "Flooded Mosaic Plinth",
       build(lv) {
         const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
         const hp = Math.max(15, Math.round(15 + lv * 4.0));
@@ -612,59 +483,134 @@
         const gp = Math.round(22 + lv * 8);
         return {
           id: "_wilderness_encounter",
-          title: "The Whispering Birch Ring",
-          subtitle: "Golden Amber Hollow • Unique Tile Scene",
+          title: "The Aethelgard Mosaic Vault",
+          subtitle: "Aethelgard Ruin • Unique POI Scene",
           difficulty: "Medium",
           recommendedLevel: lv,
           isRandomEncounter: true,
           isTileScene: true,
-          sceneId: "scene_amber_hollow",
+          sceneId: "scene_aethelgard_ruin",
           totalPages: 4,
           pages: {
             1: {
-              zone: "Golden Amber Hollow",
-              title: "Lantern-Caps by the Pond",
+              zone: "Aethelgard Sunken Colonnade",
+              title: "Gilded Tiles Beneath Rainwater",
               safeRetreat: true,
-              text: "Beside the turquoise pond in Golden Amber Hollow, bioluminescent toadstools form a perfect ring around a hollow silver-birch stump. Golden amber resin weeps from the bark—guarded by a watchful Briar-Spriggan!",
+              text: "Beneath shallow clear rainwater in the octagonal marble basin of Aethelgard Ruin glints an inlaid royal seal—watched closely by an ivy-crowned Colony Briar-Spriggan!",
               choices: [
                 {
-                  t: "Harvest the luminescent spores carefully without breaking the sacred birch ring.",
-                  badge: `Herbalism DC ${dc}`,
+                  t: "Decipher the sun-king mosaic notches to lift the sunken brass cache cleanly.",
+                  badge: `Arcana DC ${dc}`,
                   check: {
-                    stat: "arcana", skill: "Herbalism", dc, pass: 3, fail: 2,
-                    passMsg: "Recognizing your gentle touch, the Briar-Spriggan bows and offers a vial of pure Margreve amber-dew!",
-                    failMsg: "A snapped cap releases stinging pollen—the Briar-Spriggan surges from the stump!"
+                    stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
+                    passMsg: "Recognizing the ancient royal cadence, the Briar-Spriggan inclines its head as the brass seal springs open!",
+                    failMsg: "A false press snaps a mossy vine—the Briar-Spriggan lunges from the colonnade!"
                   }
                 },
-                { t: "Draw steel and claim the glowing amber-cache from the Briar-Spriggan!", to: 2 },
-                { t: "Step respectfully around the glowing ring and return to the autumn trail.", to: 4 }
+                { t: "Drive the Briar-Spriggan from the flooded marble steps!", to: 2 },
+                { t: "Leave the sunlit ruins undisturbed and return to the Crown Reach road.", to: 4 }
               ]
             },
             2: {
-              zone: "Golden Amber Hollow",
-              title: "Hollow Briar-Spriggan",
-              text: "Thorned branches whip outward as the Briar-Spriggan defends its glowing amber stump!",
+              zone: "Aethelgard Sunken Colonnade",
+              title: "Colonnade Briar-Spriggan",
+              text: "Razor-sharp ivy lashes outward across the cracked marble flagstones!",
               enemy: {
-                name: "Hollow Briar-Spriggan",
-                desc: "A fierce woodland spirit bound to the ancient birch hollow.",
+                name: "Colonnade Briar-Spriggan",
+                desc: "A territorial ruin spirit woven from sunlit emerald ivy and shattered marble.",
                 hp, ac, atk, dmg, vuln: ["fire"], resist: ["poison"],
                 xp: Math.round(xp * 1.3), gold: gp, items: ["glowcap_spores"], flee: 4
               },
-              choices: [{ t: "Gather the luminous resin and offerings inside the hollow stump!", to: 3 }]
+              choices: [{ t: "Gather the offerings tucked beneath the flooded mosaic seal!", to: 3 }]
             },
             3: {
-              zone: "Golden Amber Hollow",
-              title: "Gift of the Amber Glade",
-              text: "The warm Margreve resin knits your fatigue (+12 HP) and yields rare Glowcap Spores, a Moonstone Shard, and old fey silver.",
+              zone: "Aethelgard Sunken Colonnade",
+              title: "Seal of Old Aethelgard",
+              text: "Pure spring dew restores your focus (+12 HP) alongside Glowcap Spores, a Moonstone Shard, and ancient silver.",
               onEnter: { healHp: 12, items: ["glowcap_spores", "moonstone_shard"], gold: gp },
-              ending: { type: "true", title: "Blessed by the Amber Ring", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
+              ending: { type: "true", title: "Opened the Aethelgard Seal", xp: Math.round(xp * 1.25), gold: gp, trophy: "" },
               choices: []
             },
             4: {
-              zone: "Golden Amber Hollow",
-              title: "Autumn Stillness",
-              text: "Golden birch leaves drift gently across the pond as you step back onto the glade path.",
-              ending: { type: "true", title: "Observed the Amber Ring", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              zone: "Aethelgard Sunken Colonnade",
+              title: "Sunlit Columns",
+              text: "Breezes whisper through the ivy-draped pillars as you step back onto the royal road.",
+              ending: { type: "true", title: "Observed the Colonnade", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_sunken_keep: {
+      id: "scene_sunken_keep",
+      tileId: "poi_sunken_keep",
+      icon: "🗝️",
+      label: "Half-Submerged Postern Lock",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(17, Math.round(17 + lv * 4.3));
+        const ac = Math.min(18, 11 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(35 + lv * 15);
+        const gp = Math.round(28 + lv * 10);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Drowned Postern Armory",
+          subtitle: "Sunken Keep • Unique POI Scene",
+          difficulty: "Hard",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_sunken_keep",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Sunken Keep Causeway",
+              title: "Rust & Teal Bog-Water",
+              safeRetreat: true,
+              text: "Half-sunk in teal Shadowfen reeds beside the Sunken Keep's brick bastion sits an iron-banded garrison strongbox—while an armored Fen Mire-Warden stirs in the murky water!",
+              choices: [
+                {
+                  t: "Pick the salt-crusted lock silently before the mire-warden spots your torchlight.",
+                  badge: `Lockpicking DC ${dc}`,
+                  check: {
+                    stat: "agility", skill: "Lockpicking", dc, pass: 3, fail: 2,
+                    passMsg: "With a crisp click beneath the waterline, you slip the oiled strongbox tray clean away!",
+                    failMsg: "Your tension wrench snaps loudly—the Fen Mire-Warden surges from the reeds!"
+                  }
+                },
+                { t: "Battle the Fen Mire-Warden on the sunken bricks!", to: 2 },
+                { t: "Back away from the flooded postern and keep to the dry causeway.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Sunken Keep Causeway",
+              title: "Fen Mire-Warden",
+              text: "Barnacle-crusted halberd raised high, the Fen Mire-Warden charges through waist-deep water!",
+              enemy: {
+                name: "Fen Mire-Warden",
+                desc: "A drowned sentinel still keeping watch over Sunken Keep's marsh approaches.",
+                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["obsidian_dust"], flee: 4
+              },
+              choices: [{ t: "Haul the garrison strongbox onto the bricks!", to: 3 }]
+            },
+            3: {
+              zone: "Sunken Keep Causeway",
+              title: "Sunken Garrison Coffer",
+              text: "Dry oiled parchment protects Obsidian Dust, Bone Dust, and a corked Health Potion beside heavy silver.",
+              onEnter: { items: ["bone_dust", "obsidian_dust", "health_potion"], gold: gp },
+              ending: { type: "true", title: "Salvaged the Sunken Keep", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Sunken Keep Causeway",
+              title: "Misty Bastion",
+              text: "Fog curls lazily over the broken keep arches as you rejoin the Shadowfen causeway.",
+              ending: { type: "true", title: "Left the Flooded Postern", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
               choices: []
             }
           }
@@ -674,7 +620,7 @@
 
     scene_standing_stones: {
       id: "scene_standing_stones",
-      tileId: "outskirts_standing_stones",
+      tileId: "poi_standing_stones_of_elen",
       icon: "✨",
       label: "Humming Ley-Obelisk",
       build(lv) {
@@ -687,8 +633,8 @@
         const gp = Math.round(25 + lv * 9);
         return {
           id: "_wilderness_encounter",
-          title: "The Ley-Line Echo",
-          subtitle: "Whispering Waystone Clearing • Unique Tile Scene",
+          title: "The Standing Stones of Elen",
+          subtitle: "Highland Moors • Unique POI Scene",
           difficulty: "Medium",
           recommendedLevel: lv,
           isRandomEncounter: true,
@@ -697,49 +643,49 @@
           totalPages: 4,
           pages: {
             1: {
-              zone: "Whispering Waystone Clearing",
-              title: "Blue Fire Between the Monoliths",
+              zone: "Standing Stones of Elen",
+              title: "Azure Fire Among the Monoliths",
               safeRetreat: true,
-              text: "At the heart of the Whispering Waystone Clearing, cobalt ley-sparks arc between two moss-draped monoliths, illuminating a silvered rune-satchel left by an ancient traveler—while a flickering Ley-Wisp Sentinel orbits the stones!",
+              text: "At the wind-swept Standing Stones of Elen, cobalt ley-sparks arc between moss-draped highland monoliths, illuminating a silvered rune-satchel—while a flickering Elen Ley-Sentinel orbits the circle!",
               choices: [
                 {
                   t: "Trace a harmonizing ley-sigil in the air to calm the orbiting sentinel.",
                   badge: `Arcana DC ${dc}`,
                   check: {
                     stat: "arcana", skill: "Arcana", dc, pass: 3, fail: 2,
-                    passMsg: "The monoliths chime in clear harmony! The sentinel dissolves into gentle blue light (+12 MP) and yields the satchel!",
-                    failMsg: "A discordant spark snaps back—the Ley-Wisp Sentinel flares and strikes!"
+                    passMsg: "The monoliths chime in clear harmony! The sentinel dissolves into gentle light (+12 MP) and yields the satchel!",
+                    failMsg: "A discordant spark snaps back—the Elen Ley-Sentinel flares and strikes!"
                   }
                 },
                 { t: "Shatter the sentinel's arcane shell and claim the rune-satchel!", to: 2 },
-                { t: "Step back from the humming monoliths before the ley-current surges.", to: 4 }
+                { t: "Step back into the purple heather before the ley-current surges.", to: 4 }
               ]
             },
             2: {
-              zone: "Whispering Waystone Clearing",
-              title: "Ley-Wisp Sentinel",
-              text: "Crackling rings of cobalt starlight whirl around the sentinel as it unleashes bolts of raw ley-energy!",
+              zone: "Standing Stones of Elen",
+              title: "Elen Ley-Sentinel",
+              text: "Crackling rings of starlight whirl around the sentinel across the highland moor!",
               enemy: {
-                name: "Ley-Wisp Sentinel",
-                desc: "An arcane construct guarding a Midgard ley-line convergence.",
+                name: "Elen Ley-Sentinel",
+                desc: "An arcane construct guarding the ancient highland ley-convergence of Nortaria.",
                 hp, ac, atk, dmg, resist: ["lightning"], vuln: ["radiant"],
                 xp: Math.round(xp * 1.35), gold: gp, items: ["runed_shards"], flee: 4
               },
-              choices: [{ t: "Retrieve the silvered rune-satchel from the base of the monolith!", to: 3 }]
+              choices: [{ t: "Retrieve the silvered rune-satchel from the central obelisk!", to: 3 }]
             },
             3: {
-              zone: "Whispering Waystone Clearing",
-              title: "Echoes of the Ley",
-              text: "A soothing pulse of ley-energy restores +12 MP as you pocket Runed Shards, Shadow Essence, and minted silver.",
+              zone: "Standing Stones of Elen",
+              title: "Echoes of Elen",
+              text: "A soothing pulse restores +12 MP as you pocket Runed Shards, Shadow Essence, and silver.",
               onEnter: { healMp: 12, items: ["runed_shards", "shadow_essence"], gold: gp },
-              ending: { type: "true", title: "Attuned the Waystone Clearing", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              ending: { type: "true", title: "Attuned the Stones of Elen", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
               choices: []
             },
             4: {
-              zone: "Whispering Waystone Clearing",
+              zone: "Standing Stones of Elen",
               title: "Quiet Monoliths",
-              text: "The low thrumming fades behind you as you step back onto the misty moorland trail.",
-              ending: { type: "true", title: "Left the Ley-Obelisk", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              text: "Highland wind sighs over the purple heather as you step back onto the moorland trail.",
+              ending: { type: "true", title: "Left the Standing Stones", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
               choices: []
             }
           }
@@ -747,161 +693,11 @@
       }
     },
 
-    scene_abbey_crossroads: {
-      id: "scene_abbey_crossroads",
-      tileId: "outskirts_abbey_crossroads",
+    scene_dun_kaelen_ruin: {
+      id: "scene_dun_kaelen_ruin",
+      tileId: "poi_dun_kaelen_ruin",
       icon: "🔔",
-      label: "Fallen Abbey Bell",
-      build(lv) {
-        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
-        const hp = Math.max(17, Math.round(17 + lv * 4.3));
-        const ac = Math.min(18, 11 + Math.floor(lv / 2));
-        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
-        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
-        const xp = Math.round(35 + lv * 15);
-        const gp = Math.round(28 + lv * 10);
-        return {
-          id: "_wilderness_encounter",
-          title: "The Sunken Bell-Vault",
-          subtitle: "Old Abbey Ruined Crossroads • Unique Tile Scene",
-          difficulty: "Hard",
-          recommendedLevel: lv,
-          isRandomEncounter: true,
-          isTileScene: true,
-          sceneId: "scene_abbey_crossroads",
-          totalPages: 4,
-          pages: {
-            1: {
-              zone: "Old Abbey Ruined Crossroads",
-              title: "Beneath the Cracked Bronze Bell",
-              safeRetreat: true,
-              text: "Half-buried in ivy beside the ruined abbey crossroads lies a massive cracked bronze bell. Through a gap beneath its rim glints an iron-bound reliquary—and the dry rattle of an Abbey Bone-Warden stirring in the weeds!",
-              choices: [
-                {
-                  t: "Pick the reliquary clasp quietly through the bell-gap without ringing the bronze.",
-                  badge: `Lockpicking / Detect Traps DC ${dc}`,
-                  check: {
-                    stat: "agility", skill: "Lockpicking", dc, pass: 3, fail: 2,
-                    passMsg: "The rusted latch clicks open silently! You slide the silver offerings free without waking the dead.",
-                    failMsg: "Your pick slips against the bronze rim—a hollow toll wakes the Abbey Bone-Warden!"
-                  }
-                },
-                { t: "Heave the bell aside and put the Abbey Bone-Warden to final rest!", to: 2 },
-                { t: "Leave the silent bell to the ivy and step back onto the cobblestones.", to: 4 }
-              ]
-            },
-            2: {
-              zone: "Old Abbey Ruined Crossroads",
-              title: "Abbey Bone-Warden",
-              text: "Clad in rusted chainmail beneath a tattered habit, the Abbey Bone-Warden raises a notched iron mace!",
-              enemy: {
-                name: "Abbey Bone-Warden",
-                desc: "An undying bell-keeper bound to the ruined moorland abbey.",
-                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
-                xp: Math.round(xp * 1.35), gold: gp, items: ["bone_dust"], flee: 4
-              },
-              choices: [{ t: "Open the iron reliquary beneath the fallen bell!", to: 3 }]
-            },
-            3: {
-              zone: "Old Abbey Ruined Crossroads",
-              title: "Reliquary of the Old Abbey",
-              text: "Inside the velvet-lined coffer rest sacred silver coins, Bone Dust, Obsidian Dust, and a sealed Health Potion.",
-              onEnter: { items: ["bone_dust", "obsidian_dust", "health_potion"], gold: gp },
-              ending: { type: "true", title: "Opened the Bell-Vault", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
-              choices: []
-            },
-            4: {
-              zone: "Old Abbey Ruined Crossroads",
-              title: "Silent Archway",
-              text: "Wind sighs through the ivy-draped arches as you step back onto the crossroads.",
-              ending: { type: "true", title: "Left the Abbey Bell", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
-              choices: []
-            }
-          }
-        };
-      }
-    },
-
-    scene_saltfang_cove: {
-      id: "scene_saltfang_cove",
-      tileId: "outskirts_saltfang_cove",
-      icon: "⚓",
-      label: "Driftwood Tide-Cache",
-      build(lv) {
-        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
-        const hp = Math.max(16, Math.round(16 + lv * 4.2));
-        const ac = Math.min(18, 11 + Math.floor(lv / 2));
-        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
-        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
-        const xp = Math.round(34 + lv * 15);
-        const gp = Math.round(28 + lv * 10);
-        return {
-          id: "_wilderness_encounter",
-          title: "The Smuggler's Tide-Cache",
-          subtitle: "Saltfang Cliffside Trail • Unique Tile Scene",
-          difficulty: "Medium",
-          recommendedLevel: lv,
-          isRandomEncounter: true,
-          isTileScene: true,
-          sceneId: "scene_saltfang_cove",
-          totalPages: 4,
-          pages: {
-            1: {
-              zone: "Saltfang Cliffside Trail",
-              title: "Barnacles & Ruby Sea Silver",
-              safeRetreat: true,
-              text: "Tucked beneath a bleached driftwood beam beside the foaming Ruby Sea tide-pool sits a tar-sealed smuggler's sea-chest! Foam hisses as an armored Reef-Stalker Matriarch clacks its jagged pincers over the lock.",
-              choices: [
-                { t: "Wade into the shallow surf and battle the Reef-Stalker Matriarch!", to: 2 },
-                {
-                  t: "Time the surging wave to haul the tar-sealed chest up onto the cobbles with a rope hook.",
-                  badge: `Athletics / Perception DC ${dc}`,
-                  check: {
-                    stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
-                    passMsg: "One clean heave rides the swell—you yank the smuggler's chest right out of the beast's reach!",
-                    failMsg: "Salt spray blinds your grip as the Reef-Stalker lunges onto the rocks!"
-                  }
-                },
-                { t: "Back away from the slippery tide-pool and return to the cliff path.", to: 4 }
-              ]
-            },
-            2: {
-              zone: "Saltfang Cliffside Trail",
-              title: "Reef-Stalker Matriarch",
-              text: "Chitin gleaming with sea-spray, the Reef-Stalker Matriarch snaps its barnacle-crusted claws!",
-              enemy: {
-                name: "Reef-Stalker Matriarch",
-                desc: "A giant armored tide-pool predator nesting beside smuggler wreckage.",
-                hp, ac, atk, dmg, resist: ["cold"], vuln: ["lightning"],
-                xp: Math.round(xp * 1.35), gold: gp, items: ["sea_salt"], flee: 4
-              },
-              choices: [{ t: "Crack the tar seal on the smuggler's sea-chest!", to: 3 }]
-            },
-            3: {
-              zone: "Saltfang Cliffside Trail",
-              title: "Ruby Sea Contraband",
-              text: "Inside the waterproof chest gleam trade-coins from distant Ruby Sea ports, Sea Salt, and Frost Essence.",
-              onEnter: { items: ["sea_salt", "frost_essence"], gold: gp },
-              ending: { type: "true", title: "Claimed the Tide-Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
-              choices: []
-            },
-            4: {
-              zone: "Saltfang Cliffside Trail",
-              title: "Salt-Spray Trail",
-              text: "Gulls wheel overhead as you step back onto the dry cliffside cobblestones.",
-              ending: { type: "true", title: "Left the Tide-Pool", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
-              choices: []
-            }
-          }
-        };
-      }
-    },
-
-    scene_watchtower_ridge: {
-      id: "scene_watchtower_ridge",
-      tileId: "outskirts_watchtower_ridge",
-      icon: "🔥",
-      label: "Ruined Signal-Brazier",
+      label: "Cracked Highland Watch-Bell",
       build(lv) {
         const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
         const hp = Math.max(16, Math.round(16 + lv * 4.2));
@@ -912,59 +708,134 @@
         const gp = Math.round(26 + lv * 9);
         return {
           id: "_wilderness_encounter",
-          title: "The Watchtower Signal-Cache",
-          subtitle: "Sunken Watchtower Pass • Unique Tile Scene",
+          title: "The Dun-Kaelen Watch-Cache",
+          subtitle: "Dun-Kaelen Ruin • Unique POI Scene",
           difficulty: "Medium",
           recommendedLevel: lv,
           isRandomEncounter: true,
           isTileScene: true,
-          sceneId: "scene_watchtower_ridge",
+          sceneId: "scene_dun_kaelen_ruin",
           totalPages: 4,
           pages: {
             1: {
-              zone: "Sunken Watchtower Pass",
-              title: "The Crumbling Parapet",
+              zone: "Dun-Kaelen Ruin",
+              title: "The Crumbling Coastal Parapet",
               safeRetreat: true,
-              text: "Inside the circular granite ruins of Sunken Watchtower Pass, a rusted iron signal-brazier hides a garrison pay-box beneath its ash-tray—but a keen-eyed Highland Harpy Scout perches on the broken battlements above!",
+              text: "Inside Dun-Kaelen Ruin's windswept battlements, a cracked bronze watch-bell hides a garrison pay-box—while a keen-eyed Highland Harpy Scout perches on the granite stones above!",
               choices: [
                 {
-                  t: "Slip behind the fallen masonry while the harpy scans the valley below.",
-                  badge: `Stealth / Perception DC ${dc}`,
+                  t: "Slip behind the fallen masonry while the harpy scans the western lochs.",
+                  badge: `Stealth DC ${dc}`,
                   check: {
                     stat: "agility", skill: "Stealth", dc, pass: 3, fail: 2,
-                    passMsg: "Keeping low in the granite shadow, you lift the garrison pay-box cleanly before she notices!",
-                    failMsg: "Loose gravel clatters—the Highland Harpy Scout shrieks and dives from the battlements!"
+                    passMsg: "Keeping low in the granite shadow, you lift the garrison pay-box cleanly!",
+                    failMsg: "Loose slate clatters—the Highland Harpy Scout shrieks and dives!"
                   }
                 },
-                { t: "Stand in the open courtyard and drive the Highland Harpy from the ridge!", to: 2 },
-                { t: "Leave the ruined battlements undisturbed and step back onto the pass.", to: 4 }
+                { t: "Drive the Highland Harpy off the ruined watchtower!", to: 2 },
+                { t: "Leave the battlements and return to the highland road.", to: 4 }
               ]
             },
             2: {
-              zone: "Sunken Watchtower Pass",
+              zone: "Dun-Kaelen Ruin",
               title: "Highland Harpy Scout",
-              text: "Talons flashing in the highland wind, the Harpy Scout swoops down across the ruined tower!",
+              text: "Talons flashing in the salt wind, the Harpy swoops down across Dun-Kaelen!",
               enemy: {
                 name: "Highland Harpy Scout",
-                desc: "A swift cliff-nesting raider watching the borderland ridge pass.",
+                desc: "A swift cliff-nesting raider watching the western highland ruins.",
                 hp, ac, atk, dmg, vuln: ["lightning"],
                 xp: Math.round(xp * 1.35), gold: gp, items: ["iron_ore"], flee: 4
               },
-              choices: [{ t: "Pull the garrison pay-box from beneath the signal-brazier!", to: 3 }]
+              choices: [{ t: "Pull the garrison pay-box from beneath the watch-bell!", to: 3 }]
             },
             3: {
-              zone: "Sunken Watchtower Pass",
-              title: "Old Garrison Pay-Box",
-              text: "Inside the iron box you find tarnished watch-silver, Iron Ore, Alchemical Oil, and a weathered frontier map note.",
+              zone: "Dun-Kaelen Ruin",
+              title: "Old Highland Pay-Box",
+              text: "Inside you recover silver coin, Iron Ore, and Alchemical Oil.",
               onEnter: { items: ["iron_ore", "alchemical_oil"], gold: gp },
-              ending: { type: "true", title: "Recovered the Garrison Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              ending: { type: "true", title: "Recovered the Dun-Kaelen Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
               choices: []
             },
             4: {
-              zone: "Sunken Watchtower Pass",
-              title: "Windy Pass",
-              text: "Highland wind whistles through the broken stones as you return to the ridge trail.",
-              ending: { type: "true", title: "Left the Watchtower Brazier", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              zone: "Dun-Kaelen Ruin",
+              title: "Windy Battlements",
+              text: "Sea breeze whistles through the ruined arches as you step back onto the trail.",
+              ending: { type: "true", title: "Left Dun-Kaelen Parapet", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+
+    scene_misty_loch: {
+      id: "scene_misty_loch",
+      tileId: "poi_misty_loch",
+      icon: "⚓",
+      label: "Lochside Driftwood Cache",
+      build(lv) {
+        const dc = Math.min(18, 10 + Math.floor(lv * 0.75));
+        const hp = Math.max(16, Math.round(16 + lv * 4.2));
+        const ac = Math.min(18, 11 + Math.floor(lv / 2));
+        const atk = Math.min(12, 3 + Math.floor(lv * 0.65));
+        const dmg = Math.max(4, Math.round(3 + lv * 0.95));
+        const xp = Math.round(34 + lv * 15);
+        const gp = Math.round(28 + lv * 10);
+        return {
+          id: "_wilderness_encounter",
+          title: "The Misty Loch Contraband",
+          subtitle: "Misty Loch • Unique POI Scene",
+          difficulty: "Medium",
+          recommendedLevel: lv,
+          isRandomEncounter: true,
+          isTileScene: true,
+          sceneId: "scene_misty_loch",
+          totalPages: 4,
+          pages: {
+            1: {
+              zone: "Misty Loch Shoreline",
+              title: "Sunken Timber & Silver",
+              safeRetreat: true,
+              text: "Tucked beneath a bleached driftwood skiff on the fog-shrouded banks of Misty Loch sits a tar-sealed smuggler's chest—watched by an armored Loch-Stalker Crab!",
+              choices: [
+                { t: "Wade into the shallows and defeat the Loch-Stalker!", to: 2 },
+                {
+                  t: "Haul the chest up onto the peat bank cleanly with a grappling hook.",
+                  badge: `Athletics DC ${dc}`,
+                  check: {
+                    stat: "might", skill: "Athletics", dc, pass: 3, fail: 2,
+                    passMsg: "One clean heave slides the waterproof chest right onto the heather!",
+                    failMsg: "Peat slips beneath your boot as the Loch-Stalker lunges!"
+                  }
+                },
+                { t: "Back away from the misty water and return to the highland road.", to: 4 }
+              ]
+            },
+            2: {
+              zone: "Misty Loch Shoreline",
+              title: "Loch-Stalker Crab",
+              text: "Pincers snapping through cold mist, the giant armored crustacean charges!",
+              enemy: {
+                name: "Loch-Stalker Crab",
+                desc: "A shell-armored predator nesting beside forgotten highland loch contraband.",
+                hp, ac, atk, dmg, resist: ["cold"], vuln: ["lightning"],
+                xp: Math.round(xp * 1.35), gold: gp, items: ["sea_salt"], flee: 4
+              },
+              choices: [{ t: "Crack the tar seal on the smuggler's chest!", to: 3 }]
+            },
+            3: {
+              zone: "Misty Loch Shoreline",
+              title: "Highland Contraband",
+              text: "Inside the chest gleam northern trade-coins, Sea Salt, and Frost Essence.",
+              onEnter: { items: ["sea_salt", "frost_essence"], gold: gp },
+              ending: { type: "true", title: "Claimed the Loch Cache", xp: Math.round(xp * 1.3), gold: gp, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone: "Misty Loch Shoreline",
+              title: "Quiet Loch",
+              text: "Silver fog ripples across the water as you step back onto the highland track.",
+              ending: { type: "true", title: "Left Misty Loch", xp: Math.round(xp * 0.4), gold: 0, trophy: "" },
               choices: []
             }
           }
@@ -981,13 +852,19 @@
 
   window.OAKHAVEN.worldMap = {
     BIOMES,
+    LOCATIONS,
+    ROUTES,
+    GRAPH_NODES,
     TILES,
     BY_ID,
-    BY_COORD,
+    LOCATIONS_BY_ID,
     TILE_SCENES,
     getNeighbor,
+    getShortestPath,
+    compassDirection,
     inferQuestBiome,
-    renderPixelWorldMap,
+    renderNortariaWorldMap,
+    renderPixelWorldMap: renderNortariaWorldMap,
     buildTileSceneEncounter
   };
 })();

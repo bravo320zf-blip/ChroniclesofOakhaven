@@ -516,264 +516,177 @@
     outskirts: {
       id: "outskirts",
       name: "Oakhaven Outskirts Trailhead",
-      icon: "🌲",
+      icon: "🧭",
+      isOutskirts: true,
+      nodeType: "trailhead",
+      nortariaBiome: "emerald_heartland",
       zoneId: "thornwood",
-      customBgImg: "images/interiors/town_outskirts.jpg",
-      bgImg: "images/battlemaps/source/biome_forest.jpg",
+      customBgImg: "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
+      bgImg: "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
       floorStyle: "grass",
       spawn: { x: 8, y: 10 },
       spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
       grid: [
         "#######....#######",
         "#######....#######",
-        "#######....#######",
-        "######......######",
+        "##..............##",
+        "##..............##",
         "..................",
         "..................",
         "..................",
-        "#####........#####",
-        "######......######",
-        "#######....#######",
+        "##..............##",
+        "##..............##",
+        "##..............##",
         "#######....#######",
         "#######EEEE#######"
       ],
       props: [],
       npcs: [],
       wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🌲 Thornwood Wilds Trail",    x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_amber_hollow"] },
-        { id: "tr_north", label: "🏚️ Old Abbey Moorlands Road", x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_abbey_crossroads", "outskirts_standing_stones"] },
-        { id: "tr_east",  label: "🌊 Saltfang Coast & Cliffs",  x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] }
-      ]
-    },
-
-    outskirts_thornwood_bridge: {
-      id: "outskirts_thornwood_bridge",
-      name: "Thornwood Creek Crossing",
-      icon: "🌲",
-      zoneId: "thornwood",
-      customBgImg: "images/interiors/outskirts_thornwood_bridge.jpg",
-      bgImg: "images/battlemaps/source/biome_forest.jpg",
-      floorStyle: "grass",
-      spawn: { x: 8, y: 9 },
-      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 9, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
-      grid: [
-        "########...#######",
-        "########...#######",
-        "#########...######",
-        "#########...######",
-        "#########....#####",
-        "......##..........",
-        ".........###......",
-        "#####....#########",
-        "######...#########",
-        "#######...########",
-        "#######...########",
-        "#######...########"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🍂 Golden Amber Hollow",      x1: 0,  y1: 5, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_amber_hollow", "outskirts_standing_stones"] },
-        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 8,  y1: 0, x2: 10, y2: 1, walkTo: { x: 9,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
-        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 5, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_amber_hollow"] }
-      ],
-      sceneZones: [
-        { id: "sz_bridge", sceneId: "scene_thornwood_bridge", icon: "🌉", label: "Mossy Bridge Arch", spotDc: 11, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
-      ]
-    },
-
-    outskirts_standing_stones: {
-      id: "outskirts_standing_stones",
-      name: "Whispering Waystone Clearing",
-      icon: "🪨",
-      zoneId: "ruins",
-      customBgImg: "images/interiors/outskirts_standing_stones.jpg",
-      bgImg: "images/battlemaps/source/biome_forest.jpg",
-      floorStyle: "grass",
-      spawn: { x: 8, y: 9 },
-      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
-      grid: [
-        "#######....#######",
-        "#######....#######",
-        "######......######",
-        "####..........####",
-        "..................",
-        "..................",
-        "..................",
-        "####..........####",
-        "######......######",
-        "#######....#######",
-        "#######....#######",
-        "#######....#######"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🌲 Thornwood Creek Crossing", x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_amber_hollow"] },
-        { id: "tr_north", label: "🏚️ Old Abbey Crossroads",     x1: 7,  y1: 0, x2: 10, y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_abbey_crossroads", "outskirts_watchtower_ridge"] },
-        { id: "tr_east",  label: "🏔️ Sunken Watchtower Pass",   x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 10, y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
-      ],
-      sceneZones: [
-        { id: "sz_stones", sceneId: "scene_standing_stones", icon: "✨", label: "Humming Ley-Obelisk", spotDc: 10, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
-      ]
-    },
-
-    outskirts_saltfang_cove: {
-      id: "outskirts_saltfang_cove",
-      name: "Saltfang Cliffside Trail",
-      icon: "🌊",
-      zoneId: "cliffs",
-      customBgImg: "images/interiors/outskirts_saltfang_cove.jpg",
-      bgImg: "images/battlemaps/source/biome_harbor.jpg",
-      floorStyle: "stone",
-      spawn: { x: 2, y: 5 },
-      spawnsByDir: { south: { x: 7, y: 9 }, north: { x: 7, y: 2 }, west: { x: 2, y: 5 } },
-      grid: [
-        "#####....#########",
-        "#####....#########",
-        "#####....#########",
-        "#####....#########",
-        "............######",
-        ".............#####",
-        "............######",
-        "#####....#########",
-        "#####....#########",
-        "#####....#########",
-        "#####....#########",
-        "#####....#########"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🌲 Oakhaven Trailhead",       x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts", "outskirts_thornwood_bridge"] },
-        { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 5,  y1: 0, x2: 8,  y2: 1, walkTo: { x: 7,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_abbey_crossroads"] },
-        { id: "tr_south", label: "🍂 Golden Amber Hollow",      x1: 5,  y1: 10, x2: 8,  y2: 11, walkTo: { x: 7, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts_amber_hollow", "outskirts"] }
-      ],
-      sceneZones: [
-        { id: "sz_cove", sceneId: "scene_saltfang_cove", icon: "⚓", label: "Driftwood Tide-Cache", spotDc: 14, x1: 7, y1: 5, x2: 8, y2: 5, walkTo: { x: 7, y: 5 } }
-      ]
-    },
-
-    outskirts_abbey_crossroads: {
-      id: "outskirts_abbey_crossroads",
-      name: "Old Abbey Ruined Crossroads",
-      icon: "🏚️",
-      zoneId: "ruins",
-      customBgImg: "images/interiors/outskirts_abbey_crossroads.jpg",
-      bgImg: "images/battlemaps/source/biome_ruins.jpg",
-      floorStyle: "stone",
-      spawn: { x: 8, y: 9 },
-      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
-      grid: [
-        "#######...########",
-        "#######...########",
-        "#######...########",
-        "######.....#######",
-        "..................",
-        "..................",
-        "..................",
-        "######.....#######",
-        "#######...########",
-        "#######...########",
-        "#######...########",
-        "#######...########"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🪨 Whispering Waystones",     x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "ruins",     spawnDir: "east",  nextMaps: ["outskirts_standing_stones", "outskirts_thornwood_bridge"] },
-        { id: "tr_north", label: "🏔️ Sunken Watchtower Pass",   x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_watchtower_ridge", "outskirts_saltfang_cove"] },
-        { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "ruins",     spawnDir: "north", nextMaps: ["outskirts", "outskirts_standing_stones"] }
-      ],
-      sceneZones: [
-        { id: "sz_abbey", sceneId: "scene_abbey_crossroads", icon: "🔔", label: "Fallen Abbey Bell", spotDc: 13, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
-      ]
-    },
-
-    outskirts_watchtower_ridge: {
-      id: "outskirts_watchtower_ridge",
-      name: "Sunken Watchtower Pass",
-      icon: "🏔️",
-      zoneId: "cliffs",
-      customBgImg: "images/interiors/outskirts_watchtower_ridge.jpg",
-      bgImg: "images/battlemaps/source/biome_ruins.jpg",
-      floorStyle: "stone",
-      spawn: { x: 8, y: 9 },
-      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
-      grid: [
-        "#######...########",
-        "#######...########",
-        "######.....#######",
-        "#####.......######",
-        "..................",
-        "..................",
-        "..................",
-        "#####.......######",
-        "######.....#######",
-        "#######...########",
-        "#######...########",
-        "#######...########"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🏚️ Old Abbey Crossroads",     x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "ruins",     spawnDir: "east",  nextMaps: ["outskirts_abbey_crossroads", "outskirts_standing_stones"] },
-        { id: "tr_north", label: "🌊 Saltfang Cliffside Trail", x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "cliffs",    spawnDir: "south", nextMaps: ["outskirts_saltfang_cove", "outskirts_abbey_crossroads"] },
-        { id: "tr_east",  label: "🍂 Golden Amber Hollow",      x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "thornwood", spawnDir: "west",  nextMaps: ["outskirts_amber_hollow", "outskirts_thornwood_bridge"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "cliffs",    spawnDir: "north", nextMaps: ["outskirts", "outskirts_saltfang_cove"] }
-      ],
-      sceneZones: [
-        { id: "sz_watchtower", sceneId: "scene_watchtower_ridge", icon: "🔥", label: "Ruined Signal-Brazier", spotDc: 12, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
-      ]
-    },
-
-    outskirts_amber_hollow: {
-      id: "outskirts_amber_hollow",
-      name: "Golden Amber Hollow",
-      icon: "🍂",
-      zoneId: "thornwood",
-      customBgImg: "images/interiors/outskirts_amber_hollow.jpg",
-      bgImg: "images/battlemaps/source/biome_forest.jpg",
-      floorStyle: "grass",
-      spawn: { x: 8, y: 9 },
-      spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
-      grid: [
-        "#######...########",
-        "#######...########",
-        "#####.......######",
-        "####.........#####",
-        "..................",
-        "..................",
-        "..................",
-        "####.........#####",
-        "#####.......######",
-        "#######...########",
-        "#######...########",
-        "#######...########"
-      ],
-      props: [],
-      npcs: [],
-      wanderers: [],
-      triggerZones: [
-        { id: "tr_west",  label: "🌲 Thornwood Creek Crossing", x1: 0,  y1: 4, x2: 1,  y2: 6, walkTo: { x: 0,  y: 5 }, zoneId: "thornwood", spawnDir: "east",  nextMaps: ["outskirts_thornwood_bridge", "outskirts_standing_stones"] },
-        { id: "tr_north", label: "🪨 Whispering Waystones",     x1: 7,  y1: 0, x2: 9,  y2: 1, walkTo: { x: 8,  y: 0 }, zoneId: "ruins",     spawnDir: "south", nextMaps: ["outskirts_standing_stones", "outskirts_abbey_crossroads"] },
-        { id: "tr_east",  label: "🌊 Saltfang Cliffside Trail", x1: 16, y1: 4, x2: 17, y2: 6, walkTo: { x: 17, y: 5 }, zoneId: "cliffs",    spawnDir: "west",  nextMaps: ["outskirts_saltfang_cove", "outskirts_watchtower_ridge"] },
-        { id: "tr_south", label: "🌲 Oakhaven Trailhead",       x1: 7,  y1: 10, x2: 9,  y2: 11, walkTo: { x: 8, y: 11 }, zoneId: "thornwood", spawnDir: "north", nextMaps: ["outskirts", "outskirts_thornwood_bridge"] }
-      ],
-      sceneZones: [
-        { id: "sz_hollow", sceneId: "scene_amber_hollow", icon: "🍄", label: "Glowing Fairy Ring", spotDc: 15, x1: 8, y1: 5, x2: 9, y2: 5, walkTo: { x: 8, y: 5 } }
-      ]
+      triggerZones: []
     }
   };
+
+  function makeNortariaOutskirtsGrid(node) {
+    const exits = node.exits || {};
+    const hasNorth = !!exits.north;
+    const hasSouth = !!exits.south && exits.south.targetId !== "oakhaven";
+    const isTrailhead = node.id === "outskirts";
+    const hasWest = !!exits.west;
+    const hasEast = !!exits.east;
+    const rows = [];
+    for (let y = 0; y < ROWS; y++) {
+      let row = "";
+      for (let x = 0; x < COLS; x++) {
+        if (y >= 2 && y <= 9 && x >= 2 && x <= 15) {
+          row += ".";
+          continue;
+        }
+        if (isTrailhead && y === 11 && x >= 7 && x <= 10) {
+          row += "E";
+          continue;
+        }
+        if (isTrailhead && y === 10 && x >= 7 && x <= 10) {
+          row += ".";
+          continue;
+        }
+        if (hasNorth && y <= 1 && x >= 7 && x <= 10) {
+          row += ".";
+          continue;
+        }
+        if (hasSouth && y >= 10 && x >= 7 && x <= 10) {
+          row += ".";
+          continue;
+        }
+        if (hasWest && x <= 1 && y >= 4 && y <= 6) {
+          row += ".";
+          continue;
+        }
+        if (hasEast && x >= 16 && y >= 4 && y <= 6) {
+          row += ".";
+          continue;
+        }
+        row += "#";
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function buildNortariaTriggerZones(node) {
+    const exits = node.exits || {};
+    const zones = [];
+    const zoneId = node.legacyEncounterBiome || "thornwood";
+    if (exits.west) {
+      zones.push({
+        id: "tr_west",
+        dir: "west",
+        label: `⬅️ ${exits.west.destLabel || "West Road"}`,
+        x1: 0, y1: 4, x2: 1, y2: 6,
+        walkTo: { x: 0, y: 5 },
+        spawnDir: "east",
+        zoneId,
+        nortariaBiome: node.biome,
+        targetId: exits.west.targetId
+      });
+    }
+    if (exits.east) {
+      zones.push({
+        id: "tr_east",
+        dir: "east",
+        label: `➡️ ${exits.east.destLabel || "East Road"}`,
+        x1: 16, y1: 4, x2: 17, y2: 6,
+        walkTo: { x: 17, y: 5 },
+        spawnDir: "west",
+        zoneId,
+        nortariaBiome: node.biome,
+        targetId: exits.east.targetId
+      });
+    }
+    if (exits.north) {
+      zones.push({
+        id: "tr_north",
+        dir: "north",
+        label: `⬆️ ${exits.north.destLabel || "North Road"}`,
+        x1: 7, y1: 0, x2: 10, y2: 1,
+        walkTo: { x: 8, y: 0 },
+        spawnDir: "south",
+        zoneId,
+        nortariaBiome: node.biome,
+        targetId: exits.north.targetId
+      });
+    }
+    if (exits.south && exits.south.targetId !== "oakhaven") {
+      zones.push({
+        id: "tr_south",
+        dir: "south",
+        label: `⬇️ ${exits.south.destLabel || "South Road"}`,
+        x1: 7, y1: 10, x2: 10, y2: 11,
+        walkTo: { x: 8, y: 11 },
+        spawnDir: "north",
+        zoneId,
+        nortariaBiome: node.biome,
+        targetId: exits.south.targetId
+      });
+    }
+    return zones;
+  }
+
+  let nortariaInteriorsRegistered = false;
+  function registerNortariaGraphInteriors() {
+    const graphNodes = global.OAKHAVEN?.worldMap?.GRAPH_NODES || global.OAKHAVEN?.NORTARIA_WORLD_GRAPH?.nodes;
+    if (!graphNodes) return false;
+    Object.values(graphNodes).forEach((node) => {
+      if (!node || !node.id || node.id === "oakhaven") return;
+      const isSwamp = node.biome === "shadowfen";
+      const isGrass = node.biome === "emerald_heartland" || node.biome === "sylvan_canopy";
+      INTERIOR_DEFS[node.id] = {
+        id: node.id,
+        name: node.name,
+        icon: node.icon || "🗺️",
+        isOutskirts: true,
+        nodeType: node.nodeType,
+        parentLocId: node.parentLocId || null,
+        nortariaBiome: node.biome,
+        zoneId: node.legacyEncounterBiome || "thornwood",
+        isSettlement: !!node.isSettlement,
+        customBgImg: node.img,
+        bgImg: node.fallbackImg || node.img,
+        floorStyle: isGrass ? "grass" : (isSwamp ? "stone" : "stone"),
+        spawn: node.id === "outskirts" ? { x: 8, y: 10 } : { x: 8, y: 5 },
+        spawnsByDir: { south: { x: 8, y: 9 }, north: { x: 8, y: 2 }, west: { x: 2, y: 5 }, east: { x: 15, y: 5 } },
+        grid: makeNortariaOutskirtsGrid(node),
+        props: [],
+        npcs: [],
+        wanderers: [],
+        triggerZones: buildNortariaTriggerZones(node),
+        sceneZones: Array.isArray(node.sceneZones) ? node.sceneZones : []
+      };
+    });
+    nortariaInteriorsRegistered = true;
+    return true;
+  }
+  registerNortariaGraphInteriors();
 
   const Interiors = {
     COLS,
@@ -797,6 +710,7 @@
 
     init(hooks) {
       this.hooks = hooks || {};
+      if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
     },
 
     // Resets the cached Inn visitors & table seating (called ONLY on Inn Rest or Quest Completion)
@@ -1140,11 +1054,16 @@
     },
 
     enter(locationId, opts = {}) {
-      const def = INTERIOR_DEFS[locationId];
+      if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
+      let targetLoc = locationId;
+      if (!INTERIOR_DEFS[targetLoc] && String(targetLoc || "").startsWith("outskirts_")) {
+        targetLoc = "outskirts";
+      }
+      const def = INTERIOR_DEFS[targetLoc];
       if (!def) return false;
       this.stopWalk();
       this.active = true;
-      this.locationId = locationId;
+      this.locationId = targetLoc;
       this.def = def;
       const sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
         ? opts.spawnPos
@@ -1200,10 +1119,10 @@
         }
       }
 
-      if (locationId.startsWith("outskirts_") && global.OAKHAVEN?.OutskirtsEncounters) {
+      if (def.isOutskirts && targetLoc !== "outskirts" && global.OAKHAVEN?.OutskirtsEncounters) {
         const seenIds = this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [];
         const rolled = global.OAKHAVEN.OutskirtsEncounters.rollForMap(
-          locationId,
+          targetLoc,
           def,
           this.hero,
           (x, y) => this.isWalkable(x, y),
@@ -1406,19 +1325,16 @@
     triggerPathZone(tz) {
       if (!tz || !this.active) return;
       this.stopWalk();
-      const dir = tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null)));
+      if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
+      const dir = tz.dir || (tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null))));
       const wm = window.OAKHAVEN?.worldMap;
       const nb = (dir && wm?.getNeighbor) ? wm.getNeighbor(this.locationId, dir) : null;
-      if (nb && nb.id === "oakhaven") {
+      const nextId = tz.targetId || (nb ? nb.id : null);
+      if (nextId === "oakhaven") {
         this.exit();
         return;
       }
-      let nextId = (nb && INTERIOR_DEFS[nb.id]) ? nb.id : null;
-      if (!nextId) {
-        const pool = (tz.nextMaps || []).filter(id => id !== this.locationId && INTERIOR_DEFS[id]);
-        nextId = pool.length ? pool[Math.floor(Math.random() * pool.length)] : (tz.nextMaps?.[0] || "outskirts");
-      }
-      const nextDef = INTERIOR_DEFS[nextId];
+      const nextDef = nextId ? INTERIOR_DEFS[nextId] : null;
       if (!nextDef) return;
       this.enter(nextId, { spawnDir: tz.spawnDir || "south" });
       if (this.hooks?.onPathTransition) {
@@ -2354,9 +2270,11 @@
       }
 
       // 2. Exit Door Glow
+      let hasTownExitDoor = false;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (this.def.grid[y]?.[x] === "E") {
+            hasTownExitDoor = true;
             ctx.fillStyle = `rgba(217, 119, 6, ${0.38 + 0.22 * pulse})`;
             ctx.fillRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
             ctx.strokeStyle = `rgba(251, 191, 36, ${0.75 + 0.25 * pulse})`;
@@ -2366,15 +2284,49 @@
         }
       }
 
-      ctx.save();
-      ctx.font = `700 ${Math.max(10, Math.round(ch * 0.26))}px Cinzel, serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#fef3c7";
-      ctx.shadowColor = "rgba(0,0,0,0.95)";
-      ctx.shadowBlur = 5;
-      ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
-      ctx.restore();
+      if (hasTownExitDoor) {
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, Math.round(ch * 0.26))}px Cinzel, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fef3c7";
+        ctx.shadowColor = "rgba(0,0,0,0.95)";
+        ctx.shadowBlur = 5;
+        ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
+        ctx.restore();
+      }
+
+      // 2b. Directional Road-Sign Pills on active Nortaria cardinal exits
+      if (this.def.isOutskirts && Array.isArray(this.def.triggerZones)) {
+        this.def.triggerZones.forEach((tz) => {
+          const hovered = this.hoverTriggerLabel === tz.label;
+          ctx.save();
+          ctx.font = `700 ${Math.max(10, Math.round(ch * 0.21))}px Inter, sans-serif`;
+          const rawLabel = tz.label || "Trail";
+          const disp = rawLabel.length > 26 ? `${rawLabel.slice(0, 24)}…` : rawLabel;
+          const tw = ctx.measureText(disp).width + 16;
+          const th = 22;
+          let bx = 9 * cw;
+          let by = 0.65 * ch;
+          if (tz.dir === "north") { bx = 9 * cw; by = 0.65 * ch; }
+          else if (tz.dir === "south") { bx = 9 * cw; by = 11.35 * ch; }
+          else if (tz.dir === "west") { bx = Math.max(tw * 0.5 + 8, 1.35 * cw); by = 5.5 * ch; }
+          else if (tz.dir === "east") { bx = Math.min(w - tw * 0.5 - 8, 16.65 * cw); by = 5.5 * ch; }
+          ctx.fillStyle = hovered ? "rgba(120, 53, 15, 0.94)" : "rgba(12, 10, 9, 0.80)";
+          ctx.strokeStyle = hovered ? "rgba(253, 224, 71, 0.95)" : "rgba(217, 119, 6, 0.62)";
+          ctx.lineWidth = hovered ? 1.8 : 1.2;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx - tw * 0.5, by - th * 0.5, tw, th, 8);
+          else ctx.rect(bx - tw * 0.5, by - th * 0.5, tw, th);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = hovered ? "#fef08a" : "#fde68a";
+          ctx.fillText(disp, bx, by + 0.5);
+          ctx.restore();
+        });
+      }
 
       // 3. No code-generated props — pure map art + living NPC tokens!
 
