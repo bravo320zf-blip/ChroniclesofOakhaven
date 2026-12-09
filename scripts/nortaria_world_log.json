@@ -7,7 +7,7 @@
     "totalTrails": 160,
     "completedTrails": 20,
     "totalPoiMaps": 73,
-    "completedPoiMaps": 8,
+    "completedPoiMaps": 12,
     "totalQuestEntrances": 325,
     "completedQuestEntrances": 0
   },
@@ -41,7 +41,11 @@
     "millers_crossing_01",
     "whispering_crypts_01",
     "emberton_01",
-    "aethelgard_ruin_01"
+    "aethelgard_ruin_01",
+    "crown_reach_01",
+    "crown_reach_02",
+    "crown_reach_03",
+    "crown_reach_04"
   ],
   "completedQuestEntrances": [],
   "history": [
@@ -104,6 +108,18 @@
         "aethelgard_ruin_01"
       ],
       "totalCompletedPois": 8
+    },
+    {
+      "timestamp": "2026-12-09T04:19:38Z",
+      "action": "generate_pois",
+      "addedCount": 4,
+      "addedIds": [
+        "crown_reach_01",
+        "crown_reach_02",
+        "crown_reach_03",
+        "crown_reach_04"
+      ],
+      "totalCompletedPois": 12
     }
   ],
   "incomingBattlemapsDir": "images/battlemaps/Incoming"
