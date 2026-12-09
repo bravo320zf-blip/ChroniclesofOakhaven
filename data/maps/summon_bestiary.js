@@ -32,7 +32,7 @@ window.OAKHAVEN.summonBestiary = {
   fey_hound: {
     name: "Fey Spellhound",
     icon: "🦊",
-    artPath: "images/monsters/source/tov_worg.jpg",
+    artPath: "images/tokens/wildshape/wolf.png",
     hp: 28, ac: 13, speed: 40, atk: 5, dmgDice: "2d6", dmgBonus: 2, dmgType: "arcane",
     rangeFt: 5,
     desc: "Agile fey-touched hound with arcane-infused fangs."
@@ -104,7 +104,7 @@ window.OAKHAVEN.summonBestiary = {
   wolf: {
     name: "Timber Wolf",
     icon: "🐺",
-    artPath: "images/monsters/source/tov_worg.jpg",
+    artPath: "images/tokens/wildshape/wolf.png",
     hp: 24, ac: 13, speed: 40, atk: 5, dmgDice: "2d4", dmgBonus: 3, dmgType: "piercing",
     rangeFt: 5,
     desc: "Loyal pack-hunter with swift 40ft speed."
