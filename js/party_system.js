@@ -504,6 +504,8 @@
     raw.gearTierV = raw.gearTierV || 1;
     raw.shieldTurns = raw.shieldTurns || 0;
     raw.evadeTurns = raw.evadeTurns || 0;
+    raw.abilities = Array.isArray(raw.abilities) ? raw.abilities.filter(Boolean) : [];
+    raw.abilityCooldowns = raw.abilityCooldowns || {};
     const tok = getCompanionTokenPaths(raw);
     raw.portraitSrc = raw.portraitSrc || tok.primarySrc;
     raw.fallbackSrc = raw.fallbackSrc || tok.fallbackSrc;
@@ -1315,6 +1317,19 @@
       return { ok: true, msg: `${comp.name} learned ${it.unlocksSpell} from ${it.name}!` };
     }
 
+    // 3a. Combat Manual: teach martial ability to companion!
+    if (it.type === "ability_manual" && it.unlocksAbility && !isHero) {
+      if (!Array.isArray(comp.abilities)) comp.abilities = [];
+      if (comp.abilities.includes(it.unlocksAbility)) {
+        return { ok: false, msg: `${comp.name} already knows ${it.unlocksAbility}.` };
+      }
+      consumeOneFromArray(srcArr, srcIdx);
+      comp.abilities.push(it.unlocksAbility);
+      recordCompanionActivity(comp, `Mastered ${it.unlocksAbility} from ${it.name}`);
+      ctx?.sfx?.("scroll");
+      return { ok: true, msg: `${comp.name} mastered ${it.unlocksAbility} from ${it.name}!` };
+    }
+
     // 3b. Crafting Schematic: unlock account-wide Forge schematic!
     if (it.type === "schematic" && it.unlocksRecipe) {
       if (!Array.isArray(st.unlockedRecipes)) st.unlockedRecipes = [];
@@ -1501,6 +1516,11 @@
         if ((activeCombat.overchargeTurns || 0) > 0) add("☄️", `${activeCombat.overchargeTurns}t`, `Metamagic Overcharge (0 MP & +50% Spell DMG, ${activeCombat.overchargeTurns}t)`, BUFF_PURPLE);
         if ((activeCombat.heroAtkBuffTurns || 0) > 0) add(`⚔️+${activeCombat.heroAtkBuff || 2}`, `${activeCombat.heroAtkBuffTurns}t`, `+${activeCombat.heroAtkBuff || 2} Attack Bonus (${activeCombat.heroAtkBuffTurns}t)`, BUFF_AMBER);
         if ((activeCombat.bardAcTurns || 0) > 0) add("🎵", `${activeCombat.bardAcTurns}t`, `Bardic Inspiration (+2 AC, ${activeCombat.bardAcTurns}t)`, BUFF_PURPLE);
+        if ((activeCombat.reflectTurns || 0) > 0) add("🪩", `${activeCombat.reflectTurns}t`, `Reflective Barrier (50% hit dmg bounced, ${activeCombat.reflectTurns}t)`, BUFF_SKY);
+        if (activeCombat.dmgReduceTurns && activeCombat.dmgReduceTurns.turns > 0) add(`🛡️-${activeCombat.dmgReduceTurns.amt}`, `${activeCombat.dmgReduceTurns.turns}t`, `Braced (-${activeCombat.dmgReduceTurns.amt} Dmg Taken, ${activeCombat.dmgReduceTurns.turns}t)`, BUFF_EMERALD);
+        if (activeCombat.counterStance && activeCombat.counterStance.turns > 0) add("🤺", `${activeCombat.counterStance.turns}t`, `Riposte Counter-Stance (Auto-strikes melee attackers, ${activeCombat.counterStance.turns}t)`, BUFF_AMBER);
+        if (activeCombat.nextAttackMods) add("⚡", "1×", `Next Attack Empowered (${activeCombat.nextAttackMods.label || "Empowered"})`, BUFF_AMBER);
+        if ((activeCombat.tauntTurns || 0) > 0) add("🧲", `${activeCombat.tauntTurns}t`, `Taunting enemies (${activeCombat.tauntTurns}t)`, BUFF_AMBER);
         if (activeCombat.heroDot && (activeCombat.heroDot.turns || 0) > 0) {
           add("☠️", `${activeCombat.heroDot.turns}t`, `${activeCombat.heroDot.label || "Afflicted"} (-${activeCombat.heroDot.dmg} HP/turn, ${activeCombat.heroDot.turns}t)`, DEBUFF_ROSE);
         }
@@ -3231,6 +3251,13 @@
       }
       return "greed";
     }
+    if (it.type === "ability_manual" && it.unlocksAbility) {
+      const isMartial = !CASTER_CLASSES.has(comp.classId);
+      if (isMartial && !(comp.abilities || []).includes(it.unlocksAbility) && (comp.abilities || []).length < 6) {
+        return "need";
+      }
+      return "greed";
+    }
     if (it.type === "schematic" && it.unlocksRecipe) {
       if (!Array.isArray(st?.unlockedRecipes) || !st.unlockedRecipes.includes(it.unlocksRecipe)) {
         return "need";
@@ -3310,6 +3337,11 @@
           comp.spells.push(it.unlocksSpell);
           recordCompanionActivity(comp, `Won (Need) & learned ${it.unlocksSpell}`);
           actionDesc = `${comp.name} won (Need ${winner.roll}) & learned ${it.unlocksSpell}!`;
+        } else if (winner.choice === "need" && it.type === "ability_manual" && it.unlocksAbility && !(comp.abilities || []).includes(it.unlocksAbility)) {
+          if (!Array.isArray(comp.abilities)) comp.abilities = [];
+          comp.abilities.push(it.unlocksAbility);
+          recordCompanionActivity(comp, `Won (Need) & mastered ${it.unlocksAbility}`);
+          actionDesc = `${comp.name} won (Need ${winner.roll}) & mastered ${it.unlocksAbility}!`;
         } else if (winner.choice === "need" && it.type === "schematic" && it.unlocksRecipe) {
           if (!Array.isArray(st.unlockedRecipes)) st.unlockedRecipes = [];
           if (!st.unlockedRecipes.includes(it.unlocksRecipe)) st.unlockedRecipes.push(it.unlocksRecipe);

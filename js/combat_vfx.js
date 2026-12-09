@@ -195,6 +195,45 @@
       return finalizeTargeting({ mode: "self", rangeFt: 0 });
     }
 
+    if (k === "ability") {
+      if (obj.teleportFt) {
+        return finalizeTargeting({ mode: "teleport", rangeFt: obj.teleportFt, radiusSq: obj.aoe?.radiusSq || 1, targetScope: "self", targetLabel: "🦘 Leap", badge: `🦘 Leap ${obj.teleportFt}ft` });
+      }
+      if (obj.chargeToTarget) {
+        const rFt = obj.rangeFt || 25;
+        return finalizeTargeting({ mode: "ranged", rangeFt: rFt, needsLos: false, targetScope: "enemy", targetLabel: "💨 Charge", badge: `💨 Charge ${rFt}ft` });
+      }
+      if (obj.swapWithTarget) {
+        const rFt = obj.rangeFt || 30;
+        return finalizeTargeting({ mode: "ranged", rangeFt: rFt, needsLos: false, targetScope: "enemy", targetLabel: "🔄 Swap", badge: `🔄 Swap ${rFt}ft` });
+      }
+      if (obj.aoe) {
+        const rSq = obj.aoe.radiusSq || 1;
+        const haz = resolveHazardType(obj.aoe, obj);
+        if (obj.aoe.selfCentered) {
+          return finalizeTargeting({ mode: "pbaoe", rangeFt: rSq * 5, radiusSq: rSq, hazardType: haz, targetScope: "self_aoe", targetLabel: "💥 Self AoE" });
+        }
+        return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 30, radiusSq: rSq, needsLos: false, hazardType: haz, targetScope: "aoe", targetLabel: "💥 AoE" });
+      }
+      const offensive = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.rootTurns || obj.chillTurns || obj.dot || obj.pushFt || obj.pullFt || obj.armorShred || obj.markVuln || obj.tauntTurns || obj.chainTargets);
+      if (!offensive) {
+        if (obj.partyBuff) {
+          return finalizeTargeting({ mode: "self", rangeFt: 0, targetScope: "self", targetLabel: "🛡️ Party Aura" });
+        }
+        const hasHeal = !!(obj.healDice || obj.healBase);
+        const hasWard = !!(obj.shieldTurns || obj.evadeTurns);
+        if (obj.targetScope === "self_or_ally" || (obj.rangeFt && (hasHeal || hasWard))) {
+          return finalizeTargeting({ mode: "ally", allowSelf: true, rangeFt: obj.rangeFt || 30, targetScope: "self_or_ally", targetLabel: "💚 Self or Ally" });
+        }
+        return finalizeTargeting({ mode: "self", allowSelf: true, rangeFt: 0, targetScope: "self", targetLabel: "🧘 Self" });
+      }
+      const rFt = obj.rangeFt || 5;
+      if (rFt <= 10) {
+        return finalizeTargeting({ mode: "melee", rangeFt: rFt, needsLos: false });
+      }
+      return finalizeTargeting({ mode: "ranged", rangeFt: rFt, needsLos: true });
+    }
+
     if (k === "spell") {
       if (obj.summonKey) {
         return finalizeTargeting({ mode: "summon", rangeFt: 10 });
@@ -347,12 +386,21 @@
       if (sp.undeadDouble) effectTags.push("☀️ 2× Undead");
       if (sp.shieldTurns)  effectTags.push(`🛡️ +3 AC (${sp.shieldTurns}t)`);
       if (sp.evadeTurns)   effectTags.push(`🌑 Evade +2 AC (${sp.evadeTurns}t)`);
+      if (sp.reflectTurns) effectTags.push(`🪩 Reflect 50% (${sp.reflectTurns}t)`);
+      if (sp.dmgReduceTurns) effectTags.push(`🪨 -${sp.dmgReduceTurns.amt} Dmg Taken (${sp.dmgReduceTurns.turns}t)`);
+      if (sp.armorShred)   effectTags.push(`🔨 -${sp.armorShred.ac} AC (${sp.armorShred.turns}t)`);
       if (sp.dot)          effectTags.push(`🔥 DoT ${sp.dot.dmg}/t (${sp.dot.turns}t)`);
       if (sp.chillTurns)   effectTags.push(`❄️ Chill -2 ATK (${sp.chillTurns}t)`);
       if (sp.rootTurns)    effectTags.push(`🧊 Root (${sp.rootTurns}t)`);
       if (sp.stunTurns)    effectTags.push(`⚡ Stun (${sp.stunTurns}t)`);
       if (sp.pushFt)       effectTags.push(`💨 Push ${sp.pushFt}ft`);
       if (sp.pullFt)       effectTags.push(`🪝 Pull ${sp.pullFt}ft`);
+      if (sp.chainTargets) effectTags.push(`⚡ Chain +${sp.chainTargets} Foes`);
+      if (sp.lifeDrainPct) effectTags.push(`🩸 Lifesteal ${Math.round(sp.lifeDrainPct * 100)}%`);
+      if (sp.selfCleanse)  effectTags.push("✨ Cleanse DoTs");
+      if (sp.grantMoveFt)  effectTags.push(`💨 +${sp.grantMoveFt}ft Move`);
+      if (sp.selfBuffAtk)  effectTags.push(`⚔️ +${sp.selfBuffAtk.atk} ATK (${sp.selfBuffAtk.turns}t)`);
+      if (sp.bonusVsStatus) effectTags.push("💥 Status Detonator");
       if (sp.aoe && sp.aoe.turns > 0) effectTags.push(`🌋 Zone (${sp.aoe.turns}t)`);
       if (sp.aoe && sp.aoe.difficult) effectTags.push("🪨 Difficult Terrain");
       if (sp.teleportFt)   effectTags.push(`✨ Teleport ${sp.teleportFt}ft`);
@@ -360,7 +408,7 @@
       if (sp.ooc)          effectTags.push("🏕️ Out of Combat");
       if (sp.combat === false) effectTags.push("📖 Exploration");
 
-      const durTurns = sp.shieldTurns || sp.evadeTurns || sp.dot?.turns || sp.aoe?.turns || sp.chillTurns || sp.rootTurns || sp.stunTurns || 0;
+      const durTurns = sp.shieldTurns || sp.evadeTurns || sp.reflectTurns || sp.dmgReduceTurns?.turns || sp.dot?.turns || sp.aoe?.turns || sp.chillTurns || sp.rootTurns || sp.stunTurns || 0;
       const durationLabel = durTurns > 0 ? `${durTurns}t` : "Instant";
       const schoolLabel = sp.school ? `${sp.school}${sp.spellLevel ? ` Lv.${sp.spellLevel}` : ""}` : "";
       const targetCls = targetClsMap[tgt.targetScope] || "bg-stone-900 border-stone-600 text-stone-200";
@@ -380,6 +428,80 @@
         durationLabel,
         isOoc: !!sp.ooc,
         allBadges
+      };
+    }
+
+    function getAbilitySummary(ab, ctx = {}) {
+      if (!ab) return null;
+      const tgt = getTargeting("ability", ab, ctx);
+      const isBonus = ab.castingTime === "bonus";
+      const actionLabel = isBonus ? "⚡ Bonus" : "Action";
+      const rangeLabel = tgt.mode === "self"
+        ? "Self"
+        : (tgt.mode === "melee" ? `${tgt.rangeFt}ft Melee` : (tgt.mode === "pbaoe" ? `${tgt.rangeFt}ft Radius` : `${tgt.rangeFt}ft`));
+
+      const formulaTags = [];
+      const effectTags = [];
+      if (ab.multiStrike) formulaTags.push(`⚔️ ${ab.multiStrike}× Strikes`);
+      if (ab.dmgDice || ab.dmgBase) {
+        const dPart = ab.dmgDice ? fmtDice(ab.dmgDice) : `${ab.dmgBase}`;
+        const bonusPart = (ab.dmgDice && (ab.dmgBonus || ab.dmgBase)) ? `+${(ab.dmgBonus || 0) + (ab.dmgBase || 0)}` : "";
+        const statPart = ab.dmgStat ? `+${cap(ab.dmgStat)}` : "";
+        const typePart = ab.dmgType ? ` ${cap(ab.dmgType)}` : "";
+        formulaTags.push(`💥 ${dPart}${bonusPart}${statPart}${typePart}`);
+      }
+      if (ab.healDice || ab.healBase) {
+        const hPart = ab.healDice ? fmtDice(ab.healDice) : `${ab.healBase}`;
+        const bonusPart = (ab.healDice && (ab.healBonus || ab.healBase)) ? `+${(ab.healBonus || 0) + (ab.healBase || 0)}` : "";
+        const statPart = ab.healStat ? `+${cap(ab.healStat)}` : "";
+        formulaTags.push(`💚 Heal ${hPart}${bonusPart}${statPart}`);
+      }
+      if (ab.stunTurns)           effectTags.push(`⚡ Stun (${ab.stunTurns}t)`);
+      if (ab.rootTurns)           effectTags.push(`🧊 Root (${ab.rootTurns}t)`);
+      if (ab.pushFt)              effectTags.push(`💨 Push ${ab.pushFt}ft`);
+      if (ab.pullFt)              effectTags.push(`🪝 Pull ${ab.pullFt}ft`);
+      if (ab.armorShred)          effectTags.push(`🔨 -${ab.armorShred.ac} AC (${ab.armorShred.turns}t)`);
+      if (ab.markVuln)            effectTags.push(`🎯 +${Math.round(ab.markVuln.pct * 100)}% Dmg Taken (${ab.markVuln.turns}t)`);
+      if (ab.counterStanceTurns)  effectTags.push(`🤺 Riposte (${ab.counterStanceTurns.turns}t)`);
+      if (ab.dmgReduceTurns)      effectTags.push(`🛡️ -${ab.dmgReduceTurns.amt} Dmg Taken (${ab.dmgReduceTurns.turns}t)`);
+      if (ab.reflectTurns)        effectTags.push(`🪩 Reflect 50% (${ab.reflectTurns}t)`);
+      if (ab.shieldTurns)         effectTags.push(`🛡️ +3 AC (${ab.shieldTurns}t)`);
+      if (ab.evadeTurns)          effectTags.push(`🌑 +2 AC Evade (${ab.evadeTurns}t)`);
+      if (ab.tauntTurns)          effectTags.push(`🧲 Taunt (${ab.tauntTurns}t)`);
+      if (ab.chainTargets)        effectTags.push(`↪️ Ricochet +${ab.chainTargets}`);
+      if (ab.chargeToTarget)      effectTags.push("🐂 Charge");
+      if (ab.swapWithTarget)      effectTags.push("🔄 Swap Pos");
+      if (ab.teleportFt)          effectTags.push(`🦘 Vault ${ab.teleportFt}ft`);
+      if (ab.freeDisengage)       effectTags.push("🦶 Free Disengage");
+      if (ab.selfCleanse)         effectTags.push("✨ Cleanse DoTs");
+      if (ab.cooldownResetOnKill) effectTags.push("⚡ Reset on Kill");
+      if (ab.executeBonus)        effectTags.push("💀 2× Execute (<40%)");
+      if (ab.guaranteedCrit)      effectTags.push("🎯 Guaranteed Crit");
+      if (ab.nextAttackMods)      effectTags.push("⚡ Empower Next Hit");
+      if (ab.bonusVsStatus)       effectTags.push("💥 Status Combo");
+      if (ab.lifeDrainPct)        effectTags.push(`🩸 Drain ${Math.round(ab.lifeDrainPct * 100)}%`);
+      if (ab.dot)                 effectTags.push(`🩸 DoT ${ab.dot.dmg}/t (${ab.dot.turns}t)`);
+      if (ab.chillTurns)          effectTags.push(`❄️ -2 ATK (${ab.chillTurns}t)`);
+      if (ab.partyBuff)           effectTags.push(`📣 Party Aura (${ab.partyBuff.turns || 3}t)`);
+      if (ab.restoreMp)           effectTags.push(`🔷 +${ab.restoreMp} MP`);
+      if (ab.empowerNextSpell)    effectTags.push("🔮 2× Next Spell");
+      if (ab.grantMoveFt)         effectTags.push(`💨 +${ab.grantMoveFt}ft Move`);
+      if (ab.aoe && ab.aoe.turns > 0) effectTags.push(`🌋 Zone (${ab.aoe.turns}t)`);
+
+      const targetCls = targetClsMap[tgt.targetScope] || "bg-orange-950/90 border-orange-500/60 text-orange-200";
+      const cd = ab.cooldown || 3;
+      return {
+        targeting: tgt,
+        targetScope: tgt.targetScope,
+        targetLabel: tgt.targetLabel,
+        targetCls,
+        rangeLabel,
+        actionLabel,
+        cooldown: cd,
+        cooldownLabel: `⏳ ${cd}t CD`,
+        archetype: ab.archetype || "Martial",
+        formulaTags,
+        effectTags
       };
     }
 
@@ -440,8 +562,29 @@
     let siphon = !!(obj?.healDice || obj?.healBase || /\b(vampir|drain|siphon|leech)\b/.test(hay)) && !!(obj?.dmgDice || obj?.dmgBase);
     let ringColor = PALETTES[palKey]?.primary || "#38bdf8";
 
-    // Explicit iconic & signature choreography
-    if (lowName === "boiling oil" || tgt.hazardType === "oil") {
+    // Explicit iconic & signature choreography (honoring ab.vfx if defined)
+    const explicitVfx = obj?.vfx || "";
+    if (explicitVfx === "earth_shockwave") {
+      delivery = "earth_shockwave"; impact = "shockwave"; flightMs = 240; shakes = 7;
+    } else if (explicitVfx === "steel_whirlwind") {
+      delivery = "steel_whirlwind"; impact = "slash_cross"; flightMs = 250; shakes = 5;
+    } else if (explicitVfx === "chain_pull") {
+      delivery = "chain_pull"; impact = "pierce_burst"; flightMs = 260; shakes = 4;
+    } else if (explicitVfx === "chain_ricochet") {
+      delivery = "chain_ricochet"; impact = "pierce_burst"; flightMs = 240; shakes = 4;
+    } else if (explicitVfx === "leap_slam") {
+      delivery = "leap_slam"; impact = "crater"; flightMs = 280; shakes = 6;
+    } else if (explicitVfx === "steel_stance") {
+      delivery = "steel_stance"; impact = "aura_pulse"; flightMs = 200; shakes = 2;
+    } else if (explicitVfx === "caltrop_toss") {
+      delivery = "caltrop_toss"; impact = "burst"; flightMs = 310; shakes = 3;
+    } else if (explicitVfx === "crimson_execute") {
+      delivery = "crimson_execute"; impact = "slash_cross"; flightMs = 210; shakes = 6;
+    } else if (explicitVfx === "war_horn_wave") {
+      delivery = "war_horn_wave"; impact = "shockwave"; flightMs = 220; shakes = 4;
+    } else if (explicitVfx === "tactical_swap") {
+      delivery = "tactical_swap"; impact = "shadow_burst"; flightMs = 220; shakes = 3;
+    } else if (lowName === "boiling oil" || tgt.hazardType === "oil") {
       delivery = "glob_arc";
       impact = "oil_splash";
       flightMs = 380;
@@ -985,7 +1128,82 @@
     });
 
     // 2. Delivery Stage
-    if (prof.delivery === "glob_arc") {
+    if (prof.delivery === "earth_shockwave") {
+      const maxR = (Math.max(1, targeting.radiusSq || 2) + 0.55) * TILE;
+      list.push({ kind: "epic_fissure", x: toPt.x, y: toPt.y, maxR: maxR * 0.95, rays: 8, pal: PALETTES.fire, seed: prof.seed, born: now, dur: 540 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR, pal: PALETTES.radiant, born: now, dur: 480 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR: maxR * 0.68, pal: PALETTES.steel, born: now + 70, dur: 390 });
+      pushParticles(list, toPt.x, toPt.y, 30, pal, {
+        born: now + 30, speedMin: 90, speedMax: 270, sizeMin: 3, sizeMax: 8, durMin: 320, durMax: 620, gravity: 140, upLift: 60, shape: "shard"
+      });
+    } else if (prof.delivery === "steel_whirlwind") {
+      const maxR = (Math.max(1, targeting.radiusSq || 1) + 0.5) * TILE;
+      list.push({ kind: "steel_whirlwind", x: toPt.x, y: toPt.y, maxR, pal: PALETTES.steel, accentPal: pal, born: now, dur: 420 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR, pal, born: now + 60, dur: 380 });
+      pushParticles(list, toPt.x, toPt.y, 24, pal, {
+        born: now + 50, speedMin: 80, speedMax: 240, sizeMin: 2.5, sizeMax: 6, durMin: 260, durMax: 500, gravity: 20, shape: "spark"
+      });
+    } else if (prof.delivery === "chain_pull") {
+      list.push({ kind: "chain_tether", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, pal: PALETTES.steel, born: now, dur: 380 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR: 52, pal, born: now + 130, dur: 340 });
+      pushParticles(list, toPt.x, toPt.y, 16, pal, {
+        born: now + 130, speedMin: 60, speedMax: 180, sizeMin: 2.5, sizeMax: 5.5, durMin: 240, durMax: 440, gravity: 60, shape: "spark"
+      });
+    } else if (prof.delivery === "chain_ricochet") {
+      const tgtPts = (Array.isArray(opts.targets) && opts.targets.length > 0) ? opts.targets.map(unitCenterPx) : [toPt];
+      let prev = fromPt;
+      tgtPts.forEach((pt, idx) => {
+        list.push({ kind: "arrow_bolt", x1: prev.x, y1: prev.y, x2: pt.x, y2: pt.y, curve: idx % 2 === 0 ? 18 : -18, pal, born: now + idx * 75, dur: 200 });
+        list.push({ kind: "shockwave", x: pt.x, y: pt.y, maxR: 46, pal, born: now + idx * 75 + 140, dur: 280 });
+        pushParticles(list, pt.x, pt.y, 12, pal, {
+          born: now + idx * 75 + 140, speedMin: 70, speedMax: 190, sizeMin: 2.5, sizeMax: 5, durMin: 220, durMax: 400, gravity: 40, shape: "spark"
+        });
+        prev = pt;
+      });
+    } else if (prof.delivery === "leap_slam") {
+      list.push({ kind: "fireball_arc", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, arcH: Math.max(46, Math.hypot(toPt.x - fromPt.x, toPt.y - fromPt.y) * 0.28), pal: PALETTES.steel, born: now, dur: 240 });
+      list.push({ kind: "epic_fissure", x: toPt.x, y: toPt.y, maxR: 88, rays: 6, pal, seed: prof.seed, born: now + 200, dur: 460 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR: (Math.max(1, targeting.radiusSq || 1) + 0.5) * TILE, pal, born: now + 200, dur: 420 });
+      pushParticles(list, toPt.x, toPt.y, 24, pal, {
+        born: now + 200, speedMin: 80, speedMax: 230, sizeMin: 3, sizeMax: 7, durMin: 280, durMax: 540, gravity: 110, shape: "shard"
+      });
+    } else if (prof.delivery === "steel_stance") {
+      list.push({ kind: "epic_dome", x: fromPt.x, y: fromPt.y, radius: 52, pal: PALETTES.radiant, born: now, dur: 520 });
+      list.push({ kind: "slash", x1: fromPt.x, y1: fromPt.y, x2: fromPt.x, y2: fromPt.y, pal: PALETTES.steel, angle: -0.7, size: 36, born: now + 40, dur: 260 });
+      list.push({ kind: "slash", x1: fromPt.x, y1: fromPt.y, x2: fromPt.x, y2: fromPt.y, pal: PALETTES.steel, angle: 0.7, size: 36, born: now + 90, dur: 260 });
+      pushParticles(list, fromPt.x, fromPt.y, 18, PALETTES.radiant, {
+        born: now + 40, speedMin: 35, speedMax: 140, sizeMin: 3, sizeMax: 6, durMin: 300, durMax: 560, gravity: -50, shape: "star"
+      });
+    } else if (prof.delivery === "caltrop_toss") {
+      list.push({ kind: "glob_arc", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, arcH: Math.max(50, Math.hypot(toPt.x - fromPt.x, toPt.y - fromPt.y) * 0.25), radius: 11, pal: PALETTES.steel, seed: prof.seed, born: now, dur: 290 });
+      const impT = now + 280;
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR: (Math.max(1, targeting.radiusSq || 1) + 0.45) * TILE, pal: PALETTES.steel, born: impT, dur: 400 });
+      pushParticles(list, toPt.x, toPt.y, 26, PALETTES.steel, {
+        born: impT, speedMin: 70, speedMax: 210, sizeMin: 3, sizeMax: 6.5, durMin: 320, durMax: 600, gravity: 140, upLift: 50, shape: "shard"
+      });
+    } else if (prof.delivery === "crimson_execute") {
+      const ang = Math.atan2(toPt.y - fromPt.y, toPt.x - fromPt.x);
+      list.push({ kind: "epic_scythe", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, pal: PALETTES.blood, angle: ang, size: 76, born: now, dur: 380 });
+      list.push({ kind: "slash", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, pal: PALETTES.radiant, angle: ang + Math.PI * 0.4, size: 54, born: now + 70, dur: 280 });
+      list.push({ kind: "shockwave", x: toPt.x, y: toPt.y, maxR: 72, pal: PALETTES.blood, born: now + 90, dur: 360 });
+      pushParticles(list, toPt.x, toPt.y, 26, PALETTES.blood, {
+        born: now + 70, speedMin: 80, speedMax: 240, sizeMin: 3, sizeMax: 7, durMin: 280, durMax: 560, gravity: 50, shape: "spark"
+      });
+    } else if (prof.delivery === "war_horn_wave") {
+      list.push({ kind: "shockwave", x: fromPt.x, y: fromPt.y, maxR: 120, pal: PALETTES.radiant, born: now, dur: 460 });
+      list.push({ kind: "shockwave", x: fromPt.x, y: fromPt.y, maxR: 86, pal: PALETTES.fire, born: now + 90, dur: 420 });
+      list.push({ kind: "rune_circle", x: fromPt.x, y: fromPt.y, radius: 52, pal: PALETTES.radiant, born: now, dur: 540 });
+      pushParticles(list, fromPt.x, fromPt.y, 26, PALETTES.radiant, {
+        born: now + 30, speedMin: 40, speedMax: 160, sizeMin: 3, sizeMax: 7, durMin: 340, durMax: 660, gravity: -70, shape: "star"
+      });
+    } else if (prof.delivery === "tactical_swap") {
+      list.push({ kind: "epic_vortex", x: fromPt.x, y: fromPt.y, radius: 54, reverse: false, pal, born: now, dur: 380 });
+      list.push({ kind: "epic_vortex", x: toPt.x, y: toPt.y, radius: 54, reverse: true, pal, born: now + 60, dur: 380 });
+      list.push({ kind: "tendril_beam", x1: fromPt.x, y1: fromPt.y, x2: toPt.x, y2: toPt.y, pal, seed: prof.seed, born: now, dur: 300 });
+      pushParticles(list, toPt.x, toPt.y, 20, pal, {
+        born: now + 100, speedMin: 60, speedMax: 190, sizeMin: 3, sizeMax: 6.5, durMin: 280, durMax: 520, gravity: 10, shape: "star"
+      });
+    } else if (prof.delivery === "glob_arc") {
       // Iconic Boiling Oil (or heavy glob) parabolic launch + boiling droplet trail + surface splatter
       list.push({
         kind: "glob_arc",
@@ -1565,7 +1783,7 @@
       const ey = (e.vy + sz * 0.5) * T;
       const er = sz > 1 ? (sz * T * 0.44) : (e.isBoss ? 35 : 29);
 
-      if (activeCombat.stunned > 0) {
+      if (activeCombat.stunned > 0 || (e.stunned || 0) > 0) {
         ctx.save();
         for (let i = 0; i < 3; i++) {
           const a = now / 240 + (i * Math.PI * 2) / 3;
@@ -1635,7 +1853,37 @@
       const pal = f.pal || PALETTES.arcane;
 
       ctx.save();
-      if (f.kind === "glob_arc") {
+      if (f.kind === "steel_whirlwind") {
+        ctx.globalAlpha = 1 - p * 0.8;
+        ctx.translate(f.x, f.y);
+        const rot = p * Math.PI * 3.5;
+        const rBase = Math.max(32, (f.maxR || 95) * (0.55 + p * 0.45));
+        for (let a = 0; a < 3; a++) {
+          const sa = rot + (a * Math.PI * 2) / 3;
+          ctx.strokeStyle = a % 2 === 0 ? pal.glow : (f.accentPal?.primary || pal.primary);
+          ctx.lineWidth = (9 - a * 2) * (1 - p * 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, rBase - a * 12, sa, sa + Math.PI * 0.85);
+          ctx.stroke();
+        }
+      } else if (f.kind === "chain_tether") {
+        ctx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI) * 0.95;
+        const dx = f.x2 - f.x1, dy = f.y2 - f.y1;
+        const ext = p < 0.45 ? (p / 0.45) : 1;
+        const ex = f.x1 + dx * ext, ey = f.y1 + dy * ext;
+        ctx.strokeStyle = pal.glow;
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 4]);
+        ctx.beginPath();
+        ctx.moveTo(f.x1, f.y1);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.primary;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.kind === "glob_arc") {
         // Parabolic launch of a big glossy Boiling Oil (or liquid) glob with trailing drips!
         const cx = lerp(f.x1, f.x2, p);
         const cy = lerp(f.y1, f.y2, p) - Math.sin(p * Math.PI) * (f.arcH || 60);
@@ -2084,6 +2332,7 @@
     resolveHazardType,
     getTargeting,
     getSpellSummary,
+    getAbilitySummary,
     buildProfile,
     play,
     renderZones,

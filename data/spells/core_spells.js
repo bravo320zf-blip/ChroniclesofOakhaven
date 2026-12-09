@@ -1,11 +1,12 @@
 /* ============================================================
-   CORE SPELLS (Reworked with Dice Rolls!)
+   CORE STARTER SPELLS (Tactical Rework — Build-Defining!)
    Supported fields:
-     dmgDice: "2d6" (or { count: 2, sides: 6 }), dmgBonus: number, dmgStat: "arcana"|"spirit"|"agility"|"might"
-     healDice: "2d6", healBonus: number, healStat: "spirit"|"arcana"|...
-     undeadDouble: true/false, chillTurns: number, shieldTurns: number, evadeTurns: number
-     scrollOnly: true (if only learnable via Rare Spell Scrolls, not Guild Hall)
-     scrollRarity: "rare" (default) | "very_rare" | "legendary"
+     dmgDice, dmgBonus, dmgStat, dmgType, healDice, healBonus, healStat,
+     undeadDouble, chillTurns, rootTurns, stunTurns, pushFt, pullFt,
+     shieldTurns, evadeTurns, reflectTurns, armorShred, dmgReduceTurns,
+     selfBuffAtk, selfCleanse, grantMoveFt, lifeDrainPct, dot, bonusVsStatus,
+     chainTargets, chainRangeFt, teleportFt, aoe, summonKey,
+     scrollOnly, scrollRarity
    ============================================================ */
 window.OAKHAVEN.registerSpells([
   {
@@ -15,10 +16,13 @@ window.OAKHAVEN.registerSpells([
     combat: true,
     ooc: false,
     icon: "🔥",
+    rangeFt: 45,
     dmgDice: "2d6",
     dmgStat: "arcana",
     dmgType: "fire",
-    desc: "Deals 2d6 + Arcana fire damage. Burns webs & roots."
+    dot: { dmg: 3, turns: 2, label: "Ignited" },
+    bonusVsStatus: { dot: 4 },
+    desc: "45ft Arcane Flame: deals 2d6 + Arcana fire dmg, IGNITES foe (3 Burning/t, 2t), and erupts for +4 flare dmg if target is already burning or afflicted. Burns webs & roots."
   },
   {
     name: "Mend Wounds",
@@ -26,11 +30,15 @@ window.OAKHAVEN.registerSpells([
     castingTime: "action",
     combat: true,
     ooc: true,
+    rangeFt: 30,
+    targetScope: "self_or_ally",
     icon: "💚",
     healDice: "2d6",
     healBonus: 2,
     healStat: "spirit",
-    desc: "Restores 2d6 + 2 + Spirit HP in or out of combat."
+    selfCleanse: true,
+    grantMoveFt: 10,
+    desc: "Restores 2d6 + 2 + Spirit HP (Self or Ally 30ft, or out of combat), CLEANSES active poison/burn/bleed DoTs, and grants +10ft surge movement in combat."
   },
   {
     name: "Arcane Shield",
@@ -38,9 +46,12 @@ window.OAKHAVEN.registerSpells([
     castingTime: "bonus",
     combat: true,
     ooc: true,
+    rangeFt: 30,
+    targetScope: "self_or_ally",
     icon: "🛡️",
     shieldTurns: 3,
-    desc: "+3 AC for 3 turns or blocks dungeon traps."
+    reflectTurns: 2,
+    desc: "Bonus Action: grants +3 AC for 3 turns AND weaves a 2-turn Reflective Barrier bouncing 50% of incoming hit damage back as arcane sparks (or blocks dungeon traps)."
   },
   {
     name: "Shadowstep",
@@ -49,12 +60,15 @@ window.OAKHAVEN.registerSpells([
     combat: true,
     ooc: false,
     icon: "🌑",
+    teleportFt: 25,
+    aoe: { radiusSq: 1, shape: "circle", hazard: "shadow", hazardDmg: 0, turns: 0, label: "Shadow Ambush" },
     dmgDice: "1d6",
     dmgBonus: 2,
     dmgStat: "agility",
     dmgType: "shadow",
     evadeTurns: 2,
-    desc: "Deals 1d6 + 2 + Agility dmg & grants +2 AC for 2 turns."
+    armorShred: { ac: 2, turns: 2 },
+    desc: "Blink up to 25ft (no Opportunity Attack), ambush adjacent foes on arrival for 1d6 + 2 + Agility shadow dmg, EXPOSE armor (-2 AC, 2t), and gain +2 AC Evade (2t)."
   },
   {
     name: "Turn Undead",
@@ -63,11 +77,15 @@ window.OAKHAVEN.registerSpells([
     combat: true,
     ooc: false,
     icon: "☀️",
+    rangeFt: 10,
+    aoe: { selfCentered: true, radiusSq: 2, shape: "circle", hazard: "radiant", hazardDmg: 0, turns: 0, label: "Turn Undead" },
     dmgDice: "2d6",
     dmgStat: "spirit",
     dmgType: "radiant",
     undeadDouble: true,
-    desc: "Deals 2d6 + Spirit radiant dmg (2x vs Undead). Purifies curses."
+    pushFt: 10,
+    chillTurns: 2,
+    desc: "10ft Radiant Shockwave around YOU: deals 2d6 + Spirit radiant dmg (2x vs Undead), SHOVES foes back 10ft, weakens (-2 ATK, 2t), and purifies curses."
   },
   {
     name: "Frost Nova",
@@ -76,8 +94,8 @@ window.OAKHAVEN.registerSpells([
     combat: true,
     ooc: false,
     icon: "❄️",
-    rangeFt: 15,
-    aoe: { selfCentered: true, radiusSq: 2, shape: "circle", hazard: "frost", hazardDmg: 0, turns: 0, difficult: false, label: "Frost Nova" },
+    rangeFt: 10,
+    aoe: { selfCentered: true, radiusSq: 2, shape: "circle", hazard: "frost", hazardDmg: 2, turns: 2, difficult: true, label: "Glacial Crust" },
     dmgDice: "1d6",
     dmgBonus: 2,
     dmgStat: "arcana",
@@ -85,15 +103,18 @@ window.OAKHAVEN.registerSpells([
     rootTurns: 1,
     chillTurns: 2,
     pushFt: 5,
-    desc: "Instant ring of freezing gale around YOU (10ft radius): deals 1d6 + 2 + Arcana cold dmg, shoves adjacent foes back 5ft, ROOTS them in ice (0ft move, 1t), and chills (-2 ATK, 2t)."
+    desc: "10ft Freezing Gale around YOU: deals 1d6 + 2 + Arcana cold dmg, SHOVES adjacent foes 5ft, ROOTS them (0ft move, 1t), chills (-2 ATK, 2t), and leaves icy difficult terrain (2t)."
   },
   {
     name: "Detect Traps",
     mp: 2,
-    castingTime: "action",
-    combat: false,
+    castingTime: "bonus",
+    combat: true,
     ooc: false,
+    rangeFt: 35,
     icon: "👁️",
-    desc: "Arcane sixth sense that reveals hidden passages, illusions, and deadly wards—unlocking special trap-bypass options during quests."
+    armorShred: { ac: 2, turns: 3 },
+    selfBuffAtk: { atk: 2, turns: 3 },
+    desc: "Bonus Action: Outside combat reveals hidden passages, illusions, and trap-bypass quest routes. In combat pinpoints enemy weak spots (-2 Enemy AC & +2 Hero ATK, 3t)."
   }
 ]);

@@ -43,6 +43,7 @@
     subclasses: [],
     skills: [],
     spells: [],
+    abilities: [],
     items: {},
     shops: {},
     recipes: [],
@@ -107,6 +108,30 @@
             unlocksSpell: sp.name,
             value: sp.scrollValue || 110,
             desc: `Use to permanently learn ${sp.name} (${sp.mp} MP).`
+          };
+        }
+      });
+    },
+
+    registerAbilities(list) {
+      (list || []).forEach(ab => {
+        if (!ab || !ab.name) return;
+        const idx = this.abilities.findIndex(x => x.name === ab.name);
+        if (idx >= 0) this.abilities[idx] = ab;
+        else this.abilities.push(ab);
+
+        // Auto-register a Combat Manual in the general loot table for each ability
+        if (!ab.noManual) {
+          const manualId = ab.manualId || `manual_${slugifySpell(ab.name)}`;
+          const rarity = ab.manualRarity || "rare";
+          this.items[manualId] = {
+            id: manualId,
+            name: `Combat Manual: ${ab.name}`,
+            type: "ability_manual",
+            rarity,
+            unlocksAbility: ab.name,
+            value: ab.manualValue || 110,
+            desc: `Study to permanently learn ${ab.name} (${ab.cooldown || 3}t Cooldown, 0 MP).`
           };
         }
       });
@@ -199,10 +224,12 @@
     const maxRank = (RARITY_META[maxRarity] || RARITY_META.common).rank;
     const rollType = Math.random();
     let types;
-    // Rare+ encounters can drop Rare Spell Scrolls from the general loot table
-    if (maxRank >= RARITY_META.rare.rank && rollType < 0.16) {
-      types = ["spell_scroll"];
-    } else if (rollType < 0.60) {
+    // Rare+ encounters can drop Rare Spell Scrolls or Combat Manuals; Uncommon+ can also drop Combat Manuals
+    if (maxRank >= RARITY_META.rare.rank && rollType < 0.28) {
+      types = Math.random() < 0.5 ? ["spell_scroll"] : ["ability_manual"];
+    } else if (maxRank >= RARITY_META.uncommon.rank && rollType < 0.14) {
+      types = ["ability_manual"];
+    } else if (rollType < 0.63) {
       types = ["schematic"];
     } else {
       types = ["weapon", "armor", "offhand", "accessory", "cloak", "consumable", "bomb"];

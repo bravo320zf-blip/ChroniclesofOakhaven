@@ -168,6 +168,7 @@
   const SUBCLASSES = window.OAKHAVEN.subclasses;
   const SKILLS_LIST = window.OAKHAVEN.skills;
   const SPELLS_LIST = window.OAKHAVEN.spells;
+  const ABILITIES_LIST = window.OAKHAVEN.abilities || [];
   const ITEMS_DB = window.OAKHAVEN.items;
   const SHOPS = window.OAKHAVEN.shops;
   const CRAFT_RECIPES = window.OAKHAVEN.recipes;
@@ -275,6 +276,8 @@
     const GUILD_SPELL_COST = 500;
     const GUILD_MAX_SPELLS = 2;
     const MAX_PREPARED_SPELLS = 4;
+    const GUILD_MAX_ABILITIES = 3;
+    const MAX_PREPARED_ABILITIES = 4;
 
     const defaultArchId = ARCHETYPES[0]?.id || "warrior";
     const defaultRaceId = RACES[0]?.id || "human";
@@ -287,6 +290,7 @@
       bonus: { might: 0, agility: 0, arcana: 0, spirit: 0, luck: 0 },
       skills: [...(ARCHETYPES[0]?.skills || ["Athletics", "Perception"])],
       spells: [...(ARCHETYPES[0]?.spells || ["Mend Wounds", "Arcane Shield"])],
+      abilities: [...(ARCHETYPES[0]?.abilities || [])],
       difficulty: "veteran",
       hardcore: false
     };
@@ -527,6 +531,7 @@
       }
       if (typeof target.guildSkillsLearned !== "number") target.guildSkillsLearned = 0;
       if (typeof target.guildSpellsLearned !== "number") target.guildSpellsLearned = 0;
+      if (typeof target.guildAbilitiesLearned !== "number") target.guildAbilitiesLearned = 0;
       if (!Array.isArray(target.spells)) target.spells = [];
       if (!Array.isArray(target.preparedSpells)) {
         target.preparedSpells = target.spells.slice(0, MAX_PREPARED_SPELLS);
@@ -534,6 +539,14 @@
         target.preparedSpells = target.preparedSpells
           .filter((n, idx, arr) => target.spells.includes(n) && arr.indexOf(n) === idx)
           .slice(0, MAX_PREPARED_SPELLS);
+      }
+      if (!Array.isArray(target.abilities)) target.abilities = [];
+      if (!Array.isArray(target.preparedAbilities)) {
+        target.preparedAbilities = target.abilities.slice(0, MAX_PREPARED_ABILITIES);
+      } else {
+        target.preparedAbilities = target.preparedAbilities
+          .filter((n, idx, arr) => target.abilities.includes(n) && arr.indexOf(n) === idx)
+          .slice(0, MAX_PREPARED_ABILITIES);
       }
     }
 
@@ -863,7 +876,7 @@
 
     function setCreationTooltipAccent(tip, tone) {
       if (!tip) return;
-      tip.classList.remove("border-purple-500/70", "border-emerald-500/70", "border-amber-500/70", "border-teal-500/70", "border-sky-500/70");
+      tip.classList.remove("border-purple-500/70", "border-emerald-500/70", "border-amber-500/70", "border-teal-500/70", "border-sky-500/70", "border-orange-500/70");
       const cls = tone === "race"
         ? "border-emerald-500/70"
         : tone === "class"
@@ -872,7 +885,9 @@
             ? "border-teal-500/70"
             : tone === "spell"
               ? "border-sky-500/70"
-              : "border-purple-500/70";
+              : tone === "ability"
+                ? "border-orange-500/70"
+                : "border-purple-500/70";
       tip.classList.add(cls);
     }
 
@@ -938,6 +953,32 @@
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
         <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+      `;
+      tip.classList.remove("hidden");
+      positionSubclassTooltip(evt);
+    }
+
+    function showAbilityTooltip(ab, evt) {
+      const tip = document.getElementById("subclass-tooltip");
+      if (!tip || !ab) return;
+      setCreationTooltipAccent(tip, "ability");
+      const summary = window.OAKHAVEN?.CombatVFX?.getAbilitySummary?.(ab);
+      const badges = summary
+        ? [
+            `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${summary.targetCls}">${summary.targetLabel}</span>`,
+            `<span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${summary.rangeLabel}</span>`,
+            `<span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${summary.actionLabel}</span>`,
+            `<span class="px-1.5 py-0.5 rounded border border-orange-700/50 bg-orange-950/60 text-orange-200 text-[9px]">${summary.archetype}</span>`,
+            ...summary.formulaTags.concat(summary.effectTags).slice(0, 4).map(t => `<span class="px-1.5 py-0.5 rounded border border-rose-700/40 bg-rose-950/60 text-rose-200 text-[9px]">${t}</span>`)
+          ]
+        : [];
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 border-b border-orange-700/40 pb-1.5">
+          <span class="font-display text-sm font-bold text-orange-200">${ab.icon || "💥"} ${ab.name}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-orange-200 font-bold shrink-0">⏳ ${ab.cooldown || 3}t CD • 0 MP</span>
+        </div>
+        ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1165,9 +1206,10 @@
       consumable:   { label: "Consumable",       icon: "🧪" },
       bomb:         { label: "Throwable / Bomb", icon: "💣" },
       material:     { label: "Crafting Material",icon: "⚒️" },
-      schematic:    { label: "Forge Schematic",  icon: "📜" },
-      spell_scroll: { label: "Spell Scroll",     icon: "✨" },
-      valuable:     { label: "Valuable",         icon: "💎" }
+      schematic:      { label: "Forge Schematic",  icon: "📜" },
+      spell_scroll:   { label: "Spell Scroll",     icon: "✨" },
+      ability_manual: { label: "Combat Manual",    icon: "📕" },
+      valuable:       { label: "Valuable",         icon: "💎" }
     };
 
     function collectItemStatPills(item) {
@@ -1341,6 +1383,33 @@
               </div>
               ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
               ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
+            </div>`;
+        }
+      }
+      if (!spellPreviewHtml && it.unlocksAbility) {
+        const ab = ABILITIES_LIST.find(x => x.name === it.unlocksAbility);
+        if (ab) {
+          const alreadyKnown = !!(state && Array.isArray(state.abilities) && state.abilities.includes(ab.name));
+          const summary = window.OAKHAVEN?.CombatVFX?.getAbilitySummary?.(ab);
+          const abTags = [];
+          if (summary) {
+            abTags.push({ txt: summary.targetLabel, cls: summary.targetCls });
+            abTags.push({ txt: summary.rangeLabel, cls: "bg-stone-900/80 border-stone-600/50 text-stone-200" });
+            abTags.push({ txt: summary.actionLabel, cls: "bg-amber-950/80 border-amber-600/50 text-amber-200" });
+            summary.formulaTags.forEach(t => abTags.push({ txt: t, cls: "bg-orange-900/60 border-orange-600/40 text-orange-100" }));
+            summary.effectTags.forEach(t => abTags.push({ txt: t, cls: "bg-rose-900/60 border-rose-600/40 text-rose-100" }));
+          }
+          spellPreviewHtml = `
+            <div class="p-2.5 rounded-lg bg-orange-950/60 border border-orange-500/50 space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-display text-xs font-bold text-orange-200">${ab.icon || "💥"} ${ab.name}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">⏳ ${ab.cooldown || 3}t CD</span>
+                  ${alreadyKnown ? `<span class="px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-200 text-[9px] font-bold uppercase">✓ Known</span>` : ""}
+                </div>
+              </div>
+              ${abTags.length ? `<div class="flex flex-wrap gap-1">${abTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
+              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}
             </div>`;
         }
       }
@@ -1724,8 +1793,9 @@
       { id: "cloak",        label: "Cloaks & Boots",        icon: "🧥" },
       { id: "accessory",    label: "Accessories & Rings",   icon: "💍" },
       { id: "valuable",     label: "Valuables & Treasure",  icon: "💎" },
-      { id: "schematic",    label: "Crafting Schematics",   icon: "📜" },
-      { id: "spell_scroll", label: "Spell Scrolls",         icon: "✨" }
+      { id: "schematic",      label: "Crafting Schematics",   icon: "📜" },
+      { id: "spell_scroll",   label: "Spell Scrolls",         icon: "✨" },
+      { id: "ability_manual", label: "Combat Manuals",        icon: "📕" }
     ];
     const VAULT_VALID_TYPES = new Set(VAULT_ITEM_TYPES.map(t => t.id));
 
@@ -2407,6 +2477,7 @@
             const usable = it.type === "consumable";
             const isSchematic = it.type === "schematic";
             const isSpellScroll = it.type === "spell_scroll";
+            const isAbilityManual = it.type === "ability_manual";
             const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
             const qtyBadge = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">×${qty}</span>` : "";
 
@@ -2428,6 +2499,7 @@
                 ${usable ? `<button type="button" data-inv-act="use" class="px-2 py-1 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/50 text-[10px] font-bold text-emerald-100">Use</button>` : ""}
                 ${isSchematic ? `<button type="button" data-inv-act="learn" class="px-2 py-1 rounded-lg bg-purple-900/80 hover:bg-purple-800 border border-purple-500/50 text-[10px] font-bold text-purple-100">Learn</button>` : ""}
                 ${isSpellScroll ? `<button type="button" data-inv-act="learn_spell" class="px-2 py-1 rounded-lg bg-sky-900/80 hover:bg-sky-800 border border-sky-500/50 text-[10px] font-bold text-sky-100">Learn</button>` : ""}
+                ${isAbilityManual ? `<button type="button" data-inv-act="learn_ability" class="px-2 py-1 rounded-lg bg-orange-900/80 hover:bg-orange-800 border border-orange-500/50 text-[10px] font-bold text-orange-100">Learn</button>` : ""}
                 <button type="button" data-inv-act="remove" class="px-2 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-[10px] font-bold text-rose-200">Remove</button>
               </div>`;
 
@@ -2479,6 +2551,20 @@
                   state.backpack.splice(idx, 1);
                   sfx("levelup");
                   toast(`✨ Learned spell: ${spName}!`, "gold");
+                } else if (act === "learn_ability") {
+                  ensureHeroProgressionState(state);
+                  const abName = it.unlocksAbility;
+                  if (state.abilities.includes(abName)) {
+                    toast(`You already know ${abName}! Use Remove to drop it.`, "info");
+                    return;
+                  }
+                  state.abilities.push(abName);
+                  if (state.preparedAbilities.length < MAX_PREPARED_ABILITIES) {
+                    state.preparedAbilities.push(abName);
+                  }
+                  state.backpack.splice(idx, 1);
+                  sfx("levelup");
+                  toast(`💥 Mastered Ability: ${abName}!`, "gold");
                 } else if (act === "remove") {
                   state.backpack.splice(idx, 1);
                   toast(`Removed ${it.name} from backpack.`, "info");
@@ -2603,6 +2689,7 @@
           creation.subclassId = firstSub ? firstSub.id : null;
           creation.skills = [...a.skills];
           creation.spells = [...a.spells];
+          creation.abilities = [...(a.abilities || [])];
           hideSubclassTooltip();
           initCreation();
         };
@@ -2695,8 +2782,10 @@
         skEl.appendChild(b);
       });
 
-      // Spells
-      document.getElementById("spell-counter").textContent = `${creation.spells.length}/2`;
+      // Spells & Abilities (Pick any 2 combined across Starter Spells and Starter Abilities!)
+      if (!Array.isArray(creation.abilities)) creation.abilities = [];
+      const totalMagicAndMartial = creation.spells.length + creation.abilities.length;
+      document.getElementById("spell-counter").textContent = `${totalMagicAndMartial}/2`;
       const spEl = document.getElementById("spells-selector");
       spEl.innerHTML = "";
       spEl.onmouseleave = () => hideSubclassTooltip();
@@ -2712,13 +2801,40 @@
         b.onblur = () => hideSubclassTooltip();
         b.onclick = () => {
           hideSubclassTooltip();
+          const curTotal = creation.spells.length + creation.abilities.length;
           if (on) creation.spells = creation.spells.filter(x => x !== sp.name);
-          else if (creation.spells.length < 2) creation.spells.push(sp.name);
-          else toast("Deselect a spell first (max 2 starting spells).", "info");
+          else if (curTotal < 2) creation.spells.push(sp.name);
+          else toast("Deselect a spell or ability first (max 2 starting choices).", "info");
           initCreation();
         };
         spEl.appendChild(b);
       });
+
+      const abSelEl = document.getElementById("abilities-selector");
+      if (abSelEl) {
+        abSelEl.innerHTML = "";
+        abSelEl.onmouseleave = () => hideSubclassTooltip();
+        ABILITIES_LIST.filter(ab => !ab.manualOnly).forEach(ab => {
+          const on = creation.abilities.includes(ab.name);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-orange-950/65 border-orange-400 text-orange-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-orange-600/60"}`;
+          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>`;
+          b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e); };
+          b.onmousemove = (e) => positionSubclassTooltip(e);
+          b.onmouseleave = () => hideSubclassTooltip();
+          b.onblur = () => hideSubclassTooltip();
+          b.onclick = () => {
+            hideSubclassTooltip();
+            const curTotal = creation.spells.length + creation.abilities.length;
+            if (on) creation.abilities = creation.abilities.filter(x => x !== ab.name);
+            else if (curTotal < 2) creation.abilities.push(ab.name);
+            else toast("Deselect a spell or ability first (max 2 starting choices).", "info");
+            initCreation();
+          };
+          abSelEl.appendChild(b);
+        });
+      }
 
       // Preview
       const mock = {
@@ -2767,7 +2883,8 @@
       if (!nameVal) missing.push("Enter a Hero Name.");
       if (creation.pts > 0) missing.push(`Spend all remaining Core Attribute points (${creation.pts} point${creation.pts === 1 ? "" : "s"} left).`);
       if (creation.skills.length < 2) missing.push(`Select ${2 - creation.skills.length} more Starting Skill${2 - creation.skills.length === 1 ? "" : "s"} (${creation.skills.length}/2 selected).`);
-      if (creation.spells.length < 2) missing.push(`Select ${2 - creation.spells.length} more Starting Spell${2 - creation.spells.length === 1 ? "" : "s"} (${creation.spells.length}/2 selected).`);
+      const totalStarterPick = creation.spells.length + (creation.abilities?.length || 0);
+      if (totalStarterPick < 2) missing.push(`Select ${2 - totalStarterPick} more Starting Spell or Ability (${totalStarterPick}/2 selected).`);
       return missing;
     }
 
@@ -2838,9 +2955,12 @@
         skills: [...creation.skills],
         spells: [...creation.spells],
         preparedSpells: [...creation.spells].slice(0, MAX_PREPARED_SPELLS),
+        abilities: [...(creation.abilities || [])],
+        preparedAbilities: [...(creation.abilities || [])].slice(0, MAX_PREPARED_ABILITIES),
         guildStatUpgrades: { might: 0, agility: 0, arcana: 0, spirit: 0, luck: 0 },
         guildSkillsLearned: 0,
         guildSpellsLearned: 0,
+        guildAbilitiesLearned: 0,
         equipment: { ...arch.gear },
         backpack: ["health_potion", "health_potion", "torch"],
         stash: [], vaultGold: 0,
@@ -3804,6 +3924,7 @@
         subclasses: SUBCLASSES,
         skills: SKILLS_LIST,
         spells: SPELLS_LIST,
+        abilities: ABILITIES_LIST,
         getHeroDerived: getDerived,
         getHeroTokenPaths,
         setImgWithFallback,
@@ -10209,10 +10330,12 @@
       ensureHeroProgressionState(state);
       const skillsRem = Math.max(0, GUILD_MAX_SKILLS - state.guildSkillsLearned);
       const spellsRem = Math.max(0, GUILD_MAX_SPELLS - state.guildSpellsLearned);
+      const abilitiesRem = Math.max(0, GUILD_MAX_ABILITIES - (state.guildAbilitiesLearned || 0));
       const focus = focusedInteriorNpc?.action?.type === "guild" ? (focusedInteriorNpc.action.focus || "all") : "all";
       const showStats = focus === "all" || focus === "stats";
       const showSkills = focus === "all" || focus === "skills";
       const showSpells = focus === "all" || focus === "spells";
+      const showAbilities = focus === "all" || focus === "spells" || focus === "abilities";
 
       const effSkillCost = getEffectiveGuildCost(GUILD_SKILL_COST, "skill");
       const effSpellCost = getEffectiveGuildCost(GUILD_SPELL_COST, "spell");
@@ -10240,6 +10363,10 @@
             ${showSpells ? `<div>
               <h4 class="font-display text-xs uppercase text-sky-400 mb-2">Learn New Spells (${effSpellCost} GP &bull; ${spellsRem}/${GUILD_MAX_SPELLS} Left)</h4>
               <div id="guild-spells" class="space-y-1.5"></div>
+            </div>` : ""}
+            ${showAbilities ? `<div>
+              <h4 class="font-display text-xs uppercase text-orange-400 mb-2">Martial Techniques (${effSpellCost} GP &bull; ${abilitiesRem}/${GUILD_MAX_ABILITIES} Left)</h4>
+              <div id="guild-abilities" class="space-y-1.5"></div>
             </div>` : ""}
           </div>` : ""}
         </div>
@@ -10346,6 +10473,50 @@
               renderDistrictGuild(box); renderSheet();
             };
             gsp.appendChild(r);
+          });
+        }
+      }
+
+      const gab = box.querySelector("#guild-abilities");
+      const unlearnedAbilities = ABILITIES_LIST.filter(a => !state.abilities.includes(a.name) && !a.manualOnly);
+      if (gab) {
+        if (abilitiesRem <= 0) {
+          gab.innerHTML = `<div class="p-2.5 rounded-lg bg-stone-950 border border-orange-700/40 text-xs text-orange-300/90 italic">Guild technique training limit reached (${GUILD_MAX_ABILITIES}/${GUILD_MAX_ABILITIES}). Find Combat Manuals in dungeon loot to learn 100 more abilities!</div>`;
+        } else if (!unlearnedAbilities.length) {
+          gab.innerHTML = `<div class="text-xs text-orange-400 italic">All Guildhall martial techniques mastered!</div>`;
+        } else {
+          unlearnedAbilities.forEach(ab => {
+            const ok = getTownGold() >= effSpellCost && abilitiesRem > 0;
+            const summary = window.OAKHAVEN?.CombatVFX?.getAbilitySummary?.(ab);
+            const badgesHtml = summary
+              ? `<div class="flex flex-wrap gap-1 mt-1">
+                  <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${summary.targetCls}">${summary.targetLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${summary.rangeLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${summary.actionLabel}</span>
+                  ${summary.formulaTags.concat(summary.effectTags).slice(0, 3).map(t => `<span class="px-1.5 py-0.5 rounded border border-orange-700/40 bg-orange-950/60 text-orange-200 text-[9px]">${t}</span>`).join("")}
+                </div>`
+              : "";
+            const r = document.createElement("div");
+            r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-orange-600/50 text-xs transition";
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div></div>
+              <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
+            r.onmouseenter = (e) => showAbilityTooltip(ab, e);
+            r.onmousemove = (e) => positionSubclassTooltip(e);
+            r.onmouseleave = () => hideSubclassTooltip();
+            r.querySelector("button").onclick = () => {
+              if ((state.guildAbilitiesLearned || 0) >= GUILD_MAX_ABILITIES || getTownGold() < effSpellCost) return;
+              hideSubclassTooltip();
+              spendGoldWithVault(effSpellCost);
+              state.abilities.push(ab.name);
+              state.guildAbilitiesLearned = (state.guildAbilitiesLearned || 0) + 1;
+              if (state.preparedAbilities.length < MAX_PREPARED_ABILITIES && !state.preparedAbilities.includes(ab.name)) {
+                state.preparedAbilities.push(ab.name);
+              }
+              sfx("scroll");
+              toast(`Mastered Technique: ${ab.name} (${state.guildAbilitiesLearned}/${GUILD_MAX_ABILITIES})!`, "good");
+              renderDistrictGuild(box); renderSheet();
+            };
+            gab.appendChild(r);
           });
         }
       }
@@ -12211,6 +12382,12 @@
         armorShred: null,
         reflectTurns: 0,
         bardAcTurns: 0,
+        abilityCooldowns: {},
+        dmgReduceTurns: null,
+        counterStance: null,
+        nextAttackMods: null,
+        markVuln: null,
+        tauntTurns: 0,
         usedAbilities: [],
         log: [`⚔ [${scaling.mode.label.toUpperCase()}] Battle begins against ${tpl.name}!`, ...notes]
       };
@@ -12269,9 +12446,11 @@
         }
       }
       const scaledBase = Math.max(0, dmg) + bonusDmg;
+      const vulnMult = (!opts?.passive && activeCombat.markVuln && activeCombat.markVuln.turns > 0) ? (1 + (activeCombat.markVuln.pct || 0.25)) : 1;
+      const afterVuln = vulnMult > 1 ? Math.round(scaledBase * vulnMult) : scaledBase;
       const finalDmg = (activeCombat.heroDmgMult && activeCombat.heroDmgMult !== 1)
-        ? Math.max(1, Math.round(scaledBase * activeCombat.heroDmgMult))
-        : scaledBase;
+        ? Math.max(1, Math.round(afterVuln * activeCombat.heroDmgMult))
+        : afterVuln;
       if (v && v.active && v.state) {
         if (Array.isArray(targetEnemies)) {
           for (const e of targetEnemies) v.applyDamageToEnemy(e, finalDmg, activeCombat);
@@ -12281,6 +12460,31 @@
       } else {
         activeCombat.hp = Math.max(0, activeCombat.hp - finalDmg);
       }
+    }
+
+    function computeBonusVsStatus(obj, targetEnemy = null) {
+      if (!obj?.bonusVsStatus || !activeCombat) return 0;
+      const b = obj.bonusVsStatus;
+      let extra = 0;
+      const hasDot = !!(activeCombat.dot && activeCombat.dot.turns > 0);
+      const hasShred = !!(activeCombat.armorShred && activeCombat.armorShred.turns > 0);
+      const hasStun = !!(activeCombat.stunned > 0 || (targetEnemy?.stunned || 0) > 0);
+      const hasRoot = !!(activeCombat.rooted > 0 || (targetEnemy?.rooted || 0) > 0);
+      const hasAny = hasDot || hasShred || hasStun || hasRoot || activeCombat.chilled > 0 || activeCombat.rattledTurns > 0 || !!activeCombat.markVuln || !!activeCombat.grandHex || !!activeCombat.huntersMark || activeCombat.tauntTurns > 0;
+      if (b.dot && hasDot) extra += b.dot;
+      if (b.armorShred && hasShred) extra += b.armorShred;
+      if (b.stunned && hasStun) extra += b.stunned;
+      if (b.rooted && hasRoot) extra += b.rooted;
+      if (b.any && hasAny) extra += b.any;
+      return extra;
+    }
+
+    function countLivingCombatEnemies() {
+      const v = window.OAKHAVEN?.VTT;
+      if (v?.active && v.state && Array.isArray(v.state.enemies)) {
+        return v.state.enemies.filter(e => e.hp > 0).length;
+      }
+      return (activeCombat && activeCombat.hp > 0) ? 1 : 0;
     }
 
     function checkVttSlotReady(slot = "action") {
@@ -12594,8 +12798,9 @@
         const effEnemyAc = getEffectiveEnemyAc(activeCombat, coverBonus);
         const r = roll2d6();
         const tot = r.total + effAtk;
+        const nam = activeCombat.nextAttackMods;
         const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
-        const isCrit = r.total >= critThreshold;
+        const isCrit = !!(nam?.guaranteedCrit) || r.total >= critThreshold;
 
         const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
         const fxRes = v?.state
@@ -12607,13 +12812,26 @@
           if (activeCombat.huntersMark) dmg += 4;
           if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
           if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
+          if (nam) {
+            if (nam.dmgBonus) dmg += nam.dmgBonus;
+            if (nam.dmgMult) dmg = Math.round(dmg * nam.dmgMult);
+          }
           if (isCrit) dmg = Math.round(dmg * 1.5);
           sfx(isCrit ? "crit" : "sword");
           applyCombatDamage(dmg, target ? [target] : null);
           const selE = target || v?.getSelectedEnemy?.();
+          if (nam) {
+            if (nam.armorShred) activeCombat.armorShred = { ac: nam.armorShred.ac || 2, turns: nam.armorShred.turns || 2 };
+            if (nam.stunTurns) {
+              if (selE && v?.active) selE.stunned = Math.max(selE.stunned || 0, nam.stunTurns);
+              else activeCombat.stunned = Math.max(activeCombat.stunned || 0, nam.stunTurns);
+            }
+            activeCombat.nextAttackMods = null;
+          }
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#fb923c", fxRes.impactMs);
-          activeCombat.log.unshift(`🏹 ${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!`);
+          activeCombat.log.unshift(`🏹 ${nam?.label ? `[${nam.label}] ` : ""}${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!`);
         } else {
+          if (nam) activeCombat.nextAttackMods = null;
           sfx("miss");
           const selE = target || v?.state?.enemy;
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
@@ -12691,8 +12909,9 @@
         else activeCombat.log.unshift(`🍀 Unlucky (${lr.total}>${cur}, Luck -1).`);
       }
       const tot = r.total + effAtk;
+      const nam = activeCombat.nextAttackMods;
       const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
-      const isCrit = r.total >= critThreshold;
+      const isCrit = !!(nam?.guaranteedCrit) || r.total >= critThreshold;
       const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
       const fxRes = (v?.state && selE)
         ? v.playAbilityVfx({ kind: "strike", obj: { name: v.state.weapon?.name || "Melee Strike", dmgType: "physical", guaranteedCrit: isCrit }, toUnit: selE, ctx: { weapon: v.state.weapon, item: wItem } })
@@ -12703,12 +12922,25 @@
         if (activeCombat.wildShapeActive) dmg += 4;
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
         if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
+        if (nam) {
+          if (nam.dmgBonus) dmg += nam.dmgBonus;
+          if (nam.dmgMult) dmg = Math.round(dmg * nam.dmgMult);
+        }
         if (isCrit) dmg = Math.round(dmg * 1.5);
         if (activeCombat.rageActive) dmg *= 2;
         sfx(isCrit ? "crit" : "sword");
         applyCombatDamage(dmg, selE ? [selE] : null);
+        if (nam) {
+          if (nam.armorShred) activeCombat.armorShred = { ac: nam.armorShred.ac || 2, turns: nam.armorShred.turns || 2 };
+          if (nam.stunTurns) {
+            if (selE && v?.active) selE.stunned = Math.max(selE.stunned || 0, nam.stunTurns);
+            else activeCombat.stunned = Math.max(activeCombat.stunned || 0, nam.stunTurns);
+          }
+          activeCombat.nextAttackMods = null;
+        }
         if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#f87171", fxRes.impactMs);
         let extra = "";
+        if (nam?.label) extra += ` [${nam.label}]`;
         if (activeCombat.rageActive) extra += " [🔥 RAGE 2x!]";
         if (subP.lifesteal > 0) {
           state.hp = Math.min(d.maxHp, state.hp + subP.lifesteal);
@@ -12716,6 +12948,7 @@
         }
         activeCombat.log.unshift(`⚔ ${isCrit ? "CRIT! " : ""}Hit ${selE?.name || activeCombat.name} [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${extra}`);
       } else {
+        if (nam) activeCombat.nextAttackMods = null;
         sfx("miss");
         if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
         activeCombat.log.unshift(`⚔ Missed ${selE?.name || activeCombat.name} [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
@@ -12759,8 +12992,15 @@
           return;
         }
 
-        // Interactive VTT Teleport Spell
+        // Interactive VTT Teleport Spell (with optional landing ambush AoE!)
         if (sp.teleportFt && v?.active && v.state) {
+          if (sp.dmgDice || sp.dmgBase || sp.aoe) {
+            const landTiles = v.getAoeTiles(tInfo.x, tInfo.y, sp.aoe?.radiusSq || 1);
+            const landEnemies = v.getEnemiesInTiles(landTiles);
+            activeCombat.log.unshift(`${sp.icon || "✨"} ${sp.name}: Teleported cleanly (no Opportunity Attack)!`);
+            executeCombatSpellEffect(sp, freshCost, slot, landEnemies.length > 0, landEnemies, { ...tInfo, tiles: landTiles, hitEnemies: landEnemies, hitEnemy: landEnemies.length > 0 });
+            return;
+          }
           consumeVttSlot(slot);
           state.mp -= freshCost;
           sfxSpell(sp.dmgType, false, true);
@@ -12790,7 +13030,13 @@
           return;
         }
 
-        executeCombatSpellEffect(sp, freshCost, slot, true, tInfo.target ? [tInfo.target] : null, tInfo);
+        const basePrimary = tInfo.target || v?.getSelectedEnemy?.();
+        let multiTargets = basePrimary ? [basePrimary] : null;
+        if (sp.chainTargets > 0 && basePrimary && v?.getChainEnemies) {
+          const extraChain = v.getChainEnemies(basePrimary, sp.chainTargets, sp.chainRangeFt || 15);
+          multiTargets = [basePrimary, ...extraChain];
+        }
+        executeCombatSpellEffect(sp, freshCost, slot, true, multiTargets, tInfo);
       });
     }
 
@@ -12807,7 +13053,7 @@
       const allyTarget = targetInfo?.allyTarget || (v?.state ? { kind: "hero", id: "hero", unit: v.state.hero } : { kind: "hero", id: "hero", unit: null });
       const primaryTarget = targetInfo?.target || (Array.isArray(hitEnemies) ? hitEnemies[0] : v?.getSelectedEnemy?.());
       const vfxToUnit = (targetInfo?.tgt?.mode === "ally" && allyTarget?.unit) ? allyTarget.unit : primaryTarget;
-      if (v?.state && !sp.aoe) {
+      if (v?.state && (!sp.aoe || sp.teleportFt)) {
         const fxRes = v.playAbilityVfx({
           kind: "spell",
           obj: sp,
@@ -12818,10 +13064,12 @@
         fxImpactMs = fxRes.impactMs || 0;
       }
 
+      let spellDmgDealt = 0;
       if ((sp.dmgDice || sp.dmgBase) && hitEnemy) {
         const dmgStatKey = sp.dmgStat || sp.stat || "arcana";
         const statVal = d.s[dmgStatKey] || 0;
-        const bonus = (sp.dmgBonus || 0) + (sp.dmgBase || 0) + (subP.spellDmgBonus || 0);
+        const statusBonus = computeBonusVsStatus(sp, primaryTarget);
+        const bonus = (sp.dmgBonus || 0) + (sp.dmgBase || 0) + (subP.spellDmgBonus || 0) + statusBonus;
         let rolled = 0;
         let rollText = "";
         if (sp.dmgDice) {
@@ -12837,6 +13085,7 @@
         const doubled = !!(sp.undeadDouble && activeCombat.undead);
         if (doubled) dmg *= 2;
         const mods = [];
+        if (statusBonus > 0) mods.push(`💥 Status +${statusBonus}!`);
         if (doubled) mods.push("2x Undead!");
         if (activeCombat.overchargeTurns > 0) {
           dmg = Math.round(dmg * 1.5);
@@ -12854,6 +13103,7 @@
         const elemRes = applyElementalMod(dmg, sp.dmgType, activeCombat);
         dmg = elemRes.dmg;
         if (elemRes.note) mods.push(elemRes.note);
+        spellDmgDealt = dmg * (Array.isArray(hitEnemies) && hitEnemies.length > 0 ? hitEnemies.length : 1);
         applyCombatDamage(dmg, hitEnemies);
         if (v?.state) {
           const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
@@ -12864,6 +13114,24 @@
         const typeStr = sp.dmgType ? ` ${sp.dmgType}` : "";
         const hitNote = (Array.isArray(hitEnemies) && hitEnemies.length > 1) ? ` to ${hitEnemies.length} foes!` : "!";
         activeCombat.log.unshift(`${icon} ${sp.name} rolls ${rollText} = ${dmg}${typeStr} dmg${mods.length ? ` (${mods.join(" ")})` : ""}${hitNote}`);
+      }
+
+      if (sp.lifeDrainPct && spellDmgDealt > 0) {
+        const drainAmt = Math.max(2, Math.round(spellDmgDealt * sp.lifeDrainPct));
+        state.hp = Math.min(d.maxHp, state.hp + drainAmt);
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🩸 +${drainAmt} HP`, "#4ade80", fxImpactMs + 80);
+        activeCombat.log.unshift(`🩸 ${sp.name} siphons +${drainAmt} HP from life-drain!`);
+      }
+
+      if (sp.selfCleanse && activeCombat.heroDot) {
+        activeCombat.heroDot = null;
+        activeCombat.log.unshift(`✨ ${sp.name} cleanses all active Burn/Poison/Bleed effects!`);
+      }
+      if (sp.grantMoveFt && v?.state) {
+        v.state.hero.moveLeft = (v.state.hero.moveLeft || 0) + sp.grantMoveFt;
+        v.recomputeHeroReachable();
+        v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${sp.grantMoveFt}ft MOVE`, "#38bdf8", 80);
+        activeCombat.log.unshift(`💨 ${sp.name} grants +${sp.grantMoveFt}ft movement!`);
       }
 
       if (sp.healDice || sp.healBase) {
@@ -12917,8 +13185,31 @@
         activeCombat.log.unshift(`🔥 ${activeCombat.name} suffers ${activeCombat.dot.label} (${sp.dot.dmg} dmg/t, ${sp.dot.turns}t)!`);
       }
       if (sp.stunTurns && hitEnemy) {
-        activeCombat.stunned = Math.max(activeCombat.stunned, sp.stunTurns);
+        if (v?.active && Array.isArray(hitEnemies) && hitEnemies.length > 0) {
+          hitEnemies.forEach(te => { if (te) te.stunned = Math.max(te.stunned || 0, sp.stunTurns); });
+        } else {
+          activeCombat.stunned = Math.max(activeCombat.stunned, sp.stunTurns);
+        }
         activeCombat.log.unshift(`⚡ ${activeCombat.name} is STUNNED (${sp.stunTurns}t)!`);
+      }
+      if (sp.armorShred && (hitEnemy || sp.rangeFt > 0)) {
+        activeCombat.armorShred = { ac: sp.armorShred.ac || 2, turns: sp.armorShred.turns || 2 };
+        activeCombat.log.unshift(`🔨 ${sp.name} exposes defenses (-${activeCombat.armorShred.ac} Enemy AC, ${activeCombat.armorShred.turns}t)!`);
+      }
+      if (sp.selfBuffAtk) {
+        activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, sp.selfBuffAtk.atk);
+        activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, sp.selfBuffAtk.turns);
+        activeCombat.log.unshift(`⚔️ ${sp.name} grants +${sp.selfBuffAtk.atk} ATK (${sp.selfBuffAtk.turns}t)!`);
+      }
+      if (sp.reflectTurns) {
+        activeCombat.reflectTurns = Math.max(activeCombat.reflectTurns || 0, sp.reflectTurns);
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🪩 REFLECT (${sp.reflectTurns}t)`, "#facc15", Math.max(90, fxImpactMs));
+        activeCombat.log.unshift(`🪩 ${sp.name} weaves a Reflective Barrier (50% thorns for ${sp.reflectTurns}t)!`);
+      }
+      if (sp.dmgReduceTurns) {
+        activeCombat.dmgReduceTurns = { amt: sp.dmgReduceTurns.amt || 2, turns: sp.dmgReduceTurns.turns || 3 };
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🪨 -${activeCombat.dmgReduceTurns.amt} DMG`, "#cbd5e1", Math.max(90, fxImpactMs));
+        activeCombat.log.unshift(`🪨 ${sp.name} reduces all incoming damage by ${activeCombat.dmgReduceTurns.amt} (${activeCombat.dmgReduceTurns.turns}t)!`);
       }
       if (sp.pushFt && hitEnemy && v?.active) {
         const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
@@ -12962,6 +13253,334 @@
 
       renderPartyBar();
       combatAfterPlayer(fxImpactMs);
+    }
+
+    function combatMartialAbility(name) {
+      if (!activeCombat || activeCombat.victoryPending) return;
+      ensureHeroProgressionState(state);
+      if (!state.preparedAbilities.includes(name)) {
+        return toast(`${name} is not prepared! Prepare abilities in Oakhaven.`, "bad");
+      }
+      const ab = ABILITIES_LIST.find(a => a.name === name);
+      if (!ab) return;
+      const cdLeft = activeCombat.abilityCooldowns?.[ab.name] || 0;
+      if (cdLeft > 0) {
+        return toast(`⏳ ${ab.name} is on cooldown (${cdLeft} turn${cdLeft === 1 ? "" : "s"} remaining)!`, "info");
+      }
+      const slot = ab.castingTime === "bonus" ? "bonus" : "action";
+      if (!checkVttSlotReady(slot)) return;
+      const v = window.OAKHAVEN?.VTT;
+
+      beginAbilityTargeting("ability", ab, { key: `ability:${ab.name}`, weapon: v?.state?.weapon }, (tInfo) => {
+        if (!activeCombat || activeCombat.victoryPending) return;
+        if ((activeCombat.abilityCooldowns?.[ab.name] || 0) > 0) return;
+        if (!checkVttSlotReady(slot)) return;
+
+        let fromTileVfx = null;
+        let toTileVfx = null;
+
+        // 1. Pre-damage movement mechanics: Charge, Swap, or Leap Teleport
+        if (ab.chargeToTarget && v?.active && v.state && tInfo.target) {
+          const chRes = v.chargeHeroToEnemy(tInfo.target, ab.rangeFt || 25);
+          if (!chRes.ok) {
+            return toast("No open melee space adjacent to that enemy to Charge into!", "bad");
+          }
+          fromTileVfx = { x: chRes.fromX, y: chRes.fromY };
+          toTileVfx = { x: chRes.toX, y: chRes.toY };
+          if (ab.aoe) {
+            const cTiles = v.getAoeTiles(tInfo.target.x, tInfo.target.y, ab.aoe.radiusSq || 1);
+            tInfo.hitEnemies = v.getEnemiesInTiles(cTiles);
+            tInfo.hitEnemy = tInfo.hitEnemies.length > 0;
+          } else {
+            tInfo.hitEnemies = [tInfo.target];
+            tInfo.hitEnemy = true;
+          }
+        } else if (ab.swapWithTarget && v?.active && v.state && tInfo.target) {
+          const swRes = v.swapHeroWithUnit(tInfo.target);
+          if (swRes.ok) {
+            fromTileVfx = { x: swRes.fromX, y: swRes.fromY };
+            toTileVfx = { x: swRes.toX, y: swRes.toY };
+            tInfo.hitEnemies = [tInfo.target];
+            tInfo.hitEnemy = true;
+          }
+        } else if (ab.teleportFt && v?.active && v.state && tInfo.x !== undefined && tInfo.y !== undefined) {
+          toTileVfx = { x: tInfo.x, y: tInfo.y };
+          if (ab.aoe || ab.dmgDice || ab.dmgBase) {
+            const lTiles = v.getAoeTiles(tInfo.x, tInfo.y, ab.aoe?.radiusSq || 1);
+            const lEnemies = v.getEnemiesInTiles(lTiles);
+            tInfo.tiles = lTiles;
+            tInfo.hitEnemies = lEnemies;
+            tInfo.target = lEnemies[0] || null;
+            tInfo.hitEnemy = lEnemies.length > 0;
+          }
+        }
+
+        // Consume Action / Bonus slot & start turn cooldown!
+        consumeVttSlot(slot);
+        activeCombat.abilityCooldowns = activeCombat.abilityCooldowns || {};
+        activeCombat.abilityCooldowns[ab.name] = ab.cooldown || 3;
+
+        const d = getDerived(state);
+        const subP = getSubclassPassiveTotals(state);
+        const icon = ab.icon || "💥";
+        if (ab.stunTurns) sfx("stun");
+        else if (ab.guaranteedCrit) sfx("crit");
+        else if (ab.dmgDice || ab.multiStrike) sfx("sword");
+        else if (ab.healDice || ab.healBase) sfx("heal");
+        else sfx("shield");
+
+        // Expand chain ricochet targets if applicable
+        let primaryTarget = tInfo.target || (Array.isArray(tInfo.hitEnemies) ? tInfo.hitEnemies[0] : v?.getSelectedEnemy?.());
+        let targetList = (Array.isArray(tInfo.hitEnemies) && tInfo.hitEnemies.length > 0)
+          ? [...tInfo.hitEnemies]
+          : (primaryTarget ? [primaryTarget] : null);
+        if (ab.chainTargets > 0 && primaryTarget && v?.getChainEnemies) {
+          const extras = v.getChainEnemies(primaryTarget, ab.chainTargets, ab.chainRangeFt || 15);
+          targetList = [primaryTarget, ...extras];
+        }
+
+        // Play Visual Choreography
+        const isSelfPbaoe = tInfo.tgt?.mode === "pbaoe";
+        const fxCenterTile = toTileVfx || (tInfo.x !== undefined && (tInfo.tgt?.mode === "aoe" || isSelfPbaoe) ? { x: tInfo.x, y: tInfo.y } : null);
+        const fxRes = v?.state
+          ? v.playAbilityVfx({
+              kind: "ability",
+              obj: ab,
+              fromTile: fromTileVfx,
+              toTile: fxCenterTile,
+              toUnit: tInfo.allyTarget?.unit || primaryTarget,
+              targeting: tInfo.tgt,
+              targets: targetList || []
+            })
+          : { impactMs: 0 };
+        const impMs = fxRes.impactMs || 0;
+
+        // Hazard zone creation
+        if (ab.aoe?.hazard && v?.active && v.state && (ab.aoe.turns > 0 && (ab.aoe.hazardDmg > 0 || ab.aoe.difficult))) {
+          const zx = ab.aoe.selfCentered ? v.state.hero.x : (fxCenterTile?.x ?? primaryTarget?.x ?? v.state.hero.x);
+          const zy = ab.aoe.selfCentered ? v.state.hero.y : (fxCenterTile?.y ?? primaryTarget?.y ?? v.state.hero.y);
+          const zTiles = (tInfo.tiles && tInfo.tiles.length > 0 && !ab.aoe.selfCentered) ? tInfo.tiles : v.getAoeTiles(zx, zy, ab.aoe.radiusSq || 1);
+          v.addHazardZone(zTiles, { ...ab.aoe, hazardDmg: ab.aoe.hazardDmg || 0, turns: ab.aoe.turns || 2 }, ab.aoe.label || ab.name, ab, impMs);
+          activeCombat.log.unshift(`🌋 [${ab.name}] Created ${ab.aoe.label || ab.name} (${ab.aoe.turns}t)!`);
+        }
+
+        const prevAliveCount = countLivingCombatEnemies();
+        const isExecuteTarget = !!(ab.executeBonus && activeCombat.hp > 0 && activeCombat.hp <= Math.ceil(activeCombat.maxHp * 0.40));
+        let totalDmgDealt = 0;
+
+        if (ab.multiStrike) {
+          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+          const effEnemyAc = getEffectiveEnemyAc(activeCombat);
+          let totalDmg = 0, hits = 0;
+          for (let k = 0; k < ab.multiStrike; k++) {
+            const r = roll2d6();
+            if (r.total + effAtk >= effEnemyAc || r.total >= (subP.critRange || 12) || ab.guaranteedCrit) {
+              let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
+              if (r.total >= (subP.critRange || 12) || ab.guaranteedCrit) sd = Math.round(sd * 1.5);
+              if (isExecuteTarget) sd *= 2;
+              if (activeCombat.rageActive) sd *= 2;
+              totalDmg += sd;
+              hits++;
+            }
+          }
+          totalDmgDealt += totalDmg;
+          applyCombatDamage(totalDmg, targetList);
+          if (v?.state && primaryTarget) {
+            v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, totalDmg > 0 ? `${icon} -${totalDmg}` : "MISS", totalDmg > 0 ? "#fb923c" : "#94a3b8", impMs);
+          }
+          activeCombat.log.unshift(`${icon} [${ab.name}] ${ab.multiStrike} strikes (${hits} hit) for ${totalDmg} dmg! (${ab.cooldown}t CD)`);
+        }
+
+        if (ab.dmgDice || ab.dmgBase) {
+          const statKey = ab.dmgStat || "might";
+          const statVal = d.s[statKey] || 0;
+          const statusBonus = computeBonusVsStatus(ab, primaryTarget);
+          const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0) + statusBonus;
+          const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0, label: "" };
+          let dmg = dr.total + bonus + statVal;
+          if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
+          if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
+          if (ab.undeadDouble && activeCombat.undead) dmg *= 2;
+          if (ab.guaranteedCrit) dmg = Math.round(dmg * 1.5);
+          if (isExecuteTarget) dmg *= 2;
+          if (activeCombat.rageActive) dmg *= 2;
+          const elemRes = applyElementalMod(dmg, ab.dmgType, activeCombat);
+          dmg = elemRes.dmg;
+          const hitMult = (Array.isArray(targetList) && targetList.length > 0) ? targetList.length : 1;
+          totalDmgDealt += dmg * hitMult;
+          if (hitMult > 0 && (tInfo.hitEnemy || primaryTarget)) {
+            applyCombatDamage(dmg, targetList);
+            if (v?.state && targetList) {
+              targetList.forEach(te => v.spawnFloatDelayed(te.x, te.y, `${ab.guaranteedCrit ? "CRIT " : ""}-${dmg}`, "#fb923c", impMs));
+            }
+          }
+          const mods = [];
+          if (statusBonus > 0) mods.push(`💥 +${statusBonus} Status`);
+          if (ab.guaranteedCrit) mods.push("🎯 CRIT");
+          if (isExecuteTarget) mods.push("💀 EXEC 2x");
+          if (elemRes.note) mods.push(elemRes.note);
+          const hitStr = (targetList && targetList.length > 1) ? ` to ${targetList.length} foes` : "";
+          activeCombat.log.unshift(`${icon} [${ab.name}] ${dr.label}${bonus ? `+${bonus}` : ""}+${statVal} = ${dmg}${ab.dmgType ? ` ${ab.dmgType}` : ""} dmg${hitStr}${mods.length ? ` (${mods.join(" ")})` : ""}! (${ab.cooldown}t CD)`);
+        } else if (!ab.multiStrike) {
+          activeCombat.log.unshift(`${icon} [${ab.name}] activated! (${ab.cooldown}t Cooldown)`);
+        }
+
+        // Healing, Drain, Cleanse, Resources
+        if (ab.lifeDrainPct && totalDmgDealt > 0) {
+          const drainAmt = Math.max(2, Math.round(totalDmgDealt * ab.lifeDrainPct));
+          state.hp = Math.min(d.maxHp, state.hp + drainAmt);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🩸 +${drainAmt} HP`, "#4ade80", impMs + 90);
+          activeCombat.log.unshift(`🩸 [${ab.name}] Drained +${drainAmt} HP!`);
+        }
+        if (ab.healDice || ab.healBase) {
+          const statVal = d.s[ab.healStat || "might"] || 0;
+          const bonus = (ab.healBonus || 0) + (ab.healBase || 0) + (subP.healBonus || 0);
+          const hr = ab.healDice ? rollDiceSpec(ab.healDice) : { total: 0, label: "" };
+          const heal = hr.total + bonus + statVal;
+          state.hp = Math.min(d.maxHp, state.hp + heal);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `💚 +${heal} HP`, "#4ade80", impMs);
+          activeCombat.log.unshift(`💚 [${ab.name}] Restored +${heal} HP!`);
+        }
+        if (ab.selfCleanse && activeCombat.heroDot) {
+          activeCombat.heroDot = null;
+          activeCombat.log.unshift(`✨ [${ab.name}] Cleansed active Burn/Poison/Bleed DoTs!`);
+        }
+        if (ab.restoreMp) {
+          state.mp = Math.min(d.maxMp, state.mp + ab.restoreMp);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.restoreMp} MP`, "#38bdf8", 80);
+          activeCombat.log.unshift(`🔷 [${ab.name}] Recovered +${ab.restoreMp} MP!`);
+        }
+        if (ab.empowerNextSpell) {
+          activeCombat.nextSpellDouble = true;
+          activeCombat.log.unshift(`🔮 [${ab.name}] Next combat Spell deals 2x damage!`);
+        }
+
+        // Control & Debuffs on enemies (only if targets were hit or targeted cleanly)
+        const didHitFoes = !!(tInfo.hitEnemy || (targetList && targetList.length > 0 && !ab.aoe));
+        if (ab.stunTurns && didHitFoes) {
+          if (v?.active && Array.isArray(targetList) && targetList.length > 0) {
+            targetList.forEach(te => {
+              if (te && te.hp > 0) {
+                te.stunned = Math.max(te.stunned || 0, ab.stunTurns);
+                v.spawnFloatDelayed(te.x, te.y, `⚡ STUN (${ab.stunTurns}t)`, "#fde047", impMs + 40);
+              }
+            });
+          } else {
+            activeCombat.stunned = Math.max(activeCombat.stunned || 0, ab.stunTurns);
+          }
+          activeCombat.log.unshift(`⚡ [${ab.name}] STUNNED target${targetList?.length > 1 ? "s" : ""} for ${ab.stunTurns}t!`);
+        }
+        if (ab.rootTurns && didHitFoes) {
+          if (v?.active && Array.isArray(targetList) && targetList.length > 0) {
+            targetList.forEach(te => { if (te) te.rooted = Math.max(te.rooted || 0, ab.rootTurns); });
+            if (primaryTarget) v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, `🧊 ROOTED (${ab.rootTurns}t)`, "#38bdf8", impMs + 50);
+          } else {
+            activeCombat.rooted = Math.max(activeCombat.rooted || 0, ab.rootTurns);
+          }
+          activeCombat.log.unshift(`🧊 [${ab.name}] ROOTED foes in place (${ab.rootTurns}t)!`);
+        }
+        if (ab.chillTurns && didHitFoes) {
+          activeCombat.chilled = Math.max(activeCombat.chilled || 0, ab.chillTurns);
+          activeCombat.log.unshift(`❄️ [${ab.name}] Weakened foes (-2 Enemy ATK, ${ab.chillTurns}t)!`);
+        }
+        if (ab.dot && didHitFoes) {
+          activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || ab.name };
+          activeCombat.log.unshift(`🩸 [${ab.name}] Applied ${activeCombat.dot.label} (${ab.dot.dmg} dmg/t, ${ab.dot.turns}t)!`);
+        }
+        if (ab.armorShred && (didHitFoes || ab.rangeFt > 0)) {
+          activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 2 };
+          activeCombat.log.unshift(`🔨 [${ab.name}] Shattered -${activeCombat.armorShred.ac} Enemy AC (${activeCombat.armorShred.turns}t)!`);
+        }
+        if (ab.markVuln) {
+          activeCombat.markVuln = { pct: ab.markVuln.pct || 0.25, turns: ab.markVuln.turns || 2 };
+          activeCombat.log.unshift(`🎯 [${ab.name}] Target EXPOSED (+${Math.round(activeCombat.markVuln.pct * 100)}% dmg taken, ${activeCombat.markVuln.turns}t)!`);
+        }
+        if ((ab.pushFt || ab.pullFt) && didHitFoes && v?.active && targetList) {
+          const isPull = !!ab.pullFt;
+          const distFt = ab.pullFt || ab.pushFt;
+          targetList.forEach(te => { if (te && te.hp > 0) v.displaceEnemy(distFt, isPull, te); });
+          activeCombat.log.unshift(`${isPull ? "🪝" : "💨"} [${ab.name}] ${isPull ? "Pulled" : "Knocked"} foes ${distFt}ft!`);
+        }
+
+        // Defenses, Stances, Party Auras & Mobility
+        if (ab.tauntTurns) {
+          activeCombat.tauntTurns = Math.max(activeCombat.tauntTurns || 0, ab.tauntTurns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🧲 TAUNT (${ab.tauntTurns}t)`, "#fb923c", 90);
+          activeCombat.log.unshift(`🧲 [${ab.name}] Enemies are TAUNTED onto you (${ab.tauntTurns}t)!`);
+        }
+        if (ab.shieldTurns) state.shieldTurns = Math.max(state.shieldTurns || 0, ab.shieldTurns);
+        if (ab.evadeTurns) state.evadeTurns = Math.max(state.evadeTurns || 0, ab.evadeTurns);
+        if (ab.reflectTurns) {
+          activeCombat.reflectTurns = Math.max(activeCombat.reflectTurns || 0, ab.reflectTurns);
+          activeCombat.log.unshift(`🪩 [${ab.name}] Reflecting 50% incoming hit dmg (${ab.reflectTurns}t)!`);
+        }
+        if (ab.dmgReduceTurns) {
+          activeCombat.dmgReduceTurns = { amt: ab.dmgReduceTurns.amt || 3, turns: ab.dmgReduceTurns.turns || 2 };
+          activeCombat.log.unshift(`🛡️ [${ab.name}] Braced (-${activeCombat.dmgReduceTurns.amt} dmg taken, ${activeCombat.dmgReduceTurns.turns}t)!`);
+        }
+        if (ab.counterStanceTurns) {
+          activeCombat.counterStance = { dmg: ab.counterStanceTurns.dmg || 5, stat: ab.counterStanceTurns.stat || "agility", turns: ab.counterStanceTurns.turns || 2 };
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🤺 RIPOSTE STANCE`, "#fde047", 100);
+          activeCombat.log.unshift(`🤺 [${ab.name}] Counter-Stance ready for ${ab.counterStanceTurns.turns}t!`);
+        }
+        if (ab.nextAttackMods) {
+          activeCombat.nextAttackMods = { ...ab.nextAttackMods };
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `⚡ NEXT HIT BUFF`, "#fde047", 100);
+          activeCombat.log.unshift(`⚡ [${ab.name}] Next Attack empowered (${ab.nextAttackMods.label || "Empowered"})!`);
+        }
+        if (ab.selfBuffAtk) {
+          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, ab.selfBuffAtk.atk);
+          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, ab.selfBuffAtk.turns);
+        }
+        if (ab.freeDisengage && v?.state) {
+          v.state.hero.disengaged = true;
+          activeCombat.log.unshift(`🦶 [${ab.name}] Disengaged cleanly (no Opportunity Attacks)!`);
+        }
+        if (ab.grantMoveFt && v?.state) {
+          v.state.hero.moveLeft = (v.state.hero.moveLeft || 0) + ab.grantMoveFt;
+          v.recomputeHeroReachable();
+          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.grantMoveFt}ft MOVE`, "#38bdf8", 80);
+        }
+        if (ab.partyBuff) {
+          const pb = ab.partyBuff;
+          const pbTurns = pb.turns || 3;
+          if (pb.healBase) {
+            const pHeal = pb.healBase + (subP.healBonus || 0);
+            state.hp = Math.min(d.maxHp, state.hp + pHeal);
+            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${pHeal} HP`, "#4ade80", 90);
+          }
+          if (pb.ac) state.shieldTurns = Math.max(state.shieldTurns || 0, pbTurns);
+          if (pb.atk) {
+            activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
+            activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pbTurns);
+          }
+          const PartyMod = window.OAKHAVEN?.Party;
+          for (const c of (state.party || [])) {
+            if (!c || c.dead || c.downed || c.hp <= 0) continue;
+            const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(c, ITEMS_DB) : { maxHp: 30 };
+            if (pb.healBase) c.hp = Math.min(cd.maxHp, c.hp + pb.healBase + (subP.healBonus || 0));
+            if (pb.ac) c.shieldTurns = Math.max(c.shieldTurns || 0, pbTurns);
+            const cu = v?.state?.companions?.find(u => u.id === c.id);
+            if (cu) { cu.hp = c.hp; if (pb.healBase) v.spawnFloatDelayed(cu.x, cu.y, `+${pb.healBase} HP`, "#4ade80", 120); }
+          }
+          for (const al of (v?.state?.allies || [])) {
+            if (!al || al.hp <= 0) continue;
+            if (pb.healBase) al.hp = Math.min(al.maxHp || al.hp, al.hp + pb.healBase);
+            if (pb.ac) al.ac = (al.ac || 12) + 1;
+          }
+          activeCombat.log.unshift(`📣 [${ab.name}] Party Aura active (${pbTurns}t)!`);
+        }
+
+        // Cooldown Reset on Kill!
+        if (ab.cooldownResetOnKill && countLivingCombatEnemies() < prevAliveCount) {
+          delete activeCombat.abilityCooldowns[ab.name];
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `⚡ COOLDOWN RESET!`, "#fde047", impMs + 110);
+          activeCombat.log.unshift(`⚡ [${ab.name}] KILL RESET — Cooldown immediately refreshed!`);
+        }
+
+        renderPartyBar();
+        combatAfterPlayer(impMs);
+      });
     }
 
     function combatItem(kind) {
@@ -13978,6 +14597,25 @@
       if (activeCombat.overchargeTurns > 0) activeCombat.overchargeTurns--;
       if (activeCombat.bardAcTurns > 0) activeCombat.bardAcTurns--;
       if (activeCombat.reflectTurns > 0) activeCombat.reflectTurns--;
+      if (activeCombat.tauntTurns > 0) activeCombat.tauntTurns--;
+      if (activeCombat.dmgReduceTurns && activeCombat.dmgReduceTurns.turns > 0) {
+        activeCombat.dmgReduceTurns.turns--;
+        if (activeCombat.dmgReduceTurns.turns <= 0) activeCombat.dmgReduceTurns = null;
+      }
+      if (activeCombat.counterStance && activeCombat.counterStance.turns > 0) {
+        activeCombat.counterStance.turns--;
+        if (activeCombat.counterStance.turns <= 0) activeCombat.counterStance = null;
+      }
+      if (activeCombat.markVuln && activeCombat.markVuln.turns > 0) {
+        activeCombat.markVuln.turns--;
+        if (activeCombat.markVuln.turns <= 0) activeCombat.markVuln = null;
+      }
+      if (activeCombat.abilityCooldowns) {
+        Object.keys(activeCombat.abilityCooldowns).forEach(k => {
+          activeCombat.abilityCooldowns[k]--;
+          if (activeCombat.abilityCooldowns[k] <= 0) delete activeCombat.abilityCooldowns[k];
+        });
+      }
       if (activeCombat.armorShred && activeCombat.armorShred.turns > 0) {
         activeCombat.armorShred.turns--;
         if (activeCombat.armorShred.turns <= 0) activeCombat.armorShred = null;
@@ -14298,7 +14936,8 @@
         if (v?.state) v.state.turnIdx++;
         return stepInitiativeTurn(sessionId);
       }
-      if (activeCombat.stunned > 0) {
+      if (activeCombat.stunned > 0 || (foe.stunned || 0) > 0) {
+        if ((foe.stunned || 0) > 0) foe.stunned--;
         if (v?.state) v.spawnFloat(foe.x, foe.y, "⚡ STUNNED", "#facc15");
         activeCombat.log.unshift(`⚡ ${foe.name} is STUNNED and loses its turn!`);
         renderCombatPanel();
@@ -14381,7 +15020,8 @@
             if (tot >= heroAc || enemyCrit) {
               const baseFoeDmg = foe.dmg || activeCombat.dmg;
               let hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-              if (subP.dmgReduce > 0) hitDmg = Math.max(1, hitDmg - subP.dmgReduce);
+              const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0);
+              if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
               if (activeCombat.rageActive) hitDmg *= 2;
               sfx("enemyHit");
               state.hp = Math.max(0, state.hp - hitDmg);
@@ -14407,6 +15047,21 @@
               sfx("shield");
               if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, dodgePen ? "DODGED!" : "MISS", "#93c5fd");
               activeCombat.log.unshift(`🛡️ ${foe.name} misses (${tot} vs AC ${heroAc}${dodgePen ? ", Dodge" : ""}${coverBonus ? ", Cover" : ""})!`);
+            }
+            // Riposte / Counter-Stance automatic retaliation on enemy melee attacks
+            if (!ai.isRanged && activeCombat.counterStance && activeCombat.counterStance.turns > 0 && state.hp > 0 && foe.hp > 0) {
+              const cs = activeCombat.counterStance;
+              const counterStat = Math.floor((d.s[cs.stat || "agility"] || 0) / 2);
+              const riposteDmg = (cs.dmg || 5) + counterStat;
+              applyCombatDamage(riposteDmg, [foe], { passive: true });
+              sfx("sword");
+              if (v?.state) {
+                v.playAbilityVfx({ kind: "ability", obj: { name: "Riposte Counter", dmgType: "slashing", vfx: "melee_slash" }, toUnit: foe, targeting: { mode: "melee", rangeFt: 5 } });
+                v.spawnFloatDelayed(foe.x, foe.y, `🤺 RIPOSTE -${riposteDmg}`, "#fde047", 110);
+              }
+              activeCombat.log.unshift(`🤺 Riposte Counter-Stance slashes ${foe.name} for ${riposteDmg} dmg!`);
+              if (v?.active) v.syncHpDelta(activeCombat);
+              if (activeCombat.hp <= 0) { resolveCombatVictory(); return; }
             }
           }
         }
@@ -14698,6 +15353,8 @@
           if (activeCombat.huntersMark) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Marked (+3 ATK, +4 DMG, Crit 10+)">🏹 Marked</span>`);
           if (activeCombat.grandHex) tags.push(`<span class="px-1.5 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-400/70 text-[10px] text-fuchsia-200 font-semibold" title="Grand Hex (-3 ATK, -2 AC, 4/t)">🕯️ Grand Hex</span>`);
           if (activeCombat.armorShred && activeCombat.armorShred.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-950/90 border border-orange-400/70 text-[10px] text-orange-200 font-semibold" title="Armor Shredded (-${activeCombat.armorShred.ac} AC)">🔨 -${activeCombat.armorShred.ac} AC (${activeCombat.armorShred.turns}t)</span>`);
+          if (activeCombat.markVuln && activeCombat.markVuln.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-400/70 text-[10px] text-rose-200 font-semibold" title="Exposed (+${Math.round(activeCombat.markVuln.pct * 100)}% damage taken)">🎯 +${Math.round(activeCombat.markVuln.pct * 100)}% Dmg (${activeCombat.markVuln.turns}t)</span>`);
+          if (activeCombat.tauntTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Taunted onto Hero">🧲 Taunted (${activeCombat.tauntTurns}t)</span>`);
         } else if (hudTarget.kind === "hero" || hudTarget.kind === "companion") {
           const compObj = hudTarget.kind === "companion" ? (state.party || []).find(c => c.id === hudTarget.id) : null;
           const effs = window.OAKHAVEN?.Party?.collectActorEffects?.(
@@ -15103,8 +15760,66 @@
       if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
       }
+
+      // 4. PREPARED MARTIAL ABILITIES TAB (#combat-martial-abilities — cooldown-gated & sorted Bonus-first!)
+      const mabRow = document.getElementById("combat-martial-abilities");
+      const combatAbilities = state.preparedAbilities
+        .map(n => ABILITIES_LIST.find(a => a.name === n))
+        .filter(ab => ab && ab.combat !== false)
+        .sort((a, b) => {
+          const ab = a.castingTime === "bonus" ? 0 : 1;
+          const bb = b.castingTime === "bonus" ? 0 : 1;
+          if (ab !== bb) return ab - bb;
+          return a.name.localeCompare(b.name);
+        });
+      if (mabRow) {
+        mabRow.innerHTML = "";
+        combatAbilities.forEach(ab => {
+          const cdMax = ab.cooldown || 3;
+          const cdLeft = activeCombat.abilityCooldowns?.[ab.name] || 0;
+          const onCd = cdLeft > 0;
+          const isBonus = ab.castingTime === "bonus";
+          const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
+          const ok = !onCd && !slotSpent;
+          const abTgt = getTgt("ability", ab);
+          const abSum = cVfx?.getAbilitySummary ? cVfx.getAbilitySummary(ab, { weapon: wpNow }) : null;
+          const meleeOut = ok && isMeleeOut(abTgt);
+          const abKey = `ability:${ab.name}`;
+          const b = document.createElement("button");
+          b.type = "button";
+          const colorCls = isBonus
+            ? "bg-amber-950/90 hover:bg-amber-900 border-amber-400/70 text-amber-200"
+            : "bg-orange-950/90 hover:bg-orange-900 border-orange-500/60 text-orange-100";
+          const disabledCls = "bg-stone-900/90 border-stone-800 text-stone-500 opacity-60 cursor-not-allowed";
+          b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : disabledCls} ${ok && meleeOut ? "opacity-65" : ""}`;
+          b.disabled = !ok;
+          const cdStatus = onCd ? `⏳ Cooldown: ${cdLeft}t left` : `CD ${cdMax}t`;
+          b.title = `[${abSum ? `${abSum.targetLabel} • ${abSum.rangeLabel} • ${abSum.actionLabel} • ${cdStatus}` : `${isBonus ? "Bonus Action" : "Action"} • ${cdStatus}`}] ${ab.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+          const label = onCd
+            ? `${ab.icon || "💥"} ${ab.name} (⏳ ${cdLeft}t)`
+            : `${ab.icon || "💥"} ${ab.name} (${isBonus ? "⚡ " : ""}${cdMax}t CD)`;
+          b.textContent = label;
+          b.onclick = () => combatMartialAbility(ab.name);
+          bindRangeHover(b, abTgt, abKey);
+          const abBadges = abSum
+            ? [abSum.targetLabel, abSum.rangeLabel, abSum.actionLabel, onCd ? `⏳ On Cooldown (${cdLeft}/${cdMax}t)` : `Ready • ${cdMax}t Cooldown`, ...abSum.formulaTags, ...abSum.effectTags]
+            : [isBonus ? "⚡ Bonus Action" : "Action", abTgt.badge, onCd ? `⏳ ${cdLeft}t Cooldown` : `${cdMax}t Cooldown`];
+          const abInspect = {
+            title: `${ab.icon || "💥"} ${ab.name}`,
+            source: `💥 Martial Ability • ${ab.archetype || "Combat Technique"}`,
+            badges: abBadges,
+            desc: ab.desc || "Cooldown-based martial ability."
+          };
+          bindAbilityInspect(b, abInspect);
+          mabRow.appendChild(b);
+          if (isBonus) addToBonusTray(label, b.title, ok, () => combatMartialAbility(ab.name), undefined, abInspect, abTgt, abKey);
+        });
+        if (combatAbilities.length === 0) {
+          mabRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No martial abilities prepared (learn &amp; prepare Combat Manuals in Oakhaven).</span>`;
+        }
+      }
       if (bonusRow && bonusCount === 0) {
-        bonusRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No Bonus Action spells, potions, or skills available.</span>`;
+        bonusRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No Bonus Action spells, abilities, potions, or skills available.</span>`;
       }
 
       // Update category count badges & sync active tab visibility
@@ -15113,6 +15828,7 @@
         if (el) el.textContent = n > 0 ? `(${n})` : "";
       };
       setCnt("combat-count-spells", combatSpells.length);
+      setCnt("combat-count-abilities", combatAbilities.length);
       setCnt("combat-count-class", classAbCount);
       setCnt("combat-count-items", gearAbCount + (potCount > 0 ? 1 : 0) + (torchCount > 0 ? 1 : 0));
       setCnt("combat-count-bonus", bonusCount);
@@ -15138,6 +15854,7 @@
       const map = {
         combat: "combat-tab-combat",
         spells: "combat-spells",
+        abilities: "combat-martial-abilities",
         class: "combat-abilities",
         items: "combat-tab-items",
         bonus: "combat-tab-bonus"
@@ -15510,6 +16227,7 @@
         const usable = it.type === "consumable";
         const isSchematic = it.type === "schematic";
         const isSpellScroll = it.type === "spell_scroll";
+        const isAbilityManual = it.type === "ability_manual";
         const inTown = state.mode === "town";
         const pouchAllowed = window.OAKHAVEN?.Party?.canPlaceInSharedPouch?.(id, ITEMS_DB);
         const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
@@ -15531,6 +16249,7 @@
             ${usable?`<button data-act="use" class="px-1.5 py-0.5 rounded bg-emerald-900/70 hover:bg-emerald-800 text-[10px] text-emerald-100">Use</button>`:""}
             ${isSchematic?`<button data-act="learn" class="px-1.5 py-0.5 rounded bg-purple-900/80 hover:bg-purple-800 text-[10px] text-purple-100 font-bold">📜 Learn</button>`:""}
             ${isSpellScroll?`<button data-act="learn_spell" class="px-1.5 py-0.5 rounded bg-sky-900/80 hover:bg-sky-800 text-[10px] text-sky-100 font-bold">✨ Learn</button>`:""}
+            ${isAbilityManual?`<button data-act="learn_ability" class="px-1.5 py-0.5 rounded bg-orange-900/80 hover:bg-orange-800 text-[10px] text-orange-100 font-bold">📕 Learn</button>`:""}
             ${pouchAllowed?`<button data-act="pouch" class="px-1.5 py-0.5 rounded bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/50 text-[10px] text-emerald-200" title="Place in Shared 5-Slot Party Pouch">Pouch</button>`:""}
             ${inTown?`<button data-act="stash" class="px-1.5 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100" title="Deposit to Stash">Vault</button>`:""}
             <button data-act="drop" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400">✕</button>
@@ -15610,6 +16329,23 @@
             sfx("scroll");
             toast(`✨ Learned Spell from Scroll: ${spellName}!`, "info");
             addLog(`Learned Spell from Scroll: ${spellName}!`, "gold");
+            if (currentDistrict === "guild" && buildingModalOpen) renderTown();
+          } else if (act === "learn_ability") {
+            ensureHeroProgressionState(state);
+            const abName = it.unlocksAbility;
+            if (!abName) return;
+            if (state.abilities.includes(abName)) {
+              toast("You already know this ability! Sell the extra manual in Town.", "info");
+              return;
+            }
+            state.abilities.push(abName);
+            if (state.preparedAbilities.length < MAX_PREPARED_ABILITIES) {
+              state.preparedAbilities.push(abName);
+            }
+            consumeOneFromSlot("backpack", i);
+            sfx("scroll");
+            toast(`💥 Mastered Ability from Manual: ${abName}!`, "good");
+            addLog(`Mastered Ability from Combat Manual: ${abName}!`, "gold");
             if (currentDistrict === "guild" && buildingModalOpen) renderTown();
           } else if (act === "pouch") {
             const added = window.OAKHAVEN?.Party?.addToSharedPouch?.(state, id, qty, ITEMS_DB, isStackableMaterial, MAX_MAT_STACK) || 0;
@@ -16020,6 +16756,98 @@
         modal.onclick = (e) => { if (e.target === modal) modal.classList.add("hidden"); };
         modal.classList.remove("hidden");
       };
+
+      const renderAbilityBadgeRow = (ab) => {
+        const sum = window.OAKHAVEN?.CombatVFX?.getAbilitySummary?.(ab);
+        if (!sum) return "";
+        const pills = [
+          `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${sum.targetCls}">${sum.targetLabel}</span>`,
+          `<span class="px-1.5 py-0.5 rounded border border-stone-700 bg-stone-900 text-stone-300 text-[9px]">${sum.rangeLabel}</span>`,
+          `<span class="px-1.5 py-0.5 rounded border border-amber-700/50 bg-amber-950/60 text-amber-200 text-[9px]">${sum.actionLabel}</span>`
+        ];
+        sum.formulaTags.concat(sum.effectTags).slice(0, 4).forEach(t => {
+          pills.push(`<span class="px-1.5 py-0.5 rounded border border-orange-700/40 bg-orange-950/60 text-orange-200 text-[9px]">${t}</span>`);
+        });
+        if (sum.archetype) {
+          pills.push(`<span class="px-1.5 py-0.5 rounded border border-stone-700/70 bg-stone-950 text-stone-400 text-[9px]">${sum.archetype}</span>`);
+        }
+        return `<div class="flex flex-wrap gap-1 mt-1">${pills.join("")}</div>`;
+      };
+
+      const shAbEl = document.getElementById("sheet-abilities");
+      if (shAbEl) {
+        shAbEl.innerHTML = "";
+        if (isHero) {
+          ensureHeroProgressionState(state);
+          const inTownAb = state.mode === "town";
+          const prepAbHdr = document.createElement("div");
+          prepAbHdr.className = "flex items-center justify-between text-[10px] px-2 py-1 rounded-lg bg-stone-950/80 border border-orange-800/40 text-orange-300 mb-1.5";
+          prepAbHdr.innerHTML = `<span>Prepared Abilities: <strong>${state.preparedAbilities.length} / ${MAX_PREPARED_ABILITIES}</strong></span>
+            <span class="text-stone-400">${inTownAb ? "Swap freely in Town" : "Locked while adventuring"}</span>`;
+          shAbEl.appendChild(prepAbHdr);
+          if (state.abilities.length === 0) {
+            const emp = document.createElement("div");
+            emp.className = "text-xs text-stone-500 italic";
+            emp.textContent = "No martial abilities learned yet (train at Guildhall or find Combat Manuals in loot).";
+            shAbEl.appendChild(emp);
+          } else {
+            state.abilities.forEach(n => {
+              const ab = ABILITIES_LIST.find(x => x.name === n);
+              if (!ab) return;
+              const isPrepared = state.preparedAbilities.includes(n);
+              const cdNow = (activeCombat && activeCombat.abilityCooldowns?.[n]) || 0;
+              const r = document.createElement("div");
+              r.className = `p-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${isPrepared ? "bg-orange-950/35 border-orange-500/50" : "bg-stone-950 border-stone-800 opacity-75"}`;
+              r.innerHTML = `<div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold ${isPrepared ? "text-orange-300" : "text-stone-300"}">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</span>
+                    ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
+                  </div>
+                  ${renderAbilityBadgeRow(ab)}
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
+                </div>`;
+              const pb = r.querySelector('[data-act="prep_ab"]');
+              if (pb) pb.onclick = () => {
+                if (state.mode !== "town") return toast("You can only change prepared abilities while in Oakhaven!", "bad");
+                if (isPrepared) {
+                  state.preparedAbilities = state.preparedAbilities.filter(x => x !== n);
+                  toast(`Unprepared ${ab.name}.`, "info");
+                } else {
+                  if (state.preparedAbilities.length >= MAX_PREPARED_ABILITIES) {
+                    return toast(`You can only prepare up to ${MAX_PREPARED_ABILITIES} abilities! Unprepare one first.`, "bad");
+                  }
+                  state.preparedAbilities.push(n);
+                  toast(`Prepared ${ab.name}!`, "good");
+                }
+                renderSheet();
+              };
+              shAbEl.appendChild(r);
+            });
+          }
+        } else {
+          const npcAbs = activeChar.abilities || [];
+          if (!npcAbs.length) {
+            shAbEl.innerHTML = `<div class="text-xs text-stone-500 italic">No martial abilities learned.</div>`;
+          } else {
+            npcAbs.forEach(abName => {
+              const ab = ABILITIES_LIST.find(x => x.name === abName);
+              const r = document.createElement("div");
+              r.className = "p-2 rounded-lg border text-xs bg-orange-950/35 border-orange-500/50";
+              r.innerHTML = `
+                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                  <span class="font-bold text-orange-300">${ab?.icon || "💥"} ${abName}${ab?.cooldown ? ` (⏳ ${ab.cooldown}t CD)` : ""}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
+                </div>
+                ${ab ? renderAbilityBadgeRow(ab) : ""}
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}`;
+              shAbEl.appendChild(r);
+            });
+          }
+        }
+      }
 
       const spEl = document.getElementById("sheet-spells");
       spEl.innerHTML = "";

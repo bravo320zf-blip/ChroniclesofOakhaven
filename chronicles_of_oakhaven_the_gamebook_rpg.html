@@ -346,10 +346,13 @@
         </div>
         <div class="p-4 rounded-xl bg-stone-950/70 border border-amber-700/30">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="font-display text-base font-bold text-sky-300">Starting Spells</h3>
+            <h3 class="font-display text-base font-bold text-sky-300">Starting Spells &amp; Abilities (Pick Any 2)</h3>
             <span id="spell-counter" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-sky-300">0/2</span>
           </div>
-          <div id="spells-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400/90 mb-1.5">✨ Starter Spells (Uses Mana)</div>
+          <div id="spells-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3"></div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-orange-400/90 mb-1.5">💥 Starter Abilities (Turn Cooldown)</div>
+          <div id="abilities-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </div>
 
@@ -578,6 +581,7 @@
                     <div id="combat-category-tabs" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar drag-scroll-x">
                       <button type="button" data-combat-tab="combat" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">⚔️ Combat</button>
                       <button type="button" data-combat-tab="spells" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">✨ Spells <span id="combat-count-spells" class="opacity-80"></span></button>
+                      <button type="button" data-combat-tab="abilities" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">💥 Abilities <span id="combat-count-abilities" class="opacity-80"></span></button>
                       <button type="button" data-combat-tab="class" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">🌟 Class <span id="combat-count-class" class="opacity-80"></span></button>
                       <button type="button" data-combat-tab="items" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">🏺 Gear &amp; Items <span id="combat-count-items" class="opacity-80"></span></button>
                       <button type="button" data-combat-tab="bonus" class="combat-cat-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-display font-bold border transition whitespace-nowrap">⚡ Bonus <span id="combat-count-bonus" class="opacity-80"></span></button>
@@ -600,6 +604,9 @@
 
                     <!-- Tab 2: Prepared Combat Spells (Sorted Bonus-first, then A-Z) -->
                     <div id="combat-spells" class="hidden flex items-center gap-1.5 shrink-0"></div>
+
+                    <!-- Tab 2b: Prepared Martial Abilities (Cooldown-gated, Sorted Bonus-first) -->
+                    <div id="combat-martial-abilities" class="hidden flex items-center gap-1.5 shrink-0"></div>
 
                     <!-- Tab 3: Class & Subclass Abilities -->
                     <div id="combat-abilities" class="hidden flex items-center gap-1.5 shrink-0"></div>
@@ -785,6 +792,7 @@
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-purple-300 mb-1.5">Subclass Abilities (Lv. 1 / 5 / 10)</h4><div id="sheet-subclass-abilities" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-teal-300 mb-1.5">Item-Granted Abilities</h4><div id="sheet-item-abilities" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Trained Skills (+2 Check Bonus)</h4><div id="sheet-skills" class="space-y-1.5"></div></div>
+            <div><h4 class="font-display text-[11px] uppercase tracking-wider text-orange-400 mb-1.5">Martial Abilities</h4><div id="sheet-abilities" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-sky-400 mb-1.5">Spells</h4><div id="sheet-spells" class="space-y-1.5"></div></div>
           </div>
 
@@ -1261,7 +1269,7 @@
        To add an expansion, drop a new .js file into the matching
        data/ folder and add a single script tag below!
        ============================================================ -->
-  <script src="js/registry.js?v=2"></script>
+  <script src="js/registry.js?v=3"></script>
 
   <!-- Items, Shops & Vault of Magic -->
   <script src="data/items/core_items.js?v=3"></script>
@@ -1272,13 +1280,17 @@
   <script src="data/items/item_images.js?v=12"></script>
 
   <!-- Spells (auto-registers Rare Spell Scrolls in loot table) -->
-  <script src="data/spells/core_spells.js"></script>
-  <script src="data/spells/expansion_spells.js"></script>
+  <script src="data/spells/core_spells.js?v=2"></script>
+  <script src="data/spells/expansion_spells.js?v=2"></script>
   <script src="data/spells/books_deep_magic_1.js"></script>
   <script src="data/spells/books_deep_magic_2.js"></script>
   <script src="data/spells/books_midgard.js"></script>
   <script src="data/spells/books_margreve.js"></script>
   <script src="data/spells/books_tome_of_heroes.js"></script>
+
+  <!-- Martial Abilities (auto-registers Combat Manuals in loot table) -->
+  <script src="data/abilities/core_abilities.js?v=1"></script>
+  <script src="data/abilities/martial_abilities.js?v=1"></script>
 
   <!-- Skills -->
   <script src="data/skills/core_skills.js?v=2"></script>
@@ -1357,11 +1369,11 @@
   <script src="data/maps/summon_bestiary.js?v=1"></script>
   <script src="data/maps/world_map.js?v=3"></script>
   <script src="data/maps/outskirts_encounters.js?v=2"></script>
-  <script src="js/combat_vfx.js?v=3"></script>
-  <script src="js/vtt_combat.js?v=18"></script>
+  <script src="js/combat_vfx.js?v=4"></script>
+  <script src="js/vtt_combat.js?v=19"></script>
   <script src="js/town_interiors.js?v=25"></script>
-  <script src="js/party_system.js?v=15"></script>
+  <script src="js/party_system.js?v=16"></script>
   <script src="js/manual.js?v=3"></script>
-  <script src="js/engine.js?v=121"></script>
+  <script src="js/engine.js?v=122"></script>
 </body>
 </html>

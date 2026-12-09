@@ -621,6 +621,7 @@
           artPath: isExtraMinion ? null : artPath,
           isBoss: !isExtraMinion && !!activeCombat.isBoss && i === 0,
           reactionUsed: false,
+          stunned: 0,
           rooted: 0
         };
       });
@@ -1748,6 +1749,7 @@
         artPath: null,
         isBoss: false,
         reactionUsed: false,
+        stunned: 0,
         rooted: 0
       };
       s.enemies.push(minion);
@@ -1776,7 +1778,11 @@
       for (const a of (s.allies || [])) {
         if (a.hp > 0) candidates.push({ kind: "ally", unit: a, x: a.x, y: a.y, sizeTiles: a.sizeTiles || 1 });
       }
-      candidates.sort((a, b) => unitDistFt(e, a) - unitDistFt(e, b));
+      if ((activeCombat?.tauntTurns || 0) > 0) {
+        // Taunt compels enemy toward the Hero!
+      } else {
+        candidates.sort((a, b) => unitDistFt(e, a) - unitDistFt(e, b));
+      }
       const chosen = candidates[0];
       const tgt = chosen.unit;
 
@@ -1903,6 +1909,57 @@
     getUnitDistFt(a, b) {
       if (!a || !b) return 5;
       return unitDistFt(a, b);
+    },
+
+    getChainEnemies(primaryTarget, maxExtra = 2, rangeFt = 15) {
+      const s = this.state;
+      if (!s || !primaryTarget || maxExtra <= 0) return [];
+      const others = (s.enemies || [])
+        .filter(e => e.hp > 0 && e !== primaryTarget && unitDistFt(primaryTarget, e) <= rangeFt)
+        .sort((a, b) => unitDistFt(primaryTarget, a) - unitDistFt(primaryTarget, b));
+      return others.slice(0, maxExtra);
+    },
+
+    chargeHeroToEnemy(targetEnemy, maxRangeFt = 25) {
+      const s = this.state;
+      if (!s || !targetEnemy) return { ok: false };
+      const fromX = s.hero.x, fromY = s.hero.y;
+      const dist = unitDistFt(s.hero, targetEnemy);
+      if (dist <= 5) return { ok: true, fromX, fromY, toX: fromX, toY: fromY };
+      if (dist > maxRangeFt + 5) return { ok: false };
+      const blocked = this.getBlockedSet(s.hero);
+      const sz = unitSize(targetEnemy);
+      let best = null, bestScore = Infinity;
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (!isWalkable(s.grid, x, y, blocked)) continue;
+          const dTgt = tileToUnitChebyshev(x, y, targetEnemy);
+          if (dTgt !== 1) continue;
+          const dHero = Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) * FT_PER_SQ;
+          if (dHero < bestScore) {
+            bestScore = dHero;
+            best = { x, y };
+          }
+        }
+      }
+      if (!best) return { ok: false };
+      s.hero.x = best.x;
+      s.hero.y = best.y;
+      s.hero.vx = best.x;
+      s.hero.vy = best.y;
+      this.recomputeHeroReachable();
+      return { ok: true, fromX, fromY, toX: best.x, toY: best.y };
+    },
+
+    swapHeroWithUnit(targetUnit) {
+      const s = this.state;
+      if (!s || !targetUnit) return { ok: false };
+      const hx = s.hero.x, hy = s.hero.y;
+      const tx = targetUnit.x, ty = targetUnit.y;
+      s.hero.x = tx; s.hero.y = ty; s.hero.vx = tx; s.hero.vy = ty;
+      targetUnit.x = hx; targetUnit.y = hy; targetUnit.vx = hx; targetUnit.vy = hy;
+      this.recomputeHeroReachable();
+      return { ok: true, fromX: hx, fromY: hy, toX: tx, toY: ty };
     },
 
     getLineOfSightHeroToEnemy() {
@@ -2666,7 +2723,7 @@
         ctx.beginPath();
         ctx.arc(ex, ey, er, 0, Math.PI * 2);
         ctx.lineWidth = 3.5;
-        ctx.strokeStyle = ac?.stunned > 0 ? "#facc15" : (isSel ? "#fbbf24" : "#ef4444");
+        ctx.strokeStyle = (ac?.stunned > 0 || (e.stunned || 0) > 0) ? "#facc15" : (isSel ? "#fbbf24" : "#ef4444");
         ctx.stroke();
         // Number badge if multiple enemies
         if (s.enemies.length > 1) {
