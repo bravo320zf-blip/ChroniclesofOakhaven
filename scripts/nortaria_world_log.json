@@ -5,7 +5,7 @@
   "questBiomesAssigned": false,
   "counts": {
     "totalTrails": 160,
-    "completedTrails": 10,
+    "completedTrails": 20,
     "totalPoiMaps": 73,
     "completedPoiMaps": 0,
     "totalQuestEntrances": 325,
@@ -21,7 +21,17 @@
     "trail_emerald_heartland_straight_ns_v2",
     "trail_emerald_heartland_straight_ns_v3",
     "trail_emerald_heartland_straight_ns_v4",
-    "trail_emerald_heartland_straight_ns_v5"
+    "trail_emerald_heartland_straight_ns_v5",
+    "trail_emerald_heartland_fork_t_v1",
+    "trail_emerald_heartland_fork_t_v2",
+    "trail_emerald_heartland_fork_t_v3",
+    "trail_emerald_heartland_fork_t_v4",
+    "trail_emerald_heartland_fork_t_v5",
+    "trail_emerald_heartland_crossroads_4way_v1",
+    "trail_emerald_heartland_crossroads_4way_v2",
+    "trail_emerald_heartland_crossroads_4way_v3",
+    "trail_emerald_heartland_crossroads_4way_v4",
+    "trail_emerald_heartland_crossroads_4way_v5"
   ],
   "completedPoiMaps": [],
   "completedQuestEntrances": [],
@@ -43,6 +53,24 @@
         "trail_emerald_heartland_straight_ns_v5"
       ],
       "totalCompletedTrails": 10
+    },
+    {
+      "timestamp": "2026-12-09T03:53:00Z",
+      "action": "ingest_trails",
+      "addedCount": 10,
+      "addedIds": [
+        "trail_emerald_heartland_fork_t_v1",
+        "trail_emerald_heartland_fork_t_v2",
+        "trail_emerald_heartland_fork_t_v3",
+        "trail_emerald_heartland_fork_t_v4",
+        "trail_emerald_heartland_fork_t_v5",
+        "trail_emerald_heartland_crossroads_4way_v1",
+        "trail_emerald_heartland_crossroads_4way_v2",
+        "trail_emerald_heartland_crossroads_4way_v3",
+        "trail_emerald_heartland_crossroads_4way_v4",
+        "trail_emerald_heartland_crossroads_4way_v5"
+      ],
+      "totalCompletedTrails": 20
     }
   ],
   "incomingBattlemapsDir": "images/battlemaps/Incoming"
