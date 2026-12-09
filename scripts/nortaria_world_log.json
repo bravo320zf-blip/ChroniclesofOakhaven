@@ -5,14 +5,45 @@
   "questBiomesAssigned": false,
   "counts": {
     "totalTrails": 160,
-    "completedTrails": 0,
+    "completedTrails": 10,
     "totalPoiMaps": 73,
     "completedPoiMaps": 0,
     "totalQuestEntrances": 325,
     "completedQuestEntrances": 0
   },
-  "completedTrails": [],
+  "completedTrails": [
+    "trail_emerald_heartland_straight_ew_v1",
+    "trail_emerald_heartland_straight_ew_v2",
+    "trail_emerald_heartland_straight_ew_v3",
+    "trail_emerald_heartland_straight_ew_v4",
+    "trail_emerald_heartland_straight_ew_v5",
+    "trail_emerald_heartland_straight_ns_v1",
+    "trail_emerald_heartland_straight_ns_v2",
+    "trail_emerald_heartland_straight_ns_v3",
+    "trail_emerald_heartland_straight_ns_v4",
+    "trail_emerald_heartland_straight_ns_v5"
+  ],
   "completedPoiMaps": [],
   "completedQuestEntrances": [],
-  "history": []
+  "history": [
+    {
+      "timestamp": "2026-12-09T03:38:50Z",
+      "action": "ingest_trails",
+      "addedCount": 10,
+      "addedIds": [
+        "trail_emerald_heartland_straight_ew_v1",
+        "trail_emerald_heartland_straight_ew_v2",
+        "trail_emerald_heartland_straight_ew_v3",
+        "trail_emerald_heartland_straight_ew_v4",
+        "trail_emerald_heartland_straight_ew_v5",
+        "trail_emerald_heartland_straight_ns_v1",
+        "trail_emerald_heartland_straight_ns_v2",
+        "trail_emerald_heartland_straight_ns_v3",
+        "trail_emerald_heartland_straight_ns_v4",
+        "trail_emerald_heartland_straight_ns_v5"
+      ],
+      "totalCompletedTrails": 10
+    }
+  ],
+  "incomingBattlemapsDir": "images/battlemaps/Incoming"
 }
