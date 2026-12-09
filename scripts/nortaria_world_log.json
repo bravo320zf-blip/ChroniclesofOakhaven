@@ -1,5 +1,6 @@
 {
-  "currentStage": "5A_trails_and_ring1",
+  "currentStage": "5A_world_map_pois",
+  "userGeneratingTrailsManually": true,
   "legacyMidgardScrapped": false,
   "questBiomesAssigned": false,
   "counts": {
