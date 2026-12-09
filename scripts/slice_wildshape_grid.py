@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Slice a 4x4 Wild Shape beast grid into zoomed-out round tokens (images/tokens/wildshape/).
 Usage: python scripts/slice_wildshape_grid.py <grid.png> set1|set2
 set1 = raven, spider, fox, badger, wolf, panther, boar, bear (+ *_alt in rows 3-4)
