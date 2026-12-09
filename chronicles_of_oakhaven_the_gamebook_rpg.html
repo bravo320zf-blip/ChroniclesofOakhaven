@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chronicles of Oakhaven: The Gamebook RPG</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1410'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -140,16 +140,37 @@
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
     body.party-bar-active #modal-building,
-    body.party-bar-active #sheet-sidebar,
     body.party-bar-active #modal-menu,
     body.party-bar-active #modal-journal,
     body.party-bar-active #modal-worldmap,
     body.party-bar-active #modal-help,
     body.party-bar-active #modal-skill-check-picker,
     body.party-bar-active #modal-loot-roll,
-    body.party-bar-active #modal-hall-of-legends,
-    body.party-bar-active #modal-sheet-help {
+    body.party-bar-active #modal-hall-of-legends {
       bottom: var(--party-bar-h);
+    }
+    body.party-bar-active #modal-menu,
+    body.party-bar-active #modal-journal,
+    body.party-bar-active #modal-worldmap,
+    body.party-bar-active #modal-help,
+    body.party-bar-active #modal-skill-check-picker,
+    body.party-bar-active #modal-loot-roll,
+    body.party-bar-active #modal-hall-of-legends {
+      max-height: calc(100dvh - var(--party-bar-h));
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .sheet-modal-shell {
+      height: 100svh;
+      height: 100dvh;
+      padding-top: max(0.85rem, env(safe-area-inset-top));
+      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+    .sheet-modal-card {
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     body.party-bar-active #vtt-combat-dock {
       bottom: calc(var(--party-bar-h) + 8px);
@@ -680,8 +701,8 @@
   </div>
 
   <!-- CHARACTER SHEET MODAL -->
-  <div id="sheet-sidebar" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
-    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
+  <div id="sheet-sidebar" class="hidden fixed inset-0 z-[74] sheet-modal-shell bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center px-2.5 sm:px-5">
+    <div class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
           <!-- Identity & Gold -->
           <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
             <div class="flex items-center gap-3 min-w-0">
@@ -961,8 +982,8 @@
   </div>
 
   <!-- HERO JOURNAL MODAL (Completed Quests & Rewards Chronicle) -->
-  <div id="modal-journal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="leather-panel rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col p-5 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in">
+  <div id="modal-journal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="leather-panel rounded-2xl max-w-2xl w-full max-h-full flex flex-col p-5 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in">
       <div class="flex items-start justify-between gap-2 border-b border-amber-700/30 pb-3 mb-4 shrink-0">
         <div>
           <h2 class="font-display text-xl font-bold text-amber-300">📓 Hero Journal</h2>
@@ -1094,13 +1115,13 @@
   <div id="party-drag-ghost" class="hidden fixed z-[95] pointer-events-none px-3 py-1.5 rounded-xl bg-amber-950/95 border-2 border-amber-400 text-xs font-bold text-amber-100 shadow-2xl whitespace-nowrap"></div>
 
   <!-- COMPANION EQUIPMENT, BUILD & STANCE MODAL -->
-  <div id="modal-companion-sheet" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div id="companion-sheet-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in"></div>
+  <div id="modal-companion-sheet" class="hidden fixed inset-0 z-[75] sheet-modal-shell bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center px-3 sm:px-4">
+    <div id="companion-sheet-body" class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in"></div>
   </div>
 
   <!-- TAVERN RECRUIT PRE-HIRE INSPECTION MODAL -->
-  <div id="modal-recruit-inspect" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div id="recruit-inspect-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in"></div>
+  <div id="modal-recruit-inspect" class="hidden fixed inset-0 z-[75] sheet-modal-shell bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center px-3 sm:px-4">
+    <div id="recruit-inspect-body" class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in"></div>
   </div>
 
   <!-- END-OF-QUEST 50 GP/COMPANION TAVERN UPKEEP MODAL -->
@@ -1109,13 +1130,13 @@
   </div>
 
   <!-- PARTY SKILL CHECK HERO SELECTOR MODAL -->
-  <div id="modal-skill-check-picker" class="hidden fixed inset-0 z-[78] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div id="skill-check-picker-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3"></div>
+  <div id="modal-skill-check-picker" class="hidden fixed inset-0 z-[78] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div id="skill-check-picker-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-full overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3"></div>
   </div>
 
   <!-- WOW-STYLE NEED / GREED PARTY LOOT ROLL MODAL -->
-  <div id="modal-loot-roll" class="hidden fixed inset-0 z-[82] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div id="loot-roll-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3"></div>
+  <div id="modal-loot-roll" class="hidden fixed inset-0 z-[82] bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div id="loot-roll-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-full overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3"></div>
   </div>
 
   <!-- HARDCORE HALL OF LEGENDS MODAL -->
@@ -1133,8 +1154,8 @@
   </div>
 
   <!-- CHARACTER SHEET GUIDE MODAL (?) -->
-  <div id="modal-sheet-help" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3.5 text-xs text-stone-300 leading-relaxed">
+  <div id="modal-sheet-help" class="hidden fixed inset-0 z-[85] sheet-modal-shell bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center px-3 sm:px-4">
+    <div class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-500/70 pop-in space-y-3.5 text-xs text-stone-300 leading-relaxed">
       <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-amber-700/35">
         <div>
           <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">Reference Guide</span>
@@ -1399,6 +1420,6 @@
   <script src="js/town_interiors.js?v=26"></script>
   <script src="js/party_system.js?v=16"></script>
   <script src="js/manual.js?v=3"></script>
-  <script src="js/engine.js?v=124"></script>
+  <script src="js/engine.js?v=125"></script>
 </body>
 </html>

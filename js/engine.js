@@ -325,7 +325,10 @@
       sheetView = { mode: mode || "companion", id };
       setSheetTab("gear");
       renderSheet();
-      document.getElementById("sheet-sidebar")?.classList.remove("hidden");
+      const sb = document.getElementById("sheet-sidebar");
+      sb?.classList.remove("hidden");
+      const card = sb?.querySelector(".sheet-modal-card");
+      if (card) card.scrollTop = 0;
     }
 
     /* ------------------------------------------------------------
@@ -3422,7 +3425,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -3992,7 +3995,10 @@
           if (!state) return;
           sheetView = { mode: "hero", id: null };
           renderSheet();
-          document.getElementById("sheet-sidebar")?.classList.remove("hidden");
+          const sb = document.getElementById("sheet-sidebar");
+          sb?.classList.remove("hidden");
+          const card = sb?.querySelector(".sheet-modal-card");
+          if (card) card.scrollTop = 0;
         },
         saveSilent: () => { if (state) saveToSlot(activeSaveSlot, true); },
         onPartyChanged: () => {
@@ -18979,10 +18985,12 @@
         const hallLegends = document.getElementById("modal-hall-of-legends");
         const sheetHelp = document.getElementById("modal-sheet-help");
         const skillPicker = document.getElementById("modal-skill-check-picker");
+        const worldMap = document.getElementById("modal-worldmap");
         const sheet = document.getElementById("sheet-sidebar");
         if (hallLegends && !hallLegends.classList.contains("hidden")) { hallLegends.classList.add("hidden"); return; }
         if (sheetHelp && !sheetHelp.classList.contains("hidden")) { sheetHelp.classList.add("hidden"); return; }
         if (skillPicker && !skillPicker.classList.contains("hidden")) { skillPicker.classList.add("hidden"); return; }
+        if (worldMap && !worldMap.classList.contains("hidden")) { worldMap.classList.add("hidden"); return; }
         if (journalModal && !journalModal.classList.contains("hidden")) { journalModal.classList.add("hidden"); return; }
         if (helpModal && !helpModal.classList.contains("hidden")) { helpModal.classList.add("hidden"); return; }
         if (menuModal && !menuModal.classList.contains("hidden")) { menuModal.classList.add("hidden"); return; }
@@ -18992,7 +19000,7 @@
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
-      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
+      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-worldmap", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
         id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }
       );
       if (anyModalOpen) return;
@@ -19053,6 +19061,8 @@
         sheetView = { mode: "hero", id: null };
         renderSheet();
         sidebar.classList.remove("hidden");
+        const card = sidebar.querySelector(".sheet-modal-card");
+        if (card) card.scrollTop = 0;
       } else {
         closeCharacterSheet();
       }
