@@ -288,9 +288,9 @@
       subclassId: defaultSubclassId,
       pts: 6,
       bonus: { might: 0, agility: 0, arcana: 0, spirit: 0, luck: 0 },
-      skills: [...(ARCHETYPES[0]?.skills || ["Athletics", "Perception"])],
-      spells: [...(ARCHETYPES[0]?.spells || ["Mend Wounds", "Arcane Shield"])],
-      abilities: [...(ARCHETYPES[0]?.abilities || [])],
+      skills: [],
+      spells: [],
+      abilities: [],
       difficulty: "veteran",
       hardcore: false
     };
@@ -2690,9 +2690,10 @@
           creation.archId = a.id;
           const firstSub = SUBCLASSES.find(sc => sc.classId === a.id);
           creation.subclassId = firstSub ? firstSub.id : null;
-          creation.skills = [...a.skills];
-          creation.spells = [...a.spells];
-          creation.abilities = [...(a.abilities || [])];
+          // No picks pre-selected: the player chooses their own skills, spells and abilities.
+          creation.skills = [];
+          creation.spells = [];
+          creation.abilities = [];
           hideSubclassTooltip();
           initCreation();
         };
@@ -2883,11 +2884,11 @@
     function getCreationMissingItems() {
       const missing = [];
       const nameVal = document.getElementById("char-name").value.trim();
-      if (!nameVal) missing.push("Enter a Hero Name.");
+      if (!nameVal) missing.push("You need to make a name for your hero.");
       if (creation.pts > 0) missing.push(`Spend all remaining Core Attribute points (${creation.pts} point${creation.pts === 1 ? "" : "s"} left).`);
       if (creation.skills.length < 2) missing.push(`Select ${2 - creation.skills.length} more Starting Skill${2 - creation.skills.length === 1 ? "" : "s"} (${creation.skills.length}/2 selected).`);
       const totalStarterPick = creation.spells.length + (creation.abilities?.length || 0);
-      if (totalStarterPick < 2) missing.push(`Select ${2 - totalStarterPick} more Starting Spell or Ability (${totalStarterPick}/2 selected).`);
+      if (totalStarterPick < 2) missing.push(`Choose ${2 - totalStarterPick} more Starting Spell or Ability (${totalStarterPick}/2 selected).`);
       return missing;
     }
 
@@ -2903,12 +2904,33 @@
       valBox.classList.remove("hidden");
     }
 
+    function showCreationPopup(missing) {
+      document.getElementById("creation-popup")?.remove();
+      const ov = document.createElement("div");
+      ov.id = "creation-popup";
+      ov.className = "fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4";
+      const nameMissing = missing.length === 1 && missing[0].startsWith("You need to make a name");
+      ov.innerHTML = `<div class="max-w-md w-full rounded-2xl border-2 border-amber-500/70 bg-stone-950 p-5 shadow-2xl">
+        <div class="font-display text-lg font-bold text-amber-300 mb-2">⚠️ Your hero isn't finished</div>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-stone-200 mb-4">${missing.map(m => `<li>${m}</li>`).join("")}</ul>
+        <div class="text-right"><button type="button" id="creation-popup-ok" class="px-5 py-2 rounded-lg btn-gold font-display font-bold">OK</button></div>
+      </div>`;
+      document.body.appendChild(ov);
+      const close = () => {
+        ov.remove();
+        if (missing.some(m => m.startsWith("You need to make a name"))) document.getElementById("char-name")?.focus();
+        else document.getElementById("creation-validation-msg")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      ov.querySelector("#creation-popup-ok").onclick = close;
+      ov.addEventListener("click", e => { if (e.target === ov) close(); });
+      ov.querySelector("#creation-popup-ok").focus();
+    }
+
     function startNewHero() {
       const missing = getCreationMissingItems();
       if (missing.length > 0) {
         renderCreationValidation(missing);
-        toast(missing[0], "bad");
-        document.getElementById("creation-validation-msg").scrollIntoView({ behavior: "smooth", block: "center" });
+        showCreationPopup(missing);
         return;
       }
       document.getElementById("creation-validation-msg").classList.add("hidden");
@@ -10389,6 +10411,8 @@
       if (exp) {
         exp.finaleLaunched = true;
         exp.step = exp.total || exp.questTriggerMaps || exp.mapsVisited;
+        const _h = window.OAKHAVEN?.Interiors?.hero;
+        if (_h && typeof _h.x === "number" && typeof _h.y === "number") exp.heroSpot = { x: Math.round(_h.x), y: Math.round(_h.y) };
       }
 
       const wm = window.OAKHAVEN?.worldMap;
@@ -10499,7 +10523,7 @@
         finaleLaunched: false
       };
       enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
-      if (window.OAKHAVEN?.Interiors?.enter(ret.mapId, { spawnDir: ret.spawnDir || "south", skipRandomRoll: true })) {
+      if (window.OAKHAVEN?.Interiors?.enter(ret.mapId, (ret.spot && typeof ret.spot.x === "number") ? { spawnPos: { x: ret.spot.x, y: ret.spot.y }, skipRandomRoll: true } : { spawnDir: ret.spawnDir || "south", skipRandomRoll: true })) {
         updateMapHud();
         if (toastMsg) toast(toastMsg, "info");
         return true;
@@ -10536,9 +10560,6 @@
       // New Persistent Nortaria Trail Mode: after a road encounter, put hero back on the road battlemap
       if (exp.mode === "trail") {
         const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
-        if ((exp.mapsVisited || 0) >= triggerAt) {
-          return launchOutskirtsQuestFinale(zone, exp);
-        }
         const resumeMapId = exp.currentMapId || "outskirts";
         const resumeDir = exp.spawnDir || "south";
         enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
@@ -12065,7 +12086,7 @@
       closeBuildingModal();
       stopAutoWalk();
       state.mode = "adventure";
-      if (!adv.isRandomEncounter) {
+      if (!adv.isRandomEncounter && !adv.isQuestDiscoveryFinale) {
         state.outskirtsExpedition = null;
         state.innRested = false;
         state.templeBlessed = false;
@@ -12552,7 +12573,8 @@
             biome: prevExp.biome || "emerald_heartland",
             zoneId: prevExp.zoneId || "thornwood",
             campRestedAt: prevExp.campRestedAt || {},
-            isQuestEntrance: !!prevExp.isQuestEntrance
+            isQuestEntrance: !!prevExp.isQuestEntrance,
+            spot: prevExp.heroSpot || null
           };
         } else {
           state.questReturnMap = null;
@@ -12572,7 +12594,8 @@
             spawnDir: prevExp.spawnDir || "south",
             biome: prevExp.biome || "emerald_heartland",
             zoneId: prevExp.zoneId || "thornwood",
-            campRestedAt: prevExp.campRestedAt || {}
+            campRestedAt: prevExp.campRestedAt || {},
+            spot: prevExp.heroSpot || null
           }, "📓 Lead noted in your Hero Journal — back on the trail!");
         } else {
           enterTown("outskirts", false);
@@ -18730,14 +18753,20 @@
           exp.mapsVisited = (exp.mapsVisited || 0) + 1;
           const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
           updateMapHud();
-          if (exp.mapsVisited >= triggerAt) {
-            toast(`✨ ${nextDef.name} (${exp.mapsVisited}/${triggerAt}) — Signs of a nearby quest emerge ahead!`, "gold");
-            setTimeout(() => {
-              if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
-                launchOutskirtsQuestFinale(zone, exp, "trail");
-              }
-            }, 420);
-            return;
+          // Journal leads: each new battlemap has a chance to reveal one of the quests recorded in the Hero Journal.
+          // (Placeholder until each quest gets its own entrance map placed somewhere on a battlemap.)
+          const pendingLeads = getActiveBoardLeads();
+          if (pendingLeads.length > 0) {
+            const leadChance = Math.min(0.5, 0.2 + 0.05 * Math.max(0, exp.mapsVisited - 1));
+            if (Math.random() < leadChance) {
+              toast(`✨ ${nextDef.name} — a lead from your Hero Journal appears ahead!`, "gold");
+              setTimeout(() => {
+                if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
+                  launchOutskirtsQuestFinale(zone, exp, "trail");
+                }
+              }, 420);
+              return;
+            }
           }
           toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name} (${exp.mapsVisited}/${triggerAt})`, "info");
         },

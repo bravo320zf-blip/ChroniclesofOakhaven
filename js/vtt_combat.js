@@ -448,6 +448,7 @@
 
   // Bresenham Line of Sight & Cover check
   function checkLineAndCover(grid, ax, ay, bx, by) {
+    if (!grid || [ax, ay, bx, by].some(v => typeof v !== "number" || !isFinite(v))) return { blocked: false, halfCover: false };
     let x0 = ax, y0 = ay, x1 = bx, y1 = by;
     const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
     const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
@@ -457,7 +458,7 @@
 
     while (true) {
       if ((x0 !== ax || y0 !== ay) && (x0 !== bx || y0 !== by)) {
-        const t = grid[y0][x0];
+        const t = grid[y0]?.[x0];
         if (t === "wall") blocked = true;
         if (t === "cover") halfCover = true;
       }
