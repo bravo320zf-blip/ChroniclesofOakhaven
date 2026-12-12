@@ -1,7 +1,10 @@
 // Positions use the same 18 x 12 space as pathfinding. Building art and input share a transform.
 (() => {
   const root = "images/interiors/streets/";
-  const people = ["Tomas","Anya","Kit","Flint","Orsen","Jori","May","Reed"];
+  const people = ["Tomas","Anya","Kit","Flint","Orsen","Jori","May","Reed","Nell","Soren","Vale","Pip","Ada","Rowan"];
+  const portraits=["human_bard","elf_cleric","human_rogue","dwarf_warrior","human_theurge",
+    "elf_ranger","human_witch","dwarf_bard","human_druid","elf_arcanist","dwarf_cleric",
+    "human_ranger","elf_sorcerer","human_paladin"].map(id=>"images/tokens/"+id+".png");
   const lines = {
     market:["How much for the lot?", "I'll take two.", "Fresh today?"],
     forge:["Is my order ready?", "Mind the sparks!", "A hinge for the gate, please."],
@@ -19,11 +22,11 @@
 
   function crowd(id, service, count, stops) {
     return Array.from({length:count}, (_,i) => {
-      const actor = (seed(id) + i * 3) % 8;
+      const actor = (seed(id) + i * 3) % people.length;
       const chatter = lines[service] || lines.street;
-      return {name:people[actor], pedestrian:true, tokenImg:root+"people_"+actor+".webp",
+      return {name:people[actor], pedestrian:true, tokenImg:portraits[actor],
         stops:stops.map((_,j)=>stops[(i+(i%2 ? -j : j)+stops.length)%stops.length]),
-        barks:service === "street" ? [chatter[actor]] : chatter};
+        barks:service === "street" ? [chatter[actor%chatter.length]] : chatter};
     });
   }
   function customers(id,type) {
@@ -85,8 +88,9 @@
     for(const s of slots)grid[s.y][s.x]=".";
     street.grid = grid.map(row=>row.join(""));
     street.street = true;
-    street.wanderers = crowd(node.id,"street",node.city ? 8:6,
-      slots.map(s=>({x:s.x,y:s.y})));
+    const stops=slots.map(s=>({x:s.x,y:s.y}));
+    if(node.city)planCity(node,street,stops,grid);
+    else street.wanderers=crowd(node.id,"street",6,stops);
     return slots;
   }
   const masks = new WeakMap();
@@ -137,18 +141,135 @@
     ctx.drawImage(img,-w/2,-h,w,h);
     ctx.restore();
   }
-  function walker(ctx,img,w,cw,ch,ts) {
-    if (!img?._ready) return;
-    const h=ch*1.02, width=h*img.naturalWidth/img.naturalHeight;
-    const step=w.isMoving ? Math.sin(ts*.013+w.stopIdx):0;
+  // All district edges share one coordinate system. The sett pattern repeats exactly
+  // three times across and twice down, so adjoining maps meet on the same course.
+  const livery = {
+    crown_reach:"#882f26", greyhaven_port:"#1a5266", ironhammer_citadel:"#713c21",
+    sylvanor:"#305437", aetheris:"#56447c", northport:"#32647c", frostfall_citadel:"#344459"
+  };
+  function planCity(node,street,stops,grid) {
+    const title=node.desc;
+    const plaza=/Plaza|Square|Market|Bazaar|Courtyard/.test(title);
+    const cargo=/Harbor|Docks|Quays|Sailmakers|Forge/.test(title);
+    const garden=/Sanctuary|Conservatory|Bough/.test(title);
+    street.city={
+      id:node.parentLocId, exits:Object.keys(node.exits), plaza,
+      landmark:plaza?0:cargo?5:garden?4:2,
+      detail:cargo?5:plaza?3:4,
+      joins:Object.keys(node.exits).filter(d=>node.exits[d].targetId.startsWith("poi_"+node.parentLocId))
+    };
+    // Add cross-town journeys to the existing door-to-door foot traffic.
+    for(const zone of street.triggerZones) {
+      const {x,y}=zone.walkTo;
+      stops.push({x:Math.max(2,Math.min(15,x)),y:Math.max(2,Math.min(9,y))});
+    }
+    for(const [x,y] of [[4,6],[13,5],[7,6],[10,5],[3,5],[14,6],[9,7],[8,4]]) {
+      if(stops.length>=14)break;
+      if(grid[y][x]==="." && !stops.some(p=>p.x===x&&p.y===y))stops.push({x,y});
+    }
+    street.wanderers=crowd(node.id,"street",14,stops);
+    for(const [i,w] of street.wanderers.entries()){
+      if(i%3===0)w.barks=[cargo?"The next shipment's due at dusk.":plaza?"Last call for fresh bread!":"Make way for the watch!"];
+    }
+  }
+  const patterns=new WeakMap();
+  function avenue(ctx,city,stone,cw,ch) {
+    if(!stone?._ready)return;
+    let pattern=patterns.get(ctx);
+    if(!pattern){
+      pattern=ctx.createPattern(stone,"repeat");
+      pattern.setTransform(new DOMMatrix().scale(6/stone.naturalWidth,6/stone.naturalHeight));
+      patterns.set(ctx,pattern);
+    }
     ctx.save();
-    ctx.translate((w.x+.5)*cw,(w.y+.86)*ch);
-    ctx.fillStyle="#25150963";
-    ctx.beginPath();ctx.ellipse(0,0,cw*.31,ch*.095,0,0,Math.PI*2);ctx.fill();
-    if(w.left)ctx.scale(-1,1);
-    ctx.translate(0,-Math.abs(step)*ch*.045);
-    ctx.rotate(step*.039);
-    ctx.drawImage(img,-width/2,-h,width,h);
+    ctx.scale(cw,ch);
+    const has=d=>city.exits.includes(d);
+    const west=has("west")? -1:1.5, east=has("east")?19:16.5;
+    const north=has("north")?-1:2.6, south=has("south")?13:9.4;
+    // Raised stone foundations extend across shared edges. Leave a planted verge at the perimeter.
+    const joins=d=>city.joins.includes(d);
+    const left=joins("west")?0:.38, top=joins("north")?0:.44;
+    const right=joins("east")?18:17.62, bottom=joins("south")?12:11.6;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(left,top,right-left,bottom-top,.16);
+    ctx.strokeStyle="#38291e";ctx.lineWidth=.26;ctx.stroke();
+    ctx.strokeStyle="#ae9575";ctx.lineWidth=.15;ctx.stroke();
+    ctx.clip();
+    ctx.fillStyle=pattern;ctx.fillRect(0,0,18,12);
+    ctx.fillStyle="#392b2399";ctx.fillRect(0,0,18,12);
+    ctx.fillStyle=livery[city.id];ctx.globalAlpha=.14;ctx.fillRect(0,0,18,12);
+    ctx.restore();
+    const road=new Path2D();
+    road.rect(west,3.94,east-west,4.12);
+    road.rect(7.58,north,2.84,south-north);
+    road.moveTo(9+(city.plaza?4:2.75),6);
+    road.arc(9,6,city.plaza?4:2.75,0,Math.PI*2);
+    ctx.lineJoin="round";
+    for(const [width,color] of [[.68,"#241b18aa"],[.55,"#b8a78a"],[.45,"#57483b"],[.39,pattern],[.11,"#44352d"]]){
+      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(road);
+    }
+    ctx.fillStyle=pattern;ctx.fill(road);
+    ctx.clip(road);
+    ctx.fillStyle="#231c1d46";ctx.fillRect(0,0,18,12);
+    // Heraldic bands run down each avenue and meet around the central mosaic.
+    const accent=livery[city.id] || "#71462d";
+    for(const [width,color] of [[.15,"#443025"],[.115,"#f0cb8c"],[.08,accent]]){
+      ctx.strokeStyle=color;ctx.lineWidth=width;
+      ctx.beginPath();
+      for(const sign of [-1,1]){
+        const y=6+sign*1.65,x=9+sign*1.16;
+        ctx.moveTo(west,y);ctx.lineTo(7.84,y);
+        ctx.moveTo(10.16,y);ctx.lineTo(east,y);
+        ctx.moveTo(x,north);ctx.lineTo(x,4.35);
+        ctx.moveTo(x,7.65);ctx.lineTo(x,south);
+      }
+      ctx.stroke();
+    }
+    ctx.translate(9,6);
+    ctx.globalAlpha=.7;
+    for(const [r,line,color] of [[1.48,.12,"#38291c"],[1.48,.067,"#e4c391"],[1.31,.042,"#e4c391"]]){
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+      ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();
+    }
+    for(let i=0;i<8;i++){
+      ctx.rotate(Math.PI/4);
+      const tip=i%2?1.23:.91;
+      ctx.beginPath();ctx.moveTo(0,tip);ctx.lineTo(.18,.34);ctx.lineTo(0,.12);
+      ctx.lineTo(-.18,.34);ctx.closePath();
+      ctx.fillStyle=accent;ctx.fill();
+      ctx.strokeStyle="#eed2a0";ctx.lineWidth=.03;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,tip);ctx.lineTo(0,.12);ctx.lineTo(-.18,.34);
+      ctx.fillStyle="#c79c62";ctx.fill();
+    }
+    ctx.restore();
+  }
+  function fixtures(ctx,def,img,cw,ch) {
+    if(!img?._ready)return;
+    ctx.save();ctx.scale(cw,ch);
+    function place(i,x,y,size){
+      ctx.drawImage(img,i%3*512,Math.floor(i/3)*512,512,512,x-size/2,y-size,size,size);
+    }
+    const {city,tree}=def;
+    place(city.landmark,tree.x+.5,tree.y+.91,city.landmark===0?2.34:1.86);
+    place(city.detail,tree.x<9?13.95:4.05,4.26,1.2);
+    // A shared row of planters straddles the seam between neighborhoods.
+    for(const d of city.joins){
+      if(d==="east"||d==="west"){
+        for(const y of [1.44,3.2,9.83,11.59])place(4,d==="east"?18:0,y,1.1);
+      }else{
+        for(const x of [2,5.8,12.2,16])place(4,x,d==="north"?.55:12.55,1.1);
+      }
+    }
+    for(const d of city.exits){
+      if(d==="west"||d==="east"){
+        const x=d==="west"?.67:17.33;
+        place(1,x,4.31,1.48);place(1,x,7.92,1.48);
+      }else{
+        const y=d==="north"?1.64:11.86;
+        place(1,7.57,y,1.48);place(1,10.43,y,1.48);
+      }
+    }
     ctx.restore();
   }
   function walk(map,w,ts,dt) {
@@ -163,7 +284,7 @@
     if (!w.next) {
       const step=w.steps[0];
       w.next={x:Math.round(w.x)+step.dx,y:Math.round(w.y)+step.dy};
-      if(step.dx)w.left=step.dx<0;
+
     }
     const dx=w.next.x-w.x,dy=w.next.y-w.y;
     const dist=Math.hypot(dx,dy);
@@ -297,7 +418,7 @@
     [[423,316],[372,290],[323,240],[316,212],[336,198]],
     [[475,20],[451,79],[378,106],[329,148],[308,172]]
   ];
-  function villageCrowd(ctx,getImage,ts,w,h){
+  function villageCrowd(ctx,map,ts,w,h){
     ctx.save();
     ctx.scale(w/525,h/392);
     villagePaths.forEach((path,i)=>{
@@ -308,14 +429,14 @@
       const progress=returning?length-stage:stage;
       const at=Math.min(length-1,Math.floor(progress));
       const [x,y]=path[at], [endX,endY]=path[at+1];
-      const size=19;
-      walker(ctx,getImage(root+"people_"+i+".webp"),{
-        x:(x+(endX-x)*(progress-at))/size-.5,
-        y:(y+(endY-y)*(progress-at))/size-.86,
-        left:(endX<x)!==returning,isMoving:stage<length,stopIdx:i
-      },size,size,ts);
+      const size=21;
+      map.drawToken(ctx,(x+(endX-x)*(progress-at))/size-.5,
+        (y+(endY-y)*(progress-at))/size-.5,size,size,{
+          tokenImg:portraits[i],accent:"#ecd19b",scale:.43,
+          isWanderer:true,isMoving:stage<length,ts
+        });
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,walker,walk,customers,root};
+  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,avenue,fixtures,walk,customers,root};
 })();

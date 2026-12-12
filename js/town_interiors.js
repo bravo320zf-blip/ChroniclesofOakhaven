@@ -1105,7 +1105,24 @@
       if (!def) return false;
       this.stopWalk();
       this.active = true;
+      // Keep the street population in place during visits to shops and adjacent districts.
+      const cityId=def.city?.id || INTERIOR_DEFS[def.districtId]?.city?.id;
+      if (!cityId || this.visitingCity!==cityId) this.cityCrowds=new Map();
+      this.visitingCity=cityId;
+      this.pan = null;
       this.locationId = targetLoc;
+      if(def.city){
+        const root=global.OAKHAVEN.Streets.root;
+        getImg(root+"setts.webp");
+        getImg(root+"civic.webp");
+        for(const zone of def.triggerZones){
+          const next=INTERIOR_DEFS[zone.targetId];
+          if(next?.city?.id===def.city.id) {
+            getImg(next.customBgImg || next.bgImg,next.bgImg);
+            for(const building of next.npcs) getImg(building.tokenImg);
+          }
+        }
+      }
       this.def = def;
       if (def.frames?.length) {
         const variant = def.frames.length > 1 ? this.hooks?.getTrailVariant?.(def.id, opts) || 0 : 0;
@@ -1195,7 +1212,7 @@
         }
       }
 
-      this.wanderers = (def.wanderers || []).map((w, i) => {
+      this.wanderers = this.cityCrowds.get(targetLoc) || (def.wanderers || []).map((w, i) => {
         if (w.tokenImg) getImg(w.tokenImg);
         const start = w.stops[w.pedestrian ? 0 : i % w.stops.length] || { x: 8, y: 7 };
         return {
@@ -1205,11 +1222,12 @@
           stopIdx: w.pedestrian ? 1 : i % w.stops.length,
           speed: 1.55 + (i % 3) * 0.2,
           isMoving: false,
-          pauseUntil: now + 900 + i * 650,
+          pauseUntil: def.city ? now + (i * 347 % 1850) : now + 900 + i * 650,
           speech: "",
           speechUntil: 0
         };
       });
+      if (def.city) this.cityCrowds.set(targetLoc,this.wanderers);
 
       return true;
     },
@@ -1404,7 +1422,17 @@
       }
       const nextDef = nextId ? INTERIOR_DEFS[nextId] : null;
       if (!nextDef) return;
+      let pan=null;
+      if(this.def.city && this.def.city.id===nextDef.city?.id && typeof document!=="undefined"
+          && !global.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+        const frame=document.createElement("canvas");
+        frame.width=1536;
+        frame.height=1024;
+        this.paint(frame.getContext("2d"),frame.width,frame.height,performance.now());
+        pan={frame,dir,start:performance.now()};
+      }
       this.enter(nextId, { spawnDir: tz.spawnDir || "south" });
+      this.pan=pan;
       if (this.hooks?.onPathTransition) {
         this.hooks.onPathTransition(nextDef, tz);
       }
@@ -1438,6 +1466,7 @@
     },
 
     handleClick(clientX, clientY, rect) {
+      if (this.pan && performance.now()-this.pan.start<360) return;
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return;
       if (this.activeRandomEncounter?.phase === "animating") return;
       this.stopWalk();
@@ -2322,7 +2351,26 @@
     render(ctx, w, h, ts) {
       if (!this.active || !this.def) return;
       this.updateActors(ts);
+      const pan=this.pan;
+      if(!pan || ts-pan.start>=360) {
+        this.pan=null;
+        this.paint(ctx,w,h,ts);
+        return;
+      }
+      const t=Math.max(0,(ts-pan.start)/360);
+      const ease=t*t*(3-2*t);
+      const dx=pan.dir==="east"?w:pan.dir==="west"?-w:0;
+      const dy=pan.dir==="south"?h:pan.dir==="north"?-h:0;
+      ctx.save();
+      ctx.translate(-dx*ease,-dy*ease);
+      ctx.drawImage(pan.frame,0,0,w,h);
+      ctx.translate(dx,dy);
+      ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+      this.paint(ctx,w,h,ts);
+      ctx.restore();
+    },
 
+    paint(ctx,w,h,ts) {
       const cw = w / COLS;
       const ch = h / ROWS;
       const pulse = 0.5 + 0.5 * Math.sin(ts / 340);
@@ -2357,12 +2405,15 @@
         const streets = global.OAKHAVEN.Streets;
         if (bgIm?._ready) streets.weather(ctx,bgIm,ts,w,h);
         const tree=this.def.tree;
-        streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+.92,w:2.36,h:2.42},cw,ch,false);
+        if(this.def.city) {
+          streets.avenue(ctx,this.def.city,getImg(streets.root+"setts.webp"),cw,ch);
+        } else streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+.92,w:2.36,h:2.42},cw,ch,false);
         for (const door of this.npcs) {
           const lit=this.hoverNpcId===door.id || this.targetNpcId===door.id;
           streets.sprite(ctx,getImg(door.tokenImg),door.lot,cw,ch,lit);
         }
-        streets.driftingLeaves(ctx,tree,cw,ch,ts);
+        if(this.def.city) streets.fixtures(ctx,this.def,getImg(streets.root+"civic.webp"),cw,ch);
+        else streets.driftingLeaves(ctx,tree,cw,ch,ts);
         streets.birds(ctx,ts,w,h);
       }
       // 2. Exit Door Glow
@@ -2390,6 +2441,24 @@
         ctx.shadowBlur = 5;
         ctx.fillText(this.def.districtId ? "🚪 ↓" : "🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
         ctx.restore();
+      }
+
+      // 4. Townsfolk and customers
+      const speechQueue = [];
+      for (const wr of this.wanderers) {
+        const sp = ts < wr.speechUntil ? wr.speech : "";
+        this.drawToken(ctx, wr.x, wr.y, cw, ch, {
+          icon: wr.icon,
+          tokenImg: wr.tokenImg,
+          color: wr.color,
+          accent: "#e7e5e4",
+          scale: this.def.city ? .34 : .40,
+          label: wr.pedestrian ? "" : wr.name,
+          isWanderer: true,
+          isMoving: !!wr.isMoving,
+          ts
+        });
+        if (sp) speechQueue.push({ gx: wr.x, gy: wr.y, scale: 0.40, text: sp, variant: "npc" });
       }
 
       // 2b. Directional Road-Sign Pills on active Nortaria cardinal exits
@@ -2424,31 +2493,6 @@
           ctx.fillText(disp, bx, by + 0.5);
           ctx.restore();
         });
-      }
-
-      // 3. No code-generated props — pure map art + living NPC tokens!
-
-      // 4. Townsfolk and customers
-      const speechQueue = [];
-      for (const wr of this.wanderers) {
-        const sp = ts < wr.speechUntil ? wr.speech : "";
-        if (wr.pedestrian) {
-          global.OAKHAVEN.Streets.walker(ctx,getImg(wr.tokenImg),wr,cw,ch,ts);
-          if (sp) speechQueue.push({gx:wr.x,gy:wr.y,scale:.52,text:sp,variant:"npc"});
-          continue;
-        }
-        this.drawToken(ctx, wr.x, wr.y, cw, ch, {
-          icon: wr.icon,
-          tokenImg: wr.tokenImg,
-          color: wr.color,
-          accent: "#e7e5e4",
-          scale: 0.40,
-          label: wr.name,
-          isWanderer: true,
-          isMoving: !!wr.isMoving,
-          ts
-        });
-        if (sp) speechQueue.push({ gx: wr.x, gy: wr.y, scale: 0.40, text: sp, variant: "npc" });
       }
 
       // 5. Interactive NPC Tokens (painted circular hero tokens!)

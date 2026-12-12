@@ -4564,7 +4564,7 @@
         if (mapImage.src.endsWith("oakhaven-village.webp")) {
           const streets = window.OAKHAVEN.Streets;
           streets.weather(ctx,mapImage,ts,w,h);
-          streets.villageCrowd(ctx,getTokenImg,ts,w,h);
+          streets.villageCrowd(ctx,window.OAKHAVEN.Interiors,ts,w,h);
           streets.birds(ctx,ts,w,h);
           if (oakHover) streets.oakGlow(ctx,oakHover.id,w,h);
         }

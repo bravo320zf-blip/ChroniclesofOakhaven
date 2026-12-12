@@ -24,6 +24,7 @@ function checkCrowd(count) {
     const {x,y,tokenImg,stops}=pedestrian;
     spawns.add(x+","+y);
     assert(fs.existsSync(path.join(__dirname,"..",tokenImg)));
+    assert(tokenImg.startsWith("images/tokens/"));
     assert(map.isWalkable(x,y));
     for (let i=0;i<stops.length;i++) {
       const a=stops[i], b=stops[(i+1)%stops.length];
@@ -68,7 +69,13 @@ for (const node of world.TILES) {
     assert(!districts.has(node.img));
     districts.add(node.img);
     assert.equal(map.npcs.length,8);
-    checkCrowd(node.city ? 8 : 6);
+    checkCrowd(node.city ? 14 : 6);
+    if (node.city) {
+      assert.equal(map.def.city.id,node.parentLocId);
+      const joins = Object.keys(node.exits).filter(dir => world.BY_ID[node.exits[dir].targetId].city && world.BY_ID[node.exits[dir].targetId].parentLocId===node.parentLocId);
+      assert.deepEqual(map.def.city.joins,joins);
+      for(const dir of joins) assert.equal(node.exits[dir].toDir || opposite[dir],opposite[dir]);
+    }
     assert(fs.existsSync(path.join(__dirname,"..",map.def.tree.src)));
     for (const door of [...map.npcs]) {
       assert(fs.existsSync(path.join(__dirname, "..", door.tokenImg)), door.tokenImg);
@@ -123,6 +130,7 @@ for (const loc of world.LOCATIONS) {
   if (!["city","capital_city","town","village"].includes(loc.type)) continue;
   const parts = world.TILES.filter(n=>n.district && n.parentLocId===loc.id);
   assert.equal(parts.length,loc.battlemapCount);
+  if (loc.type.endsWith("city")) assert(parts.length>=3 && parts.length<=6);
   for (const n of parts) assert(world.getShortestPath(parts[0].id,n.id).path.every(id=>world.BY_ID[id].parentLocId===loc.id));
 }
 assert(occupied && empty);
