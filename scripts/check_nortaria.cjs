@@ -5,14 +5,19 @@ const path = require("node:path");
 global.window = {};
 global.Image = class {};
 require("../data/maps/nortaria_world_graph.js");
+require("../data/maps/settlements.js");
 require("../data/maps/world_map.js");
 require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
+require("../js/settlement_rooms.js");
 require("../js/town_interiors.js");
 const { Interiors: map, worldMap: world } = window.OAKHAVEN;
 const opposite = { east:"west", west:"east", north:"south", south:"north" };
 const paintings = new Set();
-let checks = 0, ends = 0;
+let checks = 0, ends = 0, doors = 0, occupied = 0, empty = 0;
+map.init({getResident:id=>({id,name:"Resident"})});
+const districts = new Set();
+const rooms = new Set();
 for (const node of world.TILES) {
   assert(world.getShortestPath("oakhaven", node.id), node.id);
   if (node.id === "oakhaven") continue;
@@ -24,7 +29,7 @@ for (const node of world.TILES) {
   }
   const dirs = Object.keys(node.exits);
   const newRegion = !["emerald_heartland", "shadowfen"].includes(node.biome);
-  if (newRegion) {
+  if (newRegion && !node.district && !node.approach) {
     assert(!def.customBgImg.includes("emerald_heartland"), node.id);
     const straight = dirs.length === 2 && dirs.includes(opposite[dirs[0]]);
     if (straight || dirs.length >= 3) {
@@ -38,9 +43,39 @@ for (const node of world.TILES) {
       }
     }
   }
-  if (dirs.length === 1) {
+  if (dirs.length === 1 && !node.district) {
     ends++;
     assert.equal(new Set(def.frames.map(f => f.src)).size, 5);
+  }
+  if (node.district) {
+    assert(!map.activeRandomEncounter);
+    assert(!districts.has(node.img));
+    districts.add(node.img);
+    assert.equal(map.npcs.length,8);
+    for (const door of [...map.npcs]) {
+      assert(fs.existsSync(path.join(__dirname, "..", door.tokenImg)), door.tokenImg);
+      const t = door.interactTile;
+      assert(map.isWalkable(t.x,t.y));
+      assert(map.findPath(8,5,t.x,t.y).length);
+      map.triggerNpc(door);
+      assert.equal(map.def.districtId,node.id);
+      assert(!rooms.has(map.def.id));
+      rooms.add(map.def.id);
+      paintings.add(map.def.customBgImg);
+      assert(map.findPath(map.hero.x,map.hero.y,8,11).length);
+      if (map.def.occupied) {
+        assert.equal(map.npcs[0].action.type,"resident");
+        occupied++;
+      } else if (!map.npcs.length) {
+        assert.equal(door.sign,"home");
+        empty++;
+      } else assert(map.npcs[0].action.type);
+      map.exit();
+      assert.equal(map.def.id,node.id);
+      assert.equal(map.hero.x,t.x);
+      assert.equal(map.hero.y,t.y);
+      doors++;
+    }
   }
   const zones = [...def.triggerZones];
   if (node.id === "outskirts") zones.push({dir:"south",walkTo:{x:8,y:11},targetId:"oakhaven",spawnDir:"north"});
@@ -51,7 +86,7 @@ for (const node of world.TILES) {
     assert.equal(back.toDir || opposite[zone.spawnDir], zone.dir);
     const start = def.spawnsByDir[zone.dir];
     assert(map.isWalkable(start.x,start.y), node.id);
-    if (newRegion && node.img.endsWith(".webp")) {
+    if (!node.district && node.img.endsWith(".webp")) {
       const event = window.OAKHAVEN.OutskirtsEncounters.rollForMap(
         node.id, def, start, (x, y) => map.isWalkable(x, y), [], { force: true });
       assert(event && map.findPath(start.x, start.y, event.x, event.y).length, node.id);
@@ -64,6 +99,14 @@ for (const node of world.TILES) {
 }
 console.log(world.TILES.length, "nodes,", checks, "walks,", ends, "dead ends");
 
+for (const loc of world.LOCATIONS) {
+  if (!["city","capital_city","town","village"].includes(loc.type)) continue;
+  const parts = world.TILES.filter(n=>n.district && n.parentLocId===loc.id);
+  assert.equal(parts.length,loc.battlemapCount);
+  for (const n of parts) assert(world.getShortestPath(parts[0].id,n.id).path.every(id=>world.BY_ID[id].parentLocId===loc.id));
+}
+assert(occupied && empty);
+console.log(districts.size, "districts,", doors, "rooms,", occupied, "residents,", empty, "vacant homes");
 // Check WebP dimensions so thumbnail-sized battle maps cannot slip back in.
 for (const src of paintings) {
   const file = fs.readFileSync(path.join(__dirname, "..", src));

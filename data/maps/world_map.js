@@ -71,8 +71,18 @@
         [prev,next] = [next,edges.find(e => e.targetId !== prev)?.targetId];
       }
       if (!anchors[next] || id >= next) continue;
+      // Cluster new districts near the city pin, leaving room for the approach roads.
+      const first = chain.findIndex(key => !BY_ID[key].district);
+      const last = chain.findLastIndex(key => !BY_ID[key].district);
+      const left = first > 0 ? 0.18 : 0;
+      const right = last >= 0 && last < chain.length-1 ? 0.18 : 0;
       chain.forEach((key,i) => {
-        const t = (i+1)/(chain.length+1);
+        let t = (i+1)/(chain.length+1);
+        if (first >= 0) {
+          if (i < first) t = left*(i+1)/first;
+          else if (i > last) t = 1-right*(chain.length-i)/(chain.length-last-1);
+          else t = left + (1-left-right)*(i-first+1)/(last-first+2);
+        }
         BY_ID[key].mapPos = percent(start.map((v,j) => v+(anchors[next][j]-v)*t));
       });
     }

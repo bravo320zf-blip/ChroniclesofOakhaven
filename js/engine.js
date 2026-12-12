@@ -3286,7 +3286,7 @@
 
       if (lm.type === "camp") {
         const exp = state.outskirtsExpedition;
-        if (exp && exp.campRestedAt?.[tile.id]) {
+        if (exp && exp.campRestedAt?.[tile.city ? "poi_" + tile.parentLocId : tile.id]) {
           toast("🔥 You have already rested at this campfire on this expedition.", "info");
           return;
         }
@@ -3299,7 +3299,7 @@
         state.mp = Math.min(maxMp, (state.mp || 0) + healMp);
         if (exp) {
           exp.campRestedAt = exp.campRestedAt || {};
-          exp.campRestedAt[tile.id] = true;
+          exp.campRestedAt[tile.city ? "poi_" + tile.parentLocId : tile.id] = true;
         }
         sfx("heal");
         renderSheet();
@@ -3340,7 +3340,7 @@
 
         if (!isOutskirtsMap || TI.def.id === "outskirts") {
           reenterBtn.classList.remove("hidden");
-          reenterBtn.textContent = "← Exit to Oakhaven";
+          reenterBtn.textContent = TI.def.districtId ? "← Return to street" : "← Exit to Oakhaven";
         } else {
           reenterBtn.classList.add("hidden");
         }
@@ -3355,7 +3355,7 @@
           if (lm && isOutskirtsMap) {
             landmarkBtn.classList.remove("hidden");
             if (lm.type === "camp") {
-              const used = !!(exp && exp.campRestedAt?.[tile.id]);
+              const used = !!(exp && exp.campRestedAt?.[tile.city ? "poi_" + tile.parentLocId : tile.id]);
               landmarkBtn.textContent = used ? "🔥 Camp Rested" : "🔥 Short Rest (+35%)";
               landmarkBtn.title = lm.desc;
             } else if (lm.type === "waystone") {
@@ -4806,10 +4806,12 @@
       let selectedLocId = curLocId;
       let mapCtrl = null;
 
-      const updateInspector = (loc, isDiscovered) => {
+      const updateInspector = (loc, isDiscovered, districtId) => {
         if (!inspectorEl || !loc) return;
         const biome = wm.BIOMES[loc.biome] || { icon: "🌿", name: "Emerald Heartland" };
-        const targetNodeId = loc.id === "oakhaven_village" ? "oakhaven" : `poi_${loc.id}`;
+        const current = wm.BY_ID[currentNodeId];
+        const targetNodeId = districtId || (current.city && current.parentLocId === loc.id
+          ? currentNodeId : loc.id === "oakhaven_village" ? "oakhaven" : `poi_${loc.id}`);
         const nodeObj = wm.BY_ID?.[targetNodeId];
         const pathInfo = wm.getShortestPath ? wm.getShortestPath(currentNodeId, targetNodeId) : null;
         const curName = wm.BY_ID?.[currentNodeId]?.name || "Oakhaven Village";
@@ -4823,7 +4825,7 @@
           routeHtml = `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-950/65 border border-amber-600/45 text-[11px] text-amber-200">🧭 <strong>Distance from ${curName}:</strong> ${pathInfo.steps} ${mapWord} (${pathInfo.dirHint}${pathInfo.nextDir ? ` • Next exit: <strong>${dirWord}</strong>` : ""})</div>`;
         }
 
-        const isSettle = ["village", "town", "capital_city"].includes(loc.type);
+        const isSettle = !!nodeObj?.district;
         const typeLabel = (loc.type || "location").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 
         if (isDiscovered) {
@@ -4837,8 +4839,21 @@
             <p class="text-xs text-stone-300 leading-relaxed">${descText}</p>
             ${routeHtml}
             ${lm ? `<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${lm.icon} ${lm.name}:</strong> ${lm.desc}</div>` : ""}
-            ${isSettle ? `<div class="mt-1.5 text-[10px] text-stone-400 italic">🏘️ Settlement gate exterior mapped — indoor shops &amp; town binding coming in a future update.</div>` : ""}
+            ${isSettle ? `<div class="mt-1.5 text-[10px] text-stone-400 italic">Tap a painted emblem to enter. ${nodeObj.city ? "Lit cottages have residents available to hire." : ""}</div>` : ""}
           `;
+          if (nodeObj.city) {
+            const picker = document.createElement("select");
+            picker.setAttribute("aria-label", "Route to city district");
+            picker.style.cssText = "width:100%;padding:6px;background:#211a14;color:#fde68a;border:1px solid #856132;border-radius:6px;margin-top:5px";
+            for (const ward of wm.TILES.filter(n => n.city && n.parentLocId === loc.id)) {
+              picker.add(new Option(ward.desc, ward.id, false, ward.id === targetNodeId));
+            }
+            picker.onchange = () => {
+              const route = updateInspector(loc, true, picker.value);
+              mapCtrl.setSelected(loc.id, route);
+            };
+            inspectorEl.append(picker);
+          }
         } else {
           inspectorEl.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -16392,7 +16407,8 @@
         if (comp) activeChar = comp;
         else sheetView = { mode: "hero", id: null };
       } else if (sheetView.mode === "recruit") {
-        const cand = (state.tavernAdventurers || []).find(c => c.id === sheetView.id);
+        const cand = (state.tavernAdventurers || []).find(c => c.id === sheetView.id)
+          || Object.values(state.houseResidents || {}).find(c => c && c.id === sheetView.id);
         if (cand) activeChar = cand;
         else sheetView = { mode: "hero", id: null };
       }
@@ -17576,12 +17592,18 @@
             _partyMod?.recordCompanionActivity?.(activeChar, `Received +${effHireCost} GP sign-on pay`);
             const tIdx = (state.tavernAdventurers || []).findIndex(c => c.id === activeChar.id);
             if (tIdx !== -1) state.tavernAdventurers.splice(tIdx, 1);
+            if (activeChar.homeId) {
+              state.houseResidents[activeChar.homeId] = null;
+              const room = window.OAKHAVEN.Interiors;
+              if (room.locationId === activeChar.homeId) room.npcs = [];
+            }
             state.party.push(activeChar);
             closeCharacterSheet();
             sfx("victory");
             toast(`🤝 ${activeChar.name} (Lv.${activeChar.level} ${activeChar.className}) joined your party!`, "gold");
             addLog(`Hired ${activeChar.name} (Lv.${activeChar.level} ${activeChar.raceName} ${activeChar.className}) for ${effHireCost} GP.`, "gold");
             getPartyUiContext().onHired?.(activeChar);
+            if (activeChar.homeId) saveToSlot(activeSaveSlot, true);
           };
         } else {
           npcFooter.innerHTML = `
@@ -18662,6 +18684,22 @@
           clearPendingPartyMove(true);
           updateMapHud();
         },
+        onRoomChange: () => {
+          sfx("door");
+          clearPendingPartyMove(true);
+          updateMapHud();
+        },
+        hasDeparted: id => state?.houseResidents?.[id] === null,
+        getResident: (homeId) => {
+          if (!state) return null;
+          const residents = state.houseResidents ||= {};
+          if (!Object.hasOwn(residents, homeId)) {
+            const used = new Set([...(state.party || []), ...Object.values(residents)].map(c=>c?.name));
+            const candidate = window.OAKHAVEN.Party.buildRandomAdventurer(state.level || 1, true, used, getPartyUiContext());
+            residents[homeId] = {...candidate, homeId};
+          }
+          return residents[homeId];
+        },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
           clearPendingPartyMove(true);
@@ -18712,6 +18750,11 @@
           exp.currentMapId = nextDef.id;
           exp.spawnDir = tz?.spawnDir || "south";
 
+          if (nextDef.isSettlement) {
+            updateMapHud();
+            toast(nextDef.name, "gold");
+            return;
+          }
           // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
           const trailFinds = [];
           if (partyHasSkill("Herbalism") && Math.random() < 0.40) {
@@ -18863,6 +18906,11 @@
         },
         onInteract: (npc) => {
           const act = npc.action || {};
+          if (act.type === "resident") {
+            const candidate = state.houseResidents?.[act.house];
+            if (candidate) openUnifiedNpcSheet("recruit", candidate.id);
+            return;
+          }
           if (act.type === "market") {
             currentShop = act.shop || "armory";
             openBuildingModal("market", { focusNpc: npc });

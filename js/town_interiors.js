@@ -562,7 +562,7 @@
     const hasNorth = !!exits.north;
     const hasSouth = !!exits.south && exits.south.targetId !== "oakhaven";
     const isTrailhead = node.id === "outskirts";
-    const isDeadEnd = Object.keys(exits).length === 1;
+    const isDeadEnd = !node.district && Object.keys(exits).length === 1;
     const hasWest = !!exits.west;
     const hasEast = !!exits.east;
     const rows = [];
@@ -575,6 +575,12 @@
               (hasSouth && (y < 4 || x < 3 || x > 14)) ||
               (hasNorth && (y > 8 || x < 3 || x > 14)))) {
             row += "#";
+            continue;
+          }
+          if (node.district) {
+            const plaza = y >= 4 && y <= 7;
+            const avenue = (x === 8 || x === 9) && (y < 4 ? hasNorth : hasSouth);
+            row += plaza || avenue ? "." : "#";
             continue;
           }
           if (node.centeredRoad) {
@@ -717,6 +723,7 @@
         triggerZones: buildNortariaTriggerZones(node),
         sceneZones: Array.isArray(node.sceneZones) ? node.sceneZones : []
       };
+      if (node.district) global.OAKHAVEN.settlementRooms.register(node, INTERIOR_DEFS);
     });
     nortariaInteriorsRegistered = true;
     return true;
@@ -1125,7 +1132,14 @@
       if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
 
       const now = enterNow;
-      this.npcs = (def.npcs || []).map((n, i) => {
+      const resident = def.occupied ? this.hooks?.getResident?.(def.id) : null;
+      const occupants = !def.occupied ? def.npcs : resident ? [{...def.npcs[0],
+        tokenImg:resident.portraitSrc, fallbackImg:resident.fallbackSrc,
+        name:resident.name, role:resident.className}] : [];
+      this.npcs = (occupants || []).map((n, i) => {
+        if (n.sign === "resident" && this.hooks?.hasDeparted?.(n.id)) {
+          n = {...n, sign:"home", tokenImg:n.tokenImg.replace("sign_resident", "sign_home")};
+        }
         if (n.tokenImg) getImg(n.tokenImg);
         const start = (n.waypoints && n.waypoints[0]) || { x: 8, y: 5 };
         return {
@@ -1162,7 +1176,7 @@
         }
       }
 
-      if (def.isOutskirts && targetLoc !== "outskirts" && global.OAKHAVEN?.OutskirtsEncounters) {
+      if (def.isOutskirts && !def.isSettlement && targetLoc !== "outskirts" && global.OAKHAVEN?.OutskirtsEncounters) {
         const seenIds = this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [];
         const rolled = global.OAKHAVEN.OutskirtsEncounters.rollForMap(
           targetLoc,
@@ -1200,6 +1214,12 @@
     },
 
     exit() {
+      if (this.def?.districtId) {
+        const {districtId,returnTile} = this.def;
+        this.enter(districtId, {spawnPos:returnTile,skipRandomRoll:true});
+        this.hooks?.onRoomChange?.();
+        return;
+      }
       const prevId = this.locationId;
       this.stopWalk();
       this.active = false;
@@ -1633,6 +1653,11 @@
 
     triggerNpc(npc) {
       if (!npc || !this.active) return;
+      if (npc.action?.type === "door") {
+        this.enter(npc.action.room);
+        this.hooks?.onRoomChange?.();
+        return;
+      }
       this.lastInteractedNpcId = npc.id;
       const now = performance.now();
       if (npc.barks && npc.barks.length) {
@@ -2337,7 +2362,7 @@
         ctx.fillStyle = "#fef3c7";
         ctx.shadowColor = "rgba(0,0,0,0.95)";
         ctx.shadowBlur = 5;
-        ctx.fillText("🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
+        ctx.fillText(this.def.districtId ? "🚪 ↓" : "🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
         ctx.restore();
       }
 
@@ -2406,7 +2431,7 @@
           fallbackImg: npc.fallbackImg,
           color: npc.color,
           accent: npc.accent,
-          scale: sc,
+          scale: npc.sign ? (isHover ? 0.69 : 0.57) : sc,
           label: npc.name,
           sublabel: npc.role,
           highlight: isHover,

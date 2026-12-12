@@ -27,6 +27,10 @@
     const frames = [];
     const exitSpots = {};
     let bend = null;
+    if (node.district || node.approach) {
+      for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
+      return { frames:[{src:node.img}], road:node.img, exitSpots, centeredRoad:!!node.approach };
+    }
     // The new trail sets have centered entrances and a fixed landmark at each junction.
     if (node.img?.includes("/trails/") && node.img.endsWith(".webp")) {
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);

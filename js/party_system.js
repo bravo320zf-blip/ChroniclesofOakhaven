@@ -3642,6 +3642,7 @@
     doesEquipmentFitCompanionBuild,
     scoreEquipmentItem,
     evaluateEquipmentUpgrade,
+    buildRandomAdventurer,
     rollTavernAdventurers,
     awardPartyXp,
     awardPartyGold,
