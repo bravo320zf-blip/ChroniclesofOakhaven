@@ -778,6 +778,16 @@
     const now = performance.now();
     const pal = prof.palette || PALETTES.arcane;
     const rawKey = obj.epicVfx || "";
+    if (window.OAKHAVEN.TheurgeVFX?.keys.has(rawKey)) {
+      // Summoning plays twice. The cast carries a fallback enemy target, then the spawn supplies the actual ally.
+      const atCaster = obj.aoe?.selfCentered || targeting.mode === "self" ||
+        (targeting.mode === "summon" && (opts.targets || !opts.toUnit));
+      const anchor = atCaster ? fromPt : toPt;
+      const dur = obj.level === 10 ? 1250 : 950;
+      list.push({ kind: "theurge", key: rawKey, born: now, dur, x: anchor.x, y: anchor.y,
+        dx: fromPt.x - anchor.x, dy: fromPt.y - anchor.y, radius: (obj.aoe?.radiusSq || 1) * TILE });
+      return dur * .3;
+    }
 
     // Infer epic preset cleanly if a custom ability didn't specify one
     let key = rawKey;
@@ -1853,7 +1863,9 @@
       const pal = f.pal || PALETTES.arcane;
 
       ctx.save();
-      if (f.kind === "steel_whirlwind") {
+      if (f.kind === "theurge") {
+        window.OAKHAVEN.TheurgeVFX.draw(ctx, f, p);
+      } else if (f.kind === "steel_whirlwind") {
         ctx.globalAlpha = 1 - p * 0.8;
         ctx.translate(f.x, f.y);
         const rot = p * Math.PI * 3.5;
