@@ -565,7 +565,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 2,
     passives: { spellDmgBonus: 4, lifesteal: 3, critRange: 11, skillBonus: { Persuasion: 3, Stealth: 2 } },
-    activeAbility: { name: "Dirge of the Shadow-Harp", icon: "🎵", charges: 2, mp: 2, dmgDice: "2d10", dmgStat: "spirit", dmgType: "psychic", chillTurns: 2, summon: { name: "Umbral Chord-Wraith", icon: "👻", dmg: 8, turns: 3 }, desc: "2/Quest (2 MP): Pluck void-strings for 2d10 + Spirit psychic dmg, Chill (2t), and summon an Umbral Chord-Wraith (8 dmg/t, 3t)!" },
+    activeAbility: { name: "Dirge of the Shadow-Harp", icon: "🎵", charges: 2, mp: 2, dmgDice: "2d10", dmgStat: "spirit", dmgType: "psychic", chillTurns: 2, summon: { name: "Umbral Chord-Wraith", artPath: "images/monsters/encounters/umbral_chord_wraith.webp", icon: "👻", dmg: 8, turns: 3 }, desc: "2/Quest (2 MP): Pluck void-strings for 2d10 + Spirit psychic dmg, Chill (2t), and summon an Umbral Chord-Wraith (8 dmg/t, 3t)!" },
     desc: "Void-strung harp from the Triangle in Shadows (+4 Spell Dmg, Lifesteal 3, +Crit, +3 Persuasion) with Dirge of the Shadow-Harp."
   }
 });
@@ -595,7 +595,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 3, undeadDmgBonus: 5, mpRegen: 1, skillBonus: { Perception: 3, "Detect Traps": 2 } },
-    activeAbility: { name: "Fey Lantern Breath", icon: "🏮", charges: 2, mp: 2, summon: { name: "Lantern Dragonette", icon: "🐉", dmg: 6, turns: 3 }, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, restoreLuck: 1, desc: "2/Quest (2 MP): Your fey dragonette swoops for 2d8 + Arcana radiant dmg (2× vs Undead), fights beside you (6 dmg/t, 3t), and restores +1 Luck!" },
+    activeAbility: { name: "Fey Lantern Breath", icon: "🏮", charges: 2, mp: 2, summon: { name: "Lantern Dragonette", artPath: "images/monsters/encounters/lantern_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, restoreLuck: 1, desc: "2/Quest (2 MP): Your fey dragonette swoops for 2d8 + Arcana radiant dmg (2× vs Undead), fights beside you (6 dmg/t, 3t), and restores +1 Luck!" },
     desc: "Glowing miniature fey dragonette gifted by the Lords of Light (+3 Spell Dmg, +5 vs Undead, +1 MP/t, +3 Perception, +2 Detect Traps) with Fey Lantern Breath."
   },
   "bq_orb_of_rule_shard": {
@@ -1371,7 +1371,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     spirit: 2,
     passives: { spellDmgBonus: 3, healBonus: 2, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Awaken Giant Python", icon: "🐍", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "physical", stunTurns: 1, summon: { name: "Temple Constrictor Python", icon: "🐍", dmg: 7, turns: 3 }, desc: "2/Quest: Throw the glyph-carved staff — stun foe (1t) for 2d6 + Spirit dmg and summon a Giant Constrictor Python (7 dmg/t, 3t)!" },
+    activeAbility: { name: "Awaken Giant Python", icon: "🐍", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "physical", stunTurns: 1, summon: { name: "Temple Constrictor Python", artPath: "images/monsters/encounters/temple_constrictor_python.webp", icon: "🐍", dmg: 7, turns: 3 }, desc: "2/Quest: Throw the glyph-carved staff — stun foe (1t) for 2d6 + Spirit dmg and summon a Giant Constrictor Python (7 dmg/t, 3t)!" },
     desc: "Ancient serpentine staff from the Tangled Temple (+3 Spell Dmg, +2 Healing, +2 Survival) that awakens a Giant Python."
   },
   "bq_lurinax_ocular_charm": {
@@ -1695,7 +1695,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { healBonus: 3, dmgReduce: 2, bossDmgBonus: 3, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Spirit of the Moonbear", icon: "🐻", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, summon: { name: "Moonlit Spirit Bear", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call Urshaka's guardian — heal 2d8 + Spirit HP, gain +3 ATK (3t), and summon a Moonlit Spirit Bear (6 dmg/t, 3t)!" },
+    activeAbility: { name: "Spirit of the Moonbear", icon: "🐻", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, summon: { name: "Moonlit Spirit Bear", artPath: "images/monsters/encounters/moonlit_spirit_bear.webp", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call Urshaka's guardian — heal 2d8 + Spirit HP, gain +3 ATK (3t), and summon a Moonlit Spirit Bear (6 dmg/t, 3t)!" },
     desc: "Sacred druid charm carved by bearfolk shaman Urshaka. Grants primal fortitude (-2 dmg taken, +3 Healing, +3 vs Bosses) and summons the Moonlit Spirit Bear."
   },
   "bq_pluming_lantern_charm": {
@@ -2184,7 +2184,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxHp: 14,
     passives: { healBonus: 5, dmgReduce: 3, mpRegen: true, undeadDmgBonus: 5, skillBonus: { Survival: 3 } },
-    activeAbility: { name: "Awaken the Primeval Grove", icon: "🌱", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, summon: { name: "Derende Briar-Warden", icon: "🌳", dmg: 8, turns: 3 }, desc: "2/Quest: Channel the cleansed primeval forest — heal 3d8 + Spirit HP, restore 4 MP, and summon a Derende Briar-Warden (8 dmg/t, 3t)!" },
+    activeAbility: { name: "Awaken the Primeval Grove", icon: "🌱", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, summon: { name: "Derende Briar-Warden", artPath: "images/monsters/encounters/derende_briar_warden.webp", icon: "🌳", dmg: 8, turns: 3 }, desc: "2/Quest: Channel the cleansed primeval forest — heal 3d8 + Spirit HP, restore 4 MP, and summon a Derende Briar-Warden (8 dmg/t, 3t)!" },
     desc: "Pulsing emerald relic of the cleansed primeval forest (+5 Healing, -3 dmg taken, +1 MP regen, +5 vs Undead) that awakens the Primeval Grove."
   }
 });
@@ -2235,7 +2235,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 2,
     passives: { goldFindPct: 12, skillBonus: { Perception: 2, Persuasion: 2 } },
-    activeAbility: { name: "Dragonette Wing-Call", icon: "🔔", charges: 1, summon: { name: "Barnyard Dragonette", icon: "🐉", dmg: 6, turns: 3 }, evadeTurns: 1, desc: "1/Quest: Ring the brass bell to summon a darting Barnyard Dragonette (6 dmg/t, 3t) and gain Evade (1t)!" },
+    activeAbility: { name: "Dragonette Wing-Call", icon: "🔔", charges: 1, summon: { name: "Barnyard Dragonette", artPath: "images/monsters/encounters/barnyard_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, evadeTurns: 1, desc: "1/Quest: Ring the brass bell to summon a darting Barnyard Dragonette (6 dmg/t, 3t) and gain Evade (1t)!" },
     desc: "+1 Agility, +2 Luck, +12% Gold, +2 Perception & Persuasion. Shiny keepsake gifted by the Barnyard Dragonettes with Dragonette Wing-Call."
   },
   "bq_lonely_cove_spyglass": {

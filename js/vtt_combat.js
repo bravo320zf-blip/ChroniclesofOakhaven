@@ -527,7 +527,7 @@
       const extraMinions = Math.max(0, activeCombat.extraMinions || 0);
       const enemyCount = Math.min(8, baseEnemyCount + extraMinions);
       const spawns = pickEnemySpawns(grid, built.enemySpawn, built.heroSpawn, enemyCount);
-      const artPath = window.OAKHAVEN?.monsterArt?.byName?.[activeCombat.name] || null;
+      const monsterArt = window.OAKHAVEN.monsterArt;
       const icon = pickEnemyIcon(activeCombat);
       const isRanged = isRangedEnemy(activeCombat);
       const isAquatic = isAquaticEnemy(activeCombat);
@@ -619,7 +619,7 @@
           isRanged: isExtraMinion ? false : isRanged,
           isAquatic,
           icon: isExtraMinion ? "💀" : icon,
-          artPath: isExtraMinion ? null : artPath,
+          artPath: monsterArt.forEnemy(activeCombat, i, isExtraMinion),
           isBoss: !isExtraMinion && !!activeCombat.isBoss && i === 0,
           reactionUsed: false,
           stunned: 0,
@@ -688,7 +688,7 @@
         reachable: null
       };
 
-      if (artPath) getImg(artPath);
+      for (const enemy of enemies) getImg(enemy.artPath, monsterArt.byName["Unknown Creature"]);
       activeCombat.vtt = vttState;
       this.state = vttState;
       this.recomputeHeroReachable();
@@ -1747,7 +1747,7 @@
         isRanged: false,
         isAquatic: !!boss.isAquatic,
         icon: activeCombat.undead ? "💀" : "⚔️",
-        artPath: null,
+        artPath: window.OAKHAVEN.monsterArt.forEnemy(activeCombat, 1, true),
         isBoss: false,
         reactionUsed: false,
         stunned: 0,
@@ -2708,7 +2708,7 @@
         eGrad.addColorStop(1, "#2a0a0a");
         ctx.fillStyle = eGrad;
         ctx.fill();
-        const enemyImg = e.artPath ? getImg(e.artPath) : null;
+        const enemyImg = getImg(e.artPath, window.OAKHAVEN.monsterArt.byName["Unknown Creature"]);
         if (enemyImg && enemyImg.complete && enemyImg.naturalWidth > 0 && !enemyImg._failed) {
           ctx.save();
           ctx.beginPath();
