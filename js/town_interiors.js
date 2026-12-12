@@ -25,7 +25,7 @@
           im.src = fallbackSrc;
         }
       };
-      im.src = src;
+      im.src = src + (src.includes("settlements/poi_") ? "?living=1" : "");
       imgCache[key] = im;
     }
     return imgCache[key];
@@ -1008,7 +1008,7 @@
         return;
       }
       const party = this.hooks?.getPartyCompanions ? (this.hooks.getPartyCompanions() || []) : [];
-      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
       const { dirX, dirY } = this.getHeroHeading();
       const now = performance.now();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
@@ -1079,7 +1079,7 @@
 
     updatePartyFollowers() {
       if (!this.active || !this.partyFollowers.length) return;
-      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
       if (isLiving) return; // In living town buildings, companions act & walk independently!
       const { dirX, dirY } = this.getHeroHeading();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
@@ -1122,6 +1122,7 @@
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
       this.hoverNpcId = null;
+      this.nextChatter = performance.now()+2000;
       this.hoverTriggerLabel = null;
       const enterNow = performance.now();
       this.lastTickTs = enterNow;
@@ -1137,8 +1138,8 @@
         tokenImg:resident.portraitSrc, fallbackImg:resident.fallbackSrc,
         name:resident.name, role:resident.className}] : [];
       this.npcs = (occupants || []).map((n, i) => {
-        if (n.sign === "resident" && this.hooks?.hasDeparted?.(n.id)) {
-          n = {...n, sign:"home", tokenImg:n.tokenImg.replace("sign_resident", "sign_home")};
+        if (n.occupied && this.hooks?.hasDeparted?.(n.id)) {
+          n = {...n, name:"House", occupied:false};
         }
         if (n.tokenImg) getImg(n.tokenImg);
         const start = (n.waypoints && n.waypoints[0]) || { x: 8, y: 5 };
@@ -1196,12 +1197,12 @@
 
       this.wanderers = (def.wanderers || []).map((w, i) => {
         if (w.tokenImg) getImg(w.tokenImg);
-        const start = w.stops[i % w.stops.length] || { x: 8, y: 7 };
+        const start = w.stops[w.pedestrian ? 0 : i % w.stops.length] || { x: 8, y: 7 };
         return {
           ...w,
           x: start.x,
           y: start.y,
-          stopIdx: i % w.stops.length,
+          stopIdx: w.pedestrian ? 1 : i % w.stops.length,
           speed: 1.55 + (i % 3) * 0.2,
           isMoving: false,
           pauseUntil: now + 900 + i * 650,
@@ -1305,6 +1306,10 @@
       const cw = w / COLS, ch = h / ROWS;
       const hitR = Math.min(cw, ch) * 0.78;
       for (const npc of this.npcs) {
+        if (npc.lot) {
+          if (global.OAKHAVEN.Streets.hit(npc,getImg(npc.tokenImg),px/cw,py/ch)) return npc;
+          continue;
+        }
         const nx = (npc.x + 0.5) * cw;
         const ny = (npc.y + 0.5) * ch;
         if (Math.hypot(px - nx, py - ny) <= hitR) return npc;
@@ -1668,7 +1673,7 @@
     },
 
     updateLivingCompanions(ts, dt) {
-      if (!LIVING_TOWN_INTERIORS.has(this.locationId)) return;
+      if (!LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId)) return;
       for (const f of (this.partyFollowers || [])) {
         if (!f || f.downed) continue;
         if (f.mode === "explore" || f.mode === "move_hold" || (f.mode === "follow" && ts < (f.recallUntil || 0))) {
@@ -1721,7 +1726,7 @@
               f.mode = "social_chat";
               f.pauseUntil = ts + 3400 + Math.random() * 2200;
               const chat = this.hooks?.getCompanionChat
-                ? this.hooks.getCompanionChat(f.id, this.locationId, f.targetRef)
+                ? this.hooks.getCompanionChat(f.id, this.def.service || this.locationId, f.targetRef)
                 : null;
               if (chat?.line) {
                 f.speech = chat.line;
@@ -1772,9 +1777,11 @@
         f.nextThinkAt = ts + 2500 + Math.random() * 1500;
 
         if ((f.errandCount || 0) < 3 && this.hooks?.planCompanionErrand) {
-          const errand = this.hooks.planCompanionErrand(f.id, this.locationId);
+          const errand = this.hooks.planCompanionErrand(f.id, this.def.service || this.locationId);
           if (errand && errand.targetNpcId) {
-            const targetNpc = this.npcs.find(n => n.id === errand.targetNpcId);
+            // Local shopkeepers handle all counters for their service.
+            const targetNpc = this.npcs.find(n => n.id === errand.targetNpcId) || (this.def.service && this.npcs[0]);
+            if (targetNpc) errand.targetNpcId = targetNpc.id;
             if (targetNpc) {
               const dest = this.findFreeApproachTileForNpc(targetNpc, f.id);
               if (dest) {
@@ -1828,7 +1835,10 @@
               f.path = path;
               f.moveAcc = 0;
               f.mode = "social_walk";
-              if (pick.kind === "wanderer") pick.obj.pauseUntil = Math.max(pick.obj.pauseUntil || 0, ts + 4500);
+              if (pick.kind === "wanderer") {
+                const arrival = ts + 1000 * path.length / f.speed;
+                pick.obj.pauseUntil = Math.max(pick.obj.pauseUntil || 0, arrival + 3800);
+              }
             }
           }
         }
@@ -1920,7 +1930,7 @@
         return { anyRecalled: false, count: 0 };
       }
       const now = performance.now();
-      const isLiving = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
       this.exploreRecalled = true;
       this.lastHeroMoveTs = now;
       let count = 0;
@@ -2208,7 +2218,7 @@
         this.hero.walkCycle = 0;
       }
 
-      const isLivingLoc = LIVING_TOWN_INTERIORS.has(this.locationId);
+      const isLivingLoc = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
       for (const f of (this.partyFollowers || [])) {
         const fdx = f.x - f.rx;
         const fdy = f.y - f.ry;
@@ -2268,6 +2278,10 @@
       }
 
       for (const w of this.wanderers) {
+        if (w.pedestrian) {
+          global.OAKHAVEN.Streets.walk(this,w,ts,dt);
+          continue;
+        }
         if (!w.stops || !w.stops.length) {
           w.isMoving = false;
           continue;
@@ -2339,6 +2353,18 @@
         ctx.fillRect(0, 0, w, h);
       }
 
+      if (this.def.street) {
+        const streets = global.OAKHAVEN.Streets;
+        if (bgIm?._ready) streets.weather(ctx,bgIm,ts,w,h);
+        const tree=this.def.tree;
+        streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+.92,w:2.36,h:2.42},cw,ch,false);
+        for (const door of this.npcs) {
+          const lit=this.hoverNpcId===door.id || this.targetNpcId===door.id;
+          streets.sprite(ctx,getImg(door.tokenImg),door.lot,cw,ch,lit);
+        }
+        streets.driftingLeaves(ctx,tree,cw,ch,ts);
+        streets.birds(ctx,ts,w,h);
+      }
       // 2. Exit Door Glow
       let hasTownExitDoor = false;
       for (let y = 0; y < ROWS; y++) {
@@ -2402,10 +2428,15 @@
 
       // 3. No code-generated props — pure map art + living NPC tokens!
 
-      // 4. Wandering Townsfolk / Customers (painted circular hero tokens!)
+      // 4. Townsfolk and customers
       const speechQueue = [];
       for (const wr of this.wanderers) {
         const sp = ts < wr.speechUntil ? wr.speech : "";
+        if (wr.pedestrian) {
+          global.OAKHAVEN.Streets.walker(ctx,getImg(wr.tokenImg),wr,cw,ch,ts);
+          if (sp) speechQueue.push({gx:wr.x,gy:wr.y,scale:.52,text:sp,variant:"npc"});
+          continue;
+        }
         this.drawToken(ctx, wr.x, wr.y, cw, ch, {
           icon: wr.icon,
           tokenImg: wr.tokenImg,
@@ -2422,6 +2453,7 @@
 
       // 5. Interactive NPC Tokens (painted circular hero tokens!)
       for (const npc of this.npcs) {
+        if (npc.lot) continue;
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
         const sc = isHover ? 0.52 : 0.46;
         const sp = ts < npc.speechUntil ? npc.speech : "";
@@ -2431,7 +2463,7 @@
           fallbackImg: npc.fallbackImg,
           color: npc.color,
           accent: npc.accent,
-          scale: npc.sign ? (isHover ? 0.69 : 0.57) : sc,
+          scale: sc,
           label: npc.name,
           sublabel: npc.role,
           highlight: isHover,

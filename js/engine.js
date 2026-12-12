@@ -4561,6 +4561,13 @@
       // 1. Background Map Image or Procedural Fallback
       if (mapImageReady) {
         ctx.drawImage(mapImage, 0, 0, w, h);
+        if (mapImage.src.endsWith("oakhaven-village.webp")) {
+          const streets = window.OAKHAVEN.Streets;
+          streets.weather(ctx,mapImage,ts,w,h);
+          streets.villageCrowd(ctx,getTokenImg,ts,w,h);
+          streets.birds(ctx,ts,w,h);
+          if (oakHover) streets.oakGlow(ctx,oakHover.id,w,h);
+        }
       } else {
         drawFallbackTownMap(ctx, w, h);
       }
@@ -19007,7 +19014,33 @@
     let townDragStartX = 0;
     let townDragStartOx = 0;
 
+    let previewTimer, fadeTimer, pressPoint, heldBuilding = false;
+    let oakHover = null;
+    function clearPreview() {
+      clearTimeout(previewTimer);
+      clearTimeout(fadeTimer);
+      pressPoint = null;
+      oakHover = null;
+      if (window.OAKHAVEN?.Interiors) window.OAKHAVEN.Interiors.hoverNpcId = null;
+    }
+    function previewAt(x,y) {
+      const rect = getTownMapVirtualRect(townCanvasEl);
+      const room = window.OAKHAVEN?.Interiors;
+      if (room?.active) return room.handleHover(x,y,rect);
+      oakHover = getTownBuildingHitbox((x-rect.left)/rect.width,(y-rect.top)/rect.height);
+      return !!oakHover;
+    }
+    townCanvasEl.addEventListener("contextmenu", e=>e.preventDefault());
     townCanvasEl.addEventListener("pointerdown", (e) => {
+      heldBuilding = townDragMoved = false;
+      if (e.pointerType !== "mouse") {
+        clearPreview();
+        if (!e.isPrimary) return;
+        pressPoint = {x:e.clientX,y:e.clientY};
+        previewTimer = setTimeout(()=>{
+          heldBuilding = previewAt(e.clientX,e.clientY);
+        },420);
+      }
       if (!lastTownViewport.isPortrait || townCameraMode !== "follow") return;
       townDragActive = true;
       townDragMoved = false;
@@ -19016,6 +19049,10 @@
     });
 
     townCanvasEl.addEventListener("pointermove", (e) => {
+      if (pressPoint && Math.hypot(e.clientX-pressPoint.x,e.clientY-pressPoint.y)>8) {
+        clearPreview();
+        townDragMoved = true;
+      }
       if (townDragActive) {
         const dx = e.clientX - townDragStartX;
         if (Math.abs(dx) > 8) {
@@ -19026,24 +19063,25 @@
         }
         return;
       }
-      const mapRect = getTownMapVirtualRect(e.currentTarget);
-      if (window.OAKHAVEN?.Interiors?.active) {
-        const overNpc = window.OAKHAVEN.Interiors.handleHover(e.clientX, e.clientY, mapRect);
-        e.currentTarget.style.cursor = overNpc ? "pointer" : "crosshair";
-      } else {
-        const nx = (e.clientX - mapRect.left) / mapRect.width;
-        const ny = (e.clientY - mapRect.top) / mapRect.height;
-        e.currentTarget.style.cursor = (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1 && getTownBuildingHitbox(nx, ny)) ? "pointer" : "crosshair";
-      }
+      if (e.pointerType === "mouse")
+        townCanvasEl.style.cursor = previewAt(e.clientX,e.clientY) ? "pointer" : "crosshair";
     });
-
-    const endTownDrag = () => { townDragActive = false; };
+    townCanvasEl.addEventListener("pointerleave",e=>{
+      if (e.pointerType === "mouse") clearPreview();
+    });
+    const endTownDrag = () => {
+      townDragActive = false;
+      clearTimeout(previewTimer);
+      pressPoint = null;
+      if (heldBuilding) fadeTimer = setTimeout(clearPreview,1400);
+    };
     townCanvasEl.addEventListener("pointerup", endTownDrag);
     townCanvasEl.addEventListener("pointercancel", endTownDrag);
 
     let lastOutskirtsTap = { ts: 0, x: 0, y: 0 };
     townCanvasEl.addEventListener("click", (e) => {
-      if (townDragMoved) {
+      if (heldBuilding || townDragMoved) {
+        heldBuilding = false;
         townDragMoved = false;
         return;
       }

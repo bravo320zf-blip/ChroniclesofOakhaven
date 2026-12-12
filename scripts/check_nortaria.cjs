@@ -9,6 +9,7 @@ require("../data/maps/settlements.js");
 require("../data/maps/world_map.js");
 require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
+require("../js/living_streets.js");
 require("../js/settlement_rooms.js");
 require("../js/town_interiors.js");
 const { Interiors: map, worldMap: world } = window.OAKHAVEN;
@@ -16,6 +17,21 @@ const opposite = { east:"west", west:"east", north:"south", south:"north" };
 const paintings = new Set();
 let checks = 0, ends = 0, doors = 0, occupied = 0, empty = 0;
 map.init({getResident:id=>({id,name:"Resident"})});
+function checkCrowd(count) {
+  assert.equal(map.wanderers.length,count);
+  const spawns=new Set();
+  for (const pedestrian of map.wanderers) {
+    const {x,y,tokenImg,stops}=pedestrian;
+    spawns.add(x+","+y);
+    assert(fs.existsSync(path.join(__dirname,"..",tokenImg)));
+    assert(map.isWalkable(x,y));
+    for (let i=0;i<stops.length;i++) {
+      const a=stops[i], b=stops[(i+1)%stops.length];
+      assert(map.findPath(a.x,a.y,b.x,b.y).length, map.locationId);
+    }
+  }
+  assert.equal(spawns.size,count);
+}
 const districts = new Set();
 const rooms = new Set();
 for (const node of world.TILES) {
@@ -52,13 +68,17 @@ for (const node of world.TILES) {
     assert(!districts.has(node.img));
     districts.add(node.img);
     assert.equal(map.npcs.length,8);
+    checkCrowd(node.city ? 8 : 6);
+    assert(fs.existsSync(path.join(__dirname,"..",map.def.tree.src)));
     for (const door of [...map.npcs]) {
       assert(fs.existsSync(path.join(__dirname, "..", door.tokenImg)), door.tokenImg);
       const t = door.interactTile;
+      assert(door.lot && door.lot.bottom <= 12 && door.lot.bottom-door.lot.h >= -.05);
       assert(map.isWalkable(t.x,t.y));
       assert(map.findPath(8,5,t.x,t.y).length);
       map.triggerNpc(door);
       assert.equal(map.def.districtId,node.id);
+      if (map.def.service) checkCrowd(["market","tavern"].includes(map.def.service) ? 5 : 3);
       assert(!rooms.has(map.def.id));
       rooms.add(map.def.id);
       paintings.add(map.def.customBgImg);
@@ -67,7 +87,7 @@ for (const node of world.TILES) {
         assert.equal(map.npcs[0].action.type,"resident");
         occupied++;
       } else if (!map.npcs.length) {
-        assert.equal(door.sign,"home");
+        assert(!door.occupied);
         empty++;
       } else assert(map.npcs[0].action.type);
       map.exit();
