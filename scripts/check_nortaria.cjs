@@ -1,0 +1,42 @@
+// Exercise actual map registration and pathfinding without a browser or hero save.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+global.window = {};
+global.Image = class {};
+require("../data/maps/nortaria_world_graph.js");
+require("../data/maps/world_map.js");
+require("../js/nortaria_layouts.js");
+require("../js/town_interiors.js");
+const { Interiors: map, worldMap: world } = window.OAKHAVEN;
+const opposite = { east:"west", west:"east", north:"south", south:"north" };
+let checks = 0, ends = 0;
+for (const node of world.TILES) {
+  assert(world.getShortestPath("oakhaven", node.id), node.id);
+  if (node.id === "oakhaven") continue;
+  assert(map.enter(node.id));
+  const def = map.def;
+  for (const file of [def.customBgImg, ...def.frames.map(f => f.src)]) {
+    assert(fs.existsSync(path.join(__dirname, "..", file)), file);
+  }
+  const dirs = Object.keys(node.exits);
+  if (dirs.length === 1) {
+    ends++;
+    assert.equal(new Set(def.frames.map(f => f.src + f.index)).size, 5);
+  }
+  const zones = [...def.triggerZones];
+  if (node.id === "outskirts") zones.push({dir:"south",walkTo:{x:8,y:11},targetId:"oakhaven",spawnDir:"north"});
+  assert.deepEqual(zones.map(z=>z.dir).sort(), dirs.sort(), node.id);
+  for (const zone of zones) {
+    const back = world.BY_ID[zone.targetId].exits[zone.spawnDir];
+    assert.equal(back?.targetId, node.id, node.id + " " + zone.dir);
+    assert.equal(back.toDir || opposite[zone.spawnDir], zone.dir);
+    const start = def.spawnsByDir[zone.dir];
+    assert(map.isWalkable(start.x,start.y), node.id);
+    for (const { walkTo: end } of [...zones, ...def.sceneZones]) {
+      assert(map.findPath(start.x,start.y,end.x,end.y).length, node.id+" "+zone.dir);
+      checks++;
+    }
+  }
+}
+console.log(world.TILES.length, "nodes,", checks, "walks,", ends, "dead ends");

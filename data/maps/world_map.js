@@ -30,6 +30,54 @@
   const TILES = Object.values(GRAPH_NODES);
   const BY_ID = GRAPH_NODES;
 
+  // Reference coordinates on the 1080 x 608 proof of NortariaWorldMap.jpeg.
+  // Keep these independent of the graph builder's routing coordinates.
+  const landmarks = {
+    oakhaven_village:[483,449], briarwatch:[456,468], riverwood:[468,420], stonebridge:[450,496],
+    bramblewood:[410,514], millers_crossing:[455,358], whispering_crypts:[552,406], emberton:[558,420],
+    aethelgard_ruin:[637,424], crown_reach:[654,341], sunken_keep:[542,550], blackwater:[646,530],
+    bogsend:[710,535], brahrwatch:[349,469], misty_loch:[312,414], standing_stones_of_elen:[282,440],
+    kinnaird_keep:[269,498], cragside:[158,475], greyhaven_port:[106,412], dun_kaelen_ruin:[106,313],
+    shrouded_lochs:[180,305], loch_caledon:[148,255], varad_loch:[267,287], ironvein:[458,296],
+    mountain_pass:[483,262], highpass_keep:[630,237], ironhammer_citadel:[510,220], sylvanor:[743,295],
+    duskwood:[797,293], pirate_bay_east:[837,337], eldergrove:[891,272], starfall:[961,303],
+    highperch:[990,218], aetheris:[975,149], pirate_bay_north:[276,199], northport:[181,160],
+    wyrmtooth_crags:[346,100], frostfall_citadel:[205,78], icewind_vale:[681,105], whitepeak:[688,82],
+    glaciers_vault:[875,101], ashlands_caldera:[832,433], ruined_obsidian_outposts:[914,498], shattered_isles:[979,420]
+  };
+  const anchors = {
+    outskirts:[486,437], nt_oakhaven_west_fork:[468,452], nt_stonebridge_south_fork:[454,512],
+    nt_crypts_east_fork:[568,405], poi_crown_reach_02:[640,342], poi_crown_reach_03:[655,331],
+    poi_crown_reach_04:[655,321]
+  };
+  const percent = ([x,y]) => ({ xPct:x*100/1080, yPct:y*100/608 });
+  for (const loc of LOCATIONS) {
+    if (!landmarks[loc.id]) continue;
+    loc.mapPos = percent(landmarks[loc.id]);
+    anchors[loc.id === "oakhaven_village" ? "oakhaven" : "poi_"+loc.id] = landmarks[loc.id];
+  }
+  // Redistribute intervening trail markers along each unbranched stretch.
+  for (const [id, start] of Object.entries(anchors)) {
+    const origin = BY_ID[id];
+    if (!origin) continue;
+    origin.mapPos = percent(start);
+    for (const exit of Object.values(origin.exits)) {
+      const chain = [];
+      let prev = id, next = exit.targetId;
+      while (next && !anchors[next] && chain.length < TILES.length) {
+        const edges = Object.values(BY_ID[next].exits);
+        if (edges.length !== 2) break;
+        chain.push(next);
+        [prev,next] = [next,edges.find(e => e.targetId !== prev)?.targetId];
+      }
+      if (!anchors[next] || id >= next) continue;
+      chain.forEach((key,i) => {
+        const t = (i+1)/(chain.length+1);
+        BY_ID[key].mapPos = percent(start.map((v,j) => v+(anchors[next][j]-v)*t));
+      });
+    }
+  }
+
   const LOCATIONS_BY_ID = {};
   LOCATIONS.forEach((loc) => {
     const primaryNodeId = loc.id === "oakhaven_village" ? "oakhaven" : `poi_${loc.id}`;
@@ -163,10 +211,80 @@
     const ctx = canvas.getContext("2d");
 
     const discoveredSet = opts.discoveredSet || new Set(["oakhaven", "oakhaven_village", "outskirts"]);
-    let selectedId = opts.selectedId || "oakhaven_village";
+    let selectedId = opts.selectedId === undefined ? "oakhaven_village" : opts.selectedId;
     const currentNodeId = opts.currentNodeId || "outskirts";
-    const highlightPath = Array.isArray(opts.highlightPath) ? opts.highlightPath : [];
-    const highlightSet = new Set(highlightPath);
+    let highlightPath = Array.isArray(opts.highlightPath) ? opts.highlightPath : [];
+    // Project the painting, roads and pins together. Keep markers at screen size.
+    const hero = (BY_ID[currentNodeId] || BY_ID.outskirts).mapPos;
+    let zoom = 1, left = 0, top = 0, dragged = false;
+    const xAt = pos => left + pos.xPct * W * zoom / 100;
+    const yAt = pos => top + pos.yPct * H * zoom / 100;
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const pointers = new Map();
+    const local = ev => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: (ev.clientX-rect.left)*W/rect.width, y: (ev.clientY-rect.top)*H/rect.height };
+    };
+    const bar = canvas.parentElement.querySelector("[data-map-tools]");
+    function move(z, x, y) {
+      zoom = z;
+      left = clamp(x, W*(1-z), 0);
+      top = clamp(y, H*(1-z), 0);
+      if (bar) bar.querySelector("output").textContent = Math.round(z*100)+"%";
+      draw();
+    }
+    function focusHero() {
+      const z = 3;
+      move(z, W*(.5-z*hero.xPct/100), H*(.5-z*hero.yPct/100));
+    }
+    function scaleBy(factor, anchor, dest = anchor) {
+      const z = clamp(zoom * factor, 1, 8);
+      move(z, dest.x-(anchor.x-left)*z/zoom, dest.y-(anchor.y-top)*z/zoom);
+    }
+    const center = { x: W/2, y: H/2 };
+    canvas.style.touchAction = "none";
+    canvas.style.cursor = "grab";
+    canvas.onwheel = ev => {
+      ev.preventDefault();
+      scaleBy(Math.exp(-clamp(ev.deltaY*(ev.deltaMode ? 16 : 1),-200,200)*.002), local(ev));
+    };
+    canvas.onpointerdown = ev => {
+      if (ev.button !== 0 || pointers.size >= 2) return;
+      dragged = pointers.size > 0;
+      canvas.setPointerCapture(ev.pointerId);
+      pointers.set(ev.pointerId, local(ev));
+      canvas.style.cursor = "grabbing";
+    };
+    canvas.onpointermove = ev => {
+      const old = pointers.get(ev.pointerId);
+      if (!old) return;
+      const pos = local(ev);
+      if (!dragged && Math.hypot(pos.x-old.x,pos.y-old.y) < 5*W/canvas.clientWidth) return;
+      dragged = true;
+      pointers.set(ev.pointerId,pos);
+      if (pointers.size === 1) {
+        move(zoom,left+pos.x-old.x,top+pos.y-old.y);
+      } else {
+        const other = [...pointers.values()].find(pt=>pt!==pos);
+        const mid = a => ({x:(a.x+other.x)/2,y:(a.y+other.y)/2});
+        const dist = a => Math.max(1,Math.hypot(a.x-other.x,a.y-other.y));
+        scaleBy(dist(pos)/dist(old),mid(old),mid(pos));
+      }
+    };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = ev => {
+      const tap = ev.type === "pointerup" && pointers.has(ev.pointerId) && !dragged;
+      pointers.delete(ev.pointerId);
+      if (tap) opts.onTap?.(ev);
+      if (!pointers.size) canvas.style.cursor = "grab";
+    };
+    if (bar) bar.onclick = ev => {
+      switch (ev.target.dataset.mapAction) {
+        case "in": scaleBy(1.4,center); break;
+        case "out": scaleBy(1/1.4,center); break;
+        case "hero": focusHero(); break;
+        case "all": move(1,0,0); break;
+      }
+    };
 
     const isLocDiscovered = (loc) => {
       if (!loc) return false;
@@ -206,9 +324,9 @@
       ctx.fillStyle = "#1c1917";
       ctx.fillRect(0, 0, W, H);
 
-      const bg = getWorldMapImage(() => draw());
+      const bg = cachedWorldMapImg;
       if (bg && bg._ready) {
-        ctx.drawImage(bg, 0, 0, W, H);
+        ctx.drawImage(bg, left, top, W*zoom, H*zoom);
       } else {
         ctx.fillStyle = "#d6c39c";
         ctx.fillRect(0, 0, W, H);
@@ -225,34 +343,23 @@
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Draw route overlays between POIs
-      ROUTES.forEach((rt) => {
-        const a = LOCATIONS_BY_ID[rt.from];
-        const b = LOCATIONS_BY_ID[rt.to];
-        if (!a || !b) return;
-        const ax = (a.mapPos.xPct / 100) * W;
-        const ay = (a.mapPos.yPct / 100) * H;
-        const bx = (b.mapPos.xPct / 100) * W;
-        const by = (b.mapPos.yPct / 100) * H;
-        const bothKnown = isLocDiscovered(a) && isLocDiscovered(b);
-        const eitherKnown = isLocDiscovered(a) || isLocDiscovered(b);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-        if (rt.travelType === "sea_lane") {
-          ctx.setLineDash([5, 5]);
-        } else {
-          ctx.setLineDash([4, 3]);
+      // Each undirected edge once, including forks and the Crown Reach districts.
+      ctx.save();
+      for (const node of TILES) {
+        for (const exit of Object.values(node.exits)) {
+          const next = BY_ID[exit.targetId];
+          if (!next || node.id >= next.id) continue;
+          const known = discoveredSet.has(node.id) || discoveredSet.has(next.id);
+          ctx.beginPath();
+          ctx.moveTo(xAt(node.mapPos), yAt(node.mapPos));
+          ctx.lineTo(xAt(next.mapPos), yAt(next.mapPos));
+          ctx.setLineDash(node.travelType === "sea_lane" || next.travelType === "sea_lane" ? [5,5] : [4,3]);
+          ctx.lineWidth = known ? 2.4 : 1.6;
+          ctx.strokeStyle = known ? "#fbbf24" : "rgba(41,37,36,.5)";
+          ctx.stroke();
         }
-        ctx.lineWidth = bothKnown ? 2.4 : 1.4;
-        ctx.strokeStyle = bothKnown
-          ? "rgba(251, 191, 36, 0.85)"
-          : (eitherKnown ? "rgba(245, 158, 11, 0.42)" : "rgba(41, 37, 36, 0.25)");
-        ctx.stroke();
-        ctx.restore();
-      });
+      }
+      ctx.restore();
 
       // Highlight shortest path if provided
       if (highlightPath.length >= 2) {
@@ -261,8 +368,8 @@
         highlightPath.forEach((nid, i) => {
           const nd = BY_ID[nid];
           if (!nd?.mapPos) return;
-          const px = (nd.mapPos.xPct / 100) * W;
-          const py = (nd.mapPos.yPct / 100) * H;
+          const px = xAt(nd.mapPos);
+          const py = yAt(nd.mapPos);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         });
@@ -274,14 +381,16 @@
         ctx.restore();
       }
 
+      // Keep the position ring legible on small touch screens.
+      const markerScale = clamp(520/(canvas.clientWidth || W),1,1.6);
       // 2. Draw all 44 POI markers
       LOCATIONS.forEach((loc) => {
-        const px = (loc.mapPos.xPct / 100) * W;
-        const py = (loc.mapPos.yPct / 100) * H;
+        const px = xAt(loc.mapPos);
+        const py = yAt(loc.mapPos);
         const known = isLocDiscovered(loc);
         const selNorm = selectedId === loc.id || selectedId === `poi_${loc.id}` || (selectedId === "oakhaven" && loc.id === "oakhaven_village");
         const bColor = BIOMES[loc.biome]?.color || "#d97706";
-        const r = loc.type === "starter_village" || loc.type === "capital_city" ? 9 : (loc.type === "fortress" ? 7.5 : 6.2);
+        const r = markerScale * (loc.type === "starter_village" || loc.type === "capital_city" ? 9 : (loc.type === "fortress" ? 7.5 : 6.2));
 
         if (selNorm) {
           ctx.save();
@@ -314,11 +423,11 @@
       // 3. Draw active party position ("You Are Here")
       const curNode = BY_ID[currentNodeId] || BY_ID.outskirts;
       if (curNode?.mapPos) {
-        const hx = (curNode.mapPos.xPct / 100) * W;
-        const hy = (curNode.mapPos.yPct / 100) * H;
+        const hx = xAt(curNode.mapPos);
+        const hy = yAt(curNode.mapPos);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+        ctx.arc(hx, hy, 12*markerScale, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(16, 185, 129, 0.26)";
         ctx.fill();
         ctx.lineWidth = 2.4;
@@ -326,7 +435,7 @@
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        ctx.arc(hx, hy, 4.5*markerScale, 0, Math.PI * 2);
         ctx.fillStyle = "#ecfdf5";
         ctx.fill();
         ctx.lineWidth = 1.5;
@@ -350,24 +459,28 @@
       ctx.restore();
     };
 
-    draw();
+    canvas._mapDraw = draw;
+    getWorldMapImage(() => { if (canvas._mapDraw === draw) draw(); });
+    focusHero();
 
     return {
       redraw: draw,
-      setSelected(id) {
+      setSelected(id, path = []) {
+        highlightPath = path;
         selectedId = id;
         draw();
       },
       hitTest(clientX, clientY) {
+        if (dragged) return null;
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         const px = ((clientX - rect.left) / rect.width) * W;
         const py = ((clientY - rect.top) / rect.height) * H;
         let best = null;
-        let bestDist = 26;
+        let bestDist = Math.max(18, 14*W/rect.width);
         LOCATIONS.forEach((loc) => {
-          const lx = (loc.mapPos.xPct / 100) * W;
-          const ly = (loc.mapPos.yPct / 100) * H;
+          const lx = xAt(loc.mapPos);
+          const ly = yAt(loc.mapPos);
           const d = Math.hypot(px - lx, py - ly);
           if (d < bestDist) {
             bestDist = d;

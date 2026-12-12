@@ -4771,6 +4771,24 @@
     function renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl) {
       const wm = window.OAKHAVEN?.worldMap;
       if (!wm || !canvasEl) return;
+      if (!canvasEl.parentElement.querySelector("[data-map-tools]")) {
+        const bar = document.createElement("div");
+        bar.dataset.mapTools = "";
+        bar.style.cssText = "display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:5px;color:#fde68a;font-size:12px";
+        for (const [action, label, title] of [["out","−","Zoom out"],["in","+","Zoom in"],["hero","◎ Hero","Center on hero"],["all","Full map","Show all of Nortaria"]]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.mapAction = action;
+          button.style.cssText = "min-height:36px;min-width:38px;padding:3px 9px;background:#342719;border:1px solid #856132;border-radius:8px;font-weight:bold";
+          button.textContent = label;
+          button.title = title;
+          button.setAttribute("aria-label", title);
+          bar.append(button);
+        }
+        bar.append(document.createElement("output"));
+        canvasEl.parentElement.style.flexDirection = "column";
+        canvasEl.after(bar);
+      }
       const allLocs = wm.LOCATIONS || [];
       if (!Array.isArray(state.discoveredWorldTiles)) {
         state.discoveredWorldTiles = ["oakhaven", "oakhaven_village", "outskirts"];
@@ -4780,7 +4798,7 @@
       discoveredSet.add("oakhaven_village");
       discoveredSet.add("outskirts");
 
-      const currentNodeId = getCurrentWorldNodeId();
+      const currentNodeId = wm.BY_ID[getCurrentWorldNodeId()]?.id || "oakhaven";
       const chartedPoiCount = allLocs.filter(l => l.id === "oakhaven_village" || discoveredSet.has(l.id) || discoveredSet.has(`poi_${l.id}`)).length;
       if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount}/${allLocs.length}`;
 
@@ -4835,28 +4853,29 @@
       };
 
       const initialLoc = wm.LOCATIONS_BY_ID?.[selectedLocId] || allLocs[0];
-      const initPath = updateInspector(initialLoc, true);
+      const onRoad = !wm.BY_ID[currentNodeId]?.parentLocId;
+      if (onRoad) {
+        selectedLocId = null;
+        inspectorEl.textContent = "📍 " + wm.BY_ID[currentNodeId].name + " • Select a pin for directions.";
+      }
+      const initPath = onRoad ? [] : updateInspector(initialLoc, true);
       mapCtrl = wm.renderNortariaWorldMap(canvasEl, {
         discoveredSet,
         selectedId: selectedLocId,
         currentNodeId,
+        onTap: selectPin,
         highlightPath: initPath
       });
 
-      canvasEl.onclick = (ev) => {
+      function selectPin(ev) {
         if (!mapCtrl) return;
         const hit = mapCtrl.hitTest(ev.clientX, ev.clientY);
         if (!hit || !hit.loc) return;
         sfx("click");
         selectedLocId = hit.loc.id;
         const pth = updateInspector(hit.loc, hit.isDiscovered);
-        mapCtrl = wm.renderNortariaWorldMap(canvasEl, {
-          discoveredSet,
-          selectedId: selectedLocId,
-          currentNodeId,
-          highlightPath: pth
-        });
-      };
+        mapCtrl.setSelected(selectedLocId, pth);
+      }
     }
 
     function openOutskirtsWorldMapModal() {
@@ -4917,7 +4936,7 @@
           </div>
 
           <div class="rounded-lg overflow-hidden border border-amber-800/60 bg-stone-950 shadow-inner flex justify-center">
-            <canvas id="world-map-canvas" class="block w-full h-auto max-h-[50vh] cursor-pointer touch-manipulation"></canvas>
+            <canvas id="world-map-canvas" class="block w-full h-auto touch-none"></canvas>
           </div>
           <div id="world-map-inspector" class="p-3 rounded-lg bg-stone-900/90 border border-stone-800 text-xs text-stone-300"></div>
         </div>
@@ -18608,6 +18627,13 @@
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
       window.OAKHAVEN.Interiors.init({
+        getTrailVariant(id, opts) {
+          if (!state) return 0;
+          const variants = state.trailVariants ||= {};
+          if (variants[id] == null) variants[id] = 0;
+          else if (!opts.skipRandomRoll && !opts.spawnPos) variants[id] = (variants[id]+1) % 5;
+          return variants[id];
+        },
         planCompanionErrand: (compId, locationId) => {
           const comp = state?.party?.find(c => c && c.id === compId);
           return comp ? window.OAKHAVEN?.Party?.planCompanionBuildingErrand?.(comp, locationId, state, getPartyUiContext()) : null;

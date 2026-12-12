@@ -562,6 +562,7 @@
     const hasNorth = !!exits.north;
     const hasSouth = !!exits.south && exits.south.targetId !== "oakhaven";
     const isTrailhead = node.id === "outskirts";
+    const isDeadEnd = Object.keys(exits).length === 1;
     const hasWest = !!exits.west;
     const hasEast = !!exits.east;
     const rows = [];
@@ -569,6 +570,23 @@
       let row = "";
       for (let x = 0; x < COLS; x++) {
         if (y >= 2 && y <= 9 && x >= 2 && x <= 15) {
+          // Keep characters off the backdrop (water, walls and cliff edges).
+          if (isDeadEnd && ((hasEast && (x < 4 || y < 3 || y > 8)) ||
+              (hasSouth && (y < 4 || x < 3 || x > 14)) ||
+              (hasNorth && (y > 8 || x < 3 || x > 14)))) {
+            row += "#";
+            continue;
+          }
+          if (node.bend) {
+            const dx = (x-node.bend.x) * (hasEast ? 1 : -1);
+            const dy = (y-node.bend.y) * (hasSouth ? 1 : -1);
+            row += (dx >= -1 && dy >= -1 && (dx <= 1 || dy <= 1)) ? "." : "#";
+            continue;
+          }
+          if (node.id === "poi_emberton" && x >= 8 && x <= 9 && y >= 4 && y <= 6) {
+            row += "#";
+            continue;
+          }
           row += ".";
           continue;
         }
@@ -660,6 +678,8 @@
     if (!graphNodes) return false;
     Object.values(graphNodes).forEach((node) => {
       if (!node || !node.id || node.id === "oakhaven") return;
+      const art = global.OAKHAVEN.NortariaLayouts.layout(node);
+      node = { ...node, exitSpots: art.exitSpots, bend: art.bend };
       const isSwamp = node.biome === "shadowfen";
       const isGrass = node.biome === "emerald_heartland" || node.biome === "sylvan_canopy";
       INTERIOR_DEFS[node.id] = {
@@ -672,10 +692,11 @@
         nortariaBiome: node.biome,
         zoneId: node.legacyEncounterBiome || "thornwood",
         isSettlement: !!node.isSettlement,
-        customBgImg: node.img,
+        customBgImg: art.frames[0]?.src || art.road,
+        frames: art.frames,
         bgImg: node.fallbackImg || node.img,
         floorStyle: isGrass ? "grass" : (isSwamp ? "stone" : "stone"),
-        spawn: node.id === "outskirts" ? { x: 8, y: 10 } : { x: 8, y: 5 },
+        spawn: node.id === "outskirts" ? { x: 8, y: 10 } : art.bend || { x: node.id === "poi_emberton" ? 7 : 8, y: 5 },
         spawnsByDir: {
           south: nortariaExitSpot(node, "south").spawn,
           north: nortariaExitSpot(node, "north").spawn,
@@ -1072,9 +1093,17 @@
       this.active = true;
       this.locationId = targetLoc;
       this.def = def;
-      const sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
+      if (def.frames?.length) {
+        const variant = def.frames.length > 1 ? this.hooks?.getTrailVariant?.(def.id, opts) || 0 : 0;
+        def.frame = def.frames[variant % def.frames.length];
+        def.customBgImg = def.frame.src;
+      }
+      let sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
         ? opts.spawnPos
         : ((opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn);
+      if (def.isOutskirts && def.grid[sp.y]?.[sp.x] !== ".") {
+        sp = def.spawn;
+      }
       this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y, walkCycle: 0, isMoving: false };
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
@@ -2256,7 +2285,9 @@
       const bgIm = getImg(this.def.customBgImg || this.def.bgImg, this.def.bgImg);
       const usingCustom = !!(bgIm && bgIm._ready && this.def.customBgImg && bgIm.src.indexOf(this.def.customBgImg) !== -1);
       if (bgIm && bgIm._ready) {
-        if (!usingCustom && this.def.bgCrop) {
+        if (usingCustom && this.def.frame) {
+          global.OAKHAVEN.NortariaLayouts.draw(ctx, bgIm, this.def.frame, w, h);
+        } else if (!usingCustom && this.def.bgCrop) {
           const c = this.def.bgCrop;
           ctx.drawImage(
             bgIm,

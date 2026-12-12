@@ -1004,15 +1004,15 @@
       <div class="flex flex-wrap items-start justify-between gap-2 border-b border-amber-700/30 pb-2.5 shrink-0">
         <div>
           <h2 class="font-display text-lg sm:text-xl font-bold text-amber-300">🗺️ World Map of Nortaria</h2>
-          <p class="text-xs text-stone-400">Tap any location pin to inspect landmarks and see exact battlemap distance from your current spot.</p>
+          <p class="text-xs text-stone-400">Drag to explore, pinch or scroll to zoom, and tap a pin for directions.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="modal-worldmap-count" class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-xs text-emerald-200 font-semibold">Charted: 1/44</span>
           <button id="close-worldmap" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">Close ✕</button>
         </div>
       </div>
-      <div class="rounded-xl overflow-hidden border border-amber-800/60 bg-stone-950 flex justify-center">
-        <canvas id="modal-worldmap-canvas" class="block w-full h-auto max-h-[54vh] cursor-pointer touch-manipulation"></canvas>
+      <div class="rounded-xl overflow-hidden border border-amber-800/60 bg-stone-950 flex justify-center shrink-0">
+        <canvas id="modal-worldmap-canvas" class="block w-full h-auto touch-none"></canvas>
       </div>
       <div id="modal-worldmap-inspector" class="p-3 rounded-xl bg-stone-900/90 border border-stone-800 text-xs text-stone-300"></div>
     </div>
@@ -1415,14 +1415,15 @@
   <script src="data/maps/monster_sizes.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=2"></script>
   <script src="data/maps/nortaria_world_graph.js?v=3"></script>
-  <script src="data/maps/world_map.js?v=4"></script>
+  <script src="data/maps/world_map.js?v=5"></script>
   <script src="data/maps/outskirts_encounters.js?v=3"></script>
   <script src="js/theurge_vfx.js?v=1"></script>
   <script src="js/combat_vfx.js?v=5"></script>
   <script src="js/vtt_combat.js?v=21"></script>
-  <script src="js/town_interiors.js?v=27"></script>
+  <script src="js/nortaria_layouts.js?v=1"></script>
+  <script src="js/town_interiors.js?v=28"></script>
   <script src="js/party_system.js?v=17"></script>
   <script src="js/manual.js?v=3"></script>
-  <script src="js/engine.js?v=130"></script>
+  <script src="js/engine.js?v=131"></script>
 </body>
 </html>
