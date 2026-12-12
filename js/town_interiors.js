@@ -2407,7 +2407,7 @@
         const tree=this.def.tree;
         if(this.def.city) {
           streets.avenue(ctx,this.def.city,getImg(streets.root+"setts.webp"),cw,ch);
-        } else streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+.92,w:2.36,h:2.42},cw,ch,false);
+        } else streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+1.71,w:2.36,h:2.42},cw,ch,false);
         for (const door of this.npcs) {
           const lit=this.hoverNpcId===door.id || this.targetNpcId===door.id;
           streets.sprite(ctx,getImg(door.tokenImg),door.lot,cw,ch,lit);

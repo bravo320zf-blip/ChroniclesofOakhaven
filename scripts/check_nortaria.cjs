@@ -77,12 +77,25 @@ for (const node of world.TILES) {
       for(const dir of joins) assert.equal(node.exits[dir].toDir || opposite[dir],opposite[dir]);
     }
     assert(fs.existsSync(path.join(__dirname,"..",map.def.tree.src)));
+    assert.equal(def.tree.x+.5,9);
+    assert.equal(def.tree.y+.5,6);
+    assert(map.isWalkable(def.spawn.x,def.spawn.y));
+    for(const y of [5,6])for(const x of [8,9])assert(!map.isWalkable(x,y));
+    const footprints=[];
     for (const door of [...map.npcs]) {
+      const {cx,w,h,bottom,capacity}=door.lot;
+      const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      assert(w<=capacity && left>=.8 && right<=17.2 && top>=.54 && bottom<=11.4,node.id);
+      assert(right<=8.45 || left>=9.55,node.id);
+      for(const prior of footprints) {
+        assert(right<=prior.left || left>=prior.right || top>=prior.bottom || bottom<=prior.top,node.id);
+      }
+      footprints.push({left,right,top,bottom});
       assert(fs.existsSync(path.join(__dirname, "..", door.tokenImg)), door.tokenImg);
       const t = door.interactTile;
       assert(door.lot && door.lot.bottom <= 12 && door.lot.bottom-door.lot.h >= -.05);
       assert(map.isWalkable(t.x,t.y));
-      assert(map.findPath(8,5,t.x,t.y).length);
+      assert(map.findPath(def.spawn.x,def.spawn.y,t.x,t.y).length);
       map.triggerNpc(door);
       assert.equal(map.def.districtId,node.id);
       if (map.def.service) checkCrowd(["market","tavern"].includes(map.def.service) ? 5 : 3);

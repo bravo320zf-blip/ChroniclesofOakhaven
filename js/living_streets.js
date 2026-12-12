@@ -33,57 +33,73 @@
     const visits = [{x:5,y:4},{x:12,y:7},{x:10,y:4},{x:4,y:6},{x:13,y:5},{x:7,y:8}];
     return crowd(id,type,type==="market" || type==="tavern" ? 5 : 3, visits);
   }
-  // Place a pair of lots per quadrant, staggered around the lanes. Extend into closed ends.
-  function arrange(node, street) {
-    let n = seed(node.id);
-    const rand = () => ((n = (Math.imul(1664525,n)+1013904223)>>>0)/4294967296);
-    const e = node.exits;
-    const slots = [];
-    for (const top of [true,false]) {
-      const open = top ? e.north : e.south;
-      const xs = open ? [2,6,11,15] : rand()<.5 ? [2,6,10,15] : [2,7,11,15];
-      const high = rand()<.5;
-      xs.forEach((x,i)=>{
-        const wing = i===0 ? !e.west : i===3 && !e.east;
-        const inset = wing || (i%2===0)===high;
-        const y = top ? (inset ? 4:3) : (inset ? 7:8);
-        slots.push({x,y,top,cx:x+.5+(rand()-.5)*.54, width:3.35+rand()*.55,
-          flip:rand()<.5});
-      });
-    }
-    if (!e.west || !e.east) {
-      const left = !e.west;
-      const side = slots[(left ? 0:3)+(rand()<.5 ? 0:4)];
-      side.y = side.top ? 5:6;
-      side.cx = left ? 2.42:15.58;
-    }
-    for (let i=7;i>0;i--) {
-      const j = Math.floor(rand()*(i+1));
-      [slots[i],slots[j]] = [slots[j],slots[i]];
-    }
-    // Riverwood: keep the mill and bridge visible, step the shops back from the stream.
-    if (node.id === "poi_riverwood") {
-      const banks = [
-        [7,6,7.15,3.26], [15,7,15.94,3.38], [12,4,12.36,3.48], [7,3,7.05,3.04],
-        [4,6,4,2.96], [11,8,11.67,3.25], [16,3,16.03,3.09], [3,5,3.9,3.38]
-      ];
-      banks.forEach(([x,y,cx,width],i)=>Object.assign(slots[i],{x,y,cx,width,top:y<6}));
-    }
-    const grid = street.grid.map(r=>r.split(""));
-    // Keep entrances and outer lanes clear while letting pedestrians wind between the houses.
-    slots.forEach(s=>{
-      if (s.top) for(let y=s.y;y<=4;y++) grid[y][s.x]=".";
-      else for(let y=7;y<=s.y;y++) grid[y][s.x]=".";
-    });
-    const treeX = node.id === "poi_riverwood" ? 6 : rand() < .5 ? 5 : 12;
-    street.tree = {x:treeX, y:5, src:root+node.biome+"_11.webp"};
-    grid[5][treeX]="#";
-    // Keep foot traffic on the clear side of each facade.
-    for(const s of slots){
-      if(s.top && s.y>=4 || !s.top && s.y<=7) {
-        const row=s.top ? s.y-1 : s.y+1;
-        for(let x=s.x-1;x<=s.x+1;x++) if(x!==8 && x!==9) grid[row][x]="#";
+  // Surveyed plots on the 18 x 12 paintings. Each pair is the horizontal
+  // center and southern limit of clear ground, west to east in each row.
+  // The outer plots retreat inland at bends, docks, cliffs and the mill.
+  const plots = {
+    briarwatch:       [4.7,4.45, 7.15,3.7, 11.6,3.9, 14.8,4.45, 3.4,8.95, 6.6,10.2, 11.4,10.3, 14.5,9.1],
+    riverwood:        [5.25,4.35, 7.55,3.55, 11.5,4.1, 14.6,3.75, 5,8.75, 7.4,9.85, 11.5,10, 14.6,9.3],
+    stonebridge:      [3.4,4.45, 6.5,3.6, 11.5,3.7, 14.6,4.25, 3.5,9.2, 6.6,10.25, 11.4,10.3, 14.5,9.45],
+    bramblewood:      [3.65,4.5, 6.6,3.85, 11.4,4.1, 14.6,3.9, 3.9,9.2, 6.85,10, 11.4,10.4, 14.45,9.15],
+    millers_crossing: [3.5,4.25, 6.6,3.75, 11.45,3.6, 14.8,4.3, 4.15,8.6, 6.95,9.7, 11.4,10.35, 14.45,9.6],
+    emberton:         [3.7,4.4, 6.7,3.9, 11.3,3.45, 14.35,4.25, 3.65,9.6, 6.65,10.35, 11.25,10.05, 14.15,9.15],
+    blackwater:       [3.8,4.4, 6.75,3.85, 11.45,3.65, 14.65,4.35, 4.55,8.65, 7.1,9.4, 11.4,9.75, 14.45,9.05],
+    bogsend:          [3.45,4.1, 6.6,3.9, 11.35,3.5, 14.55,4.4, 3.55,9.6, 6.65,10.2, 11.35,10.5, 14.35,9.15],
+    brahrwatch:       [3.9,4.45, 6.85,3.8, 11.35,4, 14.55,4.3, 3.65,8.85, 6.7,9.7, 11.45,10.1, 14.45,9.1],
+    cragside:         [3.8,4.45, 6.8,3.65, 11.35,3.5, 14.5,4.25, 3.6,9.4, 6.6,10.25, 11.5,10.4, 14.5,9.3],
+    loch_caledon:     [3.95,4.4, 6.9,3.7, 11.4,4, 14.75,4.15, 3.95,8.95, 6.9,10.05, 11.4,10.25, 14.5,9.4],
+    varad_loch:       [3.6,4.15, 6.6,3.65, 11.5,3.8, 14.55,4.35, 4,8.85, 6.9,9.65, 11.4,10.25, 14.55,9.7],
+    ironvein:         [3.85,4.5, 6.8,3.8, 11.4,3.55, 14.55,4.2, 3.5,9.65, 6.6,10.5, 11.45,10.35, 14.55,9.45],
+    duskwood:         [3.7,4.4, 6.7,3.95, 11.4,3.55, 14.55,4.25, 3.5,9.4, 6.65,10.15, 11.35,10.3, 14.5,9.25],
+    pirate_bay_east:  [3.8,4.35, 6.75,3.65, 11.4,3.75, 14.6,4.35, 4.1,8.9, 6.95,9.65, 11.5,10.3, 14.6,9.4],
+    eldergrove:       [3.55,4.35, 6.6,3.65, 11.45,3.8, 14.7,4.15, 4.75,7.52, 7.1,10.15, 11.4,10.2, 14.5,9.55],
+    pirate_bay_north: [3.95,4.45, 6.9,3.8, 11.35,3.55, 14.55,4.15, 4.25,8.95, 7,9.8, 11.4,10.4, 14.6,9.25],
+    icewind_vale:     [3.9,4.4, 6.85,3.9, 11.4,3.65, 14.45,4.3, 3.85,8.95, 6.8,10.1, 11.4,10.25, 14.4,9.25]
+  };
+  function arrange(node,street) {
+    let n=seed(node.id);
+    const rand=()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296);
+    const sites=plots[node.parentLocId];
+    if(!node.city && !sites) throw Error("Missing surveyed plots for "+node.id);
+    const slots=[];
+    // Preserve the original shuffle so existing homes and businesses keep their IDs.
+    for(const top of [true,false]){
+      const open=top ? node.exits.north : node.exits.south;
+      if(!open)rand(); // Consume the former closed-road variation.
+      const high=rand()<.5;
+      for(let i=0;i<4;i++){
+        const j=slots.length*2;
+        const inset=(i%2===0)===high;
+        const jitter=(rand()-.5)*.14;
+        const cx=node.city ? [2.53,6.1,11.9,15.47][i]+jitter : sites[j];
+        const bottom=node.city ? (top ? (inset?4.15:3.6) : (inset?10.55:11.35)) : sites[j+1];
+        const width=(node.city?3.12:2.58)+rand()*.28;
+        const y=top ? Math.ceil(bottom-.48) : bottom<8?5:bottom<9.7?6:7;
+        slots.push({cx,bottom,width,x:Math.floor(cx),y,top,flip:rand()<.5});
       }
+    }
+    if(!node.exits.west || !node.exits.east)rand();
+    for(let i=0;i<slots.length;i++){
+      const s=slots[i];
+      const gap=Math.min(i%4?s.cx-slots[i-1].cx:Infinity,i%4<3?slots[i+1].cx-s.cx:Infinity);
+      const lane=Math.abs(s.cx-9)-(node.city?1.2:.55);
+      const headroom=s.top ? s.bottom-.55 : s.bottom-s.y-.84;
+      s.capacity=Math.min(gap-.14,lane*2,2*(Math.min(s.cx,18-s.cx)-.8),headroom/.79);
+      if(s.capacity<1.75)throw Error("Insufficient clear ground in "+node.id);
+    }
+    for(let i=7;i>0;i--){
+      const j=Math.floor(rand()*(i+1));
+      [slots[i],slots[j]]=[slots[j],slots[i]];
+    }
+    const grid=street.grid.map(r=>r.split(""));
+    street.spawn={x:7,y:5};
+    street.tree={x:8.5,y:5.5,src:root+node.biome+"_11.webp"};
+    for(const y of [5,6])for(const x of [8,9])grid[y][x]="#";
+    for(const y of [4,7])for(let x=7;x<=10;x++)grid[y][x]=".";
+    for(const s of slots){
+      // Reserve the facade and open the doorstep toward the square.
+      const row=s.y+(s.top?-1:1);
+      for(let x=s.x-1;x<=s.x+1;x++)if(x<8||x>9)grid[row][x]="#";
     }
     for(const s of slots)grid[s.y][s.x]=".";
     street.grid = grid.map(row=>row.join(""));
@@ -251,8 +267,8 @@
       ctx.drawImage(img,i%3*512,Math.floor(i/3)*512,512,512,x-size/2,y-size,size,size);
     }
     const {city,tree}=def;
-    place(city.landmark,tree.x+.5,tree.y+.91,city.landmark===0?2.34:1.86);
-    place(city.detail,tree.x<9?13.95:4.05,4.26,1.2);
+    place(city.landmark,tree.x+.5,tree.y+.5+(city.landmark===0?1.17:.93),city.landmark===0?2.34:1.86);
+    place(city.detail,13.65,4.75,1.2);
     // A shared row of planters straddles the seam between neighborhoods.
     for(const d of city.joins){
       if(d==="east"||d==="west"){
