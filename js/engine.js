@@ -488,7 +488,7 @@
       if (cached) {
         loadTownMapSource(cached, true);
       } else {
-        loadTownMapSource("Gemini_Generated_Image_8g96pf8g96pf8g96.jpg", true);
+        loadTownMapSource("images/oakhaven-village.webp", true);
       }
     })();
 
@@ -3418,16 +3418,16 @@
       ctx.arc(11.5 * cw, 8.7 * ch, cw * 1.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stylized Building Footprints & Labels
+      // Stylized Building Footprints
       const landmarks = [
-        { x: 3.5, y: 2.5, w: 5.2, h: 4.0, color: "#7a4a2b", label: "Rusty Flagon" },
-        { x: 11.8, y: 2.8, w: 2.6, h: 2.4, color: "#6e7378", label: "Stash Vault" },
-        { x: 18.2, y: 2.2, w: 3.2, h: 1.8, color: "#567044", label: "Outskirts" },
-        { x: 15.8, y: 6.8, w: 3.5, h: 3.8, color: "#8c3b3b", label: "Market" },
-        { x: 18.8, y: 11.8, w: 4.0, h: 3.6, color: "#c2ab7c", label: "Dawn Temple" },
-        { x: 9.8, y: 12.2, w: 4.2, h: 3.2, color: "#5e4638", label: "Forge & Craft" },
-        { x: 2.8, y: 9.2, w: 4.2, h: 3.4, color: "#6b4f3a", label: "Guildhall" },
-        { x: 9.8, y: 9.6, w: 3.4, h: 1.1, color: "rgba(30,22,14,0.7)", label: "Town Square" }
+        { x: 3.5, y: 2.5, w: 5.2, h: 4.0, color: "#7a4a2b" },
+        { x: 11.8, y: 2.8, w: 2.6, h: 2.4, color: "#6e7378" },
+        { x: 18.2, y: 2.2, w: 3.2, h: 1.8, color: "#567044" },
+        { x: 15.8, y: 6.8, w: 3.5, h: 3.8, color: "#8c3b3b" },
+        { x: 18.8, y: 11.8, w: 4.0, h: 3.6, color: "#c2ab7c" },
+        { x: 9.8, y: 12.2, w: 4.2, h: 3.2, color: "#5e4638" },
+        { x: 2.8, y: 9.2, w: 4.2, h: 3.4, color: "#6b4f3a" },
+        { x: 9.8, y: 9.6, w: 3.4, h: 1.1, color: "rgba(30,22,14,0.7)" }
       ];
       landmarks.forEach(l => {
         ctx.fillStyle = l.color;
@@ -3436,11 +3436,6 @@
         ctx.fillRect(l.x * cw, l.y * ch, l.w * cw, l.h * ch);
         ctx.strokeRect(l.x * cw, l.y * ch, l.w * cw, l.h * ch);
 
-        ctx.fillStyle = "#fff5dd";
-        ctx.font = `bold ${Math.max(10, Math.round(cw * 0.42))}px Cinzel, serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(l.label, (l.x + l.w / 2) * cw, (l.y + l.h / 2) * ch);
       });
     }
 
