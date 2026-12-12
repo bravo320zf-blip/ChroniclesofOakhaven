@@ -33,6 +33,32 @@ function checkCrowd(count) {
   }
   assert.equal(spawns.size,count);
 }
+const originals = new Map();
+for(const id of ["tavern","market","stash","temple","guild","forge"]){
+  map.enter(id);
+  originals.set(id,map.def);
+}
+function checkInterior(kind) {
+  const room=map.def;
+  const source=originals.get(kind);
+  if(source){
+    for(const key of ["customBgImg","grid","spawn","npcs","wanderers","tableSeats"])
+      assert.deepEqual(room[key],source[key],room.id+" "+key);
+    checkCrowd(source.wanderers.length);
+    if(kind==="tavern") assert(map.npcs.some(n=>n.id.startsWith("vis_")));
+  } else {
+    assert.equal(room.customBgImg,"images/interiors/rooms/"+kind+".webp");
+    checkCrowd(room.service ? 3 : 0);
+  }
+  for(const npc of room.npcs){
+    for(const p of npc.waypoints) {
+      assert(map.isWalkable(p.x,p.y),room.id+" "+npc.id);
+      const dest=npc.interactTile || p;
+      assert(map.findPath(room.spawn.x,room.spawn.y,dest.x,dest.y).length ||
+        (dest.x===room.spawn.x && dest.y===room.spawn.y),room.id+" "+npc.id);
+    }
+  }
+}
 const districts = new Set();
 const rooms = new Set();
 for (const node of world.TILES) {
@@ -101,10 +127,11 @@ for (const node of world.TILES) {
       assert(map.findPath(def.spawn.x,def.spawn.y,t.x,t.y).length);
       map.triggerNpc(door);
       assert.equal(map.def.districtId,node.id);
-      if (map.def.service) checkCrowd(["market","tavern"].includes(map.def.service) ? 5 : 3);
+      checkInterior(door.kind);
       assert(!rooms.has(map.def.id));
       rooms.add(map.def.id);
-      paintings.add(map.def.customBgImg);
+      if(map.def.customBgImg.endsWith(".webp")) paintings.add(map.def.customBgImg);
+      else assert(fs.existsSync(path.join(__dirname,"..",map.def.customBgImg)));
       assert(map.findPath(map.hero.x,map.hero.y,8,11).length);
       if (map.def.occupied) {
         assert.equal(map.npcs[0].action.type,"resident");

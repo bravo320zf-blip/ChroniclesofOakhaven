@@ -2,30 +2,71 @@
 // while its district remains the hero's current world location.
 (() => {
   const services = {
-    market: ["🧺", "Market", "market", "curios"],
+    market: ["🧺", "Market", "market"],
     stash: ["🔐", "Vault", "stash"],
     tavern: ["🍺", "Inn", "tavern"],
     guild: ["📜", "Guildhall", "guild"],
     forge: ["⚒️", "Smithy", "forge"],
-    apothecary: ["⚗️", "Apothecary", "market", "apothecary"],
+    apothecary: ["⚗️", "Apothecary", "market"],
     temple: ["☀️", "Sanctuary", "temple"],
-    armory: ["🛡️", "Outfitter", "market", "armory"]
+    armory: ["🛡️", "Outfitter", "market"]
   };
-  const folder = "images/interiors/settlements/";
-  const roomGrid = [
-    "##################",
-    "##################",
-    "##################",
-    "######......######",
-    "####..........####",
-    "###............###",
-    "###............###",
-    "####..........####",
-    "#####........#####",
-    "#######....#######",
-    "#######....#######",
-    "########EE########"
-  ];
+  // Floor plans for buildings without a standalone Oakhaven equivalent.
+  // Rectangles are inclusive blocked tiles in the 18 x 12 battlemap.
+  const plans = {
+    home: {
+      furniture:[[1,1,4,4],[6,1,9,1],[6,3,7,4],[1,5,7,5],[9,5,16,5],
+        [10,1,10,4],[11,1,16,1],[12,3,14,4],[15,2,16,4],[1,6,1,10],
+        [3,7,5,9],[12,6,16,9],[15,10,16,10]],
+      patrol:[[8,7],[8,4],[8,2],[8,6],[11,6],[11,9],[8,9]]
+    },
+    cottage: {
+      furniture:[[1,1,7,2],[8,1,11,1],[12,1,16,4],[1,4,2,9],[3,3,5,6],
+        [1,10,5,10],[12,6,16,8],[12,10,16,10]],
+      patrol:[[6,6],[6,3],[10,3],[10,8],[6,8]]
+    },
+    loft: {
+      furniture:[[1,1,5,4],[6,1,11,2],[13,1,16,4],[15,5,16,10],
+        [1,5,1,10],[3,6,5,8],[1,10,4,10],[12,6,14,10]],
+      patrol:[[7,7],[7,3],[11,3],[11,9],[7,9]]
+    },
+    apothecary: {
+      furniture:[[1,1,1,10],[2,1,10,1],[13,1,14,3],[16,1,16,10],
+        [2,4,8,4],[11,4,13,5],[3,7,5,8],[12,7,14,8],[2,10,5,10],[12,10,15,10]],
+      patrol:[[5,3],[3,3],[7,3]], counter:{x:5,y:5},
+      visits:[[5,5],[10,5],[11,8],[7,9],[3,6],[10,3]]
+    },
+    armory: {
+      furniture:[[1,1,1,10],[2,1,13,1],[15,1,16,10],[2,4,6,6],
+        [9,4,14,4],[13,6,14,6],[10,7,12,8],[3,8,6,9],[13,9,15,10]],
+      patrol:[[11,3],[9,3],[13,3]], counter:{x:11,y:5},
+      visits:[[11,5],[7,6],[4,7],[8,9],[12,9],[7,3]]
+    }
+  };
+  const points = pairs => pairs.map(([x,y])=>({x,y}));
+  function extraRoom(kind,id,occupied,market) {
+    const plan=plans[kind];
+    const grid=Array.from({length:12},(_,y)=>Array.from({length:18},(_,x)=>
+      y===11 && (x===8 || x===9) ? "E" : !x || !y || x===17 || y===11 ? "#" : "."));
+    for(const [left,top,right,bottom] of plan.furniture)
+      for(let y=top;y<=bottom;y++) grid[y].fill("#",left,right+1);
+    const img="images/interiors/rooms/"+kind+".webp";
+    const room={customBgImg:img,bgImg:img,grid:grid.map(row=>row.join("")),
+      floorStyle:kind==="armory"?"cobble":"wood",spawn:{x:8,y:10},props:[],npcs:[],wanderers:[]};
+    const waypoints=points(plan.patrol);
+    if (plan.counter) {
+      const seller=market.npcs.find(n=>n.action.shop===kind);
+      room.npcs=[{...seller,waypoints,behindCounter:true,interactTile:plan.counter,interactRange:3.05}];
+      const stops=points(plan.visits);
+      room.wanderers=market.wanderers.slice(0,3).map((w,i)=>({...w,stops,
+        barks:kind==="armory" ? ["How does this fit?","I'll try the leather.","Any lighter shields?"]
+          : ["Something for the road?","Is that lavender?","Two draughts, please."]}));
+    } else if(occupied) {
+      room.npcs=[{id:id+"_host",waypoints,speed:1.1,interactRange:1.65,
+        action:{type:"resident",house:id}}];
+    }
+    return room;
+  }
   const homes = ["home","cottage","loft"];
   function register(node, defs) {
     const street = defs[node.id];
@@ -43,18 +84,13 @@
       const id = node.id + "_lot_" + i;
       const residential = homes.includes(kind);
       const occupied = residential && ((house++ + node.district) % houses.length < 2);
-      const [icon,title,type,shop] = services[kind] || ["🏠","House " + house];
-      const img = folder + node.biome + "_" + kind + ".webp";
-      const staff = type && defs[type].npcs.find(n => !shop || n.action.shop === shop);
-      const npc = {
-        id:staff?.id || id+"_host", waypoints:[{x:9,y:3}], speed:0, interactRange:1.65,
-        name:staff?.name || title, icon, tokenImg:staff?.tokenImg, color:"#442811", accent:"#ffd575",
-        action: residential ? {type:"resident",house:id} : {type,shop,mode:type==="tavern" ? "inn" : undefined}
-      };
+      const [icon,title,type] = services[kind] || ["🏠","House " + house];
+      // Reuse Oakhaven's complete floor plan, staff, patrols and table seating.
+      // enter() creates independent live actors for every visit.
+      const template=plans[kind] ? extraRoom(kind,id,occupied,defs.market) : defs[type];
       defs[id] = {
-        id, name:node.name.split(" · ")[0]+" · "+title, icon, customBgImg:img, bgImg:img,
-        floorStyle:"wood", grid:roomGrid, spawn:{x:8,y:9}, props:[], service:type, wanderers:type ? streets.customers(id,type) : [],
-        npcs:type || occupied ? [npc] : [], occupied, returnTile, districtId:node.id
+        ...template,id,name:node.name.split(" · ")[0]+" · "+title,icon,service:type,
+        occupied,returnTile,districtId:node.id
       };
       const asset = [...kinds,...homes].indexOf(kind);
       const w = Math.min(slot.capacity,slot.width * (node.city ? 1 : kind==="stash" ? .82 : kind==="tavern" ? 1.14 : 1));

@@ -29,10 +29,6 @@
         barks:service === "street" ? [chatter[actor%chatter.length]] : chatter};
     });
   }
-  function customers(id,type) {
-    const visits = [{x:5,y:4},{x:12,y:7},{x:10,y:4},{x:4,y:6},{x:13,y:5},{x:7,y:8}];
-    return crowd(id,type,type==="market" || type==="tavern" ? 5 : 3, visits);
-  }
   // Surveyed plots on the 18 x 12 paintings. Each pair is the horizontal
   // center and southern limit of clear ground, west to east in each row.
   // The outer plots retreat inland at bends, docks, cliffs and the mill.
@@ -384,5 +380,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,fixtures,walk,customers,root};
+  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,fixtures,walk,root};
 })();

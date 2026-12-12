@@ -755,13 +755,15 @@
       if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
     },
 
+    isInn() { return (this.def?.service || this.locationId) === "tavern"; },
+
     // Resets the cached Inn visitors & table seating (called ONLY on Inn Rest or Quest Completion)
     resetTavernCrowd() {
       if (this.currentInnLayout?.visitorIds?.length) {
         this.lastInnVisitorIds = this.currentInnLayout.visitorIds.slice();
       }
       this.currentInnLayout = null;
-      if (this.active && this.locationId === "tavern") {
+      if (this.active && this.isInn()) {
         this.refreshTavernPatrons(true);
       }
     },
@@ -769,7 +771,7 @@
     // Spawns live Quest-Giver Patron(s) + 2 Inn Visitors.
     // Keeps the exact same visitors & table seats until forceRotate=true (Inn Rest or Quest Completion)!
     refreshTavernPatrons(forceRotate = false) {
-      if (!this.active || this.locationId !== "tavern" || !this.def) return;
+      if (!this.active || !this.isInn() || !this.def) return;
       // Keep consistent house staff: Innkeeper Bram, Waitress Mira & Minstrel Lyra
       this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_") && !String(n.id).startsWith("trav_"));
 
@@ -1173,12 +1175,12 @@
         };
       });
 
-      if (locationId === "tavern") {
+      if (this.isInn()) {
         this.refreshTavernPatrons(false);
       }
 
       if (global.OAKHAVEN_AUDIO?.setAmbience && global.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
-        global.OAKHAVEN_AUDIO.setAmbience(global.OAKHAVEN_AUDIO.resolveAmbienceForContext(locationId, def.zoneId, def.name));
+        global.OAKHAVEN_AUDIO.setAmbience(global.OAKHAVEN_AUDIO.resolveAmbienceForContext(def.service || locationId, def.zoneId, def.name));
       }
 
       this.heroTrail = [];
@@ -2319,12 +2321,28 @@
           continue;
         }
         const target = w.stops[w.stopIdx % w.stops.length];
-        const dx = target.x - w.x;
-        const dy = target.y - w.y;
+        // Preserve Oakhaven's stops, pauses and conversations, taking the aisles
+        // between them instead of cutting diagonally through furniture.
+        let next=target;
+        if (this.def.districtId) {
+          if (!w.route) {
+            let x=Math.round(w.x), y=Math.round(w.y);
+            w.route=this.findPath(x,y,target.x,target.y).map(step=>{
+              x+=step.dx; y+=step.dy;
+              return {x,y};
+            });
+          }
+          next=w.route[0] || target;
+        }
+        const dx = next.x - w.x;
+        const dy = next.y - w.y;
         const dist = Math.hypot(dx, dy);
         if (dist <= 0.08) {
-          w.x = target.x;
-          w.y = target.y;
+          w.x = next.x;
+          w.y = next.y;
+          if(w.route?.length) w.route.shift();
+          if(w.route?.length) continue;
+          w.route=null;
           w.isMoving = false;
           w.stopIdx = (w.stopIdx + 1) % w.stops.length;
           w.pauseUntil = ts + 2400 + Math.random() * 3200;

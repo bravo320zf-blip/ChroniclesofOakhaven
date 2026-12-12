@@ -3135,13 +3135,13 @@
       }
       if (wasOpen) {
         sfx("door");
-        const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern";
+        const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.isInn();
         if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
         if (state && state.mode === "town" && !inTavernInterior) bgm("town");
         if (state && state.mode === "town") {
           const TI = window.OAKHAVEN?.Interiors;
           if (TI?.active && window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
-            amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(TI.locationId, TI.def?.zoneId, TI.def?.name));
+            amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(TI.def?.service || TI.locationId, TI.def?.zoneId, TI.def?.name));
           } else {
             amb("village");
           }
@@ -4029,7 +4029,7 @@
         onHired: () => {
           syncTownPartyFollowers();
           window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();
-          if (window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.locationId === "tavern") {
+          if (window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.isInn()) {
             window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
           }
           renderSheet();
