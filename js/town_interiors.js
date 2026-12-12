@@ -25,7 +25,7 @@
           im.src = fallbackSrc;
         }
       };
-      im.src = src + (/interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=2" : "");
+      im.src = src + (/interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=3" : "");
       imgCache[key] = im;
     }
     return imgCache[key];
@@ -1116,6 +1116,7 @@
       if(def.city){
         const root=global.OAKHAVEN.Streets.root;
         getImg(root+"civic.webp");
+        getImg(root+"frontages.webp");
         for(const zone of def.triggerZones){
           const next=INTERIOR_DEFS[zone.targetId];
           if(next?.city?.id===def.city.id) {
@@ -2422,7 +2423,8 @@
         const streets = global.OAKHAVEN.Streets;
         if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h);
         const tree=this.def.tree;
-        if(!this.def.city) streets.sprite(ctx,getImg(tree.src),{cx:tree.x+.5,bottom:tree.y+1.71,w:2.36,h:2.42},cw,ch,false);
+        if(this.def.city) streets.frontage(ctx,this.def.city,getImg(streets.root+"frontages.webp"),cw,ch);
+        if(!this.def.city) streets.sprite(ctx,getImg(tree.src),tree.bounds,cw,ch,false);
         for (const door of this.npcs) {
           const lit=this.hoverNpcId===door.id || this.targetNpcId===door.id;
           streets.sprite(ctx,getImg(door.tokenImg),door.lot,cw,ch,lit);

@@ -33,13 +33,13 @@
   // center and southern limit of clear ground, west to east in each row.
   // The outer plots retreat inland at bends, docks, cliffs and the mill.
   const plots = {
-    briarwatch:       [4.7,4.45, 7.15,3.7, 11.6,3.9, 14.8,4.45, 3.4,8.95, 6.6,10.2, 11.4,10.3, 14.5,9.1],
-    riverwood:        [5.25,4.35, 7.55,3.55, 11.5,4.1, 14.6,3.75, 5,8.75, 7.4,9.85, 11.5,10, 14.6,9.3],
+    briarwatch:       [4.7,4.45, 7.1,3.3, 11.6,3.9, 14.8,4.45, 3.4,8.95, 6.6,10.2, 11.4,10.3, 14.5,9.1],
+    riverwood:        [5.25,4.35, 7.4,3.25, 11.5,4.1, 14.6,3.75, 5,8.75, 7.4,9.85, 11.5,10, 14.6,9.3],
     stonebridge:      [3.4,4.45, 6.5,3.6, 11.5,3.7, 14.6,4.25, 3.5,9.2, 6.6,10.25, 11.4,10.3, 14.5,9.45],
     bramblewood:      [3.65,4.5, 6.6,3.85, 11.4,4.1, 14.6,3.9, 3.9,9.2, 6.85,10, 11.4,10.4, 14.45,9.15],
     millers_crossing: [3.5,4.25, 6.6,3.75, 11.45,3.6, 14.8,4.3, 4.15,8.6, 6.95,9.7, 11.4,10.35, 14.45,9.6],
     emberton:         [3.7,4.4, 6.7,3.9, 11.3,3.45, 14.35,4.25, 3.65,9.6, 6.65,10.35, 11.25,10.05, 14.15,9.15],
-    blackwater:       [3.8,4.4, 6.75,3.85, 11.45,3.65, 14.65,4.35, 4.55,8.65, 7.1,9.4, 11.4,9.75, 14.45,9.05],
+    blackwater:       [3.8,4.4, 6.75,3.85, 11.45,3.65, 14.65,4.35, 4.55,8.65, 6.92,9.4, 11.4,9.75, 14.45,9.05],
     bogsend:          [3.45,4.1, 6.6,3.9, 11.35,3.5, 14.55,4.4, 3.55,9.6, 6.65,10.2, 11.35,10.5, 14.35,9.15],
     brahrwatch:       [3.9,4.45, 6.85,3.8, 11.35,4, 14.55,4.3, 3.65,8.85, 6.7,9.7, 11.45,10.1, 14.45,9.1],
     cragside:         [3.8,4.45, 6.8,3.65, 11.35,3.5, 14.5,4.25, 3.6,9.4, 6.6,10.25, 11.5,10.4, 14.5,9.3],
@@ -67,9 +67,13 @@
         const j=slots.length*2;
         const inset=(i%2===0)===high;
         const jitter=(rand()-.5)*.14;
-        const cx=node.city ? [3.12,6.28,11.72,14.88][i]+jitter : sites[j];
-        const bottom=node.city ? (top ? (inset?4.4:3.94) : (inset?9.5:10.04)) : sites[j+1];
-        const width=(node.city?2.69:2.58)+rand()*.28;
+        const inner=i===1 || i===2;
+        const cx=node.city ? [3.26,6.05,11.95,14.74][i]+jitter : sites[j];
+        // Stagger the street fronts while keeping roofs inside the paved area.
+        const north=inner ? (inset?3.93:3.72) : (inset?4.42:4.02);
+        const south=inner ? (inset?10.06:10.25) : (inset?9.42:9.64);
+        const bottom=node.city ? (top?north:south) : sites[j+1];
+        const width=(node.city?2.35:2.58)+rand()*.26;
         const y=top ? Math.ceil(bottom-.48) : bottom<8 ? 5 : bottom<9.7 ? 6 : 7;
         slots.push({cx,bottom,width,x:Math.floor(cx),y,top,flip:rand()<.5});
       }
@@ -79,7 +83,8 @@
       const s=slots[i];
       const gap=Math.min(i%4?s.cx-slots[i-1].cx:Infinity,i%4<3?slots[i+1].cx-s.cx:Infinity);
       const lane=Math.abs(s.cx-9)-(node.city?1.2:.55);
-      const headroom=s.top ? s.bottom-.55 : s.bottom-s.y-.84;
+      s.ceiling=s.top ? (node.city?1.55:.55) : s.y+.84;
+      const headroom=s.bottom-s.ceiling;
       s.capacity=Math.min(gap-.14,lane*2,2*(Math.min(s.cx,18-s.cx)-.8),headroom/.79);
       if(s.capacity<1.75)throw Error("Insufficient clear ground in "+node.id);
     }
@@ -88,23 +93,34 @@
       [slots[i],slots[j]]=[slots[j],slots[i]];
     }
     const grid=street.grid.map(r=>r.split(""));
-    street.spawn={x:7,y:5};
+    street.spawn={x:6,y:5};
     const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5};
     const treeAsset=canopy[node.biome];
     street.tree={x:8.5,y:5.5,src:root+(treeAsset==null ? node.biome+"_11" : "oak_"+treeAsset)+".webp"};
-    for(const y of [5,6])for(const x of [8,9])grid[y][x]="#";
-    for(const y of [4,7])for(let x=7;x<=10;x++)grid[y][x]=".";
     for(const s of slots){
       // Reserve the facade and open the doorstep toward the square.
       const row=s.y+(s.top?-1:1);
       for(let x=s.x-1;x<=s.x+1;x++)if(x<8||x>9)grid[row][x]="#";
     }
-    for(const s of slots)grid[s.y][s.x]=".";
+    // The square has a continuous bypass, including when a district has
+    // no north/south exits. Keep the four corners open for diagonal sightlines.
+    for(let y=3;y<=8;y++)for(let x=7;x<=10;x++) {
+      const blocked=y===5 || y===6 || ((y===4 || y===7) && (x===8 || x===9));
+      grid[y][x]=blocked?"#":".";
+    }
+    for(const s of slots){
+      if(grid[s.y][s.x]==="#" && s.x>=7 && s.x<=10) throw Error("Blocked doorway: "+node.id);
+      grid[s.y][s.x]=".";
+    }
     street.grid = grid.map(row=>row.join(""));
     street.street = true;
     const stops=slots.map(s=>({x:s.x,y:s.y}));
     if(node.city)planCity(node,street,stops,grid);
     else street.wanderers=crowd(node.id,"street",6,stops);
+    const size=street.city?.landmark===0 ? 4.68 : 3.72;
+    const w=node.city ? size : 4.72;
+    const h=node.city ? size : 4.84;
+    street.tree.bounds={cx:9,bottom:6+h/2,w,h};
     return slots;
   }
   const masks = new WeakMap();
@@ -158,12 +174,40 @@
     crown_reach:"royal",greyhaven_port:"royal",ironhammer_citadel:"forge",
     sylvanor:"spire",aetheris:"spire",northport:"winter",frostfall_citadel:"winter"
   };
+  // One entry per neighborhood, clockwise from the north-west pavement.
+  // Empty stretches leave space for steps, docks, railings and open views.
+  const frontages = {
+    crown_reach:       [[4,2,5,1],[3,4,null,1],[4,0,1,null],[0,5,2,1],[6,null,0,null],[5,0,6,2]],
+    greyhaven_port:    [[4,3,null,1],[3,4,5,null],[0,null,3,4],[4,1,0,5]],
+    ironhammer_citadel:[[6,4,3,null],[null,6,4,3],[1,4,6,3],[6,null,3,null],[0,6,null,5]],
+    sylvanor:          [[0,2,5,null],[5,1,2,0],[2,null,0,5],[null,0,5,null]],
+    aetheris:          [[0,null,2,5],[5,0,1,2],[2,5,null,0],[null,0,3,5],[0,2,5,null]],
+    northport:         [[7,4,3,null],[4,1,7,3],[7,6,4,null]],
+    frostfall_citadel: [[6,7,null,4],[7,null,6,0],[null,6,7,null],[6,0,5,7]]
+  };
+  function frontage(ctx,city,img,cw,ch) {
+    if(!img?._ready)return;
+    const sw=img.naturalWidth/2,sh=img.naturalHeight/4;
+    ctx.save();
+    ctx.scale(cw,ch);
+    city.frontages.forEach((asset,corner)=>{
+      if(asset==null)return;
+      const north=corner<2, east=corner===1 || corner===2;
+      const size=[0,4,6].includes(asset)?3.68:3.08;
+      const inset=.84+((asset+corner)%4)*.58;
+      const x=east ? 18-inset-size : inset;
+      const y=north ? 1.53-size/2 : 10.28;
+      ctx.drawImage(img,asset%2*sw,Math.floor(asset/2)*sh,sw,sh,x,y,size,size/2);
+    });
+    ctx.restore();
+  }
   function planCity(node,street,stops,grid) {
     const title=node.desc;
     const plaza=/Plaza|Square|Market|Bazaar|Courtyard/.test(title);
     const cargo=/Harbor|Docks|Quays|Sailmakers|Forge/.test(title);
     const garden=/Sanctuary|Conservatory|Bough/.test(title);
     street.city={
+      frontages:frontages[node.parentLocId][node.district-1],
       id:node.parentLocId, architecture:architecture[node.parentLocId], exits:Object.keys(node.exits), plaza,
       landmark:plaza?0:cargo?5:garden?4:2,
       detail:cargo?5:plaza?3:4,
@@ -174,7 +218,7 @@
       const {x,y}=zone.walkTo;
       stops.push({x:Math.max(2,Math.min(15,x)),y:Math.max(2,Math.min(9,y))});
     }
-    for(const [x,y] of [[4,6],[13,5],[7,6],[10,5],[3,5],[14,6],[9,7],[8,4]]) {
+    for(const [x,y] of [[4,6],[13,5],[6,6],[11,5],[3,5],[14,6],[9,8],[8,3],[5,5],[12,6],[4,5],[13,6]]) {
       if(stops.length>=14)break;
       if(grid[y][x]==="." && !stops.some(p=>p.x===x&&p.y===y))stops.push({x,y});
     }
@@ -190,7 +234,7 @@
       ctx.drawImage(img,i%3*512,Math.floor(i/3)*512,512,512,x-size/2,y-size,size,size);
     }
     const {city,tree}=def;
-    place(city.landmark,tree.x+.5,tree.y+.5+(city.landmark===0?1.17:.93),city.landmark===0?2.34:1.86);
+    place(city.landmark,tree.bounds.cx,tree.bounds.bottom,tree.bounds.w);
     place(city.detail,13.65,4.75,1.2);
     // Keep the gateways clear and cluster street trade beside the shopfronts.
     if(city.plaza) {
@@ -292,7 +336,8 @@
   function driftingLeaves(ctx,tree,cw,ch,ts) {
     const t=ts/1000;
     ctx.save();
-    ctx.translate((tree.x+.5)*cw,(tree.y-1.28)*ch);
+    ctx.translate(tree.bounds.cx*cw,(tree.bounds.bottom-tree.bounds.h)*ch);
+    ctx.scale(2,2);
     ctx.scale(cw,ch);
     for(let i=0;i<14;i++) {
       const phase=(t*.22+i*.618)%1;
@@ -380,5 +425,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,fixtures,walk,root};
+  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
 })();

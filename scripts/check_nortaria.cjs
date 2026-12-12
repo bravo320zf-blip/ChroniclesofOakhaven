@@ -99,6 +99,9 @@ for (const node of world.TILES) {
     if (node.city) {
       assert.equal(map.def.city.id,node.parentLocId);
       assert(map.def.city.architecture);
+      assert.equal(def.city.frontages.length,4);
+      assert(def.city.frontages.every(i=>i===null || (Number.isInteger(i) && i>=0 && i<8)));
+      assert(fs.existsSync(path.join(__dirname,"..","images/interiors/streets/frontages.webp")));
       assert(map.npcs.every(door=>door.tokenImg.startsWith("images/interiors/streets/"+map.def.city.architecture+"_")));
       assert.equal(def.customBgImg,node.img);
       const joins = Object.keys(node.exits).filter(dir => world.BY_ID[node.exits[dir].targetId].city && world.BY_ID[node.exits[dir].targetId].parentLocId===node.parentLocId);
@@ -109,13 +112,29 @@ for (const node of world.TILES) {
     assert.equal(def.tree.x+.5,9);
     assert.equal(def.tree.y+.5,6);
     assert(map.isWalkable(def.spawn.x,def.spawn.y));
-    for(const y of [5,6])for(const x of [8,9])assert(!map.isWalkable(x,y));
+    const bounds=def.tree.bounds;
+    const civicSize=def.city?.landmark===0 ? 4.68 : 3.72;
+    assert.equal(bounds.w,node.city ? civicSize : 4.72);
+    assert.equal(bounds.h,node.city ? civicSize : 4.84);
+    assert.equal(bounds.cx,9);
+    assert.equal(bounds.bottom-bounds.h/2,6);
+    for(const y of [4,5,6,7]){
+      const half=(y===4 || y===7)?1:2;
+      for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
+    }
+    for(const [x,y] of [[8,3],[9,8],[11,6]]){
+      assert(map.findPath(def.spawn.x,def.spawn.y,x,y).length,node.id+" blocked square");
+    }
     const footprints=[];
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
       assert(w<=capacity && left>=.8 && right<=17.2 && top>=.54 && bottom<=11.4,node.id);
       assert(right<=8.45 || left>=9.55,node.id);
+      if(node.city) {
+        assert(left>=1.8 && right<=16.2 && top>=1.55-1e-8 && bottom<=10.25,node.id);
+        assert(right<=7.45 || left>=10.55,node.id);
+      }
       for(const prior of footprints) {
         assert(right<=prior.left || left>=prior.right || top>=prior.bottom || bottom<=prior.top,node.id);
       }

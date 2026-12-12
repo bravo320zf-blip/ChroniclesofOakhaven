@@ -94,7 +94,7 @@
       };
       const asset = [...kinds,...homes].indexOf(kind);
       const w = Math.min(slot.capacity,slot.width * (node.city ? 1 : kind==="stash" ? .82 : kind==="tavern" ? 1.14 : 1));
-      const h = Math.min(slot.top ? slot.bottom-.55 : slot.bottom-slot.y-.84, w*(node.city ? 1.13 : .92));
+      const h = Math.min(slot.bottom-slot.ceiling, w*(node.city ? 1.13 : .92));
       return {
         id, icon, kind, occupied,
         name:residential && occupied ? "House · Resident" : title,
