@@ -10,19 +10,21 @@ require("../js/nortaria_layouts.js");
 require("../js/town_interiors.js");
 const { Interiors: map, worldMap: world } = window.OAKHAVEN;
 const opposite = { east:"west", west:"east", north:"south", south:"north" };
+const paintings = new Set();
 let checks = 0, ends = 0;
 for (const node of world.TILES) {
   assert(world.getShortestPath("oakhaven", node.id), node.id);
   if (node.id === "oakhaven") continue;
   assert(map.enter(node.id));
   const def = map.def;
+  for (const frame of def.frames) paintings.add(frame.src);
   for (const file of [def.customBgImg, ...def.frames.map(f => f.src)]) {
     assert(fs.existsSync(path.join(__dirname, "..", file)), file);
   }
   const dirs = Object.keys(node.exits);
   if (dirs.length === 1) {
     ends++;
-    assert.equal(new Set(def.frames.map(f => f.src + f.index)).size, 5);
+    assert.equal(new Set(def.frames.map(f => f.src)).size, 5);
   }
   const zones = [...def.triggerZones];
   if (node.id === "outskirts") zones.push({dir:"south",walkTo:{x:8,y:11},targetId:"oakhaven",spawnDir:"north"});
@@ -40,3 +42,12 @@ for (const node of world.TILES) {
   }
 }
 console.log(world.TILES.length, "nodes,", checks, "walks,", ends, "dead ends");
+
+// Check WebP dimensions so thumbnail-sized battle maps cannot slip back in.
+for (const src of paintings) {
+  const file = fs.readFileSync(path.join(__dirname, "..", src));
+  assert.equal(file.toString("ascii", 8, 16), "WEBPVP8 ", src);
+  const width = file.readUInt16LE(26) & 0x3fff, height = file.readUInt16LE(28) & 0x3fff;
+  assert(width >= 1200 && height >= 800 && width * 2 === height * 3, src);
+}
+console.log(paintings.size, "full-size paintings checked");

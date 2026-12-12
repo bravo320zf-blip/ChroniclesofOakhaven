@@ -1,15 +1,13 @@
 // Map entrances come from the travel graph, including explicit non-opposite return directions.
-// Coordinates are in the 18 x 12 interior grid. Each atlas has two rows.
+// Coordinates are in the 18 x 12 interior grid. Each file fills the entire viewport.
 (() => {
   const bends = {
-    emerald_heartland: ["bends", 0, 10], highland_moors: ["bends", 1, 11],
-    ashlands: ["bends", 2, 10], frostbound_marches: ["bends", 3, 11],
-    ironreach: ["bends2", 0, 11], mystic_reach: ["bends2", 1, 12],
-    sylvan_canopy: ["bends2", 2, 11], shadowfen: ["bends2", 3, 11]
+    emerald_heartland: "heartland", highland_moors: "highland", ashlands: "ash",
+    frostbound_marches: "snow", ironreach: "iron", mystic_reach: "mystic",
+    sylvan_canopy: "sylvan"
   };
-  function sprite(sheet, index, flipX = false, flipY = false) {
-    return { src: "images/interiors/nortaria/atlas/" + sheet + ".webp",
-      columns: sheet === "snow" || sheet === "loch" ? 3 : 2, index, flipX, flipY };
+  function painting(name, flipX = false) {
+    return { src: "images/interiors/nortaria/full/" + name + ".webp", flipX };
   }
   function entrance(dir, offset) {
     const vertical = dir === "north" || dir === "south";
@@ -35,27 +33,24 @@
     }
     if (dirs.length === 1) {
       const dir = dirs[0];
-      for (let i = 0; i < 5; i++) {
-        if (dir === "east") frames.push(i === 4 ? sprite("ports",0) : sprite("docks",i));
-        else if (dir === "north") frames.push(i === 4 ? sprite("ports",1) : sprite("keep",i));
-        else frames.push(sprite(node.biome === "frostbound_marches" ? "snow" : "loch", [0,2,3,4,5][i]));
-      }
+      const series = dir === "east" ? "dock" : dir === "north" ? "keep" :
+        node.biome === "frostbound_marches" ? "white" : "loch";
+      for (let i = 0; i < 5; i++) frames.push(painting(series + i));
       exitSpots[dir] = entrance(dir, dir === "east" ? 5 : 9);
     } else if (dirs.length === 2 && (e.north || e.south) && (e.east || e.west)) {
-      const [sheet, cell, col] = bends[node.biome];
-      frames.push(sprite(sheet, cell, !!e.east, !!e.north));
-      const x = e.east ? 17-col : col, y = e.north ? 6 : 5;
+      frames.push(painting(bends[node.biome] + (e.north ? "_n" : ""), !!e.east));
+      const x = e.east ? 8 : 9, y = 5;
       bend = { x, y };
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? x : y);
     } else if (dirs.length === 3) {
-      if (!e.north) frames.push(sprite("ports",2));
-      else if (!e.south) frames.push(node.id === "poi_emberton" ? sprite("towns",0) : sprite("ports",3));
-      else frames.push(sprite("towns",3, !!e.west));
+      if (!e.north) frames.push(painting("fork"));
+      else if (!e.south) frames.push(node.id === "poi_emberton" ? painting("emberton") : painting("village"));
+      else frames.push(painting("east", !!e.west));
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
     } else if (dirs.length === 4 && node.id === "poi_aethelgard_ruin") {
-      frames.push(sprite("towns",1));
+      frames.push(painting("ruin"));
     } else if (dirs.length === 4 && node.id === "poi_crown_reach") {
-      frames.push(sprite("towns",2));
+      frames.push(painting("market"));
     }
     // The old village and swamp squares had side roads even on through-only routes.
     let road = node.img;
@@ -75,12 +70,10 @@
   }
 
   function draw(ctx, image, frame, w, h) {
-    const sw = image.naturalWidth / frame.columns, sh = image.naturalHeight / 2;
     ctx.save();
-    ctx.translate(frame.flipX ? w : 0, frame.flipY ? h : 0);
-    ctx.scale(frame.flipX ? -1 : 1, frame.flipY ? -1 : 1);
-    ctx.drawImage(image, (frame.index % frame.columns)*sw+3, Math.floor(frame.index/frame.columns)*sh+3,
-      sw-6, sh-6, 0, 0, w, h);
+    ctx.translate(frame.flipX ? w : 0, 0);
+    ctx.scale(frame.flipX ? -1 : 1, 1);
+    ctx.drawImage(image, 0, 0, w, h);
     ctx.restore();
   }
   window.OAKHAVEN.NortariaLayouts = { layout, draw };
