@@ -72,6 +72,9 @@ for (const node of world.TILES) {
     checkCrowd(node.city ? 14 : 6);
     if (node.city) {
       assert.equal(map.def.city.id,node.parentLocId);
+      assert(map.def.city.architecture);
+      assert(map.npcs.every(door=>door.tokenImg.startsWith("images/interiors/streets/"+map.def.city.architecture+"_")));
+      assert.equal(def.customBgImg,node.img);
       const joins = Object.keys(node.exits).filter(dir => world.BY_ID[node.exits[dir].targetId].city && world.BY_ID[node.exits[dir].targetId].parentLocId===node.parentLocId);
       assert.deepEqual(map.def.city.joins,joins);
       for(const dir of joins) assert.equal(node.exits[dir].toDir || opposite[dir],opposite[dir]);

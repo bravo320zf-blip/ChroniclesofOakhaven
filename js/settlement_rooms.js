@@ -57,13 +57,13 @@
         npcs:type || occupied ? [npc] : [], occupied, returnTile, districtId:node.id
       };
       const asset = [...kinds,...homes].indexOf(kind);
-      const w = Math.min(slot.capacity,slot.width * (kind==="stash" ? .82 : kind==="tavern" ? 1.14 : 1));
-      const h = Math.min(slot.top ? slot.bottom-.55 : slot.bottom-slot.y-.84, w*.92);
+      const w = Math.min(slot.capacity,slot.width * (node.city ? 1 : kind==="stash" ? .82 : kind==="tavern" ? 1.14 : 1));
+      const h = Math.min(slot.top ? slot.bottom-.55 : slot.bottom-slot.y-.84, w*(node.city ? 1.13 : .92));
       return {
         id, icon, kind, occupied,
         name:residential && occupied ? "House · Resident" : title,
         lot:{...slot,w,h,bottom:slot.bottom},
-        tokenImg:streets.root+node.biome+"_"+asset+".webp",
+        tokenImg:streets.root+(street.city?.architecture || node.biome)+"_"+asset+".webp",
         color:"#382216",accent:"#ffda87", speed:0, waypoints:[{x,y}],
         interactTile:returnTile, interactRange:1.6, behindCounter:true, action:{type:"door",room:id}
       };

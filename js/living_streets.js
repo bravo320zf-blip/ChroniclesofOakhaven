@@ -71,10 +71,10 @@
         const j=slots.length*2;
         const inset=(i%2===0)===high;
         const jitter=(rand()-.5)*.14;
-        const cx=node.city ? [2.53,6.1,11.9,15.47][i]+jitter : sites[j];
-        const bottom=node.city ? (top ? (inset?4.15:3.6) : (inset?10.55:11.35)) : sites[j+1];
-        const width=(node.city?3.12:2.58)+rand()*.28;
-        const y=top ? Math.ceil(bottom-.48) : bottom<8?5:bottom<9.7?6:7;
+        const cx=node.city ? [3.12,6.28,11.72,14.88][i]+jitter : sites[j];
+        const bottom=node.city ? (top ? (inset?4.4:3.94) : (inset?9.5:10.04)) : sites[j+1];
+        const width=(node.city?2.69:2.58)+rand()*.28;
+        const y=top ? Math.ceil(bottom-.48) : bottom<8 ? 5 : bottom<9.7 ? 6 : 7;
         slots.push({cx,bottom,width,x:Math.floor(cx),y,top,flip:rand()<.5});
       }
     }
@@ -93,7 +93,9 @@
     }
     const grid=street.grid.map(r=>r.split(""));
     street.spawn={x:7,y:5};
-    street.tree={x:8.5,y:5.5,src:root+node.biome+"_11.webp"};
+    const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5};
+    const treeAsset=canopy[node.biome];
+    street.tree={x:8.5,y:5.5,src:root+(treeAsset==null ? node.biome+"_11" : "oak_"+treeAsset)+".webp"};
     for(const y of [5,6])for(const x of [8,9])grid[y][x]="#";
     for(const y of [4,7])for(let x=7;x<=10;x++)grid[y][x]=".";
     for(const s of slots){
@@ -143,9 +145,8 @@
     ctx.translate(b.cx*cw,b.bottom*ch);
     if (b.flip) ctx.scale(-1,1);
     const w=b.w*cw,h=b.h*ch;
-    ctx.shadowColor="rgba(33,17,6,.72)";
-    ctx.shadowBlur=cw*.18;
-    ctx.shadowOffsetY=ch*.09;
+    // Keep painted steps and roots in direct contact with the ground.
+    ctx.shadowColor="transparent";
     if (glow) {
       ctx.shadowOffsetY=0;
       ctx.shadowColor="#ffcb44";
@@ -157,11 +158,9 @@
     ctx.drawImage(img,-w/2,-h,w,h);
     ctx.restore();
   }
-  // All district edges share one coordinate system. The sett pattern repeats exactly
-  // three times across and twice down, so adjoining maps meet on the same course.
-  const livery = {
-    crown_reach:"#882f26", greyhaven_port:"#1a5266", ironhammer_citadel:"#713c21",
-    sylvanor:"#305437", aetheris:"#56447c", northport:"#32647c", frostfall_citadel:"#344459"
+  const architecture = {
+    crown_reach:"royal",greyhaven_port:"royal",ironhammer_citadel:"forge",
+    sylvanor:"spire",aetheris:"spire",northport:"winter",frostfall_citadel:"winter"
   };
   function planCity(node,street,stops,grid) {
     const title=node.desc;
@@ -169,7 +168,7 @@
     const cargo=/Harbor|Docks|Quays|Sailmakers|Forge/.test(title);
     const garden=/Sanctuary|Conservatory|Bough/.test(title);
     street.city={
-      id:node.parentLocId, exits:Object.keys(node.exits), plaza,
+      id:node.parentLocId, architecture:architecture[node.parentLocId], exits:Object.keys(node.exits), plaza,
       landmark:plaza?0:cargo?5:garden?4:2,
       detail:cargo?5:plaza?3:4,
       joins:Object.keys(node.exits).filter(d=>node.exits[d].targetId.startsWith("poi_"+node.parentLocId))
@@ -188,78 +187,6 @@
       if(i%3===0)w.barks=[cargo?"The next shipment's due at dusk.":plaza?"Last call for fresh bread!":"Make way for the watch!"];
     }
   }
-  const patterns=new WeakMap();
-  function avenue(ctx,city,stone,cw,ch) {
-    if(!stone?._ready)return;
-    let pattern=patterns.get(ctx);
-    if(!pattern){
-      pattern=ctx.createPattern(stone,"repeat");
-      pattern.setTransform(new DOMMatrix().scale(6/stone.naturalWidth,6/stone.naturalHeight));
-      patterns.set(ctx,pattern);
-    }
-    ctx.save();
-    ctx.scale(cw,ch);
-    const has=d=>city.exits.includes(d);
-    const west=has("west")? -1:1.5, east=has("east")?19:16.5;
-    const north=has("north")?-1:2.6, south=has("south")?13:9.4;
-    // Raised stone foundations extend across shared edges. Leave a planted verge at the perimeter.
-    const joins=d=>city.joins.includes(d);
-    const left=joins("west")?0:.38, top=joins("north")?0:.44;
-    const right=joins("east")?18:17.62, bottom=joins("south")?12:11.6;
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(left,top,right-left,bottom-top,.16);
-    ctx.strokeStyle="#38291e";ctx.lineWidth=.26;ctx.stroke();
-    ctx.strokeStyle="#ae9575";ctx.lineWidth=.15;ctx.stroke();
-    ctx.clip();
-    ctx.fillStyle=pattern;ctx.fillRect(0,0,18,12);
-    ctx.fillStyle="#392b2399";ctx.fillRect(0,0,18,12);
-    ctx.fillStyle=livery[city.id];ctx.globalAlpha=.14;ctx.fillRect(0,0,18,12);
-    ctx.restore();
-    const road=new Path2D();
-    road.rect(west,3.94,east-west,4.12);
-    road.rect(7.58,north,2.84,south-north);
-    road.moveTo(9+(city.plaza?4:2.75),6);
-    road.arc(9,6,city.plaza?4:2.75,0,Math.PI*2);
-    ctx.lineJoin="round";
-    for(const [width,color] of [[.68,"#241b18aa"],[.55,"#b8a78a"],[.45,"#57483b"],[.39,pattern],[.11,"#44352d"]]){
-      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(road);
-    }
-    ctx.fillStyle=pattern;ctx.fill(road);
-    ctx.clip(road);
-    ctx.fillStyle="#231c1d46";ctx.fillRect(0,0,18,12);
-    // Heraldic bands run down each avenue and meet around the central mosaic.
-    const accent=livery[city.id] || "#71462d";
-    for(const [width,color] of [[.15,"#443025"],[.115,"#f0cb8c"],[.08,accent]]){
-      ctx.strokeStyle=color;ctx.lineWidth=width;
-      ctx.beginPath();
-      for(const sign of [-1,1]){
-        const y=6+sign*1.65,x=9+sign*1.16;
-        ctx.moveTo(west,y);ctx.lineTo(7.84,y);
-        ctx.moveTo(10.16,y);ctx.lineTo(east,y);
-        ctx.moveTo(x,north);ctx.lineTo(x,4.35);
-        ctx.moveTo(x,7.65);ctx.lineTo(x,south);
-      }
-      ctx.stroke();
-    }
-    ctx.translate(9,6);
-    ctx.globalAlpha=.7;
-    for(const [r,line,color] of [[1.48,.12,"#38291c"],[1.48,.067,"#e4c391"],[1.31,.042,"#e4c391"]]){
-      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
-      ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();
-    }
-    for(let i=0;i<8;i++){
-      ctx.rotate(Math.PI/4);
-      const tip=i%2?1.23:.91;
-      ctx.beginPath();ctx.moveTo(0,tip);ctx.lineTo(.18,.34);ctx.lineTo(0,.12);
-      ctx.lineTo(-.18,.34);ctx.closePath();
-      ctx.fillStyle=accent;ctx.fill();
-      ctx.strokeStyle="#eed2a0";ctx.lineWidth=.03;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(0,tip);ctx.lineTo(0,.12);ctx.lineTo(-.18,.34);
-      ctx.fillStyle="#c79c62";ctx.fill();
-    }
-    ctx.restore();
-  }
   function fixtures(ctx,def,img,cw,ch) {
     if(!img?._ready)return;
     ctx.save();ctx.scale(cw,ch);
@@ -269,13 +196,16 @@
     const {city,tree}=def;
     place(city.landmark,tree.x+.5,tree.y+.5+(city.landmark===0?1.17:.93),city.landmark===0?2.34:1.86);
     place(city.detail,13.65,4.75,1.2);
-    // A shared row of planters straddles the seam between neighborhoods.
-    for(const d of city.joins){
-      if(d==="east"||d==="west"){
-        for(const y of [1.44,3.2,9.83,11.59])place(4,d==="east"?18:0,y,1.1);
-      }else{
-        for(const x of [2,5.8,12.2,16])place(4,x,d==="north"?.55:12.55,1.1);
-      }
+    // Keep the gateways clear and cluster street trade beside the shopfronts.
+    if(city.plaza) {
+      place(3,4.4,4.64,1.15);
+      place(4,13.7,8.22,.94);
+    } else if(city.detail===5) {
+      place(5,4.42,4.5,1.02);
+      place(3,13.52,8.22,1.15);
+    } else {
+      place(4,4.42,4.48,.9);
+      place(4,13.54,8.2,.9);
     }
     for(const d of city.exits){
       if(d==="west"||d==="east"){
@@ -454,5 +384,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,avenue,fixtures,walk,customers,root};
+  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,fixtures,walk,customers,root};
 })();
