@@ -6,6 +6,7 @@ global.window = {};
 global.Image = class {};
 require("../data/maps/nortaria_world_graph.js");
 require("../data/maps/world_map.js");
+require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
 require("../js/town_interiors.js");
 const { Interiors: map, worldMap: world } = window.OAKHAVEN;
@@ -22,6 +23,21 @@ for (const node of world.TILES) {
     assert(fs.existsSync(path.join(__dirname, "..", file)), file);
   }
   const dirs = Object.keys(node.exits);
+  const newRegion = !["emerald_heartland", "shadowfen"].includes(node.biome);
+  if (newRegion) {
+    assert(!def.customBgImg.includes("emerald_heartland"), node.id);
+    const straight = dirs.length === 2 && dirs.includes(opposite[dirs[0]]);
+    if (straight || dirs.length >= 3) {
+      const branch = dirs.find(dir => !dirs.includes(opposite[dir]));
+      const shape = straight ? (dirs.includes("east") ? "straight_ew" : "straight_ns")
+        : dirs.length === 4 ? "crossroads_4way" : "fork_" + branch[0];
+      assert.equal(def.customBgImg, node.img);
+      assert.equal(new Set(def.frames.map(f => f.src)).size, straight && node.nodeType === "trail" ? 5 : 1);
+      for (const frame of def.frames) {
+        assert(frame.src.includes("/trails/" + node.biome + "_" + shape + "_v"), node.id);
+      }
+    }
+  }
   if (dirs.length === 1) {
     ends++;
     assert.equal(new Set(def.frames.map(f => f.src)).size, 5);
@@ -35,6 +51,11 @@ for (const node of world.TILES) {
     assert.equal(back.toDir || opposite[zone.spawnDir], zone.dir);
     const start = def.spawnsByDir[zone.dir];
     assert(map.isWalkable(start.x,start.y), node.id);
+    if (newRegion && node.img.endsWith(".webp")) {
+      const event = window.OAKHAVEN.OutskirtsEncounters.rollForMap(
+        node.id, def, start, (x, y) => map.isWalkable(x, y), [], { force: true });
+      assert(event && map.findPath(start.x, start.y, event.x, event.y).length, node.id);
+    }
     for (const { walkTo: end } of [...zones, ...def.sceneZones]) {
       assert(map.findPath(start.x,start.y,end.x,end.y).length, node.id+" "+zone.dir);
       checks++;

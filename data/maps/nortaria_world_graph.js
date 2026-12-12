@@ -6,7 +6,7 @@
   global.OAKHAVEN.NORTARIA_WORLD_GRAPH = {
   "worldName": "Nortaria",
   "sourceMap": "images/NortariaWorldMap.jpeg",
-  "generatedAt": "2026-12-09T05:21:31Z",
+  "generatedAt": "2026-12-12T06:40:46Z",
   "biomes": [
     {
       "id": "emerald_heartland",
@@ -2512,10 +2512,10 @@
           "destLabel": "Misty Loch (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/brahrwatch.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v1.webp",
+      "hasFinalArt": true
     },
     "poi_misty_loch": {
       "id": "poi_misty_loch",
@@ -2633,10 +2633,10 @@
           "destLabel": "Dun-Shrouded Lochs (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/standing_stones_of_elen.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v2.webp",
+      "hasFinalArt": true
     },
     "poi_kinnaird_keep": {
       "id": "poi_kinnaird_keep",
@@ -2764,10 +2764,10 @@
           "destLabel": "Loch Caledon (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/greyhaven_port_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v3.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v3.webp",
+      "hasFinalArt": true
     },
     "poi_dun_kaelen_ruin": {
       "id": "poi_dun_kaelen_ruin",
@@ -2827,10 +2827,10 @@
           "destLabel": "Loch Caledon (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/dun_kaelen_ruin.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_fork_e_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_fork_e_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_fork_e_v1.webp",
+      "hasFinalArt": true
     },
     "poi_shrouded_lochs": {
       "id": "poi_shrouded_lochs",
@@ -2879,10 +2879,10 @@
           "destLabel": "Standing Stones of Elen (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/shrouded_lochs.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_crossroads_4way_v4.webp",
+      "hasFinalArt": true
     },
     "poi_loch_caledon": {
       "id": "poi_loch_caledon",
@@ -2926,10 +2926,10 @@
           "destLabel": "Greyhaven Port (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/loch_caledon.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_fork_w_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_fork_w_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_fork_w_v1.webp",
+      "hasFinalArt": true
     },
     "poi_varad_loch": {
       "id": "poi_varad_loch",
@@ -2973,10 +2973,10 @@
           "destLabel": "Northport (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/varad_loch.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_fork_n_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_fork_n_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_fork_n_v1.webp",
+      "hasFinalArt": true
     },
     "poi_ironvein": {
       "id": "poi_ironvein",
@@ -3025,10 +3025,10 @@
           "destLabel": "Pirate Bay (Northwater Cove) (4 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/ironvein.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v1.webp",
+      "hasFinalArt": true
     },
     "poi_mountain_pass": {
       "id": "poi_mountain_pass",
@@ -3072,10 +3072,10 @@
           "destLabel": "Crown Reach (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/mountain_pass.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_fork_e_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_fork_e_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_fork_e_v1.webp",
+      "hasFinalArt": true
     },
     "poi_highpass_keep": {
       "id": "poi_highpass_keep",
@@ -3124,10 +3124,10 @@
           "destLabel": "Aetheris (6 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/highpass_keep_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v2.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_crossroads_4way_v2.webp",
+      "hasFinalArt": true
     },
     "poi_ironhammer_citadel": {
       "id": "poi_ironhammer_citadel",
@@ -3171,10 +3171,10 @@
           "destLabel": "Wyrmtooth Crags (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/ironhammer_citadel_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_fork_s_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_fork_s_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_fork_s_v1.webp",
+      "hasFinalArt": true
     },
     "poi_sylvanor": {
       "id": "poi_sylvanor",
@@ -3218,10 +3218,10 @@
           "destLabel": "Duskwood (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/sylvanor_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_fork_n_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_fork_n_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_fork_n_v1.webp",
+      "hasFinalArt": true
     },
     "poi_duskwood": {
       "id": "poi_duskwood",
@@ -3265,10 +3265,10 @@
           "destLabel": "Eldergrove (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/duskwood.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_fork_s_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_fork_s_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_fork_s_v1.webp",
+      "hasFinalArt": true
     },
     "poi_pirate_bay_east": {
       "id": "poi_pirate_bay_east",
@@ -3317,10 +3317,10 @@
           "destLabel": "The Shattered Isles (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/pirate_bay_east.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_crossroads_4way_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_crossroads_4way_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_crossroads_4way_v1.webp",
+      "hasFinalArt": true
     },
     "poi_eldergrove": {
       "id": "poi_eldergrove",
@@ -3364,10 +3364,10 @@
           "destLabel": "Starfall (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/eldergrove.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_fork_s_v1.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_fork_s_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_fork_s_v1.webp",
+      "hasFinalArt": true
     },
     "poi_starfall": {
       "id": "poi_starfall",
@@ -3448,10 +3448,10 @@
           "destLabel": "Aetheris (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/highperch_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "poi_aetheris": {
       "id": "poi_aetheris",
@@ -3495,10 +3495,10 @@
           "destLabel": "Glacier's Vault (2 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/aetheris_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_fork_w_v1.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_fork_w_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_fork_w_v1.webp",
+      "hasFinalArt": true
     },
     "poi_pirate_bay_north": {
       "id": "poi_pirate_bay_north",
@@ -3537,10 +3537,10 @@
           "destLabel": "Northport (2 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/pirate_bay_north.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "poi_northport": {
       "id": "poi_northport",
@@ -3589,10 +3589,10 @@
           "destLabel": "Frostfall Citadel (1 map)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/northport_01.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_crossroads_4way_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_crossroads_4way_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_crossroads_4way_v1.webp",
+      "hasFinalArt": true
     },
     "poi_wyrmtooth_crags": {
       "id": "poi_wyrmtooth_crags",
@@ -3636,10 +3636,10 @@
           "destLabel": "Icewind Vale (6 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/wyrmtooth_crags.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v1.webp",
+      "hasFinalArt": true
     },
     "poi_frostfall_citadel": {
       "id": "poi_frostfall_citadel",
@@ -3725,10 +3725,10 @@
           "destLabel": "Glacier's Vault (3 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/icewind_vale.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_fork_n_v2.webp",
+      "hasFinalArt": true
     },
     "poi_whitepeak": {
       "id": "poi_whitepeak",
@@ -3851,10 +3851,10 @@
           "destLabel": "Ruined Obsidian Outposts (2 maps)"
         }
       },
-      "targetImg": "images/interiors/nortaria/pois/ashlands_caldera.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_crossroads_4way_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_fork_s_v1.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_fork_s_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_fork_s_v1.webp",
+      "hasFinalArt": true
     },
     "poi_ruined_obsidian_outposts": {
       "id": "poi_ruined_obsidian_outposts",
@@ -5083,10 +5083,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_brahrwatch_to_misty_loch_1": {
       "id": "nt_brahrwatch_to_misty_loch_1",
@@ -5119,10 +5119,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_standing_stones_of_elen_to_kinnaird_keep_1": {
       "id": "nt_standing_stones_of_elen_to_kinnaird_keep_1",
@@ -5155,10 +5155,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_standing_stones_of_elen_to_cragside_1": {
       "id": "nt_standing_stones_of_elen_to_cragside_1",
@@ -5191,10 +5191,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_standing_stones_of_elen_to_cragside_2": {
       "id": "nt_standing_stones_of_elen_to_cragside_2",
@@ -5227,10 +5227,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_cragside_to_greyhaven_port_1": {
       "id": "nt_cragside_to_greyhaven_port_1",
@@ -5263,10 +5263,10 @@
       },
       "template": "straight_ns",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v3.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v3.webp",
+      "hasFinalArt": true
     },
     "nt_cragside_to_greyhaven_port_2": {
       "id": "nt_cragside_to_greyhaven_port_2",
@@ -5299,10 +5299,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_greyhaven_port_to_dun_kaelen_ruin_1": {
       "id": "nt_greyhaven_port_to_dun_kaelen_ruin_1",
@@ -5335,10 +5335,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_greyhaven_port_to_dun_kaelen_ruin_2": {
       "id": "nt_greyhaven_port_to_dun_kaelen_ruin_2",
@@ -5371,10 +5371,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_greyhaven_port_to_shrouded_lochs_1": {
       "id": "nt_greyhaven_port_to_shrouded_lochs_1",
@@ -5407,10 +5407,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_greyhaven_port_to_shrouded_lochs_2": {
       "id": "nt_greyhaven_port_to_shrouded_lochs_2",
@@ -5479,10 +5479,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_dun_kaelen_ruin_to_loch_caledon_1": {
       "id": "nt_dun_kaelen_ruin_to_loch_caledon_1",
@@ -5515,10 +5515,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_shrouded_lochs_to_varad_loch_1": {
       "id": "nt_shrouded_lochs_to_varad_loch_1",
@@ -5551,10 +5551,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_shrouded_lochs_to_varad_loch_2": {
       "id": "nt_shrouded_lochs_to_varad_loch_2",
@@ -5587,10 +5587,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_shrouded_lochs_to_standing_stones_of_elen_1": {
       "id": "nt_shrouded_lochs_to_standing_stones_of_elen_1",
@@ -5623,10 +5623,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_shrouded_lochs_to_standing_stones_of_elen_2": {
       "id": "nt_shrouded_lochs_to_standing_stones_of_elen_2",
@@ -5731,10 +5731,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_varad_loch_to_ironvein_2": {
       "id": "nt_varad_loch_to_ironvein_2",
@@ -5767,10 +5767,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_varad_loch_to_ironvein_3": {
       "id": "nt_varad_loch_to_ironvein_3",
@@ -5803,10 +5803,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_varad_loch_to_northport_1": {
       "id": "nt_varad_loch_to_northport_1",
@@ -5839,10 +5839,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_varad_loch_to_northport_2": {
       "id": "nt_varad_loch_to_northport_2",
@@ -5875,10 +5875,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_varad_loch_to_northport_3": {
       "id": "nt_varad_loch_to_northport_3",
@@ -5911,10 +5911,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_loch_caledon_to_northport_1": {
       "id": "nt_loch_caledon_to_northport_1",
@@ -5947,10 +5947,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_loch_caledon_to_northport_2": {
       "id": "nt_loch_caledon_to_northport_2",
@@ -6019,10 +6019,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/highland_moors_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_greyhaven_port_to_loch_caledon_2": {
       "id": "nt_greyhaven_port_to_loch_caledon_2",
@@ -6127,10 +6127,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_mountain_pass_to_ironhammer_citadel_1": {
       "id": "nt_mountain_pass_to_ironhammer_citadel_1",
@@ -6163,10 +6163,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_mountain_pass_to_crown_reach_1": {
       "id": "nt_mountain_pass_to_crown_reach_1",
@@ -6199,10 +6199,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_mountain_pass_to_crown_reach_2": {
       "id": "nt_mountain_pass_to_crown_reach_2",
@@ -6235,10 +6235,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_mountain_pass_to_crown_reach_3": {
       "id": "nt_mountain_pass_to_crown_reach_3",
@@ -6271,10 +6271,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_highpass_keep_1": {
       "id": "nt_crown_reach_to_highpass_keep_1",
@@ -6307,10 +6307,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_highpass_keep_2": {
       "id": "nt_crown_reach_to_highpass_keep_2",
@@ -6343,10 +6343,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_ironhammer_citadel_to_highpass_keep_1": {
       "id": "nt_ironhammer_citadel_to_highpass_keep_1",
@@ -6379,10 +6379,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_ironhammer_citadel_to_highpass_keep_2": {
       "id": "nt_ironhammer_citadel_to_highpass_keep_2",
@@ -6415,10 +6415,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_ironvein_to_pirate_bay_north_1": {
       "id": "nt_ironvein_to_pirate_bay_north_1",
@@ -6451,10 +6451,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_ironvein_to_pirate_bay_north_2": {
       "id": "nt_ironvein_to_pirate_bay_north_2",
@@ -6487,10 +6487,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ironreach_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_ironvein_to_pirate_bay_north_3": {
       "id": "nt_ironvein_to_pirate_bay_north_3",
@@ -6595,10 +6595,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_sylvanor_2": {
       "id": "nt_crown_reach_to_sylvanor_2",
@@ -6631,10 +6631,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_sylvanor_1": {
       "id": "nt_highpass_keep_to_sylvanor_1",
@@ -6667,10 +6667,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_sylvanor_2": {
       "id": "nt_highpass_keep_to_sylvanor_2",
@@ -6739,10 +6739,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_duskwood_to_pirate_bay_east_1": {
       "id": "nt_duskwood_to_pirate_bay_east_1",
@@ -6775,10 +6775,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_pirate_bay_east_1": {
       "id": "nt_crown_reach_to_pirate_bay_east_1",
@@ -6811,10 +6811,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_pirate_bay_east_2": {
       "id": "nt_crown_reach_to_pirate_bay_east_2",
@@ -6847,10 +6847,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_crown_reach_to_pirate_bay_east_3": {
       "id": "nt_crown_reach_to_pirate_bay_east_3",
@@ -6883,10 +6883,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_duskwood_to_eldergrove_1": {
       "id": "nt_duskwood_to_eldergrove_1",
@@ -6919,10 +6919,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/sylvan_canopy_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_pirate_bay_east_to_eldergrove_1": {
       "id": "nt_pirate_bay_east_to_eldergrove_1",
@@ -6991,10 +6991,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_starfall_to_highperch_1": {
       "id": "nt_starfall_to_highperch_1",
@@ -7027,10 +7027,10 @@
       },
       "template": "straight_ns",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "hasFinalArt": true
     },
     "nt_starfall_to_highperch_2": {
       "id": "nt_starfall_to_highperch_2",
@@ -7063,10 +7063,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_highperch_to_aetheris_1": {
       "id": "nt_highperch_to_aetheris_1",
@@ -7099,10 +7099,10 @@
       },
       "template": "straight_ns",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_1": {
       "id": "nt_highpass_keep_to_aetheris_1",
@@ -7135,10 +7135,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_2": {
       "id": "nt_highpass_keep_to_aetheris_2",
@@ -7171,10 +7171,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_3": {
       "id": "nt_highpass_keep_to_aetheris_3",
@@ -7207,10 +7207,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_4": {
       "id": "nt_highpass_keep_to_aetheris_4",
@@ -7243,10 +7243,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_5": {
       "id": "nt_highpass_keep_to_aetheris_5",
@@ -7279,10 +7279,10 @@
       },
       "template": "straight_ns",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "img": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/mystic_reach_straight_ns_v3.webp",
+      "hasFinalArt": true
     },
     "nt_highpass_keep_to_aetheris_6": {
       "id": "nt_highpass_keep_to_aetheris_6",
@@ -7351,10 +7351,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_northport_to_pirate_bay_north_2": {
       "id": "nt_northport_to_pirate_bay_north_2",
@@ -7387,10 +7387,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_northport_to_frostfall_citadel_1": {
       "id": "nt_northport_to_frostfall_citadel_1",
@@ -7423,10 +7423,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_frostfall_citadel_to_wyrmtooth_crags_1": {
       "id": "nt_frostfall_citadel_to_wyrmtooth_crags_1",
@@ -7459,10 +7459,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_frostfall_citadel_to_wyrmtooth_crags_2": {
       "id": "nt_frostfall_citadel_to_wyrmtooth_crags_2",
@@ -7495,10 +7495,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_frostfall_citadel_to_wyrmtooth_crags_3": {
       "id": "nt_frostfall_citadel_to_wyrmtooth_crags_3",
@@ -7531,10 +7531,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_ironhammer_citadel_1": {
       "id": "nt_wyrmtooth_crags_to_ironhammer_citadel_1",
@@ -7567,10 +7567,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_ironhammer_citadel_2": {
       "id": "nt_wyrmtooth_crags_to_ironhammer_citadel_2",
@@ -7603,10 +7603,10 @@
       },
       "template": "straight_ew",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v5.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_ironhammer_citadel_3": {
       "id": "nt_wyrmtooth_crags_to_ironhammer_citadel_3",
@@ -7639,10 +7639,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_1": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_1",
@@ -7675,10 +7675,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_2": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_2",
@@ -7711,10 +7711,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_3": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_3",
@@ -7747,10 +7747,10 @@
       },
       "template": "straight_ns",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v4.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_4": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_4",
@@ -7783,10 +7783,10 @@
       },
       "template": "straight_ns",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v3.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v3.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_5": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_5",
@@ -7819,10 +7819,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_wyrmtooth_crags_to_icewind_vale_6": {
       "id": "nt_wyrmtooth_crags_to_icewind_vale_6",
@@ -7891,10 +7891,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_icewind_vale_to_glaciers_vault_1": {
       "id": "nt_icewind_vale_to_glaciers_vault_1",
@@ -7927,10 +7927,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_icewind_vale_to_glaciers_vault_2": {
       "id": "nt_icewind_vale_to_glaciers_vault_2",
@@ -7963,10 +7963,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_icewind_vale_to_glaciers_vault_3": {
       "id": "nt_icewind_vale_to_glaciers_vault_3",
@@ -7999,10 +7999,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_glaciers_vault_to_aetheris_1": {
       "id": "nt_glaciers_vault_to_aetheris_1",
@@ -8035,10 +8035,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_glaciers_vault_to_aetheris_2": {
       "id": "nt_glaciers_vault_to_aetheris_2",
@@ -8071,10 +8071,10 @@
       },
       "template": "straight_ns",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "img": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/frostbound_marches_straight_ns_v1.webp",
+      "hasFinalArt": true
     },
     "nt_bogsend_to_ashlands_caldera_1": {
       "id": "nt_bogsend_to_ashlands_caldera_1",
@@ -8107,10 +8107,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_bogsend_to_ashlands_caldera_2": {
       "id": "nt_bogsend_to_ashlands_caldera_2",
@@ -8143,10 +8143,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_bogsend_to_ashlands_caldera_3": {
       "id": "nt_bogsend_to_ashlands_caldera_3",
@@ -8215,10 +8215,10 @@
       },
       "template": "straight_ew",
       "variant": 1,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v1.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v1.webp",
+      "hasFinalArt": true
     },
     "nt_aethelgard_ruin_to_ashlands_caldera_2": {
       "id": "nt_aethelgard_ruin_to_ashlands_caldera_2",
@@ -8251,10 +8251,10 @@
       },
       "template": "straight_ew",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v2.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v2.webp",
+      "hasFinalArt": true
     },
     "nt_aethelgard_ruin_to_ashlands_caldera_3": {
       "id": "nt_aethelgard_ruin_to_ashlands_caldera_3",
@@ -8287,10 +8287,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_ashlands_caldera_to_ruined_obsidian_outposts_1": {
       "id": "nt_ashlands_caldera_to_ruined_obsidian_outposts_1",
@@ -8323,10 +8323,10 @@
       },
       "template": "straight_ew",
       "variant": 4,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v4.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v4.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v4.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v4.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v4.webp",
+      "hasFinalArt": true
     },
     "nt_ashlands_caldera_to_ruined_obsidian_outposts_2": {
       "id": "nt_ashlands_caldera_to_ruined_obsidian_outposts_2",
@@ -8395,10 +8395,10 @@
       },
       "template": "straight_ew",
       "variant": 3,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ew_v3.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ew_v3.webp",
+      "hasFinalArt": true
     },
     "nt_ruined_obsidian_outposts_to_shattered_isles_2": {
       "id": "nt_ruined_obsidian_outposts_to_shattered_isles_2",
@@ -8467,10 +8467,10 @@
       },
       "template": "straight_ns",
       "variant": 2,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v2.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v2.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ns_v2.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v2.webp",
+      "hasFinalArt": true
     },
     "nt_pirate_bay_east_to_shattered_isles_2": {
       "id": "nt_pirate_bay_east_to_shattered_isles_2",
@@ -8503,10 +8503,10 @@
       },
       "template": "straight_ns",
       "variant": 5,
-      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v5.jpg",
-      "img": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "fallbackImg": "images/interiors/nortaria/trails/emerald_heartland_straight_ns_v5.jpg",
-      "hasFinalArt": false
+      "targetImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v5.webp",
+      "img": "images/interiors/nortaria/trails/ashlands_straight_ns_v5.webp",
+      "fallbackImg": "images/interiors/nortaria/trails/ashlands_straight_ns_v5.webp",
+      "hasFinalArt": true
     },
     "nt_pirate_bay_east_to_shattered_isles_3": {
       "id": "nt_pirate_bay_east_to_shattered_isles_3",

@@ -577,6 +577,13 @@
             row += "#";
             continue;
           }
+          if (node.centeredRoad) {
+            // Only the road deck is safe across ravines, ice and lava.
+            const alongX = (y === 5 || y === 6) && (x <= 8 ? hasWest : hasEast);
+            const alongY = (x === 8 || x === 9) && (y <= 5 ? hasNorth : hasSouth);
+            row += alongX || alongY ? "." : "#";
+            continue;
+          }
           if (node.bend) {
             const dx = (x-node.bend.x) * (hasEast ? 1 : -1);
             const dy = (y-node.bend.y) * (hasSouth ? 1 : -1);
@@ -679,7 +686,7 @@
     Object.values(graphNodes).forEach((node) => {
       if (!node || !node.id || node.id === "oakhaven") return;
       const art = global.OAKHAVEN.NortariaLayouts.layout(node);
-      node = { ...node, exitSpots: art.exitSpots, bend: art.bend };
+      node = { ...node, exitSpots: art.exitSpots, bend: art.bend, centeredRoad: art.centeredRoad };
       const isSwamp = node.biome === "shadowfen";
       const isGrass = node.biome === "emerald_heartland" || node.biome === "sylvan_canopy";
       INTERIOR_DEFS[node.id] = {

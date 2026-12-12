@@ -134,6 +134,10 @@ def supported_exits(node: dict) -> set[str]:
         return {"west", "east"}
     if "straight_ns" in img:
         return {"north", "south"}
+    for branch, main in {"n": {"east", "west"}, "s": {"east", "west"},
+                         "e": {"north", "south"}, "w": {"north", "south"}}.items():
+        if f"_fork_{branch}_" in img:
+            return main | {d for d in ALL_DIRS if d.startswith(branch)}
     if "fork_t" in img:
         return {"west", "east", "north"}
     if "crossroads_4way" in img:
@@ -160,6 +164,31 @@ def choose_template(exit_dirs: set[str]) -> str:
     if exit_dirs == {"west", "east", "north"}:
         return "fork_t"
     return "crossroads_4way"
+
+
+# The variant number selects the landmark when multiple sites share a junction shape.
+LANDMARKS = {
+    "poi_standing_stones_of_elen": 2, "poi_greyhaven_port": 3,
+    "poi_shrouded_lochs": 4, "poi_highpass_keep": 2, "poi_icewind_vale": 2,
+}
+
+
+def biome_road(node: dict) -> str | None:
+    biome = node["biome"]
+    if biome in ("emerald_heartland", "shadowfen"):
+        return None
+    dirs = set(node["exits"])
+    variant = LANDMARKS.get(node["id"], node.get("variant", 1))
+    if len(dirs) == 4:
+        shape = "crossroads_4way"
+    elif len(dirs) == 3:
+        branch = next(d for d in dirs if OPP_DIR[d] not in dirs)
+        shape = "fork_" + branch[0]
+    elif len(dirs) == 2 and dirs in ({"north", "south"}, {"west", "east"}):
+        shape = choose_template(dirs)
+    else:
+        return None  # Bends and dead ends use full paintings in nortaria_layouts.js.
+    return f"images/interiors/nortaria/trails/{biome}_{shape}_v{variant}.webp"
 
 
 def resolve_existing_art(target_rel: str, biome: str, template: str, variant: int) -> tuple[str, bool]:
@@ -599,6 +628,10 @@ def main() -> None:
 
         if node["nodeType"] == "poi" and nid in POI_EXIT_SPOTS:
             node["exitSpots"] = POI_EXIT_SPOTS[nid]
+        road = biome_road(node)
+        if road:
+            assert (REPO / road).is_file(), road
+            node["targetImg"] = road
         if "img" not in node:
             img_path, has_final = resolve_existing_art(
                 node["targetImg"],

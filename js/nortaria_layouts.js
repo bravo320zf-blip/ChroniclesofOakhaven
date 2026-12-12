@@ -27,6 +27,21 @@
     const frames = [];
     const exitSpots = {};
     let bend = null;
+    // The new trail sets have centered entrances and a fixed landmark at each junction.
+    if (node.img?.includes("/trails/") && node.img.endsWith(".webp")) {
+      for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
+      const straight = node.img.match(/^(.*_straight_(?:ew|ns)_v)([1-5])\.webp$/);
+      if (straight && node.nodeType === "trail") {
+        // Start with the graph's non-repeating variant, then cycle on revisits like dead ends.
+        for (let i = 0; i < 5; i++) {
+          const variant = (Number(straight[2]) - 1 + i) % 5 + 1;
+          frames.push({ src: straight[1] + variant + ".webp" });
+        }
+      } else {
+        frames.push({ src: node.img });
+      }
+      return { frames, road: node.img, exitSpots, centeredRoad: true };
+    }
     // Stonebridge already has a west bridge and a south causeway, both centered.
     if (node.id === "poi_stonebridge") {
       return { frames, road: node.img, exitSpots: { west: entrance("west",5), south: entrance("south",9) } };
