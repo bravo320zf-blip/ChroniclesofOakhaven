@@ -25,7 +25,7 @@
           im.src = fallbackSrc;
         }
       };
-      im.src = src + (/interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=3" : "");
+      im.src = src + (src.includes("interiors/rooms/") ? "?overhead=1" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=3" : "");
       imgCache[key] = im;
     }
     return imgCache[key];
