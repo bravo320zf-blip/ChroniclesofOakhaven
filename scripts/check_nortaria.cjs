@@ -127,9 +127,10 @@ for (const node of world.TILES) {
       assert.equal(bounds.cx,9);
       assert.equal(bounds.bottom-bounds.h/2,6);
       for(const y of [4,5,6,7]){
-        const half=node.id==="poi_millers_crossing" ? (y<=5?1:0) : node.city ? ((y===4 || y===7)?1:2) : (y===5 || y===6 ? 1:0);
+        const half=node.id==="poi_millers_crossing" ? (y<=5?1:0) : node.city ? ((y===4 || y===7)?1:2) : (y===5 || (y===6 && !def.paintedCenter) ? 1:0);
         for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
       }
+      if(def.paintedCenter)assert(map.isWalkable(8,6) && map.isWalkable(9,6),node.id);
       const northwater=node.id==="poi_pirate_bay_north";
       for(const [x,y] of [[8,northwater?4:3],[9,8],[11,6]]){
         assert(map.findPath(def.spawn.x,def.spawn.y,x,y).length,node.id+" blocked square");
@@ -139,6 +140,12 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(!node.city){
+        const bridgeForge=node.id==="poi_eldergrove" && door.kind==="forge";
+        if(bridgeForge)assert(left>2.5 && right<5.3 && bottom<7.4,node.id);
+        if(door.kind!=="market")assert(h>=(bridgeForge?2.4:2.9),node.id+" "+door.kind);
+        if(def.paintedCenter)assert(bottom<=10.5,node.id+" riverbank");
+      }
       if(node.id==="poi_pirate_bay_north"){
         if(door.kind==="market")assert(left>=2.1 && bottom>=4.7 && bottom<5);
         if(["tavern","armory","stash","apothecary"].includes(door.kind))assert(w>=3.2 && h>=2.9);

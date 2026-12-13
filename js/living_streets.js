@@ -217,6 +217,43 @@
     });
     slots[0].flip=!slots[0].flip;
   }
+  // Foundation heights in map tiles, west to east across the north and
+  // south banks. Keep the existing service shuffle and full cutout sizes.
+  const townBaselines={
+    poi_briarwatch:     [4.49,3.9,4.12,4.31, 9.1,10.05,10.04,8.45],
+    poi_riverwood:      [4.14,4.23,3.91,4.46,7.95,9.73,10.48,9.21],
+    poi_stonebridge:    [4.48,4.0,4.14,4.2,  9.1,10.12,9.93,8.9],
+    poi_bramblewood:    [4.24,4.21,4.18,3.89,8.58,10.02,10.06,9.02],
+    poi_emberton:       [4.49,4.01,4.16,4.11,9.29,10.16,9.98,8.53],
+    poi_blackwater:     [4.14,4.23,3.91,4.49,8.93,10.1,9.91,8.98],
+    poi_bogsend:        [4.45,3.96,3.94,4.46,8.39,10.08,10.19,9.16],
+    poi_brahrwatch:     [4.49,4.12,4.28,4.49, 9.15,10.39,10.82,9.08],
+    poi_cragside:       [4.39,4.24,4.41,4.03,9.18,10.87,10.46,9.24],
+    poi_loch_caledon:   [4.39,4.26,4.04,4.49,9.03,10.66,10.37,9.47],
+    poi_varad_loch:     [4.49,4.15,4.38,4.24,8.87,9.86,10.6,9.56],
+    poi_ironvein:       [4.49,4.14,4.01,4.49,9.17,10.38,10.67,9.64],
+    poi_duskwood:       [4.49,4.22,4.31,4.19,9.28,10.57,10.24,9.45],
+    poi_pirate_bay_east:[4.49,4.11,4.28,4.49,8.83,9.97,10.81,9.54],
+    poi_eldergrove:     [4.36,4.27,4.4,4.03, 7.34,9.87,10.97,9.51],
+    poi_icewind_vale:   [4.49,4.18,4.05,4.49,9.21,10.38,10.71,9.55]
+  };
+  function alignFrontages(id,slots){
+    const row=townBaselines[id];
+    if(!row)return;
+    const ordered=slots.slice().sort((a,b)=>Number(b.top)-Number(a.top)||a.cx-b.cx);
+    ordered.forEach((s,i)=>{
+      s.bottom=row[i];
+      if(id==="poi_eldergrove" && (i===4 || i===5)){
+        // Leave the bridge landing clear along the west bank.
+        s.cx+=i===4 ? .12 : .29;
+        s.x=Math.floor(s.cx);
+      }
+      if(s!==slots[0])s.h=Math.max(s.h,id==="poi_eldergrove" && i===4 ? 2.4 : 2.94);
+      s.ceiling=s.bottom-s.h;
+      s.y=s.top ? (s.bottom<4.5?4:5) : (s.ceiling>6.5?6:5);
+      if(id==="poi_eldergrove" && i===4)s.x=5; // Approach beside the eastern anvil.
+    });
+  }
   function arrange(node,street) {
     if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
@@ -257,6 +294,7 @@
       [slots[i],slots[j]]=[slots[j],slots[i]];
     }
     if(!node.city)placeMarket(node,slots);
+    if(!node.city)alignFrontages(node.id,slots);
     if(node.id==="poi_millers_crossing")millersCrossing(slots);
     if(node.id==="poi_pirate_bay_north")northwater(slots);
     const grid=street.grid.map(r=>r.split(""));
@@ -280,11 +318,12 @@
       for(let y=4;y<=7;y++)for(let x=1;x<=16;x++){
         grid[y][x]=(y===7 && (x<7||x>10)) || ((y===5||y===6)&&(x===8||x===9)) ? "#" : ".";
       }
+      // Painted landmarks end above the southern footpath on row six.
+      if(street.paintedCenter)grid[6].fill(".",8,10);
       if(node.id==="poi_millers_crossing"){
         // The standing stones sit a row farther north than a typical square.
         grid[3].fill(".",7,10);
         grid[4].fill("#",8,10);
-        grid[6].fill(".",8,10);
       }
     }
     for(const s of slots){
