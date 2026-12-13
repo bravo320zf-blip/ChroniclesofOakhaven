@@ -138,6 +138,10 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(node.id==="poi_riverwood"){
+        if(door.kind==="market")assert(right<4.7 && bottom<=8 && door.interactTile.y===5);
+        if(door.kind==="apothecary")assert(right<=7.6 && bottom<9.8 && door.interactTile.x===6);
+      }
       if(!node.city && door.kind==="market"){
         assert(w>=3.8,node.id+" market frontage");
         if(node.id==="poi_emberton"){

@@ -150,6 +150,16 @@
   // before computing collision, hover masks and the return tile.
   function placeMarket(node,slots){
     const market=slots[0];
+    if(node.id==="poi_riverwood"){
+      // The two clearings step down from the west path toward the bridge.
+      // Anchor the tents on the upper pad and the herbalist west of the railing.
+      Object.assign(market,{cx:2.72,bottom:7.95,w:3.84,width:3.84,capacity:3.84,
+        ceiling:5.6,h:2.35,x:2,y:5});
+      const herbalist=slots[5];
+      Object.assign(herbalist,{cx:6.11,bottom:9.73,w:2.9,width:2.9,capacity:2.9,
+        ceiling:7.25,h:2.48,x:6,y:6});
+      return;
+    }
     const side=Math.sign(market.cx-9);
     const outer=Math.abs(market.cx-9)>4;
     const neighbor=slots.find(s=>s!==market && s.top===market.top && Math.sign(s.cx-9)===side);
