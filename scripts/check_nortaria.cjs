@@ -108,34 +108,48 @@ for (const node of world.TILES) {
       assert.deepEqual(map.def.city.joins,joins);
       for(const dir of joins) assert.equal(node.exits[dir].toDir || opposite[dir],opposite[dir]);
     }
-    assert(fs.existsSync(path.join(__dirname,"..",map.def.tree.src)));
-    assert.equal(def.tree.x+.5,9);
-    assert.equal(def.tree.y+.5,6);
-    assert(map.isWalkable(def.spawn.x,def.spawn.y));
-    const bounds=def.tree.bounds;
-    const civicSize=def.city?.landmark===0 ? 4.68 : 3.72;
-    assert.equal(bounds.w,node.city ? civicSize : 4.72);
-    assert.equal(bounds.h,node.city ? civicSize : 4.84);
-    assert.equal(bounds.cx,9);
-    assert.equal(bounds.bottom-bounds.h/2,6);
-    for(const y of [4,5,6,7]){
-      const half=(y===4 || y===7)?1:2;
-      for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
-    }
-    for(const [x,y] of [[8,3],[9,8],[11,6]]){
-      assert(map.findPath(def.spawn.x,def.spawn.y,x,y).length,node.id+" blocked square");
+    if(def.illustrated){
+      for(const y of [3,6])for(let x=6;x<=12;x++)assert(map.isWalkable(x,y));
+      for(const y of [4,5])for(const x of [8,9])assert(!map.isWalkable(x,y));
+      assert(map.findPath(0,4,17,5).length);
+      for(let y=0;y<12;y++)for(let x=0;x<18;x++){
+        if(map.isWalkable(x,y))assert(!map.findNpcAtPixel(x+.5,y+.5,18,12), "street crosses building "+x+","+y);
+      }
+    } else {
+      assert(fs.existsSync(path.join(__dirname,"..",map.def.tree.src)));
+      assert.equal(def.tree.x+.5,9);
+      assert.equal(def.tree.y+.5,6);
+      assert(map.isWalkable(def.spawn.x,def.spawn.y));
+      const bounds=def.tree.bounds;
+      const civicSize=def.city?.landmark===0 ? 4.68 : 3.72;
+      assert.equal(bounds.w,node.city ? civicSize : 4.72);
+      assert.equal(bounds.h,node.city ? civicSize : 4.84);
+      assert.equal(bounds.cx,9);
+      assert.equal(bounds.bottom-bounds.h/2,6);
+      for(const y of [4,5,6,7]){
+        const half=(y===4 || y===7)?1:2;
+        for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
+      }
+      for(const [x,y] of [[8,3],[9,8],[11,6]]){
+        assert(map.findPath(def.spawn.x,def.spawn.y,x,y).length,node.id+" blocked square");
+      }
     }
     const footprints=[];
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
-      assert(w<=capacity && left>=.8 && right<=17.2 && top>=.54 && bottom<=11.4,node.id);
-      assert(right<=8.45 || left>=9.55,node.id);
-      if(node.city) {
-        assert(left>=1.8 && right<=16.2 && top>=1.55-1e-8 && bottom<=10.25,node.id);
-        assert(right<=7.45 || left>=10.55,node.id);
+      if(def.illustrated){
+        assert(left>=0 && right<=18 && top>=0 && bottom<=12);
+        assert.equal(map.findNpcAtPixel(cx,bottom-h/2,18,12)?.id,door.id);
+      } else {
+        assert(w<=capacity && left>=.8 && right<=17.2 && top>=.54 && bottom<=11.4,node.id);
+        assert(right<=8.45 || left>=9.55,node.id);
+        if(node.city) {
+          assert(left>=1.8 && right<=16.2 && top>=1.55-1e-8 && bottom<=10.25,node.id);
+          assert(right<=7.45 || left>=10.55,node.id);
+        }
       }
-      for(const prior of footprints) {
+      if(!def.illustrated) for(const prior of footprints) {
         assert(right<=prior.left || left>=prior.right || top>=prior.bottom || bottom<=prior.top,node.id);
       }
       footprints.push({left,right,top,bottom});

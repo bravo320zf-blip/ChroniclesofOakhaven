@@ -98,7 +98,7 @@
       return {
         id, icon, kind, occupied,
         name:residential && occupied ? "House · Resident" : title,
-        lot:{...slot,w,h,bottom:slot.bottom},
+        lot:slot.outline ? slot : {...slot,w,h,bottom:slot.bottom},
         tokenImg:streets.root+(street.city?.architecture || node.biome)+"_"+asset+".webp",
         color:"#382216",accent:"#ffda87", speed:0, waypoints:[{x,y}],
         interactTile:returnTile, interactRange:1.6, behindCounter:true, action:{type:"door",room:id}

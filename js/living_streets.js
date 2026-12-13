@@ -52,7 +52,68 @@
     pirate_bay_north: [3.95,4.45, 6.9,3.8, 11.35,3.55, 14.55,4.15, 4.25,8.95, 7,9.8, 11.4,10.4, 14.6,9.25],
     icewind_vale:     [3.9,4.4, 6.85,3.9, 11.4,3.65, 14.45,4.3, 3.85,8.95, 6.8,10.1, 11.4,10.25, 14.4,9.25]
   };
+  // Outlines in the original illustration's 1536 x 1024 coordinates, in room ID order.
+  const ward = [
+    [4,4, 153,220,190,169,190,116,225,116,225,129,387,60,418,135,483,190,466,293,317,353,165,281],
+    [6,2, 458,81,491,50,538,35,538,20,560,20,587,76,577,116,508,145,468,118],
+    [11,3, 773,147,971,40,1092,88,1092,62,1133,62,1133,100,1230,164,1220,210,998,260,792,213],
+    [14,5, 1223,321,1273,258,1325,236,1325,202,1354,202,1354,225,1456,181,1494,259,1480,345,1260,434,1221,411],
+    [4,5, 91,617,144,576,210,468,282,557,375,586,414,651,403,710,258,740,92,683],
+    [7,8, 378,831,419,783,419,745,447,745,447,760,521,723,569,794,557,864,462,916,389,881],
+    [11,6, 842,752,872,705,1029,649,1051,653,1122,619,1239,693,1250,759,1139,764,1049,737,916,823,845,803],
+    [13,6, 1284,736,1320,701,1320,649,1359,598,1433,554,1480,621,1473,736,1490,806,1408,874,1290,859]
+  ];
+  function illustratedWard(node,street) {
+    const slots=ward.map(([x,y,...points],i)=>{
+      const xs=[],ys=[];
+      for(let j=0;j<points.length;j+=2){
+        xs.push(points[j]*18/1536);
+        ys.push(points[j+1]*12/1024);
+      }
+      const w=Math.max(...xs)-Math.min(...xs), bottom=Math.max(...ys);
+      return {x,y,top:i<4,cx:Math.min(...xs)+w/2,bottom,w,h:bottom-Math.min(...ys),capacity:w,
+        outline:xs.map((v,j)=>[v,ys[j]])};
+    });
+    const grid=Array.from({length:12},()=>Array(18).fill("#"));
+    // Inclusive street spans follow the hillside lanes and the two routes past the well.
+    for(const [y,left,right] of [[2,6,6],[3,5,12],[4,0,7],[4,10,13],
+      [5,2,7],[5,10,17],[6,5,13],[7,6,10],[8,7,8]]) {
+      grid[y].fill(".",left,right+1);
+    }
+    const west=street.triggerZones.find(zone=>zone.dir==="west");
+    Object.assign(west,{y1:4,y2:4,walkTo:{x:0,y:4}});
+    street.spawnsByDir.west={x:2,y:4};
+    street.grid=grid.map(row=>row.join(""));
+    street.spawn={x:6,y:5};
+    street.street=street.illustrated=true;
+    const stops=slots.map(({x,y})=>({x,y}));
+    planCity(node,street,stops,grid);
+    return slots;
+  }
+  function inside(outline,x,y){
+    let inLot=false;
+    for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+      const [a,b]=outline[i], [c,d]=outline[j];
+      if((b>y)!==(d>y) && x<a+(c-a)*(y-b)/(d-b))inLot=!inLot;
+    }
+    return inLot;
+  }
+  function highlight(ctx,lot,cw,ch){
+    ctx.save();
+    ctx.beginPath();
+    for(const [x,y] of lot.outline)ctx.lineTo(x*cw,y*ch);
+    ctx.closePath();
+    ctx.shadowColor="#ffcb44";
+    ctx.shadowBlur=cw*.18;
+    ctx.strokeStyle="#ffdf88";
+    ctx.lineWidth=Math.max(1,cw*.025);
+    ctx.stroke();
+    ctx.fillStyle="rgba(255,207,88,.12)";
+    ctx.fill();
+    ctx.restore();
+  }
   function arrange(node,street) {
+    if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
     const rand=()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296);
     const sites=plots[node.parentLocId];
@@ -145,6 +206,7 @@
   }
   function hit(npc,img,x,y) {
     const b=npc.lot;
+    if(b.outline)return inside(b.outline,x,y);
     const u=(x-b.cx)/b.w+.5;
     const v=(y-b.bottom)/b.h+1;
     // The aisle between the tents belongs to the market too.
@@ -209,7 +271,7 @@
     street.city={
       frontages:frontages[node.parentLocId][node.district-1],
       id:node.parentLocId, architecture:architecture[node.parentLocId], exits:Object.keys(node.exits), plaza,
-      landmark:plaza?0:cargo?5:garden?4:2,
+      landmark:plaza?0:garden?4:2,
       detail:cargo?5:plaza?3:4,
       joins:Object.keys(node.exits).filter(d=>node.exits[d].targetId.startsWith("poi_"+node.parentLocId))
     };
@@ -425,5 +487,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
+  window.OAKHAVEN.Streets={highlight,driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
 })();

@@ -25,7 +25,7 @@
           im.src = fallbackSrc;
         }
       };
-      im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=3" : "");
+      im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=4" : "");
       imgCache[key] = im;
     }
     return imgCache[key];
@@ -2419,7 +2419,13 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      if (this.def.street) {
+      if (this.def.illustrated) {
+        const streets=global.OAKHAVEN.Streets;
+        for(const door of this.npcs) {
+          if(this.hoverNpcId===door.id || this.targetNpcId===door.id) streets.highlight(ctx,door.lot,cw,ch);
+        }
+        streets.birds(ctx,ts,w,h);
+      } else if (this.def.street) {
         const streets = global.OAKHAVEN.Streets;
         if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h);
         const tree=this.def.tree;
