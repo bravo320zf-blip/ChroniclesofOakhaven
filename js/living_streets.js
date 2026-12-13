@@ -146,6 +146,32 @@
     ctx.fill();
     ctx.restore();
   }
+  // Market tents are much wider than the houses. Reserve their full frontage
+  // before computing collision, hover masks and the return tile.
+  function placeMarket(node,slots){
+    const market=slots[0];
+    const side=Math.sign(market.cx-9);
+    const outer=Math.abs(market.cx-9)>4;
+    const neighbor=slots.find(s=>s!==market && s.top===market.top && Math.sign(s.cx-9)===side);
+    const emberton=node.id==="poi_emberton";
+    const shift=emberton ? .31 : outer ? .23 : .4;
+    const direction=outer ? -side : side;
+    neighbor.cx+=direction*shift;
+    neighbor.x=Math.floor(neighbor.cx);
+    const edge=outer ? 9+side*8.14 : 9+side*.63;
+    const join=neighbor.cx-direction*(neighbor.w/2+.06);
+    market.cx=(edge+join)/2;
+    market.w=market.width=market.capacity=Math.abs(edge-join);
+    market.x=Math.floor(market.cx);
+    if(emberton){
+      // The southeast dirt pad is beside the eastern road, above the stream.
+      market.bottom=8.53;
+      market.ceiling=6.02;
+      market.y=5;
+      market.x=14; // Leave the eastern arrival tile free.
+    }
+    market.h=market.bottom-market.ceiling;
+  }
   function arrange(node,street) {
     if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
@@ -185,6 +211,7 @@
       const j=Math.floor(rand()*(i+1));
       [slots[i],slots[j]]=[slots[j],slots[i]];
     }
+    if(!node.city)placeMarket(node,slots);
     const grid=street.grid.map(r=>r.split(""));
     street.spawn={x:6,y:5};
     const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5,ashlands:3};

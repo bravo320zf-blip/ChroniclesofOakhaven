@@ -138,6 +138,14 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(!node.city && door.kind==="market"){
+        assert(w>=3.8,node.id+" market frontage");
+        if(node.id==="poi_emberton"){
+          assert(w>=4.2 && top>=6 && bottom<=8.6);
+          assert.deepEqual(door.interactTile,{x:14,y:5});
+          assert(map.isWalkable(15,5));
+        }
+      }
       if(node.id==="poi_emberton" && ["armory","temple","guild"].includes(door.kind)){
         assert(w>=3 && h>=3,door.kind+" needs a full-size plot");
       }
