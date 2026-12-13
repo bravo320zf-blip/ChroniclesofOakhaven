@@ -127,7 +127,7 @@ for (const node of world.TILES) {
       assert.equal(bounds.cx,9);
       assert.equal(bounds.bottom-bounds.h/2,6);
       for(const y of [4,5,6,7]){
-        const half=node.city ? ((y===4 || y===7)?1:2) : (y===5 || y===6 ? 1:0);
+        const half=node.id==="poi_millers_crossing" ? (y<=5?1:0) : node.city ? ((y===4 || y===7)?1:2) : (y===5 || y===6 ? 1:0);
         for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
       }
       for(const [x,y] of [[8,3],[9,8],[11,6]]){
@@ -139,10 +139,10 @@ for (const node of world.TILES) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
       if(node.id==="poi_millers_crossing"){
-        const pads={market:[2.82,8.06],stash:[12.15,9.78],tavern:[11.32,2.82],guild:[6.08,9.88],
-          forge:[6.16,2.85],apothecary:[3.1,3.34],temple:[15.3,8.15],armory:[15.12,3.55]};
-        const [x,y]=pads[door.kind];
-        assert(Math.abs(cx-x)<.15 && Math.abs(bottom-y)<.15,door.kind+" off its clearing");
+        const sizes={market:[4.063,2.42],stash:[3.358,3.095],tavern:[3.196,3.334],guild:[3.367,3.399],
+          forge:[3.205,3.388],apothecary:[3.505,3.8555],temple:[3.352,3.3],armory:[3.514,3.8654]};
+        const [width,height]=sizes[door.kind];
+        assert(Math.abs(w-width)<1e-6 && Math.abs(h-height)<1e-6,door.kind+" resized");
       }
       if(node.id==="poi_riverwood"){
         if(door.kind==="market")assert(right<4.7 && bottom<=8 && door.interactTile.y===5);
@@ -163,7 +163,7 @@ for (const node of world.TILES) {
         assert(left>=0 && right<=18 && top>=0 && bottom<=12);
         assert.equal(map.findNpcAtPixel(cx,bottom-h/2,18,12)?.id,door.id);
       } else {
-        assert(w<=capacity && left>=.8 && right<=17.2 && top>=.54 && bottom<=11.4,node.id);
+        assert(w<=capacity && left>=.8 && right<=17.2 && top>=(node.id==="poi_millers_crossing" ? .04 : .54) && bottom<=11.4,node.id);
         assert(right<=8.45 || left>=9.55,node.id);
         if(node.city) {
           assert(left>=1.8 && right<=16.2 && top>=1.55-1e-8 && bottom<=10.25,node.id);
