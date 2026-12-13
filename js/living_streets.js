@@ -199,6 +199,24 @@
       Object.assign(slots[i],{cx,bottom,x,y,ceiling:bottom-slots[i].h});
     });
   }
+  // Northwater has no northern exit. Use that space to keep the west end
+  // of the market clear of the cliff and the eastern road open.
+  function northwater(slots){
+    const sites=[
+      [4.16,4.82,4.08,3.56,4,5], // market
+      [6.66,10.48,3.56,2.91,6,6], // vault
+      [3.18,9.31,3.25,3.29,3,5], // inn
+      [15.35,4.6,3.55,3.91,15,5], // guildhall
+      [7.94,4.2,3.4,3.64,7,4], // forge
+      [11.62,4.22,3.64,3.65,11,4], // herbalist
+      [11.55,10.83,3.4,3.27,11,6], // temple
+      [14.97,10.21,3.34,3.21,14,6] // armory
+    ];
+    sites.forEach(([cx,bottom,w,h,x,y],i)=>{
+      Object.assign(slots[i],{cx,bottom,w,h,x,y,ceiling:bottom-h,width:w,capacity:w});
+    });
+    slots[0].flip=!slots[0].flip;
+  }
   function arrange(node,street) {
     if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
@@ -240,6 +258,7 @@
     }
     if(!node.city)placeMarket(node,slots);
     if(node.id==="poi_millers_crossing")millersCrossing(slots);
+    if(node.id==="poi_pirate_bay_north")northwater(slots);
     const grid=street.grid.map(r=>r.split(""));
     street.spawn={x:6,y:5};
     const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5,ashlands:3};

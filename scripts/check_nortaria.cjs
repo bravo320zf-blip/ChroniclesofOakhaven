@@ -130,7 +130,8 @@ for (const node of world.TILES) {
         const half=node.id==="poi_millers_crossing" ? (y<=5?1:0) : node.city ? ((y===4 || y===7)?1:2) : (y===5 || y===6 ? 1:0);
         for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
       }
-      for(const [x,y] of [[8,3],[9,8],[11,6]]){
+      const northwater=node.id==="poi_pirate_bay_north";
+      for(const [x,y] of [[8,northwater?4:3],[9,8],[11,6]]){
         assert(map.findPath(def.spawn.x,def.spawn.y,x,y).length,node.id+" blocked square");
       }
     }
@@ -138,6 +139,11 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(node.id==="poi_pirate_bay_north"){
+        if(door.kind==="market")assert(left>=2.1 && bottom>=4.7 && bottom<5);
+        if(["tavern","armory","stash","apothecary"].includes(door.kind))assert(w>=3.2 && h>=2.9);
+        for(const y of [4,7])for(let x=7;x<=10;x++)assert(map.isWalkable(x,y));
+      }
       if(node.id==="poi_millers_crossing"){
         const sizes={market:[4.063,2.42],stash:[3.358,3.095],tavern:[3.196,3.334],guild:[3.367,3.399],
           forge:[3.205,3.388],apothecary:[3.505,3.8555],temple:[3.352,3.3],armory:[3.514,3.8654]};
@@ -164,7 +170,9 @@ for (const node of world.TILES) {
         assert.equal(map.findNpcAtPixel(cx,bottom-h/2,18,12)?.id,door.id);
       } else {
         assert(w<=capacity && left>=.8 && right<=17.2 && top>=(node.id==="poi_millers_crossing" ? .04 : .54) && bottom<=11.4,node.id);
-        assert(right<=8.45 || left>=9.55,node.id);
+        if(node.id==="poi_pirate_bay_north" && door.kind==="forge"){
+          assert(!node.exits.north && bottom<4.5 && !map.isWalkable(8,3));
+        } else assert(right<=8.45 || left>=9.55,node.id);
         if(node.city) {
           assert(left>=1.8 && right<=16.2 && top>=1.55-1e-8 && bottom<=10.25,node.id);
           assert(right<=7.45 || left>=10.55,node.id);
