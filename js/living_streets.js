@@ -51,24 +51,34 @@
   const paintedCenters=new Set(["briarwatch","riverwood","stonebridge","bramblewood",
     "millers_crossing","emberton","blackwater","bogsend"]);
   function townPlots(node,index=layouts[node.parentLocId] ?? seed(node.id)%plans.length){
+    // Fit the two neighbors together, reserving the central road and the
+    // side margins. A recessed site must still accommodate a full roof.
+    const bank=["riverwood","blackwater"].includes(node.parentLocId);
+    const pier=["loch_caledon","pirate_bay_east","pirate_bay_north","eldergrove"].includes(node.parentLocId);
     return plans[index].map(([cx,bottom,w],i)=>{
-      // Pull back from the riverbank, timber pier and southern bridge.
-      if(node.parentLocId==="riverwood" && i>=4)bottom=Math.min(bottom,9.65);
-      if(node.parentLocId==="blackwater" && i>=4)bottom=Math.min(bottom,9.65);
-      if(i===4 && ["loch_caledon","pirate_bay_east","pirate_bay_north","eldergrove"].includes(node.parentLocId)){
-        cx=3.9; bottom=8.95; w=2.45;
+      const top=i<4, inner=i%4===1 || i%4===2;
+      const west=cx<9;
+      const pair=i^1;
+      const split=4.78+(w-plans[index][pair][2])*(inner ? -.18 : .18);
+      const outerEdge=1.32, innerEdge=8.12, halfGap=.045;
+      const start=inner ? split+halfGap : outerEdge;
+      const end=inner ? innerEdge : split-halfGap;
+      w=end-start;
+      cx=west ? (start+end)/2 : 18-(start+end)/2;
+      if(top){
+        bottom=3.88+(bottom-3.1)*(inner ? .36 : .69);
+      } else if(inner){
+        bottom=bank ? 10.04 : 10.56+(bottom-9.3)*.38;
+      } else {
+        bottom=9.38+(bottom-9.1)*.8;
+        if(bank)bottom=Math.min(bottom,9.65);
       }
-      if(i===5 && cx<6.7 && ["loch_caledon","pirate_bay_east","pirate_bay_north","eldergrove"].includes(node.parentLocId)){
-        cx=6.75; w=2.75;
-      }
-      const top=i<4;
-      if(node.parentLocId==="eldergrove" && i===4){cx=4.1;bottom=8.92;w=2.35;}
-      // Recess small yards and pull one facade toward the street on each bend.
-      if(top && bottom<=3.5)bottom=Math.max(2.8,bottom-.45);
-      if((i===0||i===3) && bottom>=4.2)bottom+=.45;
-      const y=top ? Math.ceil(bottom-.3) : (i===4||i===7) && bottom<9.5 && plans[index][i-4][1]<4.2 ? 5 : 6;
-      if(i===5||i===6)bottom=Math.max(9.65,bottom);
-      const h=Math.min(w,top?bottom-.62:bottom-y-1-((i===5||i===6) ? .65 : 0));
+      if(pier && i===4){cx=3.78;bottom=9.14;w=2.72;}
+      if(pier && i===5){cx=6.7;w=2.84;}
+      const y=top ? (bottom>4.3?5:4) : 6;
+      // Leave a continuous route below the well, including diagonal corners.
+      const ceiling=top ? .6 : inner ? 7.56 : 7;
+      const h=Math.min(w*1.1,bottom-ceiling);
       return {cx,bottom,w,h,capacity:w,width:w,ceiling:bottom-h,x:Math.floor(cx),y,top,
         cutout:true,flip:!!(seed(node.id+"face"+i)&1)};
     });

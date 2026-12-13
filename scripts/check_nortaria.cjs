@@ -138,6 +138,9 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(node.id==="poi_emberton" && ["armory","temple","guild"].includes(door.kind)){
+        assert(w>=3 && h>=3,door.kind+" needs a full-size plot");
+      }
       if(def.illustrated){
         assert(left>=0 && right<=18 && top>=0 && bottom<=12);
         assert.equal(map.findNpcAtPixel(cx,bottom-h/2,18,12)?.id,door.id);
