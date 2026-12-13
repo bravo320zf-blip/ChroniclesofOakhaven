@@ -122,12 +122,12 @@ for (const node of world.TILES) {
       assert(map.isWalkable(def.spawn.x,def.spawn.y));
       const bounds=def.tree.bounds;
       const civicSize=def.city?.landmark===0 ? 4.68 : 3.72;
-      assert.equal(bounds.w,node.city ? civicSize : 4.72);
-      assert.equal(bounds.h,node.city ? civicSize : 4.84);
+      assert.equal(bounds.w,node.city ? civicSize : 2.75);
+      assert.equal(bounds.h,node.city ? civicSize : 2.82);
       assert.equal(bounds.cx,9);
       assert.equal(bounds.bottom-bounds.h/2,6);
       for(const y of [4,5,6,7]){
-        const half=(y===4 || y===7)?1:2;
+        const half=node.city ? ((y===4 || y===7)?1:2) : (y===5 || y===6 ? 1:0);
         for(let x=9-half;x<9+half;x++)assert(!map.isWalkable(x,y));
       }
       for(const [x,y] of [[8,3],[9,8],[11,6]]){
@@ -219,3 +219,32 @@ for (const src of paintings) {
   assert(width >= 1200 && height >= 800 && width * 2 === height * 3, src);
 }
 console.log(paintings.size, "full-size paintings checked");
+
+// Verify all art choices, including regions without a village on today's map.
+const {townArt,townPlots}=window.OAKHAVEN.Streets;
+const regions=["emerald_heartland","shadowfen","highland_moors","ironreach",
+  "sylvan_canopy","mystic_reach","frostbound_marches","ashlands"];
+for(const region of regions)for(let service=0;service<8;service++){
+  const hashes=new Set();
+  for(let variant=0;variant<5;variant++){
+    const file=townArt(region,service,variant);
+    const bytes=fs.readFileSync(path.join(__dirname,"..",file));
+    assert(bytes.includes(Buffer.from("ALPH")),file+" lacks a cutout");
+    hashes.add(require("node:crypto").createHash("sha256").update(bytes).digest("hex"));
+  }
+  assert.equal(hashes.size,5,region+" "+service);
+}
+for(const node of world.TILES.filter(n=>n.district && !n.city)){
+  for(let layout=0;layout<5;layout++){
+    const lots=townPlots(node,layout);
+    assert.equal(lots.length,8);
+    for(const [i,a] of lots.entries()){
+      assert(a.w>=2 && a.h>=1.9 && (a.top?a.bottom<=a.y+.31:a.ceiling>=a.y+1-.001));
+      assert(Math.abs(a.cx-9)-a.w/2>=.8);
+      for(const b of lots.slice(i+1)){
+        if(a.top===b.top)assert(Math.abs(a.cx-b.cx)>=(a.w+b.w)/2,node.id+" plan "+layout);
+      }
+    }
+  }
+}
+console.log("320 town cutouts and five street plans checked");

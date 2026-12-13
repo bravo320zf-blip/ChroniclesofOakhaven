@@ -98,8 +98,8 @@
       return {
         id, icon, kind, occupied,
         name:residential && occupied ? "House · Resident" : title,
-        lot:slot.outline ? slot : {...slot,w,h,bottom:slot.bottom},
-        tokenImg:streets.root+(street.city?.architecture || node.biome)+"_"+asset+".webp",
+        lot:slot.outline || slot.cutout ? slot : {...slot,w,h,bottom:slot.bottom},
+        tokenImg:slot.cutout ? streets.townArt(node.biome,asset,streets.seed(node.id+":"+kind)%5) : streets.root+(street.city?.architecture || node.biome)+"_"+asset+".webp",
         color:"#382216",accent:"#ffda87", speed:0, waypoints:[{x,y}],
         interactTile:returnTile, interactRange:1.6, behindCounter:true, action:{type:"door",room:id}
       };

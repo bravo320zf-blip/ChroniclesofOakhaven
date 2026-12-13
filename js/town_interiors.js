@@ -25,7 +25,7 @@
           im.src = fallbackSrc;
         }
       };
-      im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=4" : "");
+      im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=5" : "");
       imgCache[key] = im;
     }
     return imgCache[key];
@@ -2430,13 +2430,13 @@
         if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h);
         const tree=this.def.tree;
         if(this.def.city) streets.frontage(ctx,this.def.city,getImg(streets.root+"frontages.webp"),cw,ch);
-        if(!this.def.city) streets.sprite(ctx,getImg(tree.src),tree.bounds,cw,ch,false);
+        if(!this.def.city && !this.def.paintedCenter) streets.sprite(ctx,getImg(tree.src),tree.bounds,cw,ch,false);
         for (const door of this.npcs) {
           const lit=this.hoverNpcId===door.id || this.targetNpcId===door.id;
           streets.sprite(ctx,getImg(door.tokenImg),door.lot,cw,ch,lit);
         }
         if(this.def.city) streets.fixtures(ctx,this.def,getImg(streets.root+"civic.webp"),cw,ch);
-        else streets.driftingLeaves(ctx,tree,cw,ch,ts);
+        else if(!this.def.paintedCenter) streets.driftingLeaves(ctx,tree,cw,ch,ts);
         streets.birds(ctx,ts,w,h);
       }
       // 2. Exit Door Glow

@@ -29,29 +29,53 @@
         barks:service === "street" ? [chatter[actor%chatter.length]] : chatter};
     });
   }
-  // Surveyed plots on the 18 x 12 paintings. Each pair is the horizontal
-  // center and southern limit of clear ground, west to east in each row.
-  // The outer plots retreat inland at bends, docks, cliffs and the mill.
-  const plots = {
-    briarwatch:       [4.7,4.45, 7.1,3.3, 11.6,3.9, 14.8,4.45, 3.4,8.95, 6.6,10.2, 11.4,10.3, 14.5,9.1],
-    riverwood:        [5.25,4.35, 7.4,3.25, 11.5,4.1, 14.6,3.75, 5,8.75, 7.4,9.85, 11.5,10, 14.6,9.3],
-    stonebridge:      [3.4,4.45, 6.5,3.6, 11.5,3.7, 14.6,4.25, 3.5,9.2, 6.6,10.25, 11.4,10.3, 14.5,9.45],
-    bramblewood:      [3.65,4.5, 6.6,3.85, 11.4,4.1, 14.6,3.9, 3.9,9.2, 6.85,10, 11.4,10.4, 14.45,9.15],
-    millers_crossing: [3.5,4.25, 6.6,3.75, 11.45,3.6, 14.8,4.3, 4.15,8.6, 6.95,9.7, 11.4,10.35, 14.45,9.6],
-    emberton:         [3.7,4.4, 6.7,3.9, 11.3,3.45, 14.35,4.25, 3.65,9.6, 6.65,10.35, 11.25,10.05, 14.15,9.15],
-    blackwater:       [3.8,4.4, 6.75,3.85, 11.45,3.65, 14.65,4.35, 4.55,8.65, 6.92,9.4, 11.4,9.75, 14.45,9.05],
-    bogsend:          [3.45,4.1, 6.6,3.9, 11.35,3.5, 14.55,4.4, 3.55,9.6, 6.65,10.2, 11.35,10.5, 14.35,9.15],
-    brahrwatch:       [3.9,4.45, 6.85,3.8, 11.35,4, 14.55,4.3, 3.65,8.85, 6.7,9.7, 11.45,10.1, 14.45,9.1],
-    cragside:         [3.8,4.45, 6.8,3.65, 11.35,3.5, 14.5,4.25, 3.6,9.4, 6.6,10.25, 11.5,10.4, 14.5,9.3],
-    loch_caledon:     [3.95,4.4, 6.9,3.7, 11.4,4, 14.75,4.15, 3.95,8.95, 6.9,10.05, 11.4,10.25, 14.5,9.4],
-    varad_loch:       [3.6,4.15, 6.6,3.65, 11.5,3.8, 14.55,4.35, 4,8.85, 6.9,9.65, 11.4,10.25, 14.55,9.7],
-    ironvein:         [3.85,4.5, 6.8,3.8, 11.4,3.55, 14.55,4.2, 3.5,9.65, 6.6,10.5, 11.45,10.35, 14.55,9.45],
-    duskwood:         [3.7,4.4, 6.7,3.95, 11.4,3.55, 14.55,4.25, 3.5,9.4, 6.65,10.15, 11.35,10.3, 14.5,9.25],
-    pirate_bay_east:  [3.8,4.35, 6.75,3.65, 11.4,3.75, 14.6,4.35, 4.1,8.9, 6.95,9.65, 11.5,10.3, 14.6,9.4],
-    eldergrove:       [3.55,4.35, 6.6,3.65, 11.45,3.8, 14.7,4.15, 4.75,7.52, 7.1,10.15, 11.4,10.2, 14.5,9.55],
-    pirate_bay_north: [3.95,4.45, 6.9,3.8, 11.35,3.55, 14.55,4.15, 4.25,8.95, 7,9.8, 11.4,10.4, 14.6,9.25],
-    icewind_vale:     [3.9,4.4, 6.85,3.9, 11.4,3.65, 14.45,4.3, 3.85,8.95, 6.8,10.1, 11.4,10.25, 14.4,9.25]
+  // Five interchangeable street plans. Each triple gives center, southern edge
+  // and available width in map tiles. Leave the four approach lanes clear.
+  const plans = [
+    [[3,4.2,3.7],[6.5,3.15,2.8],[11.6,3.8,3.4],[15,4.35,3],
+     [2.9,9.7,3.2],[6.35,10.55,3.35],[11.55,9.95,3.2],[15,9.15,3.05]],
+    [[2.9,3.5,3],[6.2,4.1,3.35],[11.6,3.2,2.8],[14.9,4.35,3.55],
+     [3.15,9.1,3.45],[6.55,10.1,2.9],[11.65,10.35,3.4],[15,9.45,3]],
+    [[3.15,4.3,3.7],[6.6,3.5,2.85],[11.45,4.25,3.15],[14.95,3.45,3.5],
+     [3,10.2,3.3],[6.45,9.3,3.2],[11.5,9.4,3.1],[14.95,10.25,3.5]],
+    [[2.95,3.65,3.2],[6.4,4.25,3.35],[11.65,4.05,3.6],[15.1,3.1,2.7],
+     [3.15,9.2,3.55],[6.6,10.2,2.95],[11.55,10.4,3.1],[14.95,9.65,3.5]],
+    [[3,4.35,3.55],[6.45,3.4,3.05],[11.5,3.25,3],[14.9,4.2,3.55],
+     [2.85,9.15,3],[6.15,10.35,3.4],[11.65,9.55,3.4],[15.1,10.25,3.05]]
+  ];
+  const layouts={
+    briarwatch:0,riverwood:1,stonebridge:2,bramblewood:3,millers_crossing:4,emberton:2,
+    blackwater:1,bogsend:4,brahrwatch:0,cragside:3,loch_caledon:1,varad_loch:2,
+    ironvein:4,duskwood:2,pirate_bay_east:0,eldergrove:3,pirate_bay_north:1,icewind_vale:4
   };
+  const paintedCenters=new Set(["briarwatch","riverwood","stonebridge","bramblewood",
+    "millers_crossing","emberton","blackwater","bogsend"]);
+  function townPlots(node,index=layouts[node.parentLocId] ?? seed(node.id)%plans.length){
+    return plans[index].map(([cx,bottom,w],i)=>{
+      // Pull back from the riverbank, timber pier and southern bridge.
+      if(node.parentLocId==="riverwood" && i>=4)bottom=Math.min(bottom,9.65);
+      if(node.parentLocId==="blackwater" && i>=4)bottom=Math.min(bottom,9.65);
+      if(i===4 && ["loch_caledon","pirate_bay_east","pirate_bay_north","eldergrove"].includes(node.parentLocId)){
+        cx=3.9; bottom=8.95; w=2.45;
+      }
+      if(i===5 && cx<6.7 && ["loch_caledon","pirate_bay_east","pirate_bay_north","eldergrove"].includes(node.parentLocId)){
+        cx=6.75; w=2.75;
+      }
+      const top=i<4;
+      if(node.parentLocId==="eldergrove" && i===4){cx=4.1;bottom=8.92;w=2.35;}
+      // Recess small yards and pull one facade toward the street on each bend.
+      if(top && bottom<=3.5)bottom=Math.max(2.8,bottom-.45);
+      if((i===0||i===3) && bottom>=4.2)bottom+=.45;
+      const y=top ? Math.ceil(bottom-.3) : (i===4||i===7) && bottom<9.5 && plans[index][i-4][1]<4.2 ? 5 : 6;
+      if(i===5||i===6)bottom=Math.max(9.65,bottom);
+      const h=Math.min(w,top?bottom-.62:bottom-y-1-((i===5||i===6) ? .65 : 0));
+      return {cx,bottom,w,h,capacity:w,width:w,ceiling:bottom-h,x:Math.floor(cx),y,top,
+        cutout:true,flip:!!(seed(node.id+"face"+i)&1)};
+    });
+  }
+  function townArt(biome,kind,variant){
+    return root+"towns/"+biome+"_"+kind+"_"+variant+".webp";
+  }
   // Outlines in the original illustration's 1536 x 1024 coordinates, in room ID order.
   const ward = [
     [4,4, 153,220,190,169,190,116,225,116,225,129,387,60,418,135,483,190,466,293,317,353,165,281],
@@ -116,35 +140,33 @@
     if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
     const rand=()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296);
-    const sites=plots[node.parentLocId];
-    if(!node.city && !sites) throw Error("Missing surveyed plots for "+node.id);
-    const slots=[];
+    const slots=node.city ? [] : townPlots(node);
+    street.paintedCenter=!node.city && paintedCenters.has(node.parentLocId);
     // Preserve the original shuffle so existing homes and businesses keep their IDs.
-    for(const top of [true,false]){
+    if(node.city) for(const top of [true,false]){
       const open=top ? node.exits.north : node.exits.south;
       if(!open)rand(); // Consume the former closed-road variation.
       const high=rand()<.5;
       for(let i=0;i<4;i++){
-        const j=slots.length*2;
         const inset=(i%2===0)===high;
         const jitter=(rand()-.5)*.14;
         const inner=i===1 || i===2;
-        const cx=node.city ? [3.26,6.05,11.95,14.74][i]+jitter : sites[j];
+        const cx=[3.26,6.05,11.95,14.74][i]+jitter;
         // Stagger the street fronts while keeping roofs inside the paved area.
         const north=inner ? (inset?3.93:3.72) : (inset?4.42:4.02);
         const south=inner ? (inset?10.06:10.25) : (inset?9.42:9.64);
-        const bottom=node.city ? (top?north:south) : sites[j+1];
-        const width=(node.city?2.35:2.58)+rand()*.26;
+        const bottom=top?north:south;
+        const width=2.35+rand()*.26;
         const y=top ? Math.ceil(bottom-.48) : bottom<8 ? 5 : bottom<9.7 ? 6 : 7;
         slots.push({cx,bottom,width,x:Math.floor(cx),y,top,flip:rand()<.5});
       }
     }
     if(!node.exits.west || !node.exits.east)rand();
-    for(let i=0;i<slots.length;i++){
+    if(node.city) for(let i=0;i<slots.length;i++){
       const s=slots[i];
       const gap=Math.min(i%4?s.cx-slots[i-1].cx:Infinity,i%4<3?slots[i+1].cx-s.cx:Infinity);
-      const lane=Math.abs(s.cx-9)-(node.city?1.2:.55);
-      s.ceiling=s.top ? (node.city?1.55:.55) : s.y+.84;
+      const lane=Math.abs(s.cx-9)-1.2;
+      s.ceiling=s.top ? 1.55 : s.y+.84;
       const headroom=s.bottom-s.ceiling;
       s.capacity=Math.min(gap-.14,lane*2,2*(Math.min(s.cx,18-s.cx)-.8),headroom/.79);
       if(s.capacity<1.75)throw Error("Insufficient clear ground in "+node.id);
@@ -155,7 +177,7 @@
     }
     const grid=street.grid.map(r=>r.split(""));
     street.spawn={x:6,y:5};
-    const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5};
+    const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5,ashlands:3};
     const treeAsset=canopy[node.biome];
     street.tree={x:8.5,y:5.5,src:root+(treeAsset==null ? node.biome+"_11" : "oak_"+treeAsset)+".webp"};
     for(const s of slots){
@@ -169,7 +191,18 @@
       const blocked=y===5 || y===6 || ((y===4 || y===7) && (x===8 || x===9));
       grid[y][x]=blocked?"#":".";
     }
+    if(!node.city){
+      for(const y of [3,8])for(const x of [7,10])grid[y][x]="#";
+      for(let y=4;y<=7;y++)for(let x=1;x<=16;x++){
+        grid[y][x]=(y===7 && (x<7||x>10)) || ((y===5||y===6)&&(x===8||x===9)) ? "#" : ".";
+      }
+    }
     for(const s of slots){
+      if(s.cutout){
+        for(let y=3;y<=8;y++)for(let x=1;x<=16;x++){
+          if(Math.abs(x+.5-s.cx)<s.w/2 && y+.5>s.ceiling && y+.5<s.bottom)grid[y][x]="#";
+        }
+      }
       if(grid[s.y][s.x]==="#" && s.x>=7 && s.x<=10) throw Error("Blocked doorway: "+node.id);
       grid[s.y][s.x]=".";
     }
@@ -177,10 +210,14 @@
     street.street = true;
     const stops=slots.map(s=>({x:s.x,y:s.y}));
     if(node.city)planCity(node,street,stops,grid);
-    else street.wanderers=crowd(node.id,"street",6,stops);
+    else {
+      // Begin at separate doorsteps, away from the party spawn and travel lanes.
+      stops.sort((a,b)=>Math.abs(b.x-6)-Math.abs(a.x-6));
+      street.wanderers=crowd(node.id,"street",6,stops);
+    }
     const size=street.city?.landmark===0 ? 4.68 : 3.72;
-    const w=node.city ? size : 4.72;
-    const h=node.city ? size : 4.84;
+    const w=node.city ? size : 2.75;
+    const h=node.city ? size : 2.82;
     street.tree.bounds={cx:9,bottom:6+h/2,w,h};
     return slots;
   }
@@ -204,18 +241,24 @@
     }
     return mask[4*(Math.floor(v*128)*128+Math.floor(u*128))+3]>65;
   }
+  function fit(img,b){
+    if(!b.cutout || !img?._ready)return b;
+    const ratio=img.naturalWidth/img.naturalHeight;
+    return {...b,w:Math.min(b.w,b.h*ratio),h:Math.min(b.h,b.w/ratio)};
+  }
   function hit(npc,img,x,y) {
-    const b=npc.lot;
+    const b=fit(img,npc.lot);
     if(b.outline)return inside(b.outline,x,y);
     const u=(x-b.cx)/b.w+.5;
     const v=(y-b.bottom)/b.h+1;
     // The aisle between the tents belongs to the market too.
-    if(npc.kind==="market" && Math.hypot(u-.5,v-.52)<.26) return true;
+    if(!b.cutout && npc.kind==="market" && Math.hypot(u-.5,v-.52)<.26) return true;
     return contains(img,b.flip?1-u:u,v);
   }
   function sprite(ctx,img,b,cw,ch,glow) {
     if (!img?._ready) return;
     ctx.save();
+    b=fit(img,b);
     ctx.translate(b.cx*cw,b.bottom*ch);
     if (b.flip) ctx.scale(-1,1);
     const w=b.w*cw,h=b.h*ch;
@@ -224,7 +267,7 @@
     if (glow) {
       ctx.shadowOffsetY=0;
       ctx.shadowColor="#ffcb44";
-      ctx.shadowBlur=Math.max(8,cw*.25);
+      ctx.shadowBlur=Math.max(5,cw*.15);
       ctx.drawImage(img,-w/2,-h,w,h);
       ctx.shadowColor="#fff5ad";
       ctx.shadowBlur=Math.max(4,cw*.09);
@@ -487,5 +530,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={highlight,driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
+  window.OAKHAVEN.Streets={townArt,townPlots,seed,highlight,driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
 })();
