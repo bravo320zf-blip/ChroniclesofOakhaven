@@ -182,6 +182,23 @@
     }
     market.h=market.bottom-market.ceiling;
   }
+  // Miller's Crossing has staggered hillside terraces and a diagonal riverbank.
+  // Foundation center, baseline, maximum width and height, and street approach.
+  function millersCrossing(slots){
+    const sites=[
+      [2.82,8.06,3.84,2.38,3,5], // market inside the western wall
+      [12.15,9.78,3.15,2.76,11,6], // vault above the ford
+      [11.32,2.82,3.15,2.24,11,3], // inn beneath the ridge
+      [6.08,9.88,2.56,2.82,6,6], // guildhall
+      [6.16,2.85,2.98,2.29,6,3], // forge
+      [3.1,3.34,3,2.78,3,4], // herbalist
+      [15.3,8.15,2.95,2.53,14,5], // temple above the cascade
+      [15.12,3.55,2.86,2.97,14,4] // armory
+    ];
+    sites.forEach(([cx,bottom,w,h,x,y],i)=>{
+      Object.assign(slots[i],{cx,bottom,w,h,x,y,ceiling:bottom-h,width:w,capacity:w});
+    });
+  }
   function arrange(node,street) {
     if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
     let n=seed(node.id);
@@ -221,7 +238,8 @@
       const j=Math.floor(rand()*(i+1));
       [slots[i],slots[j]]=[slots[j],slots[i]];
     }
-    if(!node.city)placeMarket(node,slots);
+    if(node.id==="poi_millers_crossing")millersCrossing(slots);
+    else if(!node.city)placeMarket(node,slots);
     const grid=street.grid.map(r=>r.split(""));
     street.spawn={x:6,y:5};
     const canopy={emerald_heartland:0,shadowfen:1,highland_moors:2,ironreach:3,sylvan_canopy:4,mystic_reach:5,ashlands:3};
@@ -240,6 +258,7 @@
     }
     if(!node.city){
       for(const y of [3,8])for(const x of [7,10])grid[y][x]="#";
+      if(node.id==="poi_millers_crossing")grid[3].fill(".",5,13);
       for(let y=4;y<=7;y++)for(let x=1;x<=16;x++){
         grid[y][x]=(y===7 && (x<7||x>10)) || ((y===5||y===6)&&(x===8||x===9)) ? "#" : ".";
       }

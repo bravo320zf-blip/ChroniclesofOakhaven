@@ -138,6 +138,12 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
+      if(node.id==="poi_millers_crossing"){
+        const pads={market:[2.82,8.06],stash:[12.15,9.78],tavern:[11.32,2.82],guild:[6.08,9.88],
+          forge:[6.16,2.85],apothecary:[3.1,3.34],temple:[15.3,8.15],armory:[15.12,3.55]};
+        const [x,y]=pads[door.kind];
+        assert(Math.abs(cx-x)<.15 && Math.abs(bottom-y)<.15,door.kind+" off its clearing");
+      }
       if(node.id==="poi_riverwood"){
         if(door.kind==="market")assert(right<4.7 && bottom<=8 && door.interactTile.y===5);
         if(door.kind==="apothecary")assert(right<=7.6 && bottom<9.8 && door.interactTile.x===6);
