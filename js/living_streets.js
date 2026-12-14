@@ -86,42 +86,40 @@
   function townArt(biome,kind,variant){
     return root+"towns/"+biome+"_"+kind+"_"+variant+".webp";
   }
-  // Outlines in the original illustration's 1536 x 1024 coordinates, in room ID order.
-  const ward = [
-    [4,4, 153,220,190,169,190,116,225,116,225,129,387,60,418,135,483,190,466,293,317,353,165,281],
-    [6,2, 458,81,491,50,538,35,538,20,560,20,587,76,577,116,508,145,468,118],
-    [11,3, 773,147,971,40,1092,88,1092,62,1133,62,1133,100,1230,164,1220,210,998,260,792,213],
-    [14,5, 1223,321,1273,258,1325,236,1325,202,1354,202,1354,225,1456,181,1494,259,1480,345,1260,434,1221,411],
-    [4,5, 91,617,144,576,210,468,282,557,375,586,414,651,403,710,258,740,92,683],
-    [7,8, 378,831,419,783,419,745,447,745,447,760,521,723,569,794,557,864,462,916,389,881],
-    [11,6, 842,752,872,705,1029,649,1051,653,1122,619,1239,693,1250,759,1139,764,1049,737,916,823,845,803],
-    [13,6, 1284,736,1320,701,1320,649,1359,598,1433,554,1480,621,1473,736,1490,806,1408,874,1290,859]
-  ];
-  function illustratedWard(node,street) {
-    const slots=ward.map(([x,y,...points],i)=>{
+  // Generic illustrated district loader backed by data/maps/illustrated_districts.js.
+  function illustratedDistrict(node,street,spec) {
+    const slots=spec.lots.map((lot,i)=>{
       const xs=[],ys=[];
-      for(let j=0;j<points.length;j+=2){
-        xs.push(points[j]*18/1536);
-        ys.push(points[j+1]*12/1024);
+      for(let j=0;j<lot.points.length;j+=2){
+        xs.push(lot.points[j]*18/1536);
+        ys.push(lot.points[j+1]*12/1024);
       }
       const w=Math.max(...xs)-Math.min(...xs), bottom=Math.max(...ys);
-      return {x,y,top:i<4,cx:Math.min(...xs)+w/2,bottom,w,h:bottom-Math.min(...ys),capacity:w,
+      return {x:lot.x,y:lot.y,top:i<4,cx:Math.min(...xs)+w/2,bottom,w,h:bottom-Math.min(...ys),capacity:w,
         outline:xs.map((v,j)=>[v,ys[j]])};
     });
-    const grid=Array.from({length:12},()=>Array(18).fill("#"));
-    // Inclusive street spans follow the hillside lanes and the two routes past the well.
-    for(const [y,left,right] of [[2,6,6],[3,5,12],[4,0,7],[4,10,13],
-      [5,2,7],[5,10,17],[6,5,13],[7,6,10],[8,7,8]]) {
-      grid[y].fill(".",left,right+1);
+    const grid=spec.grid.map(row=>row.split(""));
+    for(const [dir,ov] of Object.entries(spec.exits || {})){
+      const zone=street.triggerZones.find(z=>z.dir===dir);
+      if(zone){
+        for(const k of ["x1","y1","x2","y2","walkTo"]){
+          if(ov[k]!==undefined) zone[k]=ov[k];
+        }
+      }
+      if(ov.spawn) street.spawnsByDir[dir]=ov.spawn;
     }
-    const west=street.triggerZones.find(zone=>zone.dir==="west");
-    Object.assign(west,{y1:4,y2:4,walkTo:{x:0,y:4}});
-    street.spawnsByDir.west={x:2,y:4};
     street.grid=grid.map(row=>row.join(""));
-    street.spawn={x:6,y:5};
+    street.spawn=spec.spawn;
     street.street=street.illustrated=true;
-    const stops=slots.map(({x,y})=>({x,y}));
-    planCity(node,street,stops,grid);
+    street.illustratedWeather=!!spec.weather;
+    const stops=[];
+    for(const s of slots) if(!stops.some(p=>p.x===s.x&&p.y===s.y)) stops.push({x:s.x,y:s.y});
+    for(const s of (spec.extraStops || [])) if(!stops.some(p=>p.x===s.x&&p.y===s.y)) stops.push({x:s.x,y:s.y});
+    if(node.city) planCity(node,street,stops,grid);
+    else {
+      stops.sort((a,b)=>Math.abs(b.x-6)-Math.abs(a.x-6));
+      street.wanderers=crowd(node.id,"street",6,stops);
+    }
     return slots;
   }
   function inside(outline,x,y){
@@ -132,7 +130,7 @@
     }
     return inLot;
   }
-  function highlight(ctx,lot,cw,ch){
+  function highlight(ctx,lot,cw,ch,label){
     ctx.save();
     ctx.beginPath();
     for(const [x,y] of lot.outline)ctx.lineTo(x*cw,y*ch);
@@ -144,6 +142,28 @@
     ctx.stroke();
     ctx.fillStyle="rgba(255,207,88,.12)";
     ctx.fill();
+    if(label){
+      ctx.shadowBlur=0;
+      ctx.shadowColor="transparent";
+      const fs=Math.max(11,Math.round(ch*.22));
+      ctx.font=`700 ${fs}px sans-serif`;
+      const tw=ctx.measureText(label).width+18;
+      const th=fs+10;
+      const bx=Math.max(tw/2+8,Math.min(18*cw-tw/2-8,lot.cx*cw));
+      const by=Math.max(th/2+6,(lot.bottom-lot.h)*ch-th/2-4);
+      ctx.fillStyle="rgba(12, 10, 9, 0.88)";
+      ctx.strokeStyle="rgba(251, 191, 36, 0.92)";
+      ctx.lineWidth=1.5;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(bx-tw/2,by-th/2,tw,th,8);
+      else ctx.rect(bx-tw/2,by-th/2,tw,th);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillStyle="#fef08a";
+      ctx.fillText(label,bx,by+.5);
+    }
     ctx.restore();
   }
   // Market tents are much wider than the houses. Reserve their full frontage
@@ -255,7 +275,8 @@
     });
   }
   function arrange(node,street) {
-    if(node.id==="poi_ironhammer_citadel_02")return illustratedWard(node,street);
+    const spec=window.OAKHAVEN?.ILLUSTRATED_DISTRICTS?.[node.id];
+    if(spec) return illustratedDistrict(node,street,spec);
     let n=seed(node.id);
     const rand=()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296);
     const slots=node.city ? [] : townPlots(node);
@@ -450,10 +471,14 @@
     // Add cross-town journeys to the existing door-to-door foot traffic.
     for(const zone of street.triggerZones) {
       const {x,y}=zone.walkTo;
-      stops.push({x:Math.max(2,Math.min(15,x)),y:Math.max(2,Math.min(9,y))});
+      const wx=Math.max(2,Math.min(15,x)), wy=Math.max(2,Math.min(9,y));
+      if(grid[wy]?.[wx]==="." && !stops.some(p=>p.x===wx&&p.y===wy)) stops.push({x:wx,y:wy});
     }
     for(const [x,y] of [[4,6],[13,5],[6,6],[11,5],[3,5],[14,6],[9,8],[8,3],[5,5],[12,6],[4,5],[13,6]]) {
       if(stops.length>=14)break;
+      if(grid[y][x]==="." && !stops.some(p=>p.x===x&&p.y===y))stops.push({x,y});
+    }
+    for(let y=1;y<=10 && stops.length<14;y++) for(let x=1;x<=16 && stops.length<14;x++) {
       if(grid[y][x]==="." && !stops.some(p=>p.x===x&&p.y===y))stops.push({x,y});
     }
     street.wanderers=crowd(node.id,"street",14,stops);

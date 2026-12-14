@@ -2421,8 +2421,11 @@
 
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
+        if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h);
         for(const door of this.npcs) {
-          if(this.hoverNpcId===door.id || this.targetNpcId===door.id) streets.highlight(ctx,door.lot,cw,ch);
+          if(this.hoverNpcId===door.id || this.targetNpcId===door.id) {
+            streets.highlight(ctx,door.lot,cw,ch,`${door.icon} ${door.name}`);
+          }
         }
         streets.birds(ctx,ts,w,h);
       } else if (this.def.street) {

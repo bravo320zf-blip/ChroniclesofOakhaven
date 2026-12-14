@@ -9,6 +9,7 @@ require("../data/maps/settlements.js");
 require("../data/maps/world_map.js");
 require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
+require("../data/maps/illustrated_districts.js");
 require("../js/living_streets.js");
 require("../js/settlement_rooms.js");
 require("../js/town_interiors.js");
@@ -109,9 +110,12 @@ for (const node of world.TILES) {
       for(const dir of joins) assert.equal(node.exits[dir].toDir || opposite[dir],opposite[dir]);
     }
     if(def.illustrated){
-      for(const y of [3,6])for(let x=6;x<=12;x++)assert(map.isWalkable(x,y));
-      for(const y of [4,5])for(const x of [8,9])assert(!map.isWalkable(x,y));
-      assert(map.findPath(0,4,17,5).length);
+      assert(map.isWalkable(def.spawn.x,def.spawn.y), node.id);
+      if (node.id === "poi_ironhammer_citadel_02") {
+        for(const y of [3,6])for(let x=6;x<=12;x++)assert(map.isWalkable(x,y));
+        for(const y of [4,5])for(const x of [8,9])assert(!map.isWalkable(x,y));
+        assert(map.findPath(0,4,17,5).length);
+      }
       for(let y=0;y<12;y++)for(let x=0;x<18;x++){
         if(map.isWalkable(x,y))assert(!map.findNpcAtPixel(x+.5,y+.5,18,12), "street crosses building "+x+","+y);
       }
