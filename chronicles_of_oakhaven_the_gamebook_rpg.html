@@ -1475,12 +1475,28 @@
     </div>
   </div>
 
+  <!-- In-Game Confirmation & Alert Dialog (Replaces browser alert/confirm) -->
+  <div id="modal-game-dialog" class="hidden fixed inset-0 z-[115] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="game-dialog-card" class="leather-panel rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-500/75 pop-in space-y-4 text-center">
+      <div class="flex flex-col items-center gap-2">
+        <div id="game-dialog-icon" class="w-12 h-12 rounded-full bg-stone-950/90 border border-amber-500/50 flex items-center justify-center text-2xl shadow-inner">⚔️</div>
+        <h3 id="game-dialog-title" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight">Confirm Action</h3>
+      </div>
+      <p id="game-dialog-message" class="text-xs sm:text-sm text-stone-300 leading-relaxed whitespace-pre-line"></p>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button id="game-dialog-cancel" type="button" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600/70 text-xs sm:text-sm font-semibold text-stone-200 transition">Cancel</button>
+        <button id="game-dialog-confirm" type="button" class="px-4 py-2 rounded-xl btn-gold text-xs sm:text-sm font-display uppercase font-bold tracking-wide transition shadow-lg">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Cloud Save (Free Spark Plan • Google Auth + Firestore) -->
+  <script src="js/game_dialog.js?v=1"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase_config.js?v=2"></script>
-  <script src="js/cloud_save.js?v=8"></script>
+  <script src="js/cloud_save.js?v=9"></script>
 
   <!-- Audio Engine, Pre-Recorded Voice Manifest, Narrator, VTT Combat & Core Game Engine -->
   <script src="js/audio.js?v=5"></script>
@@ -1507,7 +1523,7 @@
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=1"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
-  <script src="js/heroic_tree_ui.js?v=1"></script>
-  <script src="js/engine.js?v=140"></script>
+  <script src="js/heroic_tree_ui.js?v=2"></script>
+  <script src="js/engine.js?v=141"></script>
 </body>
 </html>

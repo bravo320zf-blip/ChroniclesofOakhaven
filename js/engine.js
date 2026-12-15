@@ -876,7 +876,7 @@
       modal.classList.remove("hidden");
     }
 
-    function retireHardcoreHero(slotIdx = null) {
+    async function retireHardcoreHero(slotIdx = null) {
       const targetIdx = slotIdx === null ? activeSaveSlot : slotIdx;
       const isActive = (slotIdx === null) || (state && activeSaveSlot === slotIdx);
       const slots = getSaveSlots();
@@ -885,9 +885,15 @@
         toast(`Only Level ${MAX_HERO_LEVEL} Hardcore heroes can retire to forge a Heroic Soul.`, "bad");
         return;
       }
-      if (!confirm(`Retire "${targetHero.name}" in glory?\n\nThey will be permanently enshrined in the Hall of Legends, forging +1 shared Heroic Soul for all future Hardcore heroes' Passive Skill Trees, and removed from Slot ${targetIdx + 1}. Your Shared Vault & recipes stay safe. This cannot be undone.`)) {
-        return;
-      }
+      const ok = await window.OAKHAVEN.Dialog.confirm({
+        icon: "👑",
+        title: `Retire "${targetHero.name}" in Glory?`,
+        message: `They will be permanently enshrined in the Hall of Legends, forging +1 shared Heroic Soul for all future Hardcore heroes' Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
+        confirmText: "👑 Retire Hero",
+        cancelText: "Cancel",
+        tone: "gold"
+      });
+      if (!ok) return;
       recordHardcoreLegend(targetHero, "retired", `Retired in glory at Level ${targetHero.level}`);
       const totalSouls = loadHeroicSouls();
       slots[targetIdx] = null;
@@ -5195,7 +5201,7 @@
       renderPartyBar();
     }
 
-    function triggerHeroRecall() {
+    async function triggerHeroRecall() {
       if (!state) return;
       if (activeCombat) {
         toast("Cannot open a Recall portal during combat!", "bad");
@@ -5207,7 +5213,15 @@
         return;
       }
       const bp = getBindPoint(state);
-      if (!confirm(`Open a Recall portal to ${bp.name}?\n\nRecall can only be used once every 24 real-world hours.`)) return;
+      const ok = await window.OAKHAVEN.Dialog.confirm({
+        icon: "🌀",
+        title: `Recall to ${bp.name}?`,
+        message: `Open a blue Recall portal back to ${bp.name}?\n\nRecall can only be used once every 24 real-world hours.`,
+        confirmText: "🌀 Open Portal",
+        cancelText: "Cancel",
+        tone: "info"
+      });
+      if (!ok) return;
       state.lastRecallAt = Date.now();
       sfx("scroll");
       addLog(`🌀 Opened a blue Recall portal back to ${bp.name}!`, "info");
@@ -19024,11 +19038,19 @@
       }
     }
 
-    function deleteSlot(slotIdx) {
+    async function deleteSlot(slotIdx) {
       const slots = getSaveSlots();
       const target = slots[slotIdx];
       if (!target) return;
-      if (!confirm(`Delete "${target.name}" from Slot ${slotIdx + 1}? This cannot be undone.`)) return;
+      const ok = await window.OAKHAVEN.Dialog.confirm({
+        icon: "🗑️",
+        title: `Delete "${target.name}"?`,
+        message: `Permanently delete "${target.name}" from Slot ${slotIdx + 1}?\n\nThis cannot be undone.`,
+        confirmText: "🗑️ Delete Hero",
+        cancelText: "Cancel",
+        tone: "danger"
+      });
+      if (!ok) return;
       slots[slotIdx] = null;
       writeSaveSlots(slots);
       toast(`Cleared Slot ${slotIdx + 1}.`, "info");

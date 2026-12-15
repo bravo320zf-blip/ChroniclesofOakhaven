@@ -306,7 +306,12 @@
 
   async function signInWithGoogle() {
     if (!isConfigured || !auth) {
-      alert("Firebase Cloud Sync is not configured yet.\n\nAdd your free Firebase Web App config to js/firebase_config.js and enable Google Sign-In + Firestore in the Firebase Console.");
+      await global.OAKHAVEN.Dialog.alert({
+        icon: "☁️",
+        title: "Cloud Save Setup Needed",
+        message: "Firebase Cloud Sync is not configured yet.\n\nAdd your free Firebase Web App config to js/firebase_config.js and enable Google Sign-In + Firestore in the Firebase Console.",
+        tone: "info"
+      });
       return;
     }
     const provider = new global.firebase.auth.GoogleAuthProvider();
@@ -318,7 +323,12 @@
         await auth.signInWithRedirect(provider);
       } else if (err && err.code !== "auth/popup-closed-by-user") {
         console.error("Google Sign-In error:", err);
-        alert("Google Sign-In failed: " + (err.message || err.code));
+        await global.OAKHAVEN.Dialog.alert({
+          icon: "⚠️",
+          title: "Google Sign-In Failed",
+          message: "Could not complete Google Sign-In:\n" + (err.message || err.code || "Unknown error"),
+          tone: "danger"
+        });
       }
     }
   }

@@ -448,10 +448,18 @@
     document.getElementById("btn-heroic-tree-center")?.addEventListener("click", () => {
       cam.x = 0; cam.y = 0; cam.targetZoom = 0.44;
     });
-    document.getElementById("btn-heroic-tree-reset")?.addEventListener("click", () => {
+    document.getElementById("btn-heroic-tree-reset")?.addEventListener("click", async () => {
       const view = getViewContext();
       if (view.readOnly || view.spent <= 0) return;
-      if (!confirm(`Reset all ${view.spent} allocated Heroic Nodes on ${view.hero?.name || "this hero"}?`)) return;
+      const ok = await global.OAKHAVEN.Dialog.confirm({
+        icon: "↺",
+        title: "Reset Heroic Passive Tree?",
+        message: `Reset all ${view.spent} allocated Heroic Nodes on ${view.hero?.name || "this hero"}?\n\nAll spent Heroic Souls will be refunded for this hero.`,
+        confirmText: "↺ Reset Tree",
+        cancelText: "Cancel",
+        tone: "danger"
+      });
+      if (!ok) return;
       view.bridge?.resetTree?.();
       renderHeaderAndInspector();
     });
