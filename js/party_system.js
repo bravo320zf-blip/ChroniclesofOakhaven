@@ -153,6 +153,108 @@
     };
   }
 
+  const PURE_MARTIAL_CLASSES = new Set(["warrior", "barbarian", "rogue"]);
+  const MANUAL_ARCHETYPE_FIT = {
+    Juggernaut: { byClass: { warrior: 8, paladin: 9, barbarian: 6, cleric: 5 }, byBuild: { bulwark_tank: 10, greatsword_slayer: 7, warden_fury: 9, battle_templar: 8 } },
+    Vanguard:   { byClass: { warrior: 8, paladin: 9, barbarian: 6, cleric: 5 }, byBuild: { bulwark_tank: 10, greatsword_slayer: 7, warden_fury: 9, battle_templar: 8 } },
+    Berserker:  { byClass: { barbarian: 10, warrior: 7, paladin: 5 }, byBuild: { greatsword_slayer: 10, bulwark_tank: 6, oath_crusader: 7 } },
+    Marksman:   { byClass: { ranger: 10, rogue: 5 }, byBuild: { treasure_duelist: 7 } },
+    Duelist:    { byClass: { rogue: 10, ranger: 6, monk: 7 }, byBuild: { thornwood_stalker: 8, blade_skald: 8, crimson_hexblade: 8 } },
+    Skirmisher: { byClass: { rogue: 10, ranger: 6, monk: 7 }, byBuild: { thornwood_stalker: 8, blade_skald: 8, crimson_hexblade: 8 } },
+    Reaper:     { byClass: { rogue: 10, ranger: 6, monk: 7 }, byBuild: { thornwood_stalker: 8, blade_skald: 8, crimson_hexblade: 8 } },
+    Monk:       { byClass: { monk: 10, rogue: 6 }, byBuild: { warden_fury: 6 } },
+    Spellblade: { byClass: { paladin: 9, druid: 7 }, byBuild: { crimson_hexblade: 10, blade_skald: 10, battle_templar: 9, thornwood_stalker: 8, lotus_ascetic: 8 } },
+    Tactician:  { byClass: { warrior: 9, paladin: 9, ranger: 8, rogue: 8, bard: 8, monk: 7 }, byBuild: {} }
+  };
+
+  function findSpellDef(spellName, ctx) {
+    if (!spellName) return null;
+    const raw = ctx?.spells || global.OAKHAVEN?.spells || [];
+    const arr = Array.isArray(raw) ? raw : Object.values(raw || {});
+    return arr.find(s => s && s.name === spellName) || null;
+  }
+
+  function findAbilityDef(abilityName, ctx) {
+    if (!abilityName) return null;
+    const raw = ctx?.abilities || global.OAKHAVEN?.abilities || [];
+    const arr = Array.isArray(raw) ? raw : Object.values(raw || {});
+    return arr.find(a => a && a.name === abilityName) || null;
+  }
+
+  function evaluateScrollFit(comp, spellName, ctx) {
+    if (!comp || !spellName) return { fits: false, score: 0, reason: "invalid" };
+    const known = Array.isArray(comp.spells) ? comp.spells : [];
+    if (known.includes(spellName)) return { fits: false, score: 0, reason: "known" };
+    if (known.length >= 6) return { fits: false, score: 0, reason: "full" };
+
+    const cls = (comp.classId || "").toLowerCase();
+    if (PURE_MARTIAL_CLASSES.has(cls)) return { fits: false, score: 0, reason: "non_caster" };
+
+    const sp = findSpellDef(spellName, ctx);
+    const build = resolveCompanionBuild(comp);
+    const spText = `${spellName} ${sp?.desc || ""} ${sp?.dmgType || ""} ${sp?.school || ""}`.toLowerCase();
+    const matchesBuild = !!(build?.preferSpells && build.preferSpells.test(spText));
+    const isHeal = !!(sp && (sp.healDice || sp.healBase)) || /\b(heal|mend|restore|cleanse|bless|revive)\b/.test(spText);
+    const isSupportBuff = !!(sp && (sp.shieldTurns || sp.evadeTurns || sp.reflectTurns || sp.dmgReduceTurns));
+    const isSpiritSpell = !!(sp && ((sp.dmgStat || sp.healStat || sp.stat) === "spirit" || /\b(radiant|holy|sun|nature|thorn|vine|song|inspire)\b/.test(spText)));
+    const isArcaneDmg = !!(sp && (sp.dmgDice || sp.dmgBase) && (sp.dmgStat || sp.stat || "arcana") === "arcana");
+
+    if (!CASTER_CLASSES.has(cls)) {
+      if (known.length >= 4 || (sp?.mp || 1) > 5) return { fits: false, score: 0, reason: "half_caster_cap" };
+      if (matchesBuild) return { fits: true, score: 10, reason: "build_match" };
+      if (HEALER_CLASSES.has(cls) && isHeal) return { fits: true, score: 7, reason: "healer_match" };
+      return { fits: false, score: 0, reason: "off_build" };
+    }
+
+    if (matchesBuild) return { fits: true, score: 10, reason: "build_match" };
+    if (HEALER_CLASSES.has(cls)) {
+      return (isHeal || isSupportBuff || isSpiritSpell)
+        ? { fits: true, score: 7, reason: "healer_role" }
+        : { fits: false, score: 0, reason: "off_build" };
+    }
+    if (isHeal) return { fits: false, score: 0, reason: "healer_only" };
+    if (isArcaneDmg || isSupportBuff) return { fits: true, score: 5, reason: "arcane_role" };
+    return { fits: false, score: 0, reason: "off_build" };
+  }
+
+  function evaluateManualFit(comp, abilityName, ctx) {
+    if (!comp || !abilityName) return { fits: false, score: 0, reason: "invalid" };
+    const known = Array.isArray(comp.abilities) ? comp.abilities : [];
+    if (known.includes(abilityName)) return { fits: false, score: 0, reason: "known" };
+    if (known.length >= 6) return { fits: false, score: 0, reason: "full" };
+
+    const cls = (comp.classId || "").toLowerCase();
+    const build = resolveCompanionBuild(comp);
+    if (CASTER_CLASSES.has(cls) && build.preferArmor === "robe") {
+      return { fits: false, score: 0, reason: "pure_caster" };
+    }
+
+    const ab = findAbilityDef(abilityName, ctx);
+    const fitEntry = ab?.archetype ? MANUAL_ARCHETYPE_FIT[ab.archetype] : null;
+    let score = 0;
+    if (fitEntry) {
+      if (fitEntry.byBuild && fitEntry.byBuild[build.id] != null) score = fitEntry.byBuild[build.id];
+      else if (fitEntry.byClass && fitEntry.byClass[cls] != null) score = fitEntry.byClass[cls];
+    } else if (ab?.dmgStat) {
+      if (ab.dmgStat === build.statOrder[0]) score = 7;
+      else if (ab.dmgStat === build.statOrder[1]) score = 6;
+    }
+
+    if (score > 0 && ab?.dmgStat && ab.dmgStat === build.statOrder[0]) score += 1;
+    return score >= 6
+      ? { fits: true, score, reason: ab?.archetype || "stat_fit" }
+      : { fits: false, score: 0, reason: "off_build" };
+  }
+
+  function hasBetterActiveTeammateFor(comp, st, myScore, evalOtherFn) {
+    if (!comp || !Array.isArray(st?.party)) return false;
+    return st.party.some(other => {
+      if (!other || other.id === comp.id || other.downed || (other.hp ?? 1) <= 0) return false;
+      const res = evalOtherFn(other);
+      return !!(res && res.fits && res.score >= myScore + 3);
+    });
+  }
+
   const STANCE_OPTIONS = [
     { id: "balanced", label: "⚖️ Balanced", desc: "Fights smartly based on class & distance" },
     { id: "aggressive", label: "⚔️ Aggressive", desc: "Chases weakest or closest foe relentlessly" },
@@ -1973,6 +2075,10 @@
           <h4 class="font-display text-[11px] uppercase tracking-wider text-sky-400 mb-1.5">Known Spells</h4>
           <div id="npc-spells-list" class="space-y-1.5"></div>
         </div>
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-rose-300 mb-1.5">Martial Abilities</h4>
+          <div id="npc-abilities-list" class="space-y-1.5"></div>
+        </div>
       </div>
 
       <!-- TAB 3: CONTRACT / PARTY STANCE (Matches Hero Sheet Tab 3) -->
@@ -2319,6 +2425,28 @@
       }
     }
 
+    // Populate Learned Martial Abilities
+    const abWrap = body.querySelector("#npc-abilities-list");
+    if (abWrap) {
+      const abList = Array.isArray(char.abilities) ? char.abilities : [];
+      if (!abList.length) {
+        abWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">No martial abilities mastered.</div>`;
+      } else {
+        abWrap.innerHTML = abList.map(abName => {
+          const ab = findAbilityDef(abName, ctx);
+          return `
+            <div class="p-2 rounded-lg border text-xs bg-rose-950/30 border-rose-500/45">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-bold text-rose-200">${ab?.icon || "💥"} ${abName}${ab?.cooldown != null ? ` (${ab.cooldown}t CD)` : ""}</span>
+                ${ab?.archetype ? `<span class="text-[10px] text-amber-300">${ab.archetype}</span>` : ""}
+              </div>
+              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
     // Mode-specific actions
     if (isRecruit) {
       body.querySelector("#btn-decline-recruit").onclick = closeSheet;
@@ -2561,6 +2689,16 @@
       const unlocked = ctx.getUnlockedVaultEntries() || [];
       const vUp = unlocked.find(e => e?.item && evaluateEquipmentUpgrade(comp, e.id, itemsDb).gain >= 3.5);
       if (vUp) return `Eyeing unlocked ${vUp.item.name} in the Vault`;
+      const vScroll = unlocked.find(e => e?.item?.type === "spell_scroll" && e.item.unlocksSpell && (() => {
+        const fit = evaluateScrollFit(comp, e.item.unlocksSpell, ctx);
+        return fit.fits && !hasBetterActiveTeammateFor(comp, st, fit.score, o => evaluateScrollFit(o, e.item.unlocksSpell, ctx));
+      })());
+      if (vScroll) return `Eyeing unlocked ${vScroll.item.name} in the Vault`;
+      const vManual = unlocked.find(e => e?.item?.type === "ability_manual" && e.item.unlocksAbility && (() => {
+        const fit = evaluateManualFit(comp, e.item.unlocksAbility, ctx);
+        return fit.fits && !hasBetterActiveTeammateFor(comp, st, fit.score, o => evaluateManualFit(o, e.item.unlocksAbility, ctx));
+      })());
+      if (vManual) return `Eyeing unlocked ${vManual.item.name} in the Vault`;
     }
 
     if (ctx?.countUnlockedMaterial && Array.isArray(recipes)) {
@@ -2626,7 +2764,8 @@
           return;
         }
         if (it.type === "valuable" ||
-          (it.type === "spell_scroll" && it.unlocksSpell && (comp.spells.includes(it.unlocksSpell) || (!CASTER_CLASSES.has(comp.classId) && !HEALER_CLASSES.has(comp.classId)))) ||
+          (it.type === "spell_scroll" && it.unlocksSpell && !evaluateScrollFit(comp, it.unlocksSpell, ctx).fits) ||
+          (it.type === "ability_manual" && it.unlocksAbility && !evaluateManualFit(comp, it.unlocksAbility, ctx).fits) ||
           (it.type === "schematic" && it.unlocksRecipe && (st.unlockedRecipes || []).includes(it.unlocksRecipe)) ||
           it.type === "consumable") {
           sellables.push({ idx, id: eid, qty, item: it });
@@ -2716,11 +2855,17 @@
       }
 
       const curiosShop = shops?.curios;
-      if (curiosShop && Array.isArray(curiosShop.stock) && comp.spells.length < 6 && (CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId))) {
-        const scrollEntry = curiosShop.stock.find(entry => {
+      if (curiosShop && Array.isArray(curiosShop.stock)) {
+        let scrollPick = null;
+        for (const entry of curiosShop.stock) {
           const it = itemsDb?.[entry?.id];
-          return it?.type === "spell_scroll" && it.unlocksSpell && !comp.spells.includes(it.unlocksSpell) && (comp.gold || 0) >= (entry.price || 0);
-        });
+          if (!it || it.type !== "spell_scroll" || !it.unlocksSpell || (comp.gold || 0) < (entry.price || 0)) continue;
+          const fit = evaluateScrollFit(comp, it.unlocksSpell, ctx);
+          if (fit.fits && (!scrollPick || fit.score > scrollPick.score)) {
+            scrollPick = { entry, item: it, score: fit.score };
+          }
+        }
+        const scrollEntry = scrollPick?.entry;
         if (scrollEntry) {
           const sItem = itemsDb[scrollEntry.id];
           return {
@@ -2957,31 +3102,71 @@
         };
       }
 
-      if (comp.spells.length < 6 && (CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId))) {
-        const scrollVe = unlocked.find(ve => ve?.item?.type === "spell_scroll" && ve.item.unlocksSpell && !comp.spells.includes(ve.item.unlocksSpell));
-        if (scrollVe) {
-          return {
-            kind: "vault_scroll",
-            targetNpcId: "npc_steward",
-            targetLabel: "Vault Steward Gareth",
-            bubbleWalk: `Ooh, an unlocked scroll of ${scrollVe.item.unlocksSpell}!`,
-            bubbleWork: "Transcribing the unlocked scroll...",
-            npcReply: "Mind the ink on the ledger counter!",
-            bubbleDone: `Learned ${scrollVe.item.unlocksSpell}!`,
-            execute() {
-              if (comp.spells.includes(scrollVe.item.unlocksSpell)) return { ok: false };
-              const taken = ctx.takeUnlockedVaultEntry(scrollVe.tabIdx, scrollVe.idx, 1);
-              if (!taken) return { ok: false };
-              comp.spells.push(scrollVe.item.unlocksSpell);
-              recordCompanionActivity(comp, `Learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll`);
-              ctx?.sfx?.("scroll");
-              ctx?.toast?.(`🔓✨ ${comp.name} learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll!`, "info");
-              ctx?.addLog?.(`🔓✨ ${comp.name} studied unlocked Vault scroll ${scrollVe.item.name} (${scrollVe.item.unlocksSpell}).`, "info");
-              ctx?.refreshOpenBuildingModal?.();
-              return { ok: true, bubble: `Learned ${scrollVe.item.unlocksSpell}!` };
-            }
-          };
-        }
+      let bestScroll = null;
+      for (const ve of unlocked) {
+        if (ve?.item?.type !== "spell_scroll" || !ve.item.unlocksSpell) continue;
+        const fit = evaluateScrollFit(comp, ve.item.unlocksSpell, ctx);
+        if (!fit.fits) continue;
+        if (hasBetterActiveTeammateFor(comp, st, fit.score, o => evaluateScrollFit(o, ve.item.unlocksSpell, ctx))) continue;
+        if (!bestScroll || fit.score > bestScroll.score) bestScroll = { ve, score: fit.score };
+      }
+      if (bestScroll) {
+        const scrollVe = bestScroll.ve;
+        return {
+          kind: "vault_scroll",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: `Ooh, an unlocked scroll of ${scrollVe.item.unlocksSpell}!`,
+          bubbleWork: "Transcribing the unlocked scroll...",
+          npcReply: "Mind the ink on the ledger counter!",
+          bubbleDone: `Learned ${scrollVe.item.unlocksSpell}!`,
+          execute() {
+            if (comp.spells.includes(scrollVe.item.unlocksSpell)) return { ok: false };
+            const taken = ctx.takeUnlockedVaultEntry(scrollVe.tabIdx, scrollVe.idx, 1);
+            if (!taken) return { ok: false };
+            comp.spells.push(scrollVe.item.unlocksSpell);
+            recordCompanionActivity(comp, `Learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll`);
+            ctx?.sfx?.("scroll");
+            ctx?.toast?.(`🔓✨ ${comp.name} learned ${scrollVe.item.unlocksSpell} from unlocked Vault scroll!`, "info");
+            ctx?.addLog?.(`🔓✨ ${comp.name} studied unlocked Vault scroll ${scrollVe.item.name} (${scrollVe.item.unlocksSpell}).`, "info");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: `Learned ${scrollVe.item.unlocksSpell}!` };
+          }
+        };
+      }
+
+      let bestManual = null;
+      for (const ve of unlocked) {
+        if (ve?.item?.type !== "ability_manual" || !ve.item.unlocksAbility) continue;
+        const fit = evaluateManualFit(comp, ve.item.unlocksAbility, ctx);
+        if (!fit.fits) continue;
+        if (hasBetterActiveTeammateFor(comp, st, fit.score, o => evaluateManualFit(o, ve.item.unlocksAbility, ctx))) continue;
+        if (!bestManual || fit.score > bestManual.score) bestManual = { ve, score: fit.score };
+      }
+      if (bestManual) {
+        const manualVe = bestManual.ve;
+        return {
+          kind: "vault_manual",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: `That unlocked ${manualVe.item.name} fits my fighting style!`,
+          bubbleWork: "Studying the combat manual stances...",
+          npcReply: `Train sharp with ${manualVe.item.unlocksAbility}, ${firstName}!`,
+          bubbleDone: `Mastered ${manualVe.item.unlocksAbility}!`,
+          execute() {
+            if (!Array.isArray(comp.abilities)) comp.abilities = [];
+            if (comp.abilities.includes(manualVe.item.unlocksAbility)) return { ok: false };
+            const taken = ctx.takeUnlockedVaultEntry(manualVe.tabIdx, manualVe.idx, 1);
+            if (!taken) return { ok: false };
+            comp.abilities.push(manualVe.item.unlocksAbility);
+            recordCompanionActivity(comp, `Mastered ${manualVe.item.unlocksAbility} from unlocked Vault manual`);
+            ctx?.sfx?.("scroll");
+            ctx?.toast?.(`🔓📕 ${comp.name} mastered ${manualVe.item.unlocksAbility} from unlocked Vault manual!`, "good");
+            ctx?.addLog?.(`🔓📕 ${comp.name} studied unlocked Vault manual ${manualVe.item.name} (${manualVe.item.unlocksAbility}).`, "info");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: `Mastered ${manualVe.item.unlocksAbility}!` };
+          }
+        };
       }
 
       const unlockedRecipes = Array.isArray(st.unlockedRecipes) ? st.unlockedRecipes : [];
@@ -3245,18 +3430,10 @@
       return "greed";
     }
     if (it.type === "spell_scroll" && it.unlocksSpell) {
-      const isCaster = CASTER_CLASSES.has(comp.classId) || HEALER_CLASSES.has(comp.classId);
-      if (isCaster && !(comp.spells || []).includes(it.unlocksSpell) && (comp.spells || []).length < 6) {
-        return "need";
-      }
-      return "greed";
+      return evaluateScrollFit(comp, it.unlocksSpell).fits ? "need" : "greed";
     }
     if (it.type === "ability_manual" && it.unlocksAbility) {
-      const isMartial = !CASTER_CLASSES.has(comp.classId);
-      if (isMartial && !(comp.abilities || []).includes(it.unlocksAbility) && (comp.abilities || []).length < 6) {
-        return "need";
-      }
-      return "greed";
+      return evaluateManualFit(comp, it.unlocksAbility).fits ? "need" : "greed";
     }
     if (it.type === "schematic" && it.unlocksRecipe) {
       if (!Array.isArray(st?.unlockedRecipes) || !st.unlockedRecipes.includes(it.unlocksRecipe)) {
@@ -3635,6 +3812,8 @@
     ensurePartyState,
     normalizeCompanion,
     resolveCompanionBuild,
+    evaluateScrollFit,
+    evaluateManualFit,
     recordCompanionActivity,
     getCompanionTokenPaths,
     getCompanionDerived,

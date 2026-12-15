@@ -15258,6 +15258,12 @@
       const wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
 
+      if (compUnit.abilityCooldowns) {
+        Object.keys(compUnit.abilityCooldowns).forEach(k => {
+          if (compUnit.abilityCooldowns[k] > 0) compUnit.abilityCooldowns[k]--;
+        });
+      }
+
       // 1. Auto-drink Shared Pouch healing / mana potion if low
       Party.autoUseSharedPouchInCombat(compRef, state, activeCombat, ITEMS_DB, v, addLog);
       compUnit.hp = compRef.hp;
@@ -15336,6 +15342,9 @@
         const bombIdx = (v.getLivingEnemies().length >= 2)
           ? (state.sharedPouch || []).findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb")
           : -1;
+        const readyAbilities = (compRef.abilities || [])
+          .map(n => ABILITIES_LIST.find(a => a && a.name === n))
+          .filter(ab => ab && ab.combat && (ab.dmgDice || ab.dmgBase) && !(compUnit.abilityCooldowns?.[ab.name] > 0) && (ai.distFt <= (ab.rangeFt || 10) || ab.chargeToTarget));
         const preferSpell = atkSpells.length > 0 && (Party.CASTER_CLASSES?.has(compRef.classId) || ai.distFt > 10 || Math.random() < 0.55);
 
         if (preferSpell) {
@@ -15356,6 +15365,31 @@
           if (sp.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0, sp.rootTurns);
           if (sp.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned, sp.stunTurns);
           activeCombat.log.unshift(`✨ ${compRef.name} casts ${sp.name} on ${target.name} for ${dmg}${sp.dmgType ? ` ${sp.dmgType}` : ""} dmg!`);
+        } else if (readyAbilities.length > 0 && Math.random() < 0.7) {
+          const ab = readyAbilities[Math.floor(Math.random() * readyAbilities.length)];
+          (compUnit.abilityCooldowns ||= {})[ab.name] = Math.max(1, ab.cooldown || 3);
+          const statVal = cd.s[ab.dmgStat || ab.stat || "might"] || 0;
+          const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0 };
+          let dmg = dr.total + (ab.dmgBonus || 0) + (ab.dmgBase || 0) + statVal;
+          const elem = applyElementalMod(dmg, ab.dmgType, activeCombat);
+          dmg = elem.dmg;
+          let abTargets = [target];
+          if (ab.aoe && v?.getAoeTiles && v?.getEnemiesInTiles) {
+            const cx = ab.aoe.selfCentered ? compUnit.x : target.x;
+            const cy = ab.aoe.selfCentered ? compUnit.y : target.y;
+            const hit = v.getEnemiesInTiles(v.getAoeTiles(cx, cy, ab.aoe.radiusSq || 1)).filter(f => f && f.hp > 0);
+            if (hit.length) abTargets = hit;
+          }
+          sfx("sword");
+          const fx = v.playAbilityVfx({ kind: "ability", obj: ab, fromUnit: compUnit, toUnit: target, targets: abTargets });
+          applyCombatDamage(dmg, abTargets);
+          abTargets.forEach(f => v.spawnFloatDelayed(f.x, f.y, `💥 -${dmg}`, "#fca5a5", fx.impactMs));
+          if (ab.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, ab.stunTurns);
+          if (ab.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, ab.chillTurns);
+          if (ab.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0, ab.rootTurns);
+          if (ab.shieldTurns) compRef.shieldTurns = Math.max(compRef.shieldTurns || 0, ab.shieldTurns);
+          if (ab.evadeTurns) compRef.evadeTurns = Math.max(compRef.evadeTurns || 0, ab.evadeTurns);
+          activeCombat.log.unshift(`💥 ${compRef.name} unleashes ${ab.name} on ${abTargets.length > 1 ? `${abTargets.length} foes` : target.name} for ${dmg}${ab.dmgType ? ` ${ab.dmgType}` : ""} dmg!`);
         } else if (bombIdx !== -1 && Math.random() < 0.4) {
           const bombId = Party.consumeOneFromArray(state.sharedPouch, bombIdx);
           const bomb = ITEMS_DB[bombId];
