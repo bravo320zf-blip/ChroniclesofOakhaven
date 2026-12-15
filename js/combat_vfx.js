@@ -559,7 +559,7 @@
     let flightMs = 260;
     let shakes = 0;
     let count = Math.max(1, obj?.multiStrike || 1);
-    let siphon = !!(obj?.healDice || obj?.healBase || /\b(vampir|drain|siphon|leech)\b/.test(hay)) && !!(obj?.dmgDice || obj?.dmgBase);
+    let siphon = !!(obj?.lifeDrainPct || obj?.healDice || obj?.healBase || /\b(vampir|drain|siphon|leech)\b/.test(hay)) && !!(obj?.dmgDice || obj?.dmgBase);
     let ringColor = PALETTES[palKey]?.primary || "#38bdf8";
 
     // Explicit iconic & signature choreography (honoring ab.vfx if defined)
@@ -777,7 +777,8 @@
     const list = vtt.vfxList;
     const now = performance.now();
     const pal = prof.palette || PALETTES.arcane;
-    const rawKey = obj.epicVfx || "";
+    const vfxStr = typeof obj.vfx === "string" ? obj.vfx : "";
+    const rawKey = obj.epicVfx || (/^(epic_|necromancer_|necrotic_|lich_)/.test(vfxStr) ? vfxStr : "");
     if (window.OAKHAVEN.TheurgeVFX?.keys.has(rawKey)) {
       // Summoning plays twice. The cast carries a fallback enemy target, then the spawn supplies the actual ally.
       const atCaster = obj.aoe?.selfCentered || targeting.mode === "self" ||
@@ -1122,7 +1123,8 @@
     }
 
     // 0. Epic Subclass Spectacles (larger, multi-layered & showstopping!)
-    if (opts.kind === "subclass" || opts.obj?.epicVfx) {
+    const vfxTag = typeof opts.obj?.vfx === "string" ? opts.obj.vfx : "";
+    if (opts.kind === "subclass" || opts.obj?.epicVfx || /^(epic_|necromancer_|necrotic_|lich_)/.test(vfxTag)) {
       const epicImp = playEpicSubclassVfx(vtt, opts, prof, fromPt, toPt, targeting);
       if (epicImp > 0) return { impactMs: epicImp, profile: prof };
     }

@@ -14464,7 +14464,8 @@
       }
 
       if (sp.lifeDrainPct && spellDmgDealt > 0 && !ks.ks_zealots_oath) {
-        const drainAmt = Math.max(2, Math.round(spellDmgDealt * sp.lifeDrainPct));
+        const drainRate = sp.lifeDrainPct > 1 ? sp.lifeDrainPct / 100 : sp.lifeDrainPct;
+        const drainAmt = Math.max(2, Math.round(spellDmgDealt * drainRate));
         state.hp = Math.min(d.maxHp, state.hp + drainAmt);
         if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🩸 +${drainAmt} HP`, "#4ade80", fxImpactMs + 80);
         activeCombat.log.unshift(`🩸 ${sp.name} siphons +${drainAmt} HP from life-drain!`);
@@ -14780,7 +14781,8 @@
 
         // Healing, Drain, Cleanse, Resources
         if (ab.lifeDrainPct && totalDmgDealt > 0) {
-          const drainAmt = Math.max(2, Math.round(totalDmgDealt * ab.lifeDrainPct));
+          const drainRate = ab.lifeDrainPct > 1 ? ab.lifeDrainPct / 100 : ab.lifeDrainPct;
+          const drainAmt = Math.max(2, Math.round(totalDmgDealt * drainRate));
           state.hp = Math.min(d.maxHp, state.hp + drainAmt);
           if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🩸 +${drainAmt} HP`, "#4ade80", impMs + 90);
           activeCombat.log.unshift(`🩸 [${ab.name}] Drained +${drainAmt} HP!`);

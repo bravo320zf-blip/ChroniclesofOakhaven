@@ -1,6 +1,6 @@
 {
-  "totalPasses": 23,
-  "totalSpellsPolished": 115,
+  "totalPasses": 24,
+  "totalSpellsPolished": 120,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -117,7 +117,12 @@
     "Blessed Halo": 1,
     "Blessed Rest": 1,
     "Blinding Pain": 1,
-    "Blood and Steel": 1
+    "Blood and Steel": 1,
+    "Blood Armor": 1,
+    "Blood Lure": 1,
+    "Blood Offering": 1,
+    "Blood Puppet": 1,
+    "Blood Scarab": 1
   },
   "history": [
     {
@@ -379,6 +384,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells with distinct VTT 5e mechanics: Bless the Dead (Bonus 30ft Ally/Self Shield + Cleanse + 2t Reflect), Blessed Halo (45ft 5ft-radius Radiant Hazard + 2x Undead + Chill), Blessed Rest (50ft Psychic 10ft Pull + Stun + Chill), Blinding Pain (Bonus 35ft Psychic DoT Hex + Blind/Chill + Evade), and Blood and Steel (10ft Self-Nova Slashing Cleave + 35% Life-Drain + Armor Shred + Self ATK Buff)."
+    },
+    {
+      "pass": 24,
+      "spells": [
+        "Blood Armor",
+        "Blood Lure",
+        "Blood Offering",
+        "Blood Puppet",
+        "Blood Scarab"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Normalized lifeDrainPct (>1 -> percent) in engine.js, bridged epic vfx keys & lifeDrainPct siphon trails in combat_vfx.js, fixed Blood and Steel lifeDrainPct (35 -> 0.35), and polished 5 Blood spells into distinct VTT 5e archetypes: Blood Armor (Bonus Self Ward + Cleanse + DR + Reflect), Blood Lure (50ft Lure Hazard Zone + 15ft Pull + Armor Shred), Blood Offering (Self/Ally Transfusion Heal + Cleanse + ATK & Move Surge), Blood Puppet (45ft Marionette Push + Stun + Root + Chill), and Blood Scarab (Bonus Parasite DoT + 35% Siphon + Status Punisher)."
     }
   ]
 }
