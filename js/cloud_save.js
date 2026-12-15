@@ -140,15 +140,19 @@
     return null;
   }
 
+  function sumLegendSouls(list) {
+    return (list || []).reduce((sum, e) => sum + Math.max(1, Math.floor(Number(e?.soulsEarned) || 1)), 0);
+  }
+
   function readLocalHcHeroicSouls() {
-    const legendsCount = readLocalHcLegends().length;
+    const legendsFloor = sumLegendSouls(readLocalHcLegends());
     let stored = 0;
     try {
       const raw = localStorage.getItem(HC_HEROIC_SOULS_KEY);
       const num = Number(raw);
       if (Number.isFinite(num) && num > 0) stored = Math.floor(num);
     } catch (_) {}
-    return Math.max(stored, legendsCount);
+    return Math.max(stored, legendsFloor);
   }
 
   function parseCloudHcHeroicSouls(data) {
@@ -270,7 +274,7 @@
 
       const localSouls = readLocalHcHeroicSouls();
       const cloudSouls = parseCloudHcHeroicSouls(snapData);
-      const mergedSouls = Math.max(localSouls, cloudSouls, mergedLegends.length);
+      const mergedSouls = Math.max(localSouls, cloudSouls, sumLegendSouls(mergedLegends));
       if (mergedSouls > cloudSouls) localHadNewer = true;
       try { localStorage.setItem(HC_HEROIC_SOULS_KEY, String(mergedSouls)); } catch (_) {}
 

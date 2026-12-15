@@ -7,12 +7,12 @@
 
 	// Global Difficulty Tuning (Adjust these multipliers anytime!)
     const DIFFICULTY = {
-      enemyHpMult: 1.50,      // +50% Enemy HP across all quests
-      enemyAcBonus: 2,        // +2 Enemy AC base (+1 extra every 3 hero levels)
-      enemyAtkBonus: 2,       // +2 Enemy Attack base (+1 extra every 2 hero levels)
-      enemyDmgMult: 1.40,     // +40% Enemy Damage (+1 flat floor)
+      enemyHpMult: 2.15,      // +115% Enemy HP across all encounters (encourages full party play)
+      enemyAcBonus: 3,        // +3 Enemy AC base (+1 extra every 3 hero levels)
+      enemyAtkBonus: 3,       // +3 Enemy Attack base (+1 extra every 2 hero levels)
+      enemyDmgMult: 1.80,     // +80% Enemy Damage (+1 flat floor)
       skillDcBonus: 2,        // +2 DC on all Skill Checks (+1 every 3 hero levels)
-      hazardDmgMult: 1.45,    // +45% Trap & Failed-Check damage
+      hazardDmgMult: 1.60,    // +60% Trap & Failed-Check damage
       bossEnrageThreshold: 0.5 // Bosses (base HP >= 28) enrage below 50% HP (+2 DMG, +1 ATK)
     };
 
@@ -82,13 +82,12 @@
         if (m.noPotions) noPotions = true;
         if (m.rewardBonus) rewardMult += m.rewardBonus;
       }
-      // Dynamic Party Difficulty Scaling (solo stays balanced; multi-hero parties spawn tougher fights & extra monsters)
+      // Dynamic Party Difficulty Scaling (high base threat pushes players to recruit a party; moderate scaling keeps full parties tense without overwhelming them)
       const livingParty = Array.isArray(st?.party) ? st.party.filter(c => c && !c.downed && (c.hp || 0) > 0).length : 0;
       if (livingParty > 0) {
-        hpMult *= (1 + livingParty * 0.42);
-        dmgMult *= (1 + livingParty * 0.12);
-        extraMinions += Math.min(4, Math.ceil(livingParty * 0.8));
-        if (livingParty >= 3) acMod += 1;
+        hpMult *= (1 + livingParty * 0.22);
+        dmgMult *= (1 + livingParty * 0.05);
+        extraMinions += Math.min(3, Math.floor((livingParty + 1) / 2));
         rewardMult += livingParty * 0.15;
       }
       return { mode, mods, hpMult, dmgMult, heroDmgMult, acMod, atkMod, bossCd, extraMinions, noPotions, rewardMult, partyCount: livingParty };
@@ -571,12 +570,10 @@
       }
       if (typeof target.dailyClassAbilityUsed !== "boolean") target.dailyClassAbilityUsed = false;
       if (!target.dailyItemCharges || typeof target.dailyItemCharges !== "object") target.dailyItemCharges = {};
-      if (target.hardcore) {
-        const treeApi = window.OAKHAVEN?.HeroicTree;
-        target.heroicTreeNodes = treeApi
-          ? treeApi.sanitizeAllocatedNodes(target.heroicTreeNodes)
-          : (Array.isArray(target.heroicTreeNodes) && target.heroicTreeNodes.length ? target.heroicTreeNodes : ["hc_origin"]);
-      }
+      const treeApi = window.OAKHAVEN?.HeroicTree;
+      target.heroicTreeNodes = treeApi
+        ? treeApi.sanitizeAllocatedNodes(target.heroicTreeNodes)
+        : (Array.isArray(target.heroicTreeNodes) && target.heroicTreeNodes.length ? target.heroicTreeNodes : ["hc_origin"]);
     }
 
     const RECALL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -664,19 +661,43 @@
       } catch (_) { return []; }
     }
 
+    const FULL_PARTY_COMPANION_REQ = 5;
+    const FULL_PARTY_BONUS_SOULS = 2;
+
+    function getHeroicSoulRewardInfo(hero) {
+      const companions = Array.isArray(hero?.party)
+        ? hero.party.filter(c => c && !c.downed).length
+        : 0;
+      const isFullParty = companions >= FULL_PARTY_COMPANION_REQ;
+      const baseSouls = 1;
+      const partyBonusSouls = isFullParty ? FULL_PARTY_BONUS_SOULS : 0;
+      return {
+        baseSouls,
+        partyBonusSouls,
+        totalSouls: baseSouls + partyBonusSouls,
+        companions,
+        partySize: 1 + companions,
+        isFullParty
+      };
+    }
+
+    function getLegendsSoulFloor(list = loadHardcoreLegends()) {
+      return (list || []).reduce((sum, e) => sum + Math.max(1, Math.floor(Number(e?.soulsEarned) || 1)), 0);
+    }
+
     function loadHeroicSouls() {
-      const legendsCount = loadHardcoreLegends().length;
+      const floorSouls = getLegendsSoulFloor();
       let stored = 0;
       try {
         const raw = localStorage.getItem(HC_HEROIC_SOULS_KEY);
         const num = Number(raw);
         if (Number.isFinite(num) && num > 0) stored = Math.floor(num);
       } catch (_) {}
-      return Math.max(stored, legendsCount);
+      return Math.max(stored, floorSouls);
     }
 
     function saveHeroicSouls(count) {
-      const clean = Math.max(0, Math.floor(Number(count) || 0), loadHardcoreLegends().length);
+      const clean = Math.max(0, Math.floor(Number(count) || 0), getLegendsSoulFloor());
       try {
         localStorage.setItem(HC_HEROIC_SOULS_KEY, String(clean));
       } catch (_) {}
@@ -688,7 +709,7 @@
 
     function getHeroicTreeBudget(hero = state) {
       const total = loadHeroicSouls();
-      if (!hero || !hero.hardcore) return { total, spent: 0, available: total };
+      if (!hero) return { total, spent: 0, available: total };
       const treeApi = window.OAKHAVEN?.HeroicTree;
       const nodes = treeApi
         ? treeApi.sanitizeAllocatedNodes(hero.heroicTreeNodes)
@@ -706,8 +727,8 @@
     }
 
     function allocateHeroicNode(nodeId) {
-      if (!state || !state.hardcore) {
-        toast("Only Hardcore heroes can allocate the Heroic Soul Passive Tree!", "bad");
+      if (!state) {
+        toast("Load or create a hero to allocate the Heroic Soul Passive Tree!", "bad");
         return false;
       }
       if (activeCombat) {
@@ -721,7 +742,7 @@
       if (!treeApi.canAllocate(state.heroicTreeNodes, nodeId, budget.available)) {
         const node = treeApi.NODE_MAP[nodeId];
         if (node && budget.available < (node.cost || 1)) {
-          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn +1 Heroic Soul.", "bad");
+          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn +1 Soul (+3 with a full 6-hero party).", "bad");
         } else {
           toast("Allocate a connected node first to reach this passive!", "info");
         }
@@ -742,7 +763,7 @@
     }
 
     function refundHeroicNode(nodeId) {
-      if (!state || !state.hardcore) return false;
+      if (!state) return false;
       if (activeCombat) {
         toast("Cannot reshape your Heroic Passive Tree during combat!", "bad");
         return false;
@@ -763,7 +784,7 @@
     }
 
     function resetHeroicTree() {
-      if (!state || !state.hardcore) return false;
+      if (!state) return false;
       if (activeCombat) {
         toast("Cannot reset your Heroic Passive Tree during combat!", "bad");
         return false;
@@ -801,12 +822,13 @@
     }
 
     function recordHardcoreLegend(hero, status = "fallen", cause = "") {
-      if (!hero || !hero.hardcore) return false;
-      if ((hero.level || 1) < MAX_HERO_LEVEL) return false;
-      if (status !== "fallen" && status !== "retired") return false;
+      if (!hero || !hero.hardcore) return null;
+      if ((hero.level || 1) < MAX_HERO_LEVEL) return null;
+      if (status !== "fallen" && status !== "retired") return null;
       const list = loadHardcoreLegends();
       const key = hero.hcLegendId || (hero.hcLegendId = `hc_${Date.now()}_${Math.floor(Math.random() * 9999)}`);
       const title = getHardcoreTitle(hero.level || 1, hero.bossKills || 0);
+      const reward = getHeroicSoulRewardInfo(hero);
       const entry = {
         id: key,
         name: hero.name,
@@ -819,6 +841,9 @@
         bossKills: hero.bossKills || 0,
         quests: Object.keys(hero.completedQuests || {}).length,
         status,
+        soulsEarned: reward.totalSouls,
+        partySize: reward.partySize,
+        fullPartyBonus: reward.isFullParty,
         cause: cause || (status === "retired" ? "Retired in glory at Level 20" : ""),
         updatedAt: new Date().toLocaleDateString()
       };
@@ -829,9 +854,9 @@
       else list.unshift(entry);
       saveHardcoreLegends(list);
       if (isNewLegend) {
-        saveHeroicSouls(Math.max(prevSouls + 1, list.length));
+        saveHeroicSouls(Math.max(prevSouls + reward.totalSouls, getLegendsSoulFloor(list)));
       }
-      return true;
+      return reward;
     }
 
     function openHallOfLegendsModal() {
@@ -844,19 +869,21 @@
       const bonusBanner = `
         <div class="p-3 rounded-xl bg-amber-950/35 border border-amber-500/45 text-xs space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-display font-bold text-amber-200">🔥 Shared Hardcore Heroic Souls</span>
+            <span class="font-display font-bold text-amber-200">🔥 Shared Heroic Souls</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-900/75 border border-amber-400/60 text-[11px] font-bold text-amber-100">🔥 ${totalSouls} Soul${totalSouls === 1 ? "" : "s"} Earned</span>
           </div>
-          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">+1 Heroic Soul</strong> shared across all Hardcore heroes. Each Hardcore hero weaves their own unique <strong class="text-amber-200">121-Node Passive Skill Tree</strong> using that shared pool!</p>
+          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">+1 Heroic Soul</strong> (or <strong class="text-amber-200">+3 Heroic Souls</strong> with a full 6-hero party: +2 Bonus!). Shared Souls power the <strong class="text-amber-200">121-Node Passive Skill Tree</strong> for <strong>all your heroes</strong> (Hardcore &amp; Standard), while each hero weaves their own build!</p>
           <div class="flex justify-end">
-            <button type="button" onclick="window.OAKHAVEN?.HeroicTreeUI?.open?.()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-800/90 to-red-900/90 hover:from-amber-700 hover:to-red-800 border border-amber-400/60 text-[11px] font-display font-bold text-amber-100 shadow transition">🌌 ${state?.hardcore ? "Open Heroic Passive Tree" : "Preview 121-Node Passive Tree"}</button>
+            <button type="button" onclick="window.OAKHAVEN?.HeroicTreeUI?.open?.()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-800/90 to-red-900/90 hover:from-amber-700 hover:to-red-800 border border-amber-400/60 text-[11px] font-display font-bold text-amber-100 shadow transition">🌌 ${state ? "Open Heroic Passive Tree" : "Preview 121-Node Passive Tree"}</button>
           </div>
         </div>
       `;
       const entriesHtml = !list.length
-        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge your first <strong class="text-amber-200">🔥 Heroic Soul</strong>!</div>`
+        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge <strong class="text-amber-200">🔥 +1 Heroic Soul</strong> (or <strong class="text-amber-200">+3 Souls</strong> with a full 6-hero party)!</div>`
         : list.map(e => {
             const retired = e.status === "retired";
+            const sEarned = Math.max(1, Math.floor(Number(e.soulsEarned) || 1));
+            const soulNote = `${retired ? "Retired" : "Fallen"} (+${sEarned} Soul${sEarned === 1 ? "" : "s"}${e.fullPartyBonus ? " • Full Party" : ""})`;
             return `
               <div class="p-3 rounded-xl border ${retired ? "bg-amber-950/25 border-amber-500/60" : "bg-stone-950/95 border-red-900/60"} flex items-start justify-between gap-2 text-xs">
                 <div class="min-w-0">
@@ -871,7 +898,7 @@
                 <div class="text-right text-[10px] text-stone-400 shrink-0 space-y-0.5">
                   <div>🏆 ${e.quests} Quests</div>
                   <div>🐉 ${e.bossKills} Bosses</div>
-                  <div class="${retired ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}">${retired ? "Retired (+1 Soul)" : "Fallen (+1 Soul)"}</div>
+                  <div class="${retired ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}">${soulNote}</div>
                 </div>
               </div>
             `;
@@ -889,16 +916,21 @@
         toast(`Only Level ${MAX_HERO_LEVEL} Hardcore heroes can retire to forge a Heroic Soul.`, "bad");
         return;
       }
+      const reward = getHeroicSoulRewardInfo(targetHero);
+      const soulLine = reward.isFullParty
+        ? `+${reward.totalSouls} shared Heroic Souls (+1 base + ${reward.partyBonusSouls} Full 6-Hero Party Bonus!)`
+        : `+1 shared Heroic Soul (Tip: retire with a full 6-hero party — ${FULL_PARTY_COMPANION_REQ} active companions — to earn +${FULL_PARTY_BONUS_SOULS} bonus Souls = +${1 + FULL_PARTY_BONUS_SOULS} total!)`;
       const ok = await window.OAKHAVEN.Dialog.confirm({
         icon: "👑",
         title: `Retire "${targetHero.name}" in Glory?`,
-        message: `They will be permanently enshrined in the Hall of Legends, forging +1 shared Heroic Soul for all future Hardcore heroes' Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
+        message: `They will be permanently enshrined in the Hall of Legends, forging ${soulLine} for all your heroes (Hardcore & Standard) to spend on their Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
         confirmText: "👑 Retire Hero",
         cancelText: "Cancel",
         tone: "gold"
       });
       if (!ok) return;
-      recordHardcoreLegend(targetHero, "retired", `Retired in glory at Level ${targetHero.level}`);
+      const earned = recordHardcoreLegend(targetHero, "retired", `Retired in glory at Level ${targetHero.level}`);
+      const forged = earned?.totalSouls || 1;
       const totalSouls = loadHeroicSouls();
       slots[targetIdx] = null;
       writeSaveSlots(slots);
@@ -910,7 +942,7 @@
         }
       } catch (_) {}
       sfx("levelUp");
-      toast(`👑 ${targetHero.name} retired in glory and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+      toast(`👑 ${targetHero.name} retired in glory and forged +${forged} Heroic Soul${forged === 1 ? "" : "s"}${earned?.isFullParty ? " (Full 6-Hero Party Bonus!)" : ""}! (Total: ${totalSouls})`, "gold");
       if (isActive) {
         document.getElementById("sheet-sidebar")?.classList.add("hidden");
         document.getElementById("modal-slots")?.classList.add("hidden");
@@ -1005,9 +1037,9 @@
           if (it && it.passives) applyModBlock(it.passives);
         });
       }
-      // Merge Hardcore Heroic Passive Skill Tree nodes & Keystones (per-hero build)
+      // Merge Heroic Passive Skill Tree nodes & Keystones (per-hero build using shared Heroic Souls)
       const treeApi = window.OAKHAVEN?.HeroicTree;
-      if (hero && hero.hardcore && treeApi) {
+      if (hero && treeApi) {
         const treeTotals = treeApi.computeTreeTotals(hero.heroicTreeNodes);
         ["might", "agility", "arcana", "spirit", "luck"].forEach(k => { totals[k] += (treeTotals[k] || 0); });
         totals.ac += (treeTotals.bonusAc || 0);
@@ -3271,7 +3303,7 @@
         worldTime: { day: 1, minutes: 480 },
         dailyClassAbilityUsed: false,
         dailyItemCharges: {},
-        heroicTreeNodes: creation.hardcore ? ["hc_origin"] : undefined,
+        heroicTreeNodes: ["hc_origin"],
         questJournal: [], // { advId: trophyName }
         kills: 0, deaths: 0,
         party: [],
@@ -13515,7 +13547,8 @@
       state.activeAdv.dead = true;
       if (state.hardcore) {
         const causeStr = lastNote || `Slain in ${ADVENTURES[state.activeAdv.id]?.title || "battle"}`;
-        const enshrined = (state.level || 1) >= MAX_HERO_LEVEL && recordHardcoreLegend(state, "fallen", causeStr);
+        const enshrined = (state.level || 1) >= MAX_HERO_LEVEL ? recordHardcoreLegend(state, "fallen", causeStr) : null;
+        const forged = enshrined?.totalSouls || 0;
         const totalSouls = enshrined ? loadHeroicSouls() : 0;
         // Hardcore Permadeath: immediately erase this hero slot (Shared Vault & Crafting Recipes remain 100% intact!)
         const slots = getSaveSlots();
@@ -13529,11 +13562,12 @@
           }
         } catch (_) {}
         if (enshrined) {
+          const bonusTag = enshrined.isFullParty ? " (Full 6-Hero Party Bonus!)" : "";
           addLog(
-            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged +1 Heroic Soul (Total: ${totalSouls})!`,
+            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged +${forged} Heroic Soul${forged === 1 ? "" : "s"}${bonusTag} (Total: ${totalSouls})!`,
             "gold"
           );
-          toast(`🔥 ${state.name} fell at Level ${state.level} and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+          toast(`🔥 ${state.name} fell at Level ${state.level} and forged +${forged} Heroic Soul${forged === 1 ? "" : "s"}${bonusTag}! (Total: ${totalSouls})`, "gold");
         } else {
           addLog(
             `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level || 1} in ${ADVENTURES[state.activeAdv.id].title} (Reach Lv. ${MAX_HERO_LEVEL} to forge a Heroic Soul).`,
@@ -13692,7 +13726,7 @@
         usedAbilities: [],
         log: [`⚔ [${scaling.mode.label.toUpperCase()}] Battle begins against ${tpl.name}!`, ...notes]
       };
-      if (state.hardcore && getSubclassPassiveTotals(state).keystones?.ks_ghost_dance) {
+      if (getSubclassPassiveTotals(state).keystones?.ks_ghost_dance) {
         state.evadeTurns = Math.max(state.evadeTurns || 0, 2);
         activeCombat.log.unshift(`🌒 Ghost Dance shrouds you in Evade (2t)!`);
       }
@@ -17540,7 +17574,7 @@
 
       const heroicRow = document.getElementById("sheet-heroic-tree-row");
       if (heroicRow) {
-        const showTree = !!(isHero && state.hardcore);
+        const showTree = !!isHero;
         heroicRow.classList.toggle("hidden", !showTree);
         if (showTree) {
           const budget = getHeroicTreeBudget(state);
@@ -17560,7 +17594,18 @@
 
       const retireBanner = document.getElementById("sheet-retire-banner");
       if (retireBanner) {
-        retireBanner.classList.toggle("hidden", !isHero || !state.hardcore || curLevel < MAX_HERO_LEVEL);
+        const canRetire = !!(isHero && state.hardcore && curLevel >= MAX_HERO_LEVEL);
+        retireBanner.classList.toggle("hidden", !canRetire);
+        if (canRetire) {
+          const retireSub = document.getElementById("sheet-retire-sub");
+          if (retireSub) {
+            const reward = getHeroicSoulRewardInfo(state);
+            const needed = Math.max(0, FULL_PARTY_COMPANION_REQ - reward.companions);
+            retireSub.textContent = reward.isFullParty
+              ? "Enshrine in the Hall of Legends & forge +3 Shared Heroic Souls (Full 6-Hero Party Bonus!)."
+              : `Enshrine & forge +1 Shared Heroic Soul (recruit ${needed} more companion${needed === 1 ? "" : "s"} for a full 6-hero party & +3 Souls!).`;
+          }
+        }
       }
 
       const ptsBanner = document.getElementById("stat-points-banner");
@@ -19379,12 +19424,12 @@
       if (creation.hardcore) {
         btn.className = "w-full p-3.5 rounded-xl bg-red-950/85 hover:bg-red-950 border-2 border-red-500/80 text-left flex items-center justify-between gap-3 transition shadow-lg";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: ON (Iron-Will Fortune & Permadeath)"; titleEl.className = "font-display text-sm font-bold text-rose-200"; }
-        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & +1 Heroic Soul at Lv. 20 (Retire or Fall) for the 121-Node Passive Skill Tree! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
+        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & +1 Heroic Soul at Lv. 20 (+3 with a full 6-hero party!) on Retire or Fall for all heroes' 121-Node Passive Trees! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
         if (pillEl) { pillEl.textContent = "💀 Hardcore"; pillEl.className = "px-2.5 py-1 rounded-full bg-red-900 border border-red-400 text-[10px] font-bold uppercase text-rose-100 shrink-0"; }
       } else {
         btn.className = "w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: OFF"; titleEl.className = "font-display text-sm font-bold text-stone-200"; }
-        if (descEl) { descEl.textContent = "Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore (+20% XP, +25% Gold, Boosted Rare Loot & Heroic Soul Passive Tree at Lv. 20)."; descEl.className = "text-[11px] text-stone-400"; }
+        if (descEl) { descEl.textContent = "Standard Hero — Resurrect at the Temple and spend earned Heroic Souls on the 121-Node Passive Tree. Toggle ON for Hardcore (+20% XP, +25% Gold, Boosted Rare Loot & forge +1 Soul / +3 w/ full 6-hero party at Lv. 20)."; descEl.className = "text-[11px] text-stone-400"; }
         if (pillEl) { pillEl.textContent = "Standard"; pillEl.className = "px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0"; }
       }
     }

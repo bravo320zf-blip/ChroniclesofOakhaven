@@ -37,13 +37,14 @@
     const bridge = getBridge();
     const hero = bridge?.getHero ? bridge.getHero() : null;
     const isHardcoreHero = !!(hero && hero.hardcore);
+    const hasHero = !!hero;
     const totalSouls = bridge?.getTotalSouls ? bridge.getTotalSouls() : 0;
-    const allocated = isHardcoreHero && tree
+    const allocated = hasHero && tree
       ? tree.sanitizeAllocatedNodes(hero.heroicTreeNodes)
       : ["hc_origin"];
     const spent = tree ? tree.getSpentPoints(allocated) : 0;
     const available = Math.max(0, totalSouls - spent);
-    const readOnly = !isHardcoreHero;
+    const readOnly = !hasHero;
     return { tree, bridge, hero, isHardcoreHero, totalSouls, allocated, allocatedSet: new Set(allocated), spent, available, readOnly };
   }
 
@@ -327,8 +328,8 @@
       heroTagEl.textContent = view.hero
         ? (view.isHardcoreHero
           ? `💀 ${view.hero.name} (Hardcore Lv.${view.hero.level || 1}) — Per-Hero Build`
-          : `${view.hero.name} (Standard Mode — Hardcore Only)`)
-        : "Hall of Legends Tree Preview (Load a Hardcore Hero to Allocate)";
+          : `🛡️ ${view.hero.name} (Standard Lv.${view.hero.level || 1}) — Per-Hero Build (Shared Hardcore Souls)`)
+        : "Hall of Legends Tree Preview (Load a Hero to Allocate)";
     }
     if (resetBtn) {
       resetBtn.disabled = view.readOnly || view.spent <= 0;
@@ -353,9 +354,9 @@
           : "bg-stone-900 border-stone-600 text-stone-300";
 
     const actionHtml = view.readOnly
-      ? `<div class="text-[11px] text-stone-400 italic">Create or load a <strong class="text-rose-300">💀 Hardcore</strong> hero to allocate nodes for that character.</div>`
+      ? `<div class="text-[11px] text-stone-400 italic">Create or load a hero to allocate nodes for that character.</div>`
       : activeNode.id === "hc_origin"
-        ? `<div class="text-[11px] text-amber-300 font-semibold">Starting Nexus — Always Active for Hardcore Heroes.</div>`
+        ? `<div class="text-[11px] text-amber-300 font-semibold">Starting Nexus — Always Active for every Hero.</div>`
         : isAlloc
           ? `<button id="btn-tree-refund-node" type="button" ${canRef ? "" : "disabled"} class="w-full py-2 px-3 rounded-lg text-xs font-bold border transition ${canRef ? "bg-rose-950 hover:bg-rose-900 border-rose-500/70 text-rose-100" : "bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed"}">${canRef ? "↩ Refund Node (+1 Soul)" : "🔒 Connected to Outer Nodes (Refund Leaf First)"}</button>`
           : `<button id="btn-tree-alloc-node" type="button" ${canAlloc ? "" : "disabled"} class="w-full py-2 px-3 rounded-lg text-xs font-bold border transition ${canAlloc ? "bg-amber-900 hover:bg-amber-800 border-amber-400 text-amber-100 shadow" : "bg-stone-900 border-stone-800 text-stone-500 cursor-not-allowed"}">${canAlloc ? "🔥 Awaken Node (1 Heroic Soul)" : (view.available < 1 ? "🔒 Need 1 Available Heroic Soul" : "🔒 Allocate an Adjacent Node First")}</button>`;
@@ -412,7 +413,7 @@
 
       <div class="text-[10px] text-stone-400 leading-relaxed space-y-1 px-1">
         <div><strong class="text-amber-300">Controls:</strong> Drag to pan • Scroll / pinch to zoom • Click an amber node to awaken • Right-click a leaf node to refund.</div>
-        <div><strong class="text-rose-300">Hardcore Legacy:</strong> Total Heroic Souls are shared across all Hardcore heroes, while each hero saves their own passive tree!</div>
+        <div><strong class="text-rose-300">Heroic Legacy:</strong> Only Lv. 20 Hardcore heroes forge Heroic Souls (+1, or +3 with a full 6-hero party), while every hero (Standard &amp; Hardcore) saves their own independent passive tree!</div>
       </div>
     `;
 
