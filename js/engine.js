@@ -6552,7 +6552,6 @@
             1: {
               zone: zone.name,
               title: ent.title,
-              safeRetreat: true,
               text: `${ent.prose}<br/><br/><strong>Discovered Adventure:</strong> ${dungeonQuest.title}${cleanSub ? ` <em>(${cleanSub})</em>` : ""} — <strong>${dungeonQuest.difficulty || "Medium"} (Lv. ${dungeonQuest.recommendedLevel || 1}+)</strong>.<br/>${dungeonQuest.summary}`,
               choices: [
                 {
@@ -6563,11 +6562,6 @@
                 {
                   t: "🗺️ Record Lead in Hero Journal & Stay on the Trail",
                   markQuestAndStay: dungeonQuest.id,
-                  discoverySource: `Discovered in ${zone.name}`
-                },
-                {
-                  t: "🏘️ Record the Lead & Return to Oakhaven",
-                  markQuestAndReturn: dungeonQuest.id,
                   discoverySource: `Discovered in ${zone.name}`
                 }
               ]
@@ -11281,11 +11275,6 @@
                 {
                   t: `🗺️ Note Lead in Journal & Stay on ${returnLabel}`,
                   markQuestAndStay: chosen.id,
-                  discoverySource: spotName
-                },
-                {
-                  t: "🏘️ Note Lead & Return to Oakhaven",
-                  markQuestAndReturn: chosen.id,
                   discoverySource: spotName
                 }
               ]

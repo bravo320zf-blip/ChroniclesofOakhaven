@@ -304,15 +304,33 @@
     const isHiddenPoiType = (loc) => !!(
       loc && (loc.hiddenUntilDiscovered || ["dungeon", "ruin", "fortress", "landmark", "outpost", "quest_entrance"].includes(loc.type))
     );
-    const isNodeHiddenOnMap = (node) => {
-      if (!node) return false;
-      const loc = node.parentLocId ? LOCATIONS_BY_ID[node.parentLocId] : null;
-      const isHiddenNode = !!(node.hiddenUntilDiscovered || (loc && isHiddenPoiType(loc) && Object.keys(node.exits || {}).length <= 1));
-      if (!isHiddenNode) return false;
-      if (discoveredSet.has(node.id) || (loc && isLocDiscovered(loc))) return false;
-      // Reveal connecting spur once the player discovers its adjacent connecting battlemap
-      const hasDiscoveredNeighbor = Object.values(node.exits || {}).some(ex => discoveredSet.has(ex.targetId));
-      return !hasDiscoveredNeighbor;
+    const getHiddenNodeSet = () => {
+      const hidden = new Set();
+      for (const node of TILES) {
+        if (!node) continue;
+        const loc = node.parentLocId ? LOCATIONS_BY_ID[node.parentLocId] : null;
+        const isHiddenNode = !!(node.hiddenUntilDiscovered || (loc && isHiddenPoiType(loc) && Object.keys(node.exits || {}).length <= 1));
+        if (!isHiddenNode) continue;
+        if (discoveredSet.has(node.id) || (loc && isLocDiscovered(loc))) continue;
+        hidden.add(node.id);
+      }
+      // Iteratively prune unpinned intermediate trail stubs that would dead-end into hidden locations
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const node of TILES) {
+          if (!node || hidden.has(node.id) || node.parentLocId || discoveredSet.has(node.id)) continue;
+          let visibleNeighbors = 0;
+          for (const ex of Object.values(node.exits || {})) {
+            if (ex?.targetId && BY_ID[ex.targetId] && !hidden.has(ex.targetId)) visibleNeighbors++;
+          }
+          if (visibleNeighbors < 2) {
+            hidden.add(node.id);
+            changed = true;
+          }
+        }
+      }
+      return hidden;
     };
 
     const drawPinShape = (cx, cy, r, type) => {
@@ -366,37 +384,40 @@
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, W, H);
 
-      // Each undirected edge once, with high-contrast dark-ink casing for readability on parchment.
+      // Each undirected edge once, rendered as clean black dotted roads (and blue dotted sea lanes).
+      const hiddenNodes = getHiddenNodeSet();
       ctx.save();
       ctx.lineCap = "round";
       for (const node of TILES) {
-        if (isNodeHiddenOnMap(node)) continue;
+        if (hiddenNodes.has(node.id)) continue;
         for (const exit of Object.values(node.exits)) {
           const next = BY_ID[exit.targetId];
           if (!next || node.id >= next.id) continue;
-          if (isNodeHiddenOnMap(next)) continue;
-          const known = discoveredSet.has(node.id) || discoveredSet.has(next.id);
+          if (hiddenNodes.has(next.id)) continue;
+          const known = discoveredSet.has(node.id) && discoveredSet.has(next.id);
           const isSea = node.travelType === "sea_lane" || next.travelType === "sea_lane";
           const x1 = xAt(node.mapPos), y1 = yAt(node.mapPos);
           const x2 = xAt(next.mapPos), y2 = yAt(next.mapPos);
 
-          // Pass 1: Dark ink outer casing so lines pop against bright parchment, snow, and forests
+          // Pass 1: Subtle halo so black dotted lines stay legible over dark forests/mountains
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
-          ctx.setLineDash(isSea ? [7, 5] : (known ? [] : [6, 4]));
-          ctx.lineWidth = known ? 5.2 : 3.4;
-          ctx.strokeStyle = known ? "rgba(12, 10, 9, 0.92)" : "rgba(12, 10, 9, 0.72)";
+          ctx.setLineDash(isSea ? [0.8, 7] : [0.5, 6.5]);
+          ctx.lineWidth = isSea ? (known ? 3.6 : 2.6) : (known ? 3.8 : 2.6);
+          ctx.strokeStyle = isSea
+            ? "rgba(12, 10, 9, 0.45)"
+            : (known ? "rgba(245, 236, 214, 0.58)" : "rgba(245, 236, 214, 0.30)");
           ctx.stroke();
 
-          // Pass 2: High-contrast inner core (Crimson for charted roads, Sky-Cyan for sea lanes, Crisp Ivory for uncharted trails)
+          // Pass 2: Crisp black dotted roads (darker/bolder once both endpoints are charted) / blue dotted sea lanes
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(x2, y2);
-          ctx.lineWidth = known ? 2.5 : 1.5;
-          ctx.strokeStyle = known
-            ? (isSea ? "#38bdf8" : "#ef4444")
-            : (isSea ? "rgba(125, 211, 252, 0.78)" : "rgba(245, 245, 244, 0.82)");
+          ctx.lineWidth = isSea ? (known ? 2.2 : 1.5) : (known ? 2.4 : 1.5);
+          ctx.strokeStyle = isSea
+            ? (known ? "#38bdf8" : "rgba(125, 211, 252, 0.65)")
+            : (known ? "rgba(15, 12, 10, 0.92)" : "rgba(20, 16, 13, 0.48)");
           ctx.stroke();
         }
       }
@@ -497,7 +518,7 @@
       ctx.fillStyle = "#fde68a";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("⭐ Oakhaven   🟢 You   🔴 Road   🔵 Sea   ◆ POI", 18, 22);
+      ctx.fillText("⭐ Oakhaven   🟢 You   ⋯ Road   🔵 Sea   ◆ POI", 18, 22);
       ctx.restore();
     };
 
