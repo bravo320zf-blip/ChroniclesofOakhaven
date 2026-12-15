@@ -47,12 +47,12 @@ window.OAKHAVEN.registerItems({
       sea_coat:        { id:"sea_coat", name:"Saltfang Sea-Coat", type:"cloak", rarity:"uncommon", ac:2, luck:1, value:85, passives:{ dmgReduce:1, goldFindPct:12, skillBonus:{ Survival:2 } }, activeAbility:{ name:"Smuggler's Salt-Guard", icon:"🧥", charges:2, evadeTurns:1, restoreLuck:1, shieldTurns:2, desc:"2/Day: Billow the salt-cured sea-coat to Evade (1t), recover +1 Luck, and gain +3 AC (2t)!" }, desc:"Salt-cured smuggler's greatcoat from Saltfang Cove (-1 Dmg Taken, +12% Gold, +2 Survival) with Smuggler's Salt-Guard." },
 
       // Consumables
-      health_potion:   { id:"health_potion", name:"Health Potion", type:"consumable", healHp:12, value:16, desc:"Restores 12 HP" },
-      greater_potion:  { id:"greater_potion", name:"Greater Health Potion", type:"consumable", healHp:22, value:34, desc:"Restores 22 HP" },
-      mana_elixir:     { id:"mana_elixir", name:"Mana Elixir", type:"consumable", healMp:7, value:18, desc:"Restores 7 MP" },
-      antidote:        { id:"antidote", name:"Bramble Antidote", type:"consumable", healHp:8, value:14, desc:"Restores 8 HP & clears venom" },
-      alchemist_bomb:  { id:"alchemist_bomb", name:"Alchemist's Bomb", type:"bomb", dmgDice:"2d6", value:22, desc:"Throw in combat for 2d6 fire dmg" },
-      torch:           { id:"torch", name:"Pitch Torch", type:"consumable", healHp:0, value:8, desc:"Quest: Light for +2 to ALL Skill Checks this quest (+4 HP). Combat: Hurl for 6 Fire dmg (2x Undead), Burn (3/t, 3t) & Dazzle (-2 Enemy ATK, 2t)." },
+      health_potion:   { id:"health_potion", name:"Health Potion", type:"consumable", rarity:"common", healHp:12, value:16, desc:"Restores 12 HP" },
+      greater_potion:  { id:"greater_potion", name:"Greater Health Potion", type:"consumable", rarity:"uncommon", healHp:22, value:34, desc:"Restores 22 HP" },
+      mana_elixir:     { id:"mana_elixir", name:"Mana Elixir", type:"consumable", rarity:"common", healMp:7, value:18, desc:"Restores 7 MP" },
+      antidote:        { id:"antidote", name:"Bramble Antidote", type:"consumable", rarity:"common", healHp:8, value:14, desc:"Restores 8 HP & clears venom" },
+      alchemist_bomb:  { id:"alchemist_bomb", name:"Alchemist's Bomb", type:"bomb", rarity:"uncommon", dmgDice:"2d6", value:22, desc:"Throw in combat for 2d6 fire dmg" },
+      torch:           { id:"torch", name:"Pitch Torch", type:"consumable", rarity:"common", healHp:0, value:8, desc:"Quest: Light for +2 to ALL Skill Checks this quest (+4 HP). Combat: Hurl for 6 Fire dmg (2x Undead), Burn (3/t, 3t) & Dazzle (-2 Enemy ATK, 2t)." },
 
       // Camping Kits (1–6 Durability across Rarities)
       camping_kit_common:    { id:"camping_kit_common",    name:"Canvas Bedroll Kit",         type:"camping_kit", rarity:"common",    icon:"⛺", maxDurability:1, value:25,  desc:"1 Durability. Allows 1 peaceful Long Rest in the wilds without monster ambush (1/use)." },
@@ -63,20 +63,20 @@ window.OAKHAVEN.registerItems({
       camping_kit_fabled:    { id:"camping_kit_fabled",    name:"Oakhaven Grand Expedition Kit", type:"camping_kit", rarity:"fabled", icon:"⛺", maxDurability:6, value:600, desc:"6 Durability. Masterwork warded pavilion granting 6 undisturbed Long Rests anywhere in Nortaria." },
 
       // Crafting Materials
-      iron_ore:        { id:"iron_ore", name:"Iron Ore", type:"material", value:12, desc:"Crafting Material (Forge)" },
-      shadow_essence:  { id:"shadow_essence", name:"Shadow Essence", type:"material", value:18, desc:"Crafting Material (Workbench)" },
-      glowcap_spores:  { id:"glowcap_spores", name:"Glowcap Spores", type:"material", value:14, desc:"Crafting Material (Alchemy)" },
-      runed_shards:    { id:"runed_shards", name:"Runed Shards", type:"material", value:20, desc:"Crafting Material (Enchanting)" },
-      bone_dust:       { id:"bone_dust", name:"Bone Dust", type:"material", value:12, desc:"Crafting Material (Alchemy/Wards)" },
-      sea_salt:        { id:"sea_salt", name:"Sea Salt Crystals", type:"material", value:15, desc:"Crafting Material (Alchemy/Forge)" },
+      iron_ore:        { id:"iron_ore", name:"Iron Ore", type:"material", rarity:"common", value:12, desc:"Crafting Material (Forge)" },
+      shadow_essence:  { id:"shadow_essence", name:"Shadow Essence", type:"material", rarity:"uncommon", value:18, desc:"Crafting Material (Workbench)" },
+      glowcap_spores:  { id:"glowcap_spores", name:"Glowcap Spores", type:"material", rarity:"common", value:14, desc:"Crafting Material (Alchemy)" },
+      runed_shards:    { id:"runed_shards", name:"Runed Shards", type:"material", rarity:"uncommon", value:20, desc:"Crafting Material (Enchanting)" },
+      bone_dust:       { id:"bone_dust", name:"Bone Dust", type:"material", rarity:"common", value:12, desc:"Crafting Material (Alchemy/Wards)" },
+      sea_salt:        { id:"sea_salt", name:"Sea Salt Crystals", type:"material", rarity:"common", value:15, desc:"Crafting Material (Alchemy/Forge)" },
 
       // Valuables (Sell for Gold)
-      silver_signet:   { id:"silver_signet", name:"Silver Signet", type:"valuable", value:28, desc:"Valuable — Sell in Town" },
-      jeweled_goblet:  { id:"jeweled_goblet", name:"Jeweled Goblet", type:"valuable", value:48, desc:"Valuable — Sell in Town" },
-      ruby_idol:       { id:"ruby_idol", name:"Ruby Idol", type:"valuable", value:70, desc:"Valuable — Sell in Town" },
-      pearl_chest:     { id:"pearl_chest", name:"Lustrous Pearl", type:"valuable", value:55, desc:"Valuable — Sell in Town" },
-      golden_censer:   { id:"golden_censer", name:"Golden Censer", type:"valuable", value:60, desc:"Valuable — Sell in Town" },
-      obsidian_core:   { id:"obsidian_core", name:"Obsidian Core", type:"valuable", value:95, desc:"Valuable — Sell in Town" }
+      silver_signet:   { id:"silver_signet", name:"Silver Signet", type:"valuable", rarity:"common", value:28, desc:"Valuable — Sell in Town" },
+      jeweled_goblet:  { id:"jeweled_goblet", name:"Jeweled Goblet", type:"valuable", rarity:"uncommon", value:48, desc:"Valuable — Sell in Town" },
+      ruby_idol:       { id:"ruby_idol", name:"Ruby Idol", type:"valuable", rarity:"rare", value:70, desc:"Valuable — Sell in Town" },
+      pearl_chest:     { id:"pearl_chest", name:"Lustrous Pearl", type:"valuable", rarity:"uncommon", value:55, desc:"Valuable — Sell in Town" },
+      golden_censer:   { id:"golden_censer", name:"Golden Censer", type:"valuable", rarity:"rare", value:60, desc:"Valuable — Sell in Town" },
+      obsidian_core:   { id:"obsidian_core", name:"Obsidian Core", type:"valuable", rarity:"very_rare", value:95, desc:"Valuable — Sell in Town" }
 });
 
 window.OAKHAVEN.registerShops({

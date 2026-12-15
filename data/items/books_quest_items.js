@@ -201,11 +201,13 @@ window.OAKHAVEN.registerItems({
     name: "Dib's Wheel-Buckler",
     type: "offhand",
     rarity: "uncommon",
-    value: 55,
+    value: 65,
     source: "Adventures of Dib",
     ac: 2,
     luck: 1,
-    desc: "+2 AC, +1 Luck. Iron-rimmed wagon wheel ingeniously repurposed by Dib Halfling-Chewer."
+    passives: { dmgReduce: 1, goldFindPct: 10 },
+    activeAbility: { name: "Spoke-Wheel Parry", icon: "🛞", charges: 2, ooc: true, shieldTurns: 2, restoreLuck: 1, desc: "2/Day: Spin Dib's iron-rimmed wagon wheel to deflect blows (+3 AC, 2t) and recover +1 Luck!" },
+    desc: "+2 AC, +1 Luck, -1 Dmg Taken, +10% Gold. Iron-rimmed wagon wheel ingeniously repurposed by Dib Halfling-Chewer with Spoke-Wheel Parry."
   },
   "bq_roshgazi_compass": {
     id: "bq_roshgazi_compass",
@@ -487,7 +489,9 @@ window.OAKHAVEN.registerItems({
     ac: 3,
     spirit: 1,
     maxHp: 6,
-    desc: "+3 AC, +1 Spirit, +6 Max HP. Long-forgotten reflective shield recovered from the Aboleth's Grotto."
+    passives: { dmgReduce: 3, thornsDmg: 4, healBonus: 3, spellDmgBonus: 2, skillBonus: { Perception: 2 } },
+    activeAbility: { name: "Sun-Mirror Reflection", icon: "🪞", charges: 2, ooc: true, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", reflectTurns: 2, shieldTurns: 2, desc: "2/Day: Project mirrored grotto sunbeams for 2d8 + Spirit radiant dmg, +3 AC (2t), and 50% Reflect (2t)!" },
+    desc: "+3 AC, +1 Spirit, +6 Max HP, -3 Dmg Taken, 4 Thorns, +3 Heal, +2 Spell Dmg, +2 Perception. Reflective shield from the Aboleth's Grotto with Sun-Mirror Reflection."
   },
   "bq_cruor_scimitar": {
     id: "bq_cruor_scimitar",
@@ -1058,12 +1062,14 @@ window.OAKHAVEN.registerItems({
     name: "Icebound Terrace Frost-Aegis",
     type: "offhand",
     rarity: "very_rare",
-    value: 230,
+    value: 255,
     source: "Prepared!",
     ac: 3,
     might: 1,
     maxHp: 5,
-    desc: "+3 AC, +1 Might, +5 Max HP. Glacier-tempered buckler won on the Icebound Terrace."
+    passives: { dmgReduce: 3, thornsDmg: 4, bossDmgBonus: 3, skillBonus: { Athletics: 2 } },
+    activeAbility: { name: "Glacier Terrace Bulwark", icon: "🧊", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "cold", chillTurns: 3, shieldTurns: 3, desc: "2/Day: Slam the glacier-tempered buckler for 2d8 + Might cold dmg, Chill (3t), and +3 AC Bulwark (3t)!" },
+    desc: "+3 AC, +1 Might, +5 Max HP, -3 Dmg Taken, 4 Thorns, +3 vs Bosses, +2 Athletics. Glacier-tempered buckler won on the Icebound Terrace with Glacier Terrace Bulwark."
   }
 });
 
@@ -1106,7 +1112,9 @@ window.OAKHAVEN.registerItems({
     ac: 4,
     arcana: 2,
     spirit: 2,
-    desc: "+4 AC, +2 Arcana, +2 Spirit. Reflective grove-shield forged to turn aside aberrations."
+    passives: { dmgReduce: 4, thornsDmg: 5, spellDmgBonus: 4, mpRegen: 1, skillBonus: { Arcana: 3, Perception: 2 } },
+    activeAbility: { name: "Obsidian Aberration-Turn", icon: "🪞", charges: 3, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "force", stunTurns: 1, reflectTurns: 2, shieldTurns: 3, desc: "3/Day (2 MP): Shatter eldritch assaults across mirrored obsidian for 3d8 + Arcana force dmg, Stun (1t), 50% Reflect (2t), and +3 AC (3t)!" },
+    desc: "+4 AC, +2 Arcana, +2 Spirit, -4 Dmg Taken, 5 Thorns, +4 Spell Dmg, +1 MP/turn, +3 Arcana, +2 Perception. Reflective grove-shield forged to turn aside aberrations with Obsidian Aberration-Turn."
   },
   "bq_kolchak_master_coin": {
     id: "bq_kolchak_master_coin",
@@ -1252,10 +1260,12 @@ window.OAKHAVEN.registerItems({
     name: "Void-Touched Buckler",
     type: "offhand",
     rarity: "rare",
-    value: 135,
+    value: 150,
     ac: 2,
     arcana: 1,
-    desc: "+2 AC, +1 Arcana. Star-frosted shield recovered from the frozen Starry Breach."
+    passives: { dmgReduce: 2, spellDmgBonus: 2, skillBonus: { Arcana: 2 } },
+    activeAbility: { name: "Star-Breach Deflect", icon: "🌌", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "cold", chillTurns: 2, shieldTurns: 2, desc: "2/Day: Flash star-frosted rim runes for 2d6 + Arcana cold dmg, Chill (-2 ATK, 2t), and +3 AC (2t)!" },
+    desc: "+2 AC, +1 Arcana, -2 Dmg Taken, +2 Spell Dmg, +2 Arcana. Star-frosted shield recovered from the frozen Starry Breach with Star-Breach Deflect."
   },
   "bq_fellforged_helm": {
     id: "bq_fellforged_helm",

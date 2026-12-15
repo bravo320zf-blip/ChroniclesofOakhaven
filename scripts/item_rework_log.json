@@ -1,6 +1,6 @@
 {
-  "totalPasses": 75,
-  "totalItemsReworked": 650,
+  "totalPasses": 76,
+  "totalItemsReworked": 655,
   "history": [
     {
       "pass": 1,
@@ -1197,6 +1197,17 @@
         "vom_chieftains_axe",
         "vom_fab_sovereign_scepter"
       ]
+    },
+    {
+      "pass": 76,
+      "items": [
+        "bq_dib_wagon_shield",
+        "bq_void_touched_buckler",
+        "bq_halicix_frost_scale",
+        "bq_springwell_aegis",
+        "bq_obsidian_grove_mirror"
+      ],
+      "summary": "Completed the final 5 unreworked equipment pieces (offhand shields across Dib, Starry Breach, Icebound Terrace, Springwell Grotto, and Obsidian Pass) with bespoke passives & active abilities, plus assigned proper loot-scaling rarity tiers to all 31 consumables, bombs, materials, and valuables across core_items.js & expansion_items.js."
     }
   ],
   "itemPasses": {
@@ -1945,6 +1956,11 @@
     "bq_lurinax_ocular_charm": 1,
     "bq_proudheart_wool_cloak": 1,
     "vom_chieftains_axe": 1,
-    "vom_fab_sovereign_scepter": 1
+    "vom_fab_sovereign_scepter": 1,
+    "bq_dib_wagon_shield": 1,
+    "bq_void_touched_buckler": 1,
+    "bq_halicix_frost_scale": 1,
+    "bq_springwell_aegis": 1,
+    "bq_obsidian_grove_mirror": 1
   }
 }
