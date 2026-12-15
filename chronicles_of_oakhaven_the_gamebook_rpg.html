@@ -400,7 +400,7 @@
             <span id="hardcore-icon" class="text-2xl shrink-0">💀</span>
             <div class="min-w-0">
               <div id="hardcore-title" class="font-display text-sm font-bold text-stone-200">Hardcore Mode: OFF</div>
-              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore Iron-Will (+20% XP, +25% Gold, Boosted Rare Loot &amp; Hall of Legends).</div>
+              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard Hero — Fallen heroes resurrect at the Temple. Toggle ON for Hardcore Iron-Will (+20% XP, +25% Gold, Boosted Rare Loot &amp; Lv. 20 Heroic Souls for the 121-Node Passive Tree).</div>
             </div>
           </div>
           <span id="hardcore-pill" class="px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0">Standard</span>
@@ -758,11 +758,28 @@
             </div>
           </div>
 
+          <!-- Hardcore Heroic Soul Passive Tree Button -->
+          <div id="sheet-heroic-tree-row" class="hidden mb-2.5">
+            <button id="btn-open-heroic-tree" type="button" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-stone-950 via-red-950/55 to-amber-950/60 hover:from-red-950/70 hover:to-amber-900/60 border border-amber-500/55 flex items-center justify-between gap-2 text-xs transition shadow">
+              <div class="flex items-center gap-2 min-w-0 text-left">
+                <span class="text-lg shrink-0">🌌</span>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-amber-200 leading-tight">Heroic Passive Skill Tree</div>
+                  <div class="text-[10px] text-stone-300/85 truncate">121-Node Constellation • Per-Hero Build</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span id="sheet-heroic-souls-badge" class="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[10px] font-semibold text-stone-300">🔥 0 / 0 Souls</span>
+                <span id="sheet-heroic-nodes-badge" class="text-[9px] text-amber-300/80">0 Allocated</span>
+              </div>
+            </button>
+          </div>
+
           <!-- Level 20 Hardcore Retire Banner -->
           <div id="sheet-retire-banner" class="hidden mb-3 p-2.5 rounded-xl bg-gradient-to-r from-red-950/75 to-amber-950/60 border border-amber-500/60 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-display font-bold text-amber-200">👑 Level 20 Legend Ready to Retire</div>
-              <div class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends (+5% XP &amp; +5% Gold account-wide, max +15%) without dying.</div>
+              <div class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends &amp; forge +1 Shared Heroic Soul without dying.</div>
             </div>
             <button id="btn-retire-hc-hero" type="button" class="px-2.5 py-1.5 rounded-lg btn-gold text-[11px] font-display uppercase font-bold shrink-0">👑 Retire Hero</button>
           </div>
@@ -1160,12 +1177,44 @@
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-rose-500/75 pop-in space-y-3">
       <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-rose-700/35">
         <div>
-          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • +5% Account XP &amp; Gold Each (Max +15%)</span>
+          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • +1 Shared Heroic Soul Each</span>
           <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">💀 Hardcore Hall of Legends</h3>
         </div>
         <button id="close-hall-of-legends" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
       </div>
       <div id="hall-of-legends-body" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- HARDCORE HEROIC PASSIVE SKILL TREE MODAL (121 Nodes) -->
+  <div id="modal-heroic-tree" class="hidden fixed inset-0 z-[95] bg-black/92 backdrop-blur-md flex flex-col p-2 sm:p-4">
+    <div class="leather-panel rounded-2xl w-full h-full flex flex-col overflow-hidden border-2 border-amber-500/75 shadow-2xl">
+      <!-- Top Bar -->
+      <div class="px-3 sm:px-4 py-2.5 border-b border-amber-700/40 bg-stone-950/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-display text-base sm:text-lg font-bold text-amber-200 leading-tight">🌌 Heroic Soul Passive Tree</h3>
+            <span id="heroic-tree-souls-count" class="px-2.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-500/60 text-[11px] font-bold text-amber-200">🔥 0 / 0 Souls</span>
+          </div>
+          <div id="heroic-tree-hero-label" class="text-[11px] text-stone-400 truncate mt-0.5">Hardcore Per-Hero Build</div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <input id="heroic-tree-search" type="search" placeholder="Search node / crit / fire..." class="w-40 sm:w-52 px-2.5 py-1 rounded-lg bg-stone-900 border border-stone-700 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500" />
+          <button id="btn-heroic-tree-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-bold text-stone-200" title="Zoom Out">−</button>
+          <button id="btn-heroic-tree-center" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-amber-200" title="Center View">Center</button>
+          <button id="btn-heroic-tree-zoom-in" type="button" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-bold text-stone-200" title="Zoom In">+</button>
+          <button id="btn-heroic-tree-reset" type="button" class="px-2.5 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-rose-500/50 text-xs font-semibold text-rose-200">↺ Reset</button>
+          <button id="close-heroic-tree" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Canvas + Inspector Body -->
+      <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
+        <div class="relative flex-1 min-h-[280px] bg-stone-950 overflow-hidden">
+          <canvas id="heroic-tree-canvas" class="w-full h-full block touch-none"></canvas>
+        </div>
+        <aside id="heroic-tree-inspector" class="w-full lg:w-80 xl:w-96 max-h-[38vh] lg:max-h-none overflow-y-auto overscroll-contain border-t lg:border-t-0 lg:border-l border-amber-800/35 bg-stone-950/95 p-3 space-y-3 shrink-0"></aside>
+      </div>
     </div>
   </div>
 
@@ -1431,7 +1480,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase_config.js?v=2"></script>
-  <script src="js/cloud_save.js?v=7"></script>
+  <script src="js/cloud_save.js?v=8"></script>
 
   <!-- Audio Engine, Pre-Recorded Voice Manifest, Narrator, VTT Combat & Core Game Engine -->
   <script src="js/audio.js?v=5"></script>
@@ -1457,6 +1506,8 @@
   <script src="js/party_system.js?v=19"></script>
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=1"></script>
-  <script src="js/engine.js?v=139"></script>
+  <script src="data/heroic_passive_tree.js?v=1"></script>
+  <script src="js/heroic_tree_ui.js?v=1"></script>
+  <script src="js/engine.js?v=140"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@
   const SHARED_VAULT_KEY = "chronicles_of_oakhaven_shared_vault_v1";
   const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
   const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
+  const HC_HEROIC_SOULS_KEY = "oakhaven_hc_heroic_souls_v1";
   const MAX_SAVE_SLOTS = 5;
 
   let auth = null;
@@ -139,6 +140,23 @@
     return null;
   }
 
+  function readLocalHcHeroicSouls() {
+    const legendsCount = readLocalHcLegends().length;
+    let stored = 0;
+    try {
+      const raw = localStorage.getItem(HC_HEROIC_SOULS_KEY);
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > 0) stored = Math.floor(num);
+    } catch (_) {}
+    return Math.max(stored, legendsCount);
+  }
+
+  function parseCloudHcHeroicSouls(data) {
+    if (!data) return 0;
+    const num = Number(data.hcHeroicSouls);
+    return (Number.isFinite(num) && num > 0) ? Math.floor(num) : 0;
+  }
+
   function serializeSlotsPayload(slots, sharedVault) {
     const normalized = [];
     for (let i = 0; i < MAX_SAVE_SLOTS; i++) normalized.push((slots && slots[i]) || null);
@@ -147,6 +165,7 @@
       slotsJson: JSON.stringify(normalized),
       sharedVaultJson: vault ? JSON.stringify(vault) : null,
       hcLegendsJson: JSON.stringify(readLocalHcLegends()),
+      hcHeroicSouls: readLocalHcHeroicSouls(),
       updatedAt: new Date().toISOString()
     };
   }
@@ -237,6 +256,7 @@
         localStorage.setItem(SHARED_VAULT_KEY, JSON.stringify(mergedVault));
       }
 
+      let mergedLegends = localLegends;
       if (cloudLegends || localLegends.length) {
         const byId = new Map();
         (cloudLegends || []).forEach(e => { if (e?.id) byId.set(e.id, e); });
@@ -244,9 +264,15 @@
           if (e?.id && !byId.has(e.id)) localHadNewer = true;
           if (e?.id) byId.set(e.id, e);
         });
-        const mergedLegends = Array.from(byId.values()).filter(isValidHcLegend).slice(0, 30);
+        mergedLegends = Array.from(byId.values()).filter(isValidHcLegend).slice(0, 30);
         try { localStorage.setItem(HC_LEGENDS_KEY, JSON.stringify(mergedLegends)); } catch (_) {}
       }
+
+      const localSouls = readLocalHcHeroicSouls();
+      const cloudSouls = parseCloudHcHeroicSouls(snapData);
+      const mergedSouls = Math.max(localSouls, cloudSouls, mergedLegends.length);
+      if (mergedSouls > cloudSouls) localHadNewer = true;
+      try { localStorage.setItem(HC_HEROIC_SOULS_KEY, String(mergedSouls)); } catch (_) {}
 
       if (localHadNewer) {
         await ref.set(serializeSlotsPayload(mergedSlots, mergedVault));
