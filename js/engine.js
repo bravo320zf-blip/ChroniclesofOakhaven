@@ -5344,18 +5344,18 @@
       const list = [];
       if (state) {
         const tok = getHeroTokenPaths(state);
-        list.push({ name: state.name || "Hero", imgSrc: tok.primarySrc, fallbackSrc: tok.fallbackSrc });
+        list.push({ id: "hero", name: state.name || "Hero", imgSrc: tok.primarySrc, fallbackSrc: tok.fallbackSrc });
       }
       const PartyMod = window.OAKHAVEN?.Party;
       for (const comp of (state?.party || [])) {
         if (!comp || comp.downed || (comp.hp || 0) <= 0) continue;
         const cTok = PartyMod?.getCompanionTokenPaths ? PartyMod.getCompanionTokenPaths(comp) : {};
-        list.push({ name: comp.name || "Ally", imgSrc: comp.portraitSrc || cTok.primarySrc || "", fallbackSrc: comp.fallbackSrc || cTok.fallbackSrc || "" });
+        list.push({ id: comp.id, name: comp.name || "Ally", imgSrc: comp.portraitSrc || cTok.primarySrc || "", fallbackSrc: comp.fallbackSrc || cTok.fallbackSrc || "" });
       }
       return list;
     }
 
-    function applyWildernessRestBenefits(mode = "long") {
+    function applyWildernessRestBenefits(mode = "long", opts = {}) {
       if (!state) return;
       const d = getDerived(state);
       const PartyMod = window.OAKHAVEN?.Party;
@@ -5370,7 +5370,7 @@
           const cHeal = roll(6) + roll(6) + roll(6);
           comp.hp = Math.min(cd.maxHp, (comp.hp || 0) + cHeal);
         });
-        advanceWorldTime(120, { silent: false }); // +2h
+        if (!opts.timeAlreadyAdvanced) advanceWorldTime(120, { silent: false }); // +2h
         sfx("heal");
         addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP (3d6 → ${actualGain} healed).`, "good");
         toast(`🔥 Short Rest! Party recovered 3d6 HP (+${actualGain} HP).`, "good");
@@ -5388,7 +5388,7 @@
           comp.shieldTurns = 0;
           comp.evadeTurns = 0;
         });
-        advanceToNextMorning({ silent: true });
+        if (!opts.timeAlreadyAdvanced) advanceToNextMorning({ silent: true });
         sfx("heal");
         const wt = getWorldTimeInfo(state);
         addLog(`🌅 Long Rest completed (Day ${wt.day} • 7:00 AM): Full HP/MP/Luck, daily abilities, and spells restored!`, "good");
@@ -5402,18 +5402,24 @@
 
     function launchDeferredMorningRestScene(pending, afterCb) {
       const campMod = window.OAKHAVEN?.CampRest;
-      if (!pending || !campMod?.playMorningAfterScene) {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (!pending || !TI?.active || !campMod?.playMorningAfterOnBattlemap) {
         if (pending) applyWildernessRestBenefits(pending.mode || "long");
         if (afterCb) afterCb();
         return;
       }
-      campMod.playMorningAfterScene({
-        partyMembers: getCampPartyMembers(),
+      if (pending.mode !== "short") {
+        advanceToNextMorning({ silent: true });
+      } else {
+        advanceWorldTime(120, { silent: true });
+      }
+      campMod.playMorningAfterOnBattlemap(TI, {
+        mode: pending.mode || "long",
         caption: pending.mode === "short"
           ? "💨 Smoke drifts from the dead campfire as the party finishes catching its breath..."
-          : "🌅 Morning fades in over the smoking ashes — the party breaks camp rested and refreshed!",
+          : "🌅 Morning fades in over the smoking campfire ashes — the party breaks camp rested!",
         onFinish: () => {
-          applyWildernessRestBenefits(pending.mode || "long");
+          applyWildernessRestBenefits(pending.mode || "long", { timeAlreadyAdvanced: true });
           if (afterCb) afterCb();
         }
       });
@@ -5424,7 +5430,7 @@
       if (getCurrentBindableSettlement()) {
         return toast("You are inside a town or city — rest at the Tavern or Inn instead!", "info");
       }
-      if (window.OAKHAVEN?.CampRest?.active) return;
+      if (window.OAKHAVEN?.CampRest?.isActive?.()) return;
 
       const isLong = mode === "long";
       let usedKit = null;
@@ -5449,6 +5455,7 @@
       }
 
       const TI = window.OAKHAVEN?.Interiors;
+      if (TI?.stopWalk) TI.stopWalk();
       const curMapId = (TI && TI.active && TI.def?.id) ? TI.def.id : (state.currentOutskirtsNodeId || "outskirts");
       const curSpot = (TI && TI.active && TI.hero) ? { x: TI.hero.x, y: TI.hero.y } : { x: 8, y: 6 };
       const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[curMapId];
@@ -5457,9 +5464,6 @@
 
       let ambushBundle = null;
       if (ambushed) {
-        if (isLong && !getWorldTimeInfo(state).isNight) {
-          setWorldTimeMinutes(1320, false); // Jump into night (10:00 PM) when a night ambush strikes
-        }
         const isNightNow = isLong || getWorldTimeInfo(state).isNight;
         ambushBundle = window.OAKHAVEN?.OutskirtsEncounters?.rollCampAmbushEncounter?.(
           biome,
@@ -5469,6 +5473,7 @@
         );
       }
 
+      let midpointTimeAdvanced = false;
       const finishRest = () => {
         if (ambushed && ambushBundle?.adv) {
           state.pendingCampRest = {
@@ -5495,23 +5500,37 @@
           }
           return;
         }
-        applyWildernessRestBenefits(mode);
+        applyWildernessRestBenefits(mode, { timeAlreadyAdvanced: midpointTimeAdvanced });
       };
 
       const campMod = window.OAKHAVEN?.CampRest;
-      if (campMod?.playRestSequence) {
-        campMod.playRestSequence({
+      if (TI?.active && campMod?.startOnBattlemap) {
+        campMod.startOnBattlemap(TI, {
           mode,
           usedKit: !!usedKit,
+          kitRarity: usedKit?.item?.rarity || "common",
           ambushed: !!ambushed,
           partyMembers: getCampPartyMembers(),
           monsterImg: ambushBundle?.entry?.leaderImg || ambushBundle?.entry?.minionImg || "",
           monsterName: ambushBundle?.entry?.enemyName || "Night Stalkers",
           monsterCount: ambushBundle?.entry?.count || 4,
-          biome,
+          onDarkMidpoint: () => {
+            if (ambushed) {
+              if (isLong && !getWorldTimeInfo(state).isNight) {
+                setWorldTimeMinutes(1320, false);
+              }
+            } else {
+              midpointTimeAdvanced = true;
+              if (isLong) advanceToNextMorning({ silent: true });
+              else advanceWorldTime(120, { silent: false });
+            }
+          },
           onFinish: finishRest
         });
       } else {
+        if (ambushed && isLong && !getWorldTimeInfo(state).isNight) {
+          setWorldTimeMinutes(1320, false);
+        }
         finishRest();
       }
     }

@@ -1471,6 +1471,7 @@
       if (this.pan && performance.now()-this.pan.start<360) return;
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return;
       if (this.activeRandomEncounter?.phase === "animating") return;
+      if (global.OAKHAVEN?.CampRest?.isActive?.()) return;
       this.stopWalk();
       const px = clientX - rect.left;
       const py = clientY - rect.top;
@@ -1607,6 +1608,7 @@
     moveHero(dx, dy, fromAutoWalk = false) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return false;
       if (this.activeRandomEncounter?.phase === "animating") return false;
+      if (global.OAKHAVEN?.CampRest?.isActive?.()) return false;
       const nx = this.hero.x + dx;
       const ny = this.hero.y + dy;
 
@@ -1704,6 +1706,7 @@
     },
 
     updateLivingCompanions(ts, dt) {
+      if (global.OAKHAVEN?.CampRest?.isActive?.()) return;
       if (!LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId)) return;
       for (const f of (this.partyFollowers || [])) {
         if (!f || f.downed) continue;
@@ -1997,6 +2000,7 @@
 
     updateOutskirtsExplorers(ts, dt) {
       if (!this.active) return;
+      if (global.OAKHAVEN?.CampRest?.isActive?.()) return;
       if (this.activeRandomEncounter?.phase === "animating") return;
       if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
 
@@ -2369,6 +2373,7 @@
     render(ctx, w, h, ts) {
       if (!this.active || !this.def) return;
       this.updateActors(ts);
+      global.OAKHAVEN?.CampRest?.update?.(this, ts);
       const pan=this.pan;
       if(!pan || ts-pan.start>=360) {
         this.pan=null;
@@ -2559,9 +2564,14 @@
         this.drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue);
       }
 
+      // 5.85 On-Battlemap Campfire & Torches (drawn beneath party tokens)
+      global.OAKHAVEN?.CampRest?.drawUnderTokens?.(ctx, w, h, cw, ch, ts, pulse);
+
       // 5.9 Party Companions (Autonomous inside Town buildings, Smooth flanking/exploration in Outskirts!)
       for (const f of (this.partyFollowers || [])) {
-        if (f.mode === "move_hold" && f.path && f.path.length && typeof f.destX === "number") {
+        const campOv = global.OAKHAVEN?.CampRest?.getActorOverride?.(f.id);
+        if (campOv && (campOv.alpha ?? 1) <= 0.02) continue;
+        if (!campOv && f.mode === "move_hold" && f.path && f.path.length && typeof f.destX === "number") {
           const wx = (f.destX + 0.5) * cw;
           const wy = (f.destY + 0.5) * ch;
           ctx.save();
@@ -2572,12 +2582,14 @@
           ctx.stroke();
           ctx.restore();
         }
-        const fx = (f.rx + 0.5 + (f.curOffX || 0)) * cw;
-        const fy = (f.ry + 0.5 + (f.curOffY || 0)) * ch;
+        const fx = ((campOv ? campOv.rx : (f.rx + (f.curOffX || 0))) + 0.5) * cw;
+        const fy = ((campOv ? campOv.ry : (f.ry + (f.curOffY || 0))) + 0.5) * ch;
         const frad = Math.min(cw, ch) * 0.42;
-        const fbob = f.isMoving ? -Math.abs(Math.sin(f.walkCycle || 0)) * 2.2 : 0;
+        const fMoving = campOv ? !!campOv.isMoving : !!f.isMoving;
+        const fCycle = campOv ? (campOv.walkCycle || 0) : (f.walkCycle || 0);
+        const fbob = fMoving ? -Math.abs(Math.sin(fCycle)) * 2.2 : 0;
         ctx.save();
-        if (f.downed) ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = (f.downed ? 0.55 : 1) * (campOv ? (campOv.alpha ?? 1) : 1);
         ctx.fillStyle = "rgba(0,0,0,0.42)";
         ctx.beginPath();
         ctx.ellipse(fx, fy + frad * 0.65, frad * 0.82, frad * 0.34, 0, 0, Math.PI * 2);
@@ -2608,45 +2620,54 @@
         ctx.fillStyle = f.mode === "move_hold" ? "#fde68a" : (f.mode === "explore" ? "#bae6fd" : "#a7f3d0");
         ctx.fillText(f.name, fx, fy + frad + 9);
         ctx.restore();
-        if (f.speech && ts < (f.speechUntil || 0)) {
+        if (!campOv && f.speech && ts < (f.speechUntil || 0)) {
           speechQueue.push({ gx: f.rx + (f.curOffX || 0), gy: f.ry + (f.curOffY || 0), scale: 0.42, text: f.speech, variant: "party" });
         }
       }
 
       // 6. Hero Token
-      const hx = (this.hero.rx + 0.5) * cw;
-      const hy = (this.hero.ry + 0.5) * ch;
+      const heroCampOv = global.OAKHAVEN?.CampRest?.getActorOverride?.("hero");
+      const hx = ((heroCampOv ? heroCampOv.rx : this.hero.rx) + 0.5) * cw;
+      const hy = ((heroCampOv ? heroCampOv.ry : this.hero.ry) + 0.5) * ch;
       const rad = Math.min(cw, ch) * 0.48;
-      const bob = this.hero.isMoving ? -Math.abs(Math.sin(this.hero.walkCycle || 0)) * 2.2 : 0;
+      const hMoving = heroCampOv ? !!heroCampOv.isMoving : !!this.hero.isMoving;
+      const hCycle = heroCampOv ? (heroCampOv.walkCycle || 0) : (this.hero.walkCycle || 0);
+      const bob = hMoving ? -Math.abs(Math.sin(hCycle)) * 2.2 : 0;
+      const heroAlpha = heroCampOv ? (heroCampOv.alpha ?? 1) : 1;
 
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
-      ctx.beginPath();
-      ctx.ellipse(hx, hy + rad * 0.65, rad * 0.85, rad * 0.36, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = `rgba(251, 191, 36, ${0.55 + 0.35 * pulse})`;
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.arc(hx, hy + bob, rad * (1.08 + 0.06 * pulse), 0, Math.PI * 2);
-      ctx.stroke();
-
-      const heroIm = this.hooks?.getHeroToken ? this.hooks.getHeroToken() : null;
-      if (heroIm && heroIm._ready) {
+      if (heroAlpha > 0.02) {
         ctx.save();
+        ctx.globalAlpha = heroAlpha;
+        ctx.fillStyle = "rgba(0,0,0,0.48)";
         ctx.beginPath();
-        ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(heroIm, hx - rad, hy + bob - rad, rad * 2, rad * 2);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = "#d97706";
-        ctx.beginPath();
-        ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
+        ctx.ellipse(hx, hy + rad * 0.65, rad * 0.85, rad * 0.36, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        ctx.strokeStyle = `rgba(251, 191, 36, ${0.55 + 0.35 * pulse})`;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(hx, hy + bob, rad * (1.08 + 0.06 * pulse), 0, Math.PI * 2);
+        ctx.stroke();
+
+        const heroIm = this.hooks?.getHeroToken ? this.hooks.getHeroToken() : null;
+        if (heroIm && heroIm._ready) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(heroIm, hx - rad, hy + bob - rad, rad * 2, rad * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#d97706";
+          ctx.beginPath();
+          ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       // 6.5 Day/Night Outdoor Atmosphere & Warm Lantern Pool at Night
-      if (this.def?.isOutskirts && this.def?.weather !== false) {
+      if (!global.OAKHAVEN?.CampRest?.isActive?.() && this.def?.isOutskirts && this.def?.weather !== false) {
         const wt = global.OAKHAVEN?.getWorldTime?.();
         if (wt && wt.phase && wt.phase !== "Day") {
           ctx.save();
@@ -2677,6 +2698,9 @@
       for (const b of speechQueue) {
         this.drawSpeechBubble(ctx, b.gx, b.gy, cw, ch, b.scale, b.text, b.variant);
       }
+
+      // 8. On-Battlemap Tent Canopies, Ash Smoke, Night Ambush Monsters, & Fade-to-Black
+      global.OAKHAVEN?.CampRest?.drawOverTokens?.(ctx, w, h, cw, ch, ts, pulse);
     },
 
     drawHiddenSparkle(ctx, px, py, u, ts, pulse) {
