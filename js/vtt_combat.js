@@ -2206,10 +2206,11 @@
 
       // 1. Background Battle Map Image (or atmospheric fallback)
       const bgImg = s.mapUrl ? getImg(s.mapUrl) : null;
-      if (bgImg && bgImg.complete && bgImg.naturalWidth > 0 && !bgImg._failed) {
+      const hasPaintedBg = !!(bgImg && bgImg.complete && bgImg.naturalWidth > 0 && !bgImg._failed);
+      if (hasPaintedBg) {
         ctx.drawImage(bgImg, 0, 0, W, H);
-        // Subtle dark vignette for token readability
-        ctx.fillStyle = "rgba(12, 10, 9, 0.22)";
+        // Subtle dark vignette for token readability without dulling the painted art
+        ctx.fillStyle = "rgba(12, 10, 9, 0.16)";
         ctx.fillRect(0, 0, W, H);
       } else {
         const grad = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * 0.65);
@@ -2217,6 +2218,11 @@
         grad.addColorStop(1, "#16110e");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
+      }
+
+      // 1.5 Under-Token Live Map Animations (lava glow, flowing water, crystals, torches, canopy light, mist)
+      if (window.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
+        window.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, W, H, s.mapUrl, s.biome, now, s.grid);
       }
 
       // 2. Reachable movement overlay (blue for Hero, emerald for Summon) OR Yellow Range Overlay!
@@ -2301,42 +2307,44 @@
         ctx.restore();
       }
 
-      // 3. Tactical Terrain Tiles (Clean translucent overlays — no ugly floating boxes over real map art!)
+      // 3. Tactical Terrain Tiles — Invisible over painted battlemaps; drawn only on untextured fallback grids (Exit always visible)
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           const t = s.grid[y][x];
           const px = x * TILE, py = y * TILE;
-          if (t === "wall") {
-            ctx.fillStyle = s.hasRealMapGrid ? "rgba(12, 10, 9, 0.35)" : "rgba(24, 20, 18, 0.72)";
-            ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-            ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
-          } else if (t === "cover") {
-            ctx.fillStyle = "rgba(180, 83, 9, 0.22)";
-            ctx.fillRect(px + 6, py + 6, TILE - 12, TILE - 12);
-            ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(px + 6, py + 6, TILE - 12, TILE - 12);
-          } else if (t === "water") {
-            // Subtle cyan wave-shimmer outline for 5e Water (Half Movement / 10ft)
-            ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(px + 18, py + TILE * 0.52);
-            ctx.quadraticCurveTo(px + TILE * 0.35, py + TILE * 0.44, px + TILE * 0.5, py + TILE * 0.52);
-            ctx.quadraticCurveTo(px + TILE * 0.65, py + TILE * 0.60, px + TILE - 18, py + TILE * 0.52);
-            ctx.stroke();
-          } else if (t === "difficult") {
-            ctx.fillStyle = "rgba(180, 83, 9, 0.16)";
-            ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-            ctx.strokeStyle = "rgba(245, 158, 11, 0.28)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(px + 12, py + TILE - 12);
-            ctx.lineTo(px + TILE - 12, py + 12);
-            ctx.stroke();
-          } else if (t === "exit") {
+          if (!hasPaintedBg) {
+            if (t === "wall") {
+              ctx.fillStyle = "rgba(24, 20, 18, 0.72)";
+              ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
+            } else if (t === "cover") {
+              ctx.fillStyle = "rgba(180, 83, 9, 0.22)";
+              ctx.fillRect(px + 6, py + 6, TILE - 12, TILE - 12);
+              ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(px + 6, py + 6, TILE - 12, TILE - 12);
+            } else if (t === "water") {
+              ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(px + 18, py + TILE * 0.52);
+              ctx.quadraticCurveTo(px + TILE * 0.35, py + TILE * 0.44, px + TILE * 0.5, py + TILE * 0.52);
+              ctx.quadraticCurveTo(px + TILE * 0.65, py + TILE * 0.60, px + TILE - 18, py + TILE * 0.52);
+              ctx.stroke();
+            } else if (t === "difficult") {
+              ctx.fillStyle = "rgba(180, 83, 9, 0.16)";
+              ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = "rgba(245, 158, 11, 0.28)";
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(px + 12, py + TILE - 12);
+              ctx.lineTo(px + TILE - 12, py + 12);
+              ctx.stroke();
+            }
+          }
+          if (t === "exit") {
             ctx.fillStyle = "rgba(16, 185, 129, 0.26)";
             ctx.fillRect(px + 3, py + 3, TILE - 6, TILE - 6);
             ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
@@ -2751,6 +2759,11 @@
       // 8.5 Token Status Auras & Debuff Cues
       if (window.OAKHAVEN?.CombatVFX?.renderTokenAuras) {
         window.OAKHAVEN.CombatVFX.renderTokenAuras(ctx, s, ac, TILE, now);
+      }
+
+      // 8.7 Over-Token Live Map Animations (flying birds, blowing sand, snow, embers, leaves, fireflies, spores, arcane motes)
+      if (window.OAKHAVEN?.VttMapFX?.drawOverTokens) {
+        window.OAKHAVEN.VttMapFX.drawOverTokens(ctx, W, H, s.mapUrl, s.biome, now);
       }
 
       // 9. Multi-Stage CombatVFX + Legacy Floating Numbers
