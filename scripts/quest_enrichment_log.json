@@ -1,5 +1,5 @@
 {
-  "totalPasses": 100,
+  "totalPasses": 101,
   "history": [
     {
       "pass": 1,
@@ -690,6 +690,13 @@
       "title": "Caverns of the Crystalline Monolith",
       "file": "data/quests/books_quests_batch_009.js",
       "summary": "Removed out-of-world header reference, replaced 4 one-line epilogue filler pages, and expanded into a 12-page Guildhall crystal-cavern delve with Seraphina Vance's commission, Apprentice Corin's Survival/Stealth rescue (CORIN_SAVED, SENTRY_FLANKED), Arcana tuning-fork fault mapping & Frost Bolt thermal-shock shortcut (QUARTZ_CRACKED), Lockpicking/Firebolt/Athletics Prospector's Vault & steam-valve sabotage (PROSPECTOR_HOARD 95 GP, STEAM_BLINDED), Perception canopy star-quartz vein (MONOLITH_PATTERN +65 GP), Detect Traps/Persuasion Sanctum Archway payoffs (MIRROR_TILTED, GARDENER_HESITATES), and Guildhall retainer negotiation."
+    },
+    {
+      "pass": 101,
+      "questId": "bk_b11_p2_9_sparking_spire",
+      "title": "The Sparking Spire",
+      "file": "data/quests/books_quests_batch_011.js",
+      "summary": "Replaced 3 one-line epilogue filler pages and expanded from 6 linear pages to 12 branching arcane-tower pages with Artificer Master Brevik's hook, Perception/Arcana culvert & shunt-shed approaches (HATCH_SPOTTED, ARC_READ), Apprentice Tarin's rescue & Stealth maintenance-ladder bypass (TARIN_RESCUED +14 HP/+5 MP, DRONES_FLANKED), Frost Bolt/Athletics coolant-trough grounding (COILS_DRAINED -> GROUND_SHUNTED), Lockpicking/Firebolt/Detect Traps Artificer's Storage Vault & busbar sabotage (VAULT_CRACKED 110 GP, CONDUCTORS_CUT -> STATIC_BLED), Survival storm-copper salvage & arc-cadence timing (COILS_SALVAGED 80 GP, APEX_ROUTED), Detect Traps/Arcana parapet lightning-rod sabotage (BREAKER_ARMED, STATIC_BLED), and Tarin/Oakhaven Forge bonus negotiations."
     }
   ],
   "questPasses": {
@@ -792,6 +799,7 @@
     "bk_b12_zob_rebuilding_man": 1,
     "bk_b12_remballo_rogues": 1,
     "bk_bol_25_triangle_shadows": 1,
-    "bk_b9_tob2_6_crystalline": 1
+    "bk_b9_tob2_6_crystalline": 1,
+    "bk_b11_p2_9_sparking_spire": 1
   }
 }

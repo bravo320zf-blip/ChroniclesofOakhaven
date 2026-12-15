@@ -827,7 +827,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. THE SPARKING SPIRE (6 PAGES • LV 9)
+  // 10. THE SPARKING SPIRE (12 PAGES • LV 9)
   // ==========================================================
   bk_b11_p2_9_sparking_spire: {
     id: "bk_b11_p2_9_sparking_spire",
@@ -837,56 +837,122 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 9,
     autoDiscover: false,
     discoverySource: "Alarmed Valley Artificer (Rusty Flagon Tavern)",
-    summary: "Climb an abandoned arcane lightning-spire whose cracked storm-capacitors have awakened a rampaging Lightning Construct threatening to fry the surrounding valley!",
-    totalPages: 6,
+    summary: "Climb an abandoned arcane lightning-spire whose cracked storm-capacitors have awakened a rampaging Storm-Colossus threatening to fry the surrounding valley, rescue a missing artificer apprentice, and ground the tower's runaway charge.",
+    totalPages: 12,
     pages: {
       1: {
-        zone: "Base of the Sparking Spire",
-        title: "Crackling Copper Stairs",
+        zone: "Valley Meadow • Spire Threshold",
+        title: "The Crackling Horizon",
         safeRetreat: true,
-        text: "Blue arcs dance across copper stair-rails as rogue storm-sparks animate brass sentinel-drones on the lower landings!",
-        enemy: { name: "Spire Spark-Drones", desc: "Overcharged copper constructs jolting intruders.", hp: 74, ac: 16, atk: 10, dmg: 11, xp: 235, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        text: "Artificer Master Brevik grips the brim of his scorched leather cap as jagged blue arcs leap between the copper ribs of the hilltop tower above. 'My apprentice Tarin ran inside an hour ago to throw the lower shunts before the Storm-Colossus fries every roof in the valley!' Static prickles across your cloak while whistling wind carries the metallic hum of animated brass drones climbing the lower stairwell.",
         choices: [
-          { t: "Ascend to the crackling Apex Capacitor!", to: 2 }
+          { t: "Read the damp meadow grass around the tower plinth for Apprentice Tarin's boot-prints.", badge: "Spirit / Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 2, fail: 4, failDmg: 7, passMsg: "You spot Tarin's chalk arrows pointing toward an insulated storm-drain hatch behind the tower!", failMsg: "A stray ground-arc snaps across your boots (-7 HP) as you hurry through the main copper doors!" }, onPass: { cw: "HATCH_SPOTTED", xp: 35 } },
+          { t: "Trace the pulsing blue corona along the outer copper grounding ribs for an overloaded junction.", badge: "Arcana / Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 3, fail: 4, failDmg: 6, passMsg: "You pinpoint the swollen outer shunt shed draining power toward the lower landings!", failMsg: "Stinging feedback jolts your fingertips (-6 HP) and draws the tower's sentries toward the main door!" }, onPass: { cw: "ARC_READ", xp: 35 } },
+          { t: "Force open the copper double-doors and ascend the crackling stairs, weapon ready.", to: 4 }
         ]
       },
       2: {
-        zone: "Apex Capacitor",
-        title: "The Runaway Storm-Colossus",
-        text: "Surrounded by spinning copper rings shooting thunderbolts into the clouds stands a towering, overcharged Storm-Colossus!",
-        enemy: { name: "Overcharged Storm-Colossus", desc: "Massive lightning-infused construct on the verge of overload.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Storm-Drain Undervault • Insulated Conduit",
+        title: "Apprentice Tarin's Refuge",
+        text: "Inside a dry slate culvert lined with glazed ceramic rings, you find Apprentice Tarin wedged behind an insulated crate with a charred sleeve and a rubber-wrapped copper pry-bar. 'Thank the forge,' he breathes, handing over a tin of conductive grounding paste and pointing up a narrow maintenance ladder. 'That shaft bypasses the front landing, and there's a locked parts vault midway up beside the main busbar!'",
+        onEnter: { cw: "TARIN_RESCUED", healHp: 14, mp: 5, xp: 30, msg: "Rescued Apprentice Tarin and received grounding paste (TARIN_RESCUED, +14 HP, +5 MP, +30 XP)!" },
         choices: [
-          { t: "Throw the grounding breaker to bleed the lightning harmlessly into the earth!", to: 3 }
+          { t: "Scale Tarin's silent maintenance ladder to drop behind the Spark-Drones and inspect the upper vault.", badge: "Agility / Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 5, fail: 4, failDmg: 8, passMsg: "You climb past the humming copper plates unseen and slip into the mid-spire workshop!", failMsg: "A loose rung clangs against the copper casing (-8 HP), alerting the Spark-Drones below!" }, onPass: { cw: "DRONES_FLANKED", xp: 40 } },
+          { t: "Step out onto the Crackling Copper Stairs armed with Tarin's warning.", to: 4 }
         ]
       },
       3: {
-        zone: "Valley Meadow",
-        title: "Static Cleared",
-        text: "The blinding arcs vanish from the spire's crown as grateful artificers cheer below.",
+        zone: "Outer Grounding Shed • Copper Shunt Bank",
+        title: "Overloaded Knife-Switches",
+        text: "Beneath a low slate awning, three massive bronze knife-switches vibrate furiously above a steaming trough of oil-coolant. Thick copper cables feed straight into the tower's lower landings—grounding this bank would bleed half the rogue voltage out of the sentinel drones waiting inside.",
         choices: [
-          { t: "Accept the valley's reward.", to: 4 }
+          { t: "Chill the boiling coolant trough with Frost Bolt so the copper shunts seat cleanly into the earth!", reqSpell: "Frost Bolt", mp: 3, badge: "Frost Bolt (3 MP)", to: 6, onChoose: { cw: "COILS_DRAINED", xp: 40 } },
+          { t: "Heave the heavy bronze grounding lever down by hand against the surging magnetic pull.", badge: "Might / Athletics DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 6, fail: 4, failDmg: 8, passMsg: "With a deafening clank, the knife-switches lock into the earth-bar and drain the lower stairs!", failMsg: "White-blue sparks bite across your gauntlets (-8 HP) as the lever springs back!" }, onPass: { cw: "COILS_DRAINED", xp: 40 } },
+          { t: "Leave the shed and charge through the main copper doors.", to: 4 }
         ]
       },
       4: {
-        zone: "Oakhaven Road",
-        title: "Quiet Clouds",
-        text: "Your hair finally settles back down from the static charge.",
+        zone: "Base of the Sparking Spire",
+        title: "Crackling Copper Stairs",
+        text: "Blue arcs dance across copper stair-rails as rogue storm-sparks animate hovering brass sentinel-drones on the lower landings!",
+        enemy: { name: "Spire Spark-Drones", desc: "Overcharged copper constructs jolting intruders.", hp: 74, ac: 16, atk: 10, dmg: 11, xp: 235, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["COILS_DRAINED", "DRONES_FLANKED", "GROUND_SHUNTED"] },
         choices: [
-          { t: "Return to town.", to: 5 }
+          { t: "Slip through the service door into the Artificer's Storage Vault.", to: 5 },
+          { t: "Harvest intact storm-tempered copper coils from the downed drones before climbing higher.", badge: "Spirit / Survival DC 15", check: { stat: "spirit", skill: "Survival", dc: 15, pass: 7, fail: 8, failDmg: 6, passMsg: "You unspool 80 GP of pristine storm-copper and climb to a barometer overlook above the crown!", failMsg: "Residual capacitor charge snaps your knuckles (-6 HP) as you hurry up toward the Apex Threshold." }, onPass: { cw: "COILS_SALVAGED", gold: 80, xp: 40 } },
+          { t: "Ascend the spiral copper stairwell straight toward the Apex Threshold.", to: 8 }
         ]
       },
       5: {
-        zone: "Oakhaven Forge",
-        title: "Salvaged Copper",
-        text: "Fine conductive coils bring a tidy bonus.",
+        zone: "Mid-Spire Workshop • Busbar Shaft",
+        title: "The Artificer's Storage Vault",
+        text: "Shelves of neatly coiled copper wire, brass volt-meters, and thick rubber aprons line the quiet workshop behind the stairwell. Beside a magnetized iron parts chest, two thick insulated induction cables snake straight upward toward the Apex Capacitor.",
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the magnetized tumbler lock on the master parts chest before heading up.", badge: "Agility / Lockpicking DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 7, fail: 8, failDmg: 7, passMsg: "The brass pins click free! You pocket 110 GP in storm-etched silver plates and slip up to the barometer gallery.", failMsg: "A magnetic snap pinches your pick (-7 HP), forcing you up the main spiral stair." }, onPass: { cw: "VAULT_CRACKED", gold: 110, xp: 45 } },
+          { t: "Ignite the wax-sealed oil capacitors along the busbar with Firebolt to choke the Apex rings in soot!", reqSpell: "Firebolt", mp: 3, badge: "Firebolt (3 MP)", to: 9, onChoose: { cw: "CONDUCTORS_CUT", xp: 45 } },
+          { t: "Trace and unclip the twin brass induction leads feeding the upper lightning rings.", badge: "Agility / Detect Traps DC 15", check: { stat: "agility", skill: "Detect Traps", dc: 15, pass: 9, fail: 8, failDmg: 9, passMsg: "You pull both safety pins clean, starving the Colossus's spinning outer rings of half their surge!", failMsg: "An uninsulated return wire whips your arm (-9 HP) as alarms screech above!" }, onPass: { cw: "CONDUCTORS_CUT", xp: 45 } },
+          { t: "Climb the workshop ladder toward the Apex Threshold.", to: 8 }
         ]
       },
       6: {
+        zone: "Lower Landings • Grounded Arc",
+        title: "Drained Voltage",
+        text: "A deep metallic hum drops half an octave as the valley ground-shunt drinks the stray charge out of the stairwell! Cracks spiderweb across the Spark-Drones' glass capacitors, leaving them sluggish and sparking unevenly as you enter the tower.",
+        onEnter: { cw: "GROUND_SHUNTED", xp: 35, msg: "Grounded the lower stairwell, weakening the Spire Spark-Drones (GROUND_SHUNTED, +35 XP)!" },
+        choices: [
+          { t: "Press onto the Crackling Copper Stairs before the drones recover!", to: 4 }
+        ]
+      },
+      7: {
+        zone: "Glass-Domed Instrument Gallery",
+        title: "Cadence of the Arc-Rings",
+        text: "Through rain-streaked glass beneath the spire's crown, you watch the Overcharged Storm-Colossus pace inside its spinning copper halo. Every third beat, its chest core dims for a split-second as the outer rings discharge skyward—an exact window to strike between thunderbolts.",
+        onEnter: { cw: "APEX_ROUTED", xp: 35, msg: "Timed the Storm-Colossus's three-beat discharge window (APEX_ROUTED, +35 XP)!" },
+        choices: [
+          { t: "Step onto the wind-whipped Apex Threshold with the rhythm locked in mind.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Apex Threshold • Gale Parapet",
+        title: "The Crown's Edge",
+        text: "Howling valley winds lash the copper parapet right outside the open-air Apex Capacitor. Blue lightning crackles off the handrails, and a heavy braided regulator cable anchors the nearest spinning ring just within arm's reach.",
+        choices: [
+          { t: "Sever the braided copper regulator cable feeding the outer lightning ring.", badge: "Agility / Detect Traps DC 16", check: { stat: "agility", skill: "Detect Traps", dc: 16, pass: 9, fail: 10, failDmg: 9, passMsg: "The cable parts in a shower of violet sparks, buckling one of the Storm-Colossus's spinning rings!", failMsg: "Arc-flash grazes your shoulder (-9 HP) as the Colossus pivots toward the parapet!" }, onPass: { cw: "BREAKER_ARMED", xp: 45 } },
+          { t: "Reverse the polarity rune etched into the parapet lightning rod to bleed off the Colossus's static shield.", badge: "Arcana / Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 10, fail: 10, failDmg: 8, passMsg: "The parapet rod drinks a bright ribbon of blue arc-light straight off the Colossus's plating!", failMsg: "Backlash crackles across your focus (-8 HP) as the giant steps forward!" }, onPass: { cw: "STATIC_BLED", xp: 45 } },
+          { t: "Charge straight onto the Apex Capacitor deck!", to: 10 }
+        ]
+      },
+      9: {
+        zone: "Apex Catwalk • Shorted Arc-Rings",
+        title: "Broken Crown Rings",
+        text: "Thick oily soot and severed induction current send two of the Apex Capacitor's spinning copper rings grinding off-axis in a shower of golden sparks! Staggered by the sudden voltage drop, the Overcharged Storm-Colossus turns slowly with sputtering arc-blades.",
+        onEnter: { cw: "STATIC_BLED", xp: 40, msg: "Shorted the Apex Capacitor rings, weakening the Storm-Colossus (STATIC_BLED, +40 XP)!" },
+        choices: [
+          { t: "Strike through the sparks at the Overcharged Storm-Colossus!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Apex Capacitor",
+        title: "The Runaway Storm-Colossus",
+        text: "Surrounded by spinning copper rings shooting thunderbolts into the storm clouds stands a towering, overcharged Storm-Colossus!",
+        enemy: { name: "Overcharged Storm-Colossus", desc: "Massive lightning-infused construct on the verge of overload.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["APEX_ROUTED", "CONDUCTORS_CUT", "BREAKER_ARMED", "STATIC_BLED"] },
+        choices: [
+          { t: "Throw the main grounding breaker to bleed the lingering lightning harmlessly into the valley bedrock!", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Valley Meadow -> Oakhaven Forge",
+        title: "Static Cleared",
+        text: "The blinding arcs vanish from the spire's crown as grateful villagers and artificers cheer across the valley below. Master Brevik meets you at the base—wide-eyed at the pristine Copper Lightning Rod and storm-tempered coils resting in your pack.",
+        choices: [
+          { t: "Present Apprentice Tarin safely and claim the full rescue-and-salvage guild bounty!", ifCw: "TARIN_RESCUED", badge: "Tarin Saved • Spirit / Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 12, fail: 12, passMsg: "Overjoyed to see Tarin unharmed, Brevik adds an extra 85 GP gratitude purse to your reward!", failMsg: "Tarin waves gratefully as Brevik pays the full posted artificer contract." }, onPass: { gold: 85, xp: 40 } },
+          { t: "Negotiate a hazard-pay premium at Oakhaven Forge for the pure storm-tempered copper.", badge: "Spirit / Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 12, fail: 12, passMsg: "Bram's forge apprentices eagerly match your price, adding 65 GP for the storm-copper coils!", failMsg: "The forge pays the standard contract rate for the salvaged coils." }, onPass: { gold: 65, xp: 30 } },
+          { t: "Accept the valley's reward and return to Oakhaven beneath quiet skies.", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Grounder of the Sparking Spire",
-        text: "The runaway storm construct is shut down and the valley is safe.",
+        text: "The runaway storm construct is shut down, the valley clouds clear, and your hair finally settles as Oakhaven's smiths welcome the salvaged Copper Lightning Rod.",
         ending: { type: "true", title: "Tamer of the Sparking Spire", xp: 365, gold: 350, trophy: "Copper Lightning Rod" },
         choices: []
       }
