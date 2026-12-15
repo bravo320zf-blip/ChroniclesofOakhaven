@@ -109,9 +109,10 @@
         for (let i = 0; i < xfade; i++) {
           const w = i / xfade;
           const tailIdx = loopLen - xfade + i;
-          const blended = arr[i] * w + arr[tailIdx] * (1 - w);
-          arr[i] = blended;
-          arr[tailIdx] = arr[tailIdx] * (1 - w) + arr[i] * w;
+          const head = arr[i];
+          const tail = arr[tailIdx];
+          arr[i] = head * w + tail * (1 - w);
+          arr[tailIdx] = tail * w + head * (1 - w);
         }
       };
 
@@ -166,27 +167,52 @@
   /* ------------------------------------------------------------
      INSTRUMENT VOICES FOR PROCEDURAL FANTASY MUSIC
      ------------------------------------------------------------ */
+  const activeVoices = new Set();
+
+  function trackVoice(sources, nodes) {
+    const entry = { sources: sources || [], nodes: nodes || [] };
+    activeVoices.add(entry);
+    const cleanup = () => {
+      activeVoices.delete(entry);
+      entry.nodes.forEach(safeDisconnect);
+    };
+    return cleanup;
+  }
+
+  function stopAllTrackedVoices() {
+    for (const entry of Array.from(activeVoices)) {
+      activeVoices.delete(entry);
+      entry.sources.forEach(s => { try { s.stop(); } catch (_) {} });
+      entry.nodes.forEach(safeDisconnect);
+    }
+  }
+
   function playHarp(freq, startTime, dur = 0.75, vol = 0.16) {
-    if (!ctx || !freq) return;
+    if (!ctx || !freq || freq <= 0) return;
+    const safeDur = Math.max(0.08, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.014, safeDur * 0.25);
+    const endT = t0 + safeDur;
+
     const osc = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
+    const g2 = ctx.createGain();
 
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, startTime);
+    osc.frequency.setValueAtTime(freq, t0);
     osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    osc2.frequency.setValueAtTime(freq * 2, t0);
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(3200, freq * 6), startTime);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(300, freq * 1.4), startTime + dur);
+    filter.frequency.setValueAtTime(Math.min(3200, Math.max(320, freq * 6)), t0);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.4), endT);
 
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
-
-    const g2 = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.exponentialRampToValueAtTime(0.0005, endT);
     g2.gain.value = 0.25;
 
     osc.connect(filter);
@@ -195,17 +221,23 @@
     filter.connect(g);
     g.connect(musicGain);
 
-    osc.onended = () => {
-      try { osc.disconnect(); osc2.disconnect(); g2.disconnect(); filter.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    osc.start(startTime);
-    osc2.start(startTime);
-    osc.stop(startTime + dur + 0.05);
-    osc2.stop(startTime + dur + 0.05);
+    const done = trackVoice([osc, osc2], [osc, osc2, g2, filter, g]);
+    osc.onended = done;
+    osc.start(t0);
+    osc2.start(t0);
+    osc.stop(endT + 0.04);
+    osc2.stop(endT + 0.04);
   }
 
   function playFlute(freq, startTime, dur = 0.6, vol = 0.11) {
-    if (!ctx || !freq) return;
+    if (!ctx || !freq || freq <= 0) return;
+    const safeDur = Math.max(0.08, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.08, safeDur * 0.25);
+    const holdEnd = Math.max(atkEnd + 0.01, t0 + safeDur * 0.70);
+    const endT = Math.max(holdEnd + 0.02, t0 + safeDur);
+
     const osc = ctx.createOscillator();
     const vib = ctx.createOscillator();
     const vibG = ctx.createGain();
@@ -213,107 +245,117 @@
     const g = ctx.createGain();
 
     osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, startTime);
+    osc.frequency.setValueAtTime(freq, t0);
     vib.type = "sine";
-    vib.frequency.setValueAtTime(5.2, startTime);
-    vibG.gain.setValueAtTime(freq * 0.008, startTime);
+    vib.frequency.setValueAtTime(5.2, t0);
+    vibG.gain.setValueAtTime(freq * 0.007, t0);
     vib.connect(vibG);
     vibG.connect(osc.frequency);
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2200, startTime);
+    filter.frequency.setValueAtTime(2200, t0);
 
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + Math.min(0.09, dur * 0.25));
-    g.gain.setValueAtTime(vol * 0.85, startTime + dur * 0.7);
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.setValueAtTime(safeVol * 0.85, holdEnd);
+    g.gain.exponentialRampToValueAtTime(0.0005, endT);
 
     osc.connect(filter);
     filter.connect(g);
     g.connect(musicGain);
 
-    osc.onended = () => {
-      try { osc.disconnect(); vib.disconnect(); vibG.disconnect(); filter.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    osc.start(startTime);
-    vib.start(startTime);
-    osc.stop(startTime + dur + 0.05);
-    vib.stop(startTime + dur + 0.05);
+    const done = trackVoice([osc, vib], [osc, vib, vibG, filter, g]);
+    osc.onended = done;
+    osc.start(t0);
+    vib.start(t0);
+    osc.stop(endT + 0.04);
+    vib.stop(endT + 0.04);
   }
 
-  function playPad(freq, startTime, dur = 2.4, vol = 0.07) {
-    if (!ctx || !freq) return;
+  function playPad(freq, startTime, dur = 1.6, vol = 0.05) {
+    if (!ctx || !freq || freq <= 0) return;
+    const safeDur = Math.max(0.25, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.32, safeDur * 0.30);
+    const holdEnd = Math.max(atkEnd + 0.02, t0 + safeDur * 0.70);
+    const endT = Math.max(holdEnd + 0.04, t0 + safeDur);
+
     const o1 = ctx.createOscillator();
     const o2 = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
 
-    o1.type = "sawtooth";
-    o2.type = "sawtooth";
-    o1.frequency.setValueAtTime(freq, startTime);
-    o2.frequency.setValueAtTime(freq * 1.004, startTime);
+    o1.type = "triangle";
+    o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, t0);
+    o2.frequency.setValueAtTime(freq * 2, t0);
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(580, startTime);
+    filter.frequency.setValueAtTime(360, t0);
 
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + 0.45);
-    g.gain.linearRampToValueAtTime(vol * 0.7, startTime + dur - 0.5);
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.linearRampToValueAtTime(Math.max(0.001, safeVol * 0.65), holdEnd);
+    g.gain.exponentialRampToValueAtTime(0.0001, endT);
 
     o1.connect(filter);
     o2.connect(filter);
     filter.connect(g);
     g.connect(musicGain);
 
-    o1.onended = () => {
-      try { o1.disconnect(); o2.disconnect(); filter.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    o1.start(startTime);
-    o2.start(startTime);
-    o1.stop(startTime + dur + 0.05);
-    o2.stop(startTime + dur + 0.05);
+    const done = trackVoice([o1, o2], [o1, o2, filter, g]);
+    o1.onended = done;
+    o1.start(t0);
+    o2.start(t0);
+    o1.stop(endT + 0.04);
+    o2.stop(endT + 0.04);
   }
 
   function playDrum(startTime, accent = false) {
     if (!ctx) return;
+    const t0 = Math.max(ctx.currentTime, startTime);
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(accent ? 135 : 105, startTime);
-    osc.frequency.exponentialRampToValueAtTime(44, startTime + 0.16);
-    g.gain.setValueAtTime(accent ? 0.24 : 0.14, startTime);
-    g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.20);
+    osc.frequency.setValueAtTime(accent ? 135 : 105, t0);
+    osc.frequency.exponentialRampToValueAtTime(44, t0 + 0.16);
+    g.gain.setValueAtTime(accent ? 0.24 : 0.14, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.20);
     osc.connect(g);
     g.connect(musicGain);
-    osc.onended = () => {
-      try { osc.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    osc.start(startTime);
-    osc.stop(startTime + 0.22);
+    const done = trackVoice([osc], [osc, g]);
+    osc.onended = done;
+    osc.start(t0);
+    osc.stop(t0 + 0.22);
   }
 
   function playBrass(freq, startTime, dur = 0.35, vol = 0.12) {
-    if (!ctx || !freq) return;
+    if (!ctx || !freq || freq <= 0) return;
+    const safeDur = Math.max(0.08, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.03, safeDur * 0.25);
+    const endT = t0 + safeDur;
+
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
     osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(freq, startTime);
+    osc.frequency.setValueAtTime(freq, t0);
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1100, startTime);
-    filter.frequency.exponentialRampToValueAtTime(480, startTime + dur);
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+    filter.frequency.setValueAtTime(1100, t0);
+    filter.frequency.exponentialRampToValueAtTime(480, endT);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.exponentialRampToValueAtTime(0.001, endT);
     osc.connect(filter);
     filter.connect(g);
     g.connect(musicGain);
-    osc.onended = () => {
-      try { osc.disconnect(); filter.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    osc.start(startTime);
-    osc.stop(startTime + dur + 0.04);
+    const done = trackVoice([osc], [osc, filter, g]);
+    osc.onended = done;
+    osc.start(t0);
+    osc.stop(endT + 0.04);
   }
 
   /* ------------------------------------------------------------
@@ -357,6 +399,7 @@
 
   function stopMusicLoop() {
     if (seqTimer) { clearInterval(seqTimer); seqTimer = null; }
+    stopAllTrackedVoices();
     if (activeHtmlAudio) {
       try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (_) {}
       activeHtmlAudio = null;
@@ -409,43 +452,49 @@
      ------------------------------------------------------------ */
   function noiseBurst(startTime, dur, filterType, freq, q = 1, vol = 0.2) {
     if (!ctx || !noiseBuffer) return;
+    const safeDur = Math.max(0.02, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
     const f = ctx.createBiquadFilter();
     f.type = filterType;
-    f.frequency.setValueAtTime(freq, startTime);
-    f.Q.value = q;
+    f.frequency.setValueAtTime(Math.max(40, freq), t0);
+    f.Q.value = Math.min(4.0, Math.max(0.2, q));
     const g = ctx.createGain();
-    g.gain.setValueAtTime(vol, startTime);
-    g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+    g.gain.setValueAtTime(safeVol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + safeDur);
     src.connect(f);
     f.connect(g);
     g.connect(sfxGain);
-    src.onended = () => {
-      try { src.disconnect(); f.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    src.start(startTime, Math.random() * 0.4, dur + 0.02);
+    const done = trackVoice([src], [src, f, g]);
+    src.onended = done;
+    src.start(t0, Math.random() * 0.4, safeDur + 0.02);
   }
 
   function tone(type, freq1, freq2, startTime, dur, vol = 0.2) {
-    if (!ctx) return;
+    if (!ctx || !freq1 || freq1 <= 0) return;
+    const safeDur = Math.max(0.02, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.008, safeDur * 0.3);
+    const endT = Math.max(atkEnd + 0.005, t0 + safeDur);
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq1, startTime);
+    osc.frequency.setValueAtTime(freq1, t0);
     if (freq2 && freq2 !== freq1) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), startTime + dur);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), endT);
     }
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.exponentialRampToValueAtTime(0.0008, endT);
     osc.connect(g);
     g.connect(sfxGain);
-    osc.onended = () => {
-      try { osc.disconnect(); g.disconnect(); } catch (_) {}
-    };
-    osc.start(startTime);
-    osc.stop(startTime + dur + 0.02);
+    const done = trackVoice([osc], [osc, g]);
+    osc.onended = done;
+    osc.start(t0);
+    osc.stop(endT + 0.03);
   }
 
   let lastHoverAt = 0;
@@ -454,7 +503,11 @@
     if (prefs.muted || !prefs.sfxEnabled) return;
     const c = ensureContext();
     if (!c) return;
-    const t = c.currentTime;
+    if (c.state !== "running") {
+      try { c.resume().catch(() => {}); } catch (_) {}
+      return;
+    }
+    const t = c.currentTime + 0.005;
 
     switch (name) {
       case "click":
@@ -661,6 +714,8 @@
   let activeAmbienceCtrl = null;
   let ambienceEventTimer = null;
 
+  const liveAmbienceCtrls = new Set();
+
   function safeDisconnect(n) {
     try { if (n && typeof n.disconnect === "function") n.disconnect(); } catch (_) {}
   }
@@ -679,48 +734,61 @@
 
   function ambTone(type, freq1, freq2, startTime, dur, vol = 0.08, pan = 0, bus = null) {
     const dest = bus || ambienceGain;
-    if (!ctx || !dest || !freq1) return;
+    if (!ctx || !dest || !freq1 || freq1 <= 0) return;
+    const safeDur = Math.max(0.03, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.03, safeDur * 0.25);
+    const endT = Math.max(atkEnd + 0.01, t0 + safeDur);
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     const panner = createPanner(pan);
     osc.type = type;
-    osc.frequency.setValueAtTime(freq1, startTime);
+    osc.frequency.setValueAtTime(freq1, t0);
     if (freq2 && freq2 !== freq1) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(25, freq2), startTime + dur);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(25, freq2), endT);
     }
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + Math.min(0.03, dur * 0.25));
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.exponentialRampToValueAtTime(0.0008, endT);
     osc.connect(g);
     g.connect(panner);
     panner.connect(dest);
-    osc.onended = () => { safeDisconnect(osc); safeDisconnect(g); safeDisconnect(panner); };
-    osc.start(startTime);
-    osc.stop(startTime + dur + 0.04);
+    const done = trackVoice([osc], [osc, g, panner]);
+    osc.onended = done;
+    osc.start(t0);
+    osc.stop(endT + 0.04);
   }
 
   function ambNoiseBurst(startTime, dur, filterType, freq, q = 1.5, vol = 0.08, pan = 0, usePink = true) {
     if (!ctx || !ambienceGain) return;
     const buf = (usePink && pinkNoiseBuffer) ? pinkNoiseBuffer : noiseBuffer;
     if (!buf) return;
+    const safeDur = Math.max(0.025, dur);
+    const t0 = Math.max(ctx.currentTime, startTime);
+    const safeVol = Math.max(0.001, vol);
+    const atkEnd = t0 + Math.min(0.03, safeDur * 0.30);
+    const endT = Math.max(atkEnd + 0.01, t0 + safeDur);
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const f = ctx.createBiquadFilter();
     f.type = filterType;
-    f.frequency.setValueAtTime(freq, startTime);
-    f.Q.value = q;
+    f.frequency.setValueAtTime(Math.max(40, freq), t0);
+    // Cap Q below self-resonance so bandpass noise bursts never turn into a steady whistle hum
+    f.Q.value = Math.min(3.5, Math.max(0.3, q));
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, startTime);
-    g.gain.linearRampToValueAtTime(vol, startTime + Math.min(0.03, dur * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
+    g.gain.exponentialRampToValueAtTime(0.0008, endT);
     const panner = createPanner(pan);
     src.connect(f);
     f.connect(g);
     g.connect(panner);
     panner.connect(ambienceGain);
-    src.onended = () => { safeDisconnect(src); safeDisconnect(f); safeDisconnect(g); safeDisconnect(panner); };
-    const maxOffset = Math.max(0.05, buf.duration - dur - 0.1);
-    src.start(startTime, Math.random() * maxOffset, dur + 0.04);
+    const done = trackVoice([src], [src, f, g, panner]);
+    src.onended = done;
+    const maxOffset = Math.max(0.05, buf.duration - safeDur - 0.1);
+    src.start(t0, Math.random() * maxOffset, safeDur + 0.04);
   }
 
   function addLoopBand(bus, cleanup, opts) {
@@ -732,10 +800,12 @@
     src.loop = true;
     const filter = ctx.createBiquadFilter();
     filter.type = opts.filterType || "bandpass";
-    filter.frequency.value = opts.freq || 400;
-    filter.Q.value = opts.q != null ? opts.q : 1.0;
+    const baseFreq = Math.max(60, opts.freq || 400);
+    filter.frequency.value = baseFreq;
+    filter.Q.value = Math.min(2.6, Math.max(0.3, opts.q != null ? opts.q : 1.0));
     const g = ctx.createGain();
-    g.gain.value = opts.vol != null ? opts.vol : 0.08;
+    const baseVol = Math.max(0.002, opts.vol != null ? opts.vol : 0.08);
+    g.gain.value = baseVol;
     const panner = createPanner(opts.pan || 0);
 
     src.connect(filter);
@@ -749,7 +819,10 @@
       const lfoGain = ctx.createGain();
       lfo.type = "sine";
       lfo.frequency.value = opts.lfoRate;
-      lfoGain.gain.value = opts.lfoDepth;
+      const safeDepth = opts.lfoTarget === "gain"
+        ? Math.min(Math.abs(opts.lfoDepth), baseVol * 0.60)
+        : Math.min(Math.abs(opts.lfoDepth), baseFreq * 0.45);
+      lfoGain.gain.value = safeDepth;
       lfo.connect(lfoGain);
       lfoGain.connect(opts.lfoTarget === "gain" ? g.gain : filter.frequency);
       lfo.start(ctx.currentTime);
@@ -767,8 +840,8 @@
       brown: !!cfg.brown,
       filterType: "bandpass",
       freq: cfg.freq || 320,
-      q: cfg.q || 1.6,
-      vol: cfg.vol || 0.09,
+      q: Math.min(2.4, cfg.q || 1.6),
+      vol: cfg.vol || 0.085,
       lfoRate: cfg.lfoRate || 0.14,
       lfoDepth: cfg.lfoDepth || 110,
       pan: cfg.pan || 0
@@ -777,11 +850,11 @@
       addLoopBand(bus, cleanup, {
         brown: false,
         filterType: "bandpass",
-        freq: (cfg.freq || 320) * 1.85,
-        q: cfg.whistleQ || 7.2,
-        vol: (cfg.vol || 0.08) * 0.48,
+        freq: (cfg.freq || 320) * 1.7,
+        q: Math.min(2.6, cfg.whistleQ || 2.4),
+        vol: (cfg.vol || 0.075) * 0.40,
         lfoRate: 0.21,
-        lfoDepth: 145,
+        lfoDepth: 120,
         pan: -0.22
       });
     }
@@ -884,38 +957,6 @@
       lfoDepth: 0.015,
       lfoTarget: "gain",
       pan: cfg.pan || -0.18
-    });
-  }
-
-  function addBedDrone(bus, cleanup, cfg = {}) {
-    if (!ctx) return;
-    const freqs = cfg.freqs || [110, 165];
-    freqs.forEach((fVal, i) => {
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      osc.type = cfg.type || "sine";
-      osc.frequency.value = fVal;
-      filter.type = "lowpass";
-      filter.frequency.value = cfg.cutoff || 460;
-      g.gain.value = (cfg.vol || 0.035) / Math.max(1, freqs.length * 0.8);
-      osc.connect(filter);
-      filter.connect(g);
-      g.connect(bus);
-      if (i === 0 && cfg.pulseRate) {
-        const lfo = ctx.createOscillator();
-        const lg = ctx.createGain();
-        lfo.frequency.value = cfg.pulseRate;
-        lg.gain.value = g.gain.value * 0.35;
-        lfo.connect(lg);
-        lg.connect(g.gain);
-        lfo.start(ctx.currentTime);
-        cleanup.sources.push(lfo);
-        cleanup.nodes.push(lfo, lg);
-      }
-      osc.start(ctx.currentTime);
-      cleanup.sources.push(osc);
-      cleanup.nodes.push(osc, filter, g);
     });
   }
 
@@ -1137,7 +1178,7 @@
       label: "Forge & Workbench",
       setup(bus, c) {
         addBedFire(bus, c, { freq: 185, vol: 0.14, lfoRate: 0.38, pan: -0.2 });
-        addBedDrone(bus, c, { freqs: [146.8, 220], vol: 0.025, cutoff: 420, pulseRate: 0.25 });
+        addBedWind(bus, c, { brown: true, freq: 150, q: 1.1, vol: 0.04, lfoRate: 0.12, lfoDepth: 35, pan: 0.2 });
       },
       minGapMs: 1800,
       maxGapMs: 3900,
@@ -1167,8 +1208,8 @@
     temple: {
       label: "Temple of the Dawn",
       setup(bus, c) {
-        addBedDrone(bus, c, { freqs: [130.81, 196.0, 261.63], vol: 0.05, cutoff: 520, pulseRate: 0.14 });
-        addBedWind(bus, c, { freq: 260, q: 1.8, vol: 0.035, lfoRate: 0.08, lfoDepth: 50 });
+        addBedWind(bus, c, { freq: 260, q: 1.5, vol: 0.04, lfoRate: 0.08, lfoDepth: 55 });
+        addBedFire(bus, c, { freq: 190, vol: 0.05, lfoRate: 0.25, pan: 0.15 });
       },
       minGapMs: 3200,
       maxGapMs: 6200,
@@ -1180,8 +1221,7 @@
     stash: {
       label: "Oakhaven Vault",
       setup(bus, c) {
-        addBedDrone(bus, c, { freqs: [82.4, 123.5], vol: 0.04, cutoff: 260 });
-        addBedWind(bus, c, { brown: true, freq: 165, q: 2.2, vol: 0.05, lfoRate: 0.08, lfoDepth: 35 });
+        addBedWind(bus, c, { brown: true, freq: 165, q: 1.8, vol: 0.055, lfoRate: 0.08, lfoDepth: 35 });
       },
       minGapMs: 2400,
       maxGapMs: 5200,
@@ -1214,8 +1254,7 @@
     pack_ruins: {
       label: "Haunted Ruins & Crypts",
       setup(bus, c) {
-        addBedWind(bus, c, { freq: 290, q: 2.8, vol: 0.105, lfoRate: 0.18, lfoDepth: 165, whistle: true, whistleQ: 8.5 });
-        addBedDrone(bus, c, { freqs: [73.42, 110.0], vol: 0.055, cutoff: 310, type: "sawtooth", pulseRate: 0.12 });
+        addBedWind(bus, c, { freq: 290, q: 2.0, vol: 0.095, lfoRate: 0.18, lfoDepth: 120, whistle: true, whistleQ: 2.4 });
       },
       minGapMs: 2200,
       maxGapMs: 4800,
@@ -1245,8 +1284,7 @@
     pack_cavern: {
       label: "Deep Caverns & Mines",
       setup(bus, c) {
-        addBedDrone(bus, c, { freqs: [65.4, 98.0], vol: 0.055, cutoff: 220 });
-        addBedWind(bus, c, { brown: true, freq: 145, q: 2.5, vol: 0.075, lfoRate: 0.09, lfoDepth: 45 });
+        addBedWind(bus, c, { brown: true, freq: 145, q: 2.0, vol: 0.08, lfoRate: 0.09, lfoDepth: 45 });
       },
       minGapMs: 1900,
       maxGapMs: 4400,
@@ -1261,8 +1299,7 @@
     pack_arcane: {
       label: "Arcane Towers & Leylines",
       setup(bus, c) {
-        addBedDrone(bus, c, { freqs: [146.8, 220.0, 277.2], vol: 0.05, cutoff: 640, pulseRate: 0.22 });
-        addBedWind(bus, c, { freq: 520, q: 4.5, vol: 0.06, lfoRate: 0.23, lfoDepth: 210, whistle: true });
+        addBedWind(bus, c, { freq: 440, q: 2.2, vol: 0.065, lfoRate: 0.23, lfoDepth: 160, whistle: true, whistleQ: 2.4 });
       },
       minGapMs: 2100,
       maxGapMs: 4500,
@@ -1322,6 +1359,15 @@
     return "pack_forest";
   }
 
+  function teardownCtrl(ctrl) {
+    if (!ctrl) return;
+    if (ctrl.fadeTimer) { clearTimeout(ctrl.fadeTimer); ctrl.fadeTimer = null; }
+    liveAmbienceCtrls.delete(ctrl);
+    ctrl.sources.forEach(s => { try { s.stop(); } catch (_) {} });
+    ctrl.nodes.forEach(safeDisconnect);
+    safeDisconnect(ctrl.bus);
+  }
+
   function stopAmbience(immediate = false) {
     if (ambienceEventTimer) {
       clearTimeout(ambienceEventTimer);
@@ -1329,23 +1375,21 @@
     }
     const prev = activeAmbienceCtrl;
     activeAmbienceCtrl = null;
+    if (immediate) {
+      Array.from(liveAmbienceCtrls).forEach(teardownCtrl);
+      return;
+    }
     if (!prev) return;
-    if (prev.bus && ctx && !immediate) {
+    if (prev.bus && ctx) {
       const now = ctx.currentTime;
       try {
         prev.bus.gain.cancelScheduledValues(now);
         prev.bus.gain.setValueAtTime(prev.bus.gain.value, now);
-        prev.bus.gain.linearRampToValueAtTime(0.0001, now + 0.42);
+        prev.bus.gain.linearRampToValueAtTime(0.0001, now + 0.35);
       } catch (_) {}
-      setTimeout(() => {
-        prev.sources.forEach(s => { try { s.stop(); } catch (_) {} });
-        prev.nodes.forEach(safeDisconnect);
-        safeDisconnect(prev.bus);
-      }, 480);
+      prev.fadeTimer = setTimeout(() => teardownCtrl(prev), 400);
     } else {
-      prev.sources.forEach(s => { try { s.stop(); } catch (_) {} });
-      prev.nodes.forEach(safeDisconnect);
-      safeDisconnect(prev.bus);
+      teardownCtrl(prev);
     }
   }
 
@@ -1360,7 +1404,8 @@
     bus.gain.linearRampToValueAtTime(1.0, t + 0.75);
     bus.connect(ambienceGain);
 
-    const cleanup = { id: profileId, bus, sources: [], nodes: [] };
+    const cleanup = { id: profileId, bus, sources: [], nodes: [], fadeTimer: null };
+    liveAmbienceCtrls.add(cleanup);
     if (typeof prof.setup === "function") {
       prof.setup(bus, cleanup);
     }
@@ -1456,6 +1501,12 @@
       btnMute.addEventListener("click", () => {
         ensureContext();
         prefs.muted = !prefs.muted;
+        if (prefs.muted) {
+          stopAllTrackedVoices();
+          stopAmbience(true);
+        } else if (currentAmbienceId && prefs.ambienceEnabled && !activeAmbienceCtrl) {
+          startAmbienceProfile(currentAmbienceId);
+        }
         savePrefs();
         applyVolumes();
         syncUi();
