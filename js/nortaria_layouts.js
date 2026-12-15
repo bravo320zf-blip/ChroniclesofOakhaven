@@ -27,6 +27,10 @@
     const frames = [];
     const exitSpots = {};
     let bend = null;
+    if (node.isQuestEntrance) {
+      for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
+      return { frames: [{ src: node.img }], road: node.img, exitSpots, centeredRoad: false };
+    }
     if (node.district || node.approach) {
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
       return { frames:[{src:node.img}], road:node.img, exitSpots, centeredRoad:!!node.approach };

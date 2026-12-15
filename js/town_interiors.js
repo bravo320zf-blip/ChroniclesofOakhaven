@@ -561,7 +561,7 @@
     const hasNorth = !!exits.north;
     const hasSouth = !!exits.south && exits.south.targetId !== "oakhaven";
     const isTrailhead = node.id === "outskirts";
-    const isDeadEnd = !node.district && Object.keys(exits).length === 1;
+    const isDeadEnd = !node.district && !node.isQuestEntrance && Object.keys(exits).length === 1;
     const hasWest = !!exits.west;
     const hasEast = !!exits.east;
     const rows = [];
@@ -569,7 +569,7 @@
       let row = "";
       for (let x = 0; x < COLS; x++) {
         if (y >= 2 && y <= 9 && x >= 2 && x <= 15) {
-          // Keep characters off the backdrop (water, walls and cliff edges).
+          // Keep characters off sheer frame borders on dead-ends; keep trails/bends/entrances open for off-path exploration.
           if (isDeadEnd && ((hasEast && (x < 4 || y < 3 || y > 8)) ||
               (hasSouth && (y < 4 || x < 3 || x > 14)) ||
               (hasNorth && (y > 8 || x < 3 || x > 14)))) {
@@ -580,19 +580,6 @@
             const plaza = y >= 4 && y <= 7;
             const avenue = (x === 8 || x === 9) && (y < 4 ? hasNorth : hasSouth);
             row += plaza || avenue ? "." : "#";
-            continue;
-          }
-          if (node.centeredRoad) {
-            // Only the road deck is safe across ravines, ice and lava.
-            const alongX = (y === 5 || y === 6) && (x <= 8 ? hasWest : hasEast);
-            const alongY = (x === 8 || x === 9) && (y <= 5 ? hasNorth : hasSouth);
-            row += alongX || alongY ? "." : "#";
-            continue;
-          }
-          if (node.bend) {
-            const dx = (x-node.bend.x) * (hasEast ? 1 : -1);
-            const dy = (y-node.bend.y) * (hasSouth ? 1 : -1);
-            row += (dx >= -1 && dy >= -1 && (dx <= 1 || dy <= 1)) ? "." : "#";
             continue;
           }
           if (node.id === "poi_emberton" && x >= 8 && x <= 9 && y >= 4 && y <= 6) {
@@ -634,6 +621,8 @@
         id: "tr_west",
         dir: "west",
         label: `⬅️ ${exits.west.destLabel || "West Road"}`,
+        undiscoveredLabel: exits.west.undiscoveredLabel ? `⬅️ ${exits.west.undiscoveredLabel}` : null,
+        isQuestEntranceSpur: !!exits.west.isQuestEntranceSpur,
         x1: nortariaExitSpot(node, "west").x1, y1: nortariaExitSpot(node, "west").y1, x2: nortariaExitSpot(node, "west").x2, y2: nortariaExitSpot(node, "west").y2,
         walkTo: nortariaExitSpot(node, "west").walkTo,
         spawnDir: exits.west.toDir || "east",
@@ -647,6 +636,8 @@
         id: "tr_east",
         dir: "east",
         label: `➡️ ${exits.east.destLabel || "East Road"}`,
+        undiscoveredLabel: exits.east.undiscoveredLabel ? `➡️ ${exits.east.undiscoveredLabel}` : null,
+        isQuestEntranceSpur: !!exits.east.isQuestEntranceSpur,
         x1: nortariaExitSpot(node, "east").x1, y1: nortariaExitSpot(node, "east").y1, x2: nortariaExitSpot(node, "east").x2, y2: nortariaExitSpot(node, "east").y2,
         walkTo: nortariaExitSpot(node, "east").walkTo,
         spawnDir: exits.east.toDir || "west",
@@ -660,6 +651,8 @@
         id: "tr_north",
         dir: "north",
         label: `⬆️ ${exits.north.destLabel || "North Road"}`,
+        undiscoveredLabel: exits.north.undiscoveredLabel ? `⬆️ ${exits.north.undiscoveredLabel}` : null,
+        isQuestEntranceSpur: !!exits.north.isQuestEntranceSpur,
         x1: nortariaExitSpot(node, "north").x1, y1: nortariaExitSpot(node, "north").y1, x2: nortariaExitSpot(node, "north").x2, y2: nortariaExitSpot(node, "north").y2,
         walkTo: nortariaExitSpot(node, "north").walkTo,
         spawnDir: exits.north.toDir || "south",
@@ -673,6 +666,8 @@
         id: "tr_south",
         dir: "south",
         label: `⬇️ ${exits.south.destLabel || "South Road"}`,
+        undiscoveredLabel: exits.south.undiscoveredLabel ? `⬇️ ${exits.south.undiscoveredLabel}` : null,
+        isQuestEntranceSpur: !!exits.south.isQuestEntranceSpur,
         x1: nortariaExitSpot(node, "south").x1, y1: nortariaExitSpot(node, "south").y1, x2: nortariaExitSpot(node, "south").x2, y2: nortariaExitSpot(node, "south").y2,
         walkTo: nortariaExitSpot(node, "south").walkTo,
         spawnDir: exits.south.toDir || "north",
@@ -700,6 +695,9 @@
         icon: node.icon || "🗺️",
         isOutskirts: true,
         nodeType: node.nodeType,
+        isQuestEntrance: !!node.isQuestEntrance,
+        questId: node.questId || null,
+        fxTheme: node.fxTheme || null,
         parentLocId: node.parentLocId || null,
         nortariaBiome: node.biome,
         zoneId: node.legacyEncounterBiome || "thornwood",
@@ -708,7 +706,7 @@
         frames: art.frames,
         bgImg: node.fallbackImg || node.img,
         floorStyle: isGrass ? "grass" : (isSwamp ? "stone" : "stone"),
-        spawn: node.id === "outskirts" ? { x: 8, y: 10 } : art.bend || { x: node.id === "poi_emberton" ? 7 : 8, y: 5 },
+        spawn: node.id === "outskirts" ? { x: 8, y: 10 } : (node.isQuestEntrance ? { x: 9, y: 9 } : (art.bend || { x: node.id === "poi_emberton" ? 7 : 8, y: 5 })),
         spawnsByDir: {
           south: nortariaExitSpot(node, "south").spawn,
           north: nortariaExitSpot(node, "north").spawn,
@@ -735,19 +733,62 @@
     active: false,
     locationId: null,
     def: null,
-    hero: { x: 8, y: 10, rx: 8, ry: 10 },
+    hero: { x: 8, y: 10, rx: 8, ry: 10, speech: "", speechUntil: 0 },
     walkQueue: [],
     walkTimer: null,
     targetNpcId: null,
+    targetQuestSpot: null,
     lastInteractedNpcId: null,
     hoverNpcId: null,
     npcs: [],
     wanderers: [],
     partyFollowers: [],
+    exploringCompIds: new Set(),
+    nextPerceptionClueTs: 0,
     heroTrail: [],
     lastInnVisitorIds: [],
     lastTickTs: 0,
     hooks: null,
+
+    resetPerceptionClueTimer(now = performance.now()) {
+      this.nextPerceptionClueTs = now + 100000 + Math.random() * 100000;
+    },
+
+    snapWalkableTile(x, y) {
+      const gx = Math.max(1, Math.min(COLS - 2, Math.round(x)));
+      const gy = Math.max(1, Math.min(ROWS - 2, Math.round(y)));
+      if (this.isWalkable(gx, gy)) return { x: gx, y: gy };
+      let best = null, bestD = Infinity;
+      for (let r = 1; r <= 4; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const cx = gx + dx, cy = gy + dy;
+            if (cx >= 1 && cx <= COLS - 2 && cy >= 1 && cy <= ROWS - 2 && this.isWalkable(cx, cy)) {
+              const d = Math.hypot(dx, dy);
+              if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+            }
+          }
+        }
+      }
+      return best || { x: this.hero.x, y: this.hero.y };
+    },
+
+    getActiveQuestSpots() {
+      if (!this.active || !this.def || !this.hooks?.getMapQuestSpots) return [];
+      const raw = this.hooks.getMapQuestSpots(this.locationId) || [];
+      return raw.map((sp) => {
+        const pt = this.snapWalkableTile(sp.x ?? 9, sp.y ?? 3);
+        return { ...sp, x: pt.x, y: pt.y };
+      });
+    },
+
+    getTriggerZoneLabel(tz) {
+      if (!tz) return "Trail";
+      if (tz.isQuestEntranceSpur && tz.undiscoveredLabel && this.hooks?.isWorldTileDiscovered && !this.hooks.isWorldTileDiscovered(tz.targetId)) {
+        return tz.undiscoveredLabel;
+      }
+      return tz.label || "Trail";
+    },
 
     init(hooks) {
       this.hooks = hooks || {};
@@ -1053,7 +1094,7 @@
             ry: prev ? prev.ry : spot.y,
             destX: spot.x,
             destY: spot.y,
-            mode: isLiving ? "idle" : "follow",
+            mode: isLiving ? "idle" : (!this.def?.isSettlement && this.exploringCompIds.has(comp.id) && !comp.downed && (comp.hp || 0) > 0 ? "explore" : "follow"),
             path: [],
             moveAcc: 0,
             speed: isLiving ? (2.3 + (idx % 3) * 0.25) : 4.4,
@@ -1061,8 +1102,8 @@
             isMoving: false,
             curOffX: isLiving ? 0 : micro.ox,
             curOffY: isLiving ? 0 : micro.oy,
-            nextExploreAt: now + 350 + idx * 650,
-            explorePauseUntil: 0,
+            nextExploreAt: now + 220 + idx * 450,
+            explorePauseUntil: (!isLiving && !this.def?.isSettlement && this.exploringCompIds.has(comp.id)) ? (now + 180 + idx * 140) : 0,
             nextThinkAt: now + 700 + idx * 750,
             pauseUntil: 0,
             errand: null,
@@ -1147,6 +1188,14 @@
       this.lastHeroMoveTs = enterNow;
       this.exploreRecalled = false;
       this.activeRandomEncounter = null;
+      this.targetQuestSpot = null;
+      this.hero.speech = "";
+      this.hero.speechUntil = 0;
+      if (!def.isOutskirts || def.isSettlement || def.district || targetLoc === "oakhaven") {
+        this.exploringCompIds.clear();
+      } else if (this.nextPerceptionClueTs <= 0) {
+        this.resetPerceptionClueTimer(enterNow);
+      }
 
       if (def.customBgImg || def.bgImg) getImg(def.customBgImg || def.bgImg, def.bgImg);
 
@@ -1454,6 +1503,15 @@
           return true;
         }
       }
+      const qSpots = this.getActiveQuestSpots();
+      if (qSpots.length) {
+        const cw = rect.width / COLS, ch = rect.height / ROWS;
+        const hitSpot = qSpots.find(sp => Math.hypot(px - (sp.x + 0.5) * cw, py - (sp.y + 0.5) * ch) <= cw * 0.95);
+        if (hitSpot) {
+          this.hoverTriggerLabel = hitSpot.label;
+          return true;
+        }
+      }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
@@ -1462,7 +1520,7 @@
         return true;
       }
       const tz = this.findTriggerZoneAtTile(tx, ty);
-      this.hoverTriggerLabel = tz ? tz.label : null;
+      this.hoverTriggerLabel = tz ? this.getTriggerZoneLabel(tz) : null;
       return !!tz;
     },
 
@@ -1525,6 +1583,25 @@
         }
       }
 
+      const qSpots = this.getActiveQuestSpots();
+      if (qSpots.length) {
+        const cw = rect.width / COLS, ch = rect.height / ROWS;
+        const clickedSpot = qSpots.find(sp => Math.hypot(px - (sp.x + 0.5) * cw, py - (sp.y + 0.5) * ch) <= cw * 1.15);
+        if (clickedSpot) {
+          if (Math.hypot(this.hero.x - clickedSpot.x, this.hero.y - clickedSpot.y) <= 1.25) {
+            this.hooks?.onQuestSpotTrigger?.(clickedSpot, this.locationId, this.hero.x, this.hero.y);
+            return;
+          }
+          const qPath = this.findPath(this.hero.x, this.hero.y, clickedSpot.x, clickedSpot.y);
+          if (qPath.length) {
+            this.lastInteractedNpcId = null;
+            this.targetQuestSpot = clickedSpot;
+            this.walkQueue = qPath;
+            this.stepWalk();
+            return;
+          }
+        }
+      }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
@@ -1569,6 +1646,13 @@
 
     stepWalk() {
       if (!this.active || !this.walkQueue.length || (this.hooks?.isBlocked && this.hooks.isBlocked())) {
+        if (this.targetQuestSpot && !this.walkQueue.length) {
+          const sp = this.targetQuestSpot;
+          this.targetQuestSpot = null;
+          if (Math.hypot(this.hero.x - sp.x, this.hero.y - sp.y) <= 1.35) {
+            this.hooks?.onQuestSpotTrigger?.(sp, this.locationId, this.hero.x, this.hero.y);
+          }
+        }
         if (this.targetNpcId && !this.walkQueue.length) {
           const npc = this.npcs.find(n => n.id === this.targetNpcId);
           this.targetNpcId = null;
@@ -1580,6 +1664,15 @@
       const step = this.walkQueue.shift();
       const moved = this.moveHero(step.dx, step.dy, true);
       if (!this.active) return;
+      if (this.targetQuestSpot) {
+        const sp = this.targetQuestSpot;
+        if (Math.hypot(this.hero.x - sp.x, this.hero.y - sp.y) <= 1.05 || !this.walkQueue.length) {
+          this.targetQuestSpot = null;
+          this.stopWalk();
+          this.hooks?.onQuestSpotTrigger?.(sp, this.locationId, this.hero.x, this.hero.y);
+          return;
+        }
+      }
       if (this.targetNpcId) {
         const target = this.npcs.find(n => n.id === this.targetNpcId);
         const reach = target?.interactRange || 1.35;
@@ -1653,6 +1746,15 @@
       if (enteredScene) {
         this.triggerSceneZone(enteredScene);
         return true;
+      }
+
+      if (!fromAutoWalk) {
+        const qSpot = this.getActiveQuestSpots().find(sp => Math.hypot(nx - sp.x, ny - sp.y) <= 0.85);
+        if (qSpot) {
+          this.stopWalk();
+          this.hooks?.onQuestSpotTrigger?.(qSpot, this.locationId, nx, ny);
+          return true;
+        }
       }
 
       const enteredZone = this.findTriggerZoneAtTile(nx, ny);
@@ -1889,7 +1991,17 @@
       if (!f || f.downed) return { ok: false, reason: "unavailable" };
       const now = performance.now();
       this.exploreRecalled = false;
+      if (f.mode === "explore") {
+        f.mode = "follow";
+        this.exploringCompIds.delete(compId);
+        f.path = [];
+        f.moveAcc = 0;
+        f.speech = "Back on your flank!";
+        f.speechUntil = now + 2200;
+        return { ok: true, name: f.name, exploring: false };
+      }
       f.mode = "explore";
+      this.exploringCompIds.add(compId);
       f.errand = null;
       f.targetRef = null;
       f.replyPending = null;
@@ -1898,7 +2010,7 @@
       f.explorePauseUntil = now + 60;
       f.speech = "Scouting ahead!";
       f.speechUntil = now + 2400;
-      return { ok: true, name: f.name };
+      return { ok: true, name: f.name, exploring: true };
     },
 
     commandMoveTo(compId, tx, ty) {
@@ -1934,6 +2046,7 @@
       }
       const now = performance.now();
       this.exploreRecalled = false;
+      this.exploringCompIds.delete(compId);
       f.mode = "move_hold";
       f.errand = null;
       f.targetRef = null;
@@ -1965,6 +2078,7 @@
       const now = performance.now();
       const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
       this.exploreRecalled = true;
+      this.exploringCompIds.clear();
       this.lastHeroMoveTs = now;
       let count = 0;
       let firstLiving = null;
@@ -2446,6 +2560,12 @@
         else if(!this.def.paintedCenter) streets.driftingLeaves(ctx,tree,cw,ch,ts);
         streets.birds(ctx,ts,w,h);
       }
+      // 1.5 Live Map Environmental Animation Under-Layer (Wilderness Trails & Quest Entrances)
+      if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
+        const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
+        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null);
+      }
+
       // 2. Exit Door Glow
       let hasTownExitDoor = false;
       for (let y = 0; y < ROWS; y++) {
@@ -2494,10 +2614,10 @@
       // 2b. Directional Road-Sign Pills on active Nortaria cardinal exits
       if (this.def.isOutskirts && Array.isArray(this.def.triggerZones)) {
         this.def.triggerZones.forEach((tz) => {
-          const hovered = this.hoverTriggerLabel === tz.label;
+          const rawLabel = this.getTriggerZoneLabel(tz);
+          const hovered = this.hoverTriggerLabel === rawLabel || this.hoverTriggerLabel === tz.label;
           ctx.save();
           ctx.font = `700 ${Math.max(10, Math.round(ch * 0.21))}px Inter, sans-serif`;
-          const rawLabel = tz.label || "Trail";
           const disp = rawLabel.length > 26 ? `${rawLabel.slice(0, 24)}…` : rawLabel;
           const tw = ctx.measureText(disp).width + 16;
           const th = 22;
@@ -2556,6 +2676,63 @@
           const sy = ((sz.y1 + sz.y2 + 1) * 0.5) * ch;
           this.drawHiddenSparkle(ctx, sx, sy, Math.min(cw, ch), ts, pulse);
         }
+      }
+
+      // 5b2. Quest Entrance & City Quest-Start Beacons
+      const qSpots = this.getActiveQuestSpots();
+      if (qSpots.length) {
+        qSpots.forEach((sp, sIdx) => {
+          const sx = (sp.x + 0.5) * cw;
+          const sy = (sp.y + 0.5) * ch;
+          const u = Math.min(cw, ch);
+          const lit = this.hoverTriggerLabel === sp.label;
+          ctx.save();
+          if (sp.ready) {
+            const radP = u * (0.62 + 0.14 * pulse);
+            const gGrad = ctx.createRadialGradient(sx, sy, u * 0.08, sx, sy, radP);
+            gGrad.addColorStop(0, `rgba(253, 224, 71, ${(lit ? 0.62 : 0.45) + 0.2 * pulse})`);
+            gGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = gGrad;
+            ctx.beginPath();
+            ctx.arc(sx, sy, radP, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(0.7 + 0.3 * pulse).toFixed(2)})`;
+            ctx.lineWidth = lit ? 2.6 : 1.8;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(sx, sy, u * (0.44 + 0.06 * pulse), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            this.drawHiddenSparkle(ctx, sx, sy, u * 0.9, ts + sIdx * 240, pulse);
+
+            ctx.font = `700 ${Math.max(10, Math.round(ch * 0.20))}px Inter, sans-serif`;
+            const pillTxt = sp.label.length > 34 ? `${sp.label.slice(0, 32)}…` : sp.label;
+            const pw = ctx.measureText(pillTxt).width + 16;
+            const ph = 20;
+            const pbx = Math.max(pw * 0.5 + 6, Math.min(w - pw * 0.5 - 6, sx));
+            const pby = Math.max(16, sy - u * 0.68);
+            ctx.fillStyle = lit ? "rgba(120, 53, 15, 0.95)" : "rgba(28, 25, 23, 0.88)";
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.88)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(pbx - pw * 0.5, pby - ph * 0.5, pw, ph, 7);
+            else ctx.rect(pbx - pw * 0.5, pby - ph * 0.5, pw, ph);
+            ctx.fill();
+            ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#fef08a";
+            ctx.fillText(pillTxt, pbx, pby + 0.5);
+          } else {
+            ctx.strokeStyle = `rgba(168, 162, 158, ${(0.35 + 0.15 * pulse).toFixed(2)})`;
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(sx, sy, u * 0.36, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
       }
 
       // 5c. Animated Outskirts Random Encounter Prop / Ambush Tell / Surrounding Enemies
@@ -2663,6 +2840,39 @@
           ctx.fill();
         }
         ctx.restore();
+      }
+      if (!heroCampOv && this.hero.speech && ts < (this.hero.speechUntil || 0)) {
+        speechQueue.push({ gx: this.hero.rx, gy: this.hero.ry, scale: 0.48, text: this.hero.speech, variant: "party" });
+      }
+
+      // 6.3 Active Quest Perception & Wisdom Clue Bubble Timer (every 100-200s when Perception is present)
+      if (this.def?.isOutskirts && !global.OAKHAVEN?.CampRest?.isActive?.() && !(this.hooks?.isBlocked?.())) {
+        if (this.nextPerceptionClueTs <= 0) {
+          this.resetPerceptionClueTimer(ts);
+        } else if (ts >= this.nextPerceptionClueTs) {
+          this.resetPerceptionClueTimer(ts);
+          const clue = this.hooks?.getActiveQuestPerceptionClue?.(this.locationId);
+          if (clue && clue.text) {
+            if (clue.actorId === "hero") {
+              this.hero.speech = clue.text;
+              this.hero.speechUntil = ts + 7200;
+              speechQueue.push({ gx: this.hero.rx, gy: this.hero.ry, scale: 0.48, text: clue.text, variant: "party" });
+            } else {
+              const targetF = (this.partyFollowers || []).find(p => p && !p.downed && p.id === clue.actorId);
+              if (targetF) {
+                targetF.speech = clue.text;
+                targetF.speechUntil = ts + 7200;
+                speechQueue.push({ gx: targetF.rx + (targetF.curOffX || 0), gy: targetF.ry + (targetF.curOffY || 0), scale: 0.42, text: clue.text, variant: "party" });
+              }
+            }
+          }
+        }
+      }
+
+      // 6.4 Live Map Environmental Animation Over-Layer (Leaves, Fireflies, Spores, Birds, Mist, Embers)
+      if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawOverTokens) {
+        const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
+        global.OAKHAVEN.VttMapFX.drawOverTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts);
       }
 
       // 6.5 Day/Night Outdoor Atmosphere & Warm Lantern Pool at Night

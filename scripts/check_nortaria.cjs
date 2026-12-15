@@ -6,6 +6,7 @@ global.window = {};
 global.Image = class {};
 require("../data/maps/nortaria_world_graph.js");
 require("../data/maps/settlements.js");
+require("../data/maps/quest_entrances.js");
 require("../data/maps/world_map.js");
 require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
@@ -73,7 +74,7 @@ for (const node of world.TILES) {
   }
   const dirs = Object.keys(node.exits);
   const newRegion = !["emerald_heartland", "shadowfen"].includes(node.biome);
-  if (newRegion && !node.district && !node.approach) {
+  if (newRegion && !node.district && !node.approach && !node.isQuestEntrance) {
     assert(!def.customBgImg.includes("emerald_heartland"), node.id);
     const straight = dirs.length === 2 && dirs.includes(opposite[dirs[0]]);
     if (straight || dirs.length >= 3) {
@@ -87,7 +88,10 @@ for (const node of world.TILES) {
       }
     }
   }
-  if (dirs.length === 1 && !node.district) {
+  if (node.isQuestEntrance) {
+    assert.equal(def.frames.length, 1, node.id);
+  }
+  if (dirs.length === 1 && !node.district && !node.isQuestEntrance) {
     ends++;
     assert.equal(new Set(def.frames.map(f => f.src)).size, 5);
   }

@@ -1,0 +1,1964 @@
+/* ============================================================
+   CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
+   Auto-generated wiring for 63 unique Emerald Heartland dungeon entrances
+   (hidden on the World Map until their connecting battlemap is discovered)
+   plus 44 City, Village & Dock quest-start locations across Nortaria.
+   ============================================================ */
+(() => {
+  "use strict";
+  window.OAKHAVEN = window.OAKHAVEN || {};
+  const g = window.OAKHAVEN.NORTARIA_WORLD_GRAPH;
+  if (!g || !g.nodes) return;
+  const nodes = g.nodes;
+  const locations = g.locations || (g.locations = []);
+
+  const EMERALD_ENTRANCES = [
+  {
+    "questId": "bk_b2_dib_1",
+    "nodeId": "ent_bk_b2_dib_1",
+    "title": "Adventures of Dib I: Impregnable Fortress of Dib",
+    "landmarkName": "Oakhaven Trade Road",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_oakhaven_west_fork",
+    "parentNodeName": "Emerald Heartland — Briarwatch & Stonebridge Fork",
+    "dirFromParent": "north",
+    "spurLabel": "🪨 Crumbled Stone Track",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b2_dib_1.webp",
+    "mapPos": {
+      "xPct": 43.78,
+      "yPct": 72.24
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland — Briarwatch & Stonebridge Fork and follow the North side-trail toward Oakhaven Trade Road."
+  },
+  {
+    "questId": "bk_b2_cat_and_mouse",
+    "nodeId": "ent_bk_b2_cat_and_mouse",
+    "title": "Cat and Mouse",
+    "landmarkName": "Per-Bastet • River of Sand",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_briarwatch_to_riverwood_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Riverwood 1/1)",
+    "dirFromParent": "east",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b2_cat_and_mouse.webp",
+    "mapPos": {
+      "xPct": 44.63,
+      "yPct": 72.63
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Riverwood 1/1) and follow the East side-trail toward Per-Bastet • River of Sand."
+  },
+  {
+    "questId": "bk_b17_tob3_dromedaries",
+    "nodeId": "ent_bk_b17_tob3_dromedaries",
+    "title": "Flight of the Dromedaries",
+    "landmarkName": "Scorching Dunes • Broken Tether",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_stonebridge_south_fork",
+    "parentNodeName": "Emerald Heartland — Stonebridge Delta Fork",
+    "dirFromParent": "south",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_dromedaries.webp",
+    "mapPos": {
+      "xPct": 42.49,
+      "yPct": 86.31
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland — Stonebridge Delta Fork and follow the South side-trail toward Scorching Dunes • Broken Tether."
+  },
+  {
+    "questId": "bk_b22_fowl_1",
+    "nodeId": "ent_bk_b22_fowl_1",
+    "title": "Fowl Play I: Trouble in Belcassel",
+    "landmarkName": "Belcassel Valley",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_oakhaven_village_to_emberton_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 1/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b22_fowl_1.webp",
+    "mapPos": {
+      "xPct": 47.12,
+      "yPct": 69.08
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 1/2) and follow the North side-trail toward Belcassel Valley."
+  },
+  {
+    "questId": "bk_b17_tob3_proudheart",
+    "nodeId": "ent_bk_b17_tob3_proudheart",
+    "title": "Proudheart's Predator Problem",
+    "landmarkName": "Proudheart Farm • Moonlit Pasture",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_oakhaven_village_to_emberton_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 1/2)",
+    "dirFromParent": "south",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_proudheart.webp",
+    "mapPos": {
+      "xPct": 47.12,
+      "yPct": 73.28
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 1/2) and follow the South side-trail toward Proudheart Farm • Moonlit Pasture."
+  },
+  {
+    "questId": "bk_bol_01_rat_gang",
+    "nodeId": "ent_bk_bol_01_rat_gang",
+    "title": "The Riverfront Rat Gang",
+    "landmarkName": "Old Dockyards",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_oakhaven_village_to_emberton_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 2/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🕳️ Dark Hollow Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_01_rat_gang.webp",
+    "mapPos": {
+      "xPct": 48.78,
+      "yPct": 68.38
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 2/2) and follow the North side-trail toward Old Dockyards."
+  },
+  {
+    "questId": "bk_b20_scorpions_shadow",
+    "nodeId": "ent_bk_b20_scorpions_shadow",
+    "title": "The Scorpion's Shadow",
+    "landmarkName": "Desert Tower Approach",
+    "recommendedLevel": 1,
+    "parentNodeId": "nt_oakhaven_village_to_emberton_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 2/2)",
+    "dirFromParent": "south",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b20_scorpions_shadow.webp",
+    "mapPos": {
+      "xPct": 48.78,
+      "yPct": 72.58
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Emberton 2/2) and follow the South side-trail toward Desert Tower Approach."
+  },
+  {
+    "questId": "bk_b17_tob3_farmyard",
+    "nodeId": "ent_bk_b17_tob3_farmyard",
+    "title": "Furor in the Farmyard",
+    "landmarkName": "Hundedel Farm • Fortified Fence",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_oakhaven_west_fork_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_farmyard.webp",
+    "mapPos": {
+      "xPct": 43.23,
+      "yPct": 73.56
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the North side-trail toward Hundedel Farm • Fortified Fence."
+  },
+  {
+    "questId": "bk_b13_tenebrous_plain",
+    "nodeId": "ent_bk_b13_tenebrous_plain",
+    "title": "Hunters of the Tenebrous Plain",
+    "landmarkName": "Tenebrous Plain • Banks of the Lethe",
+    "recommendedLevel": 2,
+    "parentNodeId": "poi_whispering_crypts",
+    "parentNodeName": "Whispering Crypts",
+    "dirFromParent": "north",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_tenebrous_plain.webp",
+    "mapPos": {
+      "xPct": 51.56,
+      "yPct": 64.68
+    },
+    "clue": "Head into the Emerald Heartland near Whispering Crypts and follow the North side-trail toward Tenebrous Plain • Banks of the Lethe."
+  },
+  {
+    "questId": "bk_b16_marg_honey_queen",
+    "nodeId": "ent_bk_b16_marg_honey_queen",
+    "title": "The Honey Queen",
+    "landmarkName": "Deep Forest • Meadow of Purple Flowers",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_oakhaven_west_fork_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🌿 Overgrown Fairy Trail",
+    "icon": "✨",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_honey_queen.webp",
+    "mapPos": {
+      "xPct": 43.23,
+      "yPct": 77.76
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the South side-trail toward Deep Forest • Meadow of Purple Flowers."
+  },
+  {
+    "questId": "bk_b24_light_of_memoria",
+    "nodeId": "ent_bk_b24_light_of_memoria",
+    "title": "The Light of Memoria",
+    "landmarkName": "Uprooted Forest Archway",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_oakhaven_west_fork_poi_stonebridge",
+    "parentNodeName": "Stonebridge Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_light_of_memoria.webp",
+    "mapPos": {
+      "xPct": 44.35,
+      "yPct": 77.56
+    },
+    "clue": "Head into the Emerald Heartland near Stonebridge Approach and follow the East side-trail toward Uprooted Forest Archway."
+  },
+  {
+    "questId": "bandit_citadel",
+    "nodeId": "ent_bandit_citadel",
+    "title": "The Ravencrest Bandit Citadel",
+    "landmarkName": "Fort Approach • Hilltop Palisade",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_oakhaven_west_fork_poi_stonebridge",
+    "parentNodeName": "Stonebridge Approach",
+    "dirFromParent": "west",
+    "spurLabel": "🪨 Crumbled Stone Track",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bandit_citadel.webp",
+    "mapPos": {
+      "xPct": 40.65,
+      "yPct": 77.56
+    },
+    "clue": "Head into the Emerald Heartland near Stonebridge Approach and follow the West side-trail toward Fort Approach • Hilltop Palisade."
+  },
+  {
+    "questId": "sseth_temple",
+    "nodeId": "ent_sseth_temple",
+    "title": "The Sunken Temple of Sseth",
+    "landmarkName": "Sunken Courtyard",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_stonebridge_south_fork_poi_stonebridge",
+    "parentNodeName": "Stonebridge Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🏜️ Ancient Caravan Track",
+    "icon": "🏺",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_sseth_temple.webp",
+    "mapPos": {
+      "xPct": 43.7,
+      "yPct": 82.49
+    },
+    "clue": "Head into the Emerald Heartland near Stonebridge Approach and follow the East side-trail toward Sunken Courtyard."
+  },
+  {
+    "questId": "bk_b9_tob2_1_track_thief",
+    "nodeId": "ent_bk_b9_tob2_1_track_thief",
+    "title": "To Track a Thief",
+    "landmarkName": "Kolchak Counting House",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_stonebridge_south_fork_poi_stonebridge",
+    "parentNodeName": "Stonebridge Approach",
+    "dirFromParent": "west",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_1_track_thief.webp",
+    "mapPos": {
+      "xPct": 40,
+      "yPct": 82.49
+    },
+    "clue": "Head into the Emerald Heartland near Stonebridge Approach and follow the West side-trail toward Kolchak Counting House."
+  },
+  {
+    "questId": "bk_b19_mossbeard_1",
+    "nodeId": "ent_bk_b19_mossbeard_1",
+    "title": "Trouble at Mossbeard Mill I: Shadows Over Moonbright",
+    "landmarkName": "Moonbright Edge",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_stonebridge_south_fork_poi_bramblewood",
+    "parentNodeName": "Bramblewood Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b19_mossbeard_1.webp",
+    "mapPos": {
+      "xPct": 40.45,
+      "yPct": 82.28
+    },
+    "clue": "Head into the Emerald Heartland near Bramblewood Approach and follow the North side-trail toward Moonbright Edge."
+  },
+  {
+    "questId": "bk_b21_bramble_king",
+    "nodeId": "ent_bk_b21_bramble_king",
+    "title": "Wrath of the Bramble King",
+    "landmarkName": "Overgrown Tower Base",
+    "recommendedLevel": 2,
+    "parentNodeId": "approach_nt_stonebridge_south_fork_poi_bramblewood",
+    "parentNodeName": "Bramblewood Approach",
+    "dirFromParent": "south",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b21_bramble_king.webp",
+    "mapPos": {
+      "xPct": 40.45,
+      "yPct": 86.47
+    },
+    "clue": "Head into the Emerald Heartland near Bramblewood Approach and follow the South side-trail toward Overgrown Tower Base."
+  },
+  {
+    "questId": "bk_b17_tob3_evil_rises",
+    "nodeId": "ent_bk_b17_tob3_evil_rises",
+    "title": "Evil Rises",
+    "landmarkName": "Amaranth's Bakery • Flour-Dusted Front",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_briarwatch_to_riverwood_1_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_evil_rises.webp",
+    "mapPos": {
+      "xPct": 44.35,
+      "yPct": 74.6
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the East side-trail toward Amaranth's Bakery • Flour-Dusted Front."
+  },
+  {
+    "questId": "bk_b17_tob3_harvest_fangs",
+    "nodeId": "ent_bk_b17_tob3_harvest_fangs",
+    "title": "Harvest Fangs",
+    "landmarkName": "Sycamore Crossing • Withered Fields",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_briarwatch_to_riverwood_1_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "west",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_harvest_fangs.webp",
+    "mapPos": {
+      "xPct": 40.65,
+      "yPct": 74.6
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the West side-trail toward Sycamore Crossing • Withered Fields."
+  },
+  {
+    "questId": "ul_midden_flayed",
+    "nodeId": "ent_ul_midden_flayed",
+    "title": "Midden of the Flayed",
+    "landmarkName": "Sinkhole Ledge",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_briarwatch_to_brahrwatch_1_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_ul_midden_flayed.webp",
+    "mapPos": {
+      "xPct": 40.69,
+      "yPct": 74.91
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the North side-trail toward Sinkhole Ledge."
+  },
+  {
+    "questId": "bk_b14_strange_alchemy",
+    "nodeId": "ent_bk_b14_strange_alchemy",
+    "title": "Strange Alchemy",
+    "landmarkName": "Warped Riverbank • Alchemist's Isle",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_briarwatch_to_brahrwatch_1_poi_briarwatch",
+    "parentNodeName": "Briarwatch Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_strange_alchemy.webp",
+    "mapPos": {
+      "xPct": 40.69,
+      "yPct": 79.11
+    },
+    "clue": "Head into the Emerald Heartland near Briarwatch Approach and follow the South side-trail toward Warped Riverbank • Alchemist's Isle."
+  },
+  {
+    "questId": "bk_b8_prep_3_claret",
+    "nodeId": "ent_bk_b8_prep_3_claret",
+    "title": "The Claret Wellspring",
+    "landmarkName": "The Soundless Vault",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_bramblewood_to_brahrwatch_1_poi_bramblewood",
+    "parentNodeName": "Bramblewood Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_prep_3_claret.webp",
+    "mapPos": {
+      "xPct": 37.28,
+      "yPct": 80.96
+    },
+    "clue": "Head into the Emerald Heartland near Bramblewood Approach and follow the North side-trail toward The Soundless Vault."
+  },
+  {
+    "questId": "bk_b14_anax_apogeion",
+    "nodeId": "ent_bk_b14_anax_apogeion",
+    "title": "The Lost Temple of Anax Apogeion",
+    "landmarkName": "Dunes of the Wastes • Buried Pylon",
+    "recommendedLevel": 3,
+    "parentNodeId": "approach_nt_bramblewood_to_brahrwatch_1_poi_bramblewood",
+    "parentNodeName": "Bramblewood Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_anax_apogeion.webp",
+    "mapPos": {
+      "xPct": 37.28,
+      "yPct": 85.16
+    },
+    "clue": "Head into the Emerald Heartland near Bramblewood Approach and follow the South side-trail toward Dunes of the Wastes • Buried Pylon."
+  },
+  {
+    "questId": "bk_b13_weeper_shadow",
+    "nodeId": "ent_bk_b13_weeper_shadow",
+    "title": "The Weeper in Shadow",
+    "landmarkName": "The Living Wood • Womford Road",
+    "recommendedLevel": 3,
+    "parentNodeId": "nt_crypts_east_fork",
+    "parentNodeName": "Emerald Heartland — Barrow Road Fork",
+    "dirFromParent": "north",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_weeper_shadow.webp",
+    "mapPos": {
+      "xPct": 53.04,
+      "yPct": 64.51
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland — Barrow Road Fork and follow the North side-trail toward The Living Wood • Womford Road."
+  },
+  {
+    "questId": "bk_pt_03_usurpers_tower",
+    "nodeId": "ent_bk_pt_03_usurpers_tower",
+    "title": "Usurper's Tower",
+    "landmarkName": "Borderland Crag",
+    "recommendedLevel": 3,
+    "parentNodeId": "nt_briarwatch_to_brahrwatch_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 1/2)",
+    "dirFromParent": "north",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_03_usurpers_tower.webp",
+    "mapPos": {
+      "xPct": 38.71,
+      "yPct": 74.94
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 1/2) and follow the North side-trail toward Borderland Crag."
+  },
+  {
+    "questId": "bk_b16_marg_fang",
+    "nodeId": "ent_bk_b16_marg_fang",
+    "title": "Challenge of the Fang",
+    "landmarkName": "Foggy Trail • Paths of Gamayun",
+    "recommendedLevel": 4,
+    "parentNodeId": "nt_briarwatch_to_brahrwatch_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 1/2)",
+    "dirFromParent": "south",
+    "spurLabel": "🕳️ Dark Hollow Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_fang.webp",
+    "mapPos": {
+      "xPct": 38.71,
+      "yPct": 79.14
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 1/2) and follow the South side-trail toward Foggy Trail • Paths of Gamayun."
+  },
+  {
+    "questId": "bk_b8_ms_2_bridge",
+    "nodeId": "ent_bk_b8_ms_2_bridge",
+    "title": "Madman at the Bridge",
+    "landmarkName": "The Puffing Bridge",
+    "recommendedLevel": 4,
+    "parentNodeId": "nt_briarwatch_to_riverwood_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Riverwood 1/1)",
+    "dirFromParent": "west",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_ms_2_bridge.webp",
+    "mapPos": {
+      "xPct": 40.93,
+      "yPct": 72.63
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Riverwood 1/1) and follow the West side-trail toward The Puffing Bridge."
+  },
+  {
+    "questId": "bk_b23_wandering_whelp",
+    "nodeId": "ent_bk_b23_wandering_whelp",
+    "title": "The Wandering Whelp",
+    "landmarkName": "Bad Solitz Country Road",
+    "recommendedLevel": 4,
+    "parentNodeId": "nt_briarwatch_to_brahrwatch_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 2/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b23_wandering_whelp.webp",
+    "mapPos": {
+      "xPct": 36.73,
+      "yPct": 74.97
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 2/2) and follow the North side-trail toward Bad Solitz Country Road."
+  },
+  {
+    "questId": "bk_b14_vault_god_king",
+    "nodeId": "ent_bk_b14_vault_god_king",
+    "title": "Vault of the God-King",
+    "landmarkName": "Meteor Crater • Twisted Hull",
+    "recommendedLevel": 4,
+    "parentNodeId": "nt_briarwatch_to_brahrwatch_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 2/2)",
+    "dirFromParent": "south",
+    "spurLabel": "🏜️ Ancient Caravan Track",
+    "icon": "🏺",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_vault_god_king.webp",
+    "mapPos": {
+      "xPct": 36.73,
+      "yPct": 79.17
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Briarwatch → Brahrwatch 2/2) and follow the South side-trail toward Meteor Crater • Twisted Hull."
+  },
+  {
+    "questId": "bk_bol_08_all_seeing_eye",
+    "nodeId": "ent_bk_bol_08_all_seeing_eye",
+    "title": "All-Seeing Eye",
+    "landmarkName": "Roadside Grove",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_emberton_to_aethelgard_ruin_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Emberton → Aethelgard Ruin 1/1)",
+    "dirFromParent": "north",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_08_all_seeing_eye.webp",
+    "mapPos": {
+      "xPct": 56.99,
+      "yPct": 67.42
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Emberton → Aethelgard Ruin 1/1) and follow the North side-trail toward Roadside Grove."
+  },
+  {
+    "questId": "bk_b14_flaying_star",
+    "nodeId": "ent_bk_b14_flaying_star",
+    "title": "Crater of the Flaying Star",
+    "landmarkName": "Desert Wastes • Crater Rim",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_emberton_to_aethelgard_ruin_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Emberton → Aethelgard Ruin 1/1)",
+    "dirFromParent": "south",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_flaying_star.webp",
+    "mapPos": {
+      "xPct": 56.99,
+      "yPct": 71.62
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Emberton → Aethelgard Ruin 1/1) and follow the South side-trail toward Desert Wastes • Crater Rim."
+  },
+  {
+    "questId": "bk_b17_tob3_lord_gorgo",
+    "nodeId": "ent_bk_b17_tob3_lord_gorgo",
+    "title": "Lord Gorgo's Keep",
+    "landmarkName": "Lonely Peak • Spiteful Keep Gate",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_aethelgard_ruin_to_crown_reach_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 1/2)",
+    "dirFromParent": "east",
+    "spurLabel": "🪨 Crumbled Stone Track",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_lord_gorgo.webp",
+    "mapPos": {
+      "xPct": 61.23,
+      "yPct": 65.92
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 1/2) and follow the East side-trail toward Lonely Peak • Spiteful Keep Gate."
+  },
+  {
+    "questId": "bk_b23_savage_oasis",
+    "nodeId": "ent_bk_b23_savage_oasis",
+    "title": "Raid on the Savage Oasis",
+    "landmarkName": "Chasm Rim",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_oakhaven_village_to_whispering_crypts_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 1/2)",
+    "dirFromParent": "east",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b23_savage_oasis.webp",
+    "mapPos": {
+      "xPct": 48.89,
+      "yPct": 69.78
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 1/2) and follow the East side-trail toward Chasm Rim."
+  },
+  {
+    "questId": "bk_b25_tangleside",
+    "nodeId": "ent_bk_b25_tangleside",
+    "title": "Tangleside: Village on the Brink",
+    "landmarkName": "Tangleside Thorn-Wall",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_aethelgard_ruin_to_crown_reach_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 1/2)",
+    "dirFromParent": "west",
+    "spurLabel": "🌿 Overgrown Fairy Trail",
+    "icon": "✨",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_tangleside.webp",
+    "mapPos": {
+      "xPct": 57.52,
+      "yPct": 65.92
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 1/2) and follow the West side-trail toward Tangleside Thorn-Wall."
+  },
+  {
+    "questId": "bk_b13_paletree_rise",
+    "nodeId": "ent_bk_b13_paletree_rise",
+    "title": "The Lost Treasure of Paletree Rise",
+    "landmarkName": "Whispering Plains • Paletree Rise",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_oakhaven_village_to_whispering_crypts_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 1/2)",
+    "dirFromParent": "west",
+    "spurLabel": "🌿 Overgrown Fairy Trail",
+    "icon": "✨",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_paletree_rise.webp",
+    "mapPos": {
+      "xPct": 45.19,
+      "yPct": 69.78
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 1/2) and follow the West side-trail toward Whispering Plains • Paletree Rise."
+  },
+  {
+    "questId": "bk_b14_spiders_eye",
+    "nodeId": "ent_bk_b14_spiders_eye",
+    "title": "The Spider's Eye",
+    "landmarkName": "Wasteland Trade Road • Canyon Mouth",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_aethelgard_ruin_to_crown_reach_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 2/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🕳️ Dark Hollow Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_spiders_eye.webp",
+    "mapPos": {
+      "xPct": 60.22,
+      "yPct": 60.81
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 2/2) and follow the North side-trail toward Wasteland Trade Road • Canyon Mouth."
+  },
+  {
+    "questId": "bk_b10_p2_4_void_walker",
+    "nodeId": "ent_bk_b10_p2_4_void_walker",
+    "title": "The Void Walker",
+    "landmarkName": "Signal-Tower Foothills • Twilight",
+    "recommendedLevel": 5,
+    "parentNodeId": "nt_oakhaven_village_to_whispering_crypts_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 2/2)",
+    "dirFromParent": "east",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_p2_4_void_walker.webp",
+    "mapPos": {
+      "xPct": 50.92,
+      "yPct": 68.08
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 2/2) and follow the East side-trail toward Signal-Tower Foothills • Twilight."
+  },
+  {
+    "questId": "bk_b2_enigma_1",
+    "nodeId": "ent_bk_b2_enigma_1",
+    "title": "An Enigma Lost in a Maze I: Occupied Roshgazi",
+    "landmarkName": "Ruins of Roshgazi",
+    "recommendedLevel": 6,
+    "parentNodeId": "nt_aethelgard_ruin_to_crown_reach_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 2/2)",
+    "dirFromParent": "east",
+    "spurLabel": "🪨 Crumbled Stone Track",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b2_enigma_1.webp",
+    "mapPos": {
+      "xPct": 61.62,
+      "yPct": 62.51
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Aethelgard Ruin → Crown Reach 2/2) and follow the East side-trail toward Ruins of Roshgazi."
+  },
+  {
+    "questId": "bk_bol_10_the_hive",
+    "nodeId": "ent_bk_bol_10_the_hive",
+    "title": "The Hive",
+    "landmarkName": "Forsaken Hills",
+    "recommendedLevel": 6,
+    "parentNodeId": "approach_nt_crypts_east_fork_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🕳️ Dark Hollow Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_10_the_hive.webp",
+    "mapPos": {
+      "xPct": 53.98,
+      "yPct": 67.45
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the East side-trail toward Forsaken Hills."
+  },
+  {
+    "questId": "bk_b25_river_of_alchemy",
+    "nodeId": "ent_bk_b25_river_of_alchemy",
+    "title": "The River of Alchemy",
+    "landmarkName": "Rainbow Riverbank",
+    "recommendedLevel": 6,
+    "parentNodeId": "nt_riverwood_to_millers_crossing_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Riverwood → Miller's Crossing 1/1)",
+    "dirFromParent": "east",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_river_of_alchemy.webp",
+    "mapPos": {
+      "xPct": 44.58,
+      "yPct": 63.58
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Riverwood → Miller's Crossing 1/1) and follow the East side-trail toward Rainbow Riverbank."
+  },
+  {
+    "questId": "bk_b14_shattered_halls",
+    "nodeId": "ent_bk_b14_shattered_halls",
+    "title": "The Shattered Halls of the Fallen Star",
+    "landmarkName": "Crashed Void-Vessel • Shattered Hull",
+    "recommendedLevel": 6,
+    "parentNodeId": "nt_oakhaven_village_to_whispering_crypts_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 2/2)",
+    "dirFromParent": "west",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_shattered_halls.webp",
+    "mapPos": {
+      "xPct": 47.22,
+      "yPct": 68.08
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Oakhaven Village → Whispering Crypts 2/2) and follow the West side-trail toward Crashed Void-Vessel • Shattered Hull."
+  },
+  {
+    "questId": "ul_rising_sun",
+    "nodeId": "ent_ul_rising_sun",
+    "title": "To Greet the Rising Sun",
+    "landmarkName": "Western Landing",
+    "recommendedLevel": 6,
+    "parentNodeId": "nt_riverwood_to_millers_crossing_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Riverwood → Miller's Crossing 1/1)",
+    "dirFromParent": "west",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_ul_rising_sun.webp",
+    "mapPos": {
+      "xPct": 40.88,
+      "yPct": 63.58
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Riverwood → Miller's Crossing 1/1) and follow the West side-trail toward Western Landing."
+  },
+  {
+    "questId": "bk_b14_tumultuous_dark",
+    "nodeId": "ent_bk_b14_tumultuous_dark",
+    "title": "Whispers of the Tumultuous Dark",
+    "landmarkName": "Wastes Border • Calviana's Trail",
+    "recommendedLevel": 6,
+    "parentNodeId": "approach_nt_crypts_east_fork_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "west",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_tumultuous_dark.webp",
+    "mapPos": {
+      "xPct": 50.28,
+      "yPct": 67.45
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the West side-trail toward Wastes Border • Calviana's Trail."
+  },
+  {
+    "questId": "bk_b8_prep_6_horrid_wake",
+    "nodeId": "ent_bk_b8_prep_6_horrid_wake",
+    "title": "In Its Horrid Wake",
+    "landmarkName": "Blackened Trail",
+    "recommendedLevel": 7,
+    "parentNodeId": "approach_nt_oakhaven_village_to_emberton_2_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_prep_6_horrid_wake.webp",
+    "mapPos": {
+      "xPct": 50.45,
+      "yPct": 67.68
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the North side-trail toward Blackened Trail."
+  },
+  {
+    "questId": "bk_b20_lamassus_secrets",
+    "nodeId": "ent_bk_b20_lamassus_secrets",
+    "title": "Lamassu's Secrets",
+    "landmarkName": "Dam Approach",
+    "recommendedLevel": 7,
+    "parentNodeId": "approach_nt_oakhaven_village_to_emberton_2_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🏜️ Ancient Caravan Track",
+    "icon": "🏺",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b20_lamassus_secrets.webp",
+    "mapPos": {
+      "xPct": 50.45,
+      "yPct": 71.88
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the South side-trail toward Dam Approach."
+  },
+  {
+    "questId": "bk_bol_12_thunderer",
+    "nodeId": "ent_bk_bol_12_thunderer",
+    "title": "Monument of the Thunderer",
+    "landmarkName": "The Green Nuria Rapids",
+    "recommendedLevel": 7,
+    "parentNodeId": "nt_riverwood_to_whispering_crypts_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 1/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_12_thunderer.webp",
+    "mapPos": {
+      "xPct": 47.67,
+      "yPct": 65.83
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 1/2) and follow the North side-trail toward The Green Nuria Rapids."
+  },
+  {
+    "questId": "bk_b15_portal_hunt",
+    "nodeId": "ent_bk_b15_portal_hunt",
+    "title": "The Great Portal Hunt",
+    "landmarkName": "Everstrife's Maze • First Gate",
+    "recommendedLevel": 7,
+    "parentNodeId": "approach_nt_emberton_to_aethelgard_ruin_1_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "north",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b15_portal_hunt.webp",
+    "mapPos": {
+      "xPct": 54.55,
+      "yPct": 67.2
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the North side-trail toward Everstrife's Maze • First Gate."
+  },
+  {
+    "questId": "bk_b13_time_twister",
+    "nodeId": "ent_bk_b13_time_twister",
+    "title": "The Time-Twister's Daughter",
+    "landmarkName": "Ruins of Oshragora • Temporal Splinter",
+    "recommendedLevel": 7,
+    "parentNodeId": "approach_nt_emberton_to_aethelgard_ruin_1_poi_emberton",
+    "parentNodeName": "Emberton Approach",
+    "dirFromParent": "south",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_time_twister.webp",
+    "mapPos": {
+      "xPct": 54.55,
+      "yPct": 71.4
+    },
+    "clue": "Head into the Emerald Heartland near Emberton Approach and follow the South side-trail toward Ruins of Oshragora • Temporal Splinter."
+  },
+  {
+    "questId": "bk_b8_ms_5_wake_war",
+    "nodeId": "ent_bk_b8_ms_5_wake_war",
+    "title": "To Wake War",
+    "landmarkName": "Western Wastes Mountain Pass",
+    "recommendedLevel": 7,
+    "parentNodeId": "approach_nt_whispering_crypts_to_crown_reach_1_poi_crown_reach",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_ms_5_wake_war.webp",
+    "mapPos": {
+      "xPct": 59.75,
+      "yPct": 59.19
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the East side-trail toward Western Wastes Mountain Pass."
+  },
+  {
+    "questId": "bk_b9_prep_7_betting",
+    "nodeId": "ent_bk_b9_prep_7_betting",
+    "title": "A Bad Night for Betting",
+    "landmarkName": "Bleak Rock • Lantern-Lit Pit",
+    "recommendedLevel": 8,
+    "parentNodeId": "approach_nt_whispering_crypts_to_crown_reach_1_poi_crown_reach",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "west",
+    "spurLabel": "🪵 Rutted Country Lane",
+    "icon": "🌾",
+    "fxTheme": "plains",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_prep_7_betting.webp",
+    "mapPos": {
+      "xPct": 56.05,
+      "yPct": 59.19
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the West side-trail toward Bleak Rock • Lantern-Lit Pit."
+  },
+  {
+    "questId": "bk_b15_dead_and_buried",
+    "nodeId": "ent_bk_b15_dead_and_buried",
+    "title": "Dead and Buried",
+    "landmarkName": "Sunken Temple • Tomb of Despair",
+    "recommendedLevel": 8,
+    "parentNodeId": "nt_whispering_crypts_to_crown_reach_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/1)",
+    "dirFromParent": "east",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b15_dead_and_buried.webp",
+    "mapPos": {
+      "xPct": 57.1,
+      "yPct": 62.7
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/1) and follow the East side-trail toward Sunken Temple • Tomb of Despair."
+  },
+  {
+    "questId": "bk_b9_tob2_7_horseshoe_oasis",
+    "nodeId": "ent_bk_b9_tob2_7_horseshoe_oasis",
+    "title": "Fight for Horseshoe Rock Oasis",
+    "landmarkName": "Red Dunes • Rim of Horseshoe Rock",
+    "recommendedLevel": 8,
+    "parentNodeId": "nt_riverwood_to_whispering_crypts_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 1/2)",
+    "dirFromParent": "south",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_7_horseshoe_oasis.webp",
+    "mapPos": {
+      "xPct": 47.67,
+      "yPct": 70.03
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 1/2) and follow the South side-trail toward Red Dunes • Rim of Horseshoe Rock."
+  },
+  {
+    "questId": "bk_b6_eldritch_6_wind_lords",
+    "nodeId": "ent_bk_b6_eldritch_6_wind_lords",
+    "title": "Palace of the Wind Lords",
+    "landmarkName": "Sky Palace Cloud-Dock",
+    "recommendedLevel": 8,
+    "parentNodeId": "approach_nt_aethelgard_ruin_to_crown_reach_2_poi_crown_reach",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b6_eldritch_6_wind_lords.webp",
+    "mapPos": {
+      "xPct": 60.61,
+      "yPct": 57.4
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the North side-trail toward Sky Palace Cloud-Dock."
+  },
+  {
+    "questId": "bk_b13_radiance_lost",
+    "nodeId": "ent_bk_b13_radiance_lost",
+    "title": "Radiance Lost",
+    "landmarkName": "Shadow Realm • Approach to the Sun Palace",
+    "recommendedLevel": 8,
+    "parentNodeId": "nt_whispering_crypts_to_crown_reach_1",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/1)",
+    "dirFromParent": "south",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_radiance_lost.webp",
+    "mapPos": {
+      "xPct": 55.7,
+      "yPct": 65.2
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Whispering Crypts → Crown Reach 1/1) and follow the South side-trail toward Shadow Realm • Approach to the Sun Palace."
+  },
+  {
+    "questId": "bk_b22_dark_aerie",
+    "nodeId": "ent_bk_b22_dark_aerie",
+    "title": "The Dark Aerie",
+    "landmarkName": "The Red Wastes",
+    "recommendedLevel": 8,
+    "parentNodeId": "approach_nt_aethelgard_ruin_to_crown_reach_2_poi_crown_reach",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b22_dark_aerie.webp",
+    "mapPos": {
+      "xPct": 60.61,
+      "yPct": 61.6
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the South side-trail toward The Red Wastes."
+  },
+  {
+    "questId": "bk_pt_08_guildmasters_retreat",
+    "nodeId": "ent_bk_pt_08_guildmasters_retreat",
+    "title": "The Guildmaster's Retreat",
+    "landmarkName": "Harbor Cliffs",
+    "recommendedLevel": 8,
+    "parentNodeId": "approach_nt_mountain_pass_to_crown_reach_3_poi_crown_reach_04",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_08_guildmasters_retreat.webp",
+    "mapPos": {
+      "xPct": 57.91,
+      "yPct": 48.76
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the North side-trail toward Harbor Cliffs."
+  },
+  {
+    "questId": "bk_b11_p2_8_tangled_temple",
+    "nodeId": "ent_bk_b11_p2_8_tangled_temple",
+    "title": "The Tangled Temple",
+    "landmarkName": "Overgrown Shrine",
+    "recommendedLevel": 8,
+    "parentNodeId": "approach_nt_mountain_pass_to_crown_reach_3_poi_crown_reach_04",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b11_p2_8_tangled_temple.webp",
+    "mapPos": {
+      "xPct": 57.91,
+      "yPct": 52.96
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the South side-trail toward Overgrown Shrine."
+  },
+  {
+    "questId": "bk_b18_tob3_eclipsed_chapel",
+    "nodeId": "ent_bk_b18_tob3_eclipsed_chapel",
+    "title": "The Eclipsed Chapel",
+    "landmarkName": "Abandoned Chapel • Nave of Dust",
+    "recommendedLevel": 9,
+    "parentNodeId": "approach_nt_crown_reach_to_highpass_keep_1_poi_crown_reach_06",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "east",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_eclipsed_chapel.webp",
+    "mapPos": {
+      "xPct": 61.61,
+      "yPct": 47.08
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the East side-trail toward Abandoned Chapel • Nave of Dust."
+  },
+  {
+    "questId": "bk_bol_22_fane_serpents",
+    "nodeId": "ent_bk_bol_22_fane_serpents",
+    "title": "Fane of Serpents",
+    "landmarkName": "Titan's Height • Lower Terrace",
+    "recommendedLevel": 10,
+    "parentNodeId": "nt_riverwood_to_whispering_crypts_2",
+    "parentNodeName": "Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 2/2)",
+    "dirFromParent": "north",
+    "spurLabel": "🌿 Overgrown Fairy Trail",
+    "icon": "✨",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_22_fane_serpents.webp",
+    "mapPos": {
+      "xPct": 49.62,
+      "yPct": 65.25
+    },
+    "clue": "Head into the Emerald Heartland near Emerald Heartland & Riverlands — Road (Riverwood → Whispering Crypts 2/2) and follow the North side-trail toward Titan's Height • Lower Terrace."
+  },
+  {
+    "questId": "bk_b5_king_ill_fortune",
+    "nodeId": "ent_bk_b5_king_ill_fortune",
+    "title": "King of Ill Fortune",
+    "landmarkName": "Western Badlands",
+    "recommendedLevel": 10,
+    "parentNodeId": "approach_nt_crown_reach_to_highpass_keep_1_poi_crown_reach_06",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "west",
+    "spurLabel": "✨ Arcane Ruin Path",
+    "icon": "🔮",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b5_king_ill_fortune.webp",
+    "mapPos": {
+      "xPct": 57.91,
+      "yPct": 47.08
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the West side-trail toward Western Badlands."
+  },
+  {
+    "questId": "bk_b15_walking_fortress",
+    "nodeId": "ent_bk_b15_walking_fortress",
+    "title": "The Fleshwarper's Walking Fortress",
+    "landmarkName": "Western Wastelands • Giant Footprints",
+    "recommendedLevel": 10,
+    "parentNodeId": "approach_nt_crown_reach_to_sylvanor_1_poi_crown_reach_04",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🪨 Crumbled Stone Track",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b15_walking_fortress.webp",
+    "mapPos": {
+      "xPct": 62.73,
+      "yPct": 49.84
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the North side-trail toward Western Wastelands • Giant Footprints."
+  },
+  {
+    "questId": "bk_b16_marg_vengeful_dragon",
+    "nodeId": "ent_bk_b16_marg_vengeful_dragon",
+    "title": "The Vengeful Dragon",
+    "landmarkName": "Levoča • Beneath the Great Oak",
+    "recommendedLevel": 10,
+    "parentNodeId": "approach_nt_crown_reach_to_sylvanor_1_poi_crown_reach_04",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🌊 Waterside Side-Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_vengeful_dragon.webp",
+    "mapPos": {
+      "xPct": 62.73,
+      "yPct": 54.04
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the South side-trail toward Levoča • Beneath the Great Oak."
+  },
+  {
+    "questId": "bk_b11_p2_10_black_tears",
+    "nodeId": "ent_bk_b11_p2_10_black_tears",
+    "title": "Valley of Black Tears",
+    "landmarkName": "Trail of Shadows",
+    "recommendedLevel": 10,
+    "parentNodeId": "approach_nt_crown_reach_to_pirate_bay_east_1_poi_crown_reach_03",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "north",
+    "spurLabel": "🌿 Overgrown Side-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b11_p2_10_black_tears.webp",
+    "mapPos": {
+      "xPct": 63.91,
+      "yPct": 52.51
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the North side-trail toward Trail of Shadows."
+  },
+  {
+    "questId": "bk_b10_tob2_11_skulltop_tor",
+    "nodeId": "ent_bk_b10_tob2_11_skulltop_tor",
+    "title": "Tunnels Below Skulltop Tor",
+    "landmarkName": "Skulltop Tor • Jaw Entrance",
+    "recommendedLevel": 11,
+    "parentNodeId": "approach_nt_crown_reach_to_pirate_bay_east_1_poi_crown_reach_03",
+    "parentNodeName": "Crown Reach Approach",
+    "dirFromParent": "south",
+    "spurLabel": "🪦 Hidden Crypt Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_tob2_11_skulltop_tor.webp",
+    "mapPos": {
+      "xPct": 63.91,
+      "yPct": 56.71
+    },
+    "clue": "Head into the Emerald Heartland near Crown Reach Approach and follow the South side-trail toward Skulltop Tor • Jaw Entrance."
+  }
+];
+
+  const CITY_QUEST_STARTS = [
+  {
+    "questId": "bk_b16_marg_hollow",
+    "title": "Hollow",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 1,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Village of Levoča • Dusk",
+    "spotLabel": "Village of Levoča • Dusk (Hollow)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Village of Levoča • Dusk to begin Hollow."
+  },
+  {
+    "questId": "bk_b12_remballo_rogues",
+    "title": "Rogues in Remballo",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 1,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Remballo • Dead Fiddler Square",
+    "spotLabel": "Remballo • Dead Fiddler Square (Rogues in Remballo)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Remballo • Dead Fiddler Square to begin Rogues in Remballo."
+  },
+  {
+    "questId": "bk_b7_eog_1_undercity",
+    "title": "Empire of the Ghouls I: Dread Chambers of the Undercity",
+    "biome": "highland_moors",
+    "recommendedLevel": 2,
+    "nodeId": "poi_greyhaven_port_02",
+    "districtName": "Greyhaven Port · Sailmakers Row",
+    "startZone": "Zobeck • Kobold Ghetto",
+    "spotLabel": "Zobeck • Kobold Ghetto (Empire of the Ghouls I: Dread Chambers of the Undercity)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Greyhaven Port · Sailmakers Row in Greyhaven Port and look for Zobeck • Kobold Ghetto to begin Empire of the Ghouls I: Dread Chambers of the Undercity."
+  },
+  {
+    "questId": "bk_b12_zob_everyone_lies",
+    "title": "Everyone Lies",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 2,
+    "nodeId": "poi_crown_reach_02",
+    "districtName": "Crown Reach · Riverfront Docks",
+    "startZone": "Free City • Rain-Slicked Dockside",
+    "spotLabel": "Free City • Rain-Slicked Dockside (Everyone Lies)",
+    "icon": "⚓",
+    "x": 9,
+    "y": 6,
+    "clue": "Travel to Crown Reach · Riverfront Docks in Crown Reach and look for Free City • Rain-Slicked Dockside to begin Everyone Lies."
+  },
+  {
+    "questId": "bk_b19_bagiennik_game",
+    "title": "The Bagiennik Game",
+    "biome": "shadowfen",
+    "recommendedLevel": 2,
+    "nodeId": "poi_bogsend",
+    "districtName": "Bogsend",
+    "startZone": "Tuwold Village Green",
+    "spotLabel": "Tuwold Village Green (The Bagiennik Game)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Bogsend and look for Tuwold Village Green to begin The Bagiennik Game."
+  },
+  {
+    "questId": "bk_b24_death_of_a_mage",
+    "title": "Death of a Mage",
+    "biome": "ironreach",
+    "recommendedLevel": 3,
+    "nodeId": "poi_ironhammer_citadel_02",
+    "districtName": "Ironhammer Citadel · Magma Forge Terraces",
+    "startZone": "Broomskill Alley",
+    "spotLabel": "Broomskill Alley (Death of a Mage)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Magma Forge Terraces in Ironhammer Citadel and look for Broomskill Alley to begin Death of a Mage."
+  },
+  {
+    "questId": "bk_b17_tob3_four_part",
+    "title": "Four-Part Harmony",
+    "biome": "ironreach",
+    "recommendedLevel": 3,
+    "nodeId": "poi_ironhammer_citadel_02",
+    "districtName": "Ironhammer Citadel · Magma Forge Terraces",
+    "startZone": "Old Bardic College • Echoing Foyer",
+    "spotLabel": "Old Bardic College • Echoing Foyer (Four-Part Harmony)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Magma Forge Terraces in Ironhammer Citadel and look for Old Bardic College • Echoing Foyer to begin Four-Part Harmony."
+  },
+  {
+    "questId": "bk_b6_grimalkin_1",
+    "title": "Grimalkin I: The Beautiful Gnoll",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 3,
+    "nodeId": "poi_crown_reach_03",
+    "districtName": "Crown Reach · Guild Artisan Quarter",
+    "startZone": "Per-Bastet • Karima's Salon",
+    "spotLabel": "Per-Bastet • Karima's Salon (Grimalkin I: The Beautiful Gnoll)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Guild Artisan Quarter in Crown Reach and look for Per-Bastet • Karima's Salon to begin Grimalkin I: The Beautiful Gnoll."
+  },
+  {
+    "questId": "bk_b7_three_little_pigs",
+    "title": "Three Little Pigs",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 3,
+    "nodeId": "poi_crown_reach",
+    "districtName": "Crown Reach · South Gate Market",
+    "startZone": "Per-Bastet • Grand Souk",
+    "spotLabel": "Per-Bastet • Grand Souk (Three Little Pigs)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · South Gate Market in Crown Reach and look for Per-Bastet • Grand Souk to begin Three Little Pigs."
+  },
+  {
+    "questId": "bk_b22_pigs_1",
+    "title": "Three Little Pigs I: Nulah's Tale",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 3,
+    "nodeId": "poi_crown_reach",
+    "districtName": "Crown Reach · South Gate Market",
+    "startZone": "Per-Bastet Bazaar",
+    "spotLabel": "Per-Bastet Bazaar (Three Little Pigs I: Nulah's Tale)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · South Gate Market in Crown Reach and look for Per-Bastet Bazaar to begin Three Little Pigs I: Nulah's Tale."
+  },
+  {
+    "questId": "bk_b23_drinking_problem",
+    "title": "A Drinking Problem",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 4,
+    "nodeId": "poi_briarwatch",
+    "districtName": "Briarwatch",
+    "startZone": "The Broken Handle Tavern",
+    "spotLabel": "The Broken Handle Tavern (A Drinking Problem)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Briarwatch and look for The Broken Handle Tavern to begin A Drinking Problem."
+  },
+  {
+    "questId": "bk_b5_rat_among_us_1",
+    "title": "A Rat Among Us I: Wharf of Chittr'k'k",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 4,
+    "nodeId": "poi_crown_reach_02",
+    "districtName": "Crown Reach · Riverfront Docks",
+    "startZone": "Squalid Wharf",
+    "spotLabel": "Squalid Wharf (A Rat Among Us I: Wharf of Chittr'k'k)",
+    "icon": "⚓",
+    "x": 9,
+    "y": 6,
+    "clue": "Travel to Crown Reach · Riverfront Docks in Crown Reach and look for Squalid Wharf to begin A Rat Among Us I: Wharf of Chittr'k'k."
+  },
+  {
+    "questId": "bk_b23_lost_and_found",
+    "title": "Lost and Found",
+    "biome": "ironreach",
+    "recommendedLevel": 4,
+    "nodeId": "poi_ironhammer_citadel_03",
+    "districtName": "Ironhammer Citadel · Deepvault Bazaar",
+    "startZone": "Walker Market",
+    "spotLabel": "Walker Market (Lost and Found)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Deepvault Bazaar in Ironhammer Citadel and look for Walker Market to begin Lost and Found."
+  },
+  {
+    "questId": "bk_b12_zob_rust",
+    "title": "Rust",
+    "biome": "ironreach",
+    "recommendedLevel": 4,
+    "nodeId": "poi_ironhammer_citadel_03",
+    "districtName": "Ironhammer Citadel · Deepvault Bazaar",
+    "startZone": "Lower City • The Tarnish",
+    "spotLabel": "Lower City • The Tarnish (Rust)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Deepvault Bazaar in Ironhammer Citadel and look for Lower City • The Tarnish to begin Rust."
+  },
+  {
+    "questId": "bk_b8_prep_4_five_corners",
+    "title": "The Room with Five Corners",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 4,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Back-Alley Hideout",
+    "spotLabel": "Back-Alley Hideout (The Room with Five Corners)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Back-Alley Hideout to begin The Room with Five Corners."
+  },
+  {
+    "questId": "bk_b13_big_briar",
+    "title": "Big Briar's Blessings",
+    "biome": "sylvan_canopy",
+    "recommendedLevel": 5,
+    "nodeId": "poi_sylvanor",
+    "districtName": "Sylvanor · Bough-Arch Gate",
+    "startZone": "Village of Leer • Muddy Square",
+    "spotLabel": "Village of Leer • Muddy Square (Big Briar's Blessings)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Sylvanor · Bough-Arch Gate in Sylvanor and look for Village of Leer • Muddy Square to begin Big Briar's Blessings."
+  },
+  {
+    "questId": "bk_b2_sister_alkava",
+    "title": "Blood Vaults of Sister Alkava",
+    "biome": "highland_moors",
+    "recommendedLevel": 5,
+    "nodeId": "poi_greyhaven_port_04",
+    "districtName": "Greyhaven Port · East Gate Plaza",
+    "startZone": "Village of Karvolia",
+    "spotLabel": "Village of Karvolia (Blood Vaults of Sister Alkava)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Greyhaven Port · East Gate Plaza in Greyhaven Port and look for Village of Karvolia to begin Blood Vaults of Sister Alkava."
+  },
+  {
+    "questId": "bk_b12_sanctuary_belches",
+    "title": "Sanctuary of Belches",
+    "biome": "frostbound_marches",
+    "recommendedLevel": 5,
+    "nodeId": "poi_icewind_vale",
+    "districtName": "Icewind Vale",
+    "startZone": "Village of Olsha • The Icicle Inn",
+    "spotLabel": "Village of Olsha • The Icicle Inn (Sanctuary of Belches)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Icewind Vale and look for Village of Olsha • The Icicle Inn to begin Sanctuary of Belches."
+  },
+  {
+    "questId": "bk_b21_smugglers_run",
+    "title": "Smuggler's Run",
+    "biome": "shadowfen",
+    "recommendedLevel": 5,
+    "nodeId": "poi_blackwater",
+    "districtName": "Blackwater",
+    "startZone": "Trombei Back Alley",
+    "spotLabel": "Trombei Back Alley (Smuggler's Run)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Blackwater and look for Trombei Back Alley to begin Smuggler's Run."
+  },
+  {
+    "questId": "bk_b12_zob_fish_rose",
+    "title": "The Fish and the Rose",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 5,
+    "nodeId": "poi_crown_reach_02",
+    "districtName": "Crown Reach · Riverfront Docks",
+    "startZone": "Kobold Ghetto • Scaler's Alley",
+    "spotLabel": "Kobold Ghetto • Scaler's Alley (The Fish and the Rose)",
+    "icon": "⚓",
+    "x": 9,
+    "y": 6,
+    "clue": "Travel to Crown Reach · Riverfront Docks in Crown Reach and look for Kobold Ghetto • Scaler's Alley to begin The Fish and the Rose."
+  },
+  {
+    "questId": "bk_b23_garden_shade_shadows",
+    "title": "The Garden of Shade and Shadows",
+    "biome": "highland_moors",
+    "recommendedLevel": 5,
+    "nodeId": "poi_greyhaven_port_04",
+    "districtName": "Greyhaven Port · East Gate Plaza",
+    "startZone": "Ogrodu Village Square",
+    "spotLabel": "Ogrodu Village Square (The Garden of Shade and Shadows)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Greyhaven Port · East Gate Plaza in Greyhaven Port and look for Ogrodu Village Square to begin The Garden of Shade and Shadows."
+  },
+  {
+    "questId": "bk_b8_ms_3_mhalmet",
+    "title": "The Mhalmet Heist",
+    "biome": "ironreach",
+    "recommendedLevel": 5,
+    "nodeId": "poi_ironhammer_citadel",
+    "districtName": "Ironhammer Citadel · Great Anvil Gate",
+    "startZone": "Mhalmet • High-Stakes Casino",
+    "spotLabel": "Mhalmet • High-Stakes Casino (The Mhalmet Heist)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Great Anvil Gate in Ironhammer Citadel and look for Mhalmet • High-Stakes Casino to begin The Mhalmet Heist."
+  },
+  {
+    "questId": "bk_b16_marg_spider_crone",
+    "title": "Gall of the Spider Crone",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 6,
+    "nodeId": "poi_briarwatch",
+    "districtName": "Briarwatch",
+    "startZone": "Witch's Teat Inn • Thunderstorm",
+    "spotLabel": "Witch's Teat Inn • Thunderstorm (Gall of the Spider Crone)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Briarwatch and look for Witch's Teat Inn • Thunderstorm to begin Gall of the Spider Crone."
+  },
+  {
+    "questId": "bk_b10_p2_5_hell_glittering",
+    "title": "Hell Comes a' Glittering",
+    "biome": "ashlands",
+    "recommendedLevel": 6,
+    "nodeId": "poi_emberton",
+    "districtName": "Emberton",
+    "startZone": "Mayor's Hall • Rainy Night",
+    "spotLabel": "Mayor's Hall • Rainy Night (Hell Comes a' Glittering)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Emberton and look for Mayor's Hall • Rainy Night to begin Hell Comes a' Glittering."
+  },
+  {
+    "questId": "bk_b20_ill_met_moonlight",
+    "title": "Ill-Met By Moonlight",
+    "biome": "sylvan_canopy",
+    "recommendedLevel": 6,
+    "nodeId": "poi_sylvanor",
+    "districtName": "Sylvanor · Bough-Arch Gate",
+    "startZone": "Moonlit Town Square",
+    "spotLabel": "Moonlit Town Square (Ill-Met By Moonlight)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Sylvanor · Bough-Arch Gate in Sylvanor and look for Moonlit Town Square to begin Ill-Met By Moonlight."
+  },
+  {
+    "questId": "bk_b8_ms_4_tomorrows",
+    "title": "Raiders of the Chamber of Tomorrows",
+    "biome": "sylvan_canopy",
+    "recommendedLevel": 6,
+    "nodeId": "poi_sylvanor",
+    "districtName": "Sylvanor · Bough-Arch Gate",
+    "startZone": "Reywald • Aldous-Donner Warehouse",
+    "spotLabel": "Reywald • Aldous-Donner Warehouse (Raiders of the Chamber of Tomorrows)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Sylvanor · Bough-Arch Gate in Sylvanor and look for Reywald • Aldous-Donner Warehouse to begin Raiders of the Chamber of Tomorrows."
+  },
+  {
+    "questId": "bk_b23_twelve_goats",
+    "title": "Terror at the Twelve Goats Tavern",
+    "biome": "ashlands",
+    "recommendedLevel": 6,
+    "nodeId": "poi_emberton",
+    "districtName": "Emberton",
+    "startZone": "Twelve Goats Tavern",
+    "spotLabel": "Twelve Goats Tavern (Terror at the Twelve Goats Tavern)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Emberton and look for Twelve Goats Tavern to begin Terror at the Twelve Goats Tavern."
+  },
+  {
+    "questId": "bk_bol_09_alchemists_guild",
+    "title": "The Alchemists' Guildhall",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 6,
+    "nodeId": "poi_crown_reach_03",
+    "districtName": "Crown Reach · Guild Artisan Quarter",
+    "startZone": "Guildhall Guardhouse",
+    "spotLabel": "Guildhall Guardhouse (The Alchemists' Guildhall)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Guild Artisan Quarter in Crown Reach and look for Guildhall Guardhouse to begin The Alchemists' Guildhall."
+  },
+  {
+    "questId": "bk_b13_silent_rites",
+    "title": "The Sodality of Silent Rites",
+    "biome": "frostbound_marches",
+    "recommendedLevel": 6,
+    "nodeId": "poi_northport_02",
+    "districtName": "Northport · Fur-Traders Square",
+    "startZone": "Corremel • Whispering Quarter",
+    "spotLabel": "Corremel • Whispering Quarter (The Sodality of Silent Rites)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Northport · Fur-Traders Square in Northport and look for Corremel • Whispering Quarter to begin The Sodality of Silent Rites."
+  },
+  {
+    "questId": "bk_b13_shades_shadows",
+    "title": "Among the Shades and Shadows",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 7,
+    "nodeId": "poi_briarwatch",
+    "districtName": "Briarwatch",
+    "startZone": "Corremel • The Horn Gate Inn",
+    "spotLabel": "Corremel • The Horn Gate Inn (Among the Shades and Shadows)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Briarwatch and look for Corremel • The Horn Gate Inn to begin Among the Shades and Shadows."
+  },
+  {
+    "questId": "bk_b5_shadow_fey_1",
+    "title": "Courts of the Shadow Fey I: A Chill in the Air",
+    "biome": "frostbound_marches",
+    "recommendedLevel": 7,
+    "nodeId": "poi_northport_02",
+    "districtName": "Northport · Fur-Traders Square",
+    "startZone": "Free City of Zobeck",
+    "spotLabel": "Free City of Zobeck (Courts of the Shadow Fey I: A Chill in the Air)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Northport · Fur-Traders Square in Northport and look for Free City of Zobeck to begin Courts of the Shadow Fey I: A Chill in the Air."
+  },
+  {
+    "questId": "bk_b11_p2_7_odeum",
+    "title": "Dark Night at the Odeum",
+    "biome": "sylvan_canopy",
+    "recommendedLevel": 7,
+    "nodeId": "poi_sylvanor_03",
+    "districtName": "Sylvanor · Elder Tree Sanctuary",
+    "startZone": "Twilight Odeum",
+    "spotLabel": "Twilight Odeum (Dark Night at the Odeum)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Sylvanor · Elder Tree Sanctuary in Sylvanor and look for Twilight Odeum to begin Dark Night at the Odeum."
+  },
+  {
+    "questId": "bk_b23_song_undying",
+    "title": "Song Undying",
+    "biome": "highland_moors",
+    "recommendedLevel": 7,
+    "nodeId": "poi_greyhaven_port_02",
+    "districtName": "Greyhaven Port · Sailmakers Row",
+    "startZone": "Lower Zobeck Alleys",
+    "spotLabel": "Lower Zobeck Alleys (Song Undying)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Greyhaven Port · Sailmakers Row in Greyhaven Port and look for Lower Zobeck Alleys to begin Song Undying."
+  },
+  {
+    "questId": "bk_b12_zob_first_lab",
+    "title": "The First Lab",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 7,
+    "nodeId": "poi_crown_reach_03",
+    "districtName": "Crown Reach · Guild Artisan Quarter",
+    "startZone": "Gear District • Sealed Cartways Gate",
+    "spotLabel": "Gear District • Sealed Cartways Gate (The First Lab)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Guild Artisan Quarter in Crown Reach and look for Gear District • Sealed Cartways Gate to begin The First Lab."
+  },
+  {
+    "questId": "bk_b13_house_reciprocities",
+    "title": "The House of Reciprocities",
+    "biome": "sylvan_canopy",
+    "recommendedLevel": 7,
+    "nodeId": "poi_sylvanor_02",
+    "districtName": "Sylvanor · Moonbow Market",
+    "startZone": "Crossroads Market • Urshaka's Tent",
+    "spotLabel": "Crossroads Market • Urshaka's Tent (The House of Reciprocities)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Sylvanor · Moonbow Market in Sylvanor and look for Crossroads Market • Urshaka's Tent to begin The House of Reciprocities."
+  },
+  {
+    "questId": "bk_b8_ms_6_fallen_star",
+    "title": "Blood of a Fallen Star",
+    "biome": "ironreach",
+    "recommendedLevel": 8,
+    "nodeId": "poi_ironhammer_citadel_03",
+    "districtName": "Ironhammer Citadel · Deepvault Bazaar",
+    "startZone": "Village of Beryksheim",
+    "spotLabel": "Village of Beryksheim (Blood of a Fallen Star)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Deepvault Bazaar in Ironhammer Citadel and look for Village of Beryksheim to begin Blood of a Fallen Star."
+  },
+  {
+    "questId": "bk_bol_13_reeds_whispers",
+    "title": "House of Reeds and Whispers",
+    "biome": "shadowfen",
+    "recommendedLevel": 8,
+    "nodeId": "poi_bogsend",
+    "districtName": "Bogsend",
+    "startZone": "Hamlet of Farris",
+    "spotLabel": "Hamlet of Farris (House of Reeds and Whispers)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Bogsend and look for Hamlet of Farris to begin House of Reeds and Whispers."
+  },
+  {
+    "questId": "bk_b19_red_lenny",
+    "title": "Red Lenny's Famous Meat Pies",
+    "biome": "ashlands",
+    "recommendedLevel": 8,
+    "nodeId": "poi_emberton",
+    "districtName": "Emberton",
+    "startZone": "Tavern Mudroom",
+    "spotLabel": "Tavern Mudroom (Red Lenny's Famous Meat Pies)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Emberton and look for Tavern Mudroom to begin Red Lenny's Famous Meat Pies."
+  },
+  {
+    "questId": "bk_b10_tob2_9_worm_god",
+    "title": "House of the Worm God",
+    "biome": "highland_moors",
+    "recommendedLevel": 9,
+    "nodeId": "poi_greyhaven_port_02",
+    "districtName": "Greyhaven Port · Sailmakers Row",
+    "startZone": "Slum Manor Parlor",
+    "spotLabel": "Slum Manor Parlor (House of the Worm God)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Greyhaven Port · Sailmakers Row in Greyhaven Port and look for Slum Manor Parlor to begin House of the Worm God."
+  },
+  {
+    "questId": "bk_b12_zob_rebuilding_man",
+    "title": "Rebuilding a Good Man",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 9,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Lower City • The Black Lotus",
+    "spotLabel": "Lower City • The Black Lotus (Rebuilding a Good Man)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Lower City • The Black Lotus to begin Rebuilding a Good Man."
+  },
+  {
+    "questId": "bk_b12_zob_ripper",
+    "title": "Ripper",
+    "biome": "ashlands",
+    "recommendedLevel": 10,
+    "nodeId": "poi_emberton",
+    "districtName": "Emberton",
+    "startZone": "Citadel District • Crime Scene",
+    "spotLabel": "Citadel District • Crime Scene (Ripper)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Emberton and look for Citadel District • Crime Scene to begin Ripper."
+  },
+  {
+    "questId": "bk_bol_21_the_cistern",
+    "title": "The Cistern",
+    "biome": "ironreach",
+    "recommendedLevel": 10,
+    "nodeId": "poi_ironhammer_citadel",
+    "districtName": "Ironhammer Citadel · Great Anvil Gate",
+    "startZone": "Unused City Cistern",
+    "spotLabel": "Unused City Cistern (The Cistern)",
+    "icon": "📜",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Ironhammer Citadel · Great Anvil Gate in Ironhammer Citadel and look for Unused City Cistern to begin The Cistern."
+  },
+  {
+    "questId": "bk_b18_tob3_twisted_sanctuary",
+    "title": "The Twisted Sanctuary",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 10,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Upscale Quarter • The Veiled Mannequin",
+    "spotLabel": "Upscale Quarter • The Veiled Mannequin (The Twisted Sanctuary)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Upscale Quarter • The Veiled Mannequin to begin The Twisted Sanctuary."
+  },
+  {
+    "questId": "bk_b9_prep_10_revelers_feet",
+    "title": "Under Revelers' Feet",
+    "biome": "emerald_heartland",
+    "recommendedLevel": 12,
+    "nodeId": "poi_crown_reach_04",
+    "districtName": "Crown Reach · Grand Crown Plaza",
+    "startZone": "Palace Sub-Cellar",
+    "spotLabel": "Palace Sub-Cellar (Under Revelers' Feet)",
+    "icon": "⚖️",
+    "x": 8,
+    "y": 5,
+    "clue": "Travel to Crown Reach · Grand Crown Plaza in Crown Reach and look for Palace Sub-Cellar to begin Under Revelers' Feet."
+  }
+];
+
+  const ENTRANCES_BY_QUEST = {};
+  const ENTRANCES_BY_NODE = {};
+  const CITY_BY_QUEST = {};
+  const CITY_BY_NODE = {};
+
+  EMERALD_ENTRANCES.forEach((ent) => {
+    ENTRANCES_BY_QUEST[ent.questId] = ent;
+    ENTRANCES_BY_NODE[ent.nodeId] = ent;
+
+    const parent = nodes[ent.parentNodeId];
+    if (!parent || !parent.exits) return;
+    if (parent.exits[ent.dirFromParent]) {
+      console.warn("[QuestEntrances] Slot already occupied:", ent.parentNodeId, ent.dirFromParent);
+      return;
+    }
+
+    parent.exits[ent.dirFromParent] = {
+      targetId: ent.nodeId,
+      toDir: "south",
+      destLocId: ent.nodeId,
+      destLabel: ent.landmarkName,
+      undiscoveredLabel: ent.spurLabel,
+      isQuestEntranceSpur: true
+    };
+
+    nodes[ent.nodeId] = {
+      id: ent.nodeId,
+      questId: ent.questId,
+      name: ent.landmarkName,
+      desc: "Threshold of " + ent.title + " (Lv. " + ent.recommendedLevel + "+). Walk up to the dungeon portal if this lead is in your Quest Journal.",
+      nodeType: "quest_entrance",
+      isQuestEntrance: true,
+      hiddenUntilDiscovered: true,
+      parentLocId: ent.nodeId,
+      biome: "emerald_heartland",
+      legacyEncounterBiome: "thornwood",
+      fxTheme: ent.fxTheme,
+      icon: ent.icon,
+      img: ent.imgPath,
+      targetImg: ent.imgPath,
+      fallbackImg: ent.imgPath,
+      hasFinalArt: true,
+      mapPos: ent.mapPos,
+      sceneZones: [],
+      exits: {
+        south: {
+          targetId: ent.parentNodeId,
+          toDir: ent.dirFromParent,
+          destLocId: parent.parentLocId || ent.parentNodeId,
+          destLabel: parent.name || "Return to Road"
+        }
+      }
+    };
+
+    locations.push({
+      id: ent.nodeId,
+      name: ent.landmarkName,
+      type: "quest_entrance",
+      biome: "emerald_heartland",
+      hiddenUntilDiscovered: true,
+      mapPos: ent.mapPos
+    });
+
+    window.OAKHAVEN.questEntrances = window.OAKHAVEN.questEntrances || {};
+    window.OAKHAVEN.questEntrances[ent.questId] = {
+      nodeId: ent.nodeId,
+      imgPath: ent.imgPath,
+      landmarkName: ent.landmarkName
+    };
+  });
+
+  CITY_QUEST_STARTS.forEach((cs) => {
+    CITY_BY_QUEST[cs.questId] = cs;
+    if (!CITY_BY_NODE[cs.nodeId]) CITY_BY_NODE[cs.nodeId] = [];
+    CITY_BY_NODE[cs.nodeId].push(cs);
+  });
+
+  function resolveRootQuestId(questId, adventures) {
+    let cur = adventures && adventures[questId];
+    if (!cur) return questId;
+    const seen = new Set([questId]);
+    while (cur && cur.reqQuest && adventures[cur.reqQuest] && !seen.has(cur.reqQuest)) {
+      seen.add(cur.reqQuest);
+      cur = adventures[cur.reqQuest];
+    }
+    return cur?.id || questId;
+  }
+
+  function getLocationForQuest(questId, adventures) {
+    const rootId = resolveRootQuestId(questId, adventures);
+    const ent = ENTRANCES_BY_QUEST[questId] || ENTRANCES_BY_QUEST[rootId];
+    if (ent) {
+      return {
+        kind: "entrance",
+        questId,
+        rootQuestId: rootId,
+        nodeId: ent.nodeId,
+        parentNodeId: ent.parentNodeId,
+        label: ent.landmarkName,
+        clue: ent.clue,
+        fxTheme: ent.fxTheme
+      };
+    }
+    const cs = CITY_BY_QUEST[questId] || CITY_BY_QUEST[rootId];
+    if (cs) {
+      return {
+        kind: "city",
+        questId,
+        rootQuestId: rootId,
+        nodeId: cs.nodeId,
+        label: cs.districtName,
+        clue: cs.clue
+      };
+    }
+    return null;
+  }
+
+  function hasPhysicalLocation(questId, adventures) {
+    return !!getLocationForQuest(questId, adventures);
+  }
+
+  window.OAKHAVEN.QUEST_LOCATIONS = {
+    ENTRANCES: ENTRANCES_BY_QUEST,
+    ENTRANCES_BY_NODE,
+    CITY_STARTS: CITY_BY_QUEST,
+    CITY_BY_NODE,
+    resolveRootQuestId,
+    getLocationForQuest,
+    hasPhysicalLocation
+  };
+})();

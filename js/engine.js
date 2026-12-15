@@ -224,6 +224,10 @@
       const patronName = rawSrc || "Frontier Traveler";
       const lvlTag = adv.recommendedLevel ? `Lv. ${adv.recommendedLevel}+` : "Frontier";
       const cleanSub = cleanQuestSubtitle(adv.subtitle);
+      const qLoc = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+      const clueReply = qLoc?.clue
+        ? `"I've marked ${adv.title} in your Hero Journal. ${qLoc.clue}"`
+        : `"I've jotted the rumor for ${adv.title} into your Hero Journal. Explore the matching Outskirts paths to find it—${cleanSub || "danger awaits"}!"`;
       TAVERN_NPCS.push({
         id: `inn_rumor_${adv.id}`,
         name: patronName,
@@ -234,7 +238,7 @@
           {
             label: `Ask for the trail to ${adv.title}`,
             unlock: adv.id,
-            reply: `"I've jotted the rumor for ${adv.title} into your Hero Journal. Explore the matching Outskirts paths to find it—${cleanSub || "danger awaits"}!"`
+            reply: clueReply
           },
           {
             label: "Buy them a mug and listen to local gossip",
@@ -3646,7 +3650,11 @@
         const progTxt = (isOutskirtsMap && exp && exp.mode === "trail")
           ? ` • 🗺️ ${exp.mapsVisited || 0}/${targetMaps}`
           : "";
-        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}${progTxt}`;
+        const activeAdv = (state.activeQuestId && !state.completedQuests?.[state.activeQuestId]) ? ADVENTURES[state.activeQuestId] : null;
+        const activeTxt = activeAdv
+          ? ` • ⭐ ${activeAdv.title.length > 26 ? `${activeAdv.title.slice(0, 24)}…` : activeAdv.title}`
+          : "";
+        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}${progTxt}${activeTxt}`;
         document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
 
         if (!isOutskirtsMap || TI.def.id === "outskirts") {
@@ -4371,7 +4379,9 @@
             : commandTownCompanionExplore(compId);
           if (res?.ok) {
             sfx("click");
-            toast(`🧭 ${res.name} is exploring the area.`, "info");
+            toast(res.exploring
+              ? `🧭 ${res.name} is exploring (stays active until you enter a town or city).`
+              : `👣 ${res.name} stopped exploring and returned to your side.`, "info");
           }
           renderPartyBar();
         },
@@ -11233,8 +11243,9 @@
       const currentNode = wm?.BY_ID?.[exp?.currentMapId];
       const spotName = currentNode?.name || biomeLabel;
 
-      // Prioritize a random Active Lead from the Hero's Journal (preferring leads matching this Nortaria biome!)
-      const activeLeads = getActiveBoardLeads();
+      // Prioritize an Active Lead that does NOT yet have a physical placed entrance/city start
+      const qLocMod = window.OAKHAVEN?.QUEST_LOCATIONS;
+      const activeLeads = getActiveBoardLeads().filter(adv => !(qLocMod?.hasPhysicalLocation?.(adv.id, ADVENTURES)));
       const biomeLeads = wm
         ? activeLeads.filter(adv => wm.inferQuestBiome(adv) === targetBiome)
         : [];
@@ -13010,6 +13021,10 @@
         bonusMatIds.forEach(mid => state.activeAdv.lootItems.push(mid));
         if (!adv.isRandomEncounter) {
           state.completedQuests[adv.id] = page.ending.trophy;
+          if (state.activeQuestId === adv.id) {
+            state.activeQuestId = null;
+            state.lastActiveQuestSteps = null;
+          }
           if (!Array.isArray(state.questJournal)) state.questJournal = [];
           if (!state.questJournal.some(e => e.id === adv.id)) {
             state.questJournal.push({
@@ -13423,6 +13438,11 @@
         state.outskirtsExpedition = null;
         discoverAdventure(ch.startQuestDirect, ch.discoverySource || "Wilderness Exploration");
         startAdventure(ch.startQuestDirect);
+        return;
+      }
+      if (ch.stayInOutskirts) {
+        state.activeAdv = null;
+        advanceWildernessExpedition();
         return;
       }
       if (ch.markQuestAndStay) {
@@ -19619,23 +19639,44 @@
           const biomeId = wm ? wm.inferQuestBiome(adv) : "thornwood";
           const biome = wm?.BIOMES?.[biomeId] || { icon: "🌲", name: "Oakhaven Frontier", dirHint: "Outskirts" };
           const cleanSub = cleanQuestSubtitle(adv.subtitle);
+          const qLoc = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+          const isActive = state.activeQuestId === adv.id;
+          const clueHtml = qLoc?.clue
+            ? `<strong class="text-emerald-300">Location Clue:</strong> ${qLoc.clue}`
+            : `<strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.`;
           const card = document.createElement("div");
-          card.className = "p-3.5 rounded-xl bg-stone-950/90 border border-amber-600/40 space-y-1.5";
+          card.className = `p-3.5 rounded-xl bg-stone-950/90 border ${isActive ? "border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.2)]" : "border-amber-600/40"} space-y-1.5`;
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h5 class="font-display text-sm font-bold text-amber-200 leading-snug">${adv.title}</h5>
+                <h5 class="font-display text-sm font-bold text-amber-200 leading-snug">${isActive ? "⭐ " : ""}${adv.title}</h5>
                 <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-stone-900 border border-emerald-600/45 text-emerald-200">
-                ${biome.icon} ${biome.name}
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-set-active-quest="${adv.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition ${isActive ? "bg-amber-500 text-stone-950" : "bg-stone-900 hover:bg-amber-950 border border-amber-500/50 text-amber-200"}">
+                  ${isActive ? "★ Active" : "☆ Set Active"}
+                </button>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-900 border border-emerald-600/45 text-emerald-200">
+                  ${biome.icon} ${biome.name}
+                </span>
+              </div>
             </div>
             <p class="text-xs text-stone-300 leading-relaxed">${adv.summary}</p>
-            <div class="text-[10px] text-stone-400 italic pt-0.5">
-              🗺️ Rumored Region: <strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.
+            <div class="text-[11px] text-stone-300 italic pt-0.5">
+              🧭 ${clueHtml}
             </div>
           `;
+          card.querySelector("[data-set-active-quest]")?.addEventListener("click", () => {
+            const nextId = (state.activeQuestId === adv.id) ? null : adv.id;
+            state.activeQuestId = nextId;
+            state.lastActiveQuestSteps = null;
+            window.OAKHAVEN?.Interiors?.resetPerceptionClueTimer?.();
+            saveHero();
+            updateMapHud();
+            renderJournalModal();
+            sfx("click");
+            toast(nextId ? `⭐ Active Quest set: ${adv.title}` : "Cleared Active Quest tracking.", "gold");
+          });
           listEl.appendChild(card);
         });
       }
@@ -19917,6 +19958,18 @@
             renderPartyBar();
           }
 
+          // Arriving at a Dungeon Entrance battlemap lets the player explore freely and inspect the threshold
+          if (nextDef.isQuestEntrance) {
+            updateMapHud();
+            const qId = nextDef.questId;
+            const adv = qId ? ADVENTURES[qId] : null;
+            const hasLead = !!(qId && state.discoveredQuests?.includes(qId) && !state.completedQuests?.[qId]);
+            toast(hasLead
+              ? `${nextDef.icon || "🏛️"} Discovered ${nextDef.name}! Approach the glowing portal to begin "${adv?.title || "the quest"}".`
+              : `${nextDef.icon || "🏛️"} Found ${nextDef.name} — record a lead in your Quest Journal to enter.`, hasLead ? "gold" : "info");
+            return;
+          }
+
           // Arriving at a Point of Interest lets the player explore the POI freely (no forced quest ambush hijack!)
           if (nextDef.nodeType === "poi") {
             updateMapHud();
@@ -19925,28 +19978,17 @@
             return;
           }
 
-          // Future 2-in-10 (20%) Quest Entrance Stumble Hook (activates automatically as Quest Entrance maps are registered)
-          const qeReg = window.OAKHAVEN?.questEntrances || {};
-          const matchingEntrances = Object.entries(qeReg).filter(([qid, qe]) => {
-            if (!qe || !qe.imgPath || state.completedQuests?.[qid]) return false;
-            const adv = ADVENTURES[qid];
-            return adv && wm?.inferQuestBiome?.(adv) === nortariaBiome;
-          });
-          if (matchingEntrances.length > 0 && Math.random() < 0.20) {
-            exp.isQuestEntrance = true;
-            updateMapHud();
-            launchOutskirtsQuestFinale(zone, exp, "quest_entrance");
-            return;
-          }
-
-          // Persistent Road Progression: count path battlemaps (3-6) before encountering a quest
+          // Persistent Road Progression: count path battlemaps
           exp.mapsVisited = (exp.mapsVisited || 0) + 1;
           const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
           updateMapHud();
-          // Journal leads: each new battlemap has a chance to reveal one of the quests recorded in the Hero Journal.
-          // (Placeholder until each quest gets its own entrance map placed somewhere on a battlemap.)
-          const pendingLeads = getActiveBoardLeads();
-          if (pendingLeads.length > 0) {
+          // Random road lead fallback applies ONLY to unplaced regions while remaining biome entrance packs are generated
+          const qLocMod = window.OAKHAVEN?.QUEST_LOCATIONS;
+          const pendingLeads = getActiveBoardLeads().filter(adv => {
+            if (qLocMod?.hasPhysicalLocation?.(adv.id, ADVENTURES)) return false;
+            return wm?.inferQuestBiome?.(adv) !== "emerald_heartland";
+          });
+          if (pendingLeads.length > 0 && nortariaBiome !== "emerald_heartland") {
             const leadChance = Math.min(0.5, 0.2 + 0.05 * Math.max(0, exp.mapsVisited - 1));
             if (Math.random() < leadChance) {
               toast(`✨ ${nextDef.name} — a lead from your Hero Journal appears ahead!`, "gold");
@@ -19958,7 +20000,190 @@
               return;
             }
           }
-          toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name} (${exp.mapsVisited}/${triggerAt})`, "info");
+          toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name}`, "info");
+        },
+        isWorldTileDiscovered: (tileId) => !!(state && Array.isArray(state.discoveredWorldTiles) && state.discoveredWorldTiles.includes(tileId)),
+        getMapQuestSpots: (mapId) => {
+          if (!state || !mapId) return [];
+          const ql = window.OAKHAVEN?.QUEST_LOCATIONS;
+          if (!ql) return [];
+          const spots = [];
+          const ent = ql.ENTRANCES_BY_NODE?.[mapId];
+          if (ent) {
+            // Collect uncompleted root OR unlocked sequel quests hosted at this entrance
+            const hosted = Object.values(ADVENTURES).filter(adv => {
+              if (!adv || adv.isRandomEncounter || state.completedQuests?.[adv.id]) return false;
+              const loc = ql.getLocationForQuest?.(adv.id, ADVENTURES);
+              if (!loc || loc.nodeId !== mapId) return false;
+              return !adv.reqQuest || !!state.completedQuests?.[adv.reqQuest];
+            });
+            const unlocked = hosted.filter(adv => state.discoveredQuests?.includes(adv.id));
+            if (unlocked.length > 0) {
+              const primary = unlocked.find(a => a.id === state.activeQuestId) || unlocked[0];
+              spots.push({
+                kind: "entrance",
+                ready: true,
+                questId: primary.id,
+                allQuestIds: unlocked.map(a => a.id),
+                zoneName: ent.landmarkName,
+                label: unlocked.length > 1 ? `⚔️ Enter: ${ent.landmarkName} (${unlocked.length} Quests)` : `⚔️ Begin: ${primary.title}`,
+                x: 9,
+                y: 3
+              });
+            } else if (hosted.length > 0) {
+              spots.push({
+                kind: "entrance",
+                ready: false,
+                questId: hosted[0].id,
+                zoneName: ent.landmarkName,
+                label: `🔒 ${ent.landmarkName} (Need Quest Lead)`,
+                x: 9,
+                y: 3
+              });
+            }
+          }
+          const cityList = ql.CITY_BY_NODE?.[mapId] || [];
+          const activeCityQuests = cityList.filter(cs => {
+            const adv = ADVENTURES[cs.questId];
+            return adv && !state.completedQuests?.[adv.id] && state.discoveredQuests?.includes(adv.id);
+          });
+          // Also include unlocked sequels whose Part-1 belongs to this city district
+          Object.values(ADVENTURES).forEach(adv => {
+            if (!adv || !adv.reqQuest || state.completedQuests?.[adv.id]) return;
+            if (!state.completedQuests?.[adv.reqQuest] || !state.discoveredQuests?.includes(adv.id)) return;
+            const loc = ql.getLocationForQuest?.(adv.id, ADVENTURES);
+            if (loc && loc.kind === "city" && loc.nodeId === mapId && !activeCityQuests.some(x => x.questId === adv.id)) {
+              activeCityQuests.push({
+                questId: adv.id,
+                title: adv.title,
+                icon: "📜",
+                spotLabel: adv.title,
+                x: 8,
+                y: 5
+              });
+            }
+          });
+          if (activeCityQuests.length > 0) {
+            const pri = activeCityQuests.find(c => c.questId === state.activeQuestId) || activeCityQuests[0];
+            spots.push({
+              kind: "city",
+              ready: true,
+              questId: pri.questId,
+              allQuestIds: activeCityQuests.map(c => c.questId),
+              zoneName: pri.districtName || mapId,
+              label: activeCityQuests.length > 1 ? `${pri.icon || "📜"} Begin District Quest (${activeCityQuests.length})` : `${pri.icon || "📜"} Begin: ${pri.title}`,
+              x: pri.x ?? 8,
+              y: pri.y ?? 5
+            });
+          }
+          return spots;
+        },
+        onQuestSpotTrigger: (spot, mapId, heroX, heroY) => {
+          if (!state || !spot) return;
+          if (!spot.ready) {
+            sfx("click");
+            toast(`🔒 You stand before ${spot.zoneName || "a sealed dungeon threshold"}, but you have no active lead for it in your Quest Journal yet.`, "info");
+            return;
+          }
+          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+          const ids = Array.isArray(spot.allQuestIds) && spot.allQuestIds.length ? spot.allQuestIds : [spot.questId];
+          if (ids.length === 1) {
+            const adv = ADVENTURES[ids[0]];
+            if (!adv) return;
+            sfx("scroll");
+            runOutskirtsTransition(
+              { icon: spot.kind === "city" ? "📜" : "⚔️", title: adv.title, subtitle: `${spot.zoneName || "Quest Threshold"} • Entering...` },
+              () => {
+                window.OAKHAVEN.Interiors.active = false;
+                startAdventure(adv.id);
+              }
+            );
+            return;
+          }
+          // Multiple unlocked leads share this city district — let the player pick cleanly!
+          const choices = ids.map(qid => {
+            const a = ADVENTURES[qid];
+            return {
+              t: `⚔️ ${a?.title || qid} (Lv. ${a?.recommendedLevel || 1}+)`,
+              startQuestDirect: qid,
+              discoverySource: spot.zoneName || mapId
+            };
+          });
+          choices.push({ t: "← Stay here and explore further", stayInOutskirts: true });
+          ADVENTURES._wilderness_encounter = {
+            id: "_wilderness_encounter",
+            title: `${spot.zoneName || "District Leads"}`,
+            subtitle: "Choose a Quest Lead",
+            difficulty: "Adventure",
+            recommendedLevel: state.level || 1,
+            totalPages: 1,
+            pages: {
+              1: {
+                zone: spot.zoneName || "Settlement",
+                title: "Active District Leads",
+                text: "You have multiple leads tracked in your Quest Journal converging at this location. Which trail will you follow?",
+                choices
+              }
+            }
+          };
+          sfx("scroll");
+          window.OAKHAVEN.Interiors.active = false;
+          startAdventure("_wilderness_encounter");
+        },
+        getActiveQuestPerceptionClue: (currentMapId) => {
+          if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
+          const adv = ADVENTURES[state.activeQuestId];
+          if (!adv) return null;
+          const wm = window.OAKHAVEN?.worldMap;
+          const qualifiers = [];
+          const d = getDerived(state);
+          if (Array.isArray(state.skills) && state.skills.includes("Perception")) {
+            qualifiers.push({ id: "hero", wisdom: d?.s?.spirit ?? state.stats?.spirit ?? 0 });
+          }
+          (state.party || []).forEach(c => {
+            if (!c || c.downed || (c.hp || 0) <= 0) return;
+            if (!Array.isArray(c.skills) || !c.skills.includes("Perception")) return;
+            const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
+            const wis = cd?.s?.spirit ?? c.stats?.spirit ?? c.spirit ?? 0;
+            qualifiers.push({ id: c.id, wisdom: wis });
+          });
+          if (qualifiers.length === 0) return null;
+          qualifiers.sort((a, b) => b.wisdom - a.wisdom);
+          const scout = qualifiers[0];
+          const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+          let targetNodeId = ql?.nodeId || null;
+          if (!targetNodeId && wm?.inferQuestBiome) {
+            const b = wm.inferQuestBiome(adv);
+            const fallbackByBiome = {
+              emerald_heartland: "outskirts",
+              shadowfen: "poi_sunken_keep",
+              highland_moors: "poi_greyhaven_port",
+              ironreach: "poi_ironhammer_citadel",
+              sylvan_canopy: "poi_sylvanor",
+              mystic_reach: "poi_aetheris",
+              frostbound_marches: "poi_frostfall_citadel",
+              ashlands: "poi_ashlands_caldera"
+            };
+            targetNodeId = fallbackByBiome[b] || "outskirts";
+          }
+          const pth = (wm?.getShortestPath && targetNodeId) ? wm.getShortestPath(currentMapId, targetNodeId) : null;
+          if (!pth) return null;
+          const prevSteps = state.lastActiveQuestSteps;
+          state.lastActiveQuestSteps = pth.steps;
+          let text = "";
+          if (pth.steps === 0) {
+            text = `👁️ Wait—signs point right here for ${adv.title}!`;
+          } else if (pth.steps === 1) {
+            const dWord = pth.nextDir ? pth.nextDir.toUpperCase() : pth.dirHint;
+            text = `👁️ Look ${dWord}—tracks for ${adv.title} branch off right ahead!`;
+          } else if (typeof prevSteps === "number" && pth.steps < prevSteps) {
+            text = `👁️ Good eye—we're closing in (${pth.dirHint}, ${pth.nextDir || "ahead"} next).`;
+          } else if (typeof prevSteps === "number" && pth.steps > prevSteps) {
+            text = `👁️ Hold on, we're drifting away—head ${pth.nextDir || pth.dirHint} next.`;
+          } else {
+            text = `👁️ My senses say go ${pth.dirHint} (~${pth.steps} maps, ${pth.nextDir || "ahead"} next).`;
+          }
+          return { actorId: scout.id, text };
         },
         hasPerceptionSkill: () => {
           if (!state) return false;
