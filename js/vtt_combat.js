@@ -1924,6 +1924,60 @@
       if (!a || !b) return 5;
       return unitDistFt(a, b);
     },
+    getFootprintRingTiles(unit, radiusSq = 1) {
+      const s = this.state;
+      if (!s || !unit) return [];
+      const sz = unitSize(unit);
+      const rad = Math.max(1, Math.floor(radiusSq || 1));
+      const tiles = [];
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (x >= unit.x && x < unit.x + sz && y >= unit.y && y < unit.y + sz) continue;
+          if (tileToUnitChebyshev(x, y, unit) <= rad && s.grid[y]?.[x] !== "wall") {
+            tiles.push({ x, y });
+          }
+        }
+      }
+      return tiles;
+    },
+    checkUnitLos(fromUnit, toUnit) {
+      const s = this.state;
+      if (!s || !fromUnit || !toUnit) return { blocked: false, halfCover: false };
+      const sz = unitSize(fromUnit);
+      return checkLineAndCover(s.grid, fromUnit.x + Math.floor(sz / 2), fromUnit.y + Math.floor(sz / 2), toUnit.x, toUnit.y);
+    },
+    pushUnitAwayFrom(targetUnit, fromUnit, steps = 1) {
+      const s = this.state;
+      if (!s || !targetUnit || !fromUnit || steps <= 0) return 0;
+      const sz = unitSize(fromUnit);
+      const fcx = fromUnit.x + (sz - 1) / 2;
+      const fcy = fromUnit.y + (sz - 1) / 2;
+      const dx = Math.sign(targetUnit.x - fcx);
+      const dy = Math.sign(targetUnit.y - fcy);
+      if (dx === 0 && dy === 0) return 0;
+      const blocked = this.getBlockedSet(targetUnit);
+      let moved = 0;
+      for (let i = 0; i < steps; i++) {
+        const nx = targetUnit.x + dx;
+        const ny = targetUnit.y + dy;
+        if (!isWalkable(s.grid, nx, ny, blocked) || s.grid[ny]?.[nx] === "exit") break;
+        targetUnit.x = nx;
+        targetUnit.y = ny;
+        moved += FT_PER_SQ;
+      }
+      if (moved > 0) this.recomputeHeroReachable();
+      return moved;
+    },
+    countAdjacentEnemies(targetUnit, excludeEnemy = null) {
+      const s = this.state;
+      if (!s || !targetUnit) return 0;
+      let n = 0;
+      for (const e of (s.enemies || [])) {
+        if (!e || e.hp <= 0 || e === excludeEnemy) continue;
+        if (unitDistFt(e, targetUnit) <= 5) n++;
+      }
+      return n;
+    },
 
     getChainEnemies(primaryTarget, maxExtra = 2, rangeFt = 15) {
       const s = this.state;
@@ -2409,21 +2463,25 @@
         const tFoe = (s.enemies || []).find(e => e.hp > 0 && (!tele.foeId || e.id === tele.foeId));
         if (tFoe) {
           const pulse = 0.55 + 0.35 * Math.sin(now * 0.008);
-          const fcx = (tFoe.x + 0.5) * TILE;
-          const fcy = (tFoe.y + 0.5) * TILE;
+          const sz = unitSize(tFoe);
+          const fcx = (tFoe.x + sz / 2) * TILE;
+          const fcy = (tFoe.y + sz / 2) * TILE;
           const kind = tele.kind || "cleave";
           ctx.save();
-          if (kind === "breath" || kind === "nova" || kind === "cleave") {
+          if (kind === "breath" || kind === "nova" || kind === "cleave" || kind === "seismic_slam") {
             const rad = (kind === "cleave") ? 1 : 2;
-            const warnTiles = this.getAoeTiles(tFoe.x, tFoe.y, rad);
+            const warnTiles = this.getFootprintRingTiles(tFoe, rad);
             const fillCol = (kind === "cleave")
               ? `rgba(239, 68, 68, ${(0.18 + 0.14 * pulse).toFixed(2)})`
-              : `rgba(249, 115, 22, ${(0.20 + 0.15 * pulse).toFixed(2)})`;
+              : (kind === "seismic_slam")
+                ? `rgba(217, 119, 6, ${(0.20 + 0.14 * pulse).toFixed(2)})`
+                : `rgba(249, 115, 22, ${(0.20 + 0.15 * pulse).toFixed(2)})`;
             const strokeCol = (kind === "cleave")
               ? `rgba(248, 113, 113, ${(0.55 + 0.35 * pulse).toFixed(2)})`
-              : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
+              : (kind === "seismic_slam")
+                ? `rgba(251, 191, 36, ${(0.58 + 0.32 * pulse).toFixed(2)})`
+                : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
             for (const wt of warnTiles) {
-              if (wt.x === tFoe.x && wt.y === tFoe.y) continue;
               ctx.fillStyle = fillCol;
               ctx.fillRect(wt.x * TILE + 2, wt.y * TILE + 2, TILE - 4, TILE - 4);
               ctx.strokeStyle = strokeCol;
@@ -2431,15 +2489,25 @@
               ctx.setLineDash([5, 4]);
               ctx.strokeRect(wt.x * TILE + 3, wt.y * TILE + 3, TILE - 6, TILE - 6);
             }
-          } else if (kind === "poison_spit" && s.hero && s.hero.hp > 0) {
+          } else if ((kind === "poison_spit" || kind === "soul_drain") && s.hero && s.hero.hp > 0) {
+            const los = this.checkUnitLos(tFoe, s.hero);
             const hcx = (s.hero.x + 0.5) * TILE;
             const hcy = (s.hero.y + 0.5) * TILE;
-            ctx.strokeStyle = `rgba(74, 222, 128, ${(0.55 + 0.35 * pulse).toFixed(2)})`;
+            const isDrain = kind === "soul_drain";
+            ctx.strokeStyle = los.blocked
+              ? `rgba(148, 163, 184, ${(0.45 + 0.2 * pulse).toFixed(2)})`
+              : (isDrain
+                ? `rgba(192, 132, 252, ${(0.58 + 0.34 * pulse).toFixed(2)})`
+                : `rgba(74, 222, 128, ${(0.55 + 0.35 * pulse).toFixed(2)})`);
             ctx.lineWidth = 2.5;
             ctx.setLineDash([7, 5]);
             ctx.beginPath(); ctx.moveTo(fcx, fcy); ctx.lineTo(hcx, hcy); ctx.stroke();
-            ctx.fillStyle = `rgba(34, 197, 94, ${(0.18 + 0.14 * pulse).toFixed(2)})`;
-            ctx.fillRect(s.hero.x * TILE + 2, s.hero.y * TILE + 2, TILE - 4, TILE - 4);
+            if (!los.blocked) {
+              ctx.fillStyle = isDrain
+                ? `rgba(168, 85, 247, ${(0.18 + 0.14 * pulse).toFixed(2)})`
+                : `rgba(34, 197, 94, ${(0.18 + 0.14 * pulse).toFixed(2)})`;
+              ctx.fillRect(s.hero.x * TILE + 2, s.hero.y * TILE + 2, TILE - 4, TILE - 4);
+            }
           } else {
             const auraCol = (kind === "shield_wall")
               ? `rgba(250, 204, 21, ${(0.55 + 0.35 * pulse).toFixed(2)})`
@@ -2447,7 +2515,7 @@
             ctx.strokeStyle = auraCol;
             ctx.lineWidth = 3;
             ctx.setLineDash([6, 4]);
-            ctx.beginPath(); ctx.arc(fcx, fcy, TILE * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(fcx, fcy, TILE * (sz * 0.52 + 0.10 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
           }
           // Warning beacon pill above boss token
           ctx.setLineDash([]);

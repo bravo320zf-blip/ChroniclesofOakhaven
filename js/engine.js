@@ -136,11 +136,15 @@
       for (const r of resist) { if (vuln.has(r)) vuln.delete(r); }
 
       if (isBoss && abilities.length === 0) {
-        if (/(dragon|drake|wyrm|demon|pyro|frost|ice|elemental|mage|sorcerer|lich|warlock|witch)/.test(txt)) {
+        if (/(vampire|lich|wraith|necromancer|warlock|witch|specter|banshee|sorcerer)/.test(txt)) {
+          abilities.push("soul_drain", "summon_minion");
+        } else if (/(dragon|drake|wyrm|demon|pyro|frost|ice|elemental|mage)/.test(txt)) {
           abilities.push("breath", "shield_wall");
-        } else if (/(spider|serpent|venom|ooze|plague|hag|necromancer|cult|shaman)/.test(txt)) {
+        } else if (/(spider|serpent|venom|ooze|plague|hag|cult|shaman)/.test(txt)) {
           abilities.push("poison_spit", "summon_minion");
-        } else if (/(knight|captain|warlord|champion|golem|ogre|troll|giant|minotaur|chief|king|lord)/.test(txt)) {
+        } else if (/(golem|colossus|giant|ogre|troll|minotaur|automaton|construct|stone|rock)/.test(txt)) {
+          abilities.push("seismic_slam", "shield_wall");
+        } else if (/(knight|captain|warlord|champion|chief|king|lord)/.test(txt)) {
           abilities.push("cleave", "shield_wall");
         } else {
           abilities.push("cleave", "summon_minion");
@@ -16079,11 +16083,12 @@
         const dmgGain = hardMode ? Math.max(2, Math.round(activeCombat.dmg * 0.25)) : 2;
         activeCombat.atk += atkGain;
         activeCombat.dmg += dmgGain;
+        activeCombat.bossCd = Math.max(2, (activeCombat.bossCd || 3) - 1);
         if (v?.state) {
           v.spawnFloat(v.state.enemy.x, v.state.enemy.y, "🔥 ENRAGED!", "#ef4444");
           v.spawnRingFx(v.state.enemy.x, v.state.enemy.y, 2, "#ef4444");
         }
-        activeCombat.log.unshift(`🔥 ${activeCombat.name} ENRAGES below 50% HP! (+${atkGain} ATK, +${dmgGain} DMG!)`);
+        activeCombat.log.unshift(`🔥 ${activeCombat.name} ENRAGES below 50% HP! (+${atkGain} ATK, +${dmgGain} DMG, Faster Specials!)`);
       }
 
       const turnMpRegen = (isSpellcasterClass(state) ? 1 : 0) + (subP.mpRegen || 0);
@@ -16123,7 +16128,7 @@
       return true;
     }
 
-    function executeBossSpecialOnFoe(foe) {
+    function executeBossSpecialOnFoe(foe, ai = null) {
       const v = window.OAKHAVEN?.VTT;
       const subP = getSubclassPassiveTotals(state);
       if (!activeCombat || !activeCombat.isBoss || !foe?.isBoss || !Array.isArray(activeCombat.abilities) || activeCombat.abilities.length === 0) return false;
@@ -16136,10 +16141,12 @@
           const teleLabels = {
             shield_wall: "Bulwark (+3 AC)",
             summon_minion: "Summon Thrall",
-            poison_spit: "Venom Spit",
-            breath: "Elemental Surge",
-            nova: "Arcane Nova",
-            cleave: "Sweeping Cleave"
+            poison_spit: "Venom Spit (LoS)",
+            soul_drain: "Soul Siphon (LoS)",
+            seismic_slam: "Seismic Slam (10ft)",
+            breath: "Elemental Surge (10ft)",
+            nova: "Arcane Nova (10ft)",
+            cleave: "Sweeping Cleave (5ft)"
           };
           const teleLabel = teleLabels[nextAb] || "Boss Special";
           activeCombat.telegraphedSpecial = { kind: nextAb, label: teleLabel, foeId: foe.id };
@@ -16147,7 +16154,7 @@
             v.state.bossTelegraph = { kind: nextAb, label: teleLabel, foeId: foe.id };
             v.spawnFloat(foe.x, foe.y, `⚠️ CHARGING ${teleLabel.toUpperCase()}`, "#fbbf24");
           }
-          activeCombat.log.unshift(`⚠️ [TELEGRAPH] ${foe.name} prepares ${teleLabel} for next turn — Stun or reposition!`);
+          activeCombat.log.unshift(`⚠️ [TELEGRAPH] ${foe.name} prepares ${teleLabel} for next turn — Stun, take cover, or step clear!`);
         }
         return false;
       }
@@ -16159,6 +16166,10 @@
       activeCombat.bossAbilityIdx = (activeCombat.bossAbilityIdx || 0) + 1;
       const ab = typeof abRaw === "string" ? abRaw.toLowerCase() : (abRaw?.type || "cleave");
       const baseDmg = Math.max(3, foe.dmg || activeCombat.dmg);
+      const hasVtt = !!(v?.active && v?.state && v.state.hero);
+      const heroUnit = hasVtt ? v.state.hero : null;
+      const heroLos = (hasVtt && v.checkUnitLos) ? v.checkUnitLos(foe, heroUnit) : { blocked: false, halfCover: false };
+      const heroDistFt = (hasVtt && v.getUnitDistFt) ? v.getUnitDistFt(foe, heroUnit) : 5;
 
       if (ab === "shield_wall") {
         if (!activeCombat.bossAcBonus) {
@@ -16174,7 +16185,7 @@
         activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises a Bulwark (+3 AC for 2 turns)!`);
         return true;
       }
-      if (ab === "summon_minion" && v?.active && v.state && typeof v.spawnReinforcement === "function") {
+      if (ab === "summon_minion" && hasVtt && typeof v.spawnReinforcement === "function") {
         const spawned = v.spawnReinforcement(foe, activeCombat);
         if (spawned) {
           sfx("summon");
@@ -16184,38 +16195,99 @@
         }
       }
       if (ab === "poison_spit") {
-        const spitDmg = Math.max(2, Math.round(baseDmg * 0.75));
+        if (hasVtt && (heroLos.blocked || heroDistFt > 45)) {
+          sfx("shield");
+          v.spawnFloat(heroUnit.x, heroUnit.y, "🛡️ COVER BLOCKED!", "#93c5fd");
+          activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name}'s Venom Spit splashes harmlessly against cover!`);
+          return true;
+        }
+        const coverMult = heroLos.halfCover ? 0.65 : 1.0;
+        const spitDmg = Math.max(2, Math.round(baseDmg * 0.75 * coverMult));
         const dotDmg = Math.max(2, Math.round(baseDmg * 0.4));
         applyHeroCombatDamage(spitDmg);
-        const warded = !!subP.keystones?.ks_soul_ward;
+        const warded = !!subP.keystones?.ks_soul_ward || heroLos.halfCover;
         if (!warded) activeCombat.heroDot = { dmg: dotDmg, turns: 2, label: "Venom" };
         sfx("enemyHit");
-        if (v?.state) {
-          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Venom Spit", dmgType: "poison" }, fromUnit: foe, toUnit: v.state.hero, targeting: { mode: "ranged", rangeFt: 45 } });
-          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, warded ? `☠️ -${spitDmg} (Ward!)` : `☠️ -${spitDmg} +VENOM`, "#4ade80", fx.impactMs);
+        if (hasVtt) {
+          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Venom Spit", dmgType: "poison" }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: "ranged", rangeFt: 45 } });
+          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, warded ? `☠️ -${spitDmg} (${heroLos.halfCover ? "Cover!" : "Ward!"})` : `☠️ -${spitDmg} +VENOM`, "#4ade80", fx.impactMs);
         }
-        activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} hurls caustic venom for ${spitDmg} dmg${warded ? " (Soul Ward blocks Venom DoT!)" : ` & poisons you (${dotDmg}/t, 2t)`}!`);
+        activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} hurls caustic venom for ${spitDmg} dmg${warded ? ` (${heroLos.halfCover ? "Half Cover blocks DoT" : "Soul Ward blocks Venom DoT"}!)` : ` & poisons you (${dotDmg}/t, 2t)`}!`);
+        return true;
+      }
+      if (ab === "soul_drain") {
+        if (hasVtt && (heroLos.blocked || heroDistFt > 35)) {
+          sfx("shield");
+          v.spawnFloat(heroUnit.x, heroUnit.y, "🛡️ TETHER BROKEN!", "#c4b5fd");
+          activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] You break line of sight — ${foe.name}'s Soul Siphon dissipates!`);
+          return true;
+        }
+        const coverMult = heroLos.halfCover ? 0.70 : 1.0;
+        const rawDrain = Math.max(3, Math.round(baseDmg * coverMult) - (subP.dmgReduce || 0));
+        applyHeroCombatDamage(rawDrain);
+        let mpDrained = 0;
+        if ((state.mp || 0) > 0 && !heroLos.halfCover) {
+          state.mp = Math.max(0, state.mp - 1);
+          mpDrained = 1;
+        }
+        const healAmt = Math.max(2, Math.round(rawDrain * 0.5));
+        const maxBossHp = foe.maxHp || activeCombat.maxHp;
+        const foeBefore = foe.hp;
+        foe.hp = Math.min(maxBossHp, foe.hp + healAmt);
+        const actualHeal = Math.max(0, foe.hp - foeBefore);
+        activeCombat.hp = Math.min(activeCombat.maxHp, activeCombat.hp + actualHeal);
+        sfx("enemyHit");
+        if (hasVtt) {
+          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Soul Siphon", dmgType: "necrotic" }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: "ranged", rangeFt: 35 } });
+          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, `🩸 -${rawDrain}${mpDrained ? " -1MP" : ""}`, "#c084fc", fx.impactMs);
+          if (actualHeal > 0) v.spawnFloatDelayed(foe.x, foe.y, `💜 +${actualHeal}`, "#4ade80", fx.impactMs + 80);
+        }
+        activeCombat.log.unshift(`🩸 [BOSS SPECIAL] ${foe.name} siphons ${rawDrain} necrotic dmg${mpDrained ? " (-1 MP)" : ""}${actualHeal > 0 ? ` and heals +${actualHeal} HP` : ""}!`);
         return true;
       }
 
+      // AoE Specials with true footprint-radius dodge & positioning counterplay
+      const isSlam = ab === "seismic_slam";
       const isBreath = (ab === "breath" || ab === "nova");
-      const mult = isBreath ? 1.25 : 1.15;
+      const radSq = (isBreath || isSlam) ? 2 : 1;
+      const radFt = radSq * 5;
+      const mult = isBreath ? 1.25 : (isSlam ? 1.15 : 1.15);
       const finalDmg = Math.max(isBreath ? 4 : 3, Math.round(baseDmg * mult) - (subP.dmgReduce || 0));
-      applyHeroCombatDamage(finalDmg);
-      sfx(isBreath ? "bomb" : "enemyHit");
-      if (v?.state) {
-        const fxCol = isBreath ? "#f97316" : "#ef4444";
-        const fx = v.playAbilityVfx({ kind: "spell", obj: { name: isBreath ? "Elemental Surge" : "Sweeping Cleave", dmgType: isBreath ? "fire" : "slashing", aoe: isBreath ? { selfCentered: true, radiusSq: 2 } : null }, fromUnit: foe, toUnit: v.state.hero, targeting: { mode: isBreath ? "pbaoe" : "melee", rangeFt: 10, radiusSq: 2 } });
-        v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, isBreath ? `🔥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`, fxCol, fx.impactMs);
-        const splashDmg = Math.max(1, Math.round(finalDmg * (isBreath ? 0.7 : 0.75)));
+      const specialName = isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave");
+      const fxCol = isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444");
+
+      const heroInAoe = !hasVtt || (heroDistFt <= radFt);
+      let anyHit = false;
+
+      if (heroInAoe) {
+        anyHit = true;
+        applyHeroCombatDamage(finalDmg);
+        if (hasVtt) {
+          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: specialName, dmgType: isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"), aoe: { selfCentered: true, radiusSq: radSq } }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: (isBreath || isSlam) ? "pbaoe" : "melee", rangeFt: radFt, radiusSq: radSq } });
+          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, isBreath ? `🔥 -${finalDmg}!` : (isSlam ? `💥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`), fxCol, fx.impactMs);
+          if (isSlam && state.hp > 0 && v.pushUnitAwayFrom) {
+            const pushed = v.pushUnitAwayFrom(heroUnit, foe, 1);
+            if (pushed > 0) v.spawnFloatDelayed(heroUnit.x, heroUnit.y, `💨 KNOCKBACK ${pushed}ft`, "#fbbf24", fx.impactMs + 90);
+          }
+        }
+      } else if (hasVtt) {
+        v.spawnRingFx(foe.x, foe.y, radSq, fxCol);
+        v.spawnFloat(heroUnit.x, heroUnit.y, `💨 EVADED!`, "#67e8f9");
+      }
+
+      const splashDmg = Math.max(1, Math.round(finalDmg * (isBreath ? 0.7 : 0.75)));
+      if (hasVtt) {
         for (const ally of (v.state.allies || [])) {
-          if (ally.hp > 0) {
+          if (ally.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, ally) <= radFt)) {
+            anyHit = true;
             ally.hp = Math.max(0, ally.hp - splashDmg);
             v.spawnFloat(ally.x, ally.y, `-${splashDmg}`, fxCol);
+            if (isSlam && ally.hp > 0 && v.pushUnitAwayFrom) v.pushUnitAwayFrom(ally, foe, 1);
           }
         }
         for (const cu of (v.state.companions || [])) {
-          if (cu.hp > 0) {
+          if (cu.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, cu) <= radFt)) {
+            anyHit = true;
             cu.hp = Math.max(0, cu.hp - splashDmg);
             v.spawnFloat(cu.x, cu.y, `-${splashDmg}`, fxCol);
             const ref = (state.party || []).find(p => p.id === cu.id);
@@ -16226,14 +16298,31 @@
                 v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
                 window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, ref.id, foe.name, getPartyUiContext());
                 activeCombat.log.unshift(`💀 ${cu.name} was slain by ${foe.name}!`);
+              } else if (isSlam && v.pushUnitAwayFrom) {
+                v.pushUnitAwayFrom(cu, foe, 1);
               }
             }
           }
         }
+        // Seismic Slam leaves Cracked Ground (difficult terrain, 0 hazard dmg so tickZones doesn't hurt enemies)
+        if (isSlam && v.getFootprintRingTiles && v.addZone) {
+          const crackedTiles = v.getFootprintRingTiles(foe, 1);
+          if (crackedTiles.length) {
+            v.addZone(crackedTiles, { hazard: "gravity", label: "Cracked Ground", difficult: true, hazardDmg: 0, turns: 2 });
+          }
+        }
       }
-      activeCombat.log.unshift(isBreath
-        ? `🔥 [BOSS SPECIAL] ${foe.name} unleashes an Elemental Surge for ${finalDmg} dmg!`
-        : `⚔️ [BOSS SPECIAL] ${foe.name} executes a sweeping CLEAVE for ${finalDmg} dmg!`);
+
+      sfx(isBreath || isSlam ? "bomb" : (anyHit ? "enemyHit" : "miss"));
+      if (heroInAoe) {
+        activeCombat.log.unshift(isBreath
+          ? `🔥 [BOSS SPECIAL] ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
+          : (isSlam
+            ? `💥 [BOSS SPECIAL] ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
+            : `⚔️ [BOSS SPECIAL] ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`));
+      } else {
+        activeCombat.log.unshift(`💨 [DODGED!] You sidestepped ${foe.name}'s ${specialName} (${radFt}ft zone)!`);
+      }
       return true;
     }
 
@@ -16475,113 +16564,114 @@
         activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : "moves"} ${ai.movedFt} ft!`);
       }
 
-      if (ai.canAttack) {
-        const usedBossSpecial = executeBossSpecialOnFoe(foe);
-        if (!usedBossSpecial) {
-          const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
-          const er = roll2d6();
-          const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
-          const coverBonus = ai.hasHalfCover ? 2 : 0;
-          const enemyCrit = er.total === 12;
+      const usedBossSpecial = executeBossSpecialOnFoe(foe, ai);
+      if (!usedBossSpecial && ai.canAttack) {
+        const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
+        const er = roll2d6();
+        const flankers = (!ai.isRanged && tgt.unit && v?.countAdjacentEnemies) ? v.countAdjacentEnemies(tgt.unit, foe) : 0;
+        const flankBonus = flankers > 0 ? 2 : 0;
+        const atk = activeCombat.atk + flankBonus - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        const coverBonus = ai.hasHalfCover ? 2 : 0;
+        const enemyCrit = er.total === 12;
 
-          if (tgt.kind === "companion" && tgt.unit) {
-            const cu = tgt.unit;
-            const compRef = (state.party || []).find(p => p.id === cu.id);
-            const cd = compRef && Party ? Party.getCompanionDerived(compRef, ITEMS_DB) : { ac: cu.ac || 12 };
-            const targetAc = cd.ac + coverBonus;
-            const tot = er.total + atk;
-            if (v?.state) v.spawnAttackFx(foe.x, foe.y, cu.x, cu.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
-            if (tot >= targetAc || enemyCrit) {
-              const baseFoeDmg = foe.dmg || activeCombat.dmg;
-              const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-              sfx("enemyHit");
-              cu.hp = Math.max(0, cu.hp - hitDmg);
-              if (compRef) compRef.hp = cu.hp;
-              if (v?.state) v.spawnFloat(cu.x, cu.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
-              activeCombat.log.unshift(`💥 ${foe.name} strikes ${cu.name} (${tot} vs AC ${targetAc}) for ${hitDmg} dmg!`);
-              if (cu.hp <= 0 && compRef) {
-                cu.downed = true;
-                v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
-                window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, compRef.id, foe.name, getPartyUiContext());
-                activeCombat.log.unshift(
-                  state.hardcore
-                    ? `💀 [HARDCORE] ${cu.name} was slain by ${foe.name} and lost forever!`
-                    : `💀 ${cu.name} was slain by ${foe.name}! Visit the Temple of the Dawn to resurrect them.`
-                );
-              }
-            } else {
-              sfx("shield");
-              if (v?.state) v.spawnFloat(cu.x, cu.y, "MISS", "#93c5fd");
-              activeCombat.log.unshift(`🛡️ ${foe.name} misses ${cu.name} (${tot} vs AC ${targetAc})!`);
-            }
-          } else if (tgt.kind === "ally" && tgt.unit) {
-            const au = tgt.unit;
-            const targetAc = (au.ac || 12) + coverBonus;
-            const tot = er.total + atk;
-            if (v?.state) v.spawnAttackFx(foe.x, foe.y, au.x, au.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
-            if (tot >= targetAc || enemyCrit) {
-              const baseFoeDmg = foe.dmg || activeCombat.dmg;
-              const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-              sfx("enemyHit");
-              au.hp = Math.max(0, au.hp - hitDmg);
-              if (v?.state) v.spawnFloat(au.x, au.y, `-${hitDmg}`, "#f87171");
-              activeCombat.log.unshift(`💥 ${foe.name} hits ${au.name} (${tot} vs AC ${targetAc}) for ${hitDmg} dmg!`);
-            } else {
-              sfx("shield");
-              if (v?.state) v.spawnFloat(au.x, au.y, "MISS", "#93c5fd");
+        if (tgt.kind === "companion" && tgt.unit) {
+          const cu = tgt.unit;
+          const compRef = (state.party || []).find(p => p.id === cu.id);
+          const cd = compRef && Party ? Party.getCompanionDerived(compRef, ITEMS_DB) : { ac: cu.ac || 12 };
+          const targetAc = cd.ac + coverBonus;
+          const tot = er.total + atk;
+          if (v?.state) v.spawnAttackFx(foe.x, foe.y, cu.x, cu.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
+          if (tot >= targetAc || enemyCrit) {
+            const baseFoeDmg = foe.dmg || activeCombat.dmg;
+            const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
+            sfx("enemyHit");
+            cu.hp = Math.max(0, cu.hp - hitDmg);
+            if (compRef) compRef.hp = cu.hp;
+            if (v?.state) v.spawnFloat(cu.x, cu.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
+            activeCombat.log.unshift(`💥 ${foe.name} strikes ${cu.name} (${tot} vs AC ${targetAc}${flankBonus ? " +Flank" : ""}) for ${hitDmg} dmg!`);
+            if (cu.hp <= 0 && compRef) {
+              cu.downed = true;
+              v.spawnFloat(cu.x, cu.y, "💀 SLAIN!", "#ef4444");
+              window.OAKHAVEN?.Party?.handleCompanionDeath?.(state, compRef.id, foe.name, getPartyUiContext());
+              activeCombat.log.unshift(
+                state.hardcore
+                  ? `💀 [HARDCORE] ${cu.name} was slain by ${foe.name} and lost forever!`
+                  : `💀 ${cu.name} was slain by ${foe.name}! Visit the Temple of the Dawn to resurrect them.`
+              );
             }
           } else {
-            const d = getDerived(state);
-            const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
-            const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
-            const tot = er.total + atk - dodgePen;
-            if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
-            if (tot >= heroAc || enemyCrit) {
-              const baseFoeDmg = foe.dmg || activeCombat.dmg;
-              let hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-              const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0);
-              if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
-              if (activeCombat.rageActive) hitDmg *= 2;
-              sfx("enemyHit");
-              applyHeroCombatDamage(hitDmg);
-              if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
-              let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
-              if (activeCombat.undead && state.mp > 0 && roll(6) >= 4) {
-                state.mp = Math.max(0, state.mp - 1);
-                extra += " (-1 MP drained!)";
-              }
-              if (subP.thornsDmg > 0 && !ai.isRanged) {
-                const retDmg = activeCombat.rageActive ? subP.thornsDmg * 2 : subP.thornsDmg;
-                applyCombatDamage(retDmg, v?.active ? [foe] : null, { passive: true });
-                extra += ` [Retaliated ${retDmg} dmg!]`;
-              }
-              if ((activeCombat.reflectTurns || 0) > 0) {
-                const refDmg = Math.max(2, Math.round(hitDmg * 0.5));
-                applyCombatDamage(refDmg, v?.active ? [foe] : null, { passive: true });
-                if (v?.state) v.spawnFloatDelayed(foe.x, foe.y, `🪩 -${refDmg}`, "#facc15", 90);
-                extra += ` [🪩 Reflected ${refDmg} dmg!]`;
-              }
-              activeCombat.log.unshift(`💥 ${enemyCrit ? "ENEMY CRIT! " : ""}${foe.name} ${ai.isRanged ? "fires" : "hits"} (${tot} vs AC ${heroAc}${coverBonus ? " +Cover" : ""}) for ${hitDmg} dmg!${extra}`);
-            } else {
-              sfx("shield");
-              if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, dodgePen ? "DODGED!" : "MISS", "#93c5fd");
-              activeCombat.log.unshift(`🛡️ ${foe.name} misses (${tot} vs AC ${heroAc}${dodgePen ? ", Dodge" : ""}${coverBonus ? ", Cover" : ""})!`);
+            sfx("shield");
+            if (v?.state) v.spawnFloat(cu.x, cu.y, "MISS", "#93c5fd");
+            activeCombat.log.unshift(`🛡️ ${foe.name} misses ${cu.name} (${tot} vs AC ${targetAc})!`);
+          }
+        } else if (tgt.kind === "ally" && tgt.unit) {
+          const au = tgt.unit;
+          const targetAc = (au.ac || 12) + coverBonus;
+          const tot = er.total + atk;
+          if (v?.state) v.spawnAttackFx(foe.x, foe.y, au.x, au.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
+          if (tot >= targetAc || enemyCrit) {
+            const baseFoeDmg = foe.dmg || activeCombat.dmg;
+            const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
+            sfx("enemyHit");
+            au.hp = Math.max(0, au.hp - hitDmg);
+            if (v?.state) v.spawnFloat(au.x, au.y, `-${hitDmg}`, "#f87171");
+            activeCombat.log.unshift(`💥 ${foe.name} hits ${au.name} (${tot} vs AC ${targetAc}${flankBonus ? " +Flank" : ""}) for ${hitDmg} dmg!`);
+          } else {
+            sfx("shield");
+            if (v?.state) v.spawnFloat(au.x, au.y, "MISS", "#93c5fd");
+          }
+        } else {
+          const d = getDerived(state);
+          const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
+          const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+          const tot = er.total + atk - dodgePen;
+          if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
+          if (tot >= heroAc || enemyCrit) {
+            const baseFoeDmg = foe.dmg || activeCombat.dmg;
+            let hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
+            const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0);
+            if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
+            if (activeCombat.rageActive) hitDmg *= 2;
+            sfx("enemyHit");
+            applyHeroCombatDamage(hitDmg);
+            if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
+            let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
+            if (flankBonus) extra += " [🐺 Flanked!]";
+            if (activeCombat.undead && state.mp > 0 && roll(6) >= 4) {
+              state.mp = Math.max(0, state.mp - 1);
+              extra += " (-1 MP drained!)";
             }
-            // Riposte / Counter-Stance automatic retaliation on enemy melee attacks
-            if (!ai.isRanged && activeCombat.counterStance && activeCombat.counterStance.turns > 0 && state.hp > 0 && foe.hp > 0) {
-              const cs = activeCombat.counterStance;
-              const counterStat = Math.floor((d.s[cs.stat || "agility"] || 0) / 2);
-              const riposteDmg = (cs.dmg || 5) + counterStat;
-              applyCombatDamage(riposteDmg, [foe], { passive: true });
-              sfx("sword");
-              if (v?.state) {
-                v.playAbilityVfx({ kind: "ability", obj: { name: "Riposte Counter", dmgType: "slashing", vfx: "melee_slash" }, toUnit: foe, targeting: { mode: "melee", rangeFt: 5 } });
-                v.spawnFloatDelayed(foe.x, foe.y, `🤺 RIPOSTE -${riposteDmg}`, "#fde047", 110);
-              }
-              activeCombat.log.unshift(`🤺 Riposte Counter-Stance slashes ${foe.name} for ${riposteDmg} dmg!`);
-              if (v?.active) v.syncHpDelta(activeCombat);
-              if (activeCombat.hp <= 0) { resolveCombatVictory(); return; }
+            if (subP.thornsDmg > 0 && !ai.isRanged) {
+              const retDmg = activeCombat.rageActive ? subP.thornsDmg * 2 : subP.thornsDmg;
+              applyCombatDamage(retDmg, v?.active ? [foe] : null, { passive: true });
+              extra += ` [Retaliated ${retDmg} dmg!]`;
             }
+            if ((activeCombat.reflectTurns || 0) > 0) {
+              const refDmg = Math.max(2, Math.round(hitDmg * 0.5));
+              applyCombatDamage(refDmg, v?.active ? [foe] : null, { passive: true });
+              if (v?.state) v.spawnFloatDelayed(foe.x, foe.y, `🪩 -${refDmg}`, "#facc15", 90);
+              extra += ` [🪩 Reflected ${refDmg} dmg!]`;
+            }
+            activeCombat.log.unshift(`💥 ${enemyCrit ? "ENEMY CRIT! " : ""}${foe.name} ${ai.isRanged ? "fires" : "hits"} (${tot} vs AC ${heroAc}${coverBonus ? " +Cover" : ""}) for ${hitDmg} dmg!${extra}`);
+          } else {
+            sfx("shield");
+            if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, dodgePen ? "DODGED!" : "MISS", "#93c5fd");
+            activeCombat.log.unshift(`🛡️ ${foe.name} misses (${tot} vs AC ${heroAc}${dodgePen ? ", Dodge" : ""}${coverBonus ? ", Cover" : ""})!`);
+          }
+          // Riposte / Counter-Stance automatic retaliation on enemy melee attacks
+          if (!ai.isRanged && activeCombat.counterStance && activeCombat.counterStance.turns > 0 && state.hp > 0 && foe.hp > 0) {
+            const cs = activeCombat.counterStance;
+            const counterStat = Math.floor((d.s[cs.stat || "agility"] || 0) / 2);
+            const riposteDmg = (cs.dmg || 5) + counterStat;
+            applyCombatDamage(riposteDmg, [foe], { passive: true });
+            sfx("sword");
+            if (v?.state) {
+              v.playAbilityVfx({ kind: "ability", obj: { name: "Riposte Counter", dmgType: "slashing", vfx: "melee_slash" }, toUnit: foe, targeting: { mode: "melee", rangeFt: 5 } });
+              v.spawnFloatDelayed(foe.x, foe.y, `🤺 RIPOSTE -${riposteDmg}`, "#fde047", 110);
+            }
+            activeCombat.log.unshift(`🤺 Riposte Counter-Stance slashes ${foe.name} for ${riposteDmg} dmg!`);
+            if (v?.active) v.syncHpDelta(activeCombat);
+            if (activeCombat.hp <= 0) { resolveCombatVictory(); return; }
           }
         }
       }
