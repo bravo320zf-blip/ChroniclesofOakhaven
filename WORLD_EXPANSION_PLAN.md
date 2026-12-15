@@ -44,3 +44,18 @@ A living reference for the multi-phase expansion of Nortaria's world scale, path
   - Tuck deep quest-entrance spurs, secret bivouacs, shrines, foraging glades, and ambush clearings off remote corners of wilderness zones.
 - **Gameplay Integration:**
   - Camera follow + edge pan + zoom toggle, persistent explored fog/landmarks inside each `36×24` zone, animated biome flora/water/weather, and daylight/nighttime encounter scaling.
+
+---
+
+## Phase 4 — Boat Voyages & The Shattered Isles (9th Biome)
+
+- **Captain-Booked Sea Voyages & Ship Deck Encounters:**
+  - Replace overland-style walking over open water on all **4 `sea_lane` routes**:
+    - `Pirate Bay (Elderwood Coast) ↔ The Shattered Isles` (primary ferry/smuggler passage from Pirate Bay's docks; remove the overland/lava `Ruined Obsidian Outposts ↔ The Shattered Isles` crossing or lock a secret smuggler's skiff route behind discovery/quest progression)
+    - `Greyhaven Port ↔ Loch Caledon`
+    - `Loch Caledon ↔ Northport`
+  - Add a **Harbor Master / Ship Captain** at port docks to book passage across sea lanes, complete with **Ship Deck encounters** (pirate boarders, sea serpents, storm navigation skill checks, reef hazards, and salvage crates).
+- **New 9th Biome — *The Shattered Isles*:**
+  - Give **The Shattered Isles** its own dedicated coastal archipelago biome identity instead of Ashlands volcanic lava roads.
+  - **Archipelago Path Battlemap Set:** Generate matching `straight_ew`, `straight_ns`, `fork_t`, `crossroads_4way`, and coastal bend maps featuring swaying rope-and-plank bridges spanning turquoise sea channels, tidal sandbars, weathered sea cliffs, driftwood piers, and mossy sea-shrine ruins.
+  - **Multi-Islet Exploration:** Land at the Shattered Isles **Landing Cove / Smuggler's Pier** and explore connected island path chains, **4× massive island wilderness battlemaps** (Phase 3), and dedicated nautical, pirate, and sunken-ruin quest entrances.
