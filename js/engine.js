@@ -5567,7 +5567,7 @@
 
       const currentNodeId = wm.BY_ID[getCurrentWorldNodeId()]?.id || "oakhaven";
       const chartedPoiCount = allLocs.filter(l => l.id === "oakhaven_village" || discoveredSet.has(l.id) || discoveredSet.has(`poi_${l.id}`)).length;
-      if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount}/${allLocs.length}`;
+      if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount} Locations`;
 
       const curLocId = wm.BY_ID?.[currentNodeId]?.parentLocId || "oakhaven_village";
       let selectedLocId = curLocId;
@@ -5694,7 +5694,7 @@
               ${scaling.mode.icon} ${scaling.mode.label} &bull; ${rewardPct}% Rewards
             </span>
             <span id="square-worldmap-count" class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-[11px] text-emerald-200 font-semibold">
-              🗺️ Charted: ${chartedCount}/${allLocs.length}
+              🗺️ Charted: ${chartedCount} Locations
             </span>
           </div>
         </div>

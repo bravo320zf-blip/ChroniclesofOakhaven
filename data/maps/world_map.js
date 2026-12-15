@@ -301,6 +301,19 @@
       if (loc.id === "oakhaven_village") return true;
       return discoveredSet.has(loc.id) || discoveredSet.has(`poi_${loc.id}`);
     };
+    const isHiddenPoiType = (loc) => !!(
+      loc && (loc.hiddenUntilDiscovered || ["dungeon", "ruin", "fortress", "landmark", "outpost", "quest_entrance"].includes(loc.type))
+    );
+    const isNodeHiddenOnMap = (node) => {
+      if (!node) return false;
+      const loc = node.parentLocId ? LOCATIONS_BY_ID[node.parentLocId] : null;
+      const isHiddenNode = !!(node.hiddenUntilDiscovered || (loc && isHiddenPoiType(loc) && Object.keys(node.exits || {}).length <= 1));
+      if (!isHiddenNode) return false;
+      if (discoveredSet.has(node.id) || (loc && isLocDiscovered(loc))) return false;
+      // Reveal connecting spur once the player discovers its adjacent connecting battlemap
+      const hasDiscoveredNeighbor = Object.values(node.exits || {}).some(ex => discoveredSet.has(ex.targetId));
+      return !hasDiscoveredNeighbor;
+    };
 
     const drawPinShape = (cx, cy, r, type) => {
       ctx.beginPath();
@@ -353,19 +366,37 @@
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, W, H);
 
-      // Each undirected edge once, including forks and the Crown Reach districts.
+      // Each undirected edge once, with high-contrast dark-ink casing for readability on parchment.
       ctx.save();
+      ctx.lineCap = "round";
       for (const node of TILES) {
+        if (isNodeHiddenOnMap(node)) continue;
         for (const exit of Object.values(node.exits)) {
           const next = BY_ID[exit.targetId];
           if (!next || node.id >= next.id) continue;
+          if (isNodeHiddenOnMap(next)) continue;
           const known = discoveredSet.has(node.id) || discoveredSet.has(next.id);
+          const isSea = node.travelType === "sea_lane" || next.travelType === "sea_lane";
+          const x1 = xAt(node.mapPos), y1 = yAt(node.mapPos);
+          const x2 = xAt(next.mapPos), y2 = yAt(next.mapPos);
+
+          // Pass 1: Dark ink outer casing so lines pop against bright parchment, snow, and forests
           ctx.beginPath();
-          ctx.moveTo(xAt(node.mapPos), yAt(node.mapPos));
-          ctx.lineTo(xAt(next.mapPos), yAt(next.mapPos));
-          ctx.setLineDash(node.travelType === "sea_lane" || next.travelType === "sea_lane" ? [5,5] : [4,3]);
-          ctx.lineWidth = known ? 2.4 : 1.6;
-          ctx.strokeStyle = known ? "#fbbf24" : "rgba(41,37,36,.5)";
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.setLineDash(isSea ? [7, 5] : (known ? [] : [6, 4]));
+          ctx.lineWidth = known ? 5.2 : 3.4;
+          ctx.strokeStyle = known ? "rgba(12, 10, 9, 0.92)" : "rgba(12, 10, 9, 0.72)";
+          ctx.stroke();
+
+          // Pass 2: High-contrast inner core (Crimson for charted roads, Sky-Cyan for sea lanes, Crisp Ivory for uncharted trails)
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineWidth = known ? 2.5 : 1.5;
+          ctx.strokeStyle = known
+            ? (isSea ? "#38bdf8" : "#ef4444")
+            : (isSea ? "rgba(125, 211, 252, 0.78)" : "rgba(245, 245, 244, 0.82)");
           ctx.stroke();
         }
       }
@@ -393,11 +424,12 @@
 
       // Keep the position ring legible on small touch screens.
       const markerScale = clamp(520/(canvas.clientWidth || W),1,1.6);
-      // 2. Draw all 44 POI markers
+      // 2. Draw all discovered / settled POI markers (hide undiscovered dungeons/ruins/entrances)
       LOCATIONS.forEach((loc) => {
+        const known = isLocDiscovered(loc);
+        if (isHiddenPoiType(loc) && !known) return;
         const px = xAt(loc.mapPos);
         const py = yAt(loc.mapPos);
-        const known = isLocDiscovered(loc);
         const selNorm = selectedId === loc.id || selectedId === `poi_${loc.id}` || (selectedId === "oakhaven" && loc.id === "oakhaven_village");
         const bColor = BIOMES[loc.biome]?.color || "#d97706";
         const r = markerScale * (loc.type === "starter_village" || loc.type === "capital_city" ? 9 : (loc.type === "fortress" ? 7.5 : 6.2));
@@ -456,16 +488,16 @@
 
       // 4. Subtle dark legend bar top-left
       ctx.save();
-      ctx.fillStyle = "rgba(12, 10, 9, 0.74)";
-      ctx.fillRect(10, 10, 265, 24);
+      ctx.fillStyle = "rgba(12, 10, 9, 0.78)";
+      ctx.fillRect(10, 10, 305, 24);
       ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(10, 10, 265, 24);
+      ctx.strokeRect(10, 10, 305, 24);
       ctx.font = "bold 11px sans-serif";
       ctx.fillStyle = "#fde68a";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("⭐ Oakhaven   🟢 You   🟡 Charted   ◆ POI", 18, 22);
+      ctx.fillText("⭐ Oakhaven   🟢 You   🔴 Road   🔵 Sea   ◆ POI", 18, 22);
       ctx.restore();
     };
 
@@ -489,6 +521,7 @@
         let best = null;
         let bestDist = Math.max(18, 14*W/rect.width);
         LOCATIONS.forEach((loc) => {
+          if (isHiddenPoiType(loc) && !isLocDiscovered(loc)) return;
           const lx = xAt(loc.mapPos);
           const ly = yAt(loc.mapPos);
           const d = Math.hypot(px - lx, py - ly);
