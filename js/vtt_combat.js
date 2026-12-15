@@ -122,23 +122,26 @@
   function detectBiome(quest, page, enemy) {
     const hay = [
       quest?.id, quest?.title, quest?.subtitle, quest?.region,
-      page?.title, page?.text?.slice(0, 260),
+      page?.zone, page?.title, page?.text?.slice(0, 260),
       enemy?.name, enemy?.desc
     ].filter(Boolean).join(" ").toLowerCase();
 
-    if (/ice|frost|snow|glacier|tundra|winter|arctic|blizzard|frozen/.test(hay)) return "arctic";
-    if (/swamp|marsh|bog|fen|mire|bayou|ooze|sludge/.test(hay)) return "swamp";
-    if (/cavern|cave|underdark|mine|tunnel|grotto|chasm|stalactite|underground|spider/.test(hay)) return "cavern";
-    if (/ship|harbor|dock|pier|wharf|pirate|lighthouse|kraken|cove|port/.test(hay)) return "harbor";
-    if (/crypt|tomb|catacomb|grave|barrow|mausoleum|ossuary|necropolis|undead|skeleton|lich|coffin/.test(hay)) return "crypt";
-    if (/tavern|inn|flagon|alehouse|lounge|parlor|hall|banquet|ballroom/.test(hay)) return "tavern";
-    if (/roof|rooftop|spire|belltower|balcony|rafter/.test(hay)) return "rooftops";
-    if (/tower|citadel|keep|castle|battlement|rampart/.test(hay)) return "tower";
-    if (/forest|wood|grove|glade|thornwood|tree|jungle|canopy|bramble|clearing/.test(hay)) return "forest";
-    if (/city|street|alley|market|square|district|zobeck|guild|shop|warehouse/.test(hay)) return "city";
-    if (/ruin|abbey|temple|shrine|monastery|altar|pillar|courtyard/.test(hay)) return "ruins";
-    if (/coast|beach|cliff|tide|sea|saltfang/.test(hay)) return "harbor";
-    if (/plain|moor|meadow|road|trail|hill|camp|caravan|outskirts/.test(hay)) return "plains";
+    if (/\b(volcan\w*|lava|magma|ashland\w*|caldera|cinder\w*|obsidian|salamander|efreet\w*)\b/.test(hay)) return "volcano";
+    if (/\b(desert\w*|dune\w*|sandstorm|oasis|mesa|arid|badland\w*|sun temple)\b/.test(hay)) return "desert";
+    if (/\b(fey\w*|fairy|faerie|moonlit|feywild|whispering glade|dreamwood|sylvan)\b/.test(hay)) return "fey";
+    if (/\b(ice|icy|frost\w*|snow\w*|glacier|tundra|winter|arctic|blizzard|frozen|rime)\b/.test(hay)) return "arctic";
+    if (/\b(swamp\w*|marsh\w*|bog|fen|mire|shadowfen|bayou|ooze|sludge)\b/.test(hay)) return "swamp";
+    if (/\b(cavern\w*|cave\w*|underdark|mine\w*|tunnel\w*|grotto|chasm|stalactite\w*|underground|spider\w*)\b/.test(hay)) return "cavern";
+    if (/\b(ship\w*|harbor\w*|dock\w*|pier\w*|wharf|pirate\w*|lighthouse|kraken|cove|port|galleon|vessel)\b/.test(hay)) return "harbor";
+    if (/\b(coast\w*|beach\w*|cliff\w*|tide|tidal|sea|ocean|saltfang|shattered isles|island\w*|reef\w*)\b/.test(hay)) return "coast";
+    if (/\b(crypt\w*|tomb\w*|catacomb\w*|grave\w*|barrow\w*|mausoleum|ossuary|necropolis|undead|skeleton\w*|lich\w*|coffin\w*)\b/.test(hay)) return "crypt";
+    if (/\b(tavern\w*|inn|flagon|alehouse|lounge|parlor|banquet|ballroom|taproom)\b/.test(hay)) return "tavern";
+    if (/\b(roof\w*|rooftop\w*|belltower|balcony|rafter\w*)\b/.test(hay)) return "rooftops";
+    if (/\b(tower\w*|citadel\w*|keep|castle|battlement\w*|rampart\w*|spire\w*|fortress)\b/.test(hay)) return "tower";
+    if (/\b(forest\w*|wood\w*|grove\w*|glade\w*|thornwood|tree\w*|jungle|canopy|bramble\w*|clearing|emerald heartland)\b/.test(hay)) return "forest";
+    if (/\b(city|street\w*|alley\w*|market\w*|square|district\w*|zobeck|guildhall|warehouse|plaza)\b/.test(hay)) return "city";
+    if (/\b(ruin\w*|abbey|temple\w*|shrine\w*|monastery|altar|pillar\w*|courtyard|ironreach)\b/.test(hay)) return "ruins";
+    if (/\b(plain\w*|moor\w*|meadow\w*|highland\w*|road|trail|hill\w*|camp\w*|caravan|outskirts)\b/.test(hay)) return "plains";
     return "dungeon";
   }
 
@@ -360,23 +363,33 @@
       const grid = mg.rows.map(row => row.split("").slice(0, COLS).map(ch => charMap[ch] || "open"));
       const hs = mg.heroSpawn || [2, 4];
       const es = mg.enemySpawn || [9, 3];
-      // Place 1-2 Exit tiles on walkable left-edge squares (never in deep water if dry edge exists)
+      // Place 1-2 reachable Exit tiles along the edge when fleeing is allowed (prefer left edge near hero, fallback to bottom/top/right perimeter)
       if (allowFlee) {
-        let placedExit = 0;
-        for (let y = 0; y < ROWS && placedExit < 2; y++) {
-          if (grid[y][0] === "open" && !(hs[0] === 0 && hs[1] === y)) {
-            grid[y][0] = "exit";
-            placedExit++;
-          }
+        const reach = computeReachable(grid, hs[0], hs[1], 300, null);
+        const canExit = (x, y) => {
+          if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+          if (hs[0] === x && hs[1] === y) return false;
+          if (es[0] === x && es[1] === y) return false;
+          const t = grid[y][x];
+          if (t === "wall" || t === "cover") return false;
+          return isFinite(reach.dist[y]?.[x]);
+        };
+        const leftOrder = [3, 4, 2, 5, 1, 6, 0, 7];
+        const leftCands = leftOrder.filter(y => canExit(0, y)).map(y => [0, y]);
+        let picks = leftCands.filter(([x, y]) => grid[y][x] === "open");
+        if (picks.length === 0) picks = leftCands;
+        if (picks.length === 0) {
+          const perim = [];
+          const xOrder = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11];
+          for (const x of xOrder) if (canExit(x, ROWS - 1)) perim.push([x, ROWS - 1]);
+          for (const x of xOrder) if (canExit(x, 0)) perim.push([x, 0]);
+          for (const y of leftOrder) if (canExit(COLS - 1, y)) perim.push([COLS - 1, y]);
+          const openPerim = perim.filter(([x, y]) => grid[y][x] === "open");
+          picks = openPerim.length ? openPerim : perim;
         }
-        if (placedExit === 0) {
-          for (let y = 2; y < ROWS && placedExit < 2; y++) {
-            if (grid[y][0] !== "wall" && !(hs[0] === 0 && hs[1] === y)) {
-              grid[y][0] = "exit";
-              placedExit++;
-            }
-          }
-        }
+        picks.slice(0, 2).forEach(([x, y]) => {
+          grid[y][x] = "exit";
+        });
       }
       return { grid, heroSpawn: { x: hs[0], y: hs[1] }, enemySpawn: { x: es[0], y: es[1] }, hasRealMapGrid: true };
     }

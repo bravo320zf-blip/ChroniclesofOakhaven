@@ -60,7 +60,8 @@ window.OAKHAVEN.battleMaps = {
     "bk_b11_p2_11_aganatha_p2": "images/battlemaps/quests/bm_ice_mountain_pass.jpg",
     "bk_b11_p2_11_aganatha_p9": "images/battlemaps/quests/bm_crypt_royal_tomb.jpg",
     "bk_b11_p2_7_odeum_p2": "images/battlemaps/quests/bm_fey_shadow_ring.jpg",
-    "bk_b11_p2_8_tangled_temple_p2": "images/battlemaps/quests/bm_crypt_bone_hall.jpg",
+    "bk_b11_p2_8_tangled_temple_p4": "images/battlemaps/quests/bm_swamp_sunken_ruin.jpg",
+    "bk_b11_p2_8_tangled_temple_p8": "images/battlemaps/quests/bm_ruin_sacred_abbey.jpg",
     "bk_b11_p2_9_sparking_spire_p10": "images/battlemaps/quests/bm_arcane_clockwork_hall.jpg",
     "bk_b11_p2_9_sparking_spire_p4": "images/battlemaps/quests/bm_arcane_clockwork_hall.jpg",
     "bk_b11_sc_1_ruins_p2": "images/battlemaps/quests/bm_crypt_plague_vault.jpg",
@@ -510,8 +511,8 @@ window.OAKHAVEN.battleMaps = {
     "bk_b8_prep_4_five_corners_p2": "images/battlemaps/quests/bm_arcane_summon_circle.jpg",
     "bk_b8_prep_5_icebound_p2": "images/battlemaps/quests/bm_ice_glacier_ridge.jpg",
     "bk_b8_prep_5_icebound_p7": "images/battlemaps/quests/bm_ice_frozen_ruin.jpg",
-    "bk_b8_prep_6_horrid_wake_p1": "images/battlemaps/quests/bm_coast_tidal_reef.jpg",
-    "bk_b8_prep_6_horrid_wake_p2": "images/battlemaps/quests/bm_coast_tidal_reef.jpg",
+    "bk_b8_prep_6_horrid_wake_p2": "images/battlemaps/quests/bm_forest_briar_thicket.jpg",
+    "bk_b8_prep_6_horrid_wake_p7": "images/battlemaps/quests/bm_fire_obsidian_bridge.jpg",
     "bk_b9_prep_10_revelers_feet_p1": "images/battlemaps/quests/bm_crypt_bone_hall.jpg",
     "bk_b9_prep_10_revelers_feet_p2": "images/battlemaps/quests/bm_crypt_bone_hall.jpg",
     "bk_b9_prep_11_obsidian_pass_p2": "images/battlemaps/quests/bm_fire_obsidian_bridge.jpg",
@@ -807,11 +808,11 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_observatory.jpg": {
-      rows: ["##CC.....C##", "#.........##", "#..........#", "#.C........#", "#..........#", "#..........#", "#..........#", "##........##"],
+      rows: ["##CC.....C##", "#.........##", "#..........#", "..C.........", "............", "#..........#", "#..........#", "##........##"],
       heroSpawn: [2, 5], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_summon_circle.jpg": {
-      rows: ["###......###", "#...........", "#...........", "#..........#", "#..........#", "#..........#", "#..........#", "##........##"],
+      rows: ["###......###", "#...........", "#...........", "............", "............", "#..........#", "#..........#", "##........##"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_wizard_spire.jpg": {
@@ -847,8 +848,8 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_coast_sunken_shrine.jpg": {
-      rows: ["WWWW....WWWW", "W.WW....W..W", ".WWWWWWWWWWW", "..WWWWWWWW..", "..WWWWWWWW..", "WWWWWW.WWWWW", "W.WW....WW.W", "WWWW....WWWW"],
-      heroSpawn: [1, 3], enemySpawn: [9, 1]
+      rows: ["W#........#W", "W.WW....WW.W", ".WWWWWWWWWW.", "..D......D..", "..D......D..", ".WWWWWWWWWW.", "W.WW....WW.W", "W#........#W"],
+      heroSpawn: [1, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_coast_tidal_reef.jpg": {
       rows: ["......W#W###", "..........W#", "...........#", "WWW.....W..W", ".......WW...", "W....WW.....", "#...........", "##.........."],
@@ -971,7 +972,7 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg": {
-      rows: ["#WW###WW##W#", "WWWWWWWWWWWW", "WWWWWWWWWWWW", "WWWWWWWWWWW#", "#WWWWWWWWWW#", "WWWWWWWWWWWW", "WWWWWWWWWWWW", "WWW#WWW##WW#"],
+      rows: ["###..##..###", "#..........#", "....C.......", "............", "...W..#.....", "............", "#....W..C..#", "###......###"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_swamp_ooze_sewer.jpg": {
@@ -1056,7 +1057,7 @@ window.OAKHAVEN.battleMaps = {
     "images/battlemaps/quests/bm_ruin_ancient_colosseum.jpg": {"effects": ["birds", "dust", "leaves", "sand"], "tint": "#fcd34d", "lavaPts": [[0.458, 0.562], [0.542, 0.312], [0.625, 0.312], [0.375, 0.562]], "lightPts": [[0.542, 0.562], [0.042, 0.062], [0.292, 0.188], [0.042, 0.188], [0.792, 0.312], [0.958, 0.312], [0.542, 0.688], [0.792, 0.062], [0.458, 0.062], [0.042, 0.812], [0.625, 0.312], [0.375, 0.062], [0.458, 0.438], [0.375, 0.312], [0.625, 0.562], [0.708, 0.188], [0.875, 0.312], [0.208, 0.062], [0.875, 0.062], [0.542, 0.062], [0.375, 0.688]]},
     "images/battlemaps/quests/bm_ruin_sacred_abbey.jpg": {"effects": ["birds", "leaves", "dust", "canopy"], "tint": "#a3e635", "lightPts": [[0.375, 0.062]], "canopyPts": [[0.042, 0.062], [0.958, 0.938], [0.375, 0.688], [0.708, 0.312], [0.625, 0.062], [0.208, 0.688], [0.375, 0.188], [0.125, 0.062]]},
     "images/battlemaps/quests/bm_swamp_boardwalk.jpg": {"effects": ["water", "fireflies", "mist", "birds"], "tint": "#4ade80", "waterPts": [[0.875, 0.812], [0.708, 0.438], [0.458, 0.812], [0.125, 0.312], [0.125, 0.812], [0.875, 0.312], [0.875, 0.188], [0.542, 0.312], [0.458, 0.188], [0.458, 0.688], [0.542, 0.688], [0.625, 0.438], [0.542, 0.938], [0.292, 0.562], [0.792, 0.438], [0.542, 0.188], [0.792, 0.688], [0.042, 0.188], [0.542, 0.812], [0.458, 0.938], [0.208, 0.562], [0.542, 0.438], [0.042, 0.812], [0.125, 0.188]], "canopyPts": [[0.458, 0.188], [0.792, 0.812], [0.458, 0.688], [0.042, 0.938], [0.625, 0.438], [0.875, 0.312], [0.792, 0.438], [0.958, 0.938], [0.042, 0.812], [0.542, 0.812], [0.542, 0.312], [0.958, 0.812], [0.875, 0.688], [0.958, 0.312], [0.542, 0.688], [0.542, 0.938], [0.042, 0.312], [0.458, 0.938], [0.542, 0.438], [0.292, 0.562], [0.125, 0.188], [0.458, 0.812], [0.875, 0.188], [0.125, 0.062]]},
-    "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg": {"effects": ["spores", "crystals", "water", "mist"], "tint": "#34d399", "waterPts": [[0.458, 0.938], [0.375, 0.438], [0.458, 0.812], [0.458, 0.438], [0.375, 0.562], [0.542, 0.062], [0.292, 0.312], [0.542, 0.312], [0.708, 0.688], [0.792, 0.812], [0.208, 0.188], [0.625, 0.562], [0.542, 0.562], [0.292, 0.688], [0.708, 0.188], [0.458, 0.188], [0.542, 0.438], [0.458, 0.688], [0.708, 0.812], [0.625, 0.312], [0.708, 0.562], [0.292, 0.188], [0.375, 0.812], [0.125, 0.688]], "crystalPts": [[0.875, 0.188], [0.125, 0.812], [0.125, 0.188], [0.875, 0.812], [0.292, 0.562], [0.625, 0.688], [0.375, 0.312], [0.958, 0.812]]},
+    "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg": {"effects": ["spores", "crystals", "water", "mist"], "tint": "#34d399", "waterPts": [[0.292, 0.562], [0.375, 0.562], [0.458, 0.812], [0.542, 0.812]], "crystalPts": [[0.875, 0.188], [0.125, 0.812], [0.125, 0.188], [0.875, 0.812], [0.292, 0.562], [0.625, 0.688], [0.375, 0.312], [0.958, 0.812]]},
     "images/battlemaps/quests/bm_swamp_ooze_sewer.jpg": {"effects": ["water", "spores", "mist", "torches"], "tint": "#84cc16", "lightPts": [[0.792, 0.188], [0.208, 0.188], [0.292, 0.312], [0.208, 0.312]]},
     "images/battlemaps/quests/bm_swamp_sunken_ruin.jpg": {"effects": ["water", "mist", "fireflies", "leaves"], "tint": "#2dd4bf"},
     "images/battlemaps/quests/bm_swamp_venom_nest.jpg": {"effects": ["mist", "spores", "water", "fireflies"], "tint": "#a3e635", "waterPts": [[0.458, 0.062], [0.375, 0.062], [0.458, 0.188], [0.542, 0.062], [0.542, 0.188], [0.292, 0.062], [0.958, 0.062], [0.708, 0.062], [0.958, 0.312], [0.125, 0.062], [0.208, 0.062], [0.792, 0.062], [0.292, 0.688], [0.708, 0.188], [0.958, 0.188]]},
