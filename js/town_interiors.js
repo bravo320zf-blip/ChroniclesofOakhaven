@@ -96,8 +96,7 @@
       name: "The Rusty Flagon Inn",
       icon: "🍺",
       customBgImg: "images/interiors/town_tavern.jpg",
-      bgImg: "images/battlemaps/source/biome_city.jpg",
-      bgCrop: { sx: 0.0, sy: 0.45, sw: 0.44, sh: 0.39 },
+      bgImg: "images/interiors/town_tavern.jpg",
       floorStyle: "wood",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -170,7 +169,7 @@
       name: "Oakhaven Market Courtyard",
       icon: "⚖️",
       customBgImg: "images/interiors/town_market.jpg",
-      bgImg: "images/battlemaps/source/biome_city.jpg",
+      bgImg: "images/interiors/town_market.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -243,7 +242,7 @@
       name: "Forge & Arcane Workbench",
       icon: "⚒️",
       customBgImg: "images/interiors/town_forge.jpg",
-      bgImg: "images/battlemaps/source/bol_everforge.jpg",
+      bgImg: "images/interiors/town_forge.jpg",
       floorStyle: "stone",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -300,7 +299,7 @@
       name: "Adventurer's Guildhall",
       icon: "⚔️",
       customBgImg: "images/interiors/town_guild.jpg",
-      bgImg: "images/battlemaps/source/sc_scriptorium.jpg",
+      bgImg: "images/interiors/town_guild.jpg",
       floorStyle: "timber",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -370,7 +369,7 @@
       name: "Oakhaven Vault",
       icon: "🔐",
       customBgImg: "images/interiors/town_stash.jpg",
-      bgImg: "images/battlemaps/source/sc_dwarven_barracks.jpg",
+      bgImg: "images/interiors/town_stash.jpg",
       floorStyle: "marble",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -417,7 +416,7 @@
       name: "Temple of the Dawn",
       icon: "☀️",
       customBgImg: "images/interiors/town_temple.jpg",
-      bgImg: "images/battlemaps/source/pt_solanna_bael.jpg",
+      bgImg: "images/interiors/town_temple.jpg",
       floorStyle: "sanctuary",
       spawn: { x: 8, y: 10 },
       grid: [
@@ -461,7 +460,7 @@
       name: "Town Square & World Map",
       icon: "🗺️",
       customBgImg: "images/interiors/town_square.jpg",
-      bgImg: "images/battlemaps/source/biome_plains.jpg",
+      bgImg: "images/interiors/town_square.jpg",
       floorStyle: "cobble",
       spawn: { x: 8, y: 10 },
       grid: [
