@@ -551,7 +551,17 @@
           .filter((n, idx, arr) => target.abilities.includes(n) && arr.indexOf(n) === idx)
           .slice(0, MAX_PREPARED_ABILITIES);
       }
+      if (!target.bindPoint || typeof target.bindPoint !== "object" || !target.bindPoint.id || !target.bindPoint.name) {
+        target.bindPoint = { ...DEFAULT_BIND_POINT };
+      }
+      if (!target.bindPoint.mapId) {
+        target.bindPoint.mapId = target.bindPoint.id === "oakhaven" ? "oakhaven" : `poi_${target.bindPoint.id}`;
+      }
+      target.lastRecallAt = Number(target.lastRecallAt || 0);
     }
+
+    const RECALL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const DEFAULT_BIND_POINT = { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", type: "village" };
 
     function toast(msg, type = "gold") {
       if (type === "bad") sfx("error");
@@ -2992,6 +3002,8 @@
         blessing: null, templeBlessed: false, innBuff: null, innRested: false, shieldTurns: 0, evadeTurns: 0,
         discoveredQuests: startingQuests,
         completedQuests: {},
+        bindPoint: { ...DEFAULT_BIND_POINT },
+        lastRecallAt: 0,
         questJournal: [], // { advId: trophyName }
         kills: 0, deaths: 0,
         party: [],
@@ -3328,6 +3340,23 @@
       const reenterBtn = document.getElementById("btn-reenter-building");
       const landmarkBtn = document.getElementById("btn-outskirts-landmark");
       const worldMapBtn = document.getElementById("btn-outskirts-worldmap");
+      const bindBtn = document.getElementById("btn-bind-settlement");
+      const bindable = getCurrentBindableSettlement();
+      if (bindBtn) {
+        if (bindable) {
+          const isBoundHere = getBindPoint(state).id === bindable.id;
+          bindBtn.classList.remove("hidden");
+          bindBtn.textContent = isBoundHere ? "🌀 Bound" : "🌀 Bind Here";
+          bindBtn.title = isBoundHere
+            ? `Soul bound to ${bindable.name} (Recall & Resurrection point)`
+            : `Bind your soul to ${bindable.name} for Recall and Resurrection`;
+          bindBtn.className = isBoundHere
+            ? "pointer-events-auto px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-[11px] sm:text-xs font-semibold text-emerald-200 shadow-lg shrink-0"
+            : "pointer-events-auto px-3 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-[11px] sm:text-xs font-semibold text-sky-200 shadow-lg shrink-0";
+        } else {
+          bindBtn.classList.add("hidden");
+        }
+      }
       if (TI && TI.active && TI.def) {
         const exp = state.outskirtsExpedition;
         const isOutskirtsMap = !!(TI.def.isOutskirts || String(TI.def.id || "").startsWith("outskirts"));
@@ -4705,7 +4734,7 @@
         window.OAKHAVEN.Interiors.active = false;
       }
 
-      if (BUILDING_SPAWN_POS[district]) {
+      if (!opts?.preserveTownPos && BUILDING_SPAWN_POS[district]) {
         state.townPos = { ...BUILDING_SPAWN_POS[district] };
       } else if (!state.townPos) {
         state.townPos = { x: 11, y: 11 };
@@ -4768,6 +4797,142 @@
       if (state?.questReturnMap?.mapId) return state.questReturnMap.mapId;
       if (state?.currentOutskirtsNodeId) return state.currentOutskirtsNodeId;
       return "oakhaven";
+    }
+
+    function getBindPoint(target = state) {
+      const bp = target?.bindPoint;
+      if (bp && bp.id && bp.name) {
+        return { id: bp.id, name: bp.name, mapId: bp.mapId || (bp.id === "oakhaven" ? "oakhaven" : `poi_${bp.id}`), type: bp.type || "village" };
+      }
+      return { ...DEFAULT_BIND_POINT };
+    }
+
+    function getCurrentBindableSettlement() {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (!TI || !TI.active || !TI.def) return { ...DEFAULT_BIND_POINT };
+      if (!TI.def.isOutskirts && !TI.def.districtId) return { ...DEFAULT_BIND_POINT };
+      const streetId = TI.def.districtId || TI.def.id;
+      const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[streetId];
+      const loc = tile?.parentLocId
+        ? window.OAKHAVEN?.worldMap?.LOCATIONS?.find(l => l && l.id === tile.parentLocId)
+        : null;
+      if (loc && ["village", "town", "city", "capital_city"].includes(loc.type) && window.OAKHAVEN?.worldMap?.BY_ID?.[`poi_${loc.id}`]) {
+        return { id: loc.id, name: loc.name, mapId: `poi_${loc.id}`, type: loc.type };
+      }
+      return null;
+    }
+
+    function bindHeroToCurrentSettlement() {
+      if (!state) return false;
+      const s = getCurrentBindableSettlement();
+      if (!s) {
+        toast("You can only bind your soul while inside a town or city.", "info");
+        return false;
+      }
+      if (getBindPoint(state).id === s.id) {
+        toast(`Your soul is already bound to ${s.name}.`, "info");
+        return false;
+      }
+      state.bindPoint = { ...s };
+      sfx("heal");
+      addLog(`🌀 Soul bound to ${s.name}! Recall and resurrection will now return you here.`, "good");
+      toast(`🌀 Soul bound to ${s.name}!`, "good");
+      updateMapHud();
+      renderSheet();
+      if (buildingModalOpen) renderActiveBuildingContent();
+      saveToSlot(activeSaveSlot, true);
+      return true;
+    }
+
+    function getRecallCooldownRemainingMs(target = state) {
+      const last = Number(target?.lastRecallAt || 0);
+      if (!last || last <= 0) return 0;
+      return Math.max(0, RECALL_COOLDOWN_MS - (Date.now() - last));
+    }
+
+    function formatRecallRemaining(ms, short = false) {
+      const clampMs = Math.max(0, Number(ms || 0));
+      if (short) {
+        if (clampMs >= 3600000) return `${Math.ceil(clampMs / 3600000)}h`;
+        return `${Math.max(1, Math.ceil(clampMs / 60000))}m`;
+      }
+      if (clampMs < 60000) return "<1m";
+      const totalMin = Math.ceil(clampMs / 60000);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function travelToBoundSettlement(opts = {}) {
+      if (!state) return;
+      const bp = getBindPoint(state);
+      state.outskirtsExpedition = null;
+      state.questReturnMap = null;
+      state.outskirtsReturnSpot = null;
+      state.activeAdv = null;
+      activeCombat = null;
+      closeBuildingModal();
+      closeCharacterSheet();
+
+      if (bp.id === "oakhaven" || !window.OAKHAVEN?.worldMap?.BY_ID?.[bp.mapId]) {
+        state.currentOutskirtsNodeId = null;
+        enterTown(opts.oakhavenDistrict || "square", !!opts.openTempleModal);
+        return;
+      }
+
+      state.currentOutskirtsNodeId = bp.mapId;
+      ensureWorldTileDiscovered(bp.mapId);
+      ensureWorldTileDiscovered(bp.id);
+      enterTown("square", false, { keepTripChecks: !!opts.keepTripChecks, returningToOutskirts: true });
+      window.OAKHAVEN?.Interiors?.enter(bp.mapId, { skipRandomRoll: true });
+      bgm("town");
+      amb("village");
+      updateMapHud();
+      syncTownPartyFollowers();
+      renderSheet();
+      renderPartyBar();
+    }
+
+    function triggerHeroRecall() {
+      if (!state) return;
+      if (activeCombat) {
+        toast("Cannot open a Recall portal during combat!", "bad");
+        return;
+      }
+      const rem = getRecallCooldownRemainingMs(state);
+      if (rem > 0) {
+        toast(`🌀 Recall is recharging (${formatRecallRemaining(rem)} remaining).`, "info");
+        return;
+      }
+      const bp = getBindPoint(state);
+      if (!confirm(`Open a Recall portal to ${bp.name}?\n\nRecall can only be used once every 24 real-world hours.`)) return;
+      state.lastRecallAt = Date.now();
+      sfx("scroll");
+      addLog(`🌀 Opened a blue Recall portal back to ${bp.name}!`, "info");
+      toast(`🌀 Recalled to ${bp.name}! (Recharges in 24h)`, "good");
+      travelToBoundSettlement({});
+      saveToSlot(activeSaveSlot, true);
+    }
+
+    function captureCurrentWorldPosition() {
+      const TI = window.OAKHAVEN?.Interiors;
+      if (TI && TI.active && TI.def && TI.locationId) {
+        return {
+          kind: "interiors",
+          locationId: TI.locationId,
+          x: TI.hero?.x,
+          y: TI.hero?.y,
+          isOutskirts: !!TI.def.isOutskirts,
+          districtId: TI.def.districtId || null,
+          label: TI.def.name || TI.locationId
+        };
+      }
+      return {
+        kind: "oakhaven",
+        townPos: { x: state?.townPos?.x ?? 11, y: state?.townPos?.y ?? 11 },
+        district: currentDistrict || "square",
+        label: "Oakhaven"
+      };
     }
 
     function renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl) {
@@ -11984,9 +12149,24 @@
 
       const prayerCost = getEffectiveTempleCost(5);
       const blessCost = getEffectiveTempleCost(25);
+      const bp = getBindPoint(state);
+      const curSet = getCurrentBindableSettlement();
+      const boundHere = !!(curSet && bp.id === curSet.id);
       box.innerHTML = `
         <h3 class="font-display text-xl font-bold text-amber-300 mb-1">The Temple of the Dawn</h3>
         <p class="text-xs text-stone-400 mb-4">Sanctuary of healing, blessings, and soul-resurrection. High Priestess Selene tends the golden brazier.</p>
+
+        <div class="p-3.5 rounded-xl bg-sky-950/35 border border-sky-500/45 mb-4 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="font-display text-xs font-bold uppercase tracking-wider text-sky-300">🌀 Soul Binding Anchor</div>
+            <p class="text-[11px] text-stone-300 mt-0.5">Currently bound to: <strong class="text-sky-200">${bp.name}</strong> (24h Recall &amp; resurrection destination).</p>
+          </div>
+          ${curSet ? `<button id="btn-temple-bind" type="button" ${boundHere ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${
+            boundHere
+              ? "bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 cursor-default"
+              : "bg-sky-800 hover:bg-sky-700 border border-sky-400/60 text-sky-100"
+          }">${boundHere ? `✓ Bound to ${curSet.name}` : `🌀 Bind Soul to ${curSet.name}`}</button>` : ""}
+        </div>
 
         <div class="p-4 rounded-xl bg-stone-950/80 border border-amber-600/40 mb-4">
           <div class="flex items-center justify-between gap-2">
@@ -12070,6 +12250,8 @@
 
       const sq = box.querySelector("#btn-selene-quest");
       if (sq) sq.onclick = () => { discoverAdventure("st_jude", "High Priestess Selene"); renderDistrictTemple(box); };
+      const tb = box.querySelector("#btn-temple-bind");
+      if (tb) tb.onclick = () => { bindHeroToCurrentSettlement(); };
 
       box.querySelector("#btn-temple-heal").onclick = () => {
         if (getTownGold() < prayerCost) return toast(`Need ${prayerCost} GP for a Temple offering.`, "bad");
@@ -12731,13 +12913,13 @@
       state.hp = d.maxHp;
       state.mp = d.maxMp;
       state.currentLuck = d.maxLuck;
-      state.questReturnMap = null;
-      state.currentOutskirtsNodeId = null;
+      const bp = getBindPoint(state);
 
-      toast("Awakened at the Temple of the Dawn. Carried gold & gear lost; Stash is safe!", "bad");
+      toast(`Awakened in ${bp.name}. Carried gold & gear lost; Stash is safe!`, "bad");
       sfx("heal");
-      addLog("Resurrected at the Temple of the Dawn (gifted Novice's Cudgel).", "info");
-      enterTown("temple", true);
+      addLog(`Resurrected in ${bp.name} (gifted Novice's Cudgel).`, "info");
+      travelToBoundSettlement({ oakhavenDistrict: "temple", openTempleModal: bp.id === "oakhaven" });
+      saveToSlot(activeSaveSlot, true);
     }
 
     /* ------------------------------------------------------------
@@ -16497,6 +16679,35 @@
         }
       }
 
+      const recallBtn = document.getElementById("btn-sheet-recall");
+      const recallCdEl = document.getElementById("sheet-recall-cd");
+      if (recallBtn) {
+        if (!isHero) {
+          recallBtn.classList.add("hidden");
+        } else {
+          recallBtn.classList.remove("hidden");
+          const bp = getBindPoint(state);
+          const remMs = getRecallCooldownRemainingMs(state);
+          const onCd = remMs > 0;
+          const inCombat = !!activeCombat;
+          recallBtn.classList.toggle("opacity-60", onCd || inCombat);
+          recallBtn.classList.toggle("grayscale-[45%]", onCd);
+          if (recallCdEl) {
+            if (onCd) {
+              recallCdEl.classList.remove("hidden");
+              recallCdEl.textContent = formatRecallRemaining(remMs, true);
+            } else {
+              recallCdEl.classList.add("hidden");
+            }
+          }
+          recallBtn.title = inCombat
+            ? `Recall to ${bp.name} (unavailable in combat)`
+            : (onCd
+              ? `Recall to ${bp.name} recharging (${formatRecallRemaining(remMs)} left)`
+              : `Recall Portal to ${bp.name} (Ready • 24h cooldown)`);
+        }
+      }
+
       const curHp = activeChar.hp ?? d.maxHp;
       const curMp = activeChar.mp ?? d.maxMp;
       document.getElementById("sheet-hp-text").textContent = `${curHp} / ${d.maxHp}`;
@@ -18047,6 +18258,7 @@
         const vaultObj = syncSharedVaultFromState(state);
         const slots = getSaveSlots();
         activeSaveSlot = idx;
+        state.savedPosition = captureCurrentWorldPosition();
         slots[idx] = { ...state, savedAt: new Date().toLocaleString() };
         writeSaveSlots(slots, vaultObj);
         localStorage.setItem(SAVE_KEY, JSON.stringify(slots[idx]));
@@ -18093,6 +18305,7 @@
         const racePart = slotData.raceName ? `${slotData.raceName} ` : "";
         const subPart = slotData.subclassName ? ` (${slotData.subclassName})` : "";
         const doneCount = Object.keys(slotData.completedQuests || {}).length;
+        const posLabel = slotData.savedPosition?.label ? ` • 📍 ${slotData.savedPosition.label}` : "";
         row.className = `p-3 rounded-xl bg-stone-950/90 border ${isCurrent ? "border-emerald-500/70" : "border-amber-700/40"} flex items-center justify-between gap-2.5`;
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
@@ -18104,7 +18317,7 @@
                 ${isCurrent ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50">Active</span>` : ""}
               </div>
               <div class="font-display text-sm font-bold text-amber-100 truncate mt-0.5">${slotData.name}</div>
-              <div class="text-[10px] text-stone-400 truncate">Lv.${slotData.level || 1} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests</div>
+              <div class="text-[10px] text-stone-400 truncate">Lv.${slotData.level || 1} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests${posLabel}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -18199,7 +18412,39 @@
         }
         renderAdvPage({ type: "info", text: `Loaded saved chronicle for ${state.name}.` });
       } else {
-        enterTown(currentDistrict || "square", false);
+        const sp = state.savedPosition;
+        if (sp?.kind === "interiors" && sp.locationId) {
+          enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true, preserveTownPos: true });
+          if (sp.isOutskirts || sp.districtId) {
+            state.currentOutskirtsNodeId = sp.districtId || sp.locationId;
+          }
+          const spawnPos = (typeof sp.x === "number" && typeof sp.y === "number") ? { x: sp.x, y: sp.y } : undefined;
+          const entered = window.OAKHAVEN?.Interiors?.enter(sp.locationId, { spawnPos, skipRandomRoll: true });
+          if (entered) {
+            const defNow = window.OAKHAVEN?.Interiors?.def;
+            if (defNow?.isOutskirts && !defNow?.isSettlement && defNow?.id !== "outskirts") {
+              bgm("expedition");
+              amb(window.OAKHAVEN_AUDIO?.resolveAmbienceForContext?.(defNow.id, state.outskirtsExpedition?.zoneId || "", defNow.nortariaBiome || "") || "pack_forest");
+            } else {
+              bgm("town");
+              amb("village");
+            }
+            updateMapHud();
+          } else {
+            enterTown("square", false, { preserveTownPos: true });
+          }
+        } else if (sp?.kind === "oakhaven") {
+          if (sp.townPos && typeof sp.townPos.x === "number" && typeof sp.townPos.y === "number") {
+            state.townPos = { x: sp.townPos.x, y: sp.townPos.y };
+          }
+          enterTown(sp.district || "square", false, { preserveTownPos: true });
+        } else if (state.currentOutskirtsNodeId && window.OAKHAVEN?.worldMap?.BY_ID?.[state.currentOutskirtsNodeId]) {
+          enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true, preserveTownPos: true });
+          window.OAKHAVEN?.Interiors?.enter(state.currentOutskirtsNodeId, { skipRandomRoll: true });
+          updateMapHud();
+        } else {
+          enterTown(currentDistrict || "square", false, { preserveTownPos: true });
+        }
       }
       syncTownPartyFollowers();
       renderSheet();
@@ -18457,11 +18702,9 @@
     document.getElementById("btn-resurrect-temple").addEventListener("click", resurrectAtTemple);
     document.getElementById("btn-retreat-town").addEventListener("click", () => {
       state.innBuff = null;
-      state.outskirtsExpedition = null;
-      state.questReturnMap = null;
-      state.currentOutskirtsNodeId = null;
-      addLog("Retreated safely back to Oakhaven.", "info");
-      enterTown("square", false);
+      const bp = getBindPoint(state);
+      addLog(`Retreated safely back to ${bp.name}.`, "info");
+      travelToBoundSettlement({});
     });
 
     // Building Popup Modal Controls
@@ -18672,6 +18915,10 @@
     document.getElementById("btn-outskirts-worldmap")?.addEventListener("click", () => {
       sfx("click");
       openOutskirtsWorldMapModal();
+    });
+    document.getElementById("btn-bind-settlement")?.addEventListener("click", () => {
+      sfx("click");
+      bindHeroToCurrentSettlement();
     });
     document.getElementById("close-worldmap")?.addEventListener("click", () => {
       document.getElementById("modal-worldmap")?.classList.add("hidden");
@@ -19281,6 +19528,9 @@
     const sheetHelpModal = document.getElementById("modal-sheet-help");
     document.getElementById("btn-sheet-help")?.addEventListener("click", () => {
       sheetHelpModal?.classList.remove("hidden");
+    });
+    document.getElementById("btn-sheet-recall")?.addEventListener("click", () => {
+      triggerHeroRecall();
     });
     document.getElementById("close-sheet-help")?.addEventListener("click", () => sheetHelpModal?.classList.add("hidden"));
     document.getElementById("close-sheet-help-btn")?.addEventListener("click", () => sheetHelpModal?.classList.add("hidden"));
