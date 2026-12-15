@@ -1,5 +1,5 @@
 {
-  "totalPasses": 101,
+  "totalPasses": 103,
   "history": [
     {
       "pass": 1,
@@ -697,6 +697,20 @@
       "title": "The Sparking Spire",
       "file": "data/quests/books_quests_batch_011.js",
       "summary": "Replaced 3 one-line epilogue filler pages and expanded from 6 linear pages to 12 branching arcane-tower pages with Artificer Master Brevik's hook, Perception/Arcana culvert & shunt-shed approaches (HATCH_SPOTTED, ARC_READ), Apprentice Tarin's rescue & Stealth maintenance-ladder bypass (TARIN_RESCUED +14 HP/+5 MP, DRONES_FLANKED), Frost Bolt/Athletics coolant-trough grounding (COILS_DRAINED -> GROUND_SHUNTED), Lockpicking/Firebolt/Detect Traps Artificer's Storage Vault & busbar sabotage (VAULT_CRACKED 110 GP, CONDUCTORS_CUT -> STATIC_BLED), Survival storm-copper salvage & arc-cadence timing (COILS_SALVAGED 80 GP, APEX_ROUTED), Detect Traps/Arcana parapet lightning-rod sabotage (BREAKER_ARMED, STATIC_BLED), and Tarin/Oakhaven Forge bonus negotiations."
+    },
+    {
+      "pass": 102,
+      "questId": "bk_b10_p2_4_void_walker",
+      "title": "The Void Walker",
+      "file": "data/quests/books_quests_batch_010.js",
+      "summary": "Replaced 4 one-line epilogue filler pages and expanded from 6 linear pages to 11 planar-watchtower pages with Watchman Garrett's hook, Arcana/Stealth approaches (VOID_FREQ_READ, TOWER_FLANK), Sergeant Maren rescue & flare-flint tactical item (MAREN_SAVED +12 HP, FLARE_FLINT -> VOID_DAZZLED), Astral Telemetry shard sabotage (ANCHOR_SHATTERED +65 GP), powder lockbox loot (75 GP), counterweight alignment (WEIGHT_DROPPED), Boss Void Walker with 4 weakCw hooks, Guildmage survey & Maren garrison rewards."
+    },
+    {
+      "pass": 103,
+      "questId": "bk_b11_p2_11_aganatha",
+      "title": "A Shroud for Aganatha",
+      "file": "data/quests/books_quests_batch_011.js",
+      "summary": "Replaced 4 one-line epilogue filler pages and expanded from 6 linear pages to 12 tragic reliquary pages with Brother Corvus's hook, Arcana/Stealth colonnade bypass (SEAL_READ, GUARD_FLANKED), Sister Lenore rescue & consecrated Myrrh-Oil (LENORE_SAVED +14 HP, MYRRH_OIL), Gallery of Rime-Chimes tuning/muffling (CHIMES_QUIETED), Royal Dowry Coffer trap/loot (95 GP), Princess Elara Cenotaph Chronicler-Shade parley/Turn Undead (VOW_SPOKEN), Braziers of Mourning sabotage (BRAZIERS_LIT), Boss Queen Aganatha with 4 weakCw hooks, Dawn-prayer MP blessing, and Corvus/Lenore temple reward."
     }
   ],
   "questPasses": {
@@ -800,6 +814,8 @@
     "bk_b12_remballo_rogues": 1,
     "bk_bol_25_triangle_shadows": 1,
     "bk_b9_tob2_6_crystalline": 1,
-    "bk_b11_p2_9_sparking_spire": 1
+    "bk_b11_p2_9_sparking_spire": 1,
+    "bk_b10_p2_4_void_walker": 1,
+    "bk_b11_p2_11_aganatha": 1
   }
 }

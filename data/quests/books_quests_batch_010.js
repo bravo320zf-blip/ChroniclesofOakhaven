@@ -737,7 +737,8 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. THE VOID WALKER (6 PAGES • LV 5)
+  // 10. THE VOID WALKER (11 PAGES • LV 5)
+  // (Enriched Pass 1)
   // ==========================================================
   bk_b10_p2_4_void_walker: {
     id: "bk_b10_p2_4_void_walker",
@@ -747,56 +748,119 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 5,
     autoDiscover: false,
     discoverySource: "Shaken Signal-Tower Watchman (Rusty Flagon Tavern)",
-    summary: "Race to a border signal-tower where shadows fold inward and reality frays—and hunt down the terrifying Void Walker slipping between planes before the entire garrison vanishes into nothingness!",
-    totalPages: 6,
+    summary: "Race to a border signal-tower where shadows fold inward and reality frays—rescue the pinned watch-sergeant, shatter the planar anchor shards, and banish the Void Walker before the entire garrison vanishes into starless nothingness!",
+    totalPages: 11,
     pages: {
       1: {
-        zone: "Signal-Tower Causeway",
-        title: "Fraying Reality",
+        zone: "Signal-Tower Foothills • Twilight",
+        title: "The Watchman's Cracked Spyglass",
         safeRetreat: true,
-        text: "Stones float silently off the watchtower parapet as violet starlight leaks from the arrow-slits! Warped Void-Hounds spill out of a flickering doorway!",
-        enemy: { name: "Rift-Born Void Hounds", desc: "Blinking planar predators drawn by the Void Walker's wake.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        text: [
+          "Halfway up the heather-clad signal ridge, Watchman Garrett stumbles to meet you with frost-blackened fingertips and a spyglass cracked down its brass barrel. Above him, the ancient border beacon stands wrapped in silence—loose parapet cobbles drifting upward into an unnaturally purple twilight like embers in an invisible draft.",
+          "<em>'It stepped straight out of the brazier's shadow,'</em> Garrett whispers, pointing a trembling glove at the tower doorway. <em>'Sergeant Maren and three watchmen are still trapped inside the spiral stair—and every minute more of the stone unravels!'</em>"
+        ],
         choices: [
-          { t: "Ascend to the lantern-deck where the Void Walker feeds on the beacon!", to: 2 }
+          { t: "Study the shimmering violet fracture veins creeping along the foundation stones.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 2, fail: 2, passMsg: "You map the planar frequency binding the tower—bright iron flame and struck silver will snap its tether!", failMsg: "The shifting geometry stings your eyes, though you mark the path up the causeway." }, onPass: { cw: "VOID_FREQ_READ", xp: 35 } },
+          { t: "Scout the shattered sally-port stairs behind the tower buttress to slip around the causeway.", badge: "Perception / Stealth DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 3, fail: 2, passMsg: "You slip unseen through the crooked postern stair straight into the armorer's gallery!", failMsg: "Floating gravel clatters beneath your boot, alerting the planar hounds on the causeway!" }, onPass: { cw: "TOWER_FLANK", xp: 30 } },
+          { t: "Draw steel and advance up the Signal-Tower Causeway.", to: 2 }
         ]
       },
       2: {
-        zone: "Tower Lantern-Deck",
-        title: "The Void Walker",
-        text: "Shaped like a tall silhouette cut straight out of the starry night sky, the Void Walker steps effortlessly through solid stone to strike with freezing cosmic claws!",
-        enemy: { name: "The Void Walker", desc: "Elusive planar horror unraveling the mortal realm around it.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Signal-Tower Causeway",
+        title: "Fraying Reality",
+        text: "Cold violet starlight leaks through the arrow-slits as flagstones tilt beneath your boots! Blinking in and out of mortal focus, twisted Void-Hounds spill down the causeway in a shower of weightless dust!",
+        enemy: { name: "Rift-Born Void Hounds", desc: "Blinking planar predators drawn by the Void Walker's wake.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
-          { t: "Relight the iron signal-brazier to anchor reality across the ridge!", to: 3 }
+          { t: "Press past the flickering doorframe into the Armorer's Stair.", to: 3 }
         ]
       },
       3: {
-        zone: "Signal-Tower",
-        title: "Beacon Restored",
-        text: "Warm golden flame steadies the stonework as the missing watchmen stumble safely out of a fading shadow-pocket!",
+        zone: "Watchtower Armorer's Stair",
+        title: "Sergeant Maren Under the Beam",
+        text: [
+          "Inside the spiraling masonry, half an oak landing hangs slanted mid-air while Watch-Sergeant Maren braces her kite-shield against a hovering anvil that threatens to crush her ribs. Her knuckles are white, yet a brass box of pitch-soaked signal flares still hangs intact at her belt.",
+          "<em>'Hold steady!'</em> Maren calls through gritted teeth as sparks dance along the stair railing. <em>'Knock that beam clear and take our flare-flints up to the lantern—it hates honest golden fire!'</em>"
+        ],
         choices: [
-          { t: "Accept the garrison's grateful reward.", to: 4 }
+          { t: "Heave the weightless oak beam clear and pull Maren back onto solid stone.", badge: "Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 4, fail: 4, passMsg: "Maren rolls free and thrusts two brass flare-flints into your hand (+12 HP breather, FLARE_FLINT)!", failMsg: "The beam fights like lead before giving way, though Maren salvages one working flare-flint (FLARE_FLINT)." }, onPass: { cw: ["MAREN_SAVED", "FLARE_FLINT"], healHp: 12, xp: 35 }, onFail: { cw: "FLARE_FLINT", xp: 15 } },
+          { t: "Use a sharp Firebolt to sever the twisted iron hinge binding the beam!", reqSpell: "Firebolt", mp: 2, badge: "Firebolt (2 MP)", to: 4, onChoose: { cw: ["MAREN_SAVED", "FLARE_FLINT"], healHp: 12, xp: 40, msg: "Your Firebolt snaps the rusted hinge cleanly—Sergeant Maren stands free and arms you with Flare-Flints (+12 HP)!" } },
+          { t: "Tend Maren's bruised ribs with a field salve before ascending.", badge: "Herbalism / Spirit DC 13", check: { stat: "spirit", skill: "Herbalism", dc: 13, pass: 4, fail: 4, passMsg: "Salve and steadied breathing bring Maren's strength roaring back (+12 HP, MAREN_SAVED, FLARE_FLINT)!", failMsg: "Your binding eases the pain as Maren hands over her last flare-flint (FLARE_FLINT)." }, onPass: { cw: ["MAREN_SAVED", "FLARE_FLINT"], healHp: 12, xp: 35 }, onFail: { cw: "FLARE_FLINT", xp: 15 } }
         ]
       },
       4: {
-        zone: "Border Ridge",
-        title: "Steady Stars",
-        text: "The watchtower stands solid once more.",
+        zone: "Astral Telemetry Loft",
+        title: "Orbiting Star-Charts",
+        text: "On the second landing, astrolabes and inkwells orbit slowly around a jagged violet prism wedged upright in the watch-captain's drafting table. Thin threads of cosmic gloom stretch upward from the shard toward the lantern roof, feeding the tear above.",
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Unweave the harmonic rune anchoring the prism before shattering it cleanly.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 5, failDmg: 7, passMsg: "The prism splits into harmless stardust worth 65 GP—and a shudder runs through the roof above (ANCHOR_SHATTERED)!", failMsg: "A sting of void-frost snaps across your gauntlets (-7 HP), though the cracked prism loses half its pull." }, onPass: { cw: "ANCHOR_SHATTERED", gold: 65, xp: 40 } },
+          { t: "Disarm the hairline gravity-snare ringing the drafting table before smashing the prism.", badge: "Detect Traps DC 14", check: { stat: "agility", skill: "Detect Traps", dc: 14, pass: 5, fail: 5, failDmg: 7, passMsg: "Pin severed cleanly! You shatter the anchor shard and pocket 65 GP in crystallized ether (ANCHOR_SHATTERED)!", failMsg: "The snare trips a brief pulse of freezing void (-7 HP) before the crystal cracks apart." }, onPass: { cw: "ANCHOR_SHATTERED", gold: 65, xp: 40 } },
+          { t: "Duck past the floating charts and inspect the captain's powder lockbox.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "Planar Bounty",
-        text: "Guild mages pay well for your firsthand report.",
+        zone: "Quartermaster's Alcove",
+        title: "The Beacon Powder-Lockbox",
+        text: "Bolted beneath a timber bunk sits the signal-tower's ironbound emergency chest, stamped with Oakhaven Guildhall seals and smeared around the keyhole with shimmering indigo rime.",
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the warded brass tumbler without disturbing the frost-rime.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 6, fail: 6, failDmg: 6, passMsg: "Click! Inside lie 75 GP in garrison coin and rare frontier supplies!", failMsg: "The tumbler snaps shut with a frostbite spark (-6 HP)." }, onPass: { cw: "LOCKBOX_LOOTED", gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), xp: 30 } },
+          { t: "Leave the chest and climb toward the counterweight gallery.", to: 6 }
         ]
       },
       6: {
+        zone: "Counterweight Pulley Gallery",
+        title: "Suspended Chains",
+        text: "Just beneath the lantern roof, heavy iron counterweights designed to raise and lower the signal mirror hang frozen halfway up their shafts—tilted at an impossible angle by the Void Walker's gravity-warping aura.",
+        choices: [
+          { t: "Brace your shoulders and slam the master gear-ratchet to drop the weights into alignment.", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 7, fail: 7, passMsg: "Clang! With a deafening snap, gravity anchors back across the upper masonry (WEIGHT_DROPPED)!", failMsg: "The frozen ratchet resists your heave, leaving the roof unsteady." }, onPass: { cw: "WEIGHT_DROPPED", xp: 35 } },
+          { t: "Thread a copper pry-bar cleanly through the runaway pawl in silence.", badge: "Stealth / Detect Traps DC 14", check: { stat: "agility", skill: "Detect Traps", dc: 14, pass: 7, fail: 7, passMsg: "The pawl seats true without warning the stalker above, grounding the lantern-deck (WEIGHT_DROPPED)!", failMsg: "A loose link clangs softly against the stone casing above." }, onPass: { cw: "WEIGHT_DROPPED", xp: 35 } },
+          { t: "Climb the final narrow stair straight to the Lantern-Deck.", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Lantern-Deck Threshold",
+        title: "At the Edge of Unmaking",
+        text: [
+          "Frost crystals rim the trapdoor hatch leading out onto the open lantern-deck. Beyond it, the great brass signal mirror lies dark—its iron oil-brazier drained of flame while a hollow, star-cut silhouette paces around the rim, trailing ribbons of silent shadow.",
+          "You steady your grip and check every preparation made on the climb before throwing back the hatch."
+        ],
+        choices: [
+          { t: "Strike Garrett's & Maren's brass Flare-Flint and hurl blazing pitch onto the deck ahead of your charge!", ifCw: "FLARE_FLINT", badge: "Flare-Flint Advantage", to: 8, onChoose: { cw: "VOID_DAZZLED", xp: 25, msg: "Golden magnesium light sears the shadow-pocket as you leap onto the deck (+25 XP)!" } },
+          { t: "Steel your mind against the planar abyss with calm breath and focus.", badge: "Spirit / Persuasion DC 14", check: { stat: "spirit", skill: "Spirit", dc: 14, pass: 8, fail: 8, passMsg: "Your heartbeat steadies—the starry abyss loses its chill (+4 MP)!", failMsg: "The cold starlight makes your breath mist as you step onto the stones." }, onPass: { mp: 4, xp: 20 } },
+          { t: "Burst onto the Tower Lantern-Deck and confront the Void Walker!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Tower Lantern-Deck",
+        title: "The Void Walker",
+        text: "Shaped like a tall silhouette cut straight out of the starry night sky, the Void Walker steps effortlessly through solid stone to strike with freezing cosmic claws!",
+        enemy: { name: "The Void Walker", desc: "Elusive planar horror unraveling the mortal realm around it.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["VOID_FREQ_READ", "ANCHOR_SHATTERED", "WEIGHT_DROPPED", "VOID_DAZZLED"] },
+        choices: [
+          { t: "Relight the iron signal-brazier to anchor reality across the ridge!", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Signal-Tower • Dawn Brazier",
+        title: "Beacon Restored",
+        text: "Warm golden flame roars across the brass reflector, pinning the flagstones solidly beneath your boots! With a sound like distant chimes, a fading pocket of violet mist unravels beside the parapet—and the three missing watchmen stumble safely back into the morning air, blinking in disbelief!",
+        onEnter: { healHp: 10, msg: "The relit watch-beacon warms the tower (+10 HP)!" },
+        choices: [
+          { t: "Descend to the watch-yard with Sergeant Maren and the freed garrison.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Border Ridge -> Oakhaven Guildhall",
+        title: "Watchmen & Planar Bounty",
+        text: "Down by the causeway arch, Watchman Garrett embraces his comrades while an Oakhaven Guildhall surveyor inspects the crystalline ash left where the Void Walker dissolved. Word of the tower's salvation already travels along the frontier signal chain.",
+        choices: [
+          { t: "Claim Sergeant Maren's garrison salvage purse alongside the watch-tower bounty!", ifCw: "MAREN_SAVED", badge: "Maren Saved • Spirit / Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 11, fail: 11, passMsg: "Grateful for saving her whole squad, Maren adds a 65 GP garrison reserve bonus!", failMsg: "The garrison salutes warmly as the Guildhall pays your contract in full." }, onPass: { gold: 65, xp: 35 } },
+          { t: "Present the exact Void-Frequency chart to the Oakhaven Guildmage envoy.", ifCw: "VOID_FREQ_READ", badge: "Arcane Survey Bonus", to: 11, onChoose: { gold: 50, xp: 30, msg: "The Guildhall mages eagerly purchase your planar frequency notes (+50 GP, +30 XP)!" } },
+          { t: "Accept the Guildhall's reward and return to Oakhaven beneath steady stars.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Bane of the Void Walker",
-        text: "You banished the Void Walker and saved the border watchtower.",
+        text: "You banished the Void Walker, freed the watch-garrison from the unraveling tower, and returned the Starlight Signal Lens safely to Oakhaven.",
         ending: { type: "true", title: "Hunter of the Void Walker", xp: 220, gold: 210, trophy: "Starlight Signal Lens" },
         choices: []
       }

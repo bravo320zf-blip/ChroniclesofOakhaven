@@ -1027,7 +1027,8 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 12. A SHROUD FOR AGANATHA (6 PAGES • LV 11)
+  // 12. A SHROUD FOR AGANATHA (12 PAGES • LV 11)
+  // (Enriched Pass 1)
   // ==========================================================
   bk_b11_p2_11_aganatha: {
     id: "bk_b11_p2_11_aganatha",
@@ -1037,57 +1038,134 @@ window.OAKHAVEN.registerQuests({
     recommendedLevel: 11,
     autoDiscover: false,
     discoverySource: "Weeping Funerary Priest (Rusty Flagon Tavern)",
-    summary: "Enter a frost-rimmed obsidian reliquary where the unburied spirit of ancient shadow-queen Aganatha raises ghostly legions—defeat her spectral honor guard and drape the consecrated shroud to lay her to final rest!",
-    totalPages: 6,
+    summary: "Enter a frost-rimmed obsidian reliquary high in the northern pass where the unburied spirit of ancient shadow-queen Aganatha raises ghostly legions—rescue Sister Lenore, quiet the sorrowful rime-chimes, and drape the consecrated shroud to lay the queen to final rest!",
+    totalPages: 12,
     pages: {
       1: {
-        zone: "Obsidian Reliquary",
-        title: "Court of the Unburied",
+        zone: "Obsidian Reliquary Gate • Moonlit Snow",
+        title: "The Unburied Queen's Threshold",
         safeRetreat: true,
-        text: "Silver cobwebs drape frozen marble columns where Aganatha's spectral honor guard patrols in silent lockstep!",
-        enemy: { name: "Aganatha's Spectral Honor Guard", desc: "Frost-wreathed phantom knights defending their restless queen.", hp: 88, ac: 17, atk: 11, dmg: 12, undead: true, xp: 295, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Hoarfrost clings to the basalt lion-gates guarding Aganatha's high reliquary as Brother Corvus, a shivering Dawn-priest from Oakhaven's temple, unclasps a cedar reliquary box. Inside rests a folded length of silver-threaded funeral linen, faintly warm to the touch beneath the biting mountain wind.",
+          "<em>'When tomb-robbers broke her seal three nights ago, Queen Aganatha awoke thinking her child was stolen again,'</em> Corvus whispers, pressing the blessed linen against his chest. <em>'My acolyte Lenore ran inside to ring the bells of peace—and never returned. Lay the shroud gently, if you can, and bring Lenore home.'</em>"
+        ],
         choices: [
-          { t: "Carry the blessed silver shroud into Aganatha's Throne-Crypt!", to: 2 }
+          { t: "Read the weathered dawn-wards and frost-seals carved around the obsidian arch.", badge: "Arcana / Spirit DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "You trace the ancient royal oath—Aganatha's crown binds her only so long as the reliquary chimes ring out of tune!", failMsg: "Rime blurs the elder script, though the cold draft draws you toward the colonnade." }, onPass: { cw: "SEAL_READ", xp: 45 } },
+          { t: "Pick your footing silently along the drifted snowbank beside the outer columns.", badge: "Stealth / Survival DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 3, fail: 2, passMsg: "You slip unseen past the patrolling spectral knights straight into the frozen ossuary alcove!", failMsg: "Frozen gravel crunches under your heel—the phantom honor guard pivots in unison!" }, onPass: { cw: "GUARD_FLANKED", xp: 45 } },
+          { t: "Step beneath the basalt arch into the Court of the Unburied.", to: 2 }
         ]
       },
       2: {
-        zone: "Throne-Crypt of Aganatha",
-        title: "The Restless Shadow-Queen",
-        text: "Crowned in swirling shadow-frost, the towering phantom Queen Aganatha shrieks in centuries-old sorrow as necrotic lightning arcs across the crypt!",
-        enemy: { name: "Queen Aganatha, Shadow-Wraith", desc: "Mighty undead sovereign trapped between life and rest.", hp: 112, ac: 18, atk: 12, dmg: 14, undead: true, xp: 420, gold: 295, items: ["bq_aganatha_shroud"] },
+        zone: "Obsidian Reliquary • Outer Colonnade",
+        title: "Court of the Unburied",
+        text: "Silver cobwebs drape frozen marble columns where Aganatha's spectral honor guard patrols in silent lockstep, their frost-rimmed halberds raised in eternal vigil!",
+        enemy: { name: "Aganatha's Spectral Honor Guard", desc: "Frost-wreathed phantom knights defending their restless queen.", hp: 88, ac: 17, atk: 11, dmg: 12, undead: true, xp: 295, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
-          { t: "Drape the consecrated shroud over her sarcophagus to grant her eternal peace!", to: 3 }
+          { t: "Follow the faint lantern glow toward the Frozen Ossuary Alcove.", to: 3 }
         ]
       },
       3: {
-        zone: "Peaceful Reliquary",
-        title: "A Crown Laid Down",
-        text: "The shadow-frost melts into gentle silver dew as Aganatha's spirit bows gracefully and fades into the dawn.",
-        onEnter: { healHp: 20, msg: "Aganatha's peaceful departure restores your spirit (+20 HP)!" },
+        zone: "Frozen Ossuary Alcove",
+        title: "Sister Lenore Behind Frost-Bars",
+        text: [
+          "Thick icicles bar an ironwork ossuary grate where young acolyte Sister Lenore huddles beside a dying bronze censer, clutching a bruised wrist and an intact flask of consecrated myrrh-oil.",
+          "<em>'Thank the Dawn!'</em> Lenore gasps through chattering teeth. <em>'Her sorrow isn't wrath—it's grief! If you quiet the cracked silver rime-chimes and speak her daughter Elara's name at her cenotaph, the queen will hear reason beneath the shadow!'</em>"
+        ],
         choices: [
-          { t: "Report back to the funerary priest.", to: 4 }
+          { t: "Melt the frost-welded lock cleanly with a narrow Firebolt.", reqSpell: "Firebolt", mp: 3, badge: "Firebolt (3 MP)", to: 4, onChoose: { cw: ["LENORE_SAVED", "MYRRH_OIL"], healHp: 14, xp: 45, msg: "Your Firebolt melts the ice lock without waking the crypt—Lenore steps free and shares consecrated Myrrh-Oil (+14 HP)!" } },
+          { t: "Slip slender picks into the frost-caked padlock before turning the grate.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 4, fail: 4, failDmg: 8, passMsg: "Click! Lenore slips free and presses her blessed Myrrh-Oil into your palm (+14 HP, LENORE_SAVED)!", failMsg: "Numbed fingers snap the pick with a frost-sting (-8 HP), though Lenore squeezes past as the bar bends." }, onPass: { cw: ["LENORE_SAVED", "MYRRH_OIL"], healHp: 14, xp: 45 } },
+          { t: "Wrench the frozen iron gate apart by sheer shoulder strength.", badge: "Might / Athletics DC 15", check: { stat: "might", skill: "Athletics", dc: 15, pass: 4, fail: 4, failDmg: 8, passMsg: "With a sharp crack of splintered ice, the gate swings wide—Lenore hands you her Myrrh-Oil (+14 HP)!", failMsg: "The frozen iron bites deep into your gauntlets (-8 HP) before finally tearing loose." }, onPass: { cw: ["LENORE_SAVED", "MYRRH_OIL"], healHp: 14, xp: 45 } }
         ]
       },
       4: {
-        zone: "Temple of the Dawn",
-        title: "Rite Fulfilled",
-        text: "The temple clergy honor your mercy with consecrated gold.",
+        zone: "Gallery of Rime-Chimes",
+        title: "Sorrow in Silver Resonance",
+        text: "Rows of silver funerary chimes hang from the vaulted ribs above a black mirror pool, shivering without wind. Each discordant note echoes down into the throne-crypt below, feeding the shadow-frost coiled around Queen Aganatha's crown.",
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Step silently along the gallery catwalk and wrap heavy linen around the three cracked chimes.", badge: "Stealth / Detect Traps DC 15", check: { stat: "agility", skill: "Detect Traps", dc: 15, pass: 5, fail: 5, passMsg: "The discordant wail ceases at once—distant frost recedes along the crypt walls (CHIMES_QUIETED)!", failMsg: "One bell rings sharply before you muffle it, sending echoes down the stairs." }, onPass: { cw: "CHIMES_QUIETED", xp: 45 } },
+          { t: "Re-tune the intact chimes using temple harmonic wards.", badge: "Arcana / Spirit DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 5, fail: 5, passMsg: "Clear, gentle Dawn-chords ring through the stone, softening Aganatha's grief (CHIMES_QUIETED)!", failMsg: "The heavy frost dampens the harmony, leaving the shadows restless." }, onPass: { cw: "CHIMES_QUIETED", xp: 40 } },
+          { t: "Bypass the bell gallery toward the Sealed Queen's Coffer.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Square",
-        title: "Quiet Night",
-        text: "The ghostly chimes no longer haunt the northern hills.",
+        zone: "Sunken Marble Alcove",
+        title: "The Queen's Dowry Coffer",
+        text: "Beside a dry basin stands an obsidian chest inlaid with pearl lotus petals—untouched by the recent tomb-robbers, yet rimmed with a hairline silver needle trap along its clasp.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Disarm the needle trap and lift the pearl-inlaid clasp cleanly.", badge: "Detect Traps / Lockpicking DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 6, fail: 6, failDmg: 9, passMsg: "You recover 95 GP in ancient mint-coins and fine funerary treasure without disturbing the royal dust!", failMsg: "A pale chill needle pricks your wrist (-9 HP) as the lid springs shut." }, onPass: { cw: "COFFER_LOOTED", gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), xp: 35 } },
+          { t: "Leave the royal dowry undisturbed and proceed to the Cenotaph.", to: 6 }
         ]
       },
       6: {
+        zone: "Cenotaph of Princess Elara",
+        title: "The Royal Chronicler's Shade",
+        text: [
+          "At the heart of the inner corridor stands a small white-marble cenotaph carved with a sleeping child holding a lily. Beside it kneels a translucent scribe-shade in frost-stiffened robes, furiously inscribing the same forgotten lines onto blank stone.",
+          "<em>'Speak slowly,'</em> the chronicler's hollow voice whispers. <em>'Who remembers why Aganatha waited at the gate?'</em>"
+        ],
+        choices: [
+          { t: "Speak gently to the shade and promise that Elara's name will be honored in Oakhaven's temple.", badge: "Persuasion / Spirit DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 7, fail: 7, passMsg: "Tears of silver dust fall onto the marble; the scribe teaches you the Queen's true Lullaby-Vow (VOW_SPOKEN, +45 XP)!", failMsg: "The chronicler fades silently, leaving only the cold scent of winter lilies." }, onPass: { cw: "VOW_SPOKEN", xp: 45 } },
+          { t: "Cast Turn Undead softly to grant the trapped chronicler quiet release.", reqAbility: "Turn Undead", badge: "Turn Undead", to: 7, onChoose: { cw: "VOW_SPOKEN", xp: 45, msg: "Warm Dawn-light releases the loyal chronicler, leaving Elara's carved silver vow glowing on the plinth (VOW_SPOKEN)!" } },
+          { t: "Bow briefly and continue down the steps toward the Braziers of Mourning.", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Hall of Extinguished Braziers",
+        title: "Braziers of Mourning",
+        text: "Two tall iron tripods flank the bronze doors to Aganatha's throne-crypt, choked with black soot and frozen tallow. Beneath them, carved reliefs show mourners carrying warm amber torches into winter twilight.",
+        choices: [
+          { t: "Ignite both mourning braziers using consecrated Myrrh-Oil and steady spark!", ifCw: "MYRRH_OIL", badge: "Myrrh-Oil Sabotage", to: 8, onChoose: { cw: "BRAZIERS_LIT", xp: 45, msg: "Golden myrrh-flame sweeps through the dark doorway, thinning the Queen's freezing shadow-shroud (BRAZIERS_LIT, +45 XP)!" } },
+          { t: "Kindle the frozen tallow cleanly with Firebolt!", reqSpell: "Firebolt", mp: 2, badge: "Firebolt (2 MP)", to: 8, onChoose: { cw: "BRAZIERS_LIT", xp: 40, msg: "Blazing fire surges from both iron tripods, melting the shadow-frost along the crypt arch (BRAZIERS_LIT)!" } },
+          { t: "Scrape away the rime and coax dry tinder into flame.", badge: "Survival / Herbalism DC 15", check: { stat: "spirit", skill: "Survival", dc: 15, pass: 8, fail: 8, passMsg: "Bright amber flame catches and drives back the biting gloom (BRAZIERS_LIT)!", failMsg: "The damp tallow sputters out in thin smoke." }, onPass: { cw: "BRAZIERS_LIT", xp: 35 } }
+        ]
+      },
+      8: {
+        zone: "Throne-Crypt Doors",
+        title: "The Crown's Lament",
+        text: [
+          "Beyond the tall bronze leaves, centuries of winter sorrow press against the metal like a restless tide. Within waits Queen Aganatha—still believing no dawn will ever come again.",
+          "With Corvus's silver funeral shroud held ready, you steady your breath and push open the final doors."
+        ],
+        choices: [
+          { t: "Call Elara's name softly across the threshold as you enter.", ifCw: "VOW_SPOKEN", badge: "Vow Spoken", to: 9, onChoose: { mp: 5, msg: "A shudder of recognition runs through the shadow-frost, steadying your spirit (+5 MP)!" } },
+          { t: "Step across the threshold into Aganatha's Throne-Crypt!", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Throne-Crypt of Aganatha",
+        title: "The Restless Shadow-Queen",
+        text: "Crowned in swirling shadow-frost, the towering phantom Queen Aganatha shrieks in centuries-old sorrow as necrotic lightning arcs across the crypt!",
+        enemy: { name: "Queen Aganatha, Shadow-Wraith", desc: "Mighty undead sovereign trapped between life and rest.", hp: 112, ac: 18, atk: 12, dmg: 14, undead: true, xp: 420, gold: 295, items: ["bq_aganatha_shroud"], weakCw: ["GUARD_FLANKED", "CHIMES_QUIETED", "VOW_SPOKEN", "BRAZIERS_LIT"] },
+        choices: [
+          { t: "Drape the consecrated silver shroud gently over her sarcophagus to grant her eternal peace!", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Peaceful Reliquary",
+        title: "A Crown Laid Down",
+        text: [
+          "The shadow-frost melts into gentle silver dew across the marble floor as Queen Aganatha sinks slowly to one knee beside her sarcophagus. For one quiet heartbeat her spectral crown lifts—and in the clearing mist, her dark eyes reflect only warm, grateful calm.",
+          "<em>'Remember my child in the light,'</em> she murmurs softly before dissolving into drifting golden motes."
+        ],
+        onEnter: { healHp: 20, msg: "Aganatha's peaceful departure restores your spirit (+20 HP)!" },
+        choices: [
+          { t: "Speak a final Dawn-prayer for Aganatha and Elara before leaving.", badge: "Spirit / Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 11, fail: 11, passMsg: "A lingering breeze of silver light fills your focus (+6 MP, +45 XP)!", failMsg: "The tomb settles into warm, unbroken silence." }, onPass: { mp: 6, xp: 45 } },
+          { t: "Gather Corvus's reliquary box and return down the mountain to the temple.", to: 11 }
+        ]
+      },
+      11: {
+        zone: "Temple of the Dawn • Oakhaven",
+        title: "Rite Fulfilled",
+        text: "Beneath Oakhaven's stained-glass rose window, Brother Corvus clasps his hands as the temple bells toll a gentle evening requiem—free at last of the mountain's haunting lament.",
+        choices: [
+          { t: "Present Sister Lenore safely alongside the news of Aganatha's peace!", ifCw: "LENORE_SAVED", badge: "Lenore Saved • Spirit / Persuasion DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 12, fail: 12, passMsg: "Tears of relief fill Brother Corvus's eyes—the clergy bestows an extra 90 GP gratitude purse!", failMsg: "Lenore hugs the elder priest warmly as the temple pays your full consecrated bounty." }, onPass: { gold: 90, xp: 45 } },
+          { t: "Accept the temple's consecrated gold and return to Oakhaven Square.", to: 12 }
+        ]
+      },
+      12: {
         zone: "Epilogue",
         title: "Rest-Bringer for Aganatha",
-        text: "Queen Aganatha sleeps in peace, and her reliquary troubles the living no more.",
+        text: "Queen Aganatha sleeps in unbroken peace beside the memory of her daughter, Sister Lenore walks safely among the Dawn-clergy, and the northern reliquary troubles the living no more.",
         ending: { type: "true", title: "Bearer of Aganatha's Shroud", xp: 465, gold: 450, trophy: "Silver Funerary Diadem" },
         choices: []
       }
