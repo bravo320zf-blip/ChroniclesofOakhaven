@@ -1,6 +1,6 @@
 {
-  "totalPasses": 24,
-  "totalSpellsPolished": 120,
+  "totalPasses": 25,
+  "totalSpellsPolished": 125,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -122,7 +122,12 @@
     "Blood Lure": 1,
     "Blood Offering": 1,
     "Blood Puppet": 1,
-    "Blood Scarab": 1
+    "Blood Scarab": 1,
+    "Blood Spoor": 1,
+    "Blood Tide": 1,
+    "Blood to Acid": 1,
+    "Bloodhound": 1,
+    "Bloodshot": 1
   },
   "history": [
     {
@@ -396,6 +401,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Normalized lifeDrainPct (>1 -> percent) in engine.js, bridged epic vfx keys & lifeDrainPct siphon trails in combat_vfx.js, fixed Blood and Steel lifeDrainPct (35 -> 0.35), and polished 5 Blood spells into distinct VTT 5e archetypes: Blood Armor (Bonus Self Ward + Cleanse + DR + Reflect), Blood Lure (50ft Lure Hazard Zone + 15ft Pull + Armor Shred), Blood Offering (Self/Ally Transfusion Heal + Cleanse + ATK & Move Surge), Blood Puppet (45ft Marionette Push + Stun + Root + Chill), and Blood Scarab (Bonus Parasite DoT + 35% Siphon + Status Punisher)."
+    },
+    {
+      "pass": 25,
+      "spells": [
+        "Blood Spoor",
+        "Blood Tide",
+        "Blood to Acid",
+        "Bloodhound",
+        "Bloodshot"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 Blood spells into distinct VTT 5e archetypes: Blood Spoor (Bonus 60ft Hunter's Mark +3 Armor Shred + Self ATK & 15ft Move), Blood Tide (10ft Self-Nova Knockback Wave + Difficult Terrain + 25% Siphon), Blood to Acid (Lv.9 60ft Vitriol Cataclysm + Boiling Acid Pool + -4 AC Shred + Melt DoT + Status Punisher), Bloodhound (Summon Swift Fey Tracking Hound Ally), and Bloodshot (45ft Blinding Crimson Spray + Root + Burn DoT + Evade)."
     }
   ]
 }
