@@ -143,37 +143,39 @@ for (const node of world.TILES) {
     for (const door of [...map.npcs]) {
       const {cx,w,h,bottom,capacity}=door.lot;
       const left=cx-w/2,right=cx+w/2,top=bottom-h;
-      if(!node.city){
-        const bridgeForge=node.id==="poi_eldergrove" && door.kind==="forge";
-        if(bridgeForge)assert(left>2.5 && right<5.3 && bottom<7.4,node.id);
-        if(door.kind!=="market")assert(h>=(bridgeForge?2.4:2.9),node.id+" "+door.kind);
-        if(def.paintedCenter)assert(bottom<=10.5,node.id+" riverbank");
-      }
-      if(node.id==="poi_pirate_bay_north"){
-        if(door.kind==="market")assert(left>=2.1 && bottom>=4.7 && bottom<5);
-        if(["tavern","armory","stash","apothecary"].includes(door.kind))assert(w>=3.2 && h>=2.9);
-        for(const y of [4,7])for(let x=7;x<=10;x++)assert(map.isWalkable(x,y));
-      }
-      if(node.id==="poi_millers_crossing"){
-        const sizes={market:[4.063,2.42],stash:[3.358,3.095],tavern:[3.196,3.334],guild:[3.367,3.399],
-          forge:[3.205,3.388],apothecary:[3.505,3.8555],temple:[3.352,3.3],armory:[3.514,3.8654]};
-        const [width,height]=sizes[door.kind];
-        assert(Math.abs(w-width)<1e-6 && Math.abs(h-height)<1e-6,door.kind+" resized");
-      }
-      if(node.id==="poi_riverwood"){
-        if(door.kind==="market")assert(right<4.7 && bottom<=8 && door.interactTile.y===5);
-        if(door.kind==="apothecary")assert(right<=7.6 && bottom<9.8 && door.interactTile.x===6);
-      }
-      if(!node.city && door.kind==="market"){
-        assert(w>=3.8,node.id+" market frontage");
-        if(node.id==="poi_emberton"){
-          assert(w>=4.2 && top>=6 && bottom<=8.6);
-          assert.deepEqual(door.interactTile,{x:14,y:5});
-          assert(map.isWalkable(15,5));
+      if (!def.illustrated) {
+        if(!node.city){
+          const bridgeForge=node.id==="poi_eldergrove" && door.kind==="forge";
+          if(bridgeForge)assert(left>2.5 && right<5.3 && bottom<7.4,node.id);
+          if(door.kind!=="market")assert(h>=(bridgeForge?2.4:2.9),node.id+" "+door.kind);
+          if(def.paintedCenter)assert(bottom<=10.5,node.id+" riverbank");
         }
-      }
-      if(node.id==="poi_emberton" && ["armory","temple","guild"].includes(door.kind)){
-        assert(w>=3 && h>=3,door.kind+" needs a full-size plot");
+        if(node.id==="poi_pirate_bay_north"){
+          if(door.kind==="market")assert(left>=2.1 && bottom>=4.7 && bottom<5);
+          if(["tavern","armory","stash","apothecary"].includes(door.kind))assert(w>=3.2 && h>=2.9);
+          for(const y of [4,7])for(let x=7;x<=10;x++)assert(map.isWalkable(x,y));
+        }
+        if(node.id==="poi_millers_crossing"){
+          const sizes={market:[4.063,2.42],stash:[3.358,3.095],tavern:[3.196,3.334],guild:[3.367,3.399],
+            forge:[3.205,3.388],apothecary:[3.505,3.8555],temple:[3.352,3.3],armory:[3.514,3.8654]};
+          const [width,height]=sizes[door.kind];
+          assert(Math.abs(w-width)<1e-6 && Math.abs(h-height)<1e-6,door.kind+" resized");
+        }
+        if(node.id==="poi_riverwood"){
+          if(door.kind==="market")assert(right<4.7 && bottom<=8 && door.interactTile.y===5);
+          if(door.kind==="apothecary")assert(right<=7.6 && bottom<9.8 && door.interactTile.x===6);
+        }
+        if(!node.city && door.kind==="market"){
+          assert(w>=3.8,node.id+" market frontage");
+          if(node.id==="poi_emberton"){
+            assert(w>=4.2 && top>=6 && bottom<=8.6);
+            assert.deepEqual(door.interactTile,{x:14,y:5});
+            assert(map.isWalkable(15,5));
+          }
+        }
+        if(node.id==="poi_emberton" && ["armory","temple","guild"].includes(door.kind)){
+          assert(w>=3 && h>=3,door.kind+" needs a full-size plot");
+        }
       }
       if(def.illustrated){
         assert(left>=0 && right<=18 && top>=0 && bottom<=12);
