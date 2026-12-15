@@ -1042,9 +1042,9 @@ window.OAKHAVEN.registerItems({
     "value": 55,
     "atk": 2,
     "agility": 1,
-    "passives": { "critRange": 19, "bossDmgBonus": 2 },
+    "passives": { "critRange": 11, "bossDmgBonus": 2 },
     "activeAbility": { "name": "Armor-Piercing Lunge", "icon": "🤺", "charges": 2, "dmgDice": "2d6", "dmgStat": "agility", "dmgType": "piercing", "guaranteedCrit": true, "desc": "2/Day: Thread the stiff triangular blade between armor plates for a guaranteed critical 2d6 + Agility piercing strike!" },
-    "desc": "+2 Attack, +1 Agility, Crit 19-20, +2 Boss Dmg. Rigid mail-piercing tuck sword granting Armor-Piercing Lunge."
+    "desc": "+2 Attack, +1 Agility, Crit 11+, +2 Boss Dmg. Rigid mail-piercing tuck sword granting Armor-Piercing Lunge."
   },
   "bk_war_scythe": {
     "id": "bk_war_scythe",
@@ -1055,7 +1055,7 @@ window.OAKHAVEN.registerItems({
     "atk": 3,
     "passives": {
       "critRange": 11,
-      "lifesteal": 0.08
+      "lifesteal": 2
     },
     "activeAbility": {
       "name": "Reaping Arc",
@@ -1067,7 +1067,7 @@ window.OAKHAVEN.registerItems({
       "dot": { "dmg": 3, "turns": 2, "label": "Deep Gash" },
       "desc": "2/Day: Sweep the curved polearm blade for 1d10 + Might dmg and Deep Gash (3 dmg/t, 2t)!"
     },
-    "desc": "Long-hafted curved steel war scythe built for sweeping cuts (+Crit, 8% Lifesteal) with Reaping Arc."
+    "desc": "Long-hafted curved steel war scythe built for sweeping cuts (+Crit, Lifesteal 2) with Reaping Arc."
   },
   "bk_spiked_chain": {
     "id": "bk_spiked_chain",
@@ -1100,9 +1100,9 @@ window.OAKHAVEN.registerItems({
     "rarity": "uncommon",
     "value": 60,
     "atk": 3,
-    "passives": { "critRange": 19, "skillBonus": { "Athletics": 1 } },
+    "passives": { "critRange": 11, "skillBonus": { "Athletics": 1 } },
     "activeAbility": { "name": "Two-Handed Pommel Smash", "icon": "⚔️", "charges": 2, "dmgDice": "2d6", "dmgStat": "might", "dmgType": "slashing", "stunTurns": 1, "desc": "2/Day: Grip the long hilt with both hands for 2d6 + Might slashing dmg and Stun (1t)!" },
-    "desc": "+3 Attack, Crit 19-20, +1 Athletics. Balanced hand-and-a-half steel blade granting Two-Handed Pommel Smash."
+    "desc": "+3 Attack, Crit 11+, +1 Athletics. Balanced hand-and-a-half steel blade granting Two-Handed Pommel Smash."
   },
   "bk_chakram": {
     "id": "bk_chakram",
