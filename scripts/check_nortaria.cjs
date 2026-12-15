@@ -6,6 +6,7 @@ global.window = {};
 global.Image = class {};
 require("../data/maps/nortaria_world_graph.js");
 require("../data/maps/settlements.js");
+require("../data/maps/world_expansion.js");
 require("../data/maps/quest_entrances.js");
 require("../data/maps/world_map.js");
 require("../data/maps/outskirts_encounters.js");

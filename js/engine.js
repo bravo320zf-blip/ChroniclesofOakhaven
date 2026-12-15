@@ -20354,7 +20354,11 @@
       clearTimeout(fadeTimer);
       pressPoint = null;
       oakHover = null;
-      if (window.OAKHAVEN?.Interiors) window.OAKHAVEN.Interiors.hoverNpcId = null;
+      if (window.OAKHAVEN?.Interiors) {
+        window.OAKHAVEN.Interiors.hoverNpcId = null;
+        window.OAKHAVEN.Interiors.hoverTriggerId = null;
+        window.OAKHAVEN.Interiors.hoverTriggerLabel = null;
+      }
     }
     function previewAt(x,y) {
       const rect = getTownMapVirtualRect(townCanvasEl);
@@ -20366,13 +20370,20 @@
     townCanvasEl.addEventListener("contextmenu", e=>e.preventDefault());
     townCanvasEl.addEventListener("pointerdown", (e) => {
       heldBuilding = townDragMoved = false;
-      if (e.pointerType !== "mouse") {
+      const room = window.OAKHAVEN?.Interiors;
+      const onOutskirts = !!(room?.active && room.def?.isOutskirts);
+      if (e.pointerType !== "mouse" || (e.button === 0 && onOutskirts)) {
         clearPreview();
-        if (!e.isPrimary) return;
+        if (!e.isPrimary && e.pointerType !== "mouse") return;
         pressPoint = {x:e.clientX,y:e.clientY};
         previewTimer = setTimeout(()=>{
-          heldBuilding = previewAt(e.clientX,e.clientY);
-        },420);
+          if (onOutskirts) {
+            room.revealExitsWithLight(2400);
+            heldBuilding = true;
+          } else {
+            heldBuilding = previewAt(e.clientX,e.clientY);
+          }
+        }, onOutskirts ? 380 : 420);
       }
       if (!lastTownViewport.isPortrait || townCameraMode !== "follow") return;
       townDragActive = true;

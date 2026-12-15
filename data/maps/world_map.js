@@ -65,7 +65,7 @@
       const chain = [];
       let prev = id, next = exit.targetId;
       while (next && !anchors[next] && chain.length < TILES.length) {
-        const edges = Object.values(BY_ID[next].exits);
+        const edges = Object.values(BY_ID[next].exits).filter(e => !BY_ID[e.targetId]?.hiddenUntilDiscovered);
         if (edges.length !== 2) break;
         chain.push(next);
         [prev,next] = [next,edges.find(e => e.targetId !== prev)?.targetId];
@@ -85,6 +85,42 @@
         }
         BY_ID[key].mapPos = percent(start.map((v,j) => v+(anchors[next][j]-v)*t));
       });
+    }
+  }
+
+  // Position hidden quest-entrance spur chains cleanly outward from their settled junction positions
+  const SPUR_STEP = {
+    north: [0, -1.35],
+    south: [0, 1.35],
+    east: [1.35, 0],
+    west: [-1.35, 0]
+  };
+  const LOC_MAP = {};
+  LOCATIONS.forEach((l) => { LOC_MAP[l.id] = l; });
+  for (const junction of TILES) {
+    if (junction.hiddenUntilDiscovered || !junction.mapPos) continue;
+    for (const [dir, exit] of Object.entries(junction.exits || {})) {
+      let cur = BY_ID[exit.targetId];
+      if (!cur || !cur.hiddenUntilDiscovered) continue;
+      let prevId = junction.id;
+      let curDir = dir;
+      let px = junction.mapPos.xPct;
+      let py = junction.mapPos.yPct;
+      let guard = 0;
+      while (cur && cur.hiddenUntilDiscovered && guard++ < 16) {
+        const step = SPUR_STEP[curDir] || [0, -1.35];
+        px = Math.max(2, Math.min(98, Math.round((px + step[0]) * 100) / 100));
+        py = Math.max(2, Math.min(98, Math.round((py + step[1]) * 100) / 100));
+        cur.mapPos = { xPct: px, yPct: py };
+        if (cur.parentLocId && LOC_MAP[cur.parentLocId]) {
+          LOC_MAP[cur.parentLocId].mapPos = { xPct: px, yPct: py };
+        }
+        const nextEntry = Object.entries(cur.exits || {}).find(([, ex]) => ex.targetId !== prevId);
+        if (!nextEntry) break;
+        prevId = cur.id;
+        curDir = nextEntry[0];
+        cur = BY_ID[nextEntry[1].targetId];
+      }
     }
   }
 

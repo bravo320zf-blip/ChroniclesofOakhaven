@@ -1836,25 +1836,226 @@
   const CITY_BY_QUEST = {};
   const CITY_BY_NODE = {};
 
-  EMERALD_ENTRANCES.forEach((ent) => {
+  const OPP = { north: "south", south: "north", east: "west", west: "east" };
+  function hashStr(s) {
+    let h = 2166136261 >>> 0;
+    const str = String(s || "");
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function pickSpurImg(axis, seed) {
+    if (axis === "ew") {
+      const ewPool = [1, 2, 5];
+      return `images/interiors/nortaria/trails/emerald_heartland_straight_ew_v${ewPool[seed % ewPool.length]}.jpg`;
+    }
+    const v = (seed % 5) + 1;
+    return `images/interiors/nortaria/trails/emerald_heartland_straight_ns_v${v}.jpg`;
+  }
+
+  function linkEdge(aId, dirA, bId, dirB, destLocForA, labelForA, destLocForB, labelForB, spurLabel) {
+    const a = nodes[aId];
+    const b = nodes[bId];
+    const exA = {
+      targetId: bId,
+      destLocId: destLocForA,
+      destLabel: labelForA
+    };
+    if (dirB !== OPP[dirA]) exA.toDir = dirB;
+    if (spurLabel) {
+      exA.undiscoveredLabel = spurLabel;
+      exA.isQuestEntranceSpur = true;
+    }
+    const exB = {
+      targetId: aId,
+      destLocId: destLocForB,
+      destLabel: labelForB
+    };
+    if (dirA !== OPP[dirB]) exB.toDir = dirA;
+    a.exits[dirA] = exA;
+    b.exits[dirB] = exB;
+  }
+
+  const isPureTrail = (n, axisA, axisB) => {
+    if (!n || n.biome !== "emerald_heartland" || n.nodeType !== "trail" || n.approach || n.isSettlement || n.isQuestEntrance || n.isQuestSpurTrail) return false;
+    const ks = Object.keys(n.exits || {});
+    return ks.length === 2 && ks.includes(axisA) && ks.includes(axisB);
+  };
+
+  // Collect spaced-out junction slots along Emerald Heartland main-road chains (never approach_* or settlements)
+  const ewSlots = [];
+  const nsPairSlots = [];
+  const visitedEw = new Set();
+  const visitedNs = new Set();
+
+  for (const node of Object.values(nodes).sort((a, b) => a.id.localeCompare(b.id))) {
+    if (isPureTrail(node, "west", "east") && !visitedEw.has(node.id)) {
+      let start = node;
+      while (true) {
+        const w = nodes[start.exits.west?.targetId];
+        if (!isPureTrail(w, "west", "east") || visitedEw.has(w.id)) break;
+        start = w;
+      }
+      const run = [];
+      let cur = start;
+      while (cur && isPureTrail(cur, "west", "east") && !visitedEw.has(cur.id)) {
+        visitedEw.add(cur.id);
+        run.push(cur);
+        cur = nodes[cur.exits.east?.targetId];
+      }
+      for (let i = 1; i < run.length; i += 2) {
+        const dir = ((i >> 1) % 2 === 0) ? "north" : "south";
+        ewSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
+      }
+    }
+    if (isPureTrail(node, "north", "south") && !visitedNs.has(node.id)) {
+      let start = node;
+      while (true) {
+        const no = nodes[start.exits.north?.targetId];
+        if (!isPureTrail(no, "north", "south") || visitedNs.has(no.id)) break;
+        start = no;
+      }
+      const run = [];
+      let cur = start;
+      while (cur && isPureTrail(cur, "north", "south") && !visitedNs.has(cur.id)) {
+        visitedNs.add(cur.id);
+        run.push(cur);
+        cur = nodes[cur.exits.south?.targetId];
+      }
+      for (let i = 1; i < run.length; i += 2) {
+        nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
+      }
+    }
+  }
+
+  const slotPool = [...ewSlots, ...nsPairSlots];
+  const distSq = (aPos, bPos) => {
+    const dx = (aPos?.xPct ?? 50) - (bPos?.xPct ?? 50);
+    const dy = (aPos?.yPct ?? 50) - (bPos?.yPct ?? 50);
+    return dx * dx + dy * dy;
+  };
+  const remaining = EMERALD_ENTRANCES.slice();
+  const placements = [];
+
+  while (remaining.length > 0) {
+    const ent = remaining.shift();
+    let bestSlot = null;
+    let bestD = Infinity;
+    const singlesLeft = slotPool.filter((s) => !s.used && s.type === "single").length;
+    for (const slot of slotPool) {
+      if (slot.used) continue;
+      if (slot.type === "pair" && remaining.length === 0) continue;
+      // Avoid spending the last single slot if it would leave an odd remainder with only pair slots left
+      if (slot.type === "single" && singlesLeft === 1 && (remaining.length % 2 === 1)) continue;
+      const d = distSq(ent.mapPos, slot.node.mapPos);
+      if (d < bestD) {
+        bestD = d;
+        bestSlot = slot;
+      }
+    }
+    if (!bestSlot) bestSlot = slotPool.find((s) => !s.used);
+    if (!bestSlot) break;
+    bestSlot.used = true;
+
+    if (bestSlot.type === "single") {
+      placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
+    } else if (remaining.length > 0) {
+      let partnerIdx = 0;
+      let partnerD = Infinity;
+      for (let i = 0; i < remaining.length; i++) {
+        const d = distSq(remaining[i].mapPos, bestSlot.node.mapPos);
+        if (d < partnerD) {
+          partnerD = d;
+          partnerIdx = i;
+        }
+      }
+      const [partner] = remaining.splice(partnerIdx, 1);
+      if ((ent.mapPos?.xPct ?? 50) <= (partner.mapPos?.xPct ?? 50)) {
+        placements.push({ ent, junction: bestSlot.node, dir: "west" });
+        placements.push({ ent: partner, junction: bestSlot.node, dir: "east" });
+      } else {
+        placements.push({ ent: partner, junction: bestSlot.node, dir: "west" });
+        placements.push({ ent, junction: bestSlot.node, dir: "east" });
+      }
+    } else {
+      placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
+    }
+  }
+
+  placements.forEach(({ ent, junction, dir }) => {
     ENTRANCES_BY_QUEST[ent.questId] = ent;
     ENTRANCES_BY_NODE[ent.nodeId] = ent;
 
-    const parent = nodes[ent.parentNodeId];
-    if (!parent || !parent.exits) return;
-    if (parent.exits[ent.dirFromParent]) {
-      console.warn("[QuestEntrances] Slot already occupied:", ent.parentNodeId, ent.dirFromParent);
+    if (!junction || !junction.exits || junction.exits[dir]) {
+      console.warn("[QuestEntrances] Slot unavailable:", junction?.id, dir);
       return;
     }
 
-    parent.exits[ent.dirFromParent] = {
-      targetId: ent.nodeId,
-      toDir: "south",
-      destLocId: ent.nodeId,
-      destLabel: ent.landmarkName,
-      undiscoveredLabel: ent.spurLabel,
-      isQuestEntranceSpur: true
-    };
+    const h = hashStr(ent.questId);
+    const bucket = h % 20;
+    const spurLen = bucket < 3 ? 0 : (bucket < 9 ? 1 : (bucket < 16 ? 2 : 3));
+    const bendAt = (spurLen >= 2 && ((h >> 4) % 2 === 1)) ? Math.floor(spurLen / 2) : -1;
+
+    ent.parentNodeId = junction.id;
+    ent.parentNodeName = junction.name;
+    ent.dirFromParent = dir;
+    ent.spurDepth = spurLen + 1;
+    const dirWord = dir.charAt(0).toUpperCase() + dir.slice(1);
+    const depthPhrase = spurLen === 0 ? "just off the road" : `${spurLen + 1} side-trail maps deep`;
+    ent.clue = `Head along the ${junction.name} road and branch ${dirWord} (${depthPhrase}) toward ${ent.landmarkName}.`;
+
+    let prevId = junction.id;
+    let outDir = dir;
+
+    for (let s = 0; s < spurLen; s++) {
+      const inDir = OPP[outDir];
+      let nextOutDir = outDir;
+      if (s === bendAt) {
+        const turnPick = (hashStr(ent.questId + "_bend") % 2) === 0;
+        nextOutDir = (outDir === "north" || outDir === "south")
+          ? (turnPick ? "west" : "east")
+          : (turnPick ? "north" : "south");
+      }
+      const spurId = `spur_${ent.questId}_${s + 1}`;
+      const axis = (outDir === "east" || outDir === "west") ? "ew" : "ns";
+      const spurImg = pickSpurImg(axis, h + s * 3);
+      const isBend = inDir !== OPP[nextOutDir];
+      nodes[spurId] = {
+        id: spurId,
+        nodeType: "trail",
+        isQuestSpurTrail: true,
+        hiddenUntilDiscovered: true,
+        parentLocId: null,
+        biome: "emerald_heartland",
+        legacyEncounterBiome: "thornwood",
+        icon: "🌿",
+        name: `${ent.landmarkName} — Side Trail (${s + 1}/${spurLen + 1})`,
+        desc: `A secluded footpath winding ${isBend ? "around a wooded bend " : ""}toward ${ent.landmarkName}.`,
+        mapPos: { ...(junction.mapPos || { xPct: 50, yPct: 50 }) },
+        sceneZones: [],
+        exits: {},
+        img: spurImg,
+        targetImg: spurImg,
+        fallbackImg: spurImg,
+        hasFinalArt: true
+      };
+      linkEdge(
+        prevId,
+        outDir,
+        spurId,
+        inDir,
+        ent.nodeId,
+        nodes[spurId].name,
+        nodes[prevId].parentLocId || prevId,
+        nodes[prevId].name || "Return to Trail",
+        s === 0 ? ent.spurLabel : null
+      );
+      prevId = spurId;
+      outDir = nextOutDir;
+    }
 
     nodes[ent.nodeId] = {
       id: ent.nodeId,
@@ -1875,15 +2076,20 @@
       hasFinalArt: true,
       mapPos: ent.mapPos,
       sceneZones: [],
-      exits: {
-        south: {
-          targetId: ent.parentNodeId,
-          toDir: ent.dirFromParent,
-          destLocId: parent.parentLocId || ent.parentNodeId,
-          destLabel: parent.name || "Return to Road"
-        }
-      }
+      exits: {}
     };
+
+    linkEdge(
+      prevId,
+      outDir,
+      ent.nodeId,
+      "south",
+      ent.nodeId,
+      ent.landmarkName,
+      nodes[prevId].parentLocId || prevId,
+      nodes[prevId].name || "Return to Road",
+      spurLen === 0 ? ent.spurLabel : null
+    );
 
     locations.push({
       id: ent.nodeId,

@@ -740,6 +740,9 @@
     targetQuestSpot: null,
     lastInteractedNpcId: null,
     hoverNpcId: null,
+    hoverTriggerId: null,
+    exitLightUntil: 0,
+    _exitGlowAlpha: {},
     npcs: [],
     wanderers: [],
     partyFollowers: [],
@@ -752,6 +755,10 @@
 
     resetPerceptionClueTimer(now = performance.now()) {
       this.nextPerceptionClueTs = now + 100000 + Math.random() * 100000;
+    },
+
+    revealExitsWithLight(durationMs = 2400) {
+      this.exitLightUntil = performance.now() + durationMs;
     },
 
     snapWalkableTile(x, y) {
@@ -1183,6 +1190,9 @@
       this.hoverNpcId = null;
       this.nextChatter = performance.now()+2000;
       this.hoverTriggerLabel = null;
+      this.hoverTriggerId = null;
+      this.exitLightUntil = 0;
+      this._exitGlowAlpha = {};
       const enterNow = performance.now();
       this.lastTickTs = enterNow;
       this.lastHeroMoveTs = enterNow;
@@ -1494,11 +1504,15 @@
       const py = clientY - rect.top;
       const npc = this.findNpcAtPixel(px, py, rect.width, rect.height);
       this.hoverNpcId = npc ? npc.id : null;
-      if (npc) return true;
+      if (npc) {
+        this.hoverTriggerId = null;
+        return true;
+      }
       const re = this.activeRandomEncounter;
       if (re && this.isRandomEncounterSpotted(re)) {
         const cw = rect.width / COLS, ch = rect.height / ROWS;
         if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 0.95) {
+          this.hoverTriggerId = null;
           this.hoverTriggerLabel = "✨ Something glints nearby...";
           return true;
         }
@@ -1508,6 +1522,7 @@
         const cw = rect.width / COLS, ch = rect.height / ROWS;
         const hitSpot = qSpots.find(sp => Math.hypot(px - (sp.x + 0.5) * cw, py - (sp.y + 0.5) * ch) <= cw * 0.95);
         if (hitSpot) {
+          this.hoverTriggerId = null;
           this.hoverTriggerLabel = hitSpot.label;
           return true;
         }
@@ -1516,12 +1531,24 @@
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
       if (sz && this.isSceneZoneSpotted(sz)) {
+        this.hoverTriggerId = null;
         this.hoverTriggerLabel = "✨ Something glints nearby...";
         return true;
       }
       const tz = this.findTriggerZoneAtTile(tx, ty);
-      this.hoverTriggerLabel = tz ? this.getTriggerZoneLabel(tz) : null;
-      return !!tz;
+      if (tz) {
+        this.hoverTriggerId = tz.id;
+        this.hoverTriggerLabel = null;
+        return true;
+      }
+      if (this.locationId === "outskirts" && ty >= 10 && tx >= 7 && tx <= 10) {
+        this.hoverTriggerId = "tr_oakhaven_gate";
+        this.hoverTriggerLabel = null;
+        return true;
+      }
+      this.hoverTriggerId = null;
+      this.hoverTriggerLabel = null;
+      return false;
     },
 
     handleClick(clientX, clientY, rect) {
@@ -2611,36 +2638,111 @@
         if (sp) speechQueue.push({ gx: wr.x, gy: wr.y, scale: 0.40, text: sp, variant: "npc" });
       }
 
-      // 2b. Directional Road-Sign Pills on active Nortaria cardinal exits
-      if (this.def.isOutskirts && Array.isArray(this.def.triggerZones)) {
-        this.def.triggerZones.forEach((tz) => {
-          const rawLabel = this.getTriggerZoneLabel(tz);
-          const hovered = this.hoverTriggerLabel === rawLabel || this.hoverTriggerLabel === tz.label;
+      // 2b. Warm Sunlight Edge Rays on Hover / Long-Press (no exit name/arrow spoilers)
+      if (this.def.isOutskirts) {
+        const exitList = Array.isArray(this.def.triggerZones) ? this.def.triggerZones.slice() : [];
+        if (this.locationId === "outskirts") {
+          exitList.push({ id: "tr_oakhaven_gate", dir: "south", x1: 7, y1: 10, x2: 10, y2: 11 });
+        }
+        const revealAll = ts < (this.exitLightUntil || 0);
+        const unit = Math.min(cw, ch);
+        this._exitGlowAlpha = this._exitGlowAlpha || {};
+
+        exitList.forEach((ex) => {
+          const isLit = revealAll || this.hoverTriggerId === ex.id;
+          const prevA = this._exitGlowAlpha[ex.id] || 0;
+          const nextA = isLit
+            ? Math.max(prevA + (1 - prevA) * 0.34, 0.48)
+            : (prevA * 0.84);
+          this._exitGlowAlpha[ex.id] = nextA < 0.01 ? 0 : nextA;
+          const a = this._exitGlowAlpha[ex.id];
+          if (a <= 0.01) return;
+
+          const spotCx = ((ex.x1 + ex.x2 + 1) * 0.5) * cw;
+          const spotCy = ((ex.y1 + ex.y2 + 1) * 0.5) * ch;
+          const spanW = Math.max(cw * 2.4, (ex.x2 - ex.x1 + 1) * cw);
+          const spanH = Math.max(ch * 2.2, (ex.y2 - ex.y1 + 1) * ch);
+
+          let ox = spotCx, oy = -ch * 0.15, nx = 0, ny = 1, txV = 1, tyV = 0, halfSpan = spanW * 0.55;
+          if (ex.dir === "south") {
+            ox = spotCx; oy = h + ch * 0.15; nx = 0; ny = -1; txV = 1; tyV = 0; halfSpan = spanW * 0.55;
+          } else if (ex.dir === "west") {
+            ox = -cw * 0.15; oy = spotCy; nx = 1; ny = 0; txV = 0; tyV = 1; halfSpan = spanH * 0.55;
+          } else if (ex.dir === "east") {
+            ox = w + cw * 0.15; oy = spotCy; nx = -1; ny = 0; txV = 0; tyV = 1; halfSpan = spanH * 0.55;
+          }
+
+          const reach = unit * 3.2;
           ctx.save();
-          ctx.font = `700 ${Math.max(10, Math.round(ch * 0.21))}px Inter, sans-serif`;
-          const disp = rawLabel.length > 26 ? `${rawLabel.slice(0, 24)}…` : rawLabel;
-          const tw = ctx.measureText(disp).width + 16;
-          const th = 22;
-          let bx = 9 * cw;
-          let by = 0.65 * ch;
-          const spotCx = ((tz.x1 + tz.x2 + 1) * 0.5) * cw;
-          const spotCy = ((tz.y1 + tz.y2 + 1) * 0.5) * ch;
-          if (tz.dir === "north") { bx = Math.min(w - tw * 0.5 - 4, Math.max(tw * 0.5 + 4, spotCx)); by = 0.65 * ch; }
-          else if (tz.dir === "south") { bx = Math.min(w - tw * 0.5 - 4, Math.max(tw * 0.5 + 4, spotCx)); by = 11.35 * ch; }
-          else if (tz.dir === "west") { bx = Math.max(tw * 0.5 + 8, 1.35 * cw); by = spotCy; }
-          else if (tz.dir === "east") { bx = Math.min(w - tw * 0.5 - 8, 16.65 * cw); by = spotCy; }
-          ctx.fillStyle = hovered ? "rgba(120, 53, 15, 0.94)" : "rgba(12, 10, 9, 0.80)";
-          ctx.strokeStyle = hovered ? "rgba(253, 224, 71, 0.95)" : "rgba(217, 119, 6, 0.62)";
-          ctx.lineWidth = hovered ? 1.8 : 1.2;
+          ctx.globalCompositeOperation = "screen";
+
+          // 1. Soft radial sun-bloom pouring inward from outside the map edge
+          const bloom = ctx.createRadialGradient(ox, oy, unit * 0.15, ox, oy, reach);
+          bloom.addColorStop(0, `rgba(255, 248, 214, ${(0.72 * a).toFixed(3)})`);
+          bloom.addColorStop(0.35, `rgba(253, 214, 110, ${(0.38 * a).toFixed(3)})`);
+          bloom.addColorStop(0.72, `rgba(245, 178, 56, ${(0.12 * a).toFixed(3)})`);
+          bloom.addColorStop(1, "rgba(245, 178, 56, 0)");
+          ctx.fillStyle = bloom;
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(bx - tw * 0.5, by - th * 0.5, tw, th, 8);
-          else ctx.rect(bx - tw * 0.5, by - th * 0.5, tw, th);
+          ctx.arc(ox, oy, reach, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = hovered ? "#fef08a" : "#fde68a";
-          ctx.fillText(disp, bx, by + 0.5);
+
+          // 2. Crisp warm rim glow along the outer edge of the exit opening
+          const edgeX1 = ox + txV * (-halfSpan), edgeY1 = oy + tyV * (-halfSpan);
+          const edgeX2 = ox + txV * halfSpan, edgeY2 = oy + tyV * halfSpan;
+          const rim = ctx.createLinearGradient(ox, oy, ox + nx * (unit * 0.85), oy + ny * (unit * 0.85));
+          rim.addColorStop(0, `rgba(255, 251, 232, ${(0.88 * a).toFixed(3)})`);
+          rim.addColorStop(1, "rgba(253, 224, 120, 0)");
+          ctx.fillStyle = rim;
+          ctx.beginPath();
+          ctx.moveTo(edgeX1, edgeY1);
+          ctx.lineTo(edgeX2, edgeY2);
+          ctx.lineTo(edgeX2 + nx * (unit * 0.9), edgeY2 + ny * (unit * 0.9));
+          ctx.lineTo(edgeX1 + nx * (unit * 0.9), edgeY1 + ny * (unit * 0.9));
+          ctx.closePath();
+          ctx.fill();
+
+          // 3. Fanning volumetric golden sunbeam shafts
+          for (let i = 0; i < 6; i++) {
+            const frac = -0.82 + (i / 5) * 1.64;
+            const sway = Math.sin(ts * 0.0022 + i * 1.15) * 0.08;
+            const bOffset = (frac * 0.65) * halfSpan;
+            const tipOffset = (frac * 1.32 + sway) * halfSpan;
+            const beamLen = unit * (2.55 + (i % 2) * 0.55 + Math.sin(ts * 0.0026 + i) * 0.16);
+            const sHalf = unit * 0.16;
+            const eHalf = unit * 0.44;
+            const bx = ox + txV * bOffset;
+            const by = oy + tyV * bOffset;
+            const txP = ox + nx * beamLen + txV * tipOffset;
+            const tyP = oy + ny * beamLen + tyV * tipOffset;
+
+            const rayGrad = ctx.createLinearGradient(bx, by, txP, tyP);
+            rayGrad.addColorStop(0, `rgba(255, 246, 204, ${(0.44 * a).toFixed(3)})`);
+            rayGrad.addColorStop(0.55, `rgba(253, 211, 102, ${(0.18 * a).toFixed(3)})`);
+            rayGrad.addColorStop(1, "rgba(253, 211, 102, 0)");
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(bx - txV * sHalf, by - tyV * sHalf);
+            ctx.lineTo(bx + txV * sHalf, by + tyV * sHalf);
+            ctx.lineTo(txP + txV * eHalf, tyP + tyV * eHalf);
+            ctx.lineTo(txP - txV * eHalf, tyP - tyV * eHalf);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 4. Drifting golden sun-motes along the incoming light
+          for (let m = 0; m < 7; m++) {
+            const prog = ((ts * 0.00028 + m * 0.143) % 1);
+            const spread = (Math.sin(m * 2.3 + ts * 0.0014) * 0.85) * halfSpan;
+            const mx = ox + nx * (unit * (0.28 + prog * 2.1)) + txV * spread;
+            const my = oy + ny * (unit * (0.28 + prog * 2.1)) + tyV * spread;
+            const mAlpha = a * Math.sin(prog * Math.PI) * 0.65;
+            ctx.fillStyle = `rgba(255, 249, 218, ${mAlpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(mx, my, Math.max(1.2, unit * 0.045), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
           ctx.restore();
         });
       }
