@@ -30,6 +30,15 @@
     return `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wider ${m.cls}">${m.label}</span>`;
   }
 
+  const SCROLL_MANUAL_VALUE_BY_RARITY = {
+    common: 45,
+    uncommon: 75,
+    rare: 110,
+    very_rare: 195,
+    legendary: 340,
+    fabled: 560
+  };
+
   function slugifySpell(name) {
     return String(name || "")
       .toLowerCase()
@@ -96,7 +105,7 @@
         if (idx >= 0) this.spells[idx] = sp;
         else this.spells.push(sp);
 
-        // Auto-register a Rare Spell Scroll in the general loot table for each spell
+        // Auto-register a Spell Scroll in the general loot table for each spell (value scaled by rarity)
         if (!sp.noScroll) {
           const scrollId = sp.scrollId || `scroll_${slugifySpell(sp.name)}`;
           const rarity = sp.scrollRarity || "rare";
@@ -106,7 +115,7 @@
             type: "spell_scroll",
             rarity,
             unlocksSpell: sp.name,
-            value: sp.scrollValue || 110,
+            value: sp.scrollValue || SCROLL_MANUAL_VALUE_BY_RARITY[rarity] || 110,
             desc: `Use to permanently learn ${sp.name} (${sp.mp} MP).`
           };
         }
@@ -120,7 +129,7 @@
         if (idx >= 0) this.abilities[idx] = ab;
         else this.abilities.push(ab);
 
-        // Auto-register a Combat Manual in the general loot table for each ability
+        // Auto-register a Combat Manual in the general loot table for each ability (value scaled by rarity)
         if (!ab.noManual) {
           const manualId = ab.manualId || `manual_${slugifySpell(ab.name)}`;
           const rarity = ab.manualRarity || "rare";
@@ -130,7 +139,7 @@
             type: "ability_manual",
             rarity,
             unlocksAbility: ab.name,
-            value: ab.manualValue || 110,
+            value: ab.manualValue || SCROLL_MANUAL_VALUE_BY_RARITY[rarity] || 110,
             desc: `Study to permanently learn ${ab.name} (${ab.cooldown || 3}t Cooldown, 0 MP).`
           };
         }
@@ -224,14 +233,14 @@
     const maxRank = (RARITY_META[maxRarity] || RARITY_META.common).rank;
     const rollType = Math.random();
     let types;
-    // Rare+ encounters can drop Rare Spell Scrolls or Combat Manuals; Uncommon+ can also drop Combat Manuals; Camping Kits drop across rarities
-    if (maxRank >= RARITY_META.rare.rank && rollType < 0.25) {
+    // Rare+ encounters can drop Scrolls/Manuals (22%); Uncommon can drop Manuals (12%); Camping Kits ~10%; Schematics ~26%; Gear/Consumables ~42%
+    if (maxRank >= RARITY_META.rare.rank && rollType < 0.22) {
       types = Math.random() < 0.5 ? ["spell_scroll"] : ["ability_manual"];
-    } else if (maxRank >= RARITY_META.uncommon.rank && rollType < 0.14) {
+    } else if (maxRank >= RARITY_META.uncommon.rank && rollType < 0.12) {
       types = ["ability_manual"];
-    } else if (rollType < 0.26) {
+    } else if (rollType < 0.32) {
       types = ["camping_kit"];
-    } else if (rollType < 0.63) {
+    } else if (rollType < 0.58) {
       types = ["schematic"];
     } else {
       types = ["weapon", "armor", "offhand", "accessory", "cloak", "consumable", "bomb", "camping_kit"];

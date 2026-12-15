@@ -85,9 +85,9 @@ window.OAKHAVEN.registerShops({
         npc: "Master Smith Borin",
         quote: "\"Good steel keeps you out of the Temple's resurrection slab!\"",
         stock: [
-          { id:"iron_sword", price:22 }, { id:"fine_steel_blade", price:55 }, { id:"dwarven_waraxe", price:105 },
+          { id:"iron_sword", price:22 }, { id:"fine_steel_blade", price:55 }, { id:"dwarven_waraxe", price:105 }, { id:"sunfire_blade", price:175 },
           { id:"leather_armor", price:35 }, { id:"chainmail", price:80 }, { id:"dwarven_plate", price:145 },
-          { id:"wooden_shield", price:18 }, { id:"steel_shield", price:58 }
+          { id:"wooden_shield", price:18 }, { id:"steel_shield", price:58 }, { id:"aegis_bastion", price:145 }
         ]
       },
       apothecary: {
@@ -95,7 +95,8 @@ window.OAKHAVEN.registerShops({
         npc: "Herbalist Miri Bramble",
         quote: "\"Fresh brews, volatile flasks, and remedies for every crypt-rot!\"",
         stock: [
-          { id:"health_potion", price:20 }, { id:"greater_potion", price:42 }, { id:"mana_elixir", price:22 },
+          { id:"health_potion", price:20 }, { id:"greater_potion", price:42 }, { id:"elixir_heroism", price:54 },
+          { id:"mana_elixir", price:22 }, { id:"starlight_vial", price:38 }, { id:"phoenix_tonic", price:72 },
           { id:"antidote", price:18 }, { id:"alchemist_bomb", price:28 }, { id:"torch", price:10 },
           { id:"camping_kit_common", price:30 }, { id:"camping_kit_uncommon", price:75 }, { id:"camping_kit_rare", price:145 }
         ]
@@ -106,7 +107,7 @@ window.OAKHAVEN.registerShops({
         quote: "\"Enchanted baubles from fallen spires and sunken tombs.\"",
         stock: [
           { id:"runed_staff", price:28 }, { id:"ember_staff", price:110 }, { id:"apprentice_tome", price:32 },
-          { id:"lucky_coin", price:35 }, { id:"ring_vitality", price:80 }, { id:"ring_arcana", price:92 },
+          { id:"lucky_coin", price:35 }, { id:"ring_vitality", price:80 }, { id:"ring_arcana", price:92 }, { id:"warding_signet", price:130 }, { id:"sunfire_amulet", price:140 },
           { id:"scout_cloak", price:55 }, { id:"shadow_boots", price:95 },
           { id:"camping_kit_very_rare", price:265 }, { id:"camping_kit_legendary", price:450 }, { id:"camping_kit_fabled", price:720 }
         ]
