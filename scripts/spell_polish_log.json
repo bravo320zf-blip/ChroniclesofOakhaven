@@ -1,6 +1,6 @@
 {
-  "totalPasses": 22,
-  "totalSpellsPolished": 110,
+  "totalPasses": 23,
+  "totalSpellsPolished": 115,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -112,7 +112,12 @@
     "Earth Glide": 1,
     "Scale Rot": 1,
     "Shadow Metamorphosis": 1,
-    "Treasure Chasm": 1
+    "Treasure Chasm": 1,
+    "Bless the Dead": 1,
+    "Blessed Halo": 1,
+    "Blessed Rest": 1,
+    "Blinding Pain": 1,
+    "Blood and Steel": 1
   },
   "history": [
     {
@@ -362,6 +367,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js, data/spells/books_deep_magic_2.js",
       "summary": "Polished 5 spells across distinct VTT 5e archetypes: Cloak of Serpents (10ft Venomous Self-Nova + Poison Hazard + DoT + 5ft Push + Shield/Evade), Scale Rot (60ft Necrotic 35% Life-Drain + Rot DoT + Chill), Treasure Chasm (60ft Ranged Psychic Lure Chasm + 15ft Pull + Root + Stun), Earth Glide (Bonus Action 30ft Subterranean Teleport + Shield/Evade), and Shadow Metamorphosis (15ft Umbral Self-Nova + 50% Life-Drain + 10ft Push + Difficult Necrotic Zone + Evade/Chill)."
+    },
+    {
+      "pass": 23,
+      "spells": [
+        "Bless the Dead",
+        "Blessed Halo",
+        "Blessed Rest",
+        "Blinding Pain",
+        "Blood and Steel"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells with distinct VTT 5e mechanics: Bless the Dead (Bonus 30ft Ally/Self Shield + Cleanse + 2t Reflect), Blessed Halo (45ft 5ft-radius Radiant Hazard + 2x Undead + Chill), Blessed Rest (50ft Psychic 10ft Pull + Stun + Chill), Blinding Pain (Bonus 35ft Psychic DoT Hex + Blind/Chill + Evade), and Blood and Steel (10ft Self-Nova Slashing Cleave + 35% Life-Drain + Armor Shred + Self ATK Buff)."
     }
   ]
 }
