@@ -1,13 +1,13 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — ON-BATTLEMAP CAMPING & REST ENGINE
    Renders directly on the live Outskirts battlemap (town_interiors.js):
-   - Pitches campfire (+ 1 tent per living party member & torches when
-     a Camping Kit is used) directly on walkable battlemap tiles
-   - Hero & companions walk smoothly around the campfire or into tents
-   - Slowly fades the battlemap to black as the party rests
-   - Fades in either to:
-     (a) Nighttime with monsters rushing camp (ambush!)
-     (b) Golden morning with a smoking dead campfire (peaceful wake-up)
+   - Uses painted top-down sprites in images/camp/*.png
+   - Animated burning firelight pools, additive flickering flames,
+     rising glowing ember sparks, torchlight flicker, tent lantern spill,
+     and dusk-to-night battlemap illumination
+   - Hero & companions walk smoothly around the campfire or into their
+     upright tents (1 per living party member when a Camping Kit is used)
+   - Slow fade to black during rest -> night ambush OR smoking morning ashes
    ============================================================ */
 (function (global) {
   "use strict";
@@ -23,8 +23,7 @@
 
   const imgCache = {};
   function getImg(src, fallback) {
-    if (!src) return null;
-    if (typeof Image === "undefined") return null;
+    if (!src || typeof Image === "undefined") return null;
     const key = src + "|" + (fallback || "");
     if (!imgCache[key]) {
       const im = new Image();
@@ -49,6 +48,9 @@
     const x = clamp(t, 0, 1);
     return x * x * (3 - 2 * x);
   }
+  function fireFlicker(ts, seed = 0) {
+    return 0.88 + 0.08 * Math.sin(ts * 0.011 + seed) + 0.05 * Math.cos(ts * 0.023 + seed * 1.7);
+  }
 
   function tentSpriteKeyForRarity(rarity) {
     if (rarity === "legendary" || rarity === "fabled") return "tent_grand";
@@ -58,39 +60,28 @@
 
   function tentPaletteForRarity(rarity) {
     if (rarity === "legendary" || rarity === "fabled") {
-      return { main: "#4338ca", ridge: "#f59e0b", trim: "#fde68a", roofSide: "#312e81" };
+      return { main: "#4338ca", ridge: "#f59e0b", roofSide: "#312e81" };
     }
     if (rarity === "rare" || rarity === "very_rare") {
-      return { main: "#854d0e", ridge: "#d97706", trim: "#fef08a", roofSide: "#713f12" };
+      return { main: "#854d0e", ridge: "#d97706", roofSide: "#713f12" };
     }
-    return { main: "#785838", ridge: "#a8845a", trim: "#57402a", roofSide: "#5e4328" };
+    return { main: "#785838", ridge: "#a8845a", roofSide: "#5e4328" };
   }
 
-  // Strict top-down battlemap-matched procedural fallbacks (used only until images/camp/*.png exist)
-  function drawTopDownCampfire(ctx, px, py, u, ts, smokingOnly) {
+  // Procedural fallbacks only used if a sprite fails to load
+  function drawTopDownCampfireFallback(ctx, px, py, u, ts, smokingOnly) {
     ctx.save();
-    // Charred pit
     ctx.fillStyle = "rgba(18, 13, 10, 0.85)";
     ctx.beginPath();
-    ctx.arc(px, py, u * 0.34, 0, Math.PI * 2);
+    ctx.arc(px, py, u * 0.36, 0, Math.PI * 2);
     ctx.fill();
-
-    // Stone ring (8 top-down cobblestones)
-    const stones = ["#57534e", "#78716c", "#44403c", "#6b6661"];
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + 0.2;
-      const sx = px + Math.cos(a) * u * 0.34;
-      const sy = py + Math.sin(a) * u * 0.34;
-      ctx.fillStyle = stones[i % stones.length];
+      ctx.fillStyle = i % 2 === 0 ? "#57534e" : "#78716c";
       ctx.beginPath();
-      ctx.ellipse(sx, sy, u * 0.11, u * 0.085, a, 0, Math.PI * 2);
+      ctx.ellipse(px + Math.cos(a) * u * 0.36, py + Math.sin(a) * u * 0.36, u * 0.11, u * 0.085, a, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#1c1917";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
     }
-
-    // Crossed charred logs
     for (const ang of [0.55, -0.55, 1.55]) {
       ctx.save();
       ctx.translate(px, py);
@@ -99,153 +90,171 @@
       ctx.fillRect(-u * 0.24, -u * 0.05, u * 0.48, u * 0.10);
       ctx.restore();
     }
-
-    if (smokingOnly) {
-      // Glowing dying ember dots in ash center
-      ctx.fillStyle = "rgba(168, 162, 158, 0.55)";
-      ctx.beginPath();
-      ctx.arc(px, py, u * 0.16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(234, 88, 12, 0.55)";
-      ctx.beginPath();
-      ctx.arc(px - u * 0.04, py + u * 0.03, u * 0.04, 0, Math.PI * 2);
-      ctx.arc(px + u * 0.06, py - u * 0.02, u * 0.03, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Top-down bright firelight & flame petals
-      const f = 0.85 + 0.15 * Math.sin(ts / 90);
-      const grad = ctx.createRadialGradient(px, py, 2, px, py, u * 1.9 * f);
-      grad.addColorStop(0, "rgba(254, 240, 138, 0.52)");
-      grad.addColorStop(0.35, "rgba(251, 146, 60, 0.26)");
-      grad.addColorStop(1, "rgba(234, 88, 12, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(px, py, u * 1.9 * f, 0, Math.PI * 2);
-      ctx.fill();
-
+    if (!smokingOnly) {
+      const f = fireFlicker(ts, 1.1);
       ctx.fillStyle = "#f97316";
       ctx.beginPath();
       ctx.arc(px, py, u * 0.20 * f, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
-      ctx.arc(px + Math.sin(ts / 110) * u * 0.03, py - u * 0.02, u * 0.12 * f, 0, Math.PI * 2);
+      ctx.arc(px, py, u * 0.11 * f, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  function drawTopDownTent(ctx, px, py, u, scale, facingAngle, rarity, litGlow) {
+  function drawTopDownTentFallback(ctx, px, py, u, scale, rarity) {
     if (scale <= 0.03) return;
     ctx.save();
     ctx.translate(px, py);
     ctx.scale(scale, scale);
-    ctx.rotate(facingAngle || 0);
-
-    const w = u * 1.12;
-    const h = u * 0.92;
+    const w = u * 1.24;
+    const h = u * 1.04;
     const pal = tentPaletteForRarity(rarity);
-
-    // Ground cast shadow
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
-    ctx.fillRect(-w * 0.52, -h * 0.44, w * 1.08, h * 0.96);
-
-    // Corner guy-ropes & wooden stakes
-    ctx.strokeStyle = "#d6d3d1";
-    ctx.lineWidth = 1;
-    const corners = [[-w * 0.5, -h * 0.46], [w * 0.5, -h * 0.46], [-w * 0.5, h * 0.46], [w * 0.5, h * 0.46]];
-    for (const [cx, cy] of corners) {
-      ctx.beginPath();
-      ctx.moveTo(cx * 0.85, cy * 0.85);
-      ctx.lineTo(cx * 1.15, cy * 1.15);
-      ctx.stroke();
-      ctx.fillStyle = "#a16207";
-      ctx.beginPath();
-      ctx.arc(cx * 1.15, cy * 1.15, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Left roof slope (top-down pitched A-frame canvas)
     ctx.fillStyle = pal.main;
     ctx.strokeStyle = "#1c1917";
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.rect(-w * 0.5, -h * 0.46, w * 0.5, h * 0.92);
-    ctx.fill();
-    ctx.stroke();
-
-    // Right roof slope (shaded slightly darker)
+    ctx.fillRect(-w * 0.5, -h * 0.46, w * 0.5, h * 0.92);
+    ctx.strokeRect(-w * 0.5, -h * 0.46, w * 0.5, h * 0.92);
     ctx.fillStyle = pal.roofSide;
+    ctx.fillRect(0, -h * 0.46, w * 0.5, h * 0.92);
+    ctx.strokeRect(0, -h * 0.46, w * 0.5, h * 0.92);
+    ctx.strokeStyle = pal.ridge;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.rect(0, -h * 0.46, w * 0.5, h * 0.92);
-    ctx.fill();
+    ctx.moveTo(0, -h * 0.5);
+    ctx.lineTo(0, h * 0.5);
     ctx.stroke();
+    ctx.restore();
+  }
 
-    // Warm interior lantern glow permeating tent roof when occupied
-    if (litGlow > 0.02) {
-      const lg = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.72);
-      lg.addColorStop(0, `rgba(253, 224, 71, ${0.42 * litGlow})`);
-      lg.addColorStop(0.55, `rgba(251, 146, 60, ${0.22 * litGlow})`);
-      lg.addColorStop(1, "rgba(251, 146, 60, 0)");
-      ctx.fillStyle = lg;
+  // Animated ground firelight bounce (rendered underneath tokens & props)
+  function drawFireLightPool(ctx, px, py, radius, flicker, intensity = 1) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const r = radius * flicker;
+    const g = ctx.createRadialGradient(px, py, r * 0.05, px, py, r);
+    g.addColorStop(0, `rgba(254, 215, 102, ${0.34 * intensity})`);
+    g.addColorStop(0.35, `rgba(249, 115, 22, ${0.22 * intensity})`);
+    g.addColorStop(0.7, `rgba(194, 65, 12, ${0.09 * intensity})`);
+    g.addColorStop(1, "rgba(194, 65, 12, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Animated additive flame tongues & rising glowing embers overlaid on campfire_lit.png
+  function drawCampfireFlameAnim(ctx, fx, fy, u, ts, scale, embers) {
+    if (scale <= 0.08) return;
+    const fl = fireFlicker(ts, 0.7);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // Warm pulsating flame corona right over logs
+    const coreR = u * 0.42 * scale * fl;
+    const g = ctx.createRadialGradient(fx, fy - u * 0.04, coreR * 0.08, fx, fy - u * 0.04, coreR);
+    g.addColorStop(0, "rgba(254, 249, 195, 0.58)");
+    g.addColorStop(0.45, "rgba(251, 146, 60, 0.34)");
+    g.addColorStop(1, "rgba(234, 88, 12, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(fx, fy - u * 0.04, coreR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3 swaying flame tongues dancing above the burning logs
+    for (let i = 0; i < 3; i++) {
+      const sway = Math.sin(ts * 0.009 + i * 2.1) * u * 0.055;
+      const lift = (0.14 + 0.07 * Math.sin(ts * 0.013 + i * 1.4)) * u * scale;
+      const fw = u * (0.12 - i * 0.018) * scale;
+      const bx = fx + (i - 1) * u * 0.055 * scale;
+      const by = fy + u * 0.02 * scale;
+      ctx.fillStyle = i === 1 ? "rgba(254, 240, 138, 0.44)" : "rgba(251, 146, 60, 0.34)";
       ctx.beginPath();
-      ctx.arc(0, 0, w * 0.72, 0, Math.PI * 2);
+      ctx.moveTo(bx - fw, by);
+      ctx.quadraticCurveTo(bx + sway * 0.5, by - lift * 0.6, bx + sway, by - lift);
+      ctx.quadraticCurveTo(bx + fw * 0.6 + sway * 0.4, by - lift * 0.45, bx + fw, by);
+      ctx.closePath();
       ctx.fill();
     }
 
-    // Center ridgepole beam
-    ctx.strokeStyle = pal.ridge;
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -h * 0.50);
-    ctx.lineTo(0, h * 0.50);
-    ctx.stroke();
-
-    // Open entrance flap at bottom (+Y in local rotated space faces campfire)
-    ctx.fillStyle = litGlow > 0.05 ? "#fb923c" : "#1c1917";
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.22, h * 0.46);
-    ctx.lineTo(0, h * 0.18);
-    ctx.lineTo(w * 0.22, h * 0.46);
-    ctx.closePath();
-    ctx.fill();
-
+    // Rising glowing ember sparks
+    for (const em of (embers || [])) {
+      const loop = ((ts * 0.00072 * em.speed) + em.seed) % 1;
+      const ex = fx + em.offX * u + Math.sin(loop * 8 + em.seed * 3) * u * 0.14;
+      const ey = fy - u * 0.05 - loop * u * 0.95 * scale;
+      const fade = loop < 0.2 ? loop / 0.2 : Math.max(0, 1 - (loop - 0.2) / 0.8);
+      const rad = u * (0.028 + 0.015 * Math.sin(ts * 0.02 + em.seed)) * scale;
+      ctx.fillStyle = loop < 0.45
+        ? `rgba(254, 240, 138, ${0.85 * fade})`
+        : `rgba(249, 115, 22, ${0.75 * fade})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, Math.max(1, rad), 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  function drawTopDownTorch(ctx, px, py, u, ts, scale) {
-    if (scale <= 0.05) return;
+  // Dying embers pulse + smoke wisps for extinguished campfire_ashes.png
+  function drawAshEmberAndSmoke(ctx, fx, fy, u, ts, smokePuffs) {
     ctx.save();
-    ctx.translate(px, py);
-    ctx.scale(scale, scale);
-    const f = 0.85 + 0.15 * Math.sin(ts / 85 + px);
-    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, u * 0.95 * f);
-    grad.addColorStop(0, "rgba(254, 240, 138, 0.48)");
-    grad.addColorStop(0.45, "rgba(251, 146, 60, 0.18)");
-    grad.addColorStop(1, "rgba(251, 146, 60, 0)");
-    ctx.fillStyle = grad;
+    ctx.globalCompositeOperation = "lighter";
+    const pulse = 0.55 + 0.45 * Math.sin(ts * 0.0035);
+    const eg = ctx.createRadialGradient(fx, fy, 1, fx, fy, u * 0.28);
+    eg.addColorStop(0, `rgba(251, 146, 60, ${0.26 * pulse})`);
+    eg.addColorStop(0.6, `rgba(220, 38, 38, ${0.14 * pulse})`);
+    eg.addColorStop(1, "rgba(220, 38, 38, 0)");
+    ctx.fillStyle = eg;
     ctx.beginPath();
-    ctx.arc(0, 0, u * 0.95 * f, 0, Math.PI * 2);
+    ctx.arc(fx, fy, u * 0.28, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
-    // Wooden stake post cap
-    ctx.fillStyle = "#573b22";
-    ctx.beginPath();
-    ctx.arc(0, 0, u * 0.11, 0, Math.PI * 2);
-    ctx.fill();
-    // Bright ember head
-    ctx.fillStyle = "#fb923c";
-    ctx.beginPath();
-    ctx.arc(0, 0, u * 0.09 * f, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath();
-    ctx.arc(0, 0, u * 0.05 * f, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save();
+    for (const puff of (smokePuffs || [])) {
+      const loop = ((ts * 0.00042 * puff.speed) + puff.seed) % 1;
+      const sx = fx + Math.sin(loop * 5 + puff.seed) * u * 0.18 + puff.offsetX * u;
+      const sy = fy - loop * u * 1.35;
+      const rad = u * (0.10 + loop * 0.26);
+      const alpha = (loop < 0.15 ? loop / 0.15 : 1 - loop) * 0.44;
+      ctx.fillStyle = `rgba(214, 211, 209, ${Math.max(0, alpha)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  // Pick walkable tiles near anchor without colliding with excluded coordinates
+  function drawTorchFlameOverlay(ctx, tx, ty, u, ts, scale, idx) {
+    if (scale <= 0.1) return;
+    const fl = fireFlicker(ts, idx * 2.3);
+    const fy = ty - u * 0.07 * scale;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(tx, fy, 1, tx, fy, u * 0.26 * scale * fl);
+    g.addColorStop(0, "rgba(254, 249, 195, 0.58)");
+    g.addColorStop(0.5, "rgba(251, 146, 60, 0.30)");
+    g.addColorStop(1, "rgba(234, 88, 12, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(tx, fy, u * 0.26 * scale * fl, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3 tiny torch sparks
+    for (let k = 0; k < 3; k++) {
+      const loop = ((ts * 0.00095) + k * 0.33 + idx * 0.21) % 1;
+      const sx = tx + Math.sin(loop * 7 + idx + k) * u * 0.07;
+      const sy = fy - loop * u * 0.45 * scale;
+      ctx.fillStyle = `rgba(253, 224, 71, ${(1 - loop) * 0.78})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(1, u * 0.02 * scale), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function pickCampSpots(interiors, anchorX, anchorY, countNeeded, avoidSet, minR = 1, maxR = 4) {
     const out = [];
     const candidates = [];
@@ -269,7 +278,6 @@
       avoidSet.add(c.key);
       out.push({ x: c.x, y: c.y });
     }
-    // Fallback if cramped map
     while (out.length < countNeeded) {
       const idx = out.length;
       const angle = (idx / Math.max(1, countNeeded)) * Math.PI * 2;
@@ -319,8 +327,8 @@
       fireTile.y,
       totalMembers,
       avoidSet,
-      usedKit ? 1.5 : 1.0,
-      usedKit ? 3.2 : 2.2
+      usedKit ? 1.65 : 1.0,
+      usedKit ? 3.4 : 2.2
     );
 
     const members = (partyMembers && partyMembers.length)
@@ -333,7 +341,6 @@
       const sx = idx === 0 ? hx : (follower?.rx ?? follower?.x ?? hx);
       const sy = idx === 0 ? hy : (follower?.ry ?? follower?.y ?? hy);
       const tgt = targets[idx] || { x: fireTile.x, y: fireTile.y };
-      const faceAng = Math.atan2(fireTile.y - tgt.y, fireTile.x - tgt.x) - Math.PI / 2;
       actors.push({
         key,
         name: m.name || "Hero",
@@ -341,15 +348,24 @@
         startY: sy,
         targetX: tgt.x,
         targetY: tgt.y,
+        enterY: usedKit ? tgt.y + 0.24 : tgt.y,
         rx: sx,
         ry: sy,
         alpha: 1,
         isMoving: false,
-        walkCycle: 0,
-        tentAngle: faceAng
+        walkCycle: 0
       });
     });
     return actors;
+  }
+
+  function makeParticles(count, seedStep = 1.37) {
+    return Array.from({ length: count }, (_, i) => ({
+      seed: i * seedStep,
+      offX: ((i % 5) - 2) * 0.06,
+      offsetX: ((i % 5) - 2) * 0.08,
+      speed: 0.55 + (i % 4) * 0.16
+    }));
   }
 
   function startOnBattlemap(interiors, opts = {}) {
@@ -363,28 +379,21 @@
     const hy = Math.round(interiors.hero?.y ?? 6);
     const avoid = new Set([`${hx},${hy}`]);
 
-    // Put campfire on a walkable adjacent tile near the hero
     const fireSpot = pickCampSpots(interiors, hx, hy, 1, avoid, 1, 2)[0] || { x: hx, y: hy };
     const usedKit = !!opts.usedKit;
     const actors = buildActors(interiors, opts.partyMembers, fireSpot, usedKit, avoid);
-    const torches = usedKit ? pickCampSpots(interiors, fireSpot.x, fireSpot.y, 4, avoid, 2.2, 4.2) : [];
+    const torches = usedKit ? pickCampSpots(interiors, fireSpot.x, fireSpot.y, 4, avoid, 2.2, 4.3) : [];
     const monsters = opts.ambushed
       ? pickAmbushPerimeter(interiors, fireSpot.x, fireSpot.y, clamp(opts.monsterCount || 4, 3, 6))
       : [];
 
     const durations = {
-      pitch: usedKit ? 1500 : 950,
-      settle: usedKit ? 2000 : 1500,
-      fade_out: 1500,
+      pitch: usedKit ? 1550 : 950,
+      settle: usedKit ? 2100 : 1550,
+      fade_out: 1550,
       dark_hold: 550,
-      wake: opts.ambushed ? 2100 : 2100
+      wake: 2150
     };
-
-    const smokePuffs = Array.from({ length: 14 }, (_, i) => ({
-      seed: i * 1.37,
-      offsetX: ((i % 5) - 2) * 0.08,
-      speed: 0.45 + (i % 4) * 0.14
-    }));
 
     activeCamp = {
       kind: "rest",
@@ -398,13 +407,15 @@
       actors,
       torches,
       monsters,
-      smokePuffs,
+      embers: makeParticles(18, 1.13),
+      smokePuffs: makeParticles(14, 1.49),
       durations,
       phase: "pitch",
       phaseStartTs: null,
       midpointFired: false,
-      propScale: 0.25,
+      propScale: 0.22,
       tentGlow: 0,
+      eveningAlpha: 0,
       blackAlpha: 0,
       nightTintAlpha: 0,
       dawnTintAlpha: 0,
@@ -438,17 +449,15 @@
       actors: [],
       torches: [],
       monsters: [],
-      smokePuffs: Array.from({ length: 14 }, (_, i) => ({
-        seed: i * 1.37,
-        offsetX: ((i % 5) - 2) * 0.08,
-        speed: 0.45 + (i % 4) * 0.14
-      })),
-      durations: { wake: 2100 },
+      embers: [],
+      smokePuffs: makeParticles(14, 1.49),
+      durations: { wake: 2150 },
       phase: "fade_in_morning",
       phaseStartTs: null,
       midpointFired: true,
       propScale: 1,
       tentGlow: 0,
+      eveningAlpha: 0,
       blackAlpha: 1,
       nightTintAlpha: 0,
       dawnTintAlpha: 0.14,
@@ -467,29 +476,31 @@
 
     if (c.phase === "pitch") {
       const p = clamp(elapsed / c.durations.pitch, 0, 1);
-      c.propScale = lerp(0.25, 1, smoothstep(p));
+      c.propScale = lerp(0.22, 1, smoothstep(p));
+      c.eveningAlpha = c.mode === "long" ? lerp(0, 0.18, p) : lerp(0, 0.08, p);
       if (p >= 1) {
         c.phase = "settle";
         c.phaseStartTs = ts;
         c.caption = c.usedKit
-          ? "🛌 Party members walk into their tents while firelight warms the night..."
-          : "🔥 Companions gather close around the crackling campfire...";
+          ? "🛌 Party members walk inside their tents as lantern light warms the camp..."
+          : "🔥 Companions gather close around the flickering firelight...";
       }
     } else if (c.phase === "settle") {
       const p = clamp(elapsed / c.durations.settle, 0, 1);
-      const walkT = smoothstep(clamp(p / 0.80, 0, 1));
+      const walkT = smoothstep(clamp(p / 0.78, 0, 1));
+      c.eveningAlpha = c.mode === "long" ? lerp(0.18, 0.36, p) : lerp(0.08, 0.18, p);
       c.actors.forEach((a) => {
         a.rx = lerp(a.startX, a.targetX, walkT);
-        a.ry = lerp(a.startY, a.targetY, walkT);
-        const moving = walkT < 0.99;
+        a.ry = lerp(a.startY, a.enterY, walkT);
+        const moving = walkT < 0.98;
         a.isMoving = moving;
         a.walkCycle = moving ? (p * 18) : 0;
         if (c.usedKit) {
-          a.alpha = p > 0.65 ? clamp(1 - (p - 0.65) / 0.30, 0, 1) : 1;
+          a.alpha = p > 0.62 ? clamp(1 - (p - 0.62) / 0.30, 0, 1) : 1;
         }
       });
-      if (c.usedKit && p > 0.65) {
-        c.tentGlow = clamp((p - 0.65) / 0.35, 0, 1);
+      if (c.usedKit && p > 0.60) {
+        c.tentGlow = clamp((p - 0.60) / 0.35, 0, 1);
       }
       if (p >= 1) {
         c.phase = "fade_out";
@@ -512,6 +523,7 @@
       const p = clamp(elapsed / c.durations.dark_hold, 0, 1);
       if (p >= 1) {
         c.phaseStartTs = ts;
+        c.eveningAlpha = 0;
         if (c.ambushed) {
           c.phase = "fade_in_ambush";
           c.nightTintAlpha = 0.50;
@@ -536,7 +548,7 @@
         c.actors.forEach((a) => {
           a.alpha = emergeT;
           a.rx = lerp(a.targetX, a.startX, emergeT);
-          a.ry = lerp(a.targetY, a.startY, emergeT);
+          a.ry = lerp(a.enterY, a.startY, emergeT);
           a.isMoving = emergeT > 0.05 && emergeT < 0.95;
           a.walkCycle = p * 16;
         });
@@ -556,7 +568,7 @@
         c.actors.forEach((a) => {
           a.alpha = emergeT;
           a.rx = lerp(a.targetX, a.startX, emergeT);
-          a.ry = lerp(a.targetY, a.startY, emergeT);
+          a.ry = lerp(a.enterY, a.startY, emergeT);
           a.isMoving = emergeT > 0.05 && emergeT < 0.95;
           a.walkCycle = p * 14;
         });
@@ -583,21 +595,22 @@
     const fx = (c.fireTile.x + 0.5) * cw;
     const fy = (c.fireTile.y + 0.5) * ch;
 
-    // 1. Campfire / Smoking Ashes sprite (with top-down procedural fallback)
+    // 0. Evening twilight darkening before fade-to-black so fire/torchlight pops against terrain
+    if (c.eveningAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(6, 11, 30, ${c.eveningAlpha})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // 1. Flickering Campfire Ground Light Pool + Sprite
+    if (!c.campfireSmokingOnly) {
+      drawFireLightPool(ctx, fx, fy, u * 2.55 * c.propScale, fireFlicker(ts, 0.3), 1.0);
+    }
+
     const fireIm = getImg(c.campfireSmokingOnly ? CAMP_SPRITES.campfire_ashes : CAMP_SPRITES.campfire_lit);
     if (fireIm && fireIm._ready && !fireIm._failed) {
-      const sz = u * 1.05 * c.propScale;
-      if (!c.campfireSmokingOnly) {
-        const f = 0.88 + 0.12 * Math.sin(ts / 90);
-        const grad = ctx.createRadialGradient(fx, fy, 4, fx, fy, u * 2.1 * f);
-        grad.addColorStop(0, "rgba(253, 224, 71, 0.36)");
-        grad.addColorStop(0.5, "rgba(251, 146, 60, 0.14)");
-        grad.addColorStop(1, "rgba(251, 146, 60, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(fx, fy, u * 2.1 * f, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const sz = u * 1.24 * c.propScale;
       ctx.save();
       ctx.translate(fx, fy);
       ctx.drawImage(fireIm, -sz * 0.5, -sz * 0.5, sz, sz);
@@ -607,22 +620,47 @@
       ctx.translate(fx, fy);
       ctx.scale(c.propScale, c.propScale);
       ctx.translate(-fx, -fy);
-      drawTopDownCampfire(ctx, fx, fy, u, ts, c.campfireSmokingOnly);
+      drawTopDownCampfireFallback(ctx, fx, fy, u, ts, c.campfireSmokingOnly);
       ctx.restore();
     }
 
-    // 2. Perimeter Torches
+    // 2. Perimeter Torch Firelight Pools + Stakes
     if (c.usedKit && c.torches.length) {
       const torchIm = getImg(CAMP_SPRITES.torch_stake);
-      for (const t of c.torches) {
+      c.torches.forEach((t, idx) => {
         const tx = (t.x + 0.5) * cw;
         const ty = (t.y + 0.5) * ch;
+        drawFireLightPool(ctx, tx, ty, u * 1.45 * c.propScale, fireFlicker(ts, idx * 1.9), 0.78);
         if (torchIm && torchIm._ready && !torchIm._failed) {
-          const sz = u * 0.65 * c.propScale;
+          const sz = u * 0.82 * c.propScale;
           ctx.drawImage(torchIm, tx - sz * 0.5, ty - sz * 0.5, sz, sz);
-        } else {
-          drawTopDownTorch(ctx, tx, ty, u, ts, c.propScale);
         }
+      });
+    }
+
+    // 3. Tent ground contact shadows & warm doorway lantern spill on grass/dirt
+    if (c.usedKit && c.actors.length && c.propScale > 0.05) {
+      for (const a of c.actors) {
+        const tx = (a.targetX + 0.5) * cw;
+        const ty = (a.targetY + 0.5) * ch;
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(tx, ty + u * 0.22 * c.propScale, u * 0.66 * c.propScale, u * 0.44 * c.propScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (c.tentGlow > 0.02) {
+          const doorY = ty + u * 0.42 * c.propScale;
+          const lg = ctx.createRadialGradient(tx, doorY, 2, tx, doorY, u * 0.95);
+          lg.addColorStop(0, `rgba(253, 224, 71, ${0.46 * c.tentGlow})`);
+          lg.addColorStop(0.55, `rgba(251, 146, 60, ${0.22 * c.tentGlow})`);
+          lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(tx, doorY, u * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
     }
   }
@@ -634,54 +672,68 @@
     const fx = (c.fireTile.x + 0.5) * cw;
     const fy = (c.fireTile.y + 0.5) * ch;
 
-    // 1. Tents (drawn above tucked-in actors so players visibly enter & disappear inside their tents)
-    if (c.usedKit && c.actors.length) {
+    // 1. Live Burning Campfire Flame & Ember Sparks OR Morning Dying Embers & Ash Smoke
+    if (c.campfireSmokingOnly) {
+      drawAshEmberAndSmoke(ctx, fx, fy, u, ts, c.smokePuffs);
+    } else {
+      drawCampfireFlameAnim(ctx, fx, fy, u, ts, c.propScale, c.embers);
+    }
+
+    // 2. Torch Flame Glows & Micro-Sparks
+    if (c.usedKit && c.torches.length && !c.campfireSmokingOnly) {
+      c.torches.forEach((t, idx) => {
+        drawTorchFlameOverlay(ctx, (t.x + 0.5) * cw, (t.y + 0.5) * ch, u, ts, c.propScale, idx);
+      });
+    }
+
+    // 3. Upright Painted Tents + Interior Lantern Glow (drawn over tucked-in actors)
+    if (c.usedKit && c.actors.length && c.propScale > 0.03) {
       const tentIm = getImg(CAMP_SPRITES[tentSpriteKeyForRarity(c.kitRarity)], CAMP_SPRITES.tent_basic);
       for (const a of c.actors) {
         const tx = (a.targetX + 0.5) * cw;
         const ty = (a.targetY + 0.5) * ch;
         if (tentIm && tentIm._ready && !tentIm._failed) {
-          if (c.propScale > 0.03) {
-            ctx.save();
-            ctx.translate(tx, ty);
-            ctx.scale(c.propScale, c.propScale);
-            ctx.rotate(a.tentAngle || 0);
-            if (c.tentGlow > 0.02) {
-              const lg = ctx.createRadialGradient(0, 0, 4, 0, 0, u * 0.85);
-              lg.addColorStop(0, `rgba(253, 224, 71, ${0.42 * c.tentGlow})`);
-              lg.addColorStop(1, "rgba(251, 146, 60, 0)");
-              ctx.fillStyle = lg;
-              ctx.beginPath();
-              ctx.arc(0, 0, u * 0.85, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            const tw = u * 1.25;
-            ctx.drawImage(tentIm, -tw * 0.5, -tw * 0.5, tw, tw);
-            ctx.restore();
-          }
+          const tw = u * 1.48 * c.propScale;
+          ctx.drawImage(tentIm, tx - tw * 0.5, ty - tw * 0.5, tw, tw);
         } else {
-          drawTopDownTent(ctx, tx, ty, u, c.propScale, a.tentAngle, c.kitRarity, c.tentGlow);
+          drawTopDownTentFallback(ctx, tx, ty, u, c.propScale, c.kitRarity);
+        }
+
+        // Warm interior candle-glow radiating through tent fabric while sleeping inside
+        if (c.tentGlow > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const pulseGlow = c.tentGlow * (0.85 + 0.15 * Math.sin(ts * 0.006 + tx));
+          const ig = ctx.createRadialGradient(tx, ty + u * 0.1, 2, tx, ty + u * 0.1, u * 0.68 * c.propScale);
+          ig.addColorStop(0, `rgba(253, 224, 71, ${0.32 * pulseGlow})`);
+          ig.addColorStop(0.6, `rgba(249, 115, 22, ${0.14 * pulseGlow})`);
+          ig.addColorStop(1, "rgba(249, 115, 22, 0)");
+          ctx.fillStyle = ig;
+          ctx.beginPath();
+          ctx.arc(tx, ty + u * 0.1, u * 0.68 * c.propScale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Astral rune shimmer for Legendary/Fabled Sanctuary Pavilion
+        if ((c.kitRarity === "legendary" || c.kitRarity === "fabled") && c.propScale > 0.4) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const shimmer = 0.35 + 0.35 * Math.sin(ts * 0.004 + tx);
+          const ag = ctx.createRadialGradient(tx, ty - u * 0.05, 2, tx, ty - u * 0.05, u * 0.60);
+          ag.addColorStop(0, `rgba(250, 204, 21, ${0.18 * shimmer})`);
+          ag.addColorStop(0.6, `rgba(99, 102, 241, ${0.12 * shimmer})`);
+          ag.addColorStop(1, "rgba(99, 102, 241, 0)");
+          ctx.fillStyle = ag;
+          ctx.beginPath();
+          ctx.arc(tx, ty - u * 0.05, u * 0.60, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
       }
     }
 
-    // 2. Morning Smoking Ashes / Night Fire Sparks
-    if (c.campfireSmokingOnly) {
-      ctx.save();
-      for (const puff of c.smokePuffs) {
-        const loop = ((ts * 0.00045 * puff.speed) + puff.seed) % 1;
-        const sx = fx + Math.sin(loop * 5 + puff.seed) * u * 0.16 + puff.offsetX * u;
-        const sy = fy - loop * u * 1.25;
-        const rad = u * (0.10 + loop * 0.24);
-        ctx.fillStyle = `rgba(214, 211, 209, ${(1 - loop) * 0.42})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // 3. Night Tint or Warm Dawn Wash
+    // 4. Night Ambush Tint or Morning Dawn Wash
     if (c.nightTintAlpha > 0.01) {
       ctx.save();
       ctx.fillStyle = `rgba(5, 10, 28, ${c.nightTintAlpha})`;
@@ -694,7 +746,7 @@
       ctx.restore();
     }
 
-    // 4. Ambush Monsters rushing camp at night
+    // 5. Ambush Monsters rushing camp at night
     if (c.phase === "fade_in_ambush" && c.monsters.length) {
       const mIm = getImg(c.monsterImg);
       const mr = u * 0.44;
@@ -733,7 +785,7 @@
       }
     }
 
-    // 5. Slow Fade to Black during Rest
+    // 6. Slow Fade to Black during Rest
     if (c.blackAlpha > 0.01) {
       ctx.save();
       ctx.fillStyle = `rgba(0, 0, 0, ${clamp(c.blackAlpha, 0, 1)})`;
@@ -741,7 +793,7 @@
       ctx.restore();
     }
 
-    // 6. Sleek bottom caption pill over battlemap
+    // 7. Sleek bottom caption pill over battlemap
     if (c.caption) {
       ctx.save();
       ctx.font = `600 ${Math.max(11, Math.round(ch * 0.23))}px Inter, sans-serif`;
