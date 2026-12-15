@@ -2390,6 +2390,72 @@
         }
       }
 
+      // 4.55 Boss Special Telegraph Danger Overlay
+      if (s.bossTelegraph) {
+        const tele = s.bossTelegraph;
+        const tFoe = (s.enemies || []).find(e => e.hp > 0 && (!tele.foeId || e.id === tele.foeId));
+        if (tFoe) {
+          const pulse = 0.55 + 0.35 * Math.sin(now * 0.008);
+          const fcx = (tFoe.x + 0.5) * TILE;
+          const fcy = (tFoe.y + 0.5) * TILE;
+          const kind = tele.kind || "cleave";
+          ctx.save();
+          if (kind === "breath" || kind === "nova" || kind === "cleave") {
+            const rad = (kind === "cleave") ? 1 : 2;
+            const warnTiles = this.getAoeTiles(tFoe.x, tFoe.y, rad);
+            const fillCol = (kind === "cleave")
+              ? `rgba(239, 68, 68, ${(0.18 + 0.14 * pulse).toFixed(2)})`
+              : `rgba(249, 115, 22, ${(0.20 + 0.15 * pulse).toFixed(2)})`;
+            const strokeCol = (kind === "cleave")
+              ? `rgba(248, 113, 113, ${(0.55 + 0.35 * pulse).toFixed(2)})`
+              : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
+            for (const wt of warnTiles) {
+              if (wt.x === tFoe.x && wt.y === tFoe.y) continue;
+              ctx.fillStyle = fillCol;
+              ctx.fillRect(wt.x * TILE + 2, wt.y * TILE + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = strokeCol;
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([5, 4]);
+              ctx.strokeRect(wt.x * TILE + 3, wt.y * TILE + 3, TILE - 6, TILE - 6);
+            }
+          } else if (kind === "poison_spit" && s.hero && s.hero.hp > 0) {
+            const hcx = (s.hero.x + 0.5) * TILE;
+            const hcy = (s.hero.y + 0.5) * TILE;
+            ctx.strokeStyle = `rgba(74, 222, 128, ${(0.55 + 0.35 * pulse).toFixed(2)})`;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath(); ctx.moveTo(fcx, fcy); ctx.lineTo(hcx, hcy); ctx.stroke();
+            ctx.fillStyle = `rgba(34, 197, 94, ${(0.18 + 0.14 * pulse).toFixed(2)})`;
+            ctx.fillRect(s.hero.x * TILE + 2, s.hero.y * TILE + 2, TILE - 4, TILE - 4);
+          } else {
+            const auraCol = (kind === "shield_wall")
+              ? `rgba(250, 204, 21, ${(0.55 + 0.35 * pulse).toFixed(2)})`
+              : `rgba(192, 132, 252, ${(0.55 + 0.35 * pulse).toFixed(2)})`;
+            ctx.strokeStyle = auraCol;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.arc(fcx, fcy, TILE * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
+          }
+          // Warning beacon pill above boss token
+          ctx.setLineDash([]);
+          const warnTxt = `⚠️ ${tele.label || "Charging"}`;
+          ctx.font = "bold 10px sans-serif";
+          const tw = ctx.measureText(warnTxt).width + 10;
+          const bx = Math.max(4, Math.min(W - tw - 4, fcx - tw / 2));
+          const by = Math.max(4, tFoe.y * TILE - 16);
+          ctx.fillStyle = "rgba(69, 26, 3, 0.88)";
+          ctx.fillRect(bx, by, tw, 14);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${(0.65 + 0.3 * pulse).toFixed(2)})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, tw, 14);
+          ctx.fillStyle = "#fde68a";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(warnTxt, bx + tw / 2, by + 7.5);
+          ctx.restore();
+        }
+      }
+
       // 4.6 Interactive Targeting Preview (Yellow Range Reticles, AoE Footprint & Top Banner)
       if (s.targetMode) {
         const tm = s.targetMode;

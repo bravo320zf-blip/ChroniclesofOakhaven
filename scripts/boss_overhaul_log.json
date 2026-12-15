@@ -1,6 +1,6 @@
 {
-  "totalPasses": 4,
-  "totalOverhauled": 59,
+  "totalPasses": 5,
+  "totalOverhauled": 77,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -150,7 +150,25 @@
     "bk_pt_08_guildmasters_retreat_p7": 1,
     "bk_pt_09_spire_sun_god_p2": 1,
     "bk_pt_09_spire_sun_god_p4": 1,
-    "bk_pt_09_spire_sun_god_p6": 1
+    "bk_pt_09_spire_sun_god_p6": 1,
+    "bk_pt_11_bloodstone_tower_p2": 1,
+    "bk_pt_11_bloodstone_tower_p3": 1,
+    "bk_pt_11_bloodstone_tower_p5": 1,
+    "bk_pt_12_lunar_knight_p2": 1,
+    "bk_pt_12_lunar_knight_p5": 1,
+    "bk_b2_ravens_call_1_p2": 1,
+    "bk_b2_ravens_call_1_p4": 1,
+    "bk_b2_ravens_call_1_p6": 1,
+    "bk_b2_ravens_call_2_p1": 1,
+    "bk_b2_ravens_call_2_p3": 1,
+    "bk_b2_ravens_call_2_p5": 1,
+    "bk_b2_dib_1_p3": 1,
+    "bk_b2_dib_1_p7": 1,
+    "bk_b2_dib_2_p2": 1,
+    "bk_b2_dib_2_p3": 1,
+    "bk_b2_dib_2_p4": 1,
+    "bk_b2_enigma_1_p2": 1,
+    "bk_b2_enigma_1_p5": 1
   },
   "history": [
     {
@@ -243,6 +261,32 @@
         "bk_pt_09_spire_sun_god_p6"
       ],
       "summary": "Enriched 14 enemies & 5 bosses across Ruins of Grimspire, Respite at Rough Run, Solanna Bael, The Guildmaster's Retreat, and Spire of the Sun God with bespoke tactical abilities, elemental resist/vuln profiles, and boss flags."
+    },
+    {
+      "pass": 5,
+      "count": 18,
+      "file": "data/quests/books_quests_batch_002.js",
+      "enemies": [
+        "bk_pt_11_bloodstone_tower_p2",
+        "bk_pt_11_bloodstone_tower_p3",
+        "bk_pt_11_bloodstone_tower_p5",
+        "bk_pt_12_lunar_knight_p2",
+        "bk_pt_12_lunar_knight_p5",
+        "bk_b2_ravens_call_1_p2",
+        "bk_b2_ravens_call_1_p4",
+        "bk_b2_ravens_call_1_p6",
+        "bk_b2_ravens_call_2_p1",
+        "bk_b2_ravens_call_2_p3",
+        "bk_b2_ravens_call_2_p5",
+        "bk_b2_dib_1_p3",
+        "bk_b2_dib_1_p7",
+        "bk_b2_dib_2_p2",
+        "bk_b2_dib_2_p3",
+        "bk_b2_dib_2_p4",
+        "bk_b2_enigma_1_p2",
+        "bk_b2_enigma_1_p5"
+      ],
+      "summary": "Implemented 1-turn Boss Special Telegraphing (VTT canvas danger overlays, Target HUD warning badge, Stun interruption counterplay) and enriched 18 enemies & 4 bosses across Bloodstone Tower, Lunar Knight, Raven's Call 1 & 2, Dib's Wagon 1 & 2, and Enigma of the Crossroads."
     }
   ]
 }

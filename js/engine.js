@@ -16084,8 +16084,31 @@
       if (!activeCombat || !activeCombat.isBoss || !foe?.isBoss || !Array.isArray(activeCombat.abilities) || activeCombat.abilities.length === 0) return false;
       activeCombat.bossSpecialCounter = (activeCombat.bossSpecialCounter || 0) + 1;
       const cd = Math.max(2, activeCombat.bossCd || 3);
-      if (activeCombat.bossSpecialCounter < cd) return false;
+      if (activeCombat.bossSpecialCounter < cd) {
+        if (activeCombat.bossSpecialCounter === cd - 1) {
+          const nextRaw = activeCombat.abilities[(activeCombat.bossAbilityIdx || 0) % activeCombat.abilities.length];
+          const nextAb = typeof nextRaw === "string" ? nextRaw.toLowerCase() : (nextRaw?.type || "cleave");
+          const teleLabels = {
+            shield_wall: "Bulwark (+3 AC)",
+            summon_minion: "Summon Thrall",
+            poison_spit: "Venom Spit",
+            breath: "Elemental Surge",
+            nova: "Arcane Nova",
+            cleave: "Sweeping Cleave"
+          };
+          const teleLabel = teleLabels[nextAb] || "Boss Special";
+          activeCombat.telegraphedSpecial = { kind: nextAb, label: teleLabel, foeId: foe.id };
+          if (v?.state) {
+            v.state.bossTelegraph = { kind: nextAb, label: teleLabel, foeId: foe.id };
+            v.spawnFloat(foe.x, foe.y, `⚠️ CHARGING ${teleLabel.toUpperCase()}`, "#fbbf24");
+          }
+          activeCombat.log.unshift(`⚠️ [TELEGRAPH] ${foe.name} prepares ${teleLabel} for next turn — Stun or reposition!`);
+        }
+        return false;
+      }
       activeCombat.bossSpecialCounter = 0;
+      activeCombat.telegraphedSpecial = null;
+      if (v?.state) v.state.bossTelegraph = null;
 
       const abRaw = activeCombat.abilities[activeCombat.bossAbilityIdx % activeCombat.abilities.length];
       activeCombat.bossAbilityIdx = (activeCombat.bossAbilityIdx || 0) + 1;
@@ -16376,8 +16399,21 @@
       }
       if (activeCombat.stunned > 0 || (foe.stunned || 0) > 0) {
         if ((foe.stunned || 0) > 0) foe.stunned--;
-        if (v?.state) v.spawnFloat(foe.x, foe.y, "⚡ STUNNED", "#facc15");
-        activeCombat.log.unshift(`⚡ ${foe.name} is STUNNED and loses its turn!`);
+        const interruptedSpecial = (activeCombat.telegraphedSpecial && (!activeCombat.telegraphedSpecial.foeId || activeCombat.telegraphedSpecial.foeId === foe.id))
+          ? activeCombat.telegraphedSpecial
+          : null;
+        if (interruptedSpecial) {
+          activeCombat.telegraphedSpecial = null;
+          activeCombat.bossSpecialCounter = 0;
+          if (v?.state) {
+            v.state.bossTelegraph = null;
+            v.spawnFloat(foe.x, foe.y, `💥 INTERRUPTED ${interruptedSpecial.label.toUpperCase()}!`, "#fde047");
+          }
+          activeCombat.log.unshift(`💥 ${foe.name} is STUNNED — ${interruptedSpecial.label} is DISRUPTED!`);
+        } else {
+          if (v?.state) v.spawnFloat(foe.x, foe.y, "⚡ STUNNED", "#facc15");
+          activeCombat.log.unshift(`⚡ ${foe.name} is STUNNED and loses its turn!`);
+        }
         renderCombatPanel();
         setTimeout(() => {
           if (!activeCombat || sessionId !== activeCombatSessionId) return;
@@ -16789,6 +16825,12 @@
         if (isEnemy) {
           // Only buffs & debuffs currently affecting the targeted enemy
           if (activeCombat.enraged) tags.push(`<span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/75 text-[10px] text-red-200 font-bold" title="Enemy Enraged (+DMG)">🔥 Enraged</span>`);
+          if (activeCombat.telegraphedSpecial && (!u?.id || !activeCombat.telegraphedSpecial.foeId || activeCombat.telegraphedSpecial.foeId === u.id)) {
+            const teleAlive = !vttApi?.state?.enemies || vttApi.state.enemies.some(e => e.id === activeCombat.telegraphedSpecial.foeId && e.hp > 0);
+            if (teleAlive) {
+              tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/95 border border-amber-400/80 text-[10px] text-amber-200 font-bold animate-pulse" title="Telegraphed Boss Special — Stun or reposition to counter">⚠️ Charging: ${activeCombat.telegraphedSpecial.label}</span>`);
+            }
+          }
           if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-bold" title="Bulwark (+3 AC)">🛡️ Bulwark (${activeCombat.bossAcTurns}t)</span>`);
           if (activeCombat.stunned > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-yellow-950/90 border border-yellow-500/60 text-[10px] text-yellow-200 font-semibold" title="Stunned — skips turn">⚡ Stunned (${activeCombat.stunned}t)</span>`);
           if ((u.rooted || 0) > 0 || activeCombat.rooted > 0) {
