@@ -901,58 +901,118 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Very Hard",
     recommendedLevel: 7,
     autoDiscover: false,
-    discoverySource: "Frontier Rangers (Oakhaven Outskirts)",
-    summary: "Follow the blackened, poisoned swath carved across the borderlands by a monstrous planar scavenger—clearing the blighted horrors spawning in its horrid wake before it reaches the valley farms!",
-    totalPages: 6,
+    discoverySource: "Ranger-Captain Rowan (Oakhaven Outskirts)",
+    summary: "Track a monstrous planar scavenger carving a thirty-foot swath of blackened turf across the Emerald Heartland—rescue wounded rangers, neutralize its spawning slime-pools, and slay the Abyssal Wake-Ravager before it reaches the valley farms.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Blackened Trail",
         title: "Earth Scorched to Ash",
         safeRetreat: true,
-        text: "A thirty-foot-wide furrow of withered trees and oily black footprints cuts straight across the frontier! Mutated Carrion Crawlers and blighted hounds burst from the toxic trail!",
-        enemy: { name: "Wake-Blighted Scavengers", desc: "Mutated beasts spawned from the behemoth's toxic trail.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 170, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        text: [
+          "A thirty-foot-wide furrow of blistered oak roots and smoking violet tar slices clean across the grassy borderlands! Beside an overturned ranger supply cart, Tracker Brenna waves you low behind a granite boulder with a bloodstained cloak.",
+          "\"Stay clear of the oily puddles!\" Brenna hisses, pointing toward mutated hounds pacing the cindered trench. \"Every drop that beast drips hatches fresh crawlers—and its trail heads straight toward Miller's valley pastures!\""
+        ],
         choices: [
-          { t: "Sprint ahead along the rocky ridge to intercept the Behemoth before it reaches the farms!", to: 2 }
+          { t: "Read the depth and acid-scorch spacing of the hoof-craters before advancing.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "Its left rear tendon drags heavily—aim for its scorched flank when you close in!", failMsg: "The noxious tar fumes mask the beast's exact stride as you move up." }, onPass: { cw: "STRIDE_STUDIED", xp: 30 } },
+          { t: "Creep along the leeward pine ridge to flank the pack guarding the blackened trench.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 3, fail: 2, passMsg: "Moving silently downwind, you bypass the outer scavengers cleanly and drop to the Poisoned Creek!", failMsg: "Cindered twigs snap underfoot—scavengers erupt from the oily trench!" }, onPass: { cw: "SCAVENGERS_FLANKED", xp: 45 } },
+          { t: "Draw steel alongside Brenna and clear the Wake-Blighted Scavengers here!", to: 2 }
         ]
       },
       2: {
-        zone: "Shattered Ravine",
-        title: "The Abyssal Behemoth",
-        text: "Churning topsoil into venomous sludge, a towering, acid-dripping Abyssal Ravager turns its jagged maw toward you with a deafening bellow!",
-        enemy: { name: "Abyssal Wake-Ravager", desc: "Colossal planar beast leaving toxic ruin wherever it treads.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 260, gold: 175, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Blackened Trail",
+        title: "Wake-Blighted Scavengers",
+        text: "Chittering **Carrion Crawlers** and tar-slick hounds burst straight out of the smoking trench with dripping mandibles!",
+        enemy: { name: "Wake-Blighted Scavengers", desc: "Mutated beasts spawned from the behemoth's toxic trail.", hp: 58, ac: 15, atk: 8, dmg: 9, abilities: ["poison_spit", "cleave"], resist: ["poison", "acid"], vuln: ["fire", "radiant"], xp: 175, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["STRIDE_STUDIED"] },
         choices: [
-          { t: "Burn away its venomous ichor so the frontier soil can heal!", to: 3 }
+          { t: "Gather Brenna's spare quicklime flasks before pushing ahead to the Poisoned Creek.", to: 3, onChoose: { cw: "RANGER_LIME", healHp: 8, msg: "Brenna tosses you quicklime neutralizing powder and bandages (+8 HP)!" } }
         ]
       },
       3: {
-        zone: "Valley Overlook",
-        title: "Farms Spared",
-        text: "Just half a mile below sit untouched green pastures—the farmers cheer as the black smoke clears from the ridge!",
+        zone: "Poisoned Creek Ford",
+        title: "Oil on the Current",
+        text: "Down in the shallow creek bed, oily purple ichor pools against a splintered timber dam, threatening to poison downstream wells—while an injured courier wagon lies half-tipped onto the gravel bank.",
         choices: [
-          { t: "Accept the frontier rangers' bounty.", to: 4 }
+          { t: "Gather clean riverbank sweetgrass and crush Brenna's herbs to brew quick field-antitoxins.", badge: "Herbalism DC 14", check: { stat: "spirit", skill: "Herbalism", dc: 14, pass: 4, fail: 4, passMsg: "Crisp green poultices protect your lungs against the abyssal miasma (+14 HP, +4 MP)!", failMsg: "The sour fumes sting your eyes as you salvage what dry herbs remain." }, onPass: { cw: "MIASMA_WARD", healHp: 14, restoreMp: 4 } },
+          { t: "Ignite the trapped violet oil slick against the logjam with Firebolt before it reaches the farms!", badge: "Firebolt", reqSpell: "Firebolt", to: 4, onChoose: { cw: "SLICK_BURNED", xp: 45, msg: "A sharp roar of cleansing flame burns the creek pure in three heartbeats!" } },
+          { t: "Lever the locked courier chest out from beneath the overturned creekside wagon.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 4, fail: 4, passMsg: "Inside sit silver crown-pieces and an iron flask of cold-spring tonic (+85 GP)!", failMsg: "The rusted clasp snaps—no time to pry further before the ridge shakes." }, onPass: { gold: 85, xp: 30 } },
+          { t: "Ford the creek quickly along the stepping stones toward the Ash-Choked Hollow.", to: 4 }
         ]
       },
       4: {
-        zone: "Oakhaven Outskirts",
-        title: "Trail Purified",
-        text: "Druids arrive to bless the scarred furrow back to life.",
+        zone: "Ash-Choked Hollow",
+        title: "Nest of Cyst-Sacks",
+        text: "Halfway up the rocky shelf, the behemoth paused to shed three pulsing, translucent violet egg-sacks along a limestone overhang! Inside the largest sac thrashes an unhatched planar broodling, while loose boulders teeter directly above the ravine trail below.",
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Spot the hairline fault in the shale shelf where boulders could drop straight into the ravine below.", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 5, fail: 6, passMsg: "One wedge-stone holds three tons of granite poised cleanly over the ravine throat!", failMsg: "Only loose gravel lines the rim before heavy footsteps thunder ahead." }, onPass: { cw: "BOULDER_DROP_READY" } },
+          { t: "Splice arcane resonance into the pulsing violet cysts to implode the brood safely.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 6, fail: 6, failDmg: 7, passMsg: "The unstable abyssal frequency shatters all three cyst-sacks in silence (+45 XP)!", failMsg: "Acetic mist bursts across your gauntlets (-7 HP) before the sacs rupture!" }, onPass: { cw: "BROOD_PURGED", xp: 45 } },
+          { t: "Crack open the limestone fissure quickly and climb up toward the Overlook Rim.", to: 6 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "Border Hero",
-        text: "Your swift hunt saved an entire harvest season.",
+        zone: "Overlook Shelf",
+        title: "Rigging the Rockslide",
+        text: "Using Brenna's iron piton and rope, you wedge the boulder-fault at a hair-trigger angle directly above the Shattered Ravine floor. One tug when the behemoth bellows below will bring the cliff down square on its spine!",
+        onEnter: { cw: "RAVINE_TRAP_ARMED", xp: 30, msg: "Hair-trigger rockslide rigged directly above the Shattered Ravine!" },
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Drop quietly down to the ravine rim above the Shattered Ravine!", to: 6 }
         ]
       },
       6: {
+        zone: "Upper Ravine Rim",
+        title: "Tracker's Vantage",
+        text: "Thick yellow smoke billows up from the Shattered Ravine fifty yards ahead. Through the haze, you see the behemoth smashing boulders as it scents livestock in the valley pastures just beyond the pass.",
+        choices: [
+          { t: "Shoulder aside a toppled lightning-struck oak to reach the high ravine ledge for a plunging strike.", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 7, fail: 7, passMsg: "Muscles straining, you clear the high ledge—gaining crystal-clear striking height!", failMsg: "Splinters snag your boots, forcing you onto the lower ravine slope." }, onPass: { cw: "HIGH_VANTAGE", xp: 35 } },
+          { t: "Steady your shield and charge straight down into the Shattered Ravine!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Shattered Ravine",
+        title: "The Abyssal Wake-Ravager",
+        text: [
+          "Churning topsoil into steaming green-violet sludge, the towering **Abyssal Wake-Ravager** spins its scarred obsidian-plated head toward you with an earth-rattling roar!",
+          "Blackened horns drip caustic bile across the fractured rocks—hold the ravine and shatter its planar hide before it breaks through to the valley farms!"
+        ],
+        enemy: { name: "Abyssal Wake-Ravager", desc: "Colossal planar beast leaving toxic ruin wherever it treads.", hp: 86, ac: 16, atk: 10, dmg: 11, isBoss: true, abilities: ["breath", "cleave", "poison_spit"], resist: ["poison", "acid"], vuln: ["fire", "radiant"], xp: 310, gold: 195, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["STRIDE_STUDIED", "RANGER_LIME", "RAVINE_TRAP_ARMED", "HIGH_VANTAGE", "BROOD_PURGED"] },
+        choices: [
+          { t: "Scatter quicklime over the pooling bile and pry loose its acid-etched horn!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Shattered Ravine",
+        title: "Silence Over the Ridge",
+        text: "The monstrous frame collapses with a shudder that cracks the ravine floor. Within moments, the violet steam thins cleanly, revealing bright pasture grass untouched just half a mile below.",
+        choices: [
+          { t: "Examine a strange crystalline stomach-stone glinting beside the fallen ravager.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 9, fail: 9, passMsg: "You harvest a stable alchemical rift-crystal (+65 GP, +3 MP)!", failMsg: "The unstable shard crumbles to inert gray sand in your palm." }, onPass: { gold: 65, restoreMp: 3 } },
+          { t: "Bind your wounds and climb to the Valley Overlook to signal Brenna and the farmers.", to: 9, onChoose: { healHp: 12, msg: "Caught your breath in the clear valley breeze (+12 HP)!" } }
+        ]
+      },
+      9: {
+        zone: "Valley Overlook",
+        title: "Pastures Spared",
+        text: [
+          "Far below the limestone cliff, wooden farmsteads and sheep pastures lie green and whole beneath afternoon sunlight. Tracker Brenna and Ranger-Captain Rowan ride up the ridge trail with a team of local druids carrying cedar saplings and salt-ash.",
+          "\"By the Hearth—you cut it off before a single acre burned!\" Rowan salutes sharply. \"The valley elders pooled every silver crown in the bailiff's chest for whichever hunter brought down that horror.\""
+        ],
+        choices: [
+          { t: "Ask Rowan for a ranger supply requisition alongside the bounty for the creek cleanup.", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 10, fail: 10, passMsg: "Rowan nods and hands over a sealed ranger bonus pouch (+60 GP)!", failMsg: "Rowan promises fresh mounts whenever you ride past Miller's Crossing." }, onPass: { gold: 60 } },
+          { t: "Accept the frontier rangers' thanks and watch the druids bless the scarred ground.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Blackened Trail Restored",
+        title: "Salt, Cedar & New Grass",
+        text: "Rowan's druids kneel along the rim of the scorched trench, pressing silver-dusted acorns into clean black loam until pale green shoots already stir through the warm earth.",
+        choices: [
+          { t: "Complete the hunt and claim the Acid-Etched Behemoth Horn.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Stalker of the Horrid Wake",
-        text: "The abyssal ravager is slain and the borderlands breathe easy once more.",
-        ending: { type: "true", title: "Slayer of the Wake-Ravager", xp: 295, gold: 280, trophy: "Acid-Etched Behemoth Horn" },
+        text: "The Abyssal Wake-Ravager is slain, the creek runs clear, and the valley harvests stand safe for another season.",
+        ending: { type: "true", title: "Slayer of the Wake-Ravager", xp: 325, gold: 280, trophy: "Acid-Etched Behemoth Horn" },
         choices: []
       }
     }

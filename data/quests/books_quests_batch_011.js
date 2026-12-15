@@ -769,58 +769,124 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Very Hard",
     recommendedLevel: 8,
     autoDiscover: false,
-    discoverySource: "Excavation Leader (Rusty Flagon Tavern)",
-    summary: "Enter an overgrown jungle shrine where grasping ceiling roots conceal an awakened, lashing Vine Troll Skeleton—defeat the malevolent guardian and claim the glyph-carved Staff of the Python!",
-    totalPages: 6,
+    discoverySource: "Excavation Leader Halvar (Rusty Flagon Tavern)",
+    summary: "Enter a root-strangled Emerald Heartland temple where sentient ceiling vines conceal an awakened Vine Troll Skeleton—rescue trapped scholar Mirella, sever its necrotic root-hearts, and claim the glyph-carved Staff of the Python.",
+    totalPages: 11,
     pages: {
       1: {
         zone: "Overgrown Shrine",
         title: "Eyes in the Ceiling Tangle",
         safeRetreat: true,
-        text: "Thick roots burst through ancient glyph-carved stone above gilded funerary urns. Excavators fled screaming when the tangled ceiling itself reached down and snatched their lanterns!",
+        text: [
+          "Thick ironwood roots burst clean through lichen-crusted glyph stone above toppled funerary columns. Outside the threshold, Excavation Leader Halvar nurses a bruised shoulder beside a shattered lantern cage.",
+          "\"It wasn't a cave-in,\" Halvar rasps, gesturing toward the damp stone arch. \"The ceiling itself dropped nooses around our poles—then an emerald-ribbed skeleton rose right out of the taproots! Assistant Mirella is still pinned inside the Narthex!\""
+        ],
         choices: [
-          { t: "Scan the knotted canopy carefully before touching the urns!", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "You spot the skeletal troll woven into the vines and dodge its first lash!", failMsg: "Whipping vines trip you hard (-7 HP) as the guardian drops!" }, onPass: { cw: "TANGLE_SPOTTED" } },
-          { t: "Slash the hanging vines and step boldly into the sanctuary!", to: 2 }
+          { t: "Trace the pulsating root-veins to spot hidden snare-tendrils before stepping under the arch.", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 2, fail: 2, failDmg: 6, passMsg: "You spot the amber sap-nodes feeding the canopy snares and slip neatly beneath the archway!", failMsg: "Whip-like root-tendrils snap down across your shoulders (-6 HP) as you cross the threshold!" }, onPass: { cw: "TANGLE_SPOTTED" } },
+          { t: "Study the carved serpent-glyphs beside the lintel to deduce the temple's necrotic seal.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, passMsg: "The glyphs name a three-heart root-ritual powering the guardian—knowledge that will expose its core!", failMsg: "Moss obscures half the runes before shadows stir within." }, onPass: { cw: "PYTHON_GLYPHS_READ", xp: 35 } },
+          { t: "Hack through the creeping hanging vines and press straight into the Sunken Narthex.", to: 2 }
         ]
       },
       2: {
-        zone: "Root-Choked Sanctum",
-        title: "The Vine Troll Skeleton",
-        text: "Swinging effortlessly between whipping ceiling tendrils, the ancient undead Vine Troll Skeleton lunges with bone-rending claws!",
-        enemy: { name: "Awakened Vine Troll Skeleton", desc: "Malevolent root-bound undead guardian of the buried temple.", hp: 82, ac: 16, atk: 10, dmg: 11, undead: true, xp: 285, gold: 185, items: ["bq_tangled_python_staff"], weakCw: ["TANGLE_SPOTTED"] },
+        zone: "Sunken Narthex",
+        title: "Mirella's Lantern Light",
+        text: [
+          "Faint emerald phosphorescence clings to the cracked mosaics of the Narthex floor. Half-coiled beneath a fallen sandstone pillar sits Junior Scholar Mirella, keeping clutching creepers at bay with a sputtering vial of quicklime.",
+          "\"Careful—the outer sentry stalks this hall!\" Mirella whispers. \"The big bone-troll draws sap straight up through the central pillar roots!\""
+        ],
         choices: [
-          { t: "Claim the glyph-carved Staff of the Python and the gilded temple urns!", to: 3 }
+          { t: "Pry the fallen limestone beam off Mirella's satchel and pour oil over the creeping shoots.", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 3, fail: 4, passMsg: "With a sharp heave you free Mirella cleanly—she hands you a vial of caustic root-bane (+12 HP breather)!", failMsg: "Stone chips grate—the noise brings a Vine-Choked Sentinel lunging down from the rafters!" }, onPass: { cw: "MIRELLA_SAVED", healHp: 12, restoreMp: 4 } },
+          { t: "Slip along the shadow-draped colonnade behind the creeping moss to bypass the Narthex sentry.", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 5, fail: 4, passMsg: "You glide past the rustling root-warden unseen and slip into the Ossuary Vestibule!", failMsg: "Dry seed-pods crack underfoot—the Vine-Choked Sentinel crashes down to block your path!" }, onPass: { cw: "SENTRY_FLANKED", xp: 45 } },
+          { t: "Step forward to cut down whatever guards the Narthex before searching further.", to: 4 }
         ]
       },
       3: {
-        zone: "Temple Steps",
-        title: "Excavation Safe",
-        text: "The grateful scholars reward you richly for clearing the lethal shrine.",
+        zone: "Sunken Narthex",
+        title: "The Archivist's Satchel",
+        text: "Freed from the stone pinning her cloak, Mirella unhooks a brass flask of consecrated cedar oil from her belt. \"Rub this across your blade or staff,\" she urges, nodding toward the deeper stairwell. \"And look behind the altar on the lower terrace—the old priests kept a gilded offering chest locked with a serpent catch.\"",
+        onEnter: { cw: "CEDAR_OIL", msg: "Mirella gifts you Sacred Cedar Oil—burning through undead root-bone!" },
         choices: [
-          { t: "Return to Oakhaven.", to: 4 }
+          { t: "Escort Mirella back toward the archway and descend toward the Ossuary Vestibule.", to: 5 }
         ]
       },
       4: {
-        zone: "Oakhaven Market",
-        title: "Ancient Gold",
-        text: "Jewelry from the temple urns fetches a fine price.",
+        zone: "Sunken Narthex",
+        title: "Vine-Choked Temple Sentinel",
+        text: "\"Crack-snap!\" An ancient temple guard's bones, bound tightly in thorny emerald creepers, drops from the chandelier rafters with raised stone halberd!",
+        enemy: { name: "Vine-Choked Sentinel", desc: "Skeletal temple warden animated by parasitic heartwood roots.", hp: 66, ac: 15, atk: 9, dmg: 9, undead: true, abilities: ["cleave", "poison_spit"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 185, gold: 95, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TANGLE_SPOTTED"] },
         choices: [
-          { t: "Pocket your coin.", to: 5 }
+          { t: "Check on Mirella before descending toward the Ossuary Vestibule.", to: 5, onChoose: { healHp: 8, msg: "Mirella binds a bandage around your forearm (+8 HP) before retreating outside." } },
+          { t: "Press immediately deeper into the Ossuary Vestibule.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "Serpent Staff",
-        text: "The carved glyphs on your Staff of the Python gleam with old woodland magic.",
+        zone: "Ossuary Vestibule",
+        title: "The Serpent Coffer & Taproot Conduits",
+        text: "Thick ebony taproots snake down the center of the Ossuary Vestibule toward the grand double doors of the Sanctum. Beside a shattered stone serpent statue gleams an intact gilded offertory coffer—and beside it, two bulging sap-heart nodes pulsing with violet necromancy.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Pick the coiled serpent-catch on the gilded offertory coffer before the guards notice.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 6, fail: 7, failDmg: 6, passMsg: "Click! Inside gleam ancient gold torcs and a sapphire seal (+105 GP, +35 XP)!", failMsg: "A venom-needle pricks your thumb (-6 HP) as the lid jams shut!" }, onPass: { gold: 105, xp: 35, cw: "URNS_CLAIMED" } },
+          { t: "Blast the bulging violet sap-heart nodes cleanly apart with Firebolt!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "TAPROOT_BURNED", xp: 50, msg: "Fire scorches the pulsing taproots—the Sanctum roar ahead weakens noticeably!" } },
+          { t: "Channel radiant faith into the ossuary urns with Turn Undead to starve the root-curse.", badge: "Turn Undead", reqSkill: "Turn Undead", to: 7, onChoose: { cw: "ROOTS_CONSECRATED", restoreMp: 5, msg: "Consecrated light withers the black sap along the hall (+5 MP)!" } },
+          { t: "Heft a heavy bronze brazier straight onto the main taproot conduit to crush it.", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 7, fail: 7, passMsg: "CRUNCH! The shattered conduit sprays dull ash, stripping the guardian of its canopy anchor!", failMsg: "The taproot flexes like iron—you press onward into the Gallery." }, onPass: { cw: "TAPROOT_CRUSHED" } }
         ]
       },
       6: {
+        zone: "Ossuary Vault",
+        title: "Relics of the Serpentine Priesthood",
+        text: "Wrapped in rotted emerald silk inside the coffer lie gilded arm-rings and a crystal phial of forest nectar (+10 HP, +4 MP).",
+        onEnter: { healHp: 10, restoreMp: 4 },
+        choices: [
+          { t: "Turn back to the main taproot corridor and sever the necrotic conduits before entering the Sanctum.", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Canopy Gallery",
+        title: "The Suspended Chandelier Bridge",
+        text: "Before the Sanctum doors, the stone bridge has collapsed into a deep root-filled pit, crossed only by fallen cedar beams braided in iron-hard tendrils. Overhead, faint whispering rises from woven bone wind-chimes rigged to alert the Sanctum below.",
+        choices: [
+          { t: "Disarm the bone-chime tripwires along the cedar beam without waking the chamber ahead.", badge: "Detect Traps DC 15", check: { stat: "arcana", skill: "Detect Traps", dc: 15, pass: 8, fail: 8, passMsg: "Snip—three bone-chimes fall silently into your palm, leaving the guardian wholly unaware!", failMsg: "A single dry knuckle-bone clacks against the beam—echoing deep into the Sanctum!" }, onPass: { cw: "CHIMES_SILENCED", xp: 40 } },
+          { t: "Search the damp ledge crevices for rare medicinal cavern moss before crossing.", badge: "Herbalism DC 14", check: { stat: "spirit", skill: "Herbalism", dc: 14, pass: 8, fail: 8, passMsg: "Silverroot fronds ease your aches (+14 HP) and clear the haze from your mind!", failMsg: "Only brittle dead lichen clings to the slick limestone." }, onPass: { healHp: 14 } },
+          { t: "Sprint across the braided beam straight into the Root-Choked Sanctum!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Root-Choked Sanctum",
+        title: "The Awakened Vine Troll Skeleton",
+        text: [
+          "Across a circular sunken floor ribbed in golden inlays hangs a cathedral-sized canopy of thrashing vines. Dropping down from the rafters with shattering impact lands the **Awakened Vine Troll Skeleton**—massive pale troll bones lashed together by pulsing emerald tendrils, gripping a carved **Staff of the Python** like a war-maul!",
+          "Hollow sockets blaze violet as the towering skeleton snaps its jaw and whips its barbed ceiling roots across the flagstones!"
+        ],
+        enemy: { name: "Awakened Vine Troll Skeleton", desc: "Colossal root-bound undead troll skeleton commanding the temple canopy.", hp: 92, ac: 16, atk: 10, dmg: 12, undead: true, isBoss: true, abilities: ["cleave", "poison_spit", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 340, gold: 210, items: ["bq_tangled_python_staff"], weakCw: ["TANGLE_SPOTTED", "PYTHON_GLYPHS_READ", "CEDAR_OIL", "TAPROOT_BURNED", "ROOTS_CONSECRATED", "TAPROOT_CRUSHED", "CHIMES_SILENCED"] },
+        choices: [
+          { t: "Lift the fallen serpent staff and inspect the cracked crystal pedestal beneath the canopy.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Sanctum Heart",
+        title: "Sunlight Through the Torn Canopy",
+        text: "As the last violet spark dies in the troll's skull, the tangled ceiling vines wither cleanly and pull back—letting warm Emerald Heartland sunlight pour across gilded funerary urns and the glyphs etched along the **Staff of the Python**.",
+        choices: [
+          { t: "Attune briefly to the sun-warmed ley pedestal at the center of the freed sanctuary.", to: 10, onChoose: { healHp: 15, restoreMp: 6, msg: "Pure woodland sunlight restores +15 HP and +6 MP!" } },
+          { t: "Pack the intact gilded urns gently for Halvar's excavation crew and head outside.", to: 10, onChoose: { gold: 45, msg: "Careful crating preserves extra gilded filigree (+45 GP)!" } }
+        ]
+      },
+      10: {
+        zone: "Overgrown Shrine Courtyard",
+        title: "Halvar & Mirella's Expedition Report",
+        text: [
+          "Sunlight warms the cracked steps outside where Halvar and Mirella wait beside the mule cart. Mirella's eyes widen as she records the serpent-glyph rubbings and examines the intact urns.",
+          "\"You saved my apprentice, broke the taproot curse, and cleared the oldest serpent shrine in the borderlands!\" Halvar cheers, counting heavy crown-coins into a velvet purse. \"The Guild will hear of this from Oakhaven to Crown Reach!\""
+        ],
+        choices: [
+          { t: "Negotiate a scholarly finder's fee for the glyph-rubbings as well as the bounty.", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 11, fail: 11, passMsg: "Halvar laughs warmly and adds a bonus pouch of expedition gold (+65 GP)!", failMsg: "Halvar promises first refusal on their next dig map as you shake hands." }, onPass: { gold: 65 } },
+          { t: "Accept the scholars' gratitude and step back onto the sunlit trail.", to: 11 }
+        ]
+      },
+      11: {
         zone: "Epilogue",
         title: "Conqueror of the Tangled Temple",
-        text: "The Vine Troll Skeleton is laid to rest and the shrine's relics are yours.",
-        ending: { type: "true", title: "Master of the Tangled Temple", xp: 320, gold: 305, trophy: "Gilded Temple Urn" },
+        text: "The Vine Troll Skeleton's roots have turned to harmless dust, warm sunlight dries the mossy sanctuary floor, and the carved Staff of the Python hums quietly at your side.",
+        ending: { type: "true", title: "Master of the Tangled Temple", xp: 340, gold: 280, trophy: "Gilded Temple Urn" },
         choices: []
       }
     }

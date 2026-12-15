@@ -1,5 +1,5 @@
 {
-  "totalPasses": 103,
+  "totalPasses": 104,
   "history": [
     {
       "pass": 1,
@@ -711,6 +711,13 @@
       "title": "A Shroud for Aganatha",
       "file": "data/quests/books_quests_batch_011.js",
       "summary": "Replaced 4 one-line epilogue filler pages and expanded from 6 linear pages to 12 tragic reliquary pages with Brother Corvus's hook, Arcana/Stealth colonnade bypass (SEAL_READ, GUARD_FLANKED), Sister Lenore rescue & consecrated Myrrh-Oil (LENORE_SAVED +14 HP, MYRRH_OIL), Gallery of Rime-Chimes tuning/muffling (CHIMES_QUIETED), Royal Dowry Coffer trap/loot (95 GP), Princess Elara Cenotaph Chronicler-Shade parley/Turn Undead (VOW_SPOKEN), Braziers of Mourning sabotage (BRAZIERS_LIT), Boss Queen Aganatha with 4 weakCw hooks, Dawn-prayer MP blessing, and Corvus/Lenore temple reward."
+    },
+    {
+      "pass": 104,
+      "questId": "bk_b11_p2_8_tangled_temple",
+      "title": "The Tangled Temple & In Its Horrid Wake",
+      "file": "data/quests/books_quests_batch_011.js, data/quests/books_quests_batch_008.js",
+      "summary": "Expanded both Emerald Heartland quests from 6 thin pages into 11 richly branching pages with Kokoro voice dialogue: (1) The Tangled Temple adds Halvar's threshold hook, Mirella rescue & Sacred Cedar Oil (MIRELLA_SAVED, CEDAR_OIL), Stealth bypass (SENTRY_FLANKED), Vine-Choked Sentinel tactical fight, Firebolt/Turn Undead/Athletics taproot sabotage, Serpent Coffer Lockpicking (105 GP), and 7-weakness Vine Troll Skeleton boss; (2) In Its Horrid Wake adds Tracker Brenna & Ranger-Captain Rowan hooks, Survival/Stealth canyon flanking, Poisoned Creek Firebolt/Herbalism/Lockpicking (85 GP), Ash-Choked Hollow cyst purge & Overlook boulder trap (RAVINE_TRAP_ARMED), and 5-weakness Abyssal Wake-Ravager boss."
     }
   ],
   "questPasses": {
@@ -816,6 +823,8 @@
     "bk_b9_tob2_6_crystalline": 1,
     "bk_b11_p2_9_sparking_spire": 1,
     "bk_b10_p2_4_void_walker": 1,
-    "bk_b11_p2_11_aganatha": 1
+    "bk_b11_p2_11_aganatha": 1,
+    "bk_b11_p2_8_tangled_temple": 1,
+    "bk_b8_prep_6_horrid_wake": 1
   }
 }
