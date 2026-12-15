@@ -558,10 +558,21 @@
         target.bindPoint.mapId = target.bindPoint.id === "oakhaven" ? "oakhaven" : `poi_${target.bindPoint.id}`;
       }
       target.lastRecallAt = Number(target.lastRecallAt || 0);
+      if (!target.worldTime || typeof target.worldTime !== "object") {
+        target.worldTime = { day: 1, minutes: 480 };
+      } else {
+        target.worldTime.day = Math.max(1, Math.floor(Number(target.worldTime.day || 1)));
+        const rawMin = Number(target.worldTime.minutes);
+        target.worldTime.minutes = Number.isFinite(rawMin) ? ((Math.floor(rawMin) % 1440) + 1440) % 1440 : 480;
+      }
+      if (typeof target.dailyClassAbilityUsed !== "boolean") target.dailyClassAbilityUsed = false;
+      if (!target.dailyItemCharges || typeof target.dailyItemCharges !== "object") target.dailyItemCharges = {};
     }
 
     const RECALL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const DEFAULT_BIND_POINT = { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", type: "village" };
+    const DAY_MINUTES = 1440;
+    const DAWN_RESET_MINUTES = 360; // 6:00 AM daily refresh boundary
 
     function toast(msg, type = "gold") {
       if (type === "bad") sfx("error");
@@ -1222,12 +1233,16 @@
       schematic:      { label: "Forge Schematic",  icon: "📜" },
       spell_scroll:   { label: "Spell Scroll",     icon: "✨" },
       ability_manual: { label: "Combat Manual",    icon: "📕" },
+      camping_kit:    { label: "Camping Kit",      icon: "⛺" },
       valuable:       { label: "Valuable",         icon: "💎" }
     };
 
     function collectItemStatPills(item) {
       const stats = [];
       if (!item) return stats;
+      if (item.type === "camping_kit" && item.maxDurability) {
+        stats.push({ lbl: `⛺ ${item.maxDurability} Durability (Safe Long Rest)`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-500/50" });
+      }
       if (item.atk)          stats.push({ lbl: `⚔️ ${item.atk > 0 ? "+" : ""}${item.atk} Attack`, cls: "bg-rose-950/80 text-rose-200 border-rose-600/50" });
       if (item.ac)           stats.push({ lbl: `🛡️ ${item.ac > 0 ? "+" : ""}${item.ac} AC`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
       if (item.might)        stats.push({ lbl: `💪 +${item.might} Might`, cls: "bg-rose-950/70 text-rose-200 border-rose-700/40" });
@@ -1757,7 +1772,49 @@
       return typeof entry === "string" ? 1 : Math.max(1, entry?.qty || 1);
     }
 
-    function makeStackEntry(itemId, qty = 1) {
+    function getEntryDurability(entry, itemId = getEntryId(entry)) {
+      const it = ITEMS_DB[itemId];
+      if (!it || it.type !== "camping_kit") return null;
+      if (entry && typeof entry === "object" && typeof entry.durability === "number") {
+        return Math.max(0, entry.durability);
+      }
+      return Math.max(1, it.maxDurability || 1);
+    }
+
+    function findCampingKitInBackpack() {
+      if (!state || !Array.isArray(state.backpack)) return null;
+      let best = null;
+      for (let i = 0; i < state.backpack.length; i++) {
+        const entry = state.backpack[i];
+        const id = getEntryId(entry);
+        const it = ITEMS_DB[id];
+        if (!it || it.type !== "camping_kit") continue;
+        const dur = getEntryDurability(entry, id);
+        if (dur <= 0) continue;
+        if (!best || dur < best.durability) {
+          best = { idx: i, entry, id, item: it, durability: dur, maxDurability: it.maxDurability || dur };
+        }
+      }
+      return best;
+    }
+
+    function consumeCampingKitDurability() {
+      const kit = findCampingKitInBackpack();
+      if (!kit) return null;
+      const nextDur = kit.durability - 1;
+      if (nextDur <= 0) {
+        state.backpack.splice(kit.idx, 1);
+      } else {
+        state.backpack[kit.idx] = { id: kit.id, qty: 1, durability: nextDur };
+      }
+      return { ...kit, remainingDurability: nextDur };
+    }
+
+    function makeStackEntry(itemId, qty = 1, durability = null) {
+      if (ITEMS_DB[itemId]?.type === "camping_kit") {
+        const maxD = ITEMS_DB[itemId]?.maxDurability || 1;
+        return { id: itemId, qty: 1, durability: typeof durability === "number" ? Math.max(1, durability) : maxD };
+      }
       return isStackableMaterial(itemId) ? { id: itemId, qty } : itemId;
     }
 
@@ -1765,8 +1822,11 @@
       return !!(entry && typeof entry === "object" && entry.shared === true);
     }
 
-    function makeVaultEntry(itemId, qty = 1, shared = false) {
+    function makeVaultEntry(itemId, qty = 1, shared = false, durability = null) {
       const q = Math.max(1, qty || 1);
+      const isKit = ITEMS_DB[itemId]?.type === "camping_kit";
+      const dur = isKit ? (typeof durability === "number" ? Math.max(1, durability) : (ITEMS_DB[itemId]?.maxDurability || 1)) : null;
+      if (isKit) return shared ? { id: itemId, qty: 1, shared: true, durability: dur } : { id: itemId, qty: 1, durability: dur };
       if (shared) return { id: itemId, qty: q, shared: true };
       return isStackableMaterial(itemId) ? { id: itemId, qty: q } : itemId;
     }
@@ -1775,8 +1835,9 @@
       if (!Array.isArray(arr) || idx < 0 || idx >= arr.length) return false;
       const id = getEntryId(arr[idx]);
       const qty = getEntryQty(arr[idx]);
+      const dur = getEntryDurability(arr[idx], id);
       if (!id) return false;
-      arr[idx] = makeVaultEntry(id, qty, !!shared);
+      arr[idx] = makeVaultEntry(id, qty, !!shared, dur);
       return true;
     }
 
@@ -1808,6 +1869,8 @@
       { id: "valuable",     label: "Valuables & Treasure",  icon: "💎" },
       { id: "schematic",      label: "Crafting Schematics",   icon: "📜" },
       { id: "spell_scroll",   label: "Spell Scrolls",         icon: "✨" },
+      { id: "ability_manual", label: "Combat Manuals",        icon: "📕" },
+      { id: "camping_kit",    label: "Camping Kits",          icon: "⛺" },
       { id: "ability_manual", label: "Combat Manuals",        icon: "📕" }
     ];
     const VAULT_VALID_TYPES = new Set(VAULT_ITEM_TYPES.map(t => t.id));
@@ -2060,7 +2123,7 @@
     // Adds `qty` of `itemId` to a container ("backpack" or "stash"), filling
     // existing stacks up to 20 before occupying new slots. Returns qty added.
     // For Vault (`stash`), newly added entries default to Locked (shared=false) and never merge into unlocked stacks.
-    function addItemToContainer(containerKey, itemId, qty = 1, maxSlots = null, shared = false) {
+    function addItemToContainer(containerKey, itemId, qty = 1, maxSlots = null, shared = false, durability = null) {
       if (!state || !ITEMS_DB[itemId] || qty <= 0) return 0;
       const arr = getContainerArray(containerKey);
       const limit = maxSlots ?? getContainerMaxSlots(containerKey);
@@ -2086,7 +2149,7 @@
         }
       } else {
         while (remaining > 0 && arr.length < limit) {
-          arr.push(wantShared ? makeVaultEntry(itemId, 1, true) : itemId);
+          arr.push(isStash ? makeVaultEntry(itemId, 1, wantShared, durability) : makeStackEntry(itemId, 1, durability));
           remaining--;
         }
       }
@@ -2101,6 +2164,7 @@
         const id = getEntryId(entry);
         let rem = getEntryQty(entry);
         const sh = isVaultEntryShared(entry);
+        const dur = getEntryDurability(entry, id);
         if (!id || !ITEMS_DB[id]) continue;
         if (isStackableMaterial(id)) {
           for (let i = 0; i < out.length && rem > 0; i++) {
@@ -2116,7 +2180,7 @@
             rem -= add;
           }
         } else if (out.length < maxSlots) {
-          out.push(sh ? { id, qty: 1, shared: true } : id);
+          out.push(sh ? makeVaultEntry(id, 1, true, dur) : makeStackEntry(id, 1, dur));
         }
       }
       return out;
@@ -2170,7 +2234,8 @@
       } else {
         // Items moved from Backpack into Vault default Locked (false); between Vault tabs preserve shared state
         const preserveShared = (srcInStash && dstInStash) ? srcShared : false;
-        const added = addItemToContainer(dstContainer, srcId, srcQty, null, preserveShared);
+        const srcDur = getEntryDurability(srcEntry, srcId);
+        const added = addItemToContainer(dstContainer, srcId, srcQty, null, preserveShared, srcDur);
         if (added <= 0) {
           toast(`${getContainerLabel(dstContainer)} is full!`, "bad");
           return;
@@ -2494,6 +2559,9 @@
             const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
             const qtyBadge = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">×${qty}</span>` : "";
 
+            const dur = getEntryDurability(entry, id);
+            const durBadge = dur != null ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-500/50 text-[10px] font-bold text-indigo-200">⛺ ${dur}/${it.maxDurability || dur}</span>` : "";
+
             const row = document.createElement("div");
             row.className = "flex items-center justify-between gap-2 p-2 rounded-xl bg-stone-950/90 border border-stone-800 text-xs";
             row.innerHTML = `
@@ -2503,6 +2571,7 @@
                   <div class="flex items-center gap-1.5">
                     <span class="text-stone-100 font-semibold truncate">${it.name}</span>
                     ${qtyBadge}
+                    ${durBadge}
                     ${rarityBadge}
                   </div>
                   <div class="text-[10px] text-stone-400 truncate">${it.desc || ""}</div>
@@ -3004,6 +3073,9 @@
         completedQuests: {},
         bindPoint: { ...DEFAULT_BIND_POINT },
         lastRecallAt: 0,
+        worldTime: { day: 1, minutes: 480 },
+        dailyClassAbilityUsed: false,
+        dailyItemCharges: {},
         questJournal: [], // { advId: trophyName }
         kills: 0, deaths: 0,
         party: [],
@@ -3342,6 +3414,24 @@
       const worldMapBtn = document.getElementById("btn-outskirts-worldmap");
       const bindBtn = document.getElementById("btn-bind-settlement");
       const bindable = getCurrentBindableSettlement();
+      updateWorldClockHud();
+      const shortRestBtn = document.getElementById("btn-short-rest");
+      const longRestBtn = document.getElementById("btn-long-rest");
+      const canWildRest = !!(state && state.mode === "town" && !activeCombat && !bindable);
+      if (shortRestBtn) shortRestBtn.classList.toggle("hidden", !canWildRest);
+      if (longRestBtn) {
+        longRestBtn.classList.toggle("hidden", !canWildRest);
+        if (canWildRest) {
+          const kit = findCampingKitInBackpack();
+          if (kit) {
+            longRestBtn.textContent = `⛺ Long Rest (Safe ${kit.durability}/${kit.maxDurability})`;
+            longRestBtn.title = `Long Rest using ${kit.item.name} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
+          } else {
+            longRestBtn.textContent = "⛺ Long Rest (1/4 Risk)";
+            longRestBtn.title = "Long Rest without a Camping Kit — 1 in 4 chance of a night monster ambush";
+          }
+        }
+      }
       if (bindBtn) {
         if (bindable) {
           const isBoundHere = getBindPoint(state).id === bindable.id;
@@ -4691,6 +4781,32 @@
       // 4. Living Town Ambient Layer (smoke, forge embers, torches, river ripples, leaves & soaring birds)
       drawTownAmbientEffects(ctx, w, h, ts);
 
+      // 4.5 Day / Night Outdoor Town Atmosphere + Hero Lantern Glow
+      const oakhavenWt = getWorldTimeInfo(state);
+      if (oakhavenWt && oakhavenWt.phase !== "Day") {
+        ctx.save();
+        if (oakhavenWt.phase === "Dawn") {
+          ctx.fillStyle = "rgba(251, 146, 60, 0.10)";
+          ctx.fillRect(0, 0, w, h);
+        } else if (oakhavenWt.phase === "Dusk") {
+          ctx.fillStyle = "rgba(194, 65, 12, 0.16)";
+          ctx.fillRect(0, 0, w, h);
+        } else if (oakhavenWt.isNight) {
+          ctx.fillStyle = "rgba(7, 13, 36, 0.42)";
+          ctx.fillRect(0, 0, w, h);
+          const lr = Math.min(cw, ch) * 3.1;
+          const lg = ctx.createRadialGradient(px, py, lr * 0.08, px, py, lr);
+          lg.addColorStop(0, "rgba(253, 186, 116, 0.24)");
+          lg.addColorStop(0.55, "rgba(251, 146, 60, 0.08)");
+          lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(px, py, lr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       ctx.restore();
       ctx.restore();
     }
@@ -4933,6 +5049,271 @@
         district: currentDistrict || "square",
         label: "Oakhaven"
       };
+    }
+
+    function getWorldTimeInfo(target = state) {
+      const wt = target?.worldTime || { day: 1, minutes: 480 };
+      const day = Math.max(1, Math.floor(Number(wt.day || 1)));
+      const minutes = ((Math.floor(Number(wt.minutes ?? 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+      const hour24 = Math.floor(minutes / 60);
+      const min = minutes % 60;
+      const ampm = hour24 >= 12 ? "PM" : "AM";
+      const h12 = (hour24 % 12) === 0 ? 12 : (hour24 % 12);
+      const shortTime = `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
+      let phase = "Day", icon = "☀️", isNight = false;
+      if (minutes >= 330 && minutes < 450) { phase = "Dawn"; icon = "🌅"; }
+      else if (minutes >= 450 && minutes < 1050) { phase = "Day"; icon = "☀️"; }
+      else if (minutes >= 1050 && minutes < 1200) { phase = "Dusk"; icon = "🌇"; }
+      else { phase = "Night"; icon = "🌙"; isNight = true; }
+      return { day, minutes, hour: hour24, minute: min, shortTime, phase, icon, isNight, label: `Day ${day} • ${shortTime} (${phase})` };
+    }
+    window.OAKHAVEN.getWorldTime = () => getWorldTimeInfo(state);
+
+    function updateWorldClockHud() {
+      const el = document.getElementById("hud-world-clock");
+      if (!el || !state) return;
+      const wt = getWorldTimeInfo(state);
+      el.classList.remove("hidden");
+      el.textContent = `${wt.icon} Day ${wt.day} • ${wt.shortTime}`;
+      el.title = `Day ${wt.day} • ${wt.shortTime} (${wt.phase}) — Daily skills & abilities reset each morning at dawn${wt.isNight ? " • Nighttime: Deadlier encounters!" : ""}`;
+      el.className = wt.isNight
+        ? "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-indigo-200 border border-indigo-400/50 shrink-0"
+        : (wt.phase === "Dusk" || wt.phase === "Dawn"
+          ? "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-orange-200 border border-orange-400/45 shrink-0"
+          : "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-amber-100 shrink-0");
+    }
+
+    function refreshDailyAbilitiesAndSkills(st = state, opts = {}) {
+      if (!st) return;
+      st.dailyClassAbilityUsed = false;
+      st.dailyItemCharges = {};
+      if (st.activeAdv) {
+        st.activeAdv.classAbilityUsed = false;
+        st.activeAdv.itemCharges = {};
+      }
+      if (!opts.keepInnBuff) {
+        st.innRested = false;
+        st.templeBlessed = false;
+      }
+      resetTripSkillChecks(st);
+      if (!opts.silent) {
+        const wt = getWorldTimeInfo(st);
+        addLog(`🌅 Dawn breaks on Day ${wt.day} — daily skills, class abilities, and item charges refreshed!`, "good");
+        toast(`🌅 Dawn of Day ${wt.day}: Daily abilities & skills refreshed!`, "good");
+      }
+    }
+
+    function advanceWorldTime(deltaMinutes, opts = {}) {
+      if (!state || !deltaMinutes || deltaMinutes <= 0) return false;
+      if (!state.worldTime || typeof state.worldTime !== "object") {
+        state.worldTime = { day: 1, minutes: 480 };
+      }
+      const prevDay = Math.max(1, Math.floor(Number(state.worldTime.day || 1)));
+      const prevAbs = (prevDay - 1) * DAY_MINUTES + ((Math.floor(Number(state.worldTime.minutes || 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+      const nextAbs = prevAbs + Math.floor(deltaMinutes);
+      const nextDay = Math.floor(nextAbs / DAY_MINUTES) + 1;
+      const nextMin = nextAbs % DAY_MINUTES;
+      const crossedDawn = Math.floor((nextAbs - DAWN_RESET_MINUTES) / DAY_MINUTES) > Math.floor((prevAbs - DAWN_RESET_MINUTES) / DAY_MINUTES);
+      state.worldTime = { day: nextDay, minutes: nextMin };
+      if (crossedDawn) {
+        refreshDailyAbilitiesAndSkills(state, opts);
+      }
+      updateWorldClockHud();
+      return crossedDawn;
+    }
+
+    function advanceToNextMorning(opts = {}) {
+      if (!state) return;
+      const wt = getWorldTimeInfo(state);
+      const targetDay = wt.minutes < DAWN_RESET_MINUTES ? wt.day : wt.day + 1;
+      state.worldTime = { day: targetDay, minutes: 420 }; // 7:00 AM
+      refreshDailyAbilitiesAndSkills(state, opts);
+      updateWorldClockHud();
+    }
+
+    function setWorldTimeMinutes(targetMinutes, nextDayIfEarlier = true) {
+      if (!state) return;
+      const wt = getWorldTimeInfo(state);
+      const normMin = ((Math.floor(targetMinutes) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+      const day = (nextDayIfEarlier && normMin < wt.minutes) ? wt.day + 1 : wt.day;
+      state.worldTime = { day, minutes: normMin };
+      updateWorldClockHud();
+    }
+
+    function getCampPartyMembers() {
+      const list = [];
+      if (state) {
+        const tok = getHeroTokenPaths(state);
+        list.push({ name: state.name || "Hero", imgSrc: tok.primarySrc, fallbackSrc: tok.fallbackSrc });
+      }
+      const PartyMod = window.OAKHAVEN?.Party;
+      for (const comp of (state?.party || [])) {
+        if (!comp || comp.downed || (comp.hp || 0) <= 0) continue;
+        const cTok = PartyMod?.getCompanionTokenPaths ? PartyMod.getCompanionTokenPaths(comp) : {};
+        list.push({ name: comp.name || "Ally", imgSrc: comp.portraitSrc || cTok.primarySrc || "", fallbackSrc: comp.fallbackSrc || cTok.fallbackSrc || "" });
+      }
+      return list;
+    }
+
+    function applyWildernessRestBenefits(mode = "long") {
+      if (!state) return;
+      const d = getDerived(state);
+      const PartyMod = window.OAKHAVEN?.Party;
+      if (mode === "short") {
+        const healAmt = roll(6) + roll(6) + roll(6); // 3d6 HP
+        const prevHp = state.hp;
+        state.hp = Math.min(d.maxHp, (state.hp || 0) + healAmt);
+        const actualGain = state.hp - prevHp;
+        (state.party || []).forEach(comp => {
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
+          const cHeal = roll(6) + roll(6) + roll(6);
+          comp.hp = Math.min(cd.maxHp, (comp.hp || 0) + cHeal);
+        });
+        advanceWorldTime(120, { silent: false }); // +2h
+        sfx("heal");
+        addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP (3d6 → ${actualGain} healed).`, "good");
+        toast(`🔥 Short Rest! Party recovered 3d6 HP (+${actualGain} HP).`, "good");
+      } else {
+        state.hp = d.maxHp;
+        state.mp = d.maxMp;
+        state.currentLuck = d.maxLuck;
+        state.shieldTurns = 0;
+        state.evadeTurns = 0;
+        (state.party || []).forEach(comp => {
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
+          comp.hp = cd.maxHp;
+          comp.mp = cd.maxMp;
+          comp.shieldTurns = 0;
+          comp.evadeTurns = 0;
+        });
+        advanceToNextMorning({ silent: true });
+        sfx("heal");
+        const wt = getWorldTimeInfo(state);
+        addLog(`🌅 Long Rest completed (Day ${wt.day} • 7:00 AM): Full HP/MP/Luck, daily abilities, and spells restored!`, "good");
+        toast(`🌅 Morning of Day ${wt.day}! Full HP/MP & all daily abilities refreshed!`, "good");
+      }
+      renderTown();
+      renderSheet();
+      renderPartyBar();
+      saveToSlot(activeSaveSlot, true);
+    }
+
+    function launchDeferredMorningRestScene(pending, afterCb) {
+      const campMod = window.OAKHAVEN?.CampRest;
+      if (!pending || !campMod?.playMorningAfterScene) {
+        if (pending) applyWildernessRestBenefits(pending.mode || "long");
+        if (afterCb) afterCb();
+        return;
+      }
+      campMod.playMorningAfterScene({
+        partyMembers: getCampPartyMembers(),
+        caption: pending.mode === "short"
+          ? "💨 Smoke drifts from the dead campfire as the party finishes catching its breath..."
+          : "🌅 Morning fades in over the smoking ashes — the party breaks camp rested and refreshed!",
+        onFinish: () => {
+          applyWildernessRestBenefits(pending.mode || "long");
+          if (afterCb) afterCb();
+        }
+      });
+    }
+
+    function startWildernessRest(mode = "short") {
+      if (!state || state.mode !== "town" || activeCombat) return;
+      if (getCurrentBindableSettlement()) {
+        return toast("You are inside a town or city — rest at the Tavern or Inn instead!", "info");
+      }
+      if (window.OAKHAVEN?.CampRest?.active) return;
+
+      const isLong = mode === "long";
+      let usedKit = null;
+      let ambushed = false;
+
+      if (!isLong) {
+        ambushed = Math.random() < 0.10; // 1 in 10 chance
+      } else {
+        const kitFound = findCampingKitInBackpack();
+        if (kitFound) {
+          usedKit = consumeCampingKitDurability();
+          ambushed = false;
+          if (usedKit) {
+            const leftNote = usedKit.remainingDurability > 0
+              ? `${usedKit.remainingDurability}/${usedKit.maxDurability} durability left`
+              : "used up";
+            addLog(`⛺ Pitched ${usedKit.item.name} (${leftNote}) for an undisturbed Long Rest.`, "info");
+          }
+        } else {
+          ambushed = Math.random() < 0.25; // 1 in 4 chance
+        }
+      }
+
+      const TI = window.OAKHAVEN?.Interiors;
+      const curMapId = (TI && TI.active && TI.def?.id) ? TI.def.id : (state.currentOutskirtsNodeId || "outskirts");
+      const curSpot = (TI && TI.active && TI.hero) ? { x: TI.hero.x, y: TI.hero.y } : { x: 8, y: 6 };
+      const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[curMapId];
+      const biome = tile?.legacyEncounterBiome || TI?.def?.zoneId || state.outskirtsExpedition?.zoneId || "thornwood";
+      const mapName = TI?.def?.name || tile?.name || "Wilderness Camp";
+
+      let ambushBundle = null;
+      if (ambushed) {
+        if (isLong && !getWorldTimeInfo(state).isNight) {
+          setWorldTimeMinutes(1320, false); // Jump into night (10:00 PM) when a night ambush strikes
+        }
+        const isNightNow = isLong || getWorldTimeInfo(state).isNight;
+        ambushBundle = window.OAKHAVEN?.OutskirtsEncounters?.rollCampAmbushEncounter?.(
+          biome,
+          state.level || 1,
+          mapName,
+          isNightNow
+        );
+      }
+
+      const finishRest = () => {
+        if (ambushed && ambushBundle?.adv) {
+          state.pendingCampRest = {
+            mode,
+            mapId: curMapId,
+            spot: curSpot,
+            zoneId: biome
+          };
+          state.outskirtsReturnSpot = {
+            mapId: curMapId,
+            x: curSpot.x,
+            y: curSpot.y,
+            skipRandomRoll: true
+          };
+          ADVENTURES._wilderness_encounter = ambushBundle.adv;
+          if (window.OAKHAVEN?.Interiors) window.OAKHAVEN.Interiors.active = false;
+          startAdventure("_wilderness_encounter");
+          if (ambushBundle.adv.pages?.[2]?.enemy) {
+            goToAdvPage(2, { type: "bad", text: `⚠️ Night Ambush! ${ambushBundle.entry?.enemyName || "Monsters"} surround your darkened camp!` });
+            if (activeCombat) {
+              activeCombat.isCampAmbush = true;
+              activeCombat.isNightAmbush = !!ambushBundle.adv.isNightAmbush;
+            }
+          }
+          return;
+        }
+        applyWildernessRestBenefits(mode);
+      };
+
+      const campMod = window.OAKHAVEN?.CampRest;
+      if (campMod?.playRestSequence) {
+        campMod.playRestSequence({
+          mode,
+          usedKit: !!usedKit,
+          ambushed: !!ambushed,
+          partyMembers: getCampPartyMembers(),
+          monsterImg: ambushBundle?.entry?.leaderImg || ambushBundle?.entry?.minionImg || "",
+          monsterName: ambushBundle?.entry?.enemyName || "Night Stalkers",
+          monsterCount: ambushBundle?.entry?.count || 4,
+          biome,
+          onFinish: finishRest
+        });
+      } else {
+        finishRest();
+      }
     }
 
     function renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl) {
@@ -5686,17 +6067,27 @@
           ["luck", "Luck"]
         ];
         const [statKey, statLabel] = statPool[Math.floor(Math.random() * statPool.length)];
+        advanceToNextMorning({ silent: true, keepInnBuff: true });
         state.innRested = true;
         state.innBuff = statKey;
         const d = getDerived(state);
         state.hp = d.maxHp; state.mp = d.maxMp; state.currentLuck = d.maxLuck;
+        const PartyMod = window.OAKHAVEN?.Party;
+        (state.party || []).forEach(comp => {
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
+          comp.hp = cd.maxHp;
+          comp.mp = cd.maxMp;
+        });
         rollTavernPatrons(); // Fresh travelers arrive at the Rusty Flagon overnight!
         window.OAKHAVEN?.Interiors?.resetTavernCrowd();
         sfx("heal");
-        toast(`Rested! Full HP/MP/Luck & Well-Rested Buff: +1 ${statLabel} for your next adventure!`, "good");
-        addLog(`Rested at the Rusty Flagon (${restCost === 0 ? "Free • Survival" : `-${restCost} GP`}) — Well-Rested: +1 ${statLabel} for next adventure.`, "good");
+        const wt = getWorldTimeInfo(state);
+        toast(`🌅 Dawn of Day ${wt.day}! Full HP/MP/Luck, daily skills refreshed & Well-Rested: +1 ${statLabel}!`, "good");
+        addLog(`Rested at the Inn until Day ${wt.day} (${restCost === 0 ? "Free • Survival" : `-${restCost} GP`}) — daily skills refreshed & +1 ${statLabel}.`, "good");
         renderTown();
         renderSheet();
+        renderPartyBar();
       };
 
       const dBox = box.querySelector("#tavern-dialogue-box");
@@ -10733,18 +11124,26 @@
     }
 
     function advanceWildernessExpedition() {
-      // 1. Returning from a ONE-TIME Scene / Random Encounter:
+      // 1. Returning from a ONE-TIME Scene / Random Encounter / Camp Ambush:
       //    Return the hero right back to the EXACT same battlemap and (x, y) spot!
       if (state && state.outskirtsReturnSpot) {
         const spot = state.outskirtsReturnSpot;
         state.outskirtsReturnSpot = null;
+        const pendingRest = state.pendingCampRest || null;
+        state.pendingCampRest = null;
         runOutskirtsTransition(
-          { icon: "🗺️", title: "Returning to the Trail", subtitle: "Stepping back onto the Nortaria map..." },
+          { icon: "🗺️", title: pendingRest ? "Surviving the Night..." : "Returning to the Trail", subtitle: "Stepping back onto the Nortaria map..." },
           () => {
-            enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true });
+            enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true, preserveTownPos: true });
             if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll })) {
               updateMapHud();
-              toast("✨ Back on the trail right where that encounter began.", "info");
+              if (pendingRest) {
+                launchDeferredMorningRestScene(pendingRest);
+              } else {
+                toast("✨ Back on the trail right where that encounter began.", "info");
+              }
+            } else if (pendingRest) {
+              launchDeferredMorningRestScene(pendingRest);
             }
           }
         );
@@ -12071,11 +12470,13 @@
           const shared = isVaultEntryShared(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
+          const dur = getEntryDurability(entry, id);
+          const durHtml = dur != null ? ` <span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-500/50 text-[10px] text-indigo-200">⛺ ${dur}/${it.maxDurability || dur}</span>` : "";
           const r = document.createElement("div");
           r.className = `flex items-center justify-between gap-2 p-2 rounded-lg text-xs cursor-grab active:cursor-grabbing border ${
             shared ? "bg-emerald-950/20 border-emerald-700/60" : "bg-stone-950 border-stone-800"
           }`;
-          r.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(it, "w-8 h-8", "text-base")}<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400 truncate">${it.desc}</div></div></div>
+          r.innerHTML = `<div class="flex items-center gap-2 min-w-0">${renderItemThumbHtml(it, "w-8 h-8", "text-base")}<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}${qty > 1 ? ` <span class="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px]">x${qty}</span>` : ""}${durHtml}</div><div class="text-[10px] text-stone-400 truncate">${it.desc}</div></div></div>
             <div class="flex items-center gap-1 shrink-0">
               <button data-act="toggle_lock" type="button" class="px-2 py-1 rounded border text-[10px] font-bold transition ${
                 shared
@@ -12095,10 +12496,10 @@
             renderDistrictStash(box);
           };
           r.querySelector('[data-act="withdraw"]').onclick = () => {
-            const added = addItemToContainer("backpack", id, qty, 12);
+            const added = addItemToContainer("backpack", id, qty, 12, false, dur);
             if (added <= 0) return toast("Backpack full (12/12)!", "bad");
             if (added >= qty) activeTabArr.splice(i, 1);
-            else activeTabArr[i] = makeVaultEntry(id, qty - added, shared);
+            else activeTabArr[i] = makeVaultEntry(id, qty - added, shared, dur);
             persistVaultChange();
             renderDistrictStash(box); renderSheet();
           };
@@ -12309,7 +12710,7 @@
         state.innRested = false;
         state.templeBlessed = false;
       }
-      state.activeAdv = { id: advId, page: 1, codewords: [], entered: [], defeated: [], dead: false, classAbilityUsed: false, torchLit: false, itemCharges: {}, lootItems: [], lootGold: 0, lootXp: 0 };
+      state.activeAdv = { id: advId, page: 1, codewords: [], entered: [], defeated: [], dead: false, classAbilityUsed: !!state.dailyClassAbilityUsed, torchLit: false, itemCharges: { ...(state.dailyItemCharges || {}) }, lootItems: [], lootGold: 0, lootXp: 0 };
       activeCombat = null;
       sfx("quest");
       bgm("adventure");
@@ -12420,6 +12821,7 @@
         const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
         sfx("victory");
         addLog(`Completed ${adv.title}: ${page.ending.title}! (+${page.ending.xp} XP, +${page.ending.gold} GP${matNamesStr})`, "gold");
+        advanceWorldTime(60);
       }
 
       renderAdvPage(banner);
@@ -14760,8 +15162,8 @@
 
     function combatClassAbility(ab) {
       if (!activeCombat || activeCombat.victoryPending || !ab || !state.activeAdv) return;
-      if (state.activeAdv.classAbilityUsed) {
-        return toast(`${ab.name} can only be used once per quest!`, "info");
+      if (state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) {
+        return toast(`${ab.name} can only be used once per day — rest until morning or take a Long Rest!`, "info");
       }
       const id = ab.id;
       const v = window.OAKHAVEN?.VTT;
@@ -14769,10 +15171,14 @@
       if (needsBonus && v?.active && v.state && v.state.hero.bonusUsed) {
         return toast(`${ab.name} requires your Bonus Action!`, "info");
       }
+      const markDailyClassUsed = () => {
+        state.dailyClassAbilityUsed = true;
+        if (state.activeAdv) state.activeAdv.classAbilityUsed = true;
+      };
 
       const clsCtx = { key: `class:${id}`, weapon: v?.state?.weapon, classId: state.archId || state.classId };
       beginAbilityTargeting("class", ab, clsCtx, (tInfo) => {
-        if (!activeCombat || activeCombat.victoryPending || state.activeAdv.classAbilityUsed) return;
+        if (!activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
         const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0);
@@ -14780,7 +15186,7 @@
 
         if (id === "rage") {
           if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Rage requires your Bonus Action!", "info");
-          state.activeAdv.classAbilityUsed = true;
+          markDailyClassUsed();
           if (v?.state) {
             v.state.hero.bonusUsed = true; v.state.hero.moveLeft += 10; v.recomputeHeroReachable();
             v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
@@ -14797,7 +15203,7 @@
 
         if (id === "arcane_surge") {
           if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Arcane Surge requires your Bonus Action!", "info");
-          state.activeAdv.classAbilityUsed = true;
+          markDailyClassUsed();
           const mpGain = Math.max(5, Math.ceil(d.maxMp * 0.5));
           state.mp = Math.min(d.maxMp, state.mp + mpGain);
           activeCombat.nextSpellDouble = true;
@@ -14816,7 +15222,7 @@
 
         if (id === "metamagic_overcharge") {
           if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Metamagic Overcharge requires your Bonus Action!", "info");
-          state.activeAdv.classAbilityUsed = true;
+          markDailyClassUsed();
           if (v?.state) {
             v.state.hero.bonusUsed = true;
             v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
@@ -14834,9 +15240,9 @@
         if (id === "wild_shape") {
           if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
           openWildShapePicker((form) => {
-            if (!form || !activeCombat || activeCombat.victoryPending || state.activeAdv.classAbilityUsed) return;
+            if (!form || !activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
             if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
-            state.activeAdv.classAbilityUsed = true;
+            markDailyClassUsed();
             activeCombat.wildShapeForm = form;
             const hpGain = Math.max(8, Math.ceil(d.maxHp * form.hpPct));
             state.hp = Math.min(d.maxHp, state.hp + hpGain);
@@ -14857,7 +15263,7 @@
         }
 
         if (id === "action_surge") {
-          state.activeAdv.classAbilityUsed = true;
+          markDailyClassUsed();
           if (v?.active && v.state) {
             v.state.hero.actionUsed = false;
             v.state.hero.moveLeft += 15;
@@ -14892,7 +15298,7 @@
           return;
         }
 
-        state.activeAdv.classAbilityUsed = true;
+        markDailyClassUsed();
         const tgt = tInfo.target || v?.getSelectedEnemy?.();
         let fxRes = { impactMs: 0 };
 
@@ -15044,19 +15450,23 @@
     function useEquippedItemAbility(itemId, ab, isOoc = false) {
       if (!ab) return;
       const chargesMax = ab.charges || 0;
-      if (chargesMax > 0 && state.activeAdv) {
-        if (!state.activeAdv.itemCharges) state.activeAdv.itemCharges = {};
-        const used = state.activeAdv.itemCharges[itemId] || 0;
+      if (!state.dailyItemCharges || typeof state.dailyItemCharges !== "object") state.dailyItemCharges = {};
+      if (chargesMax > 0) {
+        const used = state.dailyItemCharges[itemId] || state.activeAdv?.itemCharges?.[itemId] || 0;
         if (used >= chargesMax) {
-          return toast(`${ab.name} has no charges left this quest (${used}/${chargesMax})!`, "info");
+          return toast(`${ab.name} has no charges left today (${used}/${chargesMax}) — rest until morning!`, "info");
         }
       }
       const cost = ab.mp || 0;
       if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
       const commitCharge = () => {
-        if (chargesMax > 0 && state.activeAdv) {
-          if (!state.activeAdv.itemCharges) state.activeAdv.itemCharges = {};
-          state.activeAdv.itemCharges[itemId] = (state.activeAdv.itemCharges[itemId] || 0) + 1;
+        if (chargesMax > 0) {
+          const next = (state.dailyItemCharges[itemId] || state.activeAdv?.itemCharges?.[itemId] || 0) + 1;
+          state.dailyItemCharges[itemId] = next;
+          if (state.activeAdv) {
+            if (!state.activeAdv.itemCharges) state.activeAdv.itemCharges = {};
+            state.activeAdv.itemCharges[itemId] = next;
+          }
         }
       };
       if (isOoc) {
@@ -15173,6 +15583,7 @@
       sfx("victory");
       bgm("adventure");
       addLog(msg, "good"); toast(msg, "good");
+      advanceWorldTime(30);
       activeCombat = null;
       renderAdvPage({ type:"good", text:msg });
       renderSheet();
@@ -16310,7 +16721,7 @@
         const classAb = getHeroClassAbility(state);
         if (classAb) {
           classAbCount++;
-          const used = !!state.activeAdv?.classAbilityUsed;
+          const used = !!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
           const clsTgt = getTgt("class", classAb);
           const meleeOut = !used && isMeleeOut(clsTgt);
           const clsKey = `class:${classAb.id}`;
@@ -16319,13 +16730,13 @@
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = used;
           b.title = `[${clsTgt.badge}] ${classAb.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Quest"})`;
+          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Day"})`;
           b.onclick = () => combatClassAbility(classAb);
           bindRangeHover(b, clsTgt, clsKey);
           bindAbilityInspect(b, {
             title: `${classAb.icon} ${classAb.name}`,
             source: "🌟 Class Signature Ability",
-            badges: [used ? "Used This Quest" : "Ready (1/Quest)", clsTgt.badge, state.className || "Class"],
+            badges: [used ? "Used Today" : "Ready (1/Day)", clsTgt.badge, state.className || "Class"],
             desc: classAb.desc
           });
           abRow.appendChild(b);
@@ -16378,7 +16789,7 @@
           gearAbCount++;
           const cost = ab.mp || 0;
           const maxCh = ab.charges || 0;
-          const usedCh = (state.activeAdv?.itemCharges?.[itemId]) || 0;
+          const usedCh = (state.dailyItemCharges?.[itemId] ?? state.activeAdv?.itemCharges?.[itemId]) || 0;
           const leftCh = maxCh > 0 ? Math.max(0, maxCh - usedCh) : null;
           const hasCharge = maxCh <= 0 || leftCh > 0;
           const isBonus = isBonusAbility(ab);
@@ -16967,6 +17378,8 @@
         const pouchAllowed = window.OAKHAVEN?.Party?.canPlaceInSharedPouch?.(id, ITEMS_DB);
         const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
         const qtyBadge = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${qty}</span>` : "";
+        const dur = getEntryDurability(entry, id);
+        const durBadge = dur != null ? `<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-500/50 text-[10px] font-bold text-indigo-200">⛺ ${dur}/${it.maxDurability || dur}</span>` : "";
 
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs cursor-grab active:cursor-grabbing transition";
@@ -16974,6 +17387,7 @@
             <div class="flex items-center gap-1.5">
               <span data-item-name class="text-stone-100 font-semibold truncate">${it.name}</span>
               ${qtyBadge}
+              ${durBadge}
               <span class="text-amber-400/80 text-[10px]">(${it.value * qty}g)</span>
               ${rarityBadge}
             </div>
@@ -17182,14 +17596,14 @@
       if (classAbEl) {
         classAbEl.innerHTML = "";
         if (classAb) {
-          const usedThisQuest = isHero && state.mode === "adventure" && !!state.activeAdv?.classAbilityUsed;
-          const statusLbl = isHero ? (usedThisQuest ? "Used (1/Quest)" : "Ready (1/Quest)") : (classAb.passive ? "Passive" : "Signature");
+          const usedToday = isHero && !!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
+          const statusLbl = isHero ? (usedToday ? "Used (1/Day)" : "Ready (1/Day)") : (classAb.passive ? "Passive" : "Signature");
           const sigCard = document.createElement("div");
-          sigCard.className = `p-2 rounded-lg border text-xs ${usedThisQuest ? "bg-stone-950 border-stone-800 opacity-65" : "bg-amber-950/35 border-amber-500/60"}`;
+          sigCard.className = `p-2 rounded-lg border text-xs ${usedToday ? "bg-stone-950 border-stone-800 opacity-65" : "bg-amber-950/35 border-amber-500/60"}`;
           sigCard.innerHTML = `
             <div class="flex items-center justify-between gap-1.5">
-              <span class="font-bold ${usedThisQuest ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedThisQuest ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
+              <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
             <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
           classAbEl.appendChild(sigCard);
@@ -17295,7 +17709,7 @@
         equippedAbs.forEach(({ itemId, itemName, ab }) => {
           shownIds.add(itemId);
           const maxCh = ab.charges || 0;
-          const usedCh = isHero ? ((state.activeAdv?.itemCharges?.[itemId]) || 0) : 0;
+          const usedCh = isHero ? ((state.dailyItemCharges?.[itemId] ?? state.activeAdv?.itemCharges?.[itemId]) || 0) : 0;
           const leftCh = maxCh > 0 ? Math.max(0, maxCh - usedCh) : null;
           const isBonus = isBonusAbility(ab);
           const canUseOoc = isHero && !!ab.ooc && !activeCombat && (maxCh <= 0 || leftCh > 0);
@@ -18669,6 +19083,9 @@
     document.getElementById("btn-return-town-victory").addEventListener("click", () => {
       const curAdv = state && state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
       const exp = state && state.outskirtsExpedition;
+      if (state?.pendingCampRest && state?.outskirtsReturnSpot) {
+        return advanceWildernessExpedition();
+      }
       if (curAdv && curAdv.isRandomEncounter && exp && !exp.finaleLaunched && (exp.mode === "trail" || exp.step < exp.total)) {
         return advanceWildernessExpedition();
       }
@@ -18920,6 +19337,14 @@
       sfx("click");
       bindHeroToCurrentSettlement();
     });
+    document.getElementById("btn-short-rest")?.addEventListener("click", () => {
+      sfx("click");
+      startWildernessRest("short");
+    });
+    document.getElementById("btn-long-rest")?.addEventListener("click", () => {
+      sfx("click");
+      startWildernessRest("long");
+    });
     document.getElementById("close-worldmap")?.addEventListener("click", () => {
       document.getElementById("modal-worldmap")?.classList.add("hidden");
     });
@@ -19034,10 +19459,12 @@
           exp.spawnDir = tz?.spawnDir || "south";
 
           if (nextDef.isSettlement) {
+            advanceWorldTime(15);
             updateMapHud();
             toast(nextDef.name, "gold");
             return;
           }
+          advanceWorldTime(45);
           // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
           const trailFinds = [];
           if (partyHasSkill("Herbalism") && Math.random() < 0.40) {

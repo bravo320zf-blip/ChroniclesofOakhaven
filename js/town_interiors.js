@@ -1204,7 +1204,7 @@
           this.hero,
           (x, y) => this.isWalkable(x, y),
           seenIds,
-          { skipRandomRoll: !!opts.skipRandomRoll }
+          { skipRandomRoll: !!opts.skipRandomRoll, isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
         );
         if (rolled) {
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
@@ -2643,6 +2643,34 @@
         ctx.beginPath();
         ctx.arc(hx, hy + bob, rad, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // 6.5 Day/Night Outdoor Atmosphere & Warm Lantern Pool at Night
+      if (this.def?.isOutskirts && this.def?.weather !== false) {
+        const wt = global.OAKHAVEN?.getWorldTime?.();
+        if (wt && wt.phase && wt.phase !== "Day") {
+          ctx.save();
+          if (wt.phase === "Dawn") {
+            ctx.fillStyle = "rgba(251, 146, 60, 0.10)";
+            ctx.fillRect(0, 0, w, h);
+          } else if (wt.phase === "Dusk") {
+            ctx.fillStyle = "rgba(194, 65, 12, 0.16)";
+            ctx.fillRect(0, 0, w, h);
+          } else if (wt.isNight) {
+            ctx.fillStyle = "rgba(7, 13, 36, 0.44)";
+            ctx.fillRect(0, 0, w, h);
+            const lr = Math.min(cw, ch) * 3.1;
+            const lg = ctx.createRadialGradient(hx, hy, lr * 0.08, hx, hy, lr);
+            lg.addColorStop(0, "rgba(253, 186, 116, 0.22)");
+            lg.addColorStop(0.55, "rgba(251, 146, 60, 0.08)");
+            lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(hx, hy, lr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
 
       // 7. Overhead Chat Bubbles (drawn above ALL tokens & clamped cleanly to canvas!)

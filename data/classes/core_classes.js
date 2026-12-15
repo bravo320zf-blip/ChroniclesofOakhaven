@@ -17,7 +17,7 @@ window.OAKHAVEN.registerClasses([
       id: "action_surge",
       name: "Action Surge",
       icon: "⚔️",
-      desc: "Once per quest: Immediately unleash two full weapon strikes in a single turn with +2 Attack."
+      desc: "Once per day: Immediately unleash two full weapon strikes in a single turn with +2 Attack."
     }
   },
   {
@@ -34,7 +34,7 @@ window.OAKHAVEN.registerClasses([
       id: "assassinate",
       name: "Assassinate",
       icon: "🗡️",
-      desc: "Once per quest: Guaranteed deadly Critical Strike (2x weapon damage) and vanish into Shadow Veil (+3 AC for 2 turns)."
+      desc: "Once per day: Guaranteed deadly Critical Strike (2x weapon damage) and vanish into Shadow Veil (+3 AC for 2 turns)."
     }
   },
   {
@@ -52,7 +52,7 @@ window.OAKHAVEN.registerClasses([
       name: "Arcane Surge",
       icon: "🔮",
       freeAction: true,
-      desc: "Once per quest (Free Action): Restore 50% Max MP (min +5) and double the damage of your next Spell this combat."
+      desc: "Once per day (Free Action): Restore 50% Max MP (min +5) and double the damage of your next Spell this combat."
     }
   },
   {
@@ -69,7 +69,7 @@ window.OAKHAVEN.registerClasses([
       id: "divine_intervention",
       name: "Divine Intervention",
       icon: "☀️",
-      desc: "Once per quest: Restore 50% Max HP (min +12), gain Sacred Ward (+3 AC for 3 turns), and blast the foe for 2d6 + Spirit radiant damage (2x vs Undead)."
+      desc: "Once per day: Restore 50% Max HP (min +12), gain Sacred Ward (+3 AC for 3 turns), and blast the foe for 2d6 + Spirit radiant damage (2x vs Undead)."
     }
   },
   {
@@ -85,7 +85,7 @@ window.OAKHAVEN.registerClasses([
       id: "hunters_mark",
       name: "Hunter's Mark",
       icon: "🏹",
-      desc: "Once per quest: Fire an immediate aimed shot and mark your prey for the entire combat (+3 Attack, +4 strike damage, Crit on 10+)."
+      desc: "Once per day: Fire an immediate aimed shot and mark your prey for the entire combat (+3 Attack, +4 strike damage, Crit on 10+)."
     }
   }
 ]);

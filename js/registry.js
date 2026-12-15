@@ -224,15 +224,17 @@
     const maxRank = (RARITY_META[maxRarity] || RARITY_META.common).rank;
     const rollType = Math.random();
     let types;
-    // Rare+ encounters can drop Rare Spell Scrolls or Combat Manuals; Uncommon+ can also drop Combat Manuals
-    if (maxRank >= RARITY_META.rare.rank && rollType < 0.28) {
+    // Rare+ encounters can drop Rare Spell Scrolls or Combat Manuals; Uncommon+ can also drop Combat Manuals; Camping Kits drop across rarities
+    if (maxRank >= RARITY_META.rare.rank && rollType < 0.25) {
       types = Math.random() < 0.5 ? ["spell_scroll"] : ["ability_manual"];
     } else if (maxRank >= RARITY_META.uncommon.rank && rollType < 0.14) {
       types = ["ability_manual"];
+    } else if (rollType < 0.26) {
+      types = ["camping_kit"];
     } else if (rollType < 0.63) {
       types = ["schematic"];
     } else {
-      types = ["weapon", "armor", "offhand", "accessory", "cloak", "consumable", "bomb"];
+      types = ["weapon", "armor", "offhand", "accessory", "cloak", "consumable", "bomb", "camping_kit"];
     }
 
     const rolled = rollRandomLoot(types, 1, maxRarity);

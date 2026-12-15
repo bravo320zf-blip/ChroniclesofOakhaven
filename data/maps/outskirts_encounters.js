@@ -3,7 +3,8 @@
 (function (global) {
   "use strict";
 
-  const CHANCE = 1 / 6; // 1 in every 6 Outskirts battlemaps
+  const CHANCE = 1 / 6; // 1 in every 6 Outskirts battlemaps during day
+  const NIGHT_CHANCE = 1 / 3; // Double attack & encounter likelihood at night!
 
   const NORTARIA_BIOME_MAP = {
     emerald_heartland: "thornwood",
@@ -57,7 +58,19 @@
     thorn_blight_ambush: 16,
     hollow_oak_stash: 16,
     giant_spider_drop: 17,
-    mimic_strongbox: 17
+    mimic_strongbox: 17,
+    night_shadow_stalkers: 16,
+    night_bloodmoon_wolves: 15,
+    night_camazotz_bats: 15,
+    night_wisp_stalkers: 16,
+    night_eclipse_fiends: 17,
+    night_barrow_hounds: 15,
+    night_cutthroat_watch: 15,
+    night_dusk_shades: 16,
+    night_forest_shadows: 17,
+    night_broken_ghasts: 16,
+    night_frost_stalker: 16,
+    night_dusk_priestess: 17
   };
 
   function scaleStats(lv, tier) {
@@ -2207,6 +2220,541 @@
           }
         };
       }
+    },
+
+    // ==================== 12 NIGHT-ONLY ATTACK ENCOUNTERS ====================
+    {
+      id: "night_shadow_stalkers",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["all"],
+      icon: "🌑",
+      title: "Midnight River Shadow Stalkers",
+      subtitle: "Living Silhouettes Out of Darkness",
+      tellType: "shadow",
+      enemyName: "Midnight Shadow Stalkers",
+      leaderName: "Umbral Alpha",
+      leaderIcon: "🌑",
+      minionIcon: "👤",
+      leaderImg: "images/monsters/custom/black_river_shadow_stalkers.jpg",
+      minionImg: "images/monsters/custom/black_river_shadow_stalkers.jpg",
+      count: 4,
+      cry: "Only cold ink whispers from your campfire's blind side...",
+      companionReaction: "Our shadows are detaching from the stones!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          undead: true,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Encircled by Living Shadows!",
+          intro: "Lantern-light shrinks inward as razor-winged silhouettes slither along the dew-wet grass and rise straight out of the dark.",
+          enemyDesc: "Nocturnal umbral predators that hunt exclusively after sundown along quiet roads.",
+          combatText: "Four shadow stalkers materialize inside your perimeter with frost-cold claws raised!",
+          victoryText: "The stalkers unravel into harmless mist under your steel, leaving crystallized shadow essence behind.",
+          drops: ["shadow_essence", "mana_elixir"],
+          rewardItems: ["shadow_essence", "camping_kit_uncommon"],
+          parley: {
+            label: "Hold a burning brand high and scatter glowing embers across the dark.",
+            stat: "spirit",
+            skill: "Arcana",
+            dc: 12,
+            passMsg: "Bright embers drive half the shade-pack screeching back into the trees!",
+            failMsg: "The shadows swallow the sparks whole and surge forward!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_bloodmoon_wolves",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["thornwood", "ruins"],
+      icon: "🐺",
+      title: "Moon-Crazed Blight Wolf Pack",
+      subtitle: "Nocturnal Howlers on the Scent",
+      tellType: "rustle",
+      enemyName: "Bloodmoon Blight Wolves",
+      leaderName: "Moon-Fang Alpha",
+      leaderIcon: "🐺",
+      minionIcon: "🐾",
+      leaderImg: "images/monsters/custom/blight_wolves.jpg",
+      minionImg: "images/monsters/custom/blight_wolves.jpg",
+      count: 5,
+      cry: "GRR-HOOOOWL! Crimson eyes ring the brush in a tightening circle!",
+      companionReaction: "Wolves at midnight—they're closing all sides!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Prowling Pack in the Moonlight!",
+          intro: "Haunting howls answer one another across the night air until gaunt timber-wolves padded in briar-rot burst from the dark.",
+          enemyDesc: "Night-hunting blight wolves bold enough to raid armed camps once the sun sets.",
+          combatText: "Moon-Fang Alpha snaps its jaws as starving wolves leap through the darkness!",
+          victoryText: "The broken pack flees whimpering into the pines, abandoning a gnawed courier's camp-pack.",
+          drops: ["health_potion", "camping_kit_common"],
+          rewardItems: ["health_potion", "glowcap_spores"],
+          parley: {
+            label: "Meet the alpha's yellow gaze and bark a sharp hunter's challenge.",
+            stat: "spirit",
+            skill: "Survival",
+            dc: 11,
+            passMsg: "Startled by your nerve, two younger wolves bolt back down the draw!",
+            failMsg: "The pack bares bloodstained fangs and charges!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_camazotz_bats",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["all"],
+      icon: "🦇",
+      title: "Camazotz Nightwing Swarm",
+      subtitle: "Screaming Wings from the Starless Sky",
+      tellType: "wings",
+      enemyName: "Camazotz Nightwing Swarm",
+      leaderName: "Bloodwing Matriarch",
+      leaderIcon: "🦇",
+      minionIcon: "🦇",
+      leaderImg: "images/monsters/encounters/camazotz_bat_swarm.webp",
+      minionImg: "images/monsters/encounters/camazotz_bat_swarm.webp",
+      count: 6,
+      cry: "SKREEE-CHIK! Leathery wings blot out the stars overhead!",
+      companionReaction: "Watch the sky—giant bats diving straight at our necks!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Diving Under the Night Canopy!",
+          intro: "A cold gust and high-pitched chittering descend from above as oversized nightwing bats spiral down toward warm blood.",
+          enemyDesc: "Subterranean killer bats that leave their caves strictly between dusk and dawn.",
+          combatText: "The Bloodwing Matriarch screeches and her swarm swoops down into melee range!",
+          victoryText: "Tattered wings scatter across the road, revealing a silver locket tangled in one beast's talons.",
+          drops: ["silver_signet", "mana_elixir"],
+          rewardItems: ["silver_signet", "health_potion"],
+          parley: {
+            label: "Crack a torch-spark thunderously against iron to scramble their echo-sense.",
+            stat: "agility",
+            skill: "Tinkering",
+            dc: 11,
+            passMsg: "Deafened by the metallic ring, half the swarm reels blindly into the treetops!",
+            failMsg: "They bank sharply beneath the sparks and dive!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_wisp_stalkers",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["ruins", "thornwood"],
+      icon: "🕯️",
+      title: "Ash-Bound Wisp Stalkers",
+      subtitle: "Deceptive Lanterns on the Midnight Trail",
+      tellType: "glow",
+      enemyName: "Ash-Bound Wisp Stalkers",
+      leaderName: "Cinder-Will Lantern",
+      leaderIcon: "🕯️",
+      minionIcon: "✨",
+      leaderImg: "images/monsters/encounters/ash_bound_wisp_stalkers.webp",
+      minionImg: "images/monsters/encounters/ash_bound_wisp_stalkers.webp",
+      count: 4,
+      cry: "Bobbing pale flames hiss suddenly into searing blue arcs!",
+      companionReaction: "Those aren't traveler's lanterns—they're hunting us!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          undead: true,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Ghost-Lights Close the Trap!",
+          intro: "Three distant blue lights drift silently into camp like helpful road-beacons before flaring with freezing corpse-fire.",
+          enemyDesc: "Spectral ash-wisps bound to lure weary midnight travelers into ambushes.",
+          combatText: "The wisp cluster crackles with necrotic frost and darts straight toward your heart!",
+          victoryText: "Their cold flames gutter out, leaving glowing runed shards resting in the scorched turf.",
+          drops: ["runed_shards", "mana_elixir"],
+          rewardItems: ["runed_shards", "torch"],
+          parley: {
+            label: "Trace a ward-sigil and command the spectral lights to keep their distance.",
+            stat: "arcana",
+            skill: "Arcana",
+            dc: 12,
+            passMsg: "Your ward fractures their ring, dispersing several lesser sparks!",
+            failMsg: "The wisps siphon your incantation and whip forward!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_eclipse_fiends",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["all"],
+      icon: "😈",
+      title: "Eclipse Shadow Fiends",
+      subtitle: "Horned Stalkers of the Starless Hour",
+      tellType: "shadow",
+      enemyName: "Eclipse Shadow Fiends",
+      leaderName: "Vesper Gore-Horn",
+      leaderIcon: "😈",
+      minionIcon: "🦇",
+      leaderImg: "images/monsters/custom/eclipse_shadow_fiends.jpg",
+      minionImg: "images/monsters/custom/eclipse_shadow_fiends.jpg",
+      count: 4,
+      cry: "\"Sunlight's dead, little mortals—and your camp belongs to the Void!\"",
+      companionReaction: "Night-fiends! Keep back to back!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Ambushed by Shadow Fiends!",
+          intro: "Brimstone chills the midnight breeze as clawed fiends step out of long shadows cast by dying embers.",
+          enemyDesc: "Lower-plane ambushers barred by daylight who cross over once midnight falls.",
+          combatText: "Vesper Gore-Horn laughs with black teeth as shadow-imps lunge across your bedrolls!",
+          victoryText: "Banished in curling violet smoke, the fiends drop a scorched expedition satchel and mana vials.",
+          drops: ["shadow_essence", "camping_kit_rare"],
+          rewardItems: ["shadow_essence", "greater_potion"],
+          parley: {
+            label: "Invoke the Dawn Ward loudly to sear their night-bound senses.",
+            stat: "spirit",
+            skill: "Lore",
+            dc: 13,
+            passMsg: "Two lesser imps shriek and dissolve from the sacred resonance!",
+            failMsg: "The horned brute sneers through the prayer and rushes in!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_barrow_hounds",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["ruins", "cliffs"],
+      icon: "💀",
+      title: "Cairn-Bound Barrow Hounds",
+      subtitle: "Grave-Beasts Prowling After Dark",
+      tellType: "bone",
+      enemyName: "Cairn Barrow Hounds",
+      leaderName: "Marrow-Jaw",
+      leaderIcon: "💀",
+      minionIcon: "🦴",
+      leaderImg: "images/monsters/encounters/cairn_bound_barrow_hounds.webp",
+      minionImg: "images/monsters/encounters/cairn_bound_barrow_hounds.webp",
+      count: 4,
+      cry: "Dry ribs rattle louder than thunder as grave-hounds burst over the ridge!",
+      companionReaction: "Skeletal hounds—up from the barrow mounds!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          undead: true,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Prowlers from an Old Barrow!",
+          intro: "Pale moonlight catches hollow eye-sockets and iron collars as undead hounds sprint silently across ancient cairns.",
+          enemyDesc: "Nocturnal skeletal guardians that patrol ruined roads until sunrise returns them below ground.",
+          combatText: "Marrow-Jaw lowers its horned skull and leads the grave-pack at a dead sprint!",
+          victoryText: "Bleached bones collapse into still dust beside an intact iron-buckled supply pouch.",
+          drops: ["bone_dust", "health_potion"],
+          rewardItems: ["bone_dust", "silver_signet"],
+          parley: {
+            label: "Hurl a handful of salt crystals into their path with a stern rebuke.",
+            stat: "spirit",
+            skill: "Perception",
+            dc: 11,
+            passMsg: "Consecrated salt splinters the flank runners, leaving only Marrow-Jaw!",
+            failMsg: "They clear the salt line in a single bone-clattering bound!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_cutthroat_watch",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["all"],
+      icon: "🗡️",
+      title: "Black-Banner Night Cutthroats",
+      subtitle: "Smugglers Eliminating Witnesses",
+      tellType: "tracks",
+      enemyName: "Black-Banner Night Watch",
+      leaderName: "Shade-Captain Krell",
+      leaderIcon: "🖤",
+      minionIcon: "🗡️",
+      leaderImg: "images/monsters/custom/black_banner_cutthroats.jpg",
+      minionImg: "images/monsters/custom/black_banner_cutthroats.jpg",
+      count: 4,
+      cry: "\"Bad luck, sleepers—we own this stretch of road till sunup!\"",
+      companionReaction: "Hooded bandits in black cloaks—all around us!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Nighttime Highway Raid!",
+          intro: "Hooded figures wearing soot-stained cloaks drop from roadside boulders, crossbows leveled straight at your throats.",
+          enemyDesc: "Nocturnal cutthroats and night-smugglers who ambush sleepy patrols only under cover of darkness.",
+          combatText: "Shade-Captain Krell whistles sharply and four black-banner thugs rush in!",
+          victoryText: "Their captain drops a heavy coin purse and a spare bedroll kit as his crew scatters.",
+          drops: ["camping_kit_common", "torch"],
+          rewardItems: ["camping_kit_uncommon", "alchemist_bomb"],
+          parley: {
+            label: "Flip your blade coolly and bluff that Oakhaven's night patrol is right behind you.",
+            stat: "luck",
+            skill: "Persuasion",
+            dc: 12,
+            passMsg: "Two jittery lookouts bolt for the treeline, leaving Krell outnumbered!",
+            failMsg: "Krell spits in the dirt: \"No patrols out this late. Gut 'em!\""
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_dusk_shades",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["cliffs", "ruins"],
+      icon: "👻",
+      title: "Midnight Wailing Shades",
+      subtitle: "Frosted Apparitions in the Dark",
+      tellType: "mist",
+      enemyName: "Midnight Wailing Shades",
+      leaderName: "Drowned Banshee",
+      leaderIcon: "👻",
+      minionIcon: "💨",
+      leaderImg: "images/monsters/custom/drowned_thyrdun_shades.jpg",
+      minionImg: "images/monsters/custom/drowned_thyrdun_shades.jpg",
+      count: 4,
+      cry: "A chill breath snuffs half the sparks as pale ghosts close in!",
+      companionReaction: "Spirits rising out of the night mist!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          undead: true,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Haunted by Midnight Mist!",
+          intro: "Thick silver fog coils strangely uphill in the dark, carrying frozen wails and reaching spectral hands.",
+          enemyDesc: "Restless drowned shades bound to prowl cliffs and fen-roads after sunset.",
+          combatText: "Frost-crusted specters phase through the darkness straight at your throat!",
+          victoryText: "Morning wind sighs cleanly again as luminous sea-salt and mana vials drop onto the stones.",
+          drops: ["sea_salt", "mana_elixir"],
+          rewardItems: ["sea_salt", "greater_potion"],
+          parley: {
+            label: "Speak the old Mariner's Benediction to calm the restless spirits.",
+            stat: "spirit",
+            skill: "Lore",
+            dc: 12,
+            passMsg: "Several weeping ghosts bow their heads and fade back into the fog!",
+            failMsg: "A piercing shriek shatters the night air as they lunge!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_forest_shadows",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["thornwood"],
+      icon: "🌲",
+      title: "Deepwood Night Lurkers",
+      subtitle: "Sylvan Horrors Beneath Starlight",
+      tellType: "shadow",
+      enemyName: "Deepwood Night Lurkers",
+      leaderName: "Thorn-Wraith",
+      leaderIcon: "🌲",
+      minionIcon: "🌑",
+      leaderImg: "images/monsters/custom/caragorn_s_forest_shadows.jpg",
+      minionImg: "images/monsters/custom/caragorn_s_forest_shadows.jpg",
+      count: 4,
+      cry: "Creaking oak-roots twist apart as violet eyes open inside every trunk!",
+      companionReaction: "The trees themselves are swarming in the dark!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "The Woods Awaken at Midnight!",
+          intro: "No night-bird sings; only whispering shadow-stalks step cleanly out of the ancient oaks.",
+          enemyDesc: "Ancient nocturnal wood-spirits fiercely hostile toward fires and trespassers after dark.",
+          combatText: "Thorn-Wraith sweeps razor shadow-boughs around your party!",
+          victoryText: "Moonlight filters peacefully down again atop rare spores and an abandoned camp bundle.",
+          drops: ["glowcap_spores", "camping_kit_uncommon"],
+          rewardItems: ["glowcap_spores", "antidote"],
+          parley: {
+            label: "Cover your flame briefly and offer silent forest-kin respect.",
+            stat: "spirit",
+            skill: "Survival",
+            dc: 12,
+            passMsg: "Half the shadowy watchers sink back into the bark in stern truce!",
+            failMsg: "Bitter briars whip around your boots!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_broken_ghasts",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["ruins", "thornwood"],
+      icon: "🧟",
+      title: "Night-Stalking Crypt Ghasts",
+      subtitle: "Flesh-Eaters Hunting in the Dark",
+      tellType: "bone",
+      enemyName: "Crypt Ghast Stalkers",
+      leaderName: "Pale Rot-Claw",
+      leaderIcon: "🧟",
+      minionIcon: "💀",
+      leaderImg: "images/monsters/custom/broken_vault_ghasts.jpg",
+      minionImg: "images/monsters/custom/broken_vault_ghasts.jpg",
+      count: 4,
+      cry: "Guttural rasps echo from behind three ruins walls as gaunt claws lunge!",
+      companionReaction: "Ghasts creeping up in the dark—guard the flanks!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "medium",
+          undead: true,
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Nocturnal Ghast Raid!",
+          intro: "The rancid chill of open tombs sweeps across the dark road just before crouching ghasts spring onto the path.",
+          enemyDesc: "Sunlight-fearing crypt ghasts that roam freely between midnight and dawn.",
+          combatText: "Pale Rot-Claw vaults over broken masonry with paralysis-dripping talons!",
+          victoryText: "The ghasts crumble beneath your blows, uncovering a sealed expedition pouch.",
+          drops: ["bone_dust", "antidote"],
+          rewardItems: ["antidote", "jeweled_goblet"],
+          parley: {
+            label: "Snap an alchemical flare-spark straight at their sun-shy eyes.",
+            stat: "agility",
+            skill: "Stealth",
+            dc: 11,
+            passMsg: "Blinded by the flash, two screeching ghasts tumble blindly off the road!",
+            failMsg: "They shield their eyes and tackle forward in a frenzy!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_frost_stalker",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["cliffs"],
+      icon: "❄️",
+      title: "Frostfang Night Prowler",
+      subtitle: "Apex Predator of the Freezing Night",
+      tellType: "beast",
+      enemyName: "Frostfang Prowler Pack",
+      leaderName: "Frostfang",
+      leaderIcon: "❄️",
+      minionIcon: "🐺",
+      leaderImg: "images/monsters/encounters/frostfang.webp",
+      minionImg: "images/monsters/encounters/frostfang.webp",
+      count: 3,
+      cry: "Frost-clouds billow in the dark as huge saber-jawed beasts drop from the ledge!",
+      companionReaction: "Frost-beasts overhead—stay out of those jaws!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Sub-Zero Night Stalker!",
+          intro: "Your breath freezes white in an instant while ice-crusted winter prowlers stalk down the midnight crags.",
+          enemyDesc: "Ravenous cold-night predators that sleep in ice caves by day and hunt only under the stars.",
+          combatText: "Frostfang bellows cold mist and leaps straight toward your party!",
+          victoryText: "The mountain night settles into calm hush around gleaming shards and warm pelts.",
+          drops: ["runed_shards", "greater_potion"],
+          rewardItems: ["runed_shards", "camping_kit_rare"],
+          parley: {
+            label: "Hurl burning embers into the wind to spook the ridge ambushers.",
+            stat: "might",
+            skill: "Athletics",
+            dc: 12,
+            passMsg: "Sparks whip into the beasts' eyes, driving off the lesser ridge-runners!",
+            failMsg: "The alpha shakes off the cinders and charges through!"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "night_dusk_priestess",
+      kind: "ambush",
+      nightOnly: true,
+      biomes: ["all"],
+      icon: "🌙",
+      title: "Moon-Coven Night Zealots",
+      subtitle: "Midnight Rite Interrupted",
+      tellType: "glow",
+      enemyName: "Moon-Coven Night Zealots",
+      leaderName: "Dusk-Binder Nyra",
+      leaderIcon: "🌙",
+      minionIcon: "🕯️",
+      leaderImg: "images/monsters/custom/dusk_priestess_nyra.jpg",
+      minionImg: "images/monsters/custom/dusk_priestess_nyra.jpg",
+      count: 4,
+      cry: "\"Silver moon claims midnight's trespassers—bind their shadows!\"",
+      companionReaction: "Dark-moon zealots closing in around us!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "hard",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Midnight Moon-Coven Ambush!",
+          intro: "Violet chanting swells out of nowhere as hooded acolytes in crescent-moon masks encircle your road.",
+          enemyDesc: "Fanatical night-cultists conducting secret lunar rituals only during midnight hours.",
+          combatText: "Dusk-Binder Nyra raises an orb of lunar flame as acolytes rush in from every side!",
+          victoryText: "Their dark circle breaks, leaving lunar runed shards and an enchanted camp kit behind.",
+          drops: ["mana_elixir", "runed_shards"],
+          rewardItems: ["mana_elixir", "camping_kit_very_rare"],
+          parley: {
+            label: "Disrupt their lunar cadence with a counter-incantation.",
+            stat: "arcana",
+            skill: "Arcana",
+            dc: 13,
+            passMsg: "Half the acolytes stagger back clutching their ringing temples!",
+            failMsg: "Nyra snaps her fingers and dark bolts erupt around you!"
+          }
+        }, lv, mapName);
+      }
     }
   ];
 
@@ -2230,14 +2778,25 @@
     const o = opts || {};
     const isOutskirts = !!(def && (def.isOutskirts || String(mapId || "").startsWith("outskirts_")));
     if (!mapId || mapId === "outskirts" || !isOutskirts || o.skipRandomRoll) return null;
-    if (!o.force && Math.random() >= CHANCE) return null;
+    const isNight = typeof o.isNight === "boolean"
+      ? o.isNight
+      : !!global.OAKHAVEN?.getWorldTime?.()?.isNight;
+    const chance = isNight ? NIGHT_CHANCE : CHANCE;
+    if (!o.force && Math.random() >= chance) return null;
     if (!def || typeof isWalkableFn !== "function") return null;
 
     const biome = getBiomeForMap(mapId, def);
     const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
-    let candidates = ENCOUNTERS.filter(e => e.biomes.includes("all") || e.biomes.includes(biome));
+    let candidates = ENCOUNTERS.filter(e => {
+      if (!isNight && e.nightOnly) return false;
+      return e.biomes.includes("all") || e.biomes.includes(biome);
+    });
     if (o.kind) candidates = candidates.filter(e => e.kind === o.kind);
-    if (!candidates.length) candidates = ENCOUNTERS.slice();
+    if (isNight && !o.kind && Math.random() < 0.65) {
+      const nightPool = candidates.filter(e => e.nightOnly);
+      if (nightPool.length) candidates = nightPool;
+    }
+    if (!candidates.length) candidates = ENCOUNTERS.filter(e => isNight || !e.nightOnly);
 
     const unseen = candidates.filter(e => !seenSet.has(e.id));
     const pool = unseen.length ? unseen : candidates;
@@ -2295,12 +2854,31 @@
     return adv;
   }
 
+  function rollCampAmbushEncounter(biome = "thornwood", lv = 1, mapName = "Wilderness Camp", isNight = false) {
+    const b = String(biome || "thornwood");
+    const ambushes = ENCOUNTERS.filter(e => e.kind === "ambush");
+    let pool = isNight
+      ? ambushes.filter(e => e.nightOnly && (e.biomes.includes("all") || e.biomes.includes(b)))
+      : ambushes.filter(e => !e.nightOnly && (e.biomes.includes("all") || e.biomes.includes(b)));
+    if (!pool.length) pool = isNight ? ambushes.filter(e => e.nightOnly) : ambushes.filter(e => !e.nightOnly);
+    if (!pool.length) pool = ambushes;
+    const entry = pool[Math.floor(Math.random() * pool.length)];
+    const adv = buildEncounterAdventure(entry, lv || 1, mapName || "Wilderness Camp");
+    if (adv) {
+      adv.isCampAmbush = true;
+      adv.isNightAmbush = !!isNight;
+    }
+    return { entry, adv };
+  }
+
   global.OAKHAVEN = global.OAKHAVEN || {};
   global.OAKHAVEN.OutskirtsEncounters = {
     CHANCE,
+    NIGHT_CHANCE,
     LIST: ENCOUNTERS,
     getBiomeForMap,
     rollForMap,
-    buildEncounterAdventure
+    buildEncounterAdventure,
+    rollCampAmbushEncounter
   };
 })(window);

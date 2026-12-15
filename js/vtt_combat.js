@@ -2796,6 +2796,34 @@
         ctx.restore();
       }
 
+      // 9.5 Night / Dusk Tactical Lighting & Camp Ambush Darkness
+      const wt = window.OAKHAVEN?.getWorldTime?.();
+      if (ac?.isNightAmbush || (wt && wt.phase && wt.phase !== "Day")) {
+        ctx.save();
+        if (ac?.isNightAmbush || wt?.isNight) {
+          ctx.fillStyle = ac?.isNightAmbush ? "rgba(5, 10, 28, 0.46)" : "rgba(7, 13, 36, 0.34)";
+          ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+          const hx = (s.hero.vx + 0.5) * TILE;
+          const hy = (s.hero.vy + 0.5) * TILE;
+          const lr = TILE * 3.4;
+          const lg = ctx.createRadialGradient(hx, hy, TILE * 0.3, hx, hy, lr);
+          lg.addColorStop(0, "rgba(253, 186, 116, 0.22)");
+          lg.addColorStop(0.6, "rgba(251, 146, 60, 0.07)");
+          lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(hx, hy, lr, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (wt?.phase === "Dusk") {
+          ctx.fillStyle = "rgba(180, 65, 12, 0.14)";
+          ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+        } else if (wt?.phase === "Dawn") {
+          ctx.fillStyle = "rgba(251, 146, 60, 0.08)";
+          ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+        }
+        ctx.restore();
+      }
+
       ctx.restore();
       ctx.restore();
     }

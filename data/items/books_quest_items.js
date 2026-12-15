@@ -13,7 +13,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     luck: 1,
     passives: { undeadDmgBonus: 3, skillBonus: { Perception: 2, Survival: 1 } },
-    activeAbility: { name: "Lighthouse Storm-Flare", icon: "🏮", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, stunTurns: 1, desc: "2/Quest: Open the brass storm-shutter to blind foes for 1d8 + Spirit radiant dmg (2× vs Undead) and Stun (1t)!" },
+    activeAbility: { name: "Lighthouse Storm-Flare", icon: "🏮", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, stunTurns: 1, desc: "2/Day: Open the brass storm-shutter to blind foes for 1d8 + Spirit radiant dmg (2× vs Undead) and Stun (1t)!" },
     desc: "Brass storm-lantern recovered from Old Marblehead Lighthouse (+3 vs Undead, +2 Perception, +1 Survival) with Lighthouse Storm-Flare."
   },
   "bq_starkfeather_cloak": {
@@ -25,7 +25,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     agility: 1,
     passives: { skillBonus: { Stealth: 2, Perception: 2 } },
-    activeAbility: { name: "Raven-Plume Sidestep", icon: "🪶", charges: 2, evadeTurns: 2, restoreLuck: 1, desc: "2/Quest: Dissolve into fluttering black feathers to Evade incoming strikes (2t) and recover +1 Luck!" },
+    activeAbility: { name: "Raven-Plume Sidestep", icon: "🪶", charges: 2, evadeTurns: 2, restoreLuck: 1, desc: "2/Day: Dissolve into fluttering black feathers to Evade incoming strikes (2t) and recover +1 Luck!" },
     desc: "Iridescent raven-plume cloak gifted by the Starkfeather Clan (+2 Stealth, +2 Perception) with Raven-Plume Sidestep."
   },
   "bq_dagny_warblade": {
@@ -46,7 +46,7 @@ window.OAKHAVEN.registerItems({
       dmgStat: "might",
       dmgType: "physical",
       selfBuffAtk: { atk: 2, turns: 2 },
-      desc: "2/Quest: Swing Dagny's borderland steel for 2d8 + Might dmg and +2 Attack (2t)!"
+      desc: "2/Day: Swing Dagny's borderland steel for 2d8 + Might dmg and +2 Attack (2t)!"
     },
     desc: "Well-balanced bergfried steel forged for borderland war heroes (+Crit, +3 Boss Dmg) with Bergfried Cleave."
   },
@@ -61,7 +61,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 4,
     passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Desert Prism Ray", icon: "🌈", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", chillTurns: 1, desc: "2/Quest: Fire a refracted beam of desert sun-fire for 2d8 + Arcana radiant dmg and dazzle the foe (-2 ATK, 1t)!" },
+    activeAbility: { name: "Desert Prism Ray", icon: "🌈", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", chillTurns: 1, desc: "2/Day: Fire a refracted beam of desert sun-fire for 2d8 + Arcana radiant dmg and dazzle the foe (-2 ATK, 1t)!" },
     desc: "+3 Attack, +2 Arcana, +4 Max MP (+2 Spell Dmg, +1 MP/Turn, +2 Arcana). Crystal-capped staff from the Crescent Desert redoubt with Desert Prism Ray."
   },
   "bq_ethereal_fang_blade": {
@@ -82,7 +82,7 @@ window.OAKHAVEN.registerItems({
       dmgStat: "agility",
       dmgType: "force",
       evadeTurns: 2,
-      desc: "2/Quest (2 MP): Flicker through armor for 2d6 + Agility force dmg and phase into mist (+2 AC, 2t)!"
+      desc: "2/Day (2 MP): Flicker through armor for 2d6 + Agility force dmg and phase into mist (+2 AC, 2t)!"
     },
     desc: "Shimmering spectral sabre attuned to the Ethereal Gate of Grimspire, slipping effortlessly between planes."
   },
@@ -96,7 +96,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     ac: 1,
     passives: { critRange: 11, thornsDmg: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Twin-Warlord Flurry", icon: "⚔️", charges: 2, dmgDice: "1d10", dmgStat: "might", dmgType: "physical", multiStrike: 2, shieldTurns: 2, desc: "2/Quest: Unleash the Marauder Twins' synchronized twin-cut for 2× (1d10 + Might) dmg and +3 AC (2t)!" },
+    activeAbility: { name: "Twin-Warlord Flurry", icon: "⚔️", charges: 2, dmgDice: "1d10", dmgStat: "might", dmgType: "physical", multiStrike: 2, shieldTurns: 2, desc: "2/Day: Unleash the Marauder Twins' synchronized twin-cut for 2× (1d10 + Might) dmg and +3 AC (2t)!" },
     desc: "Tempered twin-edge steel seized from the Marauder Twins of Rough Run (+Crit, 3 Counter Thorns, +2 Athletics) with Twin-Warlord Flurry."
   },
   "bq_solanna_keyblade": {
@@ -110,7 +110,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 1,
     passives: { critRange: 10, spellDmgBonus: 4, spellCostReduce: 1, skillBonus: { Arcana: 3, Lockpicking: 2 } },
-    activeAbility: { name: "Vault-Seal Unbinding", icon: "🗝️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, shieldTurns: 2, desc: "2/Quest (2 MP): Turn the ancient elven archive keyblade to shatter wards for 3d8 + Arcana dmg, Stun (1t), and +3 AC (2t)!" },
+    activeAbility: { name: "Vault-Seal Unbinding", icon: "🗝️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, shieldTurns: 2, desc: "2/Day (2 MP): Turn the ancient elven archive keyblade to shatter wards for 3d8 + Arcana dmg, Stun (1t), and +3 AC (2t)!" },
     desc: "Ancient elven relic sword from the Vault of Ages (+5 Attack, +2 Arcana, +1 Spirit, Crit 10+, +4 Spell Dmg, -1 MP Cost, +3 Arcana, +2 Lockpicking) with Vault-Seal Unbinding."
   },
   "bq_vaine_shadow_mantle": {
@@ -123,7 +123,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 25, skillBonus: { Stealth: 4, Lockpicking: 3 } },
-    activeAbility: { name: "Thief-Lord's Vanish", icon: "🗡️", charges: 2, evadeTurns: 3, guaranteedCrit: true, restoreLuck: 1, desc: "2/Quest: Melt into Windward Tower shadows — Evade attacks (3t), +1 Luck, and guarantee a Critical Hit!" },
+    activeAbility: { name: "Thief-Lord's Vanish", icon: "🗡️", charges: 2, evadeTurns: 3, guaranteedCrit: true, restoreLuck: 1, desc: "2/Day: Melt into Windward Tower shadows — Evade attacks (3t), +1 Luck, and guarantee a Critical Hit!" },
     desc: "Masterwork thief-lord's cloak from Windward Tower (+Crit, +25% Gold, +4 Stealth, +3 Lockpicking) with Thief-Lord's Vanish."
   },
   "bq_sun_god_thurible": {
@@ -137,7 +137,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 6,
     passives: { undeadDmgBonus: 5, healBonus: 4, mpRegen: 1, dmgReduce: 2 },
-    activeAbility: { name: "Solar Spire Incense", icon: "☀️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healDice: "2d6", healStat: "spirit", desc: "2/Quest (2 MP): Swing sacred sun-incense for 3d8 + Spirit radiant dmg (2x vs Undead) and heal 2d6 + Spirit HP!" },
+    activeAbility: { name: "Solar Spire Incense", icon: "☀️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healDice: "2d6", healStat: "spirit", desc: "2/Day (2 MP): Swing sacred sun-incense for 3d8 + Spirit radiant dmg (2x vs Undead) and heal 2d6 + Spirit HP!" },
     desc: "+2 AC, +2 Spirit, +6 Max HP, +5 vs Undead, +4 Heal, +1 MP/turn, -2 Dmg Taken. Radiant relic blessed atop the Spire of the Sun God with Solar Spire Incense."
   },
   "bq_tempest_winged_helm": {
@@ -151,7 +151,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     arcana: 1,
     passives: { dmgReduce: 3, thornsDmg: 4, spellDmgBonus: 3, bossDmgBonus: 4, skillBonus: { Athletics: 2, Perception: 2 } },
-    activeAbility: { name: "Thunderhead Crown-Bolt", icon: "⚡", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, shieldTurns: 3, desc: "2/Quest (2 MP): Call mountain lightning from the winged helm for 3d8 + Arcana lightning dmg, Stun (1t), and +3 AC Ward (3t)!" },
+    activeAbility: { name: "Thunderhead Crown-Bolt", icon: "⚡", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, shieldTurns: 3, desc: "2/Day (2 MP): Call mountain lightning from the winged helm for 3d8 + Arcana lightning dmg, Stun (1t), and +3 AC Ward (3t)!" },
     desc: "Gold-chased tempest helm humming with mountain lightning (+4 AC, +2 Might, +1 Arcana, -3 Dmg Taken, 4 Lightning Thorns, +3 Spell Dmg, +4 vs Bosses, +2 Athletics, +2 Perception) with Thunderhead Crown-Bolt."
   }
 });
@@ -167,7 +167,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     arcana: 2,
     passives: { critRange: 10, lifesteal: 4, spellDmgBonus: 2, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Bloodstone Siphon", icon: "🩸", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", healBase: 12, dot: { dmg: 4, turns: 3, label: "Crimson Bleed" }, desc: "2/Quest (2 MP): Drive the bloodstone fang for 3d8 + Arcana necrotic dmg, Crimson Bleed (4/t, 3t), and siphon +12 HP!" },
+    activeAbility: { name: "Bloodstone Siphon", icon: "🩸", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", healBase: 12, dot: { dmg: 4, turns: 3, label: "Crimson Bleed" }, desc: "2/Day (2 MP): Drive the bloodstone fang for 3d8 + Arcana necrotic dmg, Crimson Bleed (4/t, 3t), and siphon +12 HP!" },
     desc: "Crimson-veined ritual blade of Bloodstone Tower (Crit 10+, +4 Lifesteal, +2 Spell Dmg, +2 Stealth) with Bloodstone Siphon."
   },
   "bq_lunar_knight_spurs": {
@@ -181,7 +181,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     spirit: 2,
     passives: { critRange: 18, bossDmgBonus: 5, dmgReduce: 2, skillBonus: { Stealth: 3, Athletics: 3 } },
-    activeAbility: { name: "Moonlit Shadow-Gallop", icon: "🌙", charges: 2, mp: 3, dmgDice: "4d8", dmgStat: "agility", dmgType: "radiant", multiStrike: 2, evadeTurns: 2, desc: "2/Quest (3 MP): Spur through moonlit shadow for a double-strike of 4d8 + Agility radiant dmg (x2) and Evade (2t)!" },
+    activeAbility: { name: "Moonlit Shadow-Gallop", icon: "🌙", charges: 2, mp: 3, dmgDice: "4d8", dmgStat: "agility", dmgType: "radiant", multiStrike: 2, evadeTurns: 2, desc: "2/Day (3 MP): Spur through moonlit shadow for a double-strike of 4d8 + Agility radiant dmg (x2) and Evade (2t)!" },
     desc: "+3 AC, +2 Agility, +2 Spirit, Crit 18-20, +5 Boss Dmg, -2 Dmg Taken, +3 Stealth & Athletics. Moonlit shadow-fey spurs from the Ivory Tower with Moonlit Shadow-Gallop."
   },
   "bq_coalkell_maul": {
@@ -193,7 +193,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     might: 2,
     passives: { critRange: 11, bossDmgBonus: 4, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Nargenstal Cleave", icon: "🪓", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 3, turns: 3, label: "Red-Iron Sear" }, desc: "2/Quest: Heave Coalkell's red-hot waraxe for 2d8 + Might fire dmg and Red-Iron Sear (3/t, 3t)!" },
+    activeAbility: { name: "Nargenstal Cleave", icon: "🪓", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 3, turns: 3, label: "Red-Iron Sear" }, desc: "2/Day: Heave Coalkell's red-hot waraxe for 2d8 + Might fire dmg and Red-Iron Sear (3/t, 3t)!" },
     desc: "Heavy crimson-iron waraxe seized from the ogre lord of Nargenstal (+Crit, +4 vs Bosses, +2 Athletics) with Nargenstal Cleave."
   },
   "bq_dib_wagon_shield": {
@@ -217,7 +217,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { spellDmgBonus: 3, mpRegen: 1, skillBonus: { Survival: 3, Perception: 3, "Detect Traps": 2 } },
-    activeAbility: { name: "Labyrinth True-Path", icon: "🧭", charges: 2, ooc: true, restoreLuck: 2, evadeTurns: 2, shieldTurns: 2, desc: "2/Quest: Follow the minotaur wayfinder's golden needle to restore +2 Luck, Evade (2t), and gain +3 AC (2t)!" },
+    activeAbility: { name: "Labyrinth True-Path", icon: "🧭", charges: 2, ooc: true, restoreLuck: 2, evadeTurns: 2, shieldTurns: 2, desc: "2/Day: Follow the minotaur wayfinder's golden needle to restore +2 Luck, Evade (2t), and gain +3 AC (2t)!" },
     desc: "Minotaur wayfinder attuned to the healed Heart of Roshgazi (+3 Spell Dmg, +1 MP/t, +3 Survival/Perception, +2 Detect Traps) with Labyrinth True-Path."
   },
   "bq_alkava_chalice": {
@@ -229,7 +229,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { healBonus: 4, undeadDmgBonus: 4, lifesteal: 2 },
-    activeAbility: { name: "Karvolia's Crimson Grace", icon: "🏆", charges: 2, ooc: true, healDice: "2d10", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Quest: Drink from the consecrated silver chalice to restore 2d10 + Spirit HP, +4 MP, and +3 AC (2t)!" },
+    activeAbility: { name: "Karvolia's Crimson Grace", icon: "🏆", charges: 2, ooc: true, healDice: "2d10", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Day: Drink from the consecrated silver chalice to restore 2d10 + Spirit HP, +4 MP, and +3 AC (2t)!" },
     desc: "Consecrated silver vessel cleansed of Sister Alkava's blood magic (+4 Healing, +4 vs Undead, Lifesteal 2) with Karvolia's Crimson Grace."
   },
   "bq_grimalkin_eye": {
@@ -241,7 +241,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 15, skillBonus: { Stealth: 2, Perception: 2 } },
-    activeAbility: { name: "Nine-Lives Sidestep", icon: "🐱", charges: 2, evadeTurns: 2, restoreLuck: 2, desc: "2/Quest: Blink with feline grace to Evade incoming strikes (2t) and restore +2 Current Luck!" },
+    activeAbility: { name: "Nine-Lives Sidestep", icon: "🐱", charges: 2, evadeTurns: 2, restoreLuck: 2, desc: "2/Day: Blink with feline grace to Evade incoming strikes (2t) and restore +2 Current Luck!" },
     desc: "Sand-touched feline amber relic washed ashore in Per-Bastet (+Crit, +15% Gold, +2 Stealth/Perception) with Nine-Lives Sidestep."
   },
   "bq_spore_lord_cap": {
@@ -254,7 +254,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxHp: 5,
     passives: { healBonus: 2, skillBonus: { Herbalism: 2 } },
-    activeAbility: { name: "Luminous Spore-Mend", icon: "🍄", charges: 1, ooc: true, healDice: "2d6", healStat: "spirit", desc: "1/Quest: Release bioluminescent Bellgrove spores to restore 2d6 + Spirit HP!" },
+    activeAbility: { name: "Luminous Spore-Mend", icon: "🍄", charges: 1, ooc: true, healDice: "2d6", healStat: "spirit", desc: "1/Day: Release bioluminescent Bellgrove spores to restore 2d6 + Spirit HP!" },
     desc: "Bioluminescent fungal amulet gifted by Bellgrove's survivors (+2 Healing, +2 Herbalism) with Luminous Spore-Mend."
   }
 });
@@ -270,7 +270,7 @@ window.OAKHAVEN.registerItems({
     ac: 3,
     maxHp: 6,
     passives: { dmgReduce: 2, thornsDmg: 2, bossDmgBonus: 3 },
-    activeAbility: { name: "Adamantine Bulwark", icon: "⛓️", charges: 2, shieldTurns: 3, healBase: 6, desc: "2/Quest: Brace the unbreakable Everforge links for +3 AC (3t) and steady yourself (+6 HP)!" },
+    activeAbility: { name: "Adamantine Bulwark", icon: "⛓️", charges: 2, shieldTurns: 3, healBase: 6, desc: "2/Day: Brace the unbreakable Everforge links for +3 AC (3t) and steady yourself (+6 HP)!" },
     desc: "Masterwork dwarven adamantine mail gifted by Polla of the Lost Halls of Everforge (-2 Dmg Taken, 2 Thorns, +3 vs Bosses) with Adamantine Bulwark."
   },
   "bq_rotten_king_mask": {
@@ -283,7 +283,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 2,
     passives: { critRange: 19, goldFindPct: 15, skillBonus: { Stealth: 2, Persuasion: 2 } },
-    activeAbility: { name: "Rotten Court Feint", icon: "🎭", charges: 2, evadeTurns: 2, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Slip behind a dazzling silver-thread flourish — Evade (2t) and +3 Attack (2t)!" },
+    activeAbility: { name: "Rotten Court Feint", icon: "🎭", charges: 2, evadeTurns: 2, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Slip behind a dazzling silver-thread flourish — Evade (2t) and +3 Attack (2t)!" },
     desc: "+1 Agility, +2 Luck, Crit 19-20, +15% Gold, +2 Stealth & Persuasion. Feathered silver-thread mask from the Den of the Rotten Kings with Rotten Court Feint."
   },
   "bq_clockwork_chime": {
@@ -295,7 +295,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 4,
     passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 2, Lockpicking: 1 } },
-    activeAbility: { name: "Clockwork Arc-Discharge", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, restoreMp: 3, desc: "2/Quest: Trigger Gyre's brass coil for 2d6 + Arcana lightning dmg, Stun (1t), and +3 MP!" },
+    activeAbility: { name: "Clockwork Arc-Discharge", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, restoreMp: 3, desc: "2/Day: Trigger Gyre's brass coil for 2d6 + Arcana lightning dmg, Stun (1t), and +3 MP!" },
     desc: "Brass lightning-coil salvaged from Jenneline Gyre's Clockwork Tower (+2 Spell Dmg, +1 MP/turn, +2 Arcana, +1 Lockpicking) with Clockwork Arc-Discharge."
   },
   "bq_lindwurm_amulet": {
@@ -316,7 +316,7 @@ window.OAKHAVEN.registerItems({
       healDice: "2d8",
       healStat: "might",
       shieldTurns: 2,
-      desc: "2/Quest: Draw sap from the World-Tree's root to restore 2d8 + Might HP and gain +3 AC (2t)!"
+      desc: "2/Day: Draw sap from the World-Tree's root to restore 2d8 + Might HP and gain +3 AC (2t)!"
     },
     desc: "Vitality amulet hoarded in the worm-tunnels of Doom Croaker's Branches (-2 Dmg Taken, +3 Healing, +2 Survival) with World-Root Vitality."
   },
@@ -331,7 +331,7 @@ window.OAKHAVEN.registerItems({
     arcana: 1,
     luck: 2,
     passives: { spellDmgBonus: 2, skillBonus: { Stealth: 2, Persuasion: 2 } },
-    activeAbility: { name: "Desert Shimmer", icon: "🏜️", charges: 2, mp: 2, evadeTurns: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "fire", desc: "2/Quest (2 MP): Split into heat-haze doubles, dealing 2d6 + Arcana fire dmg and Evade (2t)!" },
+    activeAbility: { name: "Desert Shimmer", icon: "🏜️", charges: 2, mp: 2, evadeTurns: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "fire", desc: "2/Day (2 MP): Split into heat-haze doubles, dealing 2d6 + Arcana fire dmg and Evade (2t)!" },
     desc: "+1 AC, +1 Arcana, +2 Luck, +2 Spell Dmg, +2 Stealth & Persuasion. Shimmering desert trickster's ring from the Castle of Sand with Desert Shimmer."
   },
   "bq_inheritor_cutlass": {
@@ -352,7 +352,7 @@ window.OAKHAVEN.registerItems({
       dmgStat: "agility",
       dmgType: "physical",
       evadeTurns: 1,
-      desc: "2/Quest: Carve a daring boarding-arc for 2d6 + Agility dmg and Evade (1t)!"
+      desc: "2/Day: Carve a daring boarding-arc for 2d6 + Agility dmg and Evade (1t)!"
     },
     desc: "Barnacle-etched boarding sabre seized from Captain Jarzon's cove (+Crit, +15% Gold, +2 Athletics) with Swashbuckler's Flourish."
   },
@@ -366,7 +366,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 15, mpRegen: 1, skillBonus: { Perception: 2, "Detect Traps": 2 } },
-    activeAbility: { name: "Sanvi's Foresight", icon: "🔮", charges: 2, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "2/Quest: Peer through the crystal destiny disc to restore +2 Luck and Evade attacks (2t)!" },
+    activeAbility: { name: "Sanvi's Foresight", icon: "🔮", charges: 2, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "2/Day: Peer through the crystal destiny disc to restore +2 Luck and Evade attacks (2t)!" },
     desc: "Crystal divination disc blessed by the forgotten goddess Sanvi (+2 Spirit, +2 Luck, Crit 11+, +15% Gold, +1 MP/turn, +2 Perception, +2 Detect Traps) with Sanvi's Foresight."
   },
   "bq_rusalka_pearls": {
@@ -380,7 +380,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 2,
     passives: { spellDmgBonus: 4, healBonus: 4, mpRegen: 1, skillBonus: { Persuasion: 3, Herbalism: 2 } },
-    activeAbility: { name: "Rusalka's Moon-Tide", icon: "🫧", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", dmgDice: "2d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, desc: "2/Quest (2 MP): Invoke enchanted lake-pearls — mend 3d6 + Spirit HP, wash foes in 2d8 + Arcana cold dmg, and Chill (3t)!" },
+    activeAbility: { name: "Rusalka's Moon-Tide", icon: "🫧", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", dmgDice: "2d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, desc: "2/Day (2 MP): Invoke enchanted lake-pearls — mend 3d6 + Spirit HP, wash foes in 2d8 + Arcana cold dmg, and Chill (3t)!" },
     desc: "Enchanted lake pearls taken from the corrupted Alchemists' Guildhall (+1 AC, +2 Arcana, +2 Spirit, +4 Spell Dmg, +4 Heal, +1 MP/turn, +3 Persuasion, +2 Herbalism) with Rusalka's Moon-Tide."
   },
   "bq_deep_ones_trident": {
@@ -392,7 +392,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 4, critRange: 11, spellDmgBonus: 2, skillBonus: { Athletics: 2, Survival: 2 } },
-    activeAbility: { name: "Abyssal Tide-Breaker", icon: "🔱", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "lightning", stunTurns: 1, chillTurns: 2, desc: "2/Quest (2 MP): Call down crashing storm-surf for 3d8 + Might lightning dmg, Stun (1t), and Chill (2t)!" },
+    activeAbility: { name: "Abyssal Tide-Breaker", icon: "🔱", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "lightning", stunTurns: 1, chillTurns: 2, desc: "2/Day (2 MP): Call down crashing storm-surf for 3d8 + Might lightning dmg, Stun (1t), and Chill (2t)!" },
     desc: "Storm-forged coral trident won atop the sunken Temple of the Deep Ones (+4 vs Bosses, +Crit, +2 Spell Dmg, +2 Athletics/Survival) with Abyssal Tide-Breaker."
   },
   "bq_thunderer_spark_orb": {
@@ -406,7 +406,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     maxMp: 6,
     passives: { spellDmgBonus: 4, mpRegen: 1, bossDmgBonus: 3 },
-    activeAbility: { name: "Titan's Thunderclap", icon: "⚡", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest (3 MP): Crack the amber core for 3d8 + Arcana lightning dmg and Stun (1t)!" },
+    activeAbility: { name: "Titan's Thunderclap", icon: "⚡", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day (3 MP): Crack the amber core for 3d8 + Arcana lightning dmg and Stun (1t)!" },
     desc: "+2 Arcana, +1 Might, +6 Max MP, +4 Spell Dmg, +1 MP/turn, +3 Boss Dmg. Crackling amber relic from the Monument of the Thunderer with Titan's Thunderclap."
   }
 });
@@ -423,7 +423,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxMp: 5,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3, Herbalism: 2 } },
-    activeAbility: { name: "Red-Hag Weave-Hex", icon: "🪸", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "psychic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Coral Hex" }, desc: "2/Quest (2 MP): Stitch a sunken hag-curse for 3d8 + Arcana psychic dmg, Coral Hex (5/t, 3t), and Chill (3t)!" },
+    activeAbility: { name: "Red-Hag Weave-Hex", icon: "🪸", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "psychic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Coral Hex" }, desc: "2/Day (2 MP): Stitch a sunken hag-curse for 3d8 + Arcana psychic dmg, Coral Hex (5/t, 3t), and Chill (3t)!" },
     desc: "Sunken red-hag coral needles sealed in ironwood (+4 Spell Dmg, -1 MP Cost, +1 MP/turn, +3 Arcana, +2 Herbalism) with Red-Hag Weave-Hex."
   },
   "bq_scorpion_prince_dagger": {
@@ -436,7 +436,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     agility: 2,
     passives: { critRange: 10, lifesteal: 2, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Royal Aventurine Sting", icon: "🦂", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Royal Venom" }, guaranteedCrit: true, desc: "2/Quest: Lunge with the Scorpion Prince's stinger for a guaranteed-crit 2d8 + Agility poison blow + Royal Venom (5/t, 3t)!" },
+    activeAbility: { name: "Royal Aventurine Sting", icon: "🦂", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Royal Venom" }, guaranteedCrit: true, desc: "2/Day: Lunge with the Scorpion Prince's stinger for a guaranteed-crit 2d8 + Agility poison blow + Royal Venom (5/t, 3t)!" },
     desc: "Aventurine-hilted venomous blade from the unearthed desert tomb (Crit 10+, Lifesteal 2, +2 Stealth) with Royal Aventurine Sting."
   },
   "bq_shadow_drake_diadem": {
@@ -450,7 +450,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 6,
     passives: { healBonus: 3, dmgReduce: 2, skillBonus: { Survival: 2, Persuasion: 1 } },
-    activeAbility: { name: "Alseid Grove Sanctuary", icon: "🦌", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", shieldTurns: 3, restoreMp: 3, desc: "2/Quest: Invoke Riatha's sylvan blessing — heal 2d8 + Spirit HP, restore 3 MP, and gain +3 AC (3t)!" },
+    activeAbility: { name: "Alseid Grove Sanctuary", icon: "🦌", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", shieldTurns: 3, restoreMp: 3, desc: "2/Day: Invoke Riatha's sylvan blessing — heal 2d8 + Spirit HP, restore 3 MP, and gain +3 AC (3t)!" },
     desc: "Alseid forest charm gifted by Riatha (+3 Healing, -2 dmg taken, +2 Survival) with Alseid Grove Sanctuary."
   },
   "bq_king_silver_blade": {
@@ -473,7 +473,7 @@ window.OAKHAVEN.registerItems({
       dmgStat: "might",
       dmgType: "shadow",
       undeadDouble: true,
-      desc: "2/Quest (2 MP): Slash with tarnished silver-fext power for 3d8 + Might shadow dmg (2x vs Undead)!"
+      desc: "2/Day (2 MP): Slash with tarnished silver-fext power for 3d8 + Might shadow dmg (2x vs Undead)!"
     },
     desc: "Death-forged silver runeblade won in the Warlock's Crypt (+6 vs Undead, 12% Lifesteal, Crit 10+) with Silver Pact Cleave."
   },
@@ -499,7 +499,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     agility: 2,
     passives: { critRange: 11, lifesteal: 3, bossDmgBonus: 3 },
-    activeAbility: { name: "Whistling Crimson Flurry", icon: "🗡️", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "slashing", evadeTurns: 1, desc: "2/Quest: Unleash a blur of whistling crimson slashes for 3d8 + Agility slashing dmg and Evade (1t)!" },
+    activeAbility: { name: "Whistling Crimson Flurry", icon: "🗡️", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "slashing", evadeTurns: 1, desc: "2/Day: Unleash a blur of whistling crimson slashes for 3d8 + Agility slashing dmg and Evade (1t)!" },
     desc: "+6 Attack, +2 Agility (Crit 11+, Lifesteal 3, +3 vs Bosses). Whistling curved blade taken from Mother Congeala's hut with Whistling Crimson Flurry."
   },
   "bq_splitsoul_warhammer": {
@@ -522,7 +522,7 @@ window.OAKHAVEN.registerItems({
       dmgType: "physical",
       undeadDouble: true,
       stunTurns: 1,
-      desc: "2/Quest (2 MP): Swing masterwork duergar steel for 3d8 + Might dmg (2x vs Undead) and Stun (1t)!"
+      desc: "2/Day (2 MP): Swing masterwork duergar steel for 3d8 + Might dmg (2x vs Undead) and Stun (1t)!"
     },
     desc: "Masterwork dwarven warhammer forged to shatter ghoul iron (+6 vs Undead, +4 Boss Dmg, +Crit) with Splitsoul Shatter."
   },
@@ -536,7 +536,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { undeadDmgBonus: 6, healBonus: 3, dmgReduce: 2, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Ferryman's Passage", icon: "🛶", charges: 2, ooc: true, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healDice: "2d6", healStat: "spirit", desc: "2/Quest: Invoke the Boatman's bronze oar for 2d8 + Spirit radiant dmg (2× vs Undead) and restore 2d6 + Spirit HP!" },
+    activeAbility: { name: "Ferryman's Passage", icon: "🛶", charges: 2, ooc: true, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healDice: "2d6", healStat: "spirit", desc: "2/Day: Invoke the Boatman's bronze oar for 2d8 + Spirit radiant dmg (2× vs Undead) and restore 2d6 + Spirit HP!" },
     desc: "Sacred bronze oar-amulet of Charun from the Cistern (+6 vs Undead, +3 Healing, -2 Dmg Taken, +2 Perception) with Ferryman's Passage."
   },
   "bq_void_star_sapphire": {
@@ -550,7 +550,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 8,
     passives: { spellDmgBonus: 6, spellCostReduce: 2, mpRegen: 2, dmgReduce: 2 },
-    activeAbility: { name: "Void-Dragon Ley Surge", icon: "💠", charges: 2, mp: 4, dmgDice: "4d8", dmgStat: "arcana", dmgType: "force", stunTurns: 1, shieldTurns: 2, desc: "2/Quest (4 MP): Draw raw star-ley fire for 4d8 + Arcana force dmg, Stun (1t), and Shield (2t)!" },
+    activeAbility: { name: "Void-Dragon Ley Surge", icon: "💠", charges: 2, mp: 4, dmgDice: "4d8", dmgStat: "arcana", dmgType: "force", stunTurns: 1, shieldTurns: 2, desc: "2/Day (4 MP): Draw raw star-ley fire for 4d8 + Arcana force dmg, Stun (1t), and Shield (2t)!" },
     desc: "+3 AC, +3 Arcana, +8 Max MP, +6 Spell Dmg, -2 MP cost, +2 MP/turn, -2 Dmg Taken. Humming ley-line sapphire from the Citadel of the Void Dragons with Void-Dragon Ley Surge."
   },
   "bq_umbral_soul_harp": {
@@ -565,7 +565,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 2,
     passives: { spellDmgBonus: 4, lifesteal: 3, critRange: 11, skillBonus: { Persuasion: 3, Stealth: 2 } },
-    activeAbility: { name: "Dirge of the Shadow-Harp", icon: "🎵", charges: 2, mp: 2, dmgDice: "2d10", dmgStat: "spirit", dmgType: "psychic", chillTurns: 2, summon: { name: "Umbral Chord-Wraith", artPath: "images/monsters/encounters/umbral_chord_wraith.webp", icon: "👻", dmg: 8, turns: 3 }, desc: "2/Quest (2 MP): Pluck void-strings for 2d10 + Spirit psychic dmg, Chill (2t), and summon an Umbral Chord-Wraith (8 dmg/t, 3t)!" },
+    activeAbility: { name: "Dirge of the Shadow-Harp", icon: "🎵", charges: 2, mp: 2, dmgDice: "2d10", dmgStat: "spirit", dmgType: "psychic", chillTurns: 2, summon: { name: "Umbral Chord-Wraith", artPath: "images/monsters/encounters/umbral_chord_wraith.webp", icon: "👻", dmg: 8, turns: 3 }, desc: "2/Day (2 MP): Pluck void-strings for 2d10 + Spirit psychic dmg, Chill (2t), and summon an Umbral Chord-Wraith (8 dmg/t, 3t)!" },
     desc: "Void-strung harp from the Triangle in Shadows (+4 Spell Dmg, Lifesteal 3, +Crit, +3 Persuasion) with Dirge of the Shadow-Harp."
   }
 });
@@ -582,7 +582,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { dmgReduce: 2, spellDmgBonus: 3, goldFindPct: 15, skillBonus: { Persuasion: 4, Stealth: 2 } },
-    activeAbility: { name: "Shadow Queen's Favor", icon: "👑", charges: 2, mp: 2, ooc: true, evadeTurns: 2, shieldTurns: 2, restoreLuck: 2, dmgDice: "2d8", dmgStat: "spirit", dmgType: "necrotic", desc: "2/Quest (2 MP): Invoke Queen Sarastra's twilight seal — deal 2d8 + Spirit necrotic dmg, Evade (2t), Shield (2t), and +2 Luck!" },
+    activeAbility: { name: "Shadow Queen's Favor", icon: "👑", charges: 2, mp: 2, ooc: true, evadeTurns: 2, shieldTurns: 2, restoreLuck: 2, dmgDice: "2d8", dmgStat: "spirit", dmgType: "necrotic", desc: "2/Day (2 MP): Invoke Queen Sarastra's twilight seal — deal 2d8 + Spirit necrotic dmg, Evade (2t), Shield (2t), and +2 Luck!" },
     desc: "Mithral-and-onyx royal cameo of the Shadow Courts (+2 AC, +2 Spirit, +1 Luck, -2 Dmg Taken, +3 Spell Dmg, +15% Gold, +4 Persuasion, +2 Stealth) with Shadow Queen's Favor."
   },
   "bq_lantern_dragonette": {
@@ -595,7 +595,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 3, undeadDmgBonus: 5, mpRegen: 1, skillBonus: { Perception: 3, "Detect Traps": 2 } },
-    activeAbility: { name: "Fey Lantern Breath", icon: "🏮", charges: 2, mp: 2, summon: { name: "Lantern Dragonette", artPath: "images/monsters/encounters/lantern_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, restoreLuck: 1, desc: "2/Quest (2 MP): Your fey dragonette swoops for 2d8 + Arcana radiant dmg (2× vs Undead), fights beside you (6 dmg/t, 3t), and restores +1 Luck!" },
+    activeAbility: { name: "Fey Lantern Breath", icon: "🏮", charges: 2, mp: 2, summon: { name: "Lantern Dragonette", artPath: "images/monsters/encounters/lantern_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, restoreLuck: 1, desc: "2/Day (2 MP): Your fey dragonette swoops for 2d8 + Arcana radiant dmg (2× vs Undead), fights beside you (6 dmg/t, 3t), and restores +1 Luck!" },
     desc: "Glowing miniature fey dragonette gifted by the Lords of Light (+3 Spell Dmg, +5 vs Undead, +1 MP/t, +3 Perception, +2 Detect Traps) with Fey Lantern Breath."
   },
   "bq_orb_of_rule_shard": {
@@ -610,7 +610,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxHp: 8,
     passives: { dmgReduce: 3, spellDmgBonus: 4, healBonus: 4, mpRegen: 2, skillBonus: { Persuasion: 3 } },
-    activeAbility: { name: "Sovereign Charter Decree", icon: "👑", charges: 2, mp: 3, dmgDice: "4d8", dmgStat: "spirit", dmgType: "radiant", shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, desc: "2/Quest (3 MP): Raise the Free City's royal seal for 4d8 + Spirit radiant dmg, Shield (3t), and +4 Attack (3t)!" },
+    activeAbility: { name: "Sovereign Charter Decree", icon: "👑", charges: 2, mp: 3, dmgDice: "4d8", dmgStat: "spirit", dmgType: "radiant", shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, desc: "2/Day (3 MP): Raise the Free City's royal seal for 4d8 + Spirit radiant dmg, Shield (3t), and +4 Attack (3t)!" },
     desc: "+3 AC, +2 Spirit, +2 Arcana, +8 Max HP, -3 Dmg Taken, +4 Spell & Heal, +2 MP/turn, +3 Persuasion. Royal seal of Zobeck's freedom with Sovereign Charter Decree."
   },
   "bq_freejus_ember_orb": {
@@ -622,7 +622,7 @@ window.OAKHAVEN.registerItems({
     arcana: 1,
     maxMp: 4,
     passives: { spellDmgBonus: 2, skillBonus: { Arcana: 1 } },
-    activeAbility: { name: "Rekindle Ruby Cinder", icon: "🔥", charges: 2, dmgDice: "1d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 3, turns: 3, label: "Asylum Ember" }, desc: "2/Quest: Flare the quenched ruby cinder for 1d8 + Arcana fire dmg and Asylum Ember (3/t, 3t)!" },
+    activeAbility: { name: "Rekindle Ruby Cinder", icon: "🔥", charges: 2, dmgDice: "1d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 3, turns: 3, label: "Asylum Ember" }, desc: "2/Day: Flare the quenched ruby cinder for 1d8 + Arcana fire dmg and Asylum Ember (3/t, 3t)!" },
     desc: "Warm ruby cinder cooled from Dr. Freejus's asylum basement (+2 Spell Dmg, +1 Arcana) with Rekindle Ruby Cinder."
   },
   "bq_rathsys_cloak": {
@@ -643,7 +643,7 @@ window.OAKHAVEN.registerItems({
       ooc: true,
       shieldTurns: 2,
       restoreLuck: 1,
-      desc: "2/Quest: Wrap in Rathsys's warding cloak to gain +3 AC (2t) and +1 Current Luck!"
+      desc: "2/Day: Wrap in Rathsys's warding cloak to gain +3 AC (2t) and +1 Current Luck!"
     },
     desc: "Protective desert mantle dug from Rathsys's courtyard hoard (-2 Dmg Taken, +2 Healing, +2 Survival) with Desert-Ward Shroud."
   },
@@ -658,7 +658,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 5,
     passives: { spellDmgBonus: 4, bombDmgBonus: 3, skillBonus: { Stealth: 1 } },
-    activeAbility: { name: "Shadow-Toll Fireball", icon: "🔥", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Goblin Cinders" }, desc: "2/Quest (2 MP): Blast a roaring fireball for 3d8 + Arcana fire dmg and Goblin Cinders (5/t, 3t)!" },
+    activeAbility: { name: "Shadow-Toll Fireball", icon: "🔥", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Goblin Cinders" }, desc: "2/Day (2 MP): Blast a roaring fireball for 3d8 + Arcana fire dmg and Goblin Cinders (5/t, 3t)!" },
     desc: "Scorched fireball wand pried from shadow goblin Hurkl (+4 Spell Dmg, +3 Bomb Dmg) with Shadow-Toll Fireball."
   },
   "bq_obelisk_rune_charm": {
@@ -672,7 +672,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 1,
     passives: { critRange: 10, goldFindPct: 18, spellDmgBonus: 3, dmgReduce: 2, skillBonus: { Arcana: 2, Perception: 2 } },
-    activeAbility: { name: "Thousand-Rune Fortune", icon: "🪨", charges: 2, mp: 1, ooc: true, restoreLuck: 2, restoreMp: 5, shieldTurns: 2, desc: "2/Quest (1 MP): Tap the blessed granite sliver to restore +2 Luck, +5 MP, and gain +3 AC Ward (2t)!" },
+    activeAbility: { name: "Thousand-Rune Fortune", icon: "🪨", charges: 2, mp: 1, ooc: true, restoreLuck: 2, restoreMp: 5, shieldTurns: 2, desc: "2/Day (1 MP): Tap the blessed granite sliver to restore +2 Luck, +5 MP, and gain +3 AC Ward (2t)!" },
     desc: "Lucky granite sliver blessed by the Obelisk of a Thousand Runes (+3 Luck, +1 AC, +1 Spirit, Crit 10+, +18% Gold, +3 Spell Dmg, -2 Dmg Taken, +2 Arcana, +2 Perception) with Thousand-Rune Fortune."
   },
   "bq_bruffa_frost_pendant": {
@@ -686,7 +686,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { healBonus: 4, spellDmgBonus: 3, dmgReduce: 2, mpRegen: 1, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Thawed Winter's Grace", icon: "❄️", charges: 2, mp: 2, ooc: true, healDice: "3d8", healStat: "spirit", dmgDice: "2d8", dmgStat: "spirit", dmgType: "cold", chillTurns: 3, desc: "2/Quest (2 MP): Invoke Bruffa's redeemed frost-tear — mend 3d8 + Spirit HP, deal 2d8 + Spirit cold dmg, and Chill (3t)!" },
+    activeAbility: { name: "Thawed Winter's Grace", icon: "❄️", charges: 2, mp: 2, ooc: true, healDice: "3d8", healStat: "spirit", dmgDice: "2d8", dmgStat: "spirit", dmgType: "cold", chillTurns: 3, desc: "2/Day (2 MP): Invoke Bruffa's redeemed frost-tear — mend 3d8 + Spirit HP, deal 2d8 + Spirit cold dmg, and Chill (3t)!" },
     desc: "Crystalline ice-pendant gifted by the redeemed ice maiden Bruffa (+2 AC, +2 Spirit, +8 Max HP, +4 Heal, +3 Spell Dmg, -2 Dmg Taken, +1 MP/turn, +2 Survival) with Thawed Winter's Grace."
   },
   "bq_qalqat_free_ring": {
@@ -699,7 +699,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { dmgReduce: 2, goldFindPct: 20, skillBonus: { Athletics: 3, Lockpicking: 3 } },
-    activeAbility: { name: "Unfettered Slip", icon: "💍", charges: 2, evadeTurns: 3, restoreLuck: 2, desc: "2/Quest: Invoke the gilded band of free action to slip every snare — Evade (3t) and +2 Luck!" },
+    activeAbility: { name: "Unfettered Slip", icon: "💍", charges: 2, evadeTurns: 3, restoreLuck: 2, desc: "2/Day: Invoke the gilded band of free action to slip every snare — Evade (3t) and +2 Luck!" },
     desc: "Kobold king's gilded band surrendered atop the Tower of Ill Fortune (-2 Dmg Taken, +20% Gold, +3 Athletics/Lockpicking) with Unfettered Slip."
   },
   "bq_red_craw_battleaxe": {
@@ -712,7 +712,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 6,
     passives: { bossDmgBonus: 5, critRange: 11, lifesteal: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Hydra-Slayer Cleave", icon: "🪓", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "physical", dot: { dmg: 4, turns: 3, label: "Venom Maw Rend" }, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest (2 MP): Swing the trollkin war-axe for 3d8 + Might dmg, Venom Maw Rend (4/t, 3t), and +3 Attack (2t)!" },
+    activeAbility: { name: "Hydra-Slayer Cleave", icon: "🪓", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "physical", dot: { dmg: 4, turns: 3, label: "Venom Maw Rend" }, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day (2 MP): Swing the trollkin war-axe for 3d8 + Might dmg, Venom Maw Rend (4/t, 3t), and +3 Attack (2t)!" },
     desc: "Honored trollkin war-axe gifted after slaying the Venom Maw Hydra (+5 vs Bosses, +Crit, Lifesteal 2, +2 Athletics) with Hydra-Slayer Cleave."
   }
 });
@@ -730,7 +730,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     arcana: 1,
     passives: { critRange: 11, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Green Shadow Fang", icon: "☠️", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "poison", dot: { dmg: 4, turns: 3, label: "Shadow Venom" }, evadeTurns: 1, desc: "2/Quest: Lunge from the veil for 2d6 + Agility poison dmg, inflict Shadow Venom (4/t, 3t), and slip into shadow (Evade 1t)!" },
+    activeAbility: { name: "Green Shadow Fang", icon: "☠️", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "poison", dot: { dmg: 4, turns: 3, label: "Shadow Venom" }, evadeTurns: 1, desc: "2/Day: Lunge from the veil for 2d6 + Agility poison dmg, inflict Shadow Venom (4/t, 3t), and slip into shadow (Evade 1t)!" },
     desc: "Shadow-quenched dagger blessed in the Crypt of Green Shadows. Sharpens stealth (+2 Stealth, +Crit) and strikes with Green Shadow Fang."
   },
   "bq_shroud_of_tiberesh": {
@@ -743,7 +743,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     spirit: 2,
     passives: { dmgReduce: 2, undeadDmgBonus: 4, mpRegen: 1, skillBonus: { Stealth: 2, Arcana: 1 } },
-    activeAbility: { name: "Funerary Veil", icon: "🪦", charges: 2, ooc: true, evadeTurns: 2, healDice: "2d6", healStat: "spirit", desc: "2/Quest: Draw Tiberesh's sacred shroud close to Evade strikes (2t) and recover 2d6 + Spirit HP!" },
+    activeAbility: { name: "Funerary Veil", icon: "🪦", charges: 2, ooc: true, evadeTurns: 2, healDice: "2d6", healStat: "spirit", desc: "2/Day: Draw Tiberesh's sacred shroud close to Evade strikes (2t) and recover 2d6 + Spirit HP!" },
     desc: "Contested funerary cloak sought by Sister Starkfeather and Lord Vermin (+2 AC, +2 Spirit, -2 Dmg Taken, +4 vs Undead, +1 MP/turn, +2 Stealth, +1 Arcana) with Funerary Veil."
   },
   "bq_indigo_star_chime": {
@@ -755,7 +755,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3 } },
-    activeAbility: { name: "Indigo Ley-Resonance", icon: "🔔", charges: 2, ooc: true, restoreMp: 6, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, desc: "2/Quest: Ring the star-attuned crystal chime to restore +6 MP, blast for 2d8 + Arcana dmg, and Stun (1t)!" },
+    activeAbility: { name: "Indigo Ley-Resonance", icon: "🔔", charges: 2, ooc: true, restoreMp: 6, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, desc: "2/Day: Ring the star-attuned crystal chime to restore +6 MP, blast for 2d8 + Arcana dmg, and Stun (1t)!" },
     desc: "Resonant crystal chime attuned to the Leystone of the Indigo Star (+4 Spell Dmg, -1 MP Cost, +1 MP/turn, +3 Arcana) with Indigo Ley-Resonance."
   },
   "bq_leyla_wind_ring": {
@@ -768,7 +768,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 1,
     passives: { critRange: 10, dmgReduce: 2, goldFindPct: 15, skillBonus: { Athletics: 3, Persuasion: 2 } },
-    activeAbility: { name: "Djinni Whirlwind Grace", icon: "🌪️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 3, restoreLuck: 1, desc: "2/Quest (2 MP): Unleash Leyla's desert tempest for 3d8 + Agility lightning dmg, Evade (3t), and +1 Luck!" },
+    activeAbility: { name: "Djinni Whirlwind Grace", icon: "🌪️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 3, restoreLuck: 1, desc: "2/Day (2 MP): Unleash Leyla's desert tempest for 3d8 + Agility lightning dmg, Evade (3t), and +1 Luck!" },
     desc: "Sky-opal ring gifted by freed djinni Leyla of the Wind Palace (+2 AC, +2 Agility, +1 Luck, Crit 10+, -2 Dmg Taken, +15% Gold, +3 Athletics, +2 Persuasion) with Djinni Whirlwind Grace."
   },
   "bq_gonderif_mithral_mail": {
@@ -781,7 +781,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     maxHp: 6,
     passives: { dmgReduce: 3, undeadDmgBonus: 6, thornsDmg: 4, skillBonus: { Athletics: 2, Stealth: 2 } },
-    activeAbility: { name: "Undying Legion Ward", icon: "🛡️", charges: 2, mp: 2, ooc: true, shieldTurns: 3, dmgDice: "3d6", dmgStat: "might", dmgType: "radiant", undeadDouble: true, desc: "2/Quest (2 MP): Flare the gleaming mithral scales for +3 AC Ward (3t) and rebuke foes for 3d6 + Might radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Undying Legion Ward", icon: "🛡️", charges: 2, mp: 2, ooc: true, shieldTurns: 3, dmgDice: "3d6", dmgStat: "might", dmgType: "radiant", undeadDouble: true, desc: "2/Day (2 MP): Flare the gleaming mithral scales for +3 AC Ward (3t) and rebuke foes for 3d6 + Might radiant dmg (2x vs Undead)!" },
     desc: "Gleaming mithral legion scale seized in the Undying Tournament (+4 AC, +1 Agility, +6 Max HP, -3 Dmg Taken, +6 vs Undead, 4 Thorns, +2 Athletics & Stealth) with Undying Legion Ward."
   },
   "bq_skyreach_frost_greatsword": {
@@ -795,7 +795,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     ac: 1,
     passives: { bossDmgBonus: 4, dmgReduce: 2, critRange: 11 },
-    activeAbility: { name: "Skyreach Glacier Cleave", icon: "❄️", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "cold", chillTurns: 2, stunTurns: 1, desc: "2/Quest: Bring down giant-forged frost for 2d10 + Might cold dmg, Chill (2t), and Stun (1t)!" },
+    activeAbility: { name: "Skyreach Glacier Cleave", icon: "❄️", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "cold", chillTurns: 2, stunTurns: 1, desc: "2/Day: Bring down giant-forged frost for 2d10 + Might cold dmg, Chill (2t), and Stun (1t)!" },
     desc: "Giant-forged frost greatsword from crashed Skyreach Castle (+4 vs Bosses, -2 dmg taken, +Crit) with Skyreach Glacier Cleave."
   },
   "bq_calling_cat_charm": {
@@ -814,7 +814,7 @@ window.OAKHAVEN.registerItems({
       charges: 2,
       evadeTurns: 1,
       restoreLuck: 1,
-      desc: "2/Quest: Slip away with feline luck — gain Evade (1t) and +1 Current Luck!"
+      desc: "2/Day: Slip away with feline luck — gain Evade (1t) and +1 Current Luck!"
     },
     desc: "Eerie sand-touched feline charm pulled from the River of Sand (+10% Gold, +2 Stealth) with Nine-Lives Sidestep."
   },
@@ -829,7 +829,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 12, skillBonus: { Stealth: 3, Perception: 2 } },
-    activeAbility: { name: "Nine Lives Grace", icon: "🐱", charges: 2, ooc: true, evadeTurns: 2, restoreLuck: 2, healDice: "2d6", healStat: "agility", desc: "2/Quest: Invoke feline luck to gain Evade (2t), restore 2d6 + Agility HP, and recover +2 Current Luck!" },
+    activeAbility: { name: "Nine Lives Grace", icon: "🐱", charges: 2, ooc: true, evadeTurns: 2, restoreLuck: 2, healDice: "2d6", healStat: "agility", desc: "2/Day: Invoke feline luck to gain Evade (2t), restore 2d6 + Agility HP, and recover +2 Current Luck!" },
     desc: "+2 AC, +2 Agility, +2 Luck (Crit 11+, +12% Gold, +3 Stealth, +2 Perception). Ancient feline artifact from the Growling Sanctuary with Nine Lives Grace."
   }
 });
@@ -847,7 +847,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 5,
     passives: { undeadDmgBonus: 5, healBonus: 3, dmgReduce: 1 },
-    activeAbility: { name: "Adelind's Consecration", icon: "🕊️", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", shieldTurns: 3, desc: "2/Quest: Invoke Sister Adelind's consecrated vestments — restore 2d6 + Spirit HP and gain +3 AC (3t)!" },
+    activeAbility: { name: "Adelind's Consecration", icon: "🕊️", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", shieldTurns: 3, desc: "2/Day: Invoke Sister Adelind's consecrated vestments — restore 2d6 + Spirit HP and gain +3 AC (3t)!" },
     desc: "Consecrated relic vestments from Castle Orzelbirg (+5 vs Undead, +3 Healing, -1 dmg taken) with Adelind's Consecration."
   },
   "bq_spear_maiden_aegis": {
@@ -861,7 +861,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     maxHp: 6,
     passives: { dmgReduce: 3, undeadDmgBonus: 6, bossDmgBonus: 4, healBonus: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Valkyrie's Dawn-Stand", icon: "⚔️", charges: 2, mp: 1, ooc: true, shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, healDice: "2d8", healStat: "might", desc: "2/Quest (1 MP): Invoke Randgrid's northern valor — gain +3 AC (3t), +4 ATK (3t), and mend 2d8 + Might HP!" },
+    activeAbility: { name: "Valkyrie's Dawn-Stand", icon: "⚔️", charges: 2, mp: 1, ooc: true, shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, healDice: "2d8", healStat: "might", desc: "2/Day (1 MP): Invoke Randgrid's northern valor — gain +3 AC (3t), +4 ATK (3t), and mend 2d8 + Might HP!" },
     desc: "Runed northern silver torque honoring the fall of the Blood Marriage (+2 Might, +2 AC, +6 Max HP, -3 Dmg Taken, +6 vs Undead, +4 vs Bosses, +3 Heal, +2 Athletics) with Valkyrie's Dawn-Stand."
   },
   "bq_gravebinder_shroud": {
@@ -874,7 +874,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     spirit: 2,
     passives: { undeadDmgBonus: 6, dmgReduce: 2, skillBonus: { Stealth: 3, Survival: 2 } },
-    activeAbility: { name: "Veil of the Tomb-Walker", icon: "🪦", charges: 2, mp: 2, ooc: true, evadeTurns: 3, healBase: 10, desc: "2/Quest (2 MP): Wrap in consecrated desert linen to Evade strikes (3t) and restore +10 HP!" },
+    activeAbility: { name: "Veil of the Tomb-Walker", icon: "🪦", charges: 2, mp: 2, ooc: true, evadeTurns: 3, healBase: 10, desc: "2/Day (2 MP): Wrap in consecrated desert linen to Evade strikes (3t) and restore +10 HP!" },
     desc: "Consecrated desert linen shroud letting mortals walk unseen among the undead (+6 vs Undead, -2 Dmg Taken, +3 Stealth, +2 Survival) with Veil of the Tomb-Walker."
   },
   "bq_narosain_underworld_staff": {
@@ -888,7 +888,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: true, bossDmgBonus: 3 },
-    activeAbility: { name: "Fuligin Abyssal Ray", icon: "🌑", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 2, dot: { dmg: 4, turns: 3, label: "Fuligin Shade" }, desc: "2/Quest (3 MP): Unleash Gondecap's underworld ray for 3d8 + Arcana necrotic dmg, Chill (2t), and Fuligin Shade (4/t, 3t)!" },
+    activeAbility: { name: "Fuligin Abyssal Ray", icon: "🌑", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 2, dot: { dmg: 4, turns: 3, label: "Fuligin Shade" }, desc: "2/Day (3 MP): Unleash Gondecap's underworld ray for 3d8 + Arcana necrotic dmg, Chill (2t), and Fuligin Shade (4/t, 3t)!" },
     desc: "Ancient underworld staff wrested from cave dragon Gondecap (+4 Spell Dmg, -1 MP cost, +1 MP regen, +3 vs Bosses) with Fuligin Abyssal Ray."
   },
   "bq_krakova_royal_signet": {
@@ -903,7 +903,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 10,
     passives: { dmgReduce: 3, undeadDmgBonus: 6, bossDmgBonus: 5, goldFindPct: 20, healBonus: 4, skillBonus: { Persuasion: 3 } },
-    activeAbility: { name: "Archduke's Sovereign Decree", icon: "👑", charges: 2, mp: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, restoreLuck: 1, desc: "2/Quest (2 MP): Raise Archduke Walerska's royal seal — mend 3d8 + Spirit HP, gain +3 AC (3t), +4 ATK (3t), and +1 Luck!" },
+    activeAbility: { name: "Archduke's Sovereign Decree", icon: "👑", charges: 2, mp: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, restoreLuck: 1, desc: "2/Day (2 MP): Raise Archduke Walerska's royal seal — mend 3d8 + Spirit HP, gain +3 AC (3t), +4 ATK (3t), and +1 Luck!" },
     desc: "Archduke Avgost Walerska's royal heirloom from Vandekhul (+3 AC, +2 Might, +2 Spirit, +10 Max HP, -3 Dmg Taken, +6 vs Undead, +5 vs Bosses, +20% Gold, +4 Heal, +3 Persuasion) with Archduke's Sovereign Decree."
   },
   "bq_omar_golden_truffle": {
@@ -916,7 +916,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     spirit: 1,
     passives: { goldFindPct: 15, skillBonus: { Persuasion: 2, Perception: 1 } },
-    activeAbility: { name: "Truffle-Hunter's Luck", icon: "🍀", charges: 1, ooc: true, restoreLuck: 2, desc: "1/Quest: Rub Omar's gilded keepsake to restore +2 Luck!" },
+    activeAbility: { name: "Truffle-Hunter's Luck", icon: "🍀", charges: 1, ooc: true, restoreLuck: 2, desc: "1/Day: Rub Omar's gilded keepsake to restore +2 Luck!" },
     desc: "+2 Luck, +1 Spirit, +15% Gold, +2 Persuasion, +1 Perception. Gilded Day of Pigs keepsake from Omar-bac-Maheem with Truffle-Hunter's Luck."
   },
   "bq_nargoth_void_seal": {
@@ -930,7 +930,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 5,
     passives: { dmgReduce: 2, spellCostReduce: 1, undeadDmgBonus: 3 },
-    activeAbility: { name: "Seal the Breach", icon: "🪐", charges: 2, ooc: true, healBase: 8, healStat: "arcana", restoreMp: 4, shieldTurns: 2, desc: "2/Quest: Tap Nargoth's containment disk to heal 8 + Arcana HP, restore 4 MP, and gain +3 AC (2t)!" },
+    activeAbility: { name: "Seal the Breach", icon: "🪐", charges: 2, ooc: true, healBase: 8, healStat: "arcana", restoreMp: 4, shieldTurns: 2, desc: "2/Day: Tap Nargoth's containment disk to heal 8 + Arcana HP, restore 4 MP, and gain +3 AC (2t)!" },
     desc: "Ward-disk that sealed the void breach in Nargoth's tomb (-2 dmg taken, -1 Spell MP cost, +3 vs Undead) with Seal the Breach."
   },
   "bq_last_gasp_ampoule": {
@@ -943,7 +943,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     maxHp: 8,
     passives: { dmgReduce: 3, healBonus: 4, skillBonus: { Survival: 3 } },
-    activeAbility: { name: "Oasis Second Wind", icon: "🏺", charges: 2, ooc: true, healDice: "3d8", healStat: "might", restoreMp: 4, shieldTurns: 2, desc: "2/Quest: Inhale the cool oasis air inside to restore 3d8 + Might HP, +4 MP, and +3 AC (2t)!" },
+    activeAbility: { name: "Oasis Second Wind", icon: "🏺", charges: 2, ooc: true, healDice: "3d8", healStat: "might", restoreMp: 4, shieldTurns: 2, desc: "2/Day: Inhale the cool oasis air inside to restore 3d8 + Might HP, +4 MP, and +3 AC (2t)!" },
     desc: "Desert-glass vessel brimming with cool oasis air from the Tomb of Last Gasp (-3 Dmg Taken, +4 Healing, +3 Survival) with Oasis Second Wind."
   }
 });
@@ -961,7 +961,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     luck: 1,
     passives: { dmgReduce: 1, goldFindPct: 12, skillBonus: { Persuasion: 2, Perception: 1 } },
-    activeAbility: { name: "Officer's Rally", icon: "🎖️", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", selfBuffAtk: { atk: 2, turns: 2 }, desc: "2/Quest: Tap House Legora's veteran medallion to recover 1d8 + Spirit HP and rally +2 ATK (2t)!" },
+    activeAbility: { name: "Officer's Rally", icon: "🎖️", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", selfBuffAtk: { atk: 2, turns: 2 }, desc: "2/Day: Tap House Legora's veteran medallion to recover 1d8 + Spirit HP and rally +2 ATK (2t)!" },
     desc: "Mercenary officer's badge from House Legora (+1 AC, +1 Spirit, +1 Luck, -1 Dmg Taken, +12% Gold, +2 Persuasion, +1 Perception) with Officer's Rally."
   },
   "bq_puffing_bridge_wrench": {
@@ -975,7 +975,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     arcana: 1,
     passives: { bossDmgBonus: 3, bombDmgBonus: 3, skillBonus: { Lockpicking: 2 } },
-    activeAbility: { name: "Boiler-Steam Smash", icon: "🔧", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", stunTurns: 1, desc: "2/Quest: Swing the pressurized brass spanner for 2d8 + Might steam-scalding dmg and Stun (1t)!" },
+    activeAbility: { name: "Boiler-Steam Smash", icon: "🔧", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", stunTurns: 1, desc: "2/Day: Swing the pressurized brass spanner for 2d8 + Might steam-scalding dmg and Stun (1t)!" },
     desc: "Pressurized brass-and-steel wrench from the Puffing Bridge Engine House (+3 vs Bosses, +3 Bomb Dmg, +2 Lockpicking) with Boiler-Steam Smash."
   },
   "bq_celestial_sextant": {
@@ -997,7 +997,7 @@ window.OAKHAVEN.registerItems({
       restoreMp: 5,
       restoreLuck: 2,
       evadeTurns: 2,
-      desc: "2/Quest: Sight the star-lanes of tomorrow — restore +5 MP, +2 Current Luck, and gain Evade (2t)!"
+      desc: "2/Day: Sight the star-lanes of tomorrow — restore +5 MP, +2 Current Luck, and gain Evade (2t)!"
     },
     desc: "Elven brass star-navigator from the Chamber of Tomorrows (-1 MP Cost, +1 MP/turn, +3 Lore) with Chart of Tomorrows."
   },
@@ -1011,7 +1011,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 6,
     passives: { bossDmgBonus: 4, dmgReduce: 2, healBonus: 2, skillBonus: { Athletics: 3 } },
-    activeAbility: { name: "War-Angel's Battle-Hymn", icon: "👑", charges: 2, ooc: true, selfBuffAtk: { atk: 4, turns: 3 }, shieldTurns: 2, healBase: 10, desc: "2/Quest: Sound Ylia's bronze battle-blessing — restore 10 HP, +4 Attack (3t), and +3 AC (2t)!" },
+    activeAbility: { name: "War-Angel's Battle-Hymn", icon: "👑", charges: 2, ooc: true, selfBuffAtk: { atk: 4, turns: 3 }, shieldTurns: 2, healBase: 10, desc: "2/Day: Sound Ylia's bronze battle-blessing — restore 10 HP, +4 Attack (3t), and +3 AC (2t)!" },
     desc: "Blessed bronze circlet gifted by War-Angel Ylia (+4 vs Bosses, -2 Dmg Taken, +2 Healing, +3 Athletics) with War-Angel's Battle-Hymn."
   },
   "bq_migo_neural_rod": {
@@ -1025,7 +1025,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     agility: 1,
     passives: { spellDmgBonus: 3, critRange: 11, bossDmgBonus: 2 },
-    activeAbility: { name: "Neural Agony", icon: "🧠", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, desc: "Fire a nerve-shredding alien pulse dealing 3d6 + Arcana psychic damage and stunning the target for 1 turn (2/Quest)." },
+    activeAbility: { name: "Neural Agony", icon: "🧠", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, desc: "Fire a nerve-shredding alien pulse dealing 3d6 + Arcana psychic damage and stunning the target for 1 turn (2/Day)." },
     desc: "+5 Attack, +2 Arcana, +1 Agility (+3 Spell Dmg, +2 Weapon Dmg, +1 Crit Range). Alien crystalline baton salvaged from the Fallen Star above Beryksheim."
   },
   "bq_pallon_pious_cutlass": {
@@ -1037,7 +1037,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     spirit: 1,
     passives: { undeadDmgBonus: 3, healBonus: 1, skillBonus: { Persuasion: 1 } },
-    activeAbility: { name: "Penitent Tide-Slash", icon: "⚔️", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "2/Quest: Sweep the salt-bright sabre for 2d6 + Spirit radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Penitent Tide-Slash", icon: "⚔️", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "2/Day: Sweep the salt-bright sabre for 2d6 + Spirit radiant dmg (2x vs Undead)!" },
     desc: "Salt-bright sabre from the sunken Vault of Pallon the Pious (+3 Attack, +1 Spirit, +3 vs Undead, +1 Heal, +1 Persuasion) with Penitent Tide-Slash."
   },
   "bq_fifth_corner_compass": {
@@ -1050,7 +1050,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { goldFindPct: 15, spellDmgBonus: 2, skillBonus: { Perception: 3, Arcana: 2 } },
-    activeAbility: { name: "Fifth-Corner Fold", icon: "🧭", charges: 2, mp: 1, ooc: true, evadeTurns: 3, restoreLuck: 1, desc: "2/Quest (1 MP): Step sideways into the fifth direction for Evade (3t) and +1 Luck!" },
+    activeAbility: { name: "Fifth-Corner Fold", icon: "🧭", charges: 2, mp: 1, ooc: true, evadeTurns: 3, restoreLuck: 1, desc: "2/Day (1 MP): Step sideways into the fifth direction for Evade (3t) and +1 Luck!" },
     desc: "Gold-and-diamond planar navigator from The Room with Five Corners (+2 Arcana, +2 Luck, +15% Gold, +2 Spell Dmg, +3 Perception, +2 Arcana) with Fifth-Corner Fold."
   },
   "bq_halicix_frost_scale": {
@@ -1079,7 +1079,7 @@ window.OAKHAVEN.registerItems({
     ac: 4,
     might: 2,
     passives: { dmgReduce: 3, thornsDmg: 4, bossDmgBonus: 2 },
-    activeAbility: { name: "Quenched Ember Burst", icon: "🔥", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "fire", shieldTurns: 2, desc: "2/Quest: Vent superheated slag for 3d6 + Might fire dmg and harden your plates (+3 AC, 2t)!" },
+    activeAbility: { name: "Quenched Ember Burst", icon: "🔥", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "fire", shieldTurns: 2, desc: "2/Day: Vent superheated slag for 3d6 + Might fire dmg and harden your plates (+3 AC, 2t)!" },
     desc: "+4 AC, +2 Might (-3 Dmg Taken, 4 Thorns, +2 vs Bosses). Forged from quenched fire-giant hellshot iron with Quenched Ember Burst."
   },
   "bq_planetar_fountain_chalice": {
@@ -1093,7 +1093,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxHp: 8,
     passives: { healBonus: 5, undeadDmgBonus: 5, dmgReduce: 2, mpRegen: 1 },
-    activeAbility: { name: "Planetar's Pure Draught", icon: "🏆", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 6, shieldTurns: 2, desc: "2/Quest: Drink radiant fountain-water to restore 3d8 + Spirit HP, +6 MP, and gain Shield (2t)!" },
+    activeAbility: { name: "Planetar's Pure Draught", icon: "🏆", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 6, shieldTurns: 2, desc: "2/Day: Drink radiant fountain-water to restore 3d8 + Spirit HP, +6 MP, and gain Shield (2t)!" },
     desc: "+2 AC, +3 Spirit, +8 Max HP, +5 Heal, +5 vs Undead, -2 Dmg Taken, +1 MP/turn. Radiant chalice blessed at the purified Fountain of the Planetar with Planetar's Pure Draught."
   },
   "bq_obsidian_grove_mirror": {
@@ -1117,7 +1117,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     ac: 1,
     passives: { goldFindPct: 18, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name:"Gilded Swarm-Flip", icon:"🪙", charges:1, ooc:true, restoreLuck:1, dmgDice:"2d6", dmgStat:"luck", dmgType:"physical", desc:"1/Quest: Flip the heavy gold medallion to restore +1 Luck and batter a foe with spectral coins for 2d6 + Luck dmg!" },
+    activeAbility: { name:"Gilded Swarm-Flip", icon:"🪙", charges:1, ooc:true, restoreLuck:1, dmgDice:"2d6", dmgStat:"luck", dmgType:"physical", desc:"1/Day: Flip the heavy gold medallion to restore +1 Luck and batter a foe with spectral coins for 2d6 + Luck dmg!" },
     desc: "Heavy stamped gold medallion that once commanded Mammon's greed swarm (+18% Gold, +2 Persuasion) with Gilded Swarm-Flip."
   },
   "bq_ilkarayda_vine_band": {
@@ -1138,7 +1138,7 @@ window.OAKHAVEN.registerItems({
       healDice: "2d8",
       healStat: "spirit",
       shieldTurns: 2,
-      desc: "2/Quest: Let Ilkarayda's vines bloom — restore 2d8 + Spirit HP and gain +3 AC (2t)!"
+      desc: "2/Day: Let Ilkarayda's vines bloom — restore 2d8 + Spirit HP and gain +3 AC (2t)!"
     },
     desc: "Living druid-vine circlet from the cleansed Twisted Wreath (+3 Healing, 3 Thorns, +2 Survival) with Wreath of Renewal."
   },
@@ -1152,7 +1152,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 4, dmgReduce: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Deep-Vein Sundering", icon: "⛏️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "piercing", stunTurns: 1, guaranteedCrit: true, desc: "2/Quest: Drive the iron-heart spike through stone and plate for a guaranteed critical 3d6 + Might dmg and Stun (1t)!" },
+    activeAbility: { name: "Deep-Vein Sundering", icon: "⛏️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "piercing", stunTurns: 1, guaranteedCrit: true, desc: "2/Day: Drive the iron-heart spike through stone and plate for a guaranteed critical 3d6 + Might dmg and Stun (1t)!" },
     desc: "+5 Attack, +2 Might, +4 Boss Dmg, -2 Dmg Taken, +2 Athletics. Heavy dwarven war-pick from Thyrdun Outpost with Deep-Vein Sundering."
   },
   "bq_monolith_crystal_lens": {
@@ -1164,7 +1164,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3, Perception: 2 } },
-    activeAbility: { name: "Harmonic Prism-Beam", icon: "💎", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Thermal Resonance" }, restoreMp: 4, desc: "2/Quest (2 MP): Focus singing geothermal light for 3d8 + Arcana fire dmg, Thermal Resonance (5/t, 3t), and reclaim +4 MP!" },
+    activeAbility: { name: "Harmonic Prism-Beam", icon: "💎", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Thermal Resonance" }, restoreMp: 4, desc: "2/Day (2 MP): Focus singing geothermal light for 3d8 + Arcana fire dmg, Thermal Resonance (5/t, 3t), and reclaim +4 MP!" },
     desc: "Singing geothermal crystal prism harvested from the Crystalline Monolith (+3 Arcana, +6 Max MP, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, +3 Arcana, +2 Perception) with Harmonic Prism-Beam."
   },
   "bq_horseshoe_oasis_spear": {
@@ -1177,7 +1177,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     agility: 2,
     passives: { critRange: 10, bossDmgBonus: 4, skillBonus: { Survival: 3, Perception: 2 } },
-    activeAbility: { name: "Oasis Viper-Thrust", icon: "🦂", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Scorpion Venom" }, evadeTurns: 2, desc: "2/Quest (1 MP): Lunge with the desert spear for 3d8 + Agility poison dmg, Scorpion Venom (5/t, 3t), and Evade (2t)!" },
+    activeAbility: { name: "Oasis Viper-Thrust", icon: "🦂", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Scorpion Venom" }, evadeTurns: 2, desc: "2/Day (1 MP): Lunge with the desert spear for 3d8 + Agility poison dmg, Scorpion Venom (5/t, 3t), and Evade (2t)!" },
     desc: "Balanced desert javelin-spear won at Horseshoe Rock Oasis (+5 Attack, +2 Agility, Crit 10+, +4 vs Bosses, +3 Survival, +2 Perception) with Oasis Viper-Thrust."
   }
 });
@@ -1193,7 +1193,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { critRange: 10, bossDmgBonus: 4, lifesteal: 2, skillBonus: { Athletics: 2, Survival: 2 } },
-    activeAbility: { name: "River-Chieftain's Cleave", icon: "🪓", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "might", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "River-Rot Venom" }, desc: "2/Quest (1 MP): Hew with Sgavaldyr's tomb-axe for 3d8 + Might poison dmg and River-Rot Venom (5/t, 3t)!" },
+    activeAbility: { name: "River-Chieftain's Cleave", icon: "🪓", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "might", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "River-Rot Venom" }, desc: "2/Day (1 MP): Hew with Sgavaldyr's tomb-axe for 3d8 + Might poison dmg and River-Rot Venom (5/t, 3t)!" },
     desc: "Ancient barbarian chieftain's axe pulled from the exposed River Tomb (+5 Attack, +2 Might, Crit 10+, +4 vs Bosses, +2 Lifesteal, +2 Athletics, +2 Survival) with River-Chieftain's Cleave."
   },
   "bq_mountain_lotus_rosary": {
@@ -1206,7 +1206,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { healBonus: 5, dmgReduce: 2, mpRegen: 2, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Lotus Serenity", icon: "🪷", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 6, shieldTurns: 2, desc: "2/Quest: Chant the mountain lotus sutra to restore 3d8 + Spirit HP, +6 MP, and Shield (2t)!" },
+    activeAbility: { name: "Lotus Serenity", icon: "🪷", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 6, shieldTurns: 2, desc: "2/Day: Chant the mountain lotus sutra to restore 3d8 + Spirit HP, +6 MP, and Shield (2t)!" },
     desc: "+2 AC, +2 Spirit, +8 Max HP, +5 Heal, -2 Dmg Taken, +2 MP/turn, +2 Perception. Consecrated prayer beads from the Mountain Lotus Temple with Lotus Serenity."
   },
   "bq_crucible_fabricator_core": {
@@ -1219,7 +1219,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 6,
     passives: { dmgReduce: 2, spellDmgBonus: 4, mpRegen: 1, skillBonus: { Arcana: 3 } },
-    activeAbility: { name: "Golem-Lens Overdrive", icon: "⚙️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", shieldTurns: 3, restoreMp: 4, desc: "2/Quest (2 MP): Fire a focused construct beam for 3d8 + Arcana dmg, +3 AC (3t), and recover 4 MP!" },
+    activeAbility: { name: "Golem-Lens Overdrive", icon: "⚙️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", shieldTurns: 3, restoreMp: 4, desc: "2/Day (2 MP): Fire a focused construct beam for 3d8 + Arcana dmg, +3 AC (3t), and recover 4 MP!" },
     desc: "Humming ancient construct lens from the Crucible of Golems (-2 Dmg Taken, +4 Spell Dmg, +1 MP/turn, +3 Arcana) with Golem-Lens Overdrive."
   },
   "bq_cherufe_magma_mantle": {
@@ -1243,7 +1243,7 @@ window.OAKHAVEN.registerItems({
       dmgType: "fire",
       dot: { dmg: 6, turns: 3, label: "Molten Cinder" },
       shieldTurns: 2,
-      desc: "3/Quest (3 MP): Unleash volcanic embers for 4d8 + Arcana fire dmg, Molten Cinder (6/t, 3t), and +3 AC (2t)!"
+      desc: "3/Day (3 MP): Unleash volcanic embers for 4d8 + Arcana fire dmg, Molten Cinder (6/t, 3t), and +3 AC (2t)!"
     },
     desc: "Legendary volcanic cloak woven from the Cherufe's embers (-4 Dmg Taken, 6 Thorns, +4 Spell & Boss Dmg) with Cherufe Eruption."
   },
@@ -1267,7 +1267,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     maxHp: 4,
     passives: { dmgReduce: 2, thornsDmg: 3, bossDmgBonus: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Iron-Boiler Override", icon: "⚙️", charges: 2, shieldTurns: 3, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Lock the riveted visor plates for +3 AC (3t) and +3 Attack (2t)!" },
+    activeAbility: { name: "Iron-Boiler Override", icon: "⚙️", charges: 2, shieldTurns: 3, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Lock the riveted visor plates for +3 AC (3t) and +3 Attack (2t)!" },
     desc: "Riveted iron helm salvaged from the Fellforged war-machine (-2 Dmg Taken, 3 Thorns, +3 vs Bosses, +2 Athletics) with Iron-Boiler Override."
   },
   "bq_crystal_heart_prism": {
@@ -1279,7 +1279,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 2,
     passives: { spellDmgBonus: 3, dmgReduce: 2, mpRegen: 1 },
-    activeAbility: { name: "Prismatic Refraction", icon: "💎", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "radiant", shieldTurns: 2, desc: "2/Quest: Refract arcane light into a blinding beam for 3d6 + Arcana radiant dmg and +3 AC ward (2t)!" },
+    activeAbility: { name: "Prismatic Refraction", icon: "💎", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "radiant", shieldTurns: 2, desc: "2/Day: Refract arcane light into a blinding beam for 3d6 + Arcana radiant dmg and +3 AC ward (2t)!" },
     desc: "+2 Arcana, +2 Spirit (+3 Spell Dmg, -2 Dmg Taken, +1 MP/Turn). Faceted ward-stone seized after ending Mayor Enkam's crystal murders with Prismatic Refraction."
   },
   "bq_silver_slipper_compass": {
@@ -1292,7 +1292,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 1,
     passives: { goldFindPct: 20, critRange: 11, skillBonus: { Perception: 3, Survival: 3 } },
-    activeAbility: { name: "True North Bearing", icon: "🧭", charges: 2, ooc: true, evadeTurns: 2, restoreLuck: 2, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Sight through the silver fog-compass to outmaneuver fate — Evade (2t), +2 Luck, and +3 Attack (2t)!" },
+    activeAbility: { name: "True North Bearing", icon: "🧭", charges: 2, ooc: true, evadeTurns: 2, restoreLuck: 2, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Sight through the silver fog-compass to outmaneuver fate — Evade (2t), +2 Luck, and +3 Attack (2t)!" },
     desc: "Silver-inlaid sea compass gifted aboard the Silver Slipper (+20% Gold, +Crit, +3 Perception/Survival) with True North Bearing."
   }
 });
@@ -1308,7 +1308,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     luck: 1,
     passives: { undeadDmgBonus: 3, skillBonus: { Lockpicking: 2, "Detect Traps": 1 } },
-    activeAbility: { name: "Gaoler's Iron Shackle", icon: "🔑", charges: 1, chillTurns: 2, shieldTurns: 2, desc: "1/Quest: Clank the warded crypt-keys to rattle foes (-2 Enemy ATK, 2t) and raise +3 AC (2t)!" },
+    activeAbility: { name: "Gaoler's Iron Shackle", icon: "🔑", charges: 1, chillTurns: 2, shieldTurns: 2, desc: "1/Day: Clank the warded crypt-keys to rattle foes (-2 Enemy ATK, 2t) and raise +3 AC (2t)!" },
     desc: "Heavy iron signet-ring taken from the Gaoler beneath Redtower (+3 vs Undead, +2 Lockpicking, +1 Detect Traps) with Gaoler's Iron Shackle."
   },
   "bq_time_construct_gear": {
@@ -1320,7 +1320,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     agility: 1,
     passives: { spellDmgBonus: 3, critRange: 11, skillBonus: { Arcana: 2, Perception: 2 } },
-    activeAbility: { name: "Chronos Stutter-Step", icon: "⏳", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, chillTurns: 2, desc: "2/Quest (1 MP): Slip a heartbeat out of time for 2d8 + Arcana dmg, Evade (2t), and slow-Chill (2t)!" },
+    activeAbility: { name: "Chronos Stutter-Step", icon: "⏳", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, chillTurns: 2, desc: "2/Day (1 MP): Slip a heartbeat out of time for 2d8 + Arcana dmg, Evade (2t), and slow-Chill (2t)!" },
     desc: "Brass time-prism salvaged from the Arcane Scriptorium (+2 Arcana, +1 Agility, +3 Spell Dmg, Crit 11+, +2 Arcana & Perception) with Chronos Stutter-Step."
   },
   "bq_dwarven_ring_mage_band": {
@@ -1333,7 +1333,7 @@ window.OAKHAVEN.registerItems({
     arcana: 1,
     maxMp: 5,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, dmgReduce: 1, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Dwarven Ring-Ward", icon: "💍", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", shieldTurns: 2, desc: "2/Quest (2 MP): Channel Scarlet Citadel rune-magic for 2d8 + Arcana force dmg and Shield (2t)!" },
+    activeAbility: { name: "Dwarven Ring-Ward", icon: "💍", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", shieldTurns: 2, desc: "2/Day (2 MP): Channel Scarlet Citadel rune-magic for 2d8 + Arcana force dmg and Shield (2t)!" },
     desc: "+2 AC, +1 Arcana, +5 Max MP, +3 Spell Dmg, -1 MP cost, -1 Dmg Taken, +2 Arcana. Dwarven rune-ring from the Scarlet Citadel barracks with Dwarven Ring-Ward."
   },
   "bq_black_river_oar_staff": {
@@ -1346,7 +1346,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 1,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, lifesteal: 3, skillBonus: { Arcana: 2, Stealth: 2 } },
-    activeAbility: { name: "Black River Undertow", icon: "🌊", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Dark Current" }, desc: "2/Quest (2 MP): Sweep subterranean ley-water for 3d8 + Arcana necrotic dmg, Chill (3t), and Dark Current (5/t, 3t)!" },
+    activeAbility: { name: "Black River Undertow", icon: "🌊", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Dark Current" }, desc: "2/Day (2 MP): Sweep subterranean ley-water for 3d8 + Arcana necrotic dmg, Chill (3t), and Dark Current (5/t, 3t)!" },
     desc: "Ley-infused ironwood staff recovered along the subterranean Black River (+5 Attack, +2 Arcana, +1 Spirit, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, Lifesteal 3, +2 Arcana & Stealth) with Black River Undertow."
   },
   "bq_gellert_void_grimoire": {
@@ -1359,7 +1359,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 8,
     passives: { spellDmgBonus: 5, mpRegen: 2, spellCostReduce: 1, dmgReduce: 3, skillBonus: { Arcana: 3, Persuasion: 2 } },
-    activeAbility: { name: "Void-Ley Singularity", icon: "🌌", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, restoreMp: 4, desc: "2/Quest (2 MP): Tear open House Holzanger's void-ley seal for 3d10 + Arcana necrotic dmg, -2 Enemy ATK (3t), and siphon +4 MP!" },
+    activeAbility: { name: "Void-Ley Singularity", icon: "🌌", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, restoreMp: 4, desc: "2/Day (2 MP): Tear open House Holzanger's void-ley seal for 3d10 + Arcana necrotic dmg, -2 Enemy ATK (3t), and siphon +4 MP!" },
     desc: "Captured noble seal of Gellert the Gruesome, last scion of House Holzanger (+3 AC, +3 Arcana, +8 Max MP, +5 Spell Dmg, +2 MP/turn, -1 Spell Cost, -3 Dmg Taken, +3 Arcana, +2 Persuasion) with Void-Ley Singularity."
   },
   "bq_tangled_python_staff": {
@@ -1371,7 +1371,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     spirit: 2,
     passives: { spellDmgBonus: 3, healBonus: 2, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Awaken Giant Python", icon: "🐍", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "physical", stunTurns: 1, summon: { name: "Temple Constrictor Python", artPath: "images/monsters/encounters/temple_constrictor_python.webp", icon: "🐍", dmg: 7, turns: 3 }, desc: "2/Quest: Throw the glyph-carved staff — stun foe (1t) for 2d6 + Spirit dmg and summon a Giant Constrictor Python (7 dmg/t, 3t)!" },
+    activeAbility: { name: "Awaken Giant Python", icon: "🐍", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "physical", stunTurns: 1, summon: { name: "Temple Constrictor Python", artPath: "images/monsters/encounters/temple_constrictor_python.webp", icon: "🐍", dmg: 7, turns: 3 }, desc: "2/Day: Throw the glyph-carved staff — stun foe (1t) for 2d6 + Spirit dmg and summon a Giant Constrictor Python (7 dmg/t, 3t)!" },
     desc: "Ancient serpentine staff from the Tangled Temple (+3 Spell Dmg, +2 Healing, +2 Survival) that awakens a Giant Python."
   },
   "bq_lurinax_ocular_charm": {
@@ -1384,7 +1384,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { spellDmgBonus: 4, mpRegen: 2, critRange: 10, skillBonus: { Perception: 3, Arcana: 2, "Detect Traps": 2 } },
-    activeAbility: { name: "Prophetic Ray", icon: "👁️", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", guaranteedHit: true, evadeTurns: 2, desc: "2/Quest (1 MP): Unleash Lurinax's prophetic beam for a guaranteed-hit 3d8 + Arcana radiant strike and Evade (2t)!" },
+    activeAbility: { name: "Prophetic Ray", icon: "👁️", charges: 2, mp: 1, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", guaranteedHit: true, evadeTurns: 2, desc: "2/Day (1 MP): Unleash Lurinax's prophetic beam for a guaranteed-hit 3d8 + Arcana radiant strike and Evade (2t)!" },
     desc: "Prophetic crystal eye won in the Valley of Black Tears (+2 AC, +2 Arcana, +2 Luck, +4 Spell Dmg, +2 MP/turn, Crit 10+, +3 Perception, +2 Arcana, +2 Detect Traps) with Prophetic Ray."
   },
   "bq_aganatha_shroud": {
@@ -1397,7 +1397,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { dmgReduce: 3, undeadDmgBonus: 6, healBonus: 3, skillBonus: { Stealth: 2, Persuasion: 2 } },
-    activeAbility: { name: "Consecrated Veil", icon: "🕊️", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", shieldTurns: 3, evadeTurns: 2, desc: "2/Quest (2 MP): Draw Aganatha's silver-threaded mantle close to heal 3d6 + Spirit HP, +3 AC (3t), and Evade (2t)!" },
+    activeAbility: { name: "Consecrated Veil", icon: "🕊️", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", shieldTurns: 3, evadeTurns: 2, desc: "2/Day (2 MP): Draw Aganatha's silver-threaded mantle close to heal 3d6 + Spirit HP, +3 AC (3t), and Evade (2t)!" },
     desc: "Silver-threaded funerary mantle consecrated for Aganatha (-3 Dmg Taken, +6 vs Undead, +3 Healing, +2 Stealth/Persuasion) with Consecrated Veil."
   }
 });
@@ -1414,7 +1414,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     agility: 1,
     passives: { critRange: 11, goldFindPct: 12, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Syndicate Quick-Cut", icon: "🗡️", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Cutthroat Bleed" }, desc: "2/Quest: Flick the balanced shortsword for 1d8 + Agility dmg and Cutthroat Bleed (3/t, 3t)!" },
+    activeAbility: { name: "Syndicate Quick-Cut", icon: "🗡️", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Cutthroat Bleed" }, desc: "2/Day: Flick the balanced shortsword for 1d8 + Agility dmg and Cutthroat Bleed (3/t, 3t)!" },
     desc: "Razor-balanced shortsword seized from the Four Corners hideout (+Crit, +12% Gold, +2 Stealth) with Syndicate Quick-Cut."
   },
   "bq_belches_rime_horn": {
@@ -1427,7 +1427,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 8,
     passives: { dmgReduce: 2, thornsDmg: 3, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Alpine Rime-Blast", icon: "❄️", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Quest (2 MP): Sound the frost-ward bronze for 2d8 + Might frost dmg, Chill (2t), and Shield (2t)!" },
+    activeAbility: { name: "Alpine Rime-Blast", icon: "❄️", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Day (2 MP): Sound the frost-ward bronze for 2d8 + Might frost dmg, Chill (2t), and Shield (2t)!" },
     desc: "+1 AC, +2 Might, +8 Max HP, -2 Dmg Taken, Thorns 3, +2 Survival. Forged from the silenced bronze horn of the alpine sanctuary with Alpine Rime-Blast."
   },
   "bq_starlight_sealant_charm": {
@@ -1440,7 +1440,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxMp: 5,
     passives: { spellDmgBonus: 3, mpRegen: 1, healBonus: 2, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Starlight Void-Seal", icon: "✨", charges: 2, mp: 1, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Quest (1 MP): Unstopper Dreamsedge starlight to restore 2d6 + Spirit HP, +4 MP, and +3 AC Ward (2t)!" },
+    activeAbility: { name: "Starlight Void-Seal", icon: "✨", charges: 2, mp: 1, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Day (1 MP): Unstopper Dreamsedge starlight to restore 2d6 + Spirit HP, +4 MP, and +3 AC Ward (2t)!" },
     desc: "Glowing starlight tincture warded against the entropy of the Void (+2 Arcana, +1 Spirit, +5 Max MP, +3 Spell Dmg, +1 MP/turn, +2 Heal, +2 Arcana) with Starlight Void-Seal."
   },
   "bq_dusk_queen_mirror_shard": {
@@ -1453,7 +1453,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { spellDmgBonus: 3, critRange: 11, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Dawn-Mirror Refraction", icon: "🌅", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, evadeTurns: 2, desc: "2/Quest (2 MP): Shatter shadow with trapped dawnlight — deal 2d8 + Arcana radiant dmg (2× vs Undead) and Evade (2t)!" },
+    activeAbility: { name: "Dawn-Mirror Refraction", icon: "🌅", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, evadeTurns: 2, desc: "2/Day (2 MP): Shatter shadow with trapped dawnlight — deal 2d8 + Arcana radiant dmg (2× vs Undead) and Evade (2t)!" },
     desc: "Twilight glass gleaming with the Sun King's trapped dawn (+3 Spell Dmg, +Crit, +2 Arcana) and unleashing Dawn-Mirror Refraction."
   },
   "bq_spyglass_noir_cloak": {
@@ -1465,7 +1465,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     agility: 2,
     passives: { skillBonus: { Stealth: 2, Perception: 1 } },
-    activeAbility: { name: "River-Fog Vanish", icon: "🌫️", charges: 1, evadeTurns: 2, selfBuffAtk: { atk: 2, turns: 2 }, desc: "1/Quest: Dissolve into swirling river-fog — Evade attacks (2t) and gain +2 ATK (2t) for an ambush strike!" },
+    activeAbility: { name: "River-Fog Vanish", icon: "🌫️", charges: 1, evadeTurns: 2, selfBuffAtk: { atk: 2, turns: 2 }, desc: "1/Day: Dissolve into swirling river-fog — Evade attacks (2t) and gain +2 ATK (2t) for an ambush strike!" },
     desc: "Dark river-fog mantle of a guild cleaner. Sharpens urban stealth (+2 Stealth, +1 Perception) and grants River-Fog Vanish."
   },
   "bq_kaple_oxide_gauntlets": {
@@ -1477,7 +1477,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     might: 2,
     passives: { dmgReduce: 2, thornsDmg: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Clockwork Iron-Grip", icon: "⚙️", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "bludgeoning", chillTurns: 2, desc: "2/Quest: Lock the gear-driven gauntlets into a crushing blow for 2d8 + Might bludgeoning dmg and rattle the foe (-2 ATK, 2t)!" },
+    activeAbility: { name: "Clockwork Iron-Grip", icon: "⚙️", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "bludgeoning", chillTurns: 2, desc: "2/Day: Lock the gear-driven gauntlets into a crushing blow for 2d8 + Might bludgeoning dmg and rattle the foe (-2 ATK, 2t)!" },
     desc: "+2 AC, +2 Might (-2 Dmg Taken, 3 Thorns, +2 Athletics). Heavy articulated iron gloves from the Tarnish foundry with Clockwork Iron-Grip."
   },
   "bq_rose_precog_brooch": {
@@ -1489,7 +1489,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 12, skillBonus: { Perception: 3, "Detect Traps": 2 } },
-    activeAbility: { name: "Heartbeat Foresight", icon: "🌹", charges: 2, ooc: true, evadeTurns: 3, restoreLuck: 1, desc: "2/Quest: Slip a heartbeat ahead of danger — gain Evade (3t) and restore +1 Luck!" },
+    activeAbility: { name: "Heartbeat Foresight", icon: "🌹", charges: 2, ooc: true, evadeTurns: 3, restoreLuck: 1, desc: "2/Day: Slip a heartbeat ahead of danger — gain Evade (3t) and restore +1 Luck!" },
     desc: "Enchanted keepsake hinting a heartbeat ahead of danger (+2 Agility, +2 Luck, Crit 11+, +12% Gold, +3 Perception, +2 Detect Traps) with Heartbeat Foresight."
   },
   "bq_kovac_soul_lens": {
@@ -1502,7 +1502,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3, "Detect Traps": 2 } },
-    activeAbility: { name: "Gearwork Soul-Focus", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, stunTurns: 1, desc: "2/Quest (2 MP): Align Kovac's brass apertures to sear a foe for 3d8 + Arcana radiant dmg (2x vs Undead) and Stun (1t)!" },
+    activeAbility: { name: "Gearwork Soul-Focus", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, stunTurns: 1, desc: "2/Day (2 MP): Align Kovac's brass apertures to sear a foe for 3d8 + Arcana radiant dmg (2x vs Undead) and Stun (1t)!" },
     desc: "Precision gearwork lens recovered from the First Lab (+2 AC, +2 Arcana, +6 Max MP, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, +3 Arcana, +2 Detect Traps) with Gearwork Soul-Focus."
   },
   "bq_hommal_botanical_vial": {
@@ -1515,7 +1515,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxHp: 10,
     passives: { healBonus: 5, dmgReduce: 2, skillBonus: { Herbalism: 4, Survival: 2 } },
-    activeAbility: { name: "Conservatory Panacea", icon: "🧪", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, restoreLuck: 1, desc: "2/Quest: Uncork the endlessly refilling botanical elixir to heal 3d8 + Spirit HP, +4 MP, and +1 Luck!" },
+    activeAbility: { name: "Conservatory Panacea", icon: "🧪", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, restoreLuck: 1, desc: "2/Day: Uncork the endlessly refilling botanical elixir to heal 3d8 + Spirit HP, +4 MP, and +1 Luck!" },
     desc: "Rare rooftop conservatory elixir pulsing with restorative life (+5 Healing, -2 Dmg Taken, +4 Herbalism, +2 Survival) with Conservatory Panacea."
   },
   "bq_xazagra_hell_blade": {
@@ -1527,7 +1527,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     agility: 2,
     passives: { critRange: 11, bossDmgBonus: 5, lifesteal: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Cinder-Ripper Flurry", icon: "🔥", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "fire", multiStrike: 2, dot: { dmg: 5, turns: 3, label: "Infernal Cinders" }, desc: "2/Quest (2 MP): Slash twice with purified infernal steel for 2× (2d8 + Agility) fire dmg and Infernal Cinders (5/t, 3t)!" },
+    activeAbility: { name: "Cinder-Ripper Flurry", icon: "🔥", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "fire", multiStrike: 2, dot: { dmg: 5, turns: 3, label: "Infernal Cinders" }, desc: "2/Day (2 MP): Slash twice with purified infernal steel for 2× (2d8 + Agility) fire dmg and Infernal Cinders (5/t, 3t)!" },
     desc: "Purified infernal steel saber wrested from the demon Xazagra (+Crit, +5 vs Bosses, Lifesteal 2, +2 Athletics) with Cinder-Ripper Flurry."
   },
   "bq_konrad_soul_signet": {
@@ -1541,7 +1541,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 10,
     passives: { dmgReduce: 2, undeadDmgBonus: 6, healBonus: 4, mpRegen: 1, skillBonus: { Persuasion: 2, Perception: 2 } },
-    activeAbility: { name: "Consecrated Ruby Ward", icon: "💍", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, shieldTurns: 3, desc: "2/Quest (2 MP): Invoke the consecrated ruby seal to heal 3d6 + Spirit HP, sear foes for 3d8 + Spirit radiant dmg (2× vs Undead), and gain +3 AC (3t)!" },
+    activeAbility: { name: "Consecrated Ruby Ward", icon: "💍", charges: 2, mp: 2, ooc: true, healDice: "3d6", healStat: "spirit", dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, shieldTurns: 3, desc: "2/Day (2 MP): Invoke the consecrated ruby seal to heal 3d6 + Spirit HP, sear foes for 3d8 + Spirit radiant dmg (2× vs Undead), and gain +3 AC (3t)!" },
     desc: "Legendary warded noble seal gifted after breaking Konrad's plot (-2 Dmg Taken, +6 vs Undead, +4 Healing, +1 MP/t, +2 Persuasion/Perception) with Consecrated Ruby Ward."
   }
 });
@@ -1564,7 +1564,7 @@ window.OAKHAVEN.registerItems({
       charges: 2,
       evadeTurns: 2,
       restoreLuck: 1,
-      desc: "2/Quest: Dart into shadow-road mist for +2 AC (2t) and +1 Current Luck."
+      desc: "2/Day: Dart into shadow-road mist for +2 AC (2t) and +1 Current Luck."
     },
     desc: "Swift shadow-road courier's silver badge worn on the perilous dark roads to Corremel."
   },
@@ -1584,7 +1584,7 @@ window.OAKHAVEN.registerItems({
       ooc: true,
       restoreMp: 4,
       restoreLuck: 1,
-      desc: "2/Quest: Peer into the silver locket to clear the mind, restoring +4 MP and +1 Current Luck."
+      desc: "2/Day: Peer into the silver locket to clear the mind, restoring +4 MP and +1 Current Luck."
     },
     desc: "Silver memory-locket that wards off the forgetful mists of the Lethe (+1 MP/turn, +2 Lore, +1 Perception) with Lucid Recall."
   },
@@ -1598,7 +1598,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxMp: 4,
     passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: true },
-    activeAbility: { name: "Silver Tear of Solace", icon: "💧", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 3, desc: "2/Quest: Invoke the chapel's purified silver tear to restore 2d6 + Spirit HP and 3 MP!" },
+    activeAbility: { name: "Silver Tear of Solace", icon: "💧", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 3, desc: "2/Day: Invoke the chapel's purified silver tear to restore 2d6 + Spirit HP and 3 MP!" },
     desc: "Purified silver tear charm from Womford's chapel (+4 vs Undead, +2 Healing, +1 MP regen) with Silver Tear of Solace."
   },
   "bq_pale_rose_rapier": {
@@ -1619,7 +1619,7 @@ window.OAKHAVEN.registerItems({
       dmgType: "physical",
       dot: { dmg: 3, turns: 2, label: "Thorn Bleed" },
       evadeTurns: 1,
-      desc: "2/Quest: Execute a courtly lunge for 2d8 + Agility dmg, Thorn Bleed (3/t, 2t), and Evade (1t)!"
+      desc: "2/Day: Execute a courtly lunge for 2d8 + Agility dmg, Thorn Bleed (3/t, 2t), and Evade (1t)!"
     },
     desc: "Slender silver dueling rapier from the Court of Pale Roses (Crit 10+, 3 Thorns, +2 Persuasion) with Pale Rose Lunge."
   },
@@ -1632,7 +1632,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     arcana: 1,
     passives: { thornsDmg: 4, dmgReduce: 1, spellDmgBonus: 2 },
-    activeAbility: { name: "Prism Shatter-Guard", icon: "🪞", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", shieldTurns: 3, desc: "2/Quest: Flash mirrored glass for 2d6 + Arcana radiant dmg and gain +3 AC (3t)!" },
+    activeAbility: { name: "Prism Shatter-Guard", icon: "🪞", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", shieldTurns: 3, desc: "2/Day: Flash mirrored glass for 2d6 + Arcana radiant dmg and gain +3 AC (3t)!" },
     desc: "Enchanted shard-glass buckler from Brightsigh Tower (4 Thorns, -1 dmg taken, +2 Spell Dmg) with Prism Shatter-Guard."
   },
   "bq_big_briar_trollstone": {
@@ -1644,7 +1644,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 10,
     passives: { dmgReduce: 2, healBonus: 3, lifesteal: 2, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Trollblood Vigour", icon: "💚", charges: 2, ooc: true, healDice: "2d8", healStat: "might", selfBuffAtk: { atk: 2, turns: 3 }, desc: "2/Quest: Draw pure troll-stone resilience to restore 2d8 + Might HP and gain +2 Attack (3t)!" },
+    activeAbility: { name: "Trollblood Vigour", icon: "💚", charges: 2, ooc: true, healDice: "2d8", healStat: "might", selfBuffAtk: { atk: 2, turns: 3 }, desc: "2/Day: Draw pure troll-stone resilience to restore 2d8 + Might HP and gain +2 Attack (3t)!" },
     desc: "Heavy moss-carved charm cleansed of Big Briar's curse (-2 Dmg Taken, +3 Healing, Lifesteal 2, +2 Survival) with Trollblood Vigour."
   },
   "bq_melgros_vault_circlet": {
@@ -1657,7 +1657,7 @@ window.OAKHAVEN.registerItems({
     luck: 1,
     maxMp: 5,
     passives: { spellDmgBonus: 3, mpRegen: 1, skillBonus: { Arcana: 2, Perception: 2 } },
-    activeAbility: { name: "Melgros Star-Insight", icon: "⭐", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", restoreLuck: 1, desc: "2/Quest (2 MP): Focus starlight through the etched circlet for 2d8 + Arcana radiant dmg and +1 Luck!" },
+    activeAbility: { name: "Melgros Star-Insight", icon: "⭐", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", restoreLuck: 1, desc: "2/Day (2 MP): Focus starlight through the etched circlet for 2d8 + Arcana radiant dmg and +1 Luck!" },
     desc: "+2 Arcana, +1 Luck, +5 Max MP, +3 Spell Dmg, +1 MP/turn, +2 Arcana & Perception. Ancient scholar's band from Paletree Rise with Melgros Star-Insight."
   },
   "bq_horn_of_revels_charm": {
@@ -1669,7 +1669,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 2,
     passives: { healBonus: 2, goldFindPct: 12, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Toast of the Fey Court", icon: "🥂", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreLuck: 1, desc: "2/Quest: Sound a jubilant fey chime to restore 2d6 + Spirit HP and +1 Current Luck!" },
+    activeAbility: { name: "Toast of the Fey Court", icon: "🥂", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreLuck: 1, desc: "2/Day: Sound a jubilant fey chime to restore 2d6 + Spirit HP and +1 Current Luck!" },
     desc: "+2 Spirit, +2 Luck (+2 Healing, +12% Gold, +2 Persuasion). Joyful fey keepsake from the Court of Wine and Roses with Toast of the Fey Court."
   },
   "bq_sovereign_circle_ring": {
@@ -1682,7 +1682,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 1,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2, Persuasion: 3 } },
-    activeAbility: { name: "Winter Sovereign's Decree", icon: "❄️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, shieldTurns: 2, desc: "2/Quest (2 MP): Invoke the Winter Court signet for 3d8 + Arcana cold dmg, Chill (3t), and Hoarfrost Ward (+3 AC, 2t)!" },
+    activeAbility: { name: "Winter Sovereign's Decree", icon: "❄️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, shieldTurns: 2, desc: "2/Day (2 MP): Invoke the Winter Court signet for 3d8 + Arcana cold dmg, Chill (3t), and Hoarfrost Ward (+3 AC, 2t)!" },
     desc: "Frost-etched platinum signet of the old Winter Court (+1 AC, +2 Arcana, +1 Spirit, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, +2 Arcana, +3 Persuasion) with Winter Sovereign's Decree."
   },
   "bq_urshaka_light_totem": {
@@ -1695,7 +1695,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 8,
     passives: { healBonus: 3, dmgReduce: 2, bossDmgBonus: 3, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Spirit of the Moonbear", icon: "🐻", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, summon: { name: "Moonlit Spirit Bear", artPath: "images/monsters/encounters/moonlit_spirit_bear.webp", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call Urshaka's guardian — heal 2d8 + Spirit HP, gain +3 ATK (3t), and summon a Moonlit Spirit Bear (6 dmg/t, 3t)!" },
+    activeAbility: { name: "Spirit of the Moonbear", icon: "🐻", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, summon: { name: "Moonlit Spirit Bear", artPath: "images/monsters/encounters/moonlit_spirit_bear.webp", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Day: Call Urshaka's guardian — heal 2d8 + Spirit HP, gain +3 ATK (3t), and summon a Moonlit Spirit Bear (6 dmg/t, 3t)!" },
     desc: "Sacred druid charm carved by bearfolk shaman Urshaka. Grants primal fortitude (-2 dmg taken, +3 Healing, +3 vs Bosses) and summons the Moonlit Spirit Bear."
   },
   "bq_pluming_lantern_charm": {
@@ -1716,7 +1716,7 @@ window.OAKHAVEN.registerItems({
       restoreMp: 6,
       restoreLuck: 2,
       evadeTurns: 2,
-      desc: "2/Quest: Uncork stolen dream-mist — restore +6 MP, +2 Current Luck, and gain Evade (2t)!"
+      desc: "2/Day: Uncork stolen dream-mist — restore +6 MP, +2 Current Luck, and gain Evade (2t)!"
     },
     desc: "Iridescent memory-charm seized from the Dream-Thieves (+1 MP/t, -1 MP Cost, +2 Perception & Lore) with Lucid Dream-Surge."
   },
@@ -1730,7 +1730,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     ac: 1,
     passives: { mpRegen: 2, spellCostReduce: 1, critRange: 10, skillBonus: { Arcana: 2, Perception: 2 } },
-    activeAbility: { name: "Sands of Oshragora", icon: "⏳", charges: 2, mp: 1, ooc: true, evadeTurns: 2, restoreMp: 4, restoreLuck: 1, desc: "2/Quest (1 MP): Turn the silver chronomantic glass to Evade (2t), recover +4 MP, and restore +1 Luck!" },
+    activeAbility: { name: "Sands of Oshragora", icon: "⏳", charges: 2, mp: 1, ooc: true, evadeTurns: 2, restoreMp: 4, restoreLuck: 1, desc: "2/Day (1 MP): Turn the silver chronomantic glass to Evade (2t), recover +4 MP, and restore +1 Luck!" },
     desc: "Chronomantic keepsake from the shattered city of Oshragora (+2 Agility, +2 Arcana, +1 AC, +2 MP/turn, -1 Spell Cost, Crit 10+, +2 Arcana, +2 Perception) with Sands of Oshragora."
   },
   "bq_sun_king_radiant_crest": {
@@ -1754,7 +1754,7 @@ window.OAKHAVEN.registerItems({
       dmgType: "radiant",
       undeadDouble: true,
       healBase: 10,
-      desc: "2/Quest (3 MP): Unleash the Sun King's dawn for 3d8 + Spirit radiant dmg (2x vs Undead) and +10 HP!"
+      desc: "2/Day (3 MP): Unleash the Sun King's dawn for 3d8 + Spirit radiant dmg (2x vs Undead) and +10 HP!"
     },
     desc: "Mantle woven from the Sun King's rekindled dawn (+6 vs Undead, +4 Healing, +1 MP/turn) with Rekindled Dawnburst."
   }
@@ -1773,7 +1773,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxMp: 4,
     passives: { spellDmgBonus: 3, dmgReduce: 2, mpRegen: 1 },
-    activeAbility: { name: "Obsidian Null-Pulse", icon: "🗿", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", shieldTurns: 2, desc: "2/Quest (2 MP): Pulse quieted basalt wards for 2d8 + Arcana force dmg and Shield (2t)!" },
+    activeAbility: { name: "Obsidian Null-Pulse", icon: "🗿", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "force", shieldTurns: 2, desc: "2/Day (2 MP): Pulse quieted basalt wards for 2d8 + Arcana force dmg and Shield (2t)!" },
     desc: "+2 Arcana, +1 Spirit, +4 Max MP, +3 Spell Dmg, -2 Dmg Taken, +1 MP/turn. Quieted basalt charm from the buried Sanctum with Obsidian Null-Pulse."
   },
   "bq_anax_star_scroll_case": {
@@ -1786,7 +1786,7 @@ window.OAKHAVEN.registerItems({
     luck: 1,
     maxMp: 5,
     passives: { spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Apogeion Star-Scroll", icon: "✨", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", restoreMp: 4, desc: "2/Quest: Unfurl stored starlight for 2d6 + Arcana radiant dmg and restore 4 MP!" },
+    activeAbility: { name: "Apogeion Star-Scroll", icon: "✨", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", restoreMp: 4, desc: "2/Day: Unfurl stored starlight for 2d6 + Arcana radiant dmg and restore 4 MP!" },
     desc: "Etched silver scroll-focus from the lost temple of Apogeion (-1 Spell MP cost, +1 MP regen, +2 Arcana) with Apogeion Star-Scroll."
   },
   "bq_sextant_brass_arc": {
@@ -1799,7 +1799,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 1,
     passives: { spellDmgBonus: 2, skillBonus: { Perception: 2, Survival: 2, Lockpicking: 1 } },
-    activeAbility: { name: "Planar Bearing", icon: "📐", charges: 2, ooc: true, restoreLuck: 1, evadeTurns: 2, desc: "2/Quest: Sight along Vivi's calibrated brass arc to restore +1 Luck and Evade incoming strikes (2t)!" },
+    activeAbility: { name: "Planar Bearing", icon: "📐", charges: 2, ooc: true, restoreLuck: 1, evadeTurns: 2, desc: "2/Day: Sight along Vivi's calibrated brass arc to restore +1 Luck and Evade incoming strikes (2t)!" },
     desc: "Precision planar-calibrated brass keepsake from Vivi Sparksprocket (+2 Spell Dmg, +2 Perception/Survival, +1 Lockpicking) with Planar Bearing."
   },
   "bq_arakiel_fallen_amulet": {
@@ -1812,7 +1812,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 6,
     passives: { undeadDmgBonus: 4, healBonus: 2, dmgReduce: 1 },
-    activeAbility: { name: "Celestial Aegis", icon: "🕊️", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", shieldTurns: 3, desc: "2/Quest: Bathe in Arakiel's cleansed radiance — heal 2d6 + Spirit HP and gain +3 AC (3t)!" },
+    activeAbility: { name: "Celestial Aegis", icon: "🕊️", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", shieldTurns: 3, desc: "2/Day: Bathe in Arakiel's cleansed radiance — heal 2d6 + Spirit HP and gain +3 AC (3t)!" },
     desc: "Ancient celestial medallion cleansed at the Pillars of the Gods (+4 vs Undead, +2 Healing, -1 dmg taken) with Celestial Aegis."
   },
   "bq_godking_star_rod": {
@@ -1824,7 +1824,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     arcana: 2,
     passives: { spellDmgBonus: 3, bossDmgBonus: 2 },
-    activeAbility: { name: "Sky-Iron Discharge", icon: "⚡", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest: Unleash meteoric static for 3d6 + Arcana lightning dmg and Stun (1t)!" },
+    activeAbility: { name: "Sky-Iron Discharge", icon: "⚡", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day: Unleash meteoric static for 3d6 + Arcana lightning dmg and Stun (1t)!" },
     desc: "+4 Attack, +2 Arcana (+3 Spell Dmg, +2 vs Bosses). Crackling sky-iron rod from the fallen metal meteor with Sky-Iron Discharge."
   },
   "bq_mikos_marsh_lantern": {
@@ -1837,7 +1837,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { undeadDmgBonus: 5, healBonus: 2, skillBonus: { Perception: 3, Survival: 2 } },
-    activeAbility: { name: "Pierce the Wisp-Fog", icon: "🏮", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, stunTurns: 1, restoreLuck: 1, desc: "2/Quest: Flare the brass marsh lantern for 2d6 + Spirit radiant dmg (2× vs Undead), Stun (1t), and +1 Luck!" },
+    activeAbility: { name: "Pierce the Wisp-Fog", icon: "🏮", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, stunTurns: 1, restoreLuck: 1, desc: "2/Day: Flare the brass marsh lantern for 2d6 + Spirit radiant dmg (2× vs Undead), Stun (1t), and +1 Luck!" },
     desc: "Brass marsh lantern that cuts through ghostly fog and illusions (+5 vs Undead, +2 Healing, +3 Perception, +2 Survival) with Pierce the Wisp-Fog."
   },
   "bq_flaying_star_diadem": {
@@ -1850,7 +1850,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     arcana: 1,
     passives: { bossDmgBonus: 3, critRange: 11, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Meteor Crown Flare", icon: "☄️", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 4, turns: 2, label: "Starfire" }, desc: "2/Quest: Unleash meteoric wrath for 2d8 + Might fire dmg and Starfire (4/t, 2t)!" },
+    activeAbility: { name: "Meteor Crown Flare", icon: "☄️", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 4, turns: 2, label: "Starfire" }, desc: "2/Day: Unleash meteoric wrath for 2d8 + Might fire dmg and Starfire (4/t, 2t)!" },
     desc: "Meteor-forged royal band from the Crater of the Flaying Star (+3 vs Bosses, +Crit, +2 Perception) with Meteor Crown Flare."
   },
   "bq_spiders_eye_emerald": {
@@ -1862,7 +1862,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { goldFindPct: 20, critRange: 11, skillBonus: { Perception: 2, Persuasion: 2 } },
-    activeAbility: { name: "Caravan Master's Gambit", icon: "💚", charges: 2, evadeTurns: 2, restoreLuck: 1, guaranteedCrit: true, desc: "2/Quest: Peer through the emerald's facets to outsmart danger — Evade (2t), +1 Luck, and guarantee a Critical Hit!" },
+    activeAbility: { name: "Caravan Master's Gambit", icon: "💚", charges: 2, evadeTurns: 2, restoreLuck: 1, guaranteedCrit: true, desc: "2/Day: Peer through the emerald's facets to outsmart danger — Evade (2t), +1 Luck, and guarantee a Critical Hit!" },
     desc: "Faceted trade-canyon gemstone prized by wasteland caravan masters (+20% Gold, +Crit, +2 Perception/Persuasion) with Caravan Master's Gambit."
   },
   "bq_ocras_chrono_lens": {
@@ -1875,7 +1875,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 5,
     passives: { spellDmgBonus: 3, mpRegen: 1, critRange: 11, skillBonus: { Perception: 3, Arcana: 2 } },
-    activeAbility: { name: "Chrono-Sight Lock", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "arcane", guaranteedCrit: true, chillTurns: 2, desc: "2/Quest (2 MP): Trace future trajectories through star-iron lenses for a guaranteed critical 3d6 + Arcana arcane blast and Chill (2t)!" },
+    activeAbility: { name: "Chrono-Sight Lock", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "arcane", guaranteedCrit: true, chillTurns: 2, desc: "2/Day (2 MP): Trace future trajectories through star-iron lenses for a guaranteed critical 3d6 + Arcana arcane blast and Chill (2t)!" },
     desc: "Star-iron optical visor salvaged from the Shattered Halls (+3 Spell Dmg, +1 MP/t, +Crit, +3 Perception, +2 Arcana) with Chrono-Sight Lock."
   },
   "bq_tumultuous_dark_mantle": {
@@ -1888,7 +1888,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     agility: 1,
     passives: { dmgReduce: 2, spellDmgBonus: 3, skillBonus: { Stealth: 4, Perception: 2 } },
-    activeAbility: { name: "Hushed Veil-Step", icon: "🌑", charges: 2, mp: 1, ooc: true, evadeTurns: 3, dmgDice: "2d8", dmgStat: "spirit", dmgType: "necrotic", chillTurns: 2, desc: "2/Quest (1 MP): Fold Calviana's quieted shadows around you for Evade (3t), 2d8 + Spirit necrotic dmg, and Chill (2t)!" },
+    activeAbility: { name: "Hushed Veil-Step", icon: "🌑", charges: 2, mp: 1, ooc: true, evadeTurns: 3, dmgDice: "2d8", dmgStat: "spirit", dmgType: "necrotic", chillTurns: 2, desc: "2/Day (1 MP): Fold Calviana's quieted shadows around you for Evade (3t), 2d8 + Spirit necrotic dmg, and Chill (2t)!" },
     desc: "Woven shadow-cloak purged of Calviana's chaotic whispers (+2 AC, +2 Spirit, +1 Agility, -2 Dmg Taken, +3 Spell Dmg, +4 Stealth, +2 Perception) with Hushed Veil-Step."
   }
 });
@@ -1905,7 +1905,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 5, dmgReduce: 1, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Volcanic Crater Slam", icon: "🔨", charges: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 2, label: "Cinder Burn" }, desc: "2/Quest: Bring the iron-bound basalt head crashing down for 3d8 + Might fire dmg, Stun (1t), and Cinder Burn (4/t, 2t)!" },
+    activeAbility: { name: "Volcanic Crater Slam", icon: "🔨", charges: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 2, label: "Cinder Burn" }, desc: "2/Day: Bring the iron-bound basalt head crashing down for 3d8 + Might fire dmg, Stun (1t), and Cinder Burn (4/t, 2t)!" },
     desc: "Heavy volcanic-stone war-maul forged from the Espolmar Mine (+5 vs Bosses, -1 Dmg Taken, +2 Athletics) with Volcanic Crater Slam."
   },
   "bq_crystalline_prism_core": {
@@ -1918,7 +1918,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 3 } },
-    activeAbility: { name: "Prismatic Ray Focus", icon: "💎", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", restoreMp: 5, stunTurns: 1, desc: "2/Quest (2 MP): Refract stored Mage-War energy for 3d8 + Arcana dmg, Stun (1t), and recover 5 MP!" },
+    activeAbility: { name: "Prismatic Ray Focus", icon: "💎", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", restoreMp: 5, stunTurns: 1, desc: "2/Day (2 MP): Refract stored Mage-War energy for 3d8 + Arcana dmg, Stun (1t), and recover 5 MP!" },
     desc: "Stabilized Mage-War crystal pulsing with pure focus (+4 Spell Dmg, -1 MP Cost, +1 MP/turn, +3 Arcana) with Prismatic Ray Focus."
   },
   "bq_everstrife_portal_key": {
@@ -1931,7 +1931,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { spellDmgBonus: 3, mpRegen: 1, skillBonus: { Arcana: 3, Stealth: 2 } },
-    activeAbility: { name: "Planar Maze-Step", icon: "🗝️", charges: 2, mp: 2, evadeTurns: 2, restoreMp: 4, guaranteedCrit: true, desc: "2/Quest (2 MP): Fold space through the keystone — Evade attacks (2t), recover 4 MP, and guarantee a Critical Hit on your next strike!" },
+    activeAbility: { name: "Planar Maze-Step", icon: "🗝️", charges: 2, mp: 2, evadeTurns: 2, restoreMp: 4, guaranteedCrit: true, desc: "2/Day (2 MP): Fold space through the keystone — Evade attacks (2t), recover 4 MP, and guarantee a Critical Hit on your next strike!" },
     desc: "Planar maze-key claimed from Everstrife's hoard (+3 Spell Dmg, +1 MP/turn, +3 Arcana, +2 Stealth) with Planar Maze-Step."
   },
   "bq_horizon_glass_lens": {
@@ -1944,7 +1944,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 2,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2, Perception: 2 } },
-    activeAbility: { name: "Refracted Starbeam", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, shieldTurns: 2, desc: "2/Quest (2 MP): Focus planar horizon-light for 3d8 + Arcana radiant dmg (2× vs Undead) and +3 AC (2t)!" },
+    activeAbility: { name: "Refracted Starbeam", icon: "🔭", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, shieldTurns: 2, desc: "2/Day (2 MP): Focus planar horizon-light for 3d8 + Arcana radiant dmg (2× vs Undead) and +3 AC (2t)!" },
     desc: "Rare planar prism rescued from the buried dreadwalker vault (+3 Spell Dmg, -1 MP Cost, +1 MP/t, +2 Arcana/Perception) with Refracted Starbeam."
   },
   "bq_chaos_moon_astrolabe": {
@@ -1957,7 +1957,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Lunar Conjunction", icon: "🌒", charges: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", restoreMp: 3, desc: "2/Quest: Align the brass rings to call down 3d8 + Arcana astral dmg and restore +3 MP!" },
+    activeAbility: { name: "Lunar Conjunction", icon: "🌒", charges: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", restoreMp: 3, desc: "2/Day: Align the brass rings to call down 3d8 + Arcana astral dmg and restore +3 MP!" },
     desc: "+3 Arcana, +2 Luck, +6 Max MP (+3 Spell Dmg, -1 Spell MP Cost, +1 MP/Turn, +2 Arcana). Ancient observatory relic from the Gullet with Lunar Conjunction."
   },
   "bq_fleshwarper_storm_blade": {
@@ -1970,7 +1970,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     spirit: 1,
     passives: { critRange: 10, bossDmgBonus: 5, undeadDmgBonus: 4, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Crucible Tempest-Cleave", icon: "⚡", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "lightning", stunTurns: 1, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest (2 MP): Unleash storm-blessed steel for 3d10 + Might lightning dmg, Stun (1t), and +3 ATK (2t)!" },
+    activeAbility: { name: "Crucible Tempest-Cleave", icon: "⚡", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "lightning", stunTurns: 1, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day (2 MP): Unleash storm-blessed steel for 3d10 + Might lightning dmg, Stun (1t), and +3 ATK (2t)!" },
     desc: "Storm-blessed crucible greatsword gifted by freed Mavrite pilgrims (+6 Attack, +2 Might, +1 Spirit, Crit 10+, +5 vs Bosses, +4 vs Undead, +2 Athletics) with Crucible Tempest-Cleave."
   },
   "bq_ssileficus_carapace_plate": {
@@ -1983,7 +1983,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 16,
     passives: { dmgReduce: 4, thornsDmg: 5, hpRegen: 3 },
-    activeAbility: { name: "Spiny Shell", icon: "🛡️", charges: 2, healDice: "3d6", healStat: "might", shieldTurns: 2, desc: "Harden the living carapace to restore 3d6 + Might HP and halve incoming damage for 2 turns (2/Quest)." },
+    activeAbility: { name: "Spiny Shell", icon: "🛡️", charges: 2, healDice: "3d6", healStat: "might", shieldTurns: 2, desc: "Harden the living carapace to restore 3d6 + Might HP and halve incoming damage for 2 turns (2/Day)." },
     desc: "+5 AC, +2 Might, +16 Max HP (-4 Dmg Taken, +5 Thorns, +3 HP/Turn). Impenetrable plate forged from Ssileficus the Slumberer."
   },
   "bq_worm_king_nexus_crown": {
@@ -2001,7 +2001,7 @@ window.OAKHAVEN.registerItems({
     maxHp: 20,
     maxMp: 12,
     passives: { spellDmgBonus: 5, spellCostReduce: 2, mpRegen: true, bossDmgBonus: 5, dmgReduce: 3 },
-    activeAbility: { name: "Ley-Nexus Convergence", icon: "🌌", charges: 2, ooc: true, dmgDice: "3d10", dmgStat: "arcana", dmgType: "arcane", healDice: "2d8", healStat: "spirit", restoreMp: 6, shieldTurns: 3, desc: "2/Quest: Unleash the City of Wonders' ley-nexus — blast for 3d10 + Arcana arcane dmg, restore 2d8 + Spirit HP & 6 MP, and gain +3 AC (3t)!" },
+    activeAbility: { name: "Ley-Nexus Convergence", icon: "🌌", charges: 2, ooc: true, dmgDice: "3d10", dmgStat: "arcana", dmgType: "arcane", healDice: "2d8", healStat: "spirit", restoreMp: 6, shieldTurns: 3, desc: "2/Day: Unleash the City of Wonders' ley-nexus — blast for 3d10 + Arcana arcane dmg, restore 2d8 + Spirit HP & 6 MP, and gain +3 AC (3t)!" },
     desc: "Mythic apex crown of the reborn City of Wonders. Channels infinite ley-power (+5 Spell/Boss Dmg, -2 MP cost, +1 MP regen, -3 dmg taken) and Ley-Nexus Convergence."
   },
   "bq_mercy_iron_nimbus": {
@@ -2014,7 +2014,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxHp: 10,
     passives: { healBonus: 4, dmgReduce: 2, undeadDmgBonus: 4, hpRegen: 2 },
-    activeAbility: { name: "Grace of Mother Mercy", icon: "👼", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Bathe in consecrated golden radiance to restore 3d8 + Spirit HP and gain +3 AC (2t)!" },
+    activeAbility: { name: "Grace of Mother Mercy", icon: "👼", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 2, desc: "2/Day: Bathe in consecrated golden radiance to restore 3d8 + Spirit HP and gain +3 AC (2t)!" },
     desc: "+2 AC, +3 Spirit, +10 Max HP (+4 Healing, -2 Dmg Taken, +4 vs Undead, +2 HP/Turn). Consecrated angelic halo with Grace of Mother Mercy."
   },
   "bq_tiberesh_hooked_rod": {
@@ -2027,7 +2027,7 @@ window.OAKHAVEN.registerItems({
     arcana: 1,
     luck: 1,
     passives: { spellDmgBonus: 2, goldFindPct: 12, undeadDmgBonus: 2 },
-    activeAbility: { name: "Pharaoh's Hook-Spark", icon: "🏺", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, desc: "2/Quest (1 MP): Channel tomb-ruby light for 2d6 + Arcana radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Pharaoh's Hook-Spark", icon: "🏺", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", undeadDouble: true, desc: "2/Day (1 MP): Channel tomb-ruby light for 2d6 + Arcana radiant dmg (2x vs Undead)!" },
     desc: "+3 Attack, +1 Arcana, +1 Luck, +2 Spell & Undead Dmg, +12% Gold. Hooked desert scepter from the tomb of Anu-Asir with Pharaoh's Hook-Spark."
   }
 });
@@ -2044,7 +2044,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     luck: 1,
     passives: { healBonus: 2, skillBonus: { Persuasion: 1, Survival: 1 } },
-    activeAbility: { name: "Woodland Chime-Lullaby", icon: "🎐", charges: 1, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 2, desc: "1/Quest: Ring the oak chime of Levoča to restore 1d10 + Spirit HP and 2 MP!" },
+    activeAbility: { name: "Woodland Chime-Lullaby", icon: "🎐", charges: 1, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 2, desc: "1/Day: Ring the oak chime of Levoča to restore 1d10 + Spirit HP and 2 MP!" },
     desc: "Carved oak chime from the woods of Levoča (+2 Healing, +1 Persuasion/Survival) with Woodland Chime-Lullaby."
   },
   "bq_royal_amber_comb": {
@@ -2056,7 +2056,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxHp: 6,
     passives: { healBonus: 3, thornsDmg: 2, skillBonus: { Herbalism: 2 } },
-    activeAbility: { name: "Royal Nectar Balm", icon: "🍯", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 3, desc: "2/Quest: Draw warm golden nectar from the amber comb to restore 2d6 + Spirit HP and 3 MP!" },
+    activeAbility: { name: "Royal Nectar Balm", icon: "🍯", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 3, desc: "2/Day: Draw warm golden nectar from the amber comb to restore 2d6 + Spirit HP and 3 MP!" },
     desc: "Sweet amber talisman gifted by the woodland bee-kin (+3 Healing, 2 Sting Thorns, +2 Herbalism) with Royal Nectar Balm."
   },
   "bq_incot_vengeance_blade": {
@@ -2068,7 +2068,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     might: 1,
     passives: { undeadDmgBonus: 4, critRange: 19, bossDmgBonus: 2 },
-    activeAbility: { name: "Purged Steel Cleave", icon: "⚔️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "radiant", undeadDouble: true, desc: "2/Quest: Swing the cleansed greatsword in a shining arc for 3d6 + Might radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Purged Steel Cleave", icon: "⚔️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "radiant", undeadDouble: true, desc: "2/Day: Swing the cleansed greatsword in a shining arc for 3d6 + Might radiant dmg (2x vs Undead)!" },
     desc: "+4 Attack, +1 Might, +4 vs Undead, Crit 19-20, +2 Boss Dmg. Steel greatsword purged of Eagehrt's dark blood-marks with Purged Steel Cleave."
   },
   "bq_crimson_hood_cloak": {
@@ -2080,7 +2080,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     agility: 2,
     passives: { critRange: 11, skillBonus: { Stealth: 3, Perception: 2 } },
-    activeAbility: { name: "Gamayun's Scarlet Pounce", icon: "🐺", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", evadeTurns: 2, selfBuffAtk: { atk: 2, turns: 2 }, desc: "2/Quest: Dart beneath the scarlet hood for 2d6 + Agility dmg, Evade (2t), and +2 Attack (2t)!" },
+    activeAbility: { name: "Gamayun's Scarlet Pounce", icon: "🐺", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", evadeTurns: 2, selfBuffAtk: { atk: 2, turns: 2 }, desc: "2/Day: Dart beneath the scarlet hood for 2d6 + Agility dmg, Evade (2t), and +2 Attack (2t)!" },
     desc: "Enchanted scarlet hood blessed by the song of Gamayun (+Crit, +3 Stealth, +2 Perception) with Gamayun's Scarlet Pounce."
   },
   "bq_lesharrkk_feather_cloak": {
@@ -2093,7 +2093,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     agility: 2,
     passives: { critRange: 11, skillBonus: { Stealth: 2, Athletics: 1 } },
-    activeAbility: { name: "Midnight Swoop", icon: "🦅", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", evadeTurns: 2, desc: "2/Quest: Dive in obsidian feathers for 2d6 + Agility dmg and Evade incoming blows (2t)!" },
+    activeAbility: { name: "Midnight Swoop", icon: "🦅", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", evadeTurns: 2, desc: "2/Day: Dive in obsidian feathers for 2d6 + Agility dmg and Evade incoming blows (2t)!" },
     desc: "Woven from Lesharrkk's midnight-black griffon plumes (+Crit, +2 Stealth, +1 Athletics) with Midnight Swoop."
   },
   "bq_spider_crone_ivy_crown": {
@@ -2106,7 +2106,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { spellDmgBonus: 3, healBonus: 3, mpRegen: 1, skillBonus: { Herbalism: 2, Perception: 2 } },
-    activeAbility: { name: "Oracle's Briar Vision", icon: "🌿", charges: 2, mp: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreLuck: 1, chillTurns: 2, desc: "2/Quest (2 MP): Glimpse tangled fate to heal 2d8 + Spirit HP, restore +1 Luck, and rattle foes (-2 Enemy ATK, 2t)!" },
+    activeAbility: { name: "Oracle's Briar Vision", icon: "🌿", charges: 2, mp: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreLuck: 1, chillTurns: 2, desc: "2/Day (2 MP): Glimpse tangled fate to heal 2d8 + Spirit HP, restore +1 Luck, and rattle foes (-2 Enemy ATK, 2t)!" },
     desc: "Ancient living ivy crown reclaimed from Mavra's House (+3 Spell Dmg, +3 Healing, +1 MP/t, +2 Herbalism/Perception) with Oracle's Briar Vision."
   },
   "bq_briar_king_blade": {
@@ -2119,7 +2119,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     agility: 1,
     passives: { lifesteal: 3, thornsDmg: 4, critRange: 11 },
-    activeAbility: { name: "Crown of Living Thorns", icon: "🌹", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Briar Bleed" }, desc: "2/Quest: Lash the foe with living ironwood barbs for 2d8 + Might dmg and Briar Bleed (5/t, 3t)!" },
+    activeAbility: { name: "Crown of Living Thorns", icon: "🌹", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Briar Bleed" }, desc: "2/Day: Lash the foe with living ironwood barbs for 2d8 + Might dmg and Briar Bleed (5/t, 3t)!" },
     desc: "Living ironwood blade of the King of Thorns (Lifesteal 3, 4 Thorns, +Crit) with Crown of Living Thorns."
   },
   "bq_grandmothers_ember_brooch": {
@@ -2133,7 +2133,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 10,
     passives: { spellDmgBonus: 3, healBonus: 4, dmgReduce: 2, mpRegen: 1 },
-    activeAbility: { name: "Hearthfire Blessing", icon: "🔥", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 5, shieldTurns: 2, desc: "2/Quest: Wake Grandmother's coal to restore 2d8 + Spirit HP, +5 MP, and gain Shield (2t)!" },
+    activeAbility: { name: "Hearthfire Blessing", icon: "🔥", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 5, shieldTurns: 2, desc: "2/Day: Wake Grandmother's coal to restore 2d8 + Spirit HP, +5 MP, and gain Shield (2t)!" },
     desc: "+1 AC, +2 Arcana, +2 Spirit, +10 Max HP, +3 Spell Dmg, +4 Heal, -2 Dmg Taken, +1 MP/turn. Ever-warm coal gifted by the hut in the deep woods with Hearthfire Blessing."
   },
   "bq_zmey_triple_scale_mail": {
@@ -2146,7 +2146,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 12,
     passives: { dmgReduce: 3, thornsDmg: 4, healBonus: 3, bossDmgBonus: 4, skillBonus: { Athletics: 2, Survival: 2 } },
-    activeAbility: { name: "Tri-Headed Zmey Fury", icon: "🐲", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Zmey Scorch" }, healDice: "2d6", healStat: "might", shieldTurns: 2, desc: "2/Quest (2 MP): Unleash three-headed draconic vigor for 3d8 + Might fire dmg, Zmey Scorch (5/t, 3t), heal 2d6 + Might HP, and +3 AC (2t)!" },
+    activeAbility: { name: "Tri-Headed Zmey Fury", icon: "🐲", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Zmey Scorch" }, healDice: "2d6", healStat: "might", shieldTurns: 2, desc: "2/Day (2 MP): Unleash three-headed draconic vigor for 3d8 + Might fire dmg, Zmey Scorch (5/t, 3t), heal 2d6 + Might HP, and +3 AC (2t)!" },
     desc: "Fireproof draconic scale forged from Levoča's Vengeful Zmey (+4 AC, +2 Might, +12 Max HP, -3 Dmg Taken, 4 Fire Thorns, +3 Heal, +4 vs Bosses, +2 Athletics, +2 Survival) with Tri-Headed Zmey Fury."
   },
   "bq_derende_finger_twig": {
@@ -2158,7 +2158,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     arcana: 2,
     passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 1 } },
-    activeAbility: { name: "Starless Lash", icon: "🌿", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "force", chillTurns: 1, desc: "2/Quest (1 MP): Whip a pale star-vine for 2d6 + Arcana force dmg and Chill (1t)!" },
+    activeAbility: { name: "Starless Lash", icon: "🌿", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "force", chillTurns: 1, desc: "2/Day (1 MP): Whip a pale star-vine for 2d6 + Arcana force dmg and Chill (1t)!" },
     desc: "+3 Attack, +2 Arcana, +2 Spell Dmg, +1 MP/turn, +1 Arcana. Living wood focus from the Finger-Fortress of Family Starless with Starless Lash."
   },
   "bq_thoulous_iron_spear": {
@@ -2170,7 +2170,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 1,
     passives: { critRange: 11, bossDmgBonus: 3, lifesteal: 2 },
-    activeAbility: { name: "Derende Polearm Cleave", icon: "🪓", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "slashing", chillTurns: 1, desc: "2/Quest: Sweep the heavy black-iron halberd for 3d6 + Might slashing dmg and stagger the foe (-2 ATK, 1t)!" },
+    activeAbility: { name: "Derende Polearm Cleave", icon: "🪓", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "slashing", chillTurns: 1, desc: "2/Day: Sweep the heavy black-iron halberd for 3d6 + Might slashing dmg and stagger the foe (-2 ATK, 1t)!" },
     desc: "+5 Attack, +1 Might (Crit 11+, +3 vs Bosses, Lifesteal 2). Heavy undead-forged polearm from the Tongue of Derende with Derende Polearm Cleave."
   },
   "bq_heart_of_derende_amulet": {
@@ -2184,7 +2184,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxHp: 14,
     passives: { healBonus: 5, dmgReduce: 3, mpRegen: true, undeadDmgBonus: 5, skillBonus: { Survival: 3 } },
-    activeAbility: { name: "Awaken the Primeval Grove", icon: "🌱", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, summon: { name: "Derende Briar-Warden", artPath: "images/monsters/encounters/derende_briar_warden.webp", icon: "🌳", dmg: 8, turns: 3 }, desc: "2/Quest: Channel the cleansed primeval forest — heal 3d8 + Spirit HP, restore 4 MP, and summon a Derende Briar-Warden (8 dmg/t, 3t)!" },
+    activeAbility: { name: "Awaken the Primeval Grove", icon: "🌱", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, summon: { name: "Derende Briar-Warden", artPath: "images/monsters/encounters/derende_briar_warden.webp", icon: "🌳", dmg: 8, turns: 3 }, desc: "2/Day: Channel the cleansed primeval forest — heal 3d8 + Spirit HP, restore 4 MP, and summon a Derende Briar-Warden (8 dmg/t, 3t)!" },
     desc: "Pulsing emerald relic of the cleansed primeval forest (+5 Healing, -3 dmg taken, +1 MP regen, +5 vs Undead) that awakens the Primeval Grove."
   }
 });
@@ -2202,7 +2202,7 @@ window.OAKHAVEN.registerItems({
     luck: 1,
     maxHp: 4,
     passives: { dmgReduce: 1, hpRegen: 1, goldFindPct: 10, skillBonus: { Survival: 2, Persuasion: 2 } },
-    activeAbility: { name: "Cozy Fleece Guard", icon: "🐑", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Wrap tight in Grumbo Proudheart's prize fleece to recover 1d8 + Spirit HP and gain +3 AC (2t)!" },
+    activeAbility: { name: "Cozy Fleece Guard", icon: "🐑", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", shieldTurns: 2, desc: "2/Day: Wrap tight in Grumbo Proudheart's prize fleece to recover 1d8 + Spirit HP and gain +3 AC (2t)!" },
     desc: "Impossibly soft fleece cloak woven by Grumbo Proudheart (+1 AC, +1 Luck, +4 Max HP, -1 Dmg Taken, +1 HP/turn, +10% Gold, +2 Survival, +2 Persuasion) with Cozy Fleece Guard."
   },
   "bq_caravan_water_flask": {
@@ -2222,7 +2222,7 @@ window.OAKHAVEN.registerItems({
       healDice: "1d10",
       healStat: "spirit",
       restoreMp: 2,
-      desc: "2/Quest: Sip crisp desert spring-water to restore 1d10 + Spirit HP and +2 MP!"
+      desc: "2/Day: Sip crisp desert spring-water to restore 1d10 + Spirit HP and +2 MP!"
     },
     desc: "Desert traveler's ever-chilled flask gifted by rescued camel-drovers (+2 Healing, +2 Survival) with Oasis Draught."
   },
@@ -2235,7 +2235,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 2,
     passives: { goldFindPct: 12, skillBonus: { Perception: 2, Persuasion: 2 } },
-    activeAbility: { name: "Dragonette Wing-Call", icon: "🔔", charges: 1, summon: { name: "Barnyard Dragonette", artPath: "images/monsters/encounters/barnyard_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, evadeTurns: 1, desc: "1/Quest: Ring the brass bell to summon a darting Barnyard Dragonette (6 dmg/t, 3t) and gain Evade (1t)!" },
+    activeAbility: { name: "Dragonette Wing-Call", icon: "🔔", charges: 1, summon: { name: "Barnyard Dragonette", artPath: "images/monsters/encounters/barnyard_dragonette.webp", icon: "🐉", dmg: 6, turns: 3 }, evadeTurns: 1, desc: "1/Day: Ring the brass bell to summon a darting Barnyard Dragonette (6 dmg/t, 3t) and gain Evade (1t)!" },
     desc: "+1 Agility, +2 Luck, +12% Gold, +2 Perception & Persuasion. Shiny keepsake gifted by the Barnyard Dragonettes with Dragonette Wing-Call."
   },
   "bq_lonely_cove_spyglass": {
@@ -2248,7 +2248,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     luck: 1,
     passives: { critRange: 19, goldFindPct: 10, skillBonus: { Perception: 2, Survival: 2 } },
-    activeAbility: { name: "Horizon Sighting", icon: "🔭", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 1, desc: "1/Quest: Scan the storm-line through the brass lens to restore +2 Luck and Evade (1t)!" },
+    activeAbility: { name: "Horizon Sighting", icon: "🔭", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 1, desc: "1/Day: Scan the storm-line through the brass lens to restore +2 Luck and Evade (1t)!" },
     desc: "+1 Agility, +1 Spirit, +1 Luck, Crit 19-20, +10% Gold, +2 Perception & Survival. Storm-salvaged captain's glass from Lonely Cove with Horizon Sighting."
   },
   "bq_clockwork_pugilist_knuckles": {
@@ -2260,7 +2260,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     might: 1,
     passives: { critRange: 11, bossDmgBonus: 3, skillBonus: { Athletics: 2, Lockpicking: 1 } },
-    activeAbility: { name: "Piston Haymaker", icon: "⚙️", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "physical", stunTurns: 1, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Fire the spring-loaded brass pistons for 2d10 + Might dmg, Stun (1t), and +3 ATK (2t)!" },
+    activeAbility: { name: "Piston Haymaker", icon: "⚙️", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "physical", stunTurns: 1, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Fire the spring-loaded brass pistons for 2d10 + Might dmg, Stun (1t), and +3 ATK (2t)!" },
     desc: "Spring-loaded brass brawling gauntlets salvaged from the bandit mill (+4 Attack, +1 Might, Crit 11+, +3 vs Bosses, +2 Athletics, +1 Lockpicking) with Piston Haymaker."
   },
   "bq_amaranth_hearth_charm": {
@@ -2272,7 +2272,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 6,
     passives: { healBonus: 3, goldFindPct: 12, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Cinnamon Drake-Warmth", icon: "🥐", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Breathe Amaranth's warm bakery-flame to restore 2d8 + Spirit HP, +4 MP, and +3 Attack (2t)!" },
+    activeAbility: { name: "Cinnamon Drake-Warmth", icon: "🥐", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Breathe Amaranth's warm bakery-flame to restore 2d8 + Spirit HP, +4 MP, and +3 Attack (2t)!" },
     desc: "+2 Spirit, +6 Max HP, +3 Heal, +12% Gold, +2 Persuasion. Cinnamon-scented draconic charm gifted by Amaranth with Cinnamon Drake-Warmth."
   },
   "bq_conductor_ivory_baton": {
@@ -2284,7 +2284,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     arcana: 2,
     passives: { spellDmgBonus: 3, mpRegen: true, skillBonus: { Arcana: 1 } },
-    activeAbility: { name: "Crescendo of Sparks", icon: "🎼", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest (2 MP): Conduct a crackling harmonic bolt for 2d8 + Arcana lightning dmg and Stun the foe (1t)!" },
+    activeAbility: { name: "Crescendo of Sparks", icon: "🎼", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day (2 MP): Conduct a crackling harmonic bolt for 2d8 + Arcana lightning dmg and Stun the foe (1t)!" },
     desc: "Sparking ivory baton from the haunted bardic college. Sustains arcane rhythm (+3 Spell Dmg, +1 MP regen) and conducts a Crescendo of Sparks."
   },
   "bq_sycamore_golden_sickle": {
@@ -2296,7 +2296,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     spirit: 1,
     passives: { undeadDmgBonus: 4, healBonus: 2, skillBonus: { Herbalism: 2 } },
-    activeAbility: { name: "Silver Harvest Reap", icon: "🌾", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healBase: 8, desc: "2/Quest: Sweep the purified silvered sickle for 2d6 + Spirit radiant dmg (2× vs Undead) and restore 8 HP!" },
+    activeAbility: { name: "Silver Harvest Reap", icon: "🌾", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healBase: 8, desc: "2/Day: Sweep the purified silvered sickle for 2d6 + Spirit radiant dmg (2× vs Undead) and restore 8 HP!" },
     desc: "Purified silvered sickle freed from the blood-soil cult (+4 vs Undead, +2 Healing, +2 Herbalism) with Silver Harvest Reap."
   },
   "bq_maestro_whisper_mask": {
@@ -2309,7 +2309,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 1,
     passives: { spellDmgBonus: 3, critRange: 11, skillBonus: { Stealth: 3, Persuasion: 3 } },
-    activeAbility: { name: "Curtain-Call Mirage", icon: "🎭", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, restoreLuck: 1, desc: "2/Quest (1 MP): Step behind a shimmering stage-illusion for 2d8 + Arcana dmg, Evade (2t), and +1 Luck!" },
+    activeAbility: { name: "Curtain-Call Mirage", icon: "🎭", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, restoreLuck: 1, desc: "2/Day (1 MP): Step behind a shimmering stage-illusion for 2d8 + Arcana dmg, Evade (2t), and +1 Luck!" },
     desc: "Extraplanar domino mask lifted from The Maestro's stage (+1 AC, +2 Arcana, +1 Luck, +3 Spell Dmg, Crit 11+, +3 Stealth & Persuasion) with Curtain-Call Mirage."
   },
   "bq_bukofa_jade_totem": {
@@ -2322,7 +2322,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 6,
     passives: { healBonus: 3, mpRegen: 1, skillBonus: { Herbalism: 2, Survival: 2 } },
-    activeAbility: { name: "Aziza Canopy Boon", icon: "🌿", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, evadeTurns: 2, desc: "2/Quest: Invoke the grove's emerald canopy to restore 2d8 + Spirit HP, +4 MP, and Evade (2t)!" },
+    activeAbility: { name: "Aziza Canopy Boon", icon: "🌿", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, evadeTurns: 2, desc: "2/Day: Invoke the grove's emerald canopy to restore 2d8 + Spirit HP, +4 MP, and Evade (2t)!" },
     desc: "+1 Might, +2 Spirit, +6 Max HP, +3 Heal, +1 MP/turn, +2 Herbalism & Survival. Carved jungle talisman blessed by the grove's Aziza with Aziza Canopy Boon."
   },
   "bq_catamount_claw_charm": {
@@ -2340,7 +2340,7 @@ window.OAKHAVEN.registerItems({
       charges: 2,
       multiStrike: 2,
       selfBuffAtk: { atk: 2, turns: 2 },
-      desc: "2/Quest: Unleash 2 ferocious pouncing strikes and gain +2 Attack for 2 turns!"
+      desc: "2/Day: Unleash 2 ferocious pouncing strikes and gain +2 Attack for 2 turns!"
     },
     desc: "Razor-curved fang and claw talisman claimed from the monstrous Great Catamount above Bay's Burrow."
   },
@@ -2353,7 +2353,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 4, thornsDmg: 3, goldFindPct: 12, skillBonus: { Athletics: 2, "Detect Traps": 2 } },
-    activeAbility: { name: "Anvil-Ringing Smash", icon: "🔨", charges: 2, mp: 1, dmgDice: "3d6", dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 3, label: "Forge-Ember" }, desc: "2/Quest (1 MP): Bring down the runic smith-hammer for 3d6 + Might fire dmg, Stun (1t), and Forge-Ember (4/t, 3t)!" },
+    activeAbility: { name: "Anvil-Ringing Smash", icon: "🔨", charges: 2, mp: 1, dmgDice: "3d6", dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 3, label: "Forge-Ember" }, desc: "2/Day (1 MP): Bring down the runic smith-hammer for 3d6 + Might fire dmg, Stun (1t), and Forge-Ember (4/t, 3t)!" },
     desc: "Runic masterwork forging-hammer seized from Spiteful Keep (+5 Attack, +2 Might, +4 vs Bosses, 3 Fire Thorns, +12% Gold, +2 Athletics & Detect Traps) with Anvil-Ringing Smash."
   }
 });
@@ -2370,7 +2370,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { healBonus: 3, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Serene Clarity", icon: "📿", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", restoreLuck: 1, desc: "2/Quest: Calm mind and body to restore 1d8 + Spirit HP and +1 Current Luck." },
+    activeAbility: { name: "Serene Clarity", icon: "📿", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", restoreLuck: 1, desc: "2/Day: Calm mind and body to restore 1d8 + Spirit HP and +1 Current Luck." },
     desc: "Mountain jade beads purified of the Perfidious Guru's infernal glamour (+2 Spirit, +1 Luck, +3 Healing, +2 Perception) with Serene Clarity."
   },
   "bq_wrackwater_beacon_lens": {
@@ -2382,7 +2382,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     spirit: 2,
     passives: { undeadDmgBonus: 5, spellDmgBonus: 3, dmgReduce: 1, skillBonus: { Perception: 3 } },
-    activeAbility: { name: "Harbor Beacon Flare", icon: "🔦", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, chillTurns: 2, shieldTurns: 2, desc: "2/Quest (2 MP): Focus a blinding lighthouse beam for 3d8 + Spirit radiant dmg (2x vs Undead), dazzle Chill (2t), and +3 AC Ward (2t)!" },
+    activeAbility: { name: "Harbor Beacon Flare", icon: "🔦", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, chillTurns: 2, shieldTurns: 2, desc: "2/Day (2 MP): Focus a blinding lighthouse beam for 3d8 + Spirit radiant dmg (2x vs Undead), dazzle Chill (2t), and +3 AC Ward (2t)!" },
     desc: "Faceted lighthouse crystal from Wrackwater Cove that pierces fog and shadow (+2 AC, +2 Spirit, +5 vs Undead, +3 Spell Dmg, -1 Dmg Taken, +3 Perception) with Harbor Beacon Flare."
   },
   "bq_lost_forge_tongs": {
@@ -2394,7 +2394,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 4, thornsDmg: 3 },
-    activeAbility: { name: "Anvil-Flame Smash", icon: "🔨", charges: 2, mp: 2, dmgDice: "3d6", dmgBonus: 2, dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 3, label: "Forge-Scorch" }, desc: "2/Quest (2 MP): White-hot giant-forge blow deals 3d6 + 2 + Might fire dmg, Stun (1t), and Forge-Scorch (4/t, 3t)!" },
+    activeAbility: { name: "Anvil-Flame Smash", icon: "🔨", charges: 2, mp: 2, dmgDice: "3d6", dmgBonus: 2, dmgStat: "might", dmgType: "fire", stunTurns: 1, dot: { dmg: 4, turns: 3, label: "Forge-Scorch" }, desc: "2/Day (2 MP): White-hot giant-forge blow deals 3d6 + 2 + Might fire dmg, Stun (1t), and Forge-Scorch (4/t, 3t)!" },
     desc: "White-hot runic warhammer wrested from the Twin Thursir Giants (+4 Boss Dmg, 3 Thorns) with Anvil-Flame Smash."
   },
   "bq_millard_beast_whistle": {
@@ -2406,7 +2406,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     agility: 2,
     passives: { critRange: 11, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Summon Capybear", icon: "🐾", charges: 2, summon: { name: "Loyal Capybear", artPath: "images/tokens/wildshape/capybear.png", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Quest: Call a fierce yet friendly Capybear ally (6 dmg/turn for 3 turns)!" },
+    activeAbility: { name: "Summon Capybear", icon: "🐾", charges: 2, summon: { name: "Loyal Capybear", artPath: "images/tokens/wildshape/capybear.png", icon: "🐻", dmg: 6, turns: 3 }, desc: "2/Day: Call a fierce yet friendly Capybear ally (6 dmg/turn for 3 turns)!" },
     desc: "+2 Might, +2 Agility (Crit 11+, +2 Survival). Silver whistle from Margrave Millard's menagerie that summons a loyal Capybear companion."
   },
   "bq_green_sanctum_bloom": {
@@ -2419,7 +2419,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 2, healBonus: 2, mpRegen: true },
-    activeAbility: { name: "Glacial Bloom", icon: "❄️", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, desc: "2/Quest: Release subzero petals for 2d6 + Arcana cold dmg & chill foe (-2 Enemy ATK, 3t)." },
+    activeAbility: { name: "Glacial Bloom", icon: "❄️", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, desc: "2/Day: Release subzero petals for 2d6 + Arcana cold dmg & chill foe (-2 Enemy ATK, 3t)." },
     desc: "Ever-chilled exotic flower from the island arboretum (+2 Spell Dmg, +2 Healing, +1 MP regen) with Glacial Bloom."
   },
   "bq_celeste_pearl_chalice": {
@@ -2432,7 +2432,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 10,
     passives: { dmgReduce: 2, healBonus: 4, mpRegen: 1, skillBonus: { Persuasion: 2, Survival: 2 } },
-    activeAbility: { name: "Tidal Surge", icon: "🌊", charges: 2, mp: 1, ooc: true, dmgDice: "3d6", dmgStat: "spirit", dmgType: "cold", healDice: "2d8", healStat: "spirit", chillTurns: 2, desc: "2/Quest (1 MP): Crash a cold reef-wave for 3d6 + Spirit cold dmg, Chill (2t), and restore 2d8 + Spirit HP!" },
+    activeAbility: { name: "Tidal Surge", icon: "🌊", charges: 2, mp: 1, ooc: true, dmgDice: "3d6", dmgStat: "spirit", dmgType: "cold", healDice: "2d8", healStat: "spirit", chillTurns: 2, desc: "2/Day (1 MP): Crash a cold reef-wave for 3d6 + Spirit cold dmg, Chill (2t), and restore 2d8 + Spirit HP!" },
     desc: "Iridescent sea-pearl recovered from Mother Celeste's flooded salons (+2 AC, +2 Spirit, +10 Max HP, -2 Dmg Taken, +4 Heal, +1 MP/turn, +2 Persuasion & Survival) with Tidal Surge."
   },
   "bq_magra_obsidian_fang": {
@@ -2444,7 +2444,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     agility: 2,
     passives: { critRange: 10, bossDmgBonus: 4, bombDmgBonus: 4, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Magma Venom Strike", icon: "🌋", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Molten Burn" }, chillTurns: 1, desc: "2/Quest: Sear the foe for 3d8 + Agility fire dmg, Molten Burn (5/t, 3t), and choking ash Chill (1t)!" },
+    activeAbility: { name: "Magma Venom Strike", icon: "🌋", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Molten Burn" }, chillTurns: 1, desc: "2/Day: Sear the foe for 3d8 + Agility fire dmg, Molten Burn (5/t, 3t), and choking ash Chill (1t)!" },
     desc: "Volcanic-glass blade carved from the Obsidian Ophidian of Mount Magra (+6 Attack, +2 Agility, Crit 10+, +4 vs Bosses, +4 Bomb Dmg, +2 Stealth) with Magma Venom Strike."
   },
   "bq_pol_radiant_brush": {
@@ -2457,7 +2457,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 3,
     passives: { spellCostReduce: 1, healBonus: 2, undeadDmgBonus: 4 },
-    activeAbility: { name: "Miracle Brushstroke", icon: "🎨", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", shieldTurns: 3, desc: "2/Quest: Paint a ward of golden light restoring 2d8 + Spirit HP & +3 AC (3t)!" },
+    activeAbility: { name: "Miracle Brushstroke", icon: "🎨", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", shieldTurns: 3, desc: "2/Day: Paint a ward of golden light restoring 2d8 + Spirit HP & +3 AC (3t)!" },
     desc: "Gilded focus blessed by the miracle mural of the Eclipsed Chapel. Eases spellcasting (-1 MP cost, +2 Healing, +4 vs Undead) and paints a Miracle Brushstroke."
   },
   "bq_twisted_claw_stiletto": {
@@ -2470,7 +2470,7 @@ window.OAKHAVEN.registerItems({
     agility: 3,
     luck: 2,
     passives: { critRange: 11, lifesteal: 3, bossDmgBonus: 3, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Rakshasa Mirage-Strike", icon: "🐯", charges: 2, guaranteedCrit: true, evadeTurns: 3, desc: "2/Quest: Guaranteed Critical strike through shimmering illusions (+2 AC for 3 turns)!" },
+    activeAbility: { name: "Rakshasa Mirage-Strike", icon: "🐯", charges: 2, guaranteedCrit: true, evadeTurns: 3, desc: "2/Day: Guaranteed Critical strike through shimmering illusions (+2 AC for 3 turns)!" },
     desc: "Curved jeweled stiletto from the Rakshasa Slayer (+Crit, Lifesteal 3, +3 vs Bosses, +2 Stealth) with Rakshasa Mirage-Strike."
   },
   "bq_puca_silver_bridle": {
@@ -2483,7 +2483,7 @@ window.OAKHAVEN.registerItems({
     agility: 3,
     luck: 2,
     passives: { dmgReduce: 3, critRange: 10, goldFindPct: 15, skillBonus: { Stealth: 4, Persuasion: 3 } },
-    activeAbility: { name: "Midnight Gallop", icon: "🐎", charges: 3, multiStrike: 2, evadeTurns: 3, restoreLuck: 2, desc: "3/Quest: Blur in moon-forged silver chains for 2 swift strikes, Evade (3t), and +2 Current Luck!" },
+    activeAbility: { name: "Midnight Gallop", icon: "🐎", charges: 3, multiStrike: 2, evadeTurns: 3, restoreLuck: 2, desc: "3/Day: Blur in moon-forged silver chains for 2 swift strikes, Evade (3t), and +2 Current Luck!" },
     desc: "Legendary moon-forged silver mantle won from the wild shapeshifting Púca at midnight (+3 AC, +3 Agility, +2 Luck, -3 Dmg Taken, Crit 10+, +15% Gold, +4 Stealth, +3 Persuasion) with Midnight Gallop."
   },
   "bq_deep_king_sovereign_crown": {
@@ -2497,7 +2497,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxMp: 10,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, lifesteal: 2, skillBonus: { Arcana: 4, Perception: 3 } },
-    activeAbility: { name: "Sovereign Essence Drain", icon: "👑", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, healDice: "2d6", healStat: "spirit", restoreMp: 4, desc: "2/Quest: Rend foe for 3d6 + Arcana psychic dmg, Stun (1t), while draining 2d6 + Spirit HP & +4 MP!" },
+    activeAbility: { name: "Sovereign Essence Drain", icon: "👑", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, healDice: "2d6", healStat: "spirit", restoreMp: 4, desc: "2/Day: Rend foe for 3d6 + Arcana psychic dmg, Stun (1t), while draining 2d6 + Spirit HP & +4 MP!" },
     desc: "Luminous alien diadem claimed from the Cave Sovereign (+3 Spell Dmg, -1 MP Cost, +1 MP/turn, Lifesteal 2, +4 Arcana, +3 Perception) with Sovereign Essence Drain."
   },
   // Batch 019 — Trouble at Mossbeard Mill (3) + 8 Lair Quests
@@ -2511,7 +2511,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxHp: 4,
     passives: { healBonus: 2, skillBonus: { Survival: 1, Herbalism: 2 } },
-    activeAbility: { name: "Oaken Sap Mend", icon: "🌿", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Tap ancient treant sap to restore 1d8 + Spirit HP and harden bark-skin (+3 AC, 2t)!" },
+    activeAbility: { name: "Oaken Sap Mend", icon: "🌿", charges: 2, ooc: true, healDice: "1d8", healStat: "spirit", shieldTurns: 2, desc: "2/Day: Tap ancient treant sap to restore 1d8 + Spirit HP and harden bark-skin (+3 AC, 2t)!" },
     desc: "Luminous vial of silver-moss sap gifted by the ancient treant's grove (+2 Healing, +2 Herbalism, +1 Survival) with Oaken Sap Mend."
   },
   "bq_blight_ward_brooch": {
@@ -2523,7 +2523,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 2,
     passives: { undeadDmgBonus: 3, dmgReduce: 1, healBonus: 2 },
-    activeAbility: { name: "Silver-Bark Ward", icon: "🛡️", charges: 2, ooc: true, healBase: 6, shieldTurns: 3, desc: "2/Quest: Wrap yourself in silver bark to restore 6 HP and gain +3 AC (3t)!" },
+    activeAbility: { name: "Silver-Bark Ward", icon: "🛡️", charges: 2, ooc: true, healBase: 6, shieldTurns: 3, desc: "2/Day: Wrap yourself in silver bark to restore 6 HP and gain +3 AC (3t)!" },
     desc: "Carved oaken brooch warded against barrow-rot (+3 vs Undead, -1 dmg taken, +2 Healing) with 2 charges of Silver-Bark Ward."
   },
   "bq_mossbeard_heartwood_staff": {
@@ -2536,7 +2536,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     arcana: 1,
     passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: true, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Wrath of the Grove", icon: "🌳", charges: 2, mp: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healBase: 5, desc: "2/Quest (2 MP): Strike with living roots for 2d6 + Spirit radiant dmg (2× vs Undead) and heal 5 HP!" },
+    activeAbility: { name: "Wrath of the Grove", icon: "🌳", charges: 2, mp: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healBase: 5, desc: "2/Day (2 MP): Strike with living roots for 2d6 + Spirit radiant dmg (2× vs Undead) and heal 5 HP!" },
     desc: "Living silver-oak staff blessed by Moonbright's reborn grove (+4 vs Undead, +2 Healing, +1 MP regen, +2 Survival) with Wrath of the Grove."
   },
   "bq_unhatched_bone_amulet": {
@@ -2549,7 +2549,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 4,
     passives: { spellDmgBonus: 2, lifesteal: 2, bossDmgBonus: 2 },
-    activeAbility: { name: "Necrotic Breath-Shard", icon: "🐉", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "necrotic", dot: { dmg: 3, turns: 3, label: "Grave Rot" }, desc: "2/Quest (2 MP): Exhale spectral dragon-rot for 2d8 + Arcana necrotic dmg and Grave Rot (3/t, 3t)!" },
+    activeAbility: { name: "Necrotic Breath-Shard", icon: "🐉", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "necrotic", dot: { dmg: 3, turns: 3, label: "Grave Rot" }, desc: "2/Day (2 MP): Exhale spectral dragon-rot for 2d8 + Arcana necrotic dmg and Grave Rot (3/t, 3t)!" },
     desc: "+1 AC, +2 Arcana, +4 Max MP, +2 Spell & Boss Dmg, Lifesteal 2. Bone-carved wyrmling clasp seized at Keep Yellete that unleashes a Necrotic Breath-Shard."
   },
   "bq_illyria_edjet_blade": {
@@ -2561,7 +2561,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     might: 2,
     passives: { critRange: 11, bossDmgBonus: 2, skillBonus: { Athletics: 1 } },
-    activeAbility: { name: "Draconic Ember-Slash", icon: "🔥", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "fire", dot: { dmg: 3, turns: 2, label: "Cinder Burn" }, desc: "2/Quest: Ignite the steel for 2d6 + Might fire dmg and Cinder Burn (3/t, 2t)!" },
+    activeAbility: { name: "Draconic Ember-Slash", icon: "🔥", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "fire", dot: { dmg: 3, turns: 2, label: "Cinder Burn" }, desc: "2/Day: Ignite the steel for 2d6 + Might fire dmg and Cinder Burn (3/t, 2t)!" },
     desc: "Tempered shortsword of Illyria's dragonborn prison guard (+Crit, +2 vs Bosses, +1 Athletics) with Draconic Ember-Slash."
   },
   "bq_spelldrinker_prism": {
@@ -2574,7 +2574,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxMp: 6,
     passives: { spellCostReduce: 1, spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Siphon Ley-Pulse", icon: "💎", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "arcana", dmgType: "arcane", restoreMp: 5, desc: "2/Quest: Drain arcane force for 2d6 + Arcana dmg and restore +5 MP!" },
+    activeAbility: { name: "Siphon Ley-Pulse", icon: "💎", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "arcana", dmgType: "arcane", restoreMp: 5, desc: "2/Day: Drain arcane force for 2d6 + Arcana dmg and restore +5 MP!" },
     desc: "Hungry crystal focus salvaged from the subterranean academy (+1 AC, +2 Arcana, +6 Max MP, -1 MP Cost, +2 Spell Dmg, +1 MP/turn, +2 Arcana) with Siphon Ley-Pulse."
   },
   "bq_lenny_planar_cleaver": {
@@ -2587,7 +2587,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     agility: 2,
     passives: { critRange: 11, lifesteal: 3, bossDmgBonus: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Fiendish Butcher's Rend", icon: "🔪", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "fire", selfBuffAtk: { atk: 2, turns: 2 }, dot: { dmg: 5, turns: 3, label: "Hellfire Bleed" }, desc: "2/Quest: Carve with planar-bound steel for 2d10 + Might fire dmg, Hellfire Bleed (5/t, 3t), and +2 Attack (2t)!" },
+    activeAbility: { name: "Fiendish Butcher's Rend", icon: "🔪", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "fire", selfBuffAtk: { atk: 2, turns: 2 }, dot: { dmg: 5, turns: 3, label: "Hellfire Bleed" }, desc: "2/Day: Carve with planar-bound steel for 2d10 + Might fire dmg, Hellfire Bleed (5/t, 3t), and +2 Attack (2t)!" },
     desc: "Runed butcher's cleaver from a cursed roadside workshop (+Crit, Lifesteal 3, +3 vs Bosses, +2 Athletics) with Fiendish Butcher's Rend."
   },
   "bq_rhydaas_adamantium_aegis": {
@@ -2601,7 +2601,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     maxHp: 14,
     passives: { dmgReduce: 4, thornsDmg: 5, bossDmgBonus: 4, skillBonus: { Athletics: 3 } },
-    activeAbility: { name: "Volcanic Bastion", icon: "🌋", charges: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Molten Slag" }, shieldTurns: 3, stunTurns: 1, desc: "2/Quest: Slam the molten shield for 3d8 + Might fire dmg, Molten Slag (5/t, 3t), Stun (1t), and gain +3 AC (3t)!" },
+    activeAbility: { name: "Volcanic Bastion", icon: "🌋", charges: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Molten Slag" }, shieldTurns: 3, stunTurns: 1, desc: "2/Day: Slam the molten shield for 3d8 + Might fire dmg, Molten Slag (5/t, 3t), Stun (1t), and gain +3 AC (3t)!" },
     desc: "Adamantium dragon-shield forged in the volcanic heart of Rhydaas (-4 dmg taken, 5 thorns, +4 vs Bosses, +3 Athletics) with Volcanic Bastion."
   },
   "bq_seven_steeds_lantern": {
@@ -2614,7 +2614,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     arcana: 2,
     passives: { undeadDmgBonus: 5, mpRegen: 1, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Banish Freezing Shadow", icon: "🏮", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, chillTurns: 2, desc: "2/Quest (2 MP): Flare radiant warmth for 2d8 + Spirit dmg (2× vs Undead) and slow the foe (2t)!" },
+    activeAbility: { name: "Banish Freezing Shadow", icon: "🏮", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, chillTurns: 2, desc: "2/Day (2 MP): Flare radiant warmth for 2d8 + Spirit dmg (2× vs Undead) and slow the foe (2t)!" },
     desc: "+2 AC, +2 Spirit, +2 Arcana, +5 vs Undead, +1 MP/turn, +2 Perception. Warm brass coaching lantern granting Banish Freezing Shadow."
   },
   "bq_bagiennik_marsh_charm": {
@@ -2627,7 +2627,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 1,
     passives: { goldFindPct: 12, dmgReduce: 1, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Acidic Mire-Splash", icon: "🧪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 2, label: "Marsh Acid" }, desc: "2/Quest: Splash stinging bog-acid for 1d8 + Agility poison dmg and Marsh Acid (3/t, 2t)!" },
+    activeAbility: { name: "Acidic Mire-Splash", icon: "🧪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 2, label: "Marsh Acid" }, desc: "2/Day: Splash stinging bog-acid for 1d8 + Agility poison dmg and Marsh Acid (3/t, 2t)!" },
     desc: "Swirling bog-amber fetish claimed from Tuwold's flooded shrine (+12% Gold, -1 dmg taken, +2 Survival) with Acidic Mire-Splash."
   },
   "bq_returner_beacon_shard": {
@@ -2640,7 +2640,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxMp: 6,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Planar Star-Pulse", icon: "✨", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest (2 MP): Discharge stored planar lightning for 2d8 + Arcana dmg and Stun (1t)!" },
+    activeAbility: { name: "Planar Star-Pulse", icon: "✨", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day (2 MP): Discharge stored planar lightning for 2d8 + Arcana dmg and Stun (1t)!" },
     desc: "Humming star-metal fragment from Tarrini's dismantled watchtower beacon (+3 Spell Dmg, -1 MP cost, +1 MP regen, +2 Arcana) with Planar Star-Pulse."
   },
   // Batch 020 — 10 Frontier & Underworld Lair Relics
@@ -2655,7 +2655,7 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxHp: 10,
     passives: { healBonus: 4, undeadDmgBonus: 5, dmgReduce: 2 },
-    activeAbility: { name: "Lada's Golden Mercy", icon: "☀️", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 3, restoreLuck: 1, desc: "2/Quest: Invoke golden mercy — heal 3d8 + Spirit HP, +3 AC (3t), and +1 Luck!" },
+    activeAbility: { name: "Lada's Golden Mercy", icon: "☀️", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 3, restoreLuck: 1, desc: "2/Day: Invoke golden mercy — heal 3d8 + Spirit HP, +3 AC (3t), and +1 Luck!" },
     desc: "Golden temple relic reclaimed from the Firefalls of Ghoss (+4 Healing, +5 vs Undead, -2 dmg taken) with Lada's Golden Mercy."
   },
   "bq_sianis_rune_signet": {
@@ -2668,7 +2668,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 8,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Helari Binding Rune", icon: "ᛉ", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, desc: "2/Quest (2 MP): Trace Sianis's ancient rune for 2d8 + Arcana force dmg and Stun (1t)!" },
+    activeAbility: { name: "Helari Binding Rune", icon: "ᛉ", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, desc: "2/Day (2 MP): Trace Sianis's ancient rune for 2d8 + Arcana force dmg and Stun (1t)!" },
     desc: "Silver rune-ring cleansed of Chernobog's taint (+3 Spell Dmg, -1 MP cost, +1 MP regen, +2 Arcana) with Helari Binding Rune."
   },
   "bq_selket_stinger_pin": {
@@ -2680,7 +2680,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 1,
     passives: { critRange: 11, skillBonus: { Stealth: 2, Survival: 1 } },
-    activeAbility: { name: "Desert Scorpion Sting", icon: "🦂", charges: 2, dmgDice: "1d10", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 3, label: "Scorpion Venom" }, desc: "2/Quest: Strike swiftly with the bronze barb for 1d10 + Agility poison dmg and Scorpion Venom (3/t, 3t)!" },
+    activeAbility: { name: "Desert Scorpion Sting", icon: "🦂", charges: 2, dmgDice: "1d10", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 3, label: "Scorpion Venom" }, desc: "2/Day: Strike swiftly with the bronze barb for 1d10 + Agility poison dmg and Scorpion Venom (3/t, 3t)!" },
     desc: "Desert bronze stinger clasp seized near Anu-Asir (+1 Agility, +1 Luck, Crit 11+, +2 Stealth, +1 Survival) with Desert Scorpion Sting."
   },
   "bq_slatelight_ring": {
@@ -2693,7 +2693,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     arcana: 1,
     passives: { dmgReduce: 2, spellDmgBonus: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Stone-to-Tide Ward", icon: "🌊", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Quest: Turn brine to slate — deal 2d8 + Arcana cold dmg, Chill (2t), and +3 AC (2t)!" },
+    activeAbility: { name: "Stone-to-Tide Ward", icon: "🌊", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Day: Turn brine to slate — deal 2d8 + Arcana cold dmg, Chill (2t), and +3 AC (2t)!" },
     desc: "Storied dwarven sea-ring of Binalric (-2 Dmg Taken, +2 Spell Dmg, +2 Athletics) with Stone-to-Tide Ward."
   },
   "bq_mammon_coin_mail": {
@@ -2706,7 +2706,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     luck: 2,
     passives: { goldFindPct: 25, dmgReduce: 3, thornsDmg: 4, skillBonus: { Persuasion: 3 } },
-    activeAbility: { name: "Gilded Aegis Flash", icon: "🪙", charges: 2, dmgDice: "2d8", dmgStat: "luck", dmgType: "radiant", shieldTurns: 3, chillTurns: 2, desc: "2/Quest: Blind foes with gleaming coin-plate for 2d8 + Luck radiant dmg, dazzle-Chill (2t), and +3 AC (3t)!" },
+    activeAbility: { name: "Gilded Aegis Flash", icon: "🪙", charges: 2, dmgDice: "2d8", dmgStat: "luck", dmgType: "radiant", shieldTurns: 3, chillTurns: 2, desc: "2/Day: Blind foes with gleaming coin-plate for 2d8 + Luck radiant dmg, dazzle-Chill (2t), and +3 AC (3t)!" },
     desc: "Glittering scale-plate forged from stamped Ghatazi gold coins (+5 AC, +2 Might, +2 Luck, +25% Gold, -3 Dmg Taken, 4 Thorns, +3 Persuasion) with Gilded Aegis Flash."
   },
   "bq_maedera_chimeric_focus": {
@@ -2719,7 +2719,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     agility: 1,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, critRange: 10, mpRegen: 1, skillBonus: { Persuasion: 3, Stealth: 2 } },
-    activeAbility: { name: "Shadow-Fey Mirage", icon: "🦋", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 3, chillTurns: 2, desc: "2/Quest (2 MP): Weave fey phantasms for 3d8 + Arcana dmg, Evade (3t), and dazzle-Chill (2t)!" },
+    activeAbility: { name: "Shadow-Fey Mirage", icon: "🦋", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 3, chillTurns: 2, desc: "2/Day (2 MP): Weave fey phantasms for 3d8 + Arcana dmg, Evade (3t), and dazzle-Chill (2t)!" },
     desc: "Moonlit crystal prism taken from Lady Maedera (+2 AC, +3 Arcana, +1 Agility, +4 Spell Dmg, -1 MP Cost, Crit 10+, +1 MP/turn, +3 Persuasion, +2 Stealth) with Shadow-Fey Mirage."
   },
   "bq_lamassu_golden_diadem": {
@@ -2732,7 +2732,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     might: 2,
     passives: { healBonus: 3, dmgReduce: 2, bossDmgBonus: 4, undeadDmgBonus: 4, skillBonus: { Persuasion: 3 } },
-    activeAbility: { name: "Roar of the Golden Lion", icon: "🦁", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 4, turns: 3 }, shieldTurns: 2, desc: "2/Quest: Channel Mesannaki's celestial grace — heal 2d8 + Spirit HP, +4 ATK (3t), and +3 AC (2t)!" },
+    activeAbility: { name: "Roar of the Golden Lion", icon: "🦁", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 4, turns: 3 }, shieldTurns: 2, desc: "2/Day: Channel Mesannaki's celestial grace — heal 2d8 + Spirit HP, +4 ATK (3t), and +3 AC (2t)!" },
     desc: "Sun-gilded diadem gifted by Mesannaki (+3 Healing, -2 Dmg Taken, +4 vs Bosses & Undead, +3 Persuasion) with Roar of the Golden Lion."
   },
   "bq_moon_poet_keyblade": {
@@ -2745,7 +2745,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 1,
     passives: { critRange: 11, undeadDmgBonus: 3, spellDmgBonus: 2, skillBonus: { Lockpicking: 2, Perception: 1 } },
-    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, evadeTurns: 1, desc: "2/Quest: Follow the Poet's silver arrow for a guaranteed-crit 2d8 + Agility radiant slash and Evade (1t)!" },
+    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, evadeTurns: 1, desc: "2/Day: Follow the Poet's silver arrow for a guaranteed-crit 2d8 + Agility radiant slash and Evade (1t)!" },
     desc: "Electrum-and-silver sword forged from the four Moon Rulers' keys (+5 Attack, +2 Agility, +1 Arcana, Crit 11+, +3 vs Undead, +2 Spell Dmg, +2 Lockpicking, +1 Perception) with Moonlight Arrow-Slash."
   },
   "bq_queens_desire_compass": {
@@ -2757,7 +2757,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { goldFindPct: 18, spellDmgBonus: 2, skillBonus: { Perception: 2, Survival: 2 } },
-    activeAbility: { name: "Gale-Bottle Surge", icon: "🧭", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 2, chillTurns: 1, desc: "2/Quest (1 MP): Uncork captured tempest-lightning for 2d8 + Agility lightning dmg, Evade (2t), and gale-squall Chill (1t)!" },
+    activeAbility: { name: "Gale-Bottle Surge", icon: "🧭", charges: 2, mp: 1, dmgDice: "2d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 2, chillTurns: 1, desc: "2/Day (1 MP): Uncork captured tempest-lightning for 2d8 + Agility lightning dmg, Evade (2t), and gale-squall Chill (1t)!" },
     desc: "Brass storm-compass salvaged aboard the Queen's Desire (+2 Agility, +2 Luck, +18% Gold, +2 Spell Dmg, +2 Perception, +2 Survival) with Gale-Bottle Surge."
   },
   "bq_leeward_endless_flask": {
@@ -2769,7 +2769,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     spirit: 2,
     passives: { healBonus: 2, mpRegen: 1, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Geyser of Endless Surf", icon: "🏺", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "cold", stunTurns: 1, chillTurns: 2, healBase: 6, desc: "2/Quest: Unleash a roaring tidal jet for 2d6 + Spirit cold dmg, Stun (1t), Chill (2t), and restore 6 HP!" },
+    activeAbility: { name: "Geyser of Endless Surf", icon: "🏺", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "cold", stunTurns: 1, chillTurns: 2, healBase: 6, desc: "2/Day: Unleash a roaring tidal jet for 2d6 + Spirit cold dmg, Stun (1t), Chill (2t), and restore 6 HP!" },
     desc: "Ancient coral-etched decanter from Crab Island's sacral stones (+2 Healing, +1 MP/turn, +2 Survival) with Geyser of Endless Surf."
   },
   // Batch 021 — 7 Standalone Lair Relics + 3 Trollheim Chronicles Relics
@@ -2782,7 +2782,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 1,
     passives: { goldFindPct: 12, bombDmgBonus: 2, skillBonus: { Lockpicking: 1 } },
-    activeAbility: { name: "Cinder-Trickster Spark", icon: "🐒", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "fire", dot: { dmg: 2, turns: 2, label: "Cinder" }, evadeTurns: 1, desc: "2/Quest: Uncork a playful ember-spark for 1d8 + Agility fire dmg, Cinder (2/t, 2t), and Evade (1t)!" },
+    activeAbility: { name: "Cinder-Trickster Spark", icon: "🐒", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "fire", dot: { dmg: 2, turns: 2, label: "Cinder" }, evadeTurns: 1, desc: "2/Day: Uncork a playful ember-spark for 1d8 + Agility fire dmg, Cinder (2/t, 2t), and Evade (1t)!" },
     desc: "Stoppered iron flask from Bab-el-Fanban's Pier (+1 Agility, +1 Luck, +12% Gold, +2 Bomb Dmg, +1 Lockpicking) with Cinder-Trickster Spark."
   },
   "bq_xulthas_obsidian_scarab": {
@@ -2795,7 +2795,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 4, lifesteal: 3, undeadDmgBonus: 5, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Lotus-Void Coils", icon: "🐍", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", dot: { dmg: 5, turns: 3, label: "Void Venom" }, chillTurns: 2, desc: "2/Quest (2 MP): Unleash serpent-void mist for 3d8 + Arcana necrotic dmg, Void Venom (5/t, 3t), and Chill (2t)!" },
+    activeAbility: { name: "Lotus-Void Coils", icon: "🐍", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", dot: { dmg: 5, turns: 3, label: "Void Venom" }, chillTurns: 2, desc: "2/Day (2 MP): Unleash serpent-void mist for 3d8 + Arcana necrotic dmg, Void Venom (5/t, 3t), and Chill (2t)!" },
     desc: "Void-carved obsidian scarab from Black Lotus Mesa (+2 AC, +3 Arcana, +6 Max MP, +4 Spell Dmg, Lifesteal 3, +5 vs Undead, +2 Arcana) with Lotus-Void Coils."
   },
   "bq_trombei_smuggler_blade": {
@@ -2807,7 +2807,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     agility: 2,
     passives: { critRange: 11, goldFindPct: 15, skillBonus: { Stealth: 2, Survival: 1 } },
-    activeAbility: { name: "Smuggler's Riposte", icon: "🗡️", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 3, label: "Swamp Venom" }, evadeTurns: 2, desc: "2/Quest: Feint with poisoned steel for 2d6 + Agility poison dmg, Swamp Venom (3/t, 3t), and Evade (2t)!" },
+    activeAbility: { name: "Smuggler's Riposte", icon: "🗡️", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "poison", dot: { dmg: 3, turns: 3, label: "Swamp Venom" }, evadeTurns: 2, desc: "2/Day: Feint with poisoned steel for 2d6 + Agility poison dmg, Swamp Venom (3/t, 3t), and Evade (2t)!" },
     desc: "Curved smuggler's saber claimed in Trombei's swamp grotto (+Crit, +15% Gold, +2 Stealth, +1 Survival) with Smuggler's Riposte."
   },
   "bq_bramble_king_circlet": {
@@ -2819,7 +2819,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 2,
     passives: { thornsDmg: 3, skillBonus: { Survival: 2, Herbalism: 1 } },
-    activeAbility: { name: "Briar-Hound Lash", icon: "🌿", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "physical", chillTurns: 1, dot: { dmg: 2, turns: 3, label: "Rose Thorns" }, desc: "2/Quest: Whip living thorns for 1d8 + Spirit dmg, Chill (1t), and Rose Thorns (2/t, 3t)!" },
+    activeAbility: { name: "Briar-Hound Lash", icon: "🌿", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "physical", chillTurns: 1, dot: { dmg: 2, turns: 3, label: "Rose Thorns" }, desc: "2/Day: Whip living thorns for 1d8 + Spirit dmg, Chill (1t), and Rose Thorns (2/t, 3t)!" },
     desc: "Silver-thorn circlet gifted by the calmed Bramble King (3 Thorns, +2 Survival, +1 Herbalism) with Briar-Hound Lash."
   },
   "bq_enoki_spore_scepter": {
@@ -2832,7 +2832,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 2,
     passives: { spellDmgBonus: 4, healBonus: 4, mpRegen: 1, skillBonus: { Herbalism: 3 } },
-    activeAbility: { name: "Arbonesse Spore-Bloom", icon: "🍄", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "poison", healDice: "2d6", healStat: "spirit", dot: { dmg: 5, turns: 3, label: "Luminous Spores" }, desc: "2/Quest (2 MP): Burst purifying spores for 3d8 + Spirit poison dmg, Luminous Spores (5/t, 3t), and mend 2d6 + Spirit HP!" },
+    activeAbility: { name: "Arbonesse Spore-Bloom", icon: "🍄", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "spirit", dmgType: "poison", healDice: "2d6", healStat: "spirit", dot: { dmg: 5, turns: 3, label: "Luminous Spores" }, desc: "2/Day (2 MP): Burst purifying spores for 3d8 + Spirit poison dmg, Luminous Spores (5/t, 3t), and mend 2d6 + Spirit HP!" },
     desc: "Cleansed fungal scepter of the Arbonesse woods (+5 Attack, +2 Arcana, +2 Spirit, +4 Spell Dmg, +4 Heal, +1 MP/turn, +3 Herbalism) with Arbonesse Spore-Bloom."
   },
   "bq_blot_soul_lantern": {
@@ -2846,7 +2846,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxMp: 10,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, lifesteal: 3, dmgReduce: 2, skillBonus: { Arcana: 3 } },
-    activeAbility: { name: "Unbind Captured Starlight", icon: "🌌", charges: 2, ooc: true, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", healDice: "2d8", healStat: "spirit", restoreMp: 4, desc: "2/Quest: Free bottled starlight for 3d8 + Arcana radiant dmg while restoring 2d8 + Spirit HP & 4 MP!" },
+    activeAbility: { name: "Unbind Captured Starlight", icon: "🌌", charges: 2, ooc: true, dmgDice: "3d8", dmgStat: "arcana", dmgType: "radiant", healDice: "2d8", healStat: "spirit", restoreMp: 4, desc: "2/Day: Free bottled starlight for 3d8 + Arcana radiant dmg while restoring 2d8 + Spirit HP & 4 MP!" },
     desc: "Planar lantern forged from the shattered Cauldron of Souls (+4 Spell Dmg, -1 MP cost, +1 MP/turn, Lifesteal 3, -2 dmg taken, +3 Arcana) with Unbind Captured Starlight."
   },
   "bq_menalcas_sea_glaive": {
@@ -2858,7 +2858,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { undeadDmgBonus: 4, bossDmgBonus: 3, critRange: 11, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Salt-Wave Cleave", icon: "🔱", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "cold", undeadDouble: true, chillTurns: 2, desc: "2/Quest: Sweep the brine-tempered glaive for 2d8 + Might cold dmg (2× vs Undead) and Chill (2t)!" },
+    activeAbility: { name: "Salt-Wave Cleave", icon: "🔱", charges: 2, dmgDice: "2d8", dmgStat: "might", dmgType: "cold", undeadDouble: true, chillTurns: 2, desc: "2/Day: Sweep the brine-tempered glaive for 2d8 + Might cold dmg (2× vs Undead) and Chill (2t)!" },
     desc: "Salt-tempered naval glaive of the Nameless Warrior (+4 vs Undead, +3 vs Bosses, +Crit, +2 Athletics) with Salt-Wave Cleave."
   },
   "bq_fjellgard_frost_cloak": {
@@ -2870,7 +2870,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     agility: 1,
     passives: { dmgReduce: 1, skillBonus: { Stealth: 2, Survival: 1 } },
-    activeAbility: { name: "Snowcat Pounce", icon: "🐆", charges: 2, dmgDice: "1d10", dmgStat: "agility", dmgType: "cold", chillTurns: 2, evadeTurns: 1, desc: "2/Quest: Strike from winter mist for 1d10 + Agility cold dmg, Chill (2t), and Evade (1t)!" },
+    activeAbility: { name: "Snowcat Pounce", icon: "🐆", charges: 2, dmgDice: "1d10", dmgStat: "agility", dmgType: "cold", chillTurns: 2, evadeTurns: 1, desc: "2/Day: Strike from winter mist for 1d10 + Agility cold dmg, Chill (2t), and Evade (1t)!" },
     desc: "Frost-lined hunter's cloak won at Fjellgard (-1 dmg taken, +2 Stealth, +1 Survival) with 2 charges of Snowcat Pounce."
   },
   "bq_frosttuft_silver_axe": {
@@ -2882,7 +2882,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     might: 3,
     passives: { bossDmgBonus: 4, undeadDmgBonus: 4, critRange: 11, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Bearfolk Silver Cleave", icon: "🪓", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "radiant", selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Heave silvered bearfolk steel for 2d10 + Might radiant dmg and +3 ATK (2t)!" },
+    activeAbility: { name: "Bearfolk Silver Cleave", icon: "🪓", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "radiant", selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Heave silvered bearfolk steel for 2d10 + Might radiant dmg and +3 ATK (2t)!" },
     desc: "Silvered bearfolk war-axe honored in Trollheim (+4 vs Bosses & Undead, +Crit, +2 Survival) with Bearfolk Silver Cleave."
   },
   "bq_surtur_polar_brand": {
@@ -2895,7 +2895,7 @@ window.OAKHAVEN.registerItems({
     might: 3,
     spirit: 2,
     passives: { bossDmgBonus: 5, critRange: 11, thornsDmg: 4 },
-    activeAbility: { name: "Surtur's Polar Flame", icon: "🔥", charges: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "fire", dot: { dmg: 6, turns: 3, label: "Thurs-Fire" }, stunTurns: 1, desc: "2/Quest: Bring down rune-forged fire for 3d10 + Might fire dmg, Thurs-Fire (6/t, 3t), and Stun (1t)!" },
+    activeAbility: { name: "Surtur's Polar Flame", icon: "🔥", charges: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "fire", dot: { dmg: 6, turns: 3, label: "Thurs-Fire" }, stunTurns: 1, desc: "2/Day: Bring down rune-forged fire for 3d10 + Might fire dmg, Thurs-Fire (6/t, 3t), and Stun (1t)!" },
     desc: "Colossal rune-etched firebrand claimed at the Top of the World (+5 vs Bosses, +Crit, 4 Fire Thorns) with Surtur's Polar Flame."
   },
   // Batch 022 — Three Little Pigs (3), Fowl Play (3), + 4 Standalone Lair Relics
@@ -2908,7 +2908,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 2,
     passives: { goldFindPct: 12, critRange: 19, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Festival Fortune", icon: "🎀", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "1/Quest: Invoke Per-Bastet's festival luck — restore 2 Luck and Evade attacks (2t)!" },
+    activeAbility: { name: "Festival Fortune", icon: "🎀", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "1/Day: Invoke Per-Bastet's festival luck — restore 2 Luck and Evade attacks (2t)!" },
     desc: "+1 Agility, +2 Luck, Crit 19-20, +12% Gold, +2 Persuasion. Silk festival charm gifted by Omar-bac-Maheem that grants Festival Fortune."
   },
   "bq_nefertari_date_pouch": {
@@ -2921,7 +2921,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     maxHp: 6,
     passives: { healBonus: 3, goldFindPct: 10, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Cordial of Rooftop Strength", icon: "🌴", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, desc: "2/Quest: Partake of Nefertari's magical dates & cordial — heal 2d8 + Spirit HP and gain +3 ATK (3t)!" },
+    activeAbility: { name: "Cordial of Rooftop Strength", icon: "🌴", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", selfBuffAtk: { atk: 3, turns: 3 }, desc: "2/Day: Partake of Nefertari's magical dates & cordial — heal 2d8 + Spirit HP and gain +3 ATK (3t)!" },
     desc: "Carved wooden date-box gifted by awakened vulture Nefertari (+3 Healing, +10% Gold, +2 Survival) with Cordial of Rooftop Strength."
   },
   "bq_feaster_carving_twin": {
@@ -2933,7 +2933,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     agility: 2,
     passives: { critRange: 11, lifesteal: 2, undeadDmgBonus: 3, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Ratfolk Twin-Carve", icon: "🔪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, dot: { dmg: 3, turns: 2, label: "Silver Bleed" }, desc: "2/Quest: Flash twin silvered cellar blades for 2× (1d8 + Agility) swift strikes and Silver Bleed (3/t, 2t)!" },
+    activeAbility: { name: "Ratfolk Twin-Carve", icon: "🔪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, dot: { dmg: 3, turns: 2, label: "Silver Bleed" }, desc: "2/Day: Flash twin silvered cellar blades for 2× (1d8 + Agility) swift strikes and Silver Bleed (3/t, 2t)!" },
     desc: "Twin silvered banquet knives seized in Per-Bastet's Old Cellar (+4 Attack, +2 Agility, Crit 11+, Lifesteal 2, +3 vs Undead, +2 Stealth) with Ratfolk Twin-Carve."
   },
   "bq_cikavak_feather_charm": {
@@ -2945,7 +2945,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     luck: 1,
     passives: { goldFindPct: 12, skillBonus: { Perception: 2, Stealth: 1 } },
-    activeAbility: { name: "Swooping Plume-Dart", icon: "🪶", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", evadeTurns: 1, desc: "2/Quest: Flick a razor-feather dart for 1d8 + Agility dmg and Evade (1t)!" },
+    activeAbility: { name: "Swooping Plume-Dart", icon: "🪶", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", evadeTurns: 1, desc: "2/Day: Flick a razor-feather dart for 1d8 + Agility dmg and Evade (1t)!" },
     desc: "Iridescent three-legged bird talisman from Belcassel (+12% Gold, +2 Perception, +1 Stealth) with Swooping Plume-Dart."
   },
   "bq_freyja_vine_chalice": {
@@ -2957,7 +2957,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 2,
     passives: { healBonus: 2, mpRegen: 1, skillBonus: { Herbalism: 2 } },
-    activeAbility: { name: "Harvest Vintage Blessing", icon: "🍷", charges: 2, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 3, desc: "2/Quest: Share the twin shrine's blessed vintage to restore 1d10 + Spirit HP and +3 MP!" },
+    activeAbility: { name: "Harvest Vintage Blessing", icon: "🍷", charges: 2, ooc: true, healDice: "1d10", healStat: "spirit", restoreMp: 3, desc: "2/Day: Share the twin shrine's blessed vintage to restore 1d10 + Spirit HP and +3 MP!" },
     desc: "Silver vineyard chalice from the twin-gods shrine (+1 AC, +2 Spirit, +2 Heal, +1 MP/turn, +2 Herbalism) with Harvest Vintage Blessing."
   },
   "bq_yhandoulx_talon_cloak": {
@@ -2969,7 +2969,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     agility: 2,
     passives: { thornsDmg: 3, critRange: 11, skillBonus: { Stealth: 2, Perception: 1 } },
-    activeAbility: { name: "Aviary Whirlwind", icon: "🦅", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Razor Plumes" }, evadeTurns: 2, desc: "2/Quest: Flare razor feathers for 2d6 + Agility dmg, Razor Plumes (3/t, 3t), and Evade (2t)!" },
+    activeAbility: { name: "Aviary Whirlwind", icon: "🦅", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Razor Plumes" }, evadeTurns: 2, desc: "2/Day: Flare razor feathers for 2d6 + Agility dmg, Razor Plumes (3/t, 3t), and Evade (2t)!" },
     desc: "Swamp-forged feather cloak seized in Yhandoulx Manor (3 Thorns, +Crit, +2 Stealth, +1 Perception) with Aviary Whirlwind."
   },
   "bq_qezzit_air_codex": {
@@ -2982,7 +2982,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     maxMp: 6,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Scribings of Air", icon: "📜", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", evadeTurns: 2, desc: "2/Quest (2 MP): Unleash wind-runes for 2d8 + Arcana lightning dmg and Evade (2t)!" },
+    activeAbility: { name: "Scribings of Air", icon: "📜", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", evadeTurns: 2, desc: "2/Day (2 MP): Unleash wind-runes for 2d8 + Arcana lightning dmg and Evade (2t)!" },
     desc: "+2 AC, +3 Arcana, +6 Max MP, +3 Spell Dmg, -1 MP cost, +1 MP/turn, +2 Arcana. Air-runed grimoire from Tolmezo's sunken library with Scribings of Air."
   },
   "bq_hellfire_horseshoe_charm": {
@@ -2995,7 +2995,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 2,
     passives: { critRange: 11, thornsDmg: 4, bossDmgBonus: 3, skillBonus: { Athletics: 2, Survival: 2 } },
-    activeAbility: { name: "Hell-Gallop Stampede", icon: "🔥", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "fire", selfBuffAtk: { atk: 3, turns: 2 }, dot: { dmg: 4, turns: 3, label: "Brimstone Burn" }, desc: "2/Quest: Channel blazing hoof-sparks for 2d10 + Might fire dmg, Brimstone Burn (4/t, 3t), and +3 Attack (2t)!" },
+    activeAbility: { name: "Hell-Gallop Stampede", icon: "🔥", charges: 2, dmgDice: "2d10", dmgStat: "might", dmgType: "fire", selfBuffAtk: { atk: 3, turns: 2 }, dot: { dmg: 4, turns: 3, label: "Brimstone Burn" }, desc: "2/Day: Channel blazing hoof-sparks for 2d10 + Might fire dmg, Brimstone Burn (4/t, 3t), and +3 Attack (2t)!" },
     desc: "Brimstone-forged iron charm cleansed in Rosedale (+Crit, 4 Fire Thorns, +3 vs Bosses, +2 Athletics/Survival) with Hell-Gallop Stampede."
   },
   "bq_hallowhall_rose_aegis": {
@@ -3009,7 +3009,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxHp: 10,
     passives: { dmgReduce: 3, thornsDmg: 3, undeadDmgBonus: 5, healBonus: 3, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Angelic Pillar Ward", icon: "🌹", charges: 2, ooc: true, healDice: "2d10", healStat: "spirit", shieldTurns: 3, restoreLuck: 1, desc: "2/Quest: Invoke Hallowhall's angelic pillars — restore 2d10 + Spirit HP, +1 Luck, and gain +3 AC (3t)!" },
+    activeAbility: { name: "Angelic Pillar Ward", icon: "🌹", charges: 2, ooc: true, healDice: "2d10", healStat: "spirit", shieldTurns: 3, restoreLuck: 1, desc: "2/Day: Invoke Hallowhall's angelic pillars — restore 2d10 + Spirit HP, +1 Luck, and gain +3 AC (3t)!" },
     desc: "Royal kite-shield bearing Hallowhall's crossed blades, golden eye & rose (-3 dmg taken, 3 Thorns, +5 vs Undead, +3 Healing, +2 Persuasion) with Angelic Pillar Ward."
   },
   "bq_dark_aerie_wingcloak": {
@@ -3022,7 +3022,7 @@ window.OAKHAVEN.registerItems({
     agility: 3,
     luck: 2,
     passives: { critRange: 10, dmgReduce: 2, goldFindPct: 18, skillBonus: { Athletics: 3, Stealth: 3 } },
-    activeAbility: { name: "Red Wastes Gale-Dive", icon: "🪁", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "physical", evadeTurns: 3, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Quest: Swoop in desert silks for 3d8 + Agility dmg, Evade (3t), and +3 ATK (2t)!" },
+    activeAbility: { name: "Red Wastes Gale-Dive", icon: "🪁", charges: 2, dmgDice: "3d8", dmgStat: "agility", dmgType: "physical", evadeTurns: 3, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Swoop in desert silks for 3d8 + Agility dmg, Evade (3t), and +3 ATK (2t)!" },
     desc: "Wind-catching crimson silk mantle from the Red Wastes (+3 AC, +3 Agility, +2 Luck, Crit 10+, -2 Dmg Taken, +18% Gold, +3 Athletics & Stealth) with Red Wastes Gale-Dive."
   },
   // Batch 023 Signature Items
@@ -3036,7 +3036,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     agility: 1,
     passives: { spellDmgBonus: 3, critRange: 11, lifesteal: 2, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Tidal Hex-Slash", icon: "🌊", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 2, dot: { dmg: 4, turns: 2, label: "Salt-Curse" }, desc: "2/Quest (2 MP): Slash with salt-cursed steel for 2d8 + Arcana cold dmg, Salt-Curse (4/t, 2t), and Chill (2t)!" },
+    activeAbility: { name: "Tidal Hex-Slash", icon: "🌊", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 2, dot: { dmg: 4, turns: 2, label: "Salt-Curse" }, desc: "2/Day (2 MP): Slash with salt-cursed steel for 2d8 + Arcana cold dmg, Salt-Curse (4/t, 2t), and Chill (2t)!" },
     desc: "Coral-hilted curved blade recovered from Dawnshore's sea-cellar (+3 Attack, +2 Arcana, +1 Agility, +3 Spell Dmg, Crit 11+, Lifesteal 2, +2 Arcana) with Tidal Hex-Slash."
   },
   "bq_virtuoso_tuning_baton": {
@@ -3049,7 +3049,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     spirit: 2,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, undeadDmgBonus: 5, skillBonus: { Arcana: 2 } },
-    activeAbility: { name: "Shattering Crescendo", icon: "🎼", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", undeadDouble: true, stunTurns: 1, desc: "2/Quest (3 MP): Conduct a lethal sonic chord for 3d8 + Arcana dmg (2× vs Undead) and Stun (1t)!" },
+    activeAbility: { name: "Shattering Crescendo", icon: "🎼", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", undeadDouble: true, stunTurns: 1, desc: "2/Day (3 MP): Conduct a lethal sonic chord for 3d8 + Arcana dmg (2× vs Undead) and Stun (1t)!" },
     desc: "Ivory-and-silver conductor's rod seized from a Virtuoso Lich (+3 Spell Dmg, -1 MP Cost, +1 MP/t, +5 vs Undead, +2 Arcana) with Shattering Crescendo."
   },
   "bq_grizzlehide_cloak": {
@@ -3062,7 +3062,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 8,
     passives: { dmgReduce: 2, skillBonus: { Survival: 2, Athletics: 2 } },
-    activeAbility: { name: "Ursine Roar", icon: "🐻", charges: 2, selfBuffAtk: { atk: 3, turns: 3 }, shieldTurns: 2, desc: "2/Quest: Channel bearfolk ferocity for +3 Attack (3t) and +3 AC (2t)!" },
+    activeAbility: { name: "Ursine Roar", icon: "🐻", charges: 2, selfBuffAtk: { atk: 3, turns: 3 }, shieldTurns: 2, desc: "2/Day: Channel bearfolk ferocity for +3 Attack (3t) and +3 AC (2t)!" },
     desc: "Thick silver-tipped bear-pelt cloak (-2 Dmg Taken, +2 Survival, +2 Athletics) with Ursine Roar."
   },
   "bq_phase_prism_amulet": {
@@ -3075,7 +3075,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     agility: 2,
     passives: { mpRegen: 1, critRange: 11, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Ethereal Blink", icon: "💎", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, desc: "2/Quest (2 MP): Phase out of danger for Evade (2t) and strike from the mist for 2d8 + Arcana dmg!" },
+    activeAbility: { name: "Ethereal Blink", icon: "💎", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, desc: "2/Day (2 MP): Phase out of danger for Evade (2t) and strike from the mist for 2d8 + Arcana dmg!" },
     desc: "Stabilized planar prism from Lake Jingar (+1 MP/turn, +Crit, +2 Stealth) with Ethereal Blink."
   },
   "bq_shrine_tree_seed_charm": {
@@ -3088,7 +3088,7 @@ window.OAKHAVEN.registerItems({
     maxHp: 10,
     luck: 1,
     passives: { healBonus: 3, mpRegen: 1, skillBonus: { Survival: 2, Herbalism: 2 } },
-    activeAbility: { name: "Mad Spring Panacea", icon: "🌱", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Quest: Unleash the Shrine Seed's bloom to restore 2d8 + Spirit HP, +4 MP, and +3 AC Ward (2t)!" },
+    activeAbility: { name: "Mad Spring Panacea", icon: "🌱", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, shieldTurns: 2, desc: "2/Day: Unleash the Shrine Seed's bloom to restore 2d8 + Spirit HP, +4 MP, and +3 AC Ward (2t)!" },
     desc: "Golden seed-pod from the Savage Oasis (+2 Spirit, +10 Max HP, +1 Luck, +3 Heal, +1 MP/turn, +2 Survival, +2 Herbalism) with Mad Spring Panacea."
   },
   "bq_aldous_black_hammer_signet": {
@@ -3101,7 +3101,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     luck: 2,
     passives: { goldFindPct: 15, bossDmgBonus: 2, skillBonus: { Persuasion: 2, Lockpicking: 2 } },
-    activeAbility: { name: "Treasury Writ", icon: "🔨", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "physical", stunTurns: 1, restoreLuck: 1, desc: "2/Quest: Strike with iron-sealed authority for 2d6 + Might dmg, Stun (1t), and +1 Luck!" },
+    activeAbility: { name: "Treasury Writ", icon: "🔨", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "physical", stunTurns: 1, restoreLuck: 1, desc: "2/Day: Strike with iron-sealed authority for 2d6 + Might dmg, Stun (1t), and +1 Luck!" },
     desc: "Onyx hammer-crested noble signet (+15% Gold, +2 vs Bosses, +2 Persuasion, +2 Lockpicking) with Treasury Writ."
   },
   "bq_twelve_goats_crossbow": {
@@ -3114,7 +3114,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 1,
     passives: { critRange: 11, bossDmgBonus: 3, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Barroom Volley", icon: "🏹", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, chillTurns: 1, desc: "2/Quest: Loose two rapid iron bolts for 1d8 + Agility dmg each and rattle the foe (-2 Enemy ATK, 1t)!" },
+    activeAbility: { name: "Barroom Volley", icon: "🏹", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, chillTurns: 1, desc: "2/Day: Loose two rapid iron bolts for 1d8 + Agility dmg each and rattle the foe (-2 Enemy ATK, 1t)!" },
     desc: "Well-oiled tavernkeeper's repeating crossbow (+Crit, +3 vs Bosses, +2 Perception) with Barroom Volley."
   },
   "bq_clurichaun_lucky_tankard": {
@@ -3127,7 +3127,7 @@ window.OAKHAVEN.registerItems({
     luck: 3,
     spirit: 1,
     passives: { goldFindPct: 12, healBonus: 2, dmgReduce: 1, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Clurichaun's Toast", icon: "🍺", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 3, restoreLuck: 2, desc: "2/Quest: Quaff fey-blessed stout to restore 2d8 + Spirit HP, +3 MP, and +2 Current Luck!" },
+    activeAbility: { name: "Clurichaun's Toast", icon: "🍺", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 3, restoreLuck: 2, desc: "2/Day: Quaff fey-blessed stout to restore 2d8 + Spirit HP, +3 MP, and +2 Current Luck!" },
     desc: "Battered pewter mug blessed by a clurichaun (+2 AC, +3 Luck, +1 Spirit, +12% Gold, +2 Heal, -1 Dmg Taken, +2 Persuasion) with Clurichaun's Toast."
   },
   "bq_arborstone_silver_blade": {
@@ -3140,7 +3140,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     spirit: 1,
     passives: { undeadDmgBonus: 4, critRange: 11, lifesteal: 2, skillBonus: { Perception: 1, Persuasion: 1 } },
-    activeAbility: { name: "Sunlit Riposte", icon: "⚔️", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", undeadDouble: true, evadeTurns: 1, desc: "2/Quest: Lunge with silvered steel for 2d8 + Agility radiant dmg (2x vs Undead) and Evade (1t)!" },
+    activeAbility: { name: "Sunlit Riposte", icon: "⚔️", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", undeadDouble: true, evadeTurns: 1, desc: "2/Day: Lunge with silvered steel for 2d8 + Agility radiant dmg (2x vs Undead) and Evade (1t)!" },
     desc: "Ornate silver-inlaid dueling blade from Mazar Manor (+3 Attack, +2 Agility, +1 Spirit, +4 vs Undead, Crit 11+, +2 Lifesteal, +1 Perception, +1 Persuasion) with Sunlit Riposte."
   },
   "bq_mharoti_discipline_rod": {
@@ -3152,7 +3152,7 @@ window.OAKHAVEN.registerItems({
     atk: 2,
     arcana: 1,
     passives: { spellDmgBonus: 1, skillBonus: { Persuasion: 2 } },
-    activeAbility: { name: "Draconic Spark", icon: "⚡", charges: 2, dmgDice: "1d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Quest: Discharge crackling lightning for 1d8 + Arcana dmg and Stun (1t)!" },
+    activeAbility: { name: "Draconic Spark", icon: "⚡", charges: 2, dmgDice: "1d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day: Discharge crackling lightning for 1d8 + Arcana dmg and Stun (1t)!" },
     desc: "+2 Attack, +1 Arcana, +1 Spell Dmg, +2 Persuasion. Bronze-banded Mharoti officer's baton etched with storm-runes granting Draconic Spark."
   },
   // Batch 024 Signature Items
@@ -3166,7 +3166,7 @@ window.OAKHAVEN.registerItems({
     arcana: 1,
     spirit: 1,
     passives: { undeadDmgBonus: 3, healBonus: 1, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Memory Flare", icon: "🏮", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "2/Quest: Flare the silver lantern for 1d8 + Spirit radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Memory Flare", icon: "🏮", charges: 2, dmgDice: "1d8", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, desc: "2/Day: Flare the silver lantern for 1d8 + Spirit radiant dmg (2x vs Undead)!" },
     desc: "+1 AC, +1 Arcana, +1 Spirit, +3 vs Undead, +1 Heal, +2 Perception. Silver shadow-road lantern from the Oubliette with Memory Flare."
   },
   "bq_longest_shadow_blade": {
@@ -3179,7 +3179,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 1,
     passives: { critRange: 11, lifesteal: 2, skillBonus: { Stealth: 3 } },
-    activeAbility: { name: "Twilight Twin-Strike", icon: "🌑", charges: 2, mp: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "shadow", multiStrike: 2, evadeTurns: 1, desc: "2/Quest (2 MP): Strike with both steel and your living shadow for 2 hits (1d8 + Agility each) and Evade (1t)!" },
+    activeAbility: { name: "Twilight Twin-Strike", icon: "🌑", charges: 2, mp: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "shadow", multiStrike: 2, evadeTurns: 1, desc: "2/Day (2 MP): Strike with both steel and your living shadow for 2 hits (1d8 + Agility each) and Evade (1t)!" },
     desc: "Twin-edged shadow-fey huntsman's blade (+Crit, Lifesteal 2, +3 Stealth) with Twilight Twin-Strike."
   },
   "bq_white_worg_fang_charm": {
@@ -3191,7 +3191,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 6,
     passives: { dmgReduce: 1, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Wolfheim Howl", icon: "🐺", charges: 2, selfBuffAtk: { atk: 2, turns: 3 }, desc: "2/Quest: Let out a fearless northern howl for +2 Attack (3t)!" },
+    activeAbility: { name: "Wolfheim Howl", icon: "🐺", charges: 2, selfBuffAtk: { atk: 2, turns: 3 }, desc: "2/Day: Let out a fearless northern howl for +2 Attack (3t)!" },
     desc: "Silver-wrapped worg-tooth talisman of Wolfheim (-1 Dmg Taken, +2 Survival) with Wolfheim Howl."
   },
   "bq_uvalius_optic_lens": {
@@ -3203,7 +3203,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 1,
     passives: { spellDmgBonus: 2, critRange: 19, skillBonus: { Perception: 2, Lockpicking: 1 } },
-    activeAbility: { name: "Refracted Beam", icon: "🔍", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", desc: "2/Quest (1 MP): Focus planar light into a piercing beam for 2d6 + Arcana radiant dmg!" },
+    activeAbility: { name: "Refracted Beam", icon: "🔍", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", desc: "2/Day (1 MP): Focus planar light into a piercing beam for 2d6 + Arcana radiant dmg!" },
     desc: "+2 Arcana, +1 Luck, +2 Spell Dmg, Crit 19-20, +2 Perception, +1 Lockpicking. Brass clockwork monocle from Broomskill Alley with Refracted Beam."
   },
   "bq_beacon_lens_buckler": {
@@ -3215,7 +3215,7 @@ window.OAKHAVEN.registerItems({
     ac: 3,
     spirit: 2,
     passives: { undeadDmgBonus: 4, dmgReduce: 1, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Blinding Beacon", icon: "🔦", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, shieldTurns: 2, desc: "2/Quest: Flash lighthouse radiance for 2d6 + Spirit dmg (2x vs Undead) and +3 AC (2t)!" },
+    activeAbility: { name: "Blinding Beacon", icon: "🔦", charges: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, shieldTurns: 2, desc: "2/Day: Flash lighthouse radiance for 2d6 + Spirit dmg (2x vs Undead) and +3 AC (2t)!" },
     desc: "+3 AC, +2 Spirit, +4 vs Undead, -1 Dmg Taken, +2 Perception. Polished prism-glass shield from Beacon Rock with Blinding Beacon."
   },
   "bq_witchwillow_cloak": {
@@ -3228,7 +3228,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     agility: 1,
     passives: { healBonus: 3, thornsDmg: 3, skillBonus: { Stealth: 2, Herbalism: 2 } },
-    activeAbility: { name: "Weeping Bough Ward", icon: "🌿", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", evadeTurns: 2, chillTurns: 2, desc: "2/Quest: Wrap in silver willow-mist to restore 2d8 + Spirit HP, Evade (2t), and Chill foes (2t)!" },
+    activeAbility: { name: "Weeping Bough Ward", icon: "🌿", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", evadeTurns: 2, chillTurns: 2, desc: "2/Day: Wrap in silver willow-mist to restore 2d8 + Spirit HP, Evade (2t), and Chill foes (2t)!" },
     desc: "Silver-leaved fey cloak from Yffreyja's bower (+3 Healing, 3 Thorns, +2 Stealth/Herbalism) with Weeping Bough Ward."
   },
   "bq_nazvaza_mask": {
@@ -3241,7 +3241,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 1,
     passives: { spellDmgBonus: 3, undeadDmgBonus: 5, skillBonus: { Arcana: 2, Persuasion: 2 } },
-    activeAbility: { name: "Sigil Shatter", icon: "🎭", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", undeadDouble: true, stunTurns: 1, desc: "2/Quest (2 MP): Unleash reversed ossuary sigils for 2d8 + Arcana dmg (2x vs Undead) and Stun (1t)!" },
+    activeAbility: { name: "Sigil Shatter", icon: "🎭", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", undeadDouble: true, stunTurns: 1, desc: "2/Day (2 MP): Unleash reversed ossuary sigils for 2d8 + Arcana dmg (2x vs Undead) and Stun (1t)!" },
     desc: "Cleansed porcelain visor from the Glowing Ossuary (+2 AC, +2 Arcana, +1 Spirit, +3 Spell Dmg, +5 vs Undead, +2 Arcana, +2 Persuasion) with Sigil Shatter."
   },
   "bq_riverbend_pearl_ring": {
@@ -3254,7 +3254,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     spirit: 2,
     passives: { mpRegen: 1, healBonus: 3, skillBonus: { Athletics: 2, Survival: 2 } },
-    activeAbility: { name: "Current Surge", icon: "💧", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, evadeTurns: 1, desc: "2/Quest: Draw upon the millpond's fey current to restore 2d8 + Spirit HP, +4 MP, and Evade (1t)!" },
+    activeAbility: { name: "Current Surge", icon: "💧", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, evadeTurns: 1, desc: "2/Day: Draw upon the millpond's fey current to restore 2d8 + Spirit HP, +4 MP, and Evade (1t)!" },
     desc: "Iridescent river-pearl band from Rutyer Millpond (+1 AC, +2 Agility, +2 Spirit, +1 MP/turn, +3 Heal, +2 Athletics, +2 Survival) with Current Surge."
   },
   "bq_quickling_razor_dagger": {
@@ -3266,7 +3266,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     agility: 3,
     passives: { critRange: 10, skillBonus: { Stealth: 2, Perception: 2 } },
-    activeAbility: { name: "Blur of Blades", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", multiStrike: 2, evadeTurns: 2, desc: "2/Quest: Flash at quickling speed for 2× (2d6 + Agility) rapid strikes and Evade (2t)!" },
+    activeAbility: { name: "Blur of Blades", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", multiStrike: 2, evadeTurns: 2, desc: "2/Day: Flash at quickling speed for 2× (2d6 + Agility) rapid strikes and Evade (2t)!" },
     desc: "Feather-light fey razor-dagger (+3 Attack, +3 Agility, Crit 10+, +2 Stealth, +2 Perception) with Blur of Blades."
   },
   "bq_birch_queen_mantle": {
@@ -3279,7 +3279,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 2,
     passives: { goldFindPct: 15, healBonus: 3, dmgReduce: 1, skillBonus: { Persuasion: 3, Survival: 1 } },
-    activeAbility: { name: "Royal Fair Grace", icon: "👑", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreLuck: 2, shieldTurns: 2, desc: "2/Quest: Invoke the Birch Queen's favor to restore 2d8 + Spirit HP, +2 Current Luck, and +3 AC (2t)!" },
+    activeAbility: { name: "Royal Fair Grace", icon: "👑", charges: 2, ooc: true, healDice: "2d8", healStat: "spirit", restoreLuck: 2, shieldTurns: 2, desc: "2/Day: Invoke the Birch Queen's favor to restore 2d8 + Spirit HP, +2 Current Luck, and +3 AC (2t)!" },
     desc: "White-bark silk cloak from the Birch Queen's Fair (+15% Gold, +3 Healing, -1 Dmg Taken, +3 Persuasion, +1 Survival) with Royal Fair Grace."
   },
   "bq_fluttering_bridge_spear": {
@@ -3292,7 +3292,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 1,
     passives: { critRange: 19, bossDmgBonus: 3 },
-    activeAbility: { name: "Tempest Lunge", icon: "🌩️", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 1, desc: "2/Quest (2 MP): Ride a canyon gust for 2d8 + Agility lightning dmg and Evade (1t)!" },
+    activeAbility: { name: "Tempest Lunge", icon: "🌩️", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 1, desc: "2/Day (2 MP): Ride a canyon gust for 2d8 + Agility lightning dmg and Evade (1t)!" },
     desc: "+4 Attack, +2 Agility, +1 Arcana, Crit 19-20, +3 Boss Dmg. Moth-wing crested bronze spear from the Fluttering Bridge with Tempest Lunge."
   },
   "bq_troutscales_trident": {
@@ -3305,7 +3305,7 @@ window.OAKHAVEN.registerItems({
     might: 3,
     agility: 2,
     passives: { critRange: 11, bossDmgBonus: 4, dmgReduce: 1, skillBonus: { Athletics: 2, Persuasion: 2 } },
-    activeAbility: { name: "Cataract Riposte", icon: "🔱", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Quest (2 MP): Strike like a breaking wave for 3d8 + Might cold dmg, Chill (2t), and +3 AC (2t)!" },
+    activeAbility: { name: "Cataract Riposte", icon: "🔱", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "might", dmgType: "frost", chillTurns: 2, shieldTurns: 2, desc: "2/Day (2 MP): Strike like a breaking wave for 3d8 + Might cold dmg, Chill (2t), and +3 AC (2t)!" },
     desc: "Pearl-hilted dueling trident of the River Court (+Crit, +4 Boss Dmg, -1 Dmg Taken, +2 Athletics/Persuasion) with Cataract Riposte."
   },
   "bq_river_king_crown": {
@@ -3319,7 +3319,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     maxHp: 12,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, healBonus: 3, skillBonus: { Persuasion: 3, Arcana: 2 } },
-    activeAbility: { name: "Wrath of the Cataract", icon: "🌊", charges: 2, mp: 3, dmgDice: "3d10", dmgStat: "spirit", dmgType: "frost", stunTurns: 1, chillTurns: 2, healBase: 10, desc: "2/Quest (3 MP): Unleash the River King's tide for 3d10 + Spirit cold dmg, Stun (1t), Chill (2t), and +10 HP!" },
+    activeAbility: { name: "Wrath of the Cataract", icon: "🌊", charges: 2, mp: 3, dmgDice: "3d10", dmgStat: "spirit", dmgType: "frost", stunTurns: 1, chillTurns: 2, healBase: 10, desc: "2/Day (3 MP): Unleash the River King's tide for 3d10 + Spirit cold dmg, Stun (1t), Chill (2t), and +10 HP!" },
     desc: "Storm-sapphire fey crown of the Summer Rivers (+3 Spell Dmg, -1 MP Cost, +1 MP/t, +3 Healing, +3 Persuasion, +2 Arcana) with Wrath of the Cataract."
   },
   // Batch 025 Signature Items (Places of Chaos)
@@ -3333,7 +3333,7 @@ window.OAKHAVEN.registerItems({
     arcana: 4,
     maxMp: 10,
     passives: { spellDmgBonus: 5, spellCostReduce: 1, mpRegen: 2, undeadDmgBonus: 6, skillBonus: { Arcana: 4 } },
-    activeAbility: { name: "Bleakspire Storm-Bolt", icon: "⚡", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, chillTurns: 2, desc: "3/Quest (3 MP): Call Bleakspire's black lightning for 4d8 + Arcana dmg, Stun (1t), and Chill (2t)!" },
+    activeAbility: { name: "Bleakspire Storm-Bolt", icon: "⚡", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, chillTurns: 2, desc: "3/Day (3 MP): Call Bleakspire's black lightning for 4d8 + Arcana dmg, Stun (1t), and Chill (2t)!" },
     desc: "Black-bone storm scepter seized from Bleakspire (+5 Spell Dmg, -1 MP Cost, +2 MP/turn, +6 vs Undead, +4 Arcana) with Bleakspire Storm-Bolt."
   },
   "bq_rustspike_glaive": {
@@ -3345,7 +3345,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 4,
     passives: { bossDmgBonus: 5, critRange: 11, thornsDmg: 4 },
-    activeAbility: { name: "Ruinous Iron Sweep", icon: "🪓", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "frost", chillTurns: 2, desc: "2/Quest (2 MP): Cleave with the oni tyrant's iron glaive for 3d10 + Might cold dmg and Chill (2t)!" },
+    activeAbility: { name: "Ruinous Iron Sweep", icon: "🪓", charges: 2, mp: 2, dmgDice: "3d10", dmgStat: "might", dmgType: "frost", chillTurns: 2, desc: "2/Day (2 MP): Cleave with the oni tyrant's iron glaive for 3d10 + Might cold dmg and Chill (2t)!" },
     desc: "Spiked iron glaive of Rustspike's oni warlord (+5 Boss Dmg, +Crit, 4 Thorns) with Ruinous Iron Sweep."
   },
   "bq_black_goat_censer": {
@@ -3358,7 +3358,7 @@ window.OAKHAVEN.registerItems({
     spirit: 3,
     arcana: 2,
     passives: { healBonus: 4, mpRegen: 1, spellDmgBonus: 2, undeadDmgBonus: 3 },
-    activeAbility: { name: "Purifying Smoke", icon: "🌿", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 2, desc: "2/Quest: Swing clean silverleaf incense to restore 3d8 + Spirit HP and gain +3 AC (2t)!" },
+    activeAbility: { name: "Purifying Smoke", icon: "🌿", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", shieldTurns: 2, desc: "2/Day: Swing clean silverleaf incense to restore 3d8 + Spirit HP and gain +3 AC (2t)!" },
     desc: "+2 AC, +3 Spirit, +2 Arcana, +4 Heal, +1 MP/turn, +2 Spell Dmg, +3 vs Undead. Purified iron censer from the Blasted Forest with Purifying Smoke."
   },
   "bq_ghost_light_lantern": {
@@ -3371,7 +3371,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { spellDmgBonus: 2, undeadDmgBonus: 2, skillBonus: { Perception: 3, Survival: 2 } },
-    activeAbility: { name: "Will-o'-Wisp Lure", icon: "🏮", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "fire", evadeTurns: 2, desc: "2/Quest (2 MP): Release bog-wisps for 2d8 + Arcana fire dmg and Evade (2t)!" },
+    activeAbility: { name: "Will-o'-Wisp Lure", icon: "🏮", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "fire", evadeTurns: 2, desc: "2/Day (2 MP): Release bog-wisps for 2d8 + Arcana fire dmg and Evade (2t)!" },
     desc: "+2 AC, +2 Arcana, +2 Luck, +2 Spell & Undead Dmg, +3 Perception, +2 Survival. Captive swamp-wisp lantern from Amabel's shack with Will-o'-Wisp Lure."
   },
   "bq_nichenevin_spark_wand": {
@@ -3384,7 +3384,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 2,
     passives: { critRange: 11, goldFindPct: 15, bombDmgBonus: 4, spellDmgBonus: 2, skillBonus: { "Detect Traps": 2 } },
-    activeAbility: { name: "Goblin Scrap-Burst", icon: "💥", charges: 3, dmgDice: "2d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, restoreLuck: 1, desc: "3/Quest: Fire erratic scrap-sparks for 2d6 + Arcana lightning dmg, Stun (1t), and +1 Luck!" },
+    activeAbility: { name: "Goblin Scrap-Burst", icon: "💥", charges: 3, dmgDice: "2d6", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, restoreLuck: 1, desc: "3/Day: Fire erratic scrap-sparks for 2d6 + Arcana lightning dmg, Stun (1t), and +1 Luck!" },
     desc: "Copper-wired dust-goblin wand (+1 Attack, +2 Arcana, +2 Luck, Crit 11+, +15% Gold, +4 Bomb Dmg, +2 Spell Dmg, +2 Detect Traps) with Goblin Scrap-Burst."
   },
   "bq_tangleside_thorn_buckler": {
@@ -3397,7 +3397,7 @@ window.OAKHAVEN.registerItems({
     might: 2,
     maxHp: 8,
     passives: { thornsDmg: 5, dmgReduce: 2, skillBonus: { Survival: 2 } },
-    activeAbility: { name: "Briar-Wall Bash", icon: "🛡️", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Iron Thorns" }, shieldTurns: 2, desc: "2/Quest: Slam barbed briar-steel for 2d6 + Might dmg, Iron Thorns (3/t, 3t), and +3 AC (2t)!" },
+    activeAbility: { name: "Briar-Wall Bash", icon: "🛡️", charges: 2, dmgDice: "2d6", dmgStat: "might", dmgType: "physical", dot: { dmg: 3, turns: 3, label: "Iron Thorns" }, shieldTurns: 2, desc: "2/Day: Slam barbed briar-steel for 2d6 + Might dmg, Iron Thorns (3/t, 3t), and +3 AC (2t)!" },
     desc: "Wasteland buckler ringed in living iron-thorns (5 Thorns, -2 Dmg Taken, +2 Survival) with Briar-Wall Bash."
   },
   "bq_chaos_drake_scale_mail": {
@@ -3411,7 +3411,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     maxHp: 12,
     passives: { dmgReduce: 3, thornsDmg: 4, spellDmgBonus: 3, bossDmgBonus: 3 },
-    activeAbility: { name: "Prismatic Scale Burst", icon: "🐉", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", stunTurns: 1, shieldTurns: 2, desc: "2/Quest (2 MP): Flare prismatic drake scales for 3d8 + Arcana fire dmg, Stun (1t), and +3 AC (2t)!" },
+    activeAbility: { name: "Prismatic Scale Burst", icon: "🐉", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", stunTurns: 1, shieldTurns: 2, desc: "2/Day (2 MP): Flare prismatic drake scales for 3d8 + Arcana fire dmg, Stun (1t), and +3 AC (2t)!" },
     desc: "Shifting prismatic scale-mail from the Maze Caverns (-3 Dmg Taken, 4 Thorns, +3 Spell Dmg, +3 vs Bosses) with Prismatic Scale Burst."
   },
   "bq_colossus_heart_plate": {
@@ -3424,7 +3424,7 @@ window.OAKHAVEN.registerItems({
     might: 3,
     maxHp: 16,
     passives: { dmgReduce: 4, thornsDmg: 5, bossDmgBonus: 5, skillBonus: { Athletics: 4 } },
-    activeAbility: { name: "Colossus Bulwark", icon: "🗿", charges: 2, ooc: true, healBase: 16, restoreLuck: 1, shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, desc: "2/Quest: Awaken the titan's heart-furnace — restore 16 HP, +1 Luck, +3 AC (3t), and +4 Attack (3t)!" },
+    activeAbility: { name: "Colossus Bulwark", icon: "🗿", charges: 2, ooc: true, healBase: 16, restoreLuck: 1, shieldTurns: 3, selfBuffAtk: { atk: 4, turns: 3 }, desc: "2/Day: Awaken the titan's heart-furnace — restore 16 HP, +1 Luck, +3 AC (3t), and +4 Attack (3t)!" },
     desc: "Monumental bronze plate forged from Nygethuaac's core (-4 Dmg Taken, 5 Thorns, +5 Boss Dmg, +4 Athletics) with Colossus Bulwark."
   },
   "bq_chaos_portal_ring": {
@@ -3437,7 +3437,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     luck: 3,
     passives: { spellCostReduce: 1, mpRegen: 1, critRange: 10 },
-    activeAbility: { name: "Gravity-Well Shift", icon: "🌀", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, desc: "2/Quest (2 MP): Bend gravity for 3d8 + Arcana force dmg and Evade (2t)!" },
+    activeAbility: { name: "Gravity-Well Shift", icon: "🌀", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", evadeTurns: 2, desc: "2/Day (2 MP): Bend gravity for 3d8 + Arcana force dmg and Evade (2t)!" },
     desc: "Star-glass ring from the Raw Chaos Portal (-1 MP Cost, +1 MP/t, Crit 10+) with Gravity-Well Shift."
   },
   "bq_alchemy_river_flask": {
@@ -3450,7 +3450,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     luck: 1,
     passives: { bombDmgBonus: 4, healBonus: 3, mpRegen: 1 },
-    activeAbility: { name: "Rainbow Concoction", icon: "🧪", charges: 3, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, desc: "3/Quest: Uncork a shifting alchemical draught to restore 2d8 + Spirit HP and +4 MP!" },
+    activeAbility: { name: "Rainbow Concoction", icon: "🧪", charges: 3, ooc: true, healDice: "2d8", healStat: "spirit", restoreMp: 4, desc: "3/Day: Uncork a shifting alchemical draught to restore 2d8 + Spirit HP and +4 MP!" },
     desc: "Iridescent crystal flask from the River of Alchemy (+4 Bomb Dmg, +3 Healing, +1 MP/t) with Rainbow Concoction."
   },
   "bq_god_king_khopesh": {
@@ -3463,7 +3463,7 @@ window.OAKHAVEN.registerItems({
     might: 3,
     spirit: 3,
     passives: { critRange: 18, undeadDmgBonus: 8, bossDmgBonus: 6, lifesteal: 4 },
-    activeAbility: { name: "Imperial Sun-Cleave", icon: "☀️", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "might", dmgType: "radiant", undeadDouble: true, guaranteedCrit: true, desc: "3/Quest (3 MP): Unleash a guaranteed-Crit solar arc for 4d8 + Might radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Imperial Sun-Cleave", icon: "☀️", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "might", dmgType: "radiant", undeadDouble: true, guaranteedCrit: true, desc: "3/Day (3 MP): Unleash a guaranteed-Crit solar arc for 4d8 + Might radiant dmg (2x vs Undead)!" },
     desc: "+6 Attack, +3 Might, +3 Spirit, Crit 18-20, +8 vs Undead, +6 Boss Dmg, Lifesteal 4. Legendary sun-gold khopesh of a buried empire with Imperial Sun-Cleave."
   }
 });

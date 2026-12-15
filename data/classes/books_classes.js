@@ -19,7 +19,7 @@ window.OAKHAVEN.registerClasses([
       name: "Rage",
       icon: "🔥",
       freeAction: true,
-      desc: "Once per quest (Free Action): Enter primal fury for this entire combat — all damage you deal is DOUBLED, but all damage you take is DOUBLED!"
+      desc: "Once per day (Free Action): Enter primal fury for this entire combat — all damage you deal is DOUBLED, but all damage you take is DOUBLED!"
     }
   },
   {
@@ -37,7 +37,7 @@ window.OAKHAVEN.registerClasses([
       id: "bardic_inspiration",
       name: "Bardic Inspiration",
       icon: "🎵",
-      desc: "Once per quest: Restore +3 Current Luck, gain +3 Attack & +2 AC for 3 turns, and rattle the foe (-2 Enemy Attack for 3 turns)."
+      desc: "Once per day: Restore +3 Current Luck, gain +3 Attack & +2 AC for 3 turns, and rattle the foe (-2 Enemy Attack for 3 turns)."
     }
   },
   {
@@ -55,7 +55,7 @@ window.OAKHAVEN.registerClasses([
       name: "Wild Shape",
       icon: "🐻",
       freeAction: true,
-      desc: "Once per quest (Bonus Action): Choose an animal form (16 beasts from Tiny ravens and vipers to Large bears, lions, crocodiles and giant eagles) for this combat. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
+      desc: "Once per day (Bonus Action): Choose an animal form (16 beasts from Tiny ravens and vipers to Large bears, lions, crocodiles and giant eagles) for this combat. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
     }
   },
   {
@@ -72,7 +72,7 @@ window.OAKHAVEN.registerClasses([
       id: "flurry_of_blows",
       name: "Flurry of Blows",
       icon: "👊",
-      desc: "Once per quest: Unleash 3 rapid ki-infused strikes in a single turn and STUN the enemy for 1 full turn!"
+      desc: "Once per day: Unleash 3 rapid ki-infused strikes in a single turn and STUN the enemy for 1 full turn!"
     }
   },
   {
@@ -89,7 +89,7 @@ window.OAKHAVEN.registerClasses([
       id: "divine_smite",
       name: "Divine Smite",
       icon: "⚡",
-      desc: "Once per quest: Guaranteed radiant strike dealing Weapon + 3d6 + Spirit damage (2x vs Undead & Bosses) and healing you for half the damage dealt!"
+      desc: "Once per day: Guaranteed radiant strike dealing Weapon + 3d6 + Spirit damage (2x vs Undead & Bosses) and healing you for half the damage dealt!"
     }
   },
   {
@@ -107,7 +107,7 @@ window.OAKHAVEN.registerClasses([
       name: "Metamagic Overcharge",
       icon: "☄️",
       freeAction: true,
-      desc: "Once per quest (Free Action): For the next 2 turns, all your Spells cost 0 MP and deal +50% damage!"
+      desc: "Once per day (Free Action): For the next 2 turns, all your Spells cost 0 MP and deal +50% damage!"
     }
   },
   {
@@ -125,7 +125,7 @@ window.OAKHAVEN.registerClasses([
       id: "eldritch_pact",
       name: "Eldritch Pact",
       icon: "👁️",
-      desc: "Once per quest: Sacrifice 20% current HP to deal 3d6 + Arcana + Spirit necrotic damage, restore 100% Max MP, and hex the foe (4 dmg/turn for 3 turns)!"
+      desc: "Once per day: Sacrifice 20% current HP to deal 3d6 + Arcana + Spirit necrotic damage, restore 100% Max MP, and hex the foe (4 dmg/turn for 3 turns)!"
     }
   },
   {
@@ -142,7 +142,7 @@ window.OAKHAVEN.registerClasses([
       id: "arcane_divine_convergence",
       name: "Arcane-Divine Convergence",
       icon: "⚖️",
-      desc: "Once per quest: Blast the enemy for 2d6 + Arcana + Spirit damage, heal yourself for 2d6 + Spirit HP, and restore +4 MP!"
+      desc: "Once per day: Blast the enemy for 2d6 + Arcana + Spirit damage, heal yourself for 2d6 + Spirit HP, and restore +4 MP!"
     }
   },
   {
@@ -159,7 +159,7 @@ window.OAKHAVEN.registerClasses([
       id: "grand_hex",
       name: "Grand Hex",
       icon: "🕯️",
-      desc: "Once per quest: Curse the enemy for the entire combat — they suffer -3 Attack, -2 AC, and take 4 hex damage at the end of every turn!"
+      desc: "Once per day: Curse the enemy for the entire combat — they suffer -3 Attack, -2 AC, and take 4 hex damage at the end of every turn!"
     }
   }
 ]);
