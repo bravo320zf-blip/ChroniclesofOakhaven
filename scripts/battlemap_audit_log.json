@@ -1,7 +1,7 @@
 {
-  "totalPasses": 14,
-  "totalAudited": 210,
-  "totalEncounters": 769,
+  "totalPasses": 15,
+  "totalAudited": 771,
+  "totalEncounters": 771,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
     "bk_pt_01_marblehead_p6": 1,
@@ -517,6 +517,43 @@
         "bk_b7_eog_6_vandekhul_p3"
       ],
       "summary": "Added 15 explicit encounter battlemap overrides across A Triangle in Shadows (p2 sculpture gallery -> pt_grimspire_ruins), Grimalkin III (Hall of Great Cats & Idol Sanctum -> sc_dwarven_barracks & pt_spire_sungod), and Empire of the Ghouls I-VI (Undercity, Temple of Marena, Yarosbirg Ruins, Orzelbirg Chapel, Glacier Canyon, Midnight Temple, Siwal Catacombs, The Bowl, Fuligin Chasm, Dragon Graveyard, Bone Cathedral Nave, and High Altar of Vardesain)."
+    },
+    {
+      "pass": 15,
+      "timestamp": "2026-12-16T20:25:00.000Z",
+      "auditedCount": 771,
+      "overridesAdded": 28,
+      "encounters": [
+        "bk_pt_04_ragannis_redoubt_p3",
+        "bk_pt_06_rough_run_p8",
+        "bk_b5_rat_among_us_2_p10",
+        "bk_b6_eldritch_7_undying_tourney_p2",
+        "bk_b9_prep_7_betting_p3",
+        "bk_b9_tob2_7_horseshoe_oasis_p7",
+        "bk_b12_zob_first_lab_p3",
+        "bk_b13_weeper_shadow_p2",
+        "bk_b13_time_twister_p2",
+        "bk_b15_down_the_gullet_p2",
+        "bk_b15_walking_fortress_p3",
+        "bk_b17_tob3_dromedaries_p2",
+        "bk_b17_tob3_lord_gorgo_p3",
+        "bk_b18_tob3_lost_forge_p3",
+        "bk_b18_tob3_margrave_millard_p3",
+        "bk_b20_scorpions_shadow_p2",
+        "bk_b20_scorpions_shadow_p3",
+        "bk_b21_monkey_business_p3",
+        "bk_b22_pigs_2_p3",
+        "bk_b22_sunken_library_p2",
+        "bk_b23_lost_and_found_p5",
+        "bk_b23_lost_and_found_p7",
+        "bk_b23_twelve_goats_p2",
+        "bk_b24_white_worg_accord_p2",
+        "bk_b24_river_king_3_p2",
+        "bk_b25_nichenevin_p2",
+        "nf_2_child_blood_p1",
+        "nf_6_vengeance_mine_p1"
+      ],
+      "summary": "Pass 15 full VTT battlemap alignment audit across all 325 quests (771 encounters), 54 mapGrids, and 54 mapFx: realigned 28 mismatched encounters (e.g. Raganni's Redoubt summoning circle, taproom/alley/rooftop urban scenes, colosseum arenas, desert sun temples, clockwork/alchemist/library/forge halls, and ship deck); sealed disconnected walkable corner tiles on magma river, frozen ruin, and rooftop chase grids; aligned ooze sewer and sunken ruin grids/waterPts with painted canals and moats; removed stale lavaPts from royal tomb, colosseum, and tavern mapFx; and added reachability guards in findNearestFit/pickEnemySpawns/VTT.init."
     }
   ]
 }

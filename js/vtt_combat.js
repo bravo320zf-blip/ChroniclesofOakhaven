@@ -104,13 +104,21 @@
     return true;
   }
 
-  function findNearestFit(grid, prefX, prefY, desiredSize, blockedPos) {
+  function findNearestFit(grid, prefX, prefY, desiredSize, blockedPos, reachDist) {
     for (let sz = Math.max(1, Math.min(3, desiredSize || 1)); sz >= 1; sz--) {
       let best = null, bestScore = Infinity;
       for (let y = 0; y <= ROWS - sz; y++) {
         for (let x = 0; x <= COLS - sz; x++) {
           if (!canUnitFit(grid, x, y, sz, blockedPos)) continue;
-          const sc = chebyshev(x, y, prefX, prefY) * 10 + (grid[y][x] === "water" ? 15 : 0);
+          let reachPen = 0;
+          if (reachDist) {
+            for (let dy = 0; dy < sz && reachPen === 0; dy++) {
+              for (let dx = 0; dx < sz; dx++) {
+                if (!isFinite(reachDist[y + dy]?.[x + dx])) { reachPen = 10000; break; }
+              }
+            }
+          }
+          const sc = chebyshev(x, y, prefX, prefY) * 10 + (grid[y][x] === "water" ? 15 : 0) + reachPen;
           if (sc < bestScore) { bestScore = sc; best = { x, y, sizeTiles: sz }; }
         }
       }
@@ -313,7 +321,7 @@
     return `${base} #${idx + 1}`;
   }
 
-  function pickEnemySpawns(grid, primarySpawn, heroSpawn, count) {
+  function pickEnemySpawns(grid, primarySpawn, heroSpawn, count, reachDist) {
     const spawns = [{ x: primarySpawn.x, y: primarySpawn.y }];
     if (count <= 1) return spawns;
     const used = new Set([`${primarySpawn.x},${primarySpawn.y}`, `${heroSpawn.x},${heroSpawn.y}`]);
@@ -325,6 +333,7 @@
         if (used.has(k)) continue;
         const t = grid[y][x];
         if (t === "wall" || t === "cover" || t === "exit") continue;
+        if (reachDist && !isFinite(reachDist[y]?.[x])) continue;
         const dPrim = chebyshev(x, y, primarySpawn.x, primarySpawn.y);
         const dHero = chebyshev(x, y, heroSpawn.x, heroSpawn.y);
         if (dHero < 2) continue;
@@ -543,7 +552,8 @@
       const baseEnemyCount = detectEnemyCount(activeCombat, page);
       const extraMinions = Math.max(0, activeCombat.extraMinions || 0);
       const enemyCount = Math.min(8, baseEnemyCount + extraMinions);
-      const spawns = pickEnemySpawns(grid, built.enemySpawn, built.heroSpawn, enemyCount);
+      const initReach = computeReachable(grid, built.heroSpawn.x, built.heroSpawn.y, 300, null).dist;
+      const spawns = pickEnemySpawns(grid, built.enemySpawn, built.heroSpawn, enemyCount, initReach);
       const monsterArt = window.OAKHAVEN.monsterArt;
       const icon = pickEnemyIcon(activeCombat);
       const isRanged = isRangedEnemy(activeCombat);
@@ -565,7 +575,7 @@
       const companions = [];
       for (const comp of rawParty) {
         if (!comp || comp.downed || (comp.hp || 0) <= 0 || comp.townRun) continue;
-        const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit);
+        const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit, initReach);
         occupiedInit.add(`${cFit.x},${cFit.y}`);
         const cd = partyApi?.getCompanionDerived ? partyApi.getCompanionDerived(comp, itemsDb) : { s: comp.baseStats || { agility: 4 }, maxHp: comp.hp || 20, maxMp: comp.mp || 8, ac: 11, atk: 4, initMod: 0 };
         const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
@@ -606,7 +616,7 @@
       const enemies = spawns.map((sp, i) => {
         const isExtraMinion = i >= baseEnemyCount;
         const desiredTiles = isExtraMinion ? 1 : (sizeInfo.tiles || 1);
-        const fit = findNearestFit(grid, sp.x, sp.y, desiredTiles, occupiedInit);
+        const fit = findNearestFit(grid, sp.x, sp.y, desiredTiles, occupiedInit, initReach);
         for (let dy = 0; dy < fit.sizeTiles; dy++) {
           for (let dx = 0; dx < fit.sizeTiles; dx++) {
             occupiedInit.add(`${fit.x + dx},${fit.y + dy}`);
