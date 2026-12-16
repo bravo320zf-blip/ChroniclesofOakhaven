@@ -1,8 +1,9 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
-   Auto-generated wiring for 63 unique Emerald Heartland dungeon entrances
-   (hidden on the World Map until their connecting battlemap is discovered)
-   plus 44 City, Village & Dock quest-start locations across Nortaria.
+   Auto-generated wiring for 63 Emerald Heartland + 14 Shadowfen Marshes
+   dungeon entrances (77 total, hidden on the World Map until their
+   connecting battlemap is discovered) plus 44 City, Village & Dock
+   quest-start locations across Nortaria.
    ============================================================ */
 (() => {
   "use strict";
@@ -1212,6 +1213,219 @@
   }
 ];
 
+  const SHADOWFEN_ENTRANCES = [
+  {
+    "questId": "gloomfen",
+    "nodeId": "ent_gloomfen",
+    "title": "The Gloomfen Witch-Bog",
+    "landmarkName": "Bog Edge • The Sunken Boardwalk",
+    "recommendedLevel": 2,
+    "spurLabel": "🪵 Sunken Boardwalk Spur",
+    "icon": "🪷",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_gloomfen.webp",
+    "mapPos": {
+      "xPct": 50.5,
+      "yPct": 87.2
+    }
+  },
+  {
+    "questId": "st_jude",
+    "nodeId": "ent_st_jude",
+    "title": "The Plague-Catacombs of St. Jude",
+    "landmarkName": "Abbey Courtyard • Quarantined Gates",
+    "recommendedLevel": 2,
+    "spurLabel": "🕯️ Fog-Bound Abbey Track",
+    "icon": "⛪",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_st_jude.webp",
+    "mapPos": {
+      "xPct": 52.1,
+      "yPct": 87.0
+    }
+  },
+  {
+    "questId": "sunken_lighthouse",
+    "nodeId": "ent_sunken_lighthouse",
+    "title": "The Sunken Lighthouse of Dreadmoor",
+    "landmarkName": "Storm Causeway • Dreadmoor Reef",
+    "recommendedLevel": 2,
+    "spurLabel": "🌊 Wave-Lashed Causeway",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_sunken_lighthouse.webp",
+    "mapPos": {
+      "xPct": 53.7,
+      "yPct": 87.0
+    }
+  },
+  {
+    "questId": "bk_bol_03_rotten_kings",
+    "nodeId": "ent_bk_bol_03_rotten_kings",
+    "title": "Den of the Rotten Kings",
+    "landmarkName": "Freshwater Well • Sunken Pump-House",
+    "recommendedLevel": 3,
+    "spurLabel": "🕳️ Mossy Cistern Track",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_03_rotten_kings.webp",
+    "mapPos": {
+      "xPct": 55.4,
+      "yPct": 87.0
+    }
+  },
+  {
+    "questId": "bk_b9_tob2_2_forsaken_fort",
+    "nodeId": "ent_bk_b9_tob2_2_forsaken_fort",
+    "title": "The Forsaken Fort",
+    "landmarkName": "Grassland Palisade • Forsaken Fort",
+    "recommendedLevel": 3,
+    "spurLabel": "🧱 Ruined Palisade Trail",
+    "icon": "🏰",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_2_forsaken_fort.webp",
+    "mapPos": {
+      "xPct": 60.1,
+      "yPct": 86.8
+    }
+  },
+  {
+    "questId": "bk_b14_cry_for_help",
+    "nodeId": "ent_bk_b14_cry_for_help",
+    "title": "A Cry for Help",
+    "landmarkName": "Marshland Road • Ambush Site",
+    "recommendedLevel": 4,
+    "spurLabel": "🌿 Reedy Ambush Track",
+    "icon": "🪷",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_cry_for_help.webp",
+    "mapPos": {
+      "xPct": 61.7,
+      "yPct": 86.8
+    }
+  },
+  {
+    "questId": "ul_fungal_forgetting",
+    "nodeId": "ent_ul_fungal_forgetting",
+    "title": "Fungal Forest of Forgetting",
+    "landmarkName": "Spore Jungle • Acid-Cap Threshold",
+    "recommendedLevel": 5,
+    "spurLabel": "🍄 Glowing Spore Path",
+    "icon": "🍄",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_ul_fungal_forgetting.webp",
+    "mapPos": {
+      "xPct": 63.2,
+      "yPct": 86.8
+    }
+  },
+  {
+    "questId": "bk_b25_ghost_light_marshes",
+    "nodeId": "ent_bk_b25_ghost_light_marshes",
+    "title": "Ghost Light Marshes",
+    "landmarkName": "Edge of Ghost Light Marsh",
+    "recommendedLevel": 5,
+    "spurLabel": "🕯️ Lantern-Lit Mire Spur",
+    "icon": "🕯️",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_ghost_light_marshes.webp",
+    "mapPos": {
+      "xPct": 64.8,
+      "yPct": 86.8
+    }
+  },
+  {
+    "questId": "bk_bol_16_umbral_tower",
+    "nodeId": "ent_bk_bol_16_umbral_tower",
+    "title": "Ruins of the Umbral Tower",
+    "landmarkName": "Umbral Forest Road • Shadow Arch",
+    "recommendedLevel": 8,
+    "spurLabel": "🌲 Tangled Umbral Trail",
+    "icon": "🌙",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_16_umbral_tower.webp",
+    "mapPos": {
+      "xPct": 62.0,
+      "yPct": 73.2
+    }
+  },
+  {
+    "questId": "bk_bol_19_bloodwood",
+    "nodeId": "ent_bk_bol_19_bloodwood",
+    "title": "Bloodwood of the Cruor Circle",
+    "landmarkName": "Weeping Timberline • Cruor Circle",
+    "recommendedLevel": 10,
+    "spurLabel": "🩸 Crimson Mire Track",
+    "icon": "🩸",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_19_bloodwood.webp",
+    "mapPos": {
+      "xPct": 65.0,
+      "yPct": 73.2
+    }
+  },
+  {
+    "questId": "bk_b21_shadows_envy",
+    "nodeId": "ent_bk_b21_shadows_envy",
+    "title": "Shadow's Envy",
+    "landmarkName": "Edge of The Blot • Shifting Mire",
+    "recommendedLevel": 10,
+    "spurLabel": "🌑 Shadow-Mist Causeway",
+    "icon": "🌑",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b21_shadows_envy.webp",
+    "mapPos": {
+      "xPct": 62.8,
+      "yPct": 76.4
+    }
+  },
+  {
+    "questId": "bk_pt_11_bloodstone_tower",
+    "nodeId": "ent_bk_pt_11_bloodstone_tower",
+    "title": "Bloodstone Tower",
+    "landmarkName": "Morgau Borderland • Bloodstone Monolith",
+    "recommendedLevel": 11,
+    "spurLabel": "🗼 Bloodstone Flagstone Spur",
+    "icon": "🗼",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_11_bloodstone_tower.webp",
+    "mapPos": {
+      "xPct": 66.0,
+      "yPct": 76.4
+    }
+  },
+  {
+    "questId": "bk_pt_12_lunar_knight",
+    "nodeId": "ent_bk_pt_12_lunar_knight",
+    "title": "Court of the Lunar Knight",
+    "landmarkName": "The Crescent Gate • Moonlit Dais",
+    "recommendedLevel": 12,
+    "spurLabel": "✨ Silver-Mist Archway Track",
+    "icon": "🌙",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_12_lunar_knight.webp",
+    "mapPos": {
+      "xPct": 63.6,
+      "yPct": 79.5
+    }
+  },
+  {
+    "questId": "bk_b5_trollkin_hunt",
+    "nodeId": "ent_bk_b5_trollkin_hunt",
+    "title": "Trollkin Hunt",
+    "landmarkName": "Edge of Red Craw Marsh",
+    "recommendedLevel": 12,
+    "spurLabel": "🦴 Red Craw Bog Trail",
+    "icon": "🪷",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b5_trollkin_hunt.webp",
+    "mapPos": {
+      "xPct": 67.2,
+      "yPct": 79.5
+    }
+  }
+];
+
   const CITY_QUEST_STARTS = [
   {
     "questId": "bk_b16_marg_hollow",
@@ -1847,13 +2061,11 @@
     return h >>> 0;
   }
 
-  function pickSpurImg(axis, seed) {
-    if (axis === "ew") {
-      const ewPool = [1, 2, 5];
-      return `images/interiors/nortaria/trails/emerald_heartland_straight_ew_v${ewPool[seed % ewPool.length]}.jpg`;
-    }
-    const v = (seed % 5) + 1;
-    return `images/interiors/nortaria/trails/emerald_heartland_straight_ns_v${v}.jpg`;
+  function pickSpurImg(biome, axis, seed, cfg) {
+    const ext = cfg.trailExt || "jpg";
+    const pool = (axis === "ew") ? (cfg.ewPool || [1, 2, 3, 4, 5]) : (cfg.nsPool || [1, 2, 3, 4, 5]);
+    const v = pool[seed % pool.length];
+    return `images/interiors/nortaria/trails/${biome}_straight_${axis}_v${v}.${ext}`;
   }
 
   function linkEdge(aId, dirA, bId, dirB, destLocForA, labelForA, destLocForB, labelForB, spurLabel) {
@@ -1879,233 +2091,289 @@
     b.exits[dirB] = exB;
   }
 
-  const isPureTrail = (n, axisA, axisB) => {
-    if (!n || n.biome !== "emerald_heartland" || n.nodeType !== "trail" || n.approach || n.isSettlement || n.isQuestEntrance || n.isQuestSpurTrail) return false;
+  const isPureTrail = (n, biome, axisA, axisB) => {
+    if (!n || n.biome !== biome || n.nodeType !== "trail" || n.approach || n.isSettlement || n.isQuestEntrance || n.isQuestSpurTrail) return false;
     const ks = Object.keys(n.exits || {});
     return ks.length === 2 && ks.includes(axisA) && ks.includes(axisB);
   };
 
-  // Collect spaced-out junction slots along Emerald Heartland main-road chains (never approach_* or settlements)
-  const ewSlots = [];
-  const nsPairSlots = [];
-  const visitedEw = new Set();
-  const visitedNs = new Set();
+  function placeBiomeEntrances(entries, cfg) {
+    const biome = cfg.biome;
+    const ewSlots = [];
+    const nsPairSlots = [];
+    const visitedEw = new Set();
+    const visitedNs = new Set();
 
-  for (const node of Object.values(nodes).sort((a, b) => a.id.localeCompare(b.id))) {
-    if (isPureTrail(node, "west", "east") && !visitedEw.has(node.id)) {
-      let start = node;
-      while (true) {
-        const w = nodes[start.exits.west?.targetId];
-        if (!isPureTrail(w, "west", "east") || visitedEw.has(w.id)) break;
-        start = w;
-      }
-      const run = [];
-      let cur = start;
-      while (cur && isPureTrail(cur, "west", "east") && !visitedEw.has(cur.id)) {
-        visitedEw.add(cur.id);
-        run.push(cur);
-        cur = nodes[cur.exits.east?.targetId];
-      }
-      for (let i = 1; i < run.length; i += 2) {
-        const dir = ((i >> 1) % 2 === 0) ? "north" : "south";
-        ewSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
-      }
-    }
-    if (isPureTrail(node, "north", "south") && !visitedNs.has(node.id)) {
-      let start = node;
-      while (true) {
-        const no = nodes[start.exits.north?.targetId];
-        if (!isPureTrail(no, "north", "south") || visitedNs.has(no.id)) break;
-        start = no;
-      }
-      const run = [];
-      let cur = start;
-      while (cur && isPureTrail(cur, "north", "south") && !visitedNs.has(cur.id)) {
-        visitedNs.add(cur.id);
-        run.push(cur);
-        cur = nodes[cur.exits.south?.targetId];
-      }
-      for (let i = 1; i < run.length; i += 2) {
-        nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
-      }
-    }
-  }
-
-  const slotPool = [...ewSlots, ...nsPairSlots];
-  const distSq = (aPos, bPos) => {
-    const dx = (aPos?.xPct ?? 50) - (bPos?.xPct ?? 50);
-    const dy = (aPos?.yPct ?? 50) - (bPos?.yPct ?? 50);
-    return dx * dx + dy * dy;
-  };
-  const remaining = EMERALD_ENTRANCES.slice();
-  const placements = [];
-
-  while (remaining.length > 0) {
-    const ent = remaining.shift();
-    let bestSlot = null;
-    let bestD = Infinity;
-    const singlesLeft = slotPool.filter((s) => !s.used && s.type === "single").length;
-    for (const slot of slotPool) {
-      if (slot.used) continue;
-      if (slot.type === "pair" && remaining.length === 0) continue;
-      // Avoid spending the last single slot if it would leave an odd remainder with only pair slots left
-      if (slot.type === "single" && singlesLeft === 1 && (remaining.length % 2 === 1)) continue;
-      const d = distSq(ent.mapPos, slot.node.mapPos);
-      if (d < bestD) {
-        bestD = d;
-        bestSlot = slot;
-      }
-    }
-    if (!bestSlot) bestSlot = slotPool.find((s) => !s.used);
-    if (!bestSlot) break;
-    bestSlot.used = true;
-
-    if (bestSlot.type === "single") {
-      placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
-    } else if (remaining.length > 0) {
-      let partnerIdx = 0;
-      let partnerD = Infinity;
-      for (let i = 0; i < remaining.length; i++) {
-        const d = distSq(remaining[i].mapPos, bestSlot.node.mapPos);
-        if (d < partnerD) {
-          partnerD = d;
-          partnerIdx = i;
+    for (const node of Object.values(nodes).sort((a, b) => a.id.localeCompare(b.id))) {
+      if (isPureTrail(node, biome, "west", "east") && !visitedEw.has(node.id)) {
+        let start = node;
+        while (true) {
+          const w = nodes[start.exits.west?.targetId];
+          if (!isPureTrail(w, biome, "west", "east") || visitedEw.has(w.id)) break;
+          start = w;
+        }
+        const run = [];
+        let cur = start;
+        while (cur && isPureTrail(cur, biome, "west", "east") && !visitedEw.has(cur.id)) {
+          visitedEw.add(cur.id);
+          run.push(cur);
+          cur = nodes[cur.exits.east?.targetId];
+        }
+        for (let i = 1; i < run.length; i += 2) {
+          const dir = (cfg.ewSingleDirMode === "north")
+            ? "north"
+            : (((i >> 1) % 2 === 0) ? "north" : "south");
+          ewSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
         }
       }
-      const [partner] = remaining.splice(partnerIdx, 1);
-      if ((ent.mapPos?.xPct ?? 50) <= (partner.mapPos?.xPct ?? 50)) {
-        placements.push({ ent, junction: bestSlot.node, dir: "west" });
-        placements.push({ ent: partner, junction: bestSlot.node, dir: "east" });
+      if (isPureTrail(node, biome, "north", "south") && !visitedNs.has(node.id)) {
+        let start = node;
+        while (true) {
+          const no = nodes[start.exits.north?.targetId];
+          if (!isPureTrail(no, biome, "north", "south") || visitedNs.has(no.id)) break;
+          start = no;
+        }
+        const run = [];
+        let cur = start;
+        while (cur && isPureTrail(cur, biome, "north", "south") && !visitedNs.has(cur.id)) {
+          visitedNs.add(cur.id);
+          run.push(cur);
+          cur = nodes[cur.exits.south?.targetId];
+        }
+        for (let i = 1; i < run.length; i += 2) {
+          nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
+        }
+      }
+    }
+
+    const slotPool = [...ewSlots, ...nsPairSlots];
+    const distSq = (aPos, bPos) => {
+      const dx = (aPos?.xPct ?? 50) - (bPos?.xPct ?? 50);
+      const dy = (aPos?.yPct ?? 50) - (bPos?.yPct ?? 50);
+      return dx * dx + dy * dy;
+    };
+    const remaining = entries.slice();
+    const placements = [];
+
+    while (remaining.length > 0) {
+      const ent = remaining.shift();
+      let bestSlot = null;
+      let bestD = Infinity;
+      const singlesLeft = slotPool.filter((s) => !s.used && s.type === "single").length;
+      for (const slot of slotPool) {
+        if (slot.used) continue;
+        if (slot.type === "pair" && remaining.length === 0) continue;
+        // Avoid spending the last single slot if it would leave an odd remainder with only pair slots left
+        if (slot.type === "single" && singlesLeft === 1 && (remaining.length % 2 === 1)) continue;
+        const d = distSq(ent.mapPos, slot.node.mapPos);
+        if (d < bestD) {
+          bestD = d;
+          bestSlot = slot;
+        }
+      }
+      if (!bestSlot) bestSlot = slotPool.find((s) => !s.used);
+      if (!bestSlot) break;
+      bestSlot.used = true;
+
+      if (bestSlot.type === "single") {
+        placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
+      } else if (remaining.length > 0) {
+        let partnerIdx = 0;
+        let partnerD = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = distSq(remaining[i].mapPos, bestSlot.node.mapPos);
+          if (d < partnerD) {
+            partnerD = d;
+            partnerIdx = i;
+          }
+        }
+        const [partner] = remaining.splice(partnerIdx, 1);
+        if ((ent.mapPos?.xPct ?? 50) <= (partner.mapPos?.xPct ?? 50)) {
+          placements.push({ ent, junction: bestSlot.node, dir: "west" });
+          placements.push({ ent: partner, junction: bestSlot.node, dir: "east" });
+        } else {
+          placements.push({ ent: partner, junction: bestSlot.node, dir: "west" });
+          placements.push({ ent, junction: bestSlot.node, dir: "east" });
+        }
       } else {
-        placements.push({ ent: partner, junction: bestSlot.node, dir: "west" });
-        placements.push({ ent, junction: bestSlot.node, dir: "east" });
+        placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
       }
-    } else {
-      placements.push({ ent, junction: bestSlot.node, dir: bestSlot.dirs[0] });
-    }
-  }
-
-  placements.forEach(({ ent, junction, dir }) => {
-    ENTRANCES_BY_QUEST[ent.questId] = ent;
-    ENTRANCES_BY_NODE[ent.nodeId] = ent;
-
-    if (!junction || !junction.exits || junction.exits[dir]) {
-      console.warn("[QuestEntrances] Slot unavailable:", junction?.id, dir);
-      return;
     }
 
-    const h = hashStr(ent.questId);
-    const bucket = h % 20;
-    const spurLen = bucket < 3 ? 0 : (bucket < 9 ? 1 : (bucket < 16 ? 2 : 3));
-    const bendAt = (spurLen >= 2 && ((h >> 4) % 2 === 1)) ? Math.floor(spurLen / 2) : -1;
+    placements.forEach(({ ent, junction, dir }) => {
+      ENTRANCES_BY_QUEST[ent.questId] = ent;
+      ENTRANCES_BY_NODE[ent.nodeId] = ent;
 
-    ent.parentNodeId = junction.id;
-    ent.parentNodeName = junction.name;
-    ent.dirFromParent = dir;
-    ent.spurDepth = spurLen + 1;
-    const dirWord = dir.charAt(0).toUpperCase() + dir.slice(1);
-    const depthPhrase = spurLen === 0 ? "just off the road" : `${spurLen + 1} side-trail maps deep`;
-    ent.clue = `Head along the ${junction.name} road and branch ${dirWord} (${depthPhrase}) toward ${ent.landmarkName}.`;
-
-    let prevId = junction.id;
-    let outDir = dir;
-
-    for (let s = 0; s < spurLen; s++) {
-      const inDir = OPP[outDir];
-      let nextOutDir = outDir;
-      if (s === bendAt) {
-        const turnPick = (hashStr(ent.questId + "_bend") % 2) === 0;
-        nextOutDir = (outDir === "north" || outDir === "south")
-          ? (turnPick ? "west" : "east")
-          : (turnPick ? "north" : "south");
+      if (!junction || !junction.exits || junction.exits[dir]) {
+        console.warn("[QuestEntrances] Slot unavailable:", junction?.id, dir);
+        return;
       }
-      const spurId = `spur_${ent.questId}_${s + 1}`;
-      const axis = (outDir === "east" || outDir === "west") ? "ew" : "ns";
-      const spurImg = pickSpurImg(axis, h + s * 3);
-      const isBend = inDir !== OPP[nextOutDir];
-      nodes[spurId] = {
-        id: spurId,
-        nodeType: "trail",
-        isQuestSpurTrail: true,
+
+      const h = hashStr(ent.questId);
+      const bucket = h % 20;
+      const spurLen = bucket < 3 ? 0 : (bucket < 9 ? 1 : (bucket < 16 ? 2 : 3));
+      const bendAt = (cfg.allowBend !== false && spurLen >= 2 && ((h >> 4) % 2 === 1)) ? Math.floor(spurLen / 2) : -1;
+
+      ent.parentNodeId = junction.id;
+      ent.parentNodeName = junction.name;
+      ent.dirFromParent = dir;
+      ent.spurDepth = spurLen + 1;
+      const dirWord = dir.charAt(0).toUpperCase() + dir.slice(1);
+      const depthPhrase = spurLen === 0 ? "just off the road" : `${spurLen + 1} side-trail maps deep`;
+      ent.clue = `Head along the ${junction.name} road and branch ${dirWord} (${depthPhrase}) toward ${ent.landmarkName}.`;
+
+      const jx = junction.mapPos?.xPct ?? 50;
+      const jy = junction.mapPos?.yPct ?? 50;
+      if (cfg.offsetMapPosFromJunction) {
+        if (dir === "north") {
+          ent.mapPos = { xPct: jx, yPct: +(jy - (1.2 + spurLen * 0.45)).toFixed(2) };
+        } else if (dir === "south") {
+          ent.mapPos = { xPct: jx, yPct: +(jy + (1.2 + spurLen * 0.45)).toFixed(2) };
+        } else if (dir === "west") {
+          ent.mapPos = { xPct: +(jx - (1.3 + spurLen * 0.45)).toFixed(2), yPct: jy };
+        } else if (dir === "east") {
+          ent.mapPos = { xPct: +(jx + (1.3 + spurLen * 0.45)).toFixed(2), yPct: jy };
+        }
+      }
+
+      let prevId = junction.id;
+      let outDir = dir;
+
+      for (let s = 0; s < spurLen; s++) {
+        const inDir = OPP[outDir];
+        let nextOutDir = outDir;
+        if (s === bendAt) {
+          const turnPick = (hashStr(ent.questId + "_bend") % 2) === 0;
+          nextOutDir = (outDir === "north" || outDir === "south")
+            ? (turnPick ? "west" : "east")
+            : (turnPick ? "north" : "south");
+        }
+        const spurId = `spur_${ent.questId}_${s + 1}`;
+        const axis = (outDir === "east" || outDir === "west") ? "ew" : "ns";
+        const spurImg = pickSpurImg(biome, axis, h + s * 3, cfg);
+        const isBend = inDir !== OPP[nextOutDir];
+        let spurMapPos;
+        if (cfg.offsetMapPosFromJunction) {
+          const t = (s + 1) / (spurLen + 1);
+          spurMapPos = {
+            xPct: +(jx + ((ent.mapPos?.xPct ?? jx) - jx) * t).toFixed(2),
+            yPct: +(jy + ((ent.mapPos?.yPct ?? jy) - jy) * t).toFixed(2)
+          };
+        } else {
+          spurMapPos = { ...(junction.mapPos || { xPct: 50, yPct: 50 }) };
+        }
+        const spurDesc = cfg.spurDescFn
+          ? cfg.spurDescFn(ent, isBend)
+          : `A secluded footpath winding ${isBend ? "around a wooded bend " : ""}toward ${ent.landmarkName}.`;
+        nodes[spurId] = {
+          id: spurId,
+          nodeType: "trail",
+          isQuestSpurTrail: true,
+          hiddenUntilDiscovered: true,
+          parentLocId: null,
+          biome,
+          legacyEncounterBiome: cfg.legacyEncounterBiome,
+          icon: cfg.spurIcon,
+          name: `${ent.landmarkName} — Side Trail (${s + 1}/${spurLen + 1})`,
+          desc: spurDesc,
+          mapPos: spurMapPos,
+          sceneZones: [],
+          exits: {},
+          img: spurImg,
+          targetImg: spurImg,
+          fallbackImg: spurImg,
+          hasFinalArt: true
+        };
+        linkEdge(
+          prevId,
+          outDir,
+          spurId,
+          inDir,
+          ent.nodeId,
+          nodes[spurId].name,
+          nodes[prevId].parentLocId || prevId,
+          nodes[prevId].name || "Return to Trail",
+          s === 0 ? ent.spurLabel : null
+        );
+        prevId = spurId;
+        outDir = nextOutDir;
+      }
+
+      nodes[ent.nodeId] = {
+        id: ent.nodeId,
+        questId: ent.questId,
+        name: ent.landmarkName,
+        desc: "Threshold of " + ent.title + " (Lv. " + ent.recommendedLevel + "+). Walk up to the dungeon portal if this lead is in your Quest Journal.",
+        nodeType: "quest_entrance",
+        isQuestEntrance: true,
         hiddenUntilDiscovered: true,
-        parentLocId: null,
-        biome: "emerald_heartland",
-        legacyEncounterBiome: "thornwood",
-        icon: "🌿",
-        name: `${ent.landmarkName} — Side Trail (${s + 1}/${spurLen + 1})`,
-        desc: `A secluded footpath winding ${isBend ? "around a wooded bend " : ""}toward ${ent.landmarkName}.`,
-        mapPos: { ...(junction.mapPos || { xPct: 50, yPct: 50 }) },
+        parentLocId: ent.nodeId,
+        biome,
+        legacyEncounterBiome: cfg.legacyEncounterBiome,
+        fxTheme: ent.fxTheme,
+        icon: ent.icon,
+        img: ent.imgPath,
+        targetImg: ent.imgPath,
+        fallbackImg: ent.imgPath,
+        hasFinalArt: true,
+        mapPos: ent.mapPos,
         sceneZones: [],
-        exits: {},
-        img: spurImg,
-        targetImg: spurImg,
-        fallbackImg: spurImg,
-        hasFinalArt: true
+        exits: {}
       };
+
       linkEdge(
         prevId,
         outDir,
-        spurId,
-        inDir,
         ent.nodeId,
-        nodes[spurId].name,
+        "south",
+        ent.nodeId,
+        ent.landmarkName,
         nodes[prevId].parentLocId || prevId,
-        nodes[prevId].name || "Return to Trail",
-        s === 0 ? ent.spurLabel : null
+        nodes[prevId].name || "Return to Road",
+        spurLen === 0 ? ent.spurLabel : null
       );
-      prevId = spurId;
-      outDir = nextOutDir;
-    }
 
-    nodes[ent.nodeId] = {
-      id: ent.nodeId,
-      questId: ent.questId,
-      name: ent.landmarkName,
-      desc: "Threshold of " + ent.title + " (Lv. " + ent.recommendedLevel + "+). Walk up to the dungeon portal if this lead is in your Quest Journal.",
-      nodeType: "quest_entrance",
-      isQuestEntrance: true,
-      hiddenUntilDiscovered: true,
-      parentLocId: ent.nodeId,
-      biome: "emerald_heartland",
-      legacyEncounterBiome: "thornwood",
-      fxTheme: ent.fxTheme,
-      icon: ent.icon,
-      img: ent.imgPath,
-      targetImg: ent.imgPath,
-      fallbackImg: ent.imgPath,
-      hasFinalArt: true,
-      mapPos: ent.mapPos,
-      sceneZones: [],
-      exits: {}
-    };
+      locations.push({
+        id: ent.nodeId,
+        name: ent.landmarkName,
+        type: "quest_entrance",
+        biome,
+        hiddenUntilDiscovered: true,
+        mapPos: ent.mapPos
+      });
 
-    linkEdge(
-      prevId,
-      outDir,
-      ent.nodeId,
-      "south",
-      ent.nodeId,
-      ent.landmarkName,
-      nodes[prevId].parentLocId || prevId,
-      nodes[prevId].name || "Return to Road",
-      spurLen === 0 ? ent.spurLabel : null
-    );
-
-    locations.push({
-      id: ent.nodeId,
-      name: ent.landmarkName,
-      type: "quest_entrance",
-      biome: "emerald_heartland",
-      hiddenUntilDiscovered: true,
-      mapPos: ent.mapPos
+      window.OAKHAVEN.questEntrances = window.OAKHAVEN.questEntrances || {};
+      window.OAKHAVEN.questEntrances[ent.questId] = {
+        nodeId: ent.nodeId,
+        imgPath: ent.imgPath,
+        landmarkName: ent.landmarkName
+      };
     });
+  }
 
-    window.OAKHAVEN.questEntrances = window.OAKHAVEN.questEntrances || {};
-    window.OAKHAVEN.questEntrances[ent.questId] = {
-      nodeId: ent.nodeId,
-      imgPath: ent.imgPath,
-      landmarkName: ent.landmarkName
-    };
+  placeBiomeEntrances(EMERALD_ENTRANCES, {
+    biome: "emerald_heartland",
+    legacyEncounterBiome: "thornwood",
+    spurIcon: "🌿",
+    trailExt: "jpg",
+    ewPool: [1, 2, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "alternate",
+    allowBend: true,
+    offsetMapPosFromJunction: false
+  });
+
+  placeBiomeEntrances(SHADOWFEN_ENTRANCES, {
+    biome: "shadowfen",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "🪷",
+    trailExt: "jpg",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "north",
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    spurDescFn: (ent) => `A misty plank boardwalk winding through the bog toward ${ent.landmarkName}.`
   });
 
   CITY_QUEST_STARTS.forEach((cs) => {
