@@ -1,6 +1,6 @@
 {
-  "totalPasses": 77,
-  "totalItemsReworked": 665,
+  "totalPasses": 78,
+  "totalItemsReworked": 678,
   "history": [
     {
       "pass": 1,
@@ -1225,6 +1225,26 @@
         "bq_worm_king_nexus_crown"
       ],
       "summary": "Added bespoke active abilities to the final 5 Uncommon gear pieces (fine_steel_blade, steel_shield, scout_cloak, velvet_mantle, bk_lamellar_armor) so 100% of Uncommon+ equipment has passives and active abilities, rebalanced overpriced Tome of Heroes consumables (bk_bloodspeed_elixir, bk_potion_of_infinite_possibilities), normalized Rare pricing on vom_crocodile_armor & vom_goblin_shield, and promoted bq_worm_king_nexus_crown cleanly to Fabled."
+    },
+    {
+      "pass": 78,
+      "timestamp": "2026-12-16T14:46:00.000Z",
+      "items": [
+        "bq_narosain_underworld_staff",
+        "bq_womford_tear_pendant",
+        "bq_anax_star_scroll_case",
+        "bq_heart_of_derende_amulet",
+        "bq_conductor_ivory_baton",
+        "bq_green_sanctum_bloom",
+        "bq_mossbeard_heartwood_staff",
+        "bq_returner_beacon_shard",
+        "bq_sianis_rune_signet",
+        "vom_hazelwood_wand",
+        "vom_oakwood_wand",
+        "vom_wand_flame_control",
+        "vom_scouts_coat"
+      ],
+      "summary": "Replaced all 9 remaining boolean mpRegen:true passives in books_quest_items.js with explicit numeric integers (+2 MP/turn and 410g value on Legendary bq_heart_of_derende_amulet, +1 MP/turn on 8 Rare/Very Rare relics) and added bespoke active abilities to 4 Common Vault of Magic starter pieces (vom_hazelwood_wand, vom_oakwood_wand, vom_wand_flame_control, vom_scouts_coat)."
     }
   ],
   "itemPasses": {

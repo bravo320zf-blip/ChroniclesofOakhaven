@@ -891,7 +891,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     arcana: 3,
     maxMp: 6,
-    passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: true, bossDmgBonus: 3 },
+    passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, bossDmgBonus: 3 },
     activeAbility: { name: "Fuligin Abyssal Ray", icon: "🌑", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 2, dot: { dmg: 4, turns: 3, label: "Fuligin Shade" }, desc: "2/Day (3 MP): Unleash Gondecap's underworld ray for 3d8 + Arcana necrotic dmg, Chill (2t), and Fuligin Shade (4/t, 3t)!" },
     desc: "Ancient underworld staff wrested from cave dragon Gondecap (+4 Spell Dmg, -1 MP cost, +1 MP regen, +3 vs Bosses) with Fuligin Abyssal Ray."
   },
@@ -1607,7 +1607,7 @@ window.OAKHAVEN.registerItems({
     ac: 1,
     spirit: 2,
     maxMp: 4,
-    passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: true },
+    passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: 1 },
     activeAbility: { name: "Silver Tear of Solace", icon: "💧", charges: 2, ooc: true, healDice: "2d6", healStat: "spirit", restoreMp: 3, desc: "2/Day: Invoke the chapel's purified silver tear to restore 2d6 + Spirit HP and 3 MP!" },
     desc: "Purified silver tear charm from Womford's chapel (+4 vs Undead, +2 Healing, +1 MP regen) with Silver Tear of Solace."
   },
@@ -1795,7 +1795,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     luck: 1,
     maxMp: 5,
-    passives: { spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
+    passives: { spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Apogeion Star-Scroll", icon: "✨", charges: 2, ooc: true, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", restoreMp: 4, desc: "2/Day: Unfurl stored starlight for 2d6 + Arcana radiant dmg and restore 4 MP!" },
     desc: "Etched silver scroll-focus from the lost temple of Apogeion (-1 Spell MP cost, +1 MP regen, +2 Arcana) with Apogeion Star-Scroll."
   },
@@ -2188,14 +2188,14 @@ window.OAKHAVEN.registerItems({
     name: "Living Heart-Seed of Derende",
     type: "accessory",
     rarity: "legendary",
-    value: 360,
+    value: 410,
     ac: 2,
     spirit: 3,
     arcana: 2,
     maxHp: 14,
-    passives: { healBonus: 5, dmgReduce: 3, mpRegen: true, undeadDmgBonus: 5, skillBonus: { Survival: 3 } },
+    passives: { healBonus: 5, dmgReduce: 3, mpRegen: 2, undeadDmgBonus: 5, skillBonus: { Survival: 3 } },
     activeAbility: { name: "Awaken the Primeval Grove", icon: "🌱", charges: 2, ooc: true, healDice: "3d8", healStat: "spirit", restoreMp: 4, summon: { name: "Derende Briar-Warden", artPath: "images/monsters/encounters/derende_briar_warden.webp", icon: "🌳", dmg: 8, turns: 3 }, desc: "2/Day: Channel the cleansed primeval forest — heal 3d8 + Spirit HP, restore 4 MP, and summon a Derende Briar-Warden (8 dmg/t, 3t)!" },
-    desc: "Pulsing emerald relic of the cleansed primeval forest (+5 Healing, -3 dmg taken, +1 MP regen, +5 vs Undead) that awakens the Primeval Grove."
+    desc: "Pulsing emerald relic of the cleansed primeval forest (+5 Healing, -3 dmg taken, +2 MP/turn, +5 vs Undead, +3 Survival) that awakens the Primeval Grove."
   }
 });
 
@@ -2293,7 +2293,7 @@ window.OAKHAVEN.registerItems({
     value: 155,
     atk: 3,
     arcana: 2,
-    passives: { spellDmgBonus: 3, mpRegen: true, skillBonus: { Arcana: 1 } },
+    passives: { spellDmgBonus: 3, mpRegen: 1, skillBonus: { Arcana: 1 } },
     activeAbility: { name: "Crescendo of Sparks", icon: "🎼", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day (2 MP): Conduct a crackling harmonic bolt for 2d8 + Arcana lightning dmg and Stun the foe (1t)!" },
     desc: "Sparking ivory baton from the haunted bardic college. Sustains arcane rhythm (+3 Spell Dmg, +1 MP regen) and conducts a Crescendo of Sparks."
   },
@@ -2428,7 +2428,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     spirit: 2,
     maxMp: 6,
-    passives: { spellDmgBonus: 2, healBonus: 2, mpRegen: true },
+    passives: { spellDmgBonus: 2, healBonus: 2, mpRegen: 1 },
     activeAbility: { name: "Glacial Bloom", icon: "❄️", charges: 2, dmgDice: "2d6", dmgStat: "arcana", dmgType: "cold", chillTurns: 3, desc: "2/Day: Release subzero petals for 2d6 + Arcana cold dmg & chill foe (-2 Enemy ATK, 3t)." },
     desc: "Ever-chilled exotic flower from the island arboretum (+2 Spell Dmg, +2 Healing, +1 MP regen) with Glacial Bloom."
   },
@@ -2545,7 +2545,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     spirit: 2,
     arcana: 1,
-    passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: true, skillBonus: { Survival: 2 } },
+    passives: { undeadDmgBonus: 4, healBonus: 2, mpRegen: 1, skillBonus: { Survival: 2 } },
     activeAbility: { name: "Wrath of the Grove", icon: "🌳", charges: 2, mp: 2, dmgDice: "2d6", dmgStat: "spirit", dmgType: "radiant", undeadDouble: true, healBase: 5, desc: "2/Day (2 MP): Strike with living roots for 2d6 + Spirit radiant dmg (2× vs Undead) and heal 5 HP!" },
     desc: "Living silver-oak staff blessed by Moonbright's reborn grove (+4 vs Undead, +2 Healing, +1 MP regen, +2 Survival) with Wrath of the Grove."
   },
@@ -2649,7 +2649,7 @@ window.OAKHAVEN.registerItems({
     arcana: 3,
     luck: 2,
     maxMp: 6,
-    passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
+    passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Planar Star-Pulse", icon: "✨", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "lightning", stunTurns: 1, desc: "2/Day (2 MP): Discharge stored planar lightning for 2d8 + Arcana dmg and Stun (1t)!" },
     desc: "Humming star-metal fragment from Tarrini's dismantled watchtower beacon (+3 Spell Dmg, -1 MP cost, +1 MP regen, +2 Arcana) with Planar Star-Pulse."
   },
@@ -2677,7 +2677,7 @@ window.OAKHAVEN.registerItems({
     ac: 2,
     arcana: 3,
     maxMp: 8,
-    passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: true, skillBonus: { Arcana: 2 } },
+    passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Helari Binding Rune", icon: "ᛉ", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, desc: "2/Day (2 MP): Trace Sianis's ancient rune for 2d8 + Arcana force dmg and Stun (1t)!" },
     desc: "Silver rune-ring cleansed of Chernobog's taint (+3 Spell Dmg, -1 MP cost, +1 MP regen, +2 Arcana) with Helari Binding Rune."
   },
