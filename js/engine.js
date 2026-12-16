@@ -16773,15 +16773,17 @@
 
       // AoE Specials with true footprint-radius dodge & positioning counterplay
       const isSlam = ab === "seismic_slam";
-      const isBreath = (ab === "breath" || ab === "nova");
-      const radSq = (isBreath || isSlam) ? 2 : 1;
+      const isNova = ab === "nova";
+      const isBreath = ab === "breath";
+      const radSq = (isBreath || isNova || isSlam) ? 2 : 1;
       const radFt = radSq * 5;
-      const mult = isBreath ? 1.25 : (isSlam ? 1.15 : 1.15);
+      const mult = (isBreath || isNova) ? 1.25 : 1.15;
       const nearbyVan = (hasVtt && v.findNearbyVanguard) ? v.findNearbyVanguard(foe, 10) : null;
       const vanHoldMult = nearbyVan ? 0.75 : 1.0;
-      const finalDmg = Math.max(isBreath ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
-      const specialName = isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave");
-      const fxCol = isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444");
+      const finalDmg = Math.max((isBreath || isNova) ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
+      const specialName = isNova ? "Arcane Nova" : (isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave"));
+      const fxCol = isNova ? "#a855f7" : (isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444"));
+      const aoeDmgType = isNova ? "force" : (isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"));
 
       const heroInAoe = !hasVtt || (heroDistFt <= radFt);
       let anyHit = false;
@@ -16790,8 +16792,8 @@
         anyHit = true;
         applyHeroCombatDamage(finalDmg);
         if (hasVtt) {
-          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: specialName, dmgType: isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"), aoe: { selfCentered: true, radiusSq: radSq } }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: (isBreath || isSlam) ? "pbaoe" : "melee", rangeFt: radFt, radiusSq: radSq } });
-          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, isBreath ? `🔥 -${finalDmg}!` : (isSlam ? `💥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`), fxCol, fx.impactMs);
+          const fx = v.playAbilityVfx({ kind: "spell", obj: { name: specialName, dmgType: aoeDmgType, aoe: { selfCentered: true, radiusSq: radSq } }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: (isBreath || isNova || isSlam) ? "pbaoe" : "melee", rangeFt: radFt, radiusSq: radSq } });
+          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, isNova ? `✨ -${finalDmg}!` : (isBreath ? `🔥 -${finalDmg}!` : (isSlam ? `💥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`)), fxCol, fx.impactMs);
           if (isSlam && state.hp > 0 && v.pushUnitAwayFrom) {
             const pushed = v.pushUnitAwayFrom(heroUnit, foe, 1);
             if (pushed > 0) v.spawnFloatDelayed(heroUnit.x, heroUnit.y, `💨 KNOCKBACK ${pushed}ft`, "#fbbf24", fx.impactMs + 90);
@@ -16802,7 +16804,7 @@
         v.spawnFloat(heroUnit.x, heroUnit.y, `💨 EVADED!`, "#67e8f9");
       }
 
-      const splashDmg = Math.max(1, Math.round(finalDmg * (isBreath ? 0.7 : 0.75)));
+      const splashDmg = Math.max(1, Math.round(finalDmg * ((isBreath || isNova) ? 0.7 : 0.75)));
       if (nearbyVan) {
         activeCombat.log.unshift(`🛡️ [Vanguard Hold] ${nearbyVan.name} checks ${foe.name}'s ${specialName}, blunting AoE splash by 25%!`);
       }
@@ -16843,13 +16845,15 @@
         }
       }
 
-      sfx(isBreath || isSlam ? "bomb" : (anyHit ? "enemyHit" : "miss"));
+      sfx((isBreath || isNova || isSlam) ? "bomb" : (anyHit ? "enemyHit" : "miss"));
       if (heroInAoe) {
-        activeCombat.log.unshift(isBreath
-          ? `🔥 ${specTag} ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
-          : (isSlam
-            ? `💥 ${specTag} ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
-            : `⚔️ ${specTag} ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`));
+        activeCombat.log.unshift(isNova
+          ? `✨ ${specTag} ${foe.name} detonates ${specialName} (${radFt}ft) for ${finalDmg} force dmg!`
+          : (isBreath
+            ? `🔥 ${specTag} ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
+            : (isSlam
+              ? `💥 ${specTag} ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
+              : `⚔️ ${specTag} ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`)));
       } else {
         activeCombat.log.unshift(`💨 [DODGED!] You sidestepped ${foe.name}'s ${specialName} (${radFt}ft zone)!`);
       }
@@ -17079,7 +17083,7 @@
       }
       if (activeCombat.stunned > 0 || (foe.stunned || 0) > 0) {
         if ((foe.stunned || 0) > 0) foe.stunned--;
-        const interruptedSpecial = (activeCombat.telegraphedSpecial && (!activeCombat.telegraphedSpecial.foeId || activeCombat.telegraphedSpecial.foeId === foe.id))
+        const interruptedSpecial = (activeCombat.telegraphedSpecial && (activeCombat.telegraphedSpecial.foeId == null || activeCombat.telegraphedSpecial.foeId === foe.id))
           ? activeCombat.telegraphedSpecial
           : null;
         if (interruptedSpecial) {
@@ -17518,13 +17522,13 @@
         if (isEnemy) {
           // Only buffs & debuffs currently affecting the targeted enemy
           if (activeCombat.enraged) tags.push(`<span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/75 text-[10px] text-red-200 font-bold" title="Enemy Enraged (+DMG)">🔥 Enraged</span>`);
-          if (activeCombat.telegraphedSpecial && (!u?.id || !activeCombat.telegraphedSpecial.foeId || activeCombat.telegraphedSpecial.foeId === u.id)) {
+          if (activeCombat.telegraphedSpecial && (u?.id == null || activeCombat.telegraphedSpecial.foeId == null || activeCombat.telegraphedSpecial.foeId === u.id)) {
             const teleAlive = !vttApi?.state?.enemies || vttApi.state.enemies.some(e => e.id === activeCombat.telegraphedSpecial.foeId && e.hp > 0);
             if (teleAlive) {
               tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/95 border border-amber-400/80 text-[10px] text-amber-200 font-bold animate-pulse" title="Telegraphed Boss Special — Stun or reposition to counter">⚠️ Charging: ${activeCombat.telegraphedSpecial.label}</span>`);
             }
           }
-          if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-bold" title="Bulwark (+3 AC)">🛡️ Bulwark (${activeCombat.bossAcTurns}t)</span>`);
+          if (activeCombat.bossAcTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-bold" title="Iron Bulwark (+4 AC, -35% physical dmg — breaks to magic/shred)">🛡️ Bulwark (${activeCombat.bossAcTurns}t)</span>`);
           if (activeCombat.stunned > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-yellow-950/90 border border-yellow-500/60 text-[10px] text-yellow-200 font-semibold" title="Stunned — skips turn">⚡ Stunned (${activeCombat.stunned}t)</span>`);
           if ((u.rooted || 0) > 0 || activeCombat.rooted > 0) {
             const rt = Math.max(u.rooted || 0, activeCombat.rooted || 0);

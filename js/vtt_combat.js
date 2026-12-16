@@ -2525,7 +2525,7 @@
       // 4.55 Boss Special Telegraph Danger Overlay
       if (s.bossTelegraph) {
         const tele = s.bossTelegraph;
-        const tFoe = (s.enemies || []).find(e => e.hp > 0 && (!tele.foeId || e.id === tele.foeId));
+        const tFoe = (s.enemies || []).find(e => e.hp > 0 && (tele.foeId == null || e.id === tele.foeId));
         if (tFoe) {
           const pulse = 0.55 + 0.35 * Math.sin(now * 0.008);
           const sz = unitSize(tFoe);
@@ -2538,14 +2538,18 @@
             const warnTiles = this.getFootprintRingTiles(tFoe, rad);
             const fillCol = (kind === "cleave")
               ? `rgba(239, 68, 68, ${(0.18 + 0.14 * pulse).toFixed(2)})`
-              : (kind === "seismic_slam")
-                ? `rgba(217, 119, 6, ${(0.20 + 0.14 * pulse).toFixed(2)})`
-                : `rgba(249, 115, 22, ${(0.20 + 0.15 * pulse).toFixed(2)})`;
+              : (kind === "nova")
+                ? `rgba(168, 85, 247, ${(0.20 + 0.15 * pulse).toFixed(2)})`
+                : (kind === "seismic_slam")
+                  ? `rgba(217, 119, 6, ${(0.20 + 0.14 * pulse).toFixed(2)})`
+                  : `rgba(249, 115, 22, ${(0.20 + 0.15 * pulse).toFixed(2)})`;
             const strokeCol = (kind === "cleave")
               ? `rgba(248, 113, 113, ${(0.55 + 0.35 * pulse).toFixed(2)})`
-              : (kind === "seismic_slam")
-                ? `rgba(251, 191, 36, ${(0.58 + 0.32 * pulse).toFixed(2)})`
-                : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
+              : (kind === "nova")
+                ? `rgba(192, 132, 252, ${(0.60 + 0.35 * pulse).toFixed(2)})`
+                : (kind === "seismic_slam")
+                  ? `rgba(251, 191, 36, ${(0.58 + 0.32 * pulse).toFixed(2)})`
+                  : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
             for (const wt of warnTiles) {
               ctx.fillStyle = fillCol;
               ctx.fillRect(wt.x * TILE + 2, wt.y * TILE + 2, TILE - 4, TILE - 4);

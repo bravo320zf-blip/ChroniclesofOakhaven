@@ -1,6 +1,6 @@
 {
-  "totalPasses": 6,
-  "totalOverhauled": 102,
+  "totalPasses": 7,
+  "totalOverhauled": 129,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -193,7 +193,34 @@
     "bk_bol_11_deep_ones_p3": 1,
     "bk_bol_11_deep_ones_p4": 1,
     "bk_bol_12_thunderer_p2": 1,
-    "bk_bol_12_thunderer_p4": 1
+    "bk_bol_12_thunderer_p4": 1,
+    "bk_bol_13_reeds_whispers_p2": 1,
+    "bk_bol_13_reeds_whispers_p3": 1,
+    "bk_bol_14_scorpion_prince_p2": 1,
+    "bk_bol_14_scorpion_prince_p3": 1,
+    "bk_bol_15_dark_forest_p2": 1,
+    "bk_bol_15_dark_forest_p3": 1,
+    "bk_bol_16_umbral_tower_p1": 1,
+    "bk_bol_16_umbral_tower_p3": 1,
+    "bk_bol_17_warlocks_crypt_p2": 1,
+    "bk_bol_17_warlocks_crypt_p6": 1,
+    "bk_bol_18_aboleths_grotto_p2": 1,
+    "bk_bol_18_aboleths_grotto_p3": 1,
+    "bk_bol_19_bloodwood_p2": 1,
+    "bk_bol_19_bloodwood_p3": 1,
+    "bk_bol_20_ghoul_outpost_p2": 1,
+    "bk_bol_20_ghoul_outpost_p3": 1,
+    "bk_bol_21_the_cistern_p2": 1,
+    "bk_bol_21_the_cistern_p3": 1,
+    "bk_bol_22_fane_serpents_p2": 1,
+    "bk_bol_22_fane_serpents_p3": 1,
+    "bk_bol_23_sky_stairs_p3": 1,
+    "bk_bol_23_sky_stairs_p7": 1,
+    "bk_bol_24_void_citadel_p2": 1,
+    "bk_bol_24_void_citadel_p3": 1,
+    "bk_bol_25_triangle_shadows_p1": 1,
+    "bk_bol_25_triangle_shadows_p2": 1,
+    "bk_bol_25_triangle_shadows_p3": 1
   },
   "history": [
     {
@@ -345,6 +372,41 @@
         "bk_bol_12_thunderer_p4"
       ],
       "summary": "Enabled telegraphed tactical specials for lead non-boss pack/elite enemies on 4-turn cooldowns alongside boss specials in js/engine.js, and overhauled all 25 enemies and 12 bosses across Book of Lairs #1–#12 (data/quests/books_quests_batch_003.js) with bespoke tactical abilities, boss flags, and elemental resist/vuln profiles."
+    },
+    {
+      "pass": 7,
+      "count": 27,
+      "file": "data/quests/books_quests_batch_004.js",
+      "enemies": [
+        "bk_bol_13_reeds_whispers_p2",
+        "bk_bol_13_reeds_whispers_p3",
+        "bk_bol_14_scorpion_prince_p2",
+        "bk_bol_14_scorpion_prince_p3",
+        "bk_bol_15_dark_forest_p2",
+        "bk_bol_15_dark_forest_p3",
+        "bk_bol_16_umbral_tower_p1",
+        "bk_bol_16_umbral_tower_p3",
+        "bk_bol_17_warlocks_crypt_p2",
+        "bk_bol_17_warlocks_crypt_p6",
+        "bk_bol_18_aboleths_grotto_p2",
+        "bk_bol_18_aboleths_grotto_p3",
+        "bk_bol_19_bloodwood_p2",
+        "bk_bol_19_bloodwood_p3",
+        "bk_bol_20_ghoul_outpost_p2",
+        "bk_bol_20_ghoul_outpost_p3",
+        "bk_bol_21_the_cistern_p2",
+        "bk_bol_21_the_cistern_p3",
+        "bk_bol_22_fane_serpents_p2",
+        "bk_bol_22_fane_serpents_p3",
+        "bk_bol_23_sky_stairs_p3",
+        "bk_bol_23_sky_stairs_p7",
+        "bk_bol_24_void_citadel_p2",
+        "bk_bol_24_void_citadel_p3",
+        "bk_bol_25_triangle_shadows_p1",
+        "bk_bol_25_triangle_shadows_p2",
+        "bk_bol_25_triangle_shadows_p3"
+      ],
+      "summary": "Fixed foeId === 0 telegraph identity checks across js/engine.js and js/vtt_combat.js, gave Arcane Nova (nova) distinct purple/force AoE VFX and telegraph danger overlays, and overhauled all 27 encounters across Book of Lairs #13–#25 (data/quests/books_quests_batch_004.js) with bespoke tactical abilities, 13 boss flags, and elemental resist/vuln profiles."
     }
   ]
 }

@@ -32,7 +32,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Swamp Garden",
         title: "Guardians of the Marsh",
         text: "Halfway to Nahl Fry's crooked timber house, blood-soaked vine-horrors and marsh trolls rise from the crimson mud!",
-        enemy: { name: "Blood-Reed Guardians", desc: "Animated swamp horrors nourished by the hags' reeds.", hp: 64, ac: 15, atk: 8, dmg: 9, xp: 185, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        enemy: { name: "Blood-Reed Guardians", desc: "Animated swamp horrors nourished by the hags' reeds.", hp: 64, ac: 15, atk: 8, dmg: 9, abilities: ["poison_spit", "cleave"], resist: ["poison", "bludgeoning"], vuln: ["fire", "slashing"], xp: 185, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Kick open the splintered parlor door of Nahl Fry's house.", to: 3 }
         ]
@@ -41,7 +41,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Nahl Fry's Curio Parlor",
         title: "Liori and Ijith",
         text: "Surrounded by curios from sunken Talitheos, red hag sisters Liori and Ijith click a pair of glowing blood-coral knitting needles—weaving crimson tendrils straight through the floorboards! 'Fresh yarn for our loom!' they shriek!",
-        enemy: { name: "Liori & Ijith, Red Hag Sisters", desc: "Cruel blood-hags testing an ancient artifact of Baba Yaga.", hp: 78, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 170, items: ["bq_coral_knitting_needles"], weakCw: ["HAG_NEEDLES_KNOWN"] },
+        enemy: { name: "Liori & Ijith, Red Hag Sisters", desc: "Cruel blood-hags testing an ancient artifact of Baba Yaga.", hp: 78, ac: 16, atk: 9, dmg: 11, isBoss: true, abilities: ["soul_drain", "poison_spit", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 265, gold: 170, items: ["bq_coral_knitting_needles"], weakCw: ["HAG_NEEDLES_KNOWN"] },
         choices: [
           { t: "Bind the whispering coral needles in ironwood so they cannot corrupt anyone!", to: 4 }
         ]
@@ -108,7 +108,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Stingers",
         title: "Venomous Tomb-Guards",
         text: "Carved sandstone pillars hiss with green poison darts as Giant Desert Scorpions and mummified tomb-guards scuttle from the alcoves!",
-        enemy: { name: "Scorpion Tomb Guardians", desc: "Venomous undead sentinels and giant scorpions.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, xp: 195, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SCORPION_KEY"] },
+        enemy: { name: "Scorpion Tomb Guardians", desc: "Venomous undead sentinels and giant scorpions.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, abilities: ["poison_spit", "shield_wall"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 195, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SCORPION_KEY"] },
         choices: [
           { t: "Solve the numbered gemstone lock on the crystal burial vault!", to: 3 }
         ]
@@ -117,7 +117,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sarcophagus Chamber",
         title: "The Scorpion Prince Rises",
         text: "Surrounded by two hundred turquoise gems, the gilded sarcophagus cracks open—emitting a choking cloud of emerald venom as the cursed Mummy of the Scorpion Prince lunges forward!",
-        enemy: { name: "The Scorpion Prince", desc: "Ancient venomous mummy-lord of the desolate wastes.", hp: 80, ac: 16, atk: 10, dmg: 11, undead: true, xp: 275, gold: 190, items: ["bq_scorpion_prince_dagger"], weakCw: ["SCORPION_KEY"] },
+        enemy: { name: "The Scorpion Prince", desc: "Ancient venomous mummy-lord of the desolate wastes.", hp: 80, ac: 16, atk: 10, dmg: 11, undead: true, isBoss: true, abilities: ["poison_spit", "soul_drain", "summon_minion"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 275, gold: 190, items: ["bq_scorpion_prince_dagger"], weakCw: ["SCORPION_KEY"] },
         choices: [
           { t: "Burn the prince's cursed wrappings and claim the vault's turquoise hoard!", to: 4, onChoose: { gold: 120, msg: "Claimed 120 GP in ancient turquoise and bracers!" } }
         ]
@@ -184,7 +184,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Forest Clearing",
         title: "Shadow-Touched Spiders",
         text: "Beneath drooping black boughs, oversized shadow-webbed spiders drop silently from the canopy!",
-        enemy: { name: "Dark Forest Giant Spiders", desc: "Venomous canopy predators drawn to the shadow-rift.", hp: 62, ac: 15, atk: 8, dmg: 9, xp: 180, gold: 60, items: rollRandomLoot(["material", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["SPIDERS_AVOIDED"] },
+        enemy: { name: "Dark Forest Giant Spiders", desc: "Venomous canopy predators drawn to the shadow-rift.", hp: 62, ac: 15, atk: 8, dmg: 9, abilities: ["poison_spit", "cleave"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 180, gold: 60, items: rollRandomLoot(["material", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["SPIDERS_AVOIDED"] },
         choices: [
           { t: "Climb the burial mound into the Ring of Standing Stones!", to: 3 }
         ]
@@ -193,7 +193,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ring of Standing Stones",
         title: "Twin Elder Shadow Drakes",
         text: "Beside a sinister skull-ringed pool of liquid shadow lies the fallen body of Riatha the Raven. Two hulking Elder Shadow Drakes with burning red eyes unfurl leathery black wings and exhale freezing darkness!",
-        enemy: { name: "Twin Elder Shadow Drakes", desc: "Deadly black-scaled shadow drakes claiming the sacred grove.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 280, gold: 165, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        enemy: { name: "Twin Elder Shadow Drakes", desc: "Deadly black-scaled shadow drakes claiming the sacred grove.", hp: 82, ac: 16, atk: 10, dmg: 11, isBoss: true, abilities: ["breath", "cleave", "nova"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 280, gold: 165, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
         choices: [
           { t: "Reverently carry Riatha's body and silver diadem back to the surviving alseids.", to: 4, onChoose: { cw: "RIATHA_RETURNED", items: ["bq_shadow_drake_diadem"], msg: "The grateful alseids bestow Riatha's Grove Blessing upon you!" } }
         ]
@@ -252,7 +252,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Chase Begins",
         safeRetreat: true,
         text: "Rounding a wooded bend, you discover a butchered merchant wagon! A black-leathered shadow elf and her pony-sized hound slip into the misty marsh while two hulking shadow-goblin brutes turn to stall you!",
-        enemy: { name: "Shadow Fey Outriders", desc: "Brutal oversized shadow-goblins covering their mistress's retreat.", hp: 64, ac: 15, atk: 9, dmg: 9, xp: 185, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { name: "Shadow Fey Outriders", desc: "Brutal oversized shadow-goblins covering their mistress's retreat.", hp: 64, ac: 15, atk: 9, dmg: 9, abilities: ["cleave", "poison_spit"], resist: ["necrotic"], vuln: ["radiant", "fire"], xp: 185, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Sprint through the marsh before the Umbral Tower's gate reactivates!", to: 2 }
         ]
@@ -270,7 +270,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Umbral Tower Gate-Room",
         title: "The Shadow Fey Huntress",
         text: "Beside a flickering black archway stand three bound gnome scholars—led by Professor Probble—while the Shadow Fey Huntress and her blood-muzzled Shadow Hound raise enchanted bows! 'One last trophy before the gate opens!'",
-        enemy: { name: "Shadow Fey Huntress & Hound", desc: "Lethal planar trophy-hunter and her monstrous shadow-hound.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 280, gold: 180, items: rollRandomLoot(["weapon", "armor", "cloak"], 1, "very_rare"), weakCw: ["CAUGHT_IN_TIME"] },
+        enemy: { name: "Shadow Fey Huntress & Hound", desc: "Lethal planar trophy-hunter and her monstrous shadow-hound.", hp: 82, ac: 16, atk: 10, dmg: 11, isBoss: true, abilities: ["soul_drain", "summon_minion", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 280, gold: 180, items: rollRandomLoot(["weapon", "armor", "cloak"], 1, "very_rare"), weakCw: ["CAUGHT_IN_TIME"] },
         choices: [
           { t: "Cut Professor Probble and the two gnome scholars free!", to: 4 }
         ]
@@ -341,7 +341,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lower Catacombs",
         title: "Noctiny Cultists",
         text: "Leathery wings snap out of the vaulted gloom as chittering Noctiny crypt-servants—shadow-bat fanatics bound to the undead princes—drop from the arches with hooked obsidian knives!",
-        enemy: { name: "Noctiny Crypt-Servants", desc: "Feral nocturnal followers of the fext royals.", hp: 70, ac: 16, atk: 9, dmg: 10, xp: 210, gold: 90, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MOTHER_LOCKET"] },
+        enemy: { name: "Noctiny Crypt-Servants", desc: "Feral nocturnal followers of the fext royals.", hp: 70, ac: 16, atk: 9, dmg: 10, abilities: ["soul_drain", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant"], xp: 210, gold: 90, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MOTHER_LOCKET"] },
         choices: [
           { t: "Duck into the Moon-Shaft Reliquary beside the vaulted arch to scout the upper chute.", to: 4 },
           { t: "Follow the muffled sobs straight toward the Sacrificial Antechamber.", to: 5 }
@@ -379,7 +379,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Altar of the Silver Pact",
         title: "The King in Silver",
         text: "Cold silver fire roars across the obsidian altar as the King in Silver raises his cursed warlock blade and commands his death-sworn sons to strike!",
-        enemy: { name: "King in Silver & Fext Princes", desc: "Death-sworn undead warlock king and his sacrificed sons.", hp: 90, ac: 17, atk: 11, dmg: 12, undead: true, xp: 310, gold: 215, items: ["bq_king_silver_blade"], weakCw: ["FEXT_LORE", "MOONLIGHT_REFLECTED", "SHAFT_BLESSED", "SONS_SHAKEN"] },
+        enemy: { name: "King in Silver & Fext Princes", desc: "Death-sworn undead warlock king and his sacrificed sons.", hp: 90, ac: 17, atk: 11, dmg: 12, undead: true, isBoss: true, abilities: ["soul_drain", "shield_wall", "summon_minion", "cleave"], resist: ["necrotic", "cold", "physical"], vuln: ["radiant"], xp: 310, gold: 215, items: ["bq_king_silver_blade"], weakCw: ["FEXT_LORE", "MOONLIGHT_REFLECTED", "SHAFT_BLESSED", "SONS_SHAKEN"] },
         choices: [
           { t: "Shatter the dark pact-altar and strike off Lady Evelyn's chains!", to: 7 }
         ]
@@ -457,7 +457,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Subterranean Bridge",
         title: "Sahuagin & Enthralled Acolytes",
         text: "Fanatical finned Sahuagin and mindless undead zombies lunge across a natural stone bridge where a gleaming, long-forgotten mirror-bright shield hangs wedged in the masonry!",
-        enemy: { name: "Nihileth Sahuagin Guard", desc: "Adoring sea-devil servants of the undead aboleth.", hp: 78, ac: 16, atk: 10, dmg: 11, xp: 235, gold: 105, items: ["bq_springwell_aegis"], flee: 1, weakCw: ["GROTTO_READY"] },
+        enemy: { name: "Nihileth Sahuagin Guard", desc: "Adoring sea-devil servants of the undead aboleth.", hp: 78, ac: 16, atk: 10, dmg: 11, abilities: ["cleave", "shield_wall"], resist: ["cold", "necrotic"], vuln: ["lightning", "radiant"], xp: 235, gold: 105, items: ["bq_springwell_aegis"], flee: 1, weakCw: ["GROTTO_READY"] },
         choices: [
           { t: "Raise the sun-mirror shield and enter the Nihileth's Deep Pool!", to: 3 }
         ]
@@ -466,7 +466,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pool of the Nihileth",
         title: "The Undead Aboleth",
         text: "Boiling up from the black underground river rises a nightmarish, half-ethereal undead aboleth—a Nihileth! Psychic static hammers your skull as its writhing tentacles lash across the stone shelf!",
-        enemy: { name: "Nihileth, Undead Aboleth", desc: "Ancient aberration risen in undeath to poison Springwell.", hp: 100, ac: 17, atk: 11, dmg: 13, undead: true, xp: 345, gold: 235, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["GROTTO_READY"] },
+        enemy: { name: "Nihileth, Undead Aboleth", desc: "Ancient aberration risen in undeath to poison Springwell.", hp: 100, ac: 17, atk: 11, dmg: 13, undead: true, isBoss: true, abilities: ["nova", "soul_drain", "poison_spit", "summon_minion"], resist: ["cold", "necrotic", "psychic"], vuln: ["radiant", "lightning"], xp: 345, gold: 235, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["GROTTO_READY"] },
         choices: [
           { t: "Drive the Nihileth back into oblivion and cleanse the springhead!", to: 4 }
         ]
@@ -534,7 +534,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Blood Pond Glade",
         title: "Sap Demons & Dark Druids",
         text: "Beside a steaming pool of crimson sap, two twisted Druids of the Cruor Circle summon dripping Sap Demons from the bleeding bark!",
-        enemy: { name: "Cruor Druids & Sap Demons", desc: "Dark blood-druids and their sticky crimson tree-fiends.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 245, gold: 115, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["ALSEID_DOUBT"] },
+        enemy: { name: "Cruor Druids & Sap Demons", desc: "Dark blood-druids and their sticky crimson tree-fiends.", hp: 82, ac: 16, atk: 10, dmg: 11, abilities: ["poison_spit", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 245, gold: 115, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["ALSEID_DOUBT"] },
         choices: [
           { t: "Storm Mother Congeala's central hut and overturn her healing blood-cauldrons!", to: 3 }
         ]
@@ -543,7 +543,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mother Congeala's Hut",
         title: "The Blood Hag Matriarch",
         text: "Cackling beside bubbling iron cauldrons stacked with bloodstone crowns and gold, Mother Congeala sheds her mortal disguise in a spray of crimson magic!",
-        enemy: { name: "Mother Congeala, Blood Hag", desc: "Terrifying hag leader of the Cruor Circle.", hp: 102, ac: 17, atk: 12, dmg: 13, xp: 355, gold: 260, items: ["bq_cruor_scimitar"], weakCw: ["ALSEID_DOUBT"] },
+        enemy: { name: "Mother Congeala, Blood Hag", desc: "Terrifying hag leader of the Cruor Circle.", hp: 102, ac: 17, atk: 12, dmg: 13, isBoss: true, abilities: ["soul_drain", "summon_minion", "nova"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 355, gold: 260, items: ["bq_cruor_scimitar"], weakCw: ["ALSEID_DOUBT"] },
         choices: [
           { t: "Overturn the blood cauldrons and free the captives from the neighboring huts!", to: 4 }
         ]
@@ -611,7 +611,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Splitsoul Seam",
         title: "Armored Iron Ghouls",
         text: "Marching in eerie legionary lockstep, plate-clad Imperial Iron Ghouls advance down the glistening ore tunnel with jagged halberds!",
-        enemy: { name: "Imperial Iron Ghoul Squad", desc: "Disciplined undead soldiers of the Ghoul Imperium.", hp: 84, ac: 17, atk: 11, dmg: 11, undead: true, xp: 255, gold: 120, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MINE_MAP"] },
+        enemy: { name: "Imperial Iron Ghoul Squad", desc: "Disciplined undead soldiers of the Ghoul Imperium.", hp: 84, ac: 17, atk: 11, dmg: 11, undead: true, abilities: ["shield_wall", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "lightning"], xp: 255, gold: 120, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MINE_MAP"] },
         choices: [
           { t: "Free captive prospector Traas Mukgrim and push into the Obelisk Vault!", to: 3, onChoose: { cw: "TRAAS_FREED", healHp: 14, msg: "Rescued Traas Mukgrim, who shares the ghouls' battle plans (+14 HP)!" } }
         ]
@@ -620,7 +620,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Chamber of the Splitsoul Obelisk",
         title: "The Iron Marshal",
         text: "Before a ten-foot writhing obelisk of pure splitsoul ore stands the towering Iron Marshal—an elite darakhul commander of the Ghoul Imperium! 'This ore belongs to the Emperor of Bones!' it rasps, raising a rune-etched greatsword!",
-        enemy: { name: "The Iron Marshal", desc: "Formidable armored commander of the Ghoul Imperium outpost.", hp: 104, ac: 17, atk: 12, dmg: 13, undead: true, xp: 360, gold: 250, items: ["bq_splitsoul_warhammer"], weakCw: ["MINE_MAP", "TRAAS_FREED"] },
+        enemy: { name: "The Iron Marshal", desc: "Formidable armored commander of the Ghoul Imperium outpost.", hp: 104, ac: 17, atk: 12, dmg: 13, undead: true, isBoss: true, abilities: ["shield_wall", "seismic_slam", "summon_minion", "cleave"], resist: ["necrotic", "poison", "physical"], vuln: ["radiant", "lightning"], xp: 360, gold: 250, items: ["bq_splitsoul_warhammer"], weakCw: ["MINE_MAP", "TRAAS_FREED"] },
         choices: [
           { t: "Collapse the Ghoul Imperium's feeder tunnel behind the obelisk!", to: 4 }
         ]
@@ -689,7 +689,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Flooded Cistern Tunnel",
         title: "Officer Naragal's Ghouls",
         text: "Lurking waist-deep in the stagnant shadows below the city streets, Officer Naragal and his scouting pack of Imperial Ghouls bare yellowed fangs at the scent of living flesh!",
-        enemy: { name: "Officer Naragal & Ghouls", desc: "Underworld ghoul scouts allied with the late necromancer.", hp: 82, ac: 16, atk: 11, dmg: 11, undead: true, xp: 250, gold: 115, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CHARUN_BEACON"] },
+        enemy: { name: "Officer Naragal & Ghouls", desc: "Underworld ghoul scouts allied with the late necromancer.", hp: 82, ac: 16, atk: 11, dmg: 11, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 250, gold: 115, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CHARUN_BEACON"] },
         choices: [
           { t: "Climb the iron rungs to inspect Hada's dry brick study above the tunnel.", to: 8 },
           { t: "Unwrap Tallenya's Sacred Beacon to clear the lingering undead and enter the Main Basin!", to: 3 }
@@ -699,7 +699,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Main Cistern Basin",
         title: "Hada's Pet — The Deep Drake",
         text: "Huddled trembling on a dry stone ledge weep the five missing orphans—guarded by Hada's terrifying, eyeless underground 'pet': a massive, roaring Deep Drake coiled like pale iron around the vaulted pillars!",
-        enemy: { name: "Hada's Deep Drake", desc: "Ferocious subterranean drake hatched from a stolen underworld egg.", hp: 104, ac: 17, atk: 12, dmg: 13, xp: 365, gold: 240, items: ["bq_charun_oar_charm"], weakCw: ["DRAKE_WHISTLE", "DRAKE_RATTLED"] },
+        enemy: { name: "Hada's Deep Drake", desc: "Ferocious subterranean drake hatched from a stolen underworld egg.", hp: 104, ac: 17, atk: 12, dmg: 13, isBoss: true, abilities: ["seismic_slam", "breath", "cleave"], resist: ["acid", "cold"], vuln: ["lightning", "radiant"], xp: 365, gold: 240, items: ["bq_charun_oar_charm"], weakCw: ["DRAKE_WHISTLE", "DRAKE_RATTLED"] },
         choices: [
           { t: "Gather all five terrified orphans and lead them swiftly up to the daylight!", to: 4 }
         ]
@@ -807,7 +807,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Third Plateau Colonnade",
         title: "Karakin Aram's Mercenaries",
         text: "Experienced rival adventurers led by scheming mage Karakin Aram loose spells and crossbow bolts from behind fallen pillars!",
-        enemy: { name: "Karakin Aram & Mercenaries", desc: "Ruthless rival mage and sellswords exploiting the ruins.", hp: 86, ac: 16, atk: 11, dmg: 12, xp: 265, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["TERRACE_FLANK"] },
+        enemy: { name: "Karakin Aram & Mercenaries", desc: "Ruthless rival mage and sellswords exploiting the ruins.", hp: 86, ac: 16, atk: 11, dmg: 12, abilities: ["nova", "shield_wall"], resist: ["fire"], vuln: ["psychic", "poison"], xp: 265, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["TERRACE_FLANK"] },
         choices: [
           { t: "Brace yourself as Aram strikes the stone pit-rim—summoning Thont-Aisk!", to: 3 }
         ]
@@ -816,7 +816,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Fourth Plateau • Serpent Pit",
         title: "Thont-Aisk, The Monument Crusher",
         text: "The earth shakes as a nightmarishly vast Titanoboa—wider than a wagon and long as a galley—slithers up from the abyssal pit, shattering marble columns with its coils!",
-        enemy: { name: "Thont-Aisk the Titanoboa", desc: "Colossal, ancient monument-crushing serpent of Titan's Height.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 380, gold: 255, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["TERRACE_FLANK"] },
+        enemy: { name: "Thont-Aisk the Titanoboa", desc: "Colossal, ancient monument-crushing serpent of Titan's Height.", hp: 108, ac: 17, atk: 12, dmg: 14, isBoss: true, abilities: ["seismic_slam", "cleave", "poison_spit"], resist: ["poison", "bludgeoning"], vuln: ["cold", "slashing"], xp: 380, gold: 255, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["TERRACE_FLANK"] },
         choices: [
           { t: "Search the serpent's den beneath the ruins for devoured caravan treasure!", to: 4, onChoose: { gold: 130, msg: "Recovered 130 GP in ancient serpent-gold from the pit!" } }
         ]
@@ -894,7 +894,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cloud-Wrapped Steps (18,000 ft)",
         title: "Predators of the Gale",
         text: "Howling winds tear at your cloak as colossal storm-eagles and frost-wrapped undead pilgrims swoop down the narrow stone steps!",
-        enemy: { name: "Beldestan Sky-Stalkers", desc: "Howling wind-undead and storm-eagles guarding the cloud-wrapped ascent.", hp: 106, ac: 18, atk: 13, dmg: 14, undead: true, resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 370, gold: 180, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALTITUDE_READY"] },
+        enemy: { name: "Beldestan Sky-Stalkers", desc: "Howling wind-undead and storm-eagles guarding the cloud-wrapped ascent.", hp: 106, ac: 18, atk: 13, dmg: 14, undead: true, abilities: ["cleave", "soul_drain"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 370, gold: 180, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALTITUDE_READY"] },
         choices: [
           { t: "Climb onward to the frost-rimed Meadow of Stones!", to: 4 }
         ]
@@ -934,7 +934,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Steps (31,000 ft)",
         title: "Warlock Valeed & The Voidlings",
         text: "Cloak whipping in the sub-zero gale, Vampire Warlock Valeed bares crimson fangs as his three alien Voidlings close in: 'None pass to the Void Citadel without paying blood to the stars!'",
-        enemy: { name: "Vampire Warlock Valeed & Voidlings", desc: "High-altitude vampire warlock commanding alien voidlings.", isBoss: true, hp: 132, ac: 19, atk: 14, dmg: 16, undead: true, abilities: ["summon_minion", "breath"], resist: ["cold", "necrotic"], vuln: ["radiant"], xp: 520, gold: 340, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALTITUDE_READY", "VOID_WARDED", "VALEED_BLINDED", "TETHER_CUT"] },
+        enemy: { name: "Vampire Warlock Valeed & Voidlings", desc: "High-altitude vampire warlock commanding alien voidlings.", isBoss: true, hp: 132, ac: 19, atk: 14, dmg: 16, undead: true, abilities: ["summon_minion", "nova", "soul_drain"], resist: ["cold", "necrotic"], vuln: ["radiant"], xp: 520, gold: 340, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALTITUDE_READY", "VOID_WARDED", "VALEED_BLINDED", "TETHER_CUT"] },
         choices: [
           { t: "Step past Valeed's drifting ashes onto the final summit landing!", to: 8 }
         ]
@@ -1014,7 +1014,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Courtyard of Bones",
         title: "Noctiny & Mi-Go Sentinels",
         text: "Enormous whale and cattle bones litter the star-lit courtyard! Chittering Mi-Go star-fungi and Void Monolith guardians swoop down from the icy ramparts!",
-        enemy: { name: "Void Citadel Star-Minions", desc: "Alien mi-go and noctiny attendants guarding Yrsinestra's nest.", hp: 112, ac: 18, atk: 13, dmg: 15, xp: 410, gold: 210, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["VOID_WARDED"] },
+        enemy: { name: "Void Citadel Star-Minions", desc: "Alien mi-go and noctiny attendants guarding Yrsinestra's nest.", hp: 112, ac: 18, atk: 13, dmg: 15, abilities: ["nova", "poison_spit"], resist: ["cold", "psychic"], vuln: ["radiant", "fire"], xp: 410, gold: 210, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["VOID_WARDED"] },
         choices: [
           { t: "Enter the Vault of Stars where Yrsinestra broods over her clutch!", to: 3 }
         ]
@@ -1023,7 +1023,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Vault of Stars",
         title: "Yrsinestra, Void Dragon",
         text: "Coiled beneath a dome open to swirling galaxies, the terrifying star-scaled Void Dragon Yrsinestra unfurls wings of living blackness! Gravity warps around her as she unleashes a roaring breath of collapsing void!",
-        enemy: { name: "Yrsinestra the Void Dragon", desc: "Colossal cosmic dragon guarding her orbital clutch and Star Sapphires.", hp: 146, ac: 19, atk: 15, dmg: 17, xp: 620, gold: 440, items: ["bq_void_star_sapphire"], weakCw: ["VOID_WARDED"] },
+        enemy: { name: "Yrsinestra the Void Dragon", desc: "Colossal cosmic dragon guarding her orbital clutch and Star Sapphires.", hp: 146, ac: 19, atk: 15, dmg: 17, isBoss: true, abilities: ["nova", "breath", "seismic_slam", "summon_minion"], resist: ["cold", "necrotic", "psychic"], vuln: ["radiant", "force"], xp: 620, gold: 440, items: ["bq_void_star_sapphire"], weakCw: ["VOID_WARDED"] },
         choices: [
           { t: "Claim the humming Star Sapphire and sprint for the portal before Astraxis returns!", to: 4 }
         ]
@@ -1089,7 +1089,7 @@ window.OAKHAVEN.registerQuests({
         title: "Utter Blackness",
         safeRetreat: true,
         text: "Sad-faced carpenter Galon begged you to find his three missing dwarven woodcutters in the northern pines—never suspecting the silver signet around his own finger carries umbral vampire Zenobia's subtle charm! Within a half-mile of a windowless, three-sided spire whose basalt tiers twist at impossible angles, even pitch-torches shrink to pale pinpricks as hungry Shadows erupt from the black needles!",
-        enemy: { name: "Caragorn's Forest Shadows", desc: "Tenebrous undead remnants of the tower's recent victims.", hp: 108, ac: 18, atk: 13, dmg: 14, undead: true, resist: ["necrotic"], vuln: ["radiant"], xp: 390, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { name: "Caragorn's Forest Shadows", desc: "Tenebrous undead remnants of the tower's recent victims.", hp: 108, ac: 18, atk: 13, dmg: 14, undead: true, abilities: ["soul_drain", "cleave"], resist: ["necrotic"], vuln: ["radiant"], xp: 390, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Search the splintered timber-sledge and silver boot-tracks around the blind triangular plinth.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 7, fail: 7, passMsg: "Beneath frozen sap you unearth a silver rosewood hairpin and a lost Moonstone Shard—someone jealous hunts these woods (ZENOBIA_SCENT)!", failMsg: "Dragged axe-marks and frostbite gouges lead straight to a hidden seam at the spire's base." }, onPass: { cw: "ZENOBIA_SCENT", items: ["moonstone_shard"], xp: 90 } },
           { t: "Speak a Turn Undead litany to peel back the living shroud sealing the ground-floor portal.", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "SHADOW_VEIL_TORN", xp: 100, msg: "Pure dawn-light flares across the basalt seam, burning away the tower's sentinel shadow-veil (SHADOW_VEIL_TORN)!" } },
@@ -1100,7 +1100,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Third Triangle • Gallery",
         title: "Gallery of Living Stone",
         text: "Up the counter-rotated spiral stretches Caragorn's twilight sculpture gallery, where two petrified dwarven woodcutters stand motionless beside an Animated Gargoyle Sentinel chiselled from starless slate!",
-        enemy: { name: "Starless Slate Gargoyle", desc: "A jagged nocturnal construct guarding the umbral vampires' sanctum stairs.", hp: 118, ac: 18, atk: 14, dmg: 15, resist: ["cold"], vuln: ["lightning"], xp: 430, gold: 210, items: ["health_potion"], flee: 8, weakCw: ["SHADOW_VEIL_TORN", "STAIR_TRAPS_CLEARED"] },
+        enemy: { name: "Starless Slate Gargoyle", desc: "A jagged nocturnal construct guarding the umbral vampires' sanctum stairs.", hp: 118, ac: 18, atk: 14, dmg: 15, abilities: ["shield_wall", "seismic_slam"], resist: ["cold"], vuln: ["lightning"], xp: 430, gold: 210, items: ["health_potion"], flee: 8, weakCw: ["SHADOW_VEIL_TORN", "STAIR_TRAPS_CLEARED"] },
         choices: [
           { t: "Creep behind the velvet shadow-tapestry toward the upper dressing-alcove unseen.", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 9, fail: 9, passMsg: "You ghost silently through the velvet curtain without disturbing a single silver chime (ALCOVE_SURPRISE)!", failMsg: "A loose slate shard clicks beneath your boot, echoing faint footsteps upward." }, onPass: { cw: "ALCOVE_SURPRISE", xp: 100 } },
           { t: "Pass beneath the crimson archway into Philadon's Sun-Ward Study.", to: 9 }
@@ -1110,7 +1110,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Top Triangle Balcony",
         title: "Caragorn, Philadon & Zenobia",
         text: "In the apex salon, umbral vampires Caragorn and Philadon leap up from a shadowed divan—just as jealous Zenobia bursts through the mist behind you! Snarling through bared fangs, all three shadow-vampires wheel around as one to tear you apart!",
-        enemy: { name: "The Umbral Vampire Triangle", desc: "Caragorn, Philadon, and vengeful Zenobia—fiendish umbral vampires.", hp: 148, ac: 19, atk: 15, dmg: 17, undead: true, isBoss: true, abilities: ["cleave", "summon_minion"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 640, gold: 460, items: ["bq_umbral_soul_harp"], flee: 9, weakCw: ["SOUL_ORGAN_BROKEN", "ALCOVE_SURPRISE", "SKYLIGHT_LATCHED", "TRIANGLE_DIVIDED", "SHADOWS_UNBOUND"] },
+        enemy: { name: "The Umbral Vampire Triangle", desc: "Caragorn, Philadon, and vengeful Zenobia—fiendish umbral vampires.", hp: 148, ac: 19, atk: 15, dmg: 17, undead: true, isBoss: true, abilities: ["soul_drain", "cleave", "summon_minion", "nova"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 640, gold: 460, items: ["bq_umbral_soul_harp"], flee: 9, weakCw: ["SOUL_ORGAN_BROKEN", "ALCOVE_SURPRISE", "SKYLIGHT_LATCHED", "TRIANGLE_DIVIDED", "SHADOWS_UNBOUND"] },
         choices: [
           { t: "Shatter the shadow-illusion balcony canopy and flood the tower with pure sunlight!", to: 4 }
         ]
