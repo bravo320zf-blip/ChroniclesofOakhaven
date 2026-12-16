@@ -1,10 +1,10 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
    Auto-generated wiring for 63 Emerald Heartland + 14 Shadowfen Marshes
-   + 35 Highland Moors & Western Coast + 26 Ironreach Mountains dungeon
-   entrances (138 total, hidden on the World Map until their connecting
-   battlemap is discovered) plus 44 City, Village & Dock quest-start
-   locations across Nortaria.
+   + 35 Highland Moors & Western Coast + 26 Ironreach Mountains
+   + 22 Sylvan Canopy dungeon entrances (160 total, hidden on the World Map
+   until their connecting battlemap is discovered) plus 44 City, Village &
+   Dock quest-start locations across Nortaria.
    ============================================================ */
 (() => {
   "use strict";
@@ -2165,6 +2165,273 @@
   }
 ];
 
+  const SYLVAN_ENTRANCES = [
+  {
+    "questId": "bk_b13_night_messengers",
+    "nodeId": "ent_bk_b13_night_messengers",
+    "title": "The Night Messengers",
+    "landmarkName": "Sable Forest • First Fork",
+    "recommendedLevel": 1,
+    "spurLabel": "🌙 Courier's Fork Trail",
+    "icon": "🌙",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_night_messengers.webp",
+    "mapPos": { "xPct": 62.5, "yPct": 51.8 }
+  },
+  {
+    "questId": "thornwood",
+    "nodeId": "ent_thornwood",
+    "title": "The Whispering Barrows of Thornwood",
+    "landmarkName": "Thornwood Edge • Twisted Trailhead",
+    "recommendedLevel": 1,
+    "spurLabel": "🌿 Briar-Choked Barrow Track",
+    "icon": "🌿",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_thornwood.webp",
+    "mapPos": { "xPct": 63.8, "yPct": 51.2 }
+  },
+  {
+    "questId": "bk_b16_derende_1",
+    "nodeId": "ent_bk_b16_derende_1",
+    "title": "Derende I: The Fingers of Derende",
+    "landmarkName": "Deep Woods • Fingers of Derende",
+    "recommendedLevel": 2,
+    "spurLabel": "🌲 Violet-Lantern Canopy Trail",
+    "icon": "🌲",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_derende_1.webp",
+    "mapPos": { "xPct": 65.0, "yPct": 50.5 }
+  },
+  {
+    "questId": "bk_pt_02_midnight_tree",
+    "nodeId": "ent_bk_pt_02_midnight_tree",
+    "title": "The Midnight Tree",
+    "landmarkName": "Margreve Edge • The Midnight Tree",
+    "recommendedLevel": 2,
+    "spurLabel": "🌳 Hollow-Colossus Root Path",
+    "icon": "🌳",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_02_midnight_tree.webp",
+    "mapPos": { "xPct": 66.3, "yPct": 49.8 }
+  },
+  {
+    "questId": "bk_b12_sea_of_bones",
+    "nodeId": "ent_bk_b12_sea_of_bones",
+    "title": "Sea of Bones",
+    "landmarkName": "The Fey Rose • Edge of Reality",
+    "recommendedLevel": 3,
+    "spurLabel": "🦴 Bone-Surf Causeway",
+    "icon": "🦴",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b12_sea_of_bones.webp",
+    "mapPos": { "xPct": 73.0, "yPct": 55.2 }
+  },
+  {
+    "questId": "ul_skullcap_forest",
+    "nodeId": "ent_ul_skullcap_forest",
+    "title": "Skullcap Forest",
+    "landmarkName": "Skullcap Forest • Blue-Lit Canopy",
+    "recommendedLevel": 3,
+    "spurLabel": "🍄 Blue-Spore Hollow Path",
+    "icon": "🍄",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_ul_skullcap_forest.webp",
+    "mapPos": { "xPct": 67.5, "yPct": 49.2 }
+  },
+  {
+    "questId": "bk_b16_marg_vengeful_heart",
+    "nodeId": "ent_bk_b16_marg_vengeful_heart",
+    "title": "The Vengeful Heart",
+    "landmarkName": "Hamlet of Incot • Silent Garden",
+    "recommendedLevel": 3,
+    "spurLabel": "🌿 Silent-Garden Lane",
+    "icon": "🌿",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_vengeful_heart.webp",
+    "mapPos": { "xPct": 64.0, "yPct": 54.6 }
+  },
+  {
+    "questId": "bk_b17_tob3_rainforest",
+    "nodeId": "ent_bk_b17_tob3_rainforest",
+    "title": "Rainforest Reckoning",
+    "landmarkName": "Bukofa Jungle Trail • Canopy Edge",
+    "recommendedLevel": 4,
+    "spurLabel": "🌿 Dense Vine-Canopy Trail",
+    "icon": "🌴",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_rainforest.webp",
+    "mapPos": { "xPct": 66.3, "yPct": 54.8 }
+  },
+  {
+    "questId": "bk_b17_tob3_pavilion",
+    "nodeId": "ent_bk_b17_tob3_pavilion",
+    "title": "The Pavilion of Whispers and Wonderment",
+    "landmarkName": "Extraplanar Pavilion • Silk Entry",
+    "recommendedLevel": 4,
+    "spurLabel": "✨ Silk-Draped Fey Glade",
+    "icon": "✨",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_pavilion.webp",
+    "mapPos": { "xPct": 70.8, "yPct": 48.4 }
+  },
+  {
+    "questId": "bk_b24_beneath_witchwillow",
+    "nodeId": "ent_bk_b24_beneath_witchwillow",
+    "title": "Beneath the Witchwillow",
+    "landmarkName": "Amberthaud Grove • Witchwillow",
+    "recommendedLevel": 5,
+    "spurLabel": "🌿 Weeping-Willow Root Spur",
+    "icon": "🌳",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_beneath_witchwillow.webp",
+    "mapPos": { "xPct": 68.5, "yPct": 54.9 }
+  },
+  {
+    "questId": "bk_b24_longest_shadow",
+    "nodeId": "ent_bk_b24_longest_shadow",
+    "title": "Casting the Longest Shadow",
+    "landmarkName": "Shimmer Forest • Shadow Road",
+    "recommendedLevel": 5,
+    "spurLabel": "🌫️ Smoke-Veiled Shadow Path",
+    "icon": "🌫️",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_longest_shadow.webp",
+    "mapPos": { "xPct": 62.4, "yPct": 42.6 }
+  },
+  {
+    "questId": "bk_b21_illyrian_fleet",
+    "nodeId": "ent_bk_b21_illyrian_fleet",
+    "title": "Skeletons of the Illyrian Fleet",
+    "landmarkName": "Blighted Shoreline • Lost Menalcas",
+    "recommendedLevel": 5,
+    "spurLabel": "⛵ Wreck-Strewn Cove Track",
+    "icon": "⛵",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b21_illyrian_fleet.webp",
+    "mapPos": { "xPct": 75.3, "yPct": 55.3 }
+  },
+  {
+    "questId": "bk_b16_marg_griffon_heist",
+    "nodeId": "ent_bk_b16_marg_griffon_heist",
+    "title": "The Griffon Hatchling Heist",
+    "landmarkName": "Muddy Woodland Road • Still Tower",
+    "recommendedLevel": 5,
+    "spurLabel": "🗼 Rain-Slicked Tower Spur",
+    "icon": "🗼",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_griffon_heist.webp",
+    "mapPos": { "xPct": 60.7, "yPct": 41.2 }
+  },
+  {
+    "questId": "bk_b24_river_king_1",
+    "nodeId": "ent_bk_b24_river_king_1",
+    "title": "Wrath of the River King I: Riverbend & The Millpond",
+    "landmarkName": "Hamlet of Riverbend • Millpond",
+    "recommendedLevel": 5,
+    "spurLabel": "🌊 Millpond Reed-Path",
+    "icon": "🌊",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_river_king_1.webp",
+    "mapPos": { "xPct": 70.8, "yPct": 55.0 }
+  },
+  {
+    "questId": "bk_b21_mushroom_queen",
+    "nodeId": "ent_bk_b21_mushroom_queen",
+    "title": "Pride of the Mushroom Queen",
+    "landmarkName": "Fungal Citadel Gate",
+    "recommendedLevel": 6,
+    "spurLabel": "🍄 Crimson-Cap Citadel Track",
+    "icon": "🍄",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b21_mushroom_queen.webp",
+    "mapPos": { "xPct": 72.3, "yPct": 48.3 }
+  },
+  {
+    "questId": "bk_b13_horn_revels",
+    "nodeId": "ent_bk_b13_horn_revels",
+    "title": "The Horn of Revels",
+    "landmarkName": "Court of Wine & Roses • Vineyard",
+    "recommendedLevel": 6,
+    "spurLabel": "🌹 Overgrown Vineyard Track",
+    "icon": "🍷",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b13_horn_revels.webp",
+    "mapPos": { "xPct": 64.0, "yPct": 44.1 }
+  },
+  {
+    "questId": "bk_b25_cathedral_black_goat",
+    "nodeId": "ent_bk_b25_cathedral_black_goat",
+    "title": "Cathedral of the Black Goat",
+    "landmarkName": "Blasted Forest Edge • Dark Altar",
+    "recommendedLevel": 7,
+    "spurLabel": "🕯️ Blighted-Oak Tribute Trail",
+    "icon": "🕯️",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_cathedral_black_goat.webp",
+    "mapPos": { "xPct": 73.1, "yPct": 48.2 }
+  },
+  {
+    "questId": "bk_b5_shadow_toll",
+    "nodeId": "ent_bk_b5_shadow_toll",
+    "title": "Paying the Shadow Toll",
+    "landmarkName": "Dancing Shadow Path",
+    "recommendedLevel": 7,
+    "spurLabel": "🌑 Shadow-Toll Waystone Spur",
+    "icon": "🌑",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b5_shadow_toll.webp",
+    "mapPos": { "xPct": 65.6, "yPct": 45.6 }
+  },
+  {
+    "questId": "bk_b12_dusk_queen",
+    "nodeId": "ent_bk_b12_dusk_queen",
+    "title": "Shadows of the Dusk Queen",
+    "landmarkName": "Forest of Shifting Shadows",
+    "recommendedLevel": 8,
+    "spurLabel": "🌙 Shifting-Shadow Bough Path",
+    "icon": "🌙",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b12_dusk_queen.webp",
+    "mapPos": { "xPct": 76.2, "yPct": 47.2 }
+  },
+  {
+    "questId": "bk_bol_15_dark_forest",
+    "nodeId": "ent_bk_bol_15_dark_forest",
+    "title": "The Dark Forest",
+    "landmarkName": "Dark Forest Path • Alseid Glade",
+    "recommendedLevel": 8,
+    "spurLabel": "🌲 Alseid Whisper-Trail",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_15_dark_forest.webp",
+    "mapPos": { "xPct": 77.8, "yPct": 46.6 }
+  },
+  {
+    "questId": "bk_b16_derende_3",
+    "nodeId": "ent_bk_b16_derende_3",
+    "title": "Derende III: The Heart of Derende",
+    "landmarkName": "Heart of Derende • Pulsing Glade",
+    "recommendedLevel": 9,
+    "spurLabel": "💚 Heart-Root Sanctum Path",
+    "icon": "💚",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_derende_3.webp",
+    "mapPos": { "xPct": 79.3, "yPct": 46.0 }
+  },
+  {
+    "questId": "bk_b18_tob3_midnight_ride",
+    "nodeId": "ent_bk_b18_tob3_midnight_ride",
+    "title": "A Midnight Ride",
+    "landmarkName": "Moonlit Pastures • Silver Hoofprints",
+    "recommendedLevel": 11,
+    "spurLabel": "🐎 Silver-Hoofprint Trail",
+    "icon": "🐎",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_midnight_ride.webp",
+    "mapPos": { "xPct": 80.9, "yPct": 45.4 }
+  }
+];
+
   const CITY_QUEST_STARTS = [
   {
     "questId": "bk_b16_marg_hollow",
@@ -3170,6 +3437,22 @@
     updateJunctionImg: true,
     crossroadsVariants: 2,
     spurDescFn: (ent) => `A steep granite switchback and iron-bolted mountain track winding toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(SYLVAN_ENTRANCES, {
+    biome: "sylvan_canopy",
+    legacyEncounterBiome: "thornwood",
+    spurIcon: "🍃",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "alternate",
+    nsSlotMode: "pair",
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    crossroadsVariants: 1,
+    spurDescFn: (ent) => `A moss-cushioned sylvan footpath weaving beneath luminescent boughs toward ${ent.landmarkName}.`
   });
 
   CITY_QUEST_STARTS.forEach((cs) => {

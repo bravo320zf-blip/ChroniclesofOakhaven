@@ -733,7 +733,7 @@
     active: false,
     locationId: null,
     def: null,
-    hero: { x: 8, y: 10, rx: 8, ry: 10, speech: "", speechUntil: 0 },
+    hero: { x: 8, y: 10, rx: 8, ry: 10, speech: "", speechUntil: 0, speechVariant: "hero" },
     walkQueue: [],
     walkTimer: null,
     targetNpcId: null,
@@ -748,6 +748,7 @@
     partyFollowers: [],
     exploringCompIds: new Set(),
     nextPerceptionClueTs: 0,
+    dialogueQueue: null,
     heroTrail: [],
     lastInnVisitorIds: [],
     lastTickTs: 0,
@@ -755,6 +756,82 @@
 
     resetPerceptionClueTimer(now = performance.now()) {
       this.nextPerceptionClueTs = now + 100000 + Math.random() * 100000;
+    },
+
+    cancelDialogueSequence() {
+      this.dialogueQueue = null;
+      if (this.hero) {
+        this.hero.speech = "";
+        this.hero.speechUntil = 0;
+        this.hero.speechVariant = "hero";
+      }
+      if (Array.isArray(this.partyFollowers)) {
+        for (const f of this.partyFollowers) {
+          if (!f) continue;
+          f.speech = "";
+          f.speechUntil = 0;
+        }
+      }
+    },
+
+    playDialogueSequence(lines, opts = {}) {
+      this.cancelDialogueSequence();
+      if (!Array.isArray(lines) || !lines.length) return;
+      const now = performance.now();
+      this.dialogueQueue = {
+        lines: lines.filter(l => l && l.text).slice(),
+        idx: 0,
+        nextAt: now + (opts.initialDelayMs ?? 650),
+        currentUntil: 0,
+        onDone: typeof opts.onDone === "function" ? opts.onDone : null
+      };
+      if (!this.dialogueQueue.lines.length) this.dialogueQueue = null;
+    },
+
+    updateDialogueSequence(ts) {
+      const dq = this.dialogueQueue;
+      if (!dq) return;
+      if (!this.active || global.OAKHAVEN?.CampRest?.isActive?.() || this.activeRandomEncounter?.phase === "animating") {
+        this.cancelDialogueSequence();
+        return;
+      }
+      if (dq.idx >= dq.lines.length) {
+        if (ts >= (dq.currentUntil || 0)) {
+          const doneCb = dq.onDone;
+          this.dialogueQueue = null;
+          if (doneCb) doneCb();
+        }
+        return;
+      }
+      if (ts < dq.nextAt) return;
+
+      // Clear any lingering bubble from the previous speaker so dialogue reads one beat at a time
+      if (this.hero) {
+        this.hero.speech = "";
+        this.hero.speechUntil = 0;
+      }
+      for (const f of (this.partyFollowers || [])) {
+        if (!f) continue;
+        f.speech = "";
+        f.speechUntil = 0;
+      }
+
+      const line = dq.lines[dq.idx++];
+      const dur = Math.max(3000, Math.min(5200, 1900 + String(line.text || "").length * 42));
+      const targetFollower = line.speakerId && line.speakerId !== "hero"
+        ? (this.partyFollowers || []).find(f => f && !f.downed && f.id === line.speakerId)
+        : null;
+
+      if (targetFollower) {
+        targetFollower.speech = line.text;
+        targetFollower.speechUntil = ts + dur;
+      } else {
+        this.hero.speech = line.text;
+        this.hero.speechUntil = ts + dur;
+        this.hero.speechVariant = (!line.speakerId || line.speakerId === "hero") ? "hero" : "party";
+      }
+      dq.currentUntil = ts + dur;
+      dq.nextAt = ts + dur + 340;
     },
 
     revealExitsWithLight(durationMs = 2400) {
@@ -1199,8 +1276,7 @@
       this.exploreRecalled = false;
       this.activeRandomEncounter = null;
       this.targetQuestSpot = null;
-      this.hero.speech = "";
-      this.hero.speechUntil = 0;
+      this.cancelDialogueSequence();
       if (!def.isOutskirts || def.isSettlement || def.district || targetLoc === "oakhaven") {
         this.exploringCompIds.clear();
       } else if (this.nextPerceptionClueTs <= 0) {
@@ -1312,6 +1388,7 @@
       this.sceneSpotChecks = {};
       this.targetNpcId = null;
       this.lastInteractedNpcId = null;
+      this.cancelDialogueSequence();
       if (global.OAKHAVEN_AUDIO?.setAmbience) {
         global.OAKHAVEN_AUDIO.setAmbience("village");
       }
@@ -2196,7 +2273,7 @@
           if (!f.path.length) {
             f.moveAcc = 0;
             f.explorePauseUntil = ts + 2400 + Math.random() * 2000;
-            if (Math.random() < 0.34 && ts > (f.speechUntil || 0)) {
+            if (!this.dialogueQueue && Math.random() < 0.34 && ts > (f.speechUntil || 0)) {
               f.speech = barks[Math.floor(Math.random() * barks.length)];
               f.speechUntil = ts + 2600;
             }
@@ -2243,6 +2320,7 @@
     startRandomEncounterAnimation(enc, triggeredBy, ts) {
       if (!enc || enc.phase !== "armed") return;
       this.stopWalk();
+      this.cancelDialogueSequence();
       const now = ts || performance.now();
       enc.phase = "animating";
       enc.animStartTs = now;
@@ -2373,6 +2451,7 @@
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
 
+      this.updateDialogueSequence(ts);
       this.updateLivingCompanions(ts, dt);
       this.updateOutskirtsExplorers(ts, dt);
       this.updateRandomEncounter(ts, dt);
@@ -2944,11 +3023,11 @@
         ctx.restore();
       }
       if (!heroCampOv && this.hero.speech && ts < (this.hero.speechUntil || 0)) {
-        speechQueue.push({ gx: this.hero.rx, gy: this.hero.ry, scale: 0.48, text: this.hero.speech, variant: "party" });
+        speechQueue.push({ gx: this.hero.rx, gy: this.hero.ry, scale: 0.48, text: this.hero.speech, variant: this.hero.speechVariant || "hero" });
       }
 
       // 6.3 Active Quest Perception & Wisdom Clue Bubble Timer (every 100-200s when Perception is present)
-      if (this.def?.isOutskirts && !global.OAKHAVEN?.CampRest?.isActive?.() && !(this.hooks?.isBlocked?.())) {
+      if (this.def?.isOutskirts && !this.dialogueQueue && !global.OAKHAVEN?.CampRest?.isActive?.() && !(this.hooks?.isBlocked?.())) {
         if (this.nextPerceptionClueTs <= 0) {
           this.resetPerceptionClueTimer(ts);
         } else if (ts >= this.nextPerceptionClueTs) {
@@ -3285,18 +3364,55 @@
       const py = (gy + 0.5) * ch;
       const r = Math.min(cw, ch) * (scale || 0.44);
       const isParty = variant === "party";
+      const isHero = variant === "hero";
       const isEnemy = variant === "enemy";
       ctx.font = `${isEnemy ? "800" : "600"} ${Math.max(9, Math.round(ch * (isEnemy ? 0.21 : 0.18)))}px Inter, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const maxBw = isEnemy ? cw * 8.2 : cw * 6.5;
-      const bw = Math.min(maxBw, ctx.measureText(text).width + 18);
+
+      const measure = (s) => (ctx.measureText ? ctx.measureText(s).width : String(s || "").length * 6.2);
+      const maxBw = isEnemy ? cw * 8.2 : cw * 7.8;
+      const maxTextW = Math.max(90, maxBw - 20);
+      const words = String(text).split(/\s+/).filter(Boolean);
+      const wrapped = [];
+      let cur = "";
+      for (const w of words) {
+        const cand = cur ? `${cur} ${w}` : w;
+        if (measure(cand) <= maxTextW || !cur) {
+          cur = cand;
+        } else {
+          wrapped.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) wrapped.push(cur);
+      const lines = wrapped.slice(0, 3);
+      if (wrapped.length > 3 && lines[2]) {
+        lines[2] = lines[2].replace(/[.,;:\s]+$/, "") + "…";
+      }
+
+      const maxLineW = lines.reduce((m, l) => Math.max(m, measure(l)), 0);
+      const bw = Math.min(maxBw, Math.max(38, maxLineW + 18));
+      const lineH = isEnemy ? 15 : 13.5;
+      const bh = lines.length === 1 ? (isEnemy ? 23 : 20) : Math.round(lines.length * lineH + 9);
       const bx = Math.max(bw * 0.5 + 6, Math.min(cw * COLS - bw * 0.5 - 6, px));
-      const bh = isEnemy ? 23 : 20;
-      const by = Math.max(16, py - r - (isEnemy ? 24 : 18));
-      ctx.fillStyle = isEnemy ? "rgba(127, 29, 29, 0.96)" : (isParty ? "rgba(236, 253, 245, 0.96)" : "rgba(254, 252, 232, 0.96)");
-      ctx.strokeStyle = isEnemy ? "#fbbf24" : (isParty ? "#059669" : "#78350f");
-      ctx.lineWidth = isEnemy ? 2.2 : 1.6;
+      const by = Math.max(bh * 0.5 + 8, py - r - bh * 0.5 - 10);
+
+      ctx.fillStyle = isEnemy
+        ? "rgba(127, 29, 29, 0.96)"
+        : isHero
+          ? "rgba(255, 251, 235, 0.97)"
+          : isParty
+            ? "rgba(236, 253, 245, 0.96)"
+            : "rgba(254, 252, 232, 0.96)";
+      ctx.strokeStyle = isEnemy
+        ? "#fbbf24"
+        : isHero
+          ? "#d97706"
+          : isParty
+            ? "#059669"
+            : "#78350f";
+      ctx.lineWidth = isEnemy ? 2.2 : (isHero ? 1.8 : 1.6);
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(bx - bw * 0.5, by - bh * 0.5, bw, bh, 6);
       else ctx.rect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
@@ -3313,8 +3429,17 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isEnemy ? "#fef08a" : (isParty ? "#064e3b" : "#1c1917");
-      ctx.fillText(text, bx, by + 0.5, bw - 10);
+      ctx.fillStyle = isEnemy
+        ? "#fef08a"
+        : isHero
+          ? "#451a03"
+          : isParty
+            ? "#064e3b"
+            : "#1c1917";
+      const startY = by - ((lines.length - 1) * lineH) * 0.5 + 0.5;
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, bx, startY + idx * lineH, bw - 12);
+      });
       ctx.restore();
     },
 

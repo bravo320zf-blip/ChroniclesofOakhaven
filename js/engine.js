@@ -20654,6 +20654,19 @@
             toast(hasLead
               ? `${nextDef.icon || "🏛️"} Discovered ${nextDef.name}! Approach the glowing portal to begin "${adv?.title || "the quest"}".`
               : `${nextDef.icon || "🏛️"} Found ${nextDef.name} — record a lead in your Quest Journal to enter.`, hasLead ? "gold" : "info");
+            if (hasLead) {
+              const entObj = window.OAKHAVEN?.QUEST_LOCATIONS?.ENTRANCES?.[qId] || nextDef;
+              const banterLines = window.OAKHAVEN?.QuestEntranceBanter?.buildConversation?.(
+                qId,
+                adv,
+                entObj,
+                state,
+                state.party || []
+              );
+              if (Array.isArray(banterLines) && banterLines.length) {
+                window.OAKHAVEN?.Interiors?.playDialogueSequence?.(banterLines, { initialDelayMs: 650 });
+              }
+            }
             return;
           }
 
@@ -20674,9 +20687,9 @@
           const qLocMod = window.OAKHAVEN?.QUEST_LOCATIONS;
           const pendingLeads = getActiveBoardLeads().filter(adv => {
             if (qLocMod?.hasPhysicalLocation?.(adv.id, ADVENTURES)) return false;
-            return !["emerald_heartland", "highland_moors", "ironreach"].includes(wm?.inferQuestBiome?.(adv));
+            return !["emerald_heartland", "highland_moors", "ironreach", "sylvan_canopy"].includes(wm?.inferQuestBiome?.(adv));
           });
-          if (pendingLeads.length > 0 && !["emerald_heartland", "highland_moors", "ironreach"].includes(nortariaBiome)) {
+          if (pendingLeads.length > 0 && !["emerald_heartland", "highland_moors", "ironreach", "sylvan_canopy"].includes(nortariaBiome)) {
             const leadChance = Math.min(0.5, 0.2 + 0.05 * Math.max(0, exp.mapsVisited - 1));
             if (Math.random() < leadChance) {
               toast(`✨ ${nextDef.name} — a lead from your Hero Journal appears ahead!`, "gold");
