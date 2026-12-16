@@ -15085,6 +15085,11 @@
         if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🪨 -${activeCombat.dmgReduceTurns.amt} DMG`, "#cbd5e1", Math.max(90, fxImpactMs));
         activeCombat.log.unshift(`🪨 ${sp.name} reduces all incoming damage by ${activeCombat.dmgReduceTurns.amt} (${activeCombat.dmgReduceTurns.turns}t)!`);
       }
+      if (sp.empowerNextSpell) {
+        activeCombat.nextSpellDouble = true;
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🔮 2x NEXT SPELL!", "#c084fc", Math.max(100, fxImpactMs));
+        activeCombat.log.unshift(`🔮 ${sp.name} primes arcane potency — your next combat Spell deals DOUBLE damage!`);
+      }
       if (sp.pushFt && hitEnemy && v?.active) {
         const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
         let maxPushed = 0;
