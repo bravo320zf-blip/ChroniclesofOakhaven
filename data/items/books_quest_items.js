@@ -2000,8 +2000,8 @@ window.OAKHAVEN.registerItems({
     id: "bq_worm_king_nexus_crown",
     name: "Ley-Nexus Crown of the City of Wonders",
     type: "accessory",
-    rarity: "legendary",
-    value: 850,
+    rarity: "fabled",
+    value: 660,
     ac: 4,
     might: 2,
     agility: 2,
@@ -2010,9 +2010,9 @@ window.OAKHAVEN.registerItems({
     luck: 2,
     maxHp: 20,
     maxMp: 12,
-    passives: { spellDmgBonus: 5, spellCostReduce: 2, mpRegen: true, bossDmgBonus: 5, dmgReduce: 3 },
+    passives: { spellDmgBonus: 5, spellCostReduce: 2, mpRegen: 2, bossDmgBonus: 5, dmgReduce: 3 },
     activeAbility: { name: "Ley-Nexus Convergence", icon: "🌌", charges: 2, ooc: true, dmgDice: "3d10", dmgStat: "arcana", dmgType: "arcane", healDice: "2d8", healStat: "spirit", restoreMp: 6, shieldTurns: 3, desc: "2/Day: Unleash the City of Wonders' ley-nexus — blast for 3d10 + Arcana arcane dmg, restore 2d8 + Spirit HP & 6 MP, and gain +3 AC (3t)!" },
-    desc: "Mythic apex crown of the reborn City of Wonders. Channels infinite ley-power (+5 Spell/Boss Dmg, -2 MP cost, +1 MP regen, -3 dmg taken) and Ley-Nexus Convergence."
+    desc: "Fabled mythic crown of the reborn City of Wonders (+5 Spell/Boss Dmg, -2 MP cost, +2 MP/turn, -3 dmg taken) with Ley-Nexus Convergence."
   },
   "bq_mercy_iron_nimbus": {
     id: "bq_mercy_iron_nimbus",

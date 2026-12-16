@@ -1,6 +1,6 @@
 {
-  "totalPasses": 76,
-  "totalItemsReworked": 655,
+  "totalPasses": 77,
+  "totalItemsReworked": 665,
   "history": [
     {
       "pass": 1,
@@ -1208,6 +1208,23 @@
         "bq_obsidian_grove_mirror"
       ],
       "summary": "Completed the final 5 unreworked equipment pieces (offhand shields across Dib, Starry Breach, Icebound Terrace, Springwell Grotto, and Obsidian Pass) with bespoke passives & active abilities, plus assigned proper loot-scaling rarity tiers to all 31 consumables, bombs, materials, and valuables across core_items.js & expansion_items.js."
+    },
+    {
+      "pass": 77,
+      "timestamp": "2026-12-16T06:46:00.000Z",
+      "items": [
+        "fine_steel_blade",
+        "steel_shield",
+        "scout_cloak",
+        "velvet_mantle",
+        "bk_lamellar_armor",
+        "bk_bloodspeed_elixir",
+        "bk_potion_of_infinite_possibilities",
+        "vom_crocodile_armor",
+        "vom_goblin_shield",
+        "bq_worm_king_nexus_crown"
+      ],
+      "summary": "Added bespoke active abilities to the final 5 Uncommon gear pieces (fine_steel_blade, steel_shield, scout_cloak, velvet_mantle, bk_lamellar_armor) so 100% of Uncommon+ equipment has passives and active abilities, rebalanced overpriced Tome of Heroes consumables (bk_bloodspeed_elixir, bk_potion_of_infinite_possibilities), normalized Rare pricing on vom_crocodile_armor & vom_goblin_shield, and promoted bq_worm_king_nexus_crown cleanly to Fabled."
     }
   ],
   "itemPasses": {

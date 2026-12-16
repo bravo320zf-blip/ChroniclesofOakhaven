@@ -76,10 +76,11 @@ window.OAKHAVEN.registerItems({
     "name": "Bloodspeed Elixir",
     "type": "consumable",
     "rarity": "rare",
-    "value": 135,
+    "value": 52,
     "source": "Tome of Heroes",
     "healHp": 28,
-    "desc": "Restores 28 HP"
+    "healMp": 6,
+    "desc": "Restores 28 HP & 6 MP (Alchemical adrenaline tonic)"
   },
   "bk_campaign_field_tent": {
     "id": "bk_campaign_field_tent",
@@ -469,10 +470,11 @@ window.OAKHAVEN.registerItems({
     "name": "Potion of Infinite Possibilities",
     "type": "consumable",
     "rarity": "very_rare",
-    "value": 200,
+    "value": 82,
     "source": "Tome of Heroes",
-    "healHp": 34,
-    "desc": "Restores 34 HP"
+    "healHp": 40,
+    "healMp": 12,
+    "desc": "Restores 40 HP & 12 MP (Volatile prismatic draught)"
   },
   "bk_pouch_of_runestones": {
     "id": "bk_pouch_of_runestones",
@@ -948,7 +950,7 @@ window.OAKHAVEN.registerItems({
     "name": "Lamellar Armor",
     "type": "armor",
     "rarity": "uncommon",
-    "value": 75,
+    "value": 78,
     "ac": 3,
     "might": 1,
     "passives": {
@@ -956,7 +958,14 @@ window.OAKHAVEN.registerItems({
       "thornsDmg": 1,
       "skillBonus": { "Athletics": 1 }
     },
-    "desc": "Overlapping laced steel plates that flex smoothly in combat (-1 dmg taken, 1 thorns, +1 Athletics)."
+    "activeAbility": {
+      "name": "Lamellar Flex-Guard",
+      "icon": "🥋",
+      "charges": 1,
+      "shieldTurns": 2,
+      "desc": "1/Day: Shift the laced steel scales in stride to deflect heavy blows (+3 AC, 2t)."
+    },
+    "desc": "Overlapping laced steel plates that flex smoothly in combat (-1 dmg taken, 1 thorns, +1 Athletics) with Lamellar Flex-Guard."
   },
   "bk_gambeson": {
     "id": "bk_gambeson",
