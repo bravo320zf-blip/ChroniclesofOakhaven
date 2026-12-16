@@ -1,6 +1,6 @@
 {
-  "totalPasses": 5,
-  "totalOverhauled": 77,
+  "totalPasses": 6,
+  "totalOverhauled": 102,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -168,7 +168,32 @@
     "bk_b2_dib_2_p3": 1,
     "bk_b2_dib_2_p4": 1,
     "bk_b2_enigma_1_p2": 1,
-    "bk_b2_enigma_1_p5": 1
+    "bk_b2_enigma_1_p5": 1,
+    "bk_bol_01_rat_gang_p2": 1,
+    "bk_bol_01_rat_gang_p3": 1,
+    "bk_bol_02_everforge_p5": 1,
+    "bk_bol_02_everforge_p7": 1,
+    "bk_bol_03_rotten_kings_p2": 1,
+    "bk_bol_03_rotten_kings_p4": 1,
+    "bk_bol_04_clockwork_tower_p2": 1,
+    "bk_bol_04_clockwork_tower_p4": 1,
+    "bk_bol_05_doom_croaker_p4": 1,
+    "bk_bol_05_doom_croaker_p10": 1,
+    "bk_bol_06_castle_sand_p3": 1,
+    "bk_bol_06_castle_sand_p4": 1,
+    "bk_bol_07_pirates_cove_p2": 1,
+    "bk_bol_07_pirates_cove_p4": 1,
+    "bk_bol_08_all_seeing_eye_p2": 1,
+    "bk_bol_08_all_seeing_eye_p3": 1,
+    "bk_bol_09_alchemists_guild_p2": 1,
+    "bk_bol_09_alchemists_guild_p4": 1,
+    "bk_bol_10_the_hive_p2": 1,
+    "bk_bol_10_the_hive_p3": 1,
+    "bk_bol_11_deep_ones_p1": 1,
+    "bk_bol_11_deep_ones_p3": 1,
+    "bk_bol_11_deep_ones_p4": 1,
+    "bk_bol_12_thunderer_p2": 1,
+    "bk_bol_12_thunderer_p4": 1
   },
   "history": [
     {
@@ -287,6 +312,39 @@
         "bk_b2_enigma_1_p5"
       ],
       "summary": "Implemented 1-turn Boss Special Telegraphing (VTT canvas danger overlays, Target HUD warning badge, Stun interruption counterplay) and enriched 18 enemies & 4 bosses across Bloodstone Tower, Lunar Knight, Raven's Call 1 & 2, Dib's Wagon 1 & 2, and Enigma of the Crossroads."
+    },
+    {
+      "pass": 6,
+      "count": 25,
+      "file": "data/quests/books_quests_batch_003.js",
+      "enemies": [
+        "bk_bol_01_rat_gang_p2",
+        "bk_bol_01_rat_gang_p3",
+        "bk_bol_02_everforge_p5",
+        "bk_bol_02_everforge_p7",
+        "bk_bol_03_rotten_kings_p2",
+        "bk_bol_03_rotten_kings_p4",
+        "bk_bol_04_clockwork_tower_p2",
+        "bk_bol_04_clockwork_tower_p4",
+        "bk_bol_05_doom_croaker_p4",
+        "bk_bol_05_doom_croaker_p10",
+        "bk_bol_06_castle_sand_p3",
+        "bk_bol_06_castle_sand_p4",
+        "bk_bol_07_pirates_cove_p2",
+        "bk_bol_07_pirates_cove_p4",
+        "bk_bol_08_all_seeing_eye_p2",
+        "bk_bol_08_all_seeing_eye_p3",
+        "bk_bol_09_alchemists_guild_p2",
+        "bk_bol_09_alchemists_guild_p4",
+        "bk_bol_10_the_hive_p2",
+        "bk_bol_10_the_hive_p3",
+        "bk_bol_11_deep_ones_p1",
+        "bk_bol_11_deep_ones_p3",
+        "bk_bol_11_deep_ones_p4",
+        "bk_bol_12_thunderer_p2",
+        "bk_bol_12_thunderer_p4"
+      ],
+      "summary": "Enabled telegraphed tactical specials for lead non-boss pack/elite enemies on 4-turn cooldowns alongside boss specials in js/engine.js, and overhauled all 25 enemies and 12 bosses across Book of Lairs #1–#12 (data/quests/books_quests_batch_003.js) with bespoke tactical abilities, boss flags, and elemental resist/vuln profiles."
     }
   ]
 }

@@ -16625,12 +16625,21 @@
     function executeBossSpecialOnFoe(foe, ai = null) {
       const v = window.OAKHAVEN?.VTT;
       const subP = getSubclassPassiveTotals(state);
-      if (!activeCombat || !activeCombat.isBoss || !foe?.isBoss || !Array.isArray(activeCombat.abilities) || activeCombat.abilities.length === 0) return false;
+      const isBossActor = !!(activeCombat && activeCombat.isBoss && foe?.isBoss);
+      const packAbilities = (!activeCombat?.isBoss && Array.isArray(activeCombat?.abilities))
+        ? activeCombat.abilities.filter(a => (typeof a === "string" ? a.toLowerCase() : (a?.type || "")) !== "summon_minion")
+        : [];
+      const livingLead = (v?.state?.enemies || []).find(e => e && e.hp > 0 && !e.isSummon);
+      const isPackLead = !isBossActor && !activeCombat?.isBoss && packAbilities.length > 0 && (!v?.state?.enemies || (livingLead && foe?.id === livingLead.id));
+      if (!activeCombat || (!isBossActor && !isPackLead)) return false;
+
+      const abList = isBossActor ? activeCombat.abilities : packAbilities;
       activeCombat.bossSpecialCounter = (activeCombat.bossSpecialCounter || 0) + 1;
-      const cd = Math.max(2, activeCombat.bossCd || 3);
+      const cd = isBossActor ? Math.max(2, activeCombat.bossCd || 3) : 4;
+      const specTag = isBossActor ? "[BOSS SPECIAL]" : "[PACK TACTIC]";
       if (activeCombat.bossSpecialCounter < cd) {
         if (activeCombat.bossSpecialCounter === cd - 1) {
-          const nextRaw = activeCombat.abilities[(activeCombat.bossAbilityIdx || 0) % activeCombat.abilities.length];
+          const nextRaw = abList[(activeCombat.bossAbilityIdx || 0) % abList.length];
           const nextAb = typeof nextRaw === "string" ? nextRaw.toLowerCase() : (nextRaw?.type || "cleave");
           const teleLabels = {
             shield_wall: "Iron Bulwark (+4 AC, Breaks to Magic/Shred)",
@@ -16642,7 +16651,7 @@
             nova: "Arcane Nova (10ft)",
             cleave: "Sweeping Cleave (5ft)"
           };
-          const teleLabel = teleLabels[nextAb] || "Boss Special";
+          const teleLabel = teleLabels[nextAb] || (isBossActor ? "Boss Special" : "Tactical Special");
           activeCombat.telegraphedSpecial = { kind: nextAb, label: teleLabel, foeId: foe.id };
           if (v?.state) {
             v.state.bossTelegraph = { kind: nextAb, label: teleLabel, foeId: foe.id };
@@ -16656,7 +16665,7 @@
       activeCombat.telegraphedSpecial = null;
       if (v?.state) v.state.bossTelegraph = null;
 
-      const abRaw = activeCombat.abilities[activeCombat.bossAbilityIdx % activeCombat.abilities.length];
+      const abRaw = abList[activeCombat.bossAbilityIdx % abList.length];
       activeCombat.bossAbilityIdx = (activeCombat.bossAbilityIdx || 0) + 1;
       const ab = typeof abRaw === "string" ? abRaw.toLowerCase() : (abRaw?.type || "cleave");
       const baseDmg = Math.max(3, foe.dmg || activeCombat.dmg);
@@ -16677,7 +16686,7 @@
           v.playAbilityVfx({ kind: "subclass", obj: { name: "Bulwark", shieldTurns: 2 }, fromUnit: foe, targeting: { mode: "self", rangeFt: 0 } });
           v.spawnFloatDelayed(foe.x, foe.y, "🛡️ IRON BULWARK (+4 AC)", "#fde047", 80);
         }
-        activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises Iron Bulwark (+4 AC, -35% physical dmg for 2t) — Arcane/Elemental spells or Armor Shred shatter it!`);
+        activeCombat.log.unshift(`🛡️ ${specTag} ${foe.name} raises Iron Bulwark (+4 AC, -35% physical dmg for 2t) — Arcane/Elemental spells or Armor Shred shatter it!`);
         return true;
       }
       if (ab === "summon_minion" && hasVtt && typeof v.spawnReinforcement === "function") {
@@ -16685,7 +16694,7 @@
         if (spawned) {
           sfx("summon");
           v.playAbilityVfx({ kind: "spell", obj: { name: "Summon Thrall", summonKey: "thrall", dmgType: "necrotic" }, fromUnit: foe, toUnit: spawned, targeting: { mode: "summon", rangeFt: 10 } });
-          activeCombat.log.unshift(`💀 [BOSS SPECIAL] ${foe.name} summons ${spawned.name} (${spawned.hp} HP) onto the battlefield!`);
+          activeCombat.log.unshift(`💀 ${specTag} ${foe.name} summons ${spawned.name} (${spawned.hp} HP) onto the battlefield!`);
           return true;
         }
       }
@@ -16693,7 +16702,7 @@
         if (hasVtt && (heroLos.blocked || heroDistFt > 45)) {
           sfx("shield");
           v.spawnFloat(heroUnit.x, heroUnit.y, "🛡️ COVER BLOCKED!", "#93c5fd");
-          activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name}'s Venom Spit splashes harmlessly against cover!`);
+          activeCombat.log.unshift(`🛡️ ${specTag} ${foe.name}'s Venom Spit splashes harmlessly against cover!`);
           return true;
         }
         const coverMult = heroLos.halfCover ? 0.65 : 1.0;
@@ -16718,14 +16727,14 @@
           const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Venom Spit", dmgType: "poison" }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: "ranged", rangeFt: 45 } });
           v.spawnFloatDelayed(heroUnit.x, heroUnit.y, warded ? `☠️ -${spitDmg} (${heroLos.halfCover ? "Cover!" : "Ward!"})` : `☠️ -${spitDmg} +MIASMA`, "#4ade80", fx.impactMs);
         }
-        activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} sprays Venomous Miasma for ${spitDmg} dmg${warded ? "" : ` (${dotDmg}/t, 2t)`}${compMiasmaCount > 0 ? ` & coats ${compMiasmaCount} ally/allies — Healer restoration purges it!` : ""}!`);
+        activeCombat.log.unshift(`☠️ ${specTag} ${foe.name} sprays Venomous Miasma for ${spitDmg} dmg${warded ? "" : ` (${dotDmg}/t, 2t)`}${compMiasmaCount > 0 ? ` & coats ${compMiasmaCount} ally/allies — Healer restoration purges it!` : ""}!`);
         return true;
       }
       if (ab === "soul_drain") {
         if (hasVtt && (heroLos.blocked || heroDistFt > 35)) {
           sfx("shield");
           v.spawnFloat(heroUnit.x, heroUnit.y, "🛡️ TETHER BROKEN!", "#c4b5fd");
-          activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] You break line of sight — ${foe.name}'s Soul Siphon dissipates!`);
+          activeCombat.log.unshift(`🛡️ ${specTag} You break line of sight — ${foe.name}'s Soul Siphon dissipates!`);
           return true;
         }
         const coverMult = heroLos.halfCover ? 0.70 : 1.0;
@@ -16748,7 +16757,7 @@
           v.spawnFloatDelayed(heroUnit.x, heroUnit.y, `🩸 -${rawDrain}${mpDrained ? " -1MP" : ""}`, "#c084fc", fx.impactMs);
           if (actualHeal > 0) v.spawnFloatDelayed(foe.x, foe.y, `💜 +${actualHeal}`, "#4ade80", fx.impactMs + 80);
         }
-        activeCombat.log.unshift(`🩸 [BOSS SPECIAL] ${foe.name} siphons ${rawDrain} necrotic dmg${mpDrained ? " (-1 MP)" : ""}${actualHeal > 0 ? ` and heals +${actualHeal} HP` : ""}!`);
+        activeCombat.log.unshift(`🩸 ${specTag} ${foe.name} siphons ${rawDrain} necrotic dmg${mpDrained ? " (-1 MP)" : ""}${actualHeal > 0 ? ` and heals +${actualHeal} HP` : ""}!`);
         return true;
       }
 
@@ -16827,10 +16836,10 @@
       sfx(isBreath || isSlam ? "bomb" : (anyHit ? "enemyHit" : "miss"));
       if (heroInAoe) {
         activeCombat.log.unshift(isBreath
-          ? `🔥 [BOSS SPECIAL] ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
+          ? `🔥 ${specTag} ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
           : (isSlam
-            ? `💥 [BOSS SPECIAL] ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
-            : `⚔️ [BOSS SPECIAL] ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`));
+            ? `💥 ${specTag} ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
+            : `⚔️ ${specTag} ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`));
       } else {
         activeCombat.log.unshift(`💨 [DODGED!] You sidestepped ${foe.name}'s ${specialName} (${radFt}ft zone)!`);
       }
