@@ -792,6 +792,8 @@
 
     // Infer epic preset cleanly if a custom ability didn't specify one
     let key = rawKey;
+    if (key === "epic_beast") key = "epic_beast_spirit";
+    if (key === "epic_fissure") key = "epic_quake";
     if (!key) {
       if (obj.summonKey || obj.summon) key = prof.palKey === "necrotic" ? "necromancer_raise" : "epic_beast_spirit";
       else if (obj.partyBuff) key = "epic_party_rally";
@@ -818,6 +820,25 @@
     const center = (obj.aoe?.selfCentered || key === "epic_fortress" || key === "epic_party_rally" || key === "necromancer_raise")
       ? fromPt
       : toPt;
+
+    if (key === "necrotic_tendril") {
+      const necPal = PALETTES.necrotic;
+      const bPal = PALETTES.blood;
+      list.push({ kind: "screen_flash", pal: bPal, alpha: 0.24, born: now + 60, dur: 320 });
+      list.push({ kind: "tendril_beam", x1: fromPt.x, y1: fromPt.y, x2: center.x, y2: center.y, pal: bPal, seed: prof.seed, born: now, dur: 300 });
+      list.push({ kind: "epic_sigil", x: center.x, y: center.y, radius: 78, sides: 5, pal: necPal, born: now + 40, dur: 560 });
+      list.push({ kind: "shockwave", x: center.x, y: center.y, maxR: 118, pal: bPal, born: now + 110, dur: 420 });
+      pushParticles(list, center.x, center.y, 26, bPal, {
+        born: now + 90, speedMin: 60, speedMax: 210, sizeMin: 3, sizeMax: 7, durMin: 320, durMax: 620, gravity: -30, shape: "circle"
+      });
+      if (obj.lifeDrainPct && (fromPt.x !== center.x || fromPt.y !== center.y)) {
+        for (let i = 0; i < 3; i++) {
+          list.push({ kind: "arcane_bolt", x1: center.x, y1: center.y, x2: fromPt.x, y2: fromPt.y, curve: (i - 1) * 26, pal: bPal, born: now + 170 + i * 45, dur: 260 });
+        }
+      }
+      shake(5, 360);
+      return 210;
+    }
 
     if (key === "necromancer_raise" || key === "lich_legion") {
       const necPal = PALETTES.necrotic;

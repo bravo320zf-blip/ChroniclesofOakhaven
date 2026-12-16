@@ -14529,10 +14529,14 @@
         activeCombat.log.unshift(`✨ ${sp.name} cleanses all active Burn/Poison/Bleed effects!`);
       }
       if (sp.grantMoveFt && v?.state) {
-        v.state.hero.moveLeft = (v.state.hero.moveLeft || 0) + sp.grantMoveFt;
+        const moveUnit = ((allyTarget.kind === "companion" || allyTarget.kind === "ally") && allyTarget.unit)
+          ? allyTarget.unit
+          : v.state.hero;
+        moveUnit.moveLeft = (moveUnit.moveLeft || 0) + sp.grantMoveFt;
         v.recomputeHeroReachable();
-        v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${sp.grantMoveFt}ft MOVE`, "#38bdf8", 80);
-        activeCombat.log.unshift(`💨 ${sp.name} grants +${sp.grantMoveFt}ft movement!`);
+        v.spawnFloatDelayed(moveUnit.x, moveUnit.y, `+${sp.grantMoveFt}ft MOVE`, "#38bdf8", 80);
+        const who = moveUnit === v.state.hero ? "" : ` to ${moveUnit.name}`;
+        activeCombat.log.unshift(`💨 ${sp.name} grants +${sp.grantMoveFt}ft movement${who}!`);
       }
 
       if (sp.healDice || sp.healBase) {

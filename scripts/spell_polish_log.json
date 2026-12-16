@@ -1,6 +1,6 @@
 {
-  "totalPasses": 25,
-  "totalSpellsPolished": 125,
+  "totalPasses": 26,
+  "totalSpellsPolished": 130,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -127,7 +127,12 @@
     "Blood Tide": 1,
     "Blood to Acid": 1,
     "Bloodhound": 1,
-    "Bloodshot": 1
+    "Bloodshot": 1,
+    "Bloody Hands": 1,
+    "Bloody Smite": 1,
+    "Boiling Blood": 1,
+    "Bolster Undead": 1,
+    "Bolstering Brew": 1
   },
   "history": [
     {
@@ -413,6 +418,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 Blood spells into distinct VTT 5e archetypes: Blood Spoor (Bonus 60ft Hunter's Mark +3 Armor Shred + Self ATK & 15ft Move), Blood Tide (10ft Self-Nova Knockback Wave + Difficult Terrain + 25% Siphon), Blood to Acid (Lv.9 60ft Vitriol Cataclysm + Boiling Acid Pool + -4 AC Shred + Melt DoT + Status Punisher), Bloodhound (Summon Swift Fey Tracking Hound Ally), and Bloodshot (45ft Blinding Crimson Spray + Root + Burn DoT + Evade)."
+    },
+    {
+      "pass": 26,
+      "spells": [
+        "Bloody Hands",
+        "Bloody Smite",
+        "Boiling Blood",
+        "Bolster Undead",
+        "Bolstering Brew"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Fixed epic_beast VFX alias & added necrotic_tendril choreography in combat_vfx.js, fixed grantMoveFt companion/ally targeting in engine.js, and polished 5 spells into distinct VTT 5e archetypes: Bloody Hands (5ft Melee Touch Siphon 40% + Bleeding Grasp DoT), Bloody Smite (Bonus 10ft Necrotic Smite + Armor Shred + Status Punisher + 5ft Push), Boiling Blood (Lv.4 60ft Internal Hemorrhage + Stun + Chill 3t + Boiling Veins DoT + DoT Punisher), Bolster Undead (Bonus 30ft Self/Ally Dark Fortitude Heal + Ward + ATK Buff), and Bolstering Brew (Bonus 30ft Self/Ally Alchemical Panacea Heal + Cleanse + Ward + DR + +10ft Move)."
     }
   ]
 }
