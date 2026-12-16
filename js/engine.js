@@ -15090,6 +15090,11 @@
         if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🔮 2x NEXT SPELL!", "#c084fc", Math.max(100, fxImpactMs));
         activeCombat.log.unshift(`🔮 ${sp.name} primes arcane potency — your next combat Spell deals DOUBLE damage!`);
       }
+      if (sp.restoreLuck) {
+        state.currentLuck = Math.min(d.maxLuck, (state.currentLuck || 0) + sp.restoreLuck);
+        if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${sp.restoreLuck} LUCK`, "#fde047", Math.max(85, fxImpactMs));
+        activeCombat.log.unshift(`🍀 ${sp.name} steadies fate (+${sp.restoreLuck} Current Luck)!`);
+      }
       if (sp.pushFt && hitEnemy && v?.active) {
         const targets = Array.isArray(hitEnemies) ? hitEnemies : [v.getSelectedEnemy()].filter(Boolean);
         let maxPushed = 0;

@@ -1,6 +1,6 @@
 {
-  "totalPasses": 27,
-  "totalSpellsPolished": 135,
+  "totalPasses": 28,
+  "totalSpellsPolished": 140,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -137,7 +137,12 @@
     "Booster Shot": 1,
     "Boreas's Embrace": 1,
     "Boreas's Kiss": 1,
-    "Bottled Arcana": 1
+    "Bottled Arcana": 1,
+    "Bottomless Stomach": 1,
+    "Boulder Toss": 1,
+    "Brawn Boost": 1,
+    "Breathtaking Wind": 1,
+    "Breeze Compass": 1
   },
   "history": [
     {
@@ -447,6 +452,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Wired sp.empowerNextSpell inside castCombatSpell in engine.js, and polished 5 spells into distinct VTT 5e archetypes: Bones of Stone (45ft Calcifying Curse + Root 2t + Chill 2t + -2 Armor Shred + Status Punisher), Booster Shot (Bonus 30ft Self/Ally Combat Surge Heal +3 AC +3 ATK +15ft Move), Boreas's Embrace (Lv.4 60ft 10ft-Radius Glacial Vortex AoE + Boreas's Squall Cold Hazard + Chill 3t + Root 1t), Boreas's Kiss (35ft Gale Frostbite Cold + 10ft Push + Chill + Rime Frostbite DoT), and Bottled Arcana (Lv.5 Bonus Action Self Arcane Reserve +3 AC & -2 DR +3 ATK + 2x Next Spell Empower)."
+    },
+    {
+      "pass": 28,
+      "spells": [
+        "Bottomless Stomach",
+        "Boulder Toss",
+        "Brawn Boost",
+        "Breathtaking Wind",
+        "Breeze Compass"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Wired sp.restoreLuck inside castCombatSpell in engine.js, and polished 5 spells into distinct VTT 5e archetypes: Bottomless Stomach (Bonus Self Purifying Ward + DoT Cleanse + Heal +3 AC & -2 DR), Boulder Toss (50ft 5ft-Radius Siege Crater AoE + Stun + 10ft Knockback + Difficult Rubble + Status Punisher), Brawn Boost (Bonus Self Martial Surge +3 AC +2 ATK +10ft Move & -1 DR), Breathtaking Wind (45ft Suffocating Force Gust + 10ft Push + Root + Chill + Wind-Choke DoT), and Breeze Compass (Bonus 30ft Self/Ally Wind-Sense Evade + Shield +15ft Move & +1 Luck)."
     }
   ]
 }
