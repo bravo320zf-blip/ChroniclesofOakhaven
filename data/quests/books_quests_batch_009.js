@@ -512,7 +512,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 6. TO TRACK A THIEF (6 PAGES • LV 2)
+  // 6. TO TRACK A THIEF (10 PAGES • LV 2)
   // Tome of Beasts 2 Lairs #1
   // ==========================================================
   bk_b9_tob2_1_track_thief: {
@@ -522,58 +522,109 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Medium",
     recommendedLevel: 2,
     autoDiscover: false,
-    discoverySource: "Merchant Watchman (Oakhaven Market)",
-    summary: "Break into the fire-scarred, boarded-up Kolchak Counting House—once a secret front for Mammon's cult—to stop a lone valkruung that awakened the vault's deadly Master Coin and Greed Swarm!",
-    totalPages: 6,
+    discoverySource: "Merchant Watchman Halrik (Oakhaven Market)",
+    summary: "Break into the fire-scarred, boarded-up Kolchak Counting House—once a secret front for Mammon's cult—to stop a sinister valkruung that awakened the vault's deadly Master Coin and Greed Swarm!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Kolchak Counting House",
         title: "Boarded-Up Bank",
         safeRetreat: true,
-        text: "Scorched beams groan over the abandoned counting house of slain Mammon high priest Maxim Kolchak. Missing coins have been crawling straight toward its cellar grates!",
+        text: [
+          "Charred cedar planks seal the arched storefront of Maxim Kolchak's abandoned counting house, scorched black since the Mammon cultist's arrest years ago. Beside an overturned iron lantern, Merchant Watchman Halrik shakes an empty leather coin-satchel with ink-stained fingers.",
+          "\"Three nights running, silver crowns rolled right out of our strongboxes through cracks in the floorboards!\" Halrik whispers, nodding toward tiny gilded scratches crisscrossing the cellar grate. \"My clerk Mina swore she heard a metallic whisper counting profits behind those boarded-up shutters!\""
+        ],
         choices: [
-          { t: "Check the charred teller booths for hidden cult levers.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "You spot the secret brass catch opening the basement vault stair!", failMsg: "Soot and ash hide the mechanism—you pry open the cellar hatch instead." }, onPass: { cw: "VAULT_SHORTCUT" } },
-          { t: "Descend directly into the Basement Shrine of Mammon.", to: 2 }
+          { t: "Examine the scratched brass grate and loose masonry along the alley wall.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 3, passMsg: "Behind a loose keystone you find Mina's wedged iron latch—opening a quiet service stair!", failMsg: "Soot smears your gloves as rusty hinges shriek loudly when you pry the alley door open!" }, onPass: { cw: "VAULT_SHORTCUT", xp: 20 } },
+          { t: "Pick the scorched padlock on the front teller vestibule without alerting what nests below.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 4, passMsg: "Click! Inside the dusty vestibule, cold drafts betray a hidden hatch behind the oak counter.", failMsg: "The rusted spring snaps loud as a pistol shot—something chittering rises up the cellar stairs!" } },
+          { t: "Crowbar the front boards straight off and march into the Counting Hall.", to: 4 }
         ]
       },
       2: {
-        zone: "Mammon's Basement Vault",
-        title: "The Valkruung & Greed Swarm",
-        text: "Amid tarnished gold ingots, a sinister pale Valkruung commands a rattling, razor-edged Greed Swarm of animated coins whirling around a glowing Master Coin!",
-        enemy: { name: "Valkruung & Greed Swarm", desc: "Lurking planar scavenger commanding a hurricane of biting gold coins.", hp: 28, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 65, items: ["bq_kolchak_master_coin"], weakCw: ["VAULT_SHORTCUT"] },
+        zone: "Counting House Vestibule",
+        title: "The Clerk's Cipher",
+        text: [
+          "Dust motes swirl through shafts of amber daylight slanting across burnt mahogany teller cages. Tucked beneath a tipped inkwell sits a half-scorched vault sheet pinned by clerk Mina before the counting house was boarded up—bearing both a brass lever diagram and a chalk sigil of Mammon.",
+          "Down beneath the flagstones, dozens of golden coins clink in unison like iron beetles marching in formation."
+        ],
+        onEnter: { items: ["torch"], msg: "Recovered a dry watchman's Pitch Torch from the teller desk." },
         choices: [
-          { t: "Seize the Master Coin—causing the animated Greed Swarm to clatter harmlessly to the floor!", to: 3 }
+          { t: "Decipher the chalk Mammon sigils etched along the ledger margins to blunt the Master Coin's control.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 3, fail: 4, passMsg: "Mina's cipher names the counter-word that scatters animated coin-swarms!", failMsg: "Ash flakes erase the key runes, and metallic chirps surge up the cellar stairwell!" }, onPass: { cw: "LEDGER_DECODED", xp: 25 } },
+          { t: "Slip quietly down the brass service stair toward the Lower Tally Room.", to: 3 }
         ]
       },
       3: {
-        zone: "Counting House Street",
-        title: "Stolen Coins Recovered",
-        text: "With the Master Coin silenced, merchants gladly reclaim their missing purses and reward your swift work!",
+        zone: "Lower Tally Room",
+        title: "Tarnished Ledgers & Coin Wards",
+        text: "Rows of soot-blackened iron shelves line a damp brick cellar smelling of candle-wax and copper. Stacked inside an unlocked brass scale pan lie half a dozen stamped ward-tokens forged by old Oakhaven moneychangers to demagnetize cursed mintings.",
         choices: [
-          { t: "Return to Oakhaven Market.", to: 4 }
+          { t: "Pocket the cold-iron ward-tokens and slip silently behind the outer coin-swarm!", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 5, fail: 4, passMsg: "Slipping behind stacked bullion crates, you bypass the outer patrol and reach the Shrine Antechamber!", failMsg: "A loose silver crown clatters across the brick floor—waking an orbiting swarm of biting gold!" }, onPass: { cw: "COIN_WARDED", xp: 25 } },
+          { t: "Coat your belt and blade in the soot-damp counter-salt before confronting the cellar swarm.", to: 4, onChoose: { cw: "COIN_WARDED", msg: "Cold-iron coin wards hum steadily against your palm!" } }
         ]
       },
       4: {
-        zone: "Oakhaven Market",
-        title: "Safe Strongboxes",
-        text: "Shopkeepers breathe easier knowing their gold won't walk away in the night.",
+        zone: "Lower Tally Room",
+        title: "Animated Vault-Coin Swarm",
+        text: "With a deafening chime like a dropped treasure chest, hundreds of razor-rimmed bronze and gold coins levitate off the flagstones in a whirling golden vortex, lunging straight at your eyes and throat!",
+        enemy: { name: "Animated Vault-Coin Swarm", desc: "Chittering vortex of Mammon-cursed currency animated by the Master Coin.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 45, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LEDGER_DECODED"] },
         choices: [
-          { t: "Collect your reward.", to: 5 }
+          { t: "Bind a torn linen strip around your knuckles and descend to the Shrine Antechamber.", to: 5, onChoose: { healHp: 6, msg: "Halrik's spare linen bandage steadies your grip (+6 HP)." } },
+          { t: "Press straight through the arched vault door into the Shrine Antechamber.", to: 5 }
         ]
       },
       5: {
-        zone: "Rusty Flagon Tavern",
-        title: "Honest Coin",
-        text: "Kolchak's Master Coin gleams lucky in your pocket.",
+        zone: "Shrine Antechamber",
+        title: "Cursed Salt-Box & Bullion Latch",
+        text: "Heavy iron bars frame the circular inner vault of Mammon's counting shrine. Flanking the threshold stand a rusted merchant's strongbox and an overturned brazier still warm with violet ash.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Spring the spring-needle catch on the rusted strongbox without tripping the poison pin.", badge: "Detect Traps / Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 6, fail: 7, failDmg: 5, passMsg: "Inside gleams a pouch of salvaged Oakhaven guild silver and a healing tonic (+40 GP)!", failMsg: "A copper needle pricks your thumb (-5 HP) before the heavy vault door groans open!" }, onPass: { gold: 40, xp: 20 } },
+          { t: "Touch Flame to the violet ash-pan with Firebolt to disrupt the shrine's summoning circle!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "COIN_WARDED", xp: 25, msg: "Violet salt pops like firecrackers, cracking the inner vault's greed-wards!" } },
+          { t: "Draw steel and stride cleanly through the circular vault gate!", to: 7 }
         ]
       },
       6: {
-        zone: "Epilogue",
+        zone: "Strongbox Alcove",
+        title: "Merchant's Reserve",
+        text: "Wrapped in stamped Oakhaven oilcloth inside the salvaged box sit silver guild bars and an untouched herbal draught (+8 HP, +4 MP).",
+        onEnter: { healHp: 8, restoreMp: 4, items: ["alchemical_oil"] },
+        choices: [
+          { t: "Step through the circular gate into Mammon's Basement Vault!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Mammon's Basement Vault",
+        title: "The Valkruung & Greed Swarm",
+        text: [
+          "Stacked bars of tarnished bullion frame a sunken mosaic of a grasping golden hand. Hissing from atop a gilded pedestal, a sinewy, pale-skinned **Valkruung** brandishes a blazing **Master Coin** between crooked talons—commanding a hurricane of razor-edged sovereigns!",
+          "\"Mine by right of ledger and blood!\" the creature rasps, hurling a shimmering arc of cursed coinage across the stone!"
+        ],
+        enemy: { name: "Valkruung & Greed Swarm", desc: "Lurking planar scavenger commanding a hurricane of biting gold coins.", hp: 30, ac: 12, atk: 5, dmg: 5, isBoss: true, abilities: ["poison_spit", "summon_minion"], xp: 85, gold: 70, items: ["bq_kolchak_master_coin"], weakCw: ["VAULT_SHORTCUT", "LEDGER_DECODED", "COIN_WARDED"] },
+        choices: [
+          { t: "Snatch the glowing Master Coin off the pedestal and snuff its greed-rune!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Mammon's Basement Vault",
+        title: "Silencing the Master Coin",
+        text: "The moment your fingers clamp over the warm gold disc, every swirling coin drops like rain across the flagstones with a deafening metallic clatter. Beneath the cracked pedestal lies Maxim Kolchak's final bronze cipher-key and stacked merchant chests waiting to be cataloged.",
+        choices: [
+          { t: "Catalog the recovered bullion seals carefully by merchant stamp before carrying them upstairs.", badge: "Arcana / Persuasion DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 9, fail: 9, passMsg: "Clerk Mina's grateful guildmasters add a generous finder's purse (+35 GP)!", failMsg: "Halrik's watchmen haul the heavy sacks up to the sunlit cobbles." }, onPass: { gold: 35, xp: 20 } },
+          { t: "Pocket the Master Coin safely and haul the recovered coffers back into Oakhaven Market.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Market",
+        title: "Safe Strongboxes & Honest Coin",
+        text: "Out in crisp morning air beside the market fountain, Watchman Halrik and Clerk Mina tally every returned purse to roaring cheers from bakers, smiths, and apothecaries alike. With Kolchak's Master Coin safely neutralized in your pack, the guild wardens weld the counting house cellar shut with fresh cold-iron bars.",
+        choices: [
+          { t: "Raise a tankard with Halrik at the Rusty Flagon and record your triumph.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Market • Epilogue",
         title: "Breaker of the Greed Swarm",
-        text: "Kolchak's cursed vault is cleansed and the valkruung threat is ended.",
-        ending: { type: "true", title: "Master of Kolchak's Vault", xp: 120, gold: 120, trophy: "Mammon's Tarnished Ledger" },
+        text: "By dusk, Oakhaven's strongboxes rest secure behind blessed iron locks, and Kolchak's tarnished ledger serves only as proof of a dark cult broken. Whenever you turn the purified Master Coin between your knuckles, luck seems to tilt your way.",
+        ending: { type: "true", title: "Master of Kolchak's Vault", xp: 130, gold: 125, trophy: "Mammon's Tarnished Ledger" },
         choices: []
       }
     }
@@ -690,7 +741,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. THE TWISTED WREATH (6 PAGES • LV 4)
+  // 8. THE TWISTED WREATH (10 PAGES • LV 4)
   // Tome of Beasts 2 Lairs #3
   // ==========================================================
   bk_b9_tob2_3_twisted_wreath: {
@@ -700,59 +751,110 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Medium-Hard",
     recommendedLevel: 4,
     autoDiscover: false,
-    discoverySource: "Fleeing Nature Pilgrims (Oakhaven Outskirts)",
-    summary: "Enter the thorny forest maze of the Twisted Wreath where a reckless fey-summoning ritual killed gentle dryad Ilkarayda, corrupted the woods with necrotic energy, and drove her bonded Vine Golem into a murderous rage!",
-    totalPages: 6,
+    discoverySource: "Elder Pilgrim Rowena (Oakhaven Outskirts)",
+    summary: "Enter the thorny forest maze of the Twisted Wreath where a reckless summoning ritual killed gentle dryad Ilkarayda, corrupted the grove with necrotic blight, and drove her bonded Vine Golem into a murderous rage!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Thorny Maze",
-        title: "Corrupted Garden",
+        zone: "Outskirts Hedge-Arch",
+        title: "Thorns of Blackened Sap",
         safeRetreat: true,
-        text: "Knotted black brambles twist around a glowing rune-carved druidic obelisk. Twisted fey sprites and necrotic briar-beasts hiss from the hedges!",
-        enemy: { name: "Corrupted Briar-Fey", desc: "Once-gentle woodland creatures warped by the failed ritual.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        text: [
+          "Twenty-foot walls of interlocking blackthorn arch over an ancient green stone boundary marker, weeping sour purple sap across trampled white wildflowers. Huddled beside a mossy milestone, Elder Pilgrim Rowena wraps a linen tourniquet around her apprentice Corin's thorn-slashed forearm.",
+          "\"Three clerics came chanting a planar pact before dawn—they meant to bind fey guardians and tore Ilkarayda's heartwood dryad spirit straight out of her oak!\" Rowena pleads, handing you a sprig of silver willow. \"Now her faithful Vine Golem smashes anyone who enters, and the maze itself turns inward!\""
+        ],
         choices: [
-          { t: "Press to the center of the Twisted Wreath beside the Druidic Obelisk!", to: 2 }
+          { t: "Read the broken white blossom trail to map the living briar-maze safely.", badge: "Survival DC 12", check: { stat: "spirit", skill: "Survival", dc: 12, pass: 2, fail: 3, passMsg: "Following sunlit pollen grains, you spot a dry hollow-root tunnel skirting the outer briar ambush!", failMsg: "Thickening brambles close behind your boots as angry violet eyes flare in the hedge!" }, onPass: { cw: "BRIAR_PATH", xp: 25 } },
+          { t: "Gather silver-willow sap and crushed sweetleaf to brew a necrotic counter-salve.", badge: "Herbalism DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 3, fail: 4, passMsg: "The cool green poultice wards your skin against cursed thorns and restores Corin's flask!", failMsg: "Blighted thorns prick your wrist before you retreat deeper down the hedge-lane!" }, onPass: { cw: "SAP_BALM", xp: 25 } },
+          { t: "Hack straight through the outer bramble curtain with drawn steel!", to: 4 }
         ]
       },
       2: {
-        zone: "The Druidic Obelisk",
-        title: "Ilkarayda's Grieving Vine Golem",
-        text: "Wreathed in necrotic purple sparks beside dryad Ilkarayda's withered oak, her colossal bonded Vine Golem thrashes in agony and fury!",
-        enemy: { name: "Enraged Vine Golem", desc: "Massive thorny construct maddened by its dryad's death.", hp: 48, ac: 14, atk: 7, dmg: 8, xp: 155, gold: 90, items: ["bq_ilkarayda_vine_band"] },
+        zone: "Hollow-Root Byway",
+        title: "Whispers in Ilkarayda's Bark",
+        text: [
+          "Crouching beneath silvered willow roots untouched by the blight, you discover one of the runaway clerics' dropped satchels tangled beside an amber lantern. Inside lies a silvered pruning knife and a torn prayer-sheet bearing the dryad Ilkarayda's true woodland refrain.",
+          "\"Speak her grove-name softly when the giant strikes,\" Corin's scribbled margin reads. \"Its heartwood still remembers kindness beneath the curse.\""
+        ],
+        onEnter: { cw: "DRYAD_MEMORY", items: ["glowcap_spores"], msg: "Learned Ilkarayda's true woodland refrain & salvaged Glowcap Spores!" },
         choices: [
-          { t: "Reverse the reckless clerics' rune-circle on the obelisk to seal the necrotic rift!", badge: "Arcana / Spirit DC 12", check: { stat: "spirit", skill: "Arcana", dc: 12, pass: 3, fail: 3, passMsg: "Emerald light washes across the maze—green shoots sprout from Ilkarayda's oak!", failMsg: "With heavy effort you shatter the corrupting chalk sigils and calm the obelisk." } }
+          { t: "Stealth quietly around the briar hedge toward the Inner Lantern Clearing.", to: 3 },
+          { t: "Follow the purple rune-glow straight toward the Corrupted Briar-Fey thicket!", to: 4 }
         ]
       },
       3: {
-        zone: "Cleansed Obelisk",
-        title: "A New Sprout",
-        text: "As the necrotic corruption fades, a fresh golden sapling unfurls where Ilkarayda fell, and the thorny hedges bloom with white flowers.",
+        zone: "Inner Lantern Clearing",
+        title: "The Abandoned Summoner's Chalk",
+        text: "Beside a toppled stone sundial, jagged chalk triangles glow with lingering necrotic frost around three cracked alabaster bowls. Twisted giggling drifts from the briar-walls just beyond the clearing.",
         choices: [
-          { t: "Inform the waiting pilgrims that the Twisted Wreath is safe once more.", to: 4 }
+          { t: "Slip along the sunken creek-bed to bypass the snarling briar-fey sentinels.", badge: "Stealth DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 5, fail: 4, passMsg: "Wading silently beneath overhanging ferns, you emerge untouched beside the Weeping Willow Ring!", failMsg: "Dry brambles snap underfoot—corrupted fey ambush you from the thorny archway!" }, onPass: { cw: "BRIAR_PATH", xp: 30 } },
+          { t: "Gather clean spring water from the sundial basin before facing the briar-fey!", to: 4, onChoose: { healHp: 8, msg: "Cool spring water rinses the blight off your brow (+8 HP)." } }
         ]
       },
       4: {
-        zone: "Forest Edge",
-        title: "Pilgrims' Blessing",
-        text: "Nature priests reward your reverence with silver and healing herbs.",
-        onEnter: { healHp: 12, msg: "Nature's blessing restores your strength (+12 HP)!" },
+        zone: "Thorny Maze",
+        title: "Corrupted Briar-Fey",
+        text: "Shrill laughter echoes through the knotted black hedges as warped quicklings and violet-eyed briar-beasts drop from the canopy with sap-stained claws!",
+        enemy: { name: "Corrupted Briar-Fey", desc: "Once-gentle woodland creatures warped by the failed ritual.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BRIAR_PATH"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Bind your thorn-cuts and press onward to the Weeping Willow Ring.", to: 5, onChoose: { healHp: 6, msg: "Silver willow salve cools the thorn-stings (+6 HP)." } },
+          { t: "Follow the pulsing purple light straight toward the Weeping Willow Ring.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Market",
-        title: "Friend of the Grove",
-        text: "Ilkarayda's Blossoming Band smells faintly of spring rain.",
+        zone: "Weeping Willow Ring",
+        title: "Chalk Sigils & Tangled Roots",
+        text: "Just outside the central obelisk clearing, dark chalk sigils snake up three ancient cypress trunks, feeding violet necromancy straight down the taproots into the center of the grove. Beside the mossy ring glints a forgotten pilgrim's offering coffer wrapped in clean linen.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Erase the corrupting chalk runes and reverse the ritual polarity cleanly!", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 6, fail: 7, passMsg: "Violet sparks pop cleanly into emerald dew—stripping the Vine Golem of its necrotic armor!", failMsg: "The chalk resists, flaring sharp ash across your palms as the obelisk shakes ahead!" }, onPass: { cw: "SIGILS_BROKEN", xp: 30 } },
+          { t: "Heft a fallen granite milestone straight onto the main root-focus stone to shatter it!", badge: "Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 6, fail: 7, passMsg: "CRACK! The cleft focus stone spills harmless silver dust across the moss!", failMsg: "The thick ironwood root turns your boot aside as heavy footsteps crash ahead!" }, onPass: { cw: "SIGILS_BROKEN", xp: 25 } },
+          { t: "Uncork Rowena's Willow Salve, draw your weapon, and stride to the Druidic Obelisk!", to: 7, onChoose: { cw: "SAP_BALM", msg: "Cool herbal salve wards your pulse against the grove's necrotic chill!" } }
         ]
       },
       6: {
-        zone: "Epilogue",
+        zone: "Pilgrim's Caché",
+        title: "Springwater & Golden Mead",
+        text: "Behind the shattered focus stone you uncover the pilgrims' untouched cedar box holding a clear dawn-flask (+10 HP, +4 MP) and silver coin offerings (+45 GP).",
+        onEnter: { healHp: 10, restoreMp: 4, gold: 45, msg: "Claimed dawn-flask (+10 HP, +4 MP) and +45 GP pilgrim offering!" },
+        choices: [
+          { t: "Step out before the Druidic Obelisk and face Ilkarayda's grieving guardian!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "The Druidic Obelisk",
+        title: "Ilkarayda's Grieving Vine Golem",
+        text: [
+          "At the heart of the circular glade stands dryad Ilkarayda's blackened oak beside a towering rune-carved obelisk. Rising twelve feet tall out of coiled ironwood limbs, the **Enraged Vine Golem** drags thick barbed tendrils weeping violet grief across the flagstones!",
+          "With a hollow roar like snapping timber, the colossal construct raises both thorny fists to crush every intruder in its mistress's grove!"
+        ],
+        enemy: { name: "Enraged Vine Golem", desc: "Massive thorny construct maddened by its dryad's death.", hp: 52, ac: 14, atk: 7, dmg: 8, isBoss: true, abilities: ["seismic_slam", "shield_wall"], resist: ["poison"], vuln: ["fire"], xp: 165, gold: 95, items: ["bq_ilkarayda_vine_band"], weakCw: ["BRIAR_PATH", "SAP_BALM", "SIGILS_BROKEN", "DRYAD_MEMORY"] },
+        choices: [
+          { t: "Kneel beside the cracked obelisk and mend its mossy heart-glyphs.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Cleansed Obelisk",
+        title: "A New Golden Sprout",
+        text: "Once the tormented golem sinks quietly back into tangled moss, the last violet sparks unravel from the druidic obelisk. Warm golden light sweeps across Ilkarayda's withered oak—and right through its split heartwood unfurls a luminous golden sapling, ringing the hedges in snowy white blossoms.",
+        choices: [
+          { t: "Guide Ilkarayda's blossoming vine ring carefully from the glowing root-hollow and cleanse the soil.", badge: "Arcana / Spirit DC 12", check: { stat: "spirit", skill: "Arcana", dc: 12, pass: 9, fail: 9, passMsg: "Emerald mist swirls around your wrist as the obelisk seals in pure spring dew (+3 MP)!", failMsg: "The pure white blossoms gently close around the obelisk as you turn toward the edge." }, onPass: { restoreMp: 3, xp: 20 } },
+          { t: "Return through the blooming hedge-arch to bring word to Rowena and Corin.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Forest Edge",
+        title: "Pilgrims' Blessing",
+        text: "Elder Rowena and young Corin stare in awe as sweet apple-blossom wind sweeps cleanly out of the once-blighted maze. While Rowena binds your cuts with consecrated honey-salve (+14 HP), the thankful pilgrims gather silver offerings and fragrant herbs for your pack.",
+        onEnter: { healHp: 14, items: ["alchemical_oil"], msg: "Rowena's consecrated salve restores +14 HP and adds Alchemical Oil!" },
+        choices: [
+          { t: "Carry Ilkarayda's living band back toward Oakhaven.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Twisted Wreath • Epilogue",
         title: "Healer of the Twisted Wreath",
-        text: "The sacred obelisk stands pure once more.",
-        ending: { type: "true", title: "Purifier of the Twisted Wreath", xp: 185, gold: 170, trophy: "Runed Oak Acorn" },
+        text: "By next market day, white flowers crown every arch of the Twisted Wreath, and songbirds nest once more above Ilkarayda's golden sapling. The sacred obelisk stands pure, and Ilkarayda's band still carries the warm scent of spring rain.",
+        ending: { type: "true", title: "Purifier of the Twisted Wreath", xp: 195, gold: 175, trophy: "Runed Oak Acorn" },
         choices: []
       }
     }
