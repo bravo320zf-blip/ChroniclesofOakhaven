@@ -20674,9 +20674,9 @@
           const qLocMod = window.OAKHAVEN?.QUEST_LOCATIONS;
           const pendingLeads = getActiveBoardLeads().filter(adv => {
             if (qLocMod?.hasPhysicalLocation?.(adv.id, ADVENTURES)) return false;
-            return !["emerald_heartland", "highland_moors"].includes(wm?.inferQuestBiome?.(adv));
+            return !["emerald_heartland", "highland_moors", "ironreach"].includes(wm?.inferQuestBiome?.(adv));
           });
-          if (pendingLeads.length > 0 && !["emerald_heartland", "highland_moors"].includes(nortariaBiome)) {
+          if (pendingLeads.length > 0 && !["emerald_heartland", "highland_moors", "ironreach"].includes(nortariaBiome)) {
             const leadChance = Math.min(0.5, 0.2 + 0.05 * Math.max(0, exp.mapsVisited - 1));
             if (Math.random() < leadChance) {
               toast(`✨ ${nextDef.name} — a lead from your Hero Journal appears ahead!`, "gold");

@@ -1,9 +1,10 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
    Auto-generated wiring for 63 Emerald Heartland + 14 Shadowfen Marshes
-   + 35 Highland Moors & Western Coast dungeon entrances (112 total,
-   hidden on the World Map until their connecting battlemap is discovered)
-   plus 44 City, Village & Dock quest-start locations across Nortaria.
+   + 35 Highland Moors & Western Coast + 26 Ironreach Mountains dungeon
+   entrances (138 total, hidden on the World Map until their connecting
+   battlemap is discovered) plus 44 City, Village & Dock quest-start
+   locations across Nortaria.
    ============================================================ */
 (() => {
   "use strict";
@@ -1849,6 +1850,321 @@
   }
 ];
 
+  const IRONREACH_ENTRANCES = [
+  {
+    "questId": "bk_b2_spore_lord",
+    "nodeId": "ent_bk_b2_spore_lord",
+    "title": "Caverns of the Spore Lord",
+    "landmarkName": "Hamlet of Hulgig • Spore-Rim",
+    "recommendedLevel": 1,
+    "spurLabel": "🍄 Damp Foothill Switchback",
+    "icon": "🍄",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b2_spore_lord.webp",
+    "mapPos": { "xPct": 42.2, "yPct": 56.1 }
+  },
+  {
+    "questId": "bk_b21_monkey_business",
+    "nodeId": "ent_bk_b21_monkey_business",
+    "title": "Monkey Business",
+    "landmarkName": "Bab-el-Fanban's Pier • Cliff Landing",
+    "recommendedLevel": 1,
+    "spurLabel": "⚓ Coastal Crag Descent",
+    "icon": "⚓",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b21_monkey_business.webp",
+    "mapPos": { "xPct": 30.8, "yPct": 37.7 }
+  },
+  {
+    "questId": "bk_b8_prep_1_marrow_mines",
+    "nodeId": "ent_bk_b8_prep_1_marrow_mines",
+    "title": "The Marrow Mines",
+    "landmarkName": "Leviathan Rib-Shaft",
+    "recommendedLevel": 1,
+    "spurLabel": "🦴 Fossil-Bone Quarry Track",
+    "icon": "🦴",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_prep_1_marrow_mines.webp",
+    "mapPos": { "xPct": 42.3, "yPct": 54.2 }
+  },
+  {
+    "questId": "ul_bastion_deranged",
+    "nodeId": "ent_ul_bastion_deranged",
+    "title": "Bastion of the Deranged",
+    "landmarkName": "Bastion Gate • Spiked Portcullis",
+    "recommendedLevel": 2,
+    "spurLabel": "⛓️ Spiked Basalt Trade-Track",
+    "icon": "🏰",
+    "fxTheme": "dungeon",
+    "imgPath": "images/battlemaps/entrances/ent_ul_bastion_deranged.webp",
+    "mapPos": { "xPct": 57.0, "yPct": 50.6 }
+  },
+  {
+    "questId": "ul_sanguine_lodge",
+    "nodeId": "ent_ul_sanguine_lodge",
+    "title": "The Sanguine Lodge",
+    "landmarkName": "Pelerin Pass • Fir-Shadowed Lodge",
+    "recommendedLevel": 2,
+    "spurLabel": "🌲 Pine-Ridge Lodge Lane",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_ul_sanguine_lodge.webp",
+    "mapPos": { "xPct": 54.5, "yPct": 49.1 }
+  },
+  {
+    "questId": "bk_b17_tob3_auto_banditry",
+    "nodeId": "ent_bk_b17_tob3_auto_banditry",
+    "title": "Automated Banditry",
+    "landmarkName": "Forest Toll-Road • Oil-Stained Tracks",
+    "recommendedLevel": 3,
+    "spurLabel": "⚙️ Oil-Stained Toll Spur",
+    "icon": "⚙️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_auto_banditry.webp",
+    "mapPos": { "xPct": 52.1, "yPct": 47.6 }
+  },
+  {
+    "questId": "brasshaven",
+    "nodeId": "ent_brasshaven",
+    "title": "The Clockwork Foundry of Brasshaven",
+    "landmarkName": "Brasshaven • Gear-Gate",
+    "recommendedLevel": 3,
+    "spurLabel": "⚙️ Steam-Vented Rail Switchback",
+    "icon": "⚙️",
+    "fxTheme": "volcano",
+    "imgPath": "images/battlemaps/entrances/ent_brasshaven.webp",
+    "mapPos": { "xPct": 46.5, "yPct": 38.1 }
+  },
+  {
+    "questId": "bk_bol_04_clockwork_tower",
+    "nodeId": "ent_bk_bol_04_clockwork_tower",
+    "title": "The Clockwork Tower",
+    "landmarkName": "Clock Tower Base • Frozen Hands",
+    "recommendedLevel": 3,
+    "spurLabel": "🕰️ Cogwork Watchtower Path",
+    "icon": "🕰️",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_04_clockwork_tower.webp",
+    "mapPos": { "xPct": 46.1, "yPct": 39.3 }
+  },
+  {
+    "questId": "bk_b17_tob3_safe_sound",
+    "nodeId": "ent_bk_b17_tob3_safe_sound",
+    "title": "Safe and Sound",
+    "landmarkName": "Bay's Burrow • Trade Ridge",
+    "recommendedLevel": 4,
+    "spurLabel": "🪨 Claw-Marked Ridge Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_safe_sound.webp",
+    "mapPos": { "xPct": 49.6, "yPct": 46.1 }
+  },
+  {
+    "questId": "bk_b9_tob2_3_twisted_wreath",
+    "nodeId": "ent_bk_b9_tob2_3_twisted_wreath",
+    "title": "The Twisted Wreath",
+    "landmarkName": "Thorny Maze • Corrupted Obelisk",
+    "recommendedLevel": 4,
+    "spurLabel": "🌿 Black-Bramble Cairn Trail",
+    "icon": "🌿",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_3_twisted_wreath.webp",
+    "mapPos": { "xPct": 42.3, "yPct": 52.4 }
+  },
+  {
+    "questId": "bk_b10_p2_3_steel_horde",
+    "nodeId": "ent_bk_b10_p2_3_steel_horde",
+    "title": "Assault of the Steel Horde",
+    "landmarkName": "Borderland Plain • Iron Hull Track",
+    "recommendedLevel": 5,
+    "spurLabel": "⚔️ Rusted-Track Border Spur",
+    "icon": "⚔️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_p2_3_steel_horde.webp",
+    "mapPos": { "xPct": 59.7, "yPct": 47.2 }
+  },
+  {
+    "questId": "bk_b5_howling_moon",
+    "nodeId": "ent_bk_b5_howling_moon",
+    "title": "Caverns of the Howling Moon",
+    "landmarkName": "Torchlit Grotto Banquet • Maw",
+    "recommendedLevel": 6,
+    "spurLabel": "🌙 Howling-Wind Grotto Path",
+    "icon": "🌙",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b5_howling_moon.webp",
+    "mapPos": { "xPct": 43.0, "yPct": 47.2 }
+  },
+  {
+    "questId": "bk_pt_06_rough_run",
+    "nodeId": "ent_bk_pt_06_rough_run",
+    "title": "Respite at Rough Run",
+    "landmarkName": "The Rough Run Rapids • Sluice Hall",
+    "recommendedLevel": 6,
+    "spurLabel": "🌊 Whitewater Gorge Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_06_rough_run.webp",
+    "mapPos": { "xPct": 59.4, "yPct": 45.2 }
+  },
+  {
+    "questId": "ul_dwarven_redoubt",
+    "nodeId": "ent_ul_dwarven_redoubt",
+    "title": "The Last Dwarven Redoubt",
+    "landmarkName": "Cavern of Bones • Dwarven Redoubt",
+    "recommendedLevel": 6,
+    "spurLabel": "⛏️ Runed Basalt Redoubt Path",
+    "icon": "⛏️",
+    "fxTheme": "dungeon",
+    "imgPath": "images/battlemaps/entrances/ent_ul_dwarven_redoubt.webp",
+    "mapPos": { "xPct": 45.6, "yPct": 40.6 }
+  },
+  {
+    "questId": "bk_b18_tob3_lost_forge",
+    "nodeId": "ent_bk_b18_tob3_lost_forge",
+    "title": "The Lost Forge",
+    "landmarkName": "Mountain Fort • Dragon-Scarred Gate",
+    "recommendedLevel": 6,
+    "spurLabel": "🔥 Coal-Smoke Chimney Track",
+    "icon": "🔥",
+    "fxTheme": "volcano",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_lost_forge.webp",
+    "mapPos": { "xPct": 45.2, "yPct": 41.8 }
+  },
+  {
+    "questId": "bk_b9_tob2_5_thyrdun",
+    "nodeId": "ent_bk_b9_tob2_5_thyrdun",
+    "title": "Tragedy at Thyrdun Outpost",
+    "landmarkName": "Thyrdun Minehead • Silent Pumps",
+    "recommendedLevel": 6,
+    "spurLabel": "⛏️ Ore-Rail Minehead Spur",
+    "icon": "⛏️",
+    "fxTheme": "dungeon",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_5_thyrdun.webp",
+    "mapPos": { "xPct": 51.7, "yPct": 37.3 }
+  },
+  {
+    "questId": "bk_b16_marg_blood_thorns",
+    "nodeId": "ent_bk_b16_marg_blood_thorns",
+    "title": "Blood and Thorns",
+    "landmarkName": "Walker's Wood • Shattered Handfasting",
+    "recommendedLevel": 7,
+    "spurLabel": "🌿 Alpine Thorn-Copse Track",
+    "icon": "🌿",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_blood_thorns.webp",
+    "mapPos": { "xPct": 59.0, "yPct": 43.1 }
+  },
+  {
+    "questId": "bk_bol_11_deep_ones",
+    "nodeId": "ent_bk_bol_11_deep_ones",
+    "title": "Temple of the Deep Ones",
+    "landmarkName": "Rocky Shoals • Tide-Washed Arch",
+    "recommendedLevel": 7,
+    "spurLabel": "🌊 Salt-Scoured Sea-Stair",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_11_deep_ones.webp",
+    "mapPos": { "xPct": 32.9, "yPct": 39.7 }
+  },
+  {
+    "questId": "bk_b25_wasteland_drake",
+    "nodeId": "ent_bk_b25_wasteland_drake",
+    "title": "Maze Caverns of the Wasteland Drake",
+    "landmarkName": "Glass-Tunnel Mouth • Fused Mesa",
+    "recommendedLevel": 8,
+    "spurLabel": "🔥 Vitreous Basalt Rift",
+    "icon": "🔥",
+    "fxTheme": "volcano",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_wasteland_drake.webp",
+    "mapPos": { "xPct": 39.2, "yPct": 45.7 }
+  },
+  {
+    "questId": "bk_b10_tob2_8_river_tomb",
+    "nodeId": "ent_bk_b10_tob2_8_river_tomb",
+    "title": "The River Tomb",
+    "landmarkName": "Dammed Riverbed • Mud-Slick Crypt",
+    "recommendedLevel": 8,
+    "spurLabel": "🪦 Sunken Sluice-Tomb Path",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_tob2_8_river_tomb.webp",
+    "mapPos": { "xPct": 43.5, "yPct": 46.1 }
+  },
+  {
+    "questId": "bk_b25_rustspike",
+    "nodeId": "ent_bk_b25_rustspike",
+    "title": "Rustspike: Castle of the Lord of Ruin",
+    "landmarkName": "Base of Rustspike Tor",
+    "recommendedLevel": 9,
+    "spurLabel": "⚔️ Blade-Studded Tor Switchback",
+    "icon": "🏰",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_rustspike.webp",
+    "mapPos": { "xPct": 53.4, "yPct": 37.7 }
+  },
+  {
+    "questId": "bk_b6_eldritch_7_undying_tourney",
+    "nodeId": "ent_bk_b6_eldritch_7_undying_tourney",
+    "title": "The Undying Tournament",
+    "landmarkName": "Gonderif Slave Pits • Shackle Gate",
+    "recommendedLevel": 9,
+    "spurLabel": "⛓️ Pit-Fighters' Basalt Ramp",
+    "icon": "⛓️",
+    "fxTheme": "dungeon",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b6_eldritch_7_undying_tourney.webp",
+    "mapPos": { "xPct": 55.0, "yPct": 38.1 }
+  },
+  {
+    "questId": "bk_bol_20_ghoul_outpost",
+    "nodeId": "ent_bk_bol_20_ghoul_outpost",
+    "title": "Imperial Ghoul Outpost",
+    "landmarkName": "Mukgrim Minehead",
+    "recommendedLevel": 10,
+    "spurLabel": "💀 Bone-Marker Mine Track",
+    "icon": "💀",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_20_ghoul_outpost.webp",
+    "mapPos": { "xPct": 56.7, "yPct": 38.6 }
+  },
+  {
+    "questId": "bk_b25_vault_god_king",
+    "nodeId": "ent_bk_b25_vault_god_king",
+    "title": "Vault of the God-King",
+    "landmarkName": "Buried Pyramid Entrance • Sun-Gold Gates",
+    "recommendedLevel": 11,
+    "spurLabel": "🏛️ Wind-Scoured Obelisk Spur",
+    "icon": "🏛️",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b25_vault_god_king.webp",
+    "mapPos": { "xPct": 37.1, "yPct": 43.7 }
+  },
+  {
+    "questId": "bk_b18_tob3_deep_king",
+    "nodeId": "ent_bk_b18_tob3_deep_king",
+    "title": "Down in the Dark of The Deep King's Domain",
+    "landmarkName": "Deep Underworld • Bioluminescent Grotto",
+    "recommendedLevel": 12,
+    "spurLabel": "✨ Deep-Chasm Glow-Trail",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_deep_king.webp",
+    "mapPos": { "xPct": 44.3, "yPct": 44.1 }
+  },
+  {
+    "questId": "bk_b15_doomed_patrol",
+    "nodeId": "ent_bk_b15_doomed_patrol",
+    "title": "The Doomed Patrol",
+    "landmarkName": "Satarre Badlands • Patrol Markers",
+    "recommendedLevel": 15,
+    "spurLabel": "🪨 Broken-Cairn Badlands Track",
+    "icon": "🪨",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b15_doomed_patrol.webp",
+    "mapPos": { "xPct": 35.0, "yPct": 41.7 }
+  }
+];
+
   const CITY_QUEST_STARTS = [
   {
     "questId": "bk_b16_marg_hollow",
@@ -2543,8 +2859,8 @@
           cur = nodes[cur.exits.east?.targetId];
         }
         for (let i = 1; i < run.length; i += 2) {
-          const dir = (cfg.ewSingleDirMode === "north")
-            ? "north"
+          const dir = (cfg.ewSingleDirMode === "north" || cfg.ewSingleDirMode === "south")
+            ? cfg.ewSingleDirMode
             : (((i >> 1) % 2 === 0) ? "north" : "south");
           ewSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
         }
@@ -2567,6 +2883,8 @@
           if (cfg.nsSlotMode === "single_alternate") {
             const dir = ((i >> 1) % 2 === 0) ? "west" : "east";
             nsPairSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
+          } else if (cfg.nsSlotMode === "single_east" || cfg.nsSlotMode === "single_west") {
+            nsPairSlots.push({ type: "single", node: run[i], dirs: [cfg.nsSlotMode === "single_east" ? "east" : "west"], used: false });
           } else {
             nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
           }
@@ -2836,6 +3154,22 @@
     updateJunctionImg: true,
     crossroadsVariants: 4,
     spurDescFn: (ent) => `A windswept gravel cairn trail winding across the heather moors toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(IRONREACH_ENTRANCES, {
+    biome: "ironreach",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "⛰️",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "south",
+    nsSlotMode: "single_east",
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    crossroadsVariants: 2,
+    spurDescFn: (ent) => `A steep granite switchback and iron-bolted mountain track winding toward ${ent.landmarkName}.`
   });
 
   CITY_QUEST_STARTS.forEach((cs) => {
