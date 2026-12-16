@@ -62,7 +62,7 @@
     "I'm between contracts right now and tired of drinking alone. Looking to fill out a proper company?",
     "Word is you're heading past the town walls. My steel and pack are ready if you've coin for my share.",
     "A lone traveler feeds the wolves. Say the word and inspect my gear — I'll march at your flank.",
-    "My last company disbanded at Zobeck. Pay my modest sign-on fee and 50 GP a contract at the inn, and I'm yours."
+    "My last company disbanded at Zobeck. Pay my modest sign-on fee at the inn, and my blade is yours for the road."
   ];
 
   const PERSONALITY_TRAITS = [
@@ -608,6 +608,19 @@
     raw.evadeTurns = raw.evadeTurns || 0;
     raw.abilities = Array.isArray(raw.abilities) ? raw.abilities.filter(Boolean) : [];
     raw.abilityCooldowns = raw.abilityCooldowns || {};
+    if (raw.townRun && typeof raw.townRun === "object") {
+      raw.townRun = {
+        ...raw.townRun,
+        sellItems: Array.isArray(raw.townRun.sellItems)
+          ? raw.townRun.sellItems.filter(it => it && it.id && (!itemsDb || itemsDb[it.id]))
+          : [],
+        vaultItems: Array.isArray(raw.townRun.vaultItems)
+          ? raw.townRun.vaultItems.filter(it => it && it.id && (!itemsDb || itemsDb[it.id]))
+          : []
+      };
+    } else {
+      raw.townRun = null;
+    }
     const tok = getCompanionTokenPaths(raw);
     raw.portraitSrc = raw.portraitSrc || tok.primarySrc;
     raw.fallbackSrc = raw.fallbackSrc || tok.fallbackSrc;
@@ -1049,10 +1062,228 @@
     return changed;
   }
 
+  function isCompanionAway(comp) {
+    return !!(comp && comp.townRun);
+  }
+
+  function isCompanionAvailable(comp) {
+    return !!(comp && !comp.dead && !comp.downed && (comp.hp || 0) > 0 && !comp.townRun);
+  }
+
+  const VANGUARD_ROLES = new Set(["warrior", "barbarian", "paladin", "monk"]);
+  const HEALER_ROLES = new Set(["cleric", "druid", "paladin", "bard", "theurge"]);
+  const ARCANE_ROLES = new Set(["arcanist", "wizard", "sorcerer", "warlock", "witch", "theurge", "druid", "bard"]);
+  const SCOUT_ROLES = new Set(["rogue", "ranger", "monk", "bard"]);
+
+  function getActorRoles(actor) {
+    if (!actor || typeof actor !== "object") return { vanguard: false, healer: false, arcane: false, scout: false };
+    const cid = String(actor.classId || actor.classKey || actor.class || "").toLowerCase();
+    const skills = Array.isArray(actor.skills) ? actor.skills : [];
+    return {
+      vanguard: VANGUARD_ROLES.has(cid),
+      healer: HEALER_ROLES.has(cid) || skills.includes("Medicine"),
+      arcane: ARCANE_ROLES.has(cid),
+      scout: SCOUT_ROLES.has(cid) || skills.includes("Perception") || skills.includes("Stealth") || skills.includes("Survival")
+    };
+  }
+
+  function computeCompanySynergies(st, itemsDb) {
+    const empty = {
+      activeCount: 0,
+      vanguards: [],
+      healers: [],
+      arcanes: [],
+      scouts: [],
+      ironLine: false,
+      crossfire: false,
+      fieldTriage: false,
+      watchfulCompany: false,
+      healerBonus: 0,
+      healerName: "",
+      scoutName: "",
+      badges: []
+    };
+    if (!st) return empty;
+    const availComps = Array.isArray(st.party) ? st.party.filter(isCompanionAvailable) : [];
+    if (availComps.length === 0) return empty; // Solo heroes earn zero company synergies!
+
+    const activeMembers = [
+      { actor: st, name: st.name || "Hero", isHero: true, roles: getActorRoles(st), spirit: Number(st.stats?.spirit ?? st.baseStats?.spirit ?? 2) || 2 },
+      ...availComps.map(c => {
+        const cd = getCompanionDerived(c, itemsDb || global.OAKHAVEN?.items);
+        return {
+          actor: c,
+          name: c.name || "Ally",
+          isHero: false,
+          roles: getActorRoles(c),
+          spirit: Number(cd?.s?.spirit ?? c.baseStats?.spirit ?? 2) || 2
+        };
+      })
+    ];
+
+    const vanguards = activeMembers.filter(m => m.roles.vanguard);
+    const healers = activeMembers.filter(m => m.roles.healer);
+    const arcanes = activeMembers.filter(m => m.roles.arcane);
+    const scouts = activeMembers.filter(m => m.roles.scout);
+
+    const ironLine = vanguards.length > 0 && healers.length > 0;
+    const crossfire = (vanguards.length > 0 || scouts.length > 0) && arcanes.length > 0;
+    const fieldTriage = healers.length > 0;
+    const watchfulCompany = scouts.length > 0;
+
+    let bestHealerSpirit = 0;
+    let healerName = "";
+    for (const h of healers) {
+      if (h.spirit >= bestHealerSpirit) {
+        bestHealerSpirit = h.spirit;
+        healerName = h.name.split(" ")[0];
+      }
+    }
+    const healerBonus = fieldTriage ? Math.max(3, Math.min(8, 2 + Math.floor(bestHealerSpirit * 0.75))) : 0;
+    const scoutName = scouts.length > 0 ? scouts[0].name.split(" ")[0] : "";
+
+    const badges = [];
+    if (ironLine) {
+      badges.push({
+        id: "ironLine",
+        icon: "🛡️",
+        label: "Iron Line",
+        tip: "Vanguard + Healer Synergy: +1 AC within 10 ft of an ally; once per battle a Vanguard within 15 ft intercepts 35% of a heavy blow."
+      });
+    }
+    if (crossfire) {
+      badges.push({
+        id: "crossfire",
+        icon: "⚡",
+        label: "Crossfire",
+        tip: "Frontline/Scout + Arcane Synergy: Ranged & spell hits against enemies engaged in melee by a Vanguard/Scout deal +15% dmg (min +2) and shred -1 AC (1t)."
+      });
+    }
+    if (fieldTriage) {
+      badges.push({
+        id: "fieldTriage",
+        icon: "💚",
+        label: "Field Triage",
+        tip: `Healer Synergy (${healerName}): Downed allies revive at 25% HP on victory, combat heals grant Triage Ward (-2 dmg, 1t), and Short Rest heals +${healerBonus} bonus HP.`
+      });
+    }
+    if (watchfulCompany) {
+      badges.push({
+        id: "watchfulCompany",
+        icon: "👁️",
+        label: "Camp Watch",
+        tip: `Scout Synergy (${scoutName}): Halves wilderness rest ambush odds (1/10 → 1/20 & 1/4 → 1/8) and grants +2 Initiative + Evade (1t) if ambushed.`
+      });
+    }
+
+    return {
+      activeCount: badges.length,
+      vanguards,
+      healers,
+      arcanes,
+      scouts,
+      ironLine,
+      crossfire,
+      fieldTriage,
+      watchfulCompany,
+      healerBonus,
+      healerName,
+      scoutName,
+      badges
+    };
+  }
+
+  function collectCompanionCourierDonations(st, courierId, itemsDb, ctx) {
+    const sellItems = [];
+    const vaultItems = [];
+    const summaryLines = [];
+    if (!st || !Array.isArray(st.party)) return { sellItems, vaultItems, summaryLines };
+    const db = itemsDb || global.OAKHAVEN?.items || {};
+
+    for (const comp of st.party) {
+      if (!comp || comp.id === courierId || !isCompanionAvailable(comp)) continue;
+      const inv = Array.isArray(comp.inventory) ? comp.inventory : [];
+      if (!inv.length) continue;
+      const firstName = (comp.name || "Ally").split(" ")[0];
+      let keptPotions = 0;
+      const compSellNames = [];
+      const compVaultNames = [];
+
+      inv.forEach((entry, invIdx) => {
+        const eid = getItemId(entry);
+        const qty = getItemQty(entry);
+        const it = db[eid];
+        if (!it) return;
+
+        if (it.type === "material") {
+          vaultItems.push({ id: eid, qty, shared: true, ownerId: comp.id, ownerName: firstName, invIdx });
+          compVaultNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          return;
+        }
+        if (it.type === "consumable" && (it.healHp || it.healMp)) {
+          if (keptPotions < 2) { keptPotions++; return; }
+          const val = Math.max(1, (it.value || 10) * qty);
+          sellItems.push({ id: eid, qty, value: val, ownerId: comp.id, ownerName: firstName, invIdx });
+          compSellNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          return;
+        }
+        if (it.type === "bomb") return;
+        if (EQUIP_SLOT_SET.has(it.type)) {
+          const ev = evaluateEquipmentUpgrade(comp, eid, db);
+          if (ev.gain >= 2.5) return;
+          const val = Math.max(1, (it.value || 10) * qty);
+          sellItems.push({ id: eid, qty, value: val, ownerId: comp.id, ownerName: firstName, invIdx });
+          compSellNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          return;
+        }
+        if (it.type === "spell_scroll" && it.unlocksSpell) {
+          const fit = evaluateScrollFit(comp, it.unlocksSpell, ctx);
+          if (!fit.fits && ["rare", "very_rare", "legendary", "fabled"].includes(it.rarity)) {
+            vaultItems.push({ id: eid, qty, shared: true, ownerId: comp.id, ownerName: firstName, invIdx });
+            compVaultNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          } else if (!fit.fits) {
+            const val = Math.max(1, (it.value || 10) * qty);
+            sellItems.push({ id: eid, qty, value: val, ownerId: comp.id, ownerName: firstName, invIdx });
+            compSellNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          }
+          return;
+        }
+        if (it.type === "ability_manual" && it.unlocksAbility) {
+          const fit = evaluateManualFit(comp, it.unlocksAbility, ctx);
+          if (!fit.fits && ["rare", "very_rare", "legendary", "fabled"].includes(it.rarity)) {
+            vaultItems.push({ id: eid, qty, shared: true, ownerId: comp.id, ownerName: firstName, invIdx });
+            compVaultNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          } else if (!fit.fits) {
+            const val = Math.max(1, (it.value || 10) * qty);
+            sellItems.push({ id: eid, qty, value: val, ownerId: comp.id, ownerName: firstName, invIdx });
+            compSellNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+          }
+          return;
+        }
+        if (it.type === "valuable" ||
+          (it.type === "schematic" && it.unlocksRecipe && (st.unlockedRecipes || []).includes(it.unlocksRecipe)) ||
+          it.type === "consumable") {
+          const val = Math.max(1, (it.value || 10) * qty);
+          sellItems.push({ id: eid, qty, value: val, ownerId: comp.id, ownerName: firstName, invIdx });
+          compSellNames.push(qty > 1 ? `${qty}x ${it.name}` : it.name);
+        }
+      });
+
+      if (compSellNames.length || compVaultNames.length) {
+        const parts = [];
+        if (compSellNames.length) parts.push(`Sell: ${compSellNames.slice(0, 2).join(", ")}${compSellNames.length > 2 ? ` +${compSellNames.length - 2}` : ""}`);
+        if (compVaultNames.length) parts.push(`Vault: ${compVaultNames.slice(0, 2).join(", ")}${compVaultNames.length > 2 ? ` +${compVaultNames.length - 2}` : ""}`);
+        summaryLines.push(`${firstName} → ${parts.join(" • ")}`);
+      }
+    }
+
+    return { sellItems, vaultItems, summaryLines };
+  }
+
   function splitPartyGold(st, totalGold, ctx) {
     if (!st || !totalGold || totalGold <= 0) return { heroGold: 0, compShare: 0, shares: 1 };
     const living = Array.isArray(st.party)
-      ? st.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0)
+      ? st.party.filter(c => isCompanionAvailable(c))
       : [];
     if (!living.length) {
       st.gold = Math.max(0, Math.floor((st.gold || 0) + totalGold));
@@ -1664,10 +1895,21 @@
     const canOverworld = ctx?.canUseOverworldPartyActions
       ? !!ctx.canUseOverworldPartyActions()
       : (st.mode === "town" && !activeCombat && !vttState);
-    const hasLivingCompanions = (st.party || []).some(c => c && !c.downed && (c.hp || 0) > 0);
+    const hasLivingCompanions = (st.party || []).some(c => isCompanionAvailable(c));
     if (document.body) document.body.classList.toggle("party-actions-visible", visible && canOverworld && hasLivingCompanions);
 
     slotsWrap.innerHTML = "";
+    const synInfo = computeCompanySynergies(st, itemsDb);
+    if (synInfo.badges.length > 0) {
+      const synRow = document.createElement("div");
+      synRow.id = "party-synergy-strip";
+      synRow.className = "mx-auto w-max max-w-full flex items-center justify-center gap-1 flex-wrap mb-0.5";
+      synRow.innerHTML = synInfo.badges.map(b =>
+        `<span class="px-1.5 py-[2px] rounded-full bg-amber-950/85 border border-amber-500/50 text-[9.5px] font-semibold text-amber-200 shadow-sm cursor-help" title="${b.tip.replace(/"/g, "&quot;")}">${b.icon} ${b.label}</span>`
+      ).join("");
+      slotsWrap.appendChild(synRow);
+    }
+
     const row = document.createElement("div");
     row.id = "party-hud-row";
     row.className = "mx-auto w-max flex items-end justify-center gap-1.5 sm:gap-2.5 py-0.5";
@@ -1675,7 +1917,7 @@
 
     const showCheckBadge = !!(st.mode === "adventure" || st.outskirtsExpedition || Object.values(st.tripSkillChecksUsed || {}).some(v => v > 0));
 
-    const buildPortraitCard = ({ id, name, level, hp, maxHp, mp, maxMp, primarySrc, fallbackSrc, isHero, downed, initTotal, isActiveTurn, comp }) => {
+    const buildPortraitCard = ({ id, name, level, hp, maxHp, mp, maxMp, primarySrc, fallbackSrc, isHero, downed, awayRun, initTotal, isActiveTurn, comp }) => {
       const hpPct = maxHp > 0 ? clamp(Math.round((hp / maxHp) * 100), 0, 100) : 0;
       const mpPct = maxMp > 0 ? clamp(Math.round((mp / maxMp) * 100), 0, 100) : 0;
       const checksLeft = ctx?.getTripChecksRemaining
@@ -1685,7 +1927,12 @@
         ? "bg-emerald-950/90 border-emerald-600/60 text-emerald-200"
         : (checksLeft === 1 ? "bg-amber-950/90 border-amber-500/70 text-amber-200" : "bg-rose-950/90 border-rose-600/70 text-rose-200");
       const effects = collectActorEffects(id, st, comp, activeCombat, vttState);
-      const isAllyTargetable = !!(allyTargetMode && !downed && (isHero ? allyTargetMode.allowSelf : true));
+      const isAllyTargetable = !!(allyTargetMode && !downed && !awayRun && (isHero ? allyTargetMode.allowSelf : true));
+
+      const curAbsMin = ctx?.getWorldAbsMinutes ? ctx.getWorldAbsMinutes() : 0;
+      const awayDaysLeft = awayRun
+        ? Math.max(1, Math.ceil(Math.max(1, (awayRun.returnAbsMinutes || 0) - curAbsMin) / 1440))
+        : 0;
 
       const isHardcoreHero = !!(isHero && st?.hardcore);
       const card = document.createElement("div");
@@ -1697,34 +1944,40 @@
             ? (isHardcoreHero
               ? "bg-red-950/90 border-amber-400 ring-2 ring-rose-500/80 shadow-lg"
               : "bg-amber-950/90 border-amber-400 ring-2 ring-amber-400/70 shadow-lg")
-            : downed
-              ? "bg-stone-950/95 border-red-800/70 opacity-75"
-              : isHardcoreHero
-                ? "bg-red-950/60 border-rose-500/85 ring-1 ring-amber-400/45 hover:border-amber-400 shadow"
-                : isHero
-                  ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
-                  : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
+            : awayRun
+              ? "bg-stone-950/95 border-sky-700/60 opacity-65 grayscale"
+              : downed
+                ? "bg-stone-950/95 border-red-800/70 opacity-75"
+                : isHardcoreHero
+                  ? "bg-red-950/60 border-rose-500/85 ring-1 ring-amber-400/45 hover:border-amber-400 shadow"
+                  : isHero
+                    ? "bg-stone-900/95 border-amber-600/70 hover:border-amber-400"
+                    : "bg-stone-900/90 border-emerald-700/50 hover:border-emerald-400"
       }`;
-      card.title = isAllyTargetable
-        ? `Click to target ${name} with ${allyTargetMode.spellName}!`
-        : (isHero
-          ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}Tap or Hold to open Character Sheet • Drop items to equip/use`
-          : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
+      card.title = awayRun
+        ? `${comp.name} is on a Town Run to ${awayRun.destName} (returns Day ${awayRun.returnDay}, ~${awayDaysLeft}d left)`
+        : isAllyTargetable
+          ? `Click to target ${name} with ${allyTargetMode.spellName}!`
+          : (isHero
+            ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}Tap or Hold to open Character Sheet • Drop items to equip/use`
+            : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
 
-      const buffsHtml = effects.length > 0
-        ? effects.map(ef => `<span class="px-1 py-[1px] rounded border text-[8.5px] sm:text-[9px] font-bold leading-none shrink-0 whitespace-nowrap ${ef.cls}" title="${ef.title}">${ef.icon}${ef.dur}</span>`).join("")
-        : `<span class="text-[8.5px] text-stone-600 italic leading-none">No effects</span>`;
+      const buffsHtml = awayRun
+        ? `<span class="px-1 py-[1px] rounded border border-sky-500/50 bg-sky-950/90 text-[8.5px] font-bold leading-none shrink-0 whitespace-nowrap text-sky-200">🏃 ${awayRun.destName} (Day ${awayRun.returnDay})</span>`
+        : effects.length > 0
+          ? effects.map(ef => `<span class="px-1 py-[1px] rounded border text-[8.5px] sm:text-[9px] font-bold leading-none shrink-0 whitespace-nowrap ${ef.cls}" title="${ef.title}">${ef.icon}${ef.dur}</span>`).join("")
+          : `<span class="text-[8.5px] text-stone-600 italic leading-none">No effects</span>`;
 
       card.innerHTML = `
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
-          <img class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 ${isHardcoreHero ? "border-rose-400 ring-2 ring-amber-400/60" : (isHero ? "border-amber-400" : "border-emerald-400/80")} ${downed ? "grayscale brightness-50" : ""}" alt="${name}" />
-          <span class="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full ${isHardcoreHero ? "bg-gradient-to-br from-rose-500 to-amber-500 text-stone-950" : (isHero ? "bg-amber-500 text-stone-950" : "bg-emerald-500 text-stone-950")} border border-stone-950 text-[10px] font-display font-bold flex items-center justify-center leading-none">${level}</span>
+          <img class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 ${isHardcoreHero ? "border-rose-400 ring-2 ring-amber-400/60" : (isHero ? "border-amber-400" : (awayRun ? "border-sky-500/70" : "border-emerald-400/80"))} ${(downed || awayRun) ? "grayscale brightness-50" : ""}" alt="${name}" />
+          <span class="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full ${isHardcoreHero ? "bg-gradient-to-br from-rose-500 to-amber-500 text-stone-950" : (isHero ? "bg-amber-500 text-stone-950" : (awayRun ? "bg-sky-500 text-stone-950" : "bg-emerald-500 text-stone-950"))} border border-stone-950 text-[10px] font-display font-bold flex items-center justify-center leading-none">${level}</span>
           ${initTotal != null ? `<span class="absolute -top-1 -right-1 px-1 rounded bg-stone-950/95 border border-amber-500/60 text-[9px] font-bold text-amber-300 leading-tight" title="Combat Initiative Roll">🎲${initTotal}</span>` : ""}
-          ${downed ? `<span class="absolute inset-0 flex items-center justify-center text-base">💀</span>` : ""}
+          ${downed ? `<span class="absolute inset-0 flex items-center justify-center text-base">💀</span>` : (awayRun ? `<span class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-sky-200 drop-shadow">🏃${awayDaysLeft}d</span>` : "")}
         </div>
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-display text-[11px] font-bold ${isHardcoreHero ? "text-rose-200" : (isHero ? "text-amber-200" : "text-emerald-200")} truncate">${isHardcoreHero ? "💀 " : ""}${name}</span>
+            <span class="font-display text-[11px] font-bold ${isHardcoreHero ? "text-rose-200" : (isHero ? "text-amber-200" : (awayRun ? "text-sky-200" : "text-emerald-200"))} truncate">${isHardcoreHero ? "💀 " : ""}${name}</span>
             ${showCheckBadge ? `<span class="px-1 py-0.5 rounded border text-[9px] font-mono font-bold leading-none shrink-0 ${chkBadgeCls}" title="Skill Checks remaining this trip (refreshes when you return to Oakhaven)">🎲${checksLeft}/2</span>` : ""}
           </div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800">
@@ -1784,6 +2037,10 @@
       });
       card.addEventListener("click", () => {
         if (triggeredLong) { triggeredLong = false; return; }
+        if (awayRun) {
+          ctx?.toast?.(`🏃 ${comp.name} is on a Town Run to ${awayRun.destName} — returns Day ${awayRun.returnDay} (~${awayDaysLeft}d left).`, "info");
+          return;
+        }
         if (ctx?.onPartyPortraitClick && ctx.onPartyPortraitClick(id)) return;
         if (isHero) ctx?.openHeroSheet?.();
         else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
@@ -1828,6 +2085,10 @@
 
       card.addEventListener("drop", (e) => {
         clearDragDropHighlights();
+        if (awayRun) {
+          ctx?.toast?.(`🏃 ${comp.name} is away in ${awayRun.destName} right now.`, "info");
+          return;
+        }
         const payload = parseDropPayload(e);
         if (!payload) return;
         e.preventDefault();
@@ -1841,16 +2102,17 @@
         }
       });
 
-      if (!isHero && !downed && canOverworld) {
+      if (!isHero && !downed && !awayRun && canOverworld) {
         const wrap = document.createElement("div");
         wrap.className = "flex flex-col items-stretch gap-0.5 shrink-0";
         const actState = ctx?.getCompanionActionState ? ctx.getCompanionActionState(id) : { mode: "follow", isMoveTargeting: false };
         const isExploring = actState?.mode === "explore";
         const isMoveTargeting = !!actState?.isMoveTargeting;
         const isMoveHold = actState?.mode === "move_hold";
+        const allowTownRun = ctx?.isInSettlement ? !ctx.isInSettlement() : false;
 
         const strip = document.createElement("div");
-        strip.className = "grid grid-cols-3 gap-0.5 w-full";
+        strip.className = `grid ${allowTownRun ? "grid-cols-4" : "grid-cols-3"} gap-0.5 w-full`;
         strip.innerHTML = `
           <button type="button" data-party-act="explore" title="Send ${name} out to explore the map" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition ${
             isExploring
@@ -1865,6 +2127,7 @@
                 : "bg-stone-900/95 hover:bg-amber-950/90 border-stone-700 hover:border-amber-500/70 text-amber-200/90"
           }">Move</button>
           <button type="button" data-party-act="tome" title="Recall your whole party back into formation around you" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition bg-stone-900/95 hover:bg-emerald-950/90 border-stone-700 hover:border-emerald-500/70 text-emerald-200/90">To Me</button>
+          ${allowTownRun ? `<button type="button" data-party-act="townrun" title="Send ${name} to the nearest settlement to sell loot & deposit items in the Vault" class="px-1 py-0.5 rounded border text-[9px] sm:text-[9.5px] font-bold leading-tight truncate transition bg-stone-900/95 hover:bg-sky-950/90 border-sky-600/60 hover:border-sky-400 text-sky-200">Town</button>` : ""}
         `;
 
         strip.querySelectorAll("button").forEach(btn => {
@@ -1876,6 +2139,7 @@
             if (act === "explore") ctx?.onCompanionExplore?.(id);
             else if (act === "move") ctx?.onCompanionMoveToggle?.(id);
             else if (act === "tome") ctx?.onPartyRecallAll?.();
+            else if (act === "townrun") ctx?.onCompanionTownRun?.(id);
           });
         });
 
@@ -1925,6 +2189,7 @@
         fallbackSrc: comp.fallbackSrc || tok.fallbackSrc,
         isHero: false,
         downed: comp.downed || (curHp || 0) <= 0,
+        awayRun: comp.townRun || null,
         initTotal: compInit ? compInit.total : null,
         isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "companion" && activeTurnActor.id === comp.id),
         comp
@@ -2519,120 +2784,15 @@
   }
 
   // ============================================================
-  // END-OF-QUEST INN & FOOD UPKEEP SETTLEMENT MODAL (50 GP / COMP)
+  // LEGACY QUEST UPKEEP STUBS (50 GP QUEST-END TAX REMOVED)
   // ============================================================
-  function settlePartyUpkeep(st, paidIds, ctx) {
-    ensurePartyState(st, ctx?.itemsDb);
-    if (!st.party.length) return { paid: [], departed: [] };
-    const paidSet = new Set(paidIds || []);
-    const paid = [];
-    const departed = [];
-    const remaining = [];
-    for (const comp of st.party) {
-      if (paidSet.has(comp.id)) {
-        comp.gold = Math.max(0, Math.floor((comp.gold || 0) + UPKEEP_PER_COMPANION));
-        recordCompanionActivity(comp, `Received +${UPKEEP_PER_COMPANION} GP quest pay`);
-        remaining.push(comp);
-        paid.push(comp);
-      } else {
-        departed.push(comp);
-      }
-    }
-    const cost = paid.length * UPKEEP_PER_COMPANION;
-    if (cost > 0) ctx?.spendGold?.(cost);
-    st.party = remaining;
-    st.pendingPartyUpkeep = false;
-    return { paid, departed, cost };
+  function settlePartyUpkeep(st) {
+    if (st) st.pendingPartyUpkeep = false;
+    return { paid: st?.party || [], departed: [], cost: 0 };
   }
 
-  function openPartyUpkeepModal(st, ctx) {
-    const modal = document.getElementById("modal-party-upkeep");
-    const body = document.getElementById("party-upkeep-body");
-    if (!modal || !body || !st || !Array.isArray(st.party) || st.party.length === 0) return;
-    ensurePartyState(st, ctx?.itemsDb);
-
-    const availableGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
-    // Default select as many companions as current gold covers
-    let runningCost = 0;
-    const selectedIds = new Set();
-    for (const comp of st.party) {
-      if (runningCost + UPKEEP_PER_COMPANION <= availableGold) {
-        selectedIds.add(comp.id);
-        runningCost += UPKEEP_PER_COMPANION;
-      }
-    }
-
-    const renderBody = () => {
-      const totalDue = selectedIds.size * UPKEEP_PER_COMPANION;
-      const canPay = totalDue <= availableGold;
-      body.innerHTML = `
-        <div class="border-b border-amber-700/30 pb-3">
-          <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">End of Quest Settlement</span>
-          <h3 class="font-display text-xl font-bold text-amber-200">Tavern Room &amp; Hot Meals</h3>
-          <p class="text-xs text-stone-300 mt-1">Each companion expects <strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP</strong> for warm beds and provisions after a quest. Unpaid companions will bid farewell and wander off.</p>
-        </div>
-
-        <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="upkeep-list">
-          ${st.party.map(c => {
-            const checked = selectedIds.has(c.id);
-            return `
-              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
-                checked ? "bg-emerald-950/35 border-emerald-500/60" : "bg-red-950/30 border-red-700/50"
-              }">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <input type="checkbox" data-upkeep-id="${c.id}" ${checked ? "checked" : ""} class="accent-amber-500 w-4 h-4 shrink-0" />
-                  <div class="min-w-0">
-                    <div class="font-display text-sm font-bold text-amber-100 truncate">${c.name} <span class="text-xs text-emerald-300 font-normal">Lv.${c.level} ${c.className}</span></div>
-                    <div class="text-[10px] ${checked ? "text-emerald-300" : "text-rose-300"}">${checked ? `Staying with party (-${UPKEEP_PER_COMPANION} GP)` : "Unpaid — will wander off"}</div>
-                  </div>
-                </div>
-                <span class="text-xs font-bold ${checked ? "text-amber-300" : "text-stone-500 line-through"} shrink-0">${UPKEEP_PER_COMPANION} GP</span>
-              </label>
-            `;
-          }).join("")}
-        </div>
-
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs">
-          <span class="text-stone-300">Available Gold: <strong class="text-amber-300">${availableGold} GP</strong></span>
-          <span class="${canPay ? "text-emerald-300" : "text-rose-400"} font-bold">Total Due: ${totalDue} GP</span>
-        </div>
-
-        <div class="flex justify-end gap-2">
-          <button id="btn-confirm-upkeep" type="button" ${!canPay ? "disabled" : ""} class="px-5 py-2.5 rounded-xl text-xs font-display uppercase font-bold shadow ${
-            canPay ? "btn-gold" : "bg-stone-800 text-stone-500 border border-stone-700 cursor-not-allowed"
-          }">Settle Tavern Tab</button>
-        </div>
-      `;
-
-      body.querySelectorAll("input[data-upkeep-id]").forEach(cb => {
-        cb.onchange = () => {
-          const cid = cb.dataset.upkeepId;
-          if (cb.checked) selectedIds.add(cid);
-          else selectedIds.delete(cid);
-          renderBody();
-        };
-      });
-
-      body.querySelector("#btn-confirm-upkeep").onclick = () => {
-        const res = settlePartyUpkeep(st, Array.from(selectedIds), ctx);
-        modal.classList.add("hidden");
-        if (res.cost > 0) {
-          ctx?.sfx?.("coin");
-          ctx?.addLog?.(`Settled tavern upkeep (-${res.cost} GP) for ${res.paid.length} companion${res.paid.length === 1 ? "" : "s"}.`, "info");
-        }
-        if (res.departed.length > 0) {
-          const names = res.departed.map(d => d.name).join(", ");
-          ctx?.toast?.(`${names} couldn't cover their inn tab and wandered off into the night.`, "bad");
-          ctx?.addLog?.(`${names} left the party (unpaid inn upkeep).`, "bad");
-        } else if (res.paid.length > 0) {
-          ctx?.toast?.(`Settled inn & food (-${res.cost} GP) — your companions remain loyal!`, "good");
-        }
-        ctx?.onPartyChanged?.();
-      };
-    };
-
-    renderBody();
-    modal.classList.remove("hidden");
+  function openPartyUpkeepModal(st) {
+    if (st) st.pendingPartyUpkeep = false;
   }
 
   // ============================================================
@@ -3810,6 +3970,11 @@
     COMPANION_BUILDS,
     PERSONALITY_TRAITS,
     ensurePartyState,
+    isCompanionAvailable,
+    isCompanionAway,
+    getActorRoles,
+    computeCompanySynergies,
+    collectCompanionCourierDonations,
     normalizeCompanion,
     resolveCompanionBuild,
     evaluateScrollFit,

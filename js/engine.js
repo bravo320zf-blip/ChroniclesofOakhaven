@@ -83,7 +83,7 @@
         if (m.rewardBonus) rewardMult += m.rewardBonus;
       }
       // Dynamic Party Difficulty Scaling (high base threat pushes players to recruit a party; moderate scaling keeps full parties tense without overwhelming them)
-      const livingParty = Array.isArray(st?.party) ? st.party.filter(c => c && !c.downed && (c.hp || 0) > 0).length : 0;
+      const livingParty = Array.isArray(st?.party) ? st.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0 && !c.townRun).length : 0;
       if (livingParty > 0) {
         hpMult *= (1 + livingParty * 0.22);
         dmgMult *= (1 + livingParty * 0.05);
@@ -1822,7 +1822,7 @@
     function partyHasSkill(skillName, st = state) {
       if (!st) return false;
       if (hasSkill(st, skillName)) return true;
-      return Array.isArray(st.party) && st.party.some(c => c && !c.downed && (c.hp || 0) > 0 && hasSkill(c, skillName));
+      return Array.isArray(st.party) && st.party.some(c => c && !c.downed && (c.hp || 0) > 0 && !c.townRun && hasSkill(c, skillName));
     }
 
     function getEffectiveShopBuyPrice(basePrice, itemId, st = state) {
@@ -2299,7 +2299,7 @@
       return "Vault Full";
     }
 
-    function addItemToVaultSmart(itemId, qty = 1, shared = false) {
+    function addItemToVaultSmart(itemId, qty = 1, shared = false, durability = null) {
       const tabs = ensureStashTabs();
       if (!ITEMS_DB[itemId] || qty <= 0) return { added: 0, destinations: [] };
       let remaining = qty;
@@ -2308,7 +2308,7 @@
       for (const tabIdx of order) {
         if (remaining <= 0) break;
         const cap = getTabSlotCapacity(tabIdx, state);
-        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, cap, shared);
+        const added = addItemToContainer(`stash:${tabIdx}`, itemId, remaining, cap, shared, durability);
         if (added > 0) {
           remaining -= added;
           destinations.push({ tabIdx, name: getTabMeta(tabIdx).name, qty: added });
@@ -3621,8 +3621,25 @@
       updateWorldClockHud();
       const shortRestBtn = document.getElementById("btn-short-rest");
       const longRestBtn = document.getElementById("btn-long-rest");
+      const hudJournalBtn = document.getElementById("btn-hud-journal");
+      const syn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
       const canWildRest = !!(state && state.mode === "town" && !activeCombat && !bindable);
-      if (shortRestBtn) shortRestBtn.classList.toggle("hidden", !canWildRest);
+      if (hudJournalBtn) {
+        const showJournal = !!(state && state.mode === "town" && !activeCombat);
+        hudJournalBtn.classList.toggle("hidden", !showJournal);
+        if (showJournal) {
+          const leadCount = getActiveBoardLeads().length;
+          hudJournalBtn.textContent = leadCount > 0 ? `📖 Journal (${leadCount})` : "📖 Journal";
+        }
+      }
+      if (shortRestBtn) {
+        shortRestBtn.classList.toggle("hidden", !canWildRest);
+        if (canWildRest) {
+          const watchTxt = syn?.watchfulCompany ? "1-in-20 (👁️ Camp Watch)" : "1-in-10";
+          const healTxt = syn?.fieldTriage ? `3d6 + ${syn.healerBonus} HP (💚 Triage)` : "3d6 HP";
+          shortRestBtn.title = `Short Rest: Recover ${healTxt} anywhere outside town (${watchTxt} ambush risk)`;
+        }
+      }
       if (longRestBtn) {
         longRestBtn.classList.toggle("hidden", !canWildRest);
         if (canWildRest) {
@@ -3630,6 +3647,9 @@
           if (kit) {
             longRestBtn.textContent = `⛺ Long Rest (Safe ${kit.durability}/${kit.maxDurability})`;
             longRestBtn.title = `Long Rest using ${kit.item.name} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
+          } else if (syn?.watchfulCompany) {
+            longRestBtn.textContent = "⛺ Long Rest (1/8 Watch)";
+            longRestBtn.title = `Long Rest without a Camping Kit — 👁️ Camp Watch (${syn.scoutName}) halves ambush risk to 1 in 8 (+2 Init & Evade if attacked)`;
           } else {
             longRestBtn.textContent = "⛺ Long Rest (1/4 Risk)";
             longRestBtn.title = "Long Rest without a Camping Kit — 1 in 4 chance of a night monster ambush";
@@ -3769,7 +3789,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
+    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen) return true;
@@ -4345,6 +4365,9 @@
           if (card) card.scrollTop = 0;
         },
         saveSilent: () => { if (state) saveToSlot(activeSaveSlot, true); },
+        isInSettlement: () => isHeroInSettlement(),
+        getWorldAbsMinutes: () => getWorldAbsMinutes(state),
+        onCompanionTownRun: (compId) => openCompanionTownRunModal(compId),
         onPartyChanged: () => {
           syncTownPartyFollowers();
           window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();
@@ -4586,7 +4609,8 @@
         { ox: 0.06, oy: -0.04 },
         { ox: 0.0, oy: 0.05 }
       ];
-      townPartyFollowers = state.party.map((comp, idx) => {
+      const activeParty = state.party.filter(comp => comp && !comp.townRun);
+      townPartyFollowers = activeParty.map((comp, idx) => {
         const prev = townPartyFollowers.find(f => f.id === comp.id);
         const slotIdx = idx % 5;
         const micro = baseMicro[slotIdx];
@@ -5078,13 +5102,8 @@
       renderPartyBar();
       startMapLoop();
       window.OAKHAVEN_NARRATOR?.preloadForTown([...getActiveBoardLeads(), ...getPendingOutskirtsEncounters()]);
-      if (!opts?.returningToOutskirts && state.pendingPartyUpkeep && Array.isArray(state.party) && state.party.length > 0 && window.OAKHAVEN?.Party?.openPartyUpkeepModal) {
-        setTimeout(() => {
-          if (state && state.mode === "town" && state.pendingPartyUpkeep && state.party?.length > 0) {
-            window.OAKHAVEN.Party.openPartyUpkeepModal(state, getPartyUiContext());
-          }
-        }, 350);
-      }
+      if (state) state.pendingPartyUpkeep = false;
+      if (!opts?.returningToOutskirts) checkCompanionTownRuns();
     }
 
     function renderTown() {
@@ -5146,6 +5165,359 @@
         return { id: loc.id, name: loc.name, mapId: `poi_${loc.id}`, type: loc.type };
       }
       return null;
+    }
+
+    function isHeroInSettlement() {
+      return !!getCurrentBindableSettlement();
+    }
+
+    function getWorldAbsMinutes(target = state) {
+      const wt = getWorldTimeInfo(target);
+      return (wt.day - 1) * DAY_MINUTES + wt.minutes;
+    }
+
+    function findNearestSettlementForCourier() {
+      const wm = window.OAKHAVEN?.worldMap;
+      const curId = getCurrentWorldNodeId();
+      if (!wm?.getShortestPath || !wm?.LOCATIONS) {
+        return { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", steps: 4, days: 1 };
+      }
+      let best = null;
+      for (const loc of wm.LOCATIONS) {
+        if (!loc || !["village", "town", "city", "capital_city"].includes(loc.type)) continue;
+        const targetNodeId = (loc.id === "oakhaven_village") ? "oakhaven" : `poi_${loc.id}`;
+        if (!wm.BY_ID?.[targetNodeId]) continue;
+        const pth = wm.getShortestPath(curId, targetNodeId);
+        if (!pth) continue;
+        if (!best || pth.steps < best.steps) {
+          best = {
+            id: loc.id === "oakhaven_village" ? "oakhaven" : loc.id,
+            name: loc.name || "Oakhaven",
+            mapId: targetNodeId,
+            steps: Math.max(1, pth.steps)
+          };
+        }
+      }
+      if (!best) best = { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", steps: 4 };
+      const days = Math.max(1, Math.min(7, Math.ceil(best.steps / 4)));
+      return { ...best, days };
+    }
+
+    function checkCompanionTownRuns() {
+      if (!state || !Array.isArray(state.party) || state.party.length === 0) return false;
+      const curAbs = getWorldAbsMinutes(state);
+      const hereSettle = getCurrentBindableSettlement();
+      const PartyMod = window.OAKHAVEN?.Party;
+      let anyReturned = false;
+
+      for (const comp of state.party) {
+        if (!comp || !comp.townRun) continue;
+        const run = comp.townRun;
+        const arrivedDest = !!(hereSettle && (hereSettle.id === run.destId || hereSettle.mapId === run.destMapId));
+        if (curAbs < (run.returnAbsMinutes || 0) && !arrivedDest) continue;
+
+        comp.townRun = null; // Rejoins party BEFORE gold split so courier receives their share
+        anyReturned = true;
+
+        let totalSoldGold = 0;
+        let soldCount = 0;
+        for (const si of (run.sellItems || [])) {
+          const it = ITEMS_DB[si.id];
+          const qty = Math.max(1, si.qty || 1);
+          const unitVal = Math.max(1, Number(it?.value ?? si.value) || 10);
+          totalSoldGold += unitVal * qty;
+          soldCount += qty;
+        }
+        let splitRes = { heroGold: 0, compShare: 0, shares: 1 };
+        if (totalSoldGold > 0) {
+          if (PartyMod?.splitPartyGold) splitRes = PartyMod.splitPartyGold(state, totalSoldGold, getPartyUiContext());
+          else state.gold = (state.gold || 0) + totalSoldGold;
+        }
+
+        let vaultedCount = 0;
+        let overflowCount = 0;
+        for (const vi of (run.vaultItems || [])) {
+          const qty = Math.max(1, vi.qty || 1);
+          const res = addItemToVaultSmart(vi.id, qty, !!vi.shared, vi.durability ?? null);
+          vaultedCount += res.added;
+          if (res.added < qty) {
+            const rem = qty - res.added;
+            overflowCount += rem;
+            if (PartyMod?.addToCompanionInventory) PartyMod.addToCompanionInventory(comp, vi.id, rem, ITEMS_DB);
+          }
+        }
+        if (vaultedCount > 0) persistVaultChange();
+
+        const parts = [];
+        if (soldCount > 0) {
+          const shareNote = splitRes.shares > 1
+            ? ` (split ${splitRes.shares} ways: +${splitRes.heroGold} GP you, +${splitRes.compShare} GP each)`
+            : ` (+${totalSoldGold} GP)`;
+          parts.push(`sold ${soldCount} item${soldCount === 1 ? "" : "s"} for ${totalSoldGold} GP${shareNote}`);
+        }
+        if (vaultedCount > 0) {
+          parts.push(`stored ${vaultedCount} item${vaultedCount === 1 ? "" : "s"} in the Vault`);
+        }
+        if (overflowCount > 0) {
+          parts.push(`returned ${overflowCount} overflowing item${overflowCount === 1 ? "" : "s"} to pack`);
+        }
+        const summary = parts.length ? parts.join(" & ") : "checked the town market";
+        PartyMod?.recordCompanionActivity?.(comp, `Returned from ${run.destName}: ${summary}`);
+        if (totalSoldGold > 0) sfx("coin");
+        else sfx("click");
+        const msg = `🏃 ${comp.name} returned from ${run.destName} and ${summary}!`;
+        addLog(msg, "gold");
+        toast(msg, "gold");
+      }
+
+      if (anyReturned) {
+        syncTownPartyFollowers();
+        window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();
+        renderPartyBar();
+        renderSheet();
+        saveToSlot(activeSaveSlot, true);
+      }
+      return anyReturned;
+    }
+
+    function openCompanionTownRunModal(preselectedCompId = null) {
+      const modal = document.getElementById("modal-town-run");
+      const body = document.getElementById("town-run-body");
+      if (!modal || !body || !state) return;
+      if (activeCombat) return toast("Cannot send a companion on a Town Run during combat!", "bad");
+      if (isHeroInSettlement()) return toast("You are already inside a settlement — use the Market & Vault directly!", "info");
+
+      const PartyMod = window.OAKHAVEN?.Party;
+      const available = (state.party || []).filter(c => PartyMod?.isCompanionAvailable ? PartyMod.isCompanionAvailable(c) : (c && !c.downed && (c.hp || 0) > 0 && !c.townRun));
+      if (available.length === 0) {
+        return toast("No available companions to send on a Town Run right now!", "info");
+      }
+
+      let courierId = (preselectedCompId && available.some(c => c.id === preselectedCompId)) ? preselectedCompId : available[0].id;
+      const nearest = findNearestSettlementForCourier();
+      const curAbs = getWorldAbsMinutes(state);
+      const returnAbs = curAbs + nearest.days * DAY_MINUTES;
+      const returnDay = Math.floor(returnAbs / DAY_MINUTES) + 1;
+      const heroActions = {}; // backpackIdx -> "keep" | "sell" | "vault"
+      let includeCompanionItems = true;
+
+      const renderModal = () => {
+        const donations = includeCompanionItems
+          ? (PartyMod?.collectCompanionCourierDonations?.(state, courierId, ITEMS_DB, getPartyUiContext()) || { sellItems: [], vaultItems: [], summaryLines: [] })
+          : { sellItems: [], vaultItems: [], summaryLines: [] };
+
+        let heroSellVal = 0;
+        let heroSellQty = 0;
+        let heroVaultQty = 0;
+        (state.backpack || []).forEach((entry, i) => {
+          const act = heroActions[i];
+          if (!act || act === "keep") return;
+          const id = getEntryId(entry);
+          const qty = getEntryQty(entry);
+          const it = ITEMS_DB[id];
+          if (!it) return;
+          if (act === "sell") {
+            heroSellVal += Math.max(1, (it.value || 10) * qty);
+            heroSellQty += qty;
+          } else if (act === "vault") {
+            heroVaultQty += qty;
+          }
+        });
+        const compSellVal = donations.sellItems.reduce((s, d) => s + (d.value || 0), 0);
+        const totalSellGold = heroSellVal + compSellVal;
+        const totalShares = 1 + available.length; // courier returns before gold is split!
+
+        body.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-sky-950/35 border border-sky-600/45 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-sky-200 font-semibold">📍 Nearest Destination: <strong class="text-amber-200">${nearest.name}</strong> (${nearest.steps} map${nearest.steps === 1 ? "" : "s"} away)</span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-900/80 border border-sky-400/50 text-[11px] font-bold text-sky-100">⏱️ ${nearest.days} Day${nearest.days === 1 ? "" : "s"} Round Trip (Returns Day ${returnDay})</span>
+            </div>
+            <p class="text-[11px] text-stone-300">The chosen companion leaves the active party until returning with your vaulted items and gold (split evenly ${totalShares} ways).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-display uppercase tracking-wider text-amber-300 font-bold">Choose Courier</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="town-run-couriers">
+              ${available.map(c => {
+                const picked = c.id === courierId;
+                return `<button type="button" data-courier="${c.id}" class="p-2 rounded-xl border text-left transition flex items-center justify-between gap-2 ${picked ? "bg-sky-950/80 border-sky-400 text-amber-100 ring-1 ring-sky-400/60" : "bg-stone-950/90 hover:bg-stone-900 border-stone-800 text-stone-300"}">
+                  <div class="min-w-0">
+                    <div class="font-display text-xs font-bold truncate">${c.name}</div>
+                    <div class="text-[10px] text-stone-400">Lv.${c.level} ${c.className} • Pack: ${(c.inventory || []).length} items</div>
+                  </div>
+                  <span class="text-[10px] font-bold ${picked ? "text-sky-300" : "text-stone-500"} shrink-0">${picked ? "✓ Selected" : "Pick"}</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-display uppercase tracking-wider text-amber-300 font-bold">Your Backpack Items</span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="btn-tr-sell-junk" class="px-2 py-0.5 rounded bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-[10px] text-amber-200 font-semibold">+ Sell Valuables</button>
+                <button type="button" id="btn-tr-vault-mats" class="px-2 py-0.5 rounded bg-sky-950/80 hover:bg-sky-900 border border-sky-600/50 text-[10px] text-sky-200 font-semibold">+ Vault Materials</button>
+                <button type="button" id="btn-tr-clear" class="px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[10px] text-stone-300">Clear</button>
+              </div>
+            </div>
+            <div class="space-y-1 max-h-48 overflow-y-auto pr-1">
+              ${(!state.backpack || state.backpack.length === 0)
+                ? `<div class="text-xs text-stone-500 italic p-2 text-center bg-stone-950/80 rounded-lg border border-stone-800">Your backpack is empty.</div>`
+                : state.backpack.map((entry, idx) => {
+                    const id = getEntryId(entry);
+                    const qty = getEntryQty(entry);
+                    const it = ITEMS_DB[id];
+                    if (!it) return "";
+                    const act = heroActions[idx] || "keep";
+                    const val = Math.max(1, (it.value || 10) * qty);
+                    return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-stone-100 truncate">${it.name}${qty > 1 ? ` x${qty}` : ""} <span class="text-amber-400/85 text-[10px]">(${val} GP)</span></div>
+                        <div class="text-[10px] text-stone-400 capitalize">${it.type.replace(/_/g, " ")}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-bp-act="${idx}:keep" class="px-1.5 py-0.5 rounded text-[10px] border ${act === "keep" ? "bg-stone-700 border-stone-400 text-white font-bold" : "bg-stone-900 border-stone-700 text-stone-400"}">Keep</button>
+                        <button type="button" data-bp-act="${idx}:sell" class="px-1.5 py-0.5 rounded text-[10px] border ${act === "sell" ? "bg-amber-800 border-amber-400 text-amber-100 font-bold" : "bg-stone-900 border-stone-700 text-amber-300/80"}">💰 Sell</button>
+                        <button type="button" data-bp-act="${idx}:vault" class="px-1.5 py-0.5 rounded text-[10px] border ${act === "vault" ? "bg-sky-800 border-sky-400 text-sky-100 font-bold" : "bg-stone-900 border-stone-700 text-sky-300/80"}">🏦 Vault</button>
+                      </div>
+                    </div>`;
+                  }).join("")}
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-stone-950/90 border border-stone-800 text-xs space-y-1.5">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="font-semibold text-emerald-200">🤝 Let other party members send spare loot &amp; materials too</span>
+              <input type="checkbox" id="chk-tr-comp-donate" ${includeCompanionItems ? "checked" : ""} class="accent-emerald-500 w-4 h-4 shrink-0" />
+            </label>
+            ${donations.summaryLines.length > 0
+              ? `<div class="text-[10px] text-stone-300 space-y-0.5 pl-1">${donations.summaryLines.map(l => `<div>• ${l}</div>`).join("")}</div>`
+              : `<div class="text-[10px] text-stone-500 italic">No spare items queued from other companions.</div>`}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+            <div class="text-xs text-stone-300">
+              Total Sale: <strong class="text-amber-300">${totalSellGold} GP</strong> (${totalShares}-way split) • To Vault: <strong class="text-sky-300">${heroVaultQty + donations.vaultItems.reduce((s, d) => s + (d.qty || 1), 0)}</strong> items
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-tr-cancel" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs text-stone-200 font-semibold">Cancel</button>
+              <button type="button" id="btn-tr-dispatch" class="px-4 py-1.5 rounded-lg btn-gold text-xs font-display uppercase font-bold shadow">🏃 Send (${nearest.days}d)</button>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll("[data-courier]").forEach(btn => {
+          btn.onclick = () => { courierId = btn.dataset.courier; renderModal(); };
+        });
+        body.querySelectorAll("[data-bp-act]").forEach(btn => {
+          btn.onclick = () => {
+            const [idxStr, act] = btn.dataset.bpAct.split(":");
+            heroActions[parseInt(idxStr, 10)] = act;
+            renderModal();
+          };
+        });
+        const setBulk = (fn) => {
+          (state.backpack || []).forEach((entry, idx) => {
+            const id = getEntryId(entry);
+            const it = ITEMS_DB[id];
+            if (!it) return;
+            const res = fn(it, id);
+            if (res) heroActions[idx] = res;
+          });
+          renderModal();
+        };
+        body.querySelector("#btn-tr-sell-junk")?.addEventListener("click", () => {
+          setBulk((it) => (it.type === "valuable" || (it.type === "schematic" && (state.unlockedRecipes || []).includes(it.unlocksRecipe))) ? "sell" : null);
+        });
+        body.querySelector("#btn-tr-vault-mats")?.addEventListener("click", () => {
+          setBulk((it) => (it.type === "material" || it.type === "schematic") ? "vault" : null);
+        });
+        body.querySelector("#btn-tr-clear")?.addEventListener("click", () => {
+          Object.keys(heroActions).forEach(k => delete heroActions[k]);
+          renderModal();
+        });
+        body.querySelector("#chk-tr-comp-donate")?.addEventListener("change", (ev) => {
+          includeCompanionItems = !!ev.target.checked;
+          renderModal();
+        });
+        body.querySelector("#btn-tr-cancel")?.addEventListener("click", () => modal.classList.add("hidden"));
+        body.querySelector("#btn-tr-dispatch")?.addEventListener("click", () => {
+          const courier = (state.party || []).find(c => c && c.id === courierId);
+          if (!courier) return;
+          const sellPayload = [];
+          const vaultPayload = [];
+          const heroRemoveIndices = [];
+          (state.backpack || []).forEach((entry, idx) => {
+            const act = heroActions[idx];
+            if (act !== "sell" && act !== "vault") return;
+            const id = getEntryId(entry);
+            const qty = getEntryQty(entry);
+            const it = ITEMS_DB[id];
+            if (!it) return;
+            const dur = getEntryDurability(entry, id);
+            heroRemoveIndices.push(idx);
+            if (act === "sell") {
+              sellPayload.push({ id, qty, value: Math.max(1, (it.value || 10) * qty) });
+            } else {
+              vaultPayload.push({ id, qty, shared: false, durability: dur });
+            }
+          });
+
+          // Remove courier-handled items from hero backpack (descending index order!)
+          heroRemoveIndices.sort((a, b) => b - a).forEach(idx => state.backpack.splice(idx, 1));
+
+          // Remove and queue companion donations (per owner, descending index order!)
+          const byOwner = new Map();
+          for (const d of [...donations.sellItems, ...donations.vaultItems]) {
+            if (!byOwner.has(d.ownerId)) byOwner.set(d.ownerId, []);
+            byOwner.get(d.ownerId).push(d.invIdx);
+          }
+          for (const [ownerId, idxs] of byOwner.entries()) {
+            const owner = (state.party || []).find(c => c && c.id === ownerId);
+            if (!owner || !Array.isArray(owner.inventory)) continue;
+            [...new Set(idxs)].sort((a, b) => b - a).forEach(idx => owner.inventory.splice(idx, 1));
+          }
+          for (const s of donations.sellItems) sellPayload.push({ id: s.id, qty: s.qty, value: s.value });
+          for (const vItem of donations.vaultItems) vaultPayload.push({ id: vItem.id, qty: vItem.qty, shared: true, durability: null });
+
+          // Also bring courier's own spare sellables & materials!
+          const courierOwn = PartyMod?.collectCompanionCourierDonations?.({ ...state, party: [courier] }, "__hero__", ITEMS_DB, getPartyUiContext());
+          if (courierOwn) {
+            const cIdxs = [...new Set([...courierOwn.sellItems, ...courierOwn.vaultItems].map(x => x.invIdx))].sort((a, b) => b - a);
+            cIdxs.forEach(idx => courier.inventory.splice(idx, 1));
+            for (const s of courierOwn.sellItems) sellPayload.push({ id: s.id, qty: s.qty, value: s.value });
+            for (const vItem of courierOwn.vaultItems) vaultPayload.push({ id: vItem.id, qty: vItem.qty, shared: true, durability: null });
+          }
+
+          courier.townRun = {
+            destId: nearest.id,
+            destMapId: nearest.mapId,
+            destName: nearest.name,
+            days: nearest.days,
+            departAbsMinutes: curAbs,
+            returnAbsMinutes: returnAbs,
+            returnDay
+          };
+          courier.townRun.sellItems = sellPayload;
+          courier.townRun.vaultItems = vaultPayload;
+          PartyMod?.recordCompanionActivity?.(courier, `Dispatched on ${nearest.days}d Town Run to ${nearest.name}`);
+
+          modal.classList.add("hidden");
+          sfx("click");
+          const msg = `🏃 Dispatched ${courier.name} to ${nearest.name}! Carrying ${sellPayload.length} sale stack(s) & ${vaultPayload.length} vault stack(s) — returns Day ${returnDay}.`;
+          addLog(msg, "info");
+          toast(msg, "gold");
+          syncTownPartyFollowers();
+          window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();
+          renderPartyBar();
+          renderSheet();
+          saveToSlot(activeSaveSlot, true);
+        });
+      };
+
+      renderModal();
+      modal.classList.remove("hidden");
     }
 
     function bindHeroToCurrentSettlement() {
@@ -5336,6 +5708,7 @@
       if (crossedDawn) {
         refreshDailyAbilitiesAndSkills(state, opts);
       }
+      checkCompanionTownRuns();
       updateWorldClockHud();
       return crossedDawn;
     }
@@ -5346,6 +5719,7 @@
       const targetDay = wt.minutes < DAWN_RESET_MINUTES ? wt.day : wt.day + 1;
       state.worldTime = { day: targetDay, minutes: 420 }; // 7:00 AM
       refreshDailyAbilitiesAndSkills(state, opts);
+      checkCompanionTownRuns();
       updateWorldClockHud();
     }
 
@@ -5366,7 +5740,7 @@
       }
       const PartyMod = window.OAKHAVEN?.Party;
       for (const comp of (state?.party || [])) {
-        if (!comp || comp.downed || (comp.hp || 0) <= 0) continue;
+        if (!comp || comp.downed || (comp.hp || 0) <= 0 || comp.townRun) continue;
         const cTok = PartyMod?.getCompanionTokenPaths ? PartyMod.getCompanionTokenPaths(comp) : {};
         list.push({ id: comp.id, name: comp.name || "Ally", imgSrc: comp.portraitSrc || cTok.primarySrc || "", fallbackSrc: comp.fallbackSrc || cTok.fallbackSrc || "" });
       }
@@ -5377,21 +5751,24 @@
       if (!state) return;
       const d = getDerived(state);
       const PartyMod = window.OAKHAVEN?.Party;
+      const syn = PartyMod?.computeCompanySynergies?.(state, ITEMS_DB);
       if (mode === "short") {
-        const healAmt = roll(6) + roll(6) + roll(6); // 3d6 HP
+        const triageBonus = syn?.fieldTriage ? (syn.healerBonus || 0) : 0;
+        const healAmt = roll(6) + roll(6) + roll(6) + triageBonus; // 3d6 + Triage HP
         const prevHp = state.hp;
         state.hp = Math.min(d.maxHp, (state.hp || 0) + healAmt);
         const actualGain = state.hp - prevHp;
         (state.party || []).forEach(comp => {
-          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || comp.townRun || !PartyMod?.getCompanionDerived) return;
           const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
-          const cHeal = roll(6) + roll(6) + roll(6);
+          const cHeal = roll(6) + roll(6) + roll(6) + triageBonus;
           comp.hp = Math.min(cd.maxHp, (comp.hp || 0) + cHeal);
         });
         if (!opts.timeAlreadyAdvanced) advanceWorldTime(120, { silent: false }); // +2h
         sfx("heal");
-        addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP (3d6 → ${actualGain} healed).`, "good");
-        toast(`🔥 Short Rest! Party recovered 3d6 HP (+${actualGain} HP).`, "good");
+        const triNote = triageBonus > 0 ? ` (💚 ${syn.healerName} Triage +${triageBonus})` : "";
+        addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP${triNote} (${actualGain} healed).`, "good");
+        toast(`🔥 Short Rest! Party recovered ${triageBonus > 0 ? `3d6+${triageBonus}` : "3d6"} HP (+${actualGain} HP).`, "good");
       } else {
         state.hp = d.maxHp;
         state.mp = d.maxMp;
@@ -5399,7 +5776,7 @@
         state.shieldTurns = 0;
         state.evadeTurns = 0;
         (state.party || []).forEach(comp => {
-          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          if (!comp || comp.downed || (comp.hp || 0) <= 0 || comp.townRun || !PartyMod?.getCompanionDerived) return;
           const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
           comp.hp = cd.maxHp;
           comp.mp = cd.maxMp;
@@ -5451,11 +5828,13 @@
       if (window.OAKHAVEN?.CampRest?.isActive?.()) return;
 
       const isLong = mode === "long";
+      const syn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
       let usedKit = null;
       let ambushed = false;
 
       if (!isLong) {
-        ambushed = Math.random() < 0.10; // 1 in 10 chance
+        const shortOdds = syn?.watchfulCompany ? 0.05 : 0.10; // 1/20 with Camp Watch vs 1/10
+        ambushed = Math.random() < shortOdds;
       } else {
         const kitFound = findCampingKitInBackpack();
         if (kitFound) {
@@ -5468,7 +5847,8 @@
             addLog(`⛺ Pitched ${usedKit.item.name} (${leftNote}) for an undisturbed Long Rest.`, "info");
           }
         } else {
-          ambushed = Math.random() < 0.25; // 1 in 4 chance
+          const longOdds = syn?.watchfulCompany ? 0.125 : 0.25; // 1/8 with Camp Watch vs 1/4
+          ambushed = Math.random() < longOdds;
         }
       }
 
@@ -5514,6 +5894,16 @@
             if (activeCombat) {
               activeCombat.isCampAmbush = true;
               activeCombat.isNightAmbush = !!ambushBundle.adv.isNightAmbush;
+              if (syn?.watchfulCompany) {
+                activeCombat.campWatchAlert = true;
+                state.evadeTurns = Math.max(state.evadeTurns || 0, 1);
+                (state.party || []).forEach(c => {
+                  if (c && !c.downed && !c.townRun && (c.hp || 0) > 0) c.evadeTurns = Math.max(c.evadeTurns || 0, 1);
+                });
+                const watchNote = `👁️ [Camp Watch] ${syn.scoutName} raised the alarm early (+2 Initiative & Evade 1t)!`;
+                activeCombat.log.unshift(watchNote);
+                addLog(watchNote, "good");
+              }
             }
           }
           return;
@@ -13044,9 +13434,7 @@
           });
           state.blessing = null;
           state.innBuff = null;
-          if (Array.isArray(state.party) && state.party.length > 0) {
-            state.pendingPartyUpkeep = true;
-          }
+          state.pendingPartyUpkeep = false;
           rollTavernPatrons(); // Refreshes Tavern rumors & travelers after completing a quest!
           window.OAKHAVEN?.Interiors?.resetTavernCrowd();
         }
@@ -13067,7 +13455,7 @@
       if (!ids.length) return { heroNames: [], randomShares: [], rollIds: [], allDropped: [] };
       const PartyMod = window.OAKHAVEN?.Party;
       const living = Array.isArray(state?.party)
-        ? state.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0)
+        ? state.party.filter(c => c && !c.dead && !c.downed && (c.hp || 0) > 0 && !c.townRun)
         : [];
       if (!PartyMod || living.length === 0) {
         const heroNames = [];
@@ -13646,6 +14034,10 @@
       if (tpl.undead) notes.push("🌑 Dread Aura: Hits can drain 1 MP!");
       const rattledTurns = (!isBoss && partyHasSkill("Intimidation")) ? 2 : 0;
       if (rattledTurns > 0) notes.push("😠 Intimidation: Foe starts Rattled (-1 ATK, 2t)!");
+      const initSyn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
+      if (initSyn?.badges?.length) {
+        notes.push(`🤝 Company Synergies: ${initSyn.badges.map(b => `${b.icon} ${b.label}`).join(" • ")}`);
+      }
 
       bgm("combat");
       activeCombat = {
@@ -13670,6 +14062,9 @@
         bossSpecialCounter: 0,
         bossAbilityIdx: 0,
         bossAcTurns: 0,
+        bossBulwarkActive: false,
+        ironLineInterceptUsed: false,
+        campWatchAlert: false,
         heroDot: null,
         enraged: false,
         chilled: 0,
@@ -13739,6 +14134,79 @@
         });
       }
       clearPendingPartyMove(true);
+    }
+
+    function shatterBossBulwark(dmg, sourceName = "Magic") {
+      if (!activeCombat || !activeCombat.bossBulwarkActive) return dmg;
+      activeCombat.bossBulwarkActive = false;
+      if (activeCombat.bossAcBonus) {
+        activeCombat.ac = Math.max(9, activeCombat.ac - activeCombat.bossAcBonus);
+        activeCombat.bossAcBonus = 0;
+      }
+      activeCombat.bossAcTurns = 0;
+      const bonus = Math.max(3, Math.round(dmg * 0.25));
+      const v = window.OAKHAVEN?.VTT;
+      const sel = v?.getSelectedEnemy?.();
+      if (v?.state && sel) {
+        v.spawnRingFx(sel.x, sel.y, 1, "#38bdf8");
+        v.spawnFloatDelayed(sel.x, sel.y, `💥 BULWARK SHATTERED!`, "#38bdf8", 70);
+      }
+      activeCombat.log.unshift(`💥 [ROLE COUNTER] ${sourceName} shatters ${activeCombat.name}'s Iron Bulwark (+${bonus} shatter dmg)!`);
+      return dmg + bonus;
+    }
+
+    function purgePartyMiasma(sourceName = "Restoration") {
+      if (!activeCombat) return false;
+      const v = window.OAKHAVEN?.VTT;
+      let purged = false;
+      if (activeCombat.heroDot) {
+        activeCombat.heroDot = null;
+        purged = true;
+      }
+      if (v?.state?.companions) {
+        for (const cu of v.state.companions) {
+          if (cu && (cu.poisonedTurns || 0) > 0) {
+            cu.poisonedTurns = 0;
+            cu.poisonDmg = 0;
+            purged = true;
+          }
+        }
+      }
+      if (purged) {
+        if (v?.state?.hero) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "✨ TOXIN PURGED!", "#4ade80", 90);
+        activeCombat.log.unshift(`✨ [ROLE COUNTER] ${sourceName} purges active toxins across the party!`);
+      }
+      return purged;
+    }
+
+    function grantFieldTriageWard(sourceName = "Field Triage") {
+      if (!activeCombat) return;
+      const syn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
+      if (!syn?.fieldTriage) return;
+      if (!activeCombat.dmgReduceTurns || (activeCombat.dmgReduceTurns.amt || 0) < 2) {
+        activeCombat.dmgReduceTurns = { amt: 2, turns: Math.max(activeCombat.dmgReduceTurns?.turns || 0, 1) };
+      } else {
+        activeCombat.dmgReduceTurns.turns = Math.max(activeCombat.dmgReduceTurns.turns || 0, 1);
+      }
+      const v = window.OAKHAVEN?.VTT;
+      if (v?.state?.hero) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "💚 TRIAGE WARD (-2 DMG)", "#4ade80", 120);
+      activeCombat.log.unshift(`💚 [Field Triage] ${sourceName} grants Triage Ward (-2 incoming dmg, 1t)!`);
+    }
+
+    function applyCrossfireBonus(dmg, targetEnemy, isRangedOrSpell = true) {
+      if (!activeCombat || !isRangedOrSpell || dmg <= 0) return { dmg, note: "" };
+      const syn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
+      if (!syn?.crossfire) return { dmg, note: "" };
+      const v = window.OAKHAVEN?.VTT;
+      const engager = v?.hasMeleeEngageNearEnemy?.(targetEnemy, 5);
+      if (!engager) return { dmg, note: "" };
+      const bonus = Math.max(2, Math.round(dmg * 0.15));
+      if (!activeCombat.armorShred || (activeCombat.armorShred.ac || 0) < 1) {
+        activeCombat.armorShred = { ac: 1, turns: Math.max(activeCombat.armorShred?.turns || 0, 1) };
+      } else {
+        activeCombat.armorShred.turns = Math.max(activeCombat.armorShred.turns || 0, 1);
+      }
+      return { dmg: dmg + bonus, note: `⚡ Crossfire (${engager.name.split(" ")[0]}) +${bonus} & -1 AC!` };
     }
 
     function applyCombatDamage(dmg, targetEnemies = null, opts = {}) {
@@ -14136,6 +14604,18 @@
             dmg += 4;
             activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
           }
+          let rExtra = "";
+          const cfR = applyCrossfireBonus(dmg, target, true);
+          dmg = cfR.dmg;
+          if (cfR.note) rExtra += ` [${cfR.note}]`;
+          if (activeCombat.bossBulwarkActive) {
+            if (nam?.armorShred) {
+              dmg = shatterBossBulwark(dmg, nam.label || "Shredding Shot");
+            } else {
+              dmg = Math.max(1, Math.round(dmg * 0.65));
+              rExtra += " [🛡️ Bulwark -35%: Spell or Armor Shred breaks!]";
+            }
+          }
           sfx(isCrit ? "crit" : "sword");
           applyCombatDamage(dmg, target ? [target] : null);
           const selE = target || v?.getSelectedEnemy?.();
@@ -14148,7 +14628,6 @@
             activeCombat.nextAttackMods = null;
           }
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#fb923c", fxRes.impactMs);
-          let rExtra = "";
           if (subP.lifesteal > 0) {
             state.hp = Math.min(d.maxHp, state.hp + subP.lifesteal);
             rExtra += ` (+${subP.lifesteal} HP drained)`;
@@ -14262,6 +14741,15 @@
           dmg += 4;
           activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
         }
+        let extra = "";
+        if (activeCombat.bossBulwarkActive) {
+          if (nam?.armorShred) {
+            dmg = shatterBossBulwark(dmg, nam.label || "Armor Shred");
+          } else {
+            dmg = Math.max(1, Math.round(dmg * 0.65));
+            extra += " [🛡️ Bulwark -35%: Spell or Armor Shred breaks!]";
+          }
+        }
         sfx(isCrit ? "crit" : "sword");
         applyCombatDamage(dmg, selE ? [selE] : null);
         if (nam) {
@@ -14273,7 +14761,6 @@
           activeCombat.nextAttackMods = null;
         }
         if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#f87171", fxRes.impactMs);
-        let extra = "";
         if (nam?.label) extra += ` [${nam.label}]`;
         if (activeCombat.rageActive) extra += " [🔥 RAGE 2x!]";
         if (subP.lifesteal > 0) {
@@ -14467,6 +14954,13 @@
           activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
           mods.push("🔥 +4 Avatar Burn!");
         }
+        const cfSpell = applyCrossfireBonus(dmg, primaryTarget, (sp.rangeFt || 45) > 10 || !!sp.dmgType);
+        dmg = cfSpell.dmg;
+        if (cfSpell.note) mods.push(cfSpell.note);
+        const isMagicType = sp.dmgType && !["physical", "slashing", "piercing", "bludgeoning"].includes(String(sp.dmgType).toLowerCase());
+        if (activeCombat.bossBulwarkActive && (isMagicType || sp.armorShred)) {
+          dmg = shatterBossBulwark(dmg, sp.name);
+        }
         spellDmgDealt = dmg * (Array.isArray(hitEnemies) && hitEnemies.length > 0 ? hitEnemies.length : 1);
         applyCombatDamage(dmg, hitEnemies);
         if (v?.state) {
@@ -14494,9 +14988,12 @@
         activeCombat.log.unshift(`🧛 Crimson Hunger leeches +${hungerHeal} HP!`);
       }
 
-      if (sp.selfCleanse && activeCombat.heroDot) {
-        activeCombat.heroDot = null;
-        activeCombat.log.unshift(`✨ ${sp.name} cleanses all active Burn/Poison/Bleed effects!`);
+      if (sp.selfCleanse) {
+        if (activeCombat.heroDot) {
+          activeCombat.heroDot = null;
+          activeCombat.log.unshift(`✨ ${sp.name} cleanses all active Burn/Poison/Bleed effects!`);
+        }
+        purgePartyMiasma(sp.name);
       }
       if (sp.grantMoveFt && v?.state) {
         const moveUnit = ((allyTarget.kind === "companion" || allyTarget.kind === "ally") && allyTarget.unit)
@@ -14545,6 +15042,8 @@
           if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${heal} HP`, "#4ade80", fxImpactMs);
           activeCombat.log.unshift(`💚 ${sp.name} rolls ${rollText} = +${heal} HP restored!`);
         }
+        purgePartyMiasma(sp.name);
+        grantFieldTriageWard(sp.name);
       }
 
       if (sp.chillTurns && hitEnemy) {
@@ -14817,9 +15316,12 @@
           if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `💚 +${heal} HP`, "#4ade80", impMs);
           activeCombat.log.unshift(`💚 [${ab.name}] Restored +${heal} HP!`);
         }
-        if (ab.selfCleanse && activeCombat.heroDot) {
-          activeCombat.heroDot = null;
-          activeCombat.log.unshift(`✨ [${ab.name}] Cleansed active Burn/Poison/Bleed DoTs!`);
+        if (ab.selfCleanse) {
+          if (activeCombat.heroDot) {
+            activeCombat.heroDot = null;
+            activeCombat.log.unshift(`✨ [${ab.name}] Cleansed active Burn/Poison/Bleed DoTs!`);
+          }
+          purgePartyMiasma(ab.name);
         }
         if (ab.restoreMp) {
           state.mp = Math.min(d.maxMp, state.mp + ab.restoreMp);
@@ -14865,6 +15367,10 @@
         }
         if (ab.armorShred && (didHitFoes || ab.rangeFt > 0)) {
           activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 2 };
+          if (activeCombat.bossBulwarkActive) {
+            const shatterBonus = shatterBossBulwark(8, ab.name) - 8;
+            if (shatterBonus > 0) applyCombatDamage(shatterBonus, targetList);
+          }
           activeCombat.log.unshift(`🔨 [${ab.name}] Shattered -${activeCombat.armorShred.ac} Enemy AC (${activeCombat.armorShred.turns}t)!`);
         }
         if (ab.markVuln) {
@@ -15908,6 +16414,17 @@
           comp.evadeTurns = 0;
         });
       }
+      const vicSyn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
+      if (vicSyn?.fieldTriage && Array.isArray(state.party)) {
+        const PartyModT = window.OAKHAVEN?.Party;
+        state.party.forEach(comp => {
+          if (!comp || comp.dead || comp.townRun || !comp.downed) return;
+          const cd = PartyModT?.getCompanionDerived ? PartyModT.getCompanionDerived(comp, ITEMS_DB) : { maxHp: 24 };
+          comp.downed = false;
+          comp.hp = Math.max(4, Math.round((cd.maxHp || 24) * 0.25));
+          addLog(`💚 [Field Triage] ${vicSyn.healerName} stabilizes ${comp.name} back to ${comp.hp} HP!`, "good");
+        });
+      }
       if (partyHasSkill("Survival")) {
         const sd = getDerived(state);
         const hGain = Math.max(1, Math.round(sd.maxHp * 0.15));
@@ -15916,7 +16433,7 @@
         state.mp = Math.min(sd.maxMp, (state.mp || 0) + mGain);
         const PartyMod = window.OAKHAVEN?.Party;
         (state.party || []).forEach(comp => {
-          if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+          if (!comp || comp.downed || comp.townRun || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
           const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
           comp.hp = Math.min(cd.maxHp, comp.hp + Math.max(1, Math.round(cd.maxHp * 0.15)));
           comp.mp = Math.min(cd.maxMp, comp.mp + Math.max(1, Math.round(cd.maxMp * 0.15)));
@@ -16010,9 +16527,12 @@
       }
       if (activeCombat.bossAcTurns > 0) {
         activeCombat.bossAcTurns--;
-        if (activeCombat.bossAcTurns <= 0 && activeCombat.bossAcBonus) {
-          activeCombat.ac -= activeCombat.bossAcBonus;
-          activeCombat.bossAcBonus = 0;
+        if (activeCombat.bossAcTurns <= 0) {
+          activeCombat.bossBulwarkActive = false;
+          if (activeCombat.bossAcBonus) {
+            activeCombat.ac -= activeCombat.bossAcBonus;
+            activeCombat.bossAcBonus = 0;
+          }
         }
       }
       if (activeCombat.stunned > 0) activeCombat.stunned--;
@@ -16113,9 +16633,9 @@
           const nextRaw = activeCombat.abilities[(activeCombat.bossAbilityIdx || 0) % activeCombat.abilities.length];
           const nextAb = typeof nextRaw === "string" ? nextRaw.toLowerCase() : (nextRaw?.type || "cleave");
           const teleLabels = {
-            shield_wall: "Bulwark (+3 AC)",
+            shield_wall: "Iron Bulwark (+4 AC, Breaks to Magic/Shred)",
             summon_minion: "Summon Thrall",
-            poison_spit: "Venom Spit (LoS)",
+            poison_spit: "Venomous Miasma (Party Toxin — Healer Purges)",
             soul_drain: "Soul Siphon (LoS)",
             seismic_slam: "Seismic Slam (10ft)",
             breath: "Elemental Surge (10ft)",
@@ -16147,16 +16667,17 @@
 
       if (ab === "shield_wall") {
         if (!activeCombat.bossAcBonus) {
-          activeCombat.ac += 3;
-          activeCombat.bossAcBonus = 3;
+          activeCombat.ac += 4;
+          activeCombat.bossAcBonus = 4;
         }
         activeCombat.bossAcTurns = 2;
+        activeCombat.bossBulwarkActive = true;
         sfx("shield");
         if (v?.state) {
           v.playAbilityVfx({ kind: "subclass", obj: { name: "Bulwark", shieldTurns: 2 }, fromUnit: foe, targeting: { mode: "self", rangeFt: 0 } });
-          v.spawnFloatDelayed(foe.x, foe.y, "🛡️ +3 AC!", "#fde047", 80);
+          v.spawnFloatDelayed(foe.x, foe.y, "🛡️ IRON BULWARK (+4 AC)", "#fde047", 80);
         }
-        activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises a Bulwark (+3 AC for 2 turns)!`);
+        activeCombat.log.unshift(`🛡️ [BOSS SPECIAL] ${foe.name} raises Iron Bulwark (+4 AC, -35% physical dmg for 2t) — Arcane/Elemental spells or Armor Shred shatter it!`);
         return true;
       }
       if (ab === "summon_minion" && hasVtt && typeof v.spawnReinforcement === "function") {
@@ -16180,13 +16701,24 @@
         const dotDmg = Math.max(2, Math.round(baseDmg * 0.4));
         applyHeroCombatDamage(spitDmg);
         const warded = !!subP.keystones?.ks_soul_ward || heroLos.halfCover;
-        if (!warded) activeCombat.heroDot = { dmg: dotDmg, turns: 2, label: "Venom" };
+        if (!warded) activeCombat.heroDot = { dmg: dotDmg, turns: 2, label: "Venomous Miasma" };
+        let compMiasmaCount = 0;
+        if (hasVtt) {
+          for (const cu of (v.state.companions || [])) {
+            if (cu && cu.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, cu) <= 45)) {
+              cu.poisonedTurns = 2;
+              cu.poisonDmg = Math.max(2, Math.round(dotDmg * 0.6));
+              v.spawnFloatDelayed(cu.x, cu.y, "☠️ MIASMA", "#4ade80", 120);
+              compMiasmaCount++;
+            }
+          }
+        }
         sfx("enemyHit");
         if (hasVtt) {
           const fx = v.playAbilityVfx({ kind: "spell", obj: { name: "Venom Spit", dmgType: "poison" }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: "ranged", rangeFt: 45 } });
-          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, warded ? `☠️ -${spitDmg} (${heroLos.halfCover ? "Cover!" : "Ward!"})` : `☠️ -${spitDmg} +VENOM`, "#4ade80", fx.impactMs);
+          v.spawnFloatDelayed(heroUnit.x, heroUnit.y, warded ? `☠️ -${spitDmg} (${heroLos.halfCover ? "Cover!" : "Ward!"})` : `☠️ -${spitDmg} +MIASMA`, "#4ade80", fx.impactMs);
         }
-        activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} hurls caustic venom for ${spitDmg} dmg${warded ? ` (${heroLos.halfCover ? "Half Cover blocks DoT" : "Soul Ward blocks Venom DoT"}!)` : ` & poisons you (${dotDmg}/t, 2t)`}!`);
+        activeCombat.log.unshift(`☠️ [BOSS SPECIAL] ${foe.name} sprays Venomous Miasma for ${spitDmg} dmg${warded ? "" : ` (${dotDmg}/t, 2t)`}${compMiasmaCount > 0 ? ` & coats ${compMiasmaCount} ally/allies — Healer restoration purges it!` : ""}!`);
         return true;
       }
       if (ab === "soul_drain") {
@@ -16226,7 +16758,9 @@
       const radSq = (isBreath || isSlam) ? 2 : 1;
       const radFt = radSq * 5;
       const mult = isBreath ? 1.25 : (isSlam ? 1.15 : 1.15);
-      const finalDmg = Math.max(isBreath ? 4 : 3, Math.round(baseDmg * mult) - (subP.dmgReduce || 0));
+      const nearbyVan = (hasVtt && v.findNearbyVanguard) ? v.findNearbyVanguard(foe, 10) : null;
+      const vanHoldMult = nearbyVan ? 0.75 : 1.0;
+      const finalDmg = Math.max(isBreath ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
       const specialName = isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave");
       const fxCol = isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444");
 
@@ -16250,6 +16784,9 @@
       }
 
       const splashDmg = Math.max(1, Math.round(finalDmg * (isBreath ? 0.7 : 0.75)));
+      if (nearbyVan) {
+        activeCombat.log.unshift(`🛡️ [Vanguard Hold] ${nearbyVan.name} checks ${foe.name}'s ${specialName}, blunting AoE splash by 25%!`);
+      }
       if (hasVtt) {
         for (const ally of (v.state.allies || [])) {
           if (ally.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, ally) <= radFt)) {
@@ -16319,6 +16856,14 @@
           if (compUnit.abilityCooldowns[k] > 0) compUnit.abilityCooldowns[k]--;
         });
       }
+      if ((compUnit.poisonedTurns || 0) > 0) {
+        const pTick = Math.max(1, compUnit.poisonDmg || 2);
+        compUnit.poisonedTurns--;
+        compUnit.hp = Math.max(1, compUnit.hp - pTick);
+        compRef.hp = compUnit.hp;
+        v?.spawnFloat?.(compUnit.x, compUnit.y, `☠️ -${pTick} MIASMA`, "#4ade80");
+        activeCombat.log.unshift(`☠️ ${compRef.name} suffers ${pTick} Venomous Miasma dmg (${compUnit.poisonedTurns}t left)!`);
+      }
 
       // 1. Auto-drink Shared Pouch healing / mana potion if low
       Party.autoUseSharedPouchInCombat(compRef, state, activeCombat, ITEMS_DB, v, addLog);
@@ -16368,6 +16913,8 @@
           }
           activeCombat.log.unshift(`💚 ${compRef.name} heals ${woundedTarget.comp.name} with ${sp.name} (+${healAmt} HP)!`);
         }
+        purgePartyMiasma(`${compRef.name}'s ${sp.name}`);
+        grantFieldTriageWard(`${compRef.name}'s ${sp.name}`);
         renderCombatPanel();
         renderSheet();
         setTimeout(() => {
@@ -16413,6 +16960,12 @@
           if (sp.undeadDouble && activeCombat.undead) dmg *= 2;
           const elem = applyElementalMod(dmg, sp.dmgType, activeCombat);
           dmg = elem.dmg;
+          const cfComp = applyCrossfireBonus(dmg, target, true);
+          dmg = cfComp.dmg;
+          const isCompMagic = sp.dmgType && !["physical", "slashing", "piercing", "bludgeoning"].includes(String(sp.dmgType).toLowerCase());
+          if (activeCombat.bossBulwarkActive && (isCompMagic || sp.armorShred)) {
+            dmg = shatterBossBulwark(dmg, `${compRef.name}'s ${sp.name}`);
+          }
           sfxSpell(sp.dmgType, false, false);
           const fx = v.playAbilityVfx({ kind: "spell", obj: sp, fromUnit: compUnit, toUnit: target });
           applyCombatDamage(dmg, [target]);
@@ -16597,7 +17150,9 @@
         } else {
           const d = getDerived(state);
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
-          const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+          const enemySyn = Party?.computeCompanySynergies?.(state, ITEMS_DB);
+          const ironLineAc = (enemySyn?.ironLine && v?.isAllyWithinFt?.(10)) ? 1 : 0;
+          const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
           const tot = er.total + atk - dodgePen;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= heroAc || enemyCrit) {
@@ -16606,10 +17161,20 @@
             const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0);
             if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
             if (activeCombat.rageActive) hitDmg *= 2;
+            let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
+            if (enemySyn?.ironLine && !activeCombat.ironLineInterceptUsed && hitDmg >= Math.max(5, Math.round(d.maxHp * 0.22))) {
+              const vanguard = v?.findNearbyVanguard?.(v?.state?.hero, 15);
+              if (vanguard) {
+                activeCombat.ironLineInterceptUsed = true;
+                const intercepted = Math.max(2, Math.round(hitDmg * 0.35));
+                hitDmg = Math.max(1, hitDmg - intercepted);
+                v?.spawnFloat?.(vanguard.x, vanguard.y, `🛡️ INTERCEPT -${intercepted}`, "#93c5fd");
+                extra += ` [🛡️ ${vanguard.name.split(" ")[0]} Intercepted -${intercepted}!]`;
+              }
+            }
             sfx("enemyHit");
             applyHeroCombatDamage(hitDmg);
             if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
-            let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
             if (flankBonus) extra += " [🐺 Flanked!]";
             if (activeCombat.undead && state.mp > 0 && roll(6) >= 4) {
               state.mp = Math.max(0, state.mp - 1);
@@ -17875,6 +18440,13 @@
       if (isHero) {
       // Backpack 12 slots
       document.getElementById("backpack-count").textContent = `${state.backpack.length} / 12 Slots`;
+      const sheetTownRunBtn = document.getElementById("btn-sheet-town-run");
+      if (sheetTownRunBtn) {
+        const PMod = window.OAKHAVEN?.Party;
+        const hasCourier = (state.party || []).some(c => PMod?.isCompanionAvailable ? PMod.isCompanionAvailable(c) : (c && !c.downed && (c.hp || 0) > 0 && !c.townRun));
+        const showTrBtn = !!(state.mode === "town" && !activeCombat && !isHeroInSettlement() && hasCourier);
+        sheetTownRunBtn.classList.toggle("hidden", !showTrBtn);
+      }
       const bpEl = document.getElementById("backpack-grid");
       bpEl.innerHTML = "";
       if (!state.backpack.length) bpEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Backpack empty.</div>`;
@@ -17888,7 +18460,7 @@
         const isSchematic = it.type === "schematic";
         const isSpellScroll = it.type === "spell_scroll";
         const isAbilityManual = it.type === "ability_manual";
-        const inTown = state.mode === "town";
+        const inTown = state.mode === "town" && isHeroInSettlement();
         const pouchAllowed = window.OAKHAVEN?.Party?.canPlaceInSharedPouch?.(id, ITEMS_DB);
         const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
         const qtyBadge = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${qty}</span>` : "";
@@ -18020,7 +18592,11 @@
             sfx("click");
             toast(`Moved ${added}x ${it.name} → Shared Party Pouch`, "good");
           } else if (act === "stash") {
-            const res = addItemToVaultSmart(id, qty);
+            if (!isHeroInSettlement()) {
+              toast("🏦 Direct Vault deposits are only available inside a town, village, or city — use 🏃 Send to Town instead!", "info");
+              return;
+            }
+            const res = addItemToVaultSmart(id, qty, false, dur);
             if (res.added <= 0) return toast(`Vault is full (${state.vaultCapacity || 20} slots)!`, "bad");
             if (res.added >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - res.added };
@@ -18385,7 +18961,7 @@
         const allowSelf = sum?.targeting ? !!sum.targeting.allowSelf : true;
         const curD = getDerived(state);
         const PartyMod = window.OAKHAVEN?.Party;
-        const livingComps = (state.party || []).filter(c => c && !c.downed && (c.hp || 0) > 0);
+        const livingComps = (state.party || []).filter(c => c && !c.downed && !c.townRun && (c.hp || 0) > 0);
         if (!allowSelf && livingComps.length === 0) {
           return toast(`🤝 ${sp.name} targets an Ally Only — no living companions in party!`, "bad");
         }
@@ -19891,6 +20467,23 @@
       sfx("click");
       startWildernessRest("long");
     });
+    document.getElementById("btn-hud-journal")?.addEventListener("click", () => {
+      sfx("click");
+      renderJournalModal();
+      journalModal?.classList.remove("hidden");
+    });
+    document.getElementById("btn-sheet-town-run")?.addEventListener("click", () => {
+      sfx("click");
+      openCompanionTownRunModal();
+    });
+    document.getElementById("close-town-run")?.addEventListener("click", () => {
+      document.getElementById("modal-town-run")?.classList.add("hidden");
+    });
+    document.getElementById("modal-town-run")?.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.id === "modal-town-run") {
+        document.getElementById("modal-town-run")?.classList.add("hidden");
+      }
+    });
     document.getElementById("close-worldmap")?.addEventListener("click", () => {
       document.getElementById("modal-worldmap")?.classList.add("hidden");
     });
@@ -20039,7 +20632,7 @@
             }
             const PartyMod = window.OAKHAVEN?.Party;
             (state.party || []).forEach(comp => {
-              if (!comp || comp.downed || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
+              if (!comp || comp.downed || comp.townRun || (comp.hp || 0) <= 0 || !PartyMod?.getCompanionDerived) return;
               const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
               comp.hp = Math.min(cd.maxHp, comp.hp + Math.max(1, Math.round(cd.maxHp * 0.15)));
               comp.mp = Math.min(cd.maxMp, comp.mp + Math.max(1, Math.round(cd.maxMp * 0.15)));
@@ -20066,6 +20659,7 @@
 
           // Arriving at a Point of Interest lets the player explore the POI freely (no forced quest ambush hijack!)
           if (nextDef.nodeType === "poi") {
+            checkCompanionTownRuns();
             updateMapHud();
             const lmNote = nextDef.landmark ? ` • ${nextDef.landmark.icon} ${nextDef.landmark.name}` : "";
             toast(`${nextDef.icon || "📍"} Arrived at ${nextDef.name}${lmNote}`, "gold");
@@ -20235,7 +20829,7 @@
             qualifiers.push({ id: "hero", wisdom: d?.s?.spirit ?? state.stats?.spirit ?? 0 });
           }
           (state.party || []).forEach(c => {
-            if (!c || c.downed || (c.hp || 0) <= 0) return;
+            if (!c || c.downed || c.townRun || (c.hp || 0) <= 0) return;
             if (!Array.isArray(c.skills) || !c.skills.includes("Perception")) return;
             const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
             const wis = cd?.s?.spirit ?? c.stats?.spirit ?? c.spirit ?? 0;
@@ -20282,7 +20876,7 @@
         hasPerceptionSkill: () => {
           if (!state) return false;
           if (Array.isArray(state.skills) && state.skills.includes("Perception")) return true;
-          return (state.party || []).some(c => c && !c.downed && (c.hp || 0) > 0 && Array.isArray(c.skills) && c.skills.includes("Perception"));
+          return (state.party || []).some(c => c && !c.downed && !c.townRun && (c.hp || 0) > 0 && Array.isArray(c.skills) && c.skills.includes("Perception"));
         },
         companionHasPerception: (compId) => {
           const comp = (state?.party || []).find(c => c && c.id === compId);
@@ -20418,7 +21012,7 @@
             bark: t.bark
           }));
         },
-        getPartyCompanions: () => (state?.party || []),
+        getPartyCompanions: () => (state?.party || []).filter(c => c && !c.townRun),
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       });
@@ -20620,7 +21214,7 @@
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
-      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-worldmap", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "sheet-sidebar"].some(
+      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-worldmap", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "modal-town-run", "sheet-sidebar"].some(
         id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }
       );
       if (anyModalOpen) return;

@@ -460,6 +460,9 @@
         <button id="btn-long-rest" type="button" class="hidden pointer-events-auto px-2.5 py-1.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/60 text-[11px] sm:text-xs font-semibold text-indigo-100 shadow-lg shrink-0" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
           ⛺ Long Rest
         </button>
+        <button id="btn-hud-journal" type="button" class="hidden pointer-events-auto px-2.5 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/60 text-[11px] sm:text-xs font-semibold text-amber-100 shadow-lg shrink-0" title="Open Hero Journal — Active Quests, Clues &amp; Completed Chronicles">
+          📖 Journal
+        </button>
         <div id="town-blessing-badge" class="hidden fantasy-hud-pill px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] text-amber-200/95 font-medium truncate max-w-full"></div>
       </div>
     </div>
@@ -818,9 +821,12 @@
             </div>
             <div id="sheet-hero-inventory-wrap" class="space-y-4">
               <div>
-                <div class="flex justify-between items-center mb-1.5">
+                <div class="flex justify-between items-center mb-1.5 gap-2">
                   <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400">Backpack</h4>
-                  <span id="backpack-count" class="text-[11px] text-stone-400">0 / 12 Slots</span>
+                  <div class="flex items-center gap-2">
+                    <button id="btn-sheet-town-run" type="button" class="hidden px-2 py-0.5 rounded-lg bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-[10px] font-semibold text-sky-200 transition" title="Send a companion to the nearest settlement to sell loot &amp; store items in the Vault">🏃 Send to Town</button>
+                    <span id="backpack-count" class="text-[11px] text-stone-400">0 / 12 Slots</span>
+                  </div>
                 </div>
                 <div id="backpack-grid" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
               </div>
@@ -1172,6 +1178,20 @@
     <div id="loot-roll-body" class="leather-panel rounded-2xl max-w-lg w-full max-h-full overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-amber-500/75 pop-in space-y-3"></div>
   </div>
 
+  <!-- COMPANION COURIER / TOWN RUN MODAL -->
+  <div id="modal-town-run" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="leather-panel rounded-2xl max-w-xl w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-sky-500/75 pop-in space-y-3">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-sky-700/35">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-sky-400 font-bold block">Wilderness Courier Dispatch</span>
+          <h3 class="font-display text-lg font-bold text-amber-200 leading-tight">🏃 Send Companion to Town</h3>
+        </div>
+        <button id="close-town-run" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold shrink-0">✕</button>
+      </div>
+      <div id="town-run-body" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- HARDCORE HALL OF LEGENDS MODAL -->
   <div id="modal-hall-of-legends" class="hidden fixed inset-0 z-[84] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-rose-500/75 pop-in space-y-3">
@@ -1506,17 +1526,17 @@
   <script src="js/theurge_vfx.js?v=1"></script>
   <script src="js/combat_vfx.js?v=8"></script>
   <script src="js/vtt_map_fx.js?v=1"></script>
-  <script src="js/vtt_combat.js?v=27"></script>
+  <script src="js/vtt_combat.js?v=28"></script>
   <script src="js/nortaria_layouts.js?v=6"></script>
   <script src="data/maps/illustrated_districts.js?v=5"></script>
   <script src="js/living_streets.js?v=16"></script>
   <script src="js/settlement_rooms.js?v=9"></script>
   <script src="js/town_interiors.js?v=49"></script>
-  <script src="js/party_system.js?v=19"></script>
+  <script src="js/party_system.js?v=20"></script>
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=4"></script>
-  <script src="js/engine.js?v=153"></script>
+  <script src="js/engine.js?v=154"></script>
 </body>
 </html>

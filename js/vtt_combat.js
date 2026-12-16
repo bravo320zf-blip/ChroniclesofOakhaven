@@ -528,12 +528,16 @@
       const grid = built.grid;
       if (mapInfo.url) getImg(mapInfo.url);
 
+      const partyApi = window.OAKHAVEN?.Party;
+      const synInfo = partyApi?.computeCompanySynergies ? partyApi.computeCompanySynergies(heroState, itemsDb) : null;
+      const campWatchInit = (activeCombat?.campWatchAlert || ((activeCombat?.isNightAmbush || activeCombat?.isCampAmbush) && synInfo?.watchfulCompany)) ? 2 : 0;
+
       const heroSpeed = getHeroSpeedFt(heroState);
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
       const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
       const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
       const heroSkills = Array.isArray(heroState?.skills) ? heroState.skills : [];
-      const heroInitBonus = (heroSkills.includes("Stealth") ? 2 : 0) + (heroSkills.includes("Perception") ? 1 : 0);
+      const heroInitBonus = (heroSkills.includes("Stealth") ? 2 : 0) + (heroSkills.includes("Perception") ? 1 : 0) + campWatchInit;
       const heroInitObj = rollInitiative(heroDex, heroInitBonus);
 
       const baseEnemyCount = detectEnemyCount(activeCombat, page);
@@ -556,12 +560,11 @@
 
       const occupiedInit = new Set([`${built.heroSpawn.x},${built.heroSpawn.y}`]);
 
-      // Spawn AI-controlled Party Companions near Hero
-      const partyApi = window.OAKHAVEN?.Party;
+      // Spawn AI-controlled Party Companions near Hero (skip downed or away on Town Run)
       const rawParty = Array.isArray(heroState?.party) ? heroState.party : [];
       const companions = [];
       for (const comp of rawParty) {
-        if (!comp || comp.downed || (comp.hp || 0) <= 0) continue;
+        if (!comp || comp.downed || (comp.hp || 0) <= 0 || comp.townRun) continue;
         const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit);
         occupiedInit.add(`${cFit.x},${cFit.y}`);
         const cd = partyApi?.getCompanionDerived ? partyApi.getCompanionDerived(comp, itemsDb) : { s: comp.baseStats || { agility: 4 }, maxHp: comp.hp || 20, maxMp: comp.mp || 8, ac: 11, atk: 4, initMod: 0 };
@@ -569,7 +572,7 @@
         const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
         if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
         const cSkills = Array.isArray(comp.skills) ? comp.skills : [];
-        const cInitBonus = (cSkills.includes("Stealth") ? 2 : 0) + (cSkills.includes("Perception") ? 1 : 0);
+        const cInitBonus = (cSkills.includes("Stealth") ? 2 : 0) + (cSkills.includes("Perception") ? 1 : 0) + campWatchInit;
         const initObj = rollInitiative(cd.s?.agility || 1, cInitBonus);
         companions.push({
           id: comp.id,
@@ -1795,7 +1798,16 @@
       if ((activeCombat?.tauntTurns || 0) > 0) {
         // Taunt compels enemy toward the Hero!
       } else {
-        candidates.sort((a, b) => unitDistFt(e, a) - unitDistFt(e, b));
+        candidates.sort((a, b) => {
+          const da = unitDistFt(e, a);
+          const db = unitDistFt(e, b);
+          if (e.isBoss) {
+            const aVan = a.kind === "companion" && da <= 10 && ["warrior", "barbarian", "paladin", "monk"].includes(String(a.unit?.classId || "").toLowerCase());
+            const bVan = b.kind === "companion" && db <= 10 && ["warrior", "barbarian", "paladin", "monk"].includes(String(b.unit?.classId || "").toLowerCase());
+            if (aVan !== bVan) return aVan ? -1 : 1;
+          }
+          return da - db;
+        });
       }
       const chosen = candidates[0];
       const tgt = chosen.unit;
@@ -1923,6 +1935,49 @@
     getUnitDistFt(a, b) {
       if (!a || !b) return 5;
       return unitDistFt(a, b);
+    },
+    isAllyWithinFt(maxFt = 10) {
+      const s = this.state;
+      if (!s || !s.hero) return false;
+      for (const c of (s.companions || [])) {
+        if (c && c.hp > 0 && unitDistFt(s.hero, c) <= maxFt) return true;
+      }
+      for (const a of (s.allies || [])) {
+        if (a && a.hp > 0 && unitDistFt(s.hero, a) <= maxFt) return true;
+      }
+      return false;
+    },
+    findNearbyVanguard(refUnit = null, maxFt = 15) {
+      const s = this.state;
+      if (!s) return null;
+      const origin = refUnit || s.hero;
+      if (!origin) return null;
+      let best = null;
+      let bestD = Infinity;
+      for (const c of (s.companions || [])) {
+        if (!c || c.hp <= 0) continue;
+        const cid = String(c.classId || "").toLowerCase();
+        if (!["warrior", "barbarian", "paladin", "monk"].includes(cid)) continue;
+        const d = unitDistFt(origin, c);
+        if (d <= maxFt && d < bestD) {
+          bestD = d;
+          best = c;
+        }
+      }
+      return best;
+    },
+    hasMeleeEngageNearEnemy(enemy = null, maxFt = 5) {
+      const s = this.state;
+      if (!s) return null;
+      const foe = enemy || this.getSelectedEnemy();
+      if (!foe) return null;
+      for (const c of (s.companions || [])) {
+        if (!c || c.hp <= 0) continue;
+        const cid = String(c.classId || "").toLowerCase();
+        if (!["warrior", "barbarian", "paladin", "monk", "rogue", "ranger"].includes(cid)) continue;
+        if (unitDistFt(foe, c) <= maxFt) return c;
+      }
+      return null;
     },
     getFootprintRingTiles(unit, radiusSq = 1) {
       const s = this.state;
