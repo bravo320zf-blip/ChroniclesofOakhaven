@@ -413,7 +413,7 @@
 
       <div class="text-[10px] text-stone-400 leading-relaxed space-y-1 px-1">
         <div><strong class="text-amber-300">Controls:</strong> Drag to pan • Scroll / pinch to zoom • Click an amber node to awaken • Right-click a leaf node to refund.</div>
-        <div><strong class="text-rose-300">Heroic Legacy:</strong> Only Lv. 20 Hardcore heroes forge Heroic Souls (+1, or +3 with a full 6-hero party), while every hero (Standard &amp; Hardcore) saves their own independent passive tree!</div>
+        <div><strong class="text-rose-300">Heroic Legacy:</strong> Only Lv. 20 Hardcore heroes forge Heroic Souls (+1 on Retire or Fall), while every hero (Standard &amp; Hardcore) saves their own independent passive tree!</div>
       </div>
     `;
 
