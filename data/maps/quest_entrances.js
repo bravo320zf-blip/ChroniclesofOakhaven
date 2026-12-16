@@ -1,9 +1,9 @@
 /* ============================================================
    CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
    Auto-generated wiring for 63 Emerald Heartland + 14 Shadowfen Marshes
-   dungeon entrances (77 total, hidden on the World Map until their
-   connecting battlemap is discovered) plus 44 City, Village & Dock
-   quest-start locations across Nortaria.
+   + 35 Highland Moors & Western Coast dungeon entrances (112 total,
+   hidden on the World Map until their connecting battlemap is discovered)
+   plus 44 City, Village & Dock quest-start locations across Nortaria.
    ============================================================ */
 (() => {
   "use strict";
@@ -1426,6 +1426,429 @@
   }
 ];
 
+  const HIGHLAND_ENTRANCES = [
+  {
+    "questId": "bk_pt_01_marblehead",
+    "nodeId": "ent_bk_pt_01_marblehead",
+    "title": "The Old Marblehead Lighthouse",
+    "landmarkName": "Marblehead Point • White Cliffs",
+    "recommendedLevel": 1,
+    "spurLabel": "🌊 Sea-Mist Cliff Track",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_pt_01_marblehead.webp",
+    "mapPos": { "xPct": 13.5, "yPct": 76.5 }
+  },
+  {
+    "questId": "saltfang",
+    "nodeId": "ent_saltfang",
+    "title": "The Smuggler's Cove of Saltfang",
+    "landmarkName": "Coastal Cliffs • Smuggler's Rope-Way",
+    "recommendedLevel": 1,
+    "spurLabel": "🪨 Tidal Bluff Path",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_saltfang.webp",
+    "mapPos": { "xPct": 11.8, "yPct": 72.0 }
+  },
+  {
+    "questId": "bk_b6_eldritch_1_dust_goblins",
+    "nodeId": "ent_bk_b6_eldritch_1_dust_goblins",
+    "title": "Feycircle I: Pit of the Dust Goblins",
+    "landmarkName": "Ruins of Feycircle",
+    "recommendedLevel": 2,
+    "spurLabel": "🪨 Moorland Standing-Stone Spur",
+    "icon": "🌙",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b6_eldritch_1_dust_goblins.webp",
+    "mapPos": { "xPct": 27.6, "yPct": 73.8 }
+  },
+  {
+    "questId": "bk_b17_tob3_lonely_cove",
+    "nodeId": "ent_bk_b17_tob3_lonely_cove",
+    "title": "Salvage at Lonely Cove",
+    "landmarkName": "Lonely Cove • Cliffside Rim",
+    "recommendedLevel": 2,
+    "spurLabel": "🌊 Salt-Spray Cove Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b17_tob3_lonely_cove.webp",
+    "mapPos": { "xPct": 19.0, "yPct": 78.2 }
+  },
+  {
+    "questId": "bk_b11_sc_1_ruins",
+    "nodeId": "ent_bk_b11_sc_1_ruins",
+    "title": "Scarlet Citadel I: The Ruins Above & Gaoler's Crypt",
+    "landmarkName": "Scarlet Citadel • Ruins Above",
+    "recommendedLevel": 2,
+    "spurLabel": "🧱 Crimson Sandstone Track",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b11_sc_1_ruins.webp",
+    "mapPos": { "xPct": 31.2, "yPct": 69.5 }
+  },
+  {
+    "questId": "bk_b8_prep_2_pallon",
+    "nodeId": "ent_bk_b8_prep_2_pallon",
+    "title": "The Vault of Pallon the Pious",
+    "landmarkName": "The Witch's Teeth • Sea-Rock Vault",
+    "recommendedLevel": 2,
+    "spurLabel": "🌊 Sea-Rock Causeway",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b8_prep_2_pallon.webp",
+    "mapPos": { "xPct": 9.0, "yPct": 61.5 }
+  },
+  {
+    "questId": "bk_b15_tomb_tiberesh",
+    "nodeId": "ent_bk_b15_tomb_tiberesh",
+    "title": "Tomb of Tiberesh",
+    "landmarkName": "Anu-Asir • Alabaster Staircase",
+    "recommendedLevel": 2,
+    "spurLabel": "🪦 Sunken Alabaster Track",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b15_tomb_tiberesh.webp",
+    "mapPos": { "xPct": 22.8, "yPct": 75.8 }
+  },
+  {
+    "questId": "bk_b20_leeward_shore",
+    "nodeId": "ent_bk_b20_leeward_shore",
+    "title": "A Leeward Shore",
+    "landmarkName": "Crab Island Beach • Standing Stones",
+    "recommendedLevel": 3,
+    "spurLabel": "🌊 Leeward Cairn Path",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b20_leeward_shore.webp",
+    "mapPos": { "xPct": 10.8, "yPct": 60.0 }
+  },
+  {
+    "questId": "ul_camp_sicarius",
+    "nodeId": "ent_ul_camp_sicarius",
+    "title": "Camp Sicarius",
+    "landmarkName": "Canyon Mouth • Sentry Picket",
+    "recommendedLevel": 3,
+    "spurLabel": "🪨 Narrow Canyon Track",
+    "icon": "⛺",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_ul_camp_sicarius.webp",
+    "mapPos": { "xPct": 25.2, "yPct": 77.5 }
+  },
+  {
+    "questId": "bk_b2_ravens_call_1",
+    "nodeId": "ent_bk_b2_ravens_call_1",
+    "title": "The Raven's Call I: Smoke Over Nargenstal",
+    "landmarkName": "Coastal Forest Road • Nargenstal",
+    "recommendedLevel": 3,
+    "spurLabel": "🌲 Pine Ridge Spur",
+    "icon": "🌲",
+    "fxTheme": "forest",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b2_ravens_call_1.webp",
+    "mapPos": { "xPct": 29.8, "yPct": 73.6 }
+  },
+  {
+    "questId": "bk_b14_wastes_sanctum",
+    "nodeId": "ent_bk_b14_wastes_sanctum",
+    "title": "The Sanctum",
+    "landmarkName": "Scorched Wastes • Sunken Threshold",
+    "recommendedLevel": 3,
+    "spurLabel": "🪨 Ash-Dune Basalt Path",
+    "icon": "🏛️",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_wastes_sanctum.webp",
+    "mapPos": { "xPct": 25.1, "yPct": 80.5 }
+  },
+  {
+    "questId": "bk_b24_white_worg_accord",
+    "nodeId": "ent_bk_b24_white_worg_accord",
+    "title": "The White Worg Accord",
+    "landmarkName": "Wellenreiter Mooring • Sea Bluffs",
+    "recommendedLevel": 3,
+    "spurLabel": "⛵ Longship Bluff Trail",
+    "icon": "⛵",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_white_worg_accord.webp",
+    "mapPos": { "xPct": 11.5, "yPct": 54.0 }
+  },
+  {
+    "questId": "ul_cathedral_flames",
+    "nodeId": "ent_ul_cathedral_flames",
+    "title": "Cathedral of Ten Thousand Flames",
+    "landmarkName": "Anointed Narthex • Cathedral of Flames",
+    "recommendedLevel": 4,
+    "spurLabel": "🕯️ Green-Flame Pilgrimage Path",
+    "icon": "🔥",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_ul_cathedral_flames.webp",
+    "mapPos": { "xPct": 30.5, "yPct": 67.5 }
+  },
+  {
+    "questId": "ul_closed_throat",
+    "nodeId": "ent_ul_closed_throat",
+    "title": "Closed Throat Pass",
+    "landmarkName": "Closed Throat Pass • Stone Gatehouse",
+    "recommendedLevel": 4,
+    "spurLabel": "🪨 Jagged Defile Track",
+    "icon": "🏰",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_ul_closed_throat.webp",
+    "mapPos": { "xPct": 20.8, "yPct": 77.2 }
+  },
+  {
+    "questId": "bk_b14_dust_to_dust",
+    "nodeId": "ent_bk_b14_dust_to_dust",
+    "title": "Dust to Dust",
+    "landmarkName": "Valley of Basalt • Pillars of the Gods",
+    "recommendedLevel": 4,
+    "spurLabel": "🪨 Basalt Column Spur",
+    "icon": "🪨",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b14_dust_to_dust.webp",
+    "mapPos": { "xPct": 25.0, "yPct": 82.0 }
+  },
+  {
+    "questId": "bk_b7_nargoth_1",
+    "nodeId": "ent_bk_b7_nargoth_1",
+    "title": "Hidden Tomb of Nargoth I: Locate the Tomb",
+    "landmarkName": "Overgrown Badlands • Star Waystones",
+    "recommendedLevel": 4,
+    "spurLabel": "✨ Star-Carved Waystone Track",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b7_nargoth_1.webp",
+    "mapPos": { "xPct": 22.0, "yPct": 64.5 }
+  },
+  {
+    "questId": "bk_b24_beacon_rock",
+    "nodeId": "ent_bk_b24_beacon_rock",
+    "title": "Legend of Beacon Rock",
+    "landmarkName": "Beacon Rock Cove • Foggy Cliffs",
+    "recommendedLevel": 4,
+    "spurLabel": "🌫️ Sea-Fog Beacon Track",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_beacon_rock.webp",
+    "mapPos": { "xPct": 9.2, "yPct": 56.5 }
+  },
+  {
+    "questId": "bk_b10_p2_2_ooze_tomb",
+    "nodeId": "ent_bk_b10_p2_2_ooze_tomb",
+    "title": "Ooze Tomb of the Oathbreaker",
+    "landmarkName": "Poisoned Lake Shore • Centaur Lake",
+    "recommendedLevel": 4,
+    "spurLabel": "🪨 Tar-Stained Lake Path",
+    "icon": "🪦",
+    "fxTheme": "swamp",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_p2_2_ooze_tomb.webp",
+    "mapPos": { "xPct": 20.5, "yPct": 59.5 }
+  },
+  {
+    "questId": "bk_b19_clattering_keep",
+    "nodeId": "ent_bk_b19_clattering_keep",
+    "title": "The Clattering Keep",
+    "landmarkName": "Keep Yellete Road • Overgrown Cartway",
+    "recommendedLevel": 4,
+    "spurLabel": "🦴 Clattering Hill Cartway",
+    "icon": "🏰",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b19_clattering_keep.webp",
+    "mapPos": { "xPct": 19.2, "yPct": 55.5 }
+  },
+  {
+    "questId": "bk_b19_pride_illyria",
+    "nodeId": "ent_bk_b19_pride_illyria",
+    "title": "The Pride of Illyria",
+    "landmarkName": "Sea-Cliff Tunnel • Low-Tide Arch",
+    "recommendedLevel": 4,
+    "spurLabel": "🌊 Low-Tide Arch Trail",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b19_pride_illyria.webp",
+    "mapPos": { "xPct": 12.8, "yPct": 61.5 }
+  },
+  {
+    "questId": "ul_starlit_chambers",
+    "nodeId": "ent_ul_starlit_chambers",
+    "title": "The Starlit Chambers",
+    "landmarkName": "Tannenbirg Castle Tunnels",
+    "recommendedLevel": 4,
+    "spurLabel": "🕳️ Hidden Seam Tunnel Track",
+    "icon": "✨",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_ul_starlit_chambers.webp",
+    "mapPos": { "xPct": 14.5, "yPct": 57.5 }
+  },
+  {
+    "questId": "ul_the_throttle",
+    "nodeId": "ent_ul_the_throttle",
+    "title": "The Throttle",
+    "landmarkName": "Cavern Road • Composite Barricade",
+    "recommendedLevel": 4,
+    "spurLabel": "🕳️ Glow-Worm Cavern Spur",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_ul_the_throttle.webp",
+    "mapPos": { "xPct": 12.2, "yPct": 50.3 }
+  },
+  {
+    "questId": "bk_b20_mad_maze_moon",
+    "nodeId": "ent_bk_b20_mad_maze_moon",
+    "title": "Mad Maze of the Moon Kingdom",
+    "landmarkName": "Hall of Four Frescoes • Moon Maze",
+    "recommendedLevel": 5,
+    "spurLabel": "🌙 Moon-Ruled Labyrinth Path",
+    "icon": "🌙",
+    "fxTheme": "fey",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b20_mad_maze_moon.webp",
+    "mapPos": { "xPct": 14.5, "yPct": 50.4 }
+  },
+  {
+    "questId": "bk_b9_tob2_4_hungry_dead",
+    "nodeId": "ent_bk_b9_tob2_4_hungry_dead",
+    "title": "Shrine of the Hungry Dead",
+    "landmarkName": "Rocky Sea-Islands • Surf Shrine",
+    "recommendedLevel": 5,
+    "spurLabel": "🌊 Salt-Crusted Shrine Causeway",
+    "icon": "🪦",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_4_hungry_dead.webp",
+    "mapPos": { "xPct": 10.5, "yPct": 47.0 }
+  },
+  {
+    "questId": "bk_b24_glowing_ossuary",
+    "nodeId": "ent_bk_b24_glowing_ossuary",
+    "title": "The Glowing Ossuary",
+    "landmarkName": "The Glowing Ossuary • Threshold",
+    "recommendedLevel": 5,
+    "spurLabel": "💀 Pale-Glow Ossuary Track",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b24_glowing_ossuary.webp",
+    "mapPos": { "xPct": 20.0, "yPct": 49.4 }
+  },
+  {
+    "questId": "bk_bol_07_pirates_cove",
+    "nodeId": "ent_bk_bol_07_pirates_cove",
+    "title": "The Pirates' Cove",
+    "landmarkName": "Jungle Cave Maw • Inheritor's Hideout",
+    "recommendedLevel": 5,
+    "spurLabel": "🏴‍☠️ Hidden Cove Cavern Spur",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_07_pirates_cove.webp",
+    "mapPos": { "xPct": 12.5, "yPct": 74.5 }
+  },
+  {
+    "questId": "bk_b18_tob3_wrackwater",
+    "nodeId": "ent_bk_b18_tob3_wrackwater",
+    "title": "Incident at Wrackwater",
+    "landmarkName": "Wrackwater Spit • Darkened Beacon",
+    "recommendedLevel": 6,
+    "spurLabel": "🌫️ Wrackwater Causeway",
+    "icon": "🌊",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_wrackwater.webp",
+    "mapPos": { "xPct": 12.0, "yPct": 43.0 }
+  },
+  {
+    "questId": "bk_b7_last_gasp",
+    "nodeId": "ent_bk_b7_last_gasp",
+    "title": "Last Gasp",
+    "landmarkName": "Chilled Dunes • Airless Tomb",
+    "recommendedLevel": 6,
+    "spurLabel": "🪨 Wind-Scoured Cairn Spur",
+    "icon": "🪦",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b7_last_gasp.webp",
+    "mapPos": { "xPct": 23.0, "yPct": 48.2 }
+  },
+  {
+    "questId": "bk_b10_p2_6_neither_sail",
+    "nodeId": "ent_bk_b10_p2_6_neither_sail",
+    "title": "Neither by Sail, Nor by Oar",
+    "landmarkName": "Silver Slipper Anchorage • Foggy Quay",
+    "recommendedLevel": 7,
+    "spurLabel": "🌫️ Black-Ship Fog Pier",
+    "icon": "⛵",
+    "fxTheme": "coast",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b10_p2_6_neither_sail.webp",
+    "mapPos": { "xPct": 12.1, "yPct": 48.0 }
+  },
+  {
+    "questId": "bk_b18_tob3_margrave_millard",
+    "nodeId": "ent_bk_b18_tob3_margrave_millard",
+    "title": "The Monstrous Machinations of Margrave Millard",
+    "landmarkName": "Millard Estate • Iron Menagerie Gate",
+    "recommendedLevel": 7,
+    "spurLabel": "⛓️ Iron Menagerie Gatehouse",
+    "icon": "🏰",
+    "fxTheme": "ruins",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_margrave_millard.webp",
+    "mapPos": { "xPct": 31.0, "yPct": 45.9 }
+  },
+  {
+    "questId": "bk_bol_14_scorpion_prince",
+    "nodeId": "ent_bk_bol_14_scorpion_prince",
+    "title": "Tomb of the Scorpion Prince",
+    "landmarkName": "Unearthed Monument • Scorpion Tomb",
+    "recommendedLevel": 8,
+    "spurLabel": "🪨 Unearthed Monument Spur",
+    "icon": "🪦",
+    "fxTheme": "desert",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_14_scorpion_prince.webp",
+    "mapPos": { "xPct": 33.2, "yPct": 45.4 }
+  },
+  {
+    "questId": "bk_bol_17_warlocks_crypt",
+    "nodeId": "ent_bk_bol_17_warlocks_crypt",
+    "title": "The Warlock's Crypt",
+    "landmarkName": "Warlock's Crypt • Three Open Coffins",
+    "recommendedLevel": 9,
+    "spurLabel": "🕯️ Silver-Tapestry Crypt Trail",
+    "icon": "🪦",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_17_warlocks_crypt.webp",
+    "mapPos": { "xPct": 35.5, "yPct": 44.9 }
+  },
+  {
+    "questId": "bk_bol_18_aboleths_grotto",
+    "nodeId": "ent_bk_bol_18_aboleths_grotto",
+    "title": "The Aboleth's Grotto",
+    "landmarkName": "Springwell Grotto • Phosphorescent Cave",
+    "recommendedLevel": 10,
+    "spurLabel": "🍄 Phosphorescent Moss Track",
+    "icon": "🕳️",
+    "fxTheme": "cavern",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_18_aboleths_grotto.webp",
+    "mapPos": { "xPct": 37.6, "yPct": 44.4 }
+  },
+  {
+    "questId": "bk_b12_zob_flesh_fails",
+    "nodeId": "ent_bk_b12_zob_flesh_fails",
+    "title": "Flesh Fails",
+    "landmarkName": "Streck Estate • Grand Ballroom",
+    "recommendedLevel": 11,
+    "spurLabel": "🕯️ Streck Estate Drive",
+    "icon": "🏰",
+    "fxTheme": "crypt",
+    "imgPath": "images/battlemaps/entrances/ent_bk_b12_zob_flesh_fails.webp",
+    "mapPos": { "xPct": 11.4, "yPct": 45.0 }
+  },
+  {
+    "questId": "bk_bol_23_sky_stairs",
+    "nodeId": "ent_bk_bol_23_sky_stairs",
+    "title": "Sky Stairs of Beldestan",
+    "landmarkName": "Base of Beldestan • Sky Stairs",
+    "recommendedLevel": 14,
+    "spurLabel": "⛰️ Cloud-Bound Stairway Spur",
+    "icon": "✨",
+    "fxTheme": "tower",
+    "imgPath": "images/battlemaps/entrances/ent_bk_bol_23_sky_stairs.webp",
+    "mapPos": { "xPct": 39.8, "yPct": 43.9 }
+  }
+];
+
   const CITY_QUEST_STARTS = [
   {
     "questId": "bk_b16_marg_hollow",
@@ -2141,7 +2564,12 @@
           cur = nodes[cur.exits.south?.targetId];
         }
         for (let i = 1; i < run.length; i += 2) {
-          nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
+          if (cfg.nsSlotMode === "single_alternate") {
+            const dir = ((i >> 1) % 2 === 0) ? "west" : "east";
+            nsPairSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
+          } else {
+            nsPairSlots.push({ type: "pair", node: run[i], dirs: ["west", "east"], used: false });
+          }
         }
       }
     }
@@ -2333,6 +2761,24 @@
         spurLen === 0 ? ent.spurLabel : null
       );
 
+      if (cfg.updateJunctionImg) {
+        const jDirs = Object.keys(junction.exits || {});
+        const ext = cfg.trailExt || "webp";
+        let jImg = null;
+        if (jDirs.length === 4) {
+          const cv = (hashStr(junction.id) % (cfg.crossroadsVariants || 4)) + 1;
+          jImg = `images/interiors/nortaria/trails/${biome}_crossroads_4way_v${cv}.${ext}`;
+        } else if (jDirs.length === 3) {
+          const branch = jDirs.find((d) => !jDirs.includes(OPP[d]));
+          if (branch) jImg = `images/interiors/nortaria/trails/${biome}_fork_${branch[0]}_v1.${ext}`;
+        }
+        if (jImg) {
+          junction.img = jImg;
+          junction.targetImg = jImg;
+          junction.fallbackImg = jImg;
+        }
+      }
+
       locations.push({
         id: ent.nodeId,
         name: ent.landmarkName,
@@ -2374,6 +2820,22 @@
     allowBend: false,
     offsetMapPosFromJunction: true,
     spurDescFn: (ent) => `A misty plank boardwalk winding through the bog toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(HIGHLAND_ENTRANCES, {
+    biome: "highland_moors",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "🪨",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "north",
+    nsSlotMode: "single_alternate",
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    crossroadsVariants: 4,
+    spurDescFn: (ent) => `A windswept gravel cairn trail winding across the heather moors toward ${ent.landmarkName}.`
   });
 
   CITY_QUEST_STARTS.forEach((cs) => {
