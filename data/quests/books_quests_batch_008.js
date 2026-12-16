@@ -518,58 +518,114 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Easy",
     recommendedLevel: 1,
     autoDiscover: false,
-    discoverySource: "Unnerved Prospectors (Oakhaven Forge)",
-    summary: "Explore a bizarre mine dug straight into the colossal petrified bones of a buried ancient leviathan—and clear out the bone-gnawing scavengers haunting its hollow marrow shafts!",
-    totalPages: 6,
+    discoverySource: "Prospector Torin (Oakhaven Forge)",
+    summary: "Explore a bizarre mine carved straight into the colossal petrified bones of a buried ancient leviathan—rescue apprentice Bera's survey notes and clear out the bone-gnawing scavengers haunting its hollow marrow shafts!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Leviathan Rib-Shaft",
         title: "Walls of Fossilized Bone",
         safeRetreat: true,
-        text: "Instead of granite, pale ivory ribs arch overhead like a cathedral! Miners fled when chittering subterranean scavengers burst out of a cracked marrow-vein!",
+        text: [
+          "Pale ivory ribs forty feet tall arch overhead like a subterranean cathedral where Granitehold miners chipped into a buried colossus. Prospector Torin clutches a fractured oak pick-handle outside the pit mouth, lantern trembling against the frost-damp draft.",
+          "\"Granite ended right at that sternum seam,\" Torin breathes, pointing toward yellow-gold marrow glinting down the tunnel. \"My apprentice Bera dropped her chalk map when centipedes the size of hounds poured straight out of the hollow bone!\""
+        ],
         choices: [
-          { t: "Inspect the porous bone floor for hollow sinkholes.", badge: "Perception DC 10", check: { stat: "spirit", skill: "Perception", dc: 10, pass: 2, fail: 2, failDmg: 2, passMsg: "You spot a brittle marrow-crust and step right around it!", failMsg: "Your boot punches through hollow bone (-2 HP)!" } },
-          { t: "Press boldly into the Marrow Chamber.", to: 2 }
+          { t: "Examine the porous ivory crust along the floor for hollow sinkholes and Torin's side-ledge.", badge: "Perception DC 10", check: { stat: "spirit", skill: "Perception", dc: 10, pass: 2, fail: 3, passMsg: "You spot a hairline marrow fissure and bypass an unstable hollow shelf cleanly!", failMsg: "Your heel crunches through dry bone-pith, spilling loose shale down the outer chute!" }, onPass: { cw: "RIB_SHORTCUT", xp: 20 } },
+          { t: "Follow the spilled lantern-oil drips to read where the vermin nest ahead.", badge: "Survival DC 10", check: { stat: "spirit", skill: "Survival", dc: 10, pass: 2, fail: 4, passMsg: "Fresh mandible-scrapes veer east—leaving the high rib-walk open above their swarm!", failMsg: "A sudden burst of dusty spores scatters you straight toward the lower burrow!" }, onPass: { cw: "RIB_SHORTCUT", xp: 15 } },
+          { t: "Duck beneath the iron mine-bracing and march boldly down the main Rib-Shaft.", to: 4 }
         ]
       },
       2: {
-        zone: "Hollow Marrow Vein",
-        title: "Bone-Gnawing Scavengers",
-        text: "Giant subterranean centipedes and crazed pale goblins burst from the crystallized amber marrow!",
-        enemy: { name: "Marrow-Mine Scavengers", desc: "Giant bone-boring vermin and cave raiders.", hp: 17, ac: 10, atk: 3, dmg: 3, xp: 40, gold: 20, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
+        zone: "Rib-Gallery Overlook",
+        title: "Bera's Survey Chalk-Map",
+        text: [
+          "High atop a dry collarbone ledge, iron lanterns dangle undisturbed from rusty pitons. Spread neatly beside an unlit brass brazier lies Bera's slate-board covered in white chalk measurements—and a stoppered vial of amber leviathan-resin that catches fire like pitch.",
+          "\"Note the cold-burn veins,\" Bera scribbled along the margin. \"Salt-marrow dulls undead bone if flared cleanly in an oiled lamp.\""
+        ],
         choices: [
-          { t: "Confront the mutated Bone-Warden blocking the rich mineral heart!", to: 3 }
+          { t: "Study the rune-like calcification seams to harvest volatile amber marrow-resin.", badge: "Arcana DC 10", check: { stat: "arcana", skill: "Arcana", dc: 10, pass: 3, fail: 3, passMsg: "Golden resin-salt coats your weapon with biting fossil heat!", failMsg: "The brittle amber flakes in your fingers, leaving only faint glowing dust." }, onPass: { cw: "MARROW_RESIN", xp: 20 } },
+          { t: "Pry a solid chunk of burning pith loose with a miner's iron crowbar.", badge: "Athletics DC 10", check: { stat: "might", skill: "Athletics", dc: 10, pass: 3, fail: 4, passMsg: "Crack! You wrench free an unbroken brick of radiant fossil-pitch!", failMsg: "The crowbar slips against slick ivory—the clatter echoes straight into the burrow below!" }, onPass: { cw: "MARROW_RESIN", xp: 20 } },
+          { t: "Pocket Bera's brass compass and slip quietly down toward the Hollow Cartway.", to: 3 }
         ]
       },
       3: {
-        zone: "Leviathan's Heart-Vault",
-        title: "Guardian of the Fossil",
-        text: "Animated by lingering ancient magic inside the leviathan's sternum, a hulking Skeletal Marrow-Hulk rises to defend the crystallized gems!",
-        enemy: { name: "Fossilized Marrow-Hulk", desc: "Lumbering undead construct fused from leviathan bone.", hp: 22, ac: 11, atk: 4, dmg: 4, undead: true, xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon") },
+        zone: "Hollow Cartway",
+        title: "Rusty Rail & Wedge-Rack",
+        text: "Split pine sleepers carry an ore-cart half-loaded with shimmering fossil quartz along a curved vertebrae gallery. Beneath an overturned miner's hod lie heavy cold-iron wedges and greased hemp lines.",
         choices: [
-          { t: "Collect the glowing amber marrow-crystals and return to the prospectors!", to: 4 }
+          { t: "Creep softly behind the tilted ore-cart to flank the chittering tunnel burrowers!", badge: "Stealth DC 10", check: { stat: "agility", skill: "Stealth", dc: 10, pass: 5, fail: 4, passMsg: "Gliding behind stacked timber props, you slip past the outer brood unseen to the Sternum Gate!", failMsg: "An iron rail-spike pings beneath your boot—waking the hungry scavengers ahead!" }, onPass: { cw: "SCAVENGERS_FLANKED", xp: 20 } },
+          { t: "Wedging an iron crowbar under the ore-cart wheel, brace for the Marrow Vein swarm!", to: 4, onChoose: { cw: "SCAVENGERS_FLANKED", msg: "Cold-iron wedges rattle into place—you catch the burrowers off-balance!" } }
         ]
       },
       4: {
-        zone: "Mine Entrance",
-        title: "Mysteries of the Leviathan",
-        text: "The grateful prospectors pay your fee—though everyone wonders what colossal beast could have left such bones beneath the hills.",
+        zone: "Hollow Marrow Vein",
+        title: "Bone-Gnawing Scavengers",
+        text: [
+          "Amber pith crystals pulse in the cavern walls just as chitinous subterranean centipedes and sniveling pale tunnel-goblins burst from a split marrow vein!",
+          "\"Fresh meat—crunch their boots first!\" shrieks the pack-leader, waving a jagged femur cleaver above clicking mandibles."
+        ],
+        enemy: { name: "Marrow-Mine Scavengers", desc: "Giant bone-boring centipedes and pale tunnel raiders.", hp: 17, ac: 10, atk: 3, dmg: 3, xp: 40, gold: 20, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["RIB_SHORTCUT", "SCAVENGERS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Clean the stinging ichor with spring-water and advance to the Sternum Antechamber.", to: 5, onChoose: { healHp: 5, msg: "Cool spring-water from Torin's flask steadies your wind (+5 HP)." } },
+          { t: "Follow the thick rib-seam straight into the Sternum Antechamber.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Forge",
-        title: "Amber Marrow Sold",
-        text: "Alchemists gladly buy the fossilized mineral shavings.",
+        zone: "Sternum Antechamber",
+        title: "Cracked Ribs & Miner's Coffer",
+        text: "Twin calcified pillars guard the arched rib-cage leading into the leviathan's ancient heart-chamber. Chained beside the left arch sits a dented brass strongbox dropped during the miners' panicked retreat.",
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the corroded copper padlock on Torin's forgotten blasting-kit strongbox.", badge: "Lockpicking DC 10", check: { stat: "agility", skill: "Lockpicking", dc: 10, pass: 6, fail: 7, failDmg: 3, passMsg: "Click! Inside gleams salvaged miner's silver and a bracing restorative vial (+35 GP)!", failMsg: "A rusted trap-pin snaps across your thumb (-3 HP) before the heavy vault arch opens!" }, onPass: { gold: 35, xp: 20 } },
+          { t: "Hurl Firebolt into the leaking marrow-sap beside the left sternum strut to weaken it!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "FOSSIL_CRACKED", xp: 20, msg: "Amber resin ignites in a blinding golden flash, splintering the Marrow-Hulk's outer shell!" } },
+          { t: "Channel Turn Undead into the humming sternum bones to disrupt the dark necrosis!", badge: "Turn Undead", reqAbility: "Turn Undead", to: 7, onChoose: { cw: "FOSSIL_CRACKED", xp: 20, msg: "Sacred dawn-light washes down the ivory arch, cracking the undead construct's joints!" } },
+          { t: "Ready your weapon and step boldly into the Leviathan's Heart-Vault!", to: 7 }
         ]
       },
       6: {
+        zone: "Miner's Reserve Alcove",
+        title: "Torin's Blasting Cache",
+        text: "Wrapped cleanly inside waterproof oilcloth sit forged iron ingots, fresh mining gauze, and a tin of bitter mountain tea (+8 HP, +4 MP).",
+        onEnter: { healHp: 8, restoreMp: 4, items: ["iron_ore"] },
+        choices: [
+          { t: "Lift your lantern high and enter the Leviathan's Heart-Vault!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Leviathan's Heart-Vault",
+        title: "Guardian of the Fossil",
+        text: [
+          "Fused from massive calcified vertebrae and crowned with jagged amber crystals, a hulking Skeletal Marrow-Hulk rises out of the leviathan's cavernous chest-cavity with a hollow, grinding roar!",
+          "Every footstep shakes chalky dust from forty-foot ivory ribs as fossilized marrow glows violet inside its ribcage."
+        ],
+        enemy: { name: "Fossilized Marrow-Hulk", desc: "Lumbering undead construct fused from ancient leviathan bone and amber marrow.", hp: 22, ac: 11, atk: 4, dmg: 4, undead: true, xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon"), weakCw: ["MARROW_RESIN", "FOSSIL_CRACKED", "RIB_SHORTCUT"] },
+        choices: [
+          { t: "Collect the glowing amber marrow-crystals and return Bera's slate to the pit mouth!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Mine Entrance",
+        title: "Torin's Relief",
+        text: [
+          "Torchlight glints off fresh mineral-carts as Torin and apprentice Bera hurry down the entrance slope to meet you. Bera presses her recovered slate to her chest in visible awe as you hand over the jagged leviathan tooth.",
+          "\"You saved our whole claim—and mapped the deep vault better than three Guild surveyors!\" Torin laughs, counting out stout silver coin."
+        ],
+        choices: [
+          { t: "Haul the crystal-rich amber marrow crates back toward Oakhaven Forge.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Forge",
+        title: "Amber Marrow Reforged",
+        text: "At Master Smith Borin's anvil, apothecaries and rune-smiths crowd around the fossilized marrow-crystals—marveling over what forgotten titan must once have slumbered beneath the Ironreach.",
+        choices: [
+          { t: "Claim your bounty and etch your mark in Oakhaven's records.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Explorer of the Marrow Mines",
-        text: "The eerie fossil shafts are safe for miners once more.",
+        text: "The eerie fossil shafts beneath the ridge hum once more with safe picks and swinging lanterns, your name praised wherever Ironreach delvers gather.",
         ending: { type: "true", title: "Delver of the Marrow Mines", xp: 90, gold: 85, trophy: "Fossilized Leviathan Tooth" },
         choices: []
       }
@@ -577,7 +633,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 8. THE VAULT OF PALLON THE PIOUS (6 PAGES • LV 2)
+  // 8. THE VAULT OF PALLON THE PIOUS (10 PAGES • LV 2)
   // Prepared! #3
   // ==========================================================
   bk_b8_prep_2_pallon: {
@@ -587,58 +643,114 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Medium",
     recommendedLevel: 2,
     autoDiscover: false,
-    discoverySource: "Grizzled Boatman (Oakhaven Outskirts)",
-    summary: "Row past the jagged Witch's Teeth sea-rocks to the hidden underwater door built by reformed pirate captain Pallon the Pious, find the missing adventurers, and survive his pious traps!",
-    totalPages: 6,
+    discoverySource: "Grizzled Boatman Joran (Oakhaven Outskirts)",
+    summary: "Row past the jagged Witch's Teeth sea-rocks to the hidden tide-door built by reformed pirate captain Pallon the Pious, uncover his confession of penance, rescue his lost seekers, and survive his lawful guardian!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "The Witch's Teeth",
         title: "Door on the Sea-Rock",
         safeRetreat: true,
-        text: "A boatman drops you at a slick sea-stack where an iron-bound stone door opens beneath the tide line. Inside the briny tunnel, a skeleton clutches a stone carved 'wrongteous' beside a concealed passage to the Prayer Room!",
+        text: [
+          "Surf crashes white around the black basalt fangs known as the Witch's Teeth as Grizzled Boatman Joran steadies his oar beside a barnacled sea-door. \"Three brave fool-delvers rowed out on Tuesday's ebb tide and never signaled shore,\" Joran grunts, squinting up at salt-slick stone steps.",
+          "Just past the rusted threshold lies an ancient skeleton clutching a chiseled tablet reading only 'WRONGTEOUS'—pointing a bony finger toward a hairline seam in the wet masonry."
+        ],
         choices: [
-          { t: "Spot the hidden release latch and secret Prayer Room passage!", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "You discover Pallon's secret Prayer Room and bypass his brine-trap!", failMsg: "Briny ooze nearly trips you as you splash down the main shaft." }, onPass: { cw: "PALLON_SECRET" } },
-          { t: "Descend straight down the dripping stone stairs.", to: 2 }
+          { t: "Trace the carved word 'wrongteous' along the lintel to find Pallon's hidden Prayer Room latch.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 3, passMsg: "Behind a mossy sea-shell relief clicks a dry stone panel—revealing Pallon's secret Prayer Stair!", failMsg: "Kelp slime underfoot hides the catch as cold salt-water pours down the main steps!" }, onPass: { cw: "PALLON_SECRET", xp: 20 } },
+          { t: "Work the corroded brass tumbler beside the lower flood-grate with fine picks.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 4, passMsg: "The salt-seized bolt snaps open silently onto the upper dry confessional walk!", failMsg: "The pin shears loud as thunder—clattering metal echoes through the flooded crypt below!" }, onPass: { cw: "PALLON_SECRET", xp: 20 } },
+          { t: "Step squarely down the slick tide-stairs with lantern raised.", to: 4 }
         ]
       },
       2: {
-        zone: "The Prayer Room",
-        title: "Drowned Pirate Shades",
-        text: "Barnacle-crusted undead buccaneers—old crewmates who hated Pallon's pious conversion—lunge out of the flooded pews!",
-        enemy: { name: "Pallon's Drowned Crew", desc: "Salt-rotted pirate skeletons guarding the sunken vault.", hp: 24, ac: 11, atk: 4, dmg: 4, undead: true, xp: 60, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["PALLON_SECRET"] },
+        zone: "The Sunken Confessional",
+        title: "Carved Plaques of Repentance",
+        text: [
+          "Above low tidal marks, brass lanterns line a vaulted alcove carved from smooth alabaster. Rows of bronze plaques record Captain Pallon's final testament—sworn years after he burned his black flag and locked away his blood-stained gold until only the lawful or penitent proved worthy.",
+          "At the base sits an etched copper psalm-plate: 'Speak not of plunder, speak of debt repaid before the Bronze Judge strikes.'"
+        ],
         choices: [
-          { t: "Enter Pallon's Pious Treasury!", to: 3 }
+          { t: "Decipher Pallon's nautical cipher and memorize the Pass-Vow of Repentance.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 3, fail: 3, passMsg: "The lawful ward-cadence locks in your memory—Pallon's guardian will hesitate before striking!", failMsg: "Salt corrosion blurs half the bronze couplet into unreadable pitting." }, onPass: { cw: "VOW_LEARNED", xp: 25 } },
+          { t: "Test the weight of the sea-weathered altar rail and sound the stone for hollow chambers.", badge: "Persuasion / Insight DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 3, fail: 4, passMsg: "Reading Pallon's true remorse from every word, you deduce the exact chant that stills his golem!", failMsg: "A loose slate drops into the flooded pews below—drawing rattling laughter from the dark!" }, onPass: { cw: "VOW_LEARNED", xp: 25 } },
+          { t: "Creep forward along the dry upper gallery toward the Brine-Flooded Nave.", to: 3 }
         ]
       },
       3: {
-        zone: "Pallon's Treasury",
-        title: "The Pirate's Final Test",
-        text: "Guarding Pallon's gleaming cutlass and penance-chest stands an animated bronze Sea-Golem engraved with lawful vows!",
-        enemy: { name: "Pallon's Vault Sentinel", desc: "Lawful sea-bronze guardian protecting the reformed captain's hoard.", hp: 28, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_pallon_pious_cutlass"], weakCw: ["PALLON_SECRET"] },
+        zone: "Brine-Flooded Nave",
+        title: "Whispering Pew Shadows",
+        text: "Knee-deep turquoise seawater reflects flickering candle-glints across sunken oak pews. Tucked inside an empty diver's satchel clinging to a pillar sits a jar of blessed temple brine and coiled silk rope.",
         choices: [
-          { t: "Claim Pallon's Repentant Cutlass and row back past the Witch's Teeth!", to: 4 }
+          { t: "Wade silently behind the carved stone baptismal font to flank the drowned pirate watch!", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 5, fail: 4, passMsg: "Slipping along the pew-shadows without a ripple, you bypass the mutineer shades to the Vestibule!", failMsg: "Your scabbard taps a floating keg—barnacle-crusted hands lunge up out of the pews!" }, onPass: { cw: "CREW_FLANKED", xp: 20 } },
+          { t: "Anoint your blade in the consecrated brine before facing the Prayer Room dead!", to: 4, onChoose: { cw: "CREW_FLANKED", msg: "Blessed salt-sheen catches the lantern light along your edge!" } }
         ]
       },
       4: {
-        zone: "Open Surf",
-        title: "Answer on the Rock",
-        text: "Your boatman whistles in admiration as you haul Pallon's sea-chest aboard.",
+        zone: "The Prayer Room",
+        title: "Drowned Pirate Shades",
+        text: [
+          "Green marsh-rot and clinging sea-kelp shroud a dozen skeletal buccaneers rising from the flooded pews with rusted cutlasses—old mutineers who despised Pallon's pious conversion!",
+          "\"The captain locked our silver behind hymns!\" rattles their bosun through seaweed-tangled teeth. \"Take their purses instead!\""
+        ],
+        enemy: { name: "Pallon's Drowned Crew", desc: "Salt-rotted pirate skeletons guarding the sunken nave.", hp: 24, ac: 11, atk: 4, dmg: 4, undead: true, xp: 60, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["PALLON_SECRET", "CREW_FLANKED"] },
         choices: [
-          { t: "Sail back to shore.", to: 5 }
+          { t: "Catch your breath beside the dry font and step into the Penance Vestibule.", to: 5, onChoose: { healHp: 6, msg: "Consecrated cool water from the stone font restores vigor (+6 HP)." } },
+          { t: "Push past the shattered pews into the Penance Vestibule.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Market",
-        title: "Pirate Gold",
-        text: "Coins from three different kingdoms spill across the tavern table.",
+        zone: "Penance Vestibule",
+        title: "The Diver's Alcove & Bronze Arch",
+        text: "Beside heavy sea-bronze double doors, one of the missing Tuesday divers—bruised explorer Tamsin—huddles on a dry stone plinth beside a locked oak penance-chest.",
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Pick the salt-crusted padlock on Tamsin's trapped chest while she points out the trip-pin.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 6, fail: 7, failDmg: 5, passMsg: "Safe! Tamsin shares dry rations and salvaged captain's coins (+45 GP)!", failMsg: "A taut bronze spring whips your wrist (-5 HP) just as the inner treasury doors part!" }, onPass: { gold: 45, xp: 20 } },
+          { t: "Invoke Turn Undead or chant Pallon's lawful Pass-Vow cleanly through the bronze keyhole!", badge: "Turn Undead", reqAbility: "Turn Undead", to: 7, onChoose: { cw: "SENTINEL_STILLED", xp: 25, msg: "Sacred cadence chimes off sea-bronze—the Vault Sentinel's core runes dim with reverence!" } },
+          { t: "Sear the salt-verdigris locks off with Firebolt to seize the initiative inside!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "SENTINEL_STILLED", xp: 25, msg: "White-hot flame buckles the guardian's anchor plates before it even turns!" } },
+          { t: "Escort Tamsin toward the exit stairs and step alone into Pallon's Treasury!", to: 7 }
         ]
       },
       6: {
+        zone: "Pallon's Reliquary Niche",
+        title: "Saved Diver's Gratitude",
+        text: "Safe behind dry stone, Tamsin binds your scrapes with clean bandages and presses sea-blessed salt crystals into your pack (+10 HP, +4 MP).",
+        onEnter: { healHp: 10, restoreMp: 4, items: ["sea_salt"] },
+        choices: [
+          { t: "Stride through the arched sea-bronze portal into Pallon's Treasury!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Pallon's Treasury",
+        title: "The Pirate's Final Test",
+        text: [
+          "Lantern-light gleams across stacked silver bars and a crimson velvet cushion holding Captain Pallon's ceremonial cutlass. Stepping down from its marble plinth, an animated Sea-Bronze Vault Sentinel raises a halberd inscribed with vows of atonement!",
+          "\"STAND BEFORE LAW AND RECKONING,\" the bronze helm booms, echoing against the sea-rock ceiling."
+        ],
+        enemy: { name: "Pallon's Vault Sentinel", desc: "Lawful sea-bronze guardian protecting the reformed pirate captain's hoard.", hp: 28, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_pallon_pious_cutlass"], weakCw: ["PALLON_SECRET", "VOW_LEARNED", "SENTINEL_STILLED"] },
+        choices: [
+          { t: "Claim Pallon's Repentant Cutlass and haul the penance-chest up to Joran's skiff!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Open Surf",
+        title: "Answer on the Rock",
+        text: [
+          "Sunlight warms your chilled armor as you help Tamsin aboard the waiting skiff and heave Pallon's iron-banded sea-chest onto the thwarts.",
+          "Boatman Joran lets out a low whistle at the carved stone and gilded cutlass. \"Thirty winters sailors argued over the Witch's Teeth—never thought someone'd bring back both the treasure and the missing diver!\""
+        ],
+        choices: [
+          { t: "Row back with the turning tide toward the Oakhaven coast.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Market",
+        title: "Pirate Gold & Redeemed Vows",
+        text: "Mint-stamped coins from three vanished kingdoms spill across the tavern table as Tamsin raises a mug in your honor and merchants bid eagerly on Pallon's salvaged relics.",
+        choices: [
+          { t: "Toast your hard-won prize and complete the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Raider of Pallon's Vault",
-        text: "You solved the mystery of the Witch's Teeth and claimed Pallon the Pious's legacy.",
+        text: "At low tide the Witch's Teeth sit quiet at last—Pallon's final penance paid, his drowned mutineers laid to rest, and his pious blade gleaming at your side.",
         ending: { type: "true", title: "Conqueror of Pallon's Vault", xp: 120, gold: 120, trophy: "Carved 'Wrongteous' Stone" },
         choices: []
       }

@@ -1,5 +1,5 @@
 {
-  "totalPasses": 105,
+  "totalPasses": 106,
   "history": [
     {
       "pass": 1,
@@ -725,6 +725,13 @@
       "title": "To Track a Thief & The Twisted Wreath",
       "file": "data/quests/books_quests_batch_009.js",
       "summary": "Expanded both thin Tome of Beasts 2 lair quests from 6 terse pages to 10 branching pages with Kokoro voice dialogue & encounters: (1) To Track a Thief adds Watchman Halrik & Clerk Mina's hooks, teller cipher Arcana (LEDGER_DECODED), Stealth bullion-alley flanking (COIN_WARDED), Animated Vault-Coin Swarm skirmish, strongbox trap/Firebolt prep, and tactical Valkruung boss; (2) The Twisted Wreath adds Elder Rowena & Corin's warning, Survival/Herbalism trail & willow salve (BRIAR_PATH, SAP_BALM), Ilkarayda's woodland refrain (DRYAD_MEMORY), Corrupted Briar-Fey fight, Arcana/Athletics obelisk rune cleansing (SIGILS_BROKEN), and Enraged Vine Golem boss."
+    },
+    {
+      "pass": 106,
+      "questId": "bk_b8_prep_1_marrow_mines",
+      "title": "The Marrow Mines & The Vault of Pallon the Pious",
+      "file": "data/quests/books_quests_batch_008.js",
+      "summary": "Expanded both thin Prepared! quests from 6 terse pages to 10 branching pages with NPC dialogue, tactical weaknesses, and 20 Kokoro MP3 voice cues: (1) The Marrow Mines adds Prospector Torin & Bera's survey hook, hollow rib-shelf Perception/Survival (RIB_SHORTCUT), amber marrow-resin Arcana/Athletics (MARROW_RESIN), Stealth cartway flanking (SCAVENGERS_FLANKED), miner's strongbox Lockpicking (+35 GP), Firebolt/Turn Undead sternum fracture (FOSSIL_CRACKED), and Skeletal Marrow-Hulk boss; (2) The Vault of Pallon the Pious adds Boatman Joran & trapped diver Tamsin, Perception/Lockpicking Prayer Stair secret (PALLON_SECRET), Repentance cipher Arcana/Insight (VOW_LEARNED), Stealth nave flanking (CREW_FLANKED), Tamsin's chest (+45 GP), Turn Undead/Firebolt bronze silencing (SENTINEL_STILLED), and Pallon's Vault Sentinel boss."
     }
   ],
   "questPasses": {
@@ -834,6 +841,8 @@
     "bk_b11_p2_8_tangled_temple": 1,
     "bk_b8_prep_6_horrid_wake": 1,
     "bk_b9_tob2_1_track_thief": 1,
-    "bk_b9_tob2_3_twisted_wreath": 1
+    "bk_b9_tob2_3_twisted_wreath": 1,
+    "bk_b8_prep_1_marrow_mines": 1,
+    "bk_b8_prep_2_pallon": 1
   }
 }
