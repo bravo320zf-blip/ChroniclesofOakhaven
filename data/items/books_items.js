@@ -943,7 +943,14 @@ window.OAKHAVEN.registerItems({
         "Stealth": 1
       }
     },
-    "desc": "Supple canvas-backed armor lined with overlapping riveted steel plates (-1 Dmg Taken, +1 Stealth)."
+    "activeAbility": {
+      "name": "Riveted Brace",
+      "icon": "🦺",
+      "charges": 1,
+      "shieldTurns": 2,
+      "desc": "1/Day: Lock the riveted canvas-and-steel plates into a firm guard for +3 AC (2t)."
+    },
+    "desc": "Supple canvas-backed armor lined with overlapping riveted steel plates (-1 Dmg Taken, +1 Stealth) with Riveted Brace."
   },
   "bk_lamellar_armor": {
     "id": "bk_lamellar_armor",
@@ -977,7 +984,16 @@ window.OAKHAVEN.registerItems({
     "passives": {
       "dmgReduce": 1
     },
-    "desc": "Quilted linen-and-leather gambeson that cushions incoming blows (-1 damage taken)."
+    "activeAbility": {
+      "name": "Quilted Roll",
+      "icon": "🥋",
+      "charges": 1,
+      "ooc": true,
+      "shieldTurns": 1,
+      "healBase": 4,
+      "desc": "1/Day: Roll with a glancing blow inside thick quilted linen for +3 AC (1t) and +4 HP."
+    },
+    "desc": "Quilted linen-and-leather gambeson that cushions incoming blows (-1 damage taken) with Quilted Roll."
   },
   "bk_tower_shield": {
     "id": "bk_tower_shield",
@@ -1012,7 +1028,17 @@ window.OAKHAVEN.registerItems({
         "Athletics": 1
       }
     },
-    "desc": "Compact iron-rimmed buckler fitted with a sharpened center boss (2 Thorns, +1 Athletics)."
+    "activeAbility": {
+      "name": "Spiked Boss Bash",
+      "icon": "🛡️",
+      "charges": 1,
+      "dmgDice": "1d6",
+      "dmgStat": "might",
+      "dmgType": "piercing",
+      "shieldTurns": 1,
+      "desc": "1/Day: Punch the sharpened iron shield-boss forward for 1d6 + Might piercing dmg and +3 AC (1t)."
+    },
+    "desc": "Compact iron-rimmed buckler fitted with a sharpened center boss (2 Thorns, +1 Athletics) with Spiked Boss Bash."
   },
   "bk_khopesh": {
     "id": "bk_khopesh",
@@ -1025,7 +1051,17 @@ window.OAKHAVEN.registerItems({
       "critRange": 11,
       "skillBonus": { "Athletics": 1 }
     },
-    "desc": "Hooked bronze-and-steel desert sickle-sword balanced to tear past shields (+Crit, +1 Athletics)."
+    "activeAbility": {
+      "name": "Shield-Hook Yank",
+      "icon": "🗡️",
+      "charges": 1,
+      "dmgDice": "1d6",
+      "dmgStat": "might",
+      "dmgType": "slashing",
+      "chillTurns": 2,
+      "desc": "1/Day: Hook a foe's guard aside with the bronze sickle-blade for 1d6 + Might slashing dmg and stagger (-2 Enemy ATK, 2t)."
+    },
+    "desc": "Hooked bronze-and-steel desert sickle-sword balanced to tear past shields (+Crit, +1 Athletics) with Shield-Hook Yank."
   },
   "bk_katar": {
     "id": "bk_katar",
@@ -1041,7 +1077,17 @@ window.OAKHAVEN.registerItems({
         "Stealth": 1
       }
     },
-    "desc": "Twin-barred horizontal punch-dagger built for swift close-quarters thrusts (+Crit, +1 Stealth)."
+    "activeAbility": {
+      "name": "Twin-Bar Throat Thrust",
+      "icon": "🗡️",
+      "charges": 1,
+      "dmgDice": "1d6",
+      "dmgStat": "agility",
+      "dmgType": "piercing",
+      "guaranteedCrit": true,
+      "desc": "1/Day: Exploit an opening at point-blank range for a guaranteed critical 1d6 + Agility piercing thrust!"
+    },
+    "desc": "Twin-barred horizontal punch-dagger built for swift close-quarters thrusts (+Crit, +1 Stealth) with Twin-Bar Throat Thrust."
   },
   "bk_estoc": {
     "id": "bk_estoc",
@@ -1127,7 +1173,17 @@ window.OAKHAVEN.registerItems({
         "Athletics": 1
       }
     },
-    "desc": "Balanced steel throwing ring honed along its outer rim (+Crit, +1 Athletics)."
+    "activeAbility": {
+      "name": "Skimming Ricochet",
+      "icon": "⭕",
+      "charges": 1,
+      "dmgDice": "1d6",
+      "dmgStat": "agility",
+      "dmgType": "slashing",
+      "dot": { "dmg": 2, "turns": 2, "label": "Gashed" },
+      "desc": "1/Day: Snap-throw the honed steel ring in a tight curve for 1d6 + Agility slashing dmg and Bleed (2/t, 2t)."
+    },
+    "desc": "Balanced steel throwing ring honed along its outer rim (+Crit, +1 Athletics) with Skimming Ricochet."
   },
   "bk_war_fan": {
     "id": "bk_war_fan",

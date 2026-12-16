@@ -1,6 +1,6 @@
 {
-  "totalPasses": 78,
-  "totalItemsReworked": 678,
+  "totalPasses": 79,
+  "totalItemsReworked": 695,
   "history": [
     {
       "pass": 1,
@@ -1245,6 +1245,30 @@
         "vom_scouts_coat"
       ],
       "summary": "Replaced all 9 remaining boolean mpRegen:true passives in books_quest_items.js with explicit numeric integers (+2 MP/turn and 410g value on Legendary bq_heart_of_derende_amulet, +1 MP/turn on 8 Rare/Very Rare relics) and added bespoke active abilities to 4 Common Vault of Magic starter pieces (vom_hazelwood_wand, vom_oakwood_wand, vom_wand_flame_control, vom_scouts_coat)."
+    },
+    {
+      "pass": 79,
+      "timestamp": "2026-12-16T22:50:00.000Z",
+      "items": [
+        "novice_cudgel",
+        "iron_sword",
+        "runed_staff",
+        "blessed_mace",
+        "scholar_robes",
+        "wooden_shield",
+        "travel_cloak",
+        "bk_brigandine",
+        "bk_gambeson",
+        "bk_spiked_buckler",
+        "bk_khopesh",
+        "bk_katar",
+        "bk_chakram",
+        "vom_agile_armor",
+        "vom_blackguard_blade",
+        "vom_lockbreaker",
+        "vom_slick_cuirass"
+      ],
+      "summary": "Added balanced starter active abilities to the final 17 Common equippable items across core_items.js (7), books_items.js (6), and vault_of_magic.js (4), achieving 100% activeAbility coverage across all 751 equippable items (Common through Fabled)."
     }
   ],
   "itemPasses": {
