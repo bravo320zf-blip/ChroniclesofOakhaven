@@ -1,5 +1,5 @@
 {
-  "totalPasses": 106,
+  "totalPasses": 107,
   "history": [
     {
       "pass": 1,
@@ -732,6 +732,13 @@
       "title": "The Marrow Mines & The Vault of Pallon the Pious",
       "file": "data/quests/books_quests_batch_008.js",
       "summary": "Expanded both thin Prepared! quests from 6 terse pages to 10 branching pages with NPC dialogue, tactical weaknesses, and 20 Kokoro MP3 voice cues: (1) The Marrow Mines adds Prospector Torin & Bera's survey hook, hollow rib-shelf Perception/Survival (RIB_SHORTCUT), amber marrow-resin Arcana/Athletics (MARROW_RESIN), Stealth cartway flanking (SCAVENGERS_FLANKED), miner's strongbox Lockpicking (+35 GP), Firebolt/Turn Undead sternum fracture (FOSSIL_CRACKED), and Skeletal Marrow-Hulk boss; (2) The Vault of Pallon the Pious adds Boatman Joran & trapped diver Tamsin, Perception/Lockpicking Prayer Stair secret (PALLON_SECRET), Repentance cipher Arcana/Insight (VOW_LEARNED), Stealth nave flanking (CREW_FLANKED), Tamsin's chest (+45 GP), Turn Undead/Firebolt bronze silencing (SENTINEL_STILLED), and Pallon's Vault Sentinel boss."
+    },
+    {
+      "pass": 107,
+      "questId": "bk_b9_tob2_4_hungry_dead",
+      "title": "Shrine of the Hungry Dead & Tragedy at Thyrdun Outpost",
+      "file": "data/quests/books_quests_batch_009.js",
+      "summary": "Expanded both Tome of Beasts 2 lair quests from 6 terse pages to 10 branching pages with NPC dialogue, tactical boss/enemy traits, and 20 Kokoro MP3 voice cues: (1) Shrine of the Hungry Dead adds Skipper Orin & navigator Maren's rescue, surf flank Perception/Survival (SURF_PATH), consecrated salt-oil lamp crafting (SALT_FLAME), Stealth colonnade flanking (GHOULS_FLANKED), captain's chest (+65 GP), Firebolt/Turn Undead anchor severing (WEBS_BURNED), and tactical boss Deathweaver Nafresi; (2) Tragedy at Thyrdun Outpost adds Councillor Dain Stonebrow & trapped surveyor Ulrik, dam catwalk bypass (DAM_BYPASS), Foreman Kaelen's clan ledger Arcana/Honor (CLAN_NAMES), Stealth ore-cut flanking (SHADES_FLANKED), paymaster lockbox (+80 GP), Turn Undead/Firebolt dread dispel (DREAD_DISPELLED), and tactical boss The Thyrdun Overshadow."
     }
   ],
   "questPasses": {
@@ -843,6 +850,8 @@
     "bk_b9_tob2_1_track_thief": 1,
     "bk_b9_tob2_3_twisted_wreath": 1,
     "bk_b8_prep_1_marrow_mines": 1,
-    "bk_b8_prep_2_pallon": 1
+    "bk_b8_prep_2_pallon": 1,
+    "bk_b9_tob2_4_hungry_dead": 1,
+    "bk_b9_tob2_5_thyrdun": 1
   }
 }

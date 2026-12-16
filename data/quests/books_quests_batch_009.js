@@ -861,7 +861,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 9. SHRINE OF THE HUNGRY DEAD (6 PAGES • LV 5)
+  // 9. SHRINE OF THE HUNGRY DEAD (10 PAGES • LV 5)
   // Tome of Beasts 2 Lairs #4
   // ==========================================================
   bk_b9_tob2_4_hungry_dead: {
@@ -871,57 +871,117 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Hard",
     recommendedLevel: 5,
     autoDiscover: false,
-    discoverySource: "Coastal Fishermen (Oakhaven Outskirts)",
-    summary: "Boat across churning surf to twin rocky sea-islands holding a forgotten sea-god's temple—where spider-bodied deathweaver Nafresi has struck a grisly pact with ghouls of the Unsated God!",
-    totalPages: 6,
+    discoverySource: "Skipper Orin (Oakhaven Docks)",
+    summary: "Boat across churning surf to twin rocky sea-islands holding a forgotten sea-god's temple—rescue shipwrecked navigator Maren, cleanse the salt-webbed chasm, and break spider-bodied deathweaver Nafresi's pact with ghouls of the Unsated God!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Rocky Sea-Islands",
         title: "Temple in the Surf",
         safeRetreat: true,
-        text: "Torn silver webbing flutters from salt-crusted temple columns perched on jagged sea-rocks. Inside, chanting ghouls led by a Priest of the Unsated God guard captives meant to feed their sinister arachnid landlord!",
-        enemy: { name: "Ghouls of the Unsated God", desc: "Ravenous sea-shrine ghouls and their profane priest.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        text: [
+          "White surf booms against basalt needles where Skipper Orin holds his longboat steady below a salt-crusted stair. \"That's where Maren's coastal trader piled up three nights back,\" Orin growls, pointing his boathook toward torn silver silk fluttering from cracked sea-temple columns.",
+          "Through sea-mist rising off the lower plaza float hoarse, rhythmic chants—answered by dry, clicking laughter high in the ceiling shadows above the second isle."
+        ],
         choices: [
-          { t: "Cross the web-strung chasm to the second island where Nafresi lurks!", to: 2 }
+          { t: "Scout the barnacled surge-ledges along the eastern cliff for a dry flank approach.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 3, passMsg: "Behind a fallen sea-pillar you spot carved prayer steps winding right above the surf-line!", failMsg: "Slick kelp-slime buckles beneath your boots as freezing spray spills down the steps!" }, onPass: { cw: "SURF_PATH", xp: 30 } },
+          { t: "Read the tidal wrack and drifted bone-fetishes to pinpoint the ghoul lookouts.", badge: "Survival DC 12", check: { stat: "spirit", skill: "Survival", dc: 12, pass: 2, fail: 4, passMsg: "You chart low-water handholds around an unguarded landing cove clear of their sentry!", failMsg: "A loose gull-scree tumbles down the cliff, echoing straight into the outer shrine!" }, onPass: { cw: "SURF_PATH", xp: 25 } },
+          { t: "Vault onto the slick stone pier and march straight up into the Temple in the Surf.", to: 4 }
         ]
       },
       2: {
-        zone: "Webbed Sea-Sanctuary",
-        title: "Nafresi the Deathweaver",
-        text: "Dropping silently from the vaulted stone ceiling on necrotic silk strands, the monstrous spider-undead Deathweaver Nafresi hisses in fury: 'My new flock feeds me well—you shall be dessert!'",
-        enemy: { name: "Nafresi, Undead Deathweaver", desc: "Cunning necrotic arachnid-horror ruling the sea-cliff ruins.", hp: 56, ac: 15, atk: 8, dmg: 8, undead: true, xp: 185, gold: 125, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Salt-Crusted Sea-Steps",
+        title: "Consecrated Surf-Lamp Oil",
+        text: [
+          "Wedged in an alcove above the breaking swell sits the wreckage of an old dawn-chapel dory, still carrying copper storm-lanterns filled with thick sea-salt and clove oil.",
+          "Frayed strands of silver necrotic silk droop across the steps nearby; when an ember sparks near a strand, the cold silk shrivels instantly in blue flame."
+        ],
         choices: [
-          { t: "Cut down the surviving shipwrecked captives and burn away Nafresi's webs!", to: 3 }
+          { t: "Distill a quick salt-fire anointing glaze over your weapon and flask-wicks.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 3, fail: 3, passMsg: "Salt-oil flares hot white along your blade—Nafresi's necrotic silk will burn like tinder!", failMsg: "Salt dampness spoils half the flask before it catches cleanly." }, onPass: { cw: "SALT_FLAME", xp: 30 } },
+          { t: "Bind oil-soaked sailcloth and crushed sea-clove around a throwing flask.", badge: "Herbalism DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 3, fail: 4, passMsg: "Packed into a tight sea-salt bomb, the oil will blister spider-undead chitin cleanly!", failMsg: "Briny wind snuffs the striker spark, sending a sharp tang of clove toward the shrine!" }, onPass: { cw: "SALT_FLAME", xp: 30 } },
+          { t: "Pocket a spare brass lantern and slip quietly toward the Shattered Colonnade.", to: 3 }
         ]
       },
       3: {
-        zone: "Coastal Cove",
-        title: "Safe Passage Restored",
-        text: "The grateful fishermen cheer as you row the rescued sailors safely back to shore.",
+        zone: "Shattered Colonnade",
+        title: "Webs Over the Surf",
+        text: "Cracked marble pillars rim a salt-sprayed courtyard where chanting ghouls circle an overturned bronze tide-bell. Heavy silver silk spans the narrow stone arch connecting the twin sea-stacks ahead.",
         choices: [
-          { t: "Accept the coastal village's bounty.", to: 4 }
+          { t: "Ghost behind the barnacle-crusted columns under surf-thunder to reach the Bridge!", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 5, fail: 4, passMsg: "Moving cleanly between breakers, you slip behind the ghouls unseen to the Chasm Bridge!", failMsg: "Your scabbard scrapes dry coral—the Priest of the Unsated God whips around with a hiss!" }, onPass: { cw: "GHOULS_FLANKED", xp: 30 } },
+          { t: "Topple the cracked bronze tide-bell onto the wet pavers to scatter the congregation!", to: 4, onChoose: { cw: "GHOULS_FLANKED", msg: "BOOM! Deafening bronze resonance bowls across the plaza, staggering the ghouls!" } }
         ]
       },
       4: {
-        zone: "Oakhaven Docks",
-        title: "Sea-Cliffs Cleared",
-        text: "Seabirds reclaim the twin sea-stacks once more.",
+        zone: "Temple in the Surf",
+        title: "Congregation of the Unsated God",
+        text: [
+          "Snapping yellow teeth and salt-pale claws lunge out from behind broken pews as hunched sea-ghouls and a skull-crowned Priest of the Unsated God surge forward!",
+          "\"The Webbed Queen claims the flesh, and we feast on the marrow!\" the gaunt priest rasps, raising a barnacled thigh-bone mace."
+        ],
+        enemy: { name: "Ghouls of the Unsated God", desc: "Ravenous sea-shrine ghouls and their profane priest.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SURF_PATH", "GHOULS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Wash the salt-rot from your gauntlets and cross onto the Webbed Chasm Bridge.", to: 5, onChoose: { healHp: 8, msg: "Clean spray and Orin's spiced flask steady your breath (+8 HP)." } },
+          { t: "Step swiftly onto the Webbed Chasm Bridge toward the second sea-stack.", to: 5 }
         ]
       },
       5: {
-        zone: "Rusty Flagon Tavern",
-        title: "Salt & Victory",
-        text: "Sailors toast the slayer of the sea-cliff deathweaver.",
+        zone: "Webbed Chasm Bridge",
+        title: "Navigator Maren & Anchor Strands",
+        text: [
+          "Suspended above frothing whirlpools, silver silk cables anchor the far temple vault where spider-bodied Deathweaver Nafresi nests. Halfway across the span, injured navigator Maren struggles beside a padlocked captain's chest.",
+          "\"Cut these cold strands with steel or flame before she drops from the vault!\" Maren pleads softly."
+        ],
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Cut Maren free and spring the captain's barnacled brass chest lock.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 6, fail: 7, failDmg: 7, passMsg: "Click! Inside gleam gold doubloons and Maren's dry healing kit (+65 GP)!", failMsg: "A poisoned silk needle snaps across your knuckles (-7 HP) just as the vault shadows stir!" }, onPass: { gold: 65, xp: 30 } },
+          { t: "Burn away Nafresi's ceiling anchor-cables with Firebolt!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "WEBS_BURNED", xp: 30, msg: "Silver silk screams ablaze, tearing Nafresi's ambush perch off the vault ceiling!" } },
+          { t: "Channel Turn Undead across the silk bridge to shatter her necrotic tether!", badge: "Turn Undead", reqAbility: "Turn Undead", to: 7, onChoose: { cw: "WEBS_BURNED", xp: 30, msg: "Radiant dawn-fire severs the silver strands—the deathweaver hisses in pain!" } },
+          { t: "Tuck Maren behind the stone parapet and advance into the Webbed Sea-Sanctuary!", to: 7 }
         ]
       },
       6: {
+        zone: "Tidal Reliquary Cove",
+        title: "Maren's Salvaged Locker",
+        text: "Inside a dry sanctuary niche behind the bridgehead, Maren wraps linen bandages around your scrapes and presses consecrated sea-salt crystals into your hand (+14 HP, +6 MP).",
+        onEnter: { healHp: 14, restoreMp: 6, items: ["sea_salt"] },
+        choices: [
+          { t: "Cross the cleared span into the Webbed Sea-Sanctuary!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Webbed Sea-Sanctuary",
+        title: "Nafresi the Deathweaver",
+        text: [
+          "Unfolding eight obsidian-tipped spider legs beneath a gaunt elven torso draped in drowned funeral silk, Deathweaver Nafresi glides down a shimmering silver web over a sunken salt-altar!",
+          "\"My new flock feeds me well, land-walker—now spin quiet while the tide claims your breath!\""
+        ],
+        enemy: { name: "Nafresi, Undead Deathweaver", desc: "Cunning necrotic arachnid-horror ruling the sea-cliff ruins.", hp: 56, ac: 15, atk: 8, dmg: 8, undead: true, isBoss: true, abilities: ["poison_spit", "soul_drain", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 185, gold: 125, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SALT_FLAME", "WEBS_BURNED", "SURF_PATH"] },
+        choices: [
+          { t: "Burn away the last necrotic webs, free the remaining sailors, and seize the sea-idol!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Coastal Cove",
+        title: "Safe Passage Restored",
+        text: [
+          "Black smoke curls harmlessly off the sea-stack as Skipper Orin helps Maren and three rescued sailors climb down to the bobbing longboat.",
+          "\"Not a strand left unbroken,\" Orin grins, lifting the silver-webbed sea idol you wrested from the altar. \"Half the fishing fleet's been scared out of these channels for months!\""
+        ],
+        choices: [
+          { t: "Row through the clearing surf back toward Oakhaven Docks.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Docks & Rusty Flagon",
+        title: "Salt & Victory",
+        text: "Word travels swiftly along the harbor piers; grateful merchant captains and Maren's relieved crew crowd the Rusty Flagon with salted tankards and heavy coin purses.",
+        choices: [
+          { t: "Claim the coastal bounty and log the coast clear.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Bane of the Hungry Dead",
-        text: "Both Nafresi and the Unsated God's sea-shrine are wiped from the coast.",
+        text: "Seabirds wheel once more over sunlit basalt columns—both Nafresi and the Unsated God's grisly shrine swept clean from the coast.",
         ending: { type: "true", title: "Slayer of Deathweaver Nafresi", xp: 220, gold: 210, trophy: "Silver-Webbed Sea Idol" },
         choices: []
       }
@@ -929,7 +989,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. TRAGEDY AT THYRDUN OUTPOST (6 PAGES • LV 6)
+  // 10. TRAGEDY AT THYRDUN OUTPOST (10 PAGES • LV 6)
   // Tome of Beasts 2 Lairs #5
   // ==========================================================
   bk_b9_tob2_5_thyrdun: {
@@ -939,57 +999,117 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Hard",
     recommendedLevel: 6,
     autoDiscover: false,
-    discoverySource: "Dwarven Mining Council (Oakhaven Forge)",
-    summary: "Descend into the newly reopened dwarven colony of Thyrdun—where a twenty-year-old tailings dam flood birthed a terrifying Overshadow of hopeless, drowned souls now hunting the new colonists!",
-    totalPages: 6,
+    discoverySource: "Councillor Dain Stonebrow (Oakhaven Forge)",
+    summary: "Descend into the newly reopened dwarven colony of Thyrdun—rescue trapped surveyor Ulrik, uncover the lost miners' clan names, and lay to rest a terrifying Overshadow of hopeless, drowned souls birthed by a twenty-year-old dam flood!",
+    totalPages: 10,
     pages: {
       1: {
         zone: "Thyrdun Minehead",
         title: "Silent Pumps",
         safeRetreat: true,
-        text: "Water pumps still clank beside the repaired tailings dam, yet no living dwarf answers your hail. Mud-caked tunnels echo with desperate phantom coughs as drowned Mine-Shades drift out of the flooded shafts!",
-        enemy: { name: "Drowned Thyrdun Shades", desc: "Restless spirits of colonists lost in the dam collapse.", hp: 50, ac: 14, atk: 7, dmg: 8, undead: true, xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Iron steam-pumps chug steadily beside Thyrdun's freshly mortared tailings dam, yet no miner answers Councillor Dain Stonebrow's lantern signal. Cold river-fog creeps up the adit tasting of rust and river-silt.",
+          "\"Twenty winters ago the upper dam burst and swallowed sixty kin in the dark,\" Stonebrow whispers heavily. \"When our reopening crew broke the old seal, phantom coughs and freezing despair drove half of them mad!\""
+        ],
         choices: [
-          { t: "Follow the freezing dread down to the deep collapsed chamber!", to: 2 }
+          { t: "Inspect the mud-choked pump catwalk and drainage sluices for a dry inspection gallery.", badge: "Perception DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 2, fail: 3, passMsg: "You spot a high maintenance hatch behind the brass governor—leading dry above the flooded track!", failMsg: "Slick slate pitches your heel against rusted iron, ringing loudly down the shaft!" }, onPass: { cw: "DAM_BYPASS", xp: 35 } },
+          { t: "Follow Surveyor Ulrik's chalk tally marks along the damp slate timbering.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 4, passMsg: "Chalk arrows lead cleanly up into the abandoned Pump-House Gallery!", failMsg: "The smeared chalk fades above a sudden drop-off straight into the phantom mist!" }, onPass: { cw: "DAM_BYPASS", xp: 30 } },
+          { t: "Drop straight down the rusted iron ladder into the flooded timber shaft.", to: 4 }
         ]
       },
       2: {
-        zone: "The Collapsed Seam",
-        title: "The Overshadow",
-        text: "Swallowing your torchlight in suffocating despair, a colossal amalgam of fearful, trapped souls—the Overshadow—rises from the mud-slick floor!",
-        enemy: { name: "The Thyrdun Overshadow", desc: "Nightmarish undead abomination born from collective terror.", hp: 64, ac: 15, atk: 8, dmg: 9, undead: true, xp: 215, gold: 140, items: ["bq_thyrdun_miner_pick"] },
+        zone: "Pump-House Gallery",
+        title: "Foreman Kaelen's Clan Ledger",
+        text: [
+          "Dry coal-dust blankets brass gauges inside an overlook cabin above the main shaft. Spread open beside a cold forge-brazier rests Foreman Kaelen's oil-soaked ledger listing every miner lost twenty winters ago—each name followed by a dwarven prayer for safe return.",
+          "\"An Overshadow feeds on forgotten panic,\" Stonebrow wrote on the flyleaf. \"Speak their true names and kin-honors aloud before it swallows your light.\""
+        ],
         choices: [
-          { t: "Speak a solemn prayer of release as the Overshadow breaks apart into peaceful golden motes!", to: 3 }
+          { t: "Commit Kaelen's funeral litany and true clan names cleanly to memory.", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 3, fail: 3, passMsg: "The sorrowful magic anchoring the Overshadow loosens the instant its victims are remembered!", failMsg: "Water stains blur two surnames, though half the roll stays clear." }, onPass: { cw: "CLAN_NAMES", xp: 35 } },
+          { t: "Copy the twenty lost clan crests onto an iron prayer-plate for the spirits ahead.", badge: "Persuasion / Honor DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 3, fail: 4, passMsg: "Heavy cold around your shoulders eases into solemn stillness—the dead recognize kin-honor!", failMsg: "A cracked gear-spring snaps in the console, drawing phantom wails from below!" }, onPass: { cw: "CLAN_NAMES", xp: 35 } },
+          { t: "Carry a lit oil-brazier quietly down toward the Flooded Ore-Cut.", to: 3 }
         ]
       },
       3: {
-        zone: "Minehead Memorial",
-        title: "Rest for the Lost",
-        text: "You recover the colonists' clan medallions and deliver them with honor to the Dwarven Mining Council.",
+        zone: "Flooded Ore-Cut",
+        title: "Timber Walk Above the Flood",
+        text: "Knee-deep icy water mirrors bobbing blue corpse-lights far along the lower ore rails. Overhead, narrow oak scaffold planks run right past rusted lamp-hooks.",
         choices: [
-          { t: "Accept the dwarves' solemn reward.", to: 4 }
+          { t: "Cross softly across the upper oak scaffolding to flank the drowned shade-watch!", badge: "Stealth DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 5, fail: 4, passMsg: "Padding silently across the beams, you bypass the lower phantom patrol to the Bulkhead!", failMsg: "Dry oak groans beneath your boot—pale drowned faces snap upward through the water!" }, onPass: { cw: "SHADES_FLANKED", xp: 30 } },
+          { t: "Ignite the hanging dwarven ward-oil lamps to cut the cold dark before engaging!", to: 4, onChoose: { cw: "SHADES_FLANKED", msg: "Amber coal-oil flares cleanly across the water, forcing the shades to recoil!" } }
         ]
       },
       4: {
-        zone: "Oakhaven Forge",
-        title: "Honored by Stone",
-        text: "Dwarven smiths raise silent hammers in salute to the souls of Thyrdun.",
+        zone: "Lower Timber Shaft",
+        title: "Drowned Thyrdun Shades",
+        text: [
+          "Waterlogged wool cloaks and pale hands rise silently through freezing black water as half a dozen Drowned Thyrdun Shades drift forward, gasping phantom pleas for air!",
+          "\"Hold the timbers—don't let the sluice give way!\" their hollow chorus sobs as freezing claws reach out to drag you under."
+        ],
+        enemy: { name: "Drowned Thyrdun Shades", desc: "Restless spirits of colonists lost in the dam collapse.", hp: 50, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["soul_drain", "cleave"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["DAM_BYPASS", "SHADES_FLANKED"] },
         choices: [
-          { t: "Return to town.", to: 5 }
+          { t: "Catch your breath beside the warm steam-pipe and advance to the Tailings Bulkhead.", to: 5, onChoose: { healHp: 9, msg: "Dry steam from the pressure pipe thaws numbed fingers (+9 HP)." } },
+          { t: "Push past the iron rail-switches into the Tailings Bulkhead.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Square",
-        title: "Shadow Lifted",
-        text: "Thyrdun's iron heart beats safely once more.",
+        zone: "Tailings Bulkhead",
+        title: "Surveyor Ulrik & Sealed Strongbox",
+        text: [
+          "Huddled atop an iron valve-wheel beside a double stone seal sits bruised Surveyor Ulrik, gripping a cracked mining lantern with white knuckles.",
+          "\"It's right beyond the seam—every nightmare of the flood rolled into one swallowing shadow!\" Ulrik gasps, nodding toward an old paymaster's strongbox chained near his bench."
+        ],
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Spring the paymaster's frozen lockbox so Ulrik can hand over the dwarven emergency cache.", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 6, fail: 7, failDmg: 8, passMsg: "Safe! Inside rest clan silver and a warming dwarf-stout tonic (+80 GP)!", failMsg: "Frozen iron snaps against your wrist (-8 HP) just as the inner bulkhead groans open!" }, onPass: { gold: 80, xp: 30 } },
+          { t: "Invoke Turn Undead against the weeping dark surging through the bulkhead cracks!", badge: "Turn Undead", reqAbility: "Turn Undead", to: 7, onChoose: { cw: "DREAD_DISPELLED", xp: 35, msg: "Dawn-radiance pours through the seams, tearing back the Overshadow's grip!" } },
+          { t: "Sweep Firebolt across the slick coal-gas clinging to the archway ceiling!", badge: "Firebolt", reqSpell: "Firebolt", to: 7, onChoose: { cw: "DREAD_DISPELLED", xp: 35, msg: "Clean flame burns out the clinging grave-mist and jolts the Overshadow inside!" } },
+          { t: "Anchor Ulrik safely behind the valve-door and step into the Collapsed Seam!", to: 7 }
         ]
       },
       6: {
+        zone: "Dwarven Lantern Vault",
+        title: "Ulrik's Lantern Niche",
+        text: "Safe behind stone shielding, Ulrik shares spiced cavern-broth and hands you spare forged iron fittings (+16 HP, +6 MP).",
+        onEnter: { healHp: 16, restoreMp: 6, items: ["iron_ore"] },
+        choices: [
+          { t: "Lift the lantern high and enter the Collapsed Seam!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "The Collapsed Seam",
+        title: "The Overshadow",
+        text: [
+          "Swallowing your torchlight into crushing, motionless gloom, a colossal amalgam of sixty fearful, drowned souls—The Thyrdun Overshadow—rears out of the mud-slick floor like a tidal wave of grasping silhouettes!",
+          "Dozens of sorrowful whispers crash at once against your mind as it lunges to extinguish every spark of hope."
+        ],
+        enemy: { name: "The Thyrdun Overshadow", desc: "Nightmarish undead abomination born from collective terror.", hp: 64, ac: 15, atk: 8, dmg: 9, undead: true, isBoss: true, abilities: ["soul_drain", "nova", "summon_minion"], resist: ["cold", "necrotic", "psychic"], vuln: ["radiant", "fire"], xp: 215, gold: 140, items: ["bq_thyrdun_miner_pick"], weakCw: ["CLAN_NAMES", "DREAD_DISPELLED", "DAM_BYPASS"] },
+        choices: [
+          { t: "Speak a solemn prayer of release as the Overshadow dissolves into peaceful golden motes!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Minehead Memorial",
+        title: "Rest for the Lost",
+        text: [
+          "Warm air rushes gently back down the silent shafts as Surveyor Ulrik helps gather sixty tarnished bronze clan medallions from the receding mud.",
+          "At the pit mouth, Councillor Dain Stonebrow bows his horned helm low in silence as you lay the medallions across clean velvet—and press the masterwork Thyrdun pick into safe keeping."
+        ],
+        choices: [
+          { t: "Escort Ulrik and the Mining Council back toward Oakhaven Forge.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Forge",
+        title: "Honored by Stone",
+        text: "Every anvil at Oakhaven Forge rings a single clear bell-tone in salute to the lost kin of Thyrdun while Stonebrow counts out the Mining Council's solemn reward.",
+        choices: [
+          { t: "Carry their memory back into Oakhaven Square and complete the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Liberator of Thyrdun Outpost",
-        text: "The tragic Overshadow is laid to rest and the dwarven dead sleep in peace.",
+        text: "At long last the tragic Overshadow sleeps in peace, and Thyrdun's deep iron seams reopen beneath steady, fearless lanterns.",
         ending: { type: "true", title: "Rest-Bringer of Thyrdun", xp: 250, gold: 240, trophy: "Thyrdun Clan Medallion" },
         choices: []
       }
