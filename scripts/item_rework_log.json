@@ -1,6 +1,6 @@
 {
-  "totalPasses": 79,
-  "totalItemsReworked": 695,
+  "totalPasses": 80,
+  "totalItemsReworked": 712,
   "history": [
     {
       "pass": 1,
@@ -1269,6 +1269,30 @@
         "vom_slick_cuirass"
       ],
       "summary": "Added balanced starter active abilities to the final 17 Common equippable items across core_items.js (7), books_items.js (6), and vault_of_magic.js (4), achieving 100% activeAbility coverage across all 751 equippable items (Common through Fabled)."
+    },
+    {
+      "pass": 80,
+      "timestamp": "2026-12-21T06:50:00.000Z",
+      "items": [
+        "alchemist_bomb",
+        "ul_skullcap_draught",
+        "bk_powder_bomb",
+        "vom_flash_bullet",
+        "vom_sling_screeching",
+        "vom_dragonfire_pepper",
+        "vom_murderous_bombard",
+        "vom_orb_obfuscation",
+        "vom_potion_freezing_fog",
+        "vom_bezoar_behir",
+        "vom_black_dragon_oil",
+        "vom_exp_orb_obfuscation",
+        "vom_mindshatter_bombard",
+        "vom_sloughide_bombard",
+        "vom_radiance_bomb",
+        "vom_spider_grenade",
+        "vom_red_dragon_firework"
+      ],
+      "summary": "Wired elemental dmgType (resist/vuln + Iron Bulwark shattering), undeadDouble, dot, chillTurns, rootTurns, armorShred, and stunTurns for thrown bombs in js/engine.js, and overhauled all 17 bomb items across core_items.js, expansion_items.js, books_items.js, and vault_of_magic.js with balanced rarity scaling and tactical status effects."
     }
   ],
   "itemPasses": {

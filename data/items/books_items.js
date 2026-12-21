@@ -918,7 +918,9 @@ window.OAKHAVEN.registerItems({
     "rarity": "uncommon",
     "value": 35,
     "dmg": 14,
-    "desc": "Throw in combat for 14 explosive dmg"
+    "dmgType": "fire",
+    "armorShred": { "ac": 2, "turns": 2 },
+    "desc": "Throw in combat for 14 fire dmg & -2 AC Armor Shred (2t)"
   },
   "bk_smoke_bomb": {
     "id": "bk_smoke_bomb",

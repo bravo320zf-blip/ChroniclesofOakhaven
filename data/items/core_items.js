@@ -51,7 +51,7 @@ window.OAKHAVEN.registerItems({
       greater_potion:  { id:"greater_potion", name:"Greater Health Potion", type:"consumable", rarity:"uncommon", healHp:22, value:34, desc:"Restores 22 HP" },
       mana_elixir:     { id:"mana_elixir", name:"Mana Elixir", type:"consumable", rarity:"common", healMp:7, value:18, desc:"Restores 7 MP" },
       antidote:        { id:"antidote", name:"Bramble Antidote", type:"consumable", rarity:"common", healHp:8, value:14, desc:"Restores 8 HP & clears venom" },
-      alchemist_bomb:  { id:"alchemist_bomb", name:"Alchemist's Bomb", type:"bomb", rarity:"uncommon", dmgDice:"2d6", value:22, desc:"Throw in combat for 2d6 fire dmg" },
+      alchemist_bomb:  { id:"alchemist_bomb", name:"Alchemist's Bomb", type:"bomb", rarity:"uncommon", dmgDice:"2d6", dmgBonus:4, dmgType:"fire", dot:{ dmg:2, turns:2, label:"Alchemical Fire" }, value:26, desc:"Throw in combat for 2d6+4 fire dmg and Alchemical Fire (2/t, 2t)" },
       torch:           { id:"torch", name:"Pitch Torch", type:"consumable", rarity:"common", healHp:0, value:8, desc:"Quest: Light for +2 to ALL Skill Checks this quest (+4 HP). Combat: Hurl for 6 Fire dmg (2x Undead), Burn (3/t, 3t) & Dazzle (-2 Enemy ATK, 2t)." },
 
       // Camping Kits (1–6 Durability across Rarities)

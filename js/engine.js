@@ -15534,25 +15534,57 @@
           let dmg = 0;
           if (diceSpec) {
             const br = rollDiceSpec(diceSpec);
-            dmg = br.total + (subP.bombDmgBonus || 0) + alchBombBonus;
-            rollInfo = ` (${br.label}${(subP.bombDmgBonus || alchBombBonus) ? `+${(subP.bombDmgBonus || 0) + alchBombBonus}` : ""})`;
+            const flatBonus = (it.dmgBonus || 0) + (subP.bombDmgBonus || 0) + alchBombBonus;
+            dmg = br.total + flatBonus;
+            rollInfo = ` (${br.label}${flatBonus ? `+${flatBonus}` : ""})`;
           } else {
             dmg = (it.dmg || 10) + (subP.bombDmgBonus || 0) + alchBombBonus;
           }
+          const bombType = it.dmgType || "fire";
+          if (it.undeadDouble && activeCombat.undead) dmg *= 2;
+          const elemMod = applyElementalMod(dmg, bombType, activeCombat);
+          dmg = elemMod.dmg;
           if (activeCombat.rageActive) dmg *= 2;
           sfx("bomb");
           const tgt = target || v?.getSelectedEnemy?.();
           const fxRes = v?.state
-            ? v.playAbilityVfx({ kind: "bomb", obj: { ...it, name: it.name || "Alchemist Bomb" }, toUnit: tgt, targeting: { mode: "ranged", rangeFt: 30 } })
+            ? v.playAbilityVfx({ kind: "bomb", obj: { ...it, dmgType: bombType, name: it.name || "Alchemist Bomb" }, toUnit: tgt, targeting: { mode: "ranged", rangeFt: 30 } })
             : { impactMs: 0 };
           applyCombatDamage(dmg, tgt ? [tgt] : null);
-          if (v?.state && tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `💣 -${dmg}`, "#fb923c", fxRes.impactMs);
-          let extra = activeCombat.rageActive ? " [🔥 RAGE 2x!]" : "";
-          if (subP.bombChillTurns > 0) {
-            activeCombat.chilled = Math.max(activeCombat.chilled, subP.bombChillTurns);
-            extra += ` & weakens foe (-2 Atk, ${subP.bombChillTurns}t)`;
+          if (activeCombat.bossBulwarkActive && (it.armorShred || bombType !== "physical")) {
+            activeCombat.bossBulwarkActive = false;
+            if (activeCombat.bossAcBonus) { activeCombat.ac -= activeCombat.bossAcBonus; activeCombat.bossAcBonus = 0; }
+            activeCombat.bossAcTurns = 0;
+            activeCombat.log.unshift(`💥 ${it.name} SHATTERS ${activeCombat.name}'s Iron Bulwark!`);
           }
-          activeCombat.log.unshift(`💣 Threw ${it.name}${rollInfo} at ${tgt?.name || activeCombat.name} for ${dmg} dmg${extra}!`);
+          if (v?.state && tgt) v.spawnFloatDelayed(tgt.x, tgt.y, `💣 -${dmg}`, "#fb923c", fxRes.impactMs);
+          const extras = [];
+          if (it.undeadDouble && activeCombat.undead) extras.push("2x Undead!");
+          if (elemMod.note) extras.push(elemMod.note);
+          if (activeCombat.rageActive) extras.push("🔥 RAGE 2x!");
+          if (it.dot) {
+            activeCombat.dot = { dmg: it.dot.dmg, turns: it.dot.turns, label: it.dot.label || it.name };
+            extras.push(`${activeCombat.dot.label} (${it.dot.dmg}/t, ${it.dot.turns}t)`);
+          }
+          const totalChill = Math.max(subP.bombChillTurns || 0, it.chillTurns || 0);
+          if (totalChill > 0) {
+            activeCombat.chilled = Math.max(activeCombat.chilled || 0, totalChill);
+            extras.push(`Chill (-2 ATK, ${totalChill}t)`);
+          }
+          if (it.rootTurns) {
+            activeCombat.rooted = Math.max(activeCombat.rooted || 0, it.rootTurns);
+            extras.push(`Rooted (${it.rootTurns}t)`);
+          }
+          if (it.armorShred) {
+            activeCombat.armorShred = { ac: it.armorShred.ac || 2, turns: it.armorShred.turns || 2 };
+            extras.push(`-${activeCombat.armorShred.ac} AC (${activeCombat.armorShred.turns}t)`);
+          }
+          if (it.stunTurns) {
+            if (v?.active && tgt) tgt.stunned = Math.max(tgt.stunned || 0, it.stunTurns);
+            else activeCombat.stunned = Math.max(activeCombat.stunned || 0, it.stunTurns);
+            extras.push(`STUNNED (${it.stunTurns}t)!`);
+          }
+          activeCombat.log.unshift(`💣 Threw ${it.name}${rollInfo} at ${tgt?.name || activeCombat.name} for ${dmg} ${bombType} dmg${extras.length ? ` [${extras.join(" • ")}]` : ""}!`);
           combatAfterPlayer(fxRes.impactMs);
         });
         return;
