@@ -16675,6 +16675,15 @@
       const isPackLead = !isBossActor && !activeCombat?.isBoss && packAbilities.length > 0 && (!v?.state?.enemies || (livingLead && foe?.id === livingLead.id));
       if (!activeCombat || (!isBossActor && !isPackLead)) return false;
 
+      if (activeCombat.telegraphedSpecial && activeCombat.telegraphedSpecial.foeId != null && activeCombat.telegraphedSpecial.foeId !== foe.id) {
+        const prevAlive = !v?.state?.enemies || v.state.enemies.some(e => e && e.id === activeCombat.telegraphedSpecial.foeId && e.hp > 0);
+        if (!prevAlive) {
+          activeCombat.telegraphedSpecial = null;
+          activeCombat.bossSpecialCounter = 0;
+          if (v?.state) v.state.bossTelegraph = null;
+        }
+      }
+
       const abList = isBossActor ? activeCombat.abilities : packAbilities;
       activeCombat.bossSpecialCounter = (activeCombat.bossSpecialCounter || 0) + 1;
       const cd = isBossActor ? Math.max(2, activeCombat.bossCd || 3) : 4;
