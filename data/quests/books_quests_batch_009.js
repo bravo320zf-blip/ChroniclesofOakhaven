@@ -247,7 +247,7 @@ window.OAKHAVEN.registerQuests({
 
   // ==========================================================
   // 3. ATOP THE MOUNTAIN (6 PAGES • LV 10)
-  // Prepared! #10
+  // Prepared! #10 (10 PAGES • LV 10)
   // ==========================================================
   bk_b9_prep_9_atop_mountain: {
     id: "bk_b9_prep_9_atop_mountain",
@@ -256,57 +256,118 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Deadly",
     recommendedLevel: 10,
     autoDiscover: false,
-    discoverySource: "High Clerics of the Dawn (Temple of the Dawn)",
-    summary: "Climb the sacred summit to the Fountain of the Planetar where spined devils, bearded devils, and a Chain Devil are fouling the holy basin to corrupt an awakening celestial guardian!",
-    totalPages: 6,
+    discoverySource: "Canoness Isolde (Temple of the Dawn)",
+    summary: "Climb the sacred summit to the Fountain of the Planetar, anoint consecrated silver-ash oil against hellfire, sever the infernal iron pitons, and shatter the Chain Devil's corruption of an awakening celestial guardian!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Mountaintop Clearing",
-        title: "The Darkening Basin",
+        zone: "Upper Pilgrim Ridge",
+        title: "Smoke Over the Sanctuary",
         safeRetreat: true,
-        text: "At the highest point of the peak stands the circular stone Fountain of the Planetar with a radiant throne-pedestal at its heart. Cavorting in the darkening water are four spined devils and two bearded devils shielding a chanting Chain Devil!",
-        enemy: { name: "Spined & Bearded Devil Guard", desc: "Infernal vanguard blocking the Fountain of the Planetar.", hp: 82, ac: 16, atk: 11, dmg: 11, xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Thin mountain wind whips frozen ash past your gauntlets where Canoness Isolde points trembling fingers toward the cloud-crowned peak. \"Our dawn-hermits watched the Fountain of the Planetar go dark at sundown,\" she whispers, pressing a silver prayer-tally into your palm. \"Devils swarm the sacred basin before the celestial guardian can wake.\"",
+          "High above the ice-glazed switchbacks, jagged red embers flicker against ancient white marble columns—accompanied by the dry, rhythmic rattle of iron chains striking stone."
+        ],
         choices: [
-          { t: "Leap straight into the fountain basin to halt the Chain Devil's corruption!", to: 2 }
+          { t: "Scout the wind-carved Pilgrim Ridge above the main switchback for a high flank approach.", badge: "Perception DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 2, fail: 3, passMsg: "Behind a snow-choked dawn shrine you spot weathered bell-steps bypassing the main devil pickets!", failMsg: "Screaming mountain gusts shear slate loose beneath your boots, alerting the sentries!" }, onPass: { cw: "RIDGE_FLANK", xp: 40 } },
+          { t: "Read the scorched claw-gouges and brimstone drift to map the infernal sentry posts.", badge: "Survival DC 15", check: { stat: "spirit", skill: "Survival", dc: 15, pass: 2, fail: 4, passMsg: "You trace a sheltered stone gully straight to the unguarded Dawn-Bell Alcove!", failMsg: "Rime-slick shale slips underfoot as a spined devil shrieks down from the crag!" }, onPass: { cw: "RIDGE_FLANK", xp: 35 } },
+          { t: "Draw steel and stride straight up the frozen steps toward the darkening summit.", to: 4 }
         ]
       },
       2: {
-        zone: "Fountain of the Planetar",
-        title: "The Chain Devil's Rite",
-        text: "Animated barbed iron chains lash out across the circular flagstones as the Chain Devil sneers: 'Let heaven's own fountain drown in hellfire!'",
-        enemy: { name: "Infernal Chain Devil", desc: "Sadistic fiend commanding animated barbed chains.", hp: 104, ac: 17, atk: 12, dmg: 13, xp: 375, gold: 255, items: ["bq_planetar_fountain_chalice"] },
+        zone: "Dawn-Bell Alcove",
+        title: "Consecrated Silver-Ash Oil",
+        text: [
+          "Nestled beneath an overhang of golden sun-marble sits an untouched copper vigil-urn filled with consecrated silver-ash oil and frost-preserved star-anise left by temple hermits.",
+          "Faint infernal runes hiss and steam whenever stray grains of this silver ash scatter across the rim—promising a biting edge against barbed chains and hellfire."
+        ],
         choices: [
-          { t: "Invoke a prayer of restoration to cleanse the brackish waters of the Fountain!", badge: "Spirit DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 3, fail: 3, passMsg: "Pure golden light surges through the basin—granting the Planetar's celestial boon (+20 HP)!", failMsg: "The ritual is broken, and the mountain rains slowly wash the stone clean." }, onPass: { healHp: 20, cw: "PLANETAR_BOON" } }
+          { t: "Bless and infuse the consecrated silver-ash oil cleanly into your weapon-edge and wards.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 3, fail: 3, passMsg: "Pale dawn-fire shimmers down your blade—the Chain Devil's infernal iron will crack under it!", failMsg: "Half the freezing oil spills onto the stone before the prayer-ward seals." }, onPass: { cw: "DAWN_OIL", xp: 40 } },
+          { t: "Prepare a sealed incense censer of silver ash and crushed wintergreen to steady your breath.", badge: "Spirit DC 15", check: { stat: "spirit", skill: "Persuasion", dc: 15, pass: 3, fail: 4, passMsg: "Clear radiant warmth fills your lungs, arming your strike with dawn-sanctified resolve!", failMsg: "Chilling wind scatters the censer sparks toward the outer devil watch." }, onPass: { cw: "DAWN_OIL", xp: 40 } },
+          { t: "Take a spare prayer-tally and slip quietly toward the Cloud-Rimmed Approaches.", to: 3 }
         ]
       },
       3: {
-        zone: "Summit Overlook",
-        title: "Celestial Peace",
-        text: "A radiant warmth settles over the peak as the celestial spirit rests undisturbed once more.",
+        zone: "Cloud-Rimmed Approaches",
+        title: "Pickets of the Pit",
+        text: "Through swirling sleet at the rim of the sacred terrace, four crouched spined devils sharpen obsidian quills around a crackling brimstone brazier while two bearded devils patrol the marble balustrade.",
         choices: [
-          { t: "Descend to report to the Temple of the Dawn.", to: 4 }
+          { t: "Ghost along the leeward shadow of the broken colonnade to strike from behind!", badge: "Stealth DC 15", check: { stat: "agility", skill: "Stealth", dc: 15, pass: 5, fail: 4, passMsg: "Moving cleanly inside the wind-howl, you bypass the outer patrol and gain the Outer Basin Ring!", failMsg: "A bronze prayer-chime clips your pauldron—crimson eyes snap straight toward you!" }, onPass: { cw: "DEVILS_FLANKED", xp: 45 } },
+          { t: "Topple the cracked brimstone brazier down the icy steps to scatter the devil vanguard!", to: 4, onChoose: { cw: "DEVILS_FLANKED", msg: "CRASH! Sliding burning coals bowl through the devil formation, throwing them into disarray!" } }
         ]
       },
       4: {
-        zone: "Temple of the Dawn",
-        title: "Sacred Gratitude",
-        text: "The temple clergy honor your courage with consecrated gold and hymns.",
+        zone: "Mountaintop Clearing",
+        title: "Infernal Vanguard at the Rim",
+        text: [
+          "Barbed glaives and whistling spine-volleys erupt from the mist as four spined devils and two bearded devils surge across the frost-slick marble steps to block the sanctuary!",
+          "\"The Chain-Master claims heaven's well!\" one horned brute bellows in grating Infernal as heat radiates from his bristling beard."
+        ],
+        enemy: { name: "Spined & Bearded Devil Guard", desc: "Infernal vanguard blocking the Fountain of the Planetar.", hp: 82, ac: 16, atk: 11, dmg: 11, abilities: ["cleave", "poison_spit"], resist: ["fire", "poison"], vuln: ["cold", "radiant"], xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RIDGE_FLANK", "DEVILS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Bind minor burns with snow and Dawn-salve before pressing to the Outer Basin Ring.", to: 5, onChoose: { healHp: 12, msg: "Pure mountain snow and Isolde's dawn-salve steady your strength (+12 HP)." } },
+          { t: "Climb over the fallen marble archway toward the Outer Basin Ring.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Square",
-        title: "Radiant Renown",
-        text: "Pilgrims whisper of the champion who drove devils from the mountain's crown.",
+        zone: "Outer Basin Ring",
+        title: "Chains on the Sun-Marble",
+        text: [
+          "Around the circular terrace, heavy black hell-iron chains anchored in freshly melted lead wind across pristine flagstones toward the central Fountain of the Planetar—strangling the golden spring where a half-formed winged silhouette stirs in agony.",
+          "Beside an overturned offertory pillar lies a heat-sealed silver reliquary box left behind by the slain dawn-keepers."
+        ],
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Pick the warped silver reliquary lock while the Chain Devil's back is turned.", badge: "Lockpicking DC 15", check: { stat: "agility", skill: "Lockpicking", dc: 15, pass: 6, fail: 6, failDmg: 8, passMsg: "Click! Inside gleam consecrated coins (+85 GP) and a warm silver phial!", failMsg: "A scorched infernal needle snaps across your thumb (-8 HP) before the lid pops!" }, onPass: { gold: 85, xp: 35 } },
+          { t: "Study the pulsing black chain-pitons to locate their weakest anchor link.", to: 6 }
         ]
       },
       6: {
+        zone: "Threshold of the Fountain",
+        title: "Breaking the Pitons",
+        text: "Thick soot stains the crystal rim of the Fountain of the Planetar where four taut anchor-chains funnel boiling red steam into the golden water. On the throne-pedestal, the Chain Devil turns, whistling softly as dozens of hooked links rise like coiling cobras around its shoulders.",
+        choices: [
+          { t: "[Turn Undead] Pour blazing radiant power across the anchor-chains to crack the hellfire ward!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "CHAINS_SEVERED", xp: 55, msg: "Blinding solar radiance shatters two anchor-pitons cleanly, staggering the Chain Devil!" } },
+          { t: "[Firebolt] Blast the brittle frost-quenched iron collar anchoring the main chain!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 7, onChoose: { cw: "CHAINS_SEVERED", xp: 55, msg: "Thermal shock snaps the main iron collar, tearing half the animated links dead!" } },
+          { t: "Shatter the main basalt anchor-piton with a precise heavy strike before charging!", badge: "Athletics DC 16", check: { stat: "might", skill: "Athletics", dc: 16, pass: 7, fail: 7, passMsg: "CRACK! The piton splits clean in two, crippling the Chain Devil's control over the basin!", failMsg: "Barbed links snap tight with a metallic hiss as the Chain Devil wheels to meet you!" }, onPass: { cw: "CHAINS_SEVERED", xp: 45 } },
+          { t: "Vault directly across the marble rim to confront the Chain Devil!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Fountain of the Planetar",
+        title: "The Chain Devil's Rite",
+        text: [
+          "Dozens of razor-hooked iron chains whip across the brackish water like thrashing serpents as the towering Chain Devil glares through iron-bound slats, sneering in sibilant triumph!",
+          "\"Let heaven's own fountain drown in hellfire!\" it roars, raising both shackled fists as the dark basin boils red!"
+        ],
+        enemy: { name: "Infernal Chain Devil", desc: "Sadistic fiend commanding animated barbed chains.", isBoss: true, hp: 104, ac: 17, atk: 12, dmg: 13, abilities: ["cleave", "seismic_slam", "summon_minion", "shield_wall"], resist: ["fire", "poison", "cold"], vuln: ["radiant"], xp: 375, gold: 255, items: ["bq_planetar_fountain_chalice"], weakCw: ["DAWN_OIL", "CHAINS_SEVERED"] },
+        choices: [
+          { t: "Invoke a prayer of restoration to cleanse the brackish waters of the Fountain!", badge: "Spirit DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 8, fail: 8, passMsg: "Pure golden light surges through the basin—granting the Planetar's celestial boon (+20 HP)!", failMsg: "The infernal ritual is broken, and crisp mountain rain begins washing the stone clean." }, onPass: { healHp: 20, cw: "PLANETAR_BOON" } },
+          { t: "Shatter the last smoking hell-pitons and toss the black iron into the abyss.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Summit Overlook",
+        title: "Awakening Dawn-Warmth",
+        text: [
+          "Gold light blooms cleanly across the crystal basin, melting the foul ash off the marble balustrade as Canoness Isolde and two temple acolytes crest the steps in awe.",
+          "At the heart of the fountain, a serene golden plume rises briefly above the clear water before settling in radiant peace—warming the entire mountaintop beneath an unclouded sky."
+        ],
+        choices: [
+          { t: "Descend with Canoness Isolde to report to the Temple of the Dawn.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Temple of the Dawn",
+        title: "Hymns of the Peak",
+        text: "Bells peel cleanly from the sunlit spires as the temple clergy celebrate your triumph over the infernal host—pressing consecrated gold into your hands while pilgrims whisper of the champion who cleansed the Fountain of the Planetar.",
+        choices: [
+          { t: "Complete the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Defender of the Planetar's Fountain",
-        text: "The infernal ritual is shattered and the sacred summit shines pure.",
+        text: "The infernal ritual is shattered, the sacred fountain shines pure once more, and the awakening celestial sleeps safely beneath the stars.",
         ending: { type: "true", title: "Purifier of the Summit Fountain", xp: 420, gold: 405, trophy: "Golden Feather of the Planetar" },
         choices: []
       }
@@ -314,7 +375,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 4. UNDER REVELERS' FEET (6 PAGES • LV 12)
+  // 4. UNDER REVELERS' FEET (10 PAGES • LV 12)
   // Prepared! #11
   // ==========================================================
   bk_b9_prep_10_revelers_feet: {
@@ -324,57 +385,117 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Deadly",
     recommendedLevel: 12,
     autoDiscover: false,
-    discoverySource: "Palace Steward (Oakhaven Guildhall)",
-    summary: "While a grand royal banquet dances overhead, descend into the refuse-choked sub-cellars beneath the hall to lay to rest a chittering Bone Collective and its rising wights—and uncover an unsettling secret about the queen's victory!",
-    totalPages: 6,
+    discoverySource: "Steward Halric (Palace Banquet Hall)",
+    summary: "While a grand royal banquet dances overhead, descend into the refuse-choked sub-cellars with Steward Halric's secret key, uncover a buried royal purge manifesto, and lay to rest a chittering Bone Collective and its bitter rebel wights!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Palace Sub-Cellar",
-        title: "Teetering Piles of Refuse",
+        zone: "Banquet Pantry Stairs",
+        title: "Clatter Beneath the Harps",
         safeRetreat: true,
-        text: "Muffled harp music drifts down through the stone arches as you wade between teetering mounds of cellar garbage! Skeletal hands burst from the refuse—Wights of forgotten rebels rising to drag you down!",
-        enemy: { name: "Cellar Rebel Wights", desc: "Bitter undead soldiers entombed beneath the banquet hall.", hp: 94, ac: 17, atk: 12, dmg: 13, undead: true, xp: 320, gold: 155, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Upstairs behind gilded oak doors, crystal goblets clink and court harps sweep through a bright waltz. Down behind the wine-pantry stairs, white-knuckled Steward Halric thrusts a heavy iron key toward you. \"Something scratched three kitchen boys from under the old drain grate!\" he hisses. \"Keep it quiet—if the royal guests panic, my head rolls first!\"",
+          "From below the damp limewashed arches rises the chill, moldy reek of centuries-old refuse—threaded with faint, whispering clicks like dry finger-bones tapping slate."
+        ],
         choices: [
-          { t: "Confront the rattling hivemind of tiny skeletons—the Bone Collective!", to: 2 }
+          { t: "Trace the cool draft above the pantry dumbwaiter for an unguarded service chute.", badge: "Perception DC 16", check: { stat: "spirit", skill: "Perception", dc: 16, pass: 2, fail: 3, passMsg: "Behind a stack of empty Burgundy casks sits a dry ash-chute dropping straight into the Forgotten Wine-Rack Vault!", failMsg: "Brittle mortar crumbles loud down the dark stair, drawing hollow groans from below!" }, onPass: { cw: "CELLAR_CHUTE", xp: 45 } },
+          { t: "Inspect the wet lime-prints and scratched boot-marks to read where the undead patrol.", badge: "Survival DC 16", check: { stat: "spirit", skill: "Survival", dc: 16, pass: 2, fail: 4, passMsg: "You time the sluggish patrol beneath the main drain and slip cleanly into the Forgotten Wine-Rack Vault!", failMsg: "Tarnished tin pans rattle off a stacked rack—something heavy splashes toward the steps!" }, onPass: { cw: "CELLAR_CHUTE", xp: 40 } },
+          { t: "Descend the slippery stone stairs straight into the refuse-choked Palace Sub-Cellar.", to: 4 }
         ]
       },
       2: {
-        zone: "Vault of Forgotten Rebels",
-        title: "The Bone Collective",
-        text: "Swarming together into a whispering, multi-limbed horror of fused rebel bones, the Bone Collective hisses a chilling truth about the queen's brutal purge while summoning fresh wights!",
-        enemy: { name: "The Rebel Bone Collective", desc: "Unsettling hivemind swarm of vengeful skeletal fragments.", hp: 122, ac: 18, atk: 13, dmg: 15, undead: true, xp: 460, gold: 320, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Forgotten Wine-Rack Vault",
+        title: "The Silenced Ledger",
+        text: [
+          "Rows of dust-blanketed vintage racks seal off an older, bricked-in masonry wall where someone long ago scratched jagged tally-marks and bitter royal names into soft sandstone.",
+          "Tucked inside an empty stone bottle-niche rests a brittle wax-sealed vellum manifesto detailing how an earlier queen starved and walled up her surrendered rebel garrison beneath the celebratory banquet floor—names and rank-oaths still legible."
+        ],
         choices: [
-          { t: "Lay the restless bones to final peace and ascend back to the banquet!", to: 3 }
+          { t: "Decode the rebel garrison's forgotten names and final oath.", badge: "Arcana DC 16", check: { stat: "arcana", skill: "Arcana", dc: 16, pass: 3, fail: 3, passMsg: "Knowing the slain soldiers' true names and oath gives you power to command their restless bone-spirits!", failMsg: "Half the faded ink flakes to gray dust before you finish reading." }, onPass: { cw: "REBEL_TRUTH", xp: 45 } },
+          { t: "Memorize the regiment crests and rallying words etched beside the brick seam.", badge: "Persuasion / Insight DC 16", check: { stat: "spirit", skill: "Persuasion", dc: 16, pass: 3, fail: 4, passMsg: "You hold every hushed captain's name clear—honoring their memory will stagger the Bone Collective!", failMsg: "Damp rot smears the wax seal before you can decipher the captain's crest." }, onPass: { cw: "REBEL_TRUTH", xp: 45 } },
+          { t: "Pocket the sealed manifesto gently and creep into the Refuse-Choked Arches.", to: 3 }
         ]
       },
       3: {
-        zone: "Banquet Antechamber",
-        title: "Music Uninterrupted",
-        text: "The royal steward breathes a profound sigh of relief and slips you a heavy velvet purse—though the Bone Collective's whispered secrets linger in your mind.",
+        zone: "Refuse-Choked Arches",
+        title: "Hands in the Garbage",
+        text: "Above the damp brick vaulting, muffled laughter and stomping boots vibrate through the keystone ceiling. Below, pale skeletal hands protrude motionless from teetering heaps of discarded cellar casks and kitchen refuse.",
         choices: [
-          { t: "Depart the palace quietly.", to: 4 }
+          { t: "Creep across the dry stone sill along the north wall to flank the rising wights!", badge: "Stealth DC 16", check: { stat: "agility", skill: "Stealth", dc: 16, pass: 5, fail: 4, passMsg: "You ghost silently past the refuse heaps toward the Bricked-Up Niche without waking the pickets!", failMsg: "Your heel snaps an old bone spur—wights erupt from the mounds in ragged chainmail!" }, onPass: { cw: "WIGHTS_FLANKED", xp: 45 } },
+          { t: "Knock over an iron-hooped vinegar hogshead to crush and pin the nearest wight mound!", to: 4, onChoose: { cw: "WIGHTS_FLANKED", msg: "SMASH! The heavy iron-hooped cask splinters right across the rising dead, pinning their flank!" } }
         ]
       },
       4: {
-        zone: "Oakhaven Road",
-        title: "Echoes Below",
-        text: "The haunting of the grand hall is ended at last.",
+        zone: "Palace Sub-Cellar",
+        title: "The Forgotten Garrison Wakes",
+        text: [
+          "Muffled harp music still drifts down through the stone arches as rotting rebel wights burst from teetering mounds of cellar refuse with notched halberds!",
+          "\"Still feasting over our ribs!\" a hollow voice grates from beneath a rusted iron helm as freezing grave-chill rolls across the flooded pavers."
+        ],
+        enemy: { name: "Cellar Rebel Wights", desc: "Bitter undead soldiers entombed beneath the banquet hall.", hp: 94, ac: 17, atk: 12, dmg: 13, undead: true, abilities: ["soul_drain", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 320, gold: 155, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CELLAR_CHUTE", "WIGHTS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Bind icy cuts with pantry brandy and linen before pushing to the Bricked-Up Niche.", to: 5, onChoose: { healHp: 14, msg: "Stinging cellar brandy and dry linen brace you against the chill (+14 HP)." } },
+          { t: "Wade past the shattered refuse heaps toward the Bricked-Up Execution Niche.", to: 5 }
         ]
       },
       5: {
-        zone: "Rusty Flagon Tavern",
-        title: "Quiet Night",
-        text: "You drink deep, grateful for honest tavern floorboards.",
+        zone: "Bricked-Up Execution Niche",
+        title: "Paychest of the Wall",
+        text: [
+          "Behind collapsed mason-work opens an unplundered storage niche where the walled-up rebel quartermaster once chained an iron strongbox beside rusted rations and tarnished silver trumpets.",
+          "Through a cracked arch ahead glimmers a swirling carpet of hundreds of tiny, articulated animal and finger-bones chittering together in eerie unison."
+        ],
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the rusted warded padlock on the rebel quartermaster's iron strongbox.", badge: "Lockpicking DC 16", check: { stat: "agility", skill: "Lockpicking", dc: 16, pass: 6, fail: 6, failDmg: 9, passMsg: "Click! You recover +105 GP in mint-stamped silver and unseal a clean shortcut!", failMsg: "A corroded salt-needle nicks your palm (-9 HP) before you wrench the hasp free!" }, onPass: { gold: 105, xp: 40 } },
+          { t: "Creep toward the echoing threshold of the Vault of Forgotten Rebels.", to: 6 }
         ]
       },
       6: {
+        zone: "Vault Threshold",
+        title: "Chittering Chorus",
+        text: "At the center of the flooded inner crypt, thousands of jagged bones flow together like pale spiders, stacking rapidly into a towering, multi-armed Bone Collective whose empty sockets leak gray mist.",
+        choices: [
+          { t: "[Turn Undead] Flood the flooded crypt with Dawn-radiance to scatter the swarm's cohesion!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "BONES_CALMED", xp: 60, msg: "Blinding radiance fractures the hivemind's link, sending hundreds of bones clattering dead!" } },
+          { t: "[Firebolt] Torch the dry tallow-soaked timbers bracing the central bone-pile!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 7, onChoose: { cw: "BONES_CALMED", xp: 60, msg: "Roaring amber fire sweeps the dry crypt beam, scattering the hivemind before it reforms!" } },
+          { t: "Speak the walled-up soldiers' oath aloud to fracture their bitter malice!", badge: "Spirit DC 16", check: { stat: "spirit", skill: "Arcana", dc: 16, pass: 7, fail: 7, passMsg: "The chittering pauses—dozens of phantom skulls bow, weakening the Bone Collective's fury!", failMsg: "Only furious clicking answers as the Bone Collective surges forward!" }, onPass: { cw: "BONES_CALMED", xp: 50 } },
+          { t: "Charge through the flooded threshold into the Vault of Forgotten Rebels!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Vault of Forgotten Rebels",
+        title: "The Bone Collective",
+        text: [
+          "Swarming together into a whispering, multi-limbed horror of fused rebel ribs and cracked skulls, the Bone Collective drags fresh wights out of the dark water to bar your escape!",
+          "\"Remember how the crown feasts on treason's bones!\" a thousand dry jaws hiss together as razor-sharp phalanges lash across the stones!"
+        ],
+        enemy: { name: "The Rebel Bone Collective", desc: "Unsettling hivemind swarm of vengeful skeletal fragments.", isBoss: true, hp: 122, ac: 18, atk: 13, dmg: 15, undead: true, abilities: ["summon_minion", "soul_drain", "nova", "cleave"], resist: ["necrotic", "piercing", "cold"], vuln: ["radiant", "bludgeoning"], xp: 460, gold: 320, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["REBEL_TRUTH", "BONES_CALMED"] },
+        choices: [
+          { t: "Say a quiet rite over the still skulls and climb back toward the pantry stairs.", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Banquet Antechamber",
+        title: "Music Uninterrupted",
+        text: [
+          "Up above, a brisk reel still echoes off crystal chandeliers as Steward Halric pulls the pantry door ajar and exhales a shaky sigh of profound relief.",
+          "Pressing a heavy crimson-velvet coin-purse and the royal banquet's silver seal into your palm, he eyes your dust-streaked cloak nervously—never asking what secrets you read beneath those cellar stones."
+        ],
+        choices: [
+          { t: "Slip quietly out of the palace courtyard into the night air.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Rusty Flagon Tavern",
+        title: "Quiet Conscience",
+        text: "Bram pours a double amber ale without a word as you wash the lime-dust from your gauntlets beside an honest oak hearth—leaving the court's gilded harps far behind while those whispered rebel truths linger quietly in memory.",
+        choices: [
+          { t: "Finish the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Silencer of the Sub-Cellar",
-        text: "You ended the haunting under the revelers' feet without a single guest coming to harm.",
+        text: "You laid the haunted sub-cellar to rest without a single royal guest coming to harm, though the forgotten garrison's truth will not soon fade.",
         ending: { type: "true", title: "Vanquisher of the Bone Collective", xp: 515, gold: 485, trophy: "Royal Banquet Silver Seal" },
         choices: []
       }
