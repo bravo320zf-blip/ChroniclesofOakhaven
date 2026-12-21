@@ -758,7 +758,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 9. THE CLARET WELLSPRING (6 PAGES • LV 3)
+  // 9. THE CLARET WELLSPRING (10 PAGES • LV 3)
   // Prepared! #4
   // ==========================================================
   bk_b8_prep_3_claret: {
@@ -768,58 +768,118 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Medium",
     recommendedLevel: 3,
     autoDiscover: false,
-    discoverySource: "Whispered Crypt Rumor (Temple of the Dawn)",
-    summary: "Enter a long-sealed triangular Soundless Vault where voices die beyond five feet, defeat the spellcasting mamura piloting the animated Armor of the Keeper, and quench the crimson Claret Wellspring!",
-    totalPages: 6,
+    discoverySource: "Brother Caelum (Temple of the Dawn)",
+    summary: "Enter the sunken triangular Soundless Vault where voices die beyond five feet, tune a counter-chime against its silencing runes, defeat the spellcasting mamura piloting the Armor of the Keeper, and quench the crimson Claret Wellspring!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "The Soundless Vault",
-        title: "Dead Silence",
+        zone: "Vault Descent Steps",
+        title: "Where Speech Dies",
         safeRetreat: true,
-        text: "Stepping into the cramped triangular stone chamber, your footsteps make no sound—a dark ritual in the next room smothers all speech past five feet! Two carved columns hum with hostile arcane energy!",
+        text: [
+          "Cold dew beads along gray limestone where Brother Caelum holds a brass lantern across a narrow sunken stair. \"No echo rises from below,\" the young acolyte mouths silently, beckoning you close enough to whisper. \"Two novice ringers vanished checking the old spring—every voice dies five paces inside the triangular door.\"",
+          "Through the open stone archway glows a steady, dark ruby shimmer against fluted obelisks—no wind, no dripping water, only dead pressure against your eardrums."
+        ],
         choices: [
-          { t: "Stay low and use hand-signals to flank the animated armor!", badge: "Stealth / Perception DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 2, fail: 2, passMsg: "You close in silently before the stone columns can fire!", failMsg: "Arcane bolts ricochet off the dark stone pillars!" }, onPass: { cw: "SILENT_FLANK" } },
-          { t: "Rush straight at the towering Armor of the Keeper!", to: 2 }
+          { t: "Examine the cracked acoustic cornice overhead for a bypass ledge.", badge: "Perception DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 3, passMsg: "A hairline seam leads along the outer dry shelf straight into an untouched masonry alcove!", failMsg: "Your palm brushes wet moss—even falling gravel strikes the floor without a sound." }, onPass: { cw: "SILENT_FLANK", xp: 25 } },
+          { t: "Read the old mason chalk marks beside the jamb to spot the safer tunnel.", badge: "Survival DC 11", check: { stat: "spirit", skill: "Survival", dc: 11, pass: 2, fail: 4, passMsg: "You trace the builders' ventilation notches directly to the Acoustic Masonry Alcove!", failMsg: "Worn chalk smears clean off the damp lintel, steering you toward the main hall." }, onPass: { cw: "SILENT_FLANK", xp: 20 } },
+          { t: "Use calm hand-signals and step straight through the dead silence.", to: 4 }
         ]
       },
       2: {
-        zone: "Soundless Vault",
-        title: "Mamura & Armor of the Keeper",
-        text: "Piloting a charging suit of horned plate armor from inside its ribcage, an eerie spellcasting Mamura unleashes silent arcane blasts while the columns shoot rays!",
-        enemy: { name: "Mamura in Keeper's Armor", desc: "Eternal guardian creature wearing animated horned armor.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["SILENT_FLANK"] },
+        zone: "Acoustic Masonry Alcove",
+        title: "The Silver Tuning Chime",
+        text: [
+          "Tucked behind a weathered limestone baffle lies the vault-builders' dry tool niche: dusty mason wedges, dried sage bundles, and a cracked silver tuning chime that still hums softly in the palm.",
+          "Whenever its edge taps marble, a crisp ring briefly punches a tiny clear bubble straight through the heavy smothering hush."
+        ],
         choices: [
-          { t: "Break into the inner chamber of the Claret Wellspring!", to: 3 }
+          { t: "Inscribe the chime's harmonic line to shatter the obelisks' silencing field.", badge: "Arcana DC 11", check: { stat: "arcana", skill: "Arcana", dc: 11, pass: 3, fail: 3, passMsg: "The silver chime resonates bright and steady—weakening the Keeper's arcane armor ahead!", failMsg: "The damping hush swallows half the note before the glyph settles." }, onPass: { cw: "RESONANT_CHIME", xp: 25 } },
+          { t: "Wrap the handle in dried sage and pitch-twine so it rings cleanly under pressure.", badge: "Herbalism DC 11", check: { stat: "spirit", skill: "Herbalism", dc: 11, pass: 3, fail: 4, passMsg: "Cleverly damped at the grip, the chime rings with twice the force against silencing wards!", failMsg: "Brittle pitch cracks too soon, muffling the chime's brightest edge." }, onPass: { cw: "RESONANT_CHIME", xp: 25 } },
+          { t: "Pocket the silver chime and slip quietly toward the Twin Rune Columns.", to: 3 }
         ]
       },
       3: {
-        zone: "Claret Wellspring",
-        title: "Quenching the Crimson Basin",
-        text: "Red-glowing water bubbles up from an ancient rune-ringed font—driving back its last crimson elemental sentinel breaks the silencing ritual forever!",
-        enemy: { name: "Claret Wellspring Elemental", desc: "Churning crimson water-horror guarding the ritual font.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 65, items: rollRandomLoot(["weapon", "accessory"], 1, "rare") },
+        zone: "Twin Rune Columns",
+        title: "Obelisks of the Hush",
+        text: "Two carved basalt columns hum with crimson-violet threads spanning the cramped triangular hall. Behind them stands an empty suit of horned plate armor—its helm visor blinking faintly with amber eyes.",
         choices: [
-          { t: "Sound floods back into the vault as the waters turn crystal clear!", to: 4 }
+          { t: "Creep behind the shadowed western column to catch the Keeper off-angle!", badge: "Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 5, fail: 4, passMsg: "You ghost silently past both obelisks and slip into the Broken Conduit Passage!", failMsg: "Crimson light snaps onto your boots as the horned armor clanks suddenly to life!" }, onPass: { cw: "SILENT_FLANK", xp: 25 } },
+          { t: "Wedge a heavy slate mason-shim under the nearest rune obelisk's plinth!", to: 4, onChoose: { cw: "SILENT_FLANK", msg: "The obelisk tilts silently—flickering out and throwing the Keeper's guardian off balance!" } }
         ]
       },
       4: {
-        zone: "Vault Threshold",
-        title: "Voices Restored",
-        text: "Clear spring water flows cleanly once more as you pocket ancient ritual silver.",
+        zone: "Soundless Vault",
+        title: "Mamura & Armor of the Keeper",
+        text: [
+          "Piloting a charging suit of horned plate armor from inside its hollowed ribcage, an eerie spellcasting Mamura unleashes silent violet blasts while crimson light arcs between the carved pillars!",
+          "No steel rings, no battle cry escapes—only shockwaves tearing at your chest as the animated helm lowers to ram!"
+        ],
+        enemy: { name: "Mamura in Keeper's Armor", desc: "Eternal guardian creature wearing animated horned armor.", hp: 34, ac: 13, atk: 5, dmg: 6, abilities: ["shield_wall", "nova"], resist: ["force", "psychic"], vuln: ["lightning", "radiant"], xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SILENT_FLANK", "RESONANT_CHIME"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Bind minor cuts behind the fallen pillar before entering the Conduit Passage.", to: 5, onChoose: { healHp: 8, msg: "A cool swallow from Caelum's flask steadies your pulse (+8 HP)." } },
+          { t: "Step past the shattered horned plate into the Broken Conduit Passage.", to: 5 }
         ]
       },
       5: {
-        zone: "Temple of the Dawn",
-        title: "Wellspring Blessed",
-        text: "Priests reward you for cleansing the forgotten crimson shrine.",
+        zone: "Broken Conduit Passage",
+        title: "Silent Runoff",
+        text: [
+          "Thin crimson trickles seep along a carved marble gutter running from the inner sanctuary. Beside a toppled incense brazier sits a tarnished silver reliquary box left locked by the vault's former priest.",
+          "Ahead through a low arched door, the ruby shimmer brightens into pulsing liquid light."
+        ],
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "Pick the oxidized latch on the priest's silver reliquary box.", badge: "Lockpicking DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 6, fail: 6, failDmg: 4, passMsg: "Click! Inside gleam consecrated coins (+45 GP) beside a dry dawn-cloth!", failMsg: "A rusted ward-pin nicks your thumb (-4 HP) before the latch releases!" }, onPass: { gold: 45, xp: 20 } },
+          { t: "Step silently forward to the Threshold of the Claret Font.", to: 6 }
         ]
       },
       6: {
+        zone: "Threshold of the Claret Font",
+        title: "Rim of Ruby Water",
+        text: "At the heart of the sunken chamber, deep crimson water churns noiselessly inside an ancient rune-ringed font—every ripple casting blood-red reflections across the low dome above.",
+        choices: [
+          { t: "[Turn Undead] Channel crisp Dawn-radiance across the font lip to disrupt the seal!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "FONT_CRACKED", xp: 35, msg: "White-gold light cracks the crimson runic rim, weakening the water horror within!" } },
+          { t: "[Firebolt] Boil the outer runic seam to fracture the silencing glyph!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 7, onChoose: { cw: "FONT_CRACKED", xp: 35, msg: "Steam erupts silently as the main glyph splits wide open!" } },
+          { t: "Trace and sever the silencing sigil etched along the marble rim.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 7, fail: 7, passMsg: "The crimson sigil flares and pops—weakening the Claret Elemental before it strikes!", failMsg: "Cold water surges over your wrist as the elemental rises in fury!" }, onPass: { cw: "FONT_CRACKED", xp: 30 } },
+          { t: "Draw steel and stride into the Claret Wellspring chamber!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Claret Wellspring",
+        title: "Quenching the Crimson Basin",
+        text: [
+          "Crimson water coils upward into a towering elemental horror—slag-red eddies spinning around a pulsing ruby core!",
+          "Slamming noiseless fists against the marble floor, the Claret Wellspring Elemental surges forward to guard its profane font!"
+        ],
+        enemy: { name: "Claret Wellspring Elemental", desc: "Churning crimson water-horror guarding the ritual font.", isBoss: true, hp: 36, ac: 13, atk: 6, dmg: 6, abilities: ["cleave", "poison_spit", "nova"], resist: ["fire", "poison", "bludgeoning"], vuln: ["cold", "lightning"], xp: 105, gold: 65, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["RESONANT_CHIME", "FONT_CRACKED"] },
+        choices: [
+          { t: "Seal the broken ruby core inside a consecrated glass vial!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Vault Threshold",
+        title: "Voices Restored",
+        text: [
+          "With a sudden musical rush, sound floods back through the vault—dripping water, echoing boots, and the crisp splash of clear mountain spring water flushing the basin clean!",
+          "Brother Caelum hurries down the limestone steps beaming in relief, wrapping your bruised knuckles in cool blessed linen (+10 HP)."
+        ],
+        onEnter: { healHp: 10, msg: "Pure spring water and Caelum's linen bandage restore +10 HP!" },
+        choices: [
+          { t: "Carry the ruby vial up to the Temple of the Dawn.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Temple of the Dawn",
+        title: "Wellspring Blessed",
+        text: "Dawn-priests sing soft hymns over the purified water, rewarding your quiet courage with consecrated gold and marking the sunken spring safe for pilgrims once more.",
+        choices: [
+          { t: "Finish the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Purifier of the Claret Wellspring",
-        text: "The Soundless Vault is broken and the Wellspring runs pure.",
+        text: "The Soundless Vault is broken forever, echoing once again with clean living water.",
         ending: { type: "true", title: "Breaker of the Soundless Vault", xp: 145, gold: 135, trophy: "Ruby Wellspring Vial" },
         choices: []
       }
@@ -827,7 +887,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 10. THE ROOM WITH FIVE CORNERS (6 PAGES • LV 4)
+  // 10. THE ROOM WITH FIVE CORNERS (10 PAGES • LV 4)
   // Prepared! #5
   // ==========================================================
   bk_b8_prep_4_five_corners: {
@@ -837,54 +897,114 @@ window.OAKHAVEN.registerQuests({
     difficulty: "Medium-Hard",
     recommendedLevel: 4,
     autoDiscover: false,
-    discoverySource: "Watch Investigator (Town Square)",
-    summary: "Raid a bizarre street gang hideout mysteriously devoid of normal stolen goods, defeat gang boss Emit and the alien horror Xlrieh'oc's minions, and seize the diamond-set compass pointing toward a fifth cardinal direction!",
-    totalPages: 6,
+    discoverySource: "Watch-Sergeant Vane (Town Square)",
+    summary: "Raid a cramped tenement smelling of ozone and chalk, track down crates of shimmering white powder, defeat gang boss Emit and an alien emissary of Xlrieh'oc inside an impossible five-cornered room, and claim the diamond-set compass!",
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Back-Alley Hideout",
-        title: "Crates of White Powder",
+        zone: "Tenement Alley",
+        title: "Ozone Behind the Shutters",
         safeRetreat: true,
-        text: "Tracking a brazen street gang to a cramped tenement, you find no normal loot—only crates of eerie shimmering white powder and a room whose walls impossibly form FIVE right-angled corners!",
+        text: [
+          "Rain beads along Watch-Sergeant Vane's iron pauldrons as he jerks his chin toward a leaning brick tenement down a tight cobbled lane. \"Emit's crew hasn't fenced a single silver spoon all month,\" Vane mutters grimly. \"Nothing but nailed pine crates humming like lightning-glass—and two watchmen who peeked inside came out counting corners wrong!\"",
+          "Above the sagging lintel, faint blue-white chalk dust drifts softly down from an unlit attic gable."
+        ],
         choices: [
-          { t: "Examine the impossible geometry before stepping across the threshold.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 2, passMsg: "A planar rift! The fifth corner links to an alien realm!", failMsg: "The crooked angles make your stomach lurch!" }, onPass: { cw: "FIFTH_ANGLE_SEEN" } },
-          { t: "Burst straight into the back room!", to: 2 }
+          { t: "Inspect the crooked roof-eave shadows and side alley for a flank entry.", badge: "Perception DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 3, passMsg: "A warped cellar bulkhead drops right beneath Emit's powder storeroom—unwatched!", failMsg: "Your eye catches wrong angles in the brick eaves, sending a sharp prickle behind your brow." }, onPass: { cw: "ALLEY_FLANK", xp: 30 } },
+          { t: "Attune your senses to the ozone hum leaking beneath the oak door.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 2, fail: 4, passMsg: "An extra spatial fold! Someone pinned a fifth corner inside ordinary brick walls!", failMsg: "The crooked resonance twists your balance as heavy boots clump inside." }, onPass: { cw: "FIFTH_ANGLE_SEEN", xp: 30 } },
+          { t: "Kick the warped front latch open and storm inside!", to: 4 }
         ]
       },
       2: {
-        zone: "The Five-Cornered Room",
-        title: "Emit & The Planar Thugs",
-        text: "Gang leader Emit clutches a dazzling gold-and-diamond compass aligned to a fifth direction while distorted thugs and a tentacled emissary of Xlrieh'oc lunge from the shimmering corner-portal!",
-        enemy: { name: "Emit & Aspect of Xlrieh'oc", desc: "Planar-touched street boss and alien portal-horror.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 145, gold: 90, items: ["bq_fifth_corner_compass"], weakCw: ["FIFTH_ANGLE_SEEN"] },
+        zone: "Tenement Powder Storeroom",
+        title: "Crates of White Powder",
+        text: [
+          "Stacked beneath sagging beams sit split pine crates overflowing with cold, shimmering white powder—not sugar or flour, for every grain drifts slightly sideways toward the back stairwell.",
+          "Chalked across the floorboards is a crisp five-sided diagram marked with unfamiliar astral compass ticks."
+        ],
         choices: [
-          { t: "Smash the powder crates and seal the five-cornered portal shut!", to: 3 }
+          { t: "Study the five-sided chalk diagram to expose the hidden planar anchor.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 3, fail: 3, passMsg: "You spot where the fifth angle joins the outer void—giving you a clean strike against Emit's rift!", failMsg: "The impossible lines swim before your eyes before you can copy the hinge-rune." }, onPass: { cw: "FIFTH_ANGLE_SEEN", xp: 30 } },
+          { t: "Disarm the salt-glass tripwire beneath the side crate and salvage the coin sack.", badge: "Detect Traps / Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 3, fail: 4, passMsg: "Snip! You silence the alarm-glass cleanly and pocket +40 GP in fence-coin!", failMsg: "Glass shatters sharp against the pine planks, ringing straight upstairs!" }, onPass: { gold: 40, xp: 30 } },
+          { t: "Step past the shimmering crates into the Crooked Hallway.", to: 3 }
         ]
       },
       3: {
-        zone: "Normal Tenement",
-        title: "Four Corners Again",
-        text: "With a sharp pop, the impossible fifth corner snaps shut—leaving an ordinary dusty storeroom and Emit's priceless diamond-set navigation compass in your hand!",
+        zone: "Crooked Hallway",
+        title: "Angles That Bend",
+        text: "The tenement hallway tilts imperceptibly inward, squeezing shadow against baseboard. Ahead by the back stair crouch glazed-eyed gang enforcers dusting pale powder across iron cudgels.",
         choices: [
-          { t: "Report the closed rift to the watch investigator.", to: 4 }
+          { t: "Slip along the warped skirting shadow to bypass or ambush the gang lookout!", badge: "Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 5, fail: 4, passMsg: "You glide silently past the muttering enforcers straight to Emit's Back-Room Ledger!", failMsg: "A bent floorboard pops loud—wild eyes snap straight down the crooked hall!" }, onPass: { cw: "THUGS_FLANKED", xp: 30 } },
+          { t: "Tip an open powder barrel down the tilted hall to blind the lookout crew!", to: 4, onChoose: { cw: "THUGS_FLANKED", msg: "POOF! Shimmering white dust swallows the landing, coughing enforcers stumbling blind!" } }
         ]
       },
       4: {
-        zone: "Watch House",
-        title: "Strange Cargo",
-        text: "The watch pays your bounty gladly, relieved the bizarre powder is gone from the streets.",
+        zone: "Back-Alley Hideout",
+        title: "Powder-Glazed Enforcers",
+        text: [
+          "Wide-eyed street toughs rush out of the haze swinging hooked cudgels and coughing clouds of chalky ozone-powder!",
+          "\"Emit says nobody leaves counting to five!\" a hoarse bruiser snarls as his blade flickers slightly double in the bent light."
+        ],
+        enemy: { name: "Powder-Glazed Gang Enforcers", desc: "Planar-addled street thugs guarding Emit's hideout.", hp: 38, ac: 13, atk: 6, dmg: 6, abilities: ["cleave", "poison_spit"], resist: ["psychic"], vuln: ["fire", "radiant"], xp: 105, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ALLEY_FLANK", "THUGS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 5 }
+          { t: "Brush the stinging dust from your eyes and inspect Emit's Back-Room Ledger.", to: 5, onChoose: { healHp: 8, msg: "A sharp breath of clean alley rain steadies your pulse (+8 HP)." } },
+          { t: "Step through the warped back doorframe toward Emit's Back-Room Ledger.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Guildhall",
-        title: "A Fifth Direction",
-        text: "Arcanists marvel at the diamond needle spinning softly toward nowhere on any mortal map.",
+        zone: "Emit's Back-Room Ledger",
+        title: "Five Cardinal Bearings",
+        text: [
+          "Scattered across a split oak desk lie delivery ledgers bearing compass roses with FIVE needle arms—North, East, South, West, and a jagged violet arrow labeled only *Beyond*.",
+          "Under the desk sits a brass-locked strongbox ticking softly in time with the hum beyond the curtain."
+        ],
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "Pick the brass-locked strongbox under Emit's skewed desk.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 6, fail: 6, failDmg: 5, passMsg: "Click! You lift +55 GP in untarnished gold before slipping toward the fifth corner!", failMsg: "A static shock bites your picks (-5 HP) before the hasp pops open!" }, onPass: { gold: 55, xp: 25 } },
+          { t: "Part the heavy velvet curtain onto the Threshold of the Fifth Corner.", to: 6 }
         ]
       },
       6: {
+        zone: "Threshold of the Fifth Corner",
+        title: "One Angle Too Many",
+        text: "Four ordinary plaster walls impossibly join at FIVE crisp right angles! Inside the extra silver-lined seam hovers gang boss Emit, clutching a dazzling gold-and-diamond compass pulsing softly while pale tentacles uncoil out of the wallpaper.",
+        choices: [
+          { t: "[Firebolt] Scorch the shimmering chalk hinge anchoring the fifth angle!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 7, onChoose: { cw: "RIFT_UNSTABLE", xp: 40, msg: "Roaring fire snaps the planar chalk seam, destabilizing the emissary's footing!" } },
+          { t: "[Turn Undead] Flood the impossible corner with crisp radiant light!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 7, onChoose: { cw: "RIFT_UNSTABLE", xp: 40, msg: "Pure dawn-light blisters the pale tentacles back inside the fifth angle!" } },
+          { t: "Scrape through the pulsing chalk seam to disrupt the fifth angle before charging!", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 7, fail: 7, passMsg: "The extra angle shudders and narrows—crippling Xlrieh'oc's aspect!", failMsg: "Cold static throws sparks across your cuff as Emit shouts a warning!" }, onPass: { cw: "RIFT_UNSTABLE", xp: 35 } },
+          { t: "Burst straight into the five-cornered room with steel drawn!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "The Five-Cornered Room",
+        title: "Emit & The Planar Emissary",
+        text: [
+          "Gang leader Emit raises the spinning gold-and-diamond compass with manic triumph as a tentacled aspect of Xlrieh'oc lunges straight out of the fifth right-angled wall!",
+          "\"Count the corners if you dare!\" Emit laughs, his voice echoing oddly from behind your own shoulder!"
+        ],
+        enemy: { name: "Emit & Aspect of Xlrieh'oc", desc: "Planar-touched street boss and alien portal-horror.", isBoss: true, hp: 46, ac: 14, atk: 7, dmg: 7, abilities: ["nova", "soul_drain", "summon_minion"], resist: ["psychic", "cold"], vuln: ["radiant", "fire"], xp: 145, gold: 90, items: ["bq_fifth_corner_compass"], weakCw: ["FIFTH_ANGLE_SEEN", "RIFT_UNSTABLE"] },
+        choices: [
+          { t: "Smash the humming powder crates and snap the fifth corner shut!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Normal Tenement",
+        title: "Four Corners Again",
+        text: [
+          "With a sharp breathless pop, the impossible fifth corner folds flat into ordinary damp plaster—spilling crisp blue light and settling into a dusty four-walled storeroom.",
+          "At your feet rests Emit's diamond-set compass, its needle spinning softly toward nowhere shown on any mortal map."
+        ],
+        choices: [
+          { t: "Bring the compass and closed-rift report out to Watch-Sergeant Vane.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Watch House & Guildhall",
+        title: "A Fifth Direction",
+        text: "Watch-Sergeant Vane counts out your full bounty with visible relief that the eerie white powder is gone—while Oakhaven's Guild arcanists gather hushed around the compass needle still pointing softly off the edge of their brass star-charts.",
+        choices: [
+          { t: "Complete the adventure.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Sealer of the Fifth Corner",
         text: "You closed Xlrieh'oc's back-alley rift before anything worse stepped through.",
