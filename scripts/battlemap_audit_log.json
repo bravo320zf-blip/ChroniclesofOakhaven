@@ -1,5 +1,5 @@
 {
-  "totalPasses": 15,
+  "totalPasses": 16,
   "totalAudited": 771,
   "totalEncounters": 771,
   "audited": {
@@ -554,6 +554,22 @@
         "nf_6_vengeance_mine_p1"
       ],
       "summary": "Pass 15 full VTT battlemap alignment audit across all 325 quests (771 encounters), 54 mapGrids, and 54 mapFx: realigned 28 mismatched encounters (e.g. Raganni's Redoubt summoning circle, taproom/alley/rooftop urban scenes, colosseum arenas, desert sun temples, clockwork/alchemist/library/forge halls, and ship deck); sealed disconnected walkable corner tiles on magma river, frozen ruin, and rooftop chase grids; aligned ooze sewer and sunken ruin grids/waterPts with painted canals and moats; removed stale lavaPts from royal tomb, colosseum, and tavern mapFx; and added reachability guards in findNearestFit/pickEnemySpawns/VTT.init."
+    },
+    {
+      "pass": 16,
+      "timestamp": "2026-12-21T20:22:28.622Z",
+      "auditedCount": 772,
+      "overridesAdded": 7,
+      "encounters": [
+        "bk_b8_ms_1_crossroads_p5",
+        "bk_b8_ms_1_crossroads_p7",
+        "bk_b8_ms_2_bridge_p2",
+        "bk_b8_ms_2_bridge_p6",
+        "bk_b8_ms_3_mhalmet_p2",
+        "bk_b8_ms_4_tomorrows_p6",
+        "nf_6_vengeance_mine_p3"
+      ],
+      "summary": "Pass 16 full VTT battlemap alignment audit across 325 quests (772 combat encounters), 54 mapGrids, 54 mapFx, and 17 biomes: realigned Pass 110 shifted pages (removed 3 stale keys bk_b8_ms_1_crossroads_p2/_p3 and bk_b8_ms_2_bridge_p1; mapped Crossroads p5 Great Hall -> bm_urban_noble_manor, p7 Stableyard blizzard -> bm_ice_mountain_pass, Bridge p2 Engine House Catwalk -> bm_arcane_clockwork_hall, p6 Boiler Floor -> bm_fire_everforge_hall), fixed 3 semantic mismatches (Mhalmet Casino Vault Corridor p2 -> bm_urban_noble_manor, Chamber of Tomorrows brass orrery p6 -> bm_arcane_observatory, Vengeance Mine Moonlight Boarding House p3 -> bm_urban_tavern_hall), and confirmed 772/772 combat page coverage with 0 missing images, 0 grid/spawn issues, and 0 mapFx bounds issues."
     }
   ]
 }
