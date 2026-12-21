@@ -47,10 +47,10 @@ window.OAKHAVEN.registerItems({
       sea_coat:        { id:"sea_coat", name:"Saltfang Sea-Coat", type:"cloak", rarity:"uncommon", ac:2, luck:1, value:85, passives:{ dmgReduce:1, goldFindPct:12, skillBonus:{ Survival:2 } }, activeAbility:{ name:"Smuggler's Salt-Guard", icon:"🧥", charges:2, evadeTurns:1, restoreLuck:1, shieldTurns:2, desc:"2/Day: Billow the salt-cured sea-coat to Evade (1t), recover +1 Luck, and gain +3 AC (2t)!" }, desc:"Salt-cured smuggler's greatcoat from Saltfang Cove (-1 Dmg Taken, +12% Gold, +2 Survival) with Smuggler's Salt-Guard." },
 
       // Consumables
-      health_potion:   { id:"health_potion", name:"Health Potion", type:"consumable", rarity:"common", healHp:12, value:16, desc:"Restores 12 HP" },
-      greater_potion:  { id:"greater_potion", name:"Greater Health Potion", type:"consumable", rarity:"uncommon", healHp:22, value:34, desc:"Restores 22 HP" },
-      mana_elixir:     { id:"mana_elixir", name:"Mana Elixir", type:"consumable", rarity:"common", healMp:7, value:18, desc:"Restores 7 MP" },
-      antidote:        { id:"antidote", name:"Bramble Antidote", type:"consumable", rarity:"common", healHp:8, value:14, desc:"Restores 8 HP & clears venom" },
+      health_potion:   { id:"health_potion", name:"Health Potion", type:"consumable", rarity:"common", healHp:14, value:16, desc:"Restores 14 HP" },
+      greater_potion:  { id:"greater_potion", name:"Greater Health Potion", type:"consumable", rarity:"uncommon", healHp:24, value:34, desc:"Restores 24 HP" },
+      mana_elixir:     { id:"mana_elixir", name:"Mana Elixir", type:"consumable", rarity:"common", healMp:8, value:18, desc:"Restores 8 MP" },
+      antidote:        { id:"antidote", name:"Bramble Antidote", type:"consumable", rarity:"common", healHp:10, selfCleanse:true, value:15, desc:"Restores 10 HP & cleanses Poison/Burn/Bleed DoTs" },
       alchemist_bomb:  { id:"alchemist_bomb", name:"Alchemist's Bomb", type:"bomb", rarity:"uncommon", dmgDice:"2d6", dmgBonus:4, dmgType:"fire", dot:{ dmg:2, turns:2, label:"Alchemical Fire" }, value:26, desc:"Throw in combat for 2d6+4 fire dmg and Alchemical Fire (2/t, 2t)" },
       torch:           { id:"torch", name:"Pitch Torch", type:"consumable", rarity:"common", healHp:0, value:8, desc:"Quest: Light for +2 to ALL Skill Checks this quest (+4 HP). Combat: Hurl for 6 Fire dmg (2x Undead), Burn (3/t, 3t) & Dazzle (-2 Enemy ATK, 2t)." },
 

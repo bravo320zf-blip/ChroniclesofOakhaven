@@ -76,11 +76,13 @@ window.OAKHAVEN.registerItems({
     "name": "Bloodspeed Elixir",
     "type": "consumable",
     "rarity": "rare",
-    "value": 52,
+    "value": 54,
     "source": "Tome of Heroes",
     "healHp": 28,
     "healMp": 6,
-    "desc": "Restores 28 HP & 6 MP (Alchemical adrenaline tonic)"
+    "selfBuffAtk": { "atk": 3, "turns": 2 },
+    "grantMoveFt": 15,
+    "desc": "Restores 28 HP & 6 MP, +3 ATK (2t) & +15ft Move (Alchemical adrenaline tonic)"
   },
   "bk_campaign_field_tent": {
     "id": "bk_campaign_field_tent",
@@ -470,11 +472,13 @@ window.OAKHAVEN.registerItems({
     "name": "Potion of Infinite Possibilities",
     "type": "consumable",
     "rarity": "very_rare",
-    "value": 82,
+    "value": 84,
     "source": "Tome of Heroes",
     "healHp": 40,
-    "healMp": 12,
-    "desc": "Restores 40 HP & 12 MP (Volatile prismatic draught)"
+    "healMp": 14,
+    "restoreLuck": 2,
+    "empowerNextSpell": true,
+    "desc": "Restores 40 HP & 14 MP, +2 Luck & 2x Next Spell (Volatile prismatic draught)"
   },
   "bk_pouch_of_runestones": {
     "id": "bk_pouch_of_runestones",
@@ -928,8 +932,10 @@ window.OAKHAVEN.registerItems({
     "type": "consumable",
     "rarity": "common",
     "value": 20,
-    "healHp": 6,
-    "desc": "Clears danger & restores 6 HP"
+    "healHp": 8,
+    "evadeTurns": 2,
+    "grantMoveFt": 10,
+    "desc": "Restores 8 HP, Evade (+2 AC, 2t) & +10ft Move to slip out of danger"
   },
   "bk_brigandine": {
     "id": "bk_brigandine",

@@ -1449,6 +1449,16 @@
       if (item.maxMp)        stats.push({ lbl: `🔷 +${item.maxMp} Max MP`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-600/50" });
       if (item.healHp)       stats.push({ lbl: `💚 Restores +${item.healHp} HP`, cls: "bg-emerald-950/80 text-emerald-200 border-emerald-600/50" });
       if (item.healMp)       stats.push({ lbl: `💧 Restores +${item.healMp} MP`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
+      if (item.type === "consumable") {
+        if (item.selfCleanse)      stats.push({ lbl: `✨ Cleanses DoTs`, cls: "bg-teal-950/80 text-teal-200 border-teal-500/50" });
+        if (item.restoreLuck)      stats.push({ lbl: `🍀 +${item.restoreLuck} Luck`, cls: "bg-yellow-950/80 text-yellow-200 border-yellow-500/50" });
+        if (item.shieldTurns)      stats.push({ lbl: `🛡️ +3 AC (${item.shieldTurns}t)`, cls: "bg-sky-950/80 text-sky-200 border-sky-500/50" });
+        if (item.evadeTurns)       stats.push({ lbl: `🌑 +2 AC Evade (${item.evadeTurns}t)`, cls: "bg-violet-950/80 text-violet-200 border-violet-500/50" });
+        if (item.selfBuffAtk)      stats.push({ lbl: `⚔️ +${item.selfBuffAtk.atk} ATK (${item.selfBuffAtk.turns}t)`, cls: "bg-amber-950/80 text-amber-200 border-amber-500/50" });
+        if (item.dmgReduceTurns)   stats.push({ lbl: `🪨 -${item.dmgReduceTurns.amt} Dmg (${item.dmgReduceTurns.turns}t)`, cls: "bg-slate-900/90 text-slate-200 border-slate-500/50" });
+        if (item.grantMoveFt)      stats.push({ lbl: `💨 +${item.grantMoveFt}ft Move`, cls: "bg-cyan-950/80 text-cyan-200 border-cyan-500/50" });
+        if (item.empowerNextSpell) stats.push({ lbl: `🔮 2x Next Spell`, cls: "bg-fuchsia-950/80 text-fuchsia-200 border-fuchsia-500/50" });
+      }
       if (item.dmgDice)      stats.push({ lbl: `💥 ${item.dmgDice} Damage`, cls: "bg-orange-950/80 text-orange-200 border-orange-600/50" });
       else if (item.dmg)     stats.push({ lbl: `💥 ${item.dmg} Damage`, cls: "bg-orange-950/80 text-orange-200 border-orange-600/50" });
       return stats;
@@ -2812,8 +2822,13 @@
                     const effHealHp = it.healHp ? Math.max(1, Math.round(it.healHp * ksPotionMult)) : 0;
                     if (effHealHp) state.hp = Math.min(curD.maxHp, state.hp + effHealHp);
                     if (it.healMp) state.mp = Math.min(curD.maxMp, state.mp + it.healMp);
+                    const extraTags = applyConsumableExtras(it, { inCombat: !!activeCombat, d: curD, v: window.OAKHAVEN?.VTT });
+                    const parts = [];
+                    if (effHealHp) parts.push(`+${effHealHp} HP`);
+                    if (it.healMp) parts.push(`+${it.healMp} MP`);
+                    parts.push(...extraTags);
                     sfx("potion");
-                    toast(`Used ${it.name}!`, "good");
+                    toast(`Used ${it.name}${parts.length ? ` (${parts.join(", ")})` : ""}!`, "good");
                   }
                 } else if (act === "learn") {
                   if (!Array.isArray(state.unlockedRecipes)) state.unlockedRecipes = [];
@@ -8455,7 +8470,7 @@
                       passMsg: "The rings lock with a warm chime—revealing a Mana Potion and a pouch of traveler's coin!",
                       failMsg: `A blue spark snaps from the bronze sigils (-${zapDmg} HP) before the stone falls silent.`
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.1) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.1) }
                   },
                   {
                     t: "Probe the hairline seam at the base for a concealed latch and spring-needle.",
@@ -8537,7 +8552,7 @@
                       passMsg: "The mule steadies under your hand and pulls clear! The peddler gifts you a Mana Potion and grateful silver!",
                       failMsg: `Pelting hail stings your face (-${strainDmg} HP) as you wrestle the bridle clear of the mud.`
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.15) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.15) }
                   },
                   {
                     t: `Wait out the worst of the squall under a rocky ledge, gather wind-shaken ${matName}, and return to Oakhaven.`,
@@ -8602,7 +8617,7 @@
                       passMsg: "Soft as falling moss, you slip the bronze reliquary free—finding a Mana Potion and old frontier coin inside!",
                       failMsg: "A pebble rolls under your heel! With a grinding roar, the Moss-Bound Sentinel heaves upright!"
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.35) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.35) }
                   },
                   {
                     t: "Ready your weapon and smash the awakening Moss-Bound Sentinel!",
@@ -8690,7 +8705,7 @@
                       passMsg: "You slip the hidden detent cleanly! The tinker rewards you with a Mana Potion and grateful coin!",
                       failMsg: `A tiny static spark pops across your knuckles (-${snapDmg} HP) as the lid pops ajar.`
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.15) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.15) }
                   },
                   {
                     t: `Share a warm mug of pine-needle tea, gather ${matName} nearby, and return to Oakhaven.`,
@@ -8755,7 +8770,7 @@
                       passMsg: "The blue flame warms to soft gold and fades in peace—leaving a Mana Potion and old silver in the bowl!",
                       failMsg: "The restless Moor-Wisp flares violet and darts straight at your face!"
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.1) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.1) }
                   },
                   {
                     t: "Draw steel and disperse the restless Moor-Wisp!",
@@ -8844,7 +8859,7 @@
                       passMsg: "Keeping downwind of a browsing boar, you claim a lost traveler's Mana Potion and bright silver-dew!",
                       failMsg: `A startled bristle-boar bursts through the brush, clipping your boot (-${thornDmg} HP) before vanishing!`
                     },
-                    onPass: { item: "mana_potion", gold: Math.round(baseGold * 1.15) }
+                    onPass: { item: "mana_elixir", gold: Math.round(baseGold * 1.15) }
                   },
                   {
                     t: `Clip only the outer sprigs of ${matName} and head safely back to Oakhaven.`,
@@ -9004,7 +9019,7 @@
                       passMsg: "The three stones chime in pure golden harmony—refilling your spirit and revealing a cache of ancient coin!",
                       failMsg: `A snap of stray ley-static jolts your fingertips (-${shockDmg} HP) before the hum fades.`
                     },
-                    onPass: { healMp: 10, item: "mana_potion", gold: Math.round(baseGold * 1.35) }
+                    onPass: { healMp: 10, item: "mana_elixir", gold: Math.round(baseGold * 1.35) }
                   },
                   {
                     t: "Inspect the lichen-covered bases for a weathered offerings hollow.",
@@ -11432,7 +11447,7 @@
                       passMsg: "Bitter smoke from your field-herbs drives the crawlers deep underground without a scratch!",
                       failMsg: "Hot ash swirls upward as the startled Cinder-Spore Crawlers burst from the brickwork!"
                     },
-                    onPass: { items: [matId, "mana_potion"], gold: Math.round(baseGold * 1.05) }
+                    onPass: { items: [matId, "mana_elixir"], gold: Math.round(baseGold * 1.05) }
                   },
                   { t: `Skirt the smoldering dome, harvest ${matName} nearby, and head back to the trail.`, to: 4 }
                 ]
@@ -11447,7 +11462,7 @@
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   abilities: ["breath"], resist: ["fire"], vuln: ["cold"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
-                  items: [matId, "mana_potion"], flee: 4
+                  items: [matId, "mana_elixir"], flee: 4
                 },
                 choices: [{ t: "Pull the scorched apothecary crate clear of the warm bricks!", to: 3 }]
               },
@@ -15476,6 +15491,70 @@
       });
     }
 
+    function applyConsumableExtras(it, { inCombat = false, d = null, v = null } = {}) {
+      if (!it) return [];
+      const curD = d || getDerived(state);
+      const tags = [];
+      if (it.restoreLuck) {
+        state.currentLuck = Math.min(curD.maxLuck, (state.currentLuck || 0) + it.restoreLuck);
+        if (inCombat && v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${it.restoreLuck} LUCK`, "#fde047", 120);
+        tags.push(`+${it.restoreLuck} Luck`);
+      }
+      if (it.selfCleanse) {
+        if (inCombat && activeCombat) {
+          if (activeCombat.heroDot) activeCombat.heroDot = null;
+          if (typeof purgePartyMiasma === "function") purgePartyMiasma(it.name);
+          tags.push("Cleansed DoTs");
+        } else {
+          tags.push("Purified");
+        }
+      }
+      if (it.shieldTurns) {
+        state.shieldTurns = Math.max(state.shieldTurns || 0, it.shieldTurns);
+        if (inCombat && v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🛡️ +3 AC (${it.shieldTurns}t)`, "#38bdf8", 130);
+        tags.push(`+3 AC (${it.shieldTurns}t)`);
+      }
+      if (it.evadeTurns) {
+        state.evadeTurns = Math.max(state.evadeTurns || 0, it.evadeTurns);
+        if (inCombat && v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🌑 EVADE (${it.evadeTurns}t)`, "#a78bfa", 130);
+        tags.push(`Evade (${it.evadeTurns}t)`);
+      }
+      if (it.selfBuffAtk) {
+        if (inCombat && activeCombat) {
+          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, it.selfBuffAtk.atk);
+          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, it.selfBuffAtk.turns);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `⚔️ +${it.selfBuffAtk.atk} ATK`, "#fbbf24", 140);
+        }
+        tags.push(`+${it.selfBuffAtk.atk} ATK (${it.selfBuffAtk.turns}t)`);
+      }
+      if (it.dmgReduceTurns) {
+        if (inCombat && activeCombat) {
+          activeCombat.dmgReduceTurns = {
+            amt: Math.max(activeCombat.dmgReduceTurns?.amt || 0, it.dmgReduceTurns.amt),
+            turns: Math.max(activeCombat.dmgReduceTurns?.turns || 0, it.dmgReduceTurns.turns)
+          };
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🪨 -${it.dmgReduceTurns.amt} DMG`, "#cbd5e1", 140);
+        }
+        tags.push(`-${it.dmgReduceTurns.amt} DMG (${it.dmgReduceTurns.turns}t)`);
+      }
+      if (it.grantMoveFt) {
+        if (inCombat && v?.state) {
+          v.state.hero.moveLeft = (v.state.hero.moveLeft || 0) + it.grantMoveFt;
+          v.recomputeHeroReachable();
+          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${it.grantMoveFt}ft MOVE`, "#38bdf8", 110);
+        }
+        tags.push(`+${it.grantMoveFt}ft Move`);
+      }
+      if (it.empowerNextSpell) {
+        if (inCombat && activeCombat) {
+          activeCombat.nextSpellDouble = true;
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, "🔮 2x NEXT SPELL!", "#c084fc", 140);
+        }
+        tags.push("2x Next Spell");
+      }
+      return tags;
+    }
+
     function combatItem(kind) {
       if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
@@ -15489,29 +15568,45 @@
           if (v.state.turn !== "hero") return toast("Wait for the enemy's turn!", "info");
           if (v.state.hero.bonusUsed && v.state.hero.actionUsed) return toast("Both Bonus Action and Action are already used! Click End Turn.", "info");
         }
-        const i = state.backpack.findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "consumable" && (ITEMS_DB[getEntryId(e)]?.healHp || 0) > 0);
-        if (i === -1) return toast("No healing potions or foods in backpack!", "bad");
+        const d = getDerived(state);
+        const hpIdx = state.backpack.findIndex(e => {
+          const cand = ITEMS_DB[getEntryId(e)];
+          return cand?.type === "consumable" && cand.id !== "torch" && (cand.healHp || 0) > 0;
+        });
+        const mpIdx = state.backpack.findIndex(e => {
+          const cand = ITEMS_DB[getEntryId(e)];
+          return cand?.type === "consumable" && cand.id !== "torch" && (cand.healMp || 0) > 0;
+        });
+        const i = (state.hp < d.maxHp && hpIdx !== -1)
+          ? hpIdx
+          : ((state.mp < d.maxMp && mpIdx !== -1) ? mpIdx : (hpIdx !== -1 ? hpIdx : mpIdx));
+        if (i === -1) return toast("No potions, elixirs, or foods in backpack!", "bad");
         if (v?.active && v.state) {
           if (!v.state.hero.bonusUsed) v.state.hero.bonusUsed = true;
           else v.state.hero.actionUsed = true;
         }
         const usedId = consumeOneFromSlot("backpack", i);
         const it = ITEMS_DB[usedId];
-        const d = getDerived(state);
         const herbBonus = hasSkill(state, "Herbalism") ? 3 : 0;
         const alchHpBonus = hasSkill(state, "Alchemy") ? 3 : 0;
         const alchMpBonus = hasSkill(state, "Alchemy") ? 2 : 0;
-        const rawHealAmt = (it.healHp || 0) + (subP.healBonus || 0) + herbBonus + alchHpBonus;
-        const healAmt = subP.keystones?.ks_crimson_hunger ? Math.max(1, Math.round(rawHealAmt * 0.5)) : rawHealAmt;
-        const mpGainAmt = (it.healMp || 0) + alchMpBonus;
-        state.hp = Math.min(d.maxHp, state.hp + healAmt);
+        const rawHealAmt = (it.healHp || 0) > 0 ? (it.healHp + (subP.healBonus || 0) + herbBonus + alchHpBonus) : 0;
+        const healAmt = rawHealAmt > 0 ? (subP.keystones?.ks_crimson_hunger ? Math.max(1, Math.round(rawHealAmt * 0.5)) : rawHealAmt) : 0;
+        const mpGainAmt = (it.healMp || 0) > 0 ? (it.healMp + alchMpBonus) : (hasSkill(state, "Alchemy") ? alchMpBonus : 0);
+        if (healAmt > 0) state.hp = Math.min(d.maxHp, state.hp + healAmt);
         if (mpGainAmt > 0) state.mp = Math.min(d.maxMp, state.mp + mpGainAmt);
         sfx("potion");
         if (v?.state) {
           v.playAbilityVfx({ kind: "potion", obj: it, targeting: { mode: "self", rangeFt: 0 } });
-          v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${healAmt} HP`, "#4ade80", 90);
+          if (healAmt > 0) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${healAmt} HP`, "#4ade80", 90);
+          if (mpGainAmt > 0) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${mpGainAmt} MP`, "#38bdf8", 110);
         }
-        activeCombat.log.unshift(`🧪 [Bonus Action] Used ${it.name} (+${healAmt} HP${mpGainAmt ? `, +${mpGainAmt} MP` : ""})!`);
+        const extraTags = applyConsumableExtras(it, { inCombat: true, d, v });
+        const parts = [];
+        if (healAmt > 0) parts.push(`+${healAmt} HP`);
+        if (mpGainAmt > 0) parts.push(`+${mpGainAmt} MP`);
+        parts.push(...extraTags);
+        activeCombat.log.unshift(`🧪 [Bonus Action] Used ${it.name}${parts.length ? ` (${parts.join(", ")})` : ""}!`);
         renderCombatPanel();
         renderSheet();
         return;
@@ -17806,22 +17901,22 @@
       // Potion is always a Bonus Action — mirror into ⚡ Bonus tab if hero carries healing potions
       const potCount = state.backpack.reduce((sum, e) => {
         const it = ITEMS_DB[getEntryId(e)];
-        return sum + (it && it.type === "consumable" && (it.heal || it.id?.includes("potion")) ? getEntryQty(e) : 0);
+        return sum + (it && it.type === "consumable" && it.id !== "torch" && ((it.healHp || 0) > 0 || (it.healMp || 0) > 0) ? getEntryQty(e) : 0);
       }, 0);
       if (potCount > 0) {
         const potBtn = document.getElementById("btn-c-potion");
-        const potOk = !(vttS && vttS.hero.bonusUsed);
+        const potOk = !activeCombat.noPotions && !(vttS && vttS.hero.bonusUsed);
         addToBonusTray(
           `🧪 Potion (${potCount})`,
-          "[Bonus Action] Drink a healing potion",
+          "[Bonus Action] Drink a potion or elixir",
           potOk,
           () => potBtn?.click(),
           "bg-emerald-800 hover:bg-emerald-700 border-emerald-500/60 text-emerald-100",
           {
-            title: "🧪 Healing Potion",
+            title: "🧪 Potion / Elixir",
             source: "Consumable Item",
-            badges: ["⚡ Bonus Action", `${potCount} in Pack`, "Restores HP"],
-            desc: "Drink a healing potion or food from your backpack to restore HP immediately using your Bonus Action. Disabled when Iron Will Challenge is active."
+            badges: ["⚡ Bonus Action", `${potCount} in Pack`, "Restores HP/MP & Buffs"],
+            desc: "Drink a healing potion, mana elixir, or tactical brew from your backpack using your Bonus Action. Disabled when Iron Will Challenge is active."
           }
         );
       }
@@ -18599,8 +18694,13 @@
             const effHealHp = it.healHp ? Math.max(1, Math.round(it.healHp * ksPotionMult)) : 0;
             if (effHealHp) state.hp = Math.min(curD.maxHp, state.hp + effHealHp);
             if (it.healMp) state.mp = Math.min(curD.maxMp, state.mp + it.healMp);
+            const extraTags = applyConsumableExtras(it, { inCombat: !!activeCombat, d: curD, v: window.OAKHAVEN?.VTT });
+            const parts = [];
+            if (effHealHp) parts.push(`+${effHealHp} HP`);
+            if (it.healMp) parts.push(`+${it.healMp} MP`);
+            parts.push(...extraTags);
             sfx("potion");
-            toast(`Used ${it.name}!`, "good");
+            toast(`Used ${it.name}${parts.length ? ` (${parts.join(", ")})` : ""}!`, "good");
           } else if (act === "learn") {
             if (!Array.isArray(state.unlockedRecipes)) state.unlockedRecipes = [];
             if (state.unlockedRecipes.includes(it.unlocksRecipe)) {
