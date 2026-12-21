@@ -1,6 +1,6 @@
 {
-  "totalPasses": 30,
-  "totalSpellsPolished": 150,
+  "totalPasses": 31,
+  "totalSpellsPolished": 155,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -152,7 +152,12 @@
     "Carmello-Volta's Irksome Preserves": 1,
     "Catapult": 1,
     "Catch the Breath": 1,
-    "Caustic Blood": 1
+    "Caustic Blood": 1,
+    "Caustic Torrent": 31,
+    "Caustic Touch": 31,
+    "Cave Dragon's Dominance": 31,
+    "Celestial Fanfare": 31,
+    "Chains of Perdition": 31
   },
   "history": [
     {
@@ -498,6 +503,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Added b.chilled check to computeBonusVsStatus in js/engine.js (enabling Brittling's +5 vs Chilled bonus), and polished 5 spells into distinct VTT 5e archetypes: Candle's Insight (Bonus 30ft Self/Ally Evade +2 ATK +10ft Move +1 Luck), Carmello-Volta's Irksome Preserves (Bonus 35ft Self/Ally Cleanse + Heal + Shield + -1 DR), Catapult (Lv.6 60ft 5ft-Radius Kinetic Siege + 15ft Push + Stun + Chill + -2 AC Shred + Debris + Status Punisher), Catch the Breath (45ft Force Vacuum + 10ft Pull + Root + Chill + Breathless DoT), and Caustic Blood (35ft Acid Curse + -3 AC Shred + Acidic Blood DoT + Reflective Barrier + Status Punisher)."
+    },
+    {
+      "pass": 31,
+      "spells": [
+        "Caustic Torrent",
+        "Caustic Touch",
+        "Cave Dragon's Dominance",
+        "Celestial Fanfare",
+        "Chains of Perdition"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Wired sp.partyBuff inside castCombatSpell in js/engine.js, and polished 5 spells into distinct VTT 5e archetypes: Caustic Torrent (Lv.8 55ft 10ft-Radius Acid Deluge AoE + 10ft Push + -3 AC Shred + Vitriol Flood DoT + Difficult Acid Hazard + Status Punisher), Caustic Touch (5ft Melee Acid Cantrip + -2 AC Shred + Acid Etch DoT + Status Punisher), Cave Dragon's Dominance (Lv.6 10ft-Radius Poison Miasma PBAoE + Chill + Black-Scale Venom + Shield + -2 DR + Status Punisher), Celestial Fanfare (Lv.6 50ft 10ft-Radius Thunder/Radiant Trumpet AoE + 2x Undead + Stun + Chill + Self-Cleanse + Party Rally), and Chains of Perdition (45ft Barbed Chain Snare + 15ft Pull + Root + Chill + Barbed Chains DoT + Status Punisher)."
     }
   ]
 }

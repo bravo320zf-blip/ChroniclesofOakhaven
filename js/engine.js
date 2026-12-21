@@ -15150,6 +15150,35 @@
           activeCombat.log.unshift(`🌑 ${sp.name} grants +2 AC for ${sp.evadeTurns} turns!`);
         }
       }
+      if (sp.partyBuff) {
+        const pb = sp.partyBuff;
+        const pbTurns = pb.turns || 3;
+        if (pb.healBase) {
+          const pHeal = pb.healBase + (subP.healBonus || 0);
+          state.hp = Math.min(d.maxHp, state.hp + pHeal);
+          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${pHeal} HP`, "#4ade80", Math.max(90, fxImpactMs));
+        }
+        if (pb.ac) state.shieldTurns = Math.max(state.shieldTurns || 0, pbTurns);
+        if (pb.atk) {
+          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
+          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pbTurns);
+        }
+        const PartyMod = window.OAKHAVEN?.Party;
+        for (const c of (state.party || [])) {
+          if (!c || c.dead || c.downed || c.hp <= 0) continue;
+          const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(c, ITEMS_DB) : { maxHp: 30 };
+          if (pb.healBase) c.hp = Math.min(cd.maxHp, c.hp + pb.healBase + (subP.healBonus || 0));
+          if (pb.ac) c.shieldTurns = Math.max(c.shieldTurns || 0, pbTurns);
+          const cu = v?.state?.companions?.find(u => u.id === c.id);
+          if (cu) { cu.hp = c.hp; if (pb.healBase) v.spawnFloatDelayed(cu.x, cu.y, `+${pb.healBase} HP`, "#4ade80", Math.max(120, fxImpactMs)); }
+        }
+        for (const al of (v?.state?.allies || [])) {
+          if (!al || al.hp <= 0) continue;
+          if (pb.healBase) al.hp = Math.min(al.maxHp || al.hp, al.hp + pb.healBase);
+          if (pb.ac) al.ac = (al.ac || 12) + 1;
+        }
+        activeCombat.log.unshift(`📣 ${sp.name} rallies the party (${pbTurns}t)!`);
+      }
 
       renderPartyBar();
       combatAfterPlayer(fxImpactMs);
