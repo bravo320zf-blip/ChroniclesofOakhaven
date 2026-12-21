@@ -1,6 +1,6 @@
 {
-  "totalPasses": 28,
-  "totalSpellsPolished": 140,
+  "totalPasses": 29,
+  "totalSpellsPolished": 145,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -142,7 +142,12 @@
     "Boulder Toss": 1,
     "Brawn Boost": 1,
     "Breathtaking Wind": 1,
-    "Breeze Compass": 1
+    "Breeze Compass": 1,
+    "Bright Sparks": 1,
+    "Brimstone Infusion": 1,
+    "Brittling": 1,
+    "Burning Radiance": 1,
+    "Calm of the Storm": 1
   },
   "history": [
     {
@@ -464,6 +469,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Wired sp.restoreLuck inside castCombatSpell in engine.js, and polished 5 spells into distinct VTT 5e archetypes: Bottomless Stomach (Bonus Self Purifying Ward + DoT Cleanse + Heal +3 AC & -2 DR), Boulder Toss (50ft 5ft-Radius Siege Crater AoE + Stun + 10ft Knockback + Difficult Rubble + Status Punisher), Brawn Boost (Bonus Self Martial Surge +3 AC +2 ATK +10ft Move & -1 DR), Breathtaking Wind (45ft Suffocating Force Gust + 10ft Push + Root + Chill + Wind-Choke DoT), and Breeze Compass (Bonus 30ft Self/Ally Wind-Sense Evade + Shield +15ft Move & +1 Luck)."
+    },
+    {
+      "pass": 29,
+      "spells": [
+        "Bright Sparks",
+        "Brimstone Infusion",
+        "Brittling",
+        "Burning Radiance",
+        "Calm of the Storm"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells into distinct VTT 5e archetypes: Bright Sparks (30ft Radiant Cantrip + 2x Undead + Dazzle Chill 1t), Brimstone Infusion (Bonus 10ft Fire Strike + -1 AC Armor Shred + Brimstone Scorch DoT), Brittling (Lv.4 45ft Cold Shatter Curse + -4 AC Armor Shred + Chill 3t + Status Punisher), Burning Radiance (Lv.6 60ft 10ft-Radius Solar Conflagration AoE + 2x Undead + Solar Sear DoT + Radiant Hazard Zone), and Calm of the Storm (Bonus 30ft Self/Ally Storm-Eye Sanctuary Cleanse + Heal + Shield + Evade + -2 DR)."
     }
   ]
 }
