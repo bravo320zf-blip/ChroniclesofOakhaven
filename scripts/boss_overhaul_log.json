@@ -1,6 +1,6 @@
 {
-  "totalPasses": 8,
-  "totalOverhauled": 156,
+  "totalPasses": 9,
+  "totalOverhauled": 177,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -247,7 +247,28 @@
     "bk_b5_king_ill_fortune_p2": 1,
     "bk_b5_king_ill_fortune_p3": 1,
     "bk_b5_trollkin_hunt_p2": 1,
-    "bk_b5_trollkin_hunt_p5": 1
+    "bk_b5_trollkin_hunt_p5": 1,
+    "bk_b6_eldritch_1_dust_goblins_p3": 9,
+    "bk_b6_eldritch_2_green_shadows_p4": 9,
+    "bk_b6_eldritch_2_green_shadows_p7": 9,
+    "bk_b6_eldritch_3_qorgeth_p2": 9,
+    "bk_b6_eldritch_3_qorgeth_p3": 9,
+    "bk_b6_eldritch_4_devils_thumb_p3": 9,
+    "bk_b6_eldritch_4_devils_thumb_p5": 9,
+    "bk_b6_eldritch_5_indigo_star_p1": 9,
+    "bk_b6_eldritch_5_indigo_star_p3": 9,
+    "bk_b6_eldritch_5_indigo_star_p11": 9,
+    "bk_b6_eldritch_6_wind_lords_p2": 9,
+    "bk_b6_eldritch_6_wind_lords_p3": 9,
+    "bk_b6_eldritch_7_undying_tourney_p2": 9,
+    "bk_b6_eldritch_7_undying_tourney_p3": 9,
+    "bk_b6_frozen_castle_p3": 9,
+    "bk_b6_frozen_castle_p5": 9,
+    "bk_b6_grimalkin_1_p2": 9,
+    "bk_b6_grimalkin_2_p1": 9,
+    "bk_b6_grimalkin_2_p2": 9,
+    "bk_b6_grimalkin_3_p2": 9,
+    "bk_b6_grimalkin_3_p3": 9
   },
   "history": [
     {
@@ -469,6 +490,35 @@
         "bk_b5_trollkin_hunt_p5"
       ],
       "summary": "Added dead-lead telegraph reset guard in executeBossSpecialOnFoe (js/engine.js) so a replacement pack lead always telegraphs cleanly, and overhauled all 27 encounters (13 bosses) across Courts of the Shadow Fey I–IV and 9 standalone lair quests in data/quests/books_quests_batch_005.js with bespoke tactical abilities and elemental resist/vuln profiles."
+    },
+    {
+      "pass": 9,
+      "count": 21,
+      "file": "data/quests/books_quests_batch_006.js",
+      "enemies": [
+        "bk_b6_eldritch_1_dust_goblins_p3",
+        "bk_b6_eldritch_2_green_shadows_p4",
+        "bk_b6_eldritch_2_green_shadows_p7",
+        "bk_b6_eldritch_3_qorgeth_p2",
+        "bk_b6_eldritch_3_qorgeth_p3",
+        "bk_b6_eldritch_4_devils_thumb_p3",
+        "bk_b6_eldritch_4_devils_thumb_p5",
+        "bk_b6_eldritch_5_indigo_star_p1",
+        "bk_b6_eldritch_5_indigo_star_p3",
+        "bk_b6_eldritch_5_indigo_star_p11",
+        "bk_b6_eldritch_6_wind_lords_p2",
+        "bk_b6_eldritch_6_wind_lords_p3",
+        "bk_b6_eldritch_7_undying_tourney_p2",
+        "bk_b6_eldritch_7_undying_tourney_p3",
+        "bk_b6_frozen_castle_p3",
+        "bk_b6_frozen_castle_p5",
+        "bk_b6_grimalkin_1_p2",
+        "bk_b6_grimalkin_2_p1",
+        "bk_b6_grimalkin_2_p2",
+        "bk_b6_grimalkin_3_p2",
+        "bk_b6_grimalkin_3_p3"
+      ],
+      "summary": "Overhauled all 21 encounters (11 bosses with isBoss:true) across Eldritch Lairs I–VII, The Frozen Castle (Glazhael), and Grimalkin I–III in data/quests/books_quests_batch_006.js with bespoke wired tactical abilities and non-overlapping elemental resist/vuln profiles."
     }
   ]
 }
