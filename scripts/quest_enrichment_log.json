@@ -1,5 +1,5 @@
 {
-  "totalPasses": 109,
+  "totalPasses": 110,
   "history": [
     {
       "pass": 1,
@@ -753,6 +753,13 @@
       "title": "The Claret Wellspring & The Room with Five Corners",
       "file": "data/quests/books_quests_batch_008.js",
       "summary": "Expanded both thin Prepared! quests from 6 terse pages to 10 branching pages with NPC dialogue, tactical boss/enemy traits, and 20 Kokoro MP3 voice cues: (1) The Claret Wellspring adds Brother Caelum's whisper, cornice/chalk flank (SILENT_FLANK), silver tuning chime Arcana/Herbalism (RESONANT_CHIME), Stealth/obelisk tilt, reliquary lockbox (+45 GP), Turn Undead/Firebolt/Arcana font crack (FONT_CRACKED), and tactical boss Claret Wellspring Elemental; (2) The Room with Five Corners adds Watch-Sergeant Vane's hook, cellar bulkhead/ozone Arcana (ALLEY_FLANK, FIFTH_ANGLE_SEEN), powder storeroom (+40 GP), Stealth/barrel ambush (THUGS_FLANKED), Powder-Glazed Gang Enforcers skirmish, strongbox (+55 GP), rift disruption (RIFT_UNSTABLE), and tactical boss Emit & Aspect of Xlrieh'oc."
+    },
+    {
+      "pass": 110,
+      "questId": "bk_b8_ms_1_crossroads",
+      "title": "Murder on the Crossroads & Madman at the Bridge",
+      "file": "data/quests/books_quests_batch_008.js",
+      "summary": "Expanded both Midgard Sagas quests from 7 terse pages to 10 branching pages with NPC dialogue, tactical weakCw flags, spell shortcuts, and 20 new Kokoro MP3 voice cues (manifest total: 4882): (1) Murder on the Crossroads adds Sled Driver Vern & Captain Rakel's hook, stableyard flank (PASSAGE_FOUND), hearth/wound forensics (LEGORA_CLUE), Captain Hakar alibi check (HAKAR_CLEARED), Stealth gallery infiltration (TRAITORS_FLANKED), sleep-powder ledger lockpicking (POWDER_FOUND, +20 GP), cellar bribe chest (+30 GP, +6 HP), Firebolt/shortcut cloister chase (CONSPIRATOR_CORNERED), and loyalist retainer (+20 GP, +6 HP); (2) Madman at the Bridge adds Chief Engineer Bramble's warning, maintenance-grate flank (CATWALK_BYPASS), governor manifold check (PRESSURE_READ), sub-deck oil defusal & pay-chest (OIL_PURGED, +35 GP), Stealth gantry flank (BADGERS_FLANKED), Frost Nova/PRESSURE_READ firebox climax, and Urgenef's bribe-sack (+95 GP)."
     }
   ],
   "questPasses": {
@@ -870,6 +877,8 @@
     "bk_b9_prep_9_atop_mountain": 1,
     "bk_b9_prep_10_revelers_feet": 1,
     "bk_b8_prep_3_claret": 1,
-    "bk_b8_prep_4_five_corners": 1
+    "bk_b8_prep_4_five_corners": 1,
+    "bk_b8_ms_1_crossroads": 110,
+    "bk_b8_ms_2_bridge": 110
   }
 }

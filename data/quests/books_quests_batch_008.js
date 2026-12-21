@@ -6,7 +6,7 @@
    ============================================================ */
 window.OAKHAVEN.registerQuests({
   // ==========================================================
-  // 1. MURDER ON THE CROSSROADS (7 PAGES • LV 3)
+  // 1. MURDER ON THE CROSSROADS (10 PAGES • LV 3)
   // ==========================================================
   bk_b8_ms_1_crossroads: {
     id: "bk_b8_ms_1_crossroads",
@@ -17,72 +17,104 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Sled Driver Vern & Crossroads Captains (Rusty Flagon Tavern)",
     summary: "Ride through Deep Winter snows to House Legora after General Vartan Legora is murdered on the eve of naming his successor—question Captains Rakel, Blademark, Hakar, and Lucia to unmask the traitor!",
-    totalPages: 7,
+    totalPages: 10,
     pages: {
       1: {
-        zone: "House Legora • Snowbound Manor",
-        title: "A General Slain",
+        zone: "House Legora • Snowbound Gatehouse",
+        title: "A General Slain in Winter",
         safeRetreat: true,
-        text: "Summoned by Captains Rakel, al-Atam, and Blademark because you arrived after the murder and stand beyond suspicion, you examine General Vartan Legora's locked study. Witnesses murmur of Captain Hakar's strange Southlands dagger, Captain Blademark's mysterious powder, and Lucia's missing Company amulet!",
+        text: "Bitter pine-scented wind whips across the walled courtyard of House Legora as Sled Driver Vern reins his steaming horses beneath the lantern-lit gatehouse. \"Not a soul left the manor after dusk,\" Vern mutters, stamping frost from his boots. \"Old General Vartan Legora lies dead in his study, and his four captains are half a breath from drawing steel on each other.\" Captain Rakel meets you at the threshold, face drawn tight: \"You arrived after the blade fell. That makes you the only soul inside these walls without a motive—please, find who betrayed our General before the Company tears itself apart.\"",
         choices: [
-          { t: "Examine the fatal wound and fireplace ashes for poison residue and the missing amulet!", badge: "Perception / Lore DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "Bingo! Traces of Southlands sleep-powder and a scorched Company amulet link the killer!", failMsg: "The snowstorm drafts scattered the ash—you must press the suspects directly." }, onPass: { cw: "LEGORA_CLUE" } },
-          { t: "Confront the bitter officers in the Great Hall immediately!", to: 2 }
+          { t: "Check the fresh sled tracks and bootprints circling the stableyard fence before entering.", badge: "Perception / Survival DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 2, fail: 2, passMsg: "Sharp eyes! One narrow boot-trail slips from the study window straight toward the servants' gallery and saddle-rack—you mark the secret flank!", failMsg: "Drifting powder has erased most of the tracks beneath the lantern glare." }, onPass: { cw: "PASSAGE_FOUND", xp: 15 } },
+          { t: "Step straight inside with Captain Rakel to inspect the locked study.", to: 2 }
         ]
       },
       2: {
-        zone: "House Legora • Great Hall",
-        title: "Blades Drawn at Dinner",
-        text: "As you expose the conflicting alibis, the true conspirator snaps—summoning bribed Crossroads mercenaries to silence every witness in the manor!",
-        enemy: { name: "Traitors of the Crossroads Company", desc: "Bribed veteran sellswords trying to cover up General Legora's murder.", hp: 32, ac: 12, atk: 5, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LEGORA_CLUE"] },
+        zone: "House Legora • General's Study",
+        title: "Cold Hearth & Missing Seal",
+        text: "A single iron brazier glows beside General Vartan Legora's oak desk. The iron bolt on the study door lies unbroken, yet the hearth grate smells faintly of sweet, unfamiliar incense. Witnesses murmur outside of Captain Hakar's curved Southlands dagger, Captain Blademark's alchemical powder-tin, and Captain Lucia's mysteriously missing Crossroads Company amulet. \"Read the ashes before the draft steals the truth,\" Rakel whispers from the doorway.",
         choices: [
-          { t: "Corner the mastermind trying to flee into the winter stableyard!", to: 3 }
+          { t: "Sift the fireplace ashes and inspect the fatal wound for poison residue and melted metal.", badge: "Perception / Arcana DC 11", check: { stat: "spirit", skill: "Perception", dc: 11, pass: 3, fail: 3, passMsg: "Bingo! Traces of Southlands sleep-powder cling to the rim of the General's goblet—and a scorched silver clasp from the missing Company amulet glints beneath the coals!", failMsg: "The chimney draft scatters the fine ash; you will need stronger evidence from the captains' quarters." }, onPass: { cw: "LEGORA_CLUE", xp: 20 } },
+          { t: "Question Captain Hakar calmly about the missing Southlands dagger he claims was stolen.", badge: "Persuasion / Spirit DC 11", check: { stat: "spirit", skill: "Persuasion", dc: 11, pass: 3, fail: 3, passMsg: "Hakar meets your eye without flinching: \"I lent my whetstone to the stablehand at vespers—the rack stood empty when I returned.\" His alibi checks out, narrowing the circle of guilt!", failMsg: "Hakar bristles defensively and refuses to speculate on his rival captains." }, onPass: { cw: "HAKAR_CLEARED", xp: 15 } },
+          { t: "Slip quietly down the east servants' gallery to inspect the officers' baggage.", to: 3 }
         ]
       },
       3: {
-        zone: "Manor Stableyard",
-        title: "Justice for General Legora",
-        text: "Clutching the forged inheritance charter and a poisoned Southlands dagger, the traitorous officer snarls in the falling snow!",
-        enemy: { name: "The Crossroads Conspirator", desc: "Ruthless officer who murdered General Legora for command.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 110, gold: 75, items: ["bq_legora_company_amulet"], weakCw: ["LEGORA_CLUE"] },
+        zone: "House Legora • East Servants' Gallery",
+        title: "Powder & Whispered Ledgers",
+        text: "Floorboards creak above the manor kitchens as shadows stretch along the linen-hung corridor. Beside a half-open wardrobe belonging to the conspirator's courier, a stained glass vial sits next to a leather satchel tied with fresh Crossroads wax.",
         choices: [
-          { t: "Deliver the traitor to the loyal Captains of the Crossroads Company!", to: 4 }
+          { t: "Slip past the patrolling mercenary sentry to study the satchel without raising an alarm.", badge: "Agility / Stealth DC 11", check: { stat: "agility", skill: "Stealth", dc: 11, pass: 4, fail: 4, passMsg: "Silent as falling snow, you learn the traitors' password and position in the Great Hall—they will never see your counter-strike coming!", failMsg: "A loose board groans underfoot, putting the hired sellswords on edge." }, onPass: { cw: "TRAITORS_FLANKED", xp: 20 } },
+          { t: "Pick the small brass clasp on the wax-sealed satchel to recover the sleep-powder ledger.", badge: "Lockpicking / Detect Traps DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, failDmg: 4, passMsg: "Click! Inside rests a bribed pay-slip, the half-empty sleep-powder vial, and 20 GP in silver coin!", failMsg: "A hidden pin pricks your thumb (-4 HP), though you still pry the ledger free!" }, onPass: { cw: "POWDER_FOUND", gold: 20, xp: 20 } },
+          { t: "Head down toward the vaulted wine-cellar where hushed voices echo.", to: 4 }
         ]
       },
       4: {
-        zone: "House Legora",
-        title: "Honor Preserved",
-        text: "The surviving loyal captains salute your keen eye and steel, paying a generous retainer from the Company chest.",
+        zone: "House Legora • Vaulted Wine-Cellar",
+        title: "The Bribe Chest",
+        text: "Frost coats the iron grate above oak cider casks. Tucked behind a crate of spiced mead rests a padlocked pay-chest stamped with the traitorous officer's private seal—clearly the silver meant to buy silence after dinner.",
         choices: [
-          { t: "Ride Vern's sled back through the pine woods.", to: 5 }
+          { t: "Crack the padlock and seize the traitors' bribe silver and field tonic.", badge: "Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 5, fail: 5, passMsg: "The tumbler pops cleanly! You pocket 30 GP and an unstoppered vial of warmth (+6 HP).", failMsg: "The rusty lock refuses to budge and time runs short—dinner bells chime overhead!" }, onPass: { gold: 30, hp: 6, xp: 15 } },
+          { t: "Ascend the cellar stairs straight into the Great Hall before the conspirators scatter.", to: 5 }
         ]
       },
       5: {
-        zone: "Winter Road",
-        title: "A Company Reunited",
-        text: "Without civil war tearing it apart, the Crossroads Company remains a shield for the frontier.",
+        zone: "House Legora • Great Hall",
+        title: "Blades Drawn at Dinner",
+        text: "Long pine tables groan beneath untouched winter stews as Captains Rakel, al-Atam, Blademark, Hakar, and Lucia glare across the firelight. \"Enough whispers!\" you call out, laying the truth bare beside the hearth. A chair crashes backward—bribed Crossroads mercenaries throw off their wool cloaks, steel flashing to silence every witness in the manor!",
+        enemy: { name: "Traitors of the Crossroads Company", desc: "Bribed veteran sellswords trying to cover up General Legora's murder.", hp: 32, ac: 12, atk: 5, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LEGORA_CLUE", "TRAITORS_FLANKED"] },
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Vault the overturned table and pursue the mastermind fleeing into the snowbound cloister!", to: 6 }
         ]
       },
       6: {
-        zone: "Oakhaven Guildhall",
-        title: "Sleuth's Reputation",
-        text: "Word spreads fast that no conspiracy stays hidden under your gaze.",
+        zone: "House Legora • Snowy Cloister",
+        title: "Flight Through the Drift",
+        text: "Lanterns swing wildly as sleet slashes across the covered walkway. Ahead, boots crunch desperately toward a saddled warhorse waiting in the stableyard—the conspirator aims to vanish into the blizzard with the forged inheritance charter!",
         choices: [
-          { t: "Complete the adventure.", to: 7 }
+          { t: "Take the hidden fence-line shortcut you spotted on arrival to cut off the horse!", reqCw: "PASSAGE_FOUND", to: 7 },
+          { t: "Blast the ice-slicked horse trough with Firebolt, sending blinding steam straight into the traitor's path!", reqSpell: "Firebolt", to: 7 },
+          { t: "Vault the snowdrift in a flat sprint to tackle the conspirator at the stable gate!", badge: "Might / Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 7, fail: 7, failDmg: 5, passMsg: "You slam through the drift and trap the conspirator inside the yard with nowhere left to ride!", failMsg: "You slip on black ice beneath the arch (-5 HP), yet still arrive before the horse clears the gate!" }, onPass: { cw: "CONSPIRATOR_CORNERED", xp: 15 } }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Manor Stableyard",
+        title: "Justice for General Legora",
+        text: "Snowflakes hiss against bare steel as the traitorous officer backs against the stable door, clutching the forged inheritance charter in one gloved hand and the poisoned Southlands dagger in the other. \"Vartan was too old to hold the Crossroads!\" the conspirator snarls, eyes wild. \"One stroke and the Company belonged to me—just as your silence buys your grave!\"",
+        enemy: { name: "The Crossroads Conspirator", desc: "Ruthless officer who murdered General Legora for command.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 110, gold: 75, items: ["bq_legora_company_amulet"], weakCw: ["LEGORA_CLUE", "POWDER_FOUND", "CONSPIRATOR_CORNERED"] },
+        choices: [
+          { t: "Disarm the shattered conspirator and drag them before the loyal captains!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "House Legora • Great Hall",
+        title: "Honor Preserved",
+        text: "By dawn the storm breaks into crisp blue stillness. Captains Rakel, al-Atam, and the cleared officers salute your keen eye and steel as the traitor is bound in iron chains. \"General Legora asked for iron and truth at the Crossroads,\" Rakel says solemnly, pressing a small pouch of silver and a mug of spiced cider into your hands. \"You brought us both.\"",
+        onEnter: { hp: 6, gold: 20, msg: "Warmed by spiced cider (+6 HP) and awarded 20 GP loyalist retainer!" },
+        choices: [
+          { t: "Board Vern's sled for the snowy descent through the pine woods.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Pine-Wood Winter Road",
+        title: "A Company Reunited",
+        text: "Jingle-bells ring softly through frosted evergreens as Vern cracks his reins toward Oakhaven. \"Word's already flying ahead by courier pigeon,\" the old driver grins over his shoulder. \"Without civil war splitting the Crossroads Company, those mountain passes stay open for honest folk all winter.\"",
+        choices: [
+          { t: "Ride through Oakhaven's gates and report to the Guildhall.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Guildhall • Epilogue",
         title: "Avenger of House Legora",
-        text: "General Vartan Legora's murder is avenged and the Crossroads Company stands strong.",
-        ending: { type: "true", title: "Detective of the Crossroads", xp: 145, gold: 140, trophy: "General Legora's Signet" },
+        text: "At the Guildhall hearth, heralds pin General Vartan Legora's brass signet beside your name in the ledger. Travelers from every frontier road raise a horn to the keen-eyed sleuth who unmasked a winter murder and kept the Crossroads Company whole.",
+        ending: { type: "true", title: "Detective of the Crossroads", xp: 155, gold: 150, trophy: "General Legora's Signet" },
         choices: []
       }
     }
   },
 
   // ==========================================================
-  // 2. MADMAN AT THE BRIDGE (7 PAGES • LV 4)
+  // 2. MADMAN AT THE BRIDGE (10 PAGES • LV 4)
   // ==========================================================
   bk_b8_ms_2_bridge: {
     id: "bk_b8_ms_2_bridge",
@@ -93,66 +125,97 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Harbor Watch Alarm (Town Square)",
     summary: "Race into the steaming Engine House of the great Puffing Bridge before mad gnome saboteur Urgenef, his dire badgers, and hired ogres blow the over-pressurized boiler and split the city in half!",
-    totalPages: 7,
+    totalPages: 10,
     pages: {
       1: {
-        zone: "The Puffing Bridge",
+        zone: "The Puffing Bridge • Harbor Alarm",
         title: "Stuck Open at Dawn",
         safeRetreat: true,
-        text: "Metal screeches in the river mist as the monumental Puffing Bridge jams wide open! Inside the rumbling Engine House, rivets are popping off a glowing red-hot boiler while an ogre guard named Haltopar blocks the iron catwalk!",
-        enemy: { name: "Haltopar & Bridge Ogres", desc: "Hired muscle paid to keep guards out of the Engine House.", hp: 40, ac: 13, atk: 6, dmg: 7, xp: 105, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        text: "Screaming iron splits the river mist as the monumental Puffing Bridge jams halfway skyward! Harbor bells clang frantically while Chief Engineer Bramble sprints down the cobbles, soot smudged across his goggles. \"It's Urgenef!\" he gasps, waving a crumpled safety chart. \"The madman wedged the counterweight, locked himself inside the Engine House, and stoked the great boiler past red-line! If that drum bursts, half the riverfront flies into the bay!\"",
         choices: [
-          { t: "Dive through the hissing steam clouds into the Lower Boiler Floor!", to: 2 }
+          { t: "Scan the soot-stained masonry beneath the pier for a river-level maintenance grate.", badge: "Perception / Survival DC 12", check: { stat: "spirit", skill: "Perception", dc: 12, pass: 2, fail: 2, passMsg: "There! A grease-smeared service hatch climbs straight up behind the ogres' catwalk—you can strike their flank!", failMsg: "Swirling river fog blinds the lower arches; you'll have to push through the main door." }, onPass: { cw: "CATWALK_BYPASS", xp: 15 } },
+          { t: "Burst straight through the shuddering iron doors of the Engine House!", to: 2 }
         ]
       },
       2: {
-        zone: "Engine House • Boiler Floor",
-        title: "Urgenef & The Dire Badgers",
-        text: "Scalding vapor blinds the engine room as mad gnome saboteur Urgenef laughs wildly beside the jammed firebox door, sicking armored Dire Badgers upon you while the boiler bulges!",
-        enemy: { name: "Urgenef & Dire Badgers", desc: "Crazed gnome saboteur and fierce burrowing beasts.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 145, gold: 95, items: ["bq_puffing_bridge_wrench"] },
+        zone: "Engine House • Iron Catwalk",
+        title: "Haltopar's Blockade",
+        text: "Rivets pop like crossbow bolts inside the deafening turbine hall. Above the churning piston-pits, towering ogre bruiser Haltopar slams a rusted wrench into his palm alongside his hired river-brutes. \"Little gnome pays double for quiet!\" Haltopar bellows over the roaring furnace. \"Nobody touches the shiny boom-kettle!\"",
+        enemy: { name: "Haltopar & Bridge Ogres", desc: "Hired muscle paid to keep guards out of the Engine House.", hp: 40, ac: 13, atk: 6, dmg: 7, xp: 105, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CATWALK_BYPASS"] },
         choices: [
-          { t: "Use clockwork tools to bleed the steam valve cleanly before it blows!", badge: "Lockpicking / Arcana DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 3, fail: 3, failDmg: 7, passMsg: "HSSSS! Pressure drops safely—the Puffing Bridge lowers intact!", failMsg: "Scalding steam burns your arms (-7 HP) as you force the emergency lever!" } },
-          { t: "Wrench open the jammed firebox and douse the coals by brute force!", badge: "Might DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 3, fail: 3, failDmg: 7, passMsg: "You smash the firebox clear and vent the pressure just in time!", failMsg: "Popping rivets bruise your shoulder (-7 HP), yet the boiler cools!" } }
+          { t: "Climb the trembling brass ladder into the screeching gear-gallery!", to: 3 }
         ]
       },
       3: {
-        zone: "Engine House",
-        title: "Disaster Averted",
-        text: "With a majestic rumble, the Puffing Bridge settles smoothly back into place! You pocket Urgenef's bribe-sack of 249 GP and three sparkling garnets just as clockwork guards arrive to secure the bridge.",
-        onEnter: { gold: 95, msg: "Claimed 95 GP share from Urgenef's bribe-sack and garnets!" },
+        zone: "Engine House • Gear-Gallery",
+        title: "The Runaway Governor",
+        text: "Spinning brass flywheels shower orange sparks through white clouds of steam. A massive pressure-gauge shudders violently past the crimson notch, its glass face webbed with hairline cracks. \"Listen to the pitch of the manifold,\" Bramble's chart notes in the margin, \"bleed the wrong pipe and the floor turns to shrapnel.\"",
         choices: [
-          { t: "Hand the bound saboteur over to the bridge wardens.", to: 4 }
+          { t: "Read the spinning pressure manifold and mark the safe relief pipe.", badge: "Arcana / Lockpicking DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 4, fail: 4, passMsg: "You spot the cross-threaded bypass valve immediately—memorizing its exact turn pattern gives you a huge edge below!", failMsg: "The needle whips too fast to read cleanly through the scalding mist." }, onPass: { cw: "PRESSURE_READ", xp: 25 } },
+          { t: "Squeeze past the piston arms into the sub-deck valve room.", to: 4 }
         ]
       },
       4: {
-        zone: "Riverbank Plaza",
-        title: "Traffic Resumes",
-        text: "Carts and pedestrians cheer as the two halves of the city reconnect without a single life lost.",
+        zone: "Engine House • Sub-Deck Valve Room",
+        title: "Oil Cans & Bribe-Coin",
+        text: "Tucked beneath the thumping copper steam-main sits a slick pile of volatile blasting oil cans strapped to an iron pay-chest—clearly Urgenef's emergency rigging in case the boiler failed to burst on its own.",
         choices: [
-          { t: "Collect the city engineers' gratitude and bounty.", to: 5 }
+          { t: "Defuse the ignition strip, shove the oil safely into the sump, and crack the pay-chest.", badge: "Detect Traps / Lockpicking DC 12", check: { stat: "agility", skill: "Detect Traps", dc: 12, pass: 5, fail: 5, failDmg: 5, passMsg: "Clean work! The rigged oil drops harmlessly into the cold river sump, and you pocket 35 GP in stamped bridge silver!", failMsg: "A hot steam hiss scorches your cuff (-5 HP), though you still kick the oil cans clear!" }, onPass: { cw: "OIL_PURGED", gold: 35, xp: 20 } },
+          { t: "Duck beneath the roaring pipes and climb toward the boiler gantry.", to: 5 }
         ]
       },
       5: {
-        zone: "Clockwork Quarter",
-        title: "Hero of the Bridge",
-        text: "Clockwork artificers admire your steady nerve beside a red-hot boiler.",
+        zone: "Engine House • Upper Boiler Gantry",
+        title: "Badgers in the Steam",
+        text: "Through drifting plumes below, you spot wild-eyed gnome saboteur Urgenef cackling beside the jammed firebox door while armored Dire Badgers pace eagerly around the iron bolts, claws clicking against the rivets.",
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Trigger a quick puff from the marked relief pipe to blind Urgenef's badgers in mist!", reqCw: "PRESSURE_READ", to: 6 },
+          { t: "Edge silently along the dark soot-beam to drop straight behind the mad gnome!", badge: "Agility / Stealth DC 12", check: { stat: "agility", skill: "Stealth", dc: 12, pass: 6, fail: 6, passMsg: "You slip right past the badgers' noses—catching Urgenef and his beasts completely off-guard!", failMsg: "A loose coal nugget clatters onto the grate, alerting the snarling badgers below." }, onPass: { cw: "BADGERS_FLANKED", xp: 20 } },
+          { t: "Drop straight down onto the Boiler Floor with weapon drawn!", to: 6 }
         ]
       },
       6: {
-        zone: "Oakhaven Forge",
-        title: "Fine Brass",
-        text: "Your newly won Clockwork Engineer's Spanner gleams cleanly in the firelight.",
+        zone: "Engine House • Boiler Floor",
+        title: "Urgenef & The Dire Badgers",
+        text: "Scalding vapor blinds the engine room as the great iron boiler swells with a deep metallic groan. \"Higher! Louder! Split the river wide!\" mad gnome saboteur Urgenef shrieks, waving a glowing wrench above the jammed firebox door as his armored Dire Badgers surge forward in a wall of snarling claws and steel plate!",
+        enemy: { name: "Urgenef & Dire Badgers", desc: "Crazed gnome saboteur and fierce burrowing beasts.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 145, gold: 95, items: ["bq_puffing_bridge_wrench"], weakCw: ["PRESSURE_READ", "OIL_PURGED", "BADGERS_FLANKED"] },
         choices: [
-          { t: "Finish the adventure.", to: 7 }
+          { t: "Leap past the coughing gnome to halt the runaway boiler before it ruptures!", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Boiler Floor • Red-Hot Firebox",
+        title: "Seconds to Spare",
+        text: "Every bolt on the main cylinder glows dull cherry-red as the gauge needle vibrates hard against the pin. You have one heartbeat to bleed the fury out of the Puffing Bridge!",
+        choices: [
+          { t: "Use your clear read on the manifold to spin the exact relief wheel cleanly!", reqCw: "PRESSURE_READ", to: 8 },
+          { t: "Blast the cherry-red cylinder with Frost Nova to quench the runaway steam instantaneously!", reqSpell: "Frost Nova", to: 8 },
+          { t: "Use clockwork tools to bleed the steam valve cleanly before it blows!", badge: "Lockpicking / Arcana DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 8, fail: 8, failDmg: 7, passMsg: "HSSSS! Pressure drops safely—the Puffing Bridge lowers intact!", failMsg: "Scalding steam burns your arms (-7 HP) as you force the emergency lever!" } },
+          { t: "Wrench open the jammed firebox and douse the coals by brute force!", badge: "Might DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 8, fail: 8, failDmg: 7, passMsg: "You smash the firebox clear and vent the pressure just in time!", failMsg: "Popping rivets bruise your shoulder (-7 HP), yet the boiler cools!" } }
+        ]
+      },
+      8: {
+        zone: "Engine House • Quiet Steam",
+        title: "Disaster Averted",
+        text: "With a majestic, shuddering sigh, the towering Puffing Bridge lowers smoothly back onto its river piers! As gentle mist settles over the cold brass, you recover Urgenef's stashed bribe-sack—a gleaming share of silver coins and three sparkling garnets—just as clockwork watchmen burst through the doors to clap the cackling saboteur in irons.",
+        onEnter: { gold: 95, msg: "Claimed 95 GP share from Urgenef's bribe-sack and garnets!" },
+        choices: [
+          { t: "Hand the bound saboteur over to the bridge wardens and step into the sunlight.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Riverbank Plaza",
+        title: "Traffic Resumes",
+        text: "Grain carts, dockworkers, and cheering townsfolk surge across the reconnected span without a single life lost. Chief Engineer Bramble pumps your soot-blackened hand: \"Finest emergency bleed I've seen in thirty years of steam! You saved two districts and a masterwork bridge in one morning!\"",
+        choices: [
+          { t: "Return to Oakhaven with the engineers' honor and bounty.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Forge • Epilogue",
         title: "Savior of the Puffing Bridge",
-        text: "You foiled Urgenef's sabotage and saved the city's vital river crossing.",
-        ending: { type: "true", title: "Hero of the Puffing Bridge", xp: 185, gold: 175, trophy: "Brass Pressure-Gauge Medal" },
+        text: "Your newly won Clockwork Engineer's Spanner gleams warmly in the Oakhaven forge-light beside the gleaming Brass Pressure-Gauge Medal. Whenever steam-carts rattle across the river, dockside balladeers still sing of the hero who stared down a red-hot boiler and laughed.",
+        ending: { type: "true", title: "Hero of the Puffing Bridge", xp: 195, gold: 185, trophy: "Brass Pressure-Gauge Medal" },
         choices: []
       }
     }
