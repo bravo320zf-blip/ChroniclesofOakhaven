@@ -14254,6 +14254,7 @@
       const hasAny = hasDot || hasShred || hasStun || hasRoot || activeCombat.chilled > 0 || activeCombat.rattledTurns > 0 || !!activeCombat.markVuln || !!activeCombat.grandHex || !!activeCombat.huntersMark || activeCombat.tauntTurns > 0;
       if (b.dot && hasDot) extra += b.dot;
       if (b.armorShred && hasShred) extra += b.armorShred;
+      if (b.chilled && activeCombat.chilled > 0) extra += b.chilled;
       if (b.stunned && hasStun) extra += b.stunned;
       if (b.rooted && hasRoot) extra += b.rooted;
       if (b.any && hasAny) extra += b.any;
