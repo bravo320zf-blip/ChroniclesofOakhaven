@@ -1,6 +1,6 @@
 {
-  "totalPasses": 81,
-  "totalItemsReworked": 761,
+  "totalPasses": 82,
+  "totalItemsReworked": 782,
   "history": [
     {
       "pass": 1,
@@ -1349,6 +1349,48 @@
         "vom_troll_blood_4"
       ],
       "summary": "Wired consumable tactical effects (selfCleanse, restoreLuck, shieldTurns, evadeTurns, selfBuffAtk, dmgReduceTurns, grantMoveFt, empowerNextSpell) via shared applyConsumableExtras helper + stat pills in js/engine.js; enabled pure-MP elixirs in combatItem('potion'); fixed 9 broken 'mana_potion' encounter drops to 'mana_elixir' and fixed Bonus Action tray potCount filter; upgraded all 49 non-torch consumables across core_items.js (4), expansion_items.js (6), books_items.js (3), and vault_of_magic.js (36)."
+    },
+    {
+      "pass": 82,
+      "timestamp": "2026-12-21T22:46:55.089Z",
+      "items": [
+        "iron_ore",
+        "shadow_essence",
+        "glowcap_spores",
+        "runed_shards",
+        "bone_dust",
+        "sea_salt",
+        "frost_essence",
+        "alchemical_oil",
+        "moonstone_shard",
+        "dragonscale_scrap",
+        "obsidian_dust",
+        "silver_signet",
+        "jeweled_goblet",
+        "ruby_idol",
+        "pearl_chest",
+        "golden_censer",
+        "obsidian_core",
+        "amber_gem",
+        "gilded_compass",
+        "golden_scarab",
+        "sapphire_brooch",
+        "bk_parrying_dagger",
+        "vom_rowdys_club",
+        "vom_cephalopod_plate",
+        "vom_chainbreaker_blade",
+        "vom_ring_imperious",
+        "vom_staff_feathers",
+        "vom_staff_spores",
+        "vom_cape_targeting",
+        "vom_corpsehunter_med",
+        "vom_swolbold_wraps",
+        "vom_bone_whip",
+        "vom_candied_axe",
+        "vom_blacktooth",
+        "vom_grasping_cap"
+      ],
+      "summary": "Polished all 11 crafting materials and 10 valuables across core_items.js and expansion_items.js with strict rarity-to-value monotonicity and Nortaria crafting/lore hints, and eliminated the 14 worst equippable value inversions across books_items.js (bk_parrying_dagger 45g->52g) and vault_of_magic.js (vom_rowdys_club 44g->50g, eight 90g Rare items->110g, vom_candied_axe 138g->178g, vom_bone_whip 140g->180g, vom_grasping_cap 360g->400g, vom_blacktooth 365g->405g)."
     }
   ],
   "itemPasses": {
@@ -2151,6 +2193,27 @@
     "vom_draught_ambrosia": 81,
     "vom_potent_cure_all": 81,
     "vom_purified_phoenix": 81,
-    "vom_troll_blood_4": 81
+    "vom_troll_blood_4": 81,
+    "iron_ore": 82,
+    "shadow_essence": 82,
+    "glowcap_spores": 82,
+    "runed_shards": 82,
+    "bone_dust": 82,
+    "sea_salt": 82,
+    "frost_essence": 82,
+    "alchemical_oil": 82,
+    "moonstone_shard": 82,
+    "dragonscale_scrap": 82,
+    "obsidian_dust": 82,
+    "silver_signet": 82,
+    "jeweled_goblet": 82,
+    "ruby_idol": 82,
+    "pearl_chest": 82,
+    "golden_censer": 82,
+    "obsidian_core": 82,
+    "amber_gem": 82,
+    "gilded_compass": 82,
+    "golden_scarab": 82,
+    "sapphire_brooch": 82
   }
 }

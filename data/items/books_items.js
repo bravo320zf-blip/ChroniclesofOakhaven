@@ -1234,7 +1234,7 @@ window.OAKHAVEN.registerItems({
     "name": "Parrying Dagger",
     "type": "offhand",
     "rarity": "uncommon",
-    "value": 45,
+    "value": 52,
     "ac": 1,
     "atk": 1,
     "agility": 1,

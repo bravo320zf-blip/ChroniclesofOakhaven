@@ -63,20 +63,20 @@ window.OAKHAVEN.registerItems({
       camping_kit_fabled:    { id:"camping_kit_fabled",    name:"Oakhaven Grand Expedition Kit", type:"camping_kit", rarity:"fabled", icon:"⛺", maxDurability:6, value:600, desc:"6 Durability. Masterwork warded pavilion granting 6 undisturbed Long Rests anywhere in Nortaria." },
 
       // Crafting Materials
-      iron_ore:        { id:"iron_ore", name:"Iron Ore", type:"material", rarity:"common", value:12, desc:"Crafting Material (Forge)" },
-      shadow_essence:  { id:"shadow_essence", name:"Shadow Essence", type:"material", rarity:"uncommon", value:18, desc:"Crafting Material (Workbench)" },
-      glowcap_spores:  { id:"glowcap_spores", name:"Glowcap Spores", type:"material", rarity:"common", value:14, desc:"Crafting Material (Alchemy)" },
-      runed_shards:    { id:"runed_shards", name:"Runed Shards", type:"material", rarity:"uncommon", value:20, desc:"Crafting Material (Enchanting)" },
-      bone_dust:       { id:"bone_dust", name:"Bone Dust", type:"material", rarity:"common", value:12, desc:"Crafting Material (Alchemy/Wards)" },
-      sea_salt:        { id:"sea_salt", name:"Sea Salt Crystals", type:"material", rarity:"common", value:15, desc:"Crafting Material (Alchemy/Forge)" },
+      iron_ore:        { id:"iron_ore", name:"Iron Ore", type:"material", rarity:"common", value:12, desc:"Smelted frontier ore — Crafting Material (Common/Uncommon Forge & Armory)" },
+      shadow_essence:  { id:"shadow_essence", name:"Shadow Essence", type:"material", rarity:"uncommon", value:20, desc:"Condensed umbral vapor — Crafting Material (Uncommon/Rare Shadow & Ward Forging)" },
+      glowcap_spores:  { id:"glowcap_spores", name:"Glowcap Spores", type:"material", rarity:"common", value:14, desc:"Bioluminescent cave spores — Crafting Material (Common/Uncommon Alchemy)" },
+      runed_shards:    { id:"runed_shards", name:"Runed Shards", type:"material", rarity:"uncommon", value:24, desc:"Shattered arcane sigil-stone — Crafting Material (Rare/Legendary Enchanting)" },
+      bone_dust:       { id:"bone_dust", name:"Bone Dust", type:"material", rarity:"common", value:12, desc:"Finely ground ossuary powder — Crafting Material (Alchemy & Necrotic Wards)" },
+      sea_salt:        { id:"sea_salt", name:"Sea Salt Crystals", type:"material", rarity:"common", value:15, desc:"Crystalline Saltfang brine — Crafting Material (Alchemy, Potions & Charms)" },
 
       // Valuables (Sell for Gold)
-      silver_signet:   { id:"silver_signet", name:"Silver Signet", type:"valuable", rarity:"common", value:28, desc:"Valuable — Sell in Town" },
-      jeweled_goblet:  { id:"jeweled_goblet", name:"Jeweled Goblet", type:"valuable", rarity:"uncommon", value:48, desc:"Valuable — Sell in Town" },
-      ruby_idol:       { id:"ruby_idol", name:"Ruby Idol", type:"valuable", rarity:"rare", value:70, desc:"Valuable — Sell in Town" },
-      pearl_chest:     { id:"pearl_chest", name:"Lustrous Pearl", type:"valuable", rarity:"uncommon", value:55, desc:"Valuable — Sell in Town" },
-      golden_censer:   { id:"golden_censer", name:"Golden Censer", type:"valuable", rarity:"rare", value:60, desc:"Valuable — Sell in Town" },
-      obsidian_core:   { id:"obsidian_core", name:"Obsidian Core", type:"valuable", rarity:"very_rare", value:95, desc:"Valuable — Sell in Town" }
+      silver_signet:   { id:"silver_signet", name:"Silver Signet", type:"valuable", rarity:"common", value:30, desc:"Stamped frontier guild signet — Common Valuable (Sell in Town)" },
+      jeweled_goblet:  { id:"jeweled_goblet", name:"Jeweled Goblet", type:"valuable", rarity:"uncommon", value:54, desc:"Garnet-rimmed banquet chalice — Uncommon Valuable (Sell in Town)" },
+      ruby_idol:       { id:"ruby_idol", name:"Ruby Idol", type:"valuable", rarity:"rare", value:105, desc:"Carved crimson shrine statuette — Rare Valuable (Sell in Town)" },
+      pearl_chest:     { id:"pearl_chest", name:"Lustrous Pearl", type:"valuable", rarity:"uncommon", value:62, desc:"Velvet-lined Saltfang pearl — Uncommon Valuable (Sell in Town)" },
+      golden_censer:   { id:"golden_censer", name:"Golden Censer", type:"valuable", rarity:"rare", value:90, desc:"Filigree temple incense burner — Rare Valuable (Sell in Town)" },
+      obsidian_core:   { id:"obsidian_core", name:"Obsidian Core", type:"valuable", rarity:"very_rare", value:165, desc:"Volcanic heartstone pulsing with dark fire — Very Rare Valuable (Sell in Town)" }
 });
 
 window.OAKHAVEN.registerShops({
