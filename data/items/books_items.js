@@ -604,7 +604,7 @@ window.OAKHAVEN.registerItems({
     "arcana": 2,
     "passives": { "spellDmgBonus": 2, "critRange": 11, "bossDmgBonus": 2 },
     "activeAbility": { "name": "Stormheart Volley", "icon": "⚡", "charges": 1, "dmgDice": "3d6", "dmgStat": "arcana", "dmgType": "lightning", "chillTurns": 1, "desc": "Loose a lightning-charged arrow for 3d6 + Arcana lightning damage, staggering the target (-2 ATK for 1 turn, 1/Day)." },
-    "desc": "+4 Attack, +2 Arcana (+2 Weapon Dmg, +2 Spell Dmg, +1 Crit Range). Thunder-strung longbow crackling with storm-magic."
+    "desc": "+4 Attack, +2 Arcana (+2 Weapon Dmg, +2 Spell Dmg, +1 Crit Range). Thunder-strung longbow crackling with storm-magic, with Stormheart Volley."
   },
   "bk_victory_banner": {
     "id": "bk_victory_banner",
@@ -811,7 +811,7 @@ window.OAKHAVEN.registerItems({
       "shieldTurns": 2,
       "desc": "1/Day: Invoke the woodland ward to restore 1d6 + 3 + Spirit HP and gain +3 AC for 2 turns."
     },
-    "desc": "Woven rowan-and-herb charm blessed to shield forest travelers from ravenous beasts and dark hunger."
+    "desc": "Woven rowan-and-herb charm blessed to shield forest travelers from ravenous beasts and dark hunger, with Hearth-Ward."
   },
   "bk_elk_horn_rod": {
     "id": "bk_elk_horn_rod",
@@ -866,7 +866,7 @@ window.OAKHAVEN.registerItems({
     "agility": 1,
     "passives": { "critRange": 11, "bossDmgBonus": 2 },
     "activeAbility": { "name": "Blackpowder Blast", "icon": "💥", "charges": 1, "dmgDice": "2d8", "dmgStat": "agility", "dmgType": "piercing", "desc": "Fire a thunderous double-powder shot dealing 2d8 + Agility piercing damage (1/Day)." },
-    "desc": "+3 Attack, +1 Agility (+2 Weapon Dmg, +3 Crit Dmg). Heavy blackpowder matchlock firearm."
+    "desc": "+3 Attack, +1 Agility (+2 Weapon Dmg, +3 Crit Dmg). Heavy blackpowder matchlock firearm with Blackpowder Blast."
   },
   "bk_blunderbuss": {
     "id": "bk_blunderbuss",

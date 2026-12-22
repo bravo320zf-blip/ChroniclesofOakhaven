@@ -1,5 +1,5 @@
 {
-  "totalPasses": 83,
+  "totalPasses": 84,
   "totalItemsReworked": 782,
   "history": [
     {
@@ -1414,6 +1414,41 @@
         "elven_sabre"
       ],
       "summary": "Rebalanced all 398 Forge recipes (dedicated VoM consumable/bomb gold & material tiers + lower VoM equippable fees), synced all 12 core/expansion recipe descriptions & costs (eliminating all <0.72 inversions, range 0.72-1.49), and renamed 5 duplicate-named VoM items so all 1,231 item names are unique."
+    },
+    {
+      "pass": 84,
+      "items": [
+        "nf_blood_moon_ring",
+        "nf_leliam_grim_dagger",
+        "bk_stormheart_bow",
+        "bk_ward_against_wild_appetites",
+        "bk_arquebus",
+        "bq_ethereal_fang_blade",
+        "bq_migo_neural_rod",
+        "bq_crucible_fabricator_core",
+        "bq_tangled_python_staff",
+        "bq_night_messenger_pin",
+        "bq_urshaka_light_totem",
+        "bq_ssileficus_carapace_plate",
+        "bq_heart_of_derende_amulet",
+        "bq_catamount_claw_charm",
+        "bq_millard_beast_whistle",
+        "bq_rhydaas_adamantium_aegis",
+        "bq_rustspike_glaive",
+        "vom_dawn_shard",
+        "vom_spearbiter",
+        "vom_exsanguinating_blade",
+        "vom_larkmail",
+        "vom_stinger_dagger",
+        "vom_asps_kiss",
+        "vom_fountmail",
+        "vom_staff_giantkin",
+        "vom_rod_sanguine_mastery",
+        "vom_rod_infernal",
+        "vom_staff_parzelon",
+        "vom_torc_comet"
+      ],
+      "summary": "Synced exact activeAbility.name into all 26 remaining equippable tooltip descriptions (0 missing across all 1,231 items) and fixed 3 high-tier cross-rarity price inversions (bq_rhydaas_adamantium_aegis 680->485, bq_rustspike_glaive 390->340, bq_crucible_fabricator_core 390->345)."
     }
   ],
   "itemPasses": {
@@ -2256,6 +2291,35 @@
     "ring_arcana": 83,
     "phoenix_tonic": 83,
     "mithril_buckler": 83,
-    "elven_sabre": 83
+    "elven_sabre": 83,
+    "nf_blood_moon_ring": 84,
+    "nf_leliam_grim_dagger": 84,
+    "bk_stormheart_bow": 84,
+    "bk_ward_against_wild_appetites": 84,
+    "bk_arquebus": 84,
+    "bq_ethereal_fang_blade": 84,
+    "bq_migo_neural_rod": 84,
+    "bq_crucible_fabricator_core": 84,
+    "bq_tangled_python_staff": 84,
+    "bq_night_messenger_pin": 84,
+    "bq_urshaka_light_totem": 84,
+    "bq_ssileficus_carapace_plate": 84,
+    "bq_heart_of_derende_amulet": 84,
+    "bq_catamount_claw_charm": 84,
+    "bq_millard_beast_whistle": 84,
+    "bq_rhydaas_adamantium_aegis": 84,
+    "bq_rustspike_glaive": 84,
+    "vom_dawn_shard": 84,
+    "vom_spearbiter": 84,
+    "vom_exsanguinating_blade": 84,
+    "vom_larkmail": 84,
+    "vom_stinger_dagger": 84,
+    "vom_asps_kiss": 84,
+    "vom_fountmail": 84,
+    "vom_staff_giantkin": 84,
+    "vom_rod_sanguine_mastery": 84,
+    "vom_rod_infernal": 84,
+    "vom_staff_parzelon": 84,
+    "vom_torc_comet": 84
   }
 }
