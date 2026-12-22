@@ -480,72 +480,114 @@
         ctx.restore();
       }
 
-      // Sketched Cartographer's Rumor Ring (Active Quest general area, never exact pin)
-      if (rumorRing && rumorRing.visible && typeof rumorRing.xPct === "number" && typeof rumorRing.yPct === "number") {
+      // Keep the position ring legible on small touch screens.
+      const markerScale = clamp(520/(canvas.clientWidth || W),1,1.6);
+
+      const drawHintPill = (text, px, py) => {
+        if (!text) return;
+        ctx.save();
+        ctx.font = `bold ${Math.round(11 * markerScale)}px sans-serif`;
+        const tw = ctx.measureText ? ctx.measureText(text).width : text.length * 6.5 * markerScale;
+        const padX = 8 * markerScale;
+        const ph = 18 * markerScale;
+        const pw = tw + padX * 2;
+        const rx = px - pw / 2;
+        const ry = py;
+        const radC = 6 * markerScale;
+        ctx.beginPath();
+        ctx.moveTo(rx + radC, ry);
+        ctx.lineTo(rx + pw - radC, ry);
+        ctx.quadraticCurveTo(rx + pw, ry, rx + pw, ry + radC);
+        ctx.lineTo(rx + pw, ry + ph - radC);
+        ctx.quadraticCurveTo(rx + pw, ry + ph, rx + pw - radC, ry + ph);
+        ctx.lineTo(rx + radC, ry + ph);
+        ctx.quadraticCurveTo(rx, ry + ph, rx, ry + ph - radC);
+        ctx.lineTo(rx, ry + radC);
+        ctx.quadraticCurveTo(rx, ry, rx + radC, ry);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(15, 12, 10, 0.88)";
+        ctx.fill();
+        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.stroke();
+        ctx.fillStyle = "#fef3c7";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, px, ry + ph / 2 + 0.5);
+        ctx.restore();
+      };
+
+      const drawFivePointStar = (sx, sy, outerR, innerR) => {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = sx + Math.cos(a) * r;
+          const py = sy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      };
+
+      // High-visibility Hint Ring (Level 1 = wide ring, Level 2 = narrowed ring)
+      const hintLevel = Number(rumorRing?.level || 0);
+      if (rumorRing && rumorRing.visible && hintLevel >= 1 && hintLevel < 3 && typeof rumorRing.xPct === "number" && typeof rumorRing.yPct === "number") {
         const cx = xAt(rumorRing);
         const cy = yAt(rumorRing);
-        const rad = Math.max(22, ((rumorRing.radiusPct || 7.5) / 100) * W * zoom);
+        const rad = Math.max(26, ((rumorRing.radiusPct || 7.8) / 100) * W * zoom);
+        const isNarrow = hintLevel === 2;
         ctx.save();
         ctx.lineCap = "round";
 
-        // Soft warm sepia parchment wash inside the sketched zone
+        // Warm sunlit gold translucent search-zone fill
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.fillStyle = rumorRing.tight ? "rgba(180, 83, 9, 0.14)" : "rgba(146, 64, 14, 0.10)";
+        ctx.fillStyle = isNarrow ? "rgba(245, 158, 11, 0.25)" : "rgba(251, 191, 36, 0.20)";
         ctx.fill();
 
-        // Subtle cream halo for legibility over dark forests/mountains
-        ctx.setLineDash([9, 6]);
-        ctx.lineWidth = 4.2;
-        ctx.strokeStyle = "rgba(254, 243, 199, 0.44)";
+        // Pass 1: Thick dark contrast halo so ring pops sharply on bright snow/parchment
+        ctx.setLineDash([11, 7]);
+        ctx.lineWidth = 7.0;
+        ctx.strokeStyle = "rgba(12, 10, 9, 0.84)";
         ctx.stroke();
 
-        // Primary dark sepia quill-ink dashed ring
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "rgba(88, 39, 14, 0.86)";
+        // Pass 2: Vivid glowing gold/amber dashed ring so it pops on dark forests/swamps/ash
+        ctx.lineWidth = 3.6;
+        ctx.strokeStyle = isNarrow ? "#fb923c" : "#fde047";
+        ctx.shadowColor = "rgba(251, 191, 36, 0.90)";
+        ctx.shadowBlur = 10;
         ctx.stroke();
 
-        // Faint second hand-drawn inner offset ring for authentic ink-sketch feel
-        ctx.beginPath();
-        ctx.arc(cx + 1.2, cy - 0.8, rad * 0.955, 0, Math.PI * 2);
-        ctx.setLineDash([5, 8]);
-        ctx.lineWidth = 1.1;
-        ctx.strokeStyle = "rgba(120, 53, 15, 0.38)";
-        ctx.stroke();
-
-        // Small parchment wax-seal style '?' badge on the upper-right rim
-        const bx = cx + rad * 0.707;
-        const by = cy - rad * 0.707;
+        // Pass 3: Subtle bright inner highlight rim
+        ctx.shadowBlur = 0;
         ctx.setLineDash([]);
         ctx.beginPath();
-        ctx.arc(bx, by, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "#f5e6c4";
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = "rgba(88, 39, 14, 0.88)";
+        ctx.arc(cx, cy, Math.max(10, rad - 2.2), 0, Math.PI * 2);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(254, 249, 195, 0.50)";
         ctx.stroke();
-        ctx.font = "bold 12px Georgia, serif";
-        ctx.fillStyle = "#58270e";
+
+        // High-contrast medallion badge on upper-right rim
+        const bx = cx + rad * 0.707;
+        const by = cy - rad * 0.707;
+        ctx.beginPath();
+        ctx.arc(bx, by, 12 * markerScale, 0, Math.PI * 2);
+        ctx.fillStyle = "#1c1917";
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = isNarrow ? "#fb923c" : "#fde047";
+        ctx.stroke();
+        ctx.font = `bold ${Math.round(13 * markerScale)}px Georgia, serif`;
+        ctx.fillStyle = "#fef08a";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("?", bx, by + 0.5);
+        ctx.fillText(isNarrow ? "◎" : "?", bx, by + 0.5);
 
-        // Subtle dark-sepia italic cartographer note beneath the circle
-        if (rumorRing.label) {
-          ctx.font = "italic bold 11px Georgia, serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "rgba(245, 230, 196, 0.82)";
-          ctx.strokeText(rumorRing.label, cx, cy + rad + 6);
-          ctx.fillStyle = "#4a220c";
-          ctx.fillText(rumorRing.label, cx, cy + rad + 6);
-        }
         ctx.restore();
+        drawHintPill(rumorRing.label, cx, cy + rad + 8);
       }
 
-      // Keep the position ring legible on small touch screens.
-      const markerScale = clamp(520/(canvas.clientWidth || W),1,1.6);
       // 2. Draw all discovered / settled POI markers (hide undiscovered dungeons/ruins/entrances)
       LOCATIONS.forEach((loc) => {
         const known = isLocDiscovered(loc);
@@ -583,6 +625,54 @@
         ctx.stroke();
         ctx.restore();
       });
+
+      // 2b. Hint Level 3: Exact Quest Location Star (drawn above roads & POI markers)
+      if (rumorRing && rumorRing.visible && hintLevel >= 3 && typeof rumorRing.xPct === "number" && typeof rumorRing.yPct === "number") {
+        const sx = xAt(rumorRing);
+        const sy = yAt(rumorRing);
+        ctx.save();
+
+        // Warm radiant glow halo
+        const glowR = 22 * markerScale;
+        const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, glowR);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.52)");
+        glow.addColorStop(0.55, "rgba(245, 158, 11, 0.22)");
+        glow.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp outer locator ring
+        ctx.beginPath();
+        ctx.arc(sx, sy, 15 * markerScale, 0, Math.PI * 2);
+        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = "rgba(12, 10, 9, 0.82)";
+        ctx.stroke();
+        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = "#fde047";
+        ctx.stroke();
+
+        // Bold 5-point gold star
+        drawFivePointStar(sx, sy, 12 * markerScale, 5.4 * markerScale);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#1c1917";
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.stroke();
+
+        // Tiny bright glint dot at center
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.1 * markerScale, 0, Math.PI * 2);
+        ctx.fillStyle = "#fffbeb";
+        ctx.fill();
+        ctx.restore();
+
+        drawHintPill("★ " + (rumorRing.label || "Quest Location"), sx, sy + 19 * markerScale);
+      }
 
       // 3. Draw active party position ("You Are Here")
       const curNode = BY_ID[currentNodeId] || BY_ID.outskirts;

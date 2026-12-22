@@ -6116,41 +6116,65 @@
         const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
         const targetNode = ql?.nodeId ? wm.BY_ID?.[ql.nodeId] : null;
         if (!targetNode?.mapPos || discoveredSet.has(targetNode.id)) return null;
-        const ringMeta = state.questRumorRings?.[adv.id];
-        const tight = !!ringMeta?.tight;
-        const radiusPct = tight ? 4.2 : 7.8;
+        const level = getQuestHintLevel(adv.id);
+        if (level <= 0) return null;
+        const shortTitle = adv.title.length > 24 ? `${adv.title.slice(0, 22)}…` : adv.title;
+        if (level >= 3) {
+          return {
+            level: 3,
+            xPct: targetNode.mapPos.xPct,
+            yPct: targetNode.mapPos.yPct,
+            radiusPct: 0,
+            label: shortTitle,
+            visible: state.showRumorRing !== false
+          };
+        }
+        const radiusPct = level === 2 ? 3.8 : 7.8;
         const h = clueHashStr(adv.id);
         const ang = ((h % 360) * Math.PI) / 180;
-        const dist = radiusPct * (0.28 + (((h >>> 8) % 24) / 100));
+        const dist = level === 2
+          ? radiusPct * (0.22 + (((h >>> 12) % 22) / 100))
+          : radiusPct * (0.28 + (((h >>> 8) % 24) / 100));
         const xPct = Math.max(3, Math.min(97, targetNode.mapPos.xPct + Math.cos(ang) * dist));
         const yPct = Math.max(3, Math.min(97, targetNode.mapPos.yPct + Math.sin(ang) * dist));
-        const shortTitle = adv.title.length > 26 ? `${adv.title.slice(0, 24)}…` : adv.title;
         return {
+          level,
           xPct,
           yPct,
           radiusPct,
-          tight,
-          label: `${tight ? "Local Sketch" : "Rumor Region"}: ${shortTitle}`,
+          label: `Hint ${level}/3: ${shortTitle}`,
           visible: state.showRumorRing !== false
         };
       };
+      const activeUndiscoveredQuest = (() => {
+        if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
+        const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(state.activeQuestId, ADVENTURES);
+        const tn = ql?.nodeId ? wm.BY_ID?.[ql.nodeId] : null;
+        return (tn?.mapPos && !discoveredSet.has(tn.id)) ? ql : null;
+      })();
       const initRumorRing = computeActiveQuestRumorRing();
       const mapBar = canvasEl.parentElement.querySelector("[data-map-tools]");
       if (mapBar) {
         const oldRingBtn = mapBar.querySelector("[data-map-action='rumor']");
         if (oldRingBtn) oldRingBtn.remove();
+        const oldHintBadge = mapBar.querySelector("[data-map-action='rumor-none']");
+        if (oldHintBadge) oldHintBadge.remove();
+        const outEl = mapBar.querySelector("output");
         if (initRumorRing) {
           const ringBtn = document.createElement("button");
           ringBtn.type = "button";
           ringBtn.dataset.mapAction = "rumor";
           const syncRingBtnStyle = () => {
             const on = state.showRumorRing !== false;
+            const lvl = initRumorRing.level;
             ringBtn.style.cssText = on
-              ? "min-height:36px;padding:3px 10px;background:#78350f;border:1px solid #d97706;color:#fef3c7;border-radius:8px;font-weight:bold"
+              ? "min-height:36px;padding:3px 10px;background:#78350f;border:1px solid #f59e0b;color:#fef3c7;border-radius:8px;font-weight:bold"
               : "min-height:36px;padding:3px 10px;background:#261f18;border:1px solid #574331;color:#a8a29e;border-radius:8px;font-weight:bold";
-            ringBtn.textContent = on ? "⭕ Rumor Ring" : "○ Rumor Ring";
+            ringBtn.textContent = on
+              ? (lvl >= 3 ? "⭐ Quest Star" : (lvl === 2 ? "🎯 Hint 2/3" : "⭕ Hint 1/3"))
+              : "○ Hint Hidden";
           };
-          ringBtn.title = "Toggle Active Quest Cartographer's Rumor Ring";
+          ringBtn.title = "Toggle Active Quest hint marker on the World Map";
           ringBtn.setAttribute("aria-label", ringBtn.title);
           syncRingBtnStyle();
           ringBtn.addEventListener("click", () => {
@@ -6160,9 +6184,15 @@
             sfx("page");
             saveToSlot(activeSaveSlot, true);
           });
-          const outEl = mapBar.querySelector("output");
           if (outEl) mapBar.insertBefore(ringBtn, outEl);
           else mapBar.append(ringBtn);
+        } else if (activeUndiscoveredQuest) {
+          const badge = document.createElement("span");
+          badge.dataset.mapAction = "rumor-none";
+          badge.style.cssText = "min-height:36px;display:inline-flex;align-items:center;padding:3px 10px;background:#1c1917;border:1px dashed #78716c;color:#d6d3d1;border-radius:8px;font-size:11px";
+          badge.textContent = "🔍 0/3 Hints (Ask locals in town)";
+          if (outEl) mapBar.insertBefore(badge, outEl);
+          else mapBar.append(badge);
         }
       }
       const initPath = onRoad ? [] : updateInspector(initialLoc, true);
@@ -6623,6 +6653,13 @@
 
     let _askAroundExpandedQuestId = null;
 
+    function getQuestHintLevel(questId, st = state) {
+      const r = st?.questRumorRings?.[questId];
+      if (!r) return 0;
+      if (typeof r.hints === "number") return Math.max(0, Math.min(3, Math.floor(r.hints)));
+      return r.tight ? 2 : 1;
+    }
+
     function getAskAroundRumorForActiveQuest() {
       if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
       const adv = ADVENTURES[state.activeQuestId];
@@ -6644,11 +6681,17 @@
       const isNearby = sameSettlement || sameBiome || !!(pth && pth.steps <= 8);
       if (!state.questRumorRings || typeof state.questRumorRings !== "object") state.questRumorRings = {};
       const ringState = state.questRumorRings[adv.id] || null;
+      const hintLevel = getQuestHintLevel(adv.id, state);
+      const nextHint = Math.min(3, hintLevel + 1);
       const askedAt = Array.isArray(ringState?.askedAt) ? ringState.askedAt : [];
-      const triedPersuadeHere = askedAt.includes(curNodeId);
-      const tipCost = partyHasSkill("Persuasion", state) ? 10 : 15;
-      const canSketch = !discovered && (!ringState || (isNearby && !ringState.tight));
-      const canFreeTighten = !discovered && isNearby && !!ringState && !ringState.tight;
+      const attemptKey = `${curNodeId}:L${nextHint}`;
+      const triedPersuadeHere = askedAt.includes(attemptKey);
+      const hasPers = partyHasSkill("Persuasion", state);
+      const dcTable = { 1: 11, 2: 13, 3: 15 };
+      const costTable = { 1: hasPers ? 10 : 15, 2: hasPers ? 20 : 25, 3: hasPers ? 30 : 40 };
+      const dc = dcTable[nextHint] || 13;
+      const tipCost = costTable[nextHint] || 20;
+      const canGetNextHint = !discovered && hintLevel < 3;
 
       let quote = "";
       if (discovered) {
@@ -6671,8 +6714,11 @@
         isNearby,
         sameSettlement,
         ringState,
-        canSketch,
-        canFreeTighten,
+        hintLevel,
+        nextHint,
+        attemptKey,
+        dc,
+        canGetNextHint,
         triedPersuadeHere,
         tipCost
       };
@@ -6684,11 +6730,14 @@
       const isOpen = _askAroundExpandedQuestId === info.questId;
       const ringBadge = info.discovered
         ? `<span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-[10px] text-emerald-200 font-semibold">Charted</span>`
-        : info.ringState?.tight
-          ? `<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/50 text-[10px] text-amber-200 font-semibold">⭕ Local Sketch</span>`
-          : info.ringState
-            ? `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-amber-700/50 text-[10px] text-amber-300 font-semibold">⭕ Region Ring</span>`
-            : "";
+        : info.hintLevel >= 3
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-900/90 border border-yellow-400/70 text-[10px] text-yellow-200 font-semibold">⭐ Hint 3/3 (Exact)</span>`
+          : info.hintLevel === 2
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-orange-400/60 text-[10px] text-orange-200 font-semibold">🎯 Hint 2/3 (Narrow Ring)</span>`
+            : info.hintLevel === 1
+              ? `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-amber-500/60 text-[10px] text-amber-300 font-semibold">⭕ Hint 1/3 (Wide Ring)</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[10px] text-stone-400 font-semibold">🔍 0/3 Hints</span>`;
+      const nextLbl = info.nextHint === 3 ? "Exact Star" : (info.nextHint === 2 ? "Narrow Ring" : "Wide Ring");
       return `
         <div id="ask-around-card" class="mb-3 p-3 rounded-xl bg-amber-950/25 border border-amber-700/45 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -6701,18 +6750,12 @@
           </div>
           ${isOpen ? `
             <p class="font-story text-sm text-amber-100/90 italic leading-relaxed border-l-2 border-amber-600/60 pl-2.5">“${info.quote}”</p>
-            ${info.canFreeTighten ? `
+            ${info.canGetNextHint ? `
               <div class="flex flex-wrap gap-2 pt-0.5">
-                <button id="btn-ask-tighten-ring" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 transition">
-                  ✍️ Tighten Rumor Ring (Local Intel)
-                </button>
+                ${!info.triedPersuadeHere ? `<button id="btn-ask-persuade-ring" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">🗣️ Persuade for Hint ${info.nextHint}/3 (${nextLbl} • DC ${info.dc})</button>` : `<span class="text-[11px] text-stone-400 self-center">They'll only mark Hint ${info.nextHint}/3 for coin now.</span>`}
+                <button id="btn-ask-tip-ring" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 transition">🪙 Tip ${info.tipCost} GP for Hint ${info.nextHint}/3 (${nextLbl})</button>
               </div>
-            ` : info.canSketch ? `
-              <div class="flex flex-wrap gap-2 pt-0.5">
-                ${!info.triedPersuadeHere ? `<button id="btn-ask-persuade-ring" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">🗣️ Persuade for Map Sketch (Free)</button>` : `<span class="text-[11px] text-stone-400 self-center">They'll only sketch it for coin now.</span>`}
-                <button id="btn-ask-tip-ring" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 transition">🪙 Tip ${info.tipCost} GP to Sketch Map Ring</button>
-              </div>
-            ` : ""}
+            ` : (!info.discovered ? `<div class="text-[11px] text-yellow-200/90">⭐ Exact location starred on your World Map.</div>` : "")}
           ` : ""}
         </div>
       `;
@@ -6730,28 +6773,27 @@
           reRenderFn();
         };
       }
-      const tightenBtn = container.querySelector("#btn-ask-tighten-ring");
-      if (tightenBtn) {
-        tightenBtn.onclick = () => {
-          const info = getAskAroundRumorForActiveQuest();
-          if (!info) return;
-          const prev = state.questRumorRings[info.questId] || {};
-          const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
-          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
-          state.questRumorRings[info.questId] = { tight: true, askedAt: asked };
-          state.showRumorRing = true;
-          sfx("scroll");
-          addLog(`Tightened your World Map rumor ring for ${info.title} using local directions.`, "gold");
-          toast(`⭕ Local Map Sketch updated for ${info.title}!`, "gold");
-          saveToSlot(activeSaveSlot, true);
-          reRenderFn();
-        };
-      }
+      const applyHintUnlock = (info, asked) => {
+        const nextLevel = info.nextHint;
+        state.questRumorRings[info.questId] = { hints: nextLevel, tight: nextLevel >= 2, askedAt: asked };
+        state.showRumorRing = true;
+        sfx(nextLevel >= 3 ? "levelUp" : "scroll");
+        if (nextLevel >= 3) {
+          addLog(`⭐ Hint 3/3 unlocked: Exact location of ${info.title} starred on your World Map!`, "gold");
+          toast(`⭐ Hint 3/3: Exact quest location starred on your World Map!`, "gold");
+        } else if (nextLevel === 2) {
+          addLog(`🎯 Hint 2/3 unlocked: Narrowed search ring for ${info.title} on your World Map.`, "gold");
+          toast(`🎯 Hint 2/3: Search ring narrowed on your World Map!`, "gold");
+        } else {
+          addLog(`⭕ Hint 1/3 unlocked: Wide search ring for ${info.title} sketched on your World Map.`, "gold");
+          toast(`⭕ Hint 1/3: Wide search ring sketched on your World Map!`, "gold");
+        }
+      };
       const persuadeBtn = container.querySelector("#btn-ask-persuade-ring");
       if (persuadeBtn) {
         persuadeBtn.onclick = () => {
           const info = getAskAroundRumorForActiveQuest();
-          if (!info) return;
+          if (!info || !info.canGetNextHint) return;
           const d = getDerived(state);
           const statBonus = Math.floor(Math.max(d?.s?.spirit || 0, d?.s?.luck || 0) / 3);
           const skillBonus = partyHasSkill("Persuasion", state) ? 4 : 0;
@@ -6759,18 +6801,14 @@
           const total = roll + statBonus + skillBonus;
           const prev = state.questRumorRings[info.questId] || {};
           const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
-          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
-          if (total >= 12) {
-            state.questRumorRings[info.questId] = { tight: !!(prev.tight || info.isNearby), askedAt: asked };
-            state.showRumorRing = true;
-            sfx("scroll");
-            addLog(`Persuasion (${roll}+${statBonus + skillBonus}=${total} vs DC 12): Locals sketched a rumor ring for ${info.title}.`, "good");
-            toast(`🗣️ Persuaded (${total})! Rumor ring sketched for ${info.title}.`, "good");
+          if (!asked.includes(info.attemptKey)) asked.push(info.attemptKey);
+          if (total >= info.dc) {
+            applyHintUnlock(info, asked);
           } else {
-            state.questRumorRings[info.questId] = { ...prev, askedAt: asked };
+            state.questRumorRings[info.questId] = { ...prev, hints: info.hintLevel, askedAt: asked };
             sfx("miss");
-            addLog(`Persuasion failed (${roll}+${statBonus + skillBonus}=${total} vs DC 12) — they want coin to sketch the map.`, "info");
-            toast(`They hesitate (${total} vs DC 12) — a small tip will loosen their tongue.`, "info");
+            addLog(`Persuasion failed (${roll}+${statBonus + skillBonus}=${total} vs DC ${info.dc}) — they want coin for Hint ${info.nextHint}/3.`, "info");
+            toast(`They hesitate (${total} vs DC ${info.dc}) — a coin tip will loosen their tongue.`, "info");
           }
           saveToSlot(activeSaveSlot, true);
           reRenderFn();
@@ -6780,17 +6818,13 @@
       if (tipBtn) {
         tipBtn.onclick = () => {
           const info = getAskAroundRumorForActiveQuest();
-          if (!info) return;
+          if (!info || !info.canGetNextHint) return;
           if (getTownGold() < info.tipCost) return toast(`Need ${info.tipCost} GP to tip the locals!`, "bad");
           spendGoldWithVault(info.tipCost);
           const prev = state.questRumorRings[info.questId] || {};
           const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
-          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
-          state.questRumorRings[info.questId] = { tight: !!(prev.tight || info.isNearby), askedAt: asked };
-          state.showRumorRing = true;
-          sfx("scroll");
-          addLog(`Paid ${info.tipCost} GP for a ${info.isNearby ? "local" : "regional"} map sketch of ${info.title}.`, "gold");
-          toast(`⭕ ${info.isNearby ? "Local Sketch" : "Rumor Region"} added to World Map!`, "gold");
+          if (!asked.includes(info.attemptKey)) asked.push(info.attemptKey);
+          applyHintUnlock(info, asked);
           saveToSlot(activeSaveSlot, true);
           renderSheet();
           reRenderFn();
@@ -20814,7 +20848,14 @@
           const qLoc = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
           const layered = window.OAKHAVEN?.QUEST_LOCATIONS?.getLayeredClue?.(adv.id, ADVENTURES) || qLoc?.layeredClue || null;
           const isActive = state.activeQuestId === adv.id;
-          const hasTightRing = !!state.questRumorRings?.[adv.id]?.tight;
+          const hLvl = getQuestHintLevel(adv.id, state);
+          const hintBadgeHtml = hLvl >= 3
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-900/90 border border-yellow-400/70 text-yellow-200">⭐ Exact Location</span>`
+            : hLvl === 2
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950/85 border border-orange-400/60 text-orange-200">🎯 Hint 2/3</span>`
+              : hLvl === 1
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-900 border border-amber-500/60 text-amber-300">⭕ Hint 1/3</span>`
+                : "";
           const clueBlockHtml = layered
             ? `<div class="rounded-lg bg-stone-900/75 border border-amber-800/35 px-2.5 py-2 space-y-1 text-[11px] text-stone-300">
                  <div><span class="text-amber-300 font-semibold">🗺️ Region:</span> ${layered.region}</div>
@@ -20833,7 +20874,7 @@
                 <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
               </div>
               <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
-                ${hasTightRing ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950/85 border border-amber-500/50 text-amber-200">⭕ Local Map Sketch</span>` : ""}
+                ${hintBadgeHtml}
                 <button type="button" data-set-active-quest="${adv.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition ${isActive ? "bg-amber-500 text-stone-950" : "bg-stone-900 hover:bg-amber-950 border border-amber-500/50 text-amber-200"}">
                   ${isActive ? "★ Active" : "☆ Set Active"}
                 </button>
