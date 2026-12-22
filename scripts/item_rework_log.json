@@ -1,5 +1,5 @@
 {
-  "totalPasses": 82,
+  "totalPasses": 83,
   "totalItemsReworked": 782,
   "history": [
     {
@@ -1391,6 +1391,29 @@
         "vom_grasping_cap"
       ],
       "summary": "Polished all 11 crafting materials and 10 valuables across core_items.js and expansion_items.js with strict rarity-to-value monotonicity and Nortaria crafting/lore hints, and eliminated the 14 worst equippable value inversions across books_items.js (bk_parrying_dagger 45g->52g) and vault_of_magic.js (vom_rowdys_club 44g->50g, eight 90g Rare items->110g, vom_candied_axe 138g->178g, vom_bone_whip 140g->180g, vom_grasping_cap 360g->400g, vom_blacktooth 365g->405g)."
+    },
+    {
+      "pass": 83,
+      "items": [
+        "vom_sickle_thorns",
+        "vom_sea_witch_blade",
+        "vom_void_buckler",
+        "vom_rowan_staff",
+        "vom_charm_restoration",
+        "greater_potion",
+        "alchemist_bomb",
+        "warding_signet",
+        "aegis_bastion",
+        "shadow_vestments",
+        "runeforged_axe",
+        "elixir_heroism",
+        "silver_rapier",
+        "ring_arcana",
+        "phoenix_tonic",
+        "mithril_buckler",
+        "elven_sabre"
+      ],
+      "summary": "Rebalanced all 398 Forge recipes (dedicated VoM consumable/bomb gold & material tiers + lower VoM equippable fees), synced all 12 core/expansion recipe descriptions & costs (eliminating all <0.72 inversions, range 0.72-1.49), and renamed 5 duplicate-named VoM items so all 1,231 item names are unique."
     }
   ],
   "itemPasses": {
@@ -2215,5 +2238,24 @@
     "gilded_compass": 82,
     "golden_scarab": 82,
     "sapphire_brooch": 82
+  },
+  "done": {
+    "vom_sickle_thorns": 83,
+    "vom_sea_witch_blade": 83,
+    "vom_void_buckler": 83,
+    "vom_rowan_staff": 83,
+    "vom_charm_restoration": 83,
+    "greater_potion": 83,
+    "alchemist_bomb": 83,
+    "warding_signet": 83,
+    "aegis_bastion": 83,
+    "shadow_vestments": 83,
+    "runeforged_axe": 83,
+    "elixir_heroism": 83,
+    "silver_rapier": 83,
+    "ring_arcana": 83,
+    "phoenix_tonic": 83,
+    "mithril_buckler": 83,
+    "elven_sabre": 83
   }
 }
