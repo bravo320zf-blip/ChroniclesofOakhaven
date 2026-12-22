@@ -623,6 +623,7 @@
         label: `⬅️ ${exits.west.destLabel || "West Road"}`,
         undiscoveredLabel: exits.west.undiscoveredLabel ? `⬅️ ${exits.west.undiscoveredLabel}` : null,
         isQuestEntranceSpur: !!exits.west.isQuestEntranceSpur,
+        destLocId: exits.west.destLocId || null,
         x1: nortariaExitSpot(node, "west").x1, y1: nortariaExitSpot(node, "west").y1, x2: nortariaExitSpot(node, "west").x2, y2: nortariaExitSpot(node, "west").y2,
         walkTo: nortariaExitSpot(node, "west").walkTo,
         spawnDir: exits.west.toDir || "east",
@@ -638,6 +639,7 @@
         label: `➡️ ${exits.east.destLabel || "East Road"}`,
         undiscoveredLabel: exits.east.undiscoveredLabel ? `➡️ ${exits.east.undiscoveredLabel}` : null,
         isQuestEntranceSpur: !!exits.east.isQuestEntranceSpur,
+        destLocId: exits.east.destLocId || null,
         x1: nortariaExitSpot(node, "east").x1, y1: nortariaExitSpot(node, "east").y1, x2: nortariaExitSpot(node, "east").x2, y2: nortariaExitSpot(node, "east").y2,
         walkTo: nortariaExitSpot(node, "east").walkTo,
         spawnDir: exits.east.toDir || "west",
@@ -653,6 +655,7 @@
         label: `⬆️ ${exits.north.destLabel || "North Road"}`,
         undiscoveredLabel: exits.north.undiscoveredLabel ? `⬆️ ${exits.north.undiscoveredLabel}` : null,
         isQuestEntranceSpur: !!exits.north.isQuestEntranceSpur,
+        destLocId: exits.north.destLocId || null,
         x1: nortariaExitSpot(node, "north").x1, y1: nortariaExitSpot(node, "north").y1, x2: nortariaExitSpot(node, "north").x2, y2: nortariaExitSpot(node, "north").y2,
         walkTo: nortariaExitSpot(node, "north").walkTo,
         spawnDir: exits.north.toDir || "south",
@@ -668,6 +671,7 @@
         label: `⬇️ ${exits.south.destLabel || "South Road"}`,
         undiscoveredLabel: exits.south.undiscoveredLabel ? `⬇️ ${exits.south.undiscoveredLabel}` : null,
         isQuestEntranceSpur: !!exits.south.isQuestEntranceSpur,
+        destLocId: exits.south.destLocId || null,
         x1: nortariaExitSpot(node, "south").x1, y1: nortariaExitSpot(node, "south").y1, x2: nortariaExitSpot(node, "south").x2, y2: nortariaExitSpot(node, "south").y2,
         walkTo: nortariaExitSpot(node, "south").walkTo,
         spawnDir: exits.south.toDir || "north",
@@ -1365,6 +1369,14 @@
       });
       if (def.city) this.cityCrowds.set(targetLoc,this.wanderers);
 
+      this.refreshActiveQuestHint();
+      if (this.activeQuestHint && this.lastHintAudioMapId !== targetLoc) {
+        this.lastHintAudioMapId = targetLoc;
+        global.OAKHAVEN_AUDIO?.playSfx?.("scroll");
+      } else if (!this.activeQuestHint) {
+        this.lastHintAudioMapId = null;
+      }
+
       return true;
     },
 
@@ -1483,10 +1495,26 @@
       return null;
     },
 
+    isTriggerZoneAccessible(tz) {
+      if (!tz) return false;
+      if (tz.isQuestEntranceSpur && this.hooks?.isSpurExitVisible) {
+        return !!this.hooks.isSpurExitVisible(tz, this.locationId);
+      }
+      return true;
+    },
+
+    refreshActiveQuestHint() {
+      if (!this.active || !this.def?.isOutskirts) {
+        this.activeQuestHint = null;
+        return;
+      }
+      this.activeQuestHint = this.hooks?.getActiveQuestExitHint?.(this.locationId) || null;
+    },
+
     findTriggerZoneAtTile(tx, ty) {
       const zones = this.def?.triggerZones;
       if (!Array.isArray(zones) || !zones.length) return null;
-      return zones.find(z => tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) || null;
+      return zones.find(z => this.isTriggerZoneAccessible(z) && tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) || null;
     },
 
     rollSilentPerception(spotDc = 12) {
@@ -2719,7 +2747,9 @@
 
       // 2b. Warm Sunlight Edge Rays on Hover / Long-Press (no exit name/arrow spoilers)
       if (this.def.isOutskirts) {
-        const exitList = Array.isArray(this.def.triggerZones) ? this.def.triggerZones.slice() : [];
+        const exitList = Array.isArray(this.def.triggerZones)
+          ? this.def.triggerZones.filter(z => this.isTriggerZoneAccessible(z))
+          : [];
         if (this.locationId === "outskirts") {
           exitList.push({ id: "tr_oakhaven_gate", dir: "south", x1: 7, y1: 10, x2: 10, y2: 11 });
         }
@@ -2824,6 +2854,124 @@
 
           ctx.restore();
         });
+      }
+
+      // 2c. Diegetic Environmental Breadcrumbs near Active Quest Exit (no arrows or text)
+      if (this.def.isOutskirts && this.activeQuestHint?.dir) {
+        const hintExit = (this.def.triggerZones || []).find(z => z.dir === this.activeQuestHint.dir && this.isTriggerZoneAccessible(z));
+        if (hintExit) {
+          const unit = Math.min(cw, ch);
+          const spotCx = ((hintExit.x1 + hintExit.x2 + 1) * 0.5) * cw;
+          const spotCy = ((hintExit.y1 + hintExit.y2 + 1) * 0.5) * ch;
+          let ox = spotCx, oy = ch * 0.12, nx = 0, ny = 1, txV = 1, tyV = 0;
+          if (hintExit.dir === "south") { ox = spotCx; oy = h - ch * 0.12; nx = 0; ny = -1; txV = 1; tyV = 0; }
+          else if (hintExit.dir === "west") { ox = cw * 0.12; oy = spotCy; nx = 1; ny = 0; txV = 0; tyV = 1; }
+          else if (hintExit.dir === "east") { ox = w - cw * 0.12; oy = spotCy; nx = -1; ny = 0; txV = 0; tyV = 1; }
+
+          const themeStr = String(this.activeQuestHint.fxTheme || "forest").toLowerCase();
+          const isFire = /fire|lava|ash|volcan|ember/.test(themeStr);
+          const isArcane = /arcane|crystal|void|mystic|ley|star/.test(themeStr);
+          const isSwamp = /swamp|poison|bog|mire|marsh|shadowfen/.test(themeStr);
+          const isFrost = /snow|ice|frost|glacier|blizzard/.test(themeStr);
+          const isCrypt = /cave|crypt|undead|ruin|tomb|barrow/.test(themeStr);
+
+          ctx.save();
+          if (isFire) {
+            for (let i = 0; i < 8; i++) {
+              const p = ((ts * 0.00024 + i * 0.125) % 1);
+              const drift = Math.sin(ts * 0.0018 + i * 1.9) * unit * 0.72;
+              const px = ox + nx * unit * (0.2 + p * 2.35) + txV * drift;
+              const py = oy + ny * unit * (0.2 + p * 2.35) + tyV * drift - Math.sin(p * Math.PI) * unit * 0.18;
+              const al = Math.sin(p * Math.PI) * 0.56;
+              ctx.fillStyle = i % 2 === 0 ? `rgba(251, 146, 60, ${al.toFixed(3)})` : `rgba(253, 224, 71, ${(al * 0.85).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.5, unit * (0.045 + (i % 3) * 0.015)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (isArcane) {
+            for (let i = 0; i < 7; i++) {
+              const p = ((ts * 0.00019 + i * 0.143) % 1);
+              const wave = Math.sin(ts * 0.0015 + i * 2.1) * unit * 0.65;
+              const px = ox + nx * unit * (0.25 + p * 2.2) + txV * wave;
+              const py = oy + ny * unit * (0.25 + p * 2.2) + tyV * wave;
+              const al = Math.sin(p * Math.PI) * 0.52;
+              ctx.fillStyle = i % 2 === 0 ? `rgba(192, 132, 252, ${al.toFixed(3)})` : `rgba(103, 232, 249, ${(al * 0.88).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.4, unit * 0.05), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (isSwamp) {
+            for (let i = 0; i < 6; i++) {
+              const p = ((ts * 0.00015 + i * 0.166) % 1);
+              const bob = Math.sin(ts * 0.0016 + i * 2.4) * unit * 0.78;
+              const px = ox + nx * unit * (0.3 + p * 2.1) + txV * bob;
+              const py = oy + ny * unit * (0.3 + p * 2.1) + tyV * bob;
+              const al = Math.sin(p * Math.PI) * 0.48;
+              const wg = ctx.createRadialGradient(px, py, 0, px, py, unit * 0.19);
+              wg.addColorStop(0, `rgba(190, 242, 100, ${al.toFixed(3)})`);
+              wg.addColorStop(1, "rgba(134, 239, 172, 0)");
+              ctx.fillStyle = wg;
+              ctx.beginPath();
+              ctx.arc(px, py, unit * 0.19, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (isFrost) {
+            for (let i = 0; i < 9; i++) {
+              const p = ((ts * 0.00028 + i * 0.111) % 1);
+              const drift = Math.sin(ts * 0.0013 + i * 1.7) * unit * 0.9;
+              const px = ox + nx * unit * (0.15 + p * 2.45) + txV * drift;
+              const py = oy + ny * unit * (0.15 + p * 2.45) + tyV * drift;
+              const al = Math.sin(p * Math.PI) * 0.52;
+              ctx.fillStyle = `rgba(224, 242, 254, ${al.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.3, unit * (0.038 + (i % 2) * 0.018)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (isCrypt) {
+            // Subtle chill mist drifting out + 3 tiny stacked pebble-cairn dots along the trail edge
+            for (let i = 0; i < 5; i++) {
+              const p = ((ts * 0.00014 + i * 0.2) % 1);
+              const drift = Math.sin(ts * 0.0011 + i * 2.2) * unit * 0.65;
+              const px = ox + nx * unit * (0.25 + p * 2.0) + txV * drift;
+              const py = oy + ny * unit * (0.25 + p * 2.0) + tyV * drift;
+              const al = Math.sin(p * Math.PI) * 0.30;
+              ctx.fillStyle = `rgba(203, 213, 225, ${al.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, unit * 0.24, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            const cxBase = ox + nx * unit * 0.72 + txV * unit * 0.62;
+            const cyBase = oy + ny * unit * 0.72 + tyV * unit * 0.62;
+            ctx.fillStyle = "rgba(226, 232, 240, 0.54)";
+            [[0, 0, 0.085], [0, -0.09, 0.065], [0, -0.165, 0.045]].forEach(([dx, dy, r]) => {
+              ctx.beginPath();
+              ctx.arc(cxBase + dx * unit, cyBase + dy * unit, Math.max(1.5, unit * r), 0, Math.PI * 2);
+              ctx.fill();
+            });
+          } else {
+            // Forest / Sylvan / Default: gentle firefly/pollen motes + faint pale boot-track dots
+            for (let i = 0; i < 6; i++) {
+              const p = ((ts * 0.00017 + i * 0.166) % 1);
+              const drift = Math.sin(ts * 0.0016 + i * 2.0) * unit * 0.7;
+              const px = ox + nx * unit * (0.25 + p * 2.1) + txV * drift;
+              const py = oy + ny * unit * (0.25 + p * 2.1) + tyV * drift;
+              const al = Math.sin(p * Math.PI) * 0.50;
+              ctx.fillStyle = `rgba(254, 240, 138, ${al.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.3, unit * 0.046), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = "rgba(245, 230, 196, 0.34)";
+            for (let step = 0; step < 3; step++) {
+              const dist = unit * (0.45 + step * 0.42);
+              const side = (step % 2 === 0 ? -1 : 1) * unit * 0.14;
+              ctx.beginPath();
+              ctx.arc(ox + nx * dist + txV * side, oy + ny * dist + tyV * side, Math.max(1.6, unit * 0.052), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
       }
 
       // 5. Interactive NPC Tokens (painted circular hero tokens!)

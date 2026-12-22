@@ -260,6 +260,7 @@
     let selectedId = opts.selectedId === undefined ? "oakhaven_village" : opts.selectedId;
     const currentNodeId = opts.currentNodeId || "outskirts";
     let highlightPath = Array.isArray(opts.highlightPath) ? opts.highlightPath : [];
+    let rumorRing = opts.rumorRing || null;
     // Project the painting, roads and pins together. Keep markers at screen size.
     const hero = (BY_ID[currentNodeId] || BY_ID.outskirts).mapPos;
     let zoom = 1, left = 0, top = 0, dragged = false;
@@ -479,6 +480,70 @@
         ctx.restore();
       }
 
+      // Sketched Cartographer's Rumor Ring (Active Quest general area, never exact pin)
+      if (rumorRing && rumorRing.visible && typeof rumorRing.xPct === "number" && typeof rumorRing.yPct === "number") {
+        const cx = xAt(rumorRing);
+        const cy = yAt(rumorRing);
+        const rad = Math.max(22, ((rumorRing.radiusPct || 7.5) / 100) * W * zoom);
+        ctx.save();
+        ctx.lineCap = "round";
+
+        // Soft warm sepia parchment wash inside the sketched zone
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = rumorRing.tight ? "rgba(180, 83, 9, 0.14)" : "rgba(146, 64, 14, 0.10)";
+        ctx.fill();
+
+        // Subtle cream halo for legibility over dark forests/mountains
+        ctx.setLineDash([9, 6]);
+        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.44)";
+        ctx.stroke();
+
+        // Primary dark sepia quill-ink dashed ring
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "rgba(88, 39, 14, 0.86)";
+        ctx.stroke();
+
+        // Faint second hand-drawn inner offset ring for authentic ink-sketch feel
+        ctx.beginPath();
+        ctx.arc(cx + 1.2, cy - 0.8, rad * 0.955, 0, Math.PI * 2);
+        ctx.setLineDash([5, 8]);
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = "rgba(120, 53, 15, 0.38)";
+        ctx.stroke();
+
+        // Small parchment wax-seal style '?' badge on the upper-right rim
+        const bx = cx + rad * 0.707;
+        const by = cy - rad * 0.707;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5e6c4";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(88, 39, 14, 0.88)";
+        ctx.stroke();
+        ctx.font = "bold 12px Georgia, serif";
+        ctx.fillStyle = "#58270e";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("?", bx, by + 0.5);
+
+        // Subtle dark-sepia italic cartographer note beneath the circle
+        if (rumorRing.label) {
+          ctx.font = "italic bold 11px Georgia, serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(245, 230, 196, 0.82)";
+          ctx.strokeText(rumorRing.label, cx, cy + rad + 6);
+          ctx.fillStyle = "#4a220c";
+          ctx.fillText(rumorRing.label, cx, cy + rad + 6);
+        }
+        ctx.restore();
+      }
+
       // Keep the position ring legible on small touch screens.
       const markerScale = clamp(520/(canvas.clientWidth || W),1,1.6);
       // 2. Draw all discovered / settled POI markers (hide undiscovered dungeons/ruins/entrances)
@@ -567,6 +632,10 @@
       setSelected(id, path = []) {
         highlightPath = path;
         selectedId = id;
+        draw();
+      },
+      setRumorRing(nextRing) {
+        rumorRing = nextRing || null;
         draw();
       },
       hitTest(clientX, clientY) {

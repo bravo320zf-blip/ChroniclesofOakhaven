@@ -3612,6 +3612,243 @@
     CITY_BY_NODE[cs.nodeId].push(cs);
   });
 
+  const BIOME_DISPLAY = {
+    emerald_heartland: "Emerald Heartland",
+    shadowfen: "Shadowfen Marshes",
+    highland_moors: "Highland Moors",
+    ironreach: "Ironreach Peaks",
+    sylvan_canopy: "Sylvan Canopy",
+    mystic_reach: "Mystic Reach",
+    frostbound_marches: "Frostbound Marches",
+    ashlands: "The Ashlands"
+  };
+
+  const FORK_TELLS_BY_BIOME = {
+    emerald_heartland: [
+      "moss-draped stone milestone",
+      "weathered wooden waypost bound in ivy",
+      "split oak standing over stacked fieldstones",
+      "old lichen-ringed boundary marker",
+      "broken wheel-rut lined with wild thyme"
+    ],
+    shadowfen: [
+      "half-sunken plank sign draped in Spanish moss",
+      "tilted cypress post hung with a rusted lantern",
+      "cluster of pale reed-cairns above the mud",
+      "gnarled mangrove arch marking drier footing",
+      "peat-stained stone etched with faded tally marks"
+    ],
+    highland_moors: [
+      "wind-scoured standing stone crowned with heather",
+      "dry-stone cairn leaning away from the sea gale",
+      "slate shepherd's marker ringed in pale lichen",
+      "weathered turf-cut wall with a narrow stile",
+      "salt-bleached wooden post overlooking the ridge"
+    ],
+    ironreach: [
+      "chiseled dwarven distance-pillar streaked with rust",
+      "iron-banded quarry marker wedged in scree",
+      "stacked shale cairn beside an old cart-track",
+      "soot-darkened survey stake hammered into bedrock",
+      "cracked ore-wain stone set beside the cliff"
+    ],
+    sylvan_canopy: [
+      "silver-barked arch woven from living boughs",
+      "lantern-moss ring circling a mossy root-bridge",
+      "carved wooden owl-totem tucked beneath ferns",
+      "twin white birches tied with faded green ribbon",
+      "hollow log marker dusted with glowing pollen"
+    ],
+    mystic_reach: [
+      "humming quartz marker shedding pale sparks",
+      "cracked marble obelisk etched with faint glyphs",
+      "ring of floating mica chips above a stepping-stone",
+      "star-metal survey rod warmed by ley-static",
+      "violet-veined standing stone facing the horizon"
+    ],
+    frostbound_marches: [
+      "frost-rimed stone cairn lashed with red cord",
+      "rime-caked pine post tilted by winter drifts",
+      "ice-sealed lantern hook beside a snowbank",
+      "weathered antler marker planted in packed snow",
+      "pale slate slab swept clear on its leeward side"
+    ],
+    ashlands: [
+      "charred basalt pillar glowing faintly at its seams",
+      "cinder-dusted bronze waymarker warped by heat",
+      "cairn of glassy obsidian stones beside the trail",
+      "scorched iron brazier-stand cold with gray ash",
+      "split lava-stone archway leaking thin steam"
+    ]
+  };
+
+  const SENSORY_CUES_BY_THEME = {
+    cave: "a cool subterranean draft and the distant drip of water",
+    crypt: "a sudden grave-chill and the scent of old limestone",
+    undead: "hushed silence and a faintly cold mist curling across the stones",
+    fire: "a drifting warmth of cinder smoke and dry soot",
+    lava: "warm sulfur air and faint glowing embers drifting overhead",
+    ash: "a dry wind carrying fine gray ash and iron-hot grit",
+    arcane: "a faint violet hum that tingles along your fingers",
+    crystal: "soft harmonic ringing and pale starlight motes",
+    void: "an eerie stillness where stray motes bend toward the dark",
+    swamp: "damp peat air and pale marsh-lights bobbing between reeds",
+    poison: "a sharp herbal bitterness and low greenish haze",
+    bog: "sucking mire-air, frog-song ceasing, and drifting spore-dust",
+    water: "cool mist, damp salt air, and the hush of hidden current",
+    coast: "sharp brine spray and gulls banking low off the trail",
+    sea: "steady tide-wind and bleached driftwood tucked in the brush",
+    snow: "crisp wind-driven spindrift and muffled footfalls",
+    ice: "biting frost-air and faint crystalline chimes in the gusts",
+    frost: "rime gathering on cloak hems and breath frosting thick",
+    forest: "hushed birdsong and dappled fireflies near the turnoff",
+    fey: "sweet night-blossom scent and drifting golden pollen",
+    sylvan: "luminous leaf-drift and a soft whisper through high boughs"
+  };
+
+  function cleanSettlementName(raw) {
+    return String(raw || "the nearest town").split("·")[0].trim() || "the nearest town";
+  }
+
+  function cleanRoadName(raw) {
+    let s = String(raw || "the main road").trim();
+    s = s.replace(/\s*\([^)]*\)\s*$/g, "").trim();
+    s = s.replace(/\s*[—–-]\s*Road$/i, " Road").trim();
+    s = s.replace(/\s+Approach$/i, "").trim();
+    if (!s || /^trail$/i.test(s)) return "the main road";
+    return s;
+  }
+
+  function compassBearing(fromPos, toPos) {
+    if (!fromPos || !toPos || typeof fromPos.xPct !== "number" || typeof toPos.xPct !== "number") return "onward";
+    const dx = toPos.xPct - fromPos.xPct;
+    const dy = toPos.yPct - fromPos.yPct;
+    if (Math.hypot(dx, dy) < 0.25) return "near";
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    if (deg >= -22.5 && deg < 22.5) return "east";
+    if (deg >= 22.5 && deg < 67.5) return "southeast";
+    if (deg >= 67.5 && deg < 112.5) return "south";
+    if (deg >= 112.5 && deg < 157.5) return "southwest";
+    if (deg >= 157.5 || deg < -157.5) return "west";
+    if (deg >= -157.5 && deg < -112.5) return "northwest";
+    if (deg >= -112.5 && deg < -67.5) return "north";
+    return "northeast";
+  }
+
+  function findNearestSettlement(startNodeId) {
+    if (!startNodeId || !nodes[startNodeId]) return null;
+    const queue = [{ id: startNodeId, steps: 0 }];
+    const visited = new Set([startNodeId]);
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      const nd = nodes[cur.id];
+      if (!nd) continue;
+      if (cur.steps > 0 && (nd.isSettlement || nd.id === "oakhaven")) {
+        return { id: nd.id, name: cleanSettlementName(nd.name), steps: cur.steps, mapPos: nd.mapPos || null };
+      }
+      if (cur.steps === 0 && (nd.isSettlement || nd.id === "oakhaven")) {
+        return { id: nd.id, name: cleanSettlementName(nd.name), steps: 0, mapPos: nd.mapPos || null };
+      }
+      const exList = Object.values(nd.exits || {});
+      for (let i = 0; i < exList.length; i++) {
+        const nxtId = exList[i]?.targetId;
+        if (!nxtId || visited.has(nxtId)) continue;
+        const nxt = nodes[nxtId];
+        if (!nxt || nxt.isQuestEntrance || nxt.isQuestSpurTrail) continue;
+        visited.add(nxtId);
+        queue.push({ id: nxtId, steps: cur.steps + 1 });
+      }
+    }
+    return null;
+  }
+
+  function pickSensoryCue(fxTheme, biome, h) {
+    const key = String(fxTheme || "").toLowerCase();
+    const matchKey = Object.keys(SENSORY_CUES_BY_THEME).find(k => key.includes(k));
+    if (matchKey) return SENSORY_CUES_BY_THEME[matchKey];
+    const biomeFallback = {
+      emerald_heartland: "forest",
+      shadowfen: "swamp",
+      highland_moors: "coast",
+      ironreach: "cave",
+      sylvan_canopy: "sylvan",
+      mystic_reach: "arcane",
+      frostbound_marches: "frost",
+      ashlands: "ash"
+    };
+    return SENSORY_CUES_BY_THEME[biomeFallback[biome]] || (h % 2 === 0 ? "an unnatural hush falling across the undergrowth" : "a subtle shift in the wind carrying faint dust");
+  }
+
+  function buildEntranceLayeredClue(ent) {
+    const h = hashStr(ent.questId);
+    const entNode = nodes[ent.nodeId];
+    const parentNode = nodes[ent.parentNodeId];
+    const biomeId = ent.biome || entNode?.biome || parentNode?.biome || "emerald_heartland";
+    const biomeName = BIOME_DISPLAY[biomeId] || "the frontier";
+    const targetPos = ent.mapPos || entNode?.mapPos || parentNode?.mapPos || null;
+    const nearest = findNearestSettlement(ent.parentNodeId || ent.nodeId);
+    const nearestName = nearest ? nearest.name : "the nearest settlement";
+    const bearing = nearest ? compassBearing(nearest.mapPos, targetPos) : "outward";
+    const distPhrase = !nearest || nearest.steps <= 2
+      ? "a short march"
+      : (nearest.steps <= 5 ? "a modest trek" : (nearest.steps <= 9 ? "a long stretch" : "far out"));
+    const roadName = cleanRoadName(ent.parentNodeName || parentNode?.name);
+    const tells = FORK_TELLS_BY_BIOME[biomeId] || FORK_TELLS_BY_BIOME.emerald_heartland;
+    const forkTell = tells[h % tells.length];
+    const dirWord = ent.dirFromParent
+      ? ent.dirFromParent.charAt(0).toUpperCase() + ent.dirFromParent.slice(1)
+      : "off the main trail";
+    const depth = ent.spurDepth || 1;
+    const depthPhrase = depth <= 1 ? "just off the road" : (depth === 2 ? "a short side-trail in" : "deep down the side-trail");
+    const sensoryCue = pickSensoryCue(ent.fxTheme, biomeId, h);
+    const landmark = ent.landmarkName || "the hidden threshold";
+
+    const region = bearing === "near"
+      ? `In ${biomeName}, close to ${nearestName} along the ${roadName}.`
+      : `In ${biomeName}, ${distPhrase} ${bearing} of ${nearestName} along the ${roadName}.`;
+    const fork = `Watch for a ${forkTell} where a narrow trail branches ${dirWord} (${depthPhrase}).`;
+    const sensory = `You'll know you're close by ${sensoryCue}, leading to ${landmark}.`;
+    return {
+      region,
+      fork,
+      sensory,
+      summary: `${region} ${fork} ${sensory}`,
+      nearestSettlementId: nearest?.id || null,
+      nearestSettlementName: nearestName,
+      compassFromSettlement: bearing,
+      biome: biomeId,
+      biomeName,
+      dirWord,
+      spurDepth: depth
+    };
+  }
+
+  Object.values(ENTRANCES_BY_QUEST).forEach((ent) => {
+    ent.layeredClue = buildEntranceLayeredClue(ent);
+    ent.clue = ent.layeredClue.summary;
+  });
+
+  CITY_QUEST_STARTS.forEach((cs) => {
+    const biomeName = BIOME_DISPLAY[cs.biome] || "the frontier";
+    const settlementName = cleanSettlementName(cs.districtName);
+    const region = `In ${biomeName}, inside ${settlementName}.`;
+    const fork = `Make your way to ${cs.districtName}.`;
+    const sensory = `Ask locals or seek out ${cs.startZone} to begin.`;
+    cs.layeredClue = {
+      region,
+      fork,
+      sensory,
+      summary: `${region} ${fork} ${sensory}`,
+      nearestSettlementId: cs.nodeId,
+      nearestSettlementName: settlementName,
+      compassFromSettlement: "within",
+      biomeName,
+      dirWord: "",
+      spurDepth: 0
+    };
+    cs.clue = cs.layeredClue.summary;
+  });
+
   function resolveRootQuestId(questId, adventures) {
     let cur = adventures && adventures[questId];
     if (!cur) return questId;
@@ -3633,8 +3870,10 @@
         rootQuestId: rootId,
         nodeId: ent.nodeId,
         parentNodeId: ent.parentNodeId,
+        biome: ent.biome || nodes[ent.nodeId]?.biome || nodes[ent.parentNodeId]?.biome || ent.layeredClue?.biome || null,
         label: ent.landmarkName,
         clue: ent.clue,
+        layeredClue: ent.layeredClue,
         fxTheme: ent.fxTheme
       };
     }
@@ -3645,11 +3884,18 @@
         questId,
         rootQuestId: rootId,
         nodeId: cs.nodeId,
+        biome: cs.biome,
         label: cs.districtName,
-        clue: cs.clue
+        clue: cs.clue,
+        layeredClue: cs.layeredClue
       };
     }
     return null;
+  }
+
+  function getLayeredClue(questId, adventures) {
+    const loc = getLocationForQuest(questId, adventures);
+    return loc?.layeredClue || null;
   }
 
   function hasPhysicalLocation(questId, adventures) {
@@ -3663,6 +3909,7 @@
     CITY_BY_NODE,
     resolveRootQuestId,
     getLocationForQuest,
+    getLayeredClue,
     hasPhysicalLocation
   };
 })();

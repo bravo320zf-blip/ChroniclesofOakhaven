@@ -542,6 +542,15 @@
       if (typeof target.guildSkillsLearned !== "number") target.guildSkillsLearned = 0;
       if (typeof target.guildSpellsLearned !== "number") target.guildSpellsLearned = 0;
       if (typeof target.guildAbilitiesLearned !== "number") target.guildAbilitiesLearned = 0;
+      if (target.questEntranceFilter !== "journal" && target.questEntranceFilter !== "active") {
+        target.questEntranceFilter = "active";
+      }
+      if (!target.questRumorRings || typeof target.questRumorRings !== "object") {
+        target.questRumorRings = {};
+      }
+      if (typeof target.showRumorRing !== "boolean") {
+        target.showRumorRing = true;
+      }
       if (!Array.isArray(target.spells)) target.spells = [];
       if (!Array.isArray(target.preparedSpells)) {
         target.preparedSpells = target.spells.slice(0, MAX_PREPARED_SPELLS);
@@ -3289,6 +3298,9 @@
         blessing: null, templeBlessed: false, innBuff: null, innRested: false, shieldTurns: 0, evadeTurns: 0,
         discoveredQuests: startingQuests,
         completedQuests: {},
+        questEntranceFilter: "active",
+        questRumorRings: {},
+        showRumorRing: true,
         bindPoint: { ...DEFAULT_BIND_POINT },
         lastRecallAt: 0,
         worldTime: { day: 1, minutes: 480 },
@@ -6063,13 +6075,79 @@
         selectedLocId = null;
         inspectorEl.textContent = "📍 " + wm.BY_ID[currentNodeId].name + " • Select a pin for directions.";
       }
+      const clueHashStr = (s) => {
+        let h = 2166136261 >>> 0;
+        const str = String(s || "");
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      };
+      const computeActiveQuestRumorRing = () => {
+        if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
+        const adv = ADVENTURES[state.activeQuestId];
+        if (!adv) return null;
+        const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+        const targetNode = ql?.nodeId ? wm.BY_ID?.[ql.nodeId] : null;
+        if (!targetNode?.mapPos || discoveredSet.has(targetNode.id)) return null;
+        const ringMeta = state.questRumorRings?.[adv.id];
+        const tight = !!ringMeta?.tight;
+        const radiusPct = tight ? 4.2 : 7.8;
+        const h = clueHashStr(adv.id);
+        const ang = ((h % 360) * Math.PI) / 180;
+        const dist = radiusPct * (0.28 + (((h >>> 8) % 24) / 100));
+        const xPct = Math.max(3, Math.min(97, targetNode.mapPos.xPct + Math.cos(ang) * dist));
+        const yPct = Math.max(3, Math.min(97, targetNode.mapPos.yPct + Math.sin(ang) * dist));
+        const shortTitle = adv.title.length > 26 ? `${adv.title.slice(0, 24)}…` : adv.title;
+        return {
+          xPct,
+          yPct,
+          radiusPct,
+          tight,
+          label: `${tight ? "Local Sketch" : "Rumor Region"}: ${shortTitle}`,
+          visible: state.showRumorRing !== false
+        };
+      };
+      const initRumorRing = computeActiveQuestRumorRing();
+      const mapBar = canvasEl.parentElement.querySelector("[data-map-tools]");
+      if (mapBar) {
+        const oldRingBtn = mapBar.querySelector("[data-map-action='rumor']");
+        if (oldRingBtn) oldRingBtn.remove();
+        if (initRumorRing) {
+          const ringBtn = document.createElement("button");
+          ringBtn.type = "button";
+          ringBtn.dataset.mapAction = "rumor";
+          const syncRingBtnStyle = () => {
+            const on = state.showRumorRing !== false;
+            ringBtn.style.cssText = on
+              ? "min-height:36px;padding:3px 10px;background:#78350f;border:1px solid #d97706;color:#fef3c7;border-radius:8px;font-weight:bold"
+              : "min-height:36px;padding:3px 10px;background:#261f18;border:1px solid #574331;color:#a8a29e;border-radius:8px;font-weight:bold";
+            ringBtn.textContent = on ? "⭕ Rumor Ring" : "○ Rumor Ring";
+          };
+          ringBtn.title = "Toggle Active Quest Cartographer's Rumor Ring";
+          ringBtn.setAttribute("aria-label", ringBtn.title);
+          syncRingBtnStyle();
+          ringBtn.addEventListener("click", () => {
+            state.showRumorRing = state.showRumorRing === false;
+            syncRingBtnStyle();
+            mapCtrl?.setRumorRing?.(computeActiveQuestRumorRing());
+            sfx("page");
+            saveHero();
+          });
+          const outEl = mapBar.querySelector("output");
+          if (outEl) mapBar.insertBefore(ringBtn, outEl);
+          else mapBar.append(ringBtn);
+        }
+      }
       const initPath = onRoad ? [] : updateInspector(initialLoc, true);
       mapCtrl = wm.renderNortariaWorldMap(canvasEl, {
         discoveredSet,
         selectedId: selectedLocId,
         currentNodeId,
         onTap: selectPin,
-        highlightPath: initPath
+        highlightPath: initPath,
+        rumorRing: initRumorRing
       });
 
       function selectPin(ev) {
@@ -6518,6 +6596,183 @@
       return shop.quote;
     }
 
+    let _askAroundExpandedQuestId = null;
+
+    function getAskAroundRumorForActiveQuest() {
+      if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
+      const adv = ADVENTURES[state.activeQuestId];
+      if (!adv) return null;
+      const wm = window.OAKHAVEN?.worldMap;
+      const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+      if (!ql || !ql.nodeId) return null;
+      const layered = window.OAKHAVEN?.QUEST_LOCATIONS?.getLayeredClue?.(adv.id, ADVENTURES) || ql.layeredClue || null;
+      const curNodeId = wm?.BY_ID?.[getCurrentWorldNodeId()]?.id || "oakhaven";
+      const curNode = wm?.BY_ID?.[curNodeId];
+      const targetNode = wm?.BY_ID?.[ql.nodeId];
+      const discovered = Array.isArray(state.discoveredWorldTiles) && state.discoveredWorldTiles.includes(ql.nodeId);
+      const pth = wm?.getShortestPath ? wm.getShortestPath(curNodeId, ql.nodeId) : null;
+      const sameBiome = !!(curNode?.biome && ql.biome && curNode.biome === ql.biome);
+      const sameSettlement = ql.kind === "city" && (
+        curNodeId === ql.nodeId ||
+        (curNode?.parentLocId && targetNode?.parentLocId && curNode.parentLocId === targetNode.parentLocId)
+      );
+      const isNearby = sameSettlement || sameBiome || !!(pth && pth.steps <= 8);
+      if (!state.questRumorRings || typeof state.questRumorRings !== "object") state.questRumorRings = {};
+      const ringState = state.questRumorRings[adv.id] || null;
+      const askedAt = Array.isArray(ringState?.askedAt) ? ringState.askedAt : [];
+      const triedPersuadeHere = askedAt.includes(curNodeId);
+      const tipCost = partyHasSkill("Persuasion", state) ? 10 : 15;
+      const canSketch = !discovered && (!ringState || (isNearby && !ringState.tight));
+      const canFreeTighten = !discovered && isNearby && !!ringState && !ringState.tight;
+
+      let quote = "";
+      if (discovered) {
+        quote = `You already marked ${ql.label} on your own chart, friend. No need to ask around further.`;
+      } else if (sameSettlement) {
+        quote = `${adv.title}? Right here inside ${layered?.nearestSettlementName || "the city"}! ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
+      } else if (isNearby) {
+        quote = `Aye, folk round here whisper of ${adv.title}. ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
+      } else {
+        const dirTxt = pth?.dirHint ? ` (${pth.dirHint})` : "";
+        quote = `That's well beyond our parish. Head toward ${layered?.nearestSettlementName || "the border town"} in ${layered?.biomeName || "those lands"}${dirTxt} — the locals there know the exact turnoff.`;
+      }
+
+      return {
+        questId: adv.id,
+        title: adv.title,
+        curNodeId,
+        quote,
+        discovered,
+        isNearby,
+        sameSettlement,
+        ringState,
+        canSketch,
+        canFreeTighten,
+        triedPersuadeHere,
+        tipCost
+      };
+    }
+
+    function renderAskAroundCardHtml(contextLabel = "locals") {
+      const info = getAskAroundRumorForActiveQuest();
+      if (!info) return "";
+      const isOpen = _askAroundExpandedQuestId === info.questId;
+      const ringBadge = info.discovered
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-[10px] text-emerald-200 font-semibold">Charted</span>`
+        : info.ringState?.tight
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/50 text-[10px] text-amber-200 font-semibold">⭕ Local Sketch</span>`
+          : info.ringState
+            ? `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-amber-700/50 text-[10px] text-amber-300 font-semibold">⭕ Region Ring</span>`
+            : "";
+      return `
+        <div id="ask-around-card" class="mb-3 p-3 rounded-xl bg-amber-950/25 border border-amber-700/45 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-toggle-ask-around" type="button" class="text-left text-xs font-bold text-amber-200 hover:text-amber-100 flex items-center gap-1.5 transition">
+              <span>🗣️ Ask ${contextLabel} about:</span>
+              <span class="text-amber-300">⭐ ${info.title}</span>
+              <span class="text-[10px] text-stone-400">${isOpen ? "▾" : "▸"}</span>
+            </button>
+            ${ringBadge}
+          </div>
+          ${isOpen ? `
+            <p class="font-story text-sm text-amber-100/90 italic leading-relaxed border-l-2 border-amber-600/60 pl-2.5">“${info.quote}”</p>
+            ${info.canFreeTighten ? `
+              <div class="flex flex-wrap gap-2 pt-0.5">
+                <button id="btn-ask-tighten-ring" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 transition">
+                  ✍️ Tighten Rumor Ring (Local Intel)
+                </button>
+              </div>
+            ` : info.canSketch ? `
+              <div class="flex flex-wrap gap-2 pt-0.5">
+                ${!info.triedPersuadeHere ? `<button id="btn-ask-persuade-ring" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950 border border-amber-600/50 text-xs font-semibold text-amber-200 transition">🗣️ Persuade for Map Sketch (Free)</button>` : `<span class="text-[11px] text-stone-400 self-center">They'll only sketch it for coin now.</span>`}
+                <button id="btn-ask-tip-ring" type="button" class="px-3 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/60 text-xs font-bold text-amber-100 transition">🪙 Tip ${info.tipCost} GP to Sketch Map Ring</button>
+              </div>
+            ` : ""}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function wireAskAroundCard(container, reRenderFn) {
+      if (!container) return;
+      const toggleBtn = container.querySelector("#btn-toggle-ask-around");
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          const info = getAskAroundRumorForActiveQuest();
+          if (!info) return;
+          _askAroundExpandedQuestId = (_askAroundExpandedQuestId === info.questId) ? null : info.questId;
+          sfx(_askAroundExpandedQuestId ? "page" : "click");
+          reRenderFn();
+        };
+      }
+      const tightenBtn = container.querySelector("#btn-ask-tighten-ring");
+      if (tightenBtn) {
+        tightenBtn.onclick = () => {
+          const info = getAskAroundRumorForActiveQuest();
+          if (!info) return;
+          const prev = state.questRumorRings[info.questId] || {};
+          const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
+          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
+          state.questRumorRings[info.questId] = { tight: true, askedAt: asked };
+          state.showRumorRing = true;
+          sfx("scroll");
+          addLog(`Tightened your World Map rumor ring for ${info.title} using local directions.`, "gold");
+          toast(`⭕ Local Map Sketch updated for ${info.title}!`, "gold");
+          saveHero();
+          reRenderFn();
+        };
+      }
+      const persuadeBtn = container.querySelector("#btn-ask-persuade-ring");
+      if (persuadeBtn) {
+        persuadeBtn.onclick = () => {
+          const info = getAskAroundRumorForActiveQuest();
+          if (!info) return;
+          const d = getDerived(state);
+          const statBonus = Math.floor(Math.max(d?.s?.spirit || 0, d?.s?.luck || 0) / 3);
+          const skillBonus = partyHasSkill("Persuasion", state) ? 4 : 0;
+          const roll = Math.floor(Math.random() * 20) + 1;
+          const total = roll + statBonus + skillBonus;
+          const prev = state.questRumorRings[info.questId] || {};
+          const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
+          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
+          if (total >= 12) {
+            state.questRumorRings[info.questId] = { tight: !!(prev.tight || info.isNearby), askedAt: asked };
+            state.showRumorRing = true;
+            sfx("scroll");
+            addLog(`Persuasion (${roll}+${statBonus + skillBonus}=${total} vs DC 12): Locals sketched a rumor ring for ${info.title}.`, "good");
+            toast(`🗣️ Persuaded (${total})! Rumor ring sketched for ${info.title}.`, "good");
+          } else {
+            state.questRumorRings[info.questId] = { ...prev, askedAt: asked };
+            sfx("miss");
+            addLog(`Persuasion failed (${roll}+${statBonus + skillBonus}=${total} vs DC 12) — they want coin to sketch the map.`, "info");
+            toast(`They hesitate (${total} vs DC 12) — a small tip will loosen their tongue.`, "info");
+          }
+          saveHero();
+          reRenderFn();
+        };
+      }
+      const tipBtn = container.querySelector("#btn-ask-tip-ring");
+      if (tipBtn) {
+        tipBtn.onclick = () => {
+          const info = getAskAroundRumorForActiveQuest();
+          if (!info) return;
+          if (getTownGold() < info.tipCost) return toast(`Need ${info.tipCost} GP to tip the locals!`, "bad");
+          spendGoldWithVault(info.tipCost);
+          const prev = state.questRumorRings[info.questId] || {};
+          const asked = Array.isArray(prev.askedAt) ? prev.askedAt.slice() : [];
+          if (!asked.includes(info.curNodeId)) asked.push(info.curNodeId);
+          state.questRumorRings[info.questId] = { tight: !!(prev.tight || info.isNearby), askedAt: asked };
+          state.showRumorRing = true;
+          sfx("scroll");
+          addLog(`Paid ${info.tipCost} GP for a ${info.isNearby ? "local" : "regional"} map sketch of ${info.title}.`, "gold");
+          toast(`⭕ ${info.isNearby ? "Local Sketch" : "Rumor Region"} added to World Map!`, "gold");
+          saveHero();
+          renderSheet();
+          reRenderFn();
+        };
+      }
+    }
+
     function renderDistrictTavern(box) {
       const focusAct = focusedInteriorNpc?.action?.type === "tavern" ? focusedInteriorNpc.action : null;
       const focusMode = focusAct?.mode || null;
@@ -6533,12 +6788,14 @@
               <button id="btn-speak-tavern-bark" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition">🔊 Speak</button>
             </div>
             <p class="font-story text-base text-amber-100/90 italic leading-relaxed">“${bark}”</p>
+            ${renderAskAroundCardHtml("this patron")}
             <div class="flex flex-wrap gap-2 pt-1">
               <button id="btn-next-tavern-rumor" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/70 border border-amber-700/40 text-xs text-amber-200 transition">🍺 Hear Another Tale</button>
               <button id="btn-done-tavern-chat" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs text-stone-300 transition">Step Back to the Inn Floor</button>
             </div>
           </div>
         `;
+        wireAskAroundCard(box, () => renderDistrictTavern(box));
         box.querySelector("#btn-speak-tavern-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", bark, { name: speaker });
         box.querySelector("#btn-next-tavern-rumor").onclick = () => renderDistrictTavern(box);
         box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
@@ -6664,9 +6921,11 @@
           <span>🔥 ${tavernBark}</span>
           <button id="btn-speak-tavern-bark" type="button" class="shrink-0 px-2 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-[11px] not-italic font-sans text-amber-200 transition" title="Hear tavern rumor">🔊</button>
         </div>
+        ${renderAskAroundCardHtml("tavern locals")}
         <div id="tavern-dialogue-box" class="${activeNpcDialogue ? "" : "hidden"} mb-4 p-4 rounded-xl bg-stone-950 border border-amber-500/50 space-y-2 pop-in"></div>
         <div id="tavern-npc-grid" class="${hidePatronGrid ? "hidden" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}"></div>
       `;
+      wireAskAroundCard(box, () => renderDistrictTavern(box));
 
       const barkBtn = box.querySelector("#btn-speak-tavern-bark");
       if (barkBtn) {
@@ -11845,11 +12104,13 @@
             ${currentShop==="curios" && !state.discoveredQuests.includes("crimson_spire") ? `<button id="btn-shop-rumor" class="px-3 py-1.5 rounded-lg btn-gold text-xs">Ask about Arcane Towers</button>` : ""}
           </div>
         </div>
+        ${renderAskAroundCardHtml("the merchant")}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><h4 class="font-display text-xs uppercase text-emerald-400 mb-2">Buy Gear &amp; Supplies</h4><div id="mkt-buy" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
           <div><h4 class="font-display text-xs uppercase text-amber-400 mb-2">Sell From Backpack</h4><div id="mkt-sell" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
         </div>
       `;
+      wireAskAroundCard(box, () => renderDistrictMarket(box));
 
       const speakShopBtn = box.querySelector("#btn-speak-shopkeeper");
       if (speakShopBtn) {
@@ -20482,12 +20743,30 @@
       listEl.innerHTML = "";
 
       // Section 1: Active Rumors & Unsolved Leads (Exploration-driven — no teleport button!)
+      const entranceFilter = state.questEntranceFilter === "journal" ? "journal" : "active";
       const leadsHeader = document.createElement("div");
       leadsHeader.className = "flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-amber-700/35";
       leadsHeader.innerHTML = `
         <h4 class="font-display text-sm font-bold uppercase tracking-wider text-amber-300">🧭 Active Rumors &amp; Leads (${activeLeads.length})</h4>
-        <span class="text-[10px] text-stone-400">Explore matching Outskirts paths to find these quests</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-entrance-filter" type="button" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${entranceFilter === "active" ? "bg-amber-950/90 border-amber-500/60 text-amber-200 hover:bg-amber-900" : "bg-stone-900 border-stone-600 text-stone-200 hover:bg-stone-800"}">
+            ${entranceFilter === "active" ? "🚪 Entrances: Active Quest Only" : "🚪 Entrances: All Journal Leads"}
+          </button>
+        </div>
       `;
+      leadsHeader.querySelector("#btn-toggle-entrance-filter")?.addEventListener("click", () => {
+        state.questEntranceFilter = (state.questEntranceFilter === "journal") ? "active" : "journal";
+        window.OAKHAVEN?.Interiors?.refreshActiveQuestHint?.();
+        saveHero();
+        renderJournalModal();
+        sfx("click");
+        toast(
+          state.questEntranceFilter === "active"
+            ? "🚪 Only your Active Quest's hidden spur trails will appear (all discovered ones stay open)."
+            : "🚪 All uncompleted Journal quest spur trails are now open to discover.",
+          "gold"
+        );
+      });
       listEl.appendChild(leadsHeader);
 
       if (activeLeads.length === 0) {
@@ -20504,10 +20783,18 @@
           const biome = wm?.BIOMES?.[biomeId] || { icon: "🌲", name: "Oakhaven Frontier", dirHint: "Outskirts" };
           const cleanSub = cleanQuestSubtitle(adv.subtitle);
           const qLoc = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
+          const layered = window.OAKHAVEN?.QUEST_LOCATIONS?.getLayeredClue?.(adv.id, ADVENTURES) || qLoc?.layeredClue || null;
           const isActive = state.activeQuestId === adv.id;
-          const clueHtml = qLoc?.clue
-            ? `<strong class="text-emerald-300">Location Clue:</strong> ${qLoc.clue}`
-            : `<strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.`;
+          const hasTightRing = !!state.questRumorRings?.[adv.id]?.tight;
+          const clueBlockHtml = layered
+            ? `<div class="rounded-lg bg-stone-900/75 border border-amber-800/35 px-2.5 py-2 space-y-1 text-[11px] text-stone-300">
+                 <div><span class="text-amber-300 font-semibold">🗺️ Region:</span> ${layered.region}</div>
+                 <div><span class="text-emerald-300 font-semibold">🪧 Fork Tell:</span> ${layered.fork}</div>
+                 <div><span class="text-sky-300 font-semibold">🌬️ Sign:</span> ${layered.sensory}</div>
+               </div>`
+            : `<div class="text-[11px] text-stone-300 italic pt-0.5">
+                 🧭 ${qLoc?.clue ? `<strong class="text-emerald-300">Location Clue:</strong> ${qLoc.clue}` : `<strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.`}
+               </div>`;
           const card = document.createElement("div");
           card.className = `p-3.5 rounded-xl bg-stone-950/90 border ${isActive ? "border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.2)]" : "border-amber-600/40"} space-y-1.5`;
           card.innerHTML = `
@@ -20516,7 +20803,8 @@
                 <h5 class="font-display text-sm font-bold text-amber-200 leading-snug">${isActive ? "⭐ " : ""}${adv.title}</h5>
                 <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                ${hasTightRing ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950/85 border border-amber-500/50 text-amber-200">⭕ Local Map Sketch</span>` : ""}
                 <button type="button" data-set-active-quest="${adv.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition ${isActive ? "bg-amber-500 text-stone-950" : "bg-stone-900 hover:bg-amber-950 border border-amber-500/50 text-amber-200"}">
                   ${isActive ? "★ Active" : "☆ Set Active"}
                 </button>
@@ -20526,15 +20814,14 @@
               </div>
             </div>
             <p class="text-xs text-stone-300 leading-relaxed">${adv.summary}</p>
-            <div class="text-[11px] text-stone-300 italic pt-0.5">
-              🧭 ${clueHtml}
-            </div>
+            ${clueBlockHtml}
           `;
           card.querySelector("[data-set-active-quest]")?.addEventListener("click", () => {
             const nextId = (state.activeQuestId === adv.id) ? null : adv.id;
             state.activeQuestId = nextId;
             state.lastActiveQuestSteps = null;
             window.OAKHAVEN?.Interiors?.resetPerceptionClueTimer?.();
+            window.OAKHAVEN?.Interiors?.refreshActiveQuestHint?.();
             saveHero();
             updateMapHud();
             renderJournalModal();
@@ -21006,26 +21293,39 @@
           window.OAKHAVEN.Interiors.active = false;
           startAdventure("_wilderness_encounter");
         },
+        isSpurExitVisible: (tz) => {
+          if (!tz || !tz.isQuestEntranceSpur || !state) return true;
+          const disc = Array.isArray(state.discoveredWorldTiles) ? state.discoveredWorldTiles : [];
+          if (disc.includes(tz.destLocId) || disc.includes(tz.targetId)) return true;
+          const ql = window.OAKHAVEN?.QUEST_LOCATIONS;
+          const ent = ql?.ENTRANCES_BY_NODE?.[tz.destLocId];
+          if (!ent) return true;
+          const matchesEntrance = (qId) => {
+            if (!qId || state.completedQuests?.[qId]) return false;
+            return ql.getLocationForQuest(qId, ADVENTURES)?.nodeId === ent.nodeId;
+          };
+          if ((state.questEntranceFilter || "active") === "active" && state.activeQuestId && !state.completedQuests?.[state.activeQuestId]) {
+            return matchesEntrance(state.activeQuestId);
+          }
+          return (state.discoveredQuests || []).some(matchesEntrance);
+        },
+        getActiveQuestExitHint: (currentMapId) => {
+          if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
+          const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(state.activeQuestId, ADVENTURES);
+          if (!ql || ql.kind !== "entrance" || currentMapId === ql.nodeId) return null;
+          const wm = window.OAKHAVEN?.worldMap;
+          const pth = wm?.getShortestPath?.(currentMapId, ql.nodeId);
+          if (!pth || !pth.nextDir || pth.steps < 1 || pth.steps > 4) return null;
+          const onJunction = currentMapId === ql.parentNodeId;
+          const onSpur = !!wm?.BY_ID?.[currentMapId]?.isQuestSpurTrail;
+          if (!onJunction && !onSpur && pth.steps > 2) return null;
+          return { dir: pth.nextDir, fxTheme: ql.fxTheme || "forest", steps: pth.steps, stage: onJunction ? "junction" : "spur" };
+        },
         getActiveQuestPerceptionClue: (currentMapId) => {
           if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
           const adv = ADVENTURES[state.activeQuestId];
           if (!adv) return null;
           const wm = window.OAKHAVEN?.worldMap;
-          const qualifiers = [];
-          const d = getDerived(state);
-          if (Array.isArray(state.skills) && state.skills.includes("Perception")) {
-            qualifiers.push({ id: "hero", wisdom: d?.s?.spirit ?? state.stats?.spirit ?? 0 });
-          }
-          (state.party || []).forEach(c => {
-            if (!c || c.downed || c.townRun || (c.hp || 0) <= 0) return;
-            if (!Array.isArray(c.skills) || !c.skills.includes("Perception")) return;
-            const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
-            const wis = cd?.s?.spirit ?? c.stats?.spirit ?? c.spirit ?? 0;
-            qualifiers.push({ id: c.id, wisdom: wis });
-          });
-          if (qualifiers.length === 0) return null;
-          qualifiers.sort((a, b) => b.wisdom - a.wisdom);
-          const scout = qualifiers[0];
           const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES);
           let targetNodeId = ql?.nodeId || null;
           if (!targetNodeId && wm?.inferQuestBiome) {
@@ -21044,22 +21344,79 @@
           }
           const pth = (wm?.getShortestPath && targetNodeId) ? wm.getShortestPath(currentMapId, targetNodeId) : null;
           if (!pth) return null;
+
+          const themeStr = String(ql?.fxTheme || ql?.biome || "").toLowerCase();
+          const skillDefs = [
+            { name: "Perception", statKey: "spirit", affinity: () => 1 },
+            { name: "Survival", statKey: "spirit", affinity: () => /forest|swamp|bog|frost|snow|ash|sylvan|moors|iron/.test(themeStr) ? 3 : 0 },
+            { name: "Arcana", statKey: "arcana", affinity: () => /arcane|crystal|void|undead|crypt|mystic|ley/.test(themeStr) ? 3 : 0 },
+            { name: "Stealth", statKey: "agility", affinity: () => /city|ruin|cave|shadow|tomb|barrow/.test(themeStr) ? 3 : 0 }
+          ];
+          const candidates = [];
+          const d = getDerived(state);
+          const heroSkills = Array.isArray(state.skills) ? state.skills : [];
+          skillDefs.forEach(sd => {
+            if (!heroSkills.includes(sd.name)) return;
+            const val = d?.s?.[sd.statKey] ?? state.stats?.[sd.statKey] ?? 0;
+            const penalty = state._lastScoutBarkActorId === "hero" ? -2 : 0;
+            candidates.push({ id: "hero", skill: sd.name, score: val + sd.affinity() + penalty });
+          });
+          (state.party || []).forEach(c => {
+            if (!c || c.downed || c.townRun || (c.hp || 0) <= 0 || !Array.isArray(c.skills)) return;
+            const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
+            const penalty = state._lastScoutBarkActorId === c.id ? -2 : 0;
+            skillDefs.forEach(sd => {
+              if (!c.skills.includes(sd.name)) return;
+              const val = cd?.s?.[sd.statKey] ?? c.stats?.[sd.statKey] ?? c[sd.statKey] ?? 0;
+              candidates.push({ id: c.id, skill: sd.name, score: val + sd.affinity() + penalty });
+            });
+          });
+          if (candidates.length === 0) return null;
+          candidates.sort((a, b) => b.score - a.score);
+          const scout = candidates[0];
+          state._lastScoutBarkActorId = scout.id;
+
           const prevSteps = state.lastActiveQuestSteps;
           state.lastActiveQuestSteps = pth.steps;
-          let text = "";
-          if (pth.steps === 0) {
-            text = `👁️ Wait—signs point right here for ${adv.title}!`;
-          } else if (pth.steps === 1) {
-            const dWord = pth.nextDir ? pth.nextDir.toUpperCase() : pth.dirHint;
-            text = `👁️ Look ${dWord}—tracks for ${adv.title} branch off right ahead!`;
-          } else if (typeof prevSteps === "number" && pth.steps < prevSteps) {
-            text = `👁️ Good eye—we're closing in (${pth.dirHint}, ${pth.nextDir || "ahead"} next).`;
-          } else if (typeof prevSteps === "number" && pth.steps > prevSteps) {
-            text = `👁️ Hold on, we're drifting away—head ${pth.nextDir || pth.dirHint} next.`;
-          } else {
-            text = `👁️ My senses say go ${pth.dirHint} (~${pth.steps} maps, ${pth.nextDir || "ahead"} next).`;
-          }
-          return { actorId: scout.id, text };
+          const dWord = pth.nextDir ? pth.nextDir.toUpperCase() : pth.dirHint;
+          const distPhrase = pth.steps <= 2 ? "just ahead" : (pth.steps <= 6 ? "not far off" : (pth.steps <= 12 ? "some leagues off" : "far across the border"));
+          const stateKey = pth.steps === 0 ? "here"
+            : (pth.steps === 1 ? "next"
+            : (typeof prevSteps === "number" && pth.steps < prevSteps ? "closer"
+            : (typeof prevSteps === "number" && pth.steps > prevSteps ? "farther" : "bearing")));
+
+          const lines = {
+            Perception: {
+              here: `👁️ Hold—every sign for ${adv.title} points right here.`,
+              next: `👁️ Look ${dWord}—I spot the faint turnoff ahead.`,
+              closer: `👁️ We're getting warmer—signs thicken ${dWord}.`,
+              farther: `👁️ Wait, we're drifting away—bear ${dWord}.`,
+              bearing: `👁️ My eyes say ${adv.title} lies ${distPhrase}—head ${dWord}.`
+            },
+            Survival: {
+              here: `🐾 Fresh tracks and disturbed brush—we've arrived.`,
+              next: `🐾 The ground slopes off ${dWord}—footprints lead right in.`,
+              closer: `🐾 Trail's fresher now—keep pushing ${dWord}.`,
+              farther: `🐾 We lost the track—double back ${dWord}.`,
+              bearing: `🐾 Wind and game trails run ${dWord}; it's ${distPhrase}.`
+            },
+            Arcana: {
+              here: `🔮 Feel that resonance? The warded threshold is right here.`,
+              next: `🔮 Faint ley-static pulls straight ${dWord}.`,
+              closer: `🔮 The ambient hum is stronger—follow it ${dWord}.`,
+              farther: `🔮 The arcane thread grows dim—turn back ${dWord}.`,
+              bearing: `🔮 I sense a residual tremor ${distPhrase} to the ${pth.dirHint}; go ${dWord}.`
+            },
+            Stealth: {
+              here: `🗡️ Keep low—we're standing right on the approach.`,
+              next: `🗡️ Someone hid a path to the ${dWord}—foliage is parted.`,
+              closer: `🗡️ Fewer boot-scuffs ahead; stay quiet and edge ${dWord}.`,
+              farther: `🗡️ This road's too well-traveled—cut back ${dWord}.`,
+              bearing: `🗡️ Smuggler's instinct says slip ${dWord}; it's ${distPhrase}.`
+            }
+          };
+          const text = lines[scout.skill]?.[stateKey] || lines.Perception[stateKey];
+          return { actorId: scout.id, skill: scout.skill, text };
         },
         hasPerceptionSkill: () => {
           if (!state) return false;
