@@ -1,5 +1,5 @@
 {
-  "totalPasses": 110,
+  "totalPasses": 111,
   "history": [
     {
       "pass": 1,
@@ -760,6 +760,13 @@
       "title": "Murder on the Crossroads & Madman at the Bridge",
       "file": "data/quests/books_quests_batch_008.js",
       "summary": "Expanded both Midgard Sagas quests from 7 terse pages to 10 branching pages with NPC dialogue, tactical weakCw flags, spell shortcuts, and 20 new Kokoro MP3 voice cues (manifest total: 4882): (1) Murder on the Crossroads adds Sled Driver Vern & Captain Rakel's hook, stableyard flank (PASSAGE_FOUND), hearth/wound forensics (LEGORA_CLUE), Captain Hakar alibi check (HAKAR_CLEARED), Stealth gallery infiltration (TRAITORS_FLANKED), sleep-powder ledger lockpicking (POWDER_FOUND, +20 GP), cellar bribe chest (+30 GP, +6 HP), Firebolt/shortcut cloister chase (CONSPIRATOR_CORNERED), and loyalist retainer (+20 GP, +6 HP); (2) Madman at the Bridge adds Chief Engineer Bramble's warning, maintenance-grate flank (CATWALK_BYPASS), governor manifold check (PRESSURE_READ), sub-deck oil defusal & pay-chest (OIL_PURGED, +35 GP), Stealth gantry flank (BADGERS_FLANKED), Frost Nova/PRESSURE_READ firebox climax, and Urgenef's bribe-sack (+95 GP)."
+    },
+    {
+      "pass": 111,
+      "questId": "bk_b8_ms_3_mhalmet",
+      "title": "The Mhalmet Heist & To Wake War",
+      "file": "data/quests/books_quests_batch_008.js",
+      "summary": "Expanded both Midgard Sagas quests from 7 terse pages to 10 branching pages with NPC dialogue, tactical weakCw flags, spell shortcuts, realigned battlemap overrides in battle_map_manifest.js, and 20 new Kokoro MP3 voice cues (manifest total: 4902): (1) The Mhalmet Heist adds Underground Fixer Vesk's hook, pit-dealer insider check (INSIDER_HELP), chandelier catwalk alarm-wire snipping (ALARMS_CUT), counting-room chip-tray lift (CHIP_STASH, +45 GP), Firebolt/INSIDER_HELP brass vault door breach, syndicate strongbox (+55 GP, +8 MP), and realigned p4/p7 battlemaps; (2) To Wake War adds Brother Oren's pilgrim hook, ridge-flank scouting (RIDGE_FLANK), warcamp drum silencing & caravan chest (DRUMS_SILENCED, +50 GP), broken Mavros tablet hymn (HYMN_LEARNED, +8 HP), Frost Nova/DRUMS_SILENCED blood-brazier breach (CIRCLE_BROKEN), guaranteed HYMN_LEARNED War-Band boon (bq_ylia_war_crown), and realigned p2/p6 battlemaps (mountain pass & cult altar)."
     }
   ],
   "questPasses": {
@@ -879,6 +886,8 @@
     "bk_b8_prep_3_claret": 1,
     "bk_b8_prep_4_five_corners": 1,
     "bk_b8_ms_1_crossroads": 110,
-    "bk_b8_ms_2_bridge": 110
+    "bk_b8_ms_2_bridge": 110,
+    "bk_b8_ms_3_mhalmet": 111,
+    "bk_b8_ms_5_wake_war": 111
   }
 }

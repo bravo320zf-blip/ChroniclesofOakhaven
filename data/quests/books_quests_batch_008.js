@@ -222,7 +222,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 3. THE MHALMET HEIST (7 PAGES • LV 5)
+  // 3. THE MHALMET HEIST (10 PAGES • LV 5)
   // ==========================================================
   bk_b8_ms_3_mhalmet: {
     id: "bk_b8_ms_3_mhalmet",
@@ -233,66 +233,95 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Underground Fixer (Rusty Flagon Tavern)",
     summary: "You have just four days to scout Nadi's heavily fortified Mhalmet casino, recruit an insider, crack the vault, and vanish with the syndicate's cash before the Black Table's enforcers and six clockwork myrmidons arrive at midnight!",
-    totalPages: 7,
+    totalPages: 10,
     pages: {
       1: {
         zone: "Mhalmet • High-Stakes Casino",
         title: "Casing the Floor",
         safeRetreat: true,
-        text: "Gilded roulette wheels spin beneath armed balconies at Nadi's notorious casino. Every midnight, the ruthless Black Table sends enforcers and clockwork myrmidons to collect the vault's tribute—your window is razor-thin!",
+        text: "Gilded roulette wheels spin beneath armed balconies at Nadi's notorious casino while cigar smoke curls past bronze chandeliers. Underground Fixer Vesk leans over the velvet rail, tapping a gleaming chip against his knuckles: \"Four days to lift the syndicate's tribute before the Black Table rolls up at midnight with six clockwork myrmidons. Walk in loud and we're river-bait—play it smart and you'll own the coast.\"",
         choices: [
-          { t: "Recruit a disgruntled pit-dealer to obtain the vault shift schedule.", badge: "Persuasion / Stealth DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "The dealer slips you the vault code and disables two floor bells!", failMsg: "You rely on your own sharp eyes to memorize the guard rotations." }, onPass: { cw: "INSIDER_HELP" } },
-          { t: "Slip straight into the upper chandelier catwalks above the vault!", to: 2 }
+          { t: "Recruit a disgruntled pit-dealer to obtain the vault shift schedule.", badge: "Persuasion / Stealth DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "The dealer grins coldly, slips you the vault code, and promises to leave two floor bells unlatched!", failMsg: "The dealer shakes his head nervously—you rely on your own sharp eyes to memorize the guard rotations." }, onPass: { cw: "INSIDER_HELP", xp: 20 } },
+          { t: "Slip straight up toward the chandelier catwalks above the counting room.", to: 2 }
         ]
       },
       2: {
-        zone: "Casino Vault Corridor",
-        title: "Nadi's House Guards",
-        text: "Silent alarms flash ruby as casino enforcers and a ticking bronze sentry rush down the velvet hallway!",
-        enemy: { name: "Mhalmet Casino Enforcers", desc: "Elite house bouncers protecting Nadi's counting room.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["INSIDER_HELP"] },
+        zone: "Mhalmet • Chandelier Catwalks",
+        title: "Copper Wires & Blind Spots",
+        text: "High above the clamor of dice and laughter, narrow oak planks groan above the casino vault corridor. Fine brass alarm-wires gleam faintly beneath dust beside the hanging lamp-pulleys.",
         choices: [
-          { t: "Crack the reinforced vault dial before the midnight bell tolls!", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 3, fail: 3, failDmg: 5, passMsg: "Click! The heavy steel door swings open cleanly—gold stacks gleam inside!", failMsg: "A shock-ward jolts your fingertips (-5 HP) before the bolt slides free!" } }
+          { t: "Trace the brass alarm-wires and snip the bell-triggers cleanly.", badge: "Perception / Detect Traps DC 13", check: { stat: "agility", skill: "Detect Traps", dc: 13, pass: 3, fail: 3, passMsg: "Snip, snip! Two silent trip-bells go limp—leaving Nadi's guards half-blind when you drop into the hall!", failMsg: "You hold your hand back from a tensioned wire that might chime the whole gallery." }, onPass: { cw: "ALARMS_CUT", xp: 25 } },
+          { t: "Drop softly toward the counting-room side door.", to: 3 }
         ]
       },
       3: {
-        zone: "Midnight Alleyway",
-        title: "The Black Table Arrives!",
-        text: "Slinging overflowing coin-sacks over your shoulder, you slip out the service gate just as the Black Table's black wagon and six gleaming Clockwork Myrmidons rumble into the alley!",
-        enemy: { name: "Black Table Myrmidon Squad", desc: "Syndicate collectors and relentless clockwork myrmidons.", hp: 56, ac: 15, atk: 8, dmg: 8, xp: 185, gold: 135, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["INSIDER_HELP"] },
+        zone: "Mhalmet • Counting-Room Side Door",
+        title: "The Spare Chip-Tray",
+        text: "A velvet curtain hides the small clerk's alcove beside the main vault corridor. Inside sits a lacquered house chip-tray locked with a simple tumbler, stamped with the Black Table's crimson mark.",
         choices: [
-          { t: "Vanish over the tiled rooftops into the Mhalmet night with the haul!", to: 4 }
+          { t: "Pick the clerk's drawer lock and skim the house reserve chips before moving.", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 4, fail: 4, passMsg: "Clean lift! You trade a fistful of stamped platinum markers into 45 GP of untraceable coin!", failMsg: "Footsteps echo down the velvet hall—you duck clear before getting caught on the drawer." }, onPass: { cw: "CHIP_STASH", gold: 45, xp: 20 } },
+          { t: "Slip past the curtain into the vault corridor.", to: 4 }
         ]
       },
       4: {
-        zone: "Safehouse Cellar",
-        title: "Clean Getaway",
-        text: "Counting out the glittering stacks of syndicate gold by candlelight, you toast one of the slickest heists in Midgard history.",
-        onEnter: { gold: 120, healHp: 12, msg: "Split the vault take (+120 GP) and caught your breath (+12 HP)!" },
+        zone: "Casino Vault Corridor",
+        title: "Nadi's House Guards",
+        text: "Silent lamps pulse ruby along the gilded wall as armored casino enforcers and a ticking bronze sentry rush down the velvet hallway! \"Hold the door!\" the floor captain barks, brass knuckles gleaming beneath the sconces. \"Nobody leaves Mhalmet with Nadi's gold!\"",
+        enemy: { name: "Mhalmet Casino Enforcers", desc: "Elite house bouncers protecting Nadi's counting room.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["INSIDER_HELP", "ALARMS_CUT"] },
         choices: [
-          { t: "Slip out of Mhalmet before sunrise.", to: 5 }
+          { t: "Spin swiftly toward the massive brass vault door before reinforcements arrive!", to: 5 }
         ]
       },
       5: {
-        zone: "Coastal Road",
-        title: "Legend of the Underworld",
-        text: "Whispered rumors of the ghost crew that outran the Black Table travel faster than your boots.",
+        zone: "Mhalmet • The Brass Vault Door",
+        title: "Beating the Midnight Bell",
+        text: "Three interlocked tumbler rings glisten on Nadi's steel vault face while distant clock-towers chime three minutes to midnight. Sweat stings your eyes as the clockwork ward ticks steady behind the rivets.",
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Enter the disgruntled dealer's exact shift cipher to swing the steel wide silently!", reqCw: "INSIDER_HELP", to: 6 },
+          { t: "Blast the grease-sealed hinge pins with Firebolt to pop the deadbolt open fast!", reqSpell: "Firebolt", to: 6 },
+          { t: "Crack the reinforced vault dial before the midnight bell tolls!", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 6, fail: 6, failDmg: 5, passMsg: "Click! The heavy steel door swings open cleanly—gold stacks gleam inside!", failMsg: "A shock-ward jolts your fingertips (-5 HP) before the bolt slides free!" } }
         ]
       },
       6: {
-        zone: "Rusty Flagon Tavern",
-        title: "Heavy Pockets",
-        text: "Your coin purse clinks with unmistakable Mhalmet gold.",
+        zone: "Inside Nadi's Vault",
+        title: "Mountain of Syndicate Gold",
+        text: "Rows of stamped bullion bars and velvet coin-sacks gleam beneath a single crystal globe. Behind the main rack stands a smaller riveted strongbox stamped with the Black Table's private ledger seal.",
         choices: [
-          { t: "Complete the heist!", to: 7 }
+          { t: "Inspect the syndicate strongbox for extra blackmail silver and a calming breath.", badge: "Perception / Lockpicking DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 7, fail: 7, passMsg: "Nice haul! You slip 55 GP in loose platinum notes into your satchel and steady your nerves (+8 MP).", failMsg: "Midnight bells boom outside—you grab the main sacks and bolt for the service gate!" }, onPass: { gold: 55, mp: 8, xp: 20 } },
+          { t: "Sling the bulging coin-sacks over your shoulder and sprint for the service alley!", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Midnight Alleyway",
+        title: "The Black Table Arrives!",
+        text: "Cool sea-mist hits your face as you burst through the iron service gate—just as a black carriage and six gleaming Clockwork Myrmidons thunder onto the cobbles! Brass blades unfold with an eerie chime as the syndicate collector raises a gloved hand: \"Drop the sacks, thief. The Black Table always collects its debt.\"",
+        enemy: { name: "Black Table Myrmidon Squad", desc: "Syndicate collectors and relentless clockwork myrmidons.", hp: 56, ac: 15, atk: 8, dmg: 8, xp: 185, gold: 135, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["INSIDER_HELP", "ALARMS_CUT"] },
+        choices: [
+          { t: "Vanish over the tiled rooftops into the Mhalmet night with the haul!", to: 8 }
+        ]
+      },
+      8: {
+        zone: "Safehouse Cellar",
+        title: "Clean Getaway",
+        text: "By flickering tallow candle, Fixer Vesk bursts out laughing as glittering stacks of syndicate gold spill onto the oak crate. \"You actually beat the midnight clock!\" he marvels, pouring two tall mugs of spiced rum. \"First round's on Nadi—and half the dockside guards don't even know the vault's empty yet.\"",
+        onEnter: { gold: 120, healHp: 12, msg: "Split the vault take (+120 GP) and caught your breath (+12 HP)!" },
+        choices: [
+          { t: "Slip out of Mhalmet along the misty coastal road before sunrise.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Coastal Road",
+        title: "Legend of the Underworld",
+        text: "Dawn paints the tide-cliffs amber as merchant wagons roll past unaware. Whispered rumors of the ghost crew that outsmarted Nadi's brass myrmidons travel faster down the coast than your boots.",
+        choices: [
+          { t: "Carry your heavy purse back to the Rusty Flagon in Oakhaven.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Rusty Flagon Tavern • Epilogue",
         title: "Mastermind of the Mhalmet Heist",
-        text: "You beat the four-day clock, emptied Nadi's vault, and outsmarted the Black Table.",
-        ending: { type: "true", title: "Master Thief of Mhalmet", xp: 220, gold: 240, trophy: "Black Table Platinum Chip" },
+        text: "Deep in a shadowed corner booth of the Rusty Flagon, a single platinum casino chip spins effortlessly between your fingers. You beat the four-day clock, emptied Nadi's vault, and left the Black Table grasping at salt-fog.",
+        ending: { type: "true", title: "Master Thief of Mhalmet", xp: 230, gold: 250, trophy: "Black Table Platinum Chip" },
         choices: []
       }
     }
@@ -418,7 +447,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 5. TO WAKE WAR (7 PAGES • LV 7)
+  // 5. TO WAKE WAR (10 PAGES • LV 7)
   // ==========================================================
   bk_b8_ms_5_wake_war: {
     id: "bk_b8_ms_5_wake_war",
@@ -429,65 +458,95 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Order of Mavros Pilgrims (Oakhaven Guildhall)",
     summary: "Venture into the Western Wastes where dust goblin warlord Karbekul Four-Fingers is uniting the tribes to summon what he believes is an elder horror—actually Ylia, an Angel of War! Seize the Great King's Crown and shatter the goblin horde!",
-    totalPages: 7,
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Western Wastes Mountain Pass",
-        title: "The Uniting Tribes",
+        zone: "Western Wastes • Pilgrim Camp",
+        title: "Red Banners on the Ridge",
         safeRetreat: true,
-        text: "Normally fractious dust goblin tribes are marching under a single crimson banner—that of warlord Karbekul Four-Fingers! Scouts warn he has seized an ancient Great King's Crown to summon a mighty entity atop the Seat of Mavros!",
-        enemy: { name: "Karbekul's Dust Goblin Vanguard", desc: "Unusually disciplined mountain-pass goblin ambushers.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 170, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: "Warm dust blows off the jagged peaks as Brother Oren of the Order of Mavros grips his iron staff tight. \"Normally those tribes spend half the year stealing each other's goats,\" the weathered priest warns. \"Yet warlord Karbekul Four-Fingers has raised one crimson banner across every clan—and dragged the ancient Great King's Crown up to the Seat of Mavros! He thinks it calls an elder horror. Pray to iron he never learns whose fire truly answers!\"",
         choices: [
-          { t: "Ascend the pilgrim trail to the high ritual circle before the summoning finishes!", to: 2 }
+          { t: "Scout the wind-scoured crag above the mountain pass to map the goblin outriders.", badge: "Survival / Perception DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 2, fail: 2, passMsg: "Sharp sight! You spot a narrow goat-ledge hovering right above the vanguard's spears—a devastating ambush angle!", failMsg: "Swirling alkali dust blinds the upper cliffs; you press ahead down the main trail." }, onPass: { cw: "RIDGE_FLANK", xp: 25 } },
+          { t: "March straight up the dusty mountain pass toward the war-drums!", to: 2 }
         ]
       },
       2: {
-        zone: "High Altar of Mavros",
-        title: "Karbekul Four-Fingers",
-        text: "Holding the blazing Great King's Crown aloft amid chanting shamans, Karbekul Four-Fingers laughs madly as a pillar of golden-white fire tears open the sky—summoning not an elder horror, but the radiant War-Angel Ylia!",
-        enemy: { name: "Karbekul Four-Fingers & Shamans", desc: "Ambitious dust goblin warlord trying to bind an Angel of War.", hp: 72, ac: 16, atk: 9, dmg: 11, xp: 255, gold: 175, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Western Wastes Mountain Pass",
+        title: "The Uniting Tribes",
+        text: "Crimson hide pennants snap fiercely in the dry mountain gale. Disciplined lines of ash-painted dust goblins snap their jagged spears across the narrow pass, chanting Karbekul's battle-name in unison!",
+        enemy: { name: "Karbekul's Dust Goblin Vanguard", desc: "Unusually disciplined mountain-pass goblin ambushers.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 170, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RIDGE_FLANK"] },
         choices: [
-          { t: "Return the Great King's Crown respectfully to War-Angel Ylia and ask her to break the goblin alliance!", badge: "Persuasion / Spirit DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 3, fail: 3, passMsg: "Honored by your respect, Ylia scatters the goblin horde in infighting and gifts you a War-Band!", failMsg: "Ylia reclaims the crown sternly, yet her departure still shatters Karbekul's alliance!" }, onPass: { items: ["bq_ylia_war_crown"], cw: "YLIA_BOON" } }
+          { t: "Slip past the broken shields toward the red-bannered warcamp!", to: 3 }
         ]
       },
       3: {
-        zone: "Seat of Mavros",
-        title: "The Horde Dissolves",
-        text: "With Karbekul fallen and Ylia ascending back to the heavens, the dust goblin tribes immediately turn to squabbling among themselves and melt back into the wastes—saving Savoyne and Verrayne!",
+        zone: "Red-Banner Warcamp",
+        title: "Ash-Drums & Tribute Chest",
+        text: "Between low hide tents crouch three huge bronze-hooped war-drums and a stolen caravan pay-chest lashed with goblin rawhide. Shamans beat the drums to keep the rival tribes marching in lockstep.",
         choices: [
-          { t: "Meet the arriving pilgrims of the Order of Mavros.", to: 4 }
+          { t: "Creep in to slash the drum-skins and pry open the stolen caravan chest.", badge: "Stealth / Lockpicking DC 13", check: { stat: "agility", skill: "Stealth", dc: 13, pass: 4, fail: 4, passMsg: "Silent perfection! The war-drums sag mute, sowing doubt among the clans—and you claim 50 GP from the caravan lockbox!", failMsg: "A barking wolf sends you scrambling up the stone switchbacks before reaching the chest." }, onPass: { cw: "DRUMS_SILENCED", gold: 50, xp: 25 } },
+          { t: "Bypass the camp and climb the carved pilgrim switchbacks.", to: 4 }
         ]
       },
       4: {
-        zone: "Seat of Mavros",
-        title: "The Tablet of Legend",
-        text: "Grateful priests of Mavros carve your name onto the sacred Tablet of Legend as the mountain pass reopens to pilgrims.",
-        onEnter: { healHp: 16, msg: "Blessed at the Seat of Mavros (+16 HP)!" },
+        zone: "Pilgrim Switchbacks",
+        title: "The Broken Tablet of Mavros",
+        text: "Half-buried beneath red scree lies an ancient basalt slab inscribed with the Order's old battle-hymn—the exact cadence pilgrims once spoke when kneeling before heavenly champions of war.",
         choices: [
-          { t: "Descend to the frontier towns.", to: 5 }
+          { t: "Brush the dust from the basalt runes and memorize the sacred cadence.", badge: "Arcana / Spirit DC 13", check: { stat: "spirit", skill: "Arcana", dc: 13, pass: 5, fail: 5, passMsg: "Warm serenity fills your chest (+8 HP)! You understand how to honor War-Angel Ylia if the summoning breaches the sky!", failMsg: "Weathered fractures obscure half the verse, leaving only fragments of the hymn." }, onPass: { cw: "HYMN_LEARNED", healHp: 8, xp: 30 } },
+          { t: "Hurry up the trembling steps as golden lightning forks above the peak!", to: 5 }
         ]
       },
       5: {
-        zone: "Verrayne Road",
-        title: "War Averted",
-        text: "Border garrisons stand down with vast relief and reward your heroism.",
+        zone: "Lower Sanctum Steps",
+        title: "The Crimson Smoke",
+        text: "Choking scarlet braziers guard the final stone landing before the High Altar of Mavros, whipping ash clouds across the rim as the shamans' chant surges to a fever pitch.",
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Advance cleanly under cover of the fractured camp morale you caused below!", reqCw: "DRUMS_SILENCED", to: 6 },
+          { t: "Blast the blazing blood-brazier with Frost Nova to shatter the choking smoke-wall!", reqSpell: "Frost Nova", to: 6 },
+          { t: "Charge straight through the ember-gusts to topple the outer brazier!", badge: "Might / Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 6, fail: 6, failDmg: 6, passMsg: "Iron boots send the bronze bowl crashing off the cliff—breaking the shamans' rhythm!", failMsg: "Searing embers sting your cloak (-6 HP), yet you burst onto the summit!" }, onPass: { cw: "CIRCLE_BROKEN", xp: 20 } }
         ]
       },
       6: {
-        zone: "Oakhaven Guildhall",
-        title: "Name in Stone",
-        text: "Veterans toast the hero inscribed on the Tablet of Legend.",
+        zone: "High Altar of Mavros",
+        title: "Karbekul Four-Fingers",
+        text: "Holding the blazing Great King's Crown aloft amid chanting shamans, Karbekul Four-Fingers throws back his head and cackles: \"Come, beast of ruin! Burn Verrayne and Savoyne to ash!\" Above him, golden-white fire rips open the sky—revealing not an elder horror, but the towering, radiant War-Angel Ylia, eyes stern as forged steel!",
+        enemy: { name: "Karbekul Four-Fingers & Shamans", desc: "Ambitious dust goblin warlord trying to bind an Angel of War.", hp: 72, ac: 16, atk: 9, dmg: 11, xp: 255, gold: 175, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["DRUMS_SILENCED", "CIRCLE_BROKEN"] },
         choices: [
-          { t: "Complete the adventure.", to: 7 }
+          { t: "Step forward before the descending pillar of radiant fire to face War-Angel Ylia!", to: 7 }
         ]
       },
       7: {
-        zone: "Epilogue",
+        zone: "Blazing Summit • Seat of Mavros",
+        title: "Judgment of the War-Angel",
+        text: "The Great King's Crown hums warmly in your hands as Ylia descends on wings of hammered gold. Her voice rings across the peaks like steel meeting anvil: \"A mortal dared bind me with stolen iron. Speak now, champion—why should I spare this mountain?\"",
+        choices: [
+          { t: "Recite the ancient Mavros battle-hymn and return the Great King's Crown with honor!", reqCw: "HYMN_LEARNED", to: 8, onChoose: { items: ["bq_ylia_war_crown"], cw: "YLIA_BOON", msg: "Ylia bows gravely and gifts you a blessed War-Band!" } },
+          { t: "Return the Great King's Crown respectfully to War-Angel Ylia and ask her to break the goblin alliance!", badge: "Persuasion / Spirit DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 8, fail: 8, passMsg: "Honored by your respect, Ylia scatters the goblin horde in infighting and gifts you a blessed War-Band!", failMsg: "Ylia reclaims the crown sternly, yet her blazing departure still shatters Karbekul's alliance!" }, onPass: { items: ["bq_ylia_war_crown"], cw: "YLIA_BOON" } }
+        ]
+      },
+      8: {
+        zone: "Seat of Mavros",
+        title: "The Horde Dissolves",
+        text: "As golden fire climbs back into the heavens, the terrified dust goblin tribes immediately turn to squabbling among themselves and melt back into the wastes—saving Savoyne and Verrayne! Arriving pilgrims of the Order of Mavros bow low and carve your name deep into the sacred Tablet of Legend.",
+        onEnter: { healHp: 16, msg: "Blessed at the Seat of Mavros (+16 HP)!" },
+        choices: [
+          { t: "Descend the reopened pilgrim road toward Verrayne.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Verrayne Road",
+        title: "War Averted",
+        text: "Border garrisons lower their watch-lanterns with vast relief, cheering as word spreads that the crimson banner has fallen without a frontier town burning.",
+        choices: [
+          { t: "Return to Oakhaven Guildhall with the pilgrims' honor.", to: 10 }
+        ]
+      },
+      10: {
+        zone: "Oakhaven Guildhall • Epilogue",
         title: "Silencer of the War-Horn",
-        text: "You thwarted Karbekul Four-Fingers and earned the respect of an Angel of War.",
-        ending: { type: "true", title: "Champion of the Seat of Mavros", xp: 295, gold: 285, trophy: "Tablet of Legend Rubbing" },
+        text: "Veterans raise iron tankards beneath a fresh charcoal rubbing of the Tablet of Legend. You thwarted Karbekul Four-Fingers, spared the borderlands a blood-soaked war, and earned the stern respect of an Angel of War.",
+        ending: { type: "true", title: "Champion of the Seat of Mavros", xp: 305, gold: 295, trophy: "Tablet of Legend Rubbing" },
         choices: []
       }
     }
