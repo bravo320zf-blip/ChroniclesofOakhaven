@@ -258,6 +258,156 @@
       "Every elixir and ward prepped. It won't get deeper than this.",
       "Faint stone-song vibrates up through the granite steps.",
       "Forward to the threshold—time to face the Deep King."
+    ],
+    ashen_keep: [
+      "Black ash swirling off the scorched ridge—that's the Ashen Keep ahead.",
+      "Crimson banners hang limp in the heat above the outer barbican.",
+      "We need to breach the Red Baron's gatehouse and end his scorched-earth reign.",
+      "Watch for cinder traps and crossbows along those blackened parapets.",
+      "My cloak already smells of sulfur... keep fire wards handy inside.",
+      "Shields up and water skins topped off. Ready to break that keep.",
+      "Something iron-shod just moved behind the upper embrasures.",
+      "Up the cinder causeway—let's bring the Red Baron down."
+    ],
+    frostpeak: [
+      "Blue ice gleams like shattered glass—this is Frostpeak's glacier mouth.",
+      "Freezing gusts roar right out of the cavern like a sleeping giant.",
+      "We need to brave the slick ice-chambers and reclaim the cavern from its brood.",
+      "Take footing carefully; one reckless lunge will send you sliding.",
+      "Rime-frost is already creeping across our buckles and bowstrings.",
+      "Torches and fire flasks ready to crack whatever lurks beneath.",
+      "Ancient dragon-scratches score the glacier arch above us.",
+      "Stay tight and mind the ice—into Frostpeak!"
+    ],
+    malakor: [
+      "Cracked flagstones sunk into warm volcanic ash—Malakor's outer crypts.",
+      "Old seals on that stairway were broken from the inside, not out.",
+      "We descend into the sunken vault and put Malakor's restless dead to sleep.",
+      "Expect undead ambushers waiting inside every shadowed alcove.",
+      "The air tastes like cold copper and grave-dust beneath this arch.",
+      "Blessed oil and silver edges ready. Let's lay them to rest.",
+      "A faint lantern-flicker just blinked far down the stairwell.",
+      "Step gently onto the sunken stair—time to clear Malakor's vault."
+    ],
+    crimson_spire: [
+      "Red crystal spires humming in the wind—Vaelen's Crimson Spire stands ahead.",
+      "Ley-sparks jump between the obsidian pylons flanking the base.",
+      "We climb the crimson tower, break its arcane wards, and confront Vaelen.",
+      "Stay clear of pulsing runes—arcane surges won't spare the careless.",
+      "My teeth actually buzz standing this close to the doorway.",
+      "Mana reserves topped and counter-wards primed. Let's climb.",
+      "That crimson beacon at the summit just pulsed brighter.",
+      "Straight to the threshold—time to silence Vaelen's spire."
+    ],
+    amber_sanctuary: [
+      "Golden glass spires rising through freezing grit—the Amber Sanctuary of Solis.",
+      "Hard to believe anything glows this warm out near the frostline.",
+      "We need to uncover what corrupted Solis's sanctuary and restore the amber seal.",
+      "Watch for guardians lurking behind those translucent amber pillars.",
+      "Sun-dust clings to every stair, flickering faintly like trapped fire.",
+      "Blades drawn and eyes peeled—let's protect this place.",
+      "Chimes just rang inside the inner dome without a breeze.",
+      "Forward onto the sun-dunes—let's enter the Amber Sanctuary."
+    ],
+    karak_zul: [
+      "Broken dwarven reliefs over a slag-choked shaft—the depths of Karak-Zul.",
+      "Ore-carts still sit loaded on the rusted rails inside the drift.",
+      "We push down into the ironforge halls and drive out whatever took the mine.",
+      "Mind the mine-shafts and furnace vents; dark steel waits in those tunnels.",
+      "Heat rolls straight up from the lower forge-pits even here.",
+      "Hammers and shields locked. Ready to reclaim dwarven stone.",
+      "A distant clank echoed deep past the timber braces.",
+      "Down the upper shafts together—let's take back Karak-Zul!"
+    ],
+    whispering_mines: [
+      "Pale salt-crystals line the tunnel mouth—the Whispering Salt-Mines.",
+      "Hear that faint echoing murmur drifting out of the brine-dark?",
+      "We need to trace the whispers down the crystal galleries and end the threat.",
+      "Keep lights bright; salt-crystal reflects tricks on the eye.",
+      "The walls feel damp and sharp enough to slice leather.",
+      "Ropes and potions double-checked. Ready to delve deep.",
+      "Fresh bootprints disappear right into the gleaming crystal drift.",
+      "Steady steps down the salt-shaft—let's find what's whispering."
+    ],
+    wyrm_ridge: [
+      "Charred rock and bleached bones litter the switchback—Wyrm Ridge.",
+      "Look at those black scorch marks fanning straight down the cliff face.",
+      "We climb to the scorched nest and put an end to the wyrm's terror.",
+      "Spread out on approach—fire breath punishes clustered lines.",
+      "Thermal gusts carry the smell of old embers and iron.",
+      "Fire wards and cold flasks at the ready for the climb.",
+      "Loose shale just slid down from the upper nest ledge.",
+      "Keep to stone cover—up to Wyrm Ridge!"
+    ],
+    ul_breaching_worm: [
+      "Tunnel-ribs wide as a cathedral arch—the Breaching Worm Citadel.",
+      "Vibrations through the basalt mean something colossal still moves below.",
+      "We breach the Gullet Gatehouse and break the citadel's hold on the deep roads.",
+      "Don't linger in open choke-points; collapsing rock won't give warning.",
+      "Warm oily soot drips straight down from the carved maw above.",
+      "Steel sharp and nerves steady. Ready for a monster fight.",
+      "Distant grinding stones echo straight up through our soles.",
+      "Through the Gullet Gatehouse—let's crack this citadel!"
+    ],
+    nf_1_secrets_ice: [
+      "Pale moonlight over cracked watch-stones—the Northern Lookout.",
+      "The garrison banners are frozen stiff, yet no sentinel hails us.",
+      "We need to investigate what vanished here and uncover the secret in the ice.",
+      "Stay sharp after dusk—Nightfell things hate open flame.",
+      "Frostbite stings right through wool, and the ridge feels watched.",
+      "Torches and radiant charms ready if cold shadows close in.",
+      "Something dark slid quietly behind the ruined parapet.",
+      "Up to the lookout arch—let's uncover what froze here."
+    ],
+    bk_b15_worm_king: [
+      "Towering shattered gates over the Flint Hills—the City of Wonders.",
+      "Every road across Mystic Reach led us to the Worm King's threshold.",
+      "This is the pinnacle: breach the ancient capital and end the Worm King's reign.",
+      "Hold nothing back—legends rarely leave room for second chances.",
+      "The very air hums with centuries of warped royal sorcery.",
+      "Every potion, spell, and oath is prepared. With you to the end.",
+      "Pale crown-light flickers high behind the monumental gate.",
+      "Step forward as one—let's claim the City of the Worm King!"
+    ],
+    bk_b25_dread_colossus: [
+      "Even the ground trembles beneath that silhouette—Nygethuaac, the Dread Colossus.",
+      "Its shadow swallows half the causeway before we even cross the gate.",
+      "We bring the titan down before it marches loose across Mystic Reach.",
+      "Watch for wide shockwaves—use pillars and distance to stay standing.",
+      "Dust rains from every cracked stone with each slow heartbeat.",
+      "Armor strapped tight. Let's topple a giant today.",
+      "Runes flicker bright along the colossus's outer plating.",
+      "Together on the causeway—time to fell Nygethuaac!"
+    ],
+    bk_b6_frozen_castle: [
+      "Shattered cloud-stone jutting straight from Miklos Glacier—Skyreach Castle.",
+      "Rival cult tracks cross right into the dragon's icy courtyard.",
+      "We climb into the crashed keep and face Glazhael before Tiamat's hoard moves.",
+      "Expect bitter frost breath—keep fire ready and don't bunch up.",
+      "Wind shrieks across the tilted marble ramps like falling glass.",
+      "Cold-weather gear strapped and fire flasks primed.",
+      "A low white-scaled roar just rolled down from the upper keep.",
+      "Across the glacier ramp—time to storm the Frozen Castle!"
+    ],
+    bk_b6_eldritch_5_indigo_star: [
+      "Violet glass flowers glittering under a cold twilight—Bemmea Glass Gardens.",
+      "The Indigo Star's leystone bends light across every pane around us.",
+      "We need to reach the leystone core before the void dragon claims it.",
+      "Watch for arcane zealots and warped beasts haunting the beds.",
+      "Star-dust hangs motionless between the cracked glass arches.",
+      "Wards attuned and blades steady for void magic.",
+      "Indigo sparks just leaped from the central plinth.",
+      "Into the glass gardens—let's secure the Indigo Star!"
+    ],
+    bk_b19_seal_rhydaas: [
+      "Twin basalt fangs over a lake of ember—the Dragon's Maw.",
+      "Ancient sealing runes flare weak and frayed along the lava lip.",
+      "We descend to renew—or shatter—the Seal of Rhydaas at the heart of the maw.",
+      "Every step down gets hotter; check fire wards and keep tight spacing.",
+      "Waves of sulfur heat shimmer right across the archway.",
+      "Our finest steel and strongest wards are ready for this.",
+      "Something immense shifted behind the red fog below.",
+      "Into the Dragon's Maw—let's finish the Seal of Rhydaas!"
     ]
   };
 

@@ -2,9 +2,10 @@
    CHRONICLES OF OAKHAVEN — QUEST ENTRANCES & CITY QUEST STARTS
    Auto-generated wiring for 63 Emerald Heartland + 14 Shadowfen Marshes
    + 35 Highland Moors & Western Coast + 26 Ironreach Mountains
-   + 22 Sylvan Canopy dungeon entrances (160 total, hidden on the World Map
-   until their connecting battlemap is discovered) plus 44 City, Village &
-   Dock quest-start locations across Nortaria.
+   + 22 Sylvan Canopy + 28 Mystic Reach + 15 Frostbound Marches
+   + 26 Ashlands & Shattered Isles dungeon entrances (229 total, hidden on
+   the World Map until their connecting battlemap is discovered) plus
+   45 City, Village & Dock quest-start locations across Nortaria.
    ============================================================ */
 (() => {
   "use strict";
@@ -2432,7 +2433,99 @@
   }
 ];
 
+  const MYSTIC_ENTRANCES = [
+  { "questId": "bk_b23_gold_and_glory", "nodeId": "ent_bk_b23_gold_and_glory", "title": "Gold and Glory", "landmarkName": "Pioneer Mercenary Camp", "recommendedLevel": 1, "spurLabel": "⚔️ Mercenary Banner Track", "icon": "⚔️", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b23_gold_and_glory.webp", "mapPos": { "xPct": 66.0, "yPct": 34.0 } },
+  { "questId": "bk_bol_02_everforge", "nodeId": "ent_bk_bol_02_everforge", "title": "Lost Halls of Everforge", "landmarkName": "Hall of Armaments", "recommendedLevel": 2, "spurLabel": "🔨 Scorched Anvil Path", "icon": "🔨", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_bol_02_everforge.webp", "mapPos": { "xPct": 68.0, "yPct": 35.5 } },
+  { "questId": "whispering_mines", "nodeId": "ent_whispering_mines", "title": "The Whispering Salt-Mines", "landmarkName": "Salt-Mine Entry", "recommendedLevel": 2, "spurLabel": "💎 Crystal-Salt Drift", "icon": "💎", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_whispering_mines.webp", "mapPos": { "xPct": 70.0, "yPct": 37.0 } },
+  { "questId": "bk_b19_spelldrinker_cavern", "nodeId": "ent_bk_b19_spelldrinker_cavern", "title": "Spelldrinker's Cavern", "landmarkName": "Cavern's Mouth", "recommendedLevel": 3, "spurLabel": "🔮 Mana-Siphon Fissure", "icon": "🔮", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b19_spelldrinker_cavern.webp", "mapPos": { "xPct": 72.0, "yPct": 38.5 } },
+  { "questId": "crimson_spire", "nodeId": "ent_crimson_spire", "title": "The Crimson Spire of Vaelen", "landmarkName": "Spire Base", "recommendedLevel": 3, "spurLabel": "🗼 Crimson Ley-Path", "icon": "🗼", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_crimson_spire.webp", "mapPos": { "xPct": 74.0, "yPct": 34.5 } },
+  { "questId": "bk_b13_reflections_remembrance", "nodeId": "ent_bk_b13_reflections_remembrance", "title": "Reflections and Remembrance", "landmarkName": "Blackwood Forest • Bitter Cherry Orchard", "recommendedLevel": 4, "spurLabel": "🌸 Bitter-Blossom Path", "icon": "🌸", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_b13_reflections_remembrance.webp", "mapPos": { "xPct": 76.0, "yPct": 36.0 } },
+  { "questId": "bk_b20_queens_desire", "nodeId": "ent_bk_b20_queens_desire", "title": "Storming the Queen's Desire", "landmarkName": "Main Deck • Queen's Desire", "recommendedLevel": 4, "spurLabel": "⚓ Astral Pier Walk", "icon": "⚓", "fxTheme": "coast", "imgPath": "images/battlemaps/entrances/ent_bk_b20_queens_desire.webp", "mapPos": { "xPct": 78.0, "yPct": 38.0 } },
+  { "questId": "bk_b25_nichenevin", "nodeId": "ent_bk_b25_nichenevin", "title": "Goblin Town of Nichenevin", "landmarkName": "Nichenevin Scrap-Gate", "recommendedLevel": 4, "spurLabel": "⚙️ Clockwork Scrap Trail", "icon": "⚙️", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b25_nichenevin.webp", "mapPos": { "xPct": 80.0, "yPct": 35.0 } },
+  { "questId": "bk_bol_06_castle_sand", "nodeId": "ent_bk_bol_06_castle_sand", "title": "Castle of Sand", "landmarkName": "Searing Dunes", "recommendedLevel": 4, "spurLabel": "🏜️ Glass-Dune Track", "icon": "🏜️", "fxTheme": "desert", "imgPath": "images/battlemaps/entrances/ent_bk_bol_06_castle_sand.webp", "mapPos": { "xPct": 82.0, "yPct": 37.5 } },
+  { "questId": "bk_b19_returners_tower", "nodeId": "ent_bk_b19_returners_tower", "title": "The Returners' Tower", "landmarkName": "Tower Base", "recommendedLevel": 5, "spurLabel": "🗼 Star-Ward Stair", "icon": "🗼", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b19_returners_tower.webp", "mapPos": { "xPct": 84.0, "yPct": 33.5 } },
+  { "questId": "bk_b22_sunken_library", "nodeId": "ent_bk_b22_sunken_library", "title": "The Sunken Library of Qezzit Qire", "landmarkName": "Upper Lounge", "recommendedLevel": 5, "spurLabel": "📚 Flooded Archive Steps", "icon": "📚", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b22_sunken_library.webp", "mapPos": { "xPct": 67.0, "yPct": 41.5 } },
+  { "questId": "bk_b23_adoration_quolo", "nodeId": "ent_bk_b23_adoration_quolo", "title": "The Adoration of Quolo", "landmarkName": "Dawnshore Village", "recommendedLevel": 5, "spurLabel": "🌙 Glimmering Shore Path", "icon": "🌙", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_b23_adoration_quolo.webp", "mapPos": { "xPct": 69.5, "yPct": 42.5 } },
+  { "questId": "bk_pt_05_grimspire", "nodeId": "ent_bk_pt_05_grimspire", "title": "Ruins of Grimspire", "landmarkName": "Therun's Vale Cliff", "recommendedLevel": 5, "spurLabel": "🏛️ Shattered Vale Ridge", "icon": "🏛️", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_pt_05_grimspire.webp", "mapPos": { "xPct": 72.0, "yPct": 43.0 } },
+  { "questId": "bk_b15_no_one_leaves", "nodeId": "ent_bk_b15_no_one_leaves", "title": "No One Leaves", "landmarkName": "Espolmar Mine • Warped Shaft", "recommendedLevel": 6, "spurLabel": "🕳️ Warped Shaft Descent", "icon": "🕳️", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b15_no_one_leaves.webp", "mapPos": { "xPct": 74.5, "yPct": 41.0 } },
+  { "questId": "bk_b15_crystalline_sepulcher", "nodeId": "ent_bk_b15_crystalline_sepulcher", "title": "The Crystalline Sepulcher", "landmarkName": "Mirror Lake • Crystalline Isle", "recommendedLevel": 7, "spurLabel": "💎 Mirror-Shard Causeway", "icon": "💎", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b15_crystalline_sepulcher.webp", "mapPos": { "xPct": 77.0, "yPct": 42.0 } },
+  { "questId": "bk_b20_rune_crypt_sianis", "nodeId": "ent_bk_b20_rune_crypt_sianis", "title": "The Rune Crypt of Sianis", "landmarkName": "Disturbed Mourning Chamber", "recommendedLevel": 7, "spurLabel": "💀 Runed Barrow Descent", "icon": "💀", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_b20_rune_crypt_sianis.webp", "mapPos": { "xPct": 79.5, "yPct": 43.0 } },
+  { "questId": "bk_b23_out_of_phase", "nodeId": "ent_bk_b23_out_of_phase", "title": "Out of Phase", "landmarkName": "Zara's Red-Tent Camp", "recommendedLevel": 7, "spurLabel": "✨ Shimmering Veil Track", "icon": "✨", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_b23_out_of_phase.webp", "mapPos": { "xPct": 82.0, "yPct": 42.0 } },
+  { "questId": "bk_b6_eldritch_5_indigo_star", "nodeId": "ent_bk_b6_eldritch_5_indigo_star", "title": "The Leystone of the Indigo Star", "landmarkName": "Bemmea Glass Gardens", "recommendedLevel": 7, "spurLabel": "⭐ Indigo Ley-Walk", "icon": "⭐", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b6_eldritch_5_indigo_star.webp", "mapPos": { "xPct": 84.5, "yPct": 40.5 } },
+  { "questId": "bk_pt_07_solanna_bael", "nodeId": "ent_bk_pt_07_solanna_bael", "title": "Solanna Bael", "landmarkName": "Southern Mountain Ridge", "recommendedLevel": 7, "spurLabel": "☀️ Sun-Ridge Switchback", "icon": "☀️", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_pt_07_solanna_bael.webp", "mapPos": { "xPct": 86.5, "yPct": 39.0 } },
+  { "questId": "bk_b15_down_the_gullet", "nodeId": "ent_bk_b15_down_the_gullet", "title": "Down the Gullet", "landmarkName": "Observatory of the Chaos Moon • Shattered Dome", "recommendedLevel": 8, "spurLabel": "🌙 Chaos-Moon Steps", "icon": "🌙", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b15_down_the_gullet.webp", "mapPos": { "xPct": 70.0, "yPct": 48.0 } },
+  { "questId": "bk_b11_p2_9_sparking_spire", "nodeId": "ent_bk_b11_p2_9_sparking_spire", "title": "The Sparking Spire", "landmarkName": "Valley Meadow • Spire Threshold", "recommendedLevel": 9, "spurLabel": "⚡ Storm-Glass Approach", "icon": "⚡", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b11_p2_9_sparking_spire.webp", "mapPos": { "xPct": 73.0, "yPct": 49.0 } },
+  { "questId": "bk_b25_raw_chaos_portal", "nodeId": "ent_bk_b25_raw_chaos_portal", "title": "The Raw Chaos Portal", "landmarkName": "Rift Perimeter", "recommendedLevel": 9, "spurLabel": "🌀 Unstable Rift Path", "icon": "🌀", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b25_raw_chaos_portal.webp", "mapPos": { "xPct": 76.0, "yPct": 49.5 } },
+  { "questId": "bk_pt_09_spire_sun_god", "nodeId": "ent_bk_pt_09_spire_sun_god", "title": "Spire of the Sun God", "landmarkName": "Sun-Bleached Courtyard", "recommendedLevel": 9, "spurLabel": "☀️ Gilded Sun-Road", "icon": "☀️", "fxTheme": "desert", "imgPath": "images/battlemaps/entrances/ent_bk_pt_09_spire_sun_god.webp", "mapPos": { "xPct": 79.0, "yPct": 48.5 } },
+  { "questId": "bk_b25_dread_colossus", "nodeId": "ent_bk_b25_dread_colossus", "title": "Nygethuaac, the Dread Colossus", "landmarkName": "Shadow of the Titan", "recommendedLevel": 10, "spurLabel": "🗿 Titan-Shadow Causeway", "icon": "🗿", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b25_dread_colossus.webp", "mapPos": { "xPct": 82.0, "yPct": 47.0 } },
+  { "questId": "bk_pt_10_stormcallers_tower", "nodeId": "ent_bk_pt_10_stormcallers_tower", "title": "Stormcaller's Tower", "landmarkName": "Thunderhead Peak", "recommendedLevel": 10, "spurLabel": "⛈️ Thunderhead Ascent", "icon": "⛈️", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_pt_10_stormcallers_tower.webp", "mapPos": { "xPct": 85.0, "yPct": 45.5 } },
+  { "questId": "bk_b10_tob2_12_crucible", "nodeId": "ent_bk_b10_tob2_12_crucible", "title": "Crucible of Golems", "landmarkName": "Foundry Entry Vault", "recommendedLevel": 12, "spurLabel": "⚙️ Brass-Crucible Track", "icon": "⚙️", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b10_tob2_12_crucible.webp", "mapPos": { "xPct": 87.5, "yPct": 44.0 } },
+  { "questId": "bk_bol_25_triangle_shadows", "nodeId": "ent_bk_bol_25_triangle_shadows", "title": "A Triangle in Shadows", "landmarkName": "The Forest in Shadow", "recommendedLevel": 15, "spurLabel": "🌑 Shadow-Arc Trail", "icon": "🌑", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_bol_25_triangle_shadows.webp", "mapPos": { "xPct": 89.0, "yPct": 48.0 } },
+  { "questId": "bk_b15_worm_king", "nodeId": "ent_bk_b15_worm_king", "title": "City of the Worm King", "landmarkName": "Flint Hills • Gates of the City of Wonders", "recommendedLevel": 20, "spurLabel": "👑 Shattered-Crown Road", "icon": "👑", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b15_worm_king.webp", "mapPos": { "xPct": 88.0, "yPct": 52.0 } }
+];
+
+  const FROSTBOUND_ENTRANCES = [
+  { "questId": "bk_b20_rime_and_salt", "nodeId": "ent_bk_b20_rime_and_salt", "title": "Bastion of Rime and Salt", "landmarkName": "Binalric Cliff Gate", "recommendedLevel": 2, "spurLabel": "❄️ Salt-Rime Cliff Path", "icon": "❄️", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b20_rime_and_salt.webp", "mapPos": { "xPct": 22.0, "yPct": 16.0 } },
+  { "questId": "bk_b21_trollheim_1", "nodeId": "ent_bk_b21_trollheim_1", "title": "Trollheim Chronicles I: The Empty Village", "landmarkName": "Fjellgard Outskirts", "recommendedLevel": 2, "spurLabel": "🪓 Snow-Buried Trail", "icon": "🪓", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b21_trollheim_1.webp", "mapPos": { "xPct": 28.0, "yPct": 14.5 } },
+  { "questId": "frostpeak", "nodeId": "ent_frostpeak", "title": "The Frostpeak Ice-Caverns", "landmarkName": "Glacier Mouth", "recommendedLevel": 2, "spurLabel": "🧊 Frostpeak Glacier Track", "icon": "🧊", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_frostpeak.webp", "mapPos": { "xPct": 34.0, "yPct": 13.0 } },
+  { "questId": "nf_1_secrets_ice", "nodeId": "ent_nf_1_secrets_ice", "title": "Nightfell I: Secrets in the Ice", "landmarkName": "Northern Lookout", "recommendedLevel": 2, "spurLabel": "🌨️ Pale-Moon Lookout Trail", "icon": "🌨️", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_nf_1_secrets_ice.webp", "mapPos": { "xPct": 40.0, "yPct": 12.0 } },
+  { "questId": "amber_sanctuary", "nodeId": "ent_amber_sanctuary", "title": "The Amber Sanctuary of Solis", "landmarkName": "Sun-Dunes", "recommendedLevel": 3, "spurLabel": "☀️ Amber-Glass Trail", "icon": "☀️", "fxTheme": "desert", "imgPath": "images/battlemaps/entrances/ent_amber_sanctuary.webp", "mapPos": { "xPct": 46.0, "yPct": 13.5 } },
+  { "questId": "bk_b10_p2_1_starry_breach", "nodeId": "ent_bk_b10_p2_1_starry_breach", "title": "A Starry Breach", "landmarkName": "Frostbitten Trailhead", "recommendedLevel": 3, "spurLabel": "⭐ Star-Frost Drift", "icon": "⭐", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b10_p2_1_starry_breach.webp", "mapPos": { "xPct": 52.0, "yPct": 15.0 } },
+  { "questId": "bk_b8_ms_1_crossroads", "nodeId": "ent_bk_b8_ms_1_crossroads", "title": "Murder on the Crossroads", "landmarkName": "House Legora • Snowbound Gatehouse", "recommendedLevel": 3, "spurLabel": "🛷 Sled-Track Gatehouse", "icon": "🛷", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b8_ms_1_crossroads.webp", "mapPos": { "xPct": 58.0, "yPct": 14.0 } },
+  { "questId": "bk_b13_pale_roses", "nodeId": "ent_bk_b13_pale_roses", "title": "A Death Among the Pale Roses", "landmarkName": "Court of Pale Roses • Audience Chamber", "recommendedLevel": 4, "spurLabel": "🥀 Pale-Rose Terrace", "icon": "🥀", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_b13_pale_roses.webp", "mapPos": { "xPct": 64.0, "yPct": 13.0 } },
+  { "questId": "bk_bol_05_doom_croaker", "nodeId": "ent_bk_bol_05_doom_croaker", "title": "Doom Croaker's Branches", "landmarkName": "World Tree Portal", "recommendedLevel": 4, "spurLabel": "🌳 Frosted Bough Gate", "icon": "🌳", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_bol_05_doom_croaker.webp", "mapPos": { "xPct": 70.0, "yPct": 15.0 } },
+  { "questId": "bk_b19_seven_steeds", "nodeId": "ent_bk_b19_seven_steeds", "title": "A Night at the Seven Steeds", "landmarkName": "Coaching House Dining Room", "recommendedLevel": 6, "spurLabel": "🐴 Lantern Coach-Road", "icon": "🐴", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b19_seven_steeds.webp", "mapPos": { "xPct": 75.0, "yPct": 16.5 } },
+  { "questId": "bk_b8_prep_5_icebound", "nodeId": "ent_bk_b8_prep_5_icebound", "title": "Upon the Icebound Terrace", "landmarkName": "Gorol's Outpost • Northern Trail", "recommendedLevel": 6, "spurLabel": "⛰️ Icebound Switchback", "icon": "⛰️", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b8_prep_5_icebound.webp", "mapPos": { "xPct": 79.0, "yPct": 18.0 } },
+  { "questId": "bk_b18_tob3_green_sanctum", "nodeId": "ent_bk_b18_tob3_green_sanctum", "title": "The Green Sanctum", "landmarkName": "Remote Island • Glass Arboretum", "recommendedLevel": 7, "spurLabel": "🌿 Glass-Dome Causeway", "icon": "🌿", "fxTheme": "fey", "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_green_sanctum.webp", "mapPos": { "xPct": 82.0, "yPct": 21.0 } },
+  { "questId": "bk_b16_marg_grandmothers_fire", "nodeId": "ent_bk_b16_marg_grandmothers_fire", "title": "Grandmother's Fire", "landmarkName": "Frozen Forest • Cold Hearth", "recommendedLevel": 8, "spurLabel": "🔥 Cold-Hearth Track", "icon": "🔥", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b16_marg_grandmothers_fire.webp", "mapPos": { "xPct": 85.0, "yPct": 23.5 } },
+  { "questId": "bk_b5_ice_maiden", "nodeId": "ent_bk_b5_ice_maiden", "title": "Ice Maiden's Kiss", "landmarkName": "Frozen Northern Wastes", "recommendedLevel": 9, "spurLabel": "❄️ Ice-Maiden Drift", "icon": "❄️", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b5_ice_maiden.webp", "mapPos": { "xPct": 87.0, "yPct": 26.0 } },
+  { "questId": "bk_b6_frozen_castle", "nodeId": "ent_bk_b6_frozen_castle", "title": "The Frozen Castle", "landmarkName": "Miklos Glacier", "recommendedLevel": 10, "spurLabel": "🏰 Skyreach Glacier Ascent", "icon": "🏰", "fxTheme": "arctic", "imgPath": "images/battlemaps/entrances/ent_bk_b6_frozen_castle.webp", "mapPos": { "xPct": 88.5, "yPct": 29.0 } }
+];
+
+  const ASHLANDS_ENTRANCES = [
+  { "questId": "malakor", "nodeId": "ent_malakor", "title": "The Sunken Vault of Malakor", "landmarkName": "Outer Crypts", "recommendedLevel": 1, "spurLabel": "💀 Scorched Crypt Stair", "icon": "💀", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_malakor.webp", "mapPos": { "xPct": 66.0, "yPct": 64.0 } },
+  { "questId": "karak_zul", "nodeId": "ent_karak_zul", "title": "The Ironforge Depths of Karak-Zul", "landmarkName": "Upper Shafts", "recommendedLevel": 2, "spurLabel": "⛏️ Slag-Mine Entrance", "icon": "⛏️", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_karak_zul.webp", "mapPos": { "xPct": 68.0, "yPct": 65.5 } },
+  { "questId": "ashen_keep", "nodeId": "ent_ashen_keep", "title": "The Ashen Keep of the Red Baron", "landmarkName": "Scorched Ridge", "recommendedLevel": 3, "spurLabel": "🏰 Cinder-Keep Causeway", "icon": "🏰", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_ashen_keep.webp", "mapPos": { "xPct": 70.0, "yPct": 67.0 } },
+  { "questId": "bk_b5_fire_cult", "nodeId": "ent_bk_b5_fire_cult", "title": "Lair of the Fire Cult", "landmarkName": "Freejus Institute", "recommendedLevel": 3, "spurLabel": "🔥 Ember-Vault Alley", "icon": "🔥", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b5_fire_cult.webp", "mapPos": { "xPct": 72.0, "yPct": 68.5 } },
+  { "questId": "wyrm_ridge", "nodeId": "ent_wyrm_ridge", "title": "The Scorched Nest of Wyrm Ridge", "landmarkName": "Lower Crags", "recommendedLevel": 3, "spurLabel": "🐉 Wyrm-Scorched Trail", "icon": "🐉", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_wyrm_ridge.webp", "mapPos": { "xPct": 74.0, "yPct": 66.0 } },
+  { "questId": "bk_pt_04_ragannis_redoubt", "nodeId": "ent_bk_pt_04_ragannis_redoubt", "title": "Raganni's Redoubt", "landmarkName": "Kephani Salt Flats", "recommendedLevel": 4, "spurLabel": "🏜️ Salt-Flat Approach", "icon": "🏜️", "fxTheme": "desert", "imgPath": "images/battlemaps/entrances/ent_bk_pt_04_ragannis_redoubt.webp", "mapPos": { "xPct": 76.0, "yPct": 64.5 } },
+  { "questId": "bk_b18_tob3_perfidious_guru", "nodeId": "ent_bk_b18_tob3_perfidious_guru", "title": "Redoubt of the Perfidious Guru", "landmarkName": "High Peaks • Sanctuary Trail", "recommendedLevel": 5, "spurLabel": "⛰️ Ash-Monastery Steps", "icon": "⛰️", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_perfidious_guru.webp", "mapPos": { "xPct": 78.0, "yPct": 67.0 } },
+  { "questId": "bk_b6_eldritch_4_devils_thumb", "nodeId": "ent_bk_b6_eldritch_4_devils_thumb", "title": "Under the Devil's Thumb", "landmarkName": "Highgate Aqueducts • Sunlit Gate", "recommendedLevel": 5, "spurLabel": "🏛️ Aqueduct Archway", "icon": "🏛️", "fxTheme": "desert", "imgPath": "images/battlemaps/entrances/ent_bk_b6_eldritch_4_devils_thumb.webp", "mapPos": { "xPct": 80.0, "yPct": 69.0 } },
+  { "questId": "bk_b20_infernal_salt_pits", "nodeId": "ent_bk_b20_infernal_salt_pits", "title": "The Infernal Salt Pits", "landmarkName": "Ghatazi Mining Camp", "recommendedLevel": 6, "spurLabel": "🧂 Brimstone Salt-Road", "icon": "🧂", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b20_infernal_salt_pits.webp", "mapPos": { "xPct": 82.0, "yPct": 70.5 } },
+  { "questId": "bk_b21_black_sarcophagus", "nodeId": "ent_bk_b21_black_sarcophagus", "title": "Black Sarcophagus", "landmarkName": "Black Lotus Mesa", "recommendedLevel": 6, "spurLabel": "⚰️ Obsidian Mesa Climb", "icon": "⚰️", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_b21_black_sarcophagus.webp", "mapPos": { "xPct": 84.0, "yPct": 72.0 } },
+  { "questId": "bk_b22_run_like_hell", "nodeId": "ent_bk_b22_run_like_hell", "title": "Run Like Hell", "landmarkName": "Rosedale Stables", "recommendedLevel": 6, "spurLabel": "🐎 Cinder-Paddock Track", "icon": "🐎", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b22_run_like_hell.webp", "mapPos": { "xPct": 86.0, "yPct": 70.0 } },
+  { "questId": "ul_breaching_worm", "nodeId": "ent_ul_breaching_worm", "title": "Breaching Worm Citadel", "landmarkName": "Gullet Gatehouse", "recommendedLevel": 6, "spurLabel": "🐛 Magma-Gullet Path", "icon": "🐛", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_ul_breaching_worm.webp", "mapPos": { "xPct": 67.5, "yPct": 73.5 } },
+  { "questId": "bk_b9_tob2_6_crystalline", "nodeId": "ent_bk_b9_tob2_6_crystalline", "title": "Caverns of the Crystalline Monolith", "landmarkName": "Brimstone Gorge • Cave Mouth", "recommendedLevel": 7, "spurLabel": "💎 Brimstone Gorge Trail", "icon": "💎", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b9_tob2_6_crystalline.webp", "mapPos": { "xPct": 70.0, "yPct": 75.0 } },
+  { "questId": "bk_b15_tomb_of_mercy", "nodeId": "ent_bk_b15_tomb_of_mercy", "title": "The Tomb of Mercy", "landmarkName": "Crater of Mother Mercy • Acid Rain", "recommendedLevel": 8, "spurLabel": "☢️ Acid-Crater Descent", "icon": "💀", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_b15_tomb_of_mercy.webp", "mapPos": { "xPct": 72.5, "yPct": 76.5 } },
+  { "questId": "bk_b18_tob3_caldera", "nodeId": "ent_bk_b18_tob3_caldera", "title": "Chaos at the Caldera", "landmarkName": "Mount Magra • Ash-Covered Slopes", "recommendedLevel": 8, "spurLabel": "🌋 Caldera Rim Trail", "icon": "🌋", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b18_tob3_caldera.webp", "mapPos": { "xPct": 75.0, "yPct": 77.5 } },
+  { "questId": "bk_b5_swept_away", "nodeId": "ent_bk_b5_swept_away", "title": "Swept Away", "landmarkName": "Obelisk Meadow", "recommendedLevel": 8, "spurLabel": "🗿 Windswept Obelisk Path", "icon": "🗿", "fxTheme": "arcane", "imgPath": "images/battlemaps/entrances/ent_bk_b5_swept_away.webp", "mapPos": { "xPct": 77.5, "yPct": 76.0 } },
+  { "questId": "bk_b20_firefalls_ghoss", "nodeId": "ent_bk_b20_firefalls_ghoss", "title": "Firefalls of Ghoss", "landmarkName": "Banner Hall of Ghoss", "recommendedLevel": 9, "spurLabel": "🔥 Magma-Fall Causeway", "icon": "🔥", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b20_firefalls_ghoss.webp", "mapPos": { "xPct": 80.0, "yPct": 78.0 } },
+  { "questId": "bk_b22_hallowhall", "nodeId": "ent_bk_b22_hallowhall", "title": "Reclamation of Hallowhall", "landmarkName": "Hallowhall Entrance", "recommendedLevel": 9, "spurLabel": "🛡️ Sunlit Bastion Road", "icon": "🛡️", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b22_hallowhall.webp", "mapPos": { "xPct": 82.5, "yPct": 79.0 } },
+  { "questId": "bk_b9_prep_8_burning_crater", "nodeId": "ent_bk_b9_prep_8_burning_crater", "title": "The Burning Crater", "landmarkName": "Rim of the Burning Crater", "recommendedLevel": 9, "spurLabel": "🌋 Ember-Rim Switchback", "icon": "🌋", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b9_prep_8_burning_crater.webp", "mapPos": { "xPct": 85.0, "yPct": 80.0 } },
+  { "questId": "bk_b10_tob2_10_mountain_lotus", "nodeId": "ent_bk_b10_tob2_10_mountain_lotus", "title": "Terror at Mountain Lotus Temple", "landmarkName": "Mountain Lotus Sanctuary", "recommendedLevel": 10, "spurLabel": "🪷 Ember-Lotus Steps", "icon": "🪷", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b10_tob2_10_mountain_lotus.webp", "mapPos": { "xPct": 87.0, "yPct": 81.5 } },
+  { "questId": "bk_b25_bleakspire", "nodeId": "ent_bk_b25_bleakspire", "title": "Bleakspire: Tower of the Lich King", "landmarkName": "Flinty Valley Approach", "recommendedLevel": 10, "spurLabel": "💀 Bleakspire Ash-Walk", "icon": "💀", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_b25_bleakspire.webp", "mapPos": { "xPct": 88.5, "yPct": 78.5 } },
+  { "questId": "bk_b9_prep_9_atop_mountain", "nodeId": "ent_bk_b9_prep_9_atop_mountain", "title": "Atop the Mountain", "landmarkName": "Upper Pilgrim Ridge", "recommendedLevel": 10, "spurLabel": "⛰️ Devil-Chain Ridge", "icon": "⛰️", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b9_prep_9_atop_mountain.webp", "mapPos": { "xPct": 89.0, "yPct": 75.0 } },
+  { "questId": "bk_b11_p2_11_aganatha", "nodeId": "ent_bk_b11_p2_11_aganatha", "title": "A Shroud for Aganatha", "landmarkName": "Obsidian Reliquary Gate • Moonlit Snow", "recommendedLevel": 11, "spurLabel": "🌑 Obsidian Reliquary Path", "icon": "🌑", "fxTheme": "crypt", "imgPath": "images/battlemaps/entrances/ent_bk_b11_p2_11_aganatha.webp", "mapPos": { "xPct": 86.5, "yPct": 83.0 } },
+  { "questId": "bk_b10_tob2_13_fire_fury", "nodeId": "ent_bk_b10_tob2_13_fire_fury", "title": "Fire and Fury", "landmarkName": "Slopes of Olov Yurak", "recommendedLevel": 14, "spurLabel": "🔥 Lava-Slope Trail", "icon": "🔥", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b10_tob2_13_fire_fury.webp", "mapPos": { "xPct": 83.5, "yPct": 84.5 } },
+  { "questId": "bk_b9_prep_11_obsidian_pass", "nodeId": "ent_bk_b9_prep_11_obsidian_pass", "title": "The Obsidian Pass", "landmarkName": "The Obsidian Pass • Gorge Rim", "recommendedLevel": 14, "spurLabel": "🌋 Obsidian Gorge Track", "icon": "🌋", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b9_prep_11_obsidian_pass.webp", "mapPos": { "xPct": 80.5, "yPct": 85.0 } },
+  { "questId": "bk_b19_seal_rhydaas", "nodeId": "ent_bk_b19_seal_rhydaas", "title": "The Seal of Rhydaas", "landmarkName": "The Dragon's Maw", "recommendedLevel": 16, "spurLabel": "🐉 Dragon's Maw Descent", "icon": "🐉", "fxTheme": "fire", "imgPath": "images/battlemaps/entrances/ent_bk_b19_seal_rhydaas.webp", "mapPos": { "xPct": 77.5, "yPct": 85.5 } }
+];
+
   const CITY_QUEST_STARTS = [
+  {
+    "questId": "bk_b18_tob3_mother_celeste",
+    "title": "The Salons of Mother Celeste",
+    "biome": "highland_moors",
+    "recommendedLevel": 8,
+    "nodeId": "poi_greyhaven_port",
+    "districtName": "Greyhaven Port · Harbor Quays",
+    "startZone": "Silver Gull Dive-Skiff Mooring",
+    "spotLabel": "Silver Gull Dive-Skiff Mooring (The Salons of Mother Celeste)",
+    "icon": "⚓",
+    "x": 9,
+    "y": 6,
+    "clue": "Travel to Greyhaven Port · Harbor Quays in Greyhaven Port and look for the Silver Gull Dive-Skiff Mooring to dive into The Salons of Mother Celeste."
+  },
   {
     "questId": "bk_b16_marg_hollow",
     "title": "Hollow",
@@ -3125,14 +3218,15 @@
           run.push(cur);
           cur = nodes[cur.exits.east?.targetId];
         }
-        for (let i = 1; i < run.length; i += 2) {
+        const stride = cfg.slotStride || 2;
+        for (let i = (stride === 1 ? 0 : 1); i < run.length; i += stride) {
           const dir = (cfg.ewSingleDirMode === "north" || cfg.ewSingleDirMode === "south")
             ? cfg.ewSingleDirMode
             : (((i >> 1) % 2 === 0) ? "north" : "south");
           ewSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
         }
       }
-      if (isPureTrail(node, biome, "north", "south") && !visitedNs.has(node.id)) {
+      if (!cfg.ewOnly && isPureTrail(node, biome, "north", "south") && !visitedNs.has(node.id)) {
         let start = node;
         while (true) {
           const no = nodes[start.exits.north?.targetId];
@@ -3146,7 +3240,8 @@
           run.push(cur);
           cur = nodes[cur.exits.south?.targetId];
         }
-        for (let i = 1; i < run.length; i += 2) {
+        const stride = cfg.slotStride || 2;
+        for (let i = (stride === 1 ? 0 : 1); i < run.length; i += stride) {
           if (cfg.nsSlotMode === "single_alternate") {
             const dir = ((i >> 1) % 2 === 0) ? "west" : "east";
             nsPairSlots.push({ type: "single", node: run[i], dirs: [dir], used: false });
@@ -3349,13 +3444,16 @@
       if (cfg.updateJunctionImg) {
         const jDirs = Object.keys(junction.exits || {});
         const ext = cfg.trailExt || "webp";
+        const cvMax = cfg.crossroadsVariants ?? 4;
         let jImg = null;
-        if (jDirs.length === 4) {
-          const cv = (hashStr(junction.id) % (cfg.crossroadsVariants || 4)) + 1;
+        if (jDirs.length === 4 && cvMax > 0) {
+          const cv = (hashStr(junction.id) % cvMax) + 1;
           jImg = `images/interiors/nortaria/trails/${biome}_crossroads_4way_v${cv}.${ext}`;
         } else if (jDirs.length === 3) {
           const branch = jDirs.find((d) => !jDirs.includes(OPP[d]));
-          if (branch) jImg = `images/interiors/nortaria/trails/${biome}_fork_${branch[0]}_v1.${ext}`;
+          if (branch && (!cfg.allowedForkDirs || cfg.allowedForkDirs.includes(branch))) {
+            jImg = `images/interiors/nortaria/trails/${biome}_fork_${branch[0]}_v1.${ext}`;
+          }
         }
         if (jImg) {
           junction.img = jImg;
@@ -3453,6 +3551,59 @@
     updateJunctionImg: true,
     crossroadsVariants: 1,
     spurDescFn: (ent) => `A moss-cushioned sylvan footpath weaving beneath luminescent boughs toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(MYSTIC_ENTRANCES, {
+    biome: "mystic_reach",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "✨",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "south",
+    nsSlotMode: "single_west",
+    slotStride: 1,
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    allowedForkDirs: ["south", "west"],
+    crossroadsVariants: 0,
+    spurDescFn: (ent) => `A ley-lit crystal footpath winding across Mystic Reach toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(FROSTBOUND_ENTRANCES, {
+    biome: "frostbound_marches",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "❄️",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "north",
+    nsSlotMode: "pair",
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    allowedForkDirs: ["north"],
+    crossroadsVariants: 1,
+    spurDescFn: (ent) => `A wind-packed snow track edged with frozen cairns leading toward ${ent.landmarkName}.`
+  });
+
+  placeBiomeEntrances(ASHLANDS_ENTRANCES, {
+    biome: "ashlands",
+    legacyEncounterBiome: "ruins",
+    spurIcon: "🌋",
+    trailExt: "webp",
+    ewPool: [1, 2, 3, 4, 5],
+    nsPool: [1, 2, 3, 4, 5],
+    ewSingleDirMode: "south",
+    ewOnly: true,
+    slotStride: 1,
+    allowBend: false,
+    offsetMapPosFromJunction: true,
+    updateJunctionImg: true,
+    allowedForkDirs: ["south"],
+    crossroadsVariants: 0,
+    spurDescFn: (ent) => `A basalt switchback dusted with warm cinder ash winding toward ${ent.landmarkName}.`
   });
 
   CITY_QUEST_STARTS.forEach((cs) => {

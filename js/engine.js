@@ -6946,8 +6946,8 @@
       const baseGold = 10 + lv * 6;
       const baseXp = 18 + lv * 10;
 
-      // Guaranteed undiscovered Quest Entrance on the final encounter of an Outskirts expedition (or fallback 25% if called without opts)
-      const dungeonQuest = opts.noQuest ? null : pickWildernessDungeonQuest(zone);
+      // All 325 quests now have physical dungeon entrances or settlement starts — never roll random quest popups
+      const dungeonQuest = null;
       if (dungeonQuest && (opts.forceQuest || (!opts.noQuest && Math.random() < 0.25))) {
         const ent = describeDungeonEntranceForQuest(dungeonQuest, zone);
         const cleanSub = cleanQuestSubtitle(dungeonQuest.subtitle);
@@ -11809,8 +11809,8 @@
       exp.step += 1;
       const isFinal = exp.step >= exp.total;
       const enc = buildWildernessEncounter(zone, {
-        forceQuest: isFinal,
-        noQuest: !isFinal,
+        forceQuest: false,
+        noQuest: true,
         usedIndices: exp.usedIndices,
         step: exp.step,
         total: exp.total
@@ -20873,28 +20873,9 @@
             return;
           }
 
-          // Persistent Road Progression: count path battlemaps
+          // Persistent Road Progression: count path battlemaps (all 325 quests now live at physical entrances or settlements)
           exp.mapsVisited = (exp.mapsVisited || 0) + 1;
-          const triggerAt = exp.questTriggerMaps || exp.maxMaps || 4;
           updateMapHud();
-          // Random road lead fallback applies ONLY to unplaced regions while remaining biome entrance packs are generated
-          const qLocMod = window.OAKHAVEN?.QUEST_LOCATIONS;
-          const pendingLeads = getActiveBoardLeads().filter(adv => {
-            if (qLocMod?.hasPhysicalLocation?.(adv.id, ADVENTURES)) return false;
-            return !["emerald_heartland", "highland_moors", "ironreach", "sylvan_canopy"].includes(wm?.inferQuestBiome?.(adv));
-          });
-          if (pendingLeads.length > 0 && !["emerald_heartland", "highland_moors", "ironreach", "sylvan_canopy"].includes(nortariaBiome)) {
-            const leadChance = Math.min(0.5, 0.2 + 0.05 * Math.max(0, exp.mapsVisited - 1));
-            if (Math.random() < leadChance) {
-              toast(`✨ ${nextDef.name} — a lead from your Hero Journal appears ahead!`, "gold");
-              setTimeout(() => {
-                if (window.OAKHAVEN?.Interiors?.active && state?.mode === "town") {
-                  launchOutskirtsQuestFinale(zone, exp, "trail");
-                }
-              }, 420);
-              return;
-            }
-          }
           toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name}`, "info");
         },
         isWorldTileDiscovered: (tileId) => !!(state && Array.isArray(state.discoveredWorldTiles) && state.discoveredWorldTiles.includes(tileId)),
