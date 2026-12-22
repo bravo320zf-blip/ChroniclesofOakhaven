@@ -1,7 +1,7 @@
 {
-  "totalPasses": 16,
-  "totalAudited": 771,
-  "totalEncounters": 771,
+  "totalPasses": 17,
+  "totalAudited": 772,
+  "totalEncounters": 772,
   "audited": {
     "bk_pt_01_marblehead_p3": 1,
     "bk_pt_01_marblehead_p6": 1,
@@ -570,6 +570,19 @@
         "nf_6_vengeance_mine_p3"
       ],
       "summary": "Pass 16 full VTT battlemap alignment audit across 325 quests (772 combat encounters), 54 mapGrids, 54 mapFx, and 17 biomes: realigned Pass 110 shifted pages (removed 3 stale keys bk_b8_ms_1_crossroads_p2/_p3 and bk_b8_ms_2_bridge_p1; mapped Crossroads p5 Great Hall -> bm_urban_noble_manor, p7 Stableyard blizzard -> bm_ice_mountain_pass, Bridge p2 Engine House Catwalk -> bm_arcane_clockwork_hall, p6 Boiler Floor -> bm_fire_everforge_hall), fixed 3 semantic mismatches (Mhalmet Casino Vault Corridor p2 -> bm_urban_noble_manor, Chamber of Tomorrows brass orrery p6 -> bm_arcane_observatory, Vengeance Mine Moonlight Boarding House p3 -> bm_urban_tavern_hall), and confirmed 772/772 combat page coverage with 0 missing images, 0 grid/spawn issues, and 0 mapFx bounds issues."
+    },
+    {
+      "pass": 17,
+      "timestamp": "2026-12-22T20:20:52.000Z",
+      "auditedCount": 772,
+      "overridesAdded": 4,
+      "encounters": [
+        "bk_b17_tob3_auto_banditry_p2",
+        "bk_b17_tob3_rainforest_p2",
+        "bk_b8_ms_5_wake_war_p2",
+        "bk_b8_ms_6_fallen_star_p3"
+      ],
+      "summary": "Pass 17 VTT battlemap alignment audit across 325 quests (772 combat encounters), 54 mapGrids, 54 mapFx, 17 biomes, and 48 Massive Wilderness quadrants: fixed 4 mapGrid issues (bm_ice_glacier_ridge opened painted snow bridge so heroSpawn reaches enemySpawn; bm_coast_sunken_shrine moved enemySpawn off D to [8,3]; bm_crypt_necro_sanctum sealed 2 isolated top-corner tiles; bm_urban_noble_manor filled boxed-in (4,2) with C) and fixed 4 semantic mismatches from Passes 111-113 (auto_banditry_p2 courtyard -> bm_urban_market_plaza, rainforest_p2 canopy -> bm_forest_briar_thicket, wake_war_p2 ash mountain -> bm_fire_ash_citadel, fallen_star_p3 amethyst vault -> bm_cavern_crystal_chasm). Zero remaining unmapped/orphan/spawn/connectivity/fx issues."
     }
   ]
 }

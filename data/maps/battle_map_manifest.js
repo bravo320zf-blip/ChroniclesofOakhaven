@@ -190,7 +190,7 @@ window.OAKHAVEN.battleMaps = {
     "bk_b16_marg_vengeful_dragon_p3": "images/battlemaps/quests/bm_forest_hunter_camp.jpg",
     "bk_b16_marg_vengeful_heart_p2": "images/battlemaps/quests/bm_forest_hunter_camp.jpg",
     "bk_b16_marg_vengeful_heart_p3": "images/battlemaps/quests/bm_forest_hunter_camp.jpg",
-    "bk_b17_tob3_auto_banditry_p2": "images/battlemaps/quests/bm_arcane_clockwork_hall.jpg",
+    "bk_b17_tob3_auto_banditry_p2": "images/battlemaps/quests/bm_urban_market_plaza.jpg",
     "bk_b17_tob3_auto_banditry_p3": "images/battlemaps/quests/bm_arcane_clockwork_hall.jpg",
     "bk_b17_tob3_dromedaries_p2": "images/battlemaps/quests/bm_desert_sun_temple.jpg",
     "bk_b17_tob3_evil_rises_p2": "images/battlemaps/quests/bm_swamp_ooze_sewer.jpg",
@@ -209,7 +209,7 @@ window.OAKHAVEN.battleMaps = {
     "bk_b17_tob3_pavilion_p2": "images/battlemaps/quests/bm_urban_noble_manor.jpg",
     "bk_b17_tob3_pavilion_p3": "images/battlemaps/quests/bm_urban_noble_manor.jpg",
     "bk_b17_tob3_proudheart_p2": "images/battlemaps/quests/bm_forest_hunter_camp.jpg",
-    "bk_b17_tob3_rainforest_p2": "images/battlemaps/quests/bm_swamp_ooze_sewer.jpg",
+    "bk_b17_tob3_rainforest_p2": "images/battlemaps/quests/bm_forest_briar_thicket.jpg",
     "bk_b17_tob3_rainforest_p3": "images/battlemaps/quests/bm_fey_shadow_ring.jpg",
     "bk_b17_tob3_safe_sound_p2": "images/battlemaps/quests/bm_forest_bandit_road.jpg",
     "bk_b17_tob3_safe_sound_p3": "images/battlemaps/quests/bm_forest_hunter_camp.jpg",
@@ -498,10 +498,10 @@ window.OAKHAVEN.battleMaps = {
     "bk_b8_ms_4_tomorrows_p3": "images/battlemaps/quests/bm_ruin_sacred_abbey.jpg",
     "bk_b8_ms_4_tomorrows_p6": "images/battlemaps/quests/bm_arcane_observatory.jpg",
     "bk_b8_ms_4_tomorrows_p9": "images/battlemaps/quests/bm_coast_tidal_reef.jpg",
-    "bk_b8_ms_5_wake_war_p2": "images/battlemaps/quests/bm_ice_mountain_pass.jpg",
+    "bk_b8_ms_5_wake_war_p2": "images/battlemaps/quests/bm_fire_ash_citadel.jpg",
     "bk_b8_ms_5_wake_war_p6": "images/battlemaps/quests/bm_fire_cult_altar.jpg",
     "bk_b8_ms_6_fallen_star_p2": "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg",
-    "bk_b8_ms_6_fallen_star_p3": "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg",
+    "bk_b8_ms_6_fallen_star_p3": "images/battlemaps/quests/bm_cavern_crystal_chasm.jpg",
     "bk_b8_prep_1_marrow_mines_p4": "images/battlemaps/quests/bm_cavern_crystal_chasm.jpg",
     "bk_b8_prep_1_marrow_mines_p7": "images/battlemaps/quests/bm_crypt_bone_hall.jpg",
     "bk_b8_prep_2_pallon_p4": "images/battlemaps/quests/bm_coast_sunken_shrine.jpg",
@@ -851,7 +851,7 @@ window.OAKHAVEN.battleMaps = {
     },
     "images/battlemaps/quests/bm_coast_sunken_shrine.jpg": {
       rows: ["W#........#W", "W.WW....WW.W", ".WWWWWWWWWW.", "..D......D..", "..D......D..", ".WWWWWWWWWW.", "W.WW....WW.W", "W#........#W"],
-      heroSpawn: [1, 3], enemySpawn: [9, 3]
+      heroSpawn: [1, 3], enemySpawn: [8, 3]
     },
     "images/battlemaps/quests/bm_coast_tidal_reef.jpg": {
       rows: ["......W#W###", "..........W#", "...........#", "WWW.....W..W", ".......WW...", "W....WW.....", "#...........", "##.........."],
@@ -866,7 +866,7 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_necro_sanctum.jpg": {
-      rows: ["#.###..###.#", ".C........C.", "............", "#....W.....#", "#....W.....#", ".....W......", ".C........C.", "#..######..#"],
+      rows: ["#####..#####", ".C........C.", "............", "#....W.....#", "#....W.....#", ".....W......", ".C........C.", "#..######..#"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_plague_vault.jpg": {
@@ -942,7 +942,7 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_ice_glacier_ridge.jpg": {
-      rows: ["...#........", "..DC....D...", ".D..#..D....", "...DCCD..D..", "..D..DCCD...", "....DC#...D.", "C..D..#..D..", ".......#...."],
+      rows: ["...#........", "..DC....D...", ".D..#..D....", "...D..D..D..", "..D..D..D...", "....DC#...D.", "C..D..#..D..", ".......#...."],
       heroSpawn: [2, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_ice_maiden_sanctum.jpg": {
@@ -1002,7 +1002,7 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 1], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_urban_noble_manor.jpg": {
-      rows: ["............", "....C.......", "...C.CCCC...", "...CCCCCC...", "...CCCCCC...", "...CCCCCC...", "............", "............"],
+      rows: ["............", "....C.......", "...CCCCCC...", "...CCCCCC...", "...CCCCCC...", "...CCCCCC...", "............", "............"],
       heroSpawn: [1, 3], enemySpawn: [10, 3]
     },
     "images/battlemaps/quests/bm_urban_rooftop_chase.jpg": {
