@@ -1,6 +1,6 @@
 {
-  "totalPasses": 84,
-  "totalItemsReworked": 782,
+  "totalPasses": 85,
+  "totalItemsReworked": 814,
   "history": [
     {
       "pass": 1,
@@ -1449,6 +1449,44 @@
         "vom_torc_comet"
       ],
       "summary": "Synced exact activeAbility.name into all 26 remaining equippable tooltip descriptions (0 missing across all 1,231 items) and fixed 3 high-tier cross-rarity price inversions (bq_rhydaas_adamantium_aegis 680->485, bq_rustspike_glaive 390->340, bq_crucible_fabricator_core 390->345)."
+    },
+    {
+      "pass": 85,
+      "items": [
+        "vom_chillblain_armor",
+        "vom_crook_flock",
+        "vom_ring_sealing",
+        "vom_sand_suit",
+        "vom_spear_north",
+        "vom_blood_soaked_hide",
+        "vom_chieftains_axe",
+        "vom_consuming_rod",
+        "vom_kraken_clutch_ring",
+        "vom_eagle_cape",
+        "vom_monkeys_paw",
+        "vom_pistol_umbral",
+        "vom_trident_vortex",
+        "vom_white_ape_hide",
+        "vom_commanders_visage",
+        "vom_earrings_storm_oyster",
+        "vom_gloves_walking_shade",
+        "vom_encouraging_armor",
+        "vom_gorgon_scale",
+        "vom_retribution_armor",
+        "vom_sea_witch_blade",
+        "vom_spear_stilled_heart",
+        "vom_whip_blue_wyrm",
+        "vom_ring_spell_neg_blk",
+        "vom_rowan_staff",
+        "vom_staff_four_winds",
+        "vom_stone_staff",
+        "vom_boots_quaking",
+        "baron_greatsword",
+        "regent_plate",
+        "ul_radka_sanguine_whip",
+        "ul_ruby_rivener_set"
+      ],
+      "summary": "Normalized 32 underpriced very_rare equipment items to eliminate rare/very_rare value inversions: lifted 28 Vault of Magic very_rare pieces from 142-148g to 192-200g and 4 expansion_items.js very_rare uniques (baron_greatsword 165->195, ul_ruby_rivener_set 170->200, regent_plate 175->205, ul_radka_sanguine_whip 175->205)."
     }
   ],
   "itemPasses": {
