@@ -1,5 +1,5 @@
 {
-  "totalPasses": 111,
+  "totalPasses": 112,
   "history": [
     {
       "pass": 1,
@@ -767,6 +767,15 @@
       "title": "The Mhalmet Heist & To Wake War",
       "file": "data/quests/books_quests_batch_008.js",
       "summary": "Expanded both Midgard Sagas quests from 7 terse pages to 10 branching pages with NPC dialogue, tactical weakCw flags, spell shortcuts, realigned battlemap overrides in battle_map_manifest.js, and 20 new Kokoro MP3 voice cues (manifest total: 4902): (1) The Mhalmet Heist adds Underground Fixer Vesk's hook, pit-dealer insider check (INSIDER_HELP), chandelier catwalk alarm-wire snipping (ALARMS_CUT), counting-room chip-tray lift (CHIP_STASH, +45 GP), Firebolt/INSIDER_HELP brass vault door breach, syndicate strongbox (+55 GP, +8 MP), and realigned p4/p7 battlemaps; (2) To Wake War adds Brother Oren's pilgrim hook, ridge-flank scouting (RIDGE_FLANK), warcamp drum silencing & caravan chest (DRUMS_SILENCED, +50 GP), broken Mavros tablet hymn (HYMN_LEARNED, +8 HP), Frost Nova/DRUMS_SILENCED blood-brazier breach (CIRCLE_BROKEN), guaranteed HYMN_LEARNED War-Band boon (bq_ylia_war_crown), and realigned p2/p6 battlemaps (mountain pass & cult altar)."
+    },
+    {
+      "pass": 112,
+      "questIds": [
+        "bk_b8_ms_6_fallen_star",
+        "bk_b8_prep_5_icebound"
+      ],
+      "file": "data/quests/books_quests_batch_008.js",
+      "summary": "Expanded Blood of a Fallen Star (7->10 pages with Thrain, Freyda's longhouse, Crater Rim relay sabotage, and Elder Brunn's Star-Iron Anvil) and deepened all 10 pages of Upon the Icebound Terrace while stripping raw codeword leaks. Generated 20 Kokoro-82M MP3 voice clips (manifest total: 4922)."
     }
   ],
   "questPasses": {
@@ -889,5 +898,9 @@
     "bk_b8_ms_2_bridge": 110,
     "bk_b8_ms_3_mhalmet": 111,
     "bk_b8_ms_5_wake_war": 111
+  },
+  "done": {
+    "bk_b8_ms_6_fallen_star": 112,
+    "bk_b8_prep_5_icebound": 112
   }
 }

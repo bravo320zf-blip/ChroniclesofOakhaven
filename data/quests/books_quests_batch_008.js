@@ -564,22 +564,30 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Dwarven Envoy from Beryksheim (Oakhaven Forge)",
     summary: "Investigate a glowing meteorite that crashed above the reaver-dwarf village of Beryksheim, free the enslaved townsfolk from an alien fungal infection, and destroy the cosmic Mi-Go hive!",
-    totalPages: 7,
+    totalPages: 10,
     pages: {
       1: {
         zone: "Village of Beryksheim",
         title: "Strange Spores in the Snow",
         safeRetreat: true,
-        text: "Since a blazing green star fell onto the ridge above Beryksheim, sturdy reaver-dwarves have begun staring blankly at the sky—purple alien tendrils sprouting from their helms! You follow the humming trail up to a steaming obsidian crater.",
+        text: [
+          "Three nights ago, a streak of sickly emerald fire split the northern aurora and slammed straight into the granite ridge above Beryksheim. Since dawn, half the village's reaver-dwarves have stood ankle-deep in snow staring blankly at the empty zenith—hair-thin violet tendrils curling slowly from beneath their iron helms.",
+          "\"Don't breathe the frost off the crater wind,\" warns Thrain, the scarred dwarven envoy clutching a shuttered forge-lantern. \"My sister Freyda barred the healthy folk inside the longhouse. Up that steaming obsidian scar, something clicks like frozen locusts and sings right behind our teeth.\""
+        ],
         choices: [
-          { t: "Study the alien spore-pods carefully to resist their mind-fog.", badge: "Arcana / Survival DC 14", check: { stat: "arcana", skill: "Survival", dc: 14, pass: 2, fail: 2, failDmg: 7, passMsg: "You bind a soaked scarf over your face—blocking the confusing spores!", failMsg: "Violet dust clouds your vision (-7 HP) as alien buzzes echo!" }, onPass: { cw: "SPORE_MASK" } },
+          { t: "Study the glowing spore-pods along the snowbank to fashion a wet-cloth filter.", badge: "Arcana / Survival DC 14", check: { stat: "arcana", skill: "Survival", dc: 14, pass: 8, fail: 8, failDmg: 7, passMsg: "You bind vinegar-soaked wool across your mouths—muting the invasive spore-hum!", failMsg: "Violet dust swirls inside your guard (-7 HP) as alien clicks echo through your skull!" }, onPass: { cw: "SPORE_MASK", xp: 25 } },
+          { t: "Duck into Beryksheim's barred longhouse to question healer Freyda first.", to: 8 },
+          { t: "Climb straight for the crater rim's humming metal relay spires.", to: 9 },
           { t: "Charge straight into the glowing fungal cavern inside the crater!", to: 2 }
         ]
       },
       2: {
         zone: "Fungal Crater Cavern",
         title: "Enthralled Reaver-Dwarves",
-        text: "Grasping fungal tendrils lash from the walls as spore-controlled dwarf warriors and buzzing cosmic drones rush to defend the fallen star!",
+        text: [
+          "Inside the shattered obsidian bowl, the snow turns to warm, slick violet moss weeping luminescence across rib-like rock arches. Thick fungal cords drape overhead like ship-rigging, dripping oily dew that hisses softly against heated stone.",
+          "A phalanx of blank-eyed reaver-dwarves shambles out from behind glowing puff-stalks, axes raised in lockstep as translucent-winged insectoid drones hover overhead with clicking brass syringes!"
+        ],
         enemy: { name: "Spore-Bound Drones & Fungi", desc: "Alien-infected cavern horrors serving the star-hive.", hp: 66, ac: 16, atk: 9, dmg: 10, xp: 195, gold: 90, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["SPORE_MASK"] },
         choices: [
           { t: "Storm the pulsating alien brain-chamber at the crater's heart!", to: 3 }
@@ -588,8 +596,11 @@ window.OAKHAVEN.registerQuests({
       3: {
         zone: "Heart of the Fallen Star",
         title: "The Mi-Go Star-Harvesters",
-        text: "Clicking like icy locusts on leathery cosmic wings, alien Mi-Go scientists channel psychic waves through a glowing star-core to enslave Beryksheim!",
-        enemy: { name: "Mi-Go Star-Hive Overseers", desc: "Winged alien fungi wielding psychic confusion and neural agonizers.", hp: 84, ac: 16, atk: 10, dmg: 11, xp: 290, gold: 190, items: ["bq_migo_neural_rod"], weakCw: ["SPORE_MASK"] },
+        text: [
+          "The deepest vault opens around a jagged shard of star-iron suspended inside pulsing amethyst webbing. Floating brass cylinders hum beside rows of harvested crystals, each emitting a piercing psychic chord that vibrates straight down the ridge into Beryksheim.",
+          "Clicking furiously like armored locusts on leathery cosmic wings, two pale-fungal Mi-Go overseers spin toward you—leveling crackling neural agonizers across the shimmering void-lit cavern!"
+        ],
+        enemy: { name: "Mi-Go Star-Hive Overseers", desc: "Winged alien fungi wielding psychic confusion and neural agonizers.", hp: 84, ac: 16, atk: 10, dmg: 11, xp: 290, gold: 190, items: ["bq_migo_neural_rod"], weakCw: ["SPORE_MASK", "CORE_SCRAMBLED"] },
         choices: [
           { t: "Shatter the pulsating star-core to free every infected dwarf in Beryksheim!", to: 4 }
         ]
@@ -597,34 +608,82 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Village of Beryksheim",
         title: "Minds Cleared",
-        text: "The purple tendrils shrivel to harmless ash as the reaver-dwarves shake off the alien trance and raise roaring battle-cheers in your honor!",
+        text: [
+          "With one thunderous crack, the amethyst webbing snaps and the star-iron core bleeds out into pale harmless frost. Far down the ridge, violet tendrils wither instantly into drifting gray ash—and scores of dazed reaver-dwarves blink back to themselves, roaring confused relief into the crisp mountain air.",
+          "\"You broke a song born beyond the stars!\" bellows Elder Brunn, thrusting steaming bowls of salted barley stew and mulled plum-ale into your hands beside the rekindled village hearth."
+        ],
         onEnter: { healHp: 18, msg: "Beryksheim's elders feast you and tend your wounds (+18 HP)!" },
         choices: [
-          { t: "Accept the reaver-dwarves' silver tribute.", to: 5 }
+          { t: "Stay for the ceremonial hammering at Beryksheim's Star-Iron Anvil.", to: 10 },
+          { t: "Join the miners marching up to seal the northern ridge.", to: 5 }
         ]
       },
       5: {
         zone: "Northern Ridge",
         title: "Crater Sealed",
-        text: "Dwarven miners collapse the crater cavern beneath tons of granite.",
+        text: [
+          "Under a crisp, wind-scoured sky free of emerald glare, Beryksheim's sappers pack iron charges deep into the obsidian overhang. One rolling boom drops hundreds of tons of grey granite cleanly across the fungal mouth, burying the alien pit forever beneath stone and drifting snow.",
+          "Envoy Thrain clasps your forearm solemnly beside the silent cairn. \"No sky-thing sings in our halls again—not while our hammers ring.\""
+        ],
         choices: [
-          { t: "Return to Oakhaven.", to: 6 }
+          { t: "Carry the quenched star-iron shard and neural rod back toward Oakhaven.", to: 6 }
         ]
       },
       6: {
         zone: "Oakhaven Forge",
         title: "Midgard Sagas Complete",
-        text: "Even the blacksmith eyes your alien Mi-Go Neural Agonizer with wary awe.",
+        text: [
+          "Back beneath the warm golden eaves of Oakhaven Forge, Master Blacksmith Bram adjusts his heavy leather apron and lifts the captured Mi-Go Neural Agonizer carefully with twin iron tongs, peering at its faintly pulsing crystal core through smoked glass.",
+          "\"By the anvil's heat—neither dwarven rune nor elven silver shaped this thing,\" Bram whistles softly. \"Best keep it latched tight until someone wise enough asks where it came from.\""
+        ],
         choices: [
-          { t: "Complete the adventure!", to: 7 }
+          { t: "Complete the adventure and claim Beryksheim's honors!", to: 7 }
         ]
       },
       7: {
         zone: "Epilogue",
         title: "Savior of Beryksheim",
-        text: "The alien menace of the Fallen Star is crushed and Beryksheim stands free.",
+        text: "The alien menace of the Fallen Star lies buried forever beneath northern granite, Beryksheim stands free beneath clean winter stars, and word of your courage echoes across every reaver-dwarf hall from the ridge to Oakhaven.",
         ending: { type: "true", title: "Bane of the Fallen Star", xp: 325, gold: 310, trophy: "Quenched Star-Iron Shard" },
         choices: []
+      },
+      8: {
+        zone: "Beryksheim Longhouse",
+        title: "The Sleepless Watchers",
+        text: [
+          "Heavy oak shutters seal the longhouse against the violet drift, though faint humming still seeps through the chimney flue. Healer Freyda kneels between three entranced miners tied gently to timber benches, dabbing pine-vinegar cloths beneath their brows.",
+          "\"They whisper the same cadence every minute—high, clicking, then silence,\" Freyda murmurs tiredly. \"My bitter-bark salve keeps the worst fog off your lungs, if you've a steady hand to blend a second pouch before climbing.\""
+        ],
+        choices: [
+          { t: "Help Freyda distill protective bitter-bark spore masks for the climb.", badge: "Herbalism / Spirit DC 13", check: { stat: "spirit", skill: "Herbalism", dc: 13, pass: 9, fail: 9, passMsg: "Freyda presses crisp vinegar-steeped wraps and a Healing Potion into your pack!", failMsg: "The herbs scorch slightly, though Freyda still hands over a clean cloth veil." }, onPass: { cw: "SPORE_MASK", items: ["health_potion"], xp: 30 } },
+          { t: "Follow the rhythm of their murmurs straight up toward the crater rim relay.", to: 9 },
+          { t: "March straight into the glowing fungal cavern mouth.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Crater Rim • Relay Sluice",
+        title: "The Singing Meteorite",
+        text: [
+          "Atop the wind-whipped lip of the impact crater, alien hands have bolted wafer-thin copper dishes directly onto frozen granite, piping rhythmic bursts of violet static straight down into the shimmering cavern below. Snow melts in wide geometric circles around each whistling dish.",
+          "\"Those relays are keeping the hive linked together,\" Thrain whispers, shielding his eyes from the buzzing glare. \"Snap the harmonic pin cleanly and half their song dies before you even draw steel.\""
+        ],
+        choices: [
+          { t: "Invert the copper dish's crystalline pin to scramble the star-hive's song.", badge: "Arcana / Lockpicking DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 2, fail: 2, failDmg: 5, passMsg: "Sharp blue sparks hiss out across the snow—severing the hive's harmonic relay!", failMsg: "A psychic jolt bites behind your eyes (-5 HP) as the relay chimes louder!" }, onPass: { cw: "CORE_SCRAMBLED", xp: 35 } },
+          { t: "Smash the frosted relay frame with sheer force and slide down into the cavern!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 2, fail: 2, failDmg: 6, passMsg: "Crunching copper collapses into the drift—you drop cleanly onto the fungal floor!", failMsg: "Your boots skid across hot obsidian as icy spores lash your face (-6 HP)!" }, onPass: { cw: "CORE_SCRAMBLED", xp: 30 } },
+          { t: "Descend quietly into the glowing fungal crater cavern.", to: 2 }
+        ]
+      },
+      10: {
+        zone: "Beryksheim Hearth-Hall",
+        title: "The Star-Iron Anvil",
+        text: [
+          "Sparks cascade like amber snow across Beryksheim's soot-dark smithy as Elder Brunn himself plunges the last cooled fragment of fallen meteor-iron into a trough of glacial water. Steam billows sweetly beneath carved dragon-rafters as the smiths cheer and stamp their heavy boots.",
+          "\"Take this hammered shard—and forty silver crowns from our reaver-chest,\" Brunn beams, brushing soot from his braided beard. \"So no tavern keeper from here to Oakhaven doubts you killed a star.\""
+        ],
+        onEnter: { gold: 40, msg: "Beryksheim's smiths gift you +40 GP in reaver-hall silver!" },
+        choices: [
+          { t: "March up the northern ridge to watch the miners seal the crater.", to: 5 }
+        ]
       }
     }
   },
@@ -1154,17 +1213,23 @@ window.OAKHAVEN.registerQuests({
         zone: "Gorol's Outpost • Northern Trail",
         title: "The Blue Blizzard",
         safeRetreat: true,
-        text: "Three days north of Gorol's Outpost, howling winds whip snow across a stark glacial ridge while unnatural indigo lightning flickers atop the ancient frost-carved ruins of the Icebound Terrace. Explorer Vladimir's red trail-pennants snap wildly in the gale, pointing up the slick stone ascent.",
+        text: [
+          "Three bitter days north of Gorol's Outpost, howling winds scourge the jagged spine of the glacier while unnatural indigo lightning forks upward from the ancient frost-carved pillars of the Icebound Terrace. Explorer Vladimir's tattered crimson trail-pennants snap wildly against the ice-sheet, marking the perilous ascent.",
+          "\"Stop right below the lip,\" Vladimir rasped before you left the timber stockade. \"Oithois went mad chasing the Old Frost Gate—now the whole ridge shrieks like shattered glass and nothing living sleeps beneath that sky.\""
+        ],
         choices: [
-          { t: "Read the wind-packed snow ridges to pick a sheltered approach with Survival.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 7, fail: 7, failDmg: 4, passMsg: "You trace a wind-cut leeward ledge right below the ruins, arriving warm and alert (GLACIER_TRAIL)!", failMsg: "Biting sleet lashes your cloak as you slog through waist-deep drifts (-4 HP)!" }, onPass: { cw: "GLACIER_TRAIL", xp: 25 } },
-          { t: "Brew warming pine-resin tonic before climbing into the blizzard.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "GLACIER_TRAIL", items: ["health_potion"], msg: "Warmed your blood against the frost (GLACIER_TRAIL) and packed a Healing Potion!" } },
+          { t: "Read the wind-packed snow ridges to pick a sheltered leeward approach.", badge: "Survival DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 7, fail: 7, failDmg: 4, passMsg: "You trace a wind-cut leeward ledge right below the ruins, arriving warm and alert!", failMsg: "Biting sleet lashes your cloak as you slog through waist-deep drifts (-4 HP)!" }, onPass: { cw: "GLACIER_TRAIL", xp: 25 } },
+          { t: "Brew warming pine-resin tonic before climbing into the blizzard.", reqSkill: "Herbalism", badge: "Herbalism", to: 7, onChoose: { cw: "GLACIER_TRAIL", items: ["health_potion"], msg: "Warmed your blood against the frost and packed a fresh Healing Potion!" } },
           { t: "Push straight up the wind-whipped glacial steps toward the glowing ruins!", to: 7 }
         ]
       },
       2: {
         zone: "Icebound Terrace",
         title: "Oithois & The Frost Gate",
-        text: "Sapphire arcs snap across the ice-slicked flagstones as rogue frost-conjurer Oithois unleashes jagged icicle volleys while the enraged white dragon Halicix sweeps the terrace with a roaring glacial gale!",
+        text: [
+          "Sapphire lightning snaps wildly across the ice-slicked flagstones as rogue conjurer Oithois screams frantic syllables over his collapsing circle, hurling razor-sharp icicle volleys to keep the rift wide.",
+          "Above the fractured arch, the furious white dragon Halicix unfurls frost-rimmed wings across the indigo storm—roaring a shattering glacial gale that threatens to hurl mage, gate, and party alike into the chasm below!"
+        ],
         enemy: { name: "Oithois & White Dragon Halicix", desc: "Reckless frost-conjurer and enraged white dragon on the glacier.", hp: 66, ac: 15, atk: 8, dmg: 9, xp: 215, gold: 145, items: ["bq_halicix_frost_scale"], weakCw: ["HALICIX_PARLEY", "PYLON_SHATTERED", "GLACIER_TRAIL"] },
         choices: [
           { t: "Dive behind a frost-carved pillar as the collapsing gate unleashes one final blizzard blast!", to: 3 }
@@ -1173,7 +1238,10 @@ window.OAKHAVEN.registerQuests({
       3: {
         zone: "Quiet Glacier",
         title: "Gate Sealed",
-        text: "With a crystalline thunderclap, the swirling blue portal implodes into harmless drifting snow—pulling the exhausted white dragon back through the closing rift! Among Oithois's shattered relics you claim 50 GP in pale northern gems and catch your breath (+12 HP).",
+        text: [
+          "With a crystalline thunderclap loud enough to crack frozen lakes a mile below, the swirling sapphire portal implodes into harmless drifting snow—dragging the exhausted white dragon roaring backward through the sealing rift before the last rune fades dark.",
+          "Sudden silence settles across the sun-streaked ridge. Amidst Oithois's shattered iron astrolabe you gather pale northern gems worth 50 GP and catch your breath against a wind-sheltered stone."
+        ],
         onEnter: { gold: 50, healHp: 12, msg: "Claimed 50 GP in glacial gems and steadied your vigor (+12 HP)!" },
         choices: [
           { t: "Trek back down the quiet glacier toward Gorol's Outpost.", to: 4 }
@@ -1182,7 +1250,10 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Gorol's Outpost",
         title: "Warm Fire & Coin",
-        text: "Cedar logs roar inside Gorol's Outpost as Explorer Vladimir and the garrison commander clasp your frost-rimed gauntlets, paying generously for keeping a furious white dragon off the northern frontier.",
+        text: [
+          "Cedar logs roar merrily inside Gorol's timber hall as frost melts slowly from your pauldrons onto clean scrubbed flagstones. Garrison Captain Marek pours thick steaming broth while Explorer Vladimir shakes his head in disbelief over your account of the white wyrm.",
+          "\"You saved every caravan north of the river,\" Marek declares, pressing a heavy waxed leather purse into your palm. \"That ridge stays quiet now, thanks to steady steel.\""
+        ],
         choices: [
           { t: "Take the southbound sleigh road back to Oakhaven.", to: 5 }
         ]
@@ -1190,7 +1261,10 @@ window.OAKHAVEN.registerQuests({
       5: {
         zone: "Oakhaven Tavern",
         title: "Frost-Touched",
-        text: "Back beside the Rusty Flagon's crackling hearth, steaming spiced cider never tasted finer—and every patron leans closer as you lay Oithois's cracked glacial rune upon the oak bar.",
+        text: [
+          "Back beside the Rusty Flagon's crackling hearth, steaming spiced cider never tasted finer. Every patron leans in closer as you lay Oithois's cracked sapphire gate-rune upon the scarred oak bar, frost still clinging stubbornly to its jagged seams.",
+          "\"To the heroes who told a white dragon where to turn his breath!\" Vladimir laughs, lifting his pewter tankard high toward the soot-warmed rafters."
+        ],
         choices: [
           { t: "Claim your frontier honors!", to: 6 }
         ]
@@ -1198,14 +1272,17 @@ window.OAKHAVEN.registerQuests({
       6: {
         zone: "Epilogue",
         title: "Victor of the Icebound Terrace",
-        text: "You broke Oithois's planar blizzard, sealed the frost gate, and mastered the Icebound Terrace!",
+        text: "You broke Oithois's planar blizzard, survived the wrath of white dragon Halicix, and sealed the ancient frost gate atop the Icebound Terrace—leaving Gorol's Outpost safe beneath clear winter skies.",
         ending: { type: "true", title: "Hero of the Icebound Terrace", xp: 250, gold: 240, trophy: "Glacial Gate-Rune" },
         choices: []
       },
       7: {
         zone: "Lower Terrace • Frost-Carved Arch",
         title: "Oithois's Ice Mephits",
-        text: "At the broken stone archway guarding the upper terrace, three cackling Glacial Ice Mephits dart down from frosted statues—hurling razor-sharp sleet to defend their master's ritual!",
+        text: [
+          "At the broken limestone archway guarding the upper terrace, brittle icicles rattle overhead like drawn chimes as three cackling Glacial Ice Mephits tumble down from frost-caked statues.",
+          "\"No feet on the master's stairs!\" they shriek in unison, darting sideways on pale crystalline wings to hurl slicing sheets of sleet across your path."
+        ],
         enemy: { name: "Glacial Ice Mephits", desc: "Spiteful frost elementals summoned to guard Oithois's gate.", hp: 44, ac: 14, atk: 6, dmg: 7, xp: 125, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GLACIER_TRAIL"] },
         choices: [
           { t: "Climb the final frosted steps to the rim of the Icebound Terrace.", to: 8 }
@@ -1214,9 +1291,12 @@ window.OAKHAVEN.registerQuests({
       8: {
         zone: "Icebound Terrace Overlook",
         title: "Rift in the Blizzard",
-        text: "Beyond the fallen columns, rogue ice-mage Oithois chants frantically before a towering blue gate—just as a colossal, furious white dragon named Halicix rips through the ice-curtain, roaring in rage at being dragged from its lair! To the west hums a sapphire Anchor Pylon; to the east lies Vladimir's overturned scout sled.",
+        text: [
+          "Beyond the fallen columns, rogue conjurer Oithois chants wildly before a towering blue portal—just as colossal white dragon Halicix rips halfway through the frost-curtain, roaring furiously at the chains of magic dragging him from his glacial lair!",
+          "To the west pulses a tall sapphire Anchor Pylon feeding the storm; to the east rests Vladimir's overturned advance scout sled half-buried in packed snow."
+        ],
         choices: [
-          { t: "Shout to Halicix that Oithois—not you—trapped him, turning the dragon's wrath on the mage!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Snarling, Halicix blasts Oithois's wards with frost before wheeling toward you (HALICIX_PARLEY)!", failMsg: "Blinded by fury, the dragon sweeps freezing gale across everyone on the terrace!" }, onPass: { cw: "HALICIX_PARLEY", xp: 30 } },
+          { t: "Shout to Halicix that Oithois—not you—trapped him, turning the wyrm's fury on the mage!", badge: "Persuasion DC 13", check: { stat: "spirit", skill: "Persuasion", dc: 13, pass: 2, fail: 2, passMsg: "Snarling in sudden recognition, Halicix blasts Oithois's wards with freezing fury before wheeling back!", failMsg: "Blinded by rage, the dragon sweeps freezing gale across everyone on the terrace!" }, onPass: { cw: "HALICIX_PARLEY", xp: 30 } },
           { t: "Slip to the Western Anchor Pylon to disrupt Oithois's planar tether.", to: 9 },
           { t: "Search Vladimir's overturned scout sled buried in the eastern snowdrift.", to: 10 },
           { t: "Charge straight onto the terrace to end Oithois's ritual!", to: 2 }
@@ -1225,17 +1305,23 @@ window.OAKHAVEN.registerQuests({
       9: {
         zone: "Western Anchor Pylon",
         title: "The Planar Tether",
-        text: "A tall obelisk inlaid with glowing sapphire veins channels bitter freezing wind straight into Oithois's gate, bolstering his frost-shields.",
+        text: [
+          "A towering basalt obelisk inlaid with humming sapphire veins draws shrieking frozen air straight across the terrace into Oithois's gate, thickening his shimmering frost-wards with every pulse.",
+          "Hairline cracks spiderweb across its lower glyph—just wide enough for a steady counter-rune or one crushing blow."
+        ],
         choices: [
-          { t: "Reverse the sapphire binding glyph with Arcana to starve the frost gate!", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 8, fail: 8, failDmg: 6, passMsg: "The obelisk cracks with a sharp chime—draining Oithois's blizzard wards (PYLON_SHATTERED)!", failMsg: "Sub-zero lightning snaps across your knuckles (-6 HP)!" }, onPass: { cw: "PYLON_SHATTERED", xp: 35 } },
-          { t: "Smash the sapphire core outright and charge onto the terrace!", badge: "Might / Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 8, failDmg: 5, passMsg: "Sapphire shards explode across the snow (PYLON_SHATTERED) as you bound onto the terrace!", failMsg: "Frost-burn numbs your grip (-5 HP) before you step back!" }, onPass: { cw: "PYLON_SHATTERED", xp: 30 } },
+          { t: "Reverse the sapphire binding glyph with Arcana to starve the frost gate!", badge: "Arcana DC 13", check: { stat: "arcana", skill: "Arcana", dc: 13, pass: 8, fail: 8, failDmg: 6, passMsg: "The obelisk cracks with a sharp chime—draining Oithois's blizzard wards!", failMsg: "Sub-zero lightning snaps across your knuckles (-6 HP)!" }, onPass: { cw: "PYLON_SHATTERED", xp: 35 } },
+          { t: "Smash the sapphire core outright and charge onto the terrace!", badge: "Might / Athletics DC 13", check: { stat: "might", skill: "Athletics", dc: 13, pass: 2, fail: 8, failDmg: 5, passMsg: "Sapphire shards explode across the snow as you bound onto the terrace!", failMsg: "Frost-burn numbs your grip (-5 HP) before you step back!" }, onPass: { cw: "PYLON_SHATTERED", xp: 30 } },
           { t: "Withdraw back to the terrace overlook.", to: 8 }
         ]
       },
       10: {
         zone: "Snowdrift Shelter",
         title: "Vladimir's Lost Sled",
-        text: "Half-buried beneath wind-packed snow rests the shattered supply sled of Vladimir's advance scouts, its iron expedition lockbox rimed thick with ice.",
+        text: [
+          "Half-buried beneath wind-packed snow rests the shattered supply sled of Vladimir's advance scouts, lashed canvas stiff as sheet-iron. Inside the splintered frame sits an iron expedition lockbox rimed thick with pale glacier frost.",
+          "The scratched brass tag on the lid still reads 'EMERGENCY — GOROL RIDGE' in neat surveyor's strokes."
+        ],
         choices: [
           { t: "Thaw and pick the frozen expedition lockbox.", badge: "Lockpicking / Perception DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 8, fail: 8, failDmg: 2, passMsg: "The iced tumbler pops free—you salvage 60 GP, a Healing Potion, and a Pitch Torch!", failMsg: "Bitter cold nips your fingers (-2 HP) as the frozen lock refuses to budge." }, onPass: { gold: 60, items: ["health_potion", "torch"] } },
           { t: "Return to the terrace overlook.", to: 8 }
