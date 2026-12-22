@@ -719,29 +719,31 @@
   <div id="sheet-sidebar" class="hidden fixed inset-0 z-[74] sheet-modal-shell bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center px-2.5 sm:px-5">
     <div class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
           <!-- Identity & Gold -->
-          <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="relative w-12 h-12 shrink-0">
-                <img id="sheet-hero-token" src="images/tokens/human_warrior.png" alt="Hero Token" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/40" />
-                <span id="sheet-level" title="Hero Level" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">1</span>
+          <div class="pb-3 mb-3 border-b border-amber-700/30 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="relative w-12 h-12 shrink-0">
+                  <img id="sheet-hero-token" src="images/tokens/human_warrior.png" alt="Hero Token" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/40" />
+                  <span id="sheet-level" title="Hero Level" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">1</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h2 id="sheet-name" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight break-words">Rowan Ashblade</h2>
+                </div>
               </div>
-              <div class="min-w-0">
-                <h2 id="sheet-name" class="font-display text-xl font-bold text-amber-200 leading-tight truncate">Rowan Ashblade</h2>
-                <p class="text-xs text-amber-400/80 font-medium truncate">
-                  <span id="sheet-class">Warrior</span>
-                </p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div id="sheet-gold-badge" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300 whitespace-nowrap">
+                  🪙 <span id="sheet-gold">35</span> GP
+                </div>
+                <button id="btn-sheet-recall" type="button" title="Recall to Bound Town (24h cooldown)" class="relative w-9 h-9 rounded-full overflow-hidden border-2 border-sky-400/80 shadow-[0_0_12px_rgba(56,189,248,0.65)] hover:scale-105 hover:border-cyan-200 transition shrink-0 flex items-center justify-center bg-sky-950">
+                  <img src="images/ui/recall_portal.png" alt="Recall Portal" class="w-full h-full object-cover pointer-events-none" />
+                  <span id="sheet-recall-cd" class="hidden absolute inset-0 bg-stone-950/75 text-[9px] font-bold text-sky-200 flex items-center justify-center leading-tight text-center px-0.5">24h</span>
+                </button>
+                <button id="btn-sheet-help" type="button" title="Character Sheet Guide" class="w-7 h-7 rounded-lg bg-stone-800 hover:bg-amber-900/70 border border-amber-500/45 text-amber-200 text-xs font-bold flex items-center justify-center transition">?</button>
+                <button id="btn-close-mobile-sheet" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
               </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <div id="sheet-gold-badge" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
-                🪙 <span id="sheet-gold">35</span> GP
-              </div>
-              <button id="btn-sheet-recall" type="button" title="Recall to Bound Town (24h cooldown)" class="relative w-9 h-9 rounded-full overflow-hidden border-2 border-sky-400/80 shadow-[0_0_12px_rgba(56,189,248,0.65)] hover:scale-105 hover:border-cyan-200 transition shrink-0 flex items-center justify-center bg-sky-950">
-                <img src="images/ui/recall_portal.png" alt="Recall Portal" class="w-full h-full object-cover pointer-events-none" />
-                <span id="sheet-recall-cd" class="hidden absolute inset-0 bg-stone-950/75 text-[9px] font-bold text-sky-200 flex items-center justify-center leading-tight text-center px-0.5">24h</span>
-              </button>
-              <button id="btn-sheet-help" type="button" title="Character Sheet Guide" class="w-7 h-7 rounded-lg bg-stone-800 hover:bg-amber-900/70 border border-amber-500/45 text-amber-200 text-xs font-bold flex items-center justify-center transition">?</button>
-              <button id="btn-close-mobile-sheet" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
+            <div id="sheet-class" class="flex flex-wrap items-center gap-1.5 text-xs leading-snug">
+              <span class="px-2 py-0.5 rounded-md bg-amber-950/85 border border-amber-500/50 text-amber-200 font-semibold">Warrior</span>
             </div>
           </div>
 
@@ -851,9 +853,9 @@
 
           <!-- TAB 2: SKILLS & SPELLS -->
           <div id="tab-magic" class="hidden space-y-4">
-            <div><h4 class="font-display text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">Class Signature Ability</h4><div id="sheet-class-ability" class="space-y-1.5"></div></div>
+            <div><h4 id="sheet-class-ability-heading" class="font-display text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">Class Signature Ability</h4><div id="sheet-class-ability" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-300 mb-1.5">Racial Heritage &amp; Traits</h4><div id="sheet-racial-traits" class="space-y-1.5"></div></div>
-            <div><h4 class="font-display text-[11px] uppercase tracking-wider text-purple-300 mb-1.5">Subclass Abilities (Lv. 1 / 5 / 10)</h4><div id="sheet-subclass-abilities" class="space-y-1.5"></div></div>
+            <div><h4 id="sheet-subclass-heading" class="font-display text-[11px] uppercase tracking-wider text-purple-300 mb-1.5">Subclass Abilities (Lv. 1 / 5 / 10)</h4><div id="sheet-subclass-abilities" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-teal-300 mb-1.5">Item-Granted Abilities</h4><div id="sheet-item-abilities" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Trained Skills (+2 Check Bonus)</h4><div id="sheet-skills" class="space-y-1.5"></div></div>
             <div><h4 class="font-display text-[11px] uppercase tracking-wider text-orange-400 mb-1.5">Martial Abilities</h4><div id="sheet-abilities" class="space-y-1.5"></div></div>
@@ -1535,11 +1537,11 @@
   <script src="js/living_streets.js?v=17"></script>
   <script src="js/settlement_rooms.js?v=9"></script>
   <script src="js/town_interiors.js?v=56"></script>
-  <script src="js/party_system.js?v=21"></script>
+  <script src="js/party_system.js?v=22"></script>
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=4"></script>
-  <script src="js/engine.js?v=177"></script>
+  <script src="js/engine.js?v=178"></script>
 </body>
 </html>

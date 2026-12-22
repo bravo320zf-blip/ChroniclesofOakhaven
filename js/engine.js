@@ -19406,12 +19406,25 @@
       const curLevel = activeChar.level || 1;
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
-      const racePart = activeChar.raceName ? `${activeChar.raceName} • ` : "";
+      const clsObj = (ARCHETYPES || []).find(a => a && (a.id === activeChar.classId || a.name === activeChar.className));
+      const clsIcon = clsObj?.icon || "";
       const subObj = getHeroSubclass(activeChar);
       const subLabel = subObj?.name || activeChar.subclassName || "";
-      const subPart = subLabel ? ` (${subLabel})` : "";
-      const hcTag = (isHero && state.hardcore) ? ` • 💀 ${getHardcoreTitle(curLevel, state.bossKills || 0)}` : "";
-      document.getElementById("sheet-class").textContent = `${racePart}${activeChar.className}${subPart}${hcTag}`;
+      const sheetClassEl = document.getElementById("sheet-class");
+      if (sheetClassEl) {
+        const pills = [];
+        if (activeChar.raceName) {
+          pills.push(`<span class="px-2 py-0.5 rounded-md bg-stone-900/90 border border-stone-700/80 text-stone-200 font-medium">${activeChar.raceName}</span>`);
+        }
+        pills.push(`<span class="px-2 py-0.5 rounded-md bg-amber-950/85 border border-amber-500/50 text-amber-200 font-semibold">${clsIcon ? `${clsIcon} ` : ""}${activeChar.className || "Adventurer"}</span>`);
+        if (subLabel) {
+          pills.push(`<span class="px-2 py-0.5 rounded-md bg-purple-950/85 border border-purple-500/55 text-purple-200 font-semibold">✨ ${subLabel}</span>`);
+        }
+        if (isHero && state.hardcore) {
+          pills.push(`<span class="px-2 py-0.5 rounded-md bg-rose-950/85 border border-rose-500/55 text-rose-200 font-semibold">💀 ${getHardcoreTitle(curLevel, state.bossKills || 0)}</span>`);
+        }
+        sheetClassEl.innerHTML = pills.join("");
+      }
 
       const sht = document.getElementById("sheet-hero-token");
       if (sht) {
@@ -19985,6 +19998,10 @@
       }
 
       // 1. Class Signature Ability (1/Quest) + Spellcaster Passive
+      const classAbHeading = document.getElementById("sheet-class-ability-heading");
+      if (classAbHeading) {
+        classAbHeading.textContent = `${activeChar.className || "Class"} • Signature Ability`;
+      }
       const classAbEl = document.getElementById("sheet-class-ability");
       const classAb = getHeroClassAbility(activeChar);
       if (classAbEl) {
@@ -19997,7 +20014,7 @@
           const sigCard = document.createElement("div");
           sigCard.className = `p-2 rounded-lg border text-xs ${usedToday ? "bg-stone-950 border-stone-800 opacity-65" : "bg-amber-950/35 border-amber-500/60"}`;
           sigCard.innerHTML = `
-            <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
@@ -20008,7 +20025,7 @@
           const regenCard = document.createElement("div");
           regenCard.className = "p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50";
           regenCard.innerHTML = `
-            <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span class="font-bold text-sky-300">🔷 Arcane Flow (Spellcaster Passive)</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-sky-900/80 text-sky-200">Passive</span>
             </div>
@@ -20068,6 +20085,10 @@
       }
 
       // 3. Subclass Abilities (Lv 1 / Lv 5 / Lv 10)
+      const subAbHeading = document.getElementById("sheet-subclass-heading");
+      if (subAbHeading) {
+        subAbHeading.textContent = subLabel ? `Subclass: ${subLabel} (Lv. 1 / 5 / 10)` : "Subclass Abilities (Lv. 1 / 5 / 10)";
+      }
       const subAbEl = document.getElementById("sheet-subclass-abilities");
       if (subAbEl) {
         subAbEl.innerHTML = "";
@@ -20081,7 +20102,7 @@
             const card = document.createElement("div");
             card.className = `p-2 rounded-lg border text-xs ${unlocked ? "bg-purple-950/35 border-purple-500/50" : "bg-stone-950 border-stone-800 opacity-60"}`;
             card.innerHTML = `
-              <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
                 <span class="font-bold ${unlocked ? "text-purple-200" : "text-stone-400"}">${ab.icon || "✨"} ${ab.name}</span>
                 <div class="flex items-center gap-1 shrink-0">
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${unlocked ? "bg-emerald-900/80 text-emerald-200" : "bg-stone-800 text-stone-400"}">${unlocked ? `Lv.${ab.level}` : `🔒 Lv.${ab.level}`}</span>

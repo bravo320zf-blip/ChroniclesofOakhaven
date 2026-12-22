@@ -2358,6 +2358,14 @@
     const classesList = ctx?.classes || global.OAKHAVEN?.classes || [];
     const racesList = ctx?.races || global.OAKHAVEN?.races || [];
     const skillsList = ctx?.skills || global.OAKHAVEN?.skills || [];
+    const subclassesList = Array.isArray(ctx?.subclasses)
+      ? ctx.subclasses
+      : (Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : []);
+    const clsHeaderObj = classesList.find(c => c && (c.id === char.classId || c.name === char.className));
+    const subHeaderObj = char.subclassId
+      ? subclassesList.find(sc => sc && sc.id === char.subclassId)
+      : null;
+    const subHeaderLabel = subHeaderObj?.name || char.subclassName || "";
     const d = getCompanionDerived(char, itemsDb);
     const tok = getCompanionTokenPaths(char);
     const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
@@ -2375,22 +2383,28 @@
 
     body.innerHTML = `
       <!-- Identity & Level Badge (Matches Hero Sheet) -->
-      <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-amber-700/30">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative w-12 h-12 shrink-0">
-            <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/60" alt="${char.name}" />
-            <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
+      <div class="pb-3 mb-3 border-b border-amber-700/30 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="relative w-12 h-12 shrink-0">
+              <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/60" alt="${char.name}" />
+              <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight break-words">${char.name}</h2>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h2 class="font-display text-xl font-bold text-amber-200 leading-tight truncate">${char.name}</h2>
-            <p class="text-xs text-amber-400/80 font-medium truncate">${char.raceName} • ${char.className}</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300 whitespace-nowrap">
+              🪙 ${isRecruit ? `${effHireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
+            </div>
+            <button id="btn-close-npc-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300">
-            🪙 ${isRecruit ? `${effHireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
-          </div>
-          <button id="btn-close-npc-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs leading-snug">
+          ${char.raceName ? `<span class="px-2 py-0.5 rounded-md bg-stone-900/90 border border-stone-700/80 text-stone-200 font-medium">${char.raceName}</span>` : ""}
+          <span class="px-2 py-0.5 rounded-md bg-amber-950/85 border border-amber-500/50 text-amber-200 font-semibold">${clsHeaderObj?.icon ? `${clsHeaderObj.icon} ` : ""}${char.className || "Adventurer"}</span>
+          ${subHeaderLabel ? `<span class="px-2 py-0.5 rounded-md bg-purple-950/85 border border-purple-500/55 text-purple-200 font-semibold">✨ ${subHeaderLabel}</span>` : ""}
         </div>
       </div>
 
@@ -2463,13 +2477,19 @@
       <!-- TAB 2: SKILLS & MAGIC (Matches Hero Sheet Sections) -->
       <div id="npc-tab-magic" class="${activeTab === "magic" ? "" : "hidden"} space-y-4">
         <div>
-          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">Class Signature Ability</h4>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">${char.className || "Class"} • Signature Ability</h4>
           <div id="npc-class-ability" class="space-y-1.5"></div>
         </div>
         <div>
           <h4 class="font-display text-[11px] uppercase tracking-wider text-emerald-300 mb-1.5">Racial Heritage &amp; Traits</h4>
           <div id="npc-racial-traits" class="space-y-1.5"></div>
         </div>
+        ${subHeaderLabel ? `
+        <div>
+          <h4 class="font-display text-[11px] uppercase tracking-wider text-purple-300 mb-1.5">Subclass: ${subHeaderLabel} (Lv. 1 / 5 / 10)</h4>
+          <div id="npc-subclass-abilities" class="space-y-1.5"></div>
+        </div>
+        ` : ""}
         <div>
           <h4 class="font-display text-[11px] uppercase tracking-wider text-teal-300 mb-1.5">Item-Granted Abilities</h4>
           <div id="npc-item-abilities" class="space-y-1.5"></div>
@@ -2693,7 +2713,7 @@
         const sig = clsObj.signatureAbility;
         cards.push(`
           <div class="p-2 rounded-lg border text-xs bg-amber-950/35 border-amber-500/50">
-            <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span class="font-bold text-amber-200">${sig.icon || "⭐"} ${sig.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-amber-900/80 text-amber-200">${sig.passive ? "Passive" : "Signature"}</span>
             </div>
@@ -2704,7 +2724,7 @@
       if (clsObj && clsObj.mpRegen) {
         cards.push(`
           <div class="p-2 rounded-lg border text-xs bg-sky-950/35 border-sky-500/50">
-            <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span class="font-bold text-sky-300">🔷 Arcane Flow (Spellcaster Passive)</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-sky-900/80 text-sky-200">Passive</span>
             </div>
@@ -2743,6 +2763,28 @@
             <div class="text-[10px] text-stone-300 mt-0.5">${raceObj.trait || raceObj.desc || "Innate ancestry bonuses."}</div>
           </div>
         `;
+      }
+    }
+
+    // Populate Subclass Abilities
+    const subAbWrap = body.querySelector("#npc-subclass-abilities");
+    if (subAbWrap) {
+      const subAbs = Array.isArray(subHeaderObj?.abilities) ? subHeaderObj.abilities : [];
+      if (!subAbs.length) {
+        subAbWrap.innerHTML = `<div class="text-xs text-stone-500 italic p-2 rounded-lg bg-stone-950 border border-stone-800">${subHeaderLabel ? `${subHeaderLabel} subclass active.` : "No subclass abilities active."}</div>`;
+      } else {
+        subAbWrap.innerHTML = subAbs.map(ab => {
+          const unlocked = (char.level || 1) >= (ab.level || 1);
+          return `
+            <div class="p-2 rounded-lg border text-xs ${unlocked ? "bg-purple-950/35 border-purple-500/50" : "bg-stone-950 border-stone-800 opacity-60"}">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="font-bold ${unlocked ? "text-purple-200" : "text-stone-400"}">${ab.icon || "✨"} ${ab.name}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${unlocked ? "bg-emerald-900/80 text-emerald-200" : "bg-stone-800 text-stone-400"}">${unlocked ? `Lv.${ab.level}` : `🔒 Lv.${ab.level}`}</span>
+              </div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
