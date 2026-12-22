@@ -627,6 +627,364 @@
       if (effects.includes("arcane"))    drawArcane(ctx, W, H, pool, t, rgb, profile.crystalPts);
       if (effects.includes("dust"))      drawDust(ctx, W, H, pool, t);
       if (effects.includes("birds"))     drawBirds(ctx, W, H, pool, t, isCoast);
+    },
+
+    // Living Towns, Cities & Villages Atmosphere (called in two passes around the Day/Night overlay:
+    // "underNight" = drifting cloud shadows, chimney smoke, biome weather, river/harbor glints
+    // "overNight"  = flickering forge fires/hearths, warm dusk/night lanterns & windows, fireflies, soaring birds)
+    drawSettlementAtmosphere(ctx, W, H, def, now, opts = {}) {
+      if (!ctx || !W || !H || !def) return;
+      const phase = opts.phase || "both";
+      const t = (now || 0) * 0.001;
+      const key = "settle:" + (def.id || def.name || "town");
+      const seed = hashStr(key);
+      const rng = makeRng(seed);
+      const wt = opts.worldTime || window.OAKHAVEN?.getWorldTime?.() || null;
+      const dayPhase = wt?.phase || "Day";
+      const isNight = !!wt?.isNight;
+      const isDusk = dayPhase === "Dusk";
+      const isDawn = dayPhase === "Dawn";
+      const lightBoost = isNight ? 1.0 : (isDusk ? 0.72 : (isDawn ? 0.48 : 0.22));
+
+      const biome = String(def.nortariaBiome || def.zoneId || "emerald_heartland").toLowerCase();
+      const idStr = String(def.id || "").toLowerCase();
+      const isCoastal = /greyhaven|pirate_bay|loch_caledon|varad_loch|northport|riverwood|blackwater|stonebridge|eldergrove/.test(idStr);
+      const isSnow = biome === "frostbound_marches";
+      const isAsh = biome === "ashlands";
+      const isSwamp = biome === "shadowfen";
+      const isSylvan = biome === "sylvan_canopy";
+      const isMystic = biome === "mystic_reach";
+      const isDarkBirds = isSwamp || isAsh || biome === "highland_moors";
+
+      // Extract roof/hearth anchors from building lots (deterministic)
+      const lots = Array.isArray(def.npcs) ? def.npcs.filter(n => n && n.lot && typeof n.lot.cx === "number") : [];
+      const chimneys = [];
+      const fires = [];
+      const lanterns = [];
+
+      lots.forEach((n, idx) => {
+        const lot = n.lot;
+        const kind = String(n.kind || n.action?.type || "home").toLowerCase();
+        const cx = lot.cx / 18;
+        const topY = Math.max(0.04, (lot.bottom - lot.h) / 12);
+        const midY = Math.max(0.06, Math.min(0.94, (lot.bottom - lot.h * 0.45) / 12));
+        const doorY = Math.max(0.08, Math.min(0.96, (lot.bottom - lot.h * 0.12) / 12));
+        const roofShift = ((((seed + idx * 13) % 3) - 1) * lot.w * 0.20) / 18;
+        const rx = Math.max(0.04, Math.min(0.96, cx + roofShift));
+        const ry = Math.max(0.03, Math.min(0.88, topY + (lot.h * 0.16) / 12));
+
+        if (["tavern", "forge", "apothecary", "guild", "resident", "home"].includes(kind)) {
+          chimneys.push({ x: rx, y: ry, isForge: kind === "forge", phase: idx * 1.7 + (seed % 7) * 0.3 });
+        }
+        if (kind === "forge" || kind === "tavern") {
+          fires.push({ x: cx, y: doorY, size: kind === "forge" ? 1.15 : 0.85, isForge: kind === "forge", phase: idx * 2.3 });
+        }
+        lanterns.push({ x: cx, y: doorY, winX: cx - (lot.w * 0.16) / 18, winY: midY, winX2: cx + (lot.w * 0.16) / 18, phase: idx * 1.37 });
+      });
+
+      // Fallback anchors if a settlement doesn't have lot metadata
+      if (!chimneys.length) {
+        for (let i = 0; i < 3; i++) {
+          chimneys.push({ x: 0.22 + i * 0.26, y: 0.26 + (i % 2) * 0.12, isForge: i === 1, phase: i * 2.1 });
+        }
+      }
+      if (/emberton|briarwatch/.test(idStr) || def.paintedCenter) {
+        fires.push({ x: 0.50, y: 0.50, size: 1.35, isForge: false, isBonfire: true, phase: 0.4 });
+      }
+      if (!lanterns.length) {
+        [[0.26, 0.40], [0.74, 0.40], [0.26, 0.72], [0.74, 0.72]].forEach(([lx, ly], i) => {
+          lanterns.push({ x: lx, y: ly, winX: lx, winY: ly - 0.06, winX2: lx + 0.04, phase: i * 1.9 });
+        });
+      }
+
+      // ---- PASS 1: Under Day/Night Tint (Cloud shadows, water glints, smoke, biome weather) ----
+      if (phase === "underNight" || phase === "both") {
+        // A. Drifting soft cloud shadows during daytime
+        if (!isNight && !isSwamp) {
+          ctx.save();
+          for (let c = 0; c < 2; c++) {
+            const cx = (((t * (0.016 + c * 0.005) + c * 0.52 + (seed % 11) * 0.07) % 1.6) - 0.3) * W;
+            const cy = (0.28 + c * 0.42 + Math.sin(t * 0.12 + c) * 0.05) * H;
+            const rx = W * (0.26 + c * 0.06);
+            const ry = H * (0.14 + c * 0.04);
+            const cg = ctx.createRadialGradient(cx, cy, rx * 0.1, cx, cy, rx);
+            cg.addColorStop(0, "rgba(15, 23, 42, 0.065)");
+            cg.addColorStop(1, "rgba(15, 23, 42, 0)");
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(1, ry / rx);
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(0, 0, rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // B. Coastal / River / Loch Water Shimmer Glints
+        if (isCoastal) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          for (let g = 0; g < 12; g++) {
+            const gx = (0.05 + rng() * 0.90) * W;
+            const gy = (g % 2 === 0 ? (0.04 + rng() * 0.18) : (0.78 + rng() * 0.18)) * H;
+            const wave = Math.sin(t * 2.2 + g * 1.4);
+            const alpha = Math.max(0, wave) * (isNight ? 0.16 : 0.30);
+            if (alpha <= 0.02) continue;
+            ctx.strokeStyle = `rgba(224, 242, 254, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(gx - 8, gy);
+            ctx.quadraticCurveTo(gx, gy - 2, gx + 8, gy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // C. Rising Chimney Smoke Plumes
+        ctx.save();
+        for (const ch of chimneys) {
+          const sx = ch.x * W;
+          const sy = ch.y * H;
+          const puffCount = ch.isForge ? 9 : 7;
+          for (let p = 0; p < puffCount; p++) {
+            const life = ((t * (ch.isForge ? 0.24 : 0.18) + p / puffCount + ch.phase * 0.11) % 1);
+            const driftX = life * W * 0.048 + Math.sin(t * 1.4 + p + ch.phase) * W * 0.008;
+            const riseY = life * H * (ch.isForge ? 0.13 : 0.105);
+            const rad = Math.max(3, (W * 0.0055) + life * (W * (ch.isForge ? 0.017 : 0.013)));
+            const fade = Math.sin(life * Math.PI);
+            const alpha = fade * (ch.isForge ? 0.34 : 0.26) * (isNight ? 0.72 : 1);
+            if (alpha <= 0.01) continue;
+            const g = ctx.createRadialGradient(sx + driftX, sy - riseY, rad * 0.1, sx + driftX, sy - riseY, rad);
+            if (ch.isForge) {
+              g.addColorStop(0, `rgba(120, 113, 108, ${alpha.toFixed(3)})`);
+              g.addColorStop(1, "rgba(87, 83, 78, 0)");
+            } else {
+              g.addColorStop(0, `rgba(241, 245, 249, ${alpha.toFixed(3)})`);
+              g.addColorStop(1, "rgba(203, 213, 225, 0)");
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(sx + driftX, sy - riseY, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // D. Biome-Matched Settlement Weather Particles
+        if (isSnow) {
+          ctx.save();
+          for (let i = 0; i < 32; i++) {
+            const p = { x: rng(), y: rng(), sp: 0.06 + rng() * 0.08, sz: 1.4 + rng() * 2.1, ph: rng() * 10 };
+            const y = ((p.y + t * p.sp) % 1) * H;
+            const x = (((p.x + Math.sin(t * 0.9 + p.ph) * 0.03 + t * 0.015) % 1) + 1) % 1 * W;
+            ctx.fillStyle = "rgba(241, 245, 249, 0.58)";
+            ctx.beginPath();
+            ctx.arc(x, y, p.sz, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (isAsh) {
+          ctx.save();
+          for (let i = 0; i < 24; i++) {
+            const px = rng(), py = rng(), sp = 0.04 + rng() * 0.05, ph = rng() * 8;
+            const x = (((px + t * sp * 0.8 + Math.sin(t + ph) * 0.02) % 1) + 1) % 1 * W;
+            const y = ((py + t * sp * 0.45) % 1) * H;
+            ctx.fillStyle = i % 5 === 0 ? "rgba(251, 146, 60, 0.52)" : "rgba(214, 211, 209, 0.42)";
+            ctx.beginPath();
+            ctx.arc(x, y, i % 5 === 0 ? 1.8 : 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (isSwamp) {
+          ctx.save();
+          for (let i = 0; i < 5; i++) {
+            const mx = (((rng() + t * (0.012 + i * 0.003)) % 1.4) - 0.2) * W;
+            const my = (0.16 + i * 0.18 + Math.sin(t * 0.4 + i) * 0.04) * H;
+            const mr = W * (0.14 + (i % 2) * 0.06);
+            const mg = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
+            mg.addColorStop(0, "rgba(187, 247, 208, 0.09)");
+            mg.addColorStop(1, "rgba(187, 247, 208, 0)");
+            ctx.fillStyle = mg;
+            ctx.beginPath();
+            ctx.arc(mx, my, mr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (isSylvan) {
+          ctx.save();
+          for (let i = 0; i < 16; i++) {
+            const px = rng(), py = rng(), sp = 0.025 + rng() * 0.02, ph = rng() * 12;
+            const x = (((px + t * sp * 0.8 + Math.sin(t * 1.2 + ph) * 0.03) % 1) + 1) % 1 * W;
+            const y = ((py + t * sp) % 1) * H;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(t * 2 + ph);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(253, 224, 71, 0.45)" : "rgba(134, 239, 172, 0.42)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 3.8, 1.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        } else if (isMystic) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          for (let i = 0; i < 14; i++) {
+            const bx = rng(), by = rng(), ph = rng() * 12;
+            const x = (bx + Math.sin(t * 0.5 + ph) * 0.02) * W;
+            const y = (((by - t * 0.015) % 1) + 1) % 1 * H;
+            const blink = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.8 + ph));
+            ctx.fillStyle = i % 2 === 0
+              ? `rgba(196, 181, 253, ${(0.34 * blink).toFixed(3)})`
+              : `rgba(125, 211, 252, ${(0.32 * blink).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, 1.6 + blink * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          // Gentle daytime golden dust / pollen motes drifting over town streets
+          ctx.save();
+          for (let i = 0; i < 12; i++) {
+            const px = rng(), py = rng(), ph = rng() * 9;
+            const x = (((px + t * 0.012 + Math.sin(t * 0.7 + ph) * 0.02) % 1) + 1) % 1 * W;
+            const y = (((py - t * 0.008 + Math.cos(t * 0.5 + ph) * 0.02) % 1) + 1) % 1 * H;
+            const a = 0.14 + 0.10 * Math.sin(t * 1.6 + ph);
+            ctx.fillStyle = `rgba(254, 243, 199, ${a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // ---- PASS 2: Over Day/Night Tint (Glowing fires, embers, lanterns, warm windows, fireflies, soaring birds) ----
+      if (phase === "overNight" || phase === "both") {
+        // E. Flickering Forge Hearths & Central Bonfires + Rising Sparks
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const f of fires) {
+          const fx = f.x * W;
+          const fy = f.y * H;
+          const flick = 0.85 + 0.15 * Math.sin(t * 11 + f.phase) + 0.08 * Math.sin(t * 19.3 + f.phase * 2);
+          const rad = W * (f.isBonfire ? 0.075 : 0.052) * f.size * flick;
+          const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, rad);
+          fg.addColorStop(0, `rgba(254, 240, 138, ${(0.44 * lightBoost * flick).toFixed(3)})`);
+          fg.addColorStop(0.45, `rgba(251, 146, 60, ${(0.24 * lightBoost * flick).toFixed(3)})`);
+          fg.addColorStop(1, "rgba(234, 88, 12, 0)");
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(fx, fy, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny rising embers
+          const embCount = f.isBonfire ? 6 : 4;
+          for (let e = 0; e < embCount; e++) {
+            const life = ((t * (0.45 + e * 0.06) + e * 0.23 + f.phase) % 1);
+            const ex = fx + Math.sin(t * 4.2 + e * 2.1 + f.phase) * W * 0.011;
+            const ey = fy - life * H * 0.055;
+            const ea = Math.sin(life * Math.PI) * (f.isForge || f.isBonfire ? 0.72 : 0.48);
+            ctx.fillStyle = e % 2 === 0 ? `rgba(254, 240, 138, ${ea.toFixed(3)})` : `rgba(251, 146, 60, ${ea.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(ex, ey, Math.max(1.2, 2.2 * (1 - life)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // F. Warm Dusk / Night Doorway Lanterns & Golden Cottage Window Glints
+        if (isNight || isDusk || isDawn) {
+          for (const l of lanterns) {
+            const sway = 0.90 + 0.10 * Math.sin(t * 4.8 + l.phase);
+            const lr = W * 0.032 * sway;
+            const lx = l.x * W;
+            const ly = l.y * H;
+            const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, lr);
+            lg.addColorStop(0, `rgba(254, 215, 170, ${(0.36 * lightBoost * sway).toFixed(3)})`);
+            lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle cozy glowing windowpane spots on roofs/walls
+            [[l.winX, l.winY], [l.winX2, l.winY]].forEach(([wx, wy], wi) => {
+              const wa = (0.28 + 0.08 * Math.sin(t * 3.1 + l.phase + wi)) * lightBoost;
+              const wr = Math.max(3, W * 0.011);
+              const wg = ctx.createRadialGradient(wx * W, wy * H, 0.5, wx * W, wy * H, wr);
+              wg.addColorStop(0, `rgba(253, 224, 71, ${wa.toFixed(3)})`);
+              wg.addColorStop(1, "rgba(245, 158, 11, 0)");
+              ctx.fillStyle = wg;
+              ctx.beginPath();
+              ctx.arc(wx * W, wy * H, wr, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // G. Dusk/Night Fireflies drifting softly near plazas and gardens
+          if (!isSnow && !isAsh) {
+            for (let f = 0; f < 10; f++) {
+              const fx = (0.08 + rng() * 0.84 + Math.sin(t * 0.55 + f * 1.7) * 0.035) * W;
+              const fy = (0.14 + rng() * 0.72 + Math.cos(t * 0.48 + f * 2.1) * 0.035) * H;
+              const blink = Math.pow(0.5 + 0.5 * Math.sin(t * 2.6 + f * 1.9), 2);
+              if (blink < 0.08) continue;
+              ctx.fillStyle = `rgba(253, 224, 71, ${(0.42 * blink * lightBoost).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(fx, fy, 2.2 + blink * 1.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+
+        // H. Soaring Biome-Matched Birds with Soft Ground Shadows
+        ctx.save();
+        const birdCount = isCoastal ? 4 : 3;
+        const cycleSec = 18 + (seed % 7);
+        for (let i = 0; i < birdCount; i++) {
+          const dir = (seed + i) % 3 === 0 ? -1 : 1;
+          const prog = ((t / cycleSec + i * 0.24 + (seed % 13) * 0.07) % 1.35) - 0.18;
+          if (prog < -0.15 || prog > 1.15) continue;
+          const bx = (dir > 0 ? prog : 1 - prog) * W;
+          const by = (0.16 + ((seed + i * 29) % 58) / 100 + Math.sin(t * 0.75 + i * 1.9) * 0.035) * H;
+          const wing = Math.sin(t * (7.2 + (i % 3) * 1.1) + i * 2.3) * 5.2;
+          const sc = (0.85 + (i % 3) * 0.16) * Math.max(0.75, W / 1100);
+
+          // Soft ground shadow offset beneath bird
+          ctx.save();
+          ctx.translate(bx + 18 * sc, by + 34 * sc);
+          ctx.scale(dir * sc * 0.9, sc * 0.9);
+          ctx.fillStyle = "rgba(15, 12, 10, 0.16)";
+          ctx.beginPath();
+          ctx.moveTo(-7, wing * 0.65);
+          ctx.quadraticCurveTo(-3, -3.2, 0, 0);
+          ctx.quadraticCurveTo(3, -3.2, 7, wing * 0.65);
+          ctx.lineTo(0, 2.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Bird silhouette
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.scale(dir * sc, sc);
+          ctx.strokeStyle = isSnow ? "rgba(241, 245, 249, 0.92)"
+            : isCoastal ? "rgba(248, 250, 252, 0.88)"
+            : isDarkBirds ? "rgba(28, 25, 23, 0.82)"
+            : "rgba(56, 44, 34, 0.82)";
+          ctx.lineWidth = isSnow || isCoastal ? 2.1 : 1.9;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-7, wing);
+          ctx.quadraticCurveTo(-3.5, -3.4, 0, 0);
+          ctx.quadraticCurveTo(3.5, -3.4, 7, wing);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
     }
   };
 })();

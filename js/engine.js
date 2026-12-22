@@ -3375,6 +3375,7 @@
       currentDistrict = info.id;
       stopAutoWalk();
       townCameraOx = null;
+      townCameraOy = null;
       townCameraManualPan = false;
       sfx("door");
       if (info.id === "tavern") bgm("tavern");
@@ -4198,11 +4199,12 @@
       ctx.restore();
     }
 
-    // Responsive Aspect-Locked Town & Interior Camera (prevents stretching on portrait phones like Pixel 9)
-    let townCameraMode = "follow"; // "follow" (portrait auto-follow + 1-finger pan) | "fit" (whole map)
+    // Responsive Aspect-Locked 2D Zoomed Hero-Follow Camera (works on desktop & mobile; future-proof for 4x-6x massive maps)
+    let townCameraMode = "follow"; // "follow" (zoomed hero-follow + drag-to-pan) | "fit" (whole map)
     let townCameraOx = null;
+    let townCameraOy = null;
     let townCameraManualPan = false;
-    let lastTownViewport = { ox: 0, oy: 0, drawW: 1, drawH: 1, isPortrait: false };
+    let lastTownViewport = { ox: 0, oy: 0, drawW: 1, drawH: 1, isPortrait: false, canPan: false };
 
     function computeTownViewport(w, h, isInterior) {
       const mapAspect = isInterior
@@ -4213,37 +4215,59 @@
       const isPortrait = (w / Math.max(1, h)) < 1.05;
       const camBtn = document.getElementById("btn-mobile-cam-mode");
       if (camBtn) {
-        camBtn.classList.toggle("hidden", !isPortrait);
+        camBtn.classList.remove("hidden");
         camBtn.textContent = townCameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
       }
 
-      if (isPortrait && townCameraMode === "follow") {
-        const drawH = h;
-        const drawW = Math.max(w, h * mapAspect);
-        const minOx = Math.min(0, w - drawW);
+      if (townCameraMode === "follow") {
         const TI = window.OAKHAVEN?.Interiors;
+        let drawW, drawH;
+        if (isPortrait) {
+          const pZoom = (isInterior && TI?.def?.cameraZoom) ? Math.max(1.15, TI.def.cameraZoom * 0.72) : 1.12;
+          drawH = h * pZoom;
+          drawW = Math.max(w, drawH * mapAspect);
+        } else {
+          const baseScale = Math.min(w / mapAspect, h);
+          const zoom = (isInterior && TI?.def?.cameraZoom)
+            ? TI.def.cameraZoom
+            : (isInterior && !TI?.def?.isOutskirts ? 1.20 : (isInterior ? 1.42 : 1.38));
+          drawW = baseScale * mapAspect * zoom;
+          drawH = baseScale * zoom;
+        }
         const heroNormX = isInterior && TI?.hero
           ? (TI.hero.rx + 0.5) / (TI.COLS || 18)
-          : (((state?.townPos?.x ?? 11) + 0.5) / MAP_COLS);
-        const targetOx = Math.max(minOx, Math.min(0, w * 0.5 - heroNormX * drawW));
-        if (townCameraOx === null || !Number.isFinite(townCameraOx)) {
-          townCameraOx = targetOx;
-        } else if (!townCameraManualPan) {
-          townCameraOx += (targetOx - townCameraOx) * 0.14;
-        }
-        townCameraOx = Math.max(minOx, Math.min(0, townCameraOx));
-        return { ox: townCameraOx, oy: 0, drawW, drawH, isPortrait: true };
+          : (((typeof townHeroRender?.rx === "number" ? townHeroRender.rx : (state?.townPos?.x ?? 11)) + 0.5) / MAP_COLS);
+        const heroNormY = isInterior && TI?.hero
+          ? (TI.hero.ry + 0.5) / (TI.ROWS || 12)
+          : (((typeof townHeroRender?.ry === "number" ? townHeroRender.ry : (state?.townPos?.y ?? 11)) + 0.5) / MAP_ROWS);
+
+        const minOx = w - drawW;
+        const minOy = h - drawH;
+        const targetOx = drawW > w ? Math.max(minOx, Math.min(0, w * 0.5 - heroNormX * drawW)) : (w - drawW) * 0.5;
+        const targetOy = drawH > h ? Math.max(minOy, Math.min(0, h * 0.5 - heroNormY * drawH)) : (h - drawH) * 0.5;
+
+        if (townCameraOx === null || !Number.isFinite(townCameraOx)) townCameraOx = targetOx;
+        else if (!townCameraManualPan) townCameraOx += (targetOx - townCameraOx) * 0.14;
+
+        if (townCameraOy === null || !Number.isFinite(townCameraOy)) townCameraOy = targetOy;
+        else if (!townCameraManualPan) townCameraOy += (targetOy - townCameraOy) * 0.14;
+
+        townCameraOx = drawW > w ? Math.max(minOx, Math.min(0, townCameraOx)) : (w - drawW) * 0.5;
+        townCameraOy = drawH > h ? Math.max(minOy, Math.min(0, townCameraOy)) : (h - drawH) * 0.5;
+
+        return { ox: townCameraOx, oy: townCameraOy, drawW, drawH, isPortrait, canPan: (drawW > w + 2 || drawH > h + 2) };
       }
 
-      // Desktop / landscape OR mobile "fit" mode: aspect-locked contain (zero distortion!)
+      // Fit Map overview mode: aspect-locked contain (zero distortion!)
       const scale = Math.min(w / mapAspect, h);
       const drawW = scale * mapAspect;
       const drawH = scale;
       const ox = (w - drawW) * 0.5;
       const oy = (h - drawH) * 0.5;
       townCameraOx = null;
+      townCameraOy = null;
       townCameraManualPan = false;
-      return { ox, oy, drawW, drawH, isPortrait };
+      return { ox, oy, drawW, drawH, isPortrait, canPan: false };
     }
 
     let townHeroTrail = [];
@@ -5086,6 +5110,31 @@
           ctx.arc(px, py, lr, 0, Math.PI * 2);
           ctx.fill();
         }
+        if (oakhavenWt.isNight || oakhavenWt.phase === "Dusk") {
+          const boost = oakhavenWt.isNight ? 1.0 : 0.65;
+          ctx.globalCompositeOperation = "lighter";
+          const oakLights = [
+            [0.27, 0.30, 0.060], // Tavern
+            [0.54, 0.28, 0.042], // Vault
+            [0.22, 0.62, 0.046], // Guildhall
+            [0.50, 0.77, 0.068], // Forge hearth
+            [0.88, 0.73, 0.050], // Temple
+            [0.73, 0.53, 0.048], // Market
+            [0.49, 0.45, 0.052]  // Town Square fire/lantern
+          ];
+          oakLights.forEach(([lx, ly, rr], idx) => {
+            const fl = 0.88 + 0.12 * Math.sin(ts * 0.008 + idx * 1.7);
+            const gR = w * rr * fl;
+            const g = ctx.createRadialGradient(lx * w, ly * h, 2, lx * w, ly * h, gR);
+            g.addColorStop(0, `rgba(254, 240, 138, ${(0.36 * boost * fl).toFixed(3)})`);
+            g.addColorStop(0.5, `rgba(251, 146, 60, ${(0.18 * boost * fl).toFixed(3)})`);
+            g.addColorStop(1, "rgba(234, 88, 12, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(lx * w, ly * h, gR, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
         ctx.restore();
       }
 
@@ -5129,6 +5178,7 @@
       stopAutoWalk();
       clearPendingPartyMove(false);
       townCameraOx = null;
+      townCameraOy = null;
       townCameraManualPan = false;
       if (window.OAKHAVEN?.Interiors?.active) {
         window.OAKHAVEN.Interiors.stopWalk();
@@ -21141,11 +21191,17 @@
             resetTripTrailVariants(state);
           }
           clearPendingPartyMove(true);
+          townCameraOx = null;
+          townCameraOy = null;
+          townCameraManualPan = false;
           updateMapHud();
         },
         onRoomChange: () => {
           sfx("door");
           clearPendingPartyMove(true);
+          townCameraOx = null;
+          townCameraOy = null;
+          townCameraManualPan = false;
           updateMapHud();
         },
         hasDeparted: id => state?.houseResidents?.[id] === null,
@@ -21162,6 +21218,9 @@
         onPathTransition: (nextDef, tz) => {
           sfx("step");
           clearPendingPartyMove(true);
+          townCameraOx = null;
+          townCameraOy = null;
+          townCameraManualPan = false;
           if (nextDef?.id) {
             state.currentOutskirtsNodeId = nextDef.id;
             ensureWorldTileDiscovered(nextDef.id);
@@ -21700,6 +21759,7 @@
       townCameraMode = townCameraMode === "follow" ? "fit" : "follow";
       townCameraManualPan = false;
       townCameraOx = null;
+      townCameraOy = null;
       renderTownMapCanvas(performance.now());
     });
 
@@ -21717,11 +21777,13 @@
       return rect;
     }
 
-    // 1-Finger Drag-to-Pan on portrait mobile screens (suppresses accidental tap while dragging)
+    // 2D Drag-to-Pan when zoomed in (works on both desktop mouse drag and mobile touch!)
     let townDragActive = false;
     let townDragMoved = false;
     let townDragStartX = 0;
+    let townDragStartY = 0;
     let townDragStartOx = 0;
+    let townDragStartOy = 0;
 
     let previewTimer, fadeTimer, pressPoint, heldBuilding = false;
     let oakHover = null;
@@ -21761,11 +21823,13 @@
           }
         }, onOutskirts ? 380 : 420);
       }
-      if (!lastTownViewport.isPortrait || townCameraMode !== "follow") return;
+      if (!lastTownViewport.canPan || townCameraMode !== "follow") return;
       townDragActive = true;
       townDragMoved = false;
       townDragStartX = e.clientX;
+      townDragStartY = e.clientY;
       townDragStartOx = lastTownViewport.ox;
+      townDragStartOy = lastTownViewport.oy;
     });
 
     townCanvasEl.addEventListener("pointermove", (e) => {
@@ -21775,11 +21839,18 @@
       }
       if (townDragActive) {
         const dx = e.clientX - townDragStartX;
-        if (Math.abs(dx) > 8) {
+        const dy = e.clientY - townDragStartY;
+        if (Math.hypot(dx, dy) > 8) {
           townDragMoved = true;
           townCameraManualPan = true;
           const minOx = Math.min(0, mapCanvasCachedW - lastTownViewport.drawW);
-          townCameraOx = Math.max(minOx, Math.min(0, townDragStartOx + dx));
+          const minOy = Math.min(0, mapCanvasCachedH - lastTownViewport.drawH);
+          if (lastTownViewport.drawW > mapCanvasCachedW) {
+            townCameraOx = Math.max(minOx, Math.min(0, townDragStartOx + dx));
+          }
+          if (lastTownViewport.drawH > mapCanvasCachedH) {
+            townCameraOy = Math.max(minOy, Math.min(0, townDragStartOy + dy));
+          }
         }
         return;
       }

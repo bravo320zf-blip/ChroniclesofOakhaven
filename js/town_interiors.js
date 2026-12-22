@@ -3253,9 +3253,12 @@
       }
 
       // 6.4 Live Map Environmental Animation Over-Layer (Leaves, Fireflies, Spores, Birds, Mist, Embers)
+      const isTownMap = !!(this.def.isSettlement || this.def.district || this.def.illustrated);
       if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawOverTokens) {
         const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
         global.OAKHAVEN.VttMapFX.drawOverTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts);
+      } else if (isTownMap && global.OAKHAVEN?.VttMapFX?.drawSettlementAtmosphere) {
+        global.OAKHAVEN.VttMapFX.drawSettlementAtmosphere(ctx, w, h, this.def, ts, { phase: "underNight" });
       }
 
       // 6.5 Day/Night Outdoor Atmosphere & Warm Lantern Pool at Night
@@ -3284,6 +3287,11 @@
           }
           ctx.restore();
         }
+      }
+
+      // 6.6 Glowing fires, forge embers, warm dusk/night lanterns, fireflies & soaring birds above the night tint
+      if (isTownMap && global.OAKHAVEN?.VttMapFX?.drawSettlementAtmosphere) {
+        global.OAKHAVEN.VttMapFX.drawSettlementAtmosphere(ctx, w, h, this.def, ts, { phase: "overNight" });
       }
 
       // 7. Overhead Chat Bubbles (drawn above ALL tokens & clamped cleanly to canvas!)
