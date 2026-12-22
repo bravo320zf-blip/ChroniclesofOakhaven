@@ -1,6 +1,6 @@
 {
-  "totalPasses": 1,
-  "totalLivingEncounters": 52,
+  "totalPasses": 2,
+  "totalLivingEncounters": 55,
   "massivePoisUpgraded": 48,
   "sceneZonesUpgraded": 6,
   "passes": [
@@ -20,6 +20,25 @@
         "smuggler_lantern_drop"
       ],
       "summary": "Built js/living_encounters.js replacing generic sparkle markers across all 42 existing OutskirtsEncounters, 10 new living road encounters (52 total), all 6 world-graph sceneZones, and all 48 Massive Wilderness POIs. Added visible campfires/tents/actors, party-wide Survival checks (fail if any member fails -> camp charges; all pass -> slip past or ambush for -25% enemy HP), live BFS-walking Traveling Road Merchants with Buy/Sell modal, and 10-second timed Bandit-vs-Merchant & Prison-Wagon ambushes with all 3 outcomes (rescue for bonus + 25% discount, attack during looting to take everything, or let them flee safely and scavenge the cart)."
+    },
+    {
+      "pass": 2,
+      "timestamp": "2026-12-22T21:11:00.000Z",
+      "added": [
+        "tinker_clockwork_stall",
+        "goblin_tolls_bridge",
+        "stranded_minstrel_campfire"
+      ],
+      "fixed": [
+        "traveling_road_merchant",
+        "wandering_pilgrim_shrine",
+        "rival_adventurer_camp",
+        "bounty_hunter_patrol",
+        "alchemist_boiling_kettle",
+        "merchant_bandit_ambush",
+        "escaped_prison_wagon"
+      ],
+      "summary": "Added 3 new living encounters (55 total): Roadside Clockwork Stall (new bespoke tinker_bench Canvas 2D prop with rotating brass gears & glowing lamp + Tinkering check), Goblin Toll-Fire (camp_stealth campfire roadblock with party-wide Survival check & inspector bluff parley), and Stranded Minstrel's Campfire (new bespoke minstrel_camp prop with resting lute & rising musical notes). Also fixed Pass 1 discovery choice schema ({label,next} -> {t,to} + proper onEnter healHp/healMp/items + ending.trophy so buttons never render 'undefined') and replaced invalid item ID iron_ingot with iron_ore."
     }
   ]
 }

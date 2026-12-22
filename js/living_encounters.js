@@ -54,6 +54,12 @@
         { name: "Lookout", img: "images/monsters/encounters/goblin_chief.webp", icon: "🏹", isLeader: false },
         { name: "Scout", img: "images/monsters/encounters/vane.webp", icon: "🔪", isLeader: false }
       ] : null;
+    } else if (/tinker|clockwork|anvil|forge|workbench/.test(text)) {
+      propType = "tinker_bench";
+      isHostileCamp = hasEnemy;
+    } else if (/minstrel|bard|lute|harp|ballad|melody/.test(text)) {
+      propType = "minstrel_camp";
+      hasCampfire = true;
     } else if (/camp|hearth|fire|🔥/.test(text)) {
       propType = "campfire";
       hasCampfire = true;
@@ -570,6 +576,103 @@
       ctx.moveTo(px - u * 0.2, py - u * 0.08); ctx.lineTo(px + u * 0.2, py - u * 0.08);
       ctx.moveTo(px - u * 0.2, py + u * 0.08); ctx.lineTo(px + u * 0.2, py + u * 0.08);
       ctx.stroke();
+    } else if (pt === "tinker_bench") {
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath();
+      ctx.ellipse(px, py + u * 0.24, u * 0.48, u * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Wooden workbench
+      ctx.fillStyle = "#78350f";
+      ctx.strokeStyle = "#29180a";
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(px - u * 0.4, py - u * 0.08, u * 0.8, u * 0.28);
+      ctx.strokeRect(px - u * 0.4, py - u * 0.08, u * 0.8, u * 0.28);
+      // Warm brass workbench lamp glow
+      const lg = ctx.createRadialGradient(px + u * 0.24, py - u * 0.22, 1, px + u * 0.24, py - u * 0.22, u * 0.56);
+      lg.addColorStop(0, `rgba(253, 224, 71, ${(0.58 + 0.18 * pulse).toFixed(2)})`);
+      lg.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(px + u * 0.24, py - u * 0.22, u * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(px + u * 0.24, py - u * 0.22, u * 0.065, 0, Math.PI * 2);
+      ctx.fill();
+      // Rotating brass gears
+      for (const [gx, gy, gr, dir] of [[-0.14, -0.18, 0.16, 1], [0.06, -0.26, 0.11, -1.4]]) {
+        ctx.save();
+        ctx.translate(px + gx * u, py + gy * u);
+        ctx.rotate(ts * 0.0014 * dir);
+        ctx.fillStyle = "#d97706";
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, u * gr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#451a03";
+        ctx.beginPath();
+        ctx.arc(0, 0, u * gr * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        for (let t = 0; t < 6; t++) {
+          const ta = (t * Math.PI) / 3;
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = Math.max(1.5, u * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ta) * u * gr * 0.8, Math.sin(ta) * u * gr * 0.8);
+          ctx.lineTo(Math.cos(ta) * u * (gr + 0.05), Math.sin(ta) * u * (gr + 0.05));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    } else if (pt === "minstrel_camp") {
+      // Cozy campfire with lute resting nearby & floating musical notes
+      drawFireGlowAndEmbers(ctx, px, py, u, ts, 0.92);
+      const fireIm = getSprite(CAMP_IMG.fire);
+      if (fireIm && fireIm._ready) {
+        const fw = u * 0.72, fh = u * 0.72;
+        ctx.drawImage(fireIm, px - fw * 0.5, py - fh * 0.52, fw, fh);
+      } else {
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(px, py, u * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(px, py, u * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Resting wooden lute
+      ctx.save();
+      ctx.translate(px - u * 0.36, py + u * 0.12);
+      ctx.rotate(-0.55);
+      ctx.fillStyle = "#b45309";
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, u * 0.14, u * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(u * 0.12, 0);
+      ctx.lineTo(u * 0.32, 0);
+      ctx.stroke();
+      ctx.restore();
+      // Gently rising musical notes
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(u * 0.34))}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < 3; i++) {
+        const p = ((ts * 0.00048 + i * 0.33) % 1);
+        const nx = px + Math.sin(ts * 0.003 + i * 2.4) * u * 0.28 + (i - 1) * u * 0.14;
+        const ny = py - u * 0.15 - p * u * 0.95;
+        ctx.fillStyle = `rgba(254, 240, 138, ${((1 - p) * 0.85).toFixed(2)})`;
+        ctx.fillText(i % 2 === 0 ? "♪" : "♫", nx, ny);
+      }
+      ctx.restore();
     } else if (pt === "scarecrow") {
       ctx.strokeStyle = "#78350f";
       ctx.lineWidth = 3;

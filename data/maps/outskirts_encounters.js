@@ -80,7 +80,10 @@
     bounty_hunter_patrol: 9,
     alchemist_boiling_kettle: 9,
     dire_wolf_carcass_feast: 12,
-    smuggler_lantern_drop: 13
+    smuggler_lantern_drop: 13,
+    tinker_clockwork_stall: 9,
+    goblin_tolls_bridge: 11,
+    stranded_minstrel_campfire: 8
   };
 
   function scaleStats(lv, tier) {
@@ -2820,13 +2823,14 @@
       discoverLine: "A cheerful peddler rolls a lantern-lit cart down the road!",
       build(lv, mapName) {
         const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
         return {
-          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Traveling Trader`,
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Traveling Trader`,
           difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
           randomEncounterId: this.id, totalPages: 2,
           pages: {
-            1: { title: "Corwin's Rolling Cart", text: "Corwin reins in his creaking handcart with a broad grin: \"Fresh tonics, spare camp kits, and road-forged steel!\"", choices: [{ label: "Thank him and continue onward", next: 2 }] },
-            2: { title: "Fair Roads Ahead", ending: { type: "true", title: "Roadside Encounter", xp: 10, gold: 0, text: "Corwin tips his hat and rolls cheerfully down the trail." } }
+            1: { zone, safeRetreat: true, title: "Corwin's Rolling Cart", text: "Corwin reins in his creaking handcart with a broad grin: \"Fresh tonics, spare camp kits, and road-forged steel!\"", choices: [{ t: "Thank him and continue onward", to: 2 }] },
+            2: { zone, title: "Fair Roads Ahead", text: "Corwin tips his hat and rolls cheerfully down the trail, humming an old market tune.", ending: { type: "true", title: "Roadside Encounter", xp: 10, gold: 0, trophy: "" }, choices: [] }
           }
         };
       }
@@ -2863,7 +2867,7 @@
           enemyDesc: "Ruthless highway cutthroats determined to crack the merchant's iron strongbox.",
           combatText: "Rask snarls and signals his crew to swarm you beside the overturned caravan cart!",
           victoryText: "The road falls quiet once more as the last cutthroat drops into the dust.",
-          drops: ["health_potion", "iron_ingot"],
+          drops: ["health_potion", "iron_ore"],
           rewardItems: ["health_potion", "camping_kit_uncommon"]
         }, lv, mapName);
       }
@@ -2883,21 +2887,24 @@
       discoverLine: "Warm candlelight flickers around a traveling Dawn pilgrim.",
       build(lv, mapName) {
         const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
         return {
-          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Wayside Shrine`,
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Wayside Shrine`,
           difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
           randomEncounterId: this.id, totalPages: 3,
           pages: {
             1: {
+              zone,
+              safeRetreat: true,
               title: "Dawn Pilgrim's Rest",
               text: "Sister Elena kneels beside three golden candles set on a mossy stone plinth. \"The road bites deep, travelers. Share a quiet prayer or drop a tithe for the shrine?\"",
               choices: [
-                { label: "Accept her healing blessing (Restore HP & MP)", next: 2 },
-                { label: "Offer 10g to light a traveler's candle (Extra blessing & XP)", next: 3 }
+                { t: "Accept her healing blessing (Restore HP & MP)", to: 2 },
+                { t: "Light a traveler's candle and leave a small offering (Extra blessing & tonic)", to: 3 }
               ]
             },
-            2: { title: "Warmth of Dawn", ending: { type: "true", title: "Blessed on the Trail", xp: s.xp, gold: 0, healPct: 0.5, mpPct: 0.5, text: "A gentle golden glow mends bruises and steadies your spirit for the road ahead." } },
-            3: { title: "A Generous Tithe", ending: { type: "true", title: "Shrine Benefactor", xp: Math.round(s.xp * 1.6), gold: 18, healPct: 0.75, mpPct: 0.75, items: ["health_potion"], text: "Elena presses a blessed tonic into your palm: \"May dawn light every turn.\"" } }
+            2: { zone, title: "Warmth of Dawn", text: "A gentle golden glow mends bruises and steadies your spirit for the road ahead.", onEnter: { healHp: 14, healMp: 8 }, ending: { type: "true", title: "Blessed on the Trail", xp: s.xp, gold: 0, trophy: "" }, choices: [] },
+            3: { zone, title: "A Generous Tithe", text: "Elena presses a blessed tonic into your palm: \"May dawn light every turn.\"", onEnter: { healHp: 22, healMp: 12, items: ["health_potion"] }, ending: { type: "true", title: "Shrine Benefactor", xp: Math.round(s.xp * 1.6), gold: 18, trophy: "" }, choices: [] }
           }
         };
       }
@@ -2917,21 +2924,24 @@
       discoverLine: "Friendly rangers wave us toward their campfire!",
       build(lv, mapName) {
         const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
         return {
-          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Campfire Allies`,
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Campfire Allies`,
           difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
           randomEncounterId: this.id, totalPages: 3,
           pages: {
             1: {
+              zone,
+              safeRetreat: true,
               title: "Hot Stew & Trail Tales",
               text: "Warden Talia lifts her mug beside a crackling fire. \"Sit a spell! We've got fresh stew, spare bandages, and word on what's prowling ahead.\"",
               choices: [
-                { label: "Share rations and rest by the fire (+HP/+MP)", next: 2 },
-                { label: "Swap skirmish tips and spar briefly (+XP & Coin)", next: 3 }
+                { t: "Share rations and rest by the fire (+HP/+MP)", to: 2 },
+                { t: "Swap skirmish tips and spar briefly (+XP, Coin & Elixir)", to: 3 }
               ]
             },
-            2: { title: "Well Fed & Warmed", ending: { type: "true", title: "Campfire Kinship", xp: s.xp, gold: 10, healPct: 0.6, mpPct: 0.4, text: "You trade stories until the embers dim and leave refreshed." } },
-            3: { title: "Friendly Bout", ending: { type: "true", title: "Sharper Steel", xp: Math.round(s.xp * 1.8), gold: 22, items: ["mana_elixir"], text: "After a brisk wooden-blade bout, Talia tosses you a spare elixir with a laugh." } }
+            2: { zone, title: "Well Fed & Warmed", text: "You trade stories until the embers dim and leave refreshed.", onEnter: { healHp: 16, healMp: 8 }, ending: { type: "true", title: "Campfire Kinship", xp: s.xp, gold: 10, trophy: "" }, choices: [] },
+            3: { zone, title: "Friendly Bout", text: "After a brisk wooden-blade bout, Talia tosses you a spare elixir with a laugh.", onEnter: { items: ["mana_elixir"] }, ending: { type: "true", title: "Sharper Steel", xp: Math.round(s.xp * 1.8), gold: 22, trophy: "" }, choices: [] }
           }
         };
       }
@@ -2968,7 +2978,7 @@
           enemyDesc: "Desperate escaped criminals armed with stolen iron chains and jagged shivs.",
           combatText: "Maddox swings a heavy length of manacle-chain and leaps toward you!",
           victoryText: "The escaped convicts yield in the mud as the iron wagon sits quiet once more.",
-          drops: ["health_potion", "iron_ingot"],
+          drops: ["health_potion", "iron_ore"],
           rewardItems: ["health_potion", "mana_elixir"]
         }, lv, mapName);
       }
@@ -2988,21 +2998,24 @@
       discoverLine: "A grizzled bounty tracker kneels by an expedition tent.",
       build(lv, mapName) {
         const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
         return {
-          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Ranger Trackers`,
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Ranger Trackers`,
           difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
           randomEncounterId: this.id, totalPages: 3,
           pages: {
             1: {
+              zone,
+              safeRetreat: true,
               title: "Cold Steel & Fresh Prints",
               text: "Tracker Dorn lays a weathered leather map flat by the tent flap. \"Monster hunters, eh? I've got spare vials and fresh bounty coin if you're heading deeper.\"",
               choices: [
-                { label: "Trade trail notes for a spare potion & XP", next: 2 },
-                { label: "Claim his unclaimed bounty pouch", next: 3 }
+                { t: "Trade trail notes for a spare potion & XP", to: 2 },
+                { t: "Claim his unclaimed bounty pouch & camp kit", to: 3 }
               ]
             },
-            2: { title: "Marked on the Chart", ending: { type: "true", title: "Tracker's Counsel", xp: Math.round(s.xp * 1.5), gold: 16, items: ["health_potion"], text: "Dorn sketches the safest ridges on your map and hands you a tonic." } },
-            3: { title: "Shared Spoils", ending: { type: "true", title: "Bounty Split", xp: s.xp, gold: 28, items: ["camping_kit_common"], text: "\"Rather you take this spare camp kit than leave it for the crows.\"" } }
+            2: { zone, title: "Marked on the Chart", text: "Dorn sketches the safest ridges on your map and hands you a tonic.", onEnter: { items: ["health_potion"] }, ending: { type: "true", title: "Tracker's Counsel", xp: Math.round(s.xp * 1.5), gold: 16, trophy: "" }, choices: [] },
+            3: { zone, title: "Shared Spoils", text: "\"Rather you take this spare camp kit than leave it for the crows.\"", onEnter: { items: ["camping_kit_common"] }, ending: { type: "true", title: "Bounty Split", xp: s.xp, gold: 28, trophy: "" }, choices: [] }
           }
         };
       }
@@ -3022,21 +3035,24 @@
       discoverLine: "Emerald steam rises from a bubbling iron cauldron!",
       build(lv, mapName) {
         const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
         return {
-          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Roadside Alchemy`,
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Roadside Alchemy`,
           difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
           randomEncounterId: this.id, totalPages: 3,
           pages: {
             1: {
+              zone,
+              safeRetreat: true,
               title: "Steam & Emerald Bubbles",
               text: "A soot-smudged dwarf stirs a humming kettle over glowing embers. \"Test my wild-root draught—either restores you to fighting trim or tickles your ears!\"",
               choices: [
-                { label: "Taste a careful spoonful of the emerald brew", next: 2 },
-                { label: "Help bottle the batch for two fresh tonics", next: 3 }
+                { t: "Taste a careful spoonful of the emerald brew", to: 2 },
+                { t: "Help bottle the batch for two fresh tonics", to: 3 }
               ]
             },
-            2: { title: "Crisp & Invigorating!", ending: { type: "true", title: "Wild-Root Vigor", xp: Math.round(s.xp * 1.3), gold: 12, healPct: 0.7, mpPct: 0.7, text: "Minty warmth floods your limbs, erasing every ache!" } },
-            3: { title: "Bottled & Sealed", ending: { type: "true", title: "Alchemist's Thanks", xp: Math.round(s.xp * 1.4), gold: 18, items: ["health_potion", "mana_elixir"], text: "Pip grins and tucks two freshly corked vials into your pack." } }
+            2: { zone, title: "Crisp & Invigorating!", text: "Minty warmth floods your limbs, erasing every ache!", onEnter: { healHp: 20, healMp: 12 }, ending: { type: "true", title: "Wild-Root Vigor", xp: Math.round(s.xp * 1.3), gold: 12, trophy: "" }, choices: [] },
+            3: { zone, title: "Bottled & Sealed", text: "Pip grins and tucks two freshly corked vials into your pack.", onEnter: { items: ["health_potion", "mana_elixir"] }, ending: { type: "true", title: "Alchemist's Thanks", xp: Math.round(s.xp * 1.4), gold: 18, trophy: "" }, choices: [] }
           }
         };
       }
@@ -3107,6 +3123,187 @@
           drops: ["health_potion", "mana_elixir"],
           rewardItems: ["camping_kit_uncommon", "health_potion"]
         }, lv, mapName);
+      }
+    },
+    {
+      id: "tinker_clockwork_stall",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "tinker_bench",
+      npcName: "Brass-Hand Garrick",
+      npcImg: "images/tokens/gearforged_arcanist.png",
+      hoverLabel: "⚙️ Clockwork Tinker Bench — Inspect",
+      biomes: ["all"],
+      icon: "⚙️",
+      title: "Roadside Clockwork Stall",
+      subtitle: "Spinning Gears & Warm Lantern",
+      discoverLine: "Brass gears click and hum on a roadside tinker's bench!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Traveling Tinker`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 4,
+          pages: {
+            1: {
+              zone,
+              safeRetreat: true,
+              title: "Whirring Brass by the Road",
+              text: "A riveted gearforged artificer leans over a portable timber bench studded with humming brass cogs and a glowing yellow oil-lamp. \"Spring slipped on my spare field-lantern—lend a steady hand and I'll share what it powers!\"",
+              choices: [
+                {
+                  t: "Help realign the brass mainspring with steady fingers.",
+                  badge: `Tinkering DC ${s.dc}`,
+                  check: {
+                    stat: "arcana",
+                    skill: "Tinkering",
+                    dc: s.dc,
+                    pass: 2,
+                    fail: 3,
+                    passMsg: "With a crisp chime, every cog locks smoothly into place!",
+                    failMsg: "A coiled spring pings free, though Garrick still catches it laughing."
+                  }
+                },
+                { t: "Trade trail stories for spare iron ore and a quick blade-honing.", to: 3 },
+                { t: "Wish the tinker safe roads and press onward.", to: 4 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Precision Tuned!",
+              text: "Garrick's optic lens glows bright amber. \"Masterwork timing! Take these runed shards and a fine oil flask for your kit.\"",
+              onEnter: { items: ["runed_shards", "alchemical_oil"], gold: Math.round(s.gp * 0.9) },
+              ending: { type: "true", title: "Master Tinker's Helper", xp: Math.round(s.xp * 1.5), gold: Math.round(s.gp * 0.4), trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Honed Steel & Salvage",
+              text: "Garrick passes a whetstone across your edge and tosses a bundle of Iron Ore and a Health Potion into your pack.",
+              onEnter: { items: ["iron_ore", "health_potion"], gold: Math.round(s.gp * 0.5) },
+              ending: { type: "true", title: "Roadside Tune-Up", xp: s.xp, gold: 12, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone,
+              title: "Clicking Into the Distance",
+              text: "You leave the tinker happily whistling beside his spinning gears and continue down the road.",
+              ending: { type: "true", title: "Passed the Tinker's Bench", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "goblin_tolls_bridge",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      propType: "goblin_camp",
+      survivalDc: 11,
+      hoverLabel: "👺 Goblin Toll-Fire — Sneak or Ambush",
+      biomes: ["thornwood", "ruins", "all"],
+      icon: "👺",
+      title: "Goblin Toll-Fire",
+      subtitle: "Lantern-Lit Roadblock",
+      tellType: "campfire",
+      enemyName: "Goblin Toll-Scrapper",
+      leaderName: "Toll-Boss Nib",
+      leaderIcon: "👑",
+      minionIcon: "👺",
+      leaderImg: "images/monsters/encounters/goblin_chief.webp",
+      minionImg: "images/monsters/encounters/goblin_ambusher.webp",
+      count: 4,
+      cry: "\"NO SHINY, NO PASS! TOOT THE HORN, BOYS!\"",
+      companionReaction: "Goblins set up a toll-fire across the trail—stay low!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id,
+          title: this.title,
+          tier: "easy",
+          enemyName: this.enemyName,
+          leaderName: this.leaderName,
+          cry: this.cry,
+          sceneHeading: "Crooked Toll-Fire on the Trail!",
+          intro: "Four grin-toothed goblins huddle beside a spitting campfire and a crooked rope-pole barrier, shaking rusty tin cups for 'king's tax.'",
+          enemyDesc: "Cheeky goblin toll-collectors armed with notched cleavers and stolen brass whistles.",
+          combatText: "Toll-Boss Nib blows a shrill tin horn and scrambles forward with his scrappers!",
+          victoryText: "The toll-crew bolts into the weeds, leaving a sack of mismatched coins and spare potions beside their cookfire.",
+          drops: ["health_potion", "iron_ore"],
+          rewardItems: ["health_potion", "alchemical_oil"],
+          parley: {
+            label: "Flash a heavy coin purse while bluffing a royal road-inspector badge!",
+            stat: "spirit",
+            skill: "Persuasion",
+            dc: 10,
+            passMsg: "Three scrappers shriek 'INSPECTOR!' and dive into the ferns, leaving Nib trembling alone!",
+            failMsg: "Nib bites the air and yells: 'INSPECTORS PAY DOUBLE!'"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "stranded_minstrel_campfire",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "minstrel_camp",
+      npcName: "Lyra the Road-Minstrel",
+      npcImg: "images/tokens/elf_bard.png",
+      hoverLabel: "🎶 Minstrel's Campfire — Listen to a Ballad",
+      biomes: ["all"],
+      icon: "🎶",
+      title: "Stranded Minstrel's Campfire",
+      subtitle: "Evening Ballad by the Embers",
+      discoverLine: "Sweet lute notes drift from a cozy campfire ahead!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Oakhaven Outskirts";
+        return {
+          id: "_wilderness_encounter",
+          title: this.title,
+          subtitle: `${zone} • Roadside Ballad`,
+          difficulty: "Easy",
+          recommendedLevel: s.level,
+          isRandomEncounter: true,
+          isOutskirtsRandom: true,
+          randomEncounterId: this.id,
+          totalPages: 3,
+          pages: {
+            1: {
+              zone,
+              safeRetreat: true,
+              title: "A Song Beneath the Leaves",
+              text: "Beside a warm crackling fire, an elf bard gently tunes a cedar lute while golden notes seem to hang in the air. \"Ah, friendly boots! Sit a spell—a ballad mends sore feet faster than salve, or I can trade a bit of trail rumor for a smile.\"",
+              choices: [
+                { t: "Rest by the fire and listen to Lyra's healing ballad (+HP & +MP)", to: 2 },
+                { t: "Hum along and ask about forgotten caches nearby (+XP, Coin & Elixir)", to: 3 }
+              ]
+            },
+            2: {
+              zone,
+              title: "Restored by Melody",
+              text: "Warm chords rise with the woodsmoke, easing tired shoulders and steadying your mind for the miles ahead.",
+              onEnter: { healHp: 18, healMp: 14 },
+              ending: { type: "true", title: "Ballad of the Trail", xp: s.xp, gold: 10, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone,
+              title: "Chorus of Old Coins",
+              text: "Delighted by your company, Lyra points out a loose cairn stone packed with traveling silver and hands you a Mana Elixir.",
+              onEnter: { items: ["mana_elixir", "health_potion"], gold: Math.round(s.gp * 0.85) },
+              ending: { type: "true", title: "Minstrel's Patron", xp: Math.round(s.xp * 1.5), gold: 16, trophy: "" },
+              choices: []
+            }
+          }
+        };
       }
     }
   ];
@@ -3194,7 +3391,7 @@
   const HUMANOID_CAMP_IDS = new Set([
     "highwaymen_toll", "goblin_surround", "trollkin_raider_scouts", "cultist_tax",
     "gnoll_hyena_pack", "pirate_pressgang", "night_cutthroat_watch", "night_dusk_priestess",
-    "bandit_campfire_watch", "smuggler_lantern_drop"
+    "bandit_campfire_watch", "smuggler_lantern_drop", "goblin_tolls_bridge"
   ]);
   const DISCOVERY_PROP_MAP = {
     buried_wooden_box: "buried_box",
