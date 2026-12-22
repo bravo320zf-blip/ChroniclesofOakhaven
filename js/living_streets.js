@@ -634,25 +634,156 @@
     ctx.restore();
   }
   // Oakhaven's original painted buildings stay in the background layer.
+  // Coordinates are in the 525x392 reference space matching images/oakhaven-village.webp (2400x1792).
+  const OAK_REF_W = 525, OAK_REF_H = 392;
   const oakOutlines = {
-    tavern:"M74 137L87 117 86 105 109 94 109 75 118 75 118 90 193 46 193 59 231 92 231 119 147 177 103 159Z",
-    stash:"M261 103L282 72 322 84 321 103 332 114 319 141 260 129Z",
-    guild:"M49 235L118 187 131 207 176 234 176 261 131 282 105 268 78 285 55 270Z",
-    forge:"M197 311L265 254 281 280 289 280 289 268 296 268 296 288 323 295 319 336 278 352 238 345 197 329Z",
-    temple:"M423 316L428 261 446 246 455 251 469 233 485 252 488 270 506 292 506 325 468 339Z",
-    square:"M229 185Q218 149 260 143Q308 148 293 190L296 210 245 218 232 211Z",
-    market:"M336 187L334 164 371 143 384 157 405 147 432 166 433 214 423 242 374 270 337 260 352 216Z",
-    outskirts:"M350 60L369 43 389 67 373 83Z"
+    tavern: [[75,137],[93,121],[93,106],[108,95],[108,76],[118,76],[118,90],[193,47],[204,70],[217,92],[214,118],[147,175],[103,158]],
+    stash:  [[260,101],[288,70],[322,86],[321,98],[332,110],[328,127],[313,134],[300,141],[262,127]],
+    guild:  [[49,232],[89,204],[121,189],[162,224],[161,252],[132,281],[106,267],[80,282],[54,263]],
+    forge:  [[205,302],[265,254],[287,277],[287,267],[297,267],[297,283],[321,300],[320,326],[287,345],[257,335],[241,344],[207,323]],
+    temple: [[422,311],[424,285],[445,263],[449,253],[457,238],[466,232],[476,238],[483,252],[485,261],[509,280],[509,303],[491,326],[468,337],[446,336]],
+    square: [[231,197],[238,193],[228,178],[231,160],[241,147],[255,143],[272,145],[287,155],[293,173],[287,190],[279,196],[295,195],[295,211],[285,213],[266,213],[246,215],[245,221],[232,218]],
+    market: [[335,165],[352,162],[358,149],[368,144],[398,147],[428,173],[430,213],[412,248],[376,271],[344,261],[342,238],[368,236],[376,216],[365,187],[335,186]]
   };
-  function oakGlow(ctx,id,w,h) {
+  const oakOutskirtsZone = [[472,0],[506,0],[494,34],[462,78],[442,66],[462,24]];
+  function oakHit(nx, ny) {
+    const px = nx * OAK_REF_W, py = ny * OAK_REF_H;
+    for (const [id, pts] of Object.entries(oakOutlines)) {
+      if (inside(pts, px, py)) return id;
+    }
+    return null;
+  }
+  function oakOutskirtsHit(nx, ny) {
+    return inside(oakOutskirtsZone, nx * OAK_REF_W, ny * OAK_REF_H);
+  }
+  function oakGlow(ctx, id, w, h, label) {
+    const pts = oakOutlines[id];
+    if (!pts || !pts.length) return;
+    const sx = w / OAK_REF_W, sy = h / OAK_REF_H;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity;
     ctx.save();
-    ctx.scale(w/525,h/392);
-    ctx.shadowBlur=w*.012;
-    ctx.shadowColor="#ffc339";
-    ctx.strokeStyle="#ffeb91";
-    ctx.lineJoin="round";
-    const outline=new Path2D(oakOutlines[id]);
-    ctx.stroke(outline);ctx.stroke(outline);
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      const px = x * sx, py = y * sy;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.shadowColor = "#ffcb44";
+    ctx.shadowBlur = w * 0.014;
+    ctx.strokeStyle = "#ffdf88";
+    ctx.lineWidth = Math.max(1.5, w * 0.0028);
+    ctx.lineJoin = "round";
+    ctx.fillStyle = "rgba(255, 207, 88, 0.14)";
+    ctx.fill();
+    ctx.stroke();
+    if (label) {
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = "transparent";
+      const fs = Math.max(11, Math.round(h * 0.028));
+      ctx.font = `700 ${fs}px sans-serif`;
+      const tw = ctx.measureText(label).width + 18;
+      const th = fs + 10;
+      const bx = Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, (minX + maxX) / 2));
+      const by = Math.max(th / 2 + 6, minY - th / 2 - 4);
+      ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.92)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx - tw / 2, by - th / 2, tw, th, 8);
+      else ctx.rect(bx - tw / 2, by - th / 2, tw, th);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(label, bx, by + 0.5);
+    }
+    ctx.restore();
+  }
+  // Matches the battlemap Warm Sunlight Edge Rays in js/town_interiors.js (no exit name/arrow spoilers).
+  function oakOutskirtsGlow(ctx, w, h, ts, a) {
+    if (!a || a <= 0.01) return;
+    const unit = Math.min(w, h) * 0.09;
+    const ox = w * 0.938, oy = -h * 0.015;
+    const nx = -0.52, ny = 0.854;
+    const txV = 0.854, tyV = 0.52;
+    const halfSpan = Math.min(w, h) * 0.12;
+    const reach = Math.min(w, h) * 0.30;
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    // 1. Soft radial sun-bloom pouring inward from outside the NE road edge
+    const bloom = ctx.createRadialGradient(ox, oy, unit * 0.15, ox, oy, reach);
+    bloom.addColorStop(0, `rgba(255, 248, 214, ${(0.72 * a).toFixed(3)})`);
+    bloom.addColorStop(0.35, `rgba(253, 214, 110, ${(0.38 * a).toFixed(3)})`);
+    bloom.addColorStop(0.72, `rgba(245, 178, 56, ${(0.12 * a).toFixed(3)})`);
+    bloom.addColorStop(1, "rgba(245, 178, 56, 0)");
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(ox, oy, reach, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Crisp warm rim glow along the outer edge of the NE trail opening
+    const edgeX1 = ox + txV * (-halfSpan), edgeY1 = oy + tyV * (-halfSpan);
+    const edgeX2 = ox + txV * halfSpan, edgeY2 = oy + tyV * halfSpan;
+    const rim = ctx.createLinearGradient(ox, oy, ox + nx * (unit * 0.85), oy + ny * (unit * 0.85));
+    rim.addColorStop(0, `rgba(255, 251, 232, ${(0.88 * a).toFixed(3)})`);
+    rim.addColorStop(1, "rgba(253, 224, 120, 0)");
+    ctx.fillStyle = rim;
+    ctx.beginPath();
+    ctx.moveTo(edgeX1, edgeY1);
+    ctx.lineTo(edgeX2, edgeY2);
+    ctx.lineTo(edgeX2 + nx * (unit * 0.9), edgeY2 + ny * (unit * 0.9));
+    ctx.lineTo(edgeX1 + nx * (unit * 0.9), edgeY1 + ny * (unit * 0.9));
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Fanning volumetric golden sunbeam shafts
+    for (let i = 0; i < 6; i++) {
+      const frac = -0.82 + (i / 5) * 1.64;
+      const sway = Math.sin(ts * 0.0022 + i * 1.15) * 0.08;
+      const bOffset = (frac * 0.65) * halfSpan;
+      const tipOffset = (frac * 1.32 + sway) * halfSpan;
+      const beamLen = unit * (2.55 + (i % 2) * 0.55 + Math.sin(ts * 0.0026 + i) * 0.16);
+      const sHalf = unit * 0.16;
+      const eHalf = unit * 0.44;
+      const bx = ox + txV * bOffset;
+      const by = oy + tyV * bOffset;
+      const txP = ox + nx * beamLen + txV * tipOffset;
+      const tyP = oy + ny * beamLen + tyV * tipOffset;
+
+      const rayGrad = ctx.createLinearGradient(bx, by, txP, tyP);
+      rayGrad.addColorStop(0, `rgba(255, 246, 204, ${(0.44 * a).toFixed(3)})`);
+      rayGrad.addColorStop(0.55, `rgba(253, 211, 102, ${(0.18 * a).toFixed(3)})`);
+      rayGrad.addColorStop(1, "rgba(253, 211, 102, 0)");
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(bx - txV * sHalf, by - tyV * sHalf);
+      ctx.lineTo(bx + txV * sHalf, by + tyV * sHalf);
+      ctx.lineTo(txP + txV * eHalf, tyP + tyV * eHalf);
+      ctx.lineTo(txP - txV * eHalf, tyP - tyV * eHalf);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Drifting golden sun-motes along the incoming light
+    for (let m = 0; m < 7; m++) {
+      const prog = ((ts * 0.00028 + m * 0.143) % 1);
+      const spread = (Math.sin(m * 2.3 + ts * 0.0014) * 0.85) * halfSpan;
+      const mx = ox + nx * (unit * (0.28 + prog * 2.1)) + txV * spread;
+      const my = oy + ny * (unit * (0.28 + prog * 2.1)) + tyV * spread;
+      const mAlpha = a * Math.sin(prog * Math.PI) * 0.65;
+      ctx.fillStyle = `rgba(255, 249, 218, ${mAlpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, Math.max(1.2, unit * 0.045), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
   }
   // Footpaths in the original village, measured in the same coordinates as the outlines.
@@ -684,5 +815,5 @@
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={townArt,townPlots,seed,highlight,driftingLeaves,villageCrowd,oakGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
+  window.OAKHAVEN.Streets={townArt,townPlots,seed,highlight,driftingLeaves,villageCrowd,oakGlow,oakHit,oakOutskirtsHit,oakOutskirtsGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
 })();

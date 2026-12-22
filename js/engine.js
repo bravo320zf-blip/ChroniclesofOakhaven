@@ -387,12 +387,12 @@
       Q: { id: "square",    name: "Town Square & World Map", icon: "🗺️", img: "images/loc_square.jpg" }
     };
 
-    // Invisible building-sized tap/click hitboxes (normalized 0..1) on the Oakhaven village map,
-    // sized generously for mobile thumbs while leaving clear walkable roads between every location.
+    // Invisible building hitboxes for Oakhaven — polygon-backed via Streets.oakHit / Streets.oakOutskirtsHit
+    // with these entries supplying tile/door metadata (and fallback rects if Streets isn't ready yet).
     const TOWN_BUILDING_HITBOXES = [
       { id: "tavern",    tile: "T", door: { x: 8,  y: 6  }, x1: 0.14, y1: 0.12, x2: 0.41, y2: 0.43 },
       { id: "stash",     tile: "S", door: { x: 12, y: 5  }, x1: 0.49, y1: 0.14, x2: 0.63, y2: 0.35 },
-      { id: "outskirts", tile: "O", door: { x: 20, y: 2  }, x1: 0.72, y1: 0.06, x2: 0.94, y2: 0.32 },
+      { id: "outskirts", tile: "O", door: { x: 20, y: 2  }, x1: 0.83, y1: 0.00, x2: 0.99, y2: 0.21 },
       { id: "square",    tile: "Q", door: { x: 11, y: 10 }, x1: 0.42, y1: 0.38, x2: 0.57, y2: 0.59 },
       { id: "market",    tile: "M", door: { x: 16, y: 8  }, x1: 0.63, y1: 0.36, x2: 0.83, y2: 0.62 },
       { id: "guild",     tile: "G", door: { x: 5,  y: 13 }, x1: 0.09, y1: 0.48, x2: 0.32, y2: 0.75 },
@@ -401,6 +401,16 @@
     ];
 
     function getTownBuildingHitbox(nx, ny) {
+      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+      const streets = window.OAKHAVEN?.Streets;
+      if (streets?.oakHit) {
+        const id = streets.oakHit(nx, ny);
+        if (id) return TOWN_BUILDING_HITBOXES.find(b => b.id === id) || null;
+        if (streets.oakOutskirtsHit?.(nx, ny)) {
+          return TOWN_BUILDING_HITBOXES.find(b => b.id === "outskirts") || null;
+        }
+        return null;
+      }
       return TOWN_BUILDING_HITBOXES.find(b => nx >= b.x1 && nx <= b.x2 && ny >= b.y1 && ny <= b.y2) || null;
     }
 
@@ -5004,7 +5014,6 @@
           streets.weather(ctx,mapImage,ts,w,h);
           streets.villageCrowd(ctx,window.OAKHAVEN.Interiors,ts,w,h);
           streets.birds(ctx,ts,w,h);
-          if (oakHover) streets.oakGlow(ctx,oakHover.id,w,h);
         }
       } else {
         drawFallbackTownMap(ctx, w, h);
@@ -5149,6 +5158,24 @@
           });
         }
         ctx.restore();
+      }
+
+      // 5. Oakhaven building hover highlight + battlemap-style NE Outskirts sunlight edge rays
+      if (mapImageReady && mapImage.src.endsWith("oakhaven-village.webp")) {
+        const streets = window.OAKHAVEN.Streets;
+        if (oakHover && oakHover.id !== "outskirts") {
+          const meta = TILE_TO_BUILDING[oakHover.tile];
+          const lbl = meta ? `${meta.icon} ${meta.name}` : "";
+          streets.oakGlow(ctx, oakHover.id, w, h, lbl);
+        }
+        const outLit = (oakHover?.id === "outskirts") || (ts < oakOutskirtsLightUntil);
+        oakOutskirtsGlowAlpha = outLit
+          ? Math.max(oakOutskirtsGlowAlpha + (1 - oakOutskirtsGlowAlpha) * 0.34, 0.48)
+          : (oakOutskirtsGlowAlpha * 0.84);
+        if (oakOutskirtsGlowAlpha < 0.01) oakOutskirtsGlowAlpha = 0;
+        if (oakOutskirtsGlowAlpha > 0.01 && streets.oakOutskirtsGlow) {
+          streets.oakOutskirtsGlow(ctx, w, h, ts, oakOutskirtsGlowAlpha);
+        }
       }
 
       ctx.restore();
@@ -22577,6 +22604,8 @@
 
     let previewTimer, fadeTimer, pressPoint, heldBuilding = false;
     let oakHover = null;
+    let oakOutskirtsGlowAlpha = 0;
+    let oakOutskirtsLightUntil = 0;
     function clearPreview() {
       clearTimeout(previewTimer);
       clearTimeout(fadeTimer);
@@ -22610,6 +22639,10 @@
             heldBuilding = true;
           } else {
             heldBuilding = previewAt(e.clientX,e.clientY);
+            if (!room?.active && !heldBuilding) {
+              oakOutskirtsLightUntil = performance.now() + 2400;
+              heldBuilding = true;
+            }
           }
         }, onOutskirts ? 380 : 420);
       }
