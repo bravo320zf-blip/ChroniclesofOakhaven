@@ -392,32 +392,43 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Robbed Trade Guild Factor (Rusty Flagon Tavern)",
     summary: "Track down a gang of highway bandits who hijacked a hoard of mechanical constructs—fighting past a Clockwork Armadillo, Clockwork Pugilist, and Harvest Horse to dismantle their brass-plated hideout!",
-    totalPages: 6,
+    totalPages: 10,
     pages: {
       1: {
         zone: "Forest Toll-Road • Oil-Stained Tracks",
         title: "Brass Footprints on the Highway",
         safeRetreat: true,
-        text: "Merchants dare not travel the east highway since bandits stole a shipment of clockwork servants and turned them into a ticking highway army! Heavy gear-tracks and spilled machine oil lead straight to an abandoned watermill!",
+        text: [
+          "Merchant wagons sit hub-to-hub outside Oakhaven's eastern tollgate after brigands seized an entire crate-convoy of guild-built clockwork servants and rewired them into a ticking highway gang! Splintered wheel-ruts stamped with crisp gear-shaped tracks gleam with dark machine oil running off into the pines.",
+          "\"My apprentice Bramble was riding guard on that wagon,\" frets Factor Halden, wringing his ink-stained gloves. \"They hauled everything into Old Fenwick's abandoned watermill. Jam the mill's outer winding-gear—or slip inside before they crank the big brass fighter awake!\""
+        ],
         choices: [
-          { t: "Jam the watermill's outer winding-gear to drain spring-tension from the bandits' constructs!", badge: "Lockpicking / Arcana DC 12", check: { stat: "arcana", skill: "Lockpicking", dc: 12, pass: 2, fail: 2, passMsg: "Clang! Several clockwork sentries wind down mid-patrol!", failMsg: "A brass alarm-horn blasts as rolling Clockwork Armadillos charge!" }, onPass: { cw: "GEARS_JAMMED" } },
+          { t: "Creep down to the watermill's rushing sluice-gate to jam the outer winding-gear.", to: 7 },
+          { t: "Slip around the mossy mill-wall toward the barred cellar hatch.", to: 8 },
           { t: "Kick open the mill-barn doors and face the mechanical brigands head-on!", to: 2 }
         ]
       },
       2: {
         zone: "Abandoned Mill • Courtyard",
         title: "Clockwork Armadillo & Harvest Horse",
-        text: "A spinning, iron-shelled Clockwork Armadillo and a scythe-rigged Harvest Horse thunder across the yard alongside grinning bandits!",
+        text: [
+          "The cobble courtyard smells sharply of scorched grease and fresh sawdust. Overturned merchant crates spill linen bolts across puddles of rainwater while iron levers groan overhead inside the loft.",
+          "A spinning, plate-armored Clockwork Armadillo uncurls with a furious metallic rattle beside a scythe-rigged Harvest Horse—its brass jaw snapping sparks as grinning outlaws wave crossbows behind the wagon-barricade!"
+        ],
         enemy: { name: "Clockwork Armadillo & Harvest Horse", desc: "Hijacked mechanical constructs turned into highway raiders.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["GEARS_JAMMED"] },
         choices: [
-          { t: "Storm into the mill-loft where the bandit chief commands a Clockwork Pugilist!", to: 3 }
+          { t: "Check the pried-open guild supply chest near the waterwheel before climbing.", to: 9 },
+          { t: "Storm straight into the mill-loft where the bandit chief commands a Clockwork Pugilist!", to: 3 }
         ]
       },
       3: {
         zone: "Mill Loft • Gearwork Control",
         title: "Bandit Chief & Clockwork Pugilist",
-        text: "Cranking a brass command-box, the Bandit Chief unleashes a towering, iron-fisted Clockwork Pugilist to pulverize you!",
-        enemy: { name: "Clockwork Pugilist & Bandit Chief", desc: "Heavy brass boxing construct and its clever outlaw master.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_clockwork_pugilist_knuckles"], weakCw: ["GEARS_JAMMED"] },
+        text: [
+          "Sawdust rains from shaking rafters as the Bandit Chief—Ruck Iron-Key—crouches beside a whirring mahogany command-box studded with brass toggle-levers and glowing copper coils. \"Hands off my retirement fund!\" he barks, yanking the crimson crank all the way down.",
+          "With a booming hiss of pressurized steam, a towering Clockwork Pugilist steps forward off its oak pedestal, hammering twin riveted iron fists together hard enough to rattle every shingle on the roof!"
+        ],
+        enemy: { name: "Clockwork Pugilist & Bandit Chief", desc: "Heavy brass boxing construct and its clever outlaw master.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_clockwork_pugilist_knuckles"], weakCw: ["GEARS_JAMMED", "KILL_SWITCH"] },
         choices: [
           { t: "Smash the command-box and return the recovered trade goods to the guild!", to: 4 }
         ]
@@ -425,16 +436,23 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Trade Guildhouse",
         title: "Highway Reopened",
-        text: "Delighted merchants cheer as the ticking highway menace ends, paying your full bounty.",
+        text: [
+          "One decisive blow shears the mahogany command-box in half; coils unwind with comical metallic sighs as the Clockwork Pugilist freezes mid-swing, lowering its iron knuckles safely onto the floorboards. Ruck Iron-Key throws up his grease-blackened hands in surrender.",
+          "\"You saved my cargo, my highway, and young Bramble!\" beams Factor Halden back at the guildhouse, ordering apothecaries forward with clean linen wraps and cool salve while merchants cheer along the courtyard colonnade."
+        ],
         onEnter: { healHp: 10, msg: "Guild apothecaries tend your bruises (+10 HP)!" },
         choices: [
-          { t: "Pocket your gold.", to: 5 }
+          { t: "Join Halden and Bramble at the Rusty Flagon for a toast to safe roads.", to: 10 },
+          { t: "Head straight back down the reopened East Highway.", to: 5 }
         ]
       },
       5: {
         zone: "East Highway",
         title: "Safe Roads",
-        text: "Wagons roll freely past the silent mill once more.",
+        text: [
+          "Under bright afternoon sun, long timber wagons roll freely past Old Fenwick's silent watermill once more—drivers tipping their caps in gratitude as bells jingle safely along the harnesses.",
+          "No brass footsteps scar the mud now, only the steady, honest rhythm of trade returning to Oakhaven's eastern marches."
+        ],
         choices: [
           { t: "Complete the adventure!", to: 6 }
         ]
@@ -442,9 +460,57 @@ window.OAKHAVEN.registerQuests({
       6: {
         zone: "Epilogue",
         title: "Wrecker of the Brass Gang",
-        text: "You dismantled the clockwork bandits and reopened the trade highway!",
+        text: "You outwitted Ruck Iron-Key, dismantled his hijacked clockwork gang, freed apprentice Bramble, and reopened Oakhaven's eastern trade highway—earning the gilded Brass Master Winding-Key as proof.",
         ending: { type: "true", title: "Breaker of Automated Banditry", xp: 170, gold: 155, trophy: "Brass Master Winding-Key" },
         choices: []
+      },
+      7: {
+        zone: "Watermill Sluice • Outer Gearwheel",
+        title: "The Tension Shaft",
+        text: [
+          "White water foams beneath the sagging timber wheel where the bandits rigged a heavy copper tension-belt running straight inside the mill walls, winding every stolen construct tight while the stream turns.",
+          "\"Slip a stout wedge between the third tooth and the pawl,\" Halden instructed. \"Do it clean and half their toys stop ticking before they ever spot you.\""
+        ],
+        choices: [
+          { t: "Jam the outer winding-gear with precision to bleed tension from the constructs.", badge: "Lockpicking / Arcana DC 12", check: { stat: "arcana", skill: "Lockpicking", dc: 12, pass: 8, fail: 2, passMsg: "Clang! Copper tension snaps harmlessly as patrol gears wind down inside the mill!", failMsg: "A brass alarm-whistle shrieks across the water as rolling Clockwork Armadillos charge!" }, onPass: { cw: "GEARS_JAMMED", xp: 20 } },
+          { t: "Slip away from the sluice toward the barred cellar hatch.", to: 8 },
+          { t: "Charge into the courtyard before they finish winding the guards!", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Mill Cellar • Tinker's Cage",
+        title: "Apprentice Bramble",
+        text: [
+          "Behind damp stone arches smelling of river-silt and tallow sits a wooden crate-cage holding young Tinker Bramble—grease-smudged spectacles askew but fingers deftly fiddling with a loose spring pin.",
+          "\"Psst! You're from Halden!\" Bramble whispers eagerly. \"Look, Ruck didn't even disable the brass kill-switch latch under the control-box left rim! Free me and I'll give you the counter-pitch—plus a guild tonic they missed in my satchel!\""
+        ],
+        choices: [
+          { t: "Pick the rusty crate lock and learn the command-box counter-pitch from Bramble.", badge: "Lockpicking / Persuasion DC 11", check: { stat: "agility", skill: "Lockpicking", dc: 11, pass: 2, fail: 2, passMsg: "Click! Bramble grins, slips you a Healing Potion, and whispers the Pugilist's kill-switch pitch!", failMsg: "The latch pops loose with a screech, drawing the courtyard guards—though Bramble still shouts the weak-spot!" }, onPass: { cw: "KILL_SWITCH", items: ["health_potion"], xp: 25 } },
+          { t: "Pry the slats apart quietly and head out to face the courtyard constructs.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Mill Courtyard • Salvaged Crate",
+        title: "The Stolen Merchant Lockbox",
+        text: [
+          "Tucked beside the mossy mill-pier sits a brass-bound strongbox bearing Factor Halden's broken wax seal, still heavy with toll-coin collected by Ruck's mechanical highwaymen.",
+          "A fine drizzle patters over the rusted clasps while heavy footsteps thud across the wooden loft planks overhead."
+        ],
+        onEnter: { gold: 30, msg: "Recovered +30 GP in stolen merchant toll-coin from the guild lockbox!" },
+        choices: [
+          { t: "Climb the creaking timber stairs to confront Ruck Iron-Key and the Clockwork Pugilist!", to: 3 }
+        ]
+      },
+      10: {
+        zone: "Rusty Flagon Tavern",
+        title: "The Clockwork Songbird",
+        text: [
+          "Lantern light gleams warmly across oak tables as Factor Halden claps your shoulder and orders honeyed ale for the table. Beside your elbow, young Tinker Bramble clicks open a tiny brass cage and sets a palm-sized mechanical wren chirping happily across the tavern counter.",
+          "\"Proper folk build clockwork to sing and carry flour—not rob honest carts,\" Halden declares, sliding the heavy Brass Master Winding-Key across the wood. \"You've earned every silver piece.\""
+        ],
+        choices: [
+          { t: "Walk out along the peaceful East Highway.", to: 5 }
+        ]
       }
     }
   },
@@ -737,32 +803,44 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Bukofa Village Elder (Rusty Flagon Tavern)",
     summary: "Journey from the jungle village of Bukofa into an enraged fey grove—braving Monkey's Bane Vines, Leavesrot Ooze, and a towering Rainforest Ogre to end the deadly jungle reckoning!",
-    totalPages: 6,
+    totalPages: 10,
     pages: {
       1: {
         zone: "Bukofa Jungle Trail • Canopy Edge",
         title: "From Pranks to Bloodshed",
         safeRetreat: true,
-        text: "What began as harmless fey pranks against Bukofa's woodcutters has turned lethal—hunters are vanishing beneath the emerald canopy! The village elder begs you to enter the deep fey grove and end the rampage.",
+        text: [
+          "Thick emerald canopy closes overhead like a humid cathedral where Bukofa's split-bamboo stilt houses meet the towering kapok roots of the deep rainforest. For generations, little fey tricks—knots tied in hammock ropes, mangoes replaced with painted gourds—kept both village and forest smiling.",
+          "\"No laughter now,\" whispers Elder Sori, tracing a trembling finger over jagged claw-marks torn across a mahogany signpost. \"Three woodcutters vanished inside the sunlit hollow. Go softly, traveler—learn what angered the grove before the vines swallow our bridge.\""
+        ],
         choices: [
-          { t: "Identify the toxic Monkey's Bane Vines and Leavesrot Ooze before wading into the mossy clearing!", badge: "Survival / Herbalism DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You skirt the venomous vines cleanly and spot the Rainforest Ogre's blind side!", failMsg: "Snapping vines and acidic ooze erupt out of the ferns!" }, onPass: { cw: "CANOPY_SENSE" } },
+          { t: "Speak with injured hunter Kadu beside Bukofa's fallen timber-edge.", to: 7 },
+          { t: "Follow soft chime-like giggles into the hanging vines to find the Aziza sprites.", to: 8 },
+          { t: "Identify the toxic vines and ooze yourself before stepping into the mossy clearing.", badge: "Survival / Herbalism DC 13", check: { stat: "spirit", skill: "Survival", dc: 13, pass: 2, fail: 2, passMsg: "You spot the glossy black thorn-tips cleanly and read the ogre's heavy trail!", failMsg: "Snapping vines and acidic ooze burst straight out of the fernbank!" }, onPass: { cw: "CANOPY_SENSE", xp: 20 } },
           { t: "Hack straight through the dense jungle lianas toward the fey grove!", to: 2 }
         ]
       },
       2: {
         zone: "Deep Canopy • Mossy Clearing",
         title: "Leavesrot Ooze & Monkey's Bane Vine",
-        text: "Corrosive Leavesrot Ooze drips from the boughs as strangling Monkey's Bane Vines lash across the trail!",
+        text: [
+          "Sunbeams pierce the misty canopy in sharp golden shafts, illuminating a knee-deep carpet of decaying palm fronds that hiss softly beneath every bootstep. The air hangs thick with sweet, sickly rot and the sour tang of bruised nightshade.",
+          "Corrosive Leavesrot Ooze spills steadily down from overhead boughs as thorny, whip-fast Monkey's Bane Vines erupt from the moss to drag you off your footing!"
+        ],
         enemy: { name: "Leavesrot Ooze & Monkey's Bane Vine", desc: "Lethal jungle flora and decaying forest slime.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CANOPY_SENSE"] },
         choices: [
+          { t: "Pause by the mossy offering stone hidden in the hollow root-arch.", to: 9 },
           { t: "Enter the sun-dappled Fey Grove where the Rainforest Ogre holds sway!", to: 3 }
         ]
       },
       3: {
         zone: "The Fey Grove • Emerald Hollow",
         title: "The Rainforest Ogre",
-        text: "Draped in living moss and swinging a massive ironwood club, a ferocious Rainforest Ogre roars across the sacred grove!",
-        enemy: { name: "Rainforest Ogre", desc: "Moss-cloaked jungle giant driving Bukofa's settlers back.", hp: 50, ac: 14, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_bukofa_jade_totem"], weakCw: ["CANOPY_SENSE"] },
+        text: [
+          "At the heart of the ancient hollow, wild orchids blaze violet and gold around a mossy spring stone where the little Aziza sprites used to dance beneath dappled sunlight. Now jagged stumps, cracked blossoms, and torn fern-curtains scar the sacred ring.",
+          "Draped in glistening emerald moss and hauling a splintered ironwood trunk across one hulking shoulder, the Rainforest Ogre roars loud enough to shake bright toucans shrieking into the sky—lowering his brow to crush any intruder daring to cross the spring!"
+        ],
+        enemy: { name: "Rainforest Ogre", desc: "Moss-cloaked jungle giant driving Bukofa's settlers back.", hp: 50, ac: 14, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_bukofa_jade_totem"], weakCw: ["CANOPY_SENSE", "GROVE_PACT"] },
         choices: [
           { t: "Make peace with the grove's gentle Aziza spirits and return to Bukofa!", to: 4 }
         ]
@@ -770,16 +848,23 @@ window.OAKHAVEN.registerQuests({
       4: {
         zone: "Village of Bukofa",
         title: "Jungle Harmony",
-        text: "Bukofa's elder promises to respect the sacred grove's borders, rewarding you with carved jade and gold.",
+        text: [
+          "With the ogre defeated and clean sunlight pouring back over the fern-fringed spring, tiny emerald-skinned Aziza sprites emerge laughing from hollow boughs—placing woven leaf-crowns beside the trailhead stone to mark the restored truce.",
+          "\"You fought with wisdom, not just steel,\" Elder Sori bows gratefully as villagers bring sweet chilled papaya, spiced root-tea, and cool poultices to soothe your cuts."
+        ],
         onEnter: { healHp: 10, msg: "Jungle fruit and herbal poultices restore your strength (+10 HP)!" },
         choices: [
-          { t: "Bid Bukofa farewell.", to: 5 }
+          { t: "Watch Bukofa's woodcutters and the Aziza raise the new boundary totems.", to: 10 },
+          { t: "Bid Bukofa farewell along the Emerald Trail.", to: 5 }
         ]
       },
       5: {
         zone: "Emerald Trail",
         title: "Canopy Calmed",
-        text: "Bright birdsong returns to the sunlit treetops.",
+        text: [
+          "Bright birdsong ripples across the sunlit treetops as warm wind shakes fragrant blossoms down across the quiet jungle path.",
+          "Behind you, Bukofa's carved cedar bridge hums once more with peaceful footsteps and gentle distant chimes."
+        ],
         choices: [
           { t: "Complete the adventure!", to: 6 }
         ]
@@ -787,9 +872,57 @@ window.OAKHAVEN.registerQuests({
       6: {
         zone: "Epilogue",
         title: "Peacemaker of Bukofa",
-        text: "You toppled the Rainforest Ogre and brought peace to Bukofa's jungle borders!",
+        text: "You toppled the invading Rainforest Ogre, restored trust between Bukofa and the little Aziza sprites, and brought lasting harmony to the Emerald Grove—bearing the Carved Aziza Leaf-Token as proof.",
         ending: { type: "true", title: "Warden of the Emerald Grove", xp: 205, gold: 195, trophy: "Carved Aziza Leaf-Token" },
         choices: []
+      },
+      7: {
+        zone: "Bukofa Timber-Edge • Fallen Axe",
+        title: "Hunter Kadu's Warning",
+        text: [
+          "Hunter Kadu leans against a notched cedar post, his calf wrapped in broad banana leaves stained faint violet from corrosive sap. Beside him lies a snapped woodcutter's axe eaten half-through by glistening green slime.",
+          "\"I never saw a sprite bare teeth before yesterday,\" Kadu winces. \"Watch for glossy black pods along the low branches—they hiss just before the ooze drops. Brew my bitter-leaf wrap and you'll walk right past both!\""
+        ],
+        choices: [
+          { t: "Dress Kadu's sap-burn and distil a protective bitter-leaf wrap.", badge: "Herbalism / Survival DC 12", check: { stat: "spirit", skill: "Herbalism", dc: 12, pass: 8, fail: 8, passMsg: "Kadu sighs with relief, packing you a Healing Potion and showing every vine-snare ahead!", failMsg: "Your wrap eases Kadu's sting, though the trickier sap-traps stay murky." }, onPass: { cw: "CANOPY_SENSE", items: ["health_potion"], xp: 25 } },
+          { t: "Head straight toward the chime-like whispers inside the hanging vines.", to: 8 },
+          { t: "Enter the mossy clearing directly.", to: 2 }
+        ]
+      },
+      8: {
+        zone: "Strangling Canopy • Aziza Watch-Post",
+        title: "Pip-of-the-Moss",
+        text: [
+          "A foot-tall Aziza sprite wearing a cap of woven fern-fronds drops lightly onto a hanging root right at eye level, pointing a thorn-tipped blowgun with comical fierceness. \"No chop! No stomp! BIG moss-brutish stole our spring!\"",
+          "Pip-of-the-Moss lowers the blowgun an inch, eyes wide and hopeful. \"Tall folk chase out cruel ogre—Aziza stop biting vines and tie his ankles tight!\""
+        ],
+        choices: [
+          { t: "Promise the Aziza to spare their sacred spring and evict the ogre.", badge: "Persuasion / Arcana DC 12", check: { stat: "spirit", skill: "Persuasion", dc: 12, pass: 2, fail: 2, passMsg: "Pip whistles joyfully—tiny sprites promise to tangle the ogre's heels with living briars!", failMsg: "Pip eyes you skeptically, though he points out the safest stepping stones into the clearing." }, onPass: { cw: "GROVE_PACT", xp: 30 } },
+          { t: "Drop straight down into the mossy clearing toward the ooze and vines.", to: 2 }
+        ]
+      },
+      9: {
+        zone: "Mossy Root-Hollow • Offering Stone",
+        title: "The Forgotten Jade Bowl",
+        text: [
+          "Nestled smoothly between twin buttress roots sits a flat river-slate offering altar draped in faded crimson cotton ribbons. Inside a cracked jade bowl gleam dry coins left by hunters who passed before the ogre came.",
+          "Gentle emerald fireflies drift silently around the rim—waiting for respectful hands."
+        ],
+        onEnter: { gold: 25, msg: "Gathered +25 GP in old trail offerings from beneath the mossy root-arch!" },
+        choices: [
+          { t: "Press onward into the Emerald Hollow where the Rainforest Ogre roars!", to: 3 }
+        ]
+      },
+      10: {
+        zone: "Bukofa River-Bridge • Boundary Posts",
+        title: "Carved Living Borders",
+        text: [
+          "Laughter echoes across the sunlit stream as Bukofa's woodcutters and half a dozen grinning Aziza sprites lash bright flower-garlands around newly carved cedar border-posts—marking exactly where axe ends and sacred canopy begins.",
+          "\"Keep your step gentle, tall friend,\" Pip-of-the-Moss giggles from Elder Sori's shoulder, tossing the Carved Aziza Leaf-Token cleanly into your palm. \"Come back when the mangoes ripen!\""
+        ],
+        choices: [
+          { t: "Follow the bright sunlit Emerald Trail homeward.", to: 5 }
+        ]
       }
     }
   },
