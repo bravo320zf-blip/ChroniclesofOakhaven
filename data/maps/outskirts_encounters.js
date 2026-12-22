@@ -3,8 +3,8 @@
 (function (global) {
   "use strict";
 
-  const CHANCE = 1 / 6; // 1 in every 6 Outskirts battlemaps during day
-  const NIGHT_CHANCE = 1 / 3; // Double attack & encounter likelihood at night!
+  const CHANCE = 1 / 3; // 1 in every 3 Outskirts battlemaps during day (living world!)
+  const NIGHT_CHANCE = 1 / 2; // Higher attack & encounter likelihood at night!
 
   const NORTARIA_BIOME_MAP = {
     emerald_heartland: "thornwood",
@@ -70,7 +70,17 @@
     night_forest_shadows: 17,
     night_broken_ghasts: 16,
     night_frost_stalker: 16,
-    night_dusk_priestess: 17
+    night_dusk_priestess: 17,
+    bandit_campfire_watch: 11,
+    traveling_road_merchant: 8,
+    merchant_bandit_ambush: 10,
+    wandering_pilgrim_shrine: 9,
+    rival_adventurer_camp: 9,
+    escaped_prison_wagon: 10,
+    bounty_hunter_patrol: 9,
+    alchemist_boiling_kettle: 9,
+    dire_wolf_carcass_feast: 12,
+    smuggler_lantern_drop: 13
   };
 
   function scaleStats(lv, tier) {
@@ -2755,6 +2765,349 @@
           }
         }, lv, mapName);
       }
+    },
+    // =========================================================================
+    // LIVING WORLD ROAD EVENTS (10 NEW BESPOKE ON-MAP ENCOUNTERS)
+    // =========================================================================
+    {
+      id: "bandit_campfire_watch",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      propType: "bandit_camp",
+      survivalDc: 12,
+      hoverLabel: "🔥 Bandit Campfire — Sneak or Click to Ambush",
+      biomes: ["all"],
+      icon: "🔥",
+      title: "Bandits by the Campfire",
+      subtitle: "Roadside Watch-Camp",
+      tellType: "campfire",
+      enemyName: "Red-Sash Brigand",
+      leaderName: "Cinder-Eye Gareth",
+      leaderIcon: "🗡️",
+      minionIcon: "🏹",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"INTRUDERS! Kick the coals and take 'em!\"",
+      companionReaction: "Bandits around a campfire—stay low or hit 'em hard!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Bandits Around the Campfire",
+          intro: "Smoke curls from a crackling ring of logs where three brigands roast stolen rations beside a canvas tent.",
+          enemyDesc: "Roadside brigands resting beside a hot fire with stolen merchant pouches piled beside them.",
+          combatText: "Steel flashes orange in the firelight as Cinder-Eye Gareth kicks over the cookpot and charges!",
+          victoryText: "The brigands fall beside their dying fire, leaving a full coin-sack and trail supplies.",
+          drops: ["health_potion", "camping_kit_common"],
+          rewardItems: ["health_potion", "mana_elixir"]
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "traveling_road_merchant",
+      kind: "discovery",
+      livingMode: "road_merchant",
+      propType: "merchant_cart",
+      dynamicRoad: true,
+      merchantName: "Corwin the Road-Peddler",
+      merchantImg: "images/tokens/human_bard.png",
+      hoverLabel: "🛒 Traveling Merchant — Click to Trade",
+      biomes: ["all"],
+      icon: "🛒",
+      title: "Traveling Road Merchant",
+      subtitle: "Roadside Caravan Trader",
+      discoverLine: "A cheerful peddler rolls a lantern-lit cart down the road!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Traveling Trader`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 2,
+          pages: {
+            1: { title: "Corwin's Rolling Cart", text: "Corwin reins in his creaking handcart with a broad grin: \"Fresh tonics, spare camp kits, and road-forged steel!\"", choices: [{ label: "Thank him and continue onward", next: 2 }] },
+            2: { title: "Fair Roads Ahead", ending: { type: "true", title: "Roadside Encounter", xp: 10, gold: 0, text: "Corwin tips his hat and rolls cheerfully down the trail." } }
+          }
+        };
+      }
+    },
+    {
+      id: "merchant_bandit_ambush",
+      kind: "ambush",
+      livingMode: "merchant_ambush",
+      propType: "merchant_cart",
+      dynamicRoad: true,
+      survivalDc: 12,
+      merchantName: "Merchant Halric",
+      merchantImg: "images/tokens/human_bard.png",
+      hoverLabel: "⚔️ Bandits Attacking a Merchant!",
+      biomes: ["all"],
+      icon: "⚔️",
+      title: "Merchant Ambush on the Road",
+      subtitle: "Timed Roadside Rescue",
+      enemyName: "Highway Cutthroat",
+      leaderName: "Rask the Collector",
+      leaderIcon: "🗡️",
+      minionIcon: "🔪",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"Hand over the strongbox, old man!\"",
+      companionReaction: "They're jumping a merchant—move in fast!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Roadside Bandit Ambush!",
+          intro: "Steel rings against a merchant's cart wheel as hooded cutthroats surround the terrified trader!",
+          enemyDesc: "Ruthless highway cutthroats determined to crack the merchant's iron strongbox.",
+          combatText: "Rask snarls and signals his crew to swarm you beside the overturned caravan cart!",
+          victoryText: "The road falls quiet once more as the last cutthroat drops into the dust.",
+          drops: ["health_potion", "iron_ingot"],
+          rewardItems: ["health_potion", "camping_kit_uncommon"]
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "wandering_pilgrim_shrine",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "pilgrim_shrine",
+      npcName: "Sister Elena",
+      npcImg: "images/tokens/human_cleric.png",
+      hoverLabel: "⛩️ Dawn Pilgrim Shrine",
+      biomes: ["all"],
+      icon: "⛩️",
+      title: "Wandering Pilgrim Shrine",
+      subtitle: "Candlelit Wayside Blessing",
+      discoverLine: "Warm candlelight flickers around a traveling Dawn pilgrim.",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Wayside Shrine`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 3,
+          pages: {
+            1: {
+              title: "Dawn Pilgrim's Rest",
+              text: "Sister Elena kneels beside three golden candles set on a mossy stone plinth. \"The road bites deep, travelers. Share a quiet prayer or drop a tithe for the shrine?\"",
+              choices: [
+                { label: "Accept her healing blessing (Restore HP & MP)", next: 2 },
+                { label: "Offer 10g to light a traveler's candle (Extra blessing & XP)", next: 3 }
+              ]
+            },
+            2: { title: "Warmth of Dawn", ending: { type: "true", title: "Blessed on the Trail", xp: s.xp, gold: 0, healPct: 0.5, mpPct: 0.5, text: "A gentle golden glow mends bruises and steadies your spirit for the road ahead." } },
+            3: { title: "A Generous Tithe", ending: { type: "true", title: "Shrine Benefactor", xp: Math.round(s.xp * 1.6), gold: 18, healPct: 0.75, mpPct: 0.75, items: ["health_potion"], text: "Elena presses a blessed tonic into your palm: \"May dawn light every turn.\"" } }
+          }
+        };
+      }
+    },
+    {
+      id: "rival_adventurer_camp",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "npc_campfire",
+      npcName: "Warden Talia",
+      npcImg: "images/tokens/human_ranger.png",
+      hoverLabel: "🏕️ Friendly Adventurer Camp",
+      biomes: ["all"],
+      icon: "🏕️",
+      title: "Rival Adventurer Camp",
+      subtitle: "Fellow Travelers by the Fire",
+      discoverLine: "Friendly rangers wave us toward their campfire!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Campfire Allies`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 3,
+          pages: {
+            1: {
+              title: "Hot Stew & Trail Tales",
+              text: "Warden Talia lifts her mug beside a crackling fire. \"Sit a spell! We've got fresh stew, spare bandages, and word on what's prowling ahead.\"",
+              choices: [
+                { label: "Share rations and rest by the fire (+HP/+MP)", next: 2 },
+                { label: "Swap skirmish tips and spar briefly (+XP & Coin)", next: 3 }
+              ]
+            },
+            2: { title: "Well Fed & Warmed", ending: { type: "true", title: "Campfire Kinship", xp: s.xp, gold: 10, healPct: 0.6, mpPct: 0.4, text: "You trade stories until the embers dim and leave refreshed." } },
+            3: { title: "Friendly Bout", ending: { type: "true", title: "Sharper Steel", xp: Math.round(s.xp * 1.8), gold: 22, items: ["mana_elixir"], text: "After a brisk wooden-blade bout, Talia tosses you a spare elixir with a laugh." } }
+          }
+        };
+      }
+    },
+    {
+      id: "escaped_prison_wagon",
+      kind: "ambush",
+      livingMode: "merchant_ambush",
+      propType: "prison_wagon",
+      dynamicRoad: true,
+      survivalDc: 12,
+      merchantName: "Sergeant Bramwell",
+      merchantImg: "images/tokens/human_warrior.png",
+      hoverLabel: "⛓️ Escaped Cutthroats at Prison Wagon!",
+      biomes: ["all"],
+      icon: "⛓️",
+      title: "Broken Prison Wagon",
+      subtitle: "Timed Watch Rescue",
+      enemyName: "Escaped Cutthroat",
+      leaderName: "Maddox the Knave",
+      leaderIcon: "⛓️",
+      minionIcon: "🔪",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"Break the chains and silence the guard!\"",
+      companionReaction: "Prison wagon down—help that guard before it's too late!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Prison Wagon Breakout!",
+          intro: "Iron bars lie bent beside a splintered wheel as shackled convicts swarm a wounded watch-sergeant!",
+          enemyDesc: "Desperate escaped criminals armed with stolen iron chains and jagged shivs.",
+          combatText: "Maddox swings a heavy length of manacle-chain and leaps toward you!",
+          victoryText: "The escaped convicts yield in the mud as the iron wagon sits quiet once more.",
+          drops: ["health_potion", "iron_ingot"],
+          rewardItems: ["health_potion", "mana_elixir"]
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "bounty_hunter_patrol",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "bounty_camp",
+      npcName: "Tracker Dorn",
+      npcImg: "images/tokens/human_rogue.png",
+      hoverLabel: "🧭 Bounty Hunter Camp",
+      biomes: ["all"],
+      icon: "🧭",
+      title: "Bounty Hunter's Camp",
+      subtitle: "Tracks & Trail Supplies",
+      discoverLine: "A grizzled bounty tracker kneels by an expedition tent.",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Ranger Trackers`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 3,
+          pages: {
+            1: {
+              title: "Cold Steel & Fresh Prints",
+              text: "Tracker Dorn lays a weathered leather map flat by the tent flap. \"Monster hunters, eh? I've got spare vials and fresh bounty coin if you're heading deeper.\"",
+              choices: [
+                { label: "Trade trail notes for a spare potion & XP", next: 2 },
+                { label: "Claim his unclaimed bounty pouch", next: 3 }
+              ]
+            },
+            2: { title: "Marked on the Chart", ending: { type: "true", title: "Tracker's Counsel", xp: Math.round(s.xp * 1.5), gold: 16, items: ["health_potion"], text: "Dorn sketches the safest ridges on your map and hands you a tonic." } },
+            3: { title: "Shared Spoils", ending: { type: "true", title: "Bounty Split", xp: s.xp, gold: 28, items: ["camping_kit_common"], text: "\"Rather you take this spare camp kit than leave it for the crows.\"" } }
+          }
+        };
+      }
+    },
+    {
+      id: "alchemist_boiling_kettle",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      propType: "cauldron",
+      npcName: "Hedge-Alchemist Pip",
+      npcImg: "images/tokens/dwarf_arcanist.png",
+      hoverLabel: "🧪 Bubbling Alchemy Kettle",
+      biomes: ["all"],
+      icon: "🧪",
+      title: "Alchemist's Boiling Kettle",
+      subtitle: "Roadside Brew & Elixirs",
+      discoverLine: "Emerald steam rises from a bubbling iron cauldron!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${mapName} • Roadside Alchemy`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 3,
+          pages: {
+            1: {
+              title: "Steam & Emerald Bubbles",
+              text: "A soot-smudged dwarf stirs a humming kettle over glowing embers. \"Test my wild-root draught—either restores you to fighting trim or tickles your ears!\"",
+              choices: [
+                { label: "Taste a careful spoonful of the emerald brew", next: 2 },
+                { label: "Help bottle the batch for two fresh tonics", next: 3 }
+              ]
+            },
+            2: { title: "Crisp & Invigorating!", ending: { type: "true", title: "Wild-Root Vigor", xp: Math.round(s.xp * 1.3), gold: 12, healPct: 0.7, mpPct: 0.7, text: "Minty warmth floods your limbs, erasing every ache!" } },
+            3: { title: "Bottled & Sealed", ending: { type: "true", title: "Alchemist's Thanks", xp: Math.round(s.xp * 1.4), gold: 18, items: ["health_potion", "mana_elixir"], text: "Pip grins and tucks two freshly corked vials into your pack." } }
+          }
+        };
+      }
+    },
+    {
+      id: "dire_wolf_carcass_feast",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      propType: "wolf_feast",
+      survivalDc: 12,
+      hoverLabel: "🐺 Feeding Wolf Pack — Sneak Carefully",
+      biomes: ["thornwood", "cliffs", "all"],
+      icon: "🐺",
+      title: "Wolves at the Kill",
+      subtitle: "Prowling Pack Encounter",
+      enemyName: "Dire Stalker",
+      leaderName: "Ash-Jaw Alpha",
+      leaderIcon: "🐺",
+      minionIcon: "🐺",
+      leaderImg: "images/monsters/encounters/frostfang.webp",
+      minionImg: "images/monsters/encounters/frostfang.webp",
+      count: 3,
+      cry: "\"*Grrrrr—SNARL!*\"",
+      companionReaction: "Wolves feeding just ahead—don't make a sound!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Feeding Wolf Pack!",
+          intro: "Three gaunt wolves tear at a fallen stag beside the trail, ears twitching at every breeze.",
+          enemyDesc: "Fierce dire wolves fiercely guarding their fresh kill.",
+          combatText: "Ash-Jaw Alpha drops low with hackles raised and lunges across the bloodied leaves!",
+          victoryText: "The pack scatters into the trees, leaving fine pelts and a hunter's satchel nearby.",
+          drops: ["health_potion"],
+          rewardItems: ["health_potion", "mana_elixir"]
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "smuggler_lantern_drop",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      propType: "smuggler_crates",
+      survivalDc: 13,
+      hoverLabel: "🕯️ Smuggler Lantern Drop — Sneak or Ambush",
+      biomes: ["all"],
+      icon: "🕯️",
+      title: "Smuggler Lantern Drop",
+      subtitle: "Contraband Stash Watch",
+      enemyName: "Lantern Smuggler",
+      leaderName: "Dock-Boss Vex",
+      leaderIcon: "🗡️",
+      minionIcon: "🕯️",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"Kill the lantern—no witnesses!\"",
+      companionReaction: "Smugglers exchanging crates by lantern-light!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "hard",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Smuggler Contraband Drop!",
+          intro: "Hooded couriers crouch beside wax-sealed crates as a brass shutter-lantern blinks twice across the trail.",
+          enemyDesc: "Well-paid black-market smugglers carrying contraband steel and coin.",
+          combatText: "Dock-Boss Vex kicks the lantern sideways and draws twin curved blades!",
+          victoryText: "The smugglers flee empty-handed, leaving their sealed coin-chest behind!",
+          drops: ["health_potion", "mana_elixir"],
+          rewardItems: ["camping_kit_uncommon", "health_potion"]
+        }, lv, mapName);
+      }
     }
   ];
 
@@ -2838,9 +3191,79 @@
     };
   }
 
+  const HUMANOID_CAMP_IDS = new Set([
+    "highwaymen_toll", "goblin_surround", "trollkin_raider_scouts", "cultist_tax",
+    "gnoll_hyena_pack", "pirate_pressgang", "night_cutthroat_watch", "night_dusk_priestess",
+    "bandit_campfire_watch", "smuggler_lantern_drop"
+  ]);
+  const DISCOVERY_PROP_MAP = {
+    buried_wooden_box: "buried_box",
+    overturned_apothecary_cart: "cart",
+    abandoned_campfire_satchel: "campfire",
+    mossy_dawn_shrine: "shrine",
+    fairy_mushroom_ring: "mushrooms",
+    caged_owlbear_cub: "cage",
+    mimic_strongbox: "chest",
+    wounded_guild_courier: "npc_campfire",
+    mysterious_peddler: "merchant_cart",
+    sunken_knight_remains: "cairn",
+    crumbling_wishing_well: "well",
+    hollow_oak_stash: "chest",
+    whispering_scarecrow: "scarecrow",
+    washed_up_sea_barrel: "barrel",
+    runic_ley_monolith: "monolith",
+    goblin_gambling_stump: "stump"
+  };
+
   ENCOUNTERS.forEach((e) => {
     e.spotDc = SPOT_DCS[e.id] || 12;
+    if (!e.livingMode) {
+      e.livingMode = e.kind === "ambush" ? "camp_stealth" : "living_discovery";
+    }
+    if (!e.propType) {
+      if (e.livingMode === "camp_stealth") {
+        e.propType = HUMANOID_CAMP_IDS.has(e.id)
+          ? (e.id === "goblin_surround" ? "goblin_camp" : "bandit_camp")
+          : (e.id.includes("wolf") || e.id.includes("hound") ? "wolf_feast" : "cairn");
+      } else {
+        e.propType = DISCOVERY_PROP_MAP[e.id] || "chest";
+      }
+    }
+    if (!e.survivalDc && e.livingMode === "camp_stealth") {
+      e.survivalDc = Math.max(10, Math.min(15, e.spotDc - 2));
+    }
+    if (!e.hoverLabel) {
+      e.hoverLabel = `${e.icon || "⛺"} ${e.title}`;
+    }
   });
+
+  function rollDynamicRoadEvent(mapId, def, heroPos, isWalkableFn, seenIds, opts) {
+    const o = opts || {};
+    if (!def || !def.isOutskirts || def.isSettlement || mapId === "outskirts") return null;
+    const isNight = !!o.isNight;
+    // Dynamic road events favor live walking merchants & timed bandit-vs-merchant ambushes
+    const dynamicPool = ENCOUNTERS.filter(e => e.dynamicRoad && (isNight ? e.id !== "traveling_road_merchant" || Math.random() < 0.35 : true));
+    if (!dynamicPool.length) return null;
+    const entry = dynamicPool[Math.floor(Math.random() * dynamicPool.length)];
+    return {
+      id: entry.id,
+      entry,
+      kind: entry.kind,
+      livingMode: entry.livingMode,
+      propType: entry.propType,
+      survivalDc: entry.survivalDc || 12,
+      x: heroPos?.x ?? 9,
+      y: heroPos?.y ?? 5,
+      spotDc: entry.spotDc || 9,
+      phase: "walking",
+      animStartTs: 0,
+      launched: false,
+      actors: [],
+      triggerRadius: 1.15,
+      triggeredBy: null,
+      isDynamicRoad: true
+    };
+  }
 
   function buildEncounterAdventure(encOrEntry, lv, mapName) {
     const entry = encOrEntry?.entry || encOrEntry;
@@ -2878,6 +3301,7 @@
     LIST: ENCOUNTERS,
     getBiomeForMap,
     rollForMap,
+    rollDynamicRoadEvent,
     buildEncounterAdventure,
     rollCampAmbushEncounter
   };

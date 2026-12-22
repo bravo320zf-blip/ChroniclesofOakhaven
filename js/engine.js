@@ -12190,8 +12190,37 @@
               updateMapHud();
               if (pendingRest) {
                 launchDeferredMorningRestScene(pendingRest);
+              } else if (state.pendingLivingOutcome) {
+                const lo = state.pendingLivingOutcome;
+                state.pendingLivingOutcome = null;
+                if (lo.kind === "rescue") {
+                  const bonusG = lo.bonusGold || 40;
+                  state.gold = (state.gold || 0) + bonusG;
+                  addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g reward & a 25% roadside discount!`, "gold");
+                  toast(`🎉 Merchant Rescued! +${bonusG}g & 25% off their wares!`, "good");
+                  saveToSlot(activeSaveSlot, true);
+                  renderHeroPanel();
+                  setTimeout(() => {
+                    const hooks = window.OAKHAVEN?.Interiors?.hooks;
+                    hooks?.openRoadMerchantShop?.({ entry: { merchantName: lo.merchantName } }, {
+                      discount: 0.25,
+                      title: `${lo.merchantName || "Grateful Merchant"} (Rescued!)`,
+                      subtitle: "Thank you for saving my life!"
+                    });
+                  }, 320);
+                } else if (lo.kind === "take_all") {
+                  const bonusG = lo.bonusGold || 85;
+                  state.gold = (state.gold || 0) + bonusG;
+                  addItemToContainer("backpack", "health_potion", 2);
+                  addLog(`💰 Claimed the fallen merchant's strongbox & bandit spoils! (+${bonusG}g, 2× Healing Potion)`, "gold");
+                  toast(`💰 Strongbox claimed! +${bonusG}g & supplies!`, "gold");
+                  saveToSlot(activeSaveSlot, true);
+                  renderHeroPanel();
+                } else {
+                  toast("Back on the trail right where that encounter began.", "info");
+                }
               } else {
-                toast("✨ Back on the trail right where that encounter began.", "info");
+                toast("Back on the trail right where that encounter began.", "info");
               }
             } else if (pendingRest) {
               launchDeferredMorningRestScene(pendingRest);
@@ -22435,6 +22464,93 @@
           const comp = (state?.party || []).find(c => c && c.id === compId);
           return !!(comp && !comp.downed && (comp.hp || 0) > 0 && Array.isArray(comp.skills) && comp.skills.includes("Perception"));
         },
+        toast: (msg, kind) => toast(msg, kind || "info"),
+        sfx: (name) => sfx(name),
+        rollPartySurvivalCheck: (dc = 12) => {
+          if (!state) return { passed: true, dc, rolls: [], firstFailed: null };
+          const rollActor = (id, name, spirit, skills, isHero) => {
+            const d20 = 1 + Math.floor(Math.random() * 20);
+            const hasSurv = Array.isArray(skills) && skills.includes("Survival");
+            const bonus = Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0);
+            const total = d20 + bonus;
+            return { id, name, isHero, roll: d20, bonus, total, passed: total >= dc };
+          };
+          const rolls = [];
+          rolls.push(rollActor("hero", state.name || "Hero", state.stats?.spirit || 3, state.skills || [], true));
+          for (const c of (state.party || [])) {
+            if (!c || c.dead || c.downed || c.townRun || (c.hp || 0) <= 0) continue;
+            rolls.push(rollActor(c.id, c.name || "Companion", c.baseStats?.spirit || 3, c.skills || [], false));
+          }
+          const firstFailed = rolls.find(r => !r.passed) || null;
+          const summary = rolls.map(r => `${r.name}: ${r.total}${r.passed ? "✓" : "✗"}`).join(", ");
+          addLog(`🌲 Party Survival Check (DC ${dc}): ${summary}${firstFailed ? " — SPOTTED!" : " — Hidden!"}`, firstFailed ? "bad" : "good");
+          sfx(firstFailed ? "hit" : "click");
+          return { passed: !firstFailed, dc, rolls, firstFailed };
+        },
+        openRoadMerchantShop: (enc, opts = {}) => {
+          if (!state || !window.OAKHAVEN?.LivingEncounters?.openTradeModal) return;
+          const lv = Math.max(1, state.level || 1);
+          const stockIds = ["health_potion", "mana_elixir"];
+          const kitId = lv >= 12 ? "camping_kit_rare" : (lv >= 5 ? "camping_kit_uncommon" : "camping_kit_common");
+          if (ITEMS_DB[kitId]) stockIds.push(kitId);
+          // Add up to 6 level-appropriate bombs/potions/gear items
+          const pool = Object.entries(ITEMS_DB)
+            .filter(([id, it]) => it && !it.unique && it.value > 0 && it.value <= Math.max(85, lv * 45) && ["consumable", "weapon", "armor", "accessory"].includes(it.type) && !stockIds.includes(id))
+            .map(([id]) => id);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          stockIds.push(...pool.slice(0, 6));
+          window.OAKHAVEN.LivingEncounters.openTradeModal({
+            state,
+            itemsDb: ITEMS_DB,
+            stockIds,
+            discount: opts.discount || 0,
+            title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
+            subtitle: opts.subtitle || "Roadside Caravan Trade",
+            onBuy: (itemId, cost, item) => {
+              if ((state.gold || 0) < cost) { toast("Not enough gold!", "bad"); return false; }
+              state.gold -= cost;
+              const added = addItemToContainer("backpack", itemId, 1);
+              if (!added) { state.gold += cost; toast("Backpack is full!", "bad"); return false; }
+              sfx("coin");
+              addLog(`🛒 Bought ${item.name} from traveling merchant for ${cost}g.`, "gold");
+              saveToSlot(activeSaveSlot, true);
+              renderHeroPanel();
+              return true;
+            },
+            onSell: (bpIdx) => {
+              const bp = state.backpack;
+              if (!Array.isArray(bp) || !bp[bpIdx]) return false;
+              const entry = bp[bpIdx];
+              const id = typeof entry === "string" ? entry : entry?.id;
+              const it = ITEMS_DB[id];
+              if (!it) return false;
+              const val = Math.max(1, Math.floor((it.value || 6) * 0.55));
+              if (typeof entry === "object" && entry.qty > 1) entry.qty--;
+              else bp.splice(bpIdx, 1);
+              state.gold = (state.gold || 0) + val;
+              sfx("coin");
+              addLog(`🪙 Sold ${it.name} to traveling merchant for ${val}g.`, "gold");
+              saveToSlot(activeSaveSlot, true);
+              renderHeroPanel();
+              return true;
+            }
+          });
+        },
+        onLivingEventReward: (payload) => {
+          if (!state || !payload) return;
+          const g = payload.gold || 0, xp = payload.xp || 0;
+          if (g) state.gold = (state.gold || 0) + g;
+          if (xp) gainXp(xp);
+          if (payload.item && ITEMS_DB[payload.item]) addItemToContainer("backpack", payload.item, 1);
+          sfx("coin");
+          addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${payload.item ? `, +${ITEMS_DB[payload.item]?.name || payload.item}` : ""}!`, "gold");
+          toast(`📦 ${payload.title || "Found!"} (+${g}g, +${xp} XP)`, "good");
+          saveToSlot(activeSaveSlot, true);
+          renderHeroPanel();
+        },
         getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
         onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
           if (!state || !enc) return;
@@ -22444,11 +22560,33 @@
             window.OAKHAVEN?.Interiors?.def?.name || "Oakhaven Outskirts"
           );
           if (!adv) return;
+          // Apply player surprise-ambush advantage (-25% enemy HP) when party passed Survival and chose to strike!
+          if (enc.playerAmbush && adv.pages) {
+            Object.values(adv.pages).forEach(pg => {
+              if (pg && pg.enemy && pg.enemy.hp) {
+                pg.enemy.hp = Math.max(6, Math.round(pg.enemy.hp * 0.75));
+              }
+            });
+            if (adv.pages[1]?.text) {
+              adv.pages[1].text = `⚡ SURPRISE AMBUSH! Your party strikes from cover before they can react! ` + adv.pages[1].text;
+            }
+          }
+          // Record timed merchant-ambush outcomes so victory triggers rescue discount or full strongbox loot
+          if (enc.outcome === "rescue" || enc.outcome === "take_all") {
+            const lv = Math.max(1, state.level || 1);
+            state.pendingLivingOutcome = {
+              kind: enc.outcome,
+              merchantName: enc.entry?.merchantName || "Merchant Halric",
+              bonusGold: enc.outcome === "rescue" ? Math.round(30 + lv * 10) : Math.round(65 + lv * 18)
+            };
+          } else {
+            state.pendingLivingOutcome = null;
+          }
           if (!Array.isArray(state.seenOutskirtsEncounters)) state.seenOutskirtsEncounters = [];
           if (!state.seenOutskirtsEncounters.includes(enc.id)) {
             state.seenOutskirtsEncounters.push(enc.id);
           }
-          if (state.seenOutskirtsEncounters.length >= (window.OAKHAVEN?.OutskirtsEncounters?.LIST?.length || 30)) {
+          if (state.seenOutskirtsEncounters.length >= (window.OAKHAVEN?.OutskirtsEncounters?.LIST?.length || 52)) {
             state.seenOutskirtsEncounters = [enc.id];
           }
           state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
@@ -22457,9 +22595,9 @@
           addLog(`Outskirts encounter: ${enc.entry?.title || adv.title}!`, "gold");
           runOutskirtsTransition(
             {
-              icon: enc.entry?.icon || (enc.kind === "ambush" ? "⚔️" : "✨"),
+              icon: enc.entry?.icon || (enc.kind === "ambush" ? "⚔️" : "⛺"),
               title: enc.entry?.title || adv.title,
-              subtitle: enc.kind === "ambush" ? "Ambush! Prepare for battle!" : (enc.entry?.subtitle || "Outskirts Discovery")
+              subtitle: enc.playerAmbush ? "Surprise Ambush! You strike first!" : (enc.kind === "ambush" ? "Ambush! Prepare for battle!" : (enc.entry?.subtitle || "Outskirts Discovery"))
             },
             () => {
               window.OAKHAVEN.Interiors.active = false;

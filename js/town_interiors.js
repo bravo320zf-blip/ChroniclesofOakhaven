@@ -1350,6 +1350,8 @@
       this.lastHeroMoveTs = enterNow;
       this.exploreRecalled = false;
       this.activeRandomEncounter = null;
+      this.nextDynamicRoadCheckTs = enterNow + 12000;
+      this.dynamicRoadSpawnedThisVisit = false;
       this.targetQuestSpot = null;
       this.cancelDialogueSequence();
       if (!def.isOutskirts || def.isSettlement || def.district || targetLoc === "oakhaven") {
@@ -1417,9 +1419,19 @@
         );
         if (rolled) {
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
+          if (global.OAKHAVEN?.LivingEncounters?.initEncounter) {
+            global.OAKHAVEN.LivingEncounters.initEncounter(rolled, {
+              def,
+              now,
+              isWalkableFn: (x, y) => this.isWalkable(x, y),
+              findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
+            });
+          }
           this.activeRandomEncounter = rolled;
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
           if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
+          if (rolled.entry?.merchantImg) getImg(rolled.entry.merchantImg);
+          if (rolled.entry?.npcImg) getImg(rolled.entry.npcImg);
         }
       }
 
@@ -1739,11 +1751,20 @@
         return true;
       }
       const re = this.activeRandomEncounter;
-      if (re && this.isRandomEncounterSpotted(re)) {
+      if (re && re.phase !== "done") {
         const cw = rect.width / COLS, ch = rect.height / ROWS;
-        if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 0.95) {
+        const le = global.OAKHAVEN?.LivingEncounters;
+        if (le?.hitTest) {
+          const hit = le.hitTest(re, px, py, cw, ch);
+          re._hovered = !!hit;
+          if (hit) {
+            this.hoverTriggerId = null;
+            this.hoverTriggerLabel = hit.label;
+            return true;
+          }
+        } else if (this.isRandomEncounterSpotted(re) && Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 0.95) {
           this.hoverTriggerId = null;
-          this.hoverTriggerLabel = "✨ Something glints nearby...";
+          this.hoverTriggerLabel = re.entry?.hoverLabel || `${re.entry?.icon || "⛺"} ${re.entry?.title || "Encounter"}`;
           return true;
         }
       }
@@ -1760,9 +1781,9 @@
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
-      if (sz && this.isSceneZoneSpotted(sz)) {
+      if (sz) {
         this.hoverTriggerId = null;
-        this.hoverTriggerLabel = "✨ Something glints nearby...";
+        this.hoverTriggerLabel = `${sz.icon || "🧭"} ${sz.label || "Landmark"}`;
         return true;
       }
       const tz = this.findTriggerZoneAtTile(tx, ty);
@@ -1811,9 +1832,14 @@
       }
 
       const re = this.activeRandomEncounter;
-      if (re && re.phase === "armed" && this.isRandomEncounterSpotted(re)) {
+      if (re && re.phase !== "done") {
         const cw = rect.width / COLS, ch = rect.height / ROWS;
-        if (Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 1.1) {
+        const le = global.OAKHAVEN?.LivingEncounters;
+        if (le?.hitTest && le.handleClick) {
+          if (le.hitTest(re, px, py, cw, ch)) {
+            if (le.handleClick(re, this, performance.now())) return;
+          }
+        } else if (re.phase === "armed" && this.isRandomEncounterSpotted(re) && Math.hypot(px - (re.x + 0.5) * cw, py - (re.y + 0.5) * ch) <= cw * 1.1) {
           if (Math.hypot(this.hero.x - re.x, this.hero.y - re.y) <= (re.triggerRadius || 0.95)) {
             this.startRandomEncounterAnimation(re, "hero", performance.now());
             return;
@@ -1862,7 +1888,7 @@
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
-      if (sz && sz.walkTo && this.isSceneZoneSpotted(sz)) {
+      if (sz && sz.walkTo) {
         if (this.findSceneZoneAtTile(this.hero.x, this.hero.y)?.id === sz.id) {
           this.triggerSceneZone(sz);
           return;
@@ -2536,7 +2562,51 @@
 
     updateRandomEncounter(ts, dt) {
       const enc = this.activeRandomEncounter;
-      if (!enc || enc.phase === "done") return;
+      const le = global.OAKHAVEN?.LivingEncounters;
+
+      // Dynamic road event spawner: while exploring/standing on a wilderness path with no active event,
+      // a live Traveling Merchant or timed Bandit-vs-Merchant ambush can walk down the road!
+      if (!enc || enc.phase === "done") {
+        if (
+          this.def?.isOutskirts && !this.def?.isSettlement && this.locationId !== "outskirts" &&
+          !this.dynamicRoadSpawnedThisVisit && !this.hooks?.isBlocked?.() &&
+          ts >= (this.nextDynamicRoadCheckTs || 0)
+        ) {
+          this.nextDynamicRoadCheckTs = ts + 14000 + Math.random() * 4000;
+          if (Math.random() < 0.28 && global.OAKHAVEN?.OutskirtsEncounters?.rollDynamicRoadEvent) {
+            const dyn = global.OAKHAVEN.OutskirtsEncounters.rollDynamicRoadEvent(
+              this.locationId,
+              this.def,
+              this.hero,
+              (x, y) => this.isWalkable(x, y),
+              this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [],
+              { isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
+            );
+            if (dyn && le?.initEncounter) {
+              le.initEncounter(dyn, {
+                def: this.def,
+                now: ts,
+                isWalkableFn: (x, y) => this.isWalkable(x, y),
+                findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
+              });
+              this.activeRandomEncounter = dyn;
+              this.dynamicRoadSpawnedThisVisit = true;
+              this.hooks?.toast?.(
+                dyn.livingMode === "road_merchant"
+                  ? "🛒 A traveling merchant is heading down the road!"
+                  : "⚠️ Movement down the road ahead!",
+                "info"
+              );
+            }
+          }
+        }
+        return;
+      }
+
+      if (le?.update && enc.liveReady) {
+        le.update(enc, this, ts, dt);
+        return;
+      }
 
       if (enc.phase === "armed") {
         if (this.hooks?.isBlocked && this.hooks.isBlocked()) return;
@@ -3122,24 +3192,35 @@
         if (sp) speechQueue.push({ gx: npc.x, gy: npc.y, scale: sc, text: sp, variant: "npc" });
       }
 
-      // 5b. Uncompleted One-Time Tile Scene Sparkles (HIDDEN unless Perception d20+2 passed AND within 4 tiles!)
+      // 5b. Uncompleted One-Time World-Graph Scene Props (bespoke on-map visuals, zero generic sparkles!)
       if (Array.isArray(this.def.sceneZones) && this.def.sceneZones.length) {
+        const le = global.OAKHAVEN?.LivingEncounters;
         for (const sz of this.def.sceneZones) {
-          if (!this.isSceneZoneSpotted(sz)) continue;
+          if (this.hooks?.isSceneCompleted && this.hooks.isSceneCompleted(sz.sceneId)) continue;
           const sx = ((sz.x1 + sz.x2 + 1) * 0.5) * cw;
           const sy = ((sz.y1 + sz.y2 + 1) * 0.5) * ch;
-          this.drawHiddenSparkle(ctx, sx, sy, Math.min(cw, ch), ts, pulse);
+          const hovered = this.hoverTriggerLabel === `${sz.icon || "🧭"} ${sz.label || "Landmark"}`;
+          if (le?.drawSceneZoneProp) {
+            le.drawSceneZoneProp(ctx, sz, sx, sy, Math.min(cw, ch), ts, pulse, hovered, w);
+          } else {
+            this.drawHiddenSparkle(ctx, sx, sy, Math.min(cw, ch), ts, pulse);
+          }
         }
       }
 
-      // 5b2. Quest Entrance & City Quest-Start Beacons
+      // 5b2. Massive Wilderness POIs (bespoke scenes!) + Quest Entrance & City Quest-Start Beacons
       const qSpots = this.getActiveQuestSpots();
       if (qSpots.length) {
+        const le = global.OAKHAVEN?.LivingEncounters;
         qSpots.forEach((sp, sIdx) => {
           const sx = (sp.x + 0.5) * cw;
           const sy = (sp.y + 0.5) * ch;
           const u = Math.min(cw, ch);
           const lit = this.hoverTriggerLabel === sp.label;
+          if (sp.kind === "massive_poi" && le?.drawMassivePoiScene) {
+            le.drawMassivePoiScene(ctx, sp, sx, sy, u, ts, pulse, lit, w, speechQueue);
+            return;
+          }
           ctx.save();
           if (sp.ready) {
             const radP = u * (0.62 + 0.14 * pulse);
@@ -3411,7 +3492,13 @@
       const enc = this.activeRandomEncounter;
       if (!enc) return;
 
-      // Invisible while armed unless Perception d20+2 beat spotDc AND Hero/Perception Ally is within 4 tiles
+      const le = global.OAKHAVEN?.LivingEncounters;
+      if (le?.render && enc.liveReady) {
+        le.render(ctx, enc, w, h, cw, ch, ts, pulse, speechQueue, this);
+        return;
+      }
+
+      // Fallback while LivingEncounters is unavailable
       if (enc.phase === "armed") {
         if (!this.isRandomEncounterSpotted(enc)) return;
         this.drawHiddenSparkle(ctx, (enc.x + 0.5) * cw, (enc.y + 0.5) * ch, Math.min(cw, ch), ts, pulse);

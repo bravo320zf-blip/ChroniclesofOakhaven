@@ -1,0 +1,25 @@
+{
+  "totalPasses": 1,
+  "totalLivingEncounters": 52,
+  "massivePoisUpgraded": 48,
+  "sceneZonesUpgraded": 6,
+  "passes": [
+    {
+      "pass": 1,
+      "timestamp": "2026-12-22T15:05:00.000Z",
+      "added": [
+        "bandit_campfire_watch",
+        "traveling_road_merchant",
+        "merchant_bandit_ambush",
+        "wandering_pilgrim_shrine",
+        "rival_adventurer_camp",
+        "escaped_prison_wagon",
+        "bounty_hunter_patrol",
+        "alchemist_boiling_kettle",
+        "dire_wolf_carcass_feast",
+        "smuggler_lantern_drop"
+      ],
+      "summary": "Built js/living_encounters.js replacing generic sparkle markers across all 42 existing OutskirtsEncounters, 10 new living road encounters (52 total), all 6 world-graph sceneZones, and all 48 Massive Wilderness POIs. Added visible campfires/tents/actors, party-wide Survival checks (fail if any member fails -> camp charges; all pass -> slip past or ambush for -25% enemy HP), live BFS-walking Traveling Road Merchants with Buy/Sell modal, and 10-second timed Bandit-vs-Merchant & Prison-Wagon ambushes with all 3 outcomes (rescue for bonus + 25% discount, attack during looting to take everything, or let them flee safely and scavenge the cart)."
+    }
+  ]
+}
