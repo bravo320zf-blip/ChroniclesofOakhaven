@@ -819,7 +819,11 @@
       q.fxTheme = cluster.fxTheme;
       q.icon = cluster.icon;
       QUADRANTS_BY_ID[q.id] = q;
-      if (q.poi) POIS_BY_QUAD[q.id] = q.poi;
+      if (q.poi) {
+        q.poi.zone = cluster.name;
+        q.poi.quadName = q.name;
+        POIS_BY_QUAD[q.id] = q.poi;
+      }
       if (q.fx) mapFx[q.img] = q.fx;
     });
   });
@@ -829,105 +833,135 @@
     const mult = 1 + (lvl - 1) * 0.22;
     return {
       name: e.name,
+      desc: e.desc || "A territorial foe guarding this wilderness landmark.",
       hp: Math.max(18, Math.round(e.hp * mult)),
       ac: Math.min(19, Math.round(e.ac + Math.floor(lvl / 4))),
       atk: Math.min(13, Math.round(e.atk + Math.floor(lvl * 0.55))),
       dmg: Math.max(5, Math.round(e.dmg * (1 + (lvl - 1) * 0.16))),
       xp: Math.round(e.xp + lvl * 14),
       gold: Math.round(e.gold + lvl * 9),
+      items: e.items || ["health_potion"],
+      flee: 5,
       biome: e.biome || "thornwood"
     };
   }
 
   function buildPoiAdventure(poi, heroLevel = 1) {
     const lv = Math.max(1, Number(heroLevel) || 1);
-    const dc = Math.min(18, (poi.dc || 11) + Math.floor((lv - 1) * 0.45));
+    const zone = poi.zone || "Massive Wilderness";
+    const baseDc = Math.max(9, Math.min(12, (poi.dc || 11) - 1));
     const bonusGold = Math.round((poi.gold || 25) + lv * 6);
     const bonusXp = Math.round((poi.xp || 35) + lv * 10);
-    const passReward = { gold: bonusGold, xp: bonusXp };
-    if (poi.item) passReward.item = poi.item;
-    if (poi.healPct) passReward.healPct = poi.healPct;
-    if (poi.mpPct) passReward.mpPct = poi.mpPct;
+    const failGold = Math.max(6, Math.round(bonusGold * 0.35));
+    const failXp = Math.round(bonusXp * 0.5);
+    const healHp = poi.healPct ? Math.max(6, Math.round((16 + lv * 5) * poi.healPct)) : 0;
+    const healMp = poi.mpPct ? Math.max(4, Math.round((10 + lv * 3) * poi.mpPct)) : 0;
+    const passOnEnter = {};
+    if (poi.item) passOnEnter.item = poi.item;
+    if (healHp) passOnEnter.healHp = healHp;
+    if (healMp) passOnEnter.healMp = healMp;
 
-    const failReward = { gold: Math.max(6, Math.round(bonusGold * 0.35)), xp: Math.round(bonusXp * 0.5) };
     const hasEnemy = !!poi.enemy;
+    const statName = poi.stat || "luck";
+    const skillLabel = poi.skill || (statName.charAt(0).toUpperCase() + statName.slice(1));
 
     const choices = [
       {
-        label: `${poi.icon} Inspect Carefully (${poi.skill || poi.stat} DC ${dc})`,
-        stat: poi.stat || "luck",
-        skill: poi.skill || undefined,
-        dc,
-        pass: 2,
-        fail: hasEnemy ? 3 : 4
+        t: `${poi.icon || "✨"} Inspect carefully (${skillLabel})`,
+        badge: `${skillLabel} DC ${baseDc}`,
+        check: {
+          stat: statName,
+          skill: poi.skill || undefined,
+          dc: baseDc,
+          pass: 2,
+          fail: hasEnemy ? 3 : 4,
+          passMsg: "Your careful approach pays off!",
+          failMsg: hasEnemy ? "Your movement disturbs something dangerous!" : "You miss the finer trick, though not all is lost."
+        }
       },
       {
-        label: poi.altLabel || "Approach boldly",
-        goto: hasEnemy ? 3 : 4
+        t: poi.altLabel || "Approach boldly and search",
+        to: hasEnemy ? 3 : 4
       },
       {
-        label: "Leave it alone for now",
-        goto: 5
+        t: "Step back and leave it alone for now",
+        to: 5
       }
     ];
 
     const pages = {
       1: {
-        zone: poi.title,
+        zone,
         title: poi.title,
         text: poi.intro,
         choices
       },
       2: {
-        zone: poi.title,
+        zone,
         title: "Wilderness Discovery",
         text: poi.passText,
-        reward: passReward,
+        ...(Object.keys(passOnEnter).length ? { onEnter: passOnEnter } : {}),
         ending: {
+          type: "true",
           title: `${poi.title} Explored`,
-          text: `You collect your findings (+${bonusGold} GP, +${bonusXp} XP) and continue exploring.`,
-          xp: 0,
-          gold: 0
-        }
+          xp: bonusXp,
+          gold: bonusGold,
+          trophy: ""
+        },
+        choices: []
       },
       4: {
-        zone: poi.title,
+        zone,
         title: "Modest Find",
         text: poi.failText,
-        reward: failReward,
         ending: {
+          type: "true",
           title: `${poi.title} Checked`,
-          text: `You pocket what you can (+${failReward.gold} GP, +${failReward.xp} XP) and return to the trail.`,
-          xp: 0,
-          gold: 0
-        }
+          xp: failXp,
+          gold: failGold,
+          trophy: ""
+        },
+        choices: []
       },
       5: {
-        zone: poi.title,
+        zone,
         title: "Stepping Back",
         text: "You note the landmark carefully and step back onto the wilderness path.",
         ending: {
-          title: "Unexplored Landmark",
-          text: "The surrounding region still awaits whenever you wish to return.",
+          type: "true",
+          title: "Returned to the Trail",
           xp: 0,
-          gold: 0
-        }
+          gold: 0,
+          trophy: ""
+        },
+        choices: []
       }
     };
 
     if (hasEnemy) {
       pages[3] = {
-        zone: poi.title,
+        zone,
         title: "Wilderness Ambush!",
         text: poi.failText,
-        enemy: scaleEnemy(poi.enemy, lv),
-        reward: { gold: Math.round(bonusGold * 0.8), xp: Math.round(bonusXp * 0.8), item: poi.item || undefined },
+        enemy: Object.assign(scaleEnemy(poi.enemy, lv), {
+          items: poi.item ? [poi.item] : ["health_potion"],
+          flee: 5
+        }),
+        choices: [{ t: "Claim the spoils from the cleared landmark!", to: 6 }]
+      };
+      pages[6] = {
+        zone,
+        title: "Spoils Claimed",
+        text: "With the threat defeated, you safely search the landmark and claim its cache before returning to the wilderness trail.",
+        ...(poi.item ? { onEnter: { item: poi.item } } : {}),
         ending: {
+          type: "true",
           title: `${poi.title} Cleared`,
-          text: `With the area secured, you claim the spoils and continue exploring!`,
-          xp: 0,
-          gold: 0
-        }
+          xp: Math.round(bonusXp * 0.8),
+          gold: Math.round(bonusGold * 0.8),
+          trophy: ""
+        },
+        choices: []
       };
     }
 
@@ -935,7 +969,7 @@
       id: "_wilderness_encounter",
       isRandomEncounter: true,
       title: poi.title,
-      subtitle: "Massive Wilderness Discovery",
+      subtitle: `${zone} • Wilderness Discovery`,
       difficulty: "Exploration",
       recommendedLevel: lv,
       totalPages: Object.keys(pages).length,

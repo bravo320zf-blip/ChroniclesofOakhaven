@@ -17926,6 +17926,8 @@
         chWrap.classList.add("hidden");
         const exp = adv.isRandomEncounter ? state.outskirtsExpedition : null;
         const retMap = !adv.isRandomEncounter ? state.questReturnMap : null;
+        const retSpot = adv.isRandomEncounter ? state.outskirtsReturnSpot : null;
+        const retSpotName = retSpot ? (window.OAKHAVEN?.MASSIVE_WILDERNESS?.QUADRANTS_BY_ID?.[retSpot.mapId]?.name || window.OAKHAVEN?.worldMap?.BY_ID?.[retSpot.mapId]?.name || "the Wilderness Trail") : "";
         const isTrailExp = !!(exp && exp.mode === "trail");
         const hasMoreExp = !!(exp && !exp.finaleLaunched && (isTrailExp || exp.step < exp.total));
         const kickerEl = document.getElementById("ending-kicker");
@@ -17935,6 +17937,8 @@
         if (kickerEl) {
           if (retMap) {
             kickerEl.textContent = `Nortaria Adventure Complete • Return to ${retNodeName}`;
+          } else if (retSpot && !isTrailExp) {
+            kickerEl.textContent = `Wilderness Discovery Complete • Return to ${retSpotName}`;
           } else {
             const targetMaps = exp?.questTriggerMaps || exp?.maxMaps || 6;
             kickerEl.textContent = isTrailExp
@@ -17953,6 +17957,8 @@
         if (primaryBtn) {
           if (retMap) {
             primaryBtn.textContent = `🗺️ Return to ${retNodeName} →`;
+          } else if (retSpot && !hasMoreExp) {
+            primaryBtn.textContent = `🗺️ Return to ${retSpotName} →`;
           } else if (hasMoreExp && isTrailExp) {
             const targetMaps = exp.questTriggerMaps || exp.maxMaps || 6;
             const readyForQuest = (exp.mapsVisited >= targetMaps);
@@ -20769,7 +20775,7 @@
     document.getElementById("btn-return-town-victory").addEventListener("click", () => {
       const curAdv = state && state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
       const exp = state && state.outskirtsExpedition;
-      if (state?.pendingCampRest && state?.outskirtsReturnSpot) {
+      if ((state?.pendingCampRest && state?.outskirtsReturnSpot) || (curAdv && curAdv.isRandomEncounter && state?.outskirtsReturnSpot)) {
         return advanceWildernessExpedition();
       }
       if (curAdv && curAdv.isRandomEncounter && exp && !exp.finaleLaunched && (exp.mode === "trail" || exp.step < exp.total)) {
