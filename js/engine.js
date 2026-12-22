@@ -6153,7 +6153,7 @@
             syncRingBtnStyle();
             mapCtrl?.setRumorRing?.(computeActiveQuestRumorRing());
             sfx("page");
-            saveHero();
+            saveToSlot(activeSaveSlot, true);
           });
           const outEl = mapBar.querySelector("output");
           if (outEl) mapBar.insertBefore(ringBtn, outEl);
@@ -6738,7 +6738,7 @@
           sfx("scroll");
           addLog(`Tightened your World Map rumor ring for ${info.title} using local directions.`, "gold");
           toast(`⭕ Local Map Sketch updated for ${info.title}!`, "gold");
-          saveHero();
+          saveToSlot(activeSaveSlot, true);
           reRenderFn();
         };
       }
@@ -6767,7 +6767,7 @@
             addLog(`Persuasion failed (${roll}+${statBonus + skillBonus}=${total} vs DC 12) — they want coin to sketch the map.`, "info");
             toast(`They hesitate (${total} vs DC 12) — a small tip will loosen their tongue.`, "info");
           }
-          saveHero();
+          saveToSlot(activeSaveSlot, true);
           reRenderFn();
         };
       }
@@ -6786,7 +6786,7 @@
           sfx("scroll");
           addLog(`Paid ${info.tipCost} GP for a ${info.isNearby ? "local" : "regional"} map sketch of ${info.title}.`, "gold");
           toast(`⭕ ${info.isNearby ? "Local Sketch" : "Rumor Region"} added to World Map!`, "gold");
-          saveHero();
+          saveToSlot(activeSaveSlot, true);
           renderSheet();
           reRenderFn();
         };
@@ -20252,6 +20252,10 @@
       }
     }
 
+    function saveHero() {
+      saveToSlot(activeSaveSlot, true);
+    }
+
     function loadFromSlot(slotIdx) {
       const slots = getSaveSlots();
       const chosen = slots[slotIdx];
@@ -20777,7 +20781,7 @@
       leadsHeader.querySelector("#btn-toggle-entrance-filter")?.addEventListener("click", () => {
         state.questEntranceFilter = (state.questEntranceFilter === "journal") ? "active" : "journal";
         window.OAKHAVEN?.Interiors?.refreshActiveQuestHint?.();
-        saveHero();
+        saveToSlot(activeSaveSlot, true);
         renderJournalModal();
         sfx("click");
         toast(
@@ -20842,7 +20846,7 @@
             state.lastActiveQuestSteps = null;
             window.OAKHAVEN?.Interiors?.resetPerceptionClueTimer?.();
             window.OAKHAVEN?.Interiors?.refreshActiveQuestHint?.();
-            saveHero();
+            saveToSlot(activeSaveSlot, true);
             updateMapHud();
             renderJournalModal();
             sfx("click");
