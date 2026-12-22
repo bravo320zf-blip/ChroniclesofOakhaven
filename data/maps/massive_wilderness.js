@@ -1,5 +1,5 @@
 // Chronicles of Oakhaven — Option C Connected 2x2 Massive Wilderness Regions
-// Batch 1: Emerald Heartland (3 clusters = 12 maps) + Shadowfen Marshes (3 clusters = 12 maps) = 24 maps.
+// Batch 1 + Batch 2: Emerald Heartland (12) + Shadowfen Marshes (12) + Highland Moors (12) + Ironreach (12) = 48 maps.
 // Every quadrant registers exact hand-measured exitSpots, live VttMapFX profiles, and a handcrafted exploration POI.
 (function () {
   window.OAKHAVEN = window.OAKHAVEN || {};
@@ -798,6 +798,736 @@
             waterPts: [[0.22, 0.44], [0.50, 0.68], [0.72, 0.34], [0.76, 0.78]],
             lightPts: [[0.50, 0.47], [0.40, 0.66], [0.60, 0.66], [0.50, 0.83], [0.30, 0.47], [0.94, 0.50]],
             crystalPts: [[0.50, 0.47], [0.40, 0.66], [0.60, 0.66], [0.50, 0.83]]
+          }
+        }
+      }
+    },
+
+    // =========================================================================
+    // 3. HIGHLAND MOORS & COAST
+    // =========================================================================
+    {
+      id: "hm_windscar",
+      name: "Windscar Cliffside Headland",
+      biome: "highland_moors",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "coast",
+      icon: "🌊",
+      entryA: { quadId: "mw_hm_windscar_nw", dir: "west" },
+      exitB: { quadId: "mw_hm_windscar_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_hm_windscar_nw",
+          name: "Windscar • Shepherd's Cairns",
+          img: "images/battlemaps/massive/highland_moors/hm_windscar_nw.webp",
+          spawn: { x: 6, y: 5 },
+          exitSpots: { west: spot("west", 4), east: spot("east", 6), south: spot("south", 9) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_hm_windscar_ne", "Coastal Watch-Arch", "west"),
+            south: ex("mw_hm_windscar_sw", "Abandoned Bothy", "north")
+          },
+          poi: {
+            id: "poi_hm_windscar_nw",
+            x: 9, y: 4, icon: "🪨", title: "Ancient Slate Cairns & Sheepfold",
+            stat: "spirit", skill: "Survival", dc: 11,
+            intro: "Stacked gray slate cairns and mossy dry-stone sheepfold walls shelter a wind-scoured pocket beneath the crags.",
+            passText: "Tucked beneath a dry slate capstone rests a shepherd's tin packed with old coastal coin and warming oil!",
+            failText: "Loose slate tumbles down the bank — a hungry moorland crag-stalker springs from the heather!",
+            altLabel: "Search beneath the cairn stones",
+            gold: 28, xp: 36, item: "alchemical_oil",
+            enemy: { name: "Highland Crag-Stalker", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 28, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["birds", "mist", "dust"],
+            tint: "#d6d3d1"
+          }
+        },
+        ne: {
+          id: "mw_hm_windscar_ne",
+          name: "Windscar • Coastal Watch-Arch",
+          img: "images/battlemaps/massive/highland_moors/hm_windscar_ne.webp",
+          spawn: { x: 6, y: 5 },
+          exitSpots: { west: spot("west", 4), north: spot("north", 11), south: spot("south", 8) },
+          exits: {
+            west: ex("mw_hm_windscar_nw", "Shepherd's Cairns", "east"),
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_hm_windscar_se", "Shipwreck Tide-Cove", "north")
+          },
+          poi: {
+            id: "poi_hm_windscar_ne",
+            x: 12, y: 5, icon: "🏛️", title: "Shattered Coastal Watch-Arch",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "A weathered stone watch-archway stands defiantly atop the sea cliff above foaming slate-blue breakers.",
+            passText: "Spotting a loose keystone niche facing the sea, you recover a beacon-keeper's purse and dry salt crystals!",
+            failText: "Cold sea-spray blurs your footing, though you still salvage stray silver tucked among the fallen blocks.",
+            altLabel: "Inspect the ruined watch-arch",
+            gold: 30, xp: 40, item: "sea_salt"
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#93c5fd",
+            waterPts: [[0.84, 0.14], [0.90, 0.34], [0.92, 0.56], [0.92, 0.78], [0.82, 0.90]]
+          }
+        },
+        sw: {
+          id: "mw_hm_windscar_sw",
+          name: "Windscar • Abandoned Bothy",
+          img: "images/battlemaps/massive/highland_moors/hm_windscar_sw.webp",
+          spawn: { x: 9, y: 4 },
+          exitSpots: { north: spot("north", 9), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_hm_windscar_nw", "Shepherd's Cairns", "south"),
+            east: ex("mw_hm_windscar_se", "Shipwreck Tide-Cove", "west")
+          },
+          poi: {
+            id: "poi_hm_windscar_sw",
+            x: 7, y: 6, icon: "🏚️", title: "Abandoned Highland Bothy & Tarn",
+            stat: "spirit", skill: "Survival", dc: 11,
+            intro: "Roofless dry-stone walls, a cold peat hearth, and soggy wool-crates overlook a calm slate-blue highland tarn.",
+            passText: "Inside the chimney shelf sits a sealed traveller's flask and a dry leather pouch of Highland coin!",
+            failText: "The damp crates hold little but salt-stained rope, yet the quiet shelter eases your road-weariness.",
+            altLabel: "Rummage through the cold hearth",
+            gold: 26, xp: 36, healPct: 0.30, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#94a3b8",
+            waterPts: [[0.47, 0.43], [0.49, 0.46]]
+          }
+        },
+        se: {
+          id: "mw_hm_windscar_se",
+          name: "Windscar • Shipwreck Tide-Cove",
+          img: "images/battlemaps/massive/highland_moors/hm_windscar_se.webp",
+          spawn: { x: 8, y: 4 },
+          exitSpots: { west: spot("west", 4), north: spot("north", 9), east: spot("east", 7) },
+          exits: {
+            west: ex("mw_hm_windscar_sw", "Abandoned Bothy", "east"),
+            north: ex("mw_hm_windscar_ne", "Coastal Watch-Arch", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_hm_windscar_se",
+            x: 11, y: 7, icon: "⚓", title: "Shipwreck Cove & Sea-Cave",
+            stat: "agility", skill: "Perception", dc: 12,
+            intro: "Bleached hull-ribs jut out of foaming turquoise surf beneath a shadowed sea-cave lined with wet driftwood barrels.",
+            passText: "You pry open the captain's tarred sea-chest before the next wave rolls in — rich with silver and sea salt!",
+            failText: "Boots skid across wet kelp — a sharp-eyed tide-cave smuggler leaps out from behind the barrels!",
+            altLabel: "Search the shipwreck ribs",
+            gold: 40, xp: 46, item: "sea_salt",
+            enemy: { name: "Tide-Cave Smuggler", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 58, gold: 34, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#7dd3fc",
+            waterPts: [[0.14, 0.92], [0.36, 0.88], [0.56, 0.84], [0.74, 0.88], [0.90, 0.86]]
+          }
+        }
+      }
+    },
+    {
+      id: "hm_cairnloch",
+      name: "Standing Stones of Cairnloch",
+      biome: "highland_moors",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "coast",
+      icon: "🗿",
+      entryA: { quadId: "mw_hm_cairnloch_nw", dir: "west" },
+      exitB: { quadId: "mw_hm_cairnloch_se", dir: "south" },
+      quads: {
+        nw: {
+          id: "mw_hm_cairnloch_nw",
+          name: "Cairnloch • Timber Jetty",
+          img: "images/battlemaps/massive/highland_moors/hm_cairnloch_nw.webp",
+          spawn: { x: 8, y: 7 },
+          exitSpots: { north: spot("north", 4), west: spot("west", 4), east: spot("east", 6), south: spot("south", 9) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_hm_cairnloch_ne", "Turf Labyrinth", "west"),
+            south: ex("mw_hm_cairnloch_sw", "Standing-Stone Circle", "north")
+          },
+          poi: {
+            id: "poi_hm_cairnloch_nw",
+            x: 11, y: 4, icon: "🚣", title: "Cairnloch Jetty & Rowboat",
+            stat: "luck", skill: "Perception", dc: 11,
+            intro: "A weathered timber jetty juts into the still slate-blue loch with coiled mooring ropes and an empty rowboat bumping the planks.",
+            passText: "Beneath the boat's damp bow-bench sits a waxed parcel of silver coins and a fresh tonic!",
+            failText: "The oars are splintered and the tackle empty, though a couple of bright coins glint between pebbles.",
+            altLabel: "Check the moored rowboat",
+            gold: 28, xp: 36, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#60a5fa",
+            waterPts: [[0.46, 0.14], [0.74, 0.14], [0.84, 0.24], [0.68, 0.34]]
+          }
+        },
+        ne: {
+          id: "mw_hm_cairnloch_ne",
+          name: "Cairnloch • Turf Labyrinth",
+          img: "images/battlemaps/massive/highland_moors/hm_cairnloch_ne.webp",
+          spawn: { x: 7, y: 6 },
+          exitSpots: { west: spot("west", 4), south: spot("south", 8) },
+          exits: {
+            west: ex("mw_hm_cairnloch_nw", "Timber Jetty", "east"),
+            south: ex("mw_hm_cairnloch_se", "Overhang Cart Camp", "north")
+          },
+          poi: {
+            id: "poi_hm_cairnloch_ne",
+            x: 11, y: 5, icon: "🌀", title: "Ancient Spiral-Stone Labyrinth",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Concentric low turf-and-slate rings spiral cleanly around a flat rune-etched boulder overlooking the chilly loch cliffs.",
+            passText: "Walking the true spiral wakes a faint silver hum — replenishing your spirit and revealing hidden runed shards!",
+            failText: "A cold mist rises from the loch edge — a weeping kelpie shade coalesces over the spiral stone!",
+            altLabel: "Walk straight to the center boulder",
+            gold: 34, xp: 48, mpPct: 0.35, item: "runed_shards",
+            enemy: { name: "Loch Kelpie Shade", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 60, gold: 32, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["water", "birds", "mist", "arcane"],
+            tint: "#a5b4fc",
+            waterPts: [[0.50, 0.08], [0.88, 0.14], [0.94, 0.44], [0.92, 0.72]],
+            crystalPts: [[0.62, 0.43]]
+          }
+        },
+        sw: {
+          id: "mw_hm_cairnloch_sw",
+          name: "Cairnloch • Standing-Stone Circle",
+          img: "images/battlemaps/massive/highland_moors/hm_cairnloch_sw.webp",
+          spawn: { x: 9, y: 4 },
+          exitSpots: { north: spot("north", 9), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_hm_cairnloch_nw", "Timber Jetty", "south"),
+            east: ex("mw_hm_cairnloch_se", "Overhang Cart Camp", "west")
+          },
+          poi: {
+            id: "poi_hm_cairnloch_sw",
+            x: 9, y: 6, icon: "🗿", title: "Double Standing-Stone Ring",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Two concentric rings of towering weathered standing stones frame a wildflower-dusted slate altar slab.",
+            passText: "Tracing the lichen-covered equinox glyphs draws down calm starlight — restoring HP, MP, and revealing a mana elixir!",
+            failText: "The heavy pillars stay silent, yet wild herbs and a glint of traveler silver rest beside the altar.",
+            altLabel: "Touch the central altar slab",
+            gold: 30, xp: 46, healPct: 0.30, mpPct: 0.40, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["birds", "mist", "arcane", "fireflies"],
+            tint: "#c4b5fd",
+            crystalPts: [[0.50, 0.50]]
+          }
+        },
+        se: {
+          id: "mw_hm_cairnloch_se",
+          name: "Cairnloch • Overhang Cart Camp",
+          img: "images/battlemaps/massive/highland_moors/hm_cairnloch_se.webp",
+          spawn: { x: 9, y: 7 },
+          exitSpots: { north: spot("north", 9), west: spot("west", 4), south: spot("south", 9) },
+          exits: {
+            north: ex("mw_hm_cairnloch_ne", "Turf Labyrinth", "south"),
+            west: ex("mw_hm_cairnloch_sw", "Standing-Stone Circle", "east"),
+            south: ex(null, "Road Onward", "north", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_hm_cairnloch_se",
+            x: 8, y: 5, icon: "🏕️", title: "Granite Overhang Cart Shelter",
+            stat: "spirit", skill: "Survival", dc: 11,
+            intro: "A broad mossy granite shelf shelters a broken wooden cart, stacked firewood, and a cold campfire ring beside a bubbling burn.",
+            passText: "Under dry canvas beside the axle you discover a spare torch, iron ore ingots, and a neat stash of silver!",
+            failText: "Damp ashes yield little, though fresh water from the burn lifts your spirits.",
+            altLabel: "Search the broken cart",
+            gold: 28, xp: 38, healPct: 0.25, item: "torch"
+          },
+          fx: {
+            effects: ["water", "birds", "mist", "fireflies"],
+            tint: "#7dd3fc",
+            waterPts: [[0.61, 0.34], [0.63, 0.45], [0.56, 0.56], [0.42, 0.59]]
+          }
+        }
+      }
+    },
+    {
+      id: "hm_smugglers_bay",
+      name: "Smugglers' Shingle Bay",
+      biome: "highland_moors",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "coast",
+      icon: "⚓",
+      entryA: { quadId: "mw_hm_smugglers_bay_sw", dir: "west" },
+      exitB: { quadId: "mw_hm_smugglers_bay_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_hm_smugglers_bay_nw",
+          name: "Smugglers' Bay • Cliff Winch Yard",
+          img: "images/battlemaps/massive/highland_moors/hm_smugglers_bay_nw.webp",
+          spawn: { x: 7, y: 5 },
+          exitSpots: { west: spot("west", 4), north: spot("north", 11), south: spot("south", 8) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            south: ex("mw_hm_smugglers_bay_sw", "Shingle Alcove", "north")
+          },
+          poi: {
+            id: "poi_hm_smugglers_bay_nw",
+            x: 12, y: 6, icon: "🏗️", title: "Cliffside Cargo Winch Crane",
+            stat: "might", skill: "Perception", dc: 12,
+            intro: "A stout wooden cargo winch with coiled hemp rope and dangling pulley hook juts over the foaming eastern sea cliff.",
+            passText: "Cranking the ratchet gently brings up a barnacled sea-crate packed with trade coin and alchemical oil!",
+            failText: "The winch chain screeches across iron — alerting a cliff-top lookout skulking beside the shed!",
+            altLabel: "Turn the heavy winch wheel",
+            gold: 36, xp: 44, item: "alchemical_oil",
+            enemy: { name: "Winch-Yard Buccaneer", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 58, gold: 32, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#7dd3fc",
+            waterPts: [[0.84, 0.14], [0.90, 0.36], [0.92, 0.62], [0.84, 0.88]]
+          }
+        },
+        ne: {
+          id: "mw_hm_smugglers_bay_ne",
+          name: "Smugglers' Bay • Sea-Cave Inlet",
+          img: "images/battlemaps/massive/highland_moors/hm_smugglers_bay_ne.webp",
+          spawn: { x: 7, y: 5 },
+          exitSpots: { north: spot("north", 11), south: spot("south", 8) },
+          exits: {
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_hm_smugglers_bay_se", "Stone Breakwater", "north")
+          },
+          poi: {
+            id: "poi_hm_smugglers_bay_ne",
+            x: 10, y: 6, icon: "🕳️", title: "Barnacled Sea-Cave Inlet",
+            stat: "agility", skill: "Stealth", dc: 12,
+            intro: "Wet footprints lead straight between iron mooring rings into a shadowed sea-cavern washed by cold foaming tide.",
+            passText: "Slipping silently along the dry ledge, you lift a waterproof smuggler's oilskin purse untouched!",
+            failText: "A loose stone splashes into the tide-pool — two cutthroats rush out from the cavern gloom!",
+            altLabel: "Step into the dark sea-cave",
+            gold: 38, xp: 46, item: "sea_salt",
+            enemy: { name: "Sea-Cave Cutthroat", hp: 34, ac: 13, atk: 6, dmg: 7, xp: 62, gold: 36, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#60a5fa",
+            waterPts: [[0.84, 0.14], [0.90, 0.42], [0.88, 0.72], [0.64, 0.80]]
+          }
+        },
+        sw: {
+          id: "mw_hm_smugglers_bay_sw",
+          name: "Smugglers' Bay • Shingle Alcove",
+          img: "images/battlemaps/massive/highland_moors/hm_smugglers_bay_sw.webp",
+          spawn: { x: 10, y: 7 },
+          exitSpots: { north: spot("north", 9), west: spot("west", 8), east: spot("east", 7) },
+          exits: {
+            north: ex("mw_hm_smugglers_bay_nw", "Cliff Winch Yard", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_hm_smugglers_bay_se", "Stone Breakwater", "west")
+          },
+          poi: {
+            id: "poi_hm_smugglers_bay_sw",
+            x: 7, y: 5, icon: "🛢️", title: "Smugglers' Barrel Alcove",
+            stat: "luck", skill: "Stealth", dc: 11,
+            intro: "Oak barrels, lashed canvas crates, and driftwood oars lie tucked inside a sandy alcove beside a cold stone fire-ring.",
+            passText: "You pry the false lid off a spice barrel and scoop out bright foreign coins and a fine healing draught!",
+            failText: "Most barrels hold pickled herring, though a neat handful of loose coins turns up beside the fire-ring.",
+            altLabel: "Inspect the lashed barrels",
+            gold: 30, xp: 38, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#38bdf8",
+            waterPts: [[0.16, 0.90], [0.42, 0.88], [0.68, 0.86], [0.90, 0.86]]
+          }
+        },
+        se: {
+          id: "mw_hm_smugglers_bay_se",
+          name: "Smugglers' Bay • Stone Breakwater",
+          img: "images/battlemaps/massive/highland_moors/hm_smugglers_bay_se.webp",
+          spawn: { x: 8, y: 5 },
+          exitSpots: { west: spot("west", 8), north: spot("north", 8), east: spot("east", 2) },
+          exits: {
+            west: ex("mw_hm_smugglers_bay_sw", "Shingle Alcove", "east"),
+            north: ex("mw_hm_smugglers_bay_ne", "Sea-Cave Inlet", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_hm_smugglers_bay_se",
+            x: 10, y: 7, icon: "⛵", title: "Breakwater Pier & Moored Skiff",
+            stat: "luck", skill: "Perception", dc: 11,
+            intro: "A crumbling stone breakwater protects calm harbor shallows where coiled nets and a wooden skiff bob beside wet stairs.",
+            passText: "Stashed beneath the breakwater's dry cargo tarp sits a sealed pouch of port-silver and sea salt!",
+            failText: "Tangled fishing nets yield only damp driftwood, plus a few tarnished coins dropped along the pier.",
+            altLabel: "Search the breakwater pier",
+            gold: 28, xp: 38, item: "sea_salt"
+          },
+          fx: {
+            effects: ["water", "birds", "mist"],
+            tint: "#38bdf8",
+            waterPts: [[0.24, 0.90], [0.54, 0.86], [0.74, 0.68], [0.88, 0.84]]
+          }
+        }
+      }
+    },
+
+    // =========================================================================
+    // 4. IRONREACH PEAKS & CRAGS
+    // =========================================================================
+    {
+      id: "ir_anvilpass",
+      name: "Anvilpass Switchbacks",
+      biome: "ironreach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "mountain",
+      icon: "⛏️",
+      entryA: { quadId: "mw_ir_anvilpass_nw", dir: "west" },
+      exitB: { quadId: "mw_ir_anvilpass_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_ir_anvilpass_nw",
+          name: "Anvilpass • Shattered Gate-Arch",
+          img: "images/battlemaps/massive/ironreach/ir_anvilpass_nw.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), east: spot("east", 6), south: spot("south", 10) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_ir_anvilpass_ne", "Cliffside Mine Adit", "west"),
+            south: ex("mw_ir_anvilpass_sw", "Derailment Ore-Carts", "north")
+          },
+          poi: {
+            id: "poi_ir_anvilpass_nw",
+            x: 9, y: 5, icon: "🏛️", title: "Shattered Dwarven Gate-Arch",
+            stat: "might", skill: "Perception", dc: 12,
+            intro: "Monumental carved dwarven voussoirs lie tumbled across the paved mountain road beneath ancient iron torch-brackets.",
+            passText: "From a dry mason's hollow beneath the fallen keystone you pull a pouch of dwarven toll-silver and runed shards!",
+            failText: "Shifting rubble clatters loudly — awakening a moss-crusted guardian construct among the stones!",
+            altLabel: "Inspect the fallen keystone",
+            gold: 38, xp: 48, item: "runed_shards",
+            enemy: { name: "Ironreach Stone-Golem", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 70, gold: 38, biome: "ruins" }
+          },
+          fx: {
+            effects: ["birds", "dust", "mist"],
+            tint: "#cbd5e1"
+          }
+        },
+        ne: {
+          id: "mw_ir_anvilpass_ne",
+          name: "Anvilpass • Cliffside Mine Adit",
+          img: "images/battlemaps/massive/ironreach/ir_anvilpass_ne.webp",
+          spawn: { x: 8, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 11), south: spot("south", 10) },
+          exits: {
+            west: ex("mw_ir_anvilpass_nw", "Shattered Gate-Arch", "east"),
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_ir_anvilpass_se", "Signal-Brazier Terrace", "north")
+          },
+          poi: {
+            id: "poi_ir_anvilpass_ne",
+            x: 7, y: 3, icon: "⛏️", title: "Timber-Shored Iron Mine Adit",
+            stat: "might", skill: "Survival", dc: 12,
+            intro: "Twin warm lanterns swing beside heavy timber beams framing a narrow rail-line into a dark cliffside iron adit.",
+            passText: "Sorting the ore wheelbarrows uncovers rich high-grade iron ore and a forgotten foreman's pay-tin!",
+            failText: "Loose rubble tumbles from the timber roof — a deepvein kobold sapper bolts out swinging a pick!",
+            altLabel: "Check the ore wheelbarrows",
+            gold: 34, xp: 44, item: "iron_ore",
+            enemy: { name: "Deepvein Kobold Sapper", hp: 30, ac: 13, atk: 6, dmg: 7, xp: 58, gold: 32, biome: "ruins" }
+          },
+          fx: {
+            effects: ["torches", "dust", "birds"],
+            tint: "#fbbf24",
+            lightPts: [[0.35, 0.20], [0.43, 0.16]]
+          }
+        },
+        sw: {
+          id: "mw_ir_anvilpass_sw",
+          name: "Anvilpass • Derailment Ore-Carts",
+          img: "images/battlemaps/massive/ironreach/ir_anvilpass_sw.webp",
+          spawn: { x: 11, y: 6 },
+          exitSpots: { north: spot("north", 10), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_ir_anvilpass_nw", "Shattered Gate-Arch", "south"),
+            east: ex("mw_ir_anvilpass_se", "Signal-Brazier Terrace", "west")
+          },
+          poi: {
+            id: "poi_ir_anvilpass_sw",
+            x: 8, y: 6, icon: "🚃", title: "Tipped Ore-Carts & Collapsed Tunnel",
+            stat: "might", skill: "Perception", dc: 12,
+            intro: "Two wooden ore-carts sit derailed along rusted narrow-gauge tracks spilling dark ironstone before a collapsed tunnel mouth.",
+            passText: "Levering the overturned cart bed reveals raw iron ore ingots and a miner's sealed silver flask!",
+            failText: "The rusted axle groans free with little beneath but gravel and a few scattered brass nails.",
+            altLabel: "Heave the spilled ore-cart",
+            gold: 30, xp: 42, item: "iron_ore"
+          },
+          fx: {
+            effects: ["dust", "birds", "mist"],
+            tint: "#94a3b8"
+          }
+        },
+        se: {
+          id: "mw_ir_anvilpass_se",
+          name: "Anvilpass • Signal-Brazier Terrace",
+          img: "images/battlemaps/massive/ironreach/ir_anvilpass_se.webp",
+          spawn: { x: 9, y: 5 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 9), east: spot("east", 5) },
+          exits: {
+            west: ex("mw_ir_anvilpass_sw", "Derailment Ore-Carts", "east"),
+            north: ex("mw_ir_anvilpass_ne", "Cliffside Mine Adit", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_ir_anvilpass_se",
+            x: 9, y: 9, icon: "🔥", title: "Four-Brazier Chasm Lookout",
+            stat: "spirit", skill: "Arcana", dc: 12,
+            intro: "A circular dwarf-carved balcony hangs straight over a misty abyss, ringed by four glowing bronze signal-braziers.",
+            passText: "Warming yourself by the signal embers revives your vigor and reveals a watch-captain's brass pouch & potion!",
+            failText: "A fierce updraft scatters sparks across the terrace, yet the hearth-warmth leaves you steadier.",
+            altLabel: "Inspect the glowing signal-braziers",
+            gold: 32, xp: 46, healPct: 0.30, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["torches", "embers", "mist", "birds"],
+            tint: "#fb923c",
+            lightPts: [[0.44, 0.64], [0.56, 0.64], [0.44, 0.84], [0.56, 0.84]]
+          }
+        }
+      }
+    },
+    {
+      id: "ir_thunderbridge",
+      name: "Thunderbridge Chasm",
+      biome: "ironreach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "mountain",
+      icon: "🌉",
+      entryA: { quadId: "mw_ir_thunderbridge_nw", dir: "north" },
+      exitB: { quadId: "mw_ir_thunderbridge_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_ir_thunderbridge_nw",
+          name: "Thunderbridge • Lion Bridgehead",
+          img: "images/battlemaps/massive/ironreach/ir_thunderbridge_nw.webp",
+          spawn: { x: 9, y: 4 },
+          exitSpots: { north: spot("north", 8), east: spot("east", 5), south: spot("south", 9) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            east: ex("mw_ir_thunderbridge_ne", "Cable-Hoist Landing", "west"),
+            south: ex("mw_ir_thunderbridge_sw", "Whitewater Arch", "north")
+          },
+          poi: {
+            id: "poi_ir_thunderbridge_nw",
+            x: 9, y: 6, icon: "🦁", title: "Stone Lion Bridgehead",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "Twin carved stone lions and glowing iron lanterns guard the broad flagstone entrance onto the misty chasm bridge.",
+            passText: "Sliding a brass coin-plate behind the left lion's plinth reveals a bridge-warden's forgotten cache!",
+            failText: "The plinth sits cold and solid, though crisp mountain air sharpens your stride.",
+            altLabel: "Check beneath the stone lions",
+            gold: 30, xp: 40, item: "torch"
+          },
+          fx: {
+            effects: ["torches", "mist", "birds"],
+            tint: "#fbbf24",
+            lightPts: [[0.43, 0.30], [0.56, 0.25], [0.46, 0.53], [0.54, 0.53]]
+          }
+        },
+        ne: {
+          id: "mw_ir_thunderbridge_ne",
+          name: "Thunderbridge • Cable-Hoist Landing",
+          img: "images/battlemaps/massive/ironreach/ir_thunderbridge_ne.webp",
+          spawn: { x: 7, y: 4 },
+          exitSpots: { west: spot("west", 5), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_ir_thunderbridge_nw", "Lion Bridgehead", "east"),
+            south: ex("mw_ir_thunderbridge_se", "Overhang Goat-Cave", "north")
+          },
+          poi: {
+            id: "poi_ir_thunderbridge_ne",
+            x: 11, y: 5, icon: "⚙️", title: "Chasm Cable-Hoist & Broken Span",
+            stat: "agility", skill: "Athletics", dc: 12,
+            intro: "Heavy iron pulley ropes stretch cleanly from a wooden winch deck across the abyss toward shattered ancient bridge stubs.",
+            passText: "Bracing on the sturdy drum, you reel in a dangling cargo sling packed with silver and iron ore!",
+            failText: "The pulley shrieks — startling a fierce rock-harpy roosting beneath the broken span!",
+            altLabel: "Reel up the dangling cable-sling",
+            gold: 38, xp: 46, item: "iron_ore",
+            enemy: { name: "Chasm Rock-Harpy", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 34, biome: "ruins" }
+          },
+          fx: {
+            effects: ["mist", "dust", "birds"],
+            tint: "#cbd5e1"
+          }
+        },
+        sw: {
+          id: "mw_ir_thunderbridge_sw",
+          name: "Thunderbridge • Whitewater Arch",
+          img: "images/battlemaps/massive/ironreach/ir_thunderbridge_sw.webp",
+          spawn: { x: 9, y: 9 },
+          exitSpots: { north: spot("north", 9), west: spot("west", 8), east: spot("east", 9) },
+          exits: {
+            north: ex("mw_ir_thunderbridge_nw", "Lion Bridgehead", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_ir_thunderbridge_se", "Overhang Goat-Cave", "west")
+          },
+          poi: {
+            id: "poi_ir_thunderbridge_sw",
+            x: 9, y: 5, icon: "🌉", title: "Dwarven Whitewater Arch-Bridge",
+            stat: "spirit", skill: "Perception", dc: 12,
+            intro: "Warm lanterns line the carved masonry bridge spanning far above foaming turquoise rapids rushing through the rocky gorge.",
+            passText: "A carved milestone compartment midway across holds traveler offerings and a crisp healing potion!",
+            failText: "Wind whips spray straight up from the gorge, leaving little besides clean alpine mist and stray coin.",
+            altLabel: "Inspect the central knot-carving",
+            gold: 32, xp: 44, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "torches", "mist", "birds"],
+            tint: "#7dd3fc",
+            waterPts: [[0.14, 0.36], [0.30, 0.44], [0.64, 0.44], [0.84, 0.50]],
+            lightPts: [[0.46, 0.08], [0.54, 0.08], [0.46, 0.53], [0.54, 0.53]]
+          }
+        },
+        se: {
+          id: "mw_ir_thunderbridge_se",
+          name: "Thunderbridge • Overhang Goat-Cave",
+          img: "images/battlemaps/massive/ironreach/ir_thunderbridge_se.webp",
+          spawn: { x: 7, y: 5 },
+          exitSpots: { west: spot("west", 5), north: spot("north", 6), east: spot("east", 9) },
+          exits: {
+            west: ex("mw_ir_thunderbridge_sw", "Whitewater Arch", "east"),
+            north: ex("mw_ir_thunderbridge_ne", "Cable-Hoist Landing", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_ir_thunderbridge_se",
+            x: 10, y: 4, icon: "🕳️", title: "Cairn-Marked Mountain Cavern",
+            stat: "spirit", skill: "Survival", dc: 12,
+            intro: "Stacked stone cairns frame a dark cavern mouth tucked beneath massive slate overhangs above the curving switchback.",
+            passText: "Behind a dry shelf inside the mouth rests an old courier's tin containing runed shards and silver!",
+            failText: "A territorial crag-stalker hisses from the dark overhang, defending its dry stone den!",
+            altLabel: "Peer inside the dark cavern",
+            gold: 38, xp: 46, item: "runed_shards",
+            enemy: { name: "Gorge Shadow-Stalker", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 66, gold: 36, biome: "ruins" }
+          },
+          fx: {
+            effects: ["mist", "dust", "birds"],
+            tint: "#94a3b8"
+          }
+        }
+      }
+    },
+    {
+      id: "ir_deepvein",
+      name: "Deepvein Rail-Yard Ruins",
+      biome: "ironreach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "mountain",
+      icon: "🚂",
+      entryA: { quadId: "mw_ir_deepvein_nw", dir: "west" },
+      exitB: { quadId: "mw_ir_deepvein_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_ir_deepvein_nw",
+          name: "Deepvein • Twin Mine Portals",
+          img: "images/battlemaps/massive/ironreach/ir_deepvein_nw.webp",
+          spawn: { x: 8, y: 6 },
+          exitSpots: { west: spot("west", 6), east: spot("east", 6), south: spot("south", 9) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_ir_deepvein_ne", "Rail Turntable", "west"),
+            south: ex("mw_ir_deepvein_sw", "Ruined Ore Warehouse", "north")
+          },
+          poi: {
+            id: "poi_ir_deepvein_nw",
+            x: 11, y: 3, icon: "🚪", title: "Twin Iron-Barred Mine Portals",
+            stat: "agility", skill: "Lockpicking", dc: 12,
+            intro: "One monumental dwarf portal lies collapsed beneath boulders; its lantern-lit twin stands sealed behind a heavy iron portcullis.",
+            passText: "Slipping the rusted gate-pin lets you grab a dusty ore-cart cache of raw iron ore and dwarf coin!",
+            failText: "The gate chain snaps tight — drawing a skulking mine-bandit out from behind the timber props!",
+            altLabel: "Check the lantern-lit iron gate",
+            gold: 38, xp: 46, item: "iron_ore",
+            enemy: { name: "Deepvein Rail-Reaver", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 34, biome: "ruins" }
+          },
+          fx: {
+            effects: ["torches", "dust", "birds"],
+            tint: "#fbbf24",
+            lightPts: [[0.55, 0.25], [0.67, 0.25]]
+          }
+        },
+        ne: {
+          id: "mw_ir_deepvein_ne",
+          name: "Deepvein • Rail Turntable",
+          img: "images/battlemaps/massive/ironreach/ir_deepvein_ne.webp",
+          spawn: { x: 6, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 11), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_ir_deepvein_nw", "Twin Mine Portals", "east"),
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_ir_deepvein_se", "Cold Slag Smelter", "north")
+          },
+          poi: {
+            id: "poi_ir_deepvein_ne",
+            x: 9, y: 6, icon: "🔄", title: "Dwarven Iron Rail Turntable",
+            stat: "might", skill: "Perception", dc: 12,
+            intro: "A circular timber-and-iron turntable sits ringed by stacked spare rails, oil casks, and softly burning amber lanterns.",
+            passText: "Turning the heavy grease-wheel reveals a hidden maintenance cubby holding oil, iron ore, and wages!",
+            failText: "The gear-teeth jam solidly, though you still scoop up a useful cask of alchemical oil beside the rails.",
+            altLabel: "Crank the iron turntable lever",
+            gold: 32, xp: 44, item: "alchemical_oil"
+          },
+          fx: {
+            effects: ["torches", "dust", "birds"],
+            tint: "#fbbf24",
+            lightPts: [[0.39, 0.40], [0.56, 0.30]]
+          }
+        },
+        sw: {
+          id: "mw_ir_deepvein_sw",
+          name: "Deepvein • Ruined Ore Warehouse",
+          img: "images/battlemaps/massive/ironreach/ir_deepvein_sw.webp",
+          spawn: { x: 10, y: 4 },
+          exitSpots: { north: spot("north", 9), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_ir_deepvein_nw", "Twin Mine Portals", "south"),
+            east: ex("mw_ir_deepvein_se", "Cold Slag Smelter", "west")
+          },
+          poi: {
+            id: "poi_ir_deepvein_sw",
+            x: 9, y: 6, icon: "📦", title: "Ruined Ore Warehouse & Crane Hook",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "A rusted iron swing-crane still overhangs the cracked flagstones and banded supply crates of a roofless dwarven storehouse.",
+            passText: "Under a collapsed crate lid rests a tidy leather ledger-box stuffed with coin and a healing draught!",
+            failText: "Rotten staves collapse into dust — startling an armored ruin beetle nesting under the flagstones!",
+            altLabel: "Rummage beneath the crane hook",
+            gold: 36, xp: 46, item: "health_potion",
+            enemy: { name: "Armored Slate-Beetle", hp: 36, ac: 15, atk: 6, dmg: 7, xp: 66, gold: 34, biome: "ruins" }
+          },
+          fx: {
+            effects: ["dust", "birds", "mist"],
+            tint: "#cbd5e1"
+          }
+        },
+        se: {
+          id: "mw_ir_deepvein_se",
+          name: "Deepvein • Cold Slag Smelter",
+          img: "images/battlemaps/massive/ironreach/ir_deepvein_se.webp",
+          spawn: { x: 10, y: 4 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 9), east: spot("east", 5) },
+          exits: {
+            west: ex("mw_ir_deepvein_sw", "Ruined Ore Warehouse", "east"),
+            north: ex("mw_ir_deepvein_ne", "Rail Turntable", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_ir_deepvein_se",
+            x: 9, y: 6, icon: "⚒️", title: "Cold Smelter & Slag Quench Pool",
+            stat: "might", skill: "Arcana", dc: 13,
+            intro: "Glassy black slag cools below a ruined stone smelter hearth beside long quenching troughs and a clear cerulean rainwater pool.",
+            passText: "Chiseling bright veins along the cold crucible rim yields pure obsidian dust, runed shards, and forge-gold!",
+            failText: "Residual heat hisses unexpectedly from the old hearth — a cinder-charged slag construct rises from the trough!",
+            altLabel: "Chisel the glassy smelter rim",
+            gold: 46, xp: 56, item: "obsidian_dust",
+            enemy: { name: "Slag-Forged Sentinel", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 76, gold: 44, biome: "ruins" }
+          },
+          fx: {
+            effects: ["water", "embers", "dust", "birds"],
+            tint: "#f59e0b",
+            waterPts: [[0.58, 0.74], [0.44, 0.72], [0.64, 0.54]]
           }
         }
       }
