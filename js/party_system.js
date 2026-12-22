@@ -2384,14 +2384,14 @@
     body.innerHTML = `
       <!-- Identity & Level Badge (Matches Hero Sheet) -->
       <div class="pb-3 mb-3 border-b border-amber-700/30 space-y-2">
-        <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="relative w-12 h-12 shrink-0">
               <img id="npc-sheet-portrait" class="w-12 h-12 rounded-full object-cover shadow-md border border-amber-500/60" alt="${char.name}" />
               <span title="Level ${char.level}" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">${char.level}</span>
             </div>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight break-words">${char.name}</h2>
+            <div class="min-w-0 flex-1 overflow-hidden">
+              <h2 id="npc-sheet-name" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight whitespace-nowrap">${char.name}</h2>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -2576,6 +2576,26 @@
     const pImg = body.querySelector("#npc-sheet-portrait");
     if (ctx?.setImgWithFallback) ctx.setImgWithFallback(pImg, char.portraitSrc || tok.primarySrc, char.fallbackSrc || tok.fallbackSrc);
     else if (pImg) pImg.src = char.portraitSrc || tok.primarySrc;
+
+    // Auto-shrink name to fit on one line without breaking words
+    const fitNpcSheetName = () => {
+      const el = body.querySelector("#npc-sheet-name");
+      if (!el || el.clientWidth <= 0) return;
+      const maxPx = global.innerWidth >= 640 ? 20 : 18;
+      const minPx = 9;
+      el.style.whiteSpace = "nowrap";
+      el.style.fontSize = `${maxPx}px`;
+      if (el.scrollWidth > el.clientWidth) {
+        let size = Math.max(minPx, Math.floor((maxPx * (el.clientWidth / el.scrollWidth)) * 2) / 2);
+        el.style.fontSize = `${size}px`;
+        while (el.scrollWidth > el.clientWidth && size > minPx) {
+          size = Math.max(minPx, size - 0.5);
+          el.style.fontSize = `${size}px`;
+        }
+      }
+    };
+    fitNpcSheetName();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(fitNpcSheetName);
 
     // Close controls
     body.querySelector("#btn-close-npc-sheet").onclick = closeSheet;

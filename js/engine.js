@@ -327,6 +327,23 @@
       sheetView = { mode: "hero", id: null };
     }
 
+    function fitSheetName() {
+      const el = document.getElementById("sheet-name");
+      if (!el || el.clientWidth <= 0) return;
+      const maxPx = window.innerWidth >= 640 ? 20 : 18;
+      const minPx = 9;
+      el.style.whiteSpace = "nowrap";
+      el.style.fontSize = `${maxPx}px`;
+      if (el.scrollWidth > el.clientWidth) {
+        let size = Math.max(minPx, Math.floor((maxPx * (el.clientWidth / el.scrollWidth)) * 2) / 2);
+        el.style.fontSize = `${size}px`;
+        while (el.scrollWidth > el.clientWidth && size > minPx) {
+          size = Math.max(minPx, size - 0.5);
+          el.style.fontSize = `${size}px`;
+        }
+      }
+    }
+
     function openUnifiedNpcSheet(mode, id) {
       if (!state) return;
       sheetView = { mode: mode || "companion", id };
@@ -336,6 +353,8 @@
       sb?.classList.remove("hidden");
       const card = sb?.querySelector(".sheet-modal-card");
       if (card) card.scrollTop = 0;
+      fitSheetName();
+      requestAnimationFrame(fitSheetName);
     }
 
     /* ------------------------------------------------------------
@@ -4458,6 +4477,8 @@
           sb?.classList.remove("hidden");
           const card = sb?.querySelector(".sheet-modal-card");
           if (card) card.scrollTop = 0;
+          fitSheetName();
+          requestAnimationFrame(fitSheetName);
         },
         saveSilent: () => { if (state) saveToSlot(activeSaveSlot, true); },
         isInSettlement: () => isHeroInSettlement(),
@@ -19406,6 +19427,8 @@
       const curLevel = activeChar.level || 1;
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
+      fitSheetName();
+      requestAnimationFrame(fitSheetName);
       const clsObj = (ARCHETYPES || []).find(a => a && (a.id === activeChar.classId || a.name === activeChar.className));
       const clsIcon = clsObj?.icon || "";
       const subObj = getHeroSubclass(activeChar);
@@ -23007,10 +23030,13 @@
         sidebar.classList.remove("hidden");
         const card = sidebar.querySelector(".sheet-modal-card");
         if (card) card.scrollTop = 0;
+        fitSheetName();
+        requestAnimationFrame(fitSheetName);
       } else {
         closeCharacterSheet();
       }
     });
+    window.addEventListener("resize", fitSheetName);
     document.getElementById("btn-close-mobile-sheet")?.addEventListener("click", () => {
       closeCharacterSheet();
     });
