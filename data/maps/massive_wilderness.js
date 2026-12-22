@@ -117,14 +117,14 @@
           name: "Millpond Valley • Reed Pond",
           img: "images/battlemaps/massive/emerald_heartland/eh_millpond_sw.webp",
           spawn: { x: 9, y: 4 },
-          exitSpots: { north: spot("north", 11), east: spot("east", 4) },
+          exitSpots: { north: spot("north", 11), east: spot("east", 5) },
           exits: {
             north: ex("mw_eh_millpond_nw", "Camp Thicket", "south"),
             east: ex("mw_eh_millpond_se", "Watermill Island", "west")
           },
           poi: {
             id: "poi_eh_millpond_sw",
-            x: 7, y: 9, icon: "🚣", title: "Sunken Rowboat & Pier",
+            x: 10, y: 9, icon: "🚣", title: "Sunken Rowboat & Pier",
             stat: "might", skill: "Perception", dc: 11,
             intro: "A weathered skiff rests half-submerged beside a rotting plank dock. Something brass glints beneath the reed water.",
             passText: "You haul up a sealed watertight courier case wedged beneath the keel — packed with coins and a fine tonic!",
@@ -136,8 +136,8 @@
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
             tint: "#38bdf8",
-            waterPts: [[0.24, 0.22], [0.34, 0.66], [0.52, 0.82], [0.68, 0.16]],
-            canopyPts: [[0.14, 0.16], [0.36, 0.12], [0.76, 0.14]]
+            waterPts: [[0.44, 0.06], [0.27, 0.25], [0.36, 0.48], [0.37, 0.72], [0.48, 0.78], [0.56, 0.76]],
+            canopyPts: [[0.08, 0.14], [0.38, 0.16], [0.76, 0.16], [0.92, 0.16], [0.14, 0.50], [0.24, 0.88]]
           }
         },
         se: {
@@ -415,8 +415,8 @@
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
             tint: "#38bdf8",
-            waterPts: [[0.62, 0.50], [0.68, 0.52]],
-            canopyPts: [[0.14, 0.16], [0.88, 0.16], [0.88, 0.84]]
+            waterPts: [[0.55, 0.48], [0.62, 0.52], [0.69, 0.50], [0.62, 0.58]],
+            canopyPts: [[0.08, 0.14], [0.28, 0.10], [0.90, 0.16], [0.14, 0.84], [0.92, 0.86]]
           }
         }
       }
