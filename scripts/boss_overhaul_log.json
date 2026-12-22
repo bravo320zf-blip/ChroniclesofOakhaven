@@ -1,6 +1,6 @@
 {
-  "totalPasses": 10,
-  "totalOverhauled": 177,
+  "totalPasses": 11,
+  "totalOverhauled": 196,
   "overhauled": {
     "malakor:5": {
       "pass": 1,
@@ -268,7 +268,26 @@
     "bk_b6_grimalkin_2_p1": 9,
     "bk_b6_grimalkin_2_p2": 9,
     "bk_b6_grimalkin_3_p2": 9,
-    "bk_b6_grimalkin_3_p3": 9
+    "bk_b6_grimalkin_3_p3": 9,
+    "bk_b8_ms_1_crossroads_p5": 11,
+    "bk_b8_ms_1_crossroads_p7": 11,
+    "bk_b8_ms_2_bridge_p2": 11,
+    "bk_b8_ms_2_bridge_p6": 11,
+    "bk_b8_ms_3_mhalmet_p4": 11,
+    "bk_b8_ms_3_mhalmet_p7": 11,
+    "bk_b8_ms_4_tomorrows_p3": 11,
+    "bk_b8_ms_4_tomorrows_p6": 11,
+    "bk_b8_ms_4_tomorrows_p9": 11,
+    "bk_b8_ms_5_wake_war_p2": 11,
+    "bk_b8_ms_5_wake_war_p6": 11,
+    "bk_b8_ms_6_fallen_star_p2": 11,
+    "bk_b8_ms_6_fallen_star_p3": 11,
+    "bk_b8_prep_1_marrow_mines_p4": 11,
+    "bk_b8_prep_1_marrow_mines_p7": 11,
+    "bk_b8_prep_2_pallon_p4": 11,
+    "bk_b8_prep_2_pallon_p7": 11,
+    "bk_b8_prep_5_icebound_p2": 11,
+    "bk_b8_prep_5_icebound_p7": 11
   },
   "history": [
     {
@@ -548,6 +567,33 @@
         "bk_b7_last_gasp_p3"
       ],
       "summary": "Overhauled all 21 encounters (10 bosses with isBoss:true) across Empire of the Ghouls I-VI, Three Little Pigs, Nargoth Void-Cult I-III, and The Last Gasp (Breathless Pharaoh) in data/quests/books_quests_batch_007.js with bespoke wired tactical abilities and non-overlapping elemental resist/vuln profiles."
+    },
+    {
+      "pass": 11,
+      "count": 19,
+      "file": "data/quests/books_quests_batch_008.js",
+      "enemies": [
+        "bk_b8_ms_1_crossroads_p5",
+        "bk_b8_ms_1_crossroads_p7",
+        "bk_b8_ms_2_bridge_p2",
+        "bk_b8_ms_2_bridge_p6",
+        "bk_b8_ms_3_mhalmet_p4",
+        "bk_b8_ms_3_mhalmet_p7",
+        "bk_b8_ms_4_tomorrows_p3",
+        "bk_b8_ms_4_tomorrows_p6",
+        "bk_b8_ms_4_tomorrows_p9",
+        "bk_b8_ms_5_wake_war_p2",
+        "bk_b8_ms_5_wake_war_p6",
+        "bk_b8_ms_6_fallen_star_p2",
+        "bk_b8_ms_6_fallen_star_p3",
+        "bk_b8_prep_1_marrow_mines_p4",
+        "bk_b8_prep_1_marrow_mines_p7",
+        "bk_b8_prep_2_pallon_p4",
+        "bk_b8_prep_2_pallon_p7",
+        "bk_b8_prep_5_icebound_p2",
+        "bk_b8_prep_5_icebound_p7"
+      ],
+      "summary": "Overhauled the remaining 19 encounters (10 bosses with isBoss:true, completing 25/25 in books_quests_batch_008.js) across Midgard Sagas I-VI, The Marrow Mines, Vault of Pallon the Pious, and Upon the Icebound Terrace with bespoke wired tactical abilities and non-overlapping elemental resist/vuln profiles."
     }
   ]
 }
