@@ -554,6 +554,9 @@
       if (!target.trailVariants || typeof target.trailVariants !== "object") {
         target.trailVariants = {};
       }
+      if (!target.trailArtSrcs || typeof target.trailArtSrcs !== "object") {
+        target.trailArtSrcs = {};
+      }
       if (!target.lastTrailVariants || typeof target.lastTrailVariants !== "object") {
         target.lastTrailVariants = {};
       }
@@ -3308,6 +3311,7 @@
         questRumorRings: {},
         showRumorRing: true,
         trailVariants: {},
+        trailArtSrcs: {},
         lastTrailVariants: {},
         bindPoint: { ...DEFAULT_BIND_POINT },
         lastRecallAt: 0,
@@ -4285,6 +4289,7 @@
         st.lastTrailVariants = { ...(st.lastTrailVariants || {}), ...st.trailVariants };
       }
       st.trailVariants = {};
+      st.trailArtSrcs = {};
     }
 
     function calc2d6PassPct(mod, dc) {
@@ -21001,17 +21006,72 @@
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
       window.OAKHAVEN.Interiors.init({
-        getTrailVariant(id) {
+        getTrailVariant(id, opts = {}) {
           if (!state) return 0;
           const variants = state.trailVariants ||= {};
-          if (variants[id] != null) return variants[id];
-          const prev = state.lastTrailVariants?.[id];
-          let pick = Math.floor(Math.random() * 5);
-          if (prev != null && pick === prev) {
-            pick = (pick + 1 + Math.floor(Math.random() * 4)) % 5;
+          const artSrcs = state.trailArtSrcs ||= {};
+          const resolveSrc = typeof opts?.resolveSrc === "function" ? opts.resolveSrc : null;
+          const prevMapSrc = opts?.prevMapSrc || null;
+          const graphNodes = window.OAKHAVEN?.worldMap?.BY_ID || window.OAKHAVEN?.NORTARIA_WORLD_GRAPH?.nodes || {};
+          const node = graphNodes[id];
+
+          // Gather artwork & variant indices used by every linked neighbor (and the map we just stepped from)
+          const forbiddenSrcs = new Set();
+          const forbiddenIdx = new Set();
+          if (prevMapSrc) forbiddenSrcs.add(prevMapSrc);
+          if (node?.exits) {
+            Object.values(node.exits).forEach(ex => {
+              const nbId = ex?.targetId;
+              if (!nbId) return;
+              if (artSrcs[nbId]) {
+                forbiddenSrcs.add(artSrcs[nbId]);
+              } else {
+                const nbNode = graphNodes[nbId];
+                if (nbNode?.img && (!nbNode.nodeType || nbNode.nodeType !== "trail" || nbNode.approach || nbId === "outskirts")) {
+                  forbiddenSrcs.add(nbNode.img);
+                }
+              }
+              if (!resolveSrc && variants[nbId] != null) forbiddenIdx.add(variants[nbId]);
+            });
           }
-          variants[id] = pick;
-          return pick;
+
+          // Keep trip-locked variant unless an old save collided with the map we just stepped from
+          if (variants[id] != null) {
+            const lockedV = variants[id];
+            const lockedSrc = resolveSrc ? resolveSrc(lockedV) : (artSrcs[id] || null);
+            if (!lockedSrc || !prevMapSrc || lockedSrc !== prevMapSrc) {
+              if (lockedSrc) artSrcs[id] = lockedSrc;
+              return lockedV;
+            }
+          }
+
+          // Build deduplicated candidate list (so 3-variant pools weight each unique painting equally)
+          const candidates = [];
+          const seenSrcs = new Set();
+          for (let v = 0; v < 5; v++) {
+            const src = resolveSrc ? resolveSrc(v) : null;
+            if (src) {
+              if (seenSrcs.has(src)) continue;
+              seenSrcs.add(src);
+            }
+            candidates.push({ v, src });
+          }
+
+          let pool = candidates.filter(c => {
+            if (c.src && forbiddenSrcs.has(c.src)) return false;
+            if (!resolveSrc && forbiddenIdx.has(c.v)) return false;
+            return true;
+          });
+          if (!pool.length) pool = candidates;
+
+          const prevTripV = state.lastTrailVariants?.[id];
+          const freshPool = prevTripV != null ? pool.filter(c => c.v !== prevTripV) : pool;
+          const pickFrom = freshPool.length ? freshPool : pool;
+          const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)] || { v: 0, src: resolveSrc ? resolveSrc(0) : null };
+
+          variants[id] = chosen.v;
+          if (chosen.src) artSrcs[id] = chosen.src;
+          return chosen.v;
         },
         planCompanionErrand: (compId, locationId) => {
           const comp = state?.party?.find(c => c && c.id === compId);

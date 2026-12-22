@@ -1255,10 +1255,15 @@
           }
         }
       }
+      const prevMapSrc = (this.def && this.def.id !== def.id) ? (this.def.customBgImg || this.def.bgImg || null) : null;
       this.def = def;
-      const appliedDynamic = this.applyDynamicTrailLayout(def, opts);
+      const trailOpts = { ...opts, prevMapSrc };
+      const appliedDynamic = this.applyDynamicTrailLayout(def, trailOpts);
       if (!appliedDynamic && def.frames?.length) {
-        const variant = def.frames.length > 1 ? this.hooks?.getTrailVariant?.(def.id, opts) || 0 : 0;
+        const resolveFrameSrc = (v) => def.frames[v % def.frames.length]?.src || null;
+        const variant = def.frames.length > 1
+          ? (this.hooks?.getTrailVariant?.(def.id, { ...trailOpts, resolveSrc: resolveFrameSrc }) || 0)
+          : 0;
         def.frame = def.frames[variant % def.frames.length];
         def.customBgImg = def.frame.src;
       }
@@ -1527,7 +1532,8 @@
         }
       });
 
-      const variantIdx = this.hooks?.getTrailVariant ? (this.hooks.getTrailVariant(def.id, opts) || 0) : 0;
+      const resolveSrc = (v) => resolveFn(def.graphNode, visibleExits, v)?.src || null;
+      const variantIdx = this.hooks?.getTrailVariant ? (this.hooks.getTrailVariant(def.id, { ...opts, resolveSrc }) || 0) : 0;
       const resolved = resolveFn(def.graphNode, visibleExits, variantIdx);
       if (!resolved || !resolved.src) return false;
 
