@@ -1,6 +1,6 @@
 {
-  "totalPasses": 31,
-  "totalSpellsPolished": 155,
+  "totalPasses": 32,
+  "totalSpellsPolished": 160,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -157,7 +157,12 @@
     "Caustic Touch": 31,
     "Cave Dragon's Dominance": 31,
     "Celestial Fanfare": 31,
-    "Chains of Perdition": 31
+    "Chains of Perdition": 31,
+    "Chains of the Goddess": 32,
+    "Chains of Torment": 32,
+    "Champion's Weapon": 32,
+    "Channel Fiendish Power": 32,
+    "Chaotic Form": 32
   },
   "history": [
     {
@@ -515,6 +520,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Wired sp.partyBuff inside castCombatSpell in js/engine.js, and polished 5 spells into distinct VTT 5e archetypes: Caustic Torrent (Lv.8 55ft 10ft-Radius Acid Deluge AoE + 10ft Push + -3 AC Shred + Vitriol Flood DoT + Difficult Acid Hazard + Status Punisher), Caustic Touch (5ft Melee Acid Cantrip + -2 AC Shred + Acid Etch DoT + Status Punisher), Cave Dragon's Dominance (Lv.6 10ft-Radius Poison Miasma PBAoE + Chill + Black-Scale Venom + Shield + -2 DR + Status Punisher), Celestial Fanfare (Lv.6 50ft 10ft-Radius Thunder/Radiant Trumpet AoE + 2x Undead + Stun + Chill + Self-Cleanse + Party Rally), and Chains of Perdition (45ft Barbed Chain Snare + 15ft Pull + Root + Chill + Barbed Chains DoT + Status Punisher)."
+    },
+    {
+      "pass": 32,
+      "spells": [
+        "Chains of the Goddess",
+        "Chains of Torment",
+        "Champion's Weapon",
+        "Channel Fiendish Power",
+        "Chaotic Form"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells into distinct VTT 5e archetypes: Chains of the Goddess (Lv.5 45ft 5ft-Radius Radiant Fetter AoE + 2x Undead + Root + Stun + Chill + Status Punisher), Chains of Torment (Lv.4 40ft Psychic Agony Snare + 25% Life Drain + Root + Chill + Soul-Rending Agony DoT + Status Punisher), Champion's Weapon (Bonus 5ft Spectral Force Blade +3 ATK +3 AC Shield +10ft Move), Channel Fiendish Power (Lv.5 5ft-Radius Hellfire Avatar PBAoE + Hellfire Brand DoT + +3 ATK + -2 DR + Reflect + Status Punisher), and Chaotic Form (Bonus Self Chaos Ward + DoT Cleanse + +3 AC Shield + +2 AC Evade + Reflect + -2 DR + +15ft Move + +1 Luck)."
     }
   ]
 }
