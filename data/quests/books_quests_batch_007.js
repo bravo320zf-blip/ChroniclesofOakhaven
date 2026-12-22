@@ -36,7 +36,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Zobeck Catacombs",
         title: "Cartway Stalkers",
         text: "Damp masonry stretches beneath Zobeck's bustling streets. Snarling bone-pale Ghouls and their iron-shod darakhul scout leap out from behind stacked caskets!",
-        enemy: { name: "Undercity Ghoul Scouts", desc: "Flesh-hungry ghouls kidnapping Zobeck citizens for the Imperium.", hp: 24, ac: 11, atk: 4, dmg: 4, undead: true, xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["KOBOLD_MAP"] },
+        enemy: { name: "Undercity Ghoul Scouts", desc: "Flesh-hungry ghouls kidnapping Zobeck citizens for the Imperium.", hp: 24, ac: 11, atk: 4, dmg: 4, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["KOBOLD_MAP"] },
         choices: [
           { t: "Follow the crimson wax-drippings to the hidden Temple of Marena!", to: 3 }
         ]
@@ -45,7 +45,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Temple of Marena",
         title: "Red Sisters & Darakhul",
         text: "Beneath a blood-red mosaic of Marena stands a rogue darakhul envoy of High Priest Radomir Marrowblight, inspecting bound Zobeck prisoners! 'The Creed of All Flesh rises—none shall warn the surface!'",
-        enemy: { name: "Darakhul Temple Envoy", desc: "Armored ghoul agent forging an alliance beneath Zobeck.", hp: 32, ac: 12, atk: 5, dmg: 5, undead: true, xp: 85, gold: 55, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["KOBOLD_MAP"] },
+        enemy: { name: "Darakhul Temple Envoy", desc: "Armored ghoul agent forging an alliance beneath Zobeck.", isBoss: true, hp: 32, ac: 12, atk: 5, dmg: 5, undead: true, abilities: ["soul_drain", "summon_minion", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 85, gold: 55, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["KOBOLD_MAP"] },
         choices: [
           { t: "Free the captive Zobeck citizens and seize the darakhul's coded dispatches!", to: 4 }
         ]
@@ -123,7 +123,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ruins of Yarosbirg",
         title: "Vampire & Ghoul Skirmishers",
         text: "Beneath storm-torn battlements in conquered Krakovar, undead patrols serving Vukas Shroudson ambush you among the shattered stone walls!",
-        enemy: { name: "Krakovar Undead Patrol", desc: "Darakhul scouts and vampire thralls hunting royal survivors.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["AVGOST_SHELTERED"] },
+        enemy: { name: "Krakovar Undead Patrol", desc: "Darakhul scouts and vampire thralls hunting royal survivors.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, abilities: ["cleave", "soul_drain"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["AVGOST_SHELTERED"] },
         choices: [
           { t: "Scale the crags to the Dread Fortress of Castle Orzelbirg!", to: 3 }
         ]
@@ -132,7 +132,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Castle Orzelbirg • Upper Tower",
         title: "Spymaster Vukas Shroudson",
         text: "Inside the towering chapel of Castle Orzelbirg, darakhul spymaster Vukas Shroudson stands over the reliquary holding the Holy Robes of Sister Adelind! 'Avgost's blood will unlock the Hunger God's secret—you are too late!'",
-        enemy: { name: "Vukas Shroudson, Darakhul Spymaster", desc: "Cunning undead lieutenant of Radomir Marrowblight.", hp: 48, ac: 14, atk: 7, dmg: 8, undead: true, xp: 155, gold: 100, items: ["bq_adelind_holy_robes"], weakCw: ["AVGOST_SHELTERED"] },
+        enemy: { name: "Vukas Shroudson, Darakhul Spymaster", desc: "Cunning undead lieutenant of Radomir Marrowblight.", isBoss: true, hp: 48, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["poison_spit", "soul_drain", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 155, gold: 100, items: ["bq_adelind_holy_robes"], weakCw: ["AVGOST_SHELTERED"] },
         choices: [
           { t: "Reclaim the Holy Robes of Sister Adelind and escape Castle Orzelbirg!", to: 4 }
         ]
@@ -231,7 +231,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Glacier Canyon • Frozen Floor",
         title: "March of the Frozen Dead",
         text: "Bitter sleet lashes your cloak as frost-bitten ghoul legionaries and crimson-veiled thralls surge forward with jagged ice-blades!",
-        enemy: { name: "Cursed Multitude Vanguard", desc: "Frost-rimed undead legionaries guarding the canyon to the Blood Marriage.", hp: 52, ac: 14, atk: 7, dmg: 8, undead: true, xp: 150, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RAGNAROK_RAIDED", "SUN_OIL"] },
+        enemy: { name: "Cursed Multitude Vanguard", desc: "Frost-rimed undead legionaries guarding the canyon to the Blood Marriage.", hp: 52, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["cleave", "shield_wall"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 150, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RAGNAROK_RAIDED", "SUN_OIL"] },
         choices: [
           { t: "Press through the shattered canyon toward the obsidian doors of the Midnight Temple!", to: 6 }
         ]
@@ -261,7 +261,7 @@ window.OAKHAVEN.registerQuests({
           "Beneath an eclipsing blood-moon altar stand the pale <strong>Blood Bride of Marena</strong> and the bone-crowned <strong>Darakhul Groom of Vardesain</strong>, clasping clawed hands over a brimming silver eclipse-chalice!",
           "<em>'By fang and hunger, let eternal night begin!'</em> they hiss in unison, wheeling upon you with unholy fury as you crash their wedding!"
         ],
-        enemy: { name: "The Blood Bride & Darakhul Groom", desc: "Vampire priestess of Marena and darakhul priest of Vardesain.", hp: 68, ac: 15, atk: 8, dmg: 10, undead: true, xp: 225, gold: 155, items: ["bq_spear_maiden_aegis"], weakCw: ["RAGNAROK_RAIDED", "SUN_OIL", "BRAZIER_DROPPED", "CHOIR_BROKEN"] },
+        enemy: { name: "The Blood Bride & Darakhul Groom", desc: "Vampire priestess of Marena and darakhul priest of Vardesain.", isBoss: true, hp: 68, ac: 15, atk: 8, dmg: 10, undead: true, abilities: ["soul_drain", "nova", "summon_minion", "poison_spit"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 225, gold: 155, items: ["bq_spear_maiden_aegis"], weakCw: ["RAGNAROK_RAIDED", "SUN_OIL", "BRAZIER_DROPPED", "CHOIR_BROKEN"] },
         choices: [
           { t: "Approach the violently pulsing eclipse-chalice still burning atop the altar!", to: 8 }
         ]
@@ -331,7 +331,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Catacomb Level 1 & 2",
         title: "Desert Ghuls & Tomb Guardians",
         text: "Shifting sands spill down ancient stairs as howling Southlands Ghuls and gilded jackal-headed mummies surge out of the burial niches!",
-        enemy: { name: "Siwal Necropolis Ghuls", desc: "Ancient desert undead haunting the Ghul King's labyrinth.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, xp: 195, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GRAVEBINDER_WARD"] },
+        enemy: { name: "Siwal Necropolis Ghuls", desc: "Ancient desert undead haunting the Ghul King's labyrinth.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 195, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GRAVEBINDER_WARD"] },
         choices: [
           { t: "Descend into the sunken amphitheater known as The Bowl!", to: 3 }
         ]
@@ -340,7 +340,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Bowl",
         title: "The Ancient Ghul King",
         text: "Seated atop a bone-inlaid sandstone dais in The Bowl rises the crowned, emerald-eyed Ghul King! 'Living flesh dares tread my necropolis? Join my eternal court!'",
-        enemy: { name: "The Ancient Ghul King", desc: "Formidable desert ghoul monarch guarding the secrets of undeath.", hp: 84, ac: 16, atk: 10, dmg: 11, undead: true, xp: 290, gold: 190, items: ["bq_gravebinder_shroud"], weakCw: ["GRAVEBINDER_WARD"] },
+        enemy: { name: "The Ancient Ghul King", desc: "Formidable desert ghoul monarch guarding the secrets of undeath.", isBoss: true, hp: 84, ac: 16, atk: 10, dmg: 11, undead: true, abilities: ["soul_drain", "seismic_slam", "summon_minion", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 290, gold: 190, items: ["bq_gravebinder_shroud"], weakCw: ["GRAVEBINDER_WARD"] },
         choices: [
           { t: "Claim the Gravebinder Shroud and learn the hidden passage into the Underworld!", to: 4 }
         ]
@@ -428,7 +428,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cult of the Withered Hand",
         title: "Derro & Ghoul Patrol",
         text: "Crazed pale Derro cultists waving notched obsidian blades and armored Iron Ghouls spring from behind the bone-barricades guarding the chasm road!",
-        enemy: { name: "Withered Hand Derro & Ghouls", desc: "Mad subterranean cultists and darakhul legion scouts.", hp: 82, ac: 16, atk: 11, dmg: 11, undead: true, xp: 255, gold: 125, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["LAST_KING_PACT", "OUTPOST_FLANKED"] },
+        enemy: { name: "Withered Hand Derro & Ghouls", desc: "Mad subterranean cultists and darakhul legion scouts.", hp: 82, ac: 16, atk: 11, dmg: 11, undead: true, abilities: ["poison_spit", "nova"], resist: ["necrotic", "psychic"], vuln: ["radiant", "fire"], xp: 255, gold: 125, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["LAST_KING_PACT", "OUTPOST_FLANKED"] },
         choices: [
           { t: "Search the Withered Hand's bone-shrine for stolen imperial dispatches and supplies.", badge: "Perception / Arcana DC 15", check: { stat: "spirit", skill: "Perception", dc: 15, pass: 4, fail: 5, failDmg: 6, passMsg: "Beneath a skull-altar you find Marrowblight's sealed orders and sonic-phosphorus ampoules!", failMsg: "A trapped bone-needle pricks your palm (-6 HP) as you hurry toward the wyrm-rib bridge." } },
           { t: "Cross the bridge of lashed wyrm-ribs into the colossal Dragon Graveyard.", to: 5 }
@@ -458,7 +458,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Dragon Graveyard",
         title: "Gondecap the Cave Dragon",
         text: "Roaring with a thunder that shakes loose stalactites, the ferocious, blind-scaled Cave Dragon Gondecap uncoils from the wyrm-bones—hoarding Narosain's glowing Staff of the Underworld beneath its obsidian talons!",
-        enemy: { name: "Gondecap, Underworld Cave Dragon", desc: "Terrifying subterranean dragon guarding the Staff of the Underworld.", hp: 106, ac: 17, atk: 12, dmg: 14, xp: 380, gold: 270, items: ["bq_narosain_underworld_staff"], weakCw: ["LAST_KING_PACT", "DRAGON_AMBUSHED"] },
+        enemy: { name: "Gondecap, Underworld Cave Dragon", desc: "Terrifying subterranean dragon guarding the Staff of the Underworld.", isBoss: true, hp: 106, ac: 17, atk: 12, dmg: 14, abilities: ["breath", "seismic_slam", "cleave", "shield_wall"], resist: ["poison", "acid", "necrotic"], vuln: ["radiant", "cold"], xp: 380, gold: 270, items: ["bq_narosain_underworld_staff"], weakCw: ["LAST_KING_PACT", "DRAGON_AMBUSHED"] },
         choices: [
           { t: "Claim the humming Staff of the Underworld and inspect Gondecap's ash-hoard!", to: 7 }
         ]
@@ -548,7 +548,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Nave of the Bone Cathedral",
         title: "Duke Morreto's Honor Guard",
         text: "Elite Hunger-Knights of Vardesain bar the crimson nave while dark chants shake the rib-vaulted ceiling!",
-        enemy: { name: "Vandekhul Hunger-Knights", desc: "Fanatical darakhul paladins of the Hunger God.", hp: 94, ac: 18, atk: 12, dmg: 13, undead: true, xp: 330, gold: 165, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["IMPERIAL_LOYALISTS"] },
+        enemy: { name: "Vandekhul Hunger-Knights", desc: "Fanatical darakhul paladins of the Hunger God.", hp: 94, ac: 18, atk: 12, dmg: 13, undead: true, abilities: ["cleave", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 330, gold: 165, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["IMPERIAL_LOYALISTS"] },
         choices: [
           { t: "Burst onto the High Altar before Radomir's knife falls on Archduke Avgost!", to: 3 }
         ]
@@ -557,7 +557,7 @@ window.OAKHAVEN.registerQuests({
         zone: "High Altar of Vardesain",
         title: "Duke Morreto & Radomir Marrowblight",
         text: "Chained to the bloodstained altar gasps Archduke Avgost Walerska! Turning with blazing crimson eyes stand scheming Duke Morreto Lichmark and High Priest Radomir Marrowblight! 'Surface insects! Your flesh will consecrate the Kingdom of Hunger!'",
-        enemy: { name: "Duke Morreto & Radomir Marrowblight", desc: "Mastermind darakhul duke and High Priest of the Hunger God.", hp: 128, ac: 18, atk: 13, dmg: 16, undead: true, xp: 520, gold: 380, items: ["bq_krakova_royal_signet"], weakCw: ["IMPERIAL_LOYALISTS"] },
+        enemy: { name: "Duke Morreto & Radomir Marrowblight", desc: "Mastermind darakhul duke and High Priest of the Hunger God.", isBoss: true, hp: 128, ac: 18, atk: 13, dmg: 16, undead: true, abilities: ["soul_drain", "nova", "summon_minion", "seismic_slam"], resist: ["necrotic", "poison", "cold"], vuln: ["radiant", "fire"], xp: 520, gold: 380, items: ["bq_krakova_royal_signet"], weakCw: ["IMPERIAL_LOYALISTS"] },
         choices: [
           { t: "Topple the altar of Vardesain and carry Archduke Avgost through the surface portal!", to: 4 }
         ]
@@ -633,7 +633,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Wharf District Hog-Pens",
         title: "Greedy Suitor Khangi-Jann's Thugs",
         text: "Hired bruisers working for scheming, corpulent suitor Khangi-Jann try to haul away the poetic red-maned piglet Armina and singing blonde piglet Madgit in a covered cart!",
-        enemy: { name: "Khangi-Jann's Souk Bruisers", desc: "Ruffians hired to kidnap Omar's enchanted daughters.", hp: 32, ac: 12, atk: 5, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["NULAH_FOUND"] },
+        enemy: { name: "Khangi-Jann's Souk Bruisers", desc: "Ruffians hired to kidnap Omar's enchanted daughters.", hp: 32, ac: 12, atk: 5, dmg: 6, abilities: ["cleave", "shield_wall"], resist: ["fire"], vuln: ["psychic"], xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["NULAH_FOUND"] },
         choices: [
           { t: "Corner the rogue bazaar hedge-mage holding the polymorph charm!", to: 3 }
         ]
@@ -642,7 +642,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Alley of the Pork-Roasters",
         title: "Breaking the Pig Curse",
         text: "Beside crackling roasting pits, a cackling street-sorcerer waves a carved ivory pig-wand to keep the daughters transformed until sunset!",
-        enemy: { name: "Festival Curse-Weaver", desc: "Treacherous hedge-mage paid to ruin Omar's family.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 65, items: ["bq_omar_golden_truffle"] },
+        enemy: { name: "Festival Curse-Weaver", desc: "Treacherous hedge-mage paid to ruin Omar's family.", isBoss: true, hp: 36, ac: 13, atk: 6, dmg: 6, abilities: ["nova", "poison_spit", "soul_drain"], resist: ["psychic", "poison"], vuln: ["fire", "radiant"], xp: 105, gold: 65, items: ["bq_omar_golden_truffle"] },
         choices: [
           { t: "Snap the ivory pig-wand—restoring Nulah, Armina, and Madgit in a puff of pink smoke!", to: 4 }
         ]
@@ -711,7 +711,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ravine Approach",
         title: "Void-Cult Outriders",
         text: "Cloaked void-zealots and tethered dark-hounds block the moss-choked stone doorway!",
-        enemy: { name: "Nargoth Void-Cult Scouts", desc: "Fanatical raiders excavating the forgotten tomb.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOMB_FOUND_EARLY"] },
+        enemy: { name: "Nargoth Void-Cult Scouts", desc: "Fanatical raiders excavating the forgotten tomb.", hp: 38, ac: 13, atk: 6, dmg: 6, abilities: ["nova", "cleave"], resist: ["psychic"], vuln: ["radiant"], xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOMB_FOUND_EARLY"] },
         choices: [
           { t: "Pry open the heavy star-etched threshold and enter the Upper Level!", to: 3 }
         ]
@@ -790,7 +790,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Level • Star-Wheel Chamber",
         title: "The Cult Captain",
         text: "Beneath a vaulted ceiling of tarnished brass stars stands the great iron Star-Wheel sealing the spiral stair below. Clad in void-etched lamellar armor, the Cult Captain slams his halberd against the stone floor as fanatical zealots fan out around him. 'None disturb the High Priest's communion! Bleed for the Pale Star!'",
-        enemy: { name: "Nargoth Cult Captain & Zealots", desc: "Hardened void-cult defenders holding the upper crypt.", hp: 44, ac: 14, atk: 7, dmg: 7, xp: 140, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["UPPER_TRAPS_CLEARED", "CULT_CIPHER", "STAR_WARD"] },
+        enemy: { name: "Nargoth Cult Captain & Zealots", desc: "Hardened void-cult defenders holding the upper crypt.", isBoss: true, hp: 44, ac: 14, atk: 7, dmg: 7, abilities: ["cleave", "shield_wall", "nova"], resist: ["psychic", "necrotic"], vuln: ["radiant", "force"], xp: 140, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), weakCw: ["UPPER_TRAPS_CLEARED", "CULT_CIPHER", "STAR_WARD"] },
         choices: [
           { t: "Step over the fallen zealots and seize the great Star-Wheel.", to: 3 }
         ]
@@ -872,7 +872,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Level • Cloister Gallery",
         title: "The Alarmed Patrol",
         text: "The brass bell's ringing echoes off the basalt pillars! Two void-robed Star-Cult Sentries sprint into the cloister with curved blades raised, trying to cut you off before you can reach the Star-Wheel Chamber!",
-        enemy: { name: "Star-Cult Cloister Sentries", desc: "Alert void-cult watchmen patrolling the upper galleries.", hp: 30, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        enemy: { name: "Star-Cult Cloister Sentries", desc: "Alert void-cult watchmen patrolling the upper galleries.", hp: 30, ac: 13, atk: 5, dmg: 6, abilities: ["poison_spit", "nova"], resist: ["psychic"], vuln: ["radiant"], xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
         choices: [
           { t: "Claim their patrol orders (CULT_CIPHER) and return to the Pendulum Hall.", to: 8, onChoose: { cw: "CULT_CIPHER", msg: "Recovered the cult's patrol cipher from the fallen sentries (CULT_CIPHER)!" } },
           { t: "Press the momentum straight into the Star-Wheel Chamber!", to: 2, onChoose: { cw: "CULT_CIPHER", msg: "You storm the Star-Wheel Chamber with the cult's flank exposed (CULT_CIPHER)!" } }
@@ -931,7 +931,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lower Level • Hall of Stars",
         title: "Warped Gravity",
         text: "Chunks of stone drift weightlessly around a howling violet rift above Nargoth's outer nave! Void-warped tomb guardians—ancient warriors clad in star-etched bronze—lumber across the tilting flagstones to shield the chanting cult leader beyond!",
-        enemy: { name: "Void-Touched Tomb Guardians", desc: "Star-blighted undead animated by the cracking rift.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 130, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STAR_ALIGNED"] },
+        enemy: { name: "Void-Touched Tomb Guardians", desc: "Star-blighted undead animated by the cracking rift.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, abilities: ["shield_wall", "soul_drain"], resist: ["necrotic", "psychic"], vuln: ["radiant", "fire"], xp: 130, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STAR_ALIGNED"] },
         choices: [
           { t: "Detour through the Shattered Observatory overlooking the sanctum.", to: 6 },
           { t: "Leap across the floating flagstones straight to Nargoth's Sanctum!", to: 7 }
@@ -960,7 +960,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Nargoth's Sanctum",
         title: "Avatar of the Cracked Void",
         text: "At the heart of the circular sanctum, Nargoth's black sarcophagus hovers three feet off its dais beneath a jagged wound in the sky. As the cult's High Priest raises both arms in ecstatic madness, a many-eyed, tentacled Star-Void Horror tears halfway through the portal! 'Behold the endless dark!' he shrieks as reality bends around you!",
-        enemy: { name: "Void High Priest & Star-Horror", desc: "Mad cult leader and emerging planar terror.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 185, gold: 130, items: ["bq_nargoth_void_seal"], flee: 4, weakCw: ["VOID_WARDED", "RIFT_UNANCHORED"] },
+        enemy: { name: "Void High Priest & Star-Horror", desc: "Mad cult leader and emerging planar terror.", isBoss: true, hp: 58, ac: 15, atk: 8, dmg: 8, abilities: ["nova", "soul_drain", "summon_minion", "seismic_slam"], resist: ["necrotic", "psychic", "cold"], vuln: ["radiant", "fire"], xp: 185, gold: 130, items: ["bq_nargoth_void_seal"], flee: 4, weakCw: ["VOID_WARDED", "RIFT_UNANCHORED"] },
         choices: [
           { t: "Align the Star-Disk using the astronomer-priests' harmonic sequence!", badge: "Codeword: Star-Aligned", reqCw: "STAR_ALIGNED", to: 8 },
           { t: "Brace against the howling suction and slam the Star-Disk into Nargoth's sarcophagus!", badge: "Athletics DC 12", check: { stat: "might", skill: "Athletics", dc: 12, pass: 8, fail: 9, failDmg: 6, passMsg: "You drive the disk home squarely into the socket!", failMsg: "Void-wind lashes your cloak (-6 HP), yet your final shove forces the disk into place!" } },
@@ -1031,7 +1031,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Stolen Air",
         title: "Suffocating Guardians",
         text: "Dust-dry Tomb Mummies and howling Sand-Wraiths lunge out from choked alcoves, trying to snuff your lantern and steal your breath!",
-        enemy: { name: "Airless Tomb Mummies", desc: "Desiccated undead guardians thriving in the oxygen-starved crypt.", hp: 52, ac: 14, atk: 7, dmg: 8, undead: true, xp: 150, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BREATH_PACED"] },
+        enemy: { name: "Airless Tomb Mummies", desc: "Desiccated undead guardians thriving in the oxygen-starved crypt.", hp: 52, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 150, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BREATH_PACED"] },
         choices: [
           { t: "Press into the Vault of the Final Breath where a cool blue light glows!", to: 3 }
         ]
@@ -1040,7 +1040,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Vault of the Final Breath",
         title: "Lord of the Stifled Crypt",
         text: "Guarding the glowing Ampoule of Eternal Breath—and the counterweight wheel that opens the tomb's roof—rises the ancient Breathless Pharaoh, wreathed in choking desert dust!",
-        enemy: { name: "The Breathless Pharaoh", desc: "Ancient Southlands undead monarch draining air from his tomb.", hp: 64, ac: 15, atk: 8, dmg: 9, undead: true, xp: 210, gold: 150, items: ["bq_last_gasp_ampoule"], weakCw: ["BREATH_PACED"] },
+        enemy: { name: "The Breathless Pharaoh", desc: "Ancient Southlands undead monarch draining air from his tomb.", isBoss: true, hp: 64, ac: 15, atk: 8, dmg: 9, undead: true, abilities: ["soul_drain", "breath", "summon_minion", "shield_wall"], resist: ["necrotic", "poison", "cold"], vuln: ["fire", "radiant"], xp: 210, gold: 150, items: ["bq_last_gasp_ampoule"], weakCw: ["BREATH_PACED"] },
         choices: [
           { t: "Uncork a breath of cool air from the Ampoule and haul open the roof counterweight!", to: 4 }
         ]
