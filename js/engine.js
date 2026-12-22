@@ -560,6 +560,16 @@
       if (!target.lastTrailVariants || typeof target.lastTrailVariants !== "object") {
         target.lastTrailVariants = {};
       }
+      if (!target.massiveDetours || typeof target.massiveDetours !== "object") {
+        target.massiveDetours = { edges: {}, clusters: {}, stepsSinceCluster: 0 };
+      } else {
+        if (!target.massiveDetours.edges || typeof target.massiveDetours.edges !== "object") target.massiveDetours.edges = {};
+        if (!target.massiveDetours.clusters || typeof target.massiveDetours.clusters !== "object") target.massiveDetours.clusters = {};
+        if (typeof target.massiveDetours.stepsSinceCluster !== "number") target.massiveDetours.stepsSinceCluster = 0;
+      }
+      if (!target.completedMassivePois || typeof target.completedMassivePois !== "object") {
+        target.completedMassivePois = {};
+      }
       if (!Array.isArray(target.spells)) target.spells = [];
       if (!Array.isArray(target.preparedSpells)) {
         target.preparedSpells = target.spells.slice(0, MAX_PREPARED_SPELLS);
@@ -3313,6 +3323,8 @@
         trailVariants: {},
         trailArtSrcs: {},
         lastTrailVariants: {},
+        massiveDetours: { edges: {}, clusters: {}, stepsSinceCluster: 0 },
+        completedMassivePois: {},
         bindPoint: { ...DEFAULT_BIND_POINT },
         lastRecallAt: 0,
         worldTime: { day: 1, minutes: 480 },
@@ -4314,6 +4326,7 @@
       }
       st.trailVariants = {};
       st.trailArtSrcs = {};
+      st.massiveDetours = { edges: {}, clusters: {}, stepsSinceCluster: 0 };
     }
 
     function calc2d6PassPct(mod, dc) {
@@ -5239,6 +5252,10 @@
 
     function getCurrentWorldNodeId() {
       const TI = window.OAKHAVEN?.Interiors;
+      if (TI && TI.active && TI.def?.isMassiveWilderness) {
+        const b = state?.massiveDetours?.clusters?.[TI.def.massiveClusterId];
+        return b?.nodeA || state?.currentOutskirtsNodeId || "outskirts";
+      }
       if (TI && TI.active && TI.def?.isOutskirts) return TI.def.id;
       if (state?.questReturnMap?.mapId) return state.questReturnMap.mapId;
       if (state?.currentOutskirtsNodeId) return state.currentOutskirtsNodeId;
@@ -21215,12 +21232,83 @@
           }
           return residents[homeId];
         },
+        resolveMassiveTransition: (curId, nextId, tz) => {
+          const MW = window.OAKHAVEN?.MASSIVE_WILDERNESS;
+          if (!MW || !state) return null;
+          const det = state.massiveDetours ||= { edges: {}, clusters: {}, stepsSinceCluster: 0 };
+          det.edges ||= {};
+          det.clusters ||= {};
+
+          // Case A: Exiting a 2x2 Massive Wilderness Cluster via an external exit
+          if (tz?.isMassiveExternalExit) {
+            const curQ = MW.QUADRANTS_BY_ID?.[curId];
+            const binding = curQ ? det.clusters[curQ.clusterId] : null;
+            if (!binding) return { targetId: "outskirts", spawnDir: "north" };
+            if (tz.externalRole === "entryA") {
+              return { targetId: binding.nodeA, spawnDir: binding.returnDirToA || "south" };
+            }
+            return { targetId: binding.nodeB, spawnDir: binding.returnDirToB || "north" };
+          }
+
+          // Case B: Internal crossing inside a Massive Wilderness Cluster -> let town_interiors pan normally
+          if (MW.QUADRANTS_BY_ID?.[curId] || MW.QUADRANTS_BY_ID?.[nextId]) return null;
+
+          // Case C: Walking between two regular trail nodes -> trip-locked random detour insertion
+          if (!curId || !nextId || tz?.isQuestEntranceSpur) return null;
+          const wm = window.OAKHAVEN?.worldMap;
+          const curNode = wm?.BY_ID?.[curId];
+          const nxtNode = wm?.BY_ID?.[nextId];
+          const isNormalTrail = (n) => n && n.nodeType === "trail" && !n.approach && !n.isSettlement && !n.isQuestEntrance && !n.isQuestSpurTrail && n.id !== "outskirts";
+          if (!isNormalTrail(curNode) || !isNormalTrail(nxtNode) || curNode.biome !== nxtNode.biome) return null;
+          const biomeClusters = MW.CLUSTERS_BY_BIOME?.[curNode.biome];
+          if (!Array.isArray(biomeClusters) || !biomeClusters.length) return null;
+
+          const edgeKey = [curId, nextId].sort().join("|");
+          if (Object.prototype.hasOwnProperty.call(det.edges, edgeKey)) {
+            const locked = det.edges[edgeKey];
+            if (!locked || locked === "none") return null;
+            const c = MW.CLUSTERS.find(cl => cl.id === locked.clusterId);
+            if (!c) return null;
+            const enteringFromA = curId === locked.nodeA;
+            const dest = enteringFromA ? c.entryA : c.exitB;
+            return { targetId: dest.quadId, spawnDir: dest.dir };
+          }
+
+          const avail = biomeClusters.filter(cl => !det.clusters[cl.id]);
+          if (!avail.length) {
+            det.edges[edgeKey] = "none";
+            return null;
+          }
+          det.stepsSinceCluster = (det.stepsSinceCluster || 0) + 1;
+          const trigger = det.stepsSinceCluster >= 4 || (det.stepsSinceCluster >= 2 && Math.random() < 0.28);
+          if (!trigger) {
+            det.edges[edgeKey] = "none";
+            return null;
+          }
+
+          const chosen = avail[Math.floor(Math.random() * avail.length)];
+          det.edges[edgeKey] = { clusterId: chosen.id, nodeA: curId, nodeB: nextId };
+          det.clusters[chosen.id] = {
+            nodeA: curId,
+            nodeB: nextId,
+            returnDirToA: tz?.dir || "south",
+            returnDirToB: tz?.spawnDir || "north"
+          };
+          det.stepsSinceCluster = 0;
+          toast(`🗺️ Entered ${chosen.name} — explore all 4 connected wilderness maps!`, "gold");
+          return { targetId: chosen.entryA.quadId, spawnDir: chosen.entryA.dir };
+        },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
           clearPendingPartyMove(true);
           townCameraOx = null;
           townCameraOy = null;
           townCameraManualPan = false;
+          if (nextDef?.isMassiveWilderness) {
+            advanceWorldTime(25);
+            updateMapHud();
+            return;
+          }
           if (nextDef?.id) {
             state.currentOutskirtsNodeId = nextDef.id;
             ensureWorldTileDiscovered(nextDef.id);
@@ -21359,9 +21447,22 @@
         isWorldTileDiscovered: (tileId) => !!(state && Array.isArray(state.discoveredWorldTiles) && state.discoveredWorldTiles.includes(tileId)),
         getMapQuestSpots: (mapId) => {
           if (!state || !mapId) return [];
-          const ql = window.OAKHAVEN?.QUEST_LOCATIONS;
-          if (!ql) return [];
           const spots = [];
+          const mwPoi = window.OAKHAVEN?.MASSIVE_WILDERNESS?.POIS_BY_QUAD?.[mapId];
+          if (mwPoi && !state.completedMassivePois?.[mwPoi.id]) {
+            spots.push({
+              id: mwPoi.id,
+              kind: "massive_poi",
+              ready: true,
+              x: mwPoi.x,
+              y: mwPoi.y,
+              icon: mwPoi.icon || "✨",
+              label: `${mwPoi.icon || "✨"} ${mwPoi.title}`,
+              poi: mwPoi
+            });
+          }
+          const ql = window.OAKHAVEN?.QUEST_LOCATIONS;
+          if (!ql) return spots;
           const ent = ql.ENTRANCES_BY_NODE?.[mapId];
           if (ent) {
             // Collect uncompleted root OR unlocked sequel quests hosted at this entrance
@@ -21434,6 +21535,26 @@
         },
         onQuestSpotTrigger: (spot, mapId, heroX, heroY) => {
           if (!state || !spot) return;
+          if (spot.kind === "massive_poi" && spot.poi) {
+            const MW = window.OAKHAVEN?.MASSIVE_WILDERNESS;
+            const adv = MW?.buildPoiAdventure?.(spot.poi, state.level || 1);
+            if (!adv) return;
+            state.completedMassivePois ||= {};
+            state.completedMassivePois[spot.poi.id] = true;
+            state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+            ADVENTURES._wilderness_encounter = adv;
+            sfx("scroll");
+            addLog(`Wilderness Discovery: ${spot.poi.title}!`, "gold");
+            saveToSlot(activeSaveSlot, true);
+            runOutskirtsTransition(
+              { icon: spot.poi.icon || "✨", title: spot.poi.title, subtitle: "Massive Wilderness Discovery" },
+              () => {
+                window.OAKHAVEN.Interiors.active = false;
+                startAdventure("_wilderness_encounter");
+              }
+            );
+            return;
+          }
           if (!spot.ready) {
             sfx("click");
             toast(`🔒 You stand before ${spot.zoneName || "a sealed dungeon threshold"}, but you have no active lead for it in your Quest Journal yet.`, "info");

@@ -728,8 +728,71 @@
       };
       if (node.district) global.OAKHAVEN.settlementRooms.register(node, INTERIOR_DEFS);
     });
+    registerMassiveWildernessInteriors();
     nortariaInteriorsRegistered = true;
     return true;
+  }
+
+  function registerMassiveWildernessInteriors() {
+    const mw = global.OAKHAVEN?.MASSIVE_WILDERNESS;
+    if (!mw || !Array.isArray(mw.CLUSTERS)) return 0;
+    let count = 0;
+    mw.CLUSTERS.forEach((cluster) => {
+      Object.entries(cluster.quads || {}).forEach(([qKey, q]) => {
+        if (!q || !q.id) return;
+        const exits = q.exits || {};
+        const pseudoNode = {
+          id: q.id,
+          name: q.name,
+          biome: cluster.biome,
+          legacyEncounterBiome: cluster.legacyEncounterBiome || "thornwood",
+          exits,
+          exitSpots: q.exitSpots || {},
+          isMassiveWilderness: true
+        };
+        const tzs = buildNortariaTriggerZones(pseudoNode).map((tz) => {
+          const exDef = exits[tz.dir];
+          if (exDef?.external) {
+            tz.isMassiveExternalExit = true;
+            tz.externalRole = exDef.role || "exitB";
+          }
+          return tz;
+        });
+        INTERIOR_DEFS[q.id] = {
+          id: q.id,
+          name: q.name,
+          icon: cluster.icon || "🗺️",
+          isOutskirts: true,
+          isMassiveWilderness: true,
+          massiveClusterId: cluster.id,
+          massiveQuadKey: qKey,
+          nodeType: "massive",
+          nortariaBiome: cluster.biome,
+          zoneId: cluster.legacyEncounterBiome || "thornwood",
+          fxTheme: cluster.fxTheme || "forest",
+          isSettlement: false,
+          customBgImg: q.img,
+          frames: [{ src: q.img }],
+          bgImg: q.img,
+          floorStyle: cluster.biome === "emerald_heartland" ? "grass" : "stone",
+          spawn: q.spawn || { x: 8, y: 5 },
+          spawnsByDir: {
+            south: nortariaExitSpot(pseudoNode, "south").spawn,
+            north: nortariaExitSpot(pseudoNode, "north").spawn,
+            west: nortariaExitSpot(pseudoNode, "west").spawn,
+            east: nortariaExitSpot(pseudoNode, "east").spawn
+          },
+          grid: makeNortariaOutskirtsGrid(pseudoNode),
+          props: [],
+          npcs: [],
+          wanderers: [],
+          triggerZones: tzs,
+          sceneZones: []
+        };
+        count++;
+      });
+    });
+    return count;
   }
   registerNortariaGraphInteriors();
 
@@ -1634,7 +1697,13 @@
       const dir = tz.dir || (tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null))));
       const wm = window.OAKHAVEN?.worldMap;
       const nb = (dir && wm?.getNeighbor) ? wm.getNeighbor(this.locationId, dir) : null;
-      const nextId = tz.targetId || (nb ? nb.id : null);
+      let nextId = tz.targetId || (nb ? nb.id : null);
+      let nextSpawnDir = tz.spawnDir || "south";
+      const detour = this.hooks?.resolveMassiveTransition?.(this.locationId, nextId, tz);
+      if (detour && detour.targetId && INTERIOR_DEFS[detour.targetId]) {
+        nextId = detour.targetId;
+        if (detour.spawnDir) nextSpawnDir = detour.spawnDir;
+      }
       if (nextId === "oakhaven") {
         this.exit();
         return;
@@ -1642,7 +1711,9 @@
       const nextDef = nextId ? INTERIOR_DEFS[nextId] : null;
       if (!nextDef) return;
       let pan=null;
-      if(this.def.city && this.def.city.id===nextDef.city?.id && typeof document!=="undefined"
+      const sameMultiMap = (this.def.city && this.def.city.id === nextDef.city?.id) ||
+        (this.def.massiveClusterId && this.def.massiveClusterId === nextDef.massiveClusterId);
+      if(sameMultiMap && typeof document!=="undefined"
           && !global.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
         const frame=document.createElement("canvas");
         frame.width=1536;
@@ -1650,10 +1721,10 @@
         this.paint(frame.getContext("2d"),frame.width,frame.height,performance.now());
         pan={frame,dir,start:performance.now()};
       }
-      this.enter(nextId, { spawnDir: tz.spawnDir || "south" });
+      this.enter(nextId, { spawnDir: nextSpawnDir, skipRandomRoll: !!nextDef.isMassiveWilderness });
       this.pan=pan;
       if (this.hooks?.onPathTransition) {
-        this.hooks.onPathTransition(nextDef, tz);
+        this.hooks.onPathTransition(nextDef, { ...tz, spawnDir: nextSpawnDir });
       }
     },
 
