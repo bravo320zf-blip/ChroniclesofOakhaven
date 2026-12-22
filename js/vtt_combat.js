@@ -602,14 +602,32 @@
           ac: cd.ac,
           atk: cd.atk,
           dex: cd.s?.agility || 1,
-          speed: 30,
+          speed: cd.speed || 30,
           isCompanion: true,
           isRanged: wp.mode === "ranged",
           rangeFt: wp.rangeFt || 5,
           stance: comp.stance || "balanced",
           initRoll: initObj.roll,
           initMod: initObj.mod,
-          initTotal: initObj.total
+          initTotal: initObj.total,
+          usedSubclassAbilities: [],
+          abilityCooldowns: {},
+          wildShapeActive: false,
+          wildShapeForm: null,
+          formTokenPath: null,
+          formIcon: null,
+          formScale: 1,
+          rageActive: false,
+          overchargeTurns: 0,
+          nextSpellDouble: false,
+          huntersMark: false,
+          atkBuff: 0,
+          atkBuffTurns: 0,
+          dmgReduceTurns: null,
+          reflectTurns: 0,
+          empowerNextSpell: false,
+          actionSurgeExtraAttack: false,
+          roundsTaken: 0
         });
       }
 
@@ -1664,7 +1682,7 @@
         target = [...livingEnemies].sort((a, b) => unitDistFt(c, a) - unitDistFt(c, b))[0];
       }
 
-      const compRange = c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5);
+      const compRange = c.wildShapeActive ? 5 : (c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5));
       const curDist = unitDistFt(c, target);
       const los = checkLineAndCover(s.grid, c.x, c.y, target.x, target.y);
       const blocked = this.getBlockedSet(c);
@@ -2749,7 +2767,7 @@
       for (const c of (s.companions || [])) {
         const cx = (c.vx + 0.5) * TILE;
         const cy = (c.vy + 0.5) * TILE;
-        const cr = 26;
+        const cr = Math.round(26 * (c.formScale || 1));
         const isAlive = c.hp > 0;
         const isCompTurn = isAlive && curInitTurn && curInitTurn.kind === "companion" && curInitTurn.id === c.id;
         ctx.save();
@@ -2766,7 +2784,8 @@
         ctx.arc(cx, cy, cr, 0, Math.PI * 2);
         ctx.fillStyle = "#064e3b";
         ctx.fill();
-        const cImg = c.artPath ? getImg(c.artPath, c.fallbackArtPath) : null;
+        const cTokSrc = c.formTokenPath || c.artPath;
+        const cImg = cTokSrc ? getImg(cTokSrc, c.formTokenPath ? null : c.fallbackArtPath) : null;
         if (cImg && cImg.complete && cImg.naturalWidth > 0 && !cImg._failed) {
           ctx.save();
           ctx.beginPath();
@@ -2778,21 +2797,22 @@
           ctx.font = "20px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(isAlive ? "🛡️" : "💀", cx, cy);
+          ctx.fillText(isAlive ? (c.formIcon || "🛡️") : "💀", cx, cy);
         }
         ctx.beginPath();
         ctx.arc(cx, cy, cr, 0, Math.PI * 2);
         ctx.lineWidth = 2.8;
-        ctx.strokeStyle = isCompTurn ? "#fde047" : (isAlive ? "#34d399" : "#ef4444");
+        ctx.strokeStyle = isCompTurn ? "#fde047" : (isAlive ? (c.wildShapeActive ? "#4ade80" : "#34d399") : "#ef4444");
         ctx.stroke();
         // Companion name + HP bar
+        const cNameLabel = (c.wildShapeActive && c.formIcon) ? `${c.formIcon} ${c.name.split(" ")[0]}` : c.name.split(" ")[0];
         ctx.fillStyle = "rgba(0,0,0,0.78)";
-        ctx.fillRect(cx - 26, cy - cr - 15, 52, 12);
+        ctx.fillRect(cx - 30, cy - cr - 15, 60, 12);
         ctx.fillStyle = isAlive ? "#a7f3d0" : "#fca5a5";
         ctx.font = "bold 9px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(c.name.split(" ")[0], cx, cy - cr - 9);
+        ctx.fillText(cNameLabel, cx, cy - cr - 9);
         if (isAlive) {
           const cPct = Math.max(0, Math.min(1, c.hp / Math.max(1, c.maxHp)));
           ctx.fillStyle = "rgba(0,0,0,0.8)";

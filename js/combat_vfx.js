@@ -1808,6 +1808,57 @@
       ctx.restore();
     }
 
+    // Companion auras (Rage, Wild Shape, Overcharge, Reflect)
+    for (const c of (s.companions || [])) {
+      if (!c || c.hp <= 0) continue;
+      const cx = (c.vx + 0.5) * T;
+      const cy = (c.vy + 0.5) * T;
+      const cr = Math.round(26 * (c.formScale || 1));
+      if (c.rageActive) {
+        ctx.save();
+        const rot = now / 350;
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i < 3; i++) {
+          const a = rot + (i * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr + 6, a, a + 0.75);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (c.wildShapeActive) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.88)";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr + 7, now / 600, now / 600 + Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if ((c.overchargeTurns || 0) > 0 || c.nextSpellDouble || c.empowerNextSpell) {
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const a = now / 280 + (i * Math.PI) / 2;
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * (cr + 7), cy + Math.sin(a) * (cr + 7), 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if ((c.reflectTurns || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.78)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // Enemy debuff indicators (Stun stars, Root shackles, Burn/Oil embers, Hunter's Mark)
     const livingEnemies = (s.enemies || []).filter(e => e.hp > 0);
     for (const e of livingEnemies) {

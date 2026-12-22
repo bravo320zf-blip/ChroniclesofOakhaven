@@ -293,47 +293,91 @@
     };
   }
 
-  function getCompanionDerived(comp, itemsDb) {
-    const base = comp?.baseStats || { might: 4, agility: 4, arcana: 3, spirit: 3, luck: 3 };
-    const s = {
-      might: base.might || 3,
-      agility: base.agility || 3,
-      arcana: base.arcana || 3,
-      spirit: base.spirit || 3,
-      luck: base.luck || 3
+  function getCompanionPassiveTotals(comp, itemsDb) {
+    const totals = {
+      might: 0, agility: 0, arcana: 0, spirit: 0, luck: 0,
+      ac: 0, atk: 0, hp: 0, mp: 0,
+      bombDmgBonus: 0, bombChillTurns: 0,
+      spellDmgBonus: 0, spellCostReduce: 0, healBonus: 0,
+      critRange: 12, lifesteal: 0, thornsDmg: 0,
+      undeadDmgBonus: 0, bossDmgBonus: 0, goldFindPct: 0, xpFindPct: 0,
+      dmgReduce: 0, mpRegen: 0, hpRegen: 0,
+      bonusSpeedFt: 0, summonHpBonus: 0, summonDmgBonus: 0,
+      skillBonuses: {}
     };
-    let ac = 7 + (comp?.bonusAc || 0);
-    let atk = (comp?.bonusAtk || 0);
-    let hpB = comp?.bonusHp || 0;
-    let mpB = comp?.bonusMp || 0;
+    const applyModBlock = (p) => {
+      if (!p || typeof p !== "object") return;
+      if (p.statBonuses) {
+        Object.entries(p.statBonuses).forEach(([k, v]) => {
+          if (totals[k] !== undefined) totals[k] += (v || 0);
+        });
+      }
+      if (p.bonusAc) totals.ac += p.bonusAc;
+      if (p.bonusAtk) totals.atk += p.bonusAtk;
+      if (p.bonusHp) totals.hp += p.bonusHp;
+      if (p.bonusMp) totals.mp += p.bonusMp;
+      if (p.bombDmgBonus) totals.bombDmgBonus += p.bombDmgBonus;
+      if (p.bombChillTurns) totals.bombChillTurns = Math.max(totals.bombChillTurns, p.bombChillTurns);
+      if (p.spellDmgBonus) totals.spellDmgBonus += p.spellDmgBonus;
+      if (p.spellCostReduce) totals.spellCostReduce += p.spellCostReduce;
+      if (p.healBonus) totals.healBonus += p.healBonus;
+      if (p.critRange && p.critRange < totals.critRange) totals.critRange = p.critRange;
+      if (p.lifesteal) totals.lifesteal += p.lifesteal;
+      if (p.thornsDmg) totals.thornsDmg += p.thornsDmg;
+      if (p.undeadDmgBonus) totals.undeadDmgBonus += p.undeadDmgBonus;
+      if (p.bossDmgBonus) totals.bossDmgBonus += p.bossDmgBonus;
+      if (p.goldFindPct) totals.goldFindPct += p.goldFindPct;
+      if (p.xpFindPct) totals.xpFindPct += p.xpFindPct;
+      if (p.dmgReduce) totals.dmgReduce += p.dmgReduce;
+      if (p.mpRegen) totals.mpRegen += (typeof p.mpRegen === "number" ? p.mpRegen : 1);
+      if (p.hpRegen) totals.hpRegen += (typeof p.hpRegen === "number" ? p.hpRegen : 1);
+      if (p.bonusSpeedFt) totals.bonusSpeedFt += p.bonusSpeedFt;
+      if (p.summonHpBonus) totals.summonHpBonus += p.summonHpBonus;
+      if (p.summonDmgBonus) totals.summonDmgBonus += p.summonDmgBonus;
+      if (p.skillBonus) {
+        Object.entries(p.skillBonus).forEach(([sk, val]) => {
+          totals.skillBonuses[sk] = (totals.skillBonuses[sk] || 0) + (val || 0);
+        });
+      }
+    };
     const lvl = Math.max(1, comp?.level || 1);
     const races = Array.isArray(global.OAKHAVEN?.races) ? global.OAKHAVEN.races : [];
     const race = races.find(r => r && (r.id === comp?.raceId || r.name === comp?.raceName));
-    if (race && race.passives) {
-      const rp = race.passives;
-      if (rp.bonusAc) ac += rp.bonusAc;
-      if (rp.bonusAtk) atk += rp.bonusAtk;
-      if (rp.bonusHp) hpB += rp.bonusHp;
-      if (rp.bonusMp) mpB += rp.bonusMp;
-    }
+    if (race && race.passives) applyModBlock(race.passives);
+
     const subclasses = Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : [];
     const sub = comp?.subclassId ? subclasses.find(sc => sc && sc.id === comp.subclassId) : null;
     if (sub && Array.isArray(sub.abilities)) {
       sub.abilities.forEach(ab => {
-        if (!ab || lvl < (ab.level || 1)) return;
-        if (ab.statBonuses) {
-          Object.entries(ab.statBonuses).forEach(([k, v]) => {
-            if (s[k] !== undefined) s[k] += (v || 0);
-          });
-        }
-        if (ab.bonusAc) ac += ab.bonusAc;
-        if (ab.bonusAtk) atk += ab.bonusAtk;
-        if (ab.bonusHp) hpB += ab.bonusHp;
-        if (ab.bonusMp) mpB += ab.bonusMp;
+        if (ab && lvl >= (ab.level || 1)) applyModBlock(ab);
       });
     }
+    const db = itemsDb || global.OAKHAVEN?.items;
     Object.values(comp?.equipment || {}).forEach(id => {
-      const it = id && itemsDb ? itemsDb[id] : null;
+      const it = id && db ? db[id] : null;
+      if (it && it.passives) applyModBlock(it.passives);
+    });
+    return totals;
+  }
+
+  function getCompanionDerived(comp, itemsDb) {
+    const base = comp?.baseStats || { might: 4, agility: 4, arcana: 3, spirit: 3, luck: 3 };
+    const p = getCompanionPassiveTotals(comp, itemsDb);
+    const s = {
+      might: (base.might || 3) + p.might,
+      agility: (base.agility || 3) + p.agility,
+      arcana: (base.arcana || 3) + p.arcana,
+      spirit: (base.spirit || 3) + p.spirit,
+      luck: (base.luck || 3) + p.luck
+    };
+    let ac = 7 + (comp?.bonusAc || 0) + p.ac;
+    let atk = (comp?.bonusAtk || 0) + p.atk;
+    let hpB = (comp?.bonusHp || 0) + p.hp;
+    let mpB = (comp?.bonusMp || 0) + p.mp;
+    const lvl = Math.max(1, comp?.level || 1);
+    const db = itemsDb || global.OAKHAVEN?.items;
+    Object.values(comp?.equipment || {}).forEach(id => {
+      const it = id && db ? db[id] : null;
       if (!it) return;
       if (it.ac) ac += it.ac;
       if (it.atk) atk += it.atk;
@@ -356,7 +400,8 @@
     const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
     const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
     const initMod = Math.floor((s.agility || 0) / 5) + (skills.includes("Stealth") ? 2 : 0) + (skills.includes("Perception") ? 1 : 0);
-    return { s, ac, atk, maxHp, maxMp, initMod };
+    const speed = Math.max(20, 30 + (p.bonusSpeedFt || 0) + (skills.includes("Athletics") ? 5 : 0));
+    return { s, ac, atk, maxHp, maxMp, initMod, speed };
   }
 
   function getCompanionWeaponProfile(comp, itemsDb) {
@@ -606,6 +651,8 @@
     raw.gearTierV = raw.gearTierV || 1;
     raw.shieldTurns = raw.shieldTurns || 0;
     raw.evadeTurns = raw.evadeTurns || 0;
+    raw.dailyClassAbilityUsed = !!raw.dailyClassAbilityUsed;
+    raw.dailyItemCharges = (raw.dailyItemCharges && typeof raw.dailyItemCharges === "object") ? raw.dailyItemCharges : {};
     raw.abilities = Array.isArray(raw.abilities) ? raw.abilities.filter(Boolean) : [];
     raw.abilityCooldowns = raw.abilityCooldowns || {};
     if (raw.townRun && typeof raw.townRun === "object") {
@@ -1493,6 +1540,7 @@
   function autoUseSharedPouchInCombat(comp, st, activeCombat, itemsDb, vtt, logFn) {
     if (!comp || !st || comp.dead) return false;
     const d = getCompanionDerived(comp, itemsDb);
+    const u = vtt?.state ? (vtt.state.companions || []).find(c => c.id === comp.id) : null;
     const findBestPot = (arr, fn) => {
       let bestIdx = -1, bestVal = 0;
       (arr || []).forEach((entry, idx) => {
@@ -1502,9 +1550,84 @@
       });
       return bestIdx;
     };
+    const applyConsumableExtras = (it) => {
+      const notes = [];
+      if (it.healHp) {
+        comp.hp = Math.min(d.maxHp, comp.hp + it.healHp);
+        notes.push(`+${it.healHp} HP`);
+      }
+      if (it.healMp) {
+        comp.mp = Math.min(d.maxMp, comp.mp + it.healMp);
+        notes.push(`+${it.healMp} MP`);
+      }
+      if (it.selfCleanse && u && (u.poisonedTurns || 0) > 0) {
+        u.poisonedTurns = 0;
+        notes.push("cleansed DoTs");
+      }
+      if (it.shieldTurns) {
+        comp.shieldTurns = Math.max(comp.shieldTurns || 0, it.shieldTurns);
+        notes.push(`+3 AC (${it.shieldTurns}t)`);
+      }
+      if (it.evadeTurns) {
+        comp.evadeTurns = Math.max(comp.evadeTurns || 0, it.evadeTurns);
+        notes.push(`Evade (${it.evadeTurns}t)`);
+      }
+      const atkSpec = it.selfBuffAtk || it.atkBuff;
+      if (atkSpec && u) {
+        const amt = typeof atkSpec === "object" ? (atkSpec.atk || 2) : atkSpec;
+        const turns = typeof atkSpec === "object" ? (atkSpec.turns || 2) : 2;
+        u.atkBuff = Math.max(u.atkBuff || 0, amt);
+        u.atkBuffTurns = Math.max(u.atkBuffTurns || 0, turns);
+        notes.push(`+${amt} ATK (${turns}t)`);
+      }
+      const drSpec = it.dmgReduceTurns || it.dmgReduce;
+      if (drSpec && u) {
+        const amt = typeof drSpec === "object" ? (drSpec.amt || 2) : drSpec;
+        const turns = typeof drSpec === "object" ? (drSpec.turns || 2) : 2;
+        u.dmgReduceTurns = { amt, turns };
+        notes.push(`-${amt} DR (${turns}t)`);
+      }
+      if (it.grantMoveFt && u) {
+        const cells = Math.max(1, Math.round(it.grantMoveFt / 5));
+        u.moveLeft = (u.moveLeft || 0) + cells;
+        notes.push(`+${it.grantMoveFt}ft Move`);
+      }
+      if (it.empowerNextSpell && u) {
+        u.empowerNextSpell = true;
+        notes.push("Empower Spell");
+      }
+      if (u) {
+        u.hp = comp.hp;
+        u.mp = comp.mp;
+      }
+      return notes;
+    };
 
-    // Priority 1: Emergency Healing Potion (personal pack first, then Shared Pouch) if HP <= 45%
-    if (!activeCombat?.noPotions && comp.hp > 0 && comp.hp <= Math.ceil(d.maxHp * 0.45)) {
+    if (activeCombat?.noPotions) return false;
+
+    // Priority 0: Status Cleanse (if poisoned / afflicted with DoTs)
+    if (u && (u.poisonedTurns || 0) > 0) {
+      let fromSelf = true;
+      let clIdx = findBestPot(comp.inventory, it => it.selfCleanse ? (10 + (it.healHp || 0)) : 0);
+      if (clIdx === -1) {
+        fromSelf = false;
+        clIdx = findBestPot(st.sharedPouch, it => it.selfCleanse ? (10 + (it.healHp || 0)) : 0);
+      }
+      if (clIdx !== -1) {
+        const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, clIdx);
+        const it = itemsDb[usedId];
+        const notes = applyConsumableExtras(it);
+        if (u) vtt.spawnFloat(u.x, u.y, "🧼 CLEANSED!", "#67e8f9");
+        const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
+        const line = `🧪 ${comp.name} drinks ${it.name} from ${srcLbl} (${notes.join(", ")})!`;
+        if (activeCombat?.log) activeCombat.log.unshift(line);
+        if (logFn) logFn(line, "good");
+        return true;
+      }
+    }
+
+    // Priority 1: Emergency Healing Potion (personal pack first, then Shared Pouch) if HP <= 48%
+    if (comp.hp > 0 && comp.hp <= Math.ceil(d.maxHp * 0.48)) {
       let fromSelf = true;
       let potIdx = findBestPot(comp.inventory, it => it.healHp || 0);
       if (potIdx === -1) {
@@ -1514,25 +1637,18 @@
       if (potIdx !== -1) {
         const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, potIdx);
         const it = itemsDb[usedId];
-        comp.hp = Math.min(d.maxHp, comp.hp + (it.healHp || 0));
-        if (it.healMp) comp.mp = Math.min(d.maxMp, comp.mp + it.healMp);
-        if (vtt?.state) {
-          const u = (vtt.state.companions || []).find(c => c.id === comp.id);
-          if (u) {
-            u.hp = comp.hp;
-            u.mp = comp.mp;
-            vtt.spawnFloat(u.x, u.y, `🧪 +${it.healHp} HP`, "#4ade80");
-          }
-        }
+        const notes = applyConsumableExtras(it);
+        if (u) vtt.spawnFloat(u.x, u.y, `🧪 +${it.healHp} HP`, "#4ade80");
         const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
-        const line = `🧪 ${comp.name} drinks ${it.name} from ${srcLbl} (+${it.healHp} HP → ${comp.hp}/${d.maxHp})!`;
+        const line = `🧪 ${comp.name} drinks ${it.name} from ${srcLbl} (${notes.join(", ")} → ${comp.hp}/${d.maxHp})!`;
         if (activeCombat?.log) activeCombat.log.unshift(line);
         if (logFn) logFn(line, "good");
         return true;
       }
     }
-    // Priority 2: Mana potion (personal pack first, then Shared Pouch) if caster MP <= 2
-    if (CASTER_CLASSES.has(comp.classId) && comp.mp <= 2 && comp.spells.length > 0) {
+
+    // Priority 2: Mana potion (personal pack first, then Shared Pouch) if caster/MP-user MP <= 2
+    if (comp.mp <= 2 && (CASTER_CLASSES.has(comp.classId) || (comp.spells || []).length > 0)) {
       let fromSelf = true;
       let mpIdx = findBestPot(comp.inventory, it => it.healMp || 0);
       if (mpIdx === -1) {
@@ -1542,17 +1658,43 @@
       if (mpIdx !== -1) {
         const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, mpIdx);
         const it = itemsDb[usedId];
-        comp.mp = Math.min(d.maxMp, comp.mp + (it.healMp || 0));
-        if (vtt?.state) {
-          const u = (vtt.state.companions || []).find(c => c.id === comp.id);
-          if (u) {
-            u.mp = comp.mp;
-            vtt.spawnFloat(u.x, u.y, `🔷 +${it.healMp} MP`, "#38bdf8");
-          }
-        }
+        const notes = applyConsumableExtras(it);
+        if (u) vtt.spawnFloat(u.x, u.y, `🔷 +${it.healMp} MP`, "#38bdf8");
         const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
-        const line = `🔷 ${comp.name} drinks ${it.name} from ${srcLbl} (+${it.healMp} MP)!`;
+        const line = `🔷 ${comp.name} drinks ${it.name} from ${srcLbl} (${notes.join(", ")})!`;
         if (activeCombat?.log) activeCombat.log.unshift(line);
+        return true;
+      }
+    }
+
+    // Priority 3: Tactical Buff Elixirs against bosses or tough fights
+    const hasActiveBuff = !!(u && ((u.atkBuffTurns || 0) > 0 || u.empowerNextSpell || (comp.shieldTurns || 0) > 0 || (comp.evadeTurns || 0) > 0 || u.dmgReduceTurns));
+    const isToughFight = !!(activeCombat?.isBoss || (activeCombat?.maxHp || activeCombat?.hp || 0) >= d.maxHp);
+    if (comp.hp > 0 && !hasActiveBuff && isToughFight) {
+      const scoreBuff = (it) => {
+        let sc = 0;
+        if (it.selfBuffAtk || it.atkBuff) sc += 5;
+        if (it.shieldTurns) sc += 4;
+        if (it.evadeTurns) sc += 4;
+        if (it.dmgReduceTurns || it.dmgReduce) sc += 4;
+        if (it.empowerNextSpell && (CASTER_CLASSES.has(comp.classId) || (comp.spells || []).length > 0)) sc += 6;
+        return sc;
+      };
+      let fromSelf = true;
+      let bufIdx = findBestPot(comp.inventory, scoreBuff);
+      if (bufIdx === -1 && activeCombat?.isBoss) {
+        fromSelf = false;
+        bufIdx = findBestPot(st.sharedPouch, scoreBuff);
+      }
+      if (bufIdx !== -1) {
+        const usedId = consumeOneFromArray(fromSelf ? comp.inventory : st.sharedPouch, bufIdx);
+        const it = itemsDb[usedId];
+        const notes = applyConsumableExtras(it);
+        if (u) vtt.spawnFloat(u.x, u.y, `⚗️ BUFFED!`, "#fbbf24");
+        const srcLbl = fromSelf ? "their pack" : "Shared Pouch";
+        const line = `⚗️ ${comp.name} quaffs ${it.name} from ${srcLbl} (${notes.join(", ")})!`;
+        if (activeCombat?.log) activeCombat.log.unshift(line);
+        if (logFn) logFn(line, "info");
         return true;
       }
     }
@@ -3981,6 +4123,7 @@
     evaluateManualFit,
     recordCompanionActivity,
     getCompanionTokenPaths,
+    getCompanionPassiveTotals,
     getCompanionDerived,
     getCompanionWeaponProfile,
     doesEquipmentFitCompanionBuild,
