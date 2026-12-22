@@ -687,10 +687,10 @@
   function registerNortariaGraphInteriors() {
     const graphNodes = global.OAKHAVEN?.worldMap?.GRAPH_NODES || global.OAKHAVEN?.NORTARIA_WORLD_GRAPH?.nodes;
     if (!graphNodes) return false;
-    Object.values(graphNodes).forEach((node) => {
-      if (!node || !node.id || node.id === "oakhaven") return;
-      const art = global.OAKHAVEN.NortariaLayouts.layout(node);
-      node = { ...node, exitSpots: art.exitSpots, bend: art.bend, centeredRoad: art.centeredRoad };
+    Object.values(graphNodes).forEach((rawNode) => {
+      if (!rawNode || !rawNode.id || rawNode.id === "oakhaven") return;
+      const art = global.OAKHAVEN.NortariaLayouts.layout(rawNode);
+      const node = { ...rawNode, exitSpots: art.exitSpots, bend: art.bend, centeredRoad: art.centeredRoad };
       const isSwamp = node.biome === "shadowfen";
       const isGrass = node.biome === "emerald_heartland" || node.biome === "sylvan_canopy";
       INTERIOR_DEFS[node.id] = {
@@ -699,6 +699,8 @@
         icon: node.icon || "🗺️",
         isOutskirts: true,
         nodeType: node.nodeType,
+        graphNode: rawNode,
+        isApproach: !!rawNode.approach,
         isQuestEntrance: !!node.isQuestEntrance,
         questId: node.questId || null,
         fxTheme: node.fxTheme || null,
@@ -1254,7 +1256,8 @@
         }
       }
       this.def = def;
-      if (def.frames?.length) {
+      const appliedDynamic = this.applyDynamicTrailLayout(def, opts);
+      if (!appliedDynamic && def.frames?.length) {
         const variant = def.frames.length > 1 ? this.hooks?.getTrailVariant?.(def.id, opts) || 0 : 0;
         def.frame = def.frames[variant % def.frames.length];
         def.customBgImg = def.frame.src;
@@ -1503,11 +1506,56 @@
       return true;
     },
 
+    applyDynamicTrailLayout(def, opts = {}) {
+      if (!def || !def.graphNode || def.nodeType !== "trail" || def.isSettlement || def.district || def.isQuestEntrance || def.isApproach || def.id === "outskirts") {
+        return false;
+      }
+      if (!this.hooks?.isSpurExitVisible && !this.hooks?.getTrailVariant) return false;
+      const resolveFn = global.OAKHAVEN?.NortariaLayouts?.resolveDynamicTrail;
+      if (typeof resolveFn !== "function") return false;
+
+      const visibleExits = {};
+      Object.entries(def.graphNode.exits || {}).forEach(([dir, ex]) => {
+        if (!ex) return;
+        if (!ex.isQuestEntranceSpur) {
+          visibleExits[dir] = ex;
+          return;
+        }
+        const tz = (def.triggerZones || []).find(z => z.dir === dir);
+        if (!tz || this.isTriggerZoneAccessible(tz)) {
+          visibleExits[dir] = ex;
+        }
+      });
+
+      const variantIdx = this.hooks?.getTrailVariant ? (this.hooks.getTrailVariant(def.id, opts) || 0) : 0;
+      const resolved = resolveFn(def.graphNode, visibleExits, variantIdx);
+      if (!resolved || !resolved.src) return false;
+
+      def.frame = { src: resolved.src, flipX: !!resolved.flipX };
+      def.customBgImg = resolved.src;
+      const effNode = { ...def.graphNode, exits: visibleExits, exitSpots: resolved.exitSpots };
+      def.grid = makeNortariaOutskirtsGrid(effNode);
+      def.spawnsByDir = {
+        south: nortariaExitSpot(effNode, "south").spawn,
+        north: nortariaExitSpot(effNode, "north").spawn,
+        west: nortariaExitSpot(effNode, "west").spawn,
+        east: nortariaExitSpot(effNode, "east").spawn
+      };
+      getImg(def.customBgImg, def.bgImg);
+      if (this.active && this.def === def && this.hero && !this.isWalkable(this.hero.x, this.hero.y)) {
+        const safe = this.snapWalkableTile(this.hero.x, this.hero.y);
+        this.hero.x = this.hero.rx = safe.x;
+        this.hero.y = this.hero.ry = safe.y;
+      }
+      return true;
+    },
+
     refreshActiveQuestHint() {
       if (!this.active || !this.def?.isOutskirts) {
         this.activeQuestHint = null;
         return;
       }
+      this.applyDynamicTrailLayout(this.def, { skipRandomRoll: true });
       this.activeQuestHint = this.hooks?.getActiveQuestExitHint?.(this.locationId) || null;
     },
 

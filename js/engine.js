@@ -551,6 +551,12 @@
       if (typeof target.showRumorRing !== "boolean") {
         target.showRumorRing = true;
       }
+      if (!target.trailVariants || typeof target.trailVariants !== "object") {
+        target.trailVariants = {};
+      }
+      if (!target.lastTrailVariants || typeof target.lastTrailVariants !== "object") {
+        target.lastTrailVariants = {};
+      }
       if (!Array.isArray(target.spells)) target.spells = [];
       if (!Array.isArray(target.preparedSpells)) {
         target.preparedSpells = target.spells.slice(0, MAX_PREPARED_SPELLS);
@@ -3301,6 +3307,8 @@
         questEntranceFilter: "active",
         questRumorRings: {},
         showRumorRing: true,
+        trailVariants: {},
+        lastTrailVariants: {},
         bindPoint: { ...DEFAULT_BIND_POINT },
         lastRecallAt: 0,
         worldTime: { day: 1, minutes: 480 },
@@ -4271,6 +4279,14 @@
       if (typeof renderPartyBar === "function") renderPartyBar();
     }
 
+    function resetTripTrailVariants(st = state) {
+      if (!st) return;
+      if (st.trailVariants && typeof st.trailVariants === "object" && Object.keys(st.trailVariants).length) {
+        st.lastTrailVariants = { ...(st.lastTrailVariants || {}), ...st.trailVariants };
+      }
+      st.trailVariants = {};
+    }
+
     function calc2d6PassPct(mod, dc) {
       let wins = 0;
       for (let d1 = 1; d1 <= 6; d1++) {
@@ -5101,6 +5117,9 @@
       if (!opts?.keepTripChecks && state) {
         resetTripSkillChecks(state);
       }
+      if (!opts?.returningToOutskirts && district !== "outskirts" && state) {
+        resetTripTrailVariants(state);
+      }
       currentDistrict = district;
       stopAutoWalk();
       clearPendingPartyMove(false);
@@ -5640,6 +5659,7 @@
       });
       if (!ok) return;
       state.lastRecallAt = Date.now();
+      resetTripTrailVariants(state);
       sfx("scroll");
       addLog(`🌀 Opened a blue Recall portal back to ${bp.name}!`, "info");
       toast(`🌀 Recalled to ${bp.name}! (Recharges in 24h)`, "good");
@@ -20977,12 +20997,17 @@
     // Initialize Walkable Town Interiors Engine
     if (window.OAKHAVEN?.Interiors) {
       window.OAKHAVEN.Interiors.init({
-        getTrailVariant(id, opts) {
+        getTrailVariant(id) {
           if (!state) return 0;
           const variants = state.trailVariants ||= {};
-          if (variants[id] == null) variants[id] = 0;
-          else if (!opts.skipRandomRoll && !opts.spawnPos) variants[id] = (variants[id]+1) % 5;
-          return variants[id];
+          if (variants[id] != null) return variants[id];
+          const prev = state.lastTrailVariants?.[id];
+          let pick = Math.floor(Math.random() * 5);
+          if (prev != null && pick === prev) {
+            pick = (pick + 1 + Math.floor(Math.random() * 4)) % 5;
+          }
+          variants[id] = pick;
+          return pick;
         },
         planCompanionErrand: (compId, locationId) => {
           const comp = state?.party?.find(c => c && c.id === compId);
@@ -21008,6 +21033,7 @@
             state.outskirtsExpedition = null;
             state.currentOutskirtsNodeId = null;
             resetTripSkillChecks(state);
+            resetTripTrailVariants(state);
           }
           clearPendingPartyMove(true);
           updateMapHud();
@@ -21079,6 +21105,7 @@
           exp.spawnDir = tz?.spawnDir || "south";
 
           if (nextDef.isSettlement) {
+            resetTripTrailVariants(state);
             advanceWorldTime(15);
             updateMapHud();
             toast(nextDef.name, "gold");

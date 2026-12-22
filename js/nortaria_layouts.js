@@ -125,6 +125,113 @@
     return { frames, road, bend, exitSpots: Object.keys(exitSpots).length ? exitSpots : node.exitSpots };
   }
 
+  function resolveDynamicTrail(node, visibleExits, variantIdx = 0) {
+    const OPP = { north: "south", south: "north", east: "west", west: "east" };
+    const e = visibleExits || node.exits || {};
+    const dirs = Object.keys(e);
+    const biome = node.biome || "emerald_heartland";
+    const isLegacyJpg = biome === "emerald_heartland" || biome === "shadowfen";
+    const ext = isLegacyJpg ? "jpg" : "webp";
+    const v = Math.abs(Math.floor(Number(variantIdx) || 0));
+    const exitSpots = {};
+    for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
+
+    // 1. Straight 2-way roads (N+S or E+W)
+    if (dirs.length === 2 && ((e.west && e.east) || (e.north && e.south))) {
+      if (e.west && e.east) {
+        const ewPool = biome === "emerald_heartland" ? [1, 2, 5] : [1, 2, 3, 4, 5];
+        const num = ewPool[v % ewPool.length];
+        return {
+          src: "images/interiors/nortaria/trails/" + biome + "_straight_ew_v" + num + "." + ext,
+          flipX: false,
+          exitSpots,
+          centeredRoad: true
+        };
+      }
+      const num = (v % 5) + 1;
+      const src = "images/interiors/nortaria/trails/" + biome + "_straight_ns_v" + num + "." + ext;
+      if (src.endsWith("emerald_heartland_straight_ns_v3.jpg")) {
+        exitSpots.north = entrance("north", 10);
+        exitSpots.south = entrance("south", 10);
+      }
+      return { src, flipX: false, exitSpots, centeredRoad: true };
+    }
+
+    // 2. 3-way T-junctions
+    if (dirs.length === 3) {
+      const branch = dirs.find(d => !e[OPP[d]]);
+      let src = null;
+      let flipX = false;
+      if (biome === "emerald_heartland") {
+        if (branch === "north") src = "images/interiors/nortaria/trails/emerald_heartland_fork_t_v" + ((v % 5) + 1) + ".jpg";
+        else if (branch === "south") src = "images/interiors/nortaria/full/fork.webp";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/emerald_heartland_fork_e_v1.webp";
+        else if (branch === "west") { src = "images/interiors/nortaria/trails/emerald_heartland_fork_e_v1.webp"; flipX = true; }
+      } else if (biome === "shadowfen") {
+        if (branch === "north") src = "images/interiors/nortaria/trails/shadowfen_fork_t_v" + ((v % 5) + 1) + ".jpg";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/shadowfen_fork_e_v1.webp";
+        else if (branch === "west") { src = "images/interiors/nortaria/trails/shadowfen_fork_e_v1.webp"; flipX = true; }
+        else if (branch === "south") src = "images/interiors/nortaria/trails/shadowfen_crossroads_4way_v" + ((v % 5) + 1) + ".jpg";
+      } else if (biome === "highland_moors") {
+        if (branch === "north") src = "images/interiors/nortaria/trails/highland_moors_fork_n_v1.webp";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/highland_moors_fork_e_v1.webp";
+        else if (branch === "west") src = "images/interiors/nortaria/trails/highland_moors_fork_w_v1.webp";
+      } else if (biome === "ironreach") {
+        if (branch === "south") src = "images/interiors/nortaria/trails/ironreach_fork_s_v1.webp";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/ironreach_fork_e_v1.webp";
+        else if (branch === "west") { src = "images/interiors/nortaria/trails/ironreach_fork_e_v1.webp"; flipX = true; }
+      } else if (biome === "sylvan_canopy") {
+        if (branch === "north") src = "images/interiors/nortaria/trails/sylvan_canopy_fork_n_v1.webp";
+        else if (branch === "south") src = "images/interiors/nortaria/trails/sylvan_canopy_fork_s_v1.webp";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/sylvan_canopy_fork_e_v1.webp";
+        else if (branch === "west") { src = "images/interiors/nortaria/trails/sylvan_canopy_fork_e_v1.webp"; flipX = true; }
+      } else if (biome === "mystic_reach") {
+        if (branch === "south") src = "images/interiors/nortaria/trails/mystic_reach_fork_s_v1.webp";
+        else if (branch === "west") src = "images/interiors/nortaria/trails/mystic_reach_fork_w_v1.webp";
+        else if (branch === "east") { src = "images/interiors/nortaria/trails/mystic_reach_fork_w_v1.webp"; flipX = true; }
+      } else if (biome === "frostbound_marches") {
+        if (branch === "north") src = "images/interiors/nortaria/trails/frostbound_marches_fork_n_v" + ((v % 2) + 1) + ".webp";
+        else if (branch === "east") src = "images/interiors/nortaria/trails/frostbound_marches_fork_e_v1.webp";
+        else if (branch === "west") { src = "images/interiors/nortaria/trails/frostbound_marches_fork_e_v1.webp"; flipX = true; }
+      } else if (biome === "ashlands") {
+        if (branch === "south") src = "images/interiors/nortaria/trails/ashlands_fork_s_v1.webp";
+      }
+      if (src) return { src, flipX, exitSpots, centeredRoad: true };
+    }
+
+    // 3. 4-way crossroads
+    if (dirs.length === 4) {
+      const cvMap = {
+        emerald_heartland: 5,
+        shadowfen: 5,
+        highland_moors: 4,
+        ironreach: 2,
+        sylvan_canopy: 1,
+        frostbound_marches: 1
+      };
+      const maxCv = cvMap[biome] || 0;
+      if (maxCv > 0) {
+        const cv = (v % maxCv) + 1;
+        return {
+          src: "images/interiors/nortaria/trails/" + biome + "_crossroads_4way_v" + cv + "." + ext,
+          flipX: false,
+          exitSpots,
+          centeredRoad: true
+        };
+      }
+    }
+
+    // 4. Fallback (bends / dead-ends / special nodes)
+    const fallback = layout({ ...node, exits: e });
+    return {
+      src: fallback.frames[0]?.src || fallback.road,
+      flipX: !!fallback.frames[0]?.flipX,
+      exitSpots: fallback.exitSpots || exitSpots,
+      centeredRoad: !!fallback.centeredRoad,
+      bend: fallback.bend || null
+    };
+  }
+
   function draw(ctx, image, frame, w, h) {
     ctx.save();
     ctx.translate(frame.flipX ? w : 0, 0);
@@ -132,5 +239,5 @@
     ctx.drawImage(image, 0, 0, w, h);
     ctx.restore();
   }
-  window.OAKHAVEN.NortariaLayouts = { layout, draw };
+  window.OAKHAVEN.NortariaLayouts = { layout, draw, resolveDynamicTrail };
 })();
