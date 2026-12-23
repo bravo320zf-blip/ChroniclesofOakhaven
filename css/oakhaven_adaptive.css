@@ -482,3 +482,135 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #sheet-sidebar #oh-character-select { min-width:0;max-width:100%; }
   #sheet-sidebar .sheet-tab-btn { font-size:max(11px,calc(12px * var(--oh-text-scale,1)));padding-inline:4px;line-height:1.25;overflow-wrap:anywhere; }
 }
+
+
+/* Heroic Souls: adaptive constellation workspace, independent of skill rules. */
+#modal-heroic-tree {
+  --tree-text: max(12px,calc(14px * var(--oh-text-scale,1)));
+  --tree-small: max(11px,calc(12px * var(--oh-text-scale,1)));
+  padding:max(5px,env(safe-area-inset-top,0px)) max(5px,env(safe-area-inset-right,0px)) max(5px,env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));
+}
+#modal-heroic-tree > .oh-tree-shell {
+  width:100%;height:100%;min-height:0;padding:0!important;
+  border-width:5px!important;border-image-width:14px!important;
+}
+#modal-heroic-tree .oh-tree-header {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;
+  flex:0 0 auto;padding:10px 14px;
+  background:linear-gradient(120deg,#251a13,#171210);
+  border-bottom:1px solid #9a7447;
+}
+#modal-heroic-tree .oh-tree-heading {display:flex;align-items:center;gap:9px;min-width:0;}
+#modal-heroic-tree .oh-tree-title-wrap {flex:1;min-width:0;}
+#heroic-tree-title {font-size:clamp(16px,2vw,23px);color:#f7d698;font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
+#heroic-tree-hero-label {font-size:var(--tree-small);color:#c9b9a2;line-height:1.35;overflow-wrap:anywhere;}
+#close-heroic-tree {flex:0 0 auto;}
+#modal-heroic-tree .oh-tree-budget {display:flex;align-items:stretch;gap:5px;min-width:0;}
+#modal-heroic-tree .oh-tree-budget-cell {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:85px;padding:5px 10px;border:1px solid #715434;border-radius:6px;background:#1a1512;
+}
+#modal-heroic-tree .oh-tree-budget-cell small {color:#cdbda5;font-size:var(--tree-small);line-height:1.2;text-align:center;}
+#modal-heroic-tree .oh-tree-budget-cell strong {color:#f1dab1;font-size:calc(21px * var(--oh-text-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;}
+#modal-heroic-tree .oh-tree-budget-cell.ready {background:#40301a;border-color:#c29a54;}
+#modal-heroic-tree .oh-tree-budget-cell.ready strong {color:#ffe59b;}
+#modal-heroic-tree .oh-tree-toolbar {
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(120px,1fr) minmax(130px,1fr) auto;
+  gap:6px;min-width:0;align-items:center;
+}
+#modal-heroic-tree :is(input,select,.oh-tree-toolbar button,.oh-tree-details-bar button,.oh-tree-reset-row button) {
+  min-width:0;min-height:36px;padding:6px 10px;
+  font-family:inherit;font-size:var(--tree-small);line-height:1.25;
+  background:#211b16;color:#f4dfba;border:1px solid #8a6944;border-radius:6px;
+}
+#modal-heroic-tree input::placeholder {color:#b4a38e;}
+#modal-heroic-tree select {width:100%;text-overflow:ellipsis;}
+#modal-heroic-tree .oh-tree-zoom {display:flex;gap:4px;align-items:center;}
+#modal-heroic-tree .oh-tree-zoom button {flex:1;white-space:nowrap;}
+#modal-heroic-tree button:not(:disabled):hover {filter:brightness(1.18);}
+#modal-heroic-tree button:focus-visible,#modal-heroic-tree input:focus-visible,#modal-heroic-tree select:focus-visible {outline:2px solid #f5cf78;outline-offset:2px;}
+#modal-heroic-tree .oh-tree-body {display:flex;flex:1 1 auto;min-height:0;min-width:0;}
+#modal-heroic-tree .oh-tree-stage {position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:#171310;}
+#heroic-tree-canvas {display:block;width:100%;height:100%;touch-action:none;}
+#modal-heroic-tree .oh-tree-legend {
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  display:flex;justify-content:center;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 12px);
+  padding:5px 10px;border:1px solid #745a3c;border-radius:6px;background:#17120fe8;
+  color:#e8d8bf;font-size:var(--tree-small);pointer-events:none;
+}
+#modal-heroic-tree .oh-tree-legend span {display:flex;align-items:center;gap:4px;white-space:nowrap;}
+#modal-heroic-tree .oh-tree-dot {display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #c3a87b;background:#5b5146;}
+#modal-heroic-tree .oh-tree-dot.active {background:#ffe19a;box-shadow:0 0 6px #f8c76a;}
+#modal-heroic-tree .oh-tree-dot.ready {background:#382614;border:2px solid #eaa83c;}
+#modal-heroic-tree .oh-tree-details {
+  flex:0 0 clamp(285px,24vw,365px);display:flex;flex-direction:column;
+  min-width:0;min-height:0;border-left:1px solid #9a7447;background:#211710;
+}
+#modal-heroic-tree .oh-tree-details-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px;background:#191410;border-bottom:1px solid #72573a;flex:0 0 auto;
+}
+#heroic-tree-selection-label {font-size:var(--tree-small);font-weight:700;color:#ebcf99;min-width:0;overflow-wrap:anywhere;}
+#modal-heroic-tree .oh-tree-details-bar button {flex:0 0 auto;}
+#modal-heroic-tree #heroic-tree-inspector {
+  flex:1 1 auto;min-height:0;width:100%;max-height:none;overflow-y:auto;overscroll-behavior:contain;
+  background:#211710!important;border:0!important;border-image:none!important;box-shadow:none!important;
+  padding:10px!important;display:flex;flex-direction:column;gap:9px;
+}
+#modal-heroic-tree #heroic-tree-inspector > div {
+  margin:0!important;flex:0 0 auto;min-width:0;
+  padding:12px!important;background:linear-gradient(145deg,#30241b,#211a15)!important;
+  color:#ebdbc2!important;border:1px solid #806041!important;border-image:none!important;
+  border-radius:8px!important;box-shadow:0 3px 12px #0004!important;
+  font-size:var(--tree-text)!important;line-height:1.5;overflow-wrap:anywhere;
+}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-stone-"] {color:#d8c9b5!important;}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-amber-"] {color:#f3d49a!important;}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-emerald-"] {color:#a1e7b8!important;}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-rose-"],
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-red-"] {color:#ffc1bb!important;}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-purple-"] {color:#dec2ff!important;}
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-[11px]"],
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-[10px]"],
+#modal-heroic-tree #heroic-tree-inspector > div [class*="text-[9px]"] {font-size:var(--tree-small)!important;line-height:1.45;}
+#modal-heroic-tree #heroic-tree-inspector .font-display {font-size:var(--tree-text)!important;line-height:1.35;}
+#modal-heroic-tree #heroic-tree-inspector > div:first-child .font-display {font-size:calc(18px * var(--oh-text-scale,1))!important;}
+#modal-heroic-tree #heroic-tree-inspector button {min-height:44px;white-space:normal;font-size:var(--tree-text)!important;line-height:1.4;}
+#modal-heroic-tree #heroic-tree-inspector button:disabled {opacity:.72;color:#c1b6a4!important;}
+#modal-heroic-tree .oh-tree-node-status {padding:5px 8px;border:1px solid #786a59;border-radius:5px;background:#26221e;color:#ded4c7;font-size:var(--tree-small);}
+#modal-heroic-tree .oh-tree-node-status.is-ready {background:#432d13;border-color:#c79343;color:#ffda94;}
+#modal-heroic-tree .oh-tree-node-status.is-active {background:#253a2b;border-color:#749c72;color:#c1edb7;}
+#modal-heroic-tree .oh-tree-reset-row {padding:8px;border-top:1px solid #6f5135;flex:0 0 auto;}
+#modal-heroic-tree .oh-tree-reset-row button {width:100%;background:#401f1c;border-color:#a55d51;color:#ffd0c6;}
+#modal-heroic-tree .oh-tree-reset-row button:disabled {opacity:.5;}
+#modal-heroic-tree .oh-tree-details.is-collapsed {flex:0 0 auto;}
+#modal-heroic-tree .oh-tree-details.is-collapsed #heroic-tree-inspector,
+#modal-heroic-tree .oh-tree-details.is-collapsed .oh-tree-reset-row {display:none!important;}
+@media(max-width:900px),(pointer:coarse) and (max-width:1100px) {
+  #modal-heroic-tree .oh-tree-header {grid-template-columns:minmax(0,1fr);gap:5px;padding:6px 8px;}
+  #modal-heroic-tree .oh-tree-heading .oakhaven-crest-sm {width:28px;height:28px;}
+  #modal-heroic-tree .oh-tree-budget {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+  #modal-heroic-tree .oh-tree-budget-cell {min-width:0;padding:3px 5px;flex-direction:row;gap:5px;}
+  #modal-heroic-tree .oh-tree-budget-cell strong {font-size:calc(17px * var(--oh-text-scale,1));}
+  #modal-heroic-tree .oh-tree-budget-cell small {font-size:max(10px,calc(11px * var(--oh-text-scale,1)));}
+  #modal-heroic-tree .oh-tree-toolbar {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+  #modal-heroic-tree .oh-tree-toolbar :is(input,select,button) {min-height:44px;padding:5px;}
+  #modal-heroic-tree .oh-tree-zoom {gap:2px;}
+  #modal-heroic-tree .oh-tree-zoom button {min-width:0;padding-inline:4px;font-size:11px;}
+  #modal-heroic-tree .oh-tree-body {flex-direction:column;}
+  #modal-heroic-tree .oh-tree-details {flex:0 0 min(34dvh,45%);border-left:0;border-top:1px solid #9a7447;}
+  #modal-heroic-tree .oh-tree-details-bar {padding:3px 8px;}
+  #modal-heroic-tree .oh-tree-details-bar button {min-height:44px;}
+  #modal-heroic-tree #heroic-tree-inspector {padding:6px!important;gap:6px;}
+  #modal-heroic-tree #heroic-tree-inspector > div {padding:9px!important;}
+  #modal-heroic-tree .oh-tree-reset-row {padding:3px 6px;}
+  #modal-heroic-tree .oh-tree-reset-row button {min-height:36px;}
+  #modal-heroic-tree .oh-tree-legend {gap:6px;padding:4px 6px;font-size:10px;bottom:4px;}
+}
+@media(max-height:500px) and (min-width:600px) {
+  #modal-heroic-tree .oh-tree-header {grid-template-columns:minmax(0,1fr) auto;gap:3px;padding:4px 8px;}
+  #modal-heroic-tree .oh-tree-toolbar {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;}
+  #modal-heroic-tree .oh-tree-toolbar :is(input,select,button) {min-height:34px;}
+  #modal-heroic-tree .oh-tree-body {flex-direction:row;}
+  #modal-heroic-tree .oh-tree-details {flex:0 0 38%;border-top:0;border-left:1px solid #9a7447;}
+}
