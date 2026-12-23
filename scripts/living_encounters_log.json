@@ -1,6 +1,7 @@
 {
-  "totalPasses": 2,
-  "totalLivingEncounters": 55,
+  "totalPasses": 3,
+  "totalLivingEncounters": 63,
+  "totalEventPropSprites": 63,
   "massivePoisUpgraded": 72,
   "sceneZonesUpgraded": 6,
   "passes": [
@@ -39,6 +40,47 @@
         "escaped_prison_wagon"
       ],
       "summary": "Added 3 new living encounters (55 total): Roadside Clockwork Stall (new bespoke tinker_bench Canvas 2D prop with rotating brass gears & glowing lamp + Tinkering check), Goblin Toll-Fire (camp_stealth campfire roadblock with party-wide Survival check & inspector bluff parley), and Stranded Minstrel's Campfire (new bespoke minstrel_camp prop with resting lute & rising musical notes). Also fixed Pass 1 discovery choice schema ({label,next} -> {t,to} + proper onEnter healHp/healMp/items + ending.trophy so buttons never render 'undefined') and replaced invalid item ID iron_ingot with iron_ore."
+    },
+    {
+      "pass": 3,
+      "timestamp": "2026-12-23T03:15:00.000Z",
+      "added": [
+        "fortune_teller_wagon_camp",
+        "elderwood_druid_glade",
+        "witch_bog_fetish_camp",
+        "smuggler_shipwreck_beacon",
+        "derailed_dwarven_ore_convoy",
+        "shattered_ley_rift_study",
+        "frozen_expedition_sled_shrine",
+        "sulfur_fumarole_cult_altar"
+      ],
+      "upgraded": [
+        "highwaymen_toll",
+        "goblin_surround",
+        "goblin_tolls_bridge",
+        "bandit_campfire_watch",
+        "marsh_kobold_snare",
+        "giant_spider_drop",
+        "timber_wolf_pack",
+        "cultist_tax",
+        "night_dusk_priestess",
+        "pirate_pressgang",
+        "washed_up_sea_barrel",
+        "wounded_guild_courier",
+        "wandering_pilgrim_shrine",
+        "alchemist_boiling_kettle",
+        "stranded_minstrel_campfire",
+        "bounty_hunter_patrol",
+        "sunken_knight_remains",
+        "hollow_oak_stash",
+        "runic_ley_monolith",
+        "night_frost_stalker",
+        "tinker_clockwork_stall",
+        "overturned_apothecary_cart",
+        "caged_owlbear_cub",
+        "fairy_mushroom_ring"
+      ],
+      "summary": "Sliced 45 new painterly 3x3 event icons (63 total unique sprites in images/events/), added EVENT_PROP_BIOMES catalog & tailored ambient FX in js/living_encounters.js, added depth-sorted multi-prop diorama rendering (extraProps) with expanded hit-testing, implemented strict 8-biome Nortaria filtering (getNortariaBiomeForMap + 45% biome-specific preference roll), upgraded 24 existing encounters into rich biome-matched multi-prop dioramas, and added 8 new flagship biome diorama encounters (one per Nortaria biome, 63 total encounters)."
     }
   ]
 }

@@ -27,6 +27,13 @@
     return NORTARIA_BIOME_MAP[node?.biome] || "thornwood";
   }
 
+  function getNortariaBiomeForMap(mapId, def) {
+    if (def && def.nortariaBiome) return def.nortariaBiome;
+    const node = global.OAKHAVEN?.worldMap?.BY_ID?.[mapId];
+    if (node && node.biome) return node.biome;
+    return "emerald_heartland";
+  }
+
   // Concealment DCs tested silently via d20 + 2 when hero/party has the Perception skill
   const SPOT_DCS = {
     abandoned_campfire_satchel: 9,
@@ -83,7 +90,15 @@
     smuggler_lantern_drop: 13,
     tinker_clockwork_stall: 9,
     goblin_tolls_bridge: 11,
-    stranded_minstrel_campfire: 8
+    stranded_minstrel_campfire: 8,
+    fortune_teller_wagon_camp: 9,
+    elderwood_druid_glade: 10,
+    witch_bog_fetish_camp: 12,
+    smuggler_shipwreck_beacon: 12,
+    derailed_dwarven_ore_convoy: 10,
+    shattered_ley_rift_study: 12,
+    frozen_expedition_sled_shrine: 11,
+    sulfur_fumarole_cult_altar: 13
   };
 
   function scaleStats(lv, tier) {
@@ -3309,6 +3324,478 @@
           }
         };
       }
+    },
+    // =========================================================================
+    // 8 FLAGSHIP BIOME-SPECIFIC MULTI-PROP DIORAMA ENCOUNTERS
+    // =========================================================================
+    {
+      id: "fortune_teller_wagon_camp",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      nortariaBiomes: ["emerald_heartland", "highland_moors"],
+      biomes: ["thornwood", "ruins"],
+      propType: "tarot_rug",
+      extraProps: [
+        { propType: "pilgrim_signpost", dx: -0.82, dy: -0.32, scale: 0.76 },
+        { propType: "noble_carriage", dx: 0.85, dy: 0.25, scale: 0.80 }
+      ],
+      npcName: "Madame Vespera",
+      npcImg: "images/tokens/human_bard.png",
+      hoverLabel: "🔮 Fortune-Teller's Camp — Draw a Card",
+      icon: "🔮",
+      title: "Madame Vespera's Tarot Camp",
+      subtitle: "Velvet Rug & Lantern Crossroads",
+      discoverLine: "Lantern light glints off a crimson tarot rug beside a broken gilded carriage wheel!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "easy");
+        const zone = mapName || "Emerald Heartland";
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Crossroads Oracle`,
+          difficulty: "Easy", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 4,
+          pages: {
+            1: {
+              zone, safeRetreat: true, title: "Three Cards on Crimson Velvet",
+              text: "Beneath a lantern-lit pilgrim post beside a stranded noble wheel, a bright-eyed seer spreads gilded cards around a humming crystal orb. \"Care for a reading, road-walker? The road ahead favors bold hands—or keen eyes.\"",
+              choices: [
+                {
+                  t: "Read the celestial arcana in her crystal orb",
+                  badge: `Arcana DC ${s.dc}`,
+                  check: { stat: "arcana", skill: "Arcana", dc: s.dc, pass: 2, fail: 3, passMsg: "The orb blazes warm gold!", failMsg: "The mist clouds briefly, yet she smiles kindly." }
+                },
+                { t: "Ask for a safe fortune and resting charm", to: 3 },
+                { t: "Offer a coin and continue down the road", to: 4 }
+              ]
+            },
+            2: {
+              zone, title: "The Gilded Star Card",
+              text: "\"Fortune shines bright upon your banner!\" Vespera presses a vial of Mana Elixir and bright runed shards into your palm, restoring spirit across the party.",
+              onEnter: { healMp: 16, items: ["mana_elixir", "runed_shards"], gold: Math.round(s.gp * 1.1) },
+              ending: { type: "true", title: "Oracle's Blessing", xp: Math.round(s.xp * 1.5), gold: 18, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone, title: "The Traveler's Lantern",
+              text: "She hands you a warm road tonic and advises you where smugglers bury loose coin behind the next bend.",
+              onEnter: { healHp: 14, item: "health_potion", gold: Math.round(s.gp * 0.65) },
+              ending: { type: "true", title: "Crossroads Reading", xp: s.xp, gold: 10, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone, title: "Back on the Road",
+              text: "You bid Madame Vespera safe travels beneath her swaying lantern post.",
+              ending: { type: "true", title: "Passed the Oracle Camp", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "elderwood_druid_glade",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      nortariaBiomes: ["sylvan_canopy"],
+      biomes: ["thornwood"],
+      propType: "druid_circle",
+      extraProps: [
+        { propType: "fairy_pool", dx: 0.86, dy: -0.28, scale: 0.82 },
+        { propType: "griffon_nest", dx: -0.84, dy: 0.30, scale: 0.80 }
+      ],
+      hoverLabel: "🦌 Druid Circle & Fairy Pool — Inspect the Glade",
+      icon: "🦌",
+      title: "Elderwood Antler Circle",
+      subtitle: "Sylvan Sanctuary & Griffon Nest",
+      discoverLine: "Wildflowers and pale stag antlers ring a sunlit fairy pool beneath a huge feathered nest!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Sylvan Canopy";
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Sylvan Glade`,
+          difficulty: "Medium", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 4,
+          pages: {
+            1: {
+              zone, safeRetreat: true, title: "Antlers, Blossoms & Crystal Dew",
+              text: "Mossy standing stones laced with ferns and shed stag antlers frame a shimmering teal fairy pool. Nearby sits a massive twig-and-feather nest cradling speckled pale-blue eggs.",
+              choices: [
+                {
+                  t: "Tend the fairy pool's blossoms and harvest glowing herbs",
+                  badge: `Herbalism DC ${s.dc}`,
+                  check: { stat: "spirit", skill: "Herbalism", dc: s.dc, pass: 2, fail: 3, passMsg: "The glade warms with emerald light!", failMsg: "The fairy pool stays quiet, yet the air still restores you." }
+                },
+                {
+                  t: "Trace the carved druid runes along the antler ring",
+                  badge: `Arcana DC ${s.dc}`,
+                  check: { stat: "arcana", skill: "Arcana", dc: s.dc, pass: 2, fail: 3, passMsg: "The ancient circle hums in harmony!", failMsg: "Dew flickers off the stones as you step gently back." }
+                },
+                { t: "Leave the sacred nest undisturbed", to: 4 }
+              ]
+            },
+            2: {
+              zone, title: "Blessing of the Elderwood",
+              text: "Radiant mist curls from the pool, renewing health and mana across your party and leaving glowcap spores beside a crystal mana elixir!",
+              onEnter: { healHp: 22, healMp: 18, items: ["glowcap_spores", "mana_elixir"], gold: Math.round(s.gp * 0.9) },
+              ending: { type: "true", title: "Guardian of the Glade", xp: Math.round(s.xp * 1.55), gold: 18, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone, title: "Quiet Woodland Grace",
+              text: "Though the deeper enchantment slumbers, fresh spring water and stray shed down ease tired shoulders.",
+              onEnter: { healHp: 14, item: "health_potion" },
+              ending: { type: "true", title: "Rested by the Antler Ring", xp: s.xp, gold: 8, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone, title: "Silent Trail",
+              text: "Respecting the nesting griffon mother, you step softly back beneath the elderwood canopy.",
+              ending: { type: "true", title: "Passed the Sacred Glade", xp: Math.round(s.xp * 0.3), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "witch_bog_fetish_camp",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      nortariaBiomes: ["shadowfen"],
+      biomes: ["ruins"],
+      propType: "witch_totem",
+      extraProps: [
+        { propType: "bog_pit", dx: 0.84, dy: 0.26, scale: 0.84 },
+        { propType: "cauldron", dx: -0.78, dy: -0.28, scale: 0.82 }
+      ],
+      survivalDc: 12,
+      hoverLabel: "🦴 Bog-Witch Totem — Sneak or Ambush",
+      icon: "🦴",
+      title: "Bog-Witch's Fetish Camp",
+      subtitle: "Bubbling Mire & Bone Totem",
+      tellType: "campfire",
+      enemyName: "Fen-Hex Covenite",
+      leaderName: "Bog-Hag Morwen",
+      leaderIcon: "🧙",
+      minionIcon: "🐍",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"Fresh marrow for the emerald pot! Stir it faster, girls!\"",
+      companionReaction: "Bone fetishes swaying over a bubbling cauldron—watch your step!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Cackling Around the Bog-Gas Kettle!",
+          intro: "Hanging driftwood-and-bone fetishes clatter above a bubbling emerald bog pit while hooded covenites feed bitter moss into a cast-iron cauldron.",
+          enemyDesc: "Swamp hex-casters wielding jagged bone staves and reeking venom flasks.",
+          combatText: "Bog-Hag Morwen splashes boiling emerald brew onto the reeds and lunges!",
+          victoryText: "With the coven routed, you skim glowing spores, alchemical oil, and wet pilgrim coin from beside the cauldron.",
+          drops: ["glowcap_spores", "alchemical_oil"],
+          rewardItems: ["glowcap_spores", "mana_elixir"],
+          parley: {
+            label: "Offer bright sea-salt as a rare swamp-warding reagent to buy safe passage!",
+            stat: "spirit", skill: "Persuasion", dc: 11,
+            passMsg: "Morwen's acolytes scramble back in superstitious awe as you scatter glistening salt across the mud!",
+            failMsg: "Morwen shrieks: 'SALT?! TAKE THEIR SKIN!'"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "smuggler_shipwreck_beacon",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      nortariaBiomes: ["highland_moors"],
+      biomes: ["cliffs", "ruins"],
+      propType: "coastal_brazier",
+      extraProps: [
+        { propType: "shipwreck_ribs", dx: -0.88, dy: 0.28, scale: 0.88 },
+        { propType: "treasure_dig", dx: 0.86, dy: -0.26, scale: 0.80 }
+      ],
+      survivalDc: 12,
+      hoverLabel: "🔥 Wreckers' Signal Beacon — Sneak or Ambush",
+      icon: "🔥",
+      title: "Wreckers' Shipwreck Beacon",
+      subtitle: "False Coastal Signal Fire",
+      tellType: "campfire",
+      enemyName: "Cliffside Wrecker",
+      leaderName: "Captain Corvus",
+      leaderIcon: "⚓",
+      minionIcon: "🗡️",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 3,
+      cry: "\"Put the lantern back on the hull—no witnesses on the shingle!\"",
+      companionReaction: "That stone beacon is luring ships onto those bleached ribs!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "medium",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "False Beacon Above the Shipwreck!",
+          intro: "Beside a bleached timber wreck and freshly dug sand pit, ruthless Highland wreckers stoke a tarred stone signal brazier to lure merchant hulls ashore.",
+          enemyDesc: "Salt-crusted raiders armed with boarding axes and barbed harpoons.",
+          combatText: "Captain Corvus kicks blazing driftwood across the stones and leads the charge!",
+          victoryText: "With the false beacon extinguished, you haul a brass-bound chest and sea-salt kegs from the freshly dug sand.",
+          drops: ["sea_salt", "alchemical_oil"],
+          rewardItems: ["sea_salt", "health_potion"],
+          parley: {
+            label: "Hail them as royal harbor-inspectors ordering a signal check before the cutter arrives!",
+            stat: "might", skill: "Intimidation", dc: 12,
+            passMsg: "Two lookouts bolt straight down the cliff path while Corvus curses alone beside the pit!",
+            failMsg: "Corvus spits into the brazier: 'Ain't no harbor law on this shingle!'"
+          }
+        }, lv, mapName);
+      }
+    },
+    {
+      id: "derailed_dwarven_ore_convoy",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      nortariaBiomes: ["ironreach"],
+      biomes: ["ruins"],
+      propType: "ore_cart",
+      extraProps: [
+        { propType: "smith_anvil", dx: 0.84, dy: 0.26, scale: 0.80 },
+        { propType: "alpine_cairn", dx: -0.84, dy: -0.30, scale: 0.78 }
+      ],
+      npcName: "Prospector Brom",
+      npcImg: "images/tokens/dwarf_fighter.png",
+      hoverLabel: "⛏️ Derailed Ore-Cart — Help Prospector Brom",
+      icon: "⛏️",
+      title: "Derailed Dwarven Ore-Cart",
+      subtitle: "Ironreach Switchback Breakdown",
+      discoverLine: "An iron ore-cart lies spilled across splintered ties beside a dwarf's portable anvil!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Ironreach Peaks";
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Dwarven Breakdown`,
+          difficulty: "Medium", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 4,
+          pages: {
+            1: {
+              zone, safeRetreat: true, title: "Spilled Iron & Bent Rail-Spikes",
+              text: "Beside a red-pennant alpine cairn, a sturdy dwarven prospector rubs his bruised shoulder next to a tipped ore-cart and stump anvil. \"Blast the frost-heaved tie! Lend a hand heaving her upright and I'll share the richest iron in the load!\"",
+              choices: [
+                {
+                  t: "Shoulder the rim and heave the heavy cart upright",
+                  badge: `Might DC ${s.dc}`,
+                  check: { stat: "might", skill: "Athletics", dc: s.dc, pass: 2, fail: 3, passMsg: "With a booming groan, the wheels clank cleanly onto the track!", failMsg: "It slips halfway, though you still shovel half the ore back in!" }
+                },
+                {
+                  t: "Forge a replacement spike on the portable anvil",
+                  badge: `Arcana DC ${s.dc}`,
+                  check: { stat: "arcana", skill: "Perception", dc: s.dc, pass: 2, fail: 3, passMsg: "Your crisp weld seats the iron axle perfectly!", failMsg: "The tie holds barely long enough for Brom to thank you." }
+                },
+                { t: "Wish Brom luck and hike onward", to: 4 }
+              ]
+            },
+            2: {
+              zone, title: "Back on the Iron Line!",
+              text: "\"Ha! Fine muscle!\" Brom splits open a reserve crate, gifting hefty iron ore, runed shards, and gleaming forge-gold!",
+              onEnter: { items: ["iron_ore", "runed_shards"], gold: Math.round(s.gp * 1.15) },
+              ending: { type: "true", title: "Friend of the Ironreach", xp: Math.round(s.xp * 1.5), gold: 20, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone, title: "Partial Salvage",
+              text: "Though the cart leans badly, Brom tosses you a lump of Iron Ore and a fresh torch for stopping to help.",
+              onEnter: { items: ["iron_ore", "torch"], gold: Math.round(s.gp * 0.55) },
+              ending: { type: "true", title: "Switchback Helper", xp: s.xp, gold: 10, trophy: "" },
+              choices: []
+            },
+            4: {
+              zone, title: "Echoing Hammer",
+              text: "You wave goodbye as Brom's hammer rings steadily against the cold mountain rock behind you.",
+              ending: { type: "true", title: "Passed the Ore Convoy", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "shattered_ley_rift_study",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      nortariaBiomes: ["mystic_reach"],
+      biomes: ["cliffs", "ruins"],
+      propType: "arcane_rift",
+      extraProps: [
+        { propType: "brass_astrolabe", dx: 0.84, dy: -0.30, scale: 0.80 },
+        { propType: "wizard_satchel", dx: -0.82, dy: 0.28, scale: 0.78 },
+        { propType: "ley_brazier", dx: 0.0, dy: -0.78, scale: 0.74 }
+      ],
+      hoverLabel: "🌀 Ley-Rift Anomaly — Stabilize the Tear",
+      icon: "🌀",
+      title: "Shattered Ley-Rift Study",
+      subtitle: "Swirling Tear & Abandoned Astrolabe",
+      discoverLine: "Violet lightning crackles out of a marble fissure beside a humming brass astrolabe!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "hard");
+        const zone = mapName || "Mystic Reach";
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Arcane Anomaly`,
+          difficulty: "Hard", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 5,
+          pages: {
+            1: {
+              zone, title: "A Singing Tear in the Pavement",
+              text: "Cracked flagstones open onto a swirling violet arcane rift flanked by a pale-blue ley brazier, a tarnished brass astrolabe, and an open wizard's satchel spilling glowing scrolls.",
+              choices: [
+                {
+                  t: "Attune the brass astrolabe to seal the ley rift gently",
+                  badge: `Arcana DC ${s.dc}`,
+                  check: { stat: "arcana", skill: "Arcana", dc: s.dc, pass: 2, fail: 3, passMsg: "The rift folds shut with a crystalline chime!", failMsg: "Violet arcs flare out — coalescing into a Ley-Rift Wraith!" }
+                },
+                { t: "Snatch the glowing scrolls directly from the satchel", to: 3 },
+                { t: "Back carefully away from the humming fissure", to: 5 }
+              ]
+            },
+            2: {
+              zone, title: "Harmonic Resonance",
+              text: "Stabilizing the rift floods your party with crisp arcane clarity and leaves pure runed shards beside an untouched Mana Elixir!",
+              onEnter: { healMp: 24, items: ["runed_shards", "mana_elixir"], gold: Math.round(s.gp * 1.1) },
+              ending: { type: "true", title: "Ley-Line Stabilizer", xp: Math.round(s.xp * 1.6), gold: 24, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone, title: "Ley-Rift Wraith",
+              text: "The swirling fissure screams open as a shimmering violet wraith surges out around the brazier!",
+              enemy: { name: "Ley-Rift Wraith", desc: "A crackling remnant of unstable planar energy drawn to spilled spellcraft.", hp: Math.round(s.hp * 1.05), ac: s.ac + 1, atk: s.atk, dmg: s.dmg, xp: s.xp, gold: s.gp, resist: ["lightning"], items: ["runed_shards", "mana_elixir"], flee: 5 },
+              choices: [{ t: "Gather the wizard's glowing satchel and shards!", to: 4 }]
+            },
+            4: {
+              zone, title: "Scholar's Prize",
+              text: "As the rift dims to harmless dust, you claim the scholar's intact runed shards and silver coin.",
+              onEnter: { items: ["runed_shards", "mana_elixir"], gold: Math.round(s.gp * 0.75) },
+              ending: { type: "true", title: "Anomaly Cleared", xp: Math.round(s.xp * 1.25), gold: 18, trophy: "" },
+              choices: []
+            },
+            5: {
+              zone, title: "Wide Berth",
+              text: "Wisdom prevails — you circle well around the crackling flagstones.",
+              ending: { type: "true", title: "Avoided the Ley-Rift", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "frozen_expedition_sled_shrine",
+      kind: "discovery",
+      livingMode: "living_discovery",
+      nortariaBiomes: ["frostbound_marches"],
+      biomes: ["cliffs"],
+      propType: "snow_sled",
+      extraProps: [
+        { propType: "frost_chest", dx: 0.84, dy: 0.22, scale: 0.80 },
+        { propType: "ice_shrine", dx: -0.82, dy: -0.32, scale: 0.82 },
+        { propType: "alpine_cairn", dx: 0.05, dy: -0.76, scale: 0.72 }
+      ],
+      hoverLabel: "❄️ Frozen Sled & Ice-Shrine — Inspect Cache",
+      icon: "❄️",
+      title: "Frozen Expedition Sled & Shrine",
+      subtitle: "Icebound Supply Relic",
+      discoverLine: "A fur-lashed snow-sled and frost-encased chest sit silently beside a sapphire glacier shrine!",
+      build(lv, mapName) {
+        const s = scaleStats(lv, "medium");
+        const zone = mapName || "Frostbound Marches";
+        return {
+          id: "_wilderness_encounter", title: this.title, subtitle: `${zone} • Glacial Wreck`,
+          difficulty: "Medium", recommendedLevel: s.level, isRandomEncounter: true, isOutskirtsRandom: true,
+          randomEncounterId: this.id, totalPages: 5,
+          pages: {
+            1: {
+              zone, title: "Trapped in Translucent Ice",
+              text: "Beneath a windswept trail cairn sits an abandoned wooden sled, its cargo chest half-sealed in jagged sapphire frost beside a glowing carved ice-shrine.",
+              choices: [
+                {
+                  t: "Crack the frost cleanly along the seam and light a warming torch",
+                  badge: `Survival DC ${s.dc}`,
+                  check: { stat: "spirit", skill: "Survival", dc: s.dc, pass: 2, fail: 3, passMsg: "The ice shell shears away neatly, unlocking the dry chest!", failMsg: "The shrine flashes cold blue — a Frostbound Revenant rises from the drift!" }
+                },
+                { t: "Smash open the frozen lid with brute force", to: 3 },
+                { t: "Leave the frozen shrine undisturbed", to: 5 }
+              ]
+            },
+            2: {
+              zone, title: "Dry Arctic Supplies",
+              text: "Inside the frost-sealed chest lie a warm flask of alchemical oil, a fresh torch, bright sea-salt, and expedition gold!",
+              onEnter: { healHp: 12, items: ["alchemical_oil", "torch"], gold: Math.round(s.gp * 1.1) },
+              ending: { type: "true", title: "Glacial Salvager", xp: Math.round(s.xp * 1.45), gold: 18, trophy: "" },
+              choices: []
+            },
+            3: {
+              zone, title: "Frostbound Revenant",
+              text: "Cold mist explodes from the sapphire shrine as the frozen expedition guard staggers upright!",
+              enemy: { name: "Frostbound Revenant", desc: "An oath-bound northern scout preserved inside translucent glacial ice.", hp: Math.round(s.hp * 1.0), ac: s.ac, atk: s.atk, dmg: s.dmg, undead: true, resist: ["cold"], vuln: ["fire"], xp: s.xp, gold: s.gp, items: ["alchemical_oil", "health_potion"], flee: 5 },
+              choices: [{ t: "Claim the dry gear lashed to the snow-sled!", to: 4 }]
+            },
+            4: {
+              zone, title: "Sled Cache Recovered",
+              text: "With the frozen guardian laid to rest, you recover the expedition's warming oil and coin.",
+              onEnter: { items: ["alchemical_oil", "health_potion"], gold: Math.round(s.gp * 0.7) },
+              ending: { type: "true", title: "Shrine Cleared", xp: Math.round(s.xp * 1.2), gold: 15, trophy: "" },
+              choices: []
+            },
+            5: {
+              zone, title: "Pressing Onward",
+              text: "The arctic wind howls across the cairn as you leave the frostbound sled behind.",
+              ending: { type: "true", title: "Passed the Frozen Sled", xp: Math.round(s.xp * 0.25), gold: 0, trophy: "" },
+              choices: []
+            }
+          }
+        };
+      }
+    },
+    {
+      id: "sulfur_fumarole_cult_altar",
+      kind: "ambush",
+      livingMode: "camp_stealth",
+      nortariaBiomes: ["ashlands"],
+      biomes: ["ruins"],
+      propType: "fumarole_vent",
+      extraProps: [
+        { propType: "obsidian_stones", dx: 0.86, dy: -0.26, scale: 0.84 },
+        { propType: "cultist_circle", dx: -0.84, dy: 0.28, scale: 0.84 }
+      ],
+      survivalDc: 13,
+      hoverLabel: "🌋 Cinder-Cult Fumarole — Sneak or Ambush",
+      icon: "🌋",
+      title: "Sulfur Fumarole Cult Altar",
+      subtitle: "Smoking Vent & Obsidian Ring",
+      tellType: "campfire",
+      enemyName: "Cinder-Cult Zealot",
+      leaderName: "Pyre-Cantor Vex",
+      leaderIcon: "🔥",
+      minionIcon: "🕯️",
+      leaderImg: "images/monsters/encounters/vane.webp",
+      minionImg: "images/monsters/encounters/goblin_chief.webp",
+      count: 4,
+      cry: "\"Feed the smoking vent! Let their armor melt into offering!\"",
+      companionReaction: "Cultists chanting beside a sulfur fumarole and obsidian ring—stay low!",
+      build(lv, mapName) {
+        return makeAmbushAdventure({
+          id: this.id, title: this.title, tier: "hard",
+          enemyName: this.enemyName, leaderName: this.leaderName, cry: this.cry,
+          sceneHeading: "Blood-Candles Beside the Sulfur Vent!",
+          intro: "Red ritual candles ring chalk sigils beside a smoking yellow-rimmed volcanic fumarole and seven humming obsidian stones.",
+          enemyDesc: "Ashlands flame-cultists wielding scorched iron censers and jagged obsidian blades.",
+          combatText: "Pyre-Cantor Vex whips glowing sulfur sparks off the fumarole edge and charges!",
+          victoryText: "With the chanting broken, you collect obsidian dust, alchemical oil, and seared tribute coin beside the obsidian ring.",
+          drops: ["obsidian_dust", "alchemical_oil"],
+          rewardItems: ["obsidian_dust", "runed_shards"],
+          parley: {
+            label: "Chant an old Ashlands ash-ward and order them to withdraw from the fissure!",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            passMsg: "Three zealots stumble backward in awe, leaving only Vex wavering beside the smoking vent!",
+            failMsg: "Vex snarls over the hiss of sulfur: 'FALSE TONGUE! BURN THEM!'"
+          }
+        }, lv, mapName);
+      }
     }
   ];
 
@@ -3340,9 +3827,13 @@
     if (!def || typeof isWalkableFn !== "function") return null;
 
     const biome = getBiomeForMap(mapId, def);
+    const nortariaBiome = getNortariaBiomeForMap(mapId, def);
     const seenSet = new Set(Array.isArray(seenIds) ? seenIds : []);
     let candidates = ENCOUNTERS.filter(e => {
       if (!isNight && e.nightOnly) return false;
+      if (Array.isArray(e.nortariaBiomes) && e.nortariaBiomes.length) {
+        return e.nortariaBiomes.includes("all") || e.nortariaBiomes.includes(nortariaBiome);
+      }
       return e.biomes.includes("all") || e.biomes.includes(biome);
     });
     if (o.kind) candidates = candidates.filter(e => e.kind === o.kind);
@@ -3353,7 +3844,10 @@
     if (!candidates.length) candidates = ENCOUNTERS.filter(e => isNight || !e.nightOnly);
 
     const unseen = candidates.filter(e => !seenSet.has(e.id));
-    const pool = unseen.length ? unseen : candidates;
+    let pool = unseen.length ? unseen : candidates;
+    // Prefer iconic biome-specific encounters ~45% of the time so every region feels distinct
+    const biomeSpecific = pool.filter(e => Array.isArray(e.nortariaBiomes) && !e.nortariaBiomes.includes("all") && e.nortariaBiomes.includes(nortariaBiome));
+    if (biomeSpecific.length && Math.random() < 0.45) pool = biomeSpecific;
     const entry = pool[Math.floor(Math.random() * pool.length)];
     if (!entry) return null;
 
@@ -3416,8 +3910,144 @@
     goblin_gambling_stump: "stump"
   };
 
+  const MULTI_PROP_OVERRIDES = {
+    highwaymen_toll: {
+      propType: "road_barricade",
+      extraProps: [
+        { propType: "bandit_loot", dx: 0.78, dy: -0.32, scale: 0.78 },
+        { propType: "wanted_signpost", dx: -0.82, dy: -0.35, scale: 0.72 }
+      ]
+    },
+    goblin_surround: {
+      propType: "goblin_totem",
+      extraProps: [{ propType: "battlefield_bonfire", dx: 0.72, dy: 0.30, scale: 0.80 }]
+    },
+    goblin_tolls_bridge: {
+      propType: "road_barricade",
+      extraProps: [
+        { propType: "goblin_totem", dx: -0.78, dy: -0.34, scale: 0.78 },
+        { propType: "campfire", dx: 0.72, dy: 0.30, scale: 0.78 }
+      ]
+    },
+    bandit_campfire_watch: {
+      propType: "bandit_camp",
+      extraProps: [
+        { propType: "bandit_loot", dx: 0.80, dy: 0.24, scale: 0.78 },
+        { propType: "wanted_signpost", dx: -0.85, dy: 0.32, scale: 0.72 }
+      ]
+    },
+    marsh_kobold_snare: {
+      nortariaBiomes: ["shadowfen", "emerald_heartland", "sylvan_canopy"],
+      propType: "snare_net",
+      extraProps: [{ propType: "bog_pit", dx: 0.82, dy: -0.30, scale: 0.82 }]
+    },
+    giant_spider_drop: {
+      nortariaBiomes: ["sylvan_canopy", "shadowfen", "emerald_heartland"],
+      propType: "spider_web",
+      extraProps: [{ propType: "hollow_log", dx: -0.78, dy: 0.34, scale: 0.82 }]
+    },
+    timber_wolf_pack: {
+      nortariaBiomes: ["emerald_heartland", "sylvan_canopy", "frostbound_marches", "highland_moors"],
+      propType: "wolf_feast",
+      extraProps: [{ propType: "bear_trap", dx: -0.78, dy: 0.28, scale: 0.72 }]
+    },
+    cultist_tax: {
+      propType: "cultist_circle",
+      extraProps: [{ propType: "obsidian_stones", dx: 0.82, dy: -0.34, scale: 0.76 }]
+    },
+    night_dusk_priestess: {
+      propType: "cultist_circle",
+      extraProps: [{ propType: "obsidian_stones", dx: 0.82, dy: -0.34, scale: 0.76 }]
+    },
+    pirate_pressgang: {
+      nortariaBiomes: ["highland_moors", "mystic_reach"],
+      propType: "shipwreck_ribs",
+      extraProps: [
+        { propType: "treasure_dig", dx: 0.86, dy: 0.26, scale: 0.78 },
+        { propType: "barrel", dx: -0.78, dy: 0.30, scale: 0.66 }
+      ]
+    },
+    washed_up_sea_barrel: {
+      nortariaBiomes: ["highland_moors", "mystic_reach"],
+      propType: "driftwood_raft",
+      extraProps: [{ propType: "barrel", dx: 0.76, dy: 0.26, scale: 0.72 }]
+    },
+    wounded_guild_courier: {
+      propType: "courier_satchel",
+      extraProps: [{ propType: "burned_wagon", dx: -0.82, dy: -0.26, scale: 0.88 }]
+    },
+    wandering_pilgrim_shrine: {
+      propType: "shrine",
+      extraProps: [{ propType: "pilgrim_signpost", dx: -0.78, dy: -0.30, scale: 0.78 }]
+    },
+    alchemist_boiling_kettle: {
+      propType: "cauldron",
+      extraProps: [
+        { propType: "alembic_stand", dx: 0.78, dy: -0.26, scale: 0.78 },
+        { propType: "herb_rack", dx: -0.80, dy: 0.24, scale: 0.78 }
+      ]
+    },
+    stranded_minstrel_campfire: {
+      propType: "minstrel_camp",
+      extraProps: [{ propType: "bard_blanket", dx: -0.76, dy: 0.28, scale: 0.84 }]
+    },
+    bounty_hunter_patrol: {
+      propType: "bounty_camp",
+      extraProps: [
+        { propType: "wanted_signpost", dx: 0.82, dy: -0.30, scale: 0.76 },
+        { propType: "ranger_target", dx: -0.82, dy: 0.34, scale: 0.80 }
+      ]
+    },
+    sunken_knight_remains: {
+      propType: "briar_sword",
+      extraProps: [{ propType: "battlefield_bonfire", dx: 0.78, dy: -0.28, scale: 0.76 }]
+    },
+    hollow_oak_stash: {
+      nortariaBiomes: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+      propType: "hollow_log",
+      extraProps: [{ propType: "stump", dx: 0.78, dy: 0.26, scale: 0.78 }]
+    },
+    runic_ley_monolith: {
+      nortariaBiomes: ["mystic_reach", "highland_moors", "ironreach"],
+      propType: "monolith",
+      extraProps: [{ propType: "ley_crystals", dx: 0.78, dy: 0.22, scale: 0.80 }]
+    },
+    night_frost_stalker: {
+      nortariaBiomes: ["frostbound_marches"],
+      propType: "ice_shrine",
+      extraProps: [{ propType: "snow_sled", dx: -0.84, dy: 0.28, scale: 0.82 }]
+    },
+    tinker_clockwork_stall: {
+      propType: "tinker_bench",
+      extraProps: [{ propType: "smith_anvil", dx: 0.80, dy: 0.24, scale: 0.78 }]
+    },
+    overturned_apothecary_cart: {
+      propType: "cart",
+      extraProps: [{ propType: "herb_rack", dx: 0.80, dy: -0.26, scale: 0.76 }]
+    },
+    caged_owlbear_cub: {
+      nortariaBiomes: ["emerald_heartland", "sylvan_canopy", "highland_moors"],
+      propType: "cage",
+      extraProps: [
+        { propType: "bear_trap", dx: 0.78, dy: 0.28, scale: 0.72 },
+        { propType: "bear_den", dx: -0.82, dy: -0.34, scale: 0.84 }
+      ]
+    },
+    fairy_mushroom_ring: {
+      nortariaBiomes: ["emerald_heartland", "sylvan_canopy"],
+      propType: "mushrooms",
+      extraProps: [{ propType: "fairy_pool", dx: 0.84, dy: -0.28, scale: 0.82 }]
+    }
+  };
+
   ENCOUNTERS.forEach((e) => {
     e.spotDc = SPOT_DCS[e.id] || 12;
+    const ov = MULTI_PROP_OVERRIDES[e.id];
+    if (ov) {
+      if (ov.propType) e.propType = ov.propType;
+      if (ov.extraProps) e.extraProps = ov.extraProps;
+      if (ov.nortariaBiomes) e.nortariaBiomes = ov.nortariaBiomes;
+    }
     if (!e.livingMode) {
       e.livingMode = e.kind === "ambush" ? "camp_stealth" : "living_discovery";
     }
@@ -3478,12 +4108,22 @@
     return adv;
   }
 
-  function rollCampAmbushEncounter(biome = "thornwood", lv = 1, mapName = "Wilderness Camp", isNight = false) {
+  function rollCampAmbushEncounter(biome = "thornwood", lv = 1, mapName = "Wilderness Camp", isNight = false, nortariaBiome = null) {
     const b = String(biome || "thornwood");
+    const nb = nortariaBiome ? String(nortariaBiome) : null;
     const ambushes = ENCOUNTERS.filter(e => e.kind === "ambush");
+    const matchesBiome = (e) => {
+      if (nb && Array.isArray(e.nortariaBiomes) && e.nortariaBiomes.length) {
+        return e.nortariaBiomes.includes("all") || e.nortariaBiomes.includes(nb);
+      }
+      if (!nb && Array.isArray(e.nortariaBiomes) && e.nortariaBiomes.length && !e.nortariaBiomes.includes("all")) {
+        return e.biomes.includes(b) && e.id !== "night_frost_stalker" && e.id !== "sulfur_fumarole_cult_altar" && e.id !== "smuggler_shipwreck_beacon" && e.id !== "witch_bog_fetish_camp";
+      }
+      return e.biomes.includes("all") || e.biomes.includes(b);
+    };
     let pool = isNight
-      ? ambushes.filter(e => e.nightOnly && (e.biomes.includes("all") || e.biomes.includes(b)))
-      : ambushes.filter(e => !e.nightOnly && (e.biomes.includes("all") || e.biomes.includes(b)));
+      ? ambushes.filter(e => e.nightOnly && matchesBiome(e))
+      : ambushes.filter(e => !e.nightOnly && matchesBiome(e));
     if (!pool.length) pool = isNight ? ambushes.filter(e => e.nightOnly) : ambushes.filter(e => !e.nightOnly);
     if (!pool.length) pool = ambushes;
     const entry = pool[Math.floor(Math.random() * pool.length)];
@@ -3501,6 +4141,7 @@
     NIGHT_CHANCE,
     LIST: ENCOUNTERS,
     getBiomeForMap,
+    getNortariaBiomeForMap,
     rollForMap,
     rollDynamicRoadEvent,
     buildEncounterAdventure,

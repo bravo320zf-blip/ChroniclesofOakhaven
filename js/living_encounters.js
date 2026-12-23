@@ -30,9 +30,10 @@
     torch: "images/camp/torch_stake.png"
   };
 
-  // Sliced painterly 3x3 event prop sprites (images/events/*.png) with transparent alpha.
+  // All 63 sliced painterly 3x3 event prop sprites (images/events/*.png) with transparent alpha.
   // Baked-on-map POIs & sceneZones keep pure atmospheric FX via bakedOnMap: true.
   const EVENT_PROP_SPRITES = {
+    // Batch 1 (18 sprites)
     merchant_cart: "images/events/merchant_cart.png",
     lantern_cart: "images/events/merchant_cart.png",
     cart: "images/events/cart.png",
@@ -55,7 +56,137 @@
     boat: "images/events/boat.png",
     well: "images/events/well.png",
     fountain: "images/events/well.png",
-    wolf_feast: "images/events/wolf_feast.png"
+    wolf_feast: "images/events/wolf_feast.png",
+    // Batch 2 — Sheet 3: Ambush Traps, Brigand Camps & Roadblocks (9 sprites)
+    road_barricade: "images/events/road_barricade.png",
+    bandit_loot: "images/events/bandit_loot.png",
+    snare_net: "images/events/snare_net.png",
+    battlefield_bonfire: "images/events/battlefield_bonfire.png",
+    goblin_totem: "images/events/goblin_totem.png",
+    bear_trap: "images/events/bear_trap.png",
+    wanted_signpost: "images/events/wanted_signpost.png",
+    burned_wagon: "images/events/burned_wagon.png",
+    cultist_circle: "images/events/cultist_circle.png",
+    // Batch 2 — Sheet 4: Arcane Rifts, Relics & Ley Anomalies (9 sprites)
+    arcane_rift: "images/events/arcane_rift.png",
+    ley_crystals: "images/events/ley_crystals.png",
+    brass_astrolabe: "images/events/brass_astrolabe.png",
+    stone_sundial: "images/events/stone_sundial.png",
+    obsidian_stones: "images/events/obsidian_stones.png",
+    wizard_satchel: "images/events/wizard_satchel.png",
+    silver_mirror: "images/events/silver_mirror.png",
+    ley_brazier: "images/events/ley_brazier.png",
+    frost_chest: "images/events/frost_chest.png",
+    // Batch 2 — Sheet 5: Woodland, Swamp & Beast Lairs (9 sprites)
+    spider_web: "images/events/spider_web.png",
+    bear_den: "images/events/bear_den.png",
+    bog_pit: "images/events/bog_pit.png",
+    hollow_log: "images/events/hollow_log.png",
+    druid_circle: "images/events/druid_circle.png",
+    griffon_nest: "images/events/griffon_nest.png",
+    briar_sword: "images/events/briar_sword.png",
+    witch_totem: "images/events/witch_totem.png",
+    fairy_pool: "images/events/fairy_pool.png",
+    // Batch 2 — Sheet 6: Coastal, Mountain & Frost Encounters (9 sprites)
+    shipwreck_ribs: "images/events/shipwreck_ribs.png",
+    treasure_dig: "images/events/treasure_dig.png",
+    snow_sled: "images/events/snow_sled.png",
+    fumarole_vent: "images/events/fumarole_vent.png",
+    ore_cart: "images/events/ore_cart.png",
+    coastal_brazier: "images/events/coastal_brazier.png",
+    ice_shrine: "images/events/ice_shrine.png",
+    driftwood_raft: "images/events/driftwood_raft.png",
+    alpine_cairn: "images/events/alpine_cairn.png",
+    // Batch 2 — Sheet 7: Travelers, Bards, Guilds & Townsfolk Props (9 sprites)
+    bard_blanket: "images/events/bard_blanket.png",
+    herb_rack: "images/events/herb_rack.png",
+    smith_anvil: "images/events/smith_anvil.png",
+    courier_satchel: "images/events/courier_satchel.png",
+    tarot_rug: "images/events/tarot_rug.png",
+    pilgrim_signpost: "images/events/pilgrim_signpost.png",
+    noble_carriage: "images/events/noble_carriage.png",
+    alembic_stand: "images/events/alembic_stand.png",
+    ranger_target: "images/events/ranger_target.png"
+  };
+
+  // Canonical Nortaria biome eligibility for every event prop key
+  const EVENT_PROP_BIOMES = {
+    // Coastal & Harbor
+    shipwreck_ribs: ["highland_moors", "mystic_reach"],
+    treasure_dig: ["highland_moors", "mystic_reach"],
+    coastal_brazier: ["highland_moors", "mystic_reach"],
+    driftwood_raft: ["highland_moors", "mystic_reach"],
+    boat: ["highland_moors", "mystic_reach", "shadowfen"],
+    // Frostbound
+    snow_sled: ["frostbound_marches"],
+    ice_shrine: ["frostbound_marches"],
+    frost_chest: ["frostbound_marches"],
+    // Mountain & Frost
+    alpine_cairn: ["ironreach", "frostbound_marches", "highland_moors"],
+    ore_cart: ["ironreach", "ashlands"],
+    // Volcanic / Ashlands
+    fumarole_vent: ["ashlands"],
+    // Swamp / Bog
+    bog_pit: ["shadowfen"],
+    witch_totem: ["shadowfen", "sylvan_canopy"],
+    // Woodland / Fey
+    spider_web: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    bear_den: ["emerald_heartland", "sylvan_canopy", "highland_moors"],
+    hollow_log: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    druid_circle: ["emerald_heartland", "sylvan_canopy"],
+    griffon_nest: ["sylvan_canopy", "highland_moors", "ironreach"],
+    briar_sword: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    fairy_pool: ["emerald_heartland", "sylvan_canopy"],
+    mushrooms: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    stump: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    hollow_tree: ["emerald_heartland", "sylvan_canopy", "shadowfen"],
+    // Arcane / Ley
+    arcane_rift: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    ley_crystals: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    brass_astrolabe: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    stone_sundial: ["mystic_reach", "highland_moors", "emerald_heartland"],
+    obsidian_stones: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    wizard_satchel: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    silver_mirror: ["mystic_reach", "sylvan_canopy"],
+    ley_brazier: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    monolith: ["mystic_reach", "highland_moors", "ironreach", "ashlands"],
+    // Universal roads, camps & travelers
+    road_barricade: ["all"],
+    bandit_loot: ["all"],
+    snare_net: ["all"],
+    battlefield_bonfire: ["all"],
+    goblin_totem: ["all"],
+    bear_trap: ["all"],
+    wanted_signpost: ["all"],
+    burned_wagon: ["all"],
+    cultist_circle: ["all"],
+    bard_blanket: ["all"],
+    herb_rack: ["all"],
+    smith_anvil: ["all"],
+    courier_satchel: ["all"],
+    tarot_rug: ["all"],
+    pilgrim_signpost: ["all"],
+    noble_carriage: ["all"],
+    alembic_stand: ["all"],
+    ranger_target: ["all"],
+    merchant_cart: ["all"],
+    lantern_cart: ["all"],
+    cart: ["all"],
+    prison_wagon: ["all"],
+    chest: ["all"],
+    buried_box: ["all"],
+    smuggler_crates: ["all"],
+    cauldron: ["all"],
+    tinker_bench: ["all"],
+    barrel: ["all"],
+    shrine: ["all"],
+    pilgrim_shrine: ["all"],
+    wayshrine: ["all"],
+    cage: ["all"],
+    scarecrow: ["all"],
+    well: ["all"],
+    fountain: ["all"],
+    wolf_feast: ["all"]
   };
 
   function drawSpriteWithShadow(ctx, src, px, py, w, h) {
@@ -555,6 +686,199 @@
         ctx.arc(mx, my, Math.max(1.2, u * 0.028), 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (pt === "battlefield_bonfire" || pt === "burned_wagon" || pt === "fumarole_vent" || pt === "coastal_brazier" || pt === "smith_anvil") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.96);
+      const isSulfur = pt === "fumarole_vent";
+      drawFireGlowAndEmbers(ctx, px, py - (isSulfur ? u * 0.04 : 0), u, ts, isSulfur ? 0.72 : (pt === "smith_anvil" ? 0.42 : 0.78));
+      // Subtle curling smoke wisps
+      for (let i = 0; i < 3; i++) {
+        const p = ((ts * 0.00028 + i * 0.33) % 1);
+        const mx = px + Math.sin(ts * 0.0016 + i * 2.1) * u * 0.24;
+        const my = py - u * 0.06 - p * u * 0.85;
+        const alpha = Math.sin(p * Math.PI) * 0.26;
+        const mg = ctx.createRadialGradient(mx, my, 1, mx, my, u * (0.24 + p * 0.22));
+        mg.addColorStop(0, isSulfur ? `rgba(250, 204, 21, ${alpha.toFixed(3)})` : `rgba(214, 211, 209, ${alpha.toFixed(3)})`);
+        mg.addColorStop(1, "rgba(120, 113, 108, 0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, u * (0.24 + p * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (pt === "cultist_circle") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.08, u * 1.08);
+      // Soft crimson-amber ritual candle glow + dark rising wisps
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const cg = ctx.createRadialGradient(px, py, u * 0.08, px, py, u * (0.98 + 0.14 * pulse));
+      cg.addColorStop(0, `rgba(248, 113, 113, ${(0.32 + 0.12 * pulse).toFixed(3)})`);
+      cg.addColorStop(0.55, "rgba(251, 146, 60, 0.16)");
+      cg.addColorStop(1, "rgba(127, 29, 29, 0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 4; i++) {
+        const p = ((ts * 0.00038 + i * 0.25) % 1);
+        const rx = px + Math.cos(ts * 0.0018 + i * 1.57) * u * 0.38;
+        const ry = py + u * 0.1 - p * u * 0.65;
+        ctx.fillStyle = `rgba(254, 202, 202, ${(Math.sin(p * Math.PI) * 0.65).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(rx, ry, Math.max(1.2, u * 0.03), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (pt === "arcane_rift" || pt === "ley_crystals" || pt === "ley_brazier" || pt === "obsidian_stones" || pt === "silver_mirror" || pt === "tarot_rug" || pt === "brass_astrolabe" || pt === "stone_sundial" || pt === "wizard_satchel") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.0, u * 1.0);
+      const isViolet = (pt === "arcane_rift" || pt === "tarot_rug" || pt === "ley_crystals");
+      const rgb = isViolet ? "192, 132, 252" : (pt === "brass_astrolabe" || pt === "stone_sundial" || pt === "wizard_satchel" ? "251, 191, 36" : "56, 189, 248");
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const ag = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * (0.98 + 0.15 * pulse));
+      ag.addColorStop(0, `rgba(${rgb}, ${(0.38 + 0.14 * pulse).toFixed(3)})`);
+      ag.addColorStop(0.55, `rgba(${rgb}, 0.14)`);
+      ag.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 3; i++) {
+        const a = ts * 0.002 + (i * Math.PI * 2) / 3;
+        const sx = px + Math.cos(a) * u * 0.34;
+        const sy = py + Math.sin(a) * u * 0.18 - Math.abs(Math.sin(a * 0.8)) * u * 0.22;
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.58 + 0.3 * Math.sin(ts * 0.006 + i)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(1.3, u * 0.036), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (pt === "ice_shrine" || pt === "frost_chest" || pt === "snow_sled") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.98, u * 0.96);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const fg = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * (0.88 + 0.12 * pulse));
+      fg.addColorStop(0, `rgba(186, 230, 253, ${(0.34 + 0.12 * pulse).toFixed(3)})`);
+      fg.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Gently drifting frost-sparkle flakes
+      for (let i = 0; i < 4; i++) {
+        const p = ((ts * 0.00036 + i * 0.25) % 1);
+        const fx = px + Math.sin(ts * 0.002 + i * 1.9) * u * 0.36;
+        const fy = py - u * 0.35 + p * u * 0.72;
+        ctx.fillStyle = `rgba(240, 249, 255, ${(Math.sin(p * Math.PI) * 0.85).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(1.2, u * 0.03), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (pt === "bog_pit") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.96);
+      for (let i = 0; i < 3; i++) {
+        const bp = ((ts * 0.00062 + i * 0.33) % 1);
+        ctx.strokeStyle = `rgba(134, 239, 172, ${((1 - bp) * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(px + (i - 1) * u * 0.16, py + u * 0.04 - bp * u * 0.38, u * (0.04 + bp * 0.06), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const bg = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * 0.78);
+      bg.addColorStop(0, `rgba(74, 222, 128, ${(0.24 + 0.08 * pulse).toFixed(3)})`);
+      bg.addColorStop(1, "rgba(22, 163, 74, 0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (pt === "fairy_pool" || pt === "shipwreck_ribs" || pt === "driftwood_raft") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.94);
+      for (let i = 0; i < 2; i++) {
+        const rp = ((ts * 0.00044 + i * 0.5) % 1);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${((1 - rp) * 0.52).toFixed(3)})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(px, py, u * (0.14 + rp * 0.44), u * (0.1 + rp * 0.32), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (pt === "fairy_pool") {
+        for (let i = 0; i < 3; i++) {
+          const p = ((ts * 0.0004 + i * 0.33) % 1);
+          const fx = px + Math.sin(ts * 0.002 + i * 2.1) * u * 0.3;
+          const fy = py + u * 0.1 - p * u * 0.62;
+          ctx.fillStyle = `rgba(153, 246, 228, ${(Math.sin(p * Math.PI) * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, Math.max(1.2, u * 0.03), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (pt === "bard_blanket") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.0, u * 0.92);
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(u * 0.32))}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < 3; i++) {
+        const p = ((ts * 0.00048 + i * 0.33) % 1);
+        const nx = px + Math.sin(ts * 0.003 + i * 2.4) * u * 0.28 + (i - 1) * u * 0.12;
+        const ny = py - u * 0.12 - p * u * 0.88;
+        ctx.fillStyle = `rgba(254, 240, 138, ${((1 - p) * 0.85).toFixed(2)})`;
+        ctx.fillText(i % 2 === 0 ? "♪" : "♫", nx, ny);
+      }
+      ctx.restore();
+    } else if (pt === "pilgrim_signpost") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.94, u * 1.0);
+      drawFireGlowAndEmbers(ctx, px + u * 0.24, py - u * 0.06, u * 0.56, ts, 0.52);
+    } else if (pt === "alembic_stand") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.96, u * 0.96);
+      for (let i = 0; i < 3; i++) {
+        const bp = ((ts * 0.00078 + i * 0.33) % 1);
+        ctx.strokeStyle = `rgba(103, 232, 249, ${((1 - bp) * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(px - u * 0.14 + (i - 1) * u * 0.08, py - u * 0.04 - bp * u * 0.44, u * (0.03 + bp * 0.04), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (pt === "druid_circle" || pt === "witch_totem" || pt === "hollow_log" || pt === "briar_sword" || pt === "spider_web" || pt === "bear_den" || pt === "griffon_nest") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.98);
+      if (pt === "druid_circle" || pt === "briar_sword" || pt === "hollow_log") {
+        for (let i = 0; i < 3; i++) {
+          const p = ((ts * 0.00034 + i * 0.33) % 1);
+          const fx = px + Math.sin(ts * 0.002 + i * 2.2) * u * 0.34;
+          const fy = py + u * 0.12 - p * u * 0.56;
+          ctx.fillStyle = pt === "briar_sword"
+            ? `rgba(224, 242, 254, ${(Math.sin(p * Math.PI) * 0.85).toFixed(3)})`
+            : `rgba(187, 247, 208, ${(Math.sin(p * Math.PI) * 0.78).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, Math.max(1.2, u * 0.03), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (pt === "witch_totem") {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const wg = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * 0.75);
+        wg.addColorStop(0, `rgba(163, 230, 53, ${(0.22 + 0.08 * pulse).toFixed(3)})`);
+        wg.addColorStop(1, "rgba(101, 163, 13, 0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(px, py, u * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (pt === "road_barricade" || pt === "bandit_loot" || pt === "snare_net" || pt === "goblin_totem" || pt === "bear_trap" || pt === "wanted_signpost" || pt === "herb_rack" || pt === "courier_satchel" || pt === "noble_carriage" || pt === "ranger_target" || pt === "treasure_dig" || pt === "ore_cart" || pt === "alpine_cairn") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.98, u * 0.94);
+      // Subtle ambient glint for loot/metal/treasure cues without over-glowing grounded road props
+      if (pt === "bandit_loot" || pt === "treasure_dig" || pt === "noble_carriage" || pt === "courier_satchel") {
+        const gp = Math.pow(Math.max(0, Math.sin(ts * 0.0028 + px * 0.01)), 4);
+        if (gp > 0.2) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${(gp * 0.9).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px + u * 0.14, py - u * 0.08, Math.max(1.6, u * 0.042 * gp), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     } else {
       // chest, buried_box, cage, barrel, scarecrow, stump, hollow_tree, fallback:
       // Draw sliced painted prop if ready; otherwise soft sunlit amber shimmer + firefly motes
@@ -715,6 +1039,7 @@
     enc.outcome = null;
     enc.scavengeOnly = false;
     enc.nextBarkTs = (ctx?.now || 0) + 2600;
+    enc.extraProps = Array.isArray(entry.extraProps) ? entry.extraProps.map(ep => Object.assign({}, ep)) : [];
     enc.actors = [];
 
     if (mode === "camp_stealth") {
@@ -1240,7 +1565,26 @@
         }
       }
     } else {
-      drawLivingProp(ctx, px, py, u, enc.propType || "cairn", ts, pulse, { icon: enc.entry?.icon, hovered: isHov });
+      // Multi-prop diorama rendering: sort background->foreground by dy offset
+      const diorama = [{ propType: enc.propType || "cairn", dx: 0, dy: 0, scale: 1.0, isMain: true }];
+      if (Array.isArray(enc.extraProps)) {
+        for (const ep of enc.extraProps) {
+          if (ep && ep.propType) diorama.push(ep);
+        }
+      }
+      diorama.sort((a, b) => (a.dy || 0) - (b.dy || 0));
+      for (const p of diorama) {
+        drawLivingProp(
+          ctx,
+          px + (p.dx || 0) * cw,
+          py + (p.dy || 0) * ch,
+          u * (p.scale || 0.82),
+          p.propType,
+          ts,
+          pulse,
+          { icon: p.isMain ? enc.entry?.icon : null, hovered: isHov && !!p.isMain }
+        );
+      }
       if (enc.friendlyNpc) {
         const fn = enc.friendlyNpc;
         drawMiniToken(ctx, (fn.rx + 0.5) * cw, (fn.ry + 0.5) * ch, u * 0.4, fn, ts);
@@ -1293,6 +1637,13 @@
     if (enc.merchantActor) {
       pts.push({ x: (enc.merchantActor.rx + 0.5) * cw, y: (enc.merchantActor.ry + 0.5) * ch });
       pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
+    }
+    if (Array.isArray(enc.extraProps)) {
+      for (const ep of enc.extraProps) {
+        if (ep && ep.propType) {
+          pts.push({ x: (enc.x + (ep.dx || 0) + 0.5) * cw, y: (enc.y + (ep.dy || 0) + 0.5) * ch });
+        }
+      }
     }
     for (const p of pts) {
       if (Math.hypot(px - p.x, py - p.y) <= rad) {
@@ -1466,6 +1817,8 @@
 
   global.OAKHAVEN = global.OAKHAVEN || {};
   global.OAKHAVEN.LivingEncounters = {
+    PROP_SPRITES: EVENT_PROP_SPRITES,
+    PROP_BIOMES: EVENT_PROP_BIOMES,
     inferPropTypeForPoi,
     drawLivingProp,
     drawSceneZoneProp,
