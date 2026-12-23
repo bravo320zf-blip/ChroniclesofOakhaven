@@ -523,12 +523,16 @@
     callbacks: null,
     cameraMode: "follow", // "follow" (portrait auto-follow + 1-finger drag pan) | "fit" (whole map)
     cameraOx: null,
+    cameraOy: null,
+    uiZoom: 1,
     cameraManualPan: false,
     lastViewport: { ox: 0, oy: 0, drawW: COLS * TILE, drawH: ROWS * TILE, cssW: COLS * TILE, cssH: ROWS * TILE, isPortrait: false },
 
     init(activeCombat, heroState, quest, page, itemsDb, callbacks) {
       this.callbacks = callbacks;
       this.cameraOx = null;
+      this.cameraOy = null;
+      this.uiZoom = 1;
       this.cameraManualPan = false;
       const biome = detectBiome(quest, page, activeCombat);
       const seed = hashStr(`${quest?.id || "outskirts"}_${activeCombat.pageNum}_${activeCombat.name}`);
@@ -790,8 +794,10 @@
         const rect = canvas.getBoundingClientRect();
         const vp = this.lastViewport;
         if (!vp || vp.drawW <= 1 || vp.drawH <= 1) return null;
-        const localX = e.clientX - rect.left - vp.ox;
-        const localY = e.clientY - rect.top - vp.oy;
+        const screenX = e.clientX - rect.left, screenY = e.clientY - rect.top;
+        if (screenY < (vp.safeTop || 0) || screenY >= (vp.safeBottom ?? rect.height)) return null;
+        const localX = screenX - vp.ox;
+        const localY = screenY - vp.oy;
         if (localX < 0 || localY < 0 || localX > vp.drawW || localY > vp.drawH) return null;
         const px = localX * ((COLS * TILE) / vp.drawW);
         const py = localY * ((ROWS * TILE) / vp.drawH);
@@ -801,51 +807,57 @@
         return { x: gx, y: gy };
       };
 
-      // 1-Finger Drag-to-Pan on portrait mobile screens (suppresses accidental tile tap while dragging)
-      let dragActive = false;
-      let dragMoved = false;
-      let dragStartX = 0;
-      let dragStartOx = 0;
-
-      canvas.addEventListener("pointerdown", (e) => {
-        if (!this.active) return;
-        const vp = this.lastViewport;
-        if (!vp?.isPortrait || this.cameraMode !== "follow") return;
-        dragActive = true;
-        dragMoved = false;
-        dragStartX = e.clientX;
-        dragStartOx = vp.ox;
-      });
-
-      canvas.addEventListener("pointermove", (e) => {
-        if (!this.active) return;
-        if (dragActive) {
-          const dx = e.clientX - dragStartX;
-          if (Math.abs(dx) > 8) {
-            dragMoved = true;
-            this.cameraManualPan = true;
-            const vp = this.lastViewport;
-            const minOx = Math.min(0, (vp.cssW || 0) - vp.drawW);
-            this.cameraOx = Math.max(minOx, Math.min(0, dragStartOx + dx));
-          }
-          return;
-        }
-        this.hoverTile = getTileFromEvent(e);
-      });
-
-      const endDrag = () => {
-        dragActive = false;
-        if (dragMoved) {
-          setTimeout(() => { dragMoved = false; }, 60);
-        }
+      // Camera gestures are presentation-only. A drag/pinch must never issue a move.
+      let dragMoved = false, startPoint = null, pinchDistance = 0, pinchZoom = 1;
+      const pointers = new Map();
+      const distance = () => {
+        const pts = [...pointers.values()];
+        return pts.length >= 2 ? Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y) : 0;
       };
-      canvas.addEventListener("pointerup", endDrag);
-      canvas.addEventListener("pointercancel", endDrag);
-
-      canvas.addEventListener("mouseleave", () => {
-        this.hoverTile = null;
-        dragActive = false;
+      canvas.addEventListener("pointerdown", e => {
+        if (!this.active || e.button === 2) return;
+        if (!pointers.size) dragMoved = false;
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if (pointers.size === 1) {
+          const vp = this.lastViewport;
+          startPoint = {x:e.clientX,y:e.clientY,ox:vp.ox,oy:vp.oy};
+        } else if (pointers.size === 2) {
+          pinchDistance=distance();pinchZoom=this.uiZoom||1;dragMoved=true;
+        }
+        if (e.pointerType === "touch" || e.button === 1) {
+          try {canvas.setPointerCapture(e.pointerId);} catch (_) {}
+        }
       });
+      canvas.addEventListener("pointermove", e => {
+        if (!this.active) return;
+        if (!pointers.has(e.pointerId)) {this.hoverTile=getTileFromEvent(e);return;}
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if (pointers.size >= 2 && pinchDistance > 0) {
+          this.uiZoom=Math.max(1,Math.min(2.75,pinchZoom*distance()/pinchDistance));
+          this.cameraOx=null;this.cameraOy=null;this.cameraManualPan=false;dragMoved=true;return;
+        }
+        if (!startPoint || pointers.size!==1) return;
+        const dx=e.clientX-startPoint.x,dy=e.clientY-startPoint.y;
+        if (Math.hypot(dx,dy)>8 || dragMoved) {
+          dragMoved=true;this.cameraManualPan=true;
+          this.cameraOx=startPoint.ox+dx;this.cameraOy=startPoint.oy+dy;
+        }
+      });
+      const finishPointer=e=>{
+        pointers.delete(e.pointerId);
+        if (!pointers.size){startPoint=null;pinchDistance=0;}
+        else {startPoint=null;dragMoved=true;}
+      };
+      canvas.addEventListener("pointerup",finishPointer);
+      canvas.addEventListener("pointercancel",e=>{dragMoved=true;finishPointer(e);});
+      canvas.addEventListener("pointerleave",e=>{
+        this.hoverTile=null;
+        if (!canvas.hasPointerCapture?.(e.pointerId)) finishPointer(e);
+      });
+      canvas.addEventListener("wheel",e=>{
+        if(!this.active)return;e.preventDefault();this.adjustViewZoom(e.deltaY<0?.15:-.15);
+      },{passive:false});
+      canvas.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
       canvas.addEventListener("click", (e) => {
         if (!this.active || !this.state) return;
         if (dragMoved) {
@@ -879,6 +891,8 @@
           this.cameraMode = this.cameraMode === "follow" ? "fit" : "follow";
           this.cameraManualPan = false;
           this.cameraOx = null;
+          this.cameraOy = null;
+          this.uiZoom = 1;
         });
       }
 
@@ -2239,56 +2253,40 @@
       this.rafId = requestAnimationFrame(tick);
     },
 
+    adjustViewZoom(delta) {
+      this.uiZoom=Math.max(1,Math.min(2.75,(this.uiZoom||1)+delta));
+      this.cameraOx=null;this.cameraOy=null;this.cameraManualPan=false;
+    },
+
     computeViewport(w, h) {
-      const mapAspect = (COLS * TILE) / (ROWS * TILE); // exact 3:2 (1.5)
-      const isPortrait = (w / Math.max(1, h)) < 1.05;
-      const camBtn = document.getElementById("btn-vtt-cam-mode");
-      if (camBtn) {
-        camBtn.classList.toggle("hidden", !isPortrait);
-        camBtn.textContent = this.cameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
-      }
-
-      // Reserve safe clearance for Top-Center Target HUD and Bottom Tactical Dock (incl. Turn Order bar) so tiles are never obscured
-      const dockEl = document.getElementById("vtt-combat-dock");
-      const topHudEl = document.getElementById("vtt-target-hud");
-      const topSafe = (topHudEl && !topHudEl.classList.contains("hidden") && topHudEl.offsetHeight > 0)
-        ? Math.min(96, topHudEl.offsetHeight + 14)
-        : 14;
-      const botSafe = (dockEl && dockEl.offsetHeight > 0)
-        ? Math.min(Math.round(h * 0.42), dockEl.offsetHeight + 14)
-        : (isPortrait ? 168 : 156);
-      const usableH = Math.max(180, h - topSafe - botSafe);
-
-      if (isPortrait && this.cameraMode === "follow") {
-        const drawH = usableH;
-        const drawW = Math.max(w, drawH * mapAspect);
-        const minOx = Math.min(0, w - drawW);
-        const s = this.state;
-        const focusUnit = (s?.turn === "enemy" && this.getSelectedEnemy())
-          ? this.getSelectedEnemy()
-          : (this.getActiveUnit() || s?.hero);
-        const focusNormX = ((focusUnit?.vx ?? 2) + 0.5) / COLS;
-        const targetOx = Math.max(minOx, Math.min(0, w * 0.5 - focusNormX * drawW));
-        if (this.cameraOx === null || !Number.isFinite(this.cameraOx)) {
-          this.cameraOx = targetOx;
-        } else if (!this.cameraManualPan) {
-          this.cameraOx += (targetOx - this.cameraOx) * 0.14;
-        }
-        this.cameraOx = Math.max(minOx, Math.min(0, this.cameraOx));
-        return { ox: this.cameraOx, oy: topSafe, drawW, drawH, cssW: w, cssH: h, isPortrait: true };
-      }
-
-      // Desktop / landscape OR portrait "fit" mode: aspect-locked contain centered cleanly between HUD bars
-      const padX = isPortrait ? 6 : 16;
-      const usableW = Math.max(200, w - padX * 2);
-      const scale = Math.min(usableW / mapAspect, usableH);
-      const drawW = scale * mapAspect;
-      const drawH = scale;
-      const ox = (w - drawW) * 0.5;
-      const oy = topSafe + (usableH - drawH) * 0.5;
-      this.cameraOx = null;
-      this.cameraManualPan = false;
-      return { ox, oy, drawW, drawH, cssW: w, cssH: h, isPortrait };
+      const aspect=(COLS*TILE)/(ROWS*TILE);
+      const isPortrait=w/Math.max(1,h)<1.05;
+      const canvasRect=this.canvas?.getBoundingClientRect();
+      const topEl=document.getElementById("oh-combat-top")||document.getElementById("vtt-target-hud");
+      const dock=document.getElementById("vtt-combat-dock");
+      const topRect=topEl?.getBoundingClientRect();
+      const dockRect=dock?.getBoundingClientRect();
+      const topSafe=Math.max(4,topRect&&topRect.height>0&&canvasRect?topRect.bottom-canvasRect.top+5:8);
+      const safeBottom=Math.max(topSafe+1,Math.min(h,dockRect&&dockRect.height>0&&canvasRect?dockRect.top-canvasRect.top-5:h-8));
+      const usableH=Math.max(1,safeBottom-topSafe);
+      const usableW=Math.max(1,w-8);
+      const zoom=Math.max(1,Math.min(2.75,this.uiZoom||1));
+      const follows=isPortrait&&this.cameraMode==="follow";
+      const drawH=(follows?Math.min(usableH,Math.max(usableH,usableW/aspect)):Math.min(usableW/aspect,usableH))*zoom;
+      const drawW=drawH*aspect;
+      const centerX=(w-drawW)*.5,centerY=topSafe+(usableH-drawH)*.5;
+      const minX=Math.min(centerX,w-drawW),maxX=Math.max(centerX,0);
+      const minY=Math.min(centerY,safeBottom-drawH),maxY=Math.max(centerY,topSafe);
+      const focus=(this.state?.turn==="enemy"&&this.getSelectedEnemy())||this.getActiveUnit()||this.state?.hero;
+      const tx=drawW>w?Math.max(minX,Math.min(maxX,w*.5-((focus?.vx??focus?.x??2)+.5)/COLS*drawW)):centerX;
+      const ty=drawH>usableH?Math.max(minY,Math.min(maxY,topSafe+usableH*.5-((focus?.vy??focus?.y??2)+.5)/ROWS*drawH)):centerY;
+      if(!this.cameraManualPan||!Number.isFinite(this.cameraOx))this.cameraOx=tx;
+      if(!this.cameraManualPan||!Number.isFinite(this.cameraOy))this.cameraOy=ty;
+      this.cameraOx=drawW>w?Math.max(minX,Math.min(maxX,this.cameraOx)):centerX;
+      this.cameraOy=drawH>usableH?Math.max(minY,Math.min(maxY,this.cameraOy)):centerY;
+      const camBtn=document.getElementById("btn-vtt-cam-mode");
+      if(camBtn&&!camBtn.classList.contains("hidden"))camBtn.classList.add("hidden");
+      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
     },
 
     render(now = performance.now()) {
@@ -2335,6 +2333,8 @@
 
       const vp = this.computeViewport(cssW, cssH);
       this.lastViewport = vp;
+      // Clip camera rendering to the measured, unobstructed viewport.
+      ctx.beginPath();ctx.rect(0,vp.safeTop,cssW,Math.max(0,vp.safeBottom-vp.safeTop));ctx.clip();
 
       // Subtle gilded border framing the battlemap arena
       ctx.strokeStyle = "rgba(212, 166, 86, 0.38)";
