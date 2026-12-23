@@ -131,11 +131,11 @@
     }
 
     :root { --party-bar-h: 0px; }
-    body.party-bar-active { --party-bar-h: 124px; }
-    body.party-bar-active.party-actions-visible { --party-bar-h: 148px; }
+    body.party-bar-active { --party-bar-h: 138px; }
+    body.party-bar-active.party-actions-visible { --party-bar-h: 176px; }
     @media (max-width: 639px) {
-      body.party-bar-active { --party-bar-h: 116px; }
-      body.party-bar-active.party-actions-visible { --party-bar-h: 140px; }
+      body.party-bar-active { --party-bar-h: 130px; }
+      body.party-bar-active.party-actions-visible { --party-bar-h: 166px; }
     }
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
@@ -191,7 +191,7 @@
       background: rgba(6, 78, 59, 0.78) !important;
     }
   </style>
-  <link rel="stylesheet" href="css/oakhaven_ui.css?v=3" />
+  <link rel="stylesheet" href="css/oakhaven_ui.css?v=4" />
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -1107,14 +1107,11 @@
     </div>
   </div>
 
-  <!-- BOTTOM PARTY PORTRAIT HUD BAR + CHARACTER/MENU ACTION STRIP (Centered Desktop & Mobile) -->
-  <div id="party-hud-bar" style="height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-end gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
+  <!-- BOTTOM PARTY PORTRAIT HUD BAR + CENTERED MENU DOCK -->
+  <div id="party-hud-bar" style="min-height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1.5 pb-1.5 flex flex-col items-center justify-end gap-1.5 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
     <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar drag-scroll-x"></div>
-    <div id="bottom-dock" class="dock-grid pt-0.5 border-t border-amber-800/30">
+    <div id="bottom-dock" class="dock-grid pt-1 border-t border-amber-800/30">
       <div class="dock-left no-scrollbar">
-        <button id="btn-outskirts-landmark" type="button" class="hidden hud-pill-green text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
-          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Landmark</span>
-        </button>
         <button id="btn-bind-settlement" type="button" class="hidden hud-pill-blue text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Bind your soul to this town or city for Recall and Resurrection">
           <img src="images/ui/icon_portal.png" alt="" class="ui-ico" /><span>Bind Here</span>
         </button>
@@ -1134,6 +1131,9 @@
         </button>
         <button id="btn-long-rest" type="button" class="hidden hud-pill-blue text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
           <img src="images/ui/icon_moon.png" alt="" class="ui-ico" /><span>Long Rest</span>
+        </button>
+        <button id="btn-outskirts-landmark" type="button" class="hidden hud-pill-green text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Landmark</span>
         </button>
       </div>
     </div>
