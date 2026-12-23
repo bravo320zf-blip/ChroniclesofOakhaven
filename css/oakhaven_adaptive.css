@@ -225,3 +225,15 @@ body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex
   #oh-combat-tools #btn-vtt-end-turn { min-height:40px !important; }
   #oh-quest-tracker { top:45px; }
 }
+
+#oh-character-switcher.hidden { display:none !important; }
+#oh-quest-tracker.hidden { display:none !important; }
+#oh-save-status { line-height:1.15; }
+body.oh-combat-active #oh-save-status { display:none; }
+body.oh-combat-active.oh-combat-nav-expanded #oh-save-status { display:block; }
+#vtt-combat-dock .oh-combat-main #combat-category-tabs { min-width:0; }
+@media(max-width:767px) {
+  #vtt-combat-dock .oh-combat-main { max-height:100%; }
+  #oh-combat-tools #btn-vtt-end-turn { flex:1 0 88px; }
+  #oh-combat-tools button { min-width:36px; }
+}
