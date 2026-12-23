@@ -33,7 +33,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Four Corners • Underground Warehouse",
         title: "Stolen Cloth & Syndicate Blades",
         text: "Bolts of dyed saffron wool, brass-hooped casks of Redport vintage, and iron-bound merchant crates pack a lantern-lit subterranean vault beneath the Four Corners. Two razor-sharp footpads of the encroaching Friendly Men spin around with oiled shortbows and curved boot-daggers!",
-        enemy: { name: "Friendly Men Cutthroats", desc: "Northern syndicate thugs encroaching on Remballo's guild turf.", hp: 20, ac: 12, atk: 4, dmg: 4, xp: 55, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["OZZERD_TUNNEL", "BARTO_PASS", "ROOF_FLANK", "RAFTERS_SMOKED", "BALES_DROPPED", "ALARMS_SNIPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("friendly_men_cutthroats_azhdf9"), desc: "Northern syndicate thugs encroaching on Remballo's guild turf.", xp: 55, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["OZZERD_TUNNEL", "BARTO_PASS", "ROOF_FLANK", "RAFTERS_SMOKED", "BALES_DROPPED", "ALARMS_SNIPPED"] },
         choices: [
           { t: "Slip through the iron-strapped counting door toward the Friendly Men's Ledger Room.", to: 9 },
           { t: "Test the rusted service-grate lock in the cellar drain to reach the inner sanctum overpass.", reqSkill: "Lockpicking", badge: "Lockpicking", to: 10, onChoose: { cw: "GRATE_BYPASS", xp: 15, msg: "Picked the cellar service-grate—bypassing the counting room guards!" } }
@@ -43,7 +43,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Four Corners • Inner Sanctum",
         title: "The Syndicate Boss & Missing Heir",
         text: "Lashed with tarred hemp to a salt-stained oak stanchion sits young Savario of House Borgandy, bruised yet defiant. Standing before him beneath a swaying tallow chandelier is the cold-eyed Manas Guild Lieutenant, drawing a gleaming guild-etched shortsword: 'Too slow, Watch-hound—Remballo's vaults belong to the Friendly Men tonight!'",
-        enemy: { name: "Manas Guild Lieutenant", desc: "Fast-handed rogue captain leading the Four Corners heist.", hp: 26, ac: 13, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_borgandy_signet_blade"], flee: 10, weakCw: ["OZZERD_TUNNEL", "ROOF_FLANK", "CIPHER_BROKEN", "GRATE_AMBUSH", "CASKS_ROLLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("manas_guild_lieutenant_c1d35w"), desc: "Fast-handed rogue captain leading the Four Corners heist.", xp: 75, gold: 55, items: ["bq_borgandy_signet_blade"], flee: 10, weakCw: ["OZZERD_TUNNEL", "ROOF_FLANK", "CIPHER_BROKEN", "GRATE_AMBUSH", "CASKS_ROLLED"] },
         choices: [
           { t: "Cut Savario free and inspect the loose stone wall-niche behind the oak pillar!", to: 11 },
           { t: "Slice the ropes and escort Savario straight up the secret cellar stair to House Borgandy!", to: 4 }
@@ -157,7 +157,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Northern Ridge • Camp Fraughashar",
         title: "Wormsign in the Snowbank",
         text: "Smoke curls from slashed hide tents along the icy ridge as armored fraughashar frost-goblins under Captain Doont clash frantically with a massive, chittering Rime Worm bursting out of the snowdrift!",
-        enemy: { name: "Rime Worm & Fraughashar Raiders", desc: "Frost-armored subterranean grub and bitter ice-goblins.", hp: 46, ac: 14, atk: 6, dmg: 7, xp: 145, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WORM_AMBUSH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rime_worm_fraughashar_raiders_1qywyga"), desc: "Frost-armored subterranean grub and bitter ice-goblins.", xp: 145, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WORM_AMBUSH"] },
         choices: [
           { t: "Climb past the shattered tents to the temple gate where besieged duergar hold the threshold.", to: 7 }
         ]
@@ -166,7 +166,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ilda's Final Rest • Sanctuary of Belches",
         title: "The Foul Shrine & Giant Guardians",
         text: "A choking volcanic stench rolls out of the spiral-carved worship hall as another ear-splitting horn-blast shakes icicles from the dome! Inside the Sanctuary of Belches, a towering runic Thursir giant and bloated flab-giant wardens heave a colossal cursed bronze horn amid belching sulfur vents!",
-        enemy: { name: "Thursir Giant & Horn Wardens", desc: "Runic frost-giant wielding a thunderous cursed war-horn.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 205, gold: 135, items: ["bq_belches_rime_horn"], weakCw: ["WORM_AMBUSH", "DUERGAR_ALLY", "VENTS_SEALED", "HORN_WAX"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thursir_giant_horn_wardens_1eptrm4"), desc: "Runic frost-giant wielding a thunderous cursed war-horn.", xp: 205, gold: 135, items: ["bq_belches_rime_horn"], weakCw: ["WORM_AMBUSH", "DUERGAR_ALLY", "VENTS_SEALED", "HORN_WAX"] },
         choices: [
           { t: "Shatter the dissonant brass horn and seal the sulfurous sanctuary!", to: 4 }
         ]
@@ -265,7 +265,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bastion of Dreamsedge • Alchemy Wing",
         title: "Rescuing Nephrus & The Font of Nightmares",
         text: "Inside the shattered workshop, renegade Void cultists corner dragonborn alchemist Nephrus! 'Quickly!' he gasps. 'Gather Void Essence from the Font of Nightmares and help me brew the Etheric Sealant before the prison breaks!'",
-        enemy: { name: "Void Fanatics & Bonewalkers", desc: "Renegade cultists and corrupted skeletal wardens.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FEY_ROSE_INTACT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("void_fanatics_bonewalkers_nxsn0w"), desc: "Renegade cultists and corrupted skeletal wardens.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FEY_ROSE_INTACT"] },
         choices: [
           { t: "Escort Nephrus to the Font of Dreams and confront Xepothus beneath the glass dome!", to: 3 }
         ]
@@ -274,7 +274,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bastion of Dreamsedge • The Binding Dome",
         title: "Xepothus & The World-Eater's Wake",
         text: "Swirling black entropy roars around the cracked binding sigils! Cult leader Xepothus channels dark lightning alongside shrieking Void Dragon Wyrmlings to shatter the last seal!",
-        enemy: { name: "Xepothus & Void Wyrmlings", desc: "Void-touched fanatic trying to unchain an ancient dragon of entropy.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 135, gold: 90, items: ["bq_starlight_sealant_charm"], weakCw: ["FEY_ROSE_INTACT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("xepothus_void_wyrmlings_1i9v9vx"), desc: "Void-touched fanatic trying to unchain an ancient dragon of entropy.", xp: 135, gold: 90, items: ["bq_starlight_sealant_charm"], weakCw: ["FEY_ROSE_INTACT"] },
         choices: [
           { t: "Pour the Starlight Tincture and Etheric Sealant into the binding circle!", to: 4 }
         ]
@@ -334,7 +334,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twilight Pool & Heart-Tree",
         title: "Shadow Nymph & Mirror Wraiths",
         text: "As you wrench the razor-bright mirror shard from the gnarled bark, cold wraiths pour out of the tree's shadow while a haunting Shadow Nymph weaves blinding twilight illusions from the dark pool!",
-        enemy: { name: "Shadow Nymph & Mirror Wraiths", desc: "Fey water-spirit and necrotic wraiths guarding the shattered mirror.", hp: 68, ac: 15, atk: 8, dmg: 10, xp: 265, gold: 150, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOLAR_SHARDS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_nymph_mirror_wraiths_1g4oeaa"), desc: "Fey water-spirit and necrotic wraiths guarding the shattered mirror.", xp: 265, gold: 150, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOLAR_SHARDS"] },
         choices: [
           { t: "Carry the five recovered shards up the winding steps of the Dusk Queen's stone tower!", to: 3 }
         ]
@@ -343,7 +343,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dusk Tower • Throne of Twilight",
         title: "The Dusk Queen Awakens",
         text: "Floating amidst a swirling storm of arcane scrolls and velvet shadows, the regal Dusk Queen turns blazing violet eyes upon you. 'You bring me the fragments of my glass—and the scent of the Sun King's betrayal!'",
-        enemy: { name: "The Dusk Queen", desc: "Sovereign Shadow Fey archmage cloaked in twilight wards and ancient magic.", hp: 82, ac: 16, atk: 9, dmg: 11, xp: 350, gold: 220, items: ["bq_dusk_queen_mirror_shard"], weakCw: ["SOLAR_SHARDS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_dusk_queen_1ud9d3i"), desc: "Sovereign Shadow Fey archmage cloaked in twilight wards and ancient magic.", xp: 350, gold: 220, items: ["bq_dusk_queen_mirror_shard"], weakCw: ["SOLAR_SHARDS"] },
         choices: [
           { t: "Reflect the Sun King's lingering light through the five shards to bind her reign forever!", to: 4 }
         ]
@@ -403,7 +403,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Silk Scabbard • Back Alley",
         title: "Cloven Nine Ambush",
         text: "Lantern light glints off brass knuckles and curved blades as Cloven Nine enforcers step out of the fog: 'Walk away from Greymark's girl, stranger, or swim the river in iron boots!'",
-        enemy: { name: "Cloven Nine Enforcers", desc: "Vicious underworld syndicate bruisers guarding the alley.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["BLACKEYE_TIP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cloven_nine_enforcers_1f48v43"), desc: "Vicious underworld syndicate bruisers guarding the alley.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["BLACKEYE_TIP"] },
         choices: [
           { t: "Track Ilyana's trail to the abandoned riverfront warehouse before Greymark's fixer arrives!", to: 3 }
         ]
@@ -412,7 +412,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Riverfront Loft • Safe House",
         title: "Lord Greymark's Cleaner",
         text: "Ilyana cowers behind stacked crates as a masked Spyglass assassin moves in to silence the noble scandal permanently! Steel flashes in the dusty loft!",
-        enemy: { name: "Greymark's Spyglass Cleaner", desc: "Cold-blooded guild assassin hired to erase noble secrets.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_spyglass_noir_cloak"], weakCw: ["BLACKEYE_TIP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greymark_s_spyglass_cleaner_zz9ao2"), desc: "Cold-blooded guild assassin hired to erase noble secrets.", xp: 95, gold: 65, items: ["bq_spyglass_noir_cloak"], weakCw: ["BLACKEYE_TIP"] },
         choices: [
           { t: "Smuggle Ilyana safely out of the city under cover of fog!", to: 4 }
         ]
@@ -472,7 +472,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Kaple's Workhouse • Scrap Yard",
         title: "Wererat Ambush & Clockwork Scraps",
         text: "Master Doldrum's jagged-toothed wererat cutthroats leap from rusted boiler-vats just as animated iron spiders skitter down the chains!",
-        enemy: { name: "Doldrum's Wererats & Scrap Spiders", desc: "Treacherous lycanthrope thugs and jagged iron constructs.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SILVER_CROWBARS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("doldrum_s_wererats_scrap_spiders_17mviqv"), desc: "Treacherous lycanthrope thugs and jagged iron constructs.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SILVER_CROWBARS"] },
         choices: [
           { t: "Descend into the main furnace hall where the chief Night-Thing awaits!", to: 3 }
         ]
@@ -481,7 +481,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Kaple's Workhouse • Furnace Core",
         title: "The Vengeful Night-Thing",
         text: "Red-hot gears grind inside a towering, rusted iron horror stitched together from betrayed gearwork! Its screeching blade-arms swing through clouds of orange oxide dust!",
-        enemy: { name: "The Iron Night-Thing", desc: "Vengeful clockwork monstrosity hunting its master's betrayers.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 170, gold: 110, items: ["bq_kaple_oxide_gauntlets"], weakCw: ["SILVER_CROWBARS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_iron_night_thing_1v9pw2d"), desc: "Vengeful clockwork monstrosity hunting its master's betrayers.", xp: 170, gold: 110, items: ["bq_kaple_oxide_gauntlets"], weakCw: ["SILVER_CROWBARS"] },
         choices: [
           { t: "Shut down the foundry core and claim Kaple's hidden strongbox!", to: 4 }
         ]
@@ -541,7 +541,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Cartways • Smuggler Tunnels",
         title: "The Barghest Gang",
         text: "Beneath the cobblestone streets, glowing eyes flare in the soot-choked tunnels! A ferocious gang of goblin-shaped Barghests claims toll over the secret cellar stair beneath Greymark's vault!",
-        enemy: { name: "Cartways Barghest Pack", desc: "Shape-shifting fiendish hounds ruling the under-city tunnels.", hp: 46, ac: 14, atk: 6, dmg: 7, xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["LIZARD_DISTRACTION"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cartways_barghest_pack_19wy1cp"), desc: "Shape-shifting fiendish hounds ruling the under-city tunnels.", xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["LIZARD_DISTRACTION"] },
         choices: [
           { t: "Crack the cellar vault and lift the precognitive painting before Greymark's guardian strikes!", to: 3 }
         ]
@@ -550,7 +550,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Greymark Manor • Private Gallery",
         title: "The Living Canvas & Vault Warden",
         text: "Paint ripples across 'The Fish and the Rose', showing flashes of your own next move! Lord Greymark's arcane vault-captain and animated blade-wardens rush in to cut you down!",
-        enemy: { name: "Greymark's Vault Warden", desc: "Spell-armored house captain protecting the precognitive painting.", hp: 56, ac: 15, atk: 7, dmg: 8, xp: 200, gold: 130, items: ["bq_rose_precog_brooch"], weakCw: ["LIZARD_DISTRACTION"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greymark_s_vault_warden_pfvn0j"), desc: "Spell-armored house captain protecting the precognitive painting.", xp: 200, gold: 130, items: ["bq_rose_precog_brooch"], weakCw: ["LIZARD_DISTRACTION"] },
         choices: [
           { t: "Roll the enchanted canvas into your tube and vanish through the Cartways to meet Ziv!", to: 4 }
         ]
@@ -610,7 +610,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hidden Cartways • Prototype Corridor",
         title: "Gearforged Assassins",
         text: "Silent, obsidian-plated gearforged assassins drop from overhead steam pipes—sent to make sure Kovac's secrets never see daylight!",
-        enemy: { name: "Obsidian Gearforged Assassins", desc: "Whisper-quiet clockwork killers armed with spring-loaded blades.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 225, gold: 130, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["DRAGGED_WOMAN_BOON"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("obsidian_gearforged_assassins_19x4qz5"), desc: "Whisper-quiet clockwork killers armed with spring-loaded blades.", xp: 225, gold: 130, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["DRAGGED_WOMAN_BOON"] },
         choices: [
           { t: "Breach the brass vault door of Kovac's First Lab!", to: 3 }
         ]
@@ -619,7 +619,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Kovac's First Lab • Soul-Forge",
         title: "The Diary Thief & Prototype Zero",
         text: "Among cracked soul-gems and hissing brass coils, the masked diary thief awakens Kovac's towering, deranged first prototype—an unstable iron juggernaut crackling with blue lightning!",
-        enemy: { name: "Prototype Zero & The Diary Thief", desc: "Unstable soul-forged titan defending Kovac's forbidden lab.", hp: 72, ac: 16, atk: 9, dmg: 10, xp: 300, gold: 185, items: ["bq_kovac_soul_lens"], weakCw: ["DRAGGED_WOMAN_BOON"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("prototype_zero_the_diary_thief_eia1ba"), desc: "Unstable soul-forged titan defending Kovac's forbidden lab.", xp: 300, gold: 185, items: ["bq_kovac_soul_lens"], weakCw: ["DRAGGED_WOMAN_BOON"] },
         choices: [
           { t: "Seize Kovac's leather-bound diary and seal the soul-forge!", to: 4 }
         ]
@@ -689,7 +689,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Silk Scabbard • Street Chase",
         title: "Remmee's Bully Boys",
         text: "Balancing groggy Shean Dulak against a lamppost, you are boxed in by greedy grandson Remmee's hired street-killers—clanking steel and grinning coldly under the gas-lamps, determined to collect Heet Nul's fortune by sunrise!",
-        enemy: { name: "Remmee's Hired Killers", desc: "Well-paid urban mercenaries sent to ensure Heet Nul dies tonight.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 300, gold: 175, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PAINTED_MAN_PASS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("remmee_s_hired_killers_15drwpi"), desc: "Well-paid urban mercenaries sent to ensure Heet Nul dies tonight.", xp: 300, gold: 175, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PAINTED_MAN_PASS"] },
         choices: [
           { t: "Cut through the fog-shrouded service stairs toward Hommal's rooftop conservatory!", to: 4 }
         ]
@@ -719,7 +719,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hommal's Botanical Rooftop",
         title: "Guardian of the Glass Conservatory",
         text: "Exotic carnivorous vines whip from crystal planters as Hommal's arcane Conservatory Warden and Remmee's last elite enforcer lunge across the wet flagstones to bar your escape with the golden oils!",
-        enemy: { name: "Conservatory Warden & Vine Horrors", desc: "Enchanted rooftop guardian and venomous botanical beasts.", isBoss: true, hp: 86, ac: 16, atk: 10, dmg: 12, abilities: ["cleave", "poison_spit"], resist: ["poison"], vuln: ["fire"], xp: 385, gold: 240, items: ["bq_hommal_botanical_vial"], weakCw: ["PAINTED_MAN_PASS", "VINES_SCORCHED", "WARD_STALLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("conservatory_warden_vine_horrors_imf0ij"), desc: "Enchanted rooftop guardian and venomous botanical beasts.", xp: 385, gold: 240, items: ["bq_hommal_botanical_vial"], weakCw: ["PAINTED_MAN_PASS", "VINES_SCORCHED", "WARD_STALLED"] },
         choices: [
           { t: "Snatch the sealed golden oil decanter and inspect Hommal's private reagent cabinet!", to: 7 }
         ]
@@ -798,7 +798,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Silk Scabbard • Bloodstained Hall",
         title: "Xazagra's Infernal Cultists",
         text: "Shrieks echo through the velvet-draped hall as red-robed river cultists bar the doors, chanting to summon their master's slaughter-blessing!",
-        enemy: { name: "Infernal River Cultists", desc: "Fanatical killers serving the devil Xazagra.", hp: 82, ac: 16, atk: 10, dmg: 12, xp: 340, gold: 200, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["INFERNAL_TRACE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("infernal_river_cultists_1kkvkh5"), desc: "Fanatical killers serving the devil Xazagra.", xp: 340, gold: 200, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["INFERNAL_TRACE"] },
         choices: [
           { t: "Burst into Tyron's upstairs gallery where the possessed Ripper raises his hell-forged blade!", to: 3 }
         ]
@@ -807,7 +807,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Silk Scabbard • Upper Gallery",
         title: "Xazagra the Ripper",
         text: "A hollow-eyed river captain splits open in a burst of sulfurous flame as the terrible devil Xazagra manifests in full infernal glory—claws dripping crimson hellfire!",
-        enemy: { name: "Xazagra, The Infernal Ripper", desc: "Sadistic devil possessing a river captain to bathe the city in blood.", hp: 96, ac: 17, atk: 11, dmg: 13, xp: 450, gold: 280, items: ["bq_xazagra_hell_blade"], weakCw: ["INFERNAL_TRACE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("xazagra_the_infernal_ripper_tppmk1"), desc: "Sadistic devil possessing a river captain to bathe the city in blood.", xp: 450, gold: 280, items: ["bq_xazagra_hell_blade"], weakCw: ["INFERNAL_TRACE"] },
         choices: [
           { t: "Banish Xazagra back to the Nine Hells and pull Tyron to safety!", to: 4 }
         ]
@@ -868,7 +868,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Streck Sub-Cellars • Charnel Gallery",
         title: "Konrad's Undead Vanguard",
         text: "Directly beneath the muffled violins of the ballroom stands a vaulted brick gallery packed with silent, waiting death. Plate-armored wights and hulking stitched flesh-golems lock shields in eerie discipline—the secret vanguard meant to seize the city at midnight!",
-        enemy: { name: "Konrad's Wights & Flesh Golem", desc: "Necromantic honor guard protecting the secret charnel lab.", hp: 90, ac: 17, atk: 11, dmg: 13, xp: 380, gold: 230, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 7, weakCw: ["GALA_RUSE", "MYRRH_RUINED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("konrad_s_wights_flesh_golem_1lnxx38"), desc: "Necromantic honor guard protecting the secret charnel lab.", xp: 380, gold: 230, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 7, weakCw: ["GALA_RUSE", "MYRRH_RUINED"] },
         choices: [
           { t: "Kick open the iron sanctum door to confront Konrad beside Linnea's bier!", to: 3 }
         ]
@@ -877,7 +877,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Necromantic Sanctum • Linnea's Bier",
         title: "Konrad the Necromancer",
         text: "Cold blue braziers ring a pale crystal sarcophagus holding the preserved spirit of Linnea. Rising from beside the bier, mad necromancer Konrad hoists a jagged staff of blackened bone! 'Flesh fails, Streck—only undeath endures! Tonight the whole city learns the truth!'",
-        enemy: { name: "Konrad, Lord of Failing Flesh", desc: "Obsessed noble necromancer commanding an army of the dead.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 510, gold: 320, items: ["bq_konrad_soul_signet"], weakCw: ["GALA_RUSE", "MYRRH_RUINED", "LINNEA_LOCKET"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("konrad_lord_of_failing_flesh_13d0vua"), desc: "Obsessed noble necromancer commanding an army of the dead.", xp: 510, gold: 320, items: ["bq_konrad_soul_signet"], weakCw: ["GALA_RUSE", "MYRRH_RUINED", "LINNEA_LOCKET"] },
         choices: [
           { t: "Shatter Konrad's bone staff, lay Linnea to peaceful rest, and secure the manor!", to: 4 }
         ]
@@ -940,7 +940,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Holding Cell Alcove",
         title: "Silent Gala Footmen",
         text: "Two pale, red-liveried Undead Gala Footmen glide out of the cellar shadows with concealed silver stilettos to silence any intruder!",
-        enemy: { name: "Undead Gala Footmen", desc: "Cold-eyed undead servants guarding Konrad's cellar prisoner.", hp: 68, ac: 16, atk: 9, dmg: 10, undead: true, xp: 260, gold: 130, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 7 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("undead_gala_footmen_1tlffqk"), desc: "Cold-eyed undead servants guarding Konrad's cellar prisoner.", xp: 260, gold: 130, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 7 },
         choices: [
           { t: "Take their iron key, free Lord Streck (LINNEA_LOCKET), and return to the passage.", to: 7, onChoose: { cw: "LINNEA_LOCKET", msg: "Freed Lord Streck and received Linnea's blessed locket (LINNEA_LOCKET)!" } },
           { t: "Free Lord Streck (LINNEA_LOCKET) and charge straight into the Charnel Gallery!", to: 2, onChoose: { cw: "LINNEA_LOCKET", msg: "Freed Lord Streck (LINNEA_LOCKET) and stormed the Charnel Gallery!" } }

@@ -38,7 +38,7 @@ window.OAKHAVEN.registerQuests({
           "River weeds hang like rotting curtains from iron torch-sconces along the slick stone gallery. Behind overturned barrow shields rise pale, barnacle-crusted tomb warriors bearing bronze axes streaked with dark green plague-ichor!",
           "\"Sgavaldyr sleeps dry no longer!\" rasps their hollow champion as venomous mist curls out of cracked helm-slits."
         ],
-        enemy: { name: "Sgavaldyr's Venom-Crypt Undead", desc: "Plague-etched tomb warriors guarding the ancient chieftain.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 195, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SILT_BYPASS", "VENOM_TRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sgavaldyr_s_venom_crypt_undead_1hnvbhy"), desc: "Plague-etched tomb warriors guarding the ancient chieftain.", xp: 195, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SILT_BYPASS", "VENOM_TRACKED"] },
         choices: [
           { t: "Slip past the shattered shields into the dry side sluice alcove.", to: 3 }
         ]
@@ -87,7 +87,7 @@ window.OAKHAVEN.registerQuests({
           "Rising ten feet tall behind Captain Kressel's battered shield coils the ancient Hongaek—ribbed in bronze-green scales, jaws dripping fuming emerald venom that sizzles across dry flagstones!",
           "With a booming hiss that shakes mud from the vault rafters, the tomb-fiend snaps free of Sgavaldyr's coffin to swallow every warm breath in the crypt!"
         ],
-        enemy: { name: "Sgavaldyr's Hongaek", desc: "Ancient venomous horror sealed inside the chieftain's tomb.", isBoss: true, hp: 82, ac: 16, atk: 10, dmg: 11, abilities: ["breath", "poison_spit", "summon_minion"], resist: ["poison", "acid"], vuln: ["fire", "radiant"], xp: 285, gold: 185, items: ["bq_sgavaldyr_venom_axe"], weakCw: ["ANTIVENOM_BALM", "TORQUE_WARD", "SERPENT_FLANKED", "GAS_IGNITED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sgavaldyr_s_hongaek_1cotdkr"), desc: "Ancient venomous horror sealed inside the chieftain's tomb.", xp: 285, gold: 185, items: ["bq_sgavaldyr_venom_axe"], weakCw: ["ANTIVENOM_BALM", "TORQUE_WARD", "SERPENT_FLANKED", "GAS_IGNITED"] },
         choices: [
           { t: "Bind Captain Kressel's body cleanly and search beside the shattered sarcophagus.", to: 7 }
         ]
@@ -168,7 +168,7 @@ window.OAKHAVEN.registerQuests({
         text: [
           "Toppled oak benches and torn velvet drapes scatter across grease-stained floorboards. Half a dozen cannibal zealots of the Worm God Hriggala stagger upright in torn crimson aprons—their throats jaggedly slashed, pale writhing worms pulsing inside their ribs as a deeper fury drags them relentlessly forward!"
         ],
-        enemy: { name: "Risen Cultists of Hriggala", desc: "Slaughtered cannibal zealots animated by the Worm God.", hp: 74, ac: 16, atk: 10, dmg: 11, undead: true, abilities: ["poison_spit", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 230, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALLEY_HATCH", "CULT_SCOUTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("risen_cultists_of_hriggala_s96rcg"), desc: "Slaughtered cannibal zealots animated by the Worm God.", xp: 230, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALLEY_HATCH", "CULT_SCOUTED"] },
         choices: [
           { t: "Step over the shattered shrine into the candle-smoked feast hall.", to: 3 }
         ]
@@ -216,7 +216,7 @@ window.OAKHAVEN.registerQuests({
         text: [
           "Beside the locked storage cage holding terrified Sylvia Tanner rises the terrifying, wrath-driven Undead Revenant that butchered the entire cannibal cult—pale eyes burning like white-hot coals while acid-dripping cellar oozes surge along its flanks!"
         ],
-        enemy: { name: "Hriggala's Vengeful Revenant", desc: "Powerful undead horror born from the cannibal cult's final crime.", isBoss: true, hp: 92, ac: 17, atk: 11, dmg: 12, undead: true, abilities: ["soul_drain", "cleave", "summon_minion"], resist: ["necrotic", "acid"], vuln: ["radiant", "fire"], xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["WORM_SIGIL_BROKEN", "CLOVE_WARD", "OOZE_BYPASS", "OOZE_SCORCHED", "SPIRIT_EASED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hriggala_s_vengeful_revenant_1n182au"), desc: "Powerful undead horror born from the cannibal cult's final crime.", xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["WORM_SIGIL_BROKEN", "CLOVE_WARD", "OOZE_BYPASS", "OOZE_SCORCHED", "SPIRIT_EASED"] },
         choices: [
           { t: "Break the padlock on Sylvia's cage and guide her safely out into clean night air!", to: 7 }
         ]
@@ -290,7 +290,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Darkened Nave",
         title: "The Fiendish Vessel",
         text: "Shedding her kindly human illusion in a burst of brimstone, the damned priestess twists into a towering, clawed Fiendish Vessel commanding restless walled-up spirits!",
-        enemy: { name: "The Damned Mountain Lotus Fiend", desc: "Cruel demonic vessel wearing the corpse of a fallen priestess.", hp: 104, ac: 17, atk: 12, dmg: 13, xp: 375, gold: 255, items: ["bq_mountain_lotus_rosary"], weakCw: ["FIEND_UNMASKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_damned_mountain_lotus_fiend_iy9ado"), desc: "Cruel demonic vessel wearing the corpse of a fallen priestess.", xp: 375, gold: 255, items: ["bq_mountain_lotus_rosary"], weakCw: ["FIEND_UNMASKED"] },
         choices: [
           { t: "Break down the mortared back wall to free any surviving pilgrims and consecrate the dead!", to: 3 }
         ]
@@ -358,7 +358,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bedrock Larder",
         title: "Thargoz & Valgor, Thin Giants",
         text: "Gaunt, towering, and impossibly swift for their size, the pair of vicious Thin Giants—Thargoz and Valgor—lunge out of the narrow tunnels swinging iron meat-hooks!",
-        enemy: { name: "Thargoz & Valgor, Thin Giants", desc: "Lanky, ferocious caravan-ambushing giants of Skulltop Tor.", hp: 112, ac: 18, atk: 12, dmg: 14, xp: 415, gold: 290, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SKULLTOP_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thargoz_valgor_thin_giants_1spn6xu"), desc: "Lanky, ferocious caravan-ambushing giants of Skulltop Tor.", xp: 415, gold: 290, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SKULLTOP_FLANK"] },
         choices: [
           { t: "Recover Halemyr's intact iron-bound legal coffer from the giants' hoard!", to: 3 }
         ]
@@ -436,7 +436,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Foundry Entry Vault",
         title: "Assembly Line of War",
         text: "Arcane furnaces roar beneath centuries-old stonework as newly cast iron prototypes march off glowing conveyor rails! Their furnace-lit visors lock onto you in unison, heavy gauntlets slamming together with a shower of sparks!",
-        enemy: { name: "Azadin's Prototype War-Golems", desc: "Freshly forged iron constructs guarding the foundry floor.", hp: 94, ac: 18, atk: 12, dmg: 13, xp: 330, gold: 160, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["PROTO_SLOWED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("azadin_s_prototype_war_golems_ygex8"), desc: "Freshly forged iron constructs guarding the foundry floor.", xp: 330, gold: 160, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["PROTO_SLOWED"] },
         choices: [
           { t: "Duck into the Slag Control Room before approaching the central crucible.", to: 4 },
           { t: "Stride directly up the bronze ramp to Fabricator D-064976's pulpit!", to: 5 }
@@ -475,7 +475,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Crucible Core",
         title: "Wizard Azadin's Last Stand",
         text: "Surrounded by crackling lightning coils atop the central melting vat, conniving wizard Azadin snarls as his grand conquest unravels. 'Fool! With a thousand iron legions, every barony from Oakhaven to the coast would have knelt!' Raising a storm-carved staff, he unleashes blinding arcs alongside his towering Crucible Golem!",
-        enemy: { name: "Wizard Azadin & Crucible Golem", desc: "Ambitious conqueror-mage and his towering foundry guardian.", hp: 124, ac: 18, atk: 13, dmg: 15, xp: 470, gold: 330, items: ["bq_crucible_fabricator_core"], flee: 5, weakCw: ["FABRICATOR_SWAYED", "COILS_DRAINED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wizard_azadin_crucible_golem_55lwbz"), desc: "Ambitious conqueror-mage and his towering foundry guardian.", xp: 470, gold: 330, items: ["bq_crucible_fabricator_core"], flee: 5, weakCw: ["FABRICATOR_SWAYED", "COILS_DRAINED"] },
         choices: [
           { t: "Place Fabricator D-064976 into peaceful stasis using Xarelian's cipher!", badge: "Codeword: Fabricator Swayed", reqCw: "FABRICATOR_SWAYED", to: 8 },
           { t: "Pull the master kill-switch and seal the Crucible Core permanently.", to: 9 }
@@ -527,7 +527,7 @@ window.OAKHAVEN.registerQuests({
         title: "Rivers of Magma",
         safeRetreat: true,
         text: "Rich volcanic fields give way to jagged obsidian ridges where molten rivers hiss beneath choking ash clouds. Magma elementals and salamander zealots guard the fiery rim of the caldera!",
-        enemy: { name: "Caldera Magma Guardians", desc: "Blazing volcanic elementals patrolling Olov Yurak's rim.", hp: 108, ac: 18, atk: 13, dmg: 14, xp: 385, gold: 185, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("caldera_magma_guardians_lps306"), desc: "Blazing volcanic elementals patrolling Olov Yurak's rim.", xp: 385, gold: 185, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Descend onto the glowing basalt shelf to challenge the Cherufe!", to: 2 }
         ]
@@ -536,7 +536,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Olov Yurak Caldera",
         title: "The Volcanic Cherufe",
         text: "Rising from a churning lake of liquid rock like a living mountain of glowing magma and obsidian fangs, the colossal elemental Cherufe roars for its overdue sacrifice—hurling molten boulders!",
-        enemy: { name: "Cherufe of Olov Yurak", desc: "Volatile, ancient volcanic elemental titan demanding human tribute.", hp: 142, ac: 19, atk: 14, dmg: 17, xp: 580, gold: 410, items: ["bq_cherufe_magma_mantle"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cherufe_of_olov_yurak_gp40df"), desc: "Volatile, ancient volcanic elemental titan demanding human tribute.", xp: 580, gold: 410, items: ["bq_cherufe_magma_mantle"] },
         choices: [
           { t: "Watch the caldera's fury subside into calm, cooling stone!", to: 3 }
         ]
@@ -624,7 +624,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Snow-Bowl Rim",
         title: "Star-Touched Ice Mephits",
         text: "As you wade into the knee-deep drifts, jagged shards of starlight peel off the hovering breach and coalesce into three cackling Void-Touched Ice Mephits, their crystalline wings trailing frozen stardust!",
-        enemy: { name: "Void-Touched Ice Mephits", desc: "Crystalline frost-sprites warped by cosmic starlight.", hp: 24, ac: 12, atk: 5, dmg: 5, xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RIFT_STUDIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("void_touched_ice_mephits_jac8jx"), desc: "Crystalline frost-sprites warped by cosmic starlight.", xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RIFT_STUDIED"] },
         choices: [
           { t: "Duck into the nearby half-buried surveyors' tent to search for supplies.", to: 3 },
           { t: "Advance to the humming eastern Rune-Cairn anchoring the Starry Breach.", to: 5 }
@@ -644,7 +644,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Frozen Rift Clearing",
         title: "Starlight in the Snow",
         text: "Hovering directly beneath the jagged tear into starry blackness crouches the Breach Void Wyrmling—sleek midnight scales speckled with miniature constellations, talons curled around decades of fallen explorers' relics and a gleaming Void-Touched Buckler! With a crackling cosmic hiss that bends the falling snow sideways, it lunges!",
-        enemy: { name: "Breach Void Wyrmling", desc: "Young cosmic dragon hoarding fallen explorers' relics.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 75, items: ["bq_void_touched_buckler"], weakCw: ["ANCHOR_BROKEN", "RIFT_STUDIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("breach_void_wyrmling_1be7x3l"), desc: "Young cosmic dragon hoarding fallen explorers' relics.", xp: 105, gold: 75, items: ["bq_void_touched_buckler"], weakCw: ["ANCHOR_BROKEN", "RIFT_STUDIED"] },
         choices: [
           { t: "Claim the Void-Touched Buckler and collapse the destabilized Starry Breach!", to: 7 }
         ]
@@ -715,7 +715,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Oathbreaker's Tomb",
         title: "The Ooze-Crowned Betrayer",
         text: "Inside the half-flooded stone vault, deep fingernail grooves score the inside of the cracked burial slab. 'Who comes to welcome me?' rasps a drowned voice as the oil-drenched Oathbreaker hauls itself upright in a surging wave of necrotic black slime!",
-        enemy: { name: "The Ooze Oathbreaker", desc: "Cursed undead betrayer fouling the sacred lake with black ooze.", hp: 48, ac: 14, atk: 7, dmg: 8, undead: true, xp: 155, gold: 95, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare"), weakCw: ["OATH_NAME", "SPRING_FLUSH", "PURE_ASH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_ooze_oathbreaker_ed279z"), desc: "Cursed undead betrayer fouling the sacred lake with black ooze.", xp: 155, gold: 95, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare"), weakCw: ["OATH_NAME", "SPRING_FLUSH", "PURE_ASH"] },
         choices: [
           { t: "Shatter the cursed burial stone so clean spring water flushes the tomb!", to: 3 }
         ]
@@ -756,7 +756,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sunken Causeway",
         title: "Unquenchable Thirst",
         text: "Knee-deep dark water laps over slick cobblestones as you cross toward the mossy island. Suddenly the muddy shallows erupt—gaunt, parched undead accomplices buried alive within earshot of the water claw up from the silt with rasping, breathless shrieks!",
-        enemy: { name: "Lake Gray Thirsters", desc: "Undead betrayers buried alive within earshot of the water.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, xp: 110, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lake_gray_thirsters_1vifyfi"), desc: "Undead betrayers buried alive within earshot of the water.", xp: 110, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Climb onto the muddy island before the half-submerged crypt.", to: 8 }
         ]
@@ -813,7 +813,7 @@ window.OAKHAVEN.registerQuests({
         title: "March of the Iron Hull",
         safeRetreat: true,
         text: "Black smoke pours from a massive riveted iron war-machine grinding toward the valley! Armored clockwork troopers form a shield wall around its rear boarding hatch!",
-        enemy: { name: "Steel Horde Escort Troopers", desc: "Relentless iron-clad soldiers marching beside the war-machine.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("steel_horde_escort_troopers_19ibawk"), desc: "Relentless iron-clad soldiers marching beside the war-machine.", xp: 135, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Leap through the clanking rear hatch into the crimson-lit cockpit!", to: 2 }
         ]
@@ -822,7 +822,7 @@ window.OAKHAVEN.registerQuests({
         zone: "War-Machine Cockpit",
         title: "The Fellforged Commander",
         text: "The heavy iron doors slam shut behind you! Bathed in eerie crimson light stands a hulking Fellforged Commander possessed by a murderous wraith, hissing as it charges in close quarters!",
-        enemy: { name: "Wraith-Bound Fellforged Commander", desc: "Undead-possessed iron juggernaut piloting the war-machine.", hp: 58, ac: 15, atk: 8, dmg: 8, undead: true, xp: 190, gold: 130, items: ["bq_fellforged_helm"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wraith_bound_fellforged_commander_2grhj4"), desc: "Undead-possessed iron juggernaut piloting the war-machine.", xp: 190, gold: 130, items: ["bq_fellforged_helm"] },
         choices: [
           { t: "Pull the cockpit's emergency release levers to halt the war-machine!", to: 3 }
         ]
@@ -894,7 +894,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Signal-Tower Causeway",
         title: "Fraying Reality",
         text: "Cold violet starlight leaks through the arrow-slits as flagstones tilt beneath your boots! Blinking in and out of mortal focus, twisted Void-Hounds spill down the causeway in a shower of weightless dust!",
-        enemy: { name: "Rift-Born Void Hounds", desc: "Blinking planar predators drawn by the Void Walker's wake.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rift_born_void_hounds_y9ngpd"), desc: "Blinking planar predators drawn by the Void Walker's wake.", xp: 135, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Press past the flickering doorframe into the Armorer's Stair.", to: 3 }
         ]
@@ -958,7 +958,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Lantern-Deck",
         title: "The Void Walker",
         text: "Shaped like a tall silhouette cut straight out of the starry night sky, the Void Walker steps effortlessly through solid stone to strike with freezing cosmic claws!",
-        enemy: { name: "The Void Walker", desc: "Elusive planar horror unraveling the mortal realm around it.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["VOID_FREQ_READ", "ANCHOR_SHATTERED", "WEIGHT_DROPPED", "VOID_DAZZLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_void_walker_l69v2m"), desc: "Elusive planar horror unraveling the mortal realm around it.", xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["VOID_FREQ_READ", "ANCHOR_SHATTERED", "WEIGHT_DROPPED", "VOID_DAZZLED"] },
         choices: [
           { t: "Relight the iron signal-brazier to anchor reality across the ridge!", to: 9 }
         ]
@@ -1053,7 +1053,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Alchemist's Lab • Shattered Retorts",
         title: "Crystal Homunculi",
         text: "Razor-winged Crystal Homunculi and animated glass-beaker servitors burst from Vaelor's shelves, chiming wildly as they swarm to cover the alchemist's retreat downstairs!",
-        enemy: { name: "Vaelor's Crystal Homunculi", desc: "Razor-faceted alchemical constructs animated with infernal sparks.", hp: 48, ac: 14, atk: 7, dmg: 8, xp: 135, gold: 60, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_FLAW"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("vaelor_s_crystal_homunculi_yvrlh1"), desc: "Razor-faceted alchemical constructs animated with infernal sparks.", xp: 135, gold: 60, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_FLAW"] },
         choices: [
           { t: "Follow the trail of glittering ruby dust down into the sealed cellar vault!", to: 6 }
         ]
@@ -1075,7 +1075,7 @@ window.OAKHAVEN.registerQuests({
           "Stepping smoothly from the blazing ruby pentagram towers a dazzling, seven-foot <strong>Crystal Devil</strong>—its diamond-faceted limbs refracting torchlight into blinding arcs while jagged blades chime like lethal chandeliers!",
           "Behind it, desperate High Alchemist Vaelor shrieks: <em>'Take this interloper instead! Take the seventh heart and leave me be!'</em>"
         ],
-        enemy: { name: "Glittering Crystal Devil & Alchemist", desc: "Infernal diamond-armored assassin harvesting crystallized mortal hearts.", hp: 66, ac: 15, atk: 8, dmg: 9, xp: 220, gold: 150, items: ["bq_crystal_heart_prism"], weakCw: ["CRYSTAL_FLAW", "CELLAR_FLANK", "CARAPACE_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("glittering_crystal_devil_alchemist_np1j9a"), desc: "Infernal diamond-armored assassin harvesting crystallized mortal hearts.", xp: 220, gold: 150, items: ["bq_crystal_heart_prism"], weakCw: ["CRYSTAL_FLAW", "CELLAR_FLANK", "CARAPACE_CRACKED"] },
         choices: [
           { t: "Inspect the still-humming ruby pentagram as the fiend shatters!", to: 8 }
         ]
@@ -1134,7 +1134,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Black Ship in the Fog",
         safeRetreat: true,
         text: "Spiked boarding planks slam onto the Silver Slipper's fog-blinded deck from a silent black hull that leaves no wake! 'We've come for the statue!' hisses an undead Fext Captain, backed by a chittering Noctiny first mate and fanatical sea-cultists!",
-        enemy: { name: "Noctiny Mate & Ghost-Ship Cultists", desc: "Eldritch boarding party slaughtering the panicked crew.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("noctiny_mate_ghost_ship_cultists_188l360"), desc: "Eldritch boarding party slaughtering the panicked crew.", xp: 175, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Hold the cargo hatch against the towering undead Fext Captain!", to: 2 }
         ]
@@ -1143,7 +1143,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cargo Hold Threshold",
         title: "The Fext Captain",
         text: "Eyes burning with abyssal frost, the undead Fext Captain cleaves through the fog toward the scowling gray stone idol strapped below decks!",
-        enemy: { name: "Fext Captain of the Black Ship", desc: "Relentless undead sea-warlord claiming the eldritch statue.", hp: 74, ac: 16, atk: 9, dmg: 11, undead: true, xp: 265, gold: 185, items: ["bq_silver_slipper_compass"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fext_captain_of_the_black_ship_5zzr4i"), desc: "Relentless undead sea-warlord claiming the eldritch statue.", xp: 265, gold: 185, items: ["bq_silver_slipper_compass"] },
         choices: [
           { t: "Cut the spiked boarding ropes as the black ship drifts silently back into the fog!", to: 3 }
         ]
