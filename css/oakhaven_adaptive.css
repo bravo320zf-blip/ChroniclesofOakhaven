@@ -237,3 +237,119 @@ body.oh-combat-active.oh-combat-nav-expanded #oh-save-status { display:block; }
   #oh-combat-tools #btn-vtt-end-turn { flex:1 0 88px; }
   #oh-combat-tools button { min-width:36px; }
 }
+
+
+/* Compact tactical dock: one wooden frame, three permanent rows.
+   Popovers are absolutely positioned and never increase the measured dock height. */
+#vtt-combat-dock.oh-compact-combat {
+  --oh-combat-control: 28px;
+  --oh-combat-row-gap: 3px;
+  gap:0 !important;
+  max-width:62rem;
+  max-height:min(32dvh, max(0px, calc(100dvh - var(--party-bar-h,0px) - 16px - env(safe-area-inset-top,0px)))) !important;
+  overflow:visible !important;
+}
+body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--party-bar-h) + 4px); }
+#vtt-combat-dock.oh-compact-combat > .oh-combat-main {
+  display:flex;
+  flex-direction:column;
+  gap:var(--oh-combat-row-gap);
+  min-height:0;
+  flex:0 1 auto;
+  padding:4px 6px !important;
+  border-width:3px !important;
+  border-image-width:12px !important;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#vtt-combat-dock.oh-compact-combat > .oh-combat-main > * { margin:0 !important; }
+#vtt-combat-dock.oh-compact-combat button {
+  min-height:var(--oh-combat-control);
+  padding-block:3px;
+  font-size:calc(11px * var(--oh-text-scale)) !important;
+  line-height:1.2;
+}
+#vtt-combat-dock.oh-compact-combat button .ui-ico { width:15px;height:15px; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-status,
+#vtt-combat-dock.oh-compact-combat .oh-combat-categories {
+  display:flex;align-items:center;gap:5px;min-width:0;flex:0 0 auto;
+}
+#vtt-combat-dock.oh-compact-combat .oh-combat-status-scroll {
+  display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;
+}
+#vtt-combat-dock.oh-compact-combat .oh-combat-economy { display:flex;gap:3px;align-items:center;flex:0 0 auto; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-economy > span {
+  white-space:nowrap;font-size:calc(10px * var(--oh-text-scale)) !important;
+  padding:2px 4px;line-height:1.2;
+}
+#vtt-combat-dock.oh-compact-combat .oh-combat-vital { flex:1 0 90px;min-width:90px;max-width:145px; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-vital > div:first-child {
+  margin:0 0 2px!important;gap:4px;font-size:calc(10px * var(--oh-text-scale)) !important;line-height:1.1;
+}
+#vtt-combat-dock.oh-compact-combat .oh-combat-vital > div:first-child .ui-ico { width:12px;height:12px; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-vital > div:last-child { height:5px!important; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-utilities { display:flex;align-items:center;gap:3px;flex:0 0 auto; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-utilities button { white-space:nowrap;padding-inline:6px; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-categories {
+  position:sticky;top:0;z-index:2;background:#2b180ff5;
+}
+#vtt-combat-dock.oh-compact-combat #combat-category-tabs,
+#vtt-combat-dock.oh-compact-combat #combat-action-tray { gap:4px;min-width:0;scrollbar-width:thin; }
+#vtt-combat-dock.oh-compact-combat #combat-category-tabs { flex:1 1 auto; }
+#vtt-combat-dock.oh-compact-combat #combat-action-tray { flex:0 0 auto;min-height:var(--oh-combat-control);padding:0!important; }
+#vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { flex:0 0 auto;min-width:90px;margin:0; }
+#vtt-combat-dock.oh-compact-combat #combat-category-tabs button,
+#vtt-combat-dock.oh-compact-combat #combat-action-tray button { padding-inline:7px; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-popover,
+#vtt-combat-dock.oh-compact-combat #combat-log-popover {
+  position:absolute;bottom:calc(100% + 5px);right:0;z-index:30;
+  width:min(100%,420px);max-height:35dvh;overflow-y:auto;overscroll-behavior:contain;
+  pointer-events:auto;background:#25180ff8;color:var(--oh-ink);
+  border:1px solid #a7804c;border-radius:6px;padding:8px;
+  box-shadow:0 6px 20px #000b;
+}
+#vtt-combat-dock.oh-compact-combat .oh-combat-popover { display:flex;flex-direction:column;align-items:stretch;gap:6px; }
+#vtt-combat-dock.oh-compact-combat #oh-combat-tools[hidden],
+#vtt-combat-dock.oh-compact-combat #oh-combat-units[hidden],
+#vtt-combat-dock.oh-compact-combat #oh-favorites[hidden],
+#vtt-combat-dock.oh-compact-combat #oh-favorite-editor[hidden],
+#vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle[hidden],
+#vtt-combat-dock.oh-compact-combat #oh-target-cancel[hidden] { display:none !important; }
+#vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorite-editor:not([hidden]) { display:flex; }
+#vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorites:not([hidden]):empty { display:none; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-tool-buttons { display:flex;flex-wrap:wrap;gap:5px; }
+#vtt-combat-dock.oh-compact-combat #vtt-unit-switcher:not(.hidden) { display:flex;flex-direction:column;align-items:stretch;gap:4px;border:0;padding:0; }
+#vtt-combat-dock.oh-compact-combat #vtt-unit-switcher > button { white-space:normal;text-align:left; }
+#vtt-combat-dock.oh-compact-combat #vtt-unit-switcher > span { display:none; }
+#vtt-combat-dock.oh-compact-combat #combat-log-popover { left:auto; }
+#vtt-combat-dock.oh-compact-combat #combat-log-popover .oh-combat-log-summary { display:block!important;margin:0 0 5px;white-space:normal; }
+#vtt-combat-dock.oh-compact-combat button[aria-expanded="true"] { border-color:#edbf72;background:#654721; }
+#vtt-combat-dock.oh-compact-combat .oh-combat-status-scroll::-webkit-scrollbar,
+#vtt-combat-dock.oh-compact-combat #combat-category-tabs::-webkit-scrollbar,
+#vtt-combat-dock.oh-compact-combat #combat-action-tray::-webkit-scrollbar { display:block;height:3px; }
+
+@media(max-width:767px),(pointer:coarse) {
+  #vtt-combat-dock.oh-compact-combat {
+    --oh-combat-control:44px;
+    max-height:min(38dvh, max(0px, calc(100dvh - var(--party-bar-h,0px) - 12px - env(safe-area-inset-top,0px)))) !important;
+    inset-inline:4px;
+  }
+  #vtt-combat-dock.oh-compact-combat > .oh-combat-main { padding:3px 4px!important; }
+  #vtt-combat-dock.oh-compact-combat button { min-width:44px;font-size:calc(12px * var(--oh-text-scale)) !important; }
+  #vtt-combat-dock.oh-compact-combat .oh-combat-utilities { gap:2px; }
+  #vtt-combat-dock.oh-compact-combat .oh-combat-utilities button { padding-inline:4px; }
+  #vtt-combat-dock.oh-compact-combat .oh-combat-status-scroll { gap:4px; }
+  #vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle { flex:0 0 auto; }
+  #vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { min-width:88px; }
+  #vtt-combat-dock.oh-compact-combat .oh-combat-popover,
+  #vtt-combat-dock.oh-compact-combat #combat-log-popover { max-height:40dvh; }
+}
+@media(max-height:500px) {
+  #vtt-combat-dock.oh-compact-combat {
+    --oh-combat-control:32px;
+    max-height:min(40dvh, max(0px, calc(100dvh - var(--party-bar-h,0px) - 12px))) !important;
+  }
+  #vtt-combat-dock.oh-compact-combat > .oh-combat-main { padding:2px 4px!important; }
+  #vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { min-height:32px!important; }
+}
