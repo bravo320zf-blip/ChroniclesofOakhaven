@@ -1260,7 +1260,7 @@
         occupied.add(`${spot.x},${spot.y}`);
         if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
         if (prev && isLiving) {
-          prev.name = comp.name.split(" ")[0];
+          prev.name = comp.isSummon?comp.name:comp.name.split(" ")[0];prev.isSummon=!!comp.isSummon;
           prev.portraitSrc = comp.portraitSrc;
           prev.fallbackSrc = comp.fallbackSrc;
           prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
@@ -1269,7 +1269,7 @@
         } else {
           next.push({
             id: comp.id,
-            name: comp.name.split(" ")[0],
+            name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
             portraitSrc: comp.portraitSrc,
             fallbackSrc: comp.fallbackSrc,
             downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -1280,7 +1280,7 @@
             ry: prev ? prev.ry : spot.y,
             destX: spot.x,
             destY: spot.y,
-            mode: isLiving ? "idle" : (!this.def?.isSettlement && this.exploringCompIds.has(comp.id) && !comp.downed && (comp.hp || 0) > 0 ? "explore" : "follow"),
+            mode: isLiving&&!comp.isSummon ? "idle" : (!this.def?.isSettlement && this.exploringCompIds.has(comp.id) && !comp.downed && (comp.hp || 0) > 0 ? "explore" : "follow"),
             path: [],
             moveAcc: 0,
             speed: isLiving ? (2.3 + (idx % 3) * 0.25) : 4.4,
@@ -1308,10 +1308,11 @@
     updatePartyFollowers() {
       if (!this.active || !this.partyFollowers.length) return;
       const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
-      if (isLiving) return; // In living town buildings, companions act & walk independently!
+      // Only ordinary companions use autonomous town routines.
       const { dirX, dirY } = this.getHeroHeading();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       this.partyFollowers.forEach((f) => {
+        if(isLiving&&!f.isSummon){occupied.add(`${f.x},${f.y}`);return;}
         if (f.mode === "explore" || f.mode === "move_hold") {
           occupied.add(`${f.x},${f.y}`);
           return;
@@ -2135,7 +2136,7 @@
       if (global.OAKHAVEN?.CampRest?.isActive?.()) return;
       if (!LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId)) return;
       for (const f of (this.partyFollowers || [])) {
-        if (!f || f.downed) continue;
+        if (!f || f.downed || f.isSummon) continue;
         if (f.mode === "explore" || f.mode === "move_hold" || (f.mode === "follow" && ts < (f.recallUntil || 0))) {
           continue;
         }
@@ -3362,7 +3363,7 @@
           ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399")));
+        ctx.strokeStyle = f.isSummon?"#c4a5fa":f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399")));
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);

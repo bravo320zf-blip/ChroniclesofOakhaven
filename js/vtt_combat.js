@@ -531,6 +531,10 @@
 
     init(activeCombat, heroState, quest, page, itemsDb, callbacks) {
       this.callbacks = callbacks;
+      this.magicState=heroState;this.magicItems=itemsDb;
+      const magic=window.OAKHAVEN.PersistentMagic;
+      magic.prune(heroState);
+      const heroForm=magic.form(heroState,heroState);
       this.cameraOx = null;
       this.cameraOy = null;
       this.uiZoom = 1;
@@ -546,7 +550,7 @@
       const synInfo = partyApi?.computeCompanySynergies ? partyApi.computeCompanySynergies(heroState, itemsDb) : null;
       const campWatchInit = (activeCombat?.campWatchAlert || ((activeCombat?.isNightAmbush || activeCombat?.isCampAmbush) && synInfo?.watchfulCompany)) ? 2 : 0;
 
-      const heroSpeed = getHeroSpeedFt(heroState);
+      const heroSpeed = getHeroSpeedFt(heroState)+(heroForm?.move||0);
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
       const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
       const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
@@ -583,6 +587,7 @@
         const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit, initReach);
         occupiedInit.add(`${cFit.x},${cFit.y}`);
         const cd = partyApi?.getCompanionDerived ? partyApi.getCompanionDerived(comp, itemsDb) : { s: comp.baseStats || { agility: 4 }, maxHp: comp.hp || 20, maxMp: comp.mp || 8, ac: 11, atk: 4, initMod: 0 };
+        const form=magic.form(comp,heroState);
         const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
         const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
         if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
@@ -607,21 +612,21 @@
           ac: cd.ac,
           atk: cd.atk,
           dex: cd.s?.agility || 1,
-          speed: cd.speed || 30,
+          speed: (cd.speed||30)+(form?.move||0),
           isCompanion: true,
-          isRanged: wp.mode === "ranged",
-          rangeFt: wp.rangeFt || 5,
+          isRanged: !form && wp.mode === "ranged",
+          rangeFt: form?5:(wp.rangeFt||5),
           stance: comp.stance || "balanced",
           initRoll: initObj.roll,
           initMod: initObj.mod,
           initTotal: initObj.total,
           usedSubclassAbilities: [],
           abilityCooldowns: {},
-          wildShapeActive: false,
-          wildShapeForm: null,
-          formTokenPath: null,
-          formIcon: null,
-          formScale: 1,
+          wildShapeActive: !!form,
+          wildShapeForm: form,
+          formTokenPath: form?.token||null,
+          formIcon: form?.icon||null,
+          formScale: form?.scale||1,
           rageActive: false,
           overchargeTurns: 0,
           nextSpellDouble: false,
@@ -720,7 +725,8 @@
           disengaged: false,
           skills: new Set(heroState?.skills || []),
           className: (heroState?.className || heroState?.cls || "").toLowerCase(),
-          tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null
+          tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null,
+          formTokenPath:heroForm?.token||null,formIcon:heroForm?.icon||null,formScale:heroForm?.scale||1
         },
         companions, // autonomous AI party members
         allies: [], // player-controlled summoned creature tokens!
@@ -729,7 +735,7 @@
         selectedEnemyIdx: 0,
         selectedTarget: enemies[0] ? { kind: "enemy", id: enemies[0].id } : null,
         enemy: enemies[0],
-        weapon: getHeroWeaponProfile(heroState, itemsDb),
+        weapon: heroForm?{mode:"melee",meleeReach:5,rangeFt:5,name:heroForm.name+" Claw"}:getHeroWeaponProfile(heroState,itemsDb),
         zones: [], // persistent AoE spell hazard zones: [{ tiles: Set, hazard, label, dmg, turns, difficult, color }]
         targetMode: null, // { type: "aoe"|"teleport"|"ranged"|"melee", key, spellName, rangeFt, radiusSq, needsLos, onConfirm }
         rangePreview: null, // hover range preview on board without overriding targetMode
@@ -746,6 +752,7 @@
       this.vfxList = [];
       this.shakeUntil = 0;
       this.shakeMag = 0;
+      for(const record of magic.list(heroState))if(magic.available(heroState,record.ownerId))this.spawnAlly(record.key,{ownerId:record.ownerId},record);
 
       const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
       activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
@@ -767,7 +774,20 @@
       }
     },
 
+    syncPersistentAllies(){
+      if(this.state&&this.magicState)return window.OAKHAVEN.PersistentMagic.sync(this.magicState,this.state.allies);
+      return [];
+    },
+    summonCapacity(key,ownerId="hero"){
+      const m=window.OAKHAVEN.PersistentMagic,s=this.magicState;
+      if(!s||!m.available(s,ownerId))return 0;
+      this.syncPersistentAllies();
+      const c=m.owner(s,ownerId);
+      const stats=ownerId==="hero"?this.callbacks?.getHeroDerived?.()?.s:window.OAKHAVEN?.Party?.getCompanionDerived?.(c,this.magicItems)?.s;
+      return m.capacity(s,ownerId,key,stats||c.baseStats||c.stats||{});
+    },
     stop() {
+      this.syncPersistentAllies();this.magicState=null;
       this.active = false;
       this.state = null;
       this.hoverTile = null;
@@ -1025,22 +1045,23 @@
       if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
     },
 
-    spawnAlly(keyOrTpl, custom = null) {
+    spawnAlly(keyOrTpl, custom = null, restored = null) {
       const s = this.state;
       if (!s) return null;
       const bestiary = window.OAKHAVEN?.summonBestiary || {};
       const base = (typeof keyOrTpl === "string" ? bestiary[keyOrTpl] : keyOrTpl) || bestiary.wolf || {
         name: "Summoned Companion", icon: "🐾", hp: 24, ac: 13, speed: 30, atk: 5, dmgDice: "2d6", dmgBonus: 2, dmgType: "physical", rangeFt: 5
       };
-      const cfg = Object.assign({}, base, custom || {});
+      const cfg = Object.assign({}, base, custom || {},restored||{});
       const blocked = this.getBlockedSet(null);
       // Spawn beside the actual summoner, not always beside the hero.
-      const summonKey = typeof keyOrTpl === "string" ? keyOrTpl : "";
+      const summonKey = restored?.key || (typeof keyOrTpl === "string" ? keyOrTpl : "custom:"+(cfg.name||"ally"));
       const sSizeInfo = window.OAKHAVEN?.monsterSizes?.summons?.[summonKey] || { size: "Medium", tiles: 1 };
       const ownerId = cfg.ownerId ?? "hero";
+      if(!restored&&this.summonCapacity(summonKey,ownerId)<=0)return null;
       const owner = ownerId === "hero" ? s.hero : (s.companions || []).find(c => c.id === ownerId);
       if (!owner || owner.hp <= 0) return null;
-      const fit = findNearestFit(s.grid, owner.x, owner.y, sSizeInfo.tiles || 1, blocked);
+      const fit = findNearestFit(s.grid, owner.x, owner.y, restored?.sizeTiles||sSizeInfo.tiles||1, blocked);
       if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)) return null;
       const ally = {
         id: s.allies.length,
@@ -1055,7 +1076,7 @@
         sizeLabel: sSizeInfo.size || "Medium",
         sizeTiles: fit.sizeTiles || 1,
         hp: cfg.hp || 24,
-        maxHp: cfg.hp || 24,
+        maxHp: cfg.maxHp || cfg.hp || 24,
         ac: cfg.ac || 13,
         speed: cfg.speed || 30,
         moveLeft: cfg.speed || 30,
@@ -1075,6 +1096,8 @@
         desc: cfg.desc || ""
       };
       if (ally.artPath) getImg(ally.artPath);
+      if(restored){ally.persistentUid=restored.uid;ally.expiresAt=restored.expiresAt;}
+      else window.OAKHAVEN.PersistentMagic.register(this.magicState,ally,summonKey);
       s.allies.push(ally);
       this.spawnRingFx(ally.x, ally.y, 1, "#34d399");
       this.spawnFloat(ally.x, ally.y, `${ally.icon} ${ally.name}!`, "#6ee7b7");

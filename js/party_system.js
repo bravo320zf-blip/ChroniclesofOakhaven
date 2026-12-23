@@ -2016,7 +2016,7 @@
       }
       if (activeCombat) {
         if (activeCombat.rageActive) add("🔥", "∞", "Rage Active (2× Damage Dealt / 2× Taken)", DEBUFF_ROSE);
-        if (activeCombat.wildShapeActive) add("🐻", "∞", `Wild Shape: ${activeCombat.wildShapeForm?.name || "Dire Bear"} (+${activeCombat.wildShapeForm?.ac ?? 3} AC, +${activeCombat.wildShapeForm?.dmg ?? 4} Strike DMG)`, BUFF_EMERALD);
+        // Persistent Wild Shape is displayed outside this combat-only block.
         if (activeCombat.nextSpellDouble) add("🔮", "1×", "Arcane Surge (Next Spell deals 2× DMG)", BUFF_SKY);
         if ((activeCombat.overchargeTurns || 0) > 0) add("☄️", `${activeCombat.overchargeTurns}t`, `Metamagic Overcharge (0 MP & +50% Spell DMG, ${activeCombat.overchargeTurns}t)`, BUFF_PURPLE);
         if ((activeCombat.heroAtkBuffTurns || 0) > 0) add(`⚔️+${activeCombat.heroAtkBuff || 2}`, `${activeCombat.heroAtkBuffTurns}t`, `+${activeCombat.heroAtkBuff || 2} Attack Bonus (${activeCombat.heroAtkBuffTurns}t)`, BUFF_AMBER);
@@ -2043,6 +2043,8 @@
         add("💀", "Down", `${comp.name} is fallen — resurrect at the Temple of the Dawn`, DEBUFF_ROSE);
       }
     }
+    const actor=id==="hero"?st:comp,m=global.OAKHAVEN?.PersistentMagic,shape=m?.form(actor,st);
+    if(shape)add(shape.icon,m.remaining(st,actor.wildShape.expiresAt),"Wild Shape: "+shape.name+" • +"+shape.ac+" AC, +"+shape.dmg+" strike damage",BUFF_EMERALD,shape.token);
     return effects;
   }
 

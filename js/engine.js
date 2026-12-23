@@ -473,6 +473,8 @@
     }
 
     function getHeroTokenPaths(hero) {
+      const f=window.OAKHAVEN?.PersistentMagic?.form(hero,hero===state?state:hero);
+      if(hero===state&&f?.token)return {primarySrc:f.token,fallbackSrc:f.token};
       const raceId = hero?.raceId || "human";
       let classId = hero?.classId;
       if (!classId && hero?.className) {
@@ -4726,10 +4728,54 @@
       return { anyRecalled: count > 0, count };
     }
 
+
+    const magic=()=>window.OAKHAVEN.PersistentMagic;
+    const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
+    const summonKeyFor=ab=>ab.summonKey||"custom:"+(ab.summon?.name||"ally");
+    function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
+    function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
+    function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
+    function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay))return {mode:"ranged",meleeReach:5,rangeFt:60,name:w?.name||"Ranged Weapon"};if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
+    function endWildShape(actor){
+      if(!actor?.wildShape)return;
+      const f=(window.OAKHAVEN.WILD_SHAPE_FORMS||[]).find(x=>x.id===actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
+      delete actor.wildShape;
+      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-(f?.move||0));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
+      if(actor===state){activeCombat.wildShapeActive=false;activeCombat.wildShapeForm=null;v.state.weapon=normalWeapon();v.state.hero.tokenPath=getHeroTokenPaths(state).primarySrc;v.recomputeHeroReachable();}
+      else if(u){const wp=window.OAKHAVEN.Party.getCompanionWeaponProfile(actor,ITEMS_DB);u.isRanged=wp.mode==="ranged";u.rangeFt=wp.rangeFt||5;}}
+      addLog("🐾 "+(actor.name||"Hero")+" returned to normal form.","info");
+    }
+    function refreshPersistentMagic(force=false){
+      if(!state)return;
+      const m=magic(),v=window.OAKHAVEN?.VTT;
+      let changed=force;
+      for(const c of [state,...(state.party||[])])if(c?.wildShape&&!m.form(c,state)){endWildShape(c);changed=true;}
+      const removed=[...(v?.syncPersistentAllies?.()||[]),...m.prune(state)];
+      if(removed.length){changed=true;addLog("✨ "+removed.map(a=>a.name).join(", ")+" faded away.","info");}
+      if(v?.active&&v.state){const ids=new Set(m.list(state).map(a=>a.uid));for(const a of v.state.allies||[])if(a.persistentUid&&!ids.has(a.persistentUid))a.hp=0;if(v.state.activeAllyIdx>=0&&v.state.allies[v.state.activeAllyIdx]?.hp<=0)v.selectUnit(-1);}
+      if(changed){syncTownPartyFollowers();window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();renderPartyBar();}
+    }
+    function openPersistentMagic(){
+      if(!state)return;const m=magic(),v=window.OAKHAVEN?.VTT;refreshPersistentMagic();
+      document.getElementById("persistent-magic-dialog")?.remove();
+      const dlg=document.createElement("dialog");dlg.id="persistent-magic-dialog";dlg.className="oh-ui-dialog oh-ui-stack";
+      const head=document.createElement("h2");head.className="oh-ui-heading";head.textContent="Summons & Forms";dlg.append(head);
+      const desc=document.createElement("p");desc.textContent="One summon per five binding-stat points (minimum 1; max 4 per caster, 8 for the company). Powerful summons have lower caps. Durations use in-game time.";dlg.append(desc);
+      function row(title,details,action,fn){const card=document.createElement("div");card.className="oh-ui-card oh-ui-stack";const label=document.createElement("strong");label.textContent=title;const note=document.createElement("span");note.textContent=details;const btn=document.createElement("button");btn.className="oh-ui-button oh-ui-button--secondary";btn.textContent=action;btn.disabled=!!activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving);btn.onclick=()=>{if(activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving))return;fn();dlg.close();refreshPersistentMagic(true);renderSheet();if(activeCombat)renderCombatPanel();saveToSlot(activeSaveSlot,true);};card.append(label,note,btn);dlg.append(card);}
+      for(const a of m.list(state))row(a.name,(m.owner(state,a.ownerId)?.name||"Hero")+" • "+a.hp+"/"+a.maxHp+" HP • "+m.remaining(state,a.expiresAt)+" left"+(m.available(state,a.ownerId)?"":" • Owner away"),"Dismiss",()=>{state.persistentSummons=m.list(state).filter(x=>x.uid!==a.uid);for(const u of v?.state?.allies||[])if(u.persistentUid===a.uid)u.hp=0;});
+      for(const c of [state,...(state.party||[])]){const f=m.form(c,state);if(f)row(c.name+" · "+f.name,m.remaining(state,c.wildShape.expiresAt)+" left","Return to normal",()=>endWildShape(c));}
+      const close=document.createElement("button");close.className="oh-ui-button";close.textContent="Close";close.onclick=()=>dlg.close();dlg.append(close);dlg.addEventListener("close",()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
+    }
+
     function renderPartyBar() {
       if (window.OAKHAVEN?.Party?.renderPartyHudBar) {
         window.OAKHAVEN.Party.renderPartyHudBar(state, getPartyUiContext());
       }
+      const bar=document.getElementById("party-hud-bar");let b=document.getElementById("btn-persistent-magic");
+      const count=state?magic().list(state).filter(a=>a.hp>0&&a.expiresAt>magic().now(state)).length:0;
+      const shaped=state&&[state,...(state.party||[])].some(c=>magic().form(c,state));
+      if(bar&&!b){b=document.createElement("button");b.id="btn-persistent-magic";b.className="oh-ui-button oh-ui-button--small pointer-events-auto";b.onclick=openPersistentMagic;bar.append(b);}
+      if(b){b.textContent="Summons & Forms ("+count+")";b.classList.toggle("hidden",!count&&!shaped);}
     }
 
     function getTownHeroHeading(heroPos) {
@@ -4783,7 +4829,7 @@
     }
 
     function syncTownPartyFollowers() {
-      if (!state || !Array.isArray(state.party) || state.party.length === 0) {
+      if (!state) {
         townPartyFollowers = [];
         return;
       }
@@ -4797,7 +4843,7 @@
         { ox: 0.06, oy: -0.04 },
         { ox: 0.0, oy: 0.05 }
       ];
-      const activeParty = state.party.filter(comp => comp && !comp.townRun);
+      const activeParty = magicFollowers();
       townPartyFollowers = activeParty.map((comp, idx) => {
         const prev = townPartyFollowers.find(f => f.id === comp.id);
         const slotIdx = idx % 5;
@@ -6062,12 +6108,13 @@
         state.worldTime = { day: 1, minutes: 480 };
       }
       const prevDay = Math.max(1, Math.floor(Number(state.worldTime.day || 1)));
-      const prevAbs = (prevDay - 1) * DAY_MINUTES + ((Math.floor(Number(state.worldTime.minutes || 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+      const prevAbs = (prevDay - 1) * DAY_MINUTES + ((Math.floor(Number(state.worldTime.minutes ?? 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
       const nextAbs = prevAbs + Math.floor(deltaMinutes);
       const nextDay = Math.floor(nextAbs / DAY_MINUTES) + 1;
       const nextMin = nextAbs % DAY_MINUTES;
       const crossedDawn = Math.floor((nextAbs - DAWN_RESET_MINUTES) / DAY_MINUTES) > Math.floor((prevAbs - DAWN_RESET_MINUTES) / DAY_MINUTES);
       state.worldTime = { day: nextDay, minutes: nextMin };
+      refreshPersistentMagic();
       if (crossedDawn) {
         refreshDailyAbilitiesAndSkills(state, opts);
       }
@@ -6081,6 +6128,7 @@
       const wt = getWorldTimeInfo(state);
       const targetDay = wt.minutes < DAWN_RESET_MINUTES ? wt.day : wt.day + 1;
       state.worldTime = { day: targetDay, minutes: 420 }; // 7:00 AM
+      refreshPersistentMagic();
       refreshDailyAbilitiesAndSkills(state, opts);
       checkCompanionTownRuns();
       updateWorldClockHud();
@@ -6092,6 +6140,7 @@
       const normMin = ((Math.floor(targetMinutes) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
       const day = (nextDayIfEarlier && normMin < wt.minutes) ? wt.day + 1 : wt.day;
       state.worldTime = { day, minutes: normMin };
+      refreshPersistentMagic();
       updateWorldClockHud();
     }
 
@@ -14627,7 +14676,7 @@
       if (state) state.outskirtsExpedition = null;
       sfx("death");
       bgm("adventure");
-      state.hp = 0;
+      state.hp = 0;delete state.wildShape;state.persistentSummons=magic().list(state).filter(a=>a.ownerId!=="hero");
       state.activeAdv.dead = true;
       if (state.hardcore) {
         const causeStr = lastNote || `Slain in ${ADVENTURES[state.activeAdv.id]?.title || "battle"}`;
@@ -14799,7 +14848,8 @@
         rageActive: false,
         nextSpellDouble: false,
         overchargeTurns: 0,
-        wildShapeActive: false,
+        wildShapeActive: !!magic().form(state,state),
+        wildShapeForm: magic().form(state,state),
         huntersMark: false,
         grandHex: false,
         armorShred: null,
@@ -15519,6 +15569,7 @@
       }
       const sp = SPELLS_LIST.find(s => s.name === name);
       if (!sp) return toast(`Unknown spell: ${name}`, "bad");
+      if(!checkSummon(sp))return;
       const castCost = getSpellCastCost(sp, state);
       if (castCost.resource === "hp") {
         if (state.hp <= castCost.amount) return toast(`Need more than ${castCost.amount} HP for Blood Magic!`, "bad");
@@ -15542,10 +15593,7 @@
 
         // Summoning Spells
         if (sp.summonKey && v?.active && v.state) {
-          consumeVttSlot(slot);
-          if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
-          else state.mp -= freshCost;
-          sfx("summon");
+          if(!checkSummon(sp))return;
           const sumSubP = getSubclassPassiveTotals(state);
           const bestiary = window.OAKHAVEN?.summonBestiary || {};
           const tpl = bestiary[sp.summonKey] || {};
@@ -15553,7 +15601,12 @@
             hp: (tpl.hp || 24) + (sumSubP.summonHpBonus || 0),
             dmgBonus: (tpl.dmgBonus || 2) + (sumSubP.summonDmgBonus || 0)
           });
+          if(!ally)return toast("No space for a summon.","info");
           if (ally) {
+            consumeVttSlot(slot);
+            if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
+            else state.mp -= freshCost;
+            sfx("summon");
             v.playAbilityVfx({ kind: "spell", obj: sp, toUnit: ally, targeting: tInfo.tgt });
             activeCombat.log.unshift(`${ally.icon} [${sp.name}] Summoned ${ally.name} (${ally.hp} HP, AC ${ally.ac}, ${ally.speed}ft) onto the battlemap — click its token to move & attack!`);
             toast(`${ally.icon} Summoned ${ally.name}! Click its token on the map to control it.`, "good");
@@ -16499,6 +16552,7 @@
 
     function combatSubclassAbility(ab, opts = {}) {
       if (!activeCombat || activeCombat.victoryPending || !ab) return;
+      if(!checkSummon(ab))return;
       if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) {
         return toast(`${ab.name} can only be used once per combat!`, "info");
       }
@@ -16514,6 +16568,7 @@
       beginAbilityTargeting(abKind, ab, abCtx, (tInfo) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) return;
+        if(!checkSummon(ab))return;
         if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
         if (!checkVttSlotReady(slot)) return;
         if (ab.craftItem && !ab.dmgDice && !ab.healDice && !ab.multiStrike) {
@@ -16884,7 +16939,7 @@
         </button>`).join("");
       ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
         <div style="font:700 17px Inter,sans-serif;color:#fbbf24;margin-bottom:4px;">\u{1F43E} Wild Shape \u2014 choose your form</div>
-        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts for this combat.</div>
+        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts ${magic().formDays(state.level||1)} in-game day(s), or until canceled.</div>
         <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">${cards}</div>
         <button data-cancel="1" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;background:#292524;color:#d6d3d1;border:1px solid #57534e;cursor:pointer;">Cancel</button>
       </div>`;
@@ -16898,6 +16953,7 @@
 
     function combatClassAbility(ab) {
       if (!activeCombat || activeCombat.victoryPending || !ab || !state.activeAdv) return;
+      if(ab.id==="wild_shape"&&magic().form(state,state)){if(window.OAKHAVEN?.VTT?.state?.turn!=="hero")return;endWildShape(state);renderCombatPanel();renderSheet();renderPartyBar();return;}
       if (state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) {
         return toast(`${ab.name} can only be used once per day — rest until morning or take a Long Rest!`, "info");
       }
@@ -16979,13 +17035,14 @@
             if (!form || !activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
             if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
             markDailyClassUsed();
+            magic().shape(state,state,form);
             activeCombat.wildShapeForm = form;
             const hpGain = Math.max(8, Math.ceil(d.maxHp * form.hpPct));
             state.hp = Math.min(d.maxHp, state.hp + hpGain);
             activeCombat.wildShapeActive = true;
             sfx("heal");
             if (v?.state) {
-              v.state.hero.bonusUsed = true; v.state.hero.moveLeft += form.move; v.recomputeHeroReachable();
+              v.state.hero.bonusUsed = true;v.state.hero.speed+=form.move||0;v.state.hero.moveLeft+=form.move||0;v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
               v.state.hero.formTokenPath = form.token; v.state.hero.formIcon = form.icon; v.state.hero.formScale = form.scale;
               v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
               v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} +${hpGain} HP`, "#34d399", 80);
@@ -17776,6 +17833,7 @@
 
       if (phase === "bonus") {
         if (id === "wild_shape") {
+          if(magic().form(compRef,state))return {used:false,spentAction:false};
           const shouldShift = compRef.hp <= Math.ceil(cd.maxHp * 0.75)
             || compRef.mp <= 3
             || compRef.stance === "aggressive"
@@ -17786,6 +17844,7 @@
           if (!shouldShift) return { used: false, spentAction: false };
           const form = pickCompanionWildShapeForm(compRef, activeCombat);
           compRef.dailyClassAbilityUsed = true;
+          magic().shape(compRef,state,form);
           const hpGain = Math.max(8, Math.ceil(cd.maxHp * form.hpPct));
           compRef.hp = Math.min(cd.maxHp, compRef.hp + hpGain);
           compUnit.hp = compRef.hp;
@@ -18034,6 +18093,7 @@
 
     function executeCompanionAbility(compRef, compUnit, ab, ctx = {}) {
       const { cd, cSubP, target, v, kind = "subclass", itemId = null, item = null, woundTarget = null } = ctx;
+      if(!canSummon(ab,compRef.id))return;
       const Party = window.OAKHAVEN?.Party;
       const heroD = getDerived(state);
       const cost = Math.max(0, ab.mp || 0);
@@ -18366,8 +18426,8 @@
       // 2. Gather unlocked Subclass Active Abilities & Equipped Item Active Abilities
       const subActiveAbs = getUnlockedSubclassAbilities(compRef).filter(ab => ab && ab.type === "active" && ab.name);
       const itemActiveAbs = getEquippedItemAbilities(compRef).map(e => ({ ...e, maxCh: e.ab.charges || 0, usedCh: (compRef.dailyItemCharges?.[e.itemId] || 0) }))
-        .filter(e => e.maxCh <= 0 || e.usedCh < e.maxCh);
-      const isSubReady = (ab) => (ab.mp || 0) <= compRef.mp && !(ab.oncePerCombat && (compUnit.usedSubclassAbilities || []).includes(ab.name));
+        .filter(e => (e.maxCh <= 0 || e.usedCh < e.maxCh)&&canSummon(e.ab,compRef.id));
+      const isSubReady = (ab) => canSummon(ab,compRef.id)&&(ab.mp || 0) <= compRef.mp && !(ab.oncePerCombat && (compUnit.usedSubclassAbilities || []).includes(ab.name));
 
       // 3. Bonus-Action Phase BEFORE moving (Wild Shape shifts & gains move, Rage boosts speed, Arcane Surge, etc.)
       let bonusUsed = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: false, distFt: 99 }, v, "bonus").used;
@@ -18463,7 +18523,8 @@
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
           .filter(sp => {
-            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase) || mpCostFor(sp) > compRef.mp) return false;
+            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase || sp.summonKey) || mpCostFor(sp) > compRef.mp || !canSummon(sp,compRef.id)) return false;
+            if(sp.summonKey)return true;
             if (!cVfx?.getTargeting) return true;
             const st = cVfx.getTargeting("spell", sp);
             return ai.distFt <= (st.rangeFt || 45);
@@ -18538,6 +18599,7 @@
           executeCompanionAbility(compRef, compUnit, pick.ab, { cd, cSubP, target, v, kind: "item", itemId: pick.itemId, item: ITEMS_DB[pick.itemId] });
         } else if (preferSpell) {
           const sp = atkSpells[Math.floor(Math.random() * atkSpells.length)];
+          if(sp.summonKey){const tpl=window.OAKHAVEN.summonBestiary[sp.summonKey]||{};const ally=v.spawnAlly(sp.summonKey,{ownerId:compRef.id,hp:(tpl.hp||24)+(cSubP.summonHpBonus||0),dmgBonus:(tpl.dmgBonus||2)+(cSubP.summonDmgBonus||0)});if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.dmgStat || sp.stat || "arcana"] || 0;
@@ -19376,7 +19438,8 @@
         const classAb = getHeroClassAbility(state);
         if (classAb) {
           classAbCount++;
-          const used = !!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
+          const shaped=classAb.id==="wild_shape"&&!!magic().form(state,state);
+          const used = !shaped&&!!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
           const clsTgt = getTgt("class", classAb);
           const meleeOut = !used && isMeleeOut(clsTgt);
           const clsKey = `class:${classAb.id}`;
@@ -19385,7 +19448,7 @@
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = used;
           b.title = `[${clsTgt.badge}] ${classAb.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Day"})`;
+          b.textContent = shaped?"Return to normal form":`${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Day"})`;
           b.onclick = () => combatClassAbility(classAb);
           bindRangeHover(b, clsTgt, clsKey);
           bindAbilityInspect(b, {
@@ -19403,7 +19466,7 @@
           const used = ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name);
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
-          const ok = !used && !slotSpent && state.mp >= cost;
+          const ok = !used && !slotSpent && state.mp >= cost && canSummon(ab);
           const subTgt = getTgt("subclass", ab);
           const meleeOut = ok && isMeleeOut(subTgt);
           const subKey = `sub:${ab.name}`;
@@ -19415,7 +19478,7 @@
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
           b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-          const tag = used ? "Used" : (cost > 0 ? `${cost} MP` : "1/Combat");
+          const tag = !canSummon(ab)?"Summon limit":used?"Used":(cost>0?`${cost} MP`:"1/Combat");
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
           b.textContent = label;
           b.onclick = () => combatSubclassAbility(ab);
@@ -21448,6 +21511,7 @@
       if (!state) return;
       const idx = Math.max(0, Math.min(MAX_SAVE_SLOTS - 1, slotIdx));
       try {
+        window.OAKHAVEN?.VTT?.syncPersistentAllies?.();magic().prune(state);
         const vaultObj = syncSharedVaultFromState(state);
         const slots = getSaveSlots();
         activeSaveSlot = idx;
@@ -21606,7 +21670,9 @@
       }
       ensureHeroProgressionState(loaded);
       window.OAKHAVEN?.Party?.ensurePartyState?.(loaded, ITEMS_DB);
-      state = loaded;
+      window.OAKHAVEN?.VTT?.stop();
+      state = loaded;magic().prune(state);
+      for(const c of [state,...(state.party||[])])if(c?.wildShape&&!magic().form(c,state))delete c.wildShape;
       activeCombat = null;
       showMainScreen();
       if (state.mode === "adventure" && state.activeAdv && ADVENTURES[state.activeAdv.id]) {
@@ -23101,7 +23167,7 @@
             bark: t.bark
           }));
         },
-        getPartyCompanions: () => (state?.party || []).filter(c => c && !c.townRun),
+        getPartyCompanions: magicFollowers,
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       });
