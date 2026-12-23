@@ -1685,13 +1685,23 @@
     },
 
     rollSilentPerception(spotDc = 12) {
-      const hasPerc = !!(this.hooks?.hasPerceptionSkill && this.hooks.hasPerceptionSkill());
-      if (!hasPerc) {
-        return { hasPerception: false, roll: 0, total: 0, dc: spotDc, passed: false };
-      }
-      const roll = Math.floor(Math.random() * 20) + 1;
-      const total = roll + (this.hooks?.perceptionBonus?.()??2);
-      return { hasPerception: true, roll, total, dc: spotDc, passed: total >= spotDc };
+      // Store the original roll even when the party lacks Perception.
+      // Shifting changes the bonus and range, never grants repeated rerolls.
+      return this.evaluateSilentPerception({roll:Math.floor(Math.random()*20)+1,dc:spotDc});
+    },
+
+    evaluateSilentPerception(chk) {
+      const hasPerception=!!this.hooks?.hasPerceptionSkill?.();
+      const roll=chk.roll>0?chk.roll:Math.floor(Math.random()*20)+1;
+      const total=roll+(hasPerception?(this.hooks?.perceptionBonus?.()??2):0);
+      return {hasPerception,roll,total,dc:chk.dc,passed:hasPerception&&total>=chk.dc};
+    },
+
+    refreshPerceptionChecks(){
+      if(!this.active)return;
+      for(const [id,chk] of Object.entries(this.sceneSpotChecks||{}))this.sceneSpotChecks[id]=this.evaluateSilentPerception(chk);
+      const enc=this.activeRandomEncounter;
+      if(enc?.perceptionCheck)enc.perceptionCheck=this.evaluateSilentPerception(enc.perceptionCheck);
     },
 
     isSpotWithinPerceptionRange(gx, gy) {

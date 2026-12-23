@@ -4747,7 +4747,7 @@
       const f=magic().byId(actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
       const normal=actor===state?getDerived(actor,true):window.OAKHAVEN.Party.getCompanionDerived(actor,ITEMS_DB,true);
       magic().revert(actor,normal.maxHp);
-      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-magic().moveDelta(actor,f));u.hp=actor.hp;u.maxHp=normal.maxHp;u.ac=normal.ac;u.atk=normal.atk;if(u.skills instanceof Set)u.skills=new Set(magic().skills(actor,state));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
+      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-magic().moveDelta(actor,f));if(actor!==state){u.hp=actor.hp;u.maxHp=normal.maxHp;u.ac=normal.ac;u.atk=normal.atk;}if(u.skills instanceof Set)u.skills=new Set(magic().skills(actor,state));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
       if(actor===state){activeCombat.wildShapeActive=false;activeCombat.wildShapeForm=null;v.state.weapon=normalWeapon();v.state.hero.tokenPath=getHeroTokenPaths(state).primarySrc;v.recomputeHeroReachable();}
       else if(u){const wp=window.OAKHAVEN.Party.getCompanionWeaponProfile(actor,ITEMS_DB);u.isRanged=wp.mode==="ranged";u.rangeFt=wp.rangeFt||5;}}
       addLog("🐾 "+(actor.name||"Hero")+" returned to normal form.","info");
@@ -4760,7 +4760,7 @@
       const removed=[...(v?.syncPersistentAllies?.()||[]),...m.prune(state)];
       if(removed.length){changed=true;addLog("✨ "+removed.map(a=>a.name).join(", ")+" faded away.","info");}
       if(v?.active&&v.state){const ids=new Set(m.list(state).map(a=>a.uid));for(const a of v.state.allies||[])if(a.persistentUid&&!ids.has(a.persistentUid))a.hp=0;if(v.state.activeAllyIdx>=0&&v.state.allies[v.state.activeAllyIdx]?.hp<=0)v.selectUnit(-1);}
-      if(changed){syncTownPartyFollowers();window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();renderPartyBar();}
+      if(changed){syncTownPartyFollowers();window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();window.OAKHAVEN?.Interiors?.refreshPerceptionChecks?.();renderPartyBar();}
     }
     function openPersistentMagic(){
       if(!state)return;const m=magic(),v=window.OAKHAVEN?.VTT;refreshPersistentMagic();
@@ -4768,7 +4768,7 @@
       const dlg=document.createElement("dialog");dlg.id="persistent-magic-dialog";dlg.className="oh-ui-dialog oh-ui-stack";
       const head=document.createElement("h2");head.className="oh-ui-heading";head.textContent="Summons & Forms";dlg.append(head);
       const desc=document.createElement("p");desc.textContent="One summon per five binding-stat points (minimum 1; max 4 per caster, 8 for the company). Powerful summons have lower caps. Durations use in-game time.";dlg.append(desc);
-      function row(title,details,action,fn){const card=document.createElement("div");card.className="oh-ui-card oh-ui-stack";const label=document.createElement("strong");label.textContent=title;const note=document.createElement("span");note.textContent=details;const btn=document.createElement("button");btn.className="oh-ui-button oh-ui-button--secondary";btn.textContent=action;btn.disabled=!!activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving);btn.onclick=()=>{if(activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving))return;fn();dlg.close();refreshPersistentMagic(true);renderSheet();if(activeCombat)renderCombatPanel();saveToSlot(activeSaveSlot,true);};card.append(label,note,btn);dlg.append(card);}
+      function row(title,details,action,fn){const card=document.createElement("div");card.className="oh-ui-card oh-ui-stack";const label=document.createElement("strong");label.textContent=title;const note=document.createElement("span");note.textContent=details;const btn=document.createElement("button");btn.className="oh-ui-button oh-ui-button--secondary";btn.textContent=action;btn.disabled=!!activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving);btn.onclick=()=>{if(activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving))return;fn();dlg.close();refreshPersistentMagic(true);renderSheet();if(activeCombat)renderCombatPanel();else if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();saveToSlot(activeSaveSlot,true);};card.append(label,note,btn);dlg.append(card);}
       for(const a of m.list(state))row(a.name,(m.owner(state,a.ownerId)?.name||"Hero")+" • "+a.hp+"/"+a.maxHp+" HP • "+m.remaining(state,a.expiresAt)+" left"+(m.available(state,a.ownerId)?"":" • Owner away"),"Dismiss",()=>{state.persistentSummons=m.list(state).filter(x=>x.uid!==a.uid);for(const u of v?.state?.allies||[])if(u.persistentUid===a.uid)u.hp=0;});
       for(const c of [state,...(state.party||[])]){const f=m.form(c,state);if(f)row(c.name+" · "+f.name,m.remaining(state,c.wildShape.expiresAt)+" left • "+f.desc,"Return to normal",()=>endWildShape(c));
         else if(canShiftOverworld(c)){const b=document.createElement("button");b.className="oh-ui-button";b.textContent="Choose Wild Shape: "+c.name;b.onclick=()=>{dlg.close();shiftOverworld(c);};dlg.append(b);}
@@ -14513,7 +14513,9 @@
       if (ch.check) {
         sfx("dice");
         const c = ch.check;
-        const actor = actorCtx?.actor || getSkillCheckPartyRoster()[0];
+        const roster=getSkillCheckPartyRoster();
+        const actor=roster.find(a=>a.key===actorCtx?.actor?.key)||roster[0];
+        if(!actor||actor.downed)return toast("This party member cannot attempt the check.","info");
         const fatiguePenalty = actorCtx?.fatiguePenalty || 0;
         const remAfter = consumeActorTripCheck(actor.key);
         const statVal = actor.derived?.s?.[c.stat] || 0;
@@ -15521,7 +15523,7 @@
       if (tot >= effEnemyAc || bonus > 0 || isCrit || ks.ks_resolute_technique) {
         let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus;
         if (activeCombat.huntersMark) dmg += 4;
-        if (activeCombat.wildShapeActive) dmg += (activeCombat.wildShapeForm?.dmg ?? 4);
+        if (activeCombat.wildShapeActive) dmg = Math.max(1,dmg+(activeCombat.wildShapeForm?.dmg||0));
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
         if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
         if (nam) {
@@ -17074,7 +17076,7 @@
             activeCombat.wildShapeActive = true;
             sfx("heal");
             if (v?.state) {
-              v.state.hero.bonusUsed = true;v.state.hero.speed=Math.max(5,v.state.hero.speed+magic().moveDelta(state,form));v.state.hero.moveLeft=Math.max(0,v.state.hero.moveLeft+magic().moveDelta(state,form));v.state.hero.hp=state.hp;v.state.hero.maxHp=shaped.maxHp;v.state.hero.skills=new Set(magic().skills(state,state));v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
+              v.state.hero.bonusUsed = true;v.state.hero.speed=Math.max(5,v.state.hero.speed+magic().moveDelta(state,form));v.state.hero.moveLeft=Math.max(0,v.state.hero.moveLeft+magic().moveDelta(state,form)); v.state.hero.skills=new Set(magic().skills(state,state));v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
               v.state.hero.formTokenPath = form.token; v.state.hero.formIcon = form.icon; v.state.hero.formScale = form.scale;
               v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
               v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} ${state.hp}/${shaped.maxHp} HP`, "#34d399", 80);
@@ -17833,7 +17835,7 @@
 
     function pickCompanionWildShapeForm(compRef, activeCombat) {
       const forms = window.OAKHAVEN?.WILD_SHAPE_FORMS || [];
-      if (!forms.length) return { id: "bear", name: "Brown Bear", icon: "🐻", size: "Large", scale: 1.2, hpPct: 0.4, ac: 3, dmg: 4, move: 10, token: "" };
+      if (!forms.length) return null;
       const byId = (id) => forms.find(f => f.id === id);
       const lvl = Math.max(1, compRef?.level || 1);
       const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(compRef, ITEMS_DB) || { maxHp: 30 };
@@ -17842,7 +17844,7 @@
       if (compRef.buildId === "grove_keeper" || compRef.stance === "guard" || lowHp) {
         poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["bear", "crocodile", "dire_wolf", "boar"] : ["boar", "badger", "wolf"];
       } else if (compRef.buildId === "storm_warden" || compRef.stance === "aggressive") {
-        poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["giant_eagle", "lion", "dire_wolf", "panther"] : ["panther", "hawk", "wolf"];
+        poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["giant_eagle", "lion", "dire_wolf", "panther"] : ["panther", "boar", "wolf"];
       } else {
         poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["bear", "dire_wolf", "lion", "panther"] : ["wolf", "panther", "boar", "badger"];
       }
@@ -17877,6 +17879,7 @@
             || round >= 2;
           if (!shouldShift) return { used: false, spentAction: false };
           const form = pickCompanionWildShapeForm(compRef, activeCombat);
+          if(!form)return {used:false,spentAction:false};
           compRef.dailyClassAbilityUsed = true;
           magic().shape(compRef,state,form,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB,true).maxHp);
           Object.assign(cd,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB));
@@ -18598,7 +18601,7 @@
             const wAtk = compUnit.wildShapeActive ? 0 : (wItem?.atk || 1);
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
             let dmg = roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
-            if (compUnit.wildShapeActive) dmg += (compUnit.wildShapeForm?.dmg ?? 4);
+            if (compUnit.wildShapeActive) dmg = Math.max(1,dmg+(compUnit.wildShapeForm?.dmg||0));
             if (compUnit.huntersMark) dmg += 4;
             if (activeCombat.undead && cSubP.undeadDmgBonus) dmg += cSubP.undeadDmgBonus;
             if (activeCombat.isBoss && cSubP.bossDmgBonus) dmg += cSubP.bossDmgBonus;
@@ -22989,7 +22992,10 @@
             const hasSurv = Array.isArray(skills) && skills.includes("Survival");
             const bonus = magic().checkMod(actor,state,"Survival",Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0));
             const total = d20 + bonus;
-            return { id, name, isHero, roll: d20, bonus, total, passed: total >= dc };
+            // This particular Survival roll is for sneaking past an enemy camp.
+            // An owl automatically passes its own hiding roll, not the whole company's.
+            const auto=magic().skillRule(actor,state,"Stealth").auto;
+            return { id, name, isHero, roll: d20, bonus, total, auto, passed: auto || total >= dc };
           };
           const rolls = [];
           rolls.push(rollActor("hero", state.name || "Hero", getDerived(state).s.spirit, magic().skills(state,state), true));
@@ -22998,7 +23004,7 @@
             rolls.push(rollActor(c.id, c.name || "Companion", window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB).s.spirit, magic().skills(c,state), false));
           }
           const firstFailed = rolls.find(r => !r.passed) || null;
-          const summary = rolls.map(r => `${r.name}: ${r.total}${r.passed ? "✓" : "✗"}`).join(", ");
+          const summary = rolls.map(r => `${r.name}: ${r.auto?"Auto-pass (Form)":r.total}${r.passed ? "✓" : "✗"}`).join(", ");
           addLog(`🌲 Party Survival Check (DC ${dc}): ${summary}${firstFailed ? " — SPOTTED!" : " — Hidden!"}`, firstFailed ? "bad" : "good");
           sfx(firstFailed ? "hit" : "click");
           return { passed: !firstFailed, dc, rolls, firstFailed };

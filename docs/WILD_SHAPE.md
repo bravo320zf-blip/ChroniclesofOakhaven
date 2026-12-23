@@ -1,0 +1,9 @@
+# Wild Shape specialization
+
+17 forms, including new Owl. All temporary training and form effects are defined in data/classes/wild_shape_forms.js. Skills use the existing game system, including named adventure checks, trained shortcuts, wilderness passive perks, camp hiding checks and perception range. Skill multipliers apply to the stat + trained + gear check modifier; dice, torch and fatigue are not multiplied. Owl automatically passes its individual named Stealth checks and its individual enemy-camp hiding roll, not the whole party's roll. Normal trip-check limits still apply. Detection range is measured in map tiles; changing form updates existing hidden-event checks using the original die roll.
+
+HP is the stated percentage of normal max HP, rounded down (minimum 1). Shifting preserves current HP percentage and reversion carries injury across forms; no activation heal. Rounding remainder is retained so an unchanged transformation cannot heal or damage the hero by rounding alone. Old saved active forms migrate once. Form durations remain 1/2/4/7 days at levels 1/5/10/15; daily charges are unchanged. All animal forms disable normal spell casting and ranged weapon strikes, suspend Lockpicking, Tinkering, Alchemy and Persuasion training and penalize those checks by 4. Individual additional penalties, combat damage, AC, movement and exploration specialties are listed in each form's picker card. Equipment is not deleted. No new flight navigation system is introduced.
+
+Outside combat, choose a form for an available druid via the character sheet signature ability or Summons & Forms in the party HUD. NPCs choose sturdier forms in combat. Owl uses a new lightweight vector portrait; original 16 creature art assets are unchanged.
+
+Run node scripts/check_wild_shape.cjs. Browser visual testing is still recommended across town, roads, combat, and adventure choices.

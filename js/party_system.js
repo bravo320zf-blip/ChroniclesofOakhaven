@@ -2047,7 +2047,7 @@
       }
     }
     const actor=id==="hero"?st:comp,m=global.OAKHAVEN?.PersistentMagic,shape=m?.form(actor,st);
-    if(shape)add(shape.icon,m.remaining(st,actor.wildShape.expiresAt),"Wild Shape: "+shape.name+" • +"+shape.ac+" AC, +"+shape.dmg+" strike damage",BUFF_EMERALD,shape.token);
+    if(shape)add(shape.icon,m.remaining(st,actor.wildShape.expiresAt),"Wild Shape: "+shape.name+" • "+shape.desc,BUFF_EMERALD,shape.token);
     return effects;
   }
 

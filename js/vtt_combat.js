@@ -1792,6 +1792,8 @@
       }
 
       const compRange = c.wildShapeActive ? 5 : (c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5));
+      const skills=window.OAKHAVEN.PersistentMagic.skills(c.compRef,this.magicState);
+      const movementOpts={isAquatic:skills.includes("Athletics"),ignoreDifficult:skills.includes("Survival")};
       const curDist = unitDistFt(c, target);
       const los = checkLineAndCover(s.grid, c.x, c.y, target.x, target.y);
       const blocked = this.getBlockedSet(c);
@@ -1799,7 +1801,7 @@
 
       if (curDist <= compRange && !los.blocked) {
         if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y))) {
-          const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, {});
+          const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, movementOpts);
           let best = null, bestScore = Infinity;
           for (let y = 0; y < ROWS; y++) {
             for (let x = 0; x < COLS; x++) {
@@ -1820,7 +1822,7 @@
         return { targetEnemy: target, canAttack: true, isRanged: c.isRanged && curDist > 5, distFt: curDist, movedFt: 0 };
       }
 
-      const reach = computeReachable(s.grid, c.x, c.y, c.speed || 30, blocked, {});
+      const reach = computeReachable(s.grid, c.x, c.y, c.speed || 30, blocked, movementOpts);
       let best = null, bestScore = Infinity;
       const desiredD = c.isRanged ? 25 : (compRange >= 10 ? 10 : 5);
       for (let y = 0; y < ROWS; y++) {
