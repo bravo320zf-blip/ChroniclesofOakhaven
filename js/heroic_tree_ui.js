@@ -84,10 +84,10 @@
     const node = getTree()?.NODE_MAP[id];
     if (!node || !canvas) return;
     selectedId = id; hoveredId = null; fitMode = false;
+    showDetails(true);
     const rect = canvas.getBoundingClientRect();
     cam.x = -node.x; cam.y = -node.y;
     cam.targetZoom = Math.min(1.85, Math.max(0.7, Math.min(rect.width, rect.height) / 520));
-    showDetails(true);
     renderHeaderAndInspector();
   }
 
@@ -340,6 +340,14 @@
         }
       }
 
+      // A gold center marker distinguishes awakened nodes at overview zoom.
+      if (isAlloc) {
+        ctx.beginPath();ctx.arc(node.x+r*0.64,node.y-r*0.64,Math.max(4,2.1/cam.zoom),0,Math.PI*2);
+        ctx.fillStyle="#ffe19a";ctx.fill();ctx.strokeStyle="#513311";ctx.lineWidth=1.2;ctx.stroke();
+      } else if (isAvail) {
+        ctx.beginPath();ctx.arc(node.x,node.y,r+4,0,Math.PI*2);
+        ctx.strokeStyle="#eaa83c";ctx.lineWidth=Math.max(2,1.1/cam.zoom);ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+      }
       // Node Icon
       const fontSize = node.tier === "keystone" ? 22 : (node.tier === "notable" || node.tier === "origin" ? 19 : 14);
       ctx.font = `${fontSize}px sans-serif`;
@@ -624,10 +632,12 @@
         const wPos = screenToWorld(e.clientX, e.clientY);
         const hit = findNodeAtWorld(wPos.x, wPos.y);
         if (hit) {
-          selectedId = hit.id; hoveredId = null;
-          showDetails(true);
-          renderResults();
-          renderHeaderAndInspector();
+          if (e.pointerType === "touch" && cam.zoom < 0.45) {
+            focusNode(hit.id); renderResults();
+          } else {
+            selectedId = hit.id; hoveredId = null;
+            showDetails(true); renderResults(); renderHeaderAndInspector();
+          }
         }
       }
     };
@@ -650,7 +660,7 @@
     hoveredId = null; selectedId = "hc_origin"; searchQuery = ""; wingFilter = "";
     document.getElementById("heroic-tree-search").value = "";
     document.getElementById("heroic-tree-wing").value = "";
-    showDetails(true);
+    showDetails(!window.matchMedia("(max-width:900px) and (orientation:portrait)").matches);
     resizeCanvas(); fitTree();
     renderHeaderAndInspector(); renderResults();
     document.getElementById("close-heroic-tree")?.focus();
@@ -672,6 +682,6 @@
   global.OAKHAVEN.HeroicTreeUI = {
     open,
     close,
-    refresh: renderHeaderAndInspector
+    refresh: () => { renderHeaderAndInspector(); renderResults(); }
   };
 })(window);
