@@ -2,7 +2,9 @@
 (() => {
   const root = "images/interiors/streets/";
   const people = ["Tomas","Anya","Kit","Flint","Orsen","Jori","May","Reed","Nell","Soren","Vale","Pip","Ada","Rowan"];
-  const portraits=["human_bard","elf_cleric","human_rogue","dwarf_warrior","human_theurge",
+  const villagers=Array.from({length:90},(_,i)=>
+    "images/tokens/villagers/villager_"+String(i+1).padStart(2,"0")+".png");
+  const adventurers=["human_bard","elf_cleric","human_rogue","dwarf_warrior","human_theurge",
     "elf_ranger","human_witch","dwarf_bard","human_druid","elf_arcanist","dwarf_cleric",
     "human_ranger","elf_sorcerer","human_paladin"].map(id=>"images/tokens/"+id+".png");
   const lines = {
@@ -20,11 +22,27 @@
     return n;
   }
 
+  // Deal without replacement. Stagger the adventurer slot so even small rooms
+  // get one visit per ten days per seat, without changing the game's RNG.
+  function crowdPortraits(id,day,count,reserved=[]) {
+    const used=new Set(reserved.filter(Boolean).map(src=>src.split(/[?#]/)[0].split("/").pop()));
+    const available=pool=>pool.filter(src=>!used.has(src.split("/").pop()));
+    const locals=available(villagers), guests=available(adventurers);
+    let state=seed(day+":"+id);
+    function take(pool){
+      state=(Math.imul(state,1664525)+1013904223)>>>0;
+      return pool.splice(Math.floor(state/4294967296*pool.length),1)[0];
+    }
+    const phase=(seed(id)+day)%10;
+    return Array.from({length:count},(_,i)=>
+      take(guests.length && ((phase+i)%10===0 || !locals.length) ? guests : locals));
+  }
+
   function crowd(id, service, count, stops) {
     return Array.from({length:count}, (_,i) => {
       const actor = (seed(id) + i * 3) % people.length;
       const chatter = lines[service] || lines.street;
-      return {name:people[actor], pedestrian:true, tokenImg:portraits[actor],
+      return {name:people[actor], pedestrian:true,
         stops:stops.map((_,j)=>stops[(i+(i%2 ? -j : j)+stops.length)%stops.length]),
         barks:service === "street" ? [chatter[actor%chatter.length]] : chatter};
     });
@@ -786,7 +804,15 @@
     [[423,316],[372,290],[323,240],[316,212],[336,198]],
     [[475,20],[451,79],[378,106],[329,148],[308,172]]
   ];
+  let villageKey, villageFaces;
   function villageCrowd(ctx,map,ts,w,h){
+    const day=window.OAKHAVEN.getWorldTime?.()?.day || 1;
+    const reserved=[map.hooks?.getHeroToken?.()?.src,...(map.hooks?.getPartyCompanions?.() || []).map(p=>p.portraitSrc)];
+    const key=[day,...reserved].join("|");
+    if(key!==villageKey){
+      villageFaces=crowdPortraits("oakhaven",day,villagePaths.length,reserved);
+      villageKey=key;
+    }
     ctx.save();
     ctx.scale(w/525,h/392);
     villagePaths.forEach((path,i)=>{
@@ -800,11 +826,11 @@
       const size=21;
       map.drawToken(ctx,(x+(endX-x)*(progress-at))/size-.5,
         (y+(endY-y)*(progress-at))/size-.5,size,size,{
-          tokenImg:portraits[i],accent:"#ecd19b",scale:.43,
+          tokenImg:villageFaces[i],accent:"#ecd19b",scale:.43,
           isWanderer:true,isMoving:stage<length,ts
         });
     });
     ctx.restore();
   }
-  window.OAKHAVEN.Streets={townArt,townPlots,seed,highlight,driftingLeaves,villageCrowd,oakGlow,oakHit,oakOutskirtsHit,oakOutskirtsGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
+  window.OAKHAVEN.Streets={townArt,townPlots,seed,highlight,driftingLeaves,crowdPortraits,villageCrowd,oakGlow,oakHit,oakOutskirtsHit,oakOutskirtsGlow,weather,birds,arrange,hit,sprite,frontage,fixtures,walk,root};
 })();

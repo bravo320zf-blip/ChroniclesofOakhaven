@@ -63,52 +63,23 @@
     sceneTerrainCache.set(key,score);return score;
   }
 
-  // Pool of painted hero portrait tokens for dynamic Quest-Giver Patrons (hashed by patron ID)
-  const PATRON_TOKEN_POOL = [
-    "images/tokens/elf_ranger.png",
-    "images/tokens/dwarf_cleric.png",
-    "images/tokens/catfolk_rogue.png",
-    "images/tokens/ravenfolk_warlock.png",
-    "images/tokens/bearfolk_barbarian.png",
-    "images/tokens/shadow_fey_arcanist.png",
-    "images/tokens/human_paladin.png",
-    "images/tokens/half_orc_warrior.png",
-    "images/tokens/halfling_rogue.png",
-    "images/tokens/midgard_elf_sorcerer.png",
-    "images/tokens/dhampir_warlock.png",
-    "images/tokens/alseid_druid.png",
-    "images/tokens/gearforged_warrior.png",
-    "images/tokens/minotaur_barbarian.png",
-    "images/tokens/ratfolk_rogue.png",
-    "images/tokens/drow_witch.png"
-  ];
-
   // 14 distinct rotating Inn Visitors (Innkeeper Bram, Minstrel Lyra, and Tavern Server stay consistent!)
   const INN_VISITOR_POOL = [
-    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", tokenImg: "images/tokens/human_warrior.png",         color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
-    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", tokenImg: "images/tokens/alseid_druid.png",          color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
-    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", tokenImg: "images/tokens/half_orc_rogue.png",        color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
-    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", tokenImg: "images/tokens/midgard_elf_arcanist.png",  color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
-    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", tokenImg: "images/tokens/elf_ranger.png",            color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
-    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", tokenImg: "images/tokens/human_paladin.png",         color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
-    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", tokenImg: "images/tokens/gearforged_arcanist.png",   color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
-    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", tokenImg: "images/tokens/halfling_ranger.png",       color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
-    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", tokenImg: "images/tokens/dhampir_cleric.png",        color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
-    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", tokenImg: "images/tokens/bearfolk_warrior.png",      color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
-    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", tokenImg: "images/tokens/human_theurge.png",         color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
-    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", tokenImg: "images/tokens/midgard_dwarf_warrior.png", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
-    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", tokenImg: "images/tokens/shadow_fey_witch.png",      color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
-    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", tokenImg: "images/tokens/catfolk_rogue.png",         color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
+    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
+    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
+    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
+    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
+    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
+    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
+    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
+    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
+    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
+    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
+    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
+    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
+    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
+    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
   ];
-
-  function hashStr(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return Math.abs(h);
-  }
 
   function shuffleArray(arr) {
     const a = arr.slice();
@@ -192,7 +163,7 @@
       ],
       // Consistent Waitress strolling between bar and tables
       wanderers: [
-        { name: "Tavern Waitress", icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
+        { name: "Tavern Waitress", fixedPortrait: true, icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
       ]
     },
 
@@ -322,7 +293,7 @@
         }
       ],
       wanderers: [
-        { name: "Forge Apprentice", icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
+        { name: "Forge Apprentice", fixedPortrait: true, icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
       ]
     },
 
@@ -392,7 +363,7 @@
         }
       ],
       wanderers: [
-        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Guild Squire", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -439,7 +410,7 @@
         }
       ],
       wanderers: [
-        { name: "Vault Guard", icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
+        { name: "Vault Guard", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
       ]
     },
 
@@ -483,7 +454,7 @@
         }
       ],
       wanderers: [
-        { name: "Dawn Acolyte", icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
+        { name: "Dawn Acolyte", fixedPortrait: true, icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
       ]
     },
 
@@ -540,7 +511,7 @@
       ],
       wanderers: [
         { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 13, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
-        { name: "Watchman", icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
+        { name: "Watchman", fixedPortrait: true, icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
       ]
     },
 
@@ -997,7 +968,7 @@
 
     // Spawns live Quest-Giver Patron(s) + 2 Inn Visitors.
     // Keeps the exact same visitors & table seats until forceRotate=true (Inn Rest or Quest Completion)!
-    refreshTavernPatrons(forceRotate = false) {
+    refreshTavernPatrons(forceRotate = false, entering = false) {
       if (!this.active || !this.isInn() || !this.def) return;
       // Keep consistent house staff: Innkeeper Bram, Waitress Mira & Minstrel Lyra
       this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_") && !String(n.id).startsWith("trav_"));
@@ -1025,14 +996,11 @@
       patrons.forEach(p => {
         if (seatIdx >= seats.length) return;
         const pos = seats[seatIdx++];
-        const tokImg = PATRON_TOKEN_POOL[hashStr(String(p.id || p.name)) % PATRON_TOKEN_POOL.length];
-        getImg(tokImg);
         this.npcs.push({
           id: `patron_${p.id}`,
           name: p.name,
           role: p.role || "Frontier Traveler",
           icon: p.icon || "🍺",
-          tokenImg: tokImg,
           color: "#64748b",
           accent: "#cbd5e1",
           x: pos.x,
@@ -1057,7 +1025,6 @@
       pickedVisitors.forEach((v) => {
         if (seatIdx >= seats.length) return;
         const pos = seats[seatIdx++];
-        if (v.tokenImg) getImg(v.tokenImg);
         this.npcs.push({
           ...v,
           x: pos.x,
@@ -1100,6 +1067,42 @@
           hasLead: false,
           action: { type: "tavern", mode: "traveler", travelerId: tr.id }
         });
+      });
+      if (!entering) this.refreshCrowdPortraits();
+    },
+
+    refreshCrowdPortraits() {
+      const streets = global.OAKHAVEN.Streets;
+      if (!streets?.crowdPortraits) return;
+      const crowd = [];
+      const reserved = [this.hooks?.getHeroToken?.()?.src, ...this.partyFollowers.map(f => f.portraitSrc)];
+      // A staff member or traveler can share a class portrait with the player.
+      // Keep the original on the actor so it returns when the conflict clears.
+      const reserve = actor => {
+        if (!actor.tokenImg) return;
+        actor.originalTokenImg ??= actor.tokenImg;
+        actor.tokenImg = actor.originalTokenImg;
+        if (actor.tokenImg.startsWith("images/tokens/") &&
+            reserved.some(src => src?.split(/[?#]/)[0].endsWith(actor.tokenImg))) {
+          crowd.push(actor);
+        } else reserved.push(actor.tokenImg);
+      };
+      for (const actor of this.wanderers) {
+        if (actor.fixedPortrait) reserve(actor);
+        else crowd.push(actor);
+      }
+      for (const npc of this.npcs) {
+        if (/^(vis_|patron_)/.test(npc.id)) crowd.push(npc);
+        else reserve(npc);
+      }
+      if (!crowd.length) return;
+      const day = global.OAKHAVEN.getWorldTime?.()?.day || 1;
+      const ids = this.currentInnLayout?.visitorIds;
+      const scene = this.locationId + (this.isInn() && ids ? "/" + ids.join("/") : "");
+      const faces = streets.crowdPortraits(scene, day, crowd.length, reserved);
+      crowd.forEach((actor, i) => {
+        actor.tokenImg = faces[i];
+        getImg(actor.tokenImg);
       });
     },
 
@@ -1305,6 +1308,7 @@
         }
       });
       this.partyFollowers = next;
+      this.refreshCrowdPortraits();
     },
 
     updatePartyFollowers() {
@@ -1437,7 +1441,7 @@
       });
 
       if (this.isInn()) {
-        this.refreshTavernPatrons(false);
+        this.refreshTavernPatrons(false, true);
       }
 
       if (global.OAKHAVEN_AUDIO?.setAmbience && global.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
@@ -1446,7 +1450,6 @@
 
       this.heroTrail = [];
       this.partyFollowers = [];
-      this.syncPartyFollowers();
 
       this.sceneSpotChecks = {};
       if (Array.isArray(def.sceneZones) && def.sceneZones.length) {
@@ -1487,7 +1490,7 @@
       }
 
       this.wanderers = this.cityCrowds.get(targetLoc) || (def.wanderers || []).map((w, i) => {
-        if (w.tokenImg) getImg(w.tokenImg);
+        if (w.fixedPortrait) getImg(w.tokenImg);
         const first=w.pedestrian || def.marketLocation ? 0 : i % w.stops.length;
         const start = w.stops[first] || { x: 8, y: 7 };
         return {
@@ -1503,6 +1506,7 @@
         };
       });
       if (def.city) this.cityCrowds.set(targetLoc,this.wanderers);
+      this.syncPartyFollowers();
 
       this.refreshActiveQuestHint();
       if (this.activeQuestHint && this.lastHintAudioMapId !== targetLoc) {
