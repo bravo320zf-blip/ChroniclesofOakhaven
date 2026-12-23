@@ -2882,7 +2882,7 @@
               <span class="font-bold text-amber-200">${sig.icon || "⭐"} ${sig.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-amber-900/80 text-amber-200">${sig.passive ? "Passive" : "Signature"}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(sig,{companion:true})}
           </div>
         `);
       }
@@ -2946,7 +2946,7 @@
                 <span class="font-bold ${unlocked ? "text-purple-200" : "text-stone-400"}">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${unlocked ? "bg-emerald-900/80 text-emerald-200" : "bg-stone-800 text-stone-400"}">${unlocked ? `Lv.${ab.level}` : `🔒 Lv.${ab.level}`}</span>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab,{companion:true})}
             </div>
           `;
         }).join("");
@@ -2973,7 +2973,7 @@
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-900/90 border border-teal-600/40 text-teal-300">${metaParts.join(" • ")}</span>
               </div>
               <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
-              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>
+              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab,{companion:true})}
             </div>
           `);
         } else if (it.special || it.passive || it.onHit) {
@@ -3032,7 +3032,7 @@
                 <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
                 ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : ""}
               </div>
-              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}
+              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell",companion:true})}` : ""}
             </div>
           `;
         }).join("");
@@ -3054,7 +3054,7 @@
                 <span class="font-bold text-rose-200">${ab?.icon || "💥"} ${abName}${ab?.cooldown != null ? ` (${ab.cooldown}t CD)` : ""}</span>
                 ${ab?.archetype ? `<span class="text-[10px] text-amber-300">${ab.archetype}</span>` : ""}
               </div>
-              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}
+              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab,{companion:true})}` : ""}
             </div>
           `;
         }).join("");

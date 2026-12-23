@@ -1247,7 +1247,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 border border-sky-500/60 text-sky-200 font-bold shrink-0">${sp.mp || 1} MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1273,7 +1273,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-orange-200 font-bold shrink-0">⏳ ${ab.cooldown || 3}t CD • 0 MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1301,7 +1301,7 @@
                 <span class="font-bold text-amber-200">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${lvlBadgeCls(ab.level)}">Lv. ${ab.level}</span>
               </div>
-              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>
+              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
             </div>
           `).join("")}
         </div>
@@ -1453,7 +1453,7 @@
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-amber-950 text-amber-300 border-amber-500/60">1/Quest</span>
               </div>
             </div>
-            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>
+            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sig)}
           </div>
         ` : ""}
         ${(gearNames.length || skillList.length || spellList.length) ? `
@@ -1574,7 +1574,7 @@
               ${ab.charges ? `${ab.charges}/Quest` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
             </span>
           </div>
-          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>
+          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
         </div>`;
     }
 
@@ -1691,7 +1691,7 @@
                 </div>
               </div>
               ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
+              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}` : ""}
             </div>`;
         }
       }
@@ -1718,7 +1718,7 @@
                 </div>
               </div>
               ${abTags.length ? `<div class="flex flex-wrap gap-1">${abTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}
+              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}` : ""}
             </div>`;
         }
       }
@@ -3153,7 +3153,7 @@
             b.type = "button";
             b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-purple-950/50 border-purple-400 text-purple-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-purple-700/60"}`;
             const abPreview = Array.isArray(sc.abilities) && sc.abilities[0] ? sc.abilities[0].desc : (sc.desc || "");
-            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>`;
+            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>${(sc.abilities||[]).map(ab=>window.OAKHAVEN.Bestiary.previewHtml(ab)).join("")}`;
             b.onmouseenter = (e) => { sfx("hover"); showSubclassTooltip(sc, e); };
             b.onmousemove = (e) => positionSubclassTooltip(e);
             b.onmouseleave = () => hideSubclassTooltip();
@@ -3233,7 +3233,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-sky-600/60"}`;
-        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>`;
+        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}`;
         b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e); };
         b.onmousemove = (e) => positionSubclassTooltip(e);
         b.onmouseleave = () => hideSubclassTooltip();
@@ -3258,7 +3258,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-orange-950/65 border-orange-400 text-orange-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-orange-600/60"}`;
-          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>`;
+          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
           b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e); };
           b.onmousemove = (e) => positionSubclassTooltip(e);
           b.onmouseleave = () => hideSubclassTooltip();
@@ -4734,8 +4734,8 @@
 
 
     const magic=()=>window.OAKHAVEN.PersistentMagic;
-    const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
-    const summonKeyFor=ab=>ab.summonKey||"custom:"+(ab.summon?.name||"ally");
+    const isSummoning=ab=>!!window.OAKHAVEN.Bestiary.keyFor(ab);
+    const summonKeyFor=ab=>window.OAKHAVEN.Bestiary.keyFor(ab);
     function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
     function summonDetails(ab){
       if(!isSummoning(ab))return "";
@@ -12779,7 +12779,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-sky-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showSpellTooltip(sp, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -12823,7 +12823,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-orange-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showAbilityTooltip(ab, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -15607,12 +15607,9 @@
         if (sp.summonKey && v?.active && v.state) {
           if(!checkSummon(sp))return;
           const sumSubP = getSubclassPassiveTotals(state);
-          const bestiary = window.OAKHAVEN?.summonBestiary || {};
-          const tpl = bestiary[sp.summonKey] || {};
-          const ally = v.spawnAlly(sp.summonKey, {
-            hp: (tpl.hp || 24) + (sumSubP.summonHpBonus || 0),
-            dmgBonus: (tpl.dmgBonus || 2) + (sumSubP.summonDmgBonus || 0)
-          });
+          const profile = window.OAKHAVEN.Bestiary.resolve(sp, {kind:"spell",level:state.level,bonuses:sumSubP});
+          if (!profile) return toast("Missing summoned creature profile.","bad");
+          const ally = v.spawnAlly(summonKeyFor(sp), profile);
           if(!ally)return toast("No space for a summon.","info");
           if (ally) {
             consumeVttSlot(slot);
@@ -16594,7 +16591,7 @@
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
         const icon = ab.icon || "🌟";
-        if (ab.summon) sfx("summon");
+        if (isSummoning(ab)) sfx("summon");
         else if (ab.stunTurns) sfx("stun");
         else if (ab.guaranteedCrit) sfx("crit");
         else if (ab.multiStrike) sfx("sword");
@@ -16854,46 +16851,28 @@
           });
           activeCombat.log.unshift(`${isPull ? "🧲" : "💨"} [${ab.name}] ${isPull ? "Pulled" : "Hurl"} foes ${distFt}ft!`);
         }
-        if (ab.summonKey || ab.summon) {
-          const bestiary = window.OAKHAVEN?.summonBestiary || {};
-          const tpl = (ab.summonKey && bestiary[ab.summonKey]) ? bestiary[ab.summonKey] : null;
-          const sCount = Math.max(1, Math.min(3, ab.summonCount || 1));
-          const statScale = Math.floor((d.s[ab.dmgStat || "arcana"] || 0) / 3);
-          if (v?.active && v.state) {
+        if (isSummoning(ab)) {
+          const B = window.OAKHAVEN.Bestiary;
+          const profile = B.resolve(ab, {level:state.level,stats:d.s,bonuses:subP});
+          const sCount = B.count(ab);
+          if (!profile) toast("Missing summoned creature profile.","bad");
+          else if (v?.active && v.state) {
             let spawnedCount = 0;
             for (let si = 0; si < sCount; si++) {
-              const sCfg = tpl ? {
-                ...tpl,
-                hp: (tpl.hp || 24) + (subP.summonHpBonus || 0),
-                dmgBonus: (tpl.dmgBonus || 2) + (subP.summonDmgBonus || 0) + statScale
-              } : {
-                name: ab.summon.name,
-                artPath: ab.summon.artPath || null,
-                icon: ab.summon.icon || "🐾",
-                hp: Math.max(18, (ab.summon.dmg || 6) * 4) + (subP.summonHpBonus || 0),
-                ac: 13,
-                speed: 35,
-                atk: Math.max(4, Math.floor((state.level || 1) / 2) + 4),
-                dmgDice: "2d6",
-                dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (subP.summonDmgBonus || 0),
-                dmgType: "physical",
-                rangeFt: 5
-              };
-              const ally = v.spawnAlly(tpl ? ab.summonKey : null, sCfg);
+              const ally = v.spawnAlly(summonKeyFor(ab), profile);
               if (ally) {
                 spawnedCount++;
                 v.playAbilityVfx({ kind: abKind, obj: ab, toUnit: ally, targeting: tInfo.tgt });
               }
             }
             if (spawnedCount > 0) {
-              const sName = tpl?.name || ab.summon?.name || "Ally";
-              activeCombat.log.unshift(`${icon} Summoned ${spawnedCount > 1 ? `${spawnedCount}x ` : ""}${sName} onto the battlemap!`);
+              activeCombat.log.unshift(`${icon} Summoned ${spawnedCount > 1 ? `${spawnedCount}x ` : ""}${profile.name} onto the battlemap!`);
             }
           } else {
-            const sName = tpl?.name || ab.summon?.name || "Summoned Ally";
-            const sDmg = tpl ? (6 + (subP.summonDmgBonus || 0) + statScale) : (ab.summon?.dmg || 6);
-            activeCombat.summon = { name: sName, icon: tpl?.icon || ab.summon?.icon || "🐾", dmg: sDmg * sCount, turns: 4 };
-            activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${sCount > 1 ? `${sCount}x ` : ""}${sName} (${activeCombat.summon.dmg} dmg/turn for 4t)!`);
+            const statScale = Math.floor((d.s[ab.dmgStat || "arcana"] || 0) / 3);
+            const sDmg = profile.custom ? profile.legacyDmg : 6 + (subP.summonDmgBonus || 0) + statScale;
+            activeCombat.summon = { name: profile.name, icon: profile.icon || "🐾", dmg: sDmg * sCount, turns: 4 };
+            activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${sCount > 1 ? `${sCount}x ` : ""}${profile.name} (${activeCombat.summon.dmg} dmg/turn for 4t)!`);
           }
         }
         if (ab.selfBuffAtk) {
@@ -18331,33 +18310,17 @@
         });
         activeCombat.log.unshift(`🎺 [${compRef.name} • ${ab.name}] rallies the whole party (${pb.healBase ? `+${pb.healBase} HP ` : ""}${pb.atk ? `+${pb.atk} ATK ` : ""}${pb.ac ? `+${pb.ac} AC ` : ""}for ${pTurns}t)!`);
       }
-      if ((ab.summonKey || ab.summon) && v?.active && v.state && typeof v.spawnAlly === "function") {
-        const bestiary = window.OAKHAVEN?.summonBestiary || {};
-        const tpl = (ab.summonKey && bestiary[ab.summonKey]) ? bestiary[ab.summonKey] : null;
-        const sCount = Math.max(1, Math.min(2, ab.summonCount || 1));
-        const statScale = Math.floor((cd.s[ab.dmgStat || "arcana"] || 0) / 3);
+      if (isSummoning(ab) && v?.active && v.state && typeof v.spawnAlly === "function") {
+        const B = window.OAKHAVEN.Bestiary;
+        const profile = B.resolve(ab, {level:compRef.level,stats:cd.s,bonuses:cSubP});
+        const sCount = B.count(ab,"ability",true);
         let spawned = 0;
-        for (let si = 0; si < sCount; si++) {
-          const sCfg = tpl ? {
-            ...tpl,
-            hp: (tpl.hp || 24) + (cSubP.summonHpBonus || 0),
-            dmgBonus: (tpl.dmgBonus || 2) + (cSubP.summonDmgBonus || 0) + statScale
-          } : {
-            name: ab.summon.name,
-            artPath: ab.summon.artPath || null,
-            icon: ab.summon.icon || "🐾",
-            hp: Math.max(18, (ab.summon.dmg || 6) * 4) + (cSubP.summonHpBonus || 0),
-            ac: 13, speed: 35,
-            atk: Math.max(4, Math.floor((compRef.level || 1) / 2) + 4),
-            dmgDice: "2d6",
-            dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (cSubP.summonDmgBonus || 0),
-            dmgType: "physical", rangeFt: 5
-          };
-          const ally = v.spawnAlly(tpl ? ab.summonKey : null, { ...sCfg, ownerId: compUnit.id });
+        if (profile) for (let si = 0; si < sCount; si++) {
+          const ally = v.spawnAlly(summonKeyFor(ab), { ...profile, ownerId: compUnit.id });
           if (ally) { spawned++; sfx("summon"); }
         }
         if (spawned > 0) {
-          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${tpl?.name || ab.summon?.name || "Ally"} onto the battlemap (controlled by ${compRef.name})!`);
+          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${profile.name} onto the battlemap (controlled by ${compRef.name})!`);
         }
       }
       if (!totalDamageDealt && !(ab.healDice || ab.healBase) && !(ab.summonKey || ab.summon) && !ab.partyBuff && !ab.craftItem) {
@@ -18630,7 +18593,7 @@
           executeCompanionAbility(compRef, compUnit, pick.ab, { cd, cSubP, target, v, kind: "item", itemId: pick.itemId, item: ITEMS_DB[pick.itemId] });
         } else if (preferSpell) {
           const sp = atkSpells[Math.floor(Math.random() * atkSpells.length)];
-          if(sp.summonKey){const tpl=window.OAKHAVEN.summonBestiary[sp.summonKey]||{};const ally=v.spawnAlly(sp.summonKey,{ownerId:compRef.id,hp:(tpl.hp||24)+(cSubP.summonHpBonus||0),dmgBonus:(tpl.dmgBonus||2)+(cSubP.summonDmgBonus||0)});if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
+          if(sp.summonKey){const profile=window.OAKHAVEN.Bestiary.resolve(sp,{kind:"spell",level:compRef.level,bonuses:cSubP});const ally=profile?v.spawnAlly(summonKeyFor(sp),{...profile,ownerId:compRef.id}):null;if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.dmgStat || sp.stat || "arcana"] || 0;
@@ -19276,6 +19239,8 @@
           ).join("");
         }
         if (dEl) dEl.textContent = info.desc || "No additional details.";
+        const summonEl = document.getElementById("ability-inspect-summon");
+        if (summonEl) summonEl.innerHTML = info.summonHtml || "";
         inspectModal.classList.remove("hidden");
       }
       function bindAbilityInspect(el, info) {
@@ -19518,7 +19483,8 @@
             title: `${ab.icon || "🌟"} ${ab.name}`,
             source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", subTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
-            desc: ab.desc
+            desc: ab.desc,
+            summonHtml: window.OAKHAVEN.Bestiary.previewHtml(ab,{level:state.level,stats:getDerived(state).s,bonuses:getSubclassPassiveTotals(state)})
           };
           bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
@@ -19567,7 +19533,8 @@
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
-            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab)
+            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab),
+              summonHtml: window.OAKHAVEN.Bestiary.previewHtml(ab,{level:state.level,stats:getDerived(state).s,bonuses:getSubclassPassiveTotals(state)})
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
@@ -19621,7 +19588,8 @@
           title: `${sp.icon || "✨"} ${sp.name}`,
           source: `✨ Prepared Spell${spSum?.schoolLabel ? ` • ${spSum.schoolLabel}` : (sp.school ? ` • ${sp.school}` : "")}`,
           badges: spBadges,
-          desc: (sp.desc || "Arcane spell.")+summonDetails(sp)
+          desc: (sp.desc || "Arcane spell.")+summonDetails(sp),
+              summonHtml: window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell",level:state.level,bonuses:getSubclassPassiveTotals(state)})
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
@@ -20474,7 +20442,7 @@
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(classAb)}`;
           if(classAb.id==="wild_shape"&&!isRecruit){
             const f=magic().form(activeChar,state);
             if(f){
@@ -20577,7 +20545,7 @@
                   ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-purple-800 hover:bg-purple-700 text-purple-100 text-[10px] font-bold">Use${ab.mp ? ` (${ab.mp} MP)` : ""}</button>` : ""}
                 </div>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>`;
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
             const useBtn = card.querySelector("button");
             if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
@@ -20615,7 +20583,7 @@
               </div>
             </div>
             <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
           const useBtn = card.querySelector("button");
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
@@ -20840,7 +20808,7 @@
                     ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
                   </div>
                   ${renderAbilityBadgeRow(ab)}
-                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20878,7 +20846,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
                 </div>
                 ${ab ? renderAbilityBadgeRow(ab) : ""}
-                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}`;
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}` : ""}`;
               shAbEl.appendChild(r);
             });
           }
@@ -20908,7 +20876,7 @@
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
               ${renderSpellBadgeRow(sp)}
-              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20959,7 +20927,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
               ${sp ? renderSpellBadgeRow(sp) : ""}
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}`;
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}` : ""}`;
             spEl.appendChild(r);
           });
         }
