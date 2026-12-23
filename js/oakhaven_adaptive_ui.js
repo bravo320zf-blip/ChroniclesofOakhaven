@@ -1,0 +1,233 @@
+/* Adaptive Oakhaven presentation layer. All gameplay actions delegate to existing handlers. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const prefKey = "oakhaven.interface.preferences.v1";
+  const defaults = { scale: 100, contrast: false, reducedMotion: false, grid: true, favorites: [] };
+  let prefs = {...defaults};
+  try { prefs = {...defaults, ...JSON.parse(localStorage.getItem(prefKey) || "{}")}; } catch (_) {}
+  if (![85,100,115,130].includes(prefs.scale)) prefs.scale=100;
+  if (!Array.isArray(prefs.favorites)) prefs.favorites=[];
+  const persist = () => { try { localStorage.setItem(prefKey, JSON.stringify(prefs)); } catch (_) {} };
+  const make = (tag, cls, txt) => {
+    const el = document.createElement(tag); if (cls) el.className=cls;
+    if (txt != null) el.textContent=txt; return el;
+  };
+  const button = (txt, fn, id) => {
+    const b=make("button","oh-control",txt); b.type="button"; if(id)b.id=id;
+    b.addEventListener("click",fn); return b;
+  };
+  const select = (label, options) => {
+    const el=make("select","oh-control"); el.setAttribute("aria-label",label);
+    options.forEach(([value, name]) => {const o=make("option","",name);o.value=value;el.appendChild(o);});
+    return el;
+  };
+  const visible = el => !!el && !el.classList.contains("hidden") && el.getClientRects().length>0;
+  function applyPrefs() {
+    document.documentElement.style.setProperty("--oh-text-scale",prefs.scale/100);
+    document.body.classList.toggle("oh-high-contrast",!!prefs.contrast);
+    document.body.classList.toggle("oh-reduced-motion",!!prefs.reducedMotion);
+    for(const id of ["backpack-grid","shared-pouch-grid","npc-inventory-grid"]) $(id)?.classList.toggle("oh-grid",!!prefs.grid);
+  }
+  function setupSettings() {
+    const menu=$("modal-menu")?.firstElementChild;
+    if(!menu)return;
+    const panel=make("section","space-y-2");panel.id="oh-interface-settings";
+    panel.append(make("h3","oh-label","Interface & accessibility"));
+    const tools=make("div","oh-toolbar");
+    const scale=select("Interface text scale",[[85,"85%"],[100,"100%"],[115,"115%"],[130,"130%"]]);scale.value=String(prefs.scale);
+    const scaleLabel=make("label","","Text size");scaleLabel.append(scale);tools.append(scaleLabel);
+    scale.addEventListener("change",()=>{prefs.scale=Number(scale.value);applyPrefs();persist();});
+    for(const [key,name] of [["contrast","High contrast"],["reducedMotion","Reduced motion"]]){
+      const label=make("label","",name);const c=make("input");c.type="checkbox";c.checked=!!prefs[key];
+      c.addEventListener("change",()=>{prefs[key]=c.checked;applyPrefs();persist();});label.prepend(c);tools.append(label);
+    }
+    if(document.documentElement.requestFullscreen && document.fullscreenEnabled){
+      tools.append(button("Full screen",()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}));
+    }
+    panel.append(tools,make("p","text-xs text-stone-300","Interface preferences are stored on this device only. Game saves and rules are unchanged."));
+    menu.insertBefore(panel,$("menu-difficulty-wrap")||null);
+  }
+  let compactButton, cancelButton, navButton, mapCenter, top, main, favoriteRow, picker, pinButton, editor;
+  const trayIds=["combat-tab-combat","combat-spells","combat-martial-abilities","combat-abilities","combat-tab-items","combat-tab-bonus"];
+  function actionKey(b,id) {
+    return id+"|"+(b.id||b._inspectInfo?.title||b.textContent.trim().replace(/\s*\([^)]*\)\s*$/,""));
+  }
+  function actions() {
+    const result=new Map();
+    for(const id of trayIds) for(const b of $(id)?.querySelectorAll("button")||[]) {
+      if(b.id==="btn-c-flee"||b.dataset.ohProxy)continue;
+      const key=actionKey(b,id);
+      if(!result.has(key))result.set(key,b);
+    }
+    return result;
+  }
+  function refreshFavorites() {
+    if(!favoriteRow||!picker)return;
+    const current=actions();
+    const options=[...current].map(([key,b])=>[key,b._inspectInfo?.title||b.textContent.trim()]);
+    const sig=JSON.stringify(options);
+    if(picker.dataset.sig!==sig){
+      const prev=picker.value;picker.replaceChildren();
+      const p=make("option","","Choose action");p.value="";picker.append(p);
+      for(const [key,label] of options){const o=make("option","",label);o.value=key;picker.append(o);}
+      if(current.has(prev))picker.value=prev;picker.dataset.sig=sig;
+    }
+    pinButton.disabled=!picker.value;
+    pinButton.textContent=prefs.favorites.includes(picker.value)?"Unpin":"Pin";
+    const chosen=prefs.favorites.filter(k=>current.has(k));
+    const fsig=JSON.stringify(chosen.map(k=>[k,current.get(k).textContent,current.get(k).disabled]));
+    if(favoriteRow.dataset.sig===fsig)return;
+    favoriteRow.dataset.sig=fsig;favoriteRow.replaceChildren();
+    if(chosen.length)favoriteRow.append(make("span","oh-label","Favorites"));
+    chosen.forEach((key,i)=>{
+      const original=current.get(key);
+      const b=button((i+1)+". "+(original._inspectInfo?.title||original.textContent.trim()),()=>{
+        const action=actions().get(key);if(action&&!action.disabled)action.click();
+      });
+      b.disabled=original.disabled;b.title=original.title||"Use favorite";favoriteRow.append(b);
+    });
+  }
+  function setupCombat() {
+    const dock=$("vtt-combat-dock"), init=$("vtt-initiative-bar"), target=$("vtt-target-hud"), panel=$("combat-panel");
+    if(!dock||!init||!target||!panel)return;
+    top=make("div");top.id="oh-combat-top";panel.insertBefore(top,dock);top.append(init,target);
+    main=$("combat-action-tray")?.parentElement;if(!main)return;
+    main.classList.add("oh-combat-main");
+    const footer=make("div","oh-combat-footer fantasy-hud-pill");footer.id="oh-combat-tools";
+    compactButton=button("Hide actions",()=>{
+      const collapsed=dock.classList.toggle("oh-actions-collapsed");
+      compactButton.textContent=collapsed?"Show actions":"Hide actions";
+      compactButton.setAttribute("aria-expanded",String(!collapsed));
+    },"oh-collapse-actions");
+    compactButton.setAttribute("aria-expanded","true");
+    $("combat-category-tabs")?.addEventListener("click",()=>{
+      dock.classList.remove("oh-actions-collapsed");compactButton.textContent="Hide actions";compactButton.setAttribute("aria-expanded","true");
+    });
+    cancelButton=button("Cancel target",()=>{
+      const v=window.OAKHAVEN?.VTT;if(v?.active&&v.state?.targetMode)v.cancelTargetMode();
+    },"oh-target-cancel");cancelButton.hidden=true;
+    mapCenter=button("Center map",()=>{
+      const v=window.OAKHAVEN?.VTT;if(v){v.cameraManualPan=false;v.cameraOx=null;v.cameraOy=null;}
+    });
+    const zoomOut=button("−",()=>{window.OAKHAVEN?.VTT?.adjustViewZoom?.(-.25);});
+    zoomOut.setAttribute("aria-label","Zoom battle map out");
+    const zoomIn=button("+",()=>{window.OAKHAVEN?.VTT?.adjustViewZoom?.(.25);});
+    zoomIn.setAttribute("aria-label","Zoom battle map in");
+    const fit=button("Fit / Follow",()=>{
+      const v=window.OAKHAVEN?.VTT;if(!v)return;
+      v.cameraMode=v.cameraMode==="follow"?"fit":"follow";v.cameraManualPan=false;v.cameraOx=null;v.cameraOy=null;v.uiZoom=1;
+    });
+    const end=$("btn-vtt-end-turn");
+    footer.append(compactButton,cancelButton,zoomOut,zoomIn,mapCenter,fit);
+    if(end)footer.append(end);
+    dock.append(footer);
+    favoriteRow=make("div");favoriteRow.id="oh-favorites";main.append(favoriteRow);
+    editor=make("div");editor.id="oh-favorite-editor";editor.hidden=true;
+    picker=select("Action to pin",[]);picker.id="oh-favorite-picker";
+    pinButton=button("Pin",()=>{
+      if(!picker.value)return;
+      if(prefs.favorites.includes(picker.value))prefs.favorites=prefs.favorites.filter(k=>k!==picker.value);
+      else {if(prefs.favorites.length>=6)prefs.favorites.shift();prefs.favorites.push(picker.value);}
+      persist();refreshFavorites();
+    });
+    picker.addEventListener("change",refreshFavorites);
+    editor.append(picker,pinButton);
+    const favoriteToggle=button("★ Favorites",()=>{editor.hidden=!editor.hidden;favoriteToggle.setAttribute("aria-expanded",String(!editor.hidden));refreshFavorites();});
+    favoriteToggle.setAttribute("aria-expanded","false");main.append(favoriteToggle,editor);
+    let queued=false;
+    const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
+    const observer=new MutationObserver(schedule);
+    trayIds.forEach(id=>{const el=$(id);if(el)observer.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled"]});});
+    const nav=$("bottom-dock");
+    if(nav){navButton=button("Navigation",()=>{
+      const expanded=document.body.classList.toggle("oh-combat-nav-expanded");navButton.setAttribute("aria-expanded",String(expanded));
+      navButton.textContent=expanded?"Hide navigation":"Navigation";
+    },"oh-nav-toggle");navButton.setAttribute("aria-expanded","false");nav.append(navButton);}
+    const updateMode=()=>{
+      const active=!panel.classList.contains("hidden");
+      document.body.classList.toggle("oh-combat-active",active);
+      if(!active)document.body.classList.remove("oh-combat-nav-expanded");
+      if(navButton){navButton.hidden=!active;if(!active){navButton.textContent="Navigation";navButton.setAttribute("aria-expanded","false");}}
+      if(active)refreshFavorites();
+    };
+    new MutationObserver(updateMode).observe(panel,{attributes:true,attributeFilter:["class"]});updateMode();
+    document.addEventListener("keydown",e=>{
+      if(!document.body.classList.contains("oh-combat-active")||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      if(e.target.closest?.("input,select,textarea,button,[contenteditable]"))return;
+      if([...document.querySelectorAll('[id^="modal-"],#sheet-sidebar')].some(visible))return;
+      if(/^[1-6]$/.test(e.key)){
+        const key=prefs.favorites.filter(k=>actions().has(k))[Number(e.key)-1];
+        const action=actions().get(key);if(action&&!action.disabled){e.preventDefault();action.click();}
+      }
+    });
+    // Read only the target-mode flag; never mutate combat state here.
+    let lastTarget=false;
+    setInterval(()=>{
+      if(!document.body.classList.contains("oh-combat-active"))return;
+      const v=window.OAKHAVEN?.VTT;const targeting=!!(v?.active&&v.state?.targetMode);
+      if(targeting!==lastTarget){lastTarget=targeting;cancelButton.hidden=!targeting;}
+    },120);
+  }
+  function setupInventory() {
+    const bag=$("backpack-grid");if(!bag)return;
+    const wrapper=make("div","oh-toolbar");wrapper.id="oh-inventory-tools";
+    const search=make("input","oh-control");search.type="search";search.placeholder="Find an item…";search.setAttribute("aria-label","Search backpack");
+    const sort=select("Sort backpack",[["original","Default"],["name","Name"],["rarity","Rarity"],["value","Value"],["type","Type"]]);
+    const view=button(prefs.grid?"List view":"Grid view",()=>{prefs.grid=!prefs.grid;view.textContent=prefs.grid?"List view":"Grid view";applyPrefs();persist();});
+    wrapper.append(search,sort,view);bag.parentElement.insertBefore(wrapper,bag);
+    const rarityRank={common:0,uncommon:1,rare:2,epic:3,"very rare":3,legendary:4,artifact:5};
+    const refresh=()=>{
+      const rows=[...bag.children].filter(el=>el.querySelector("[data-item-name]"));
+      const q=search.value.toLowerCase().trim();
+      rows.forEach((row,i)=>{row.classList.toggle("oh-filtered",!!q&&!row.textContent.toLowerCase().includes(q));row.style.order=String(i);});
+      const compare=(a,b)=>{
+        const da=a.dataset,db=b.dataset;
+        switch(sort.value){
+          case "name":return (a.querySelector("[data-item-name]")?.textContent||"").localeCompare(b.querySelector("[data-item-name]")?.textContent||"");
+          case "rarity":return (rarityRank[db.ohRarity]||0)-(rarityRank[da.ohRarity]||0);
+          case "value":return Number(db.ohValue||0)-Number(da.ohValue||0);
+          case "type":return (da.ohType||"").localeCompare(db.ohType||"");
+          default:return 0;
+        }
+      };
+      if(sort.value!=="original")rows.slice().sort(compare).forEach((row,i)=>row.style.order=String(i));
+    };
+    search.addEventListener("input",refresh);sort.addEventListener("change",refresh);
+    new MutationObserver(refresh).observe(bag,{childList:true});
+    const tabs=$("sheet-sidebar")?.querySelector(".sheet-tab-btn")?.parentElement;
+    if(tabs)tabs.classList.add("oh-character-tabs");
+    const stats=$("sheet-hidden-stats");
+    if(stats){
+      const toggle=button("Show / hide passive statistics",()=>{const hidden=stats.classList.toggle("oh-filtered");toggle.setAttribute("aria-expanded",String(!hidden));});
+      toggle.setAttribute("aria-expanded","true");stats.before(toggle);
+    }
+    refresh();
+  }
+  function setupJournal() {
+    const list=$("journal-list");if(!list)return;
+    const tools=make("div","oh-toolbar");tools.id="oh-journal-tools";
+    const search=make("input","oh-control");search.type="search";search.placeholder="Search quests, clues and rewards…";search.setAttribute("aria-label","Search hero journal");
+    tools.append(search);list.before(tools);
+    const refresh=()=>{
+      const q=search.value.toLowerCase().trim();
+      [...list.children].forEach(row=>{
+        const card=!!row.querySelector("h5")||row.classList.contains("rounded-xl");
+        row.classList.toggle("oh-filtered",card&&!!q&&!row.textContent.toLowerCase().includes(q));
+      });
+    };
+    search.addEventListener("input",refresh);new MutationObserver(refresh).observe(list,{childList:true});
+  }
+  function setupHelp() {
+    const help=$("modal-menu")?.firstElementChild;
+    if(!help)return;
+    const details=make("details","oh-interface-help");
+    const summary=make("summary","oh-label","Quick controls guide");
+    details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Pin favorites and press 1–6 on PC. Use +/− and Fit / Follow to adjust the map. Party: select ⓘ for character details. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
+    help.append(details);
+  }
+  function start(){
+    applyPrefs();setupSettings();setupCombat();setupInventory();setupJournal();setupHelp();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
