@@ -22,7 +22,11 @@
     options.forEach(([value, name]) => {const o=make("option","",name);o.value=value;el.appendChild(o);});
     return el;
   };
-  const visible = el => !!el && !el.classList.contains("hidden") && el.getClientRects().length>0;
+  const visible = el => {
+    if (!el || el.classList.contains("hidden") || !el.getClientRects().length) return false;
+    const style=getComputedStyle(el);
+    return style.visibility!=="hidden" && style.display!=="none" && Number(style.opacity)>0 && style.pointerEvents!=="none";
+  };
   function applyPrefs() {
     document.documentElement.style.setProperty("--oh-text-scale",prefs.scale/100);
     document.body.classList.toggle("oh-high-contrast",!!prefs.contrast);
@@ -56,7 +60,9 @@
   function actions() {
     const result=new Map();
     for(const id of trayIds) for(const b of $(id)?.querySelectorAll("button")||[]) {
-      if(b.id==="btn-c-flee"||b.dataset.ohProxy)continue;
+      // Hidden individual actions may be unavailable in the current battle.
+      // The category itself can be hidden; only exclude hidden controls within it.
+      if(b.id==="btn-c-flee"||b.dataset.ohProxy||b.hidden||b.classList.contains("hidden")||b.style.display==="none")continue;
       const key=actionKey(b,id);
       if(!result.has(key))result.set(key,b);
     }
@@ -114,9 +120,10 @@
     zoomOut.setAttribute("aria-label","Zoom battle map out");
     const zoomIn=button("+",()=>{window.OAKHAVEN?.VTT?.adjustViewZoom?.(.25);});
     zoomIn.setAttribute("aria-label","Zoom battle map in");
-    const fit=button("Fit / Follow",()=>{
+    const fit=button("Fit map",()=>{
       const v=window.OAKHAVEN?.VTT;if(!v)return;
       v.cameraMode=v.cameraMode==="follow"?"fit":"follow";v.cameraManualPan=false;v.cameraOx=null;v.cameraOy=null;v.uiZoom=1;
+      fit.textContent=v.cameraMode==="follow"?"Fit map":"Follow hero";
     });
     const end=$("btn-vtt-end-turn");
     footer.append(compactButton,cancelButton,zoomOut,zoomIn,mapCenter,fit);
@@ -143,7 +150,7 @@
     let queued=false;
     const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
     const observer=new MutationObserver(schedule);
-    trayIds.forEach(id=>{const el=$(id);if(el)observer.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled"]});});
+    trayIds.forEach(id=>{const el=$(id);if(el)observer.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","class","hidden"]});});
     const nav=$("bottom-dock");
     if(nav){navButton=button("Navigation",()=>{
       const expanded=document.body.classList.toggle("oh-combat-nav-expanded");navButton.setAttribute("aria-expanded",String(expanded));
@@ -152,9 +159,9 @@
     const updateMode=()=>{
       const active=!panel.classList.contains("hidden");
       document.body.classList.toggle("oh-combat-active",active);
-      if(!active)document.body.classList.remove("oh-combat-nav-expanded");
+      if(!active){document.body.classList.remove("oh-combat-nav-expanded");cancelButton.hidden=true;}
       if(navButton){navButton.hidden=!active;if(!active){navButton.textContent="Navigation";navButton.setAttribute("aria-expanded","false");}}
-      if(active)refreshFavorites();
+      if(active){refreshFavorites();fit.textContent=window.OAKHAVEN?.VTT?.cameraMode==="fit"?"Follow hero":"Fit map";}
     };
     new MutationObserver(updateMode).observe(panel,{attributes:true,attributeFilter:["class"]});updateMode();
     document.addEventListener("keydown",e=>{
@@ -169,7 +176,7 @@
     // Read only the target-mode flag; never mutate combat state here.
     let lastTarget=false;
     setInterval(()=>{
-      if(!document.body.classList.contains("oh-combat-active"))return;
+      if(!document.body.classList.contains("oh-combat-active")){lastTarget=false;return;}
       const v=window.OAKHAVEN?.VTT;const targeting=!!(v?.active&&v.state?.targetMode);
       if(targeting!==lastTarget){lastTarget=targeting;cancelButton.hidden=!targeting;}
     },120);
