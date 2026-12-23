@@ -2650,6 +2650,7 @@
     }
   ];
 
+  CLUSTERS.push(...(window.OAKHAVEN.AshlandsWilderness?.build(spot,ex)||[]));
   const CLUSTERS_BY_BIOME = {};
   const QUADRANTS_BY_ID = {};
   const POIS_BY_QUAD = {};
