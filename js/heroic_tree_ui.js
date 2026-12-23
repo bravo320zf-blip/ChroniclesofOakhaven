@@ -122,11 +122,11 @@
 
     cam.zoom += (cam.targetZoom - cam.zoom) * 0.25;
 
-    // Background obsidian cosmos gradient
-    const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h) * 0.72);
-    bg.addColorStop(0, "#1c1510");
-    bg.addColorStop(0.55, "#110d0a");
-    bg.addColorStop(1, "#070605");
+    // Warm carved dark-oak walnut board gradient (matching Oakhaven UI mockup)
+    const bg = ctx.createRadialGradient(cx, cy, 24, cx, cy, Math.max(w, h) * 0.74);
+    bg.addColorStop(0, "#2f2117");
+    bg.addColorStop(0.55, "#1b130d");
+    bg.addColorStop(1, "#0e0906");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -143,13 +143,13 @@
     ctx.scale(cam.zoom, cam.zoom);
     ctx.translate(cam.x, cam.y);
 
-    // Subtle PoE constellation rings & wing sector dividers
+    // Hammered-bronze constellation rings & wing sector dividers
     ctx.save();
     [165, 395, 515, 685, 875, 1005].forEach((radius, i) => {
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = i % 2 === 0 ? "rgba(180,140,85,0.12)" : "rgba(180,140,85,0.06)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(198,152,84,0.22)" : "rgba(198,152,84,0.11)";
+      ctx.lineWidth = i % 2 === 0 ? 2.5 : 1.5;
       ctx.stroke();
     });
     tree.WING_SPECS.forEach((wing) => {

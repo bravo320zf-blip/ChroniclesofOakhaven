@@ -310,11 +310,26 @@
     let activeNpcDialogue = null;
     let buildingModalOpen = false;
 
+    function setHudIconLabel(el, iconFile, text) {
+      if (!el) return;
+      el.textContent = "";
+      if (iconFile) {
+        const im = document.createElement("img");
+        im.src = `images/ui/${iconFile}`;
+        im.alt = "";
+        im.className = "ui-ico";
+        el.appendChild(im);
+      }
+      const sp = document.createElement("span");
+      sp.textContent = String(text || "");
+      el.appendChild(sp);
+    }
+
     function setSheetTab(tabName) {
       currentSheetTab = tabName || "gear";
       document.querySelectorAll(".sheet-tab-btn").forEach(b => {
         const on = b.dataset.tab === currentSheetTab;
-        b.className = `sheet-tab-btn py-1.5 rounded-lg transition ${on ? "bg-amber-900/50 text-amber-200" : "text-stone-400 hover:text-stone-200"}`;
+        b.className = `sheet-tab-btn py-1.5 rounded-lg transition ${on ? "is-active" : ""}`;
       });
       ["gear", "magic", "quests"].forEach(t => {
         document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== currentSheetTab);
@@ -3710,7 +3725,7 @@
         hudJournalBtn.classList.toggle("hidden", !showJournal);
         if (showJournal) {
           const leadCount = getActiveBoardLeads().length;
-          hudJournalBtn.textContent = leadCount > 0 ? `📖 Journal (${leadCount})` : "📖 Journal";
+          setHudIconLabel(hudJournalBtn, "icon_journal.png", leadCount > 0 ? `Journal (${leadCount})` : "Journal");
         }
       }
       if (shortRestBtn) {
@@ -3726,13 +3741,13 @@
         if (canWildRest) {
           const kit = findCampingKitInBackpack();
           if (kit) {
-            longRestBtn.textContent = `⛺ Long Rest (Safe ${kit.durability}/${kit.maxDurability})`;
+            setHudIconLabel(longRestBtn, "icon_moon.png", `Long Rest (Safe ${kit.durability}/${kit.maxDurability})`);
             longRestBtn.title = `Long Rest using ${kit.item.name} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
           } else if (syn?.watchfulCompany) {
-            longRestBtn.textContent = "⛺ Long Rest (1/8 Watch)";
+            setHudIconLabel(longRestBtn, "icon_moon.png", "Long Rest (1/8 Watch)");
             longRestBtn.title = `Long Rest without a Camping Kit — 👁️ Camp Watch (${syn.scoutName}) halves ambush risk to 1 in 8 (+2 Init & Evade if attacked)`;
           } else {
-            longRestBtn.textContent = "⛺ Long Rest (1/4 Risk)";
+            setHudIconLabel(longRestBtn, "icon_moon.png", "Long Rest (1/4 Risk)");
             longRestBtn.title = "Long Rest without a Camping Kit — 1 in 4 chance of a night monster ambush";
           }
         }
@@ -3741,13 +3756,13 @@
         if (bindable) {
           const isBoundHere = getBindPoint(state).id === bindable.id;
           bindBtn.classList.remove("hidden");
-          bindBtn.textContent = isBoundHere ? "🌀 Bound" : "🌀 Bind Here";
+          setHudIconLabel(bindBtn, isBoundHere ? "icon_leaf.png" : "icon_crystal.png", isBoundHere ? "Bound" : "Bind Here");
           bindBtn.title = isBoundHere
             ? `Soul bound to ${bindable.name} (Recall & Resurrection point)`
             : `Bind your soul to ${bindable.name} for Recall and Resurrection`;
           bindBtn.className = isBoundHere
-            ? "pointer-events-auto px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-[11px] sm:text-xs font-semibold text-emerald-200 shadow-lg shrink-0"
-            : "pointer-events-auto px-3 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-[11px] sm:text-xs font-semibold text-sky-200 shadow-lg shrink-0";
+            ? "pointer-events-auto hud-pill-green text-[11px] sm:text-xs font-semibold shrink-0"
+            : "pointer-events-auto hud-pill-blue text-[11px] sm:text-xs font-semibold shrink-0";
         } else {
           bindBtn.classList.add("hidden");
         }
@@ -4257,7 +4272,7 @@
       const camBtn = document.getElementById("btn-mobile-cam-mode");
       if (camBtn) {
         camBtn.classList.remove("hidden");
-        camBtn.textContent = townCameraMode === "follow" ? "🔍 Fit Map" : "🎯 Follow";
+        setHudIconLabel(camBtn, "icon_compass.png", townCameraMode === "follow" ? "Fit Map" : "Follow");
       }
 
       if (townCameraMode === "follow") {
@@ -5270,19 +5285,25 @@
 
     function renderTown() {
       const blessBadge = document.getElementById("town-blessing-badge");
-      const buffParts = [];
-      if (state.blessing) {
-        buffParts.push(state.blessing === "ac" ? "☀️ Dawn Blessing: +1 AC" : "🍀 Dawn Blessing: +1 Luck");
-      }
-      if (state.innBuff) {
-        const lbl = state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1);
-        buffParts.push(`🛏️ Well-Rested: +1 ${lbl}`);
-      }
-      if (buffParts.length) {
-        blessBadge.classList.remove("hidden");
-        blessBadge.textContent = buffParts.join("  •  ");
-      } else {
-        blessBadge.classList.add("hidden");
+      if (blessBadge) {
+        blessBadge.textContent = "";
+        let anyBuff = false;
+        if (state.blessing) {
+          anyBuff = true;
+          const p = document.createElement("span");
+          p.className = "hud-pill-green text-[10px] sm:text-[11px]";
+          setHudIconLabel(p, "icon_leaf.png", state.blessing === "ac" ? "Dawn Blessing: +1 AC" : "Dawn Blessing: +1 Luck");
+          blessBadge.appendChild(p);
+        }
+        if (state.innBuff) {
+          anyBuff = true;
+          const lbl = state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1);
+          const p = document.createElement("span");
+          p.className = "hud-pill-purple text-[10px] sm:text-[11px]";
+          setHudIconLabel(p, "icon_crystal.png", `Well-Rested: +1 ${lbl}`);
+          blessBadge.appendChild(p);
+        }
+        blessBadge.classList.toggle("hidden", !anyBuff);
       }
 
       updateMapHud();
@@ -5941,13 +5962,13 @@
       if (!el || !state) return;
       const wt = getWorldTimeInfo(state);
       el.classList.remove("hidden");
-      el.textContent = `${wt.icon} Day ${wt.day} • ${wt.shortTime}`;
+      setHudIconLabel(el, wt.isNight ? "icon_moon.png" : "icon_compass.png", `Day ${wt.day} • ${wt.shortTime}`);
       el.title = `Day ${wt.day} • ${wt.shortTime} (${wt.phase}) — Daily skills & abilities reset each morning at dawn${wt.isNight ? " • Nighttime: Deadlier encounters!" : ""}`;
       el.className = wt.isNight
-        ? "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-indigo-200 border border-indigo-400/50 shrink-0"
+        ? "pointer-events-auto hud-pill-blue text-[11px] font-semibold text-sky-100 shrink-0"
         : (wt.phase === "Dusk" || wt.phase === "Dawn"
-          ? "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-orange-200 border border-orange-400/45 shrink-0"
-          : "pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-amber-100 shrink-0");
+          ? "pointer-events-auto hud-pill-wood text-[11px] font-semibold text-amber-100 shrink-0"
+          : "pointer-events-auto hud-pill-stone text-[11px] font-semibold text-amber-100 shrink-0");
     }
 
     function refreshDailyAbilitiesAndSkills(st = state, opts = {}) {

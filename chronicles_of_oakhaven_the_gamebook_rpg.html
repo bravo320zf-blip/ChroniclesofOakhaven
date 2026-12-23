@@ -191,6 +191,7 @@
       background: rgba(6, 78, 59, 0.78) !important;
     }
   </style>
+  <link rel="stylesheet" href="css/oakhaven_ui.css?v=1" />
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -244,19 +245,16 @@
     <img src="images/oakhaven-village.webp" alt="" class="absolute inset-0 w-full h-full object-cover opacity-45 select-none pointer-events-none" />
     <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/85 pointer-events-none"></div>
 
-    <div class="relative z-10 leather-panel rounded-2xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-amber-500/60 backdrop-blur-md pop-in space-y-6">
-      <div class="space-y-2">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-red-900 border-2 border-amber-300/70 flex items-center justify-center shadow-xl">
-          <svg class="w-8 h-8 text-amber-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/>
-          </svg>
-        </div>
+    <div class="relative z-10 leather-panel rounded-2xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-amber-500/60 backdrop-blur-md pop-in space-y-5">
+      <div class="space-y-1.5">
+        <img src="images/ui/ui_banner_header.png" alt="Oakhaven Crest Banner" class="oakhaven-banner-crown" />
         <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-amber-200 tracking-wide drop-shadow">
           Chronicles of Oakhaven
         </h1>
         <p id="launch-subtitle" class="font-story text-base text-amber-100/80">
           Solo Fantasy Gamebook RPG
         </p>
+        <img src="images/ui/ui_divider_stone.png" alt="" class="oakhaven-stone-divider" />
       </div>
 
       <!-- Google Sign-In Cloud Save Bar -->
@@ -288,7 +286,8 @@
        ============================================================ -->
   <main id="creation-screen" class="hidden max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-10 pb-24">
     <div class="leather-panel rounded-2xl p-5 sm:p-8">
-      <div class="text-center border-b border-amber-700/30 pb-5 mb-6">
+      <div class="text-center pb-4 mb-6">
+        <img src="images/ui/crest_oakhaven_tree.png" alt="Oakhaven Tree Crest" class="oakhaven-crest-md" />
         <span class="inline-block px-3 py-1 rounded-full bg-red-950/80 border border-amber-600/40 text-amber-300 text-xs font-display tracking-widest uppercase mb-2">
           Chronicles of Oakhaven &bull; Character Sheet
         </span>
@@ -298,6 +297,7 @@
         <p class="font-story text-base sm:text-lg text-stone-300 mt-2 max-w-2xl mx-auto">
           Create your hero before arriving at the frontier town of Oakhaven. Gather rumors, train at the Guildhall, craft gear, stash your wealth safely, and carve your legend across the frontier.
         </p>
+        <img src="images/ui/ui_divider_stone.png" alt="" class="oakhaven-stone-divider mt-4" />
       </div>
 
       <!-- Name, Race, Class & Subclass -->
@@ -430,40 +430,41 @@
     <div id="town-hub-view" class="fixed inset-0 z-10 bg-stone-950 transition-opacity duration-500 ease-in-out opacity-100 select-none overflow-hidden">
       <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
 
-      <!-- Minimal Fantasy Location Crest -->
+      <!-- Carved Stone & Oak Location Crest + Action Bar -->
       <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-2.5 sm:right-3 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
-        <div class="fantasy-hud-pill px-3 py-1.5 rounded-xl text-[11px] sm:text-xs text-amber-100 flex items-center gap-1.5 max-w-full truncate">
+        <div id="map-location-pill" class="hud-pill-wood text-[11px] sm:text-xs text-amber-100 max-w-full truncate">
+          <img src="images/ui/icon_scroll.png" alt="" class="ui-ico" />
           <span id="map-location-label" class="font-display font-bold tracking-wide truncate">Town Square Path</span>
-          <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-300/60">(11, 11)</span>
+          <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-200/70">(11, 11)</span>
         </div>
-        <button id="btn-mobile-cam-mode" type="button" class="hidden pointer-events-auto fantasy-hud-pill px-2.5 py-1.5 rounded-xl text-[11px] text-amber-200 font-semibold shrink-0" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
-          🔍 Fit Map
+        <button id="btn-mobile-cam-mode" type="button" class="hidden pointer-events-auto hud-pill-stone text-[11px] text-amber-100 font-semibold shrink-0" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
+          <img src="images/ui/icon_compass.png" alt="" class="ui-ico" /><span>Fit Map</span>
         </button>
         <button id="btn-reenter-building" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl btn-gold text-[11px] sm:text-xs font-display uppercase tracking-wide shadow-lg shrink-0">
           Enter
         </button>
-        <button id="btn-outskirts-landmark" type="button" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/60 text-[11px] sm:text-xs font-semibold text-emerald-200 shadow-lg shrink-0">
-          🔥 Landmark
+        <button id="btn-outskirts-landmark" type="button" class="hidden pointer-events-auto hud-pill-green text-[11px] sm:text-xs font-semibold shrink-0">
+          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Landmark</span>
         </button>
-        <button id="btn-outskirts-worldmap" type="button" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/60 text-[11px] sm:text-xs font-semibold text-amber-200 shadow-lg shrink-0" title="View the World Map of Nortaria">
-          🗺️ World Map
+        <button id="btn-outskirts-worldmap" type="button" class="hidden pointer-events-auto hud-pill-wood text-[11px] sm:text-xs font-semibold shrink-0" title="View the World Map of Nortaria">
+          <img src="images/ui/icon_map.png" alt="" class="ui-ico" /><span>World Map</span>
         </button>
-        <button id="btn-bind-settlement" type="button" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-[11px] sm:text-xs font-semibold text-sky-200 shadow-lg shrink-0" title="Bind your soul to this town or city for Recall and Resurrection">
-          🌀 Bind Here
+        <button id="btn-bind-settlement" type="button" class="hidden pointer-events-auto hud-pill-blue text-[11px] sm:text-xs font-semibold shrink-0" title="Bind your soul to this town or city for Recall and Resurrection">
+          <img src="images/ui/icon_crystal.png" alt="" class="ui-ico" /><span>Bind Here</span>
         </button>
-        <div id="hud-world-clock" class="hidden pointer-events-auto fantasy-hud-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold text-amber-100 shrink-0" title="In-game Day &amp; Time of Day (skills refresh at dawn; night encounters are deadlier)">
+        <div id="hud-world-clock" class="hidden pointer-events-auto hud-pill-stone text-[11px] font-semibold text-amber-100 shrink-0" title="In-game Day &amp; Time of Day (skills refresh at dawn; night encounters are deadlier)">
           ☀️ Day 1 • 8:00 AM
         </div>
-        <button id="btn-short-rest" type="button" class="hidden pointer-events-auto px-2.5 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/60 text-[11px] sm:text-xs font-semibold text-amber-100 shadow-lg shrink-0" title="Short Rest: Recover 3d6 HP anywhere outside town (1-in-10 ambush risk)">
-          🔥 Short Rest
+        <button id="btn-short-rest" type="button" class="hidden pointer-events-auto hud-pill-wood text-[11px] sm:text-xs font-semibold shrink-0" title="Short Rest: Recover 3d6 HP anywhere outside town (1-in-10 ambush risk)">
+          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Short Rest</span>
         </button>
-        <button id="btn-long-rest" type="button" class="hidden pointer-events-auto px-2.5 py-1.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-400/60 text-[11px] sm:text-xs font-semibold text-indigo-100 shadow-lg shrink-0" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
-          ⛺ Long Rest
+        <button id="btn-long-rest" type="button" class="hidden pointer-events-auto hud-pill-blue text-[11px] sm:text-xs font-semibold shrink-0" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
+          <img src="images/ui/icon_moon.png" alt="" class="ui-ico" /><span>Long Rest</span>
         </button>
-        <button id="btn-hud-journal" type="button" class="hidden pointer-events-auto px-2.5 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/60 text-[11px] sm:text-xs font-semibold text-amber-100 shadow-lg shrink-0" title="Open Hero Journal — Active Quests, Clues &amp; Completed Chronicles">
-          📖 Journal
+        <button id="btn-hud-journal" type="button" class="hidden pointer-events-auto hud-pill-stone text-[11px] sm:text-xs font-semibold shrink-0" title="Open Hero Journal — Active Quests, Clues &amp; Completed Chronicles">
+          <img src="images/ui/icon_journal.png" alt="" class="ui-ico" /><span>Journal</span>
         </button>
-        <div id="town-blessing-badge" class="hidden fantasy-hud-pill px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] text-amber-200/95 font-medium truncate max-w-full"></div>
+        <div id="town-blessing-badge" class="hidden flex flex-wrap items-center gap-1.5 max-w-full"></div>
       </div>
     </div>
 
@@ -731,8 +732,8 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <div id="sheet-gold-badge" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300 whitespace-nowrap">
-                  🪙 <span id="sheet-gold">35</span> GP
+                <div id="sheet-gold-badge" class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300 whitespace-nowrap flex items-center gap-1">
+                  <img src="images/ui/icon_coins.png" alt="" class="ui-ico" /> <span id="sheet-gold">35</span> GP
                 </div>
                 <button id="btn-sheet-recall" type="button" title="Recall to Bound Town (24h cooldown)" class="relative w-9 h-9 rounded-full overflow-hidden border-2 border-sky-400/80 shadow-[0_0_12px_rgba(56,189,248,0.65)] hover:scale-105 hover:border-cyan-200 transition shrink-0 flex items-center justify-center bg-sky-950">
                   <img src="images/ui/recall_portal.png" alt="Recall Portal" class="w-full h-full object-cover pointer-events-none" />
@@ -751,15 +752,15 @@
           <div class="space-y-2 mb-4">
             <div>
               <div class="flex justify-between text-xs mb-0.5"><span class="text-rose-300 font-semibold">HP</span><span id="sheet-hp-text" class="font-bold">24 / 24</span></div>
-              <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
+              <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
             </div>
             <div>
               <div class="flex justify-between text-xs mb-0.5"><span class="text-sky-300 font-semibold">MP</span><span id="sheet-mp-text" class="font-bold">12 / 12</span></div>
-              <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
+              <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
             </div>
             <div>
               <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP</span><span id="sheet-xp-text" class="text-stone-300">0 / 100</span></div>
-              <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
+              <div class="w-full h-2 overflow-hidden oakhaven-bar-track"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
             </div>
           </div>
 
@@ -809,10 +810,10 @@
           <div id="sheet-hidden-stats" class="mb-3 p-2 rounded-xl bg-stone-950/85 border border-stone-800 space-y-1.5"></div>
 
           <!-- Sheet Tabs -->
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-950 border border-stone-800 mb-3 text-xs font-semibold">
-            <button data-tab="gear" class="sheet-tab-btn py-1.5 rounded-lg bg-amber-900/50 text-amber-200 transition">Gear &amp; Pack</button>
-            <button data-tab="magic" class="sheet-tab-btn py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">Skills/Magic</button>
-            <button data-tab="quests" class="sheet-tab-btn py-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">Vault/Quests</button>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-950/70 border border-amber-900/40 mb-3 text-xs font-semibold">
+            <button data-tab="gear" class="sheet-tab-btn is-active py-1.5 rounded-lg transition">Gear &amp; Pack</button>
+            <button data-tab="magic" class="sheet-tab-btn py-1.5 rounded-lg transition">Skills/Magic</button>
+            <button data-tab="quests" class="sheet-tab-btn py-1.5 rounded-lg transition">Vault/Quests</button>
           </div>
 
           <!-- TAB 1: GEAR & BACKPACK -->
@@ -1129,10 +1130,10 @@
   <div id="party-hud-bar" style="height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-end gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
     <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar drag-scroll-x"></div>
     <div id="bottom-dock" class="w-full flex items-center justify-center gap-2 pt-0.5 border-t border-amber-800/30">
-      <button id="btn-toggle-sheet" type="button" class="hidden px-3 sm:px-4 py-1 rounded-lg btn-gold font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
-        <span>📜</span><span>Character</span>
+      <button id="btn-toggle-sheet" type="button" class="hidden px-3.5 sm:px-5 py-1 rounded-lg btn-oak font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
+        <img src="images/ui/icon_scroll.png" alt="" class="ui-ico" /><span>Character</span>
       </button>
-      <button id="btn-open-menu" type="button" class="px-3 sm:px-4 py-1 rounded-lg bg-stone-900/95 hover:bg-stone-800 border border-amber-500/45 text-amber-200 font-display text-[11px] sm:text-xs uppercase tracking-wide shadow transition flex items-center gap-1.5 leading-tight">
+      <button id="btn-open-menu" type="button" class="px-3.5 sm:px-5 py-1 rounded-lg btn-stone font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
         <span>☰</span><span>Menu</span>
       </button>
     </div>
@@ -1215,8 +1216,9 @@
       <div class="px-3 sm:px-4 py-2.5 border-b border-amber-700/40 bg-stone-950/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="font-display text-base sm:text-lg font-bold text-amber-200 leading-tight">🌌 Heroic Soul Passive Tree</h3>
-            <span id="heroic-tree-souls-count" class="px-2.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-500/60 text-[11px] font-bold text-amber-200">🔥 0 / 0 Souls</span>
+            <img src="images/ui/crest_oakhaven_tree.png" alt="" class="oakhaven-crest-sm shrink-0" />
+            <h3 class="font-display text-base sm:text-lg font-bold text-amber-200 leading-tight">Heroic Soul Passive Tree</h3>
+            <span id="heroic-tree-souls-count" class="hud-pill-wood text-[11px] font-bold text-amber-200"><img src="images/ui/icon_crystal.png" alt="" class="ui-ico" /><span>0 / 0 Souls</span></span>
           </div>
           <div id="heroic-tree-hero-label" class="text-[11px] text-stone-400 truncate mt-0.5">Per-Hero Build • Shared Hardcore Souls</div>
         </div>
@@ -1541,7 +1543,7 @@
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
-  <script src="js/heroic_tree_ui.js?v=4"></script>
-  <script src="js/engine.js?v=181"></script>
+  <script src="js/heroic_tree_ui.js?v=5"></script>
+  <script src="js/engine.js?v=182"></script>
 </body>
 </html>

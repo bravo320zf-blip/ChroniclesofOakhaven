@@ -1,0 +1,440 @@
+/* ============================================================
+   CHRONICLES OF OAKHAVEN — CARVED STONE, OAK WOOD & PARCHMENT UI
+   Cohesive visual overhaul matching the Oakhaven UI mockups:
+   chiseled mossy stone, carved dark oak, iron rivets, crimson
+   Oakhaven banners, bronze-gold bevels, and aged parchment.
+   ============================================================ */
+
+:root {
+  --oak-deep: #18110c;
+  --oak-dark: #251a12;
+  --oak-mid: #3c291b;
+  --oak-warm: #583b24;
+  --stone-dark: #2c2824;
+  --stone-mid: #4d4740;
+  --stone-rim: #786f63;
+  --iron-rivet: #6a6258;
+  --bronze-gold: #c89742;
+  --bronze-bright: #e8be6b;
+  --crimson-banner: #8f1f24;
+  --crimson-deep: #5c1215;
+  --parchment-light: #f1e1be;
+  --parchment-mid: #dfc698;
+  --parchment-edge: #9d7a47;
+  --ink-walnut: #23170d;
+  --ink-umber: #513821;
+}
+
+/* Warm dark oak & lantern vignette backdrop */
+body {
+  background-color: #110c08 !important;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(143, 31, 36, 0.22), transparent 44%),
+    radial-gradient(circle at 85% 88%, rgba(200, 151, 66, 0.16), transparent 48%),
+    radial-gradient(circle at 50% 45%, rgba(60, 41, 27, 0.28), transparent 65%) !important;
+  color: #f3e8d4;
+}
+
+/* ---- Hand-Painted UI Icon Sizing ---- */
+.ui-ico {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -3px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .ui-ico {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+.oakhaven-banner-crown {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  margin: -14px auto 4px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+}
+
+.oakhaven-crest-sm {
+  width: 44px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.8));
+  pointer-events: none;
+}
+
+.oakhaven-crest-md {
+  width: 82px;
+  height: auto;
+  display: block;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+  pointer-events: none;
+}
+
+.oakhaven-stone-divider {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  max-height: 22px;
+  object-fit: contain;
+  display: block;
+  margin: 6px auto 0;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+/* ---- Main Carved Dark Oak & Iron-Riveted Panels ---- */
+.leather-panel {
+  background-color: var(--oak-dark);
+  background-image:
+    linear-gradient(180deg, rgba(35, 24, 16, 0.88) 0%, rgba(20, 14, 10, 0.94) 100%),
+    url('../images/ui/tex_wood_dark.webp');
+  background-size: 100% 100%, 420px auto;
+  background-repeat: no-repeat, repeat;
+  border: 2px solid #6f5f4d !important;
+  box-shadow:
+    0 0 0 1px rgba(18, 12, 8, 0.95),
+    0 16px 40px rgba(0, 0, 0, 0.78),
+    inset 0 2px 0 rgba(232, 190, 107, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.62),
+    inset 0 0 28px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* ---- Aged Parchment Gamebook Story Card ---- */
+.parchment-card {
+  background-color: var(--parchment-light);
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 248, 228, 0.45) 0%, rgba(185, 146, 86, 0.26) 80%, rgba(132, 92, 42, 0.42) 100%),
+    url('../images/ui/tex_parchment.webp');
+  background-size: 100% 100%, cover;
+  background-position: center;
+  color: var(--ink-walnut) !important;
+  border: 3px solid #6c4d2a !important;
+  outline: 2px solid #3c352f;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.82),
+    inset 0 0 42px rgba(102, 66, 24, 0.26),
+    inset 0 0 0 2px rgba(232, 190, 107, 0.35) !important;
+}
+.parchment-card::before {
+  border: 1.5px solid rgba(114, 78, 36, 0.55) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 244, 214, 0.35);
+}
+
+/* Choice Plaques (styled like Image 5 sidebar parchment plaques) */
+.choice-btn {
+  background: linear-gradient(180deg, rgba(249, 236, 206, 0.94) 0%, rgba(226, 200, 152, 0.94) 100%) !important;
+  border: 2px solid #7d5b32 !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 250, 235, 0.8),
+    inset 0 -2px 0 rgba(120, 82, 36, 0.22);
+  color: var(--ink-walnut) !important;
+}
+.choice-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff5dd 0%, #edd5a4 100%) !important;
+  border-color: var(--crimson-banner) !important;
+  box-shadow:
+    0 5px 14px rgba(115, 22, 27, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.choice-btn-special {
+  background: linear-gradient(180deg, #f9e6b4 0%, #e4c178 100%) !important;
+  border: 2px solid #a16f22 !important;
+}
+
+/* ---- Recessed Parchment Inspector inside Heroic Passive Tree ---- */
+#heroic-tree-inspector {
+  background-color: var(--oak-dark) !important;
+  background-image:
+    linear-gradient(180deg, rgba(34, 23, 15, 0.92), rgba(20, 14, 10, 0.96)),
+    url('../images/ui/tex_wood_dark.webp') !important;
+  background-size: 100% 100%, 340px auto !important;
+  border-color: #6f5f4d !important;
+}
+#heroic-tree-inspector > div {
+  background: linear-gradient(180deg, rgba(244, 229, 194, 0.95), rgba(224, 198, 150, 0.93)) !important;
+  color: var(--ink-walnut) !important;
+  border: 2px solid #7c5c34 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 235, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+#heroic-tree-inspector > div [class*="text-stone-"],
+#heroic-tree-inspector > div [class*="text-amber-1"],
+#heroic-tree-inspector > div [class*="text-amber-2"] {
+  color: #362313 !important;
+}
+#heroic-tree-inspector > div [class*="text-amber-3"],
+#heroic-tree-inspector > div [class*="text-amber-4"] {
+  color: #7c3e0f !important;
+}
+#heroic-tree-inspector > div [class*="text-emerald-"] {
+  color: #165e33 !important;
+}
+#heroic-tree-inspector > div [class*="text-rose-"],
+#heroic-tree-inspector > div [class*="text-red-"] {
+  color: #8b1e24 !important;
+}
+
+/* ---- Carved Stone & Oak HUD Pills (Top Map Bar) ---- */
+.fantasy-hud-pill {
+  background: linear-gradient(180deg, rgba(58, 52, 46, 0.94) 0%, rgba(34, 30, 26, 0.96) 100%) !important;
+  border: 2px solid #786d5f !important;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(245, 230, 200, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55) !important;
+  color: #f6ebd5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+.hud-pill-wood,
+.hud-pill-stone,
+.hud-pill-green,
+.hud-pill-blue,
+.hud-pill-purple {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 0.65rem;
+  font-weight: 700;
+  color: #faefd8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68);
+  transition: filter 0.14s ease, transform 0.12s ease;
+  padding: 0.22rem 0.62rem;
+}
+.hud-pill-wood:hover,
+.hud-pill-stone:hover,
+.hud-pill-green:hover,
+.hud-pill-blue:hover,
+.hud-pill-purple:hover {
+  filter: brightness(1.1);
+}
+button.hud-pill-wood:active,
+button.hud-pill-stone:active,
+button.hud-pill-green:active,
+button.hud-pill-blue:active,
+button.hud-pill-purple:active {
+  transform: translateY(1px);
+}
+
+.hud-pill-wood {
+  background: linear-gradient(180deg, #5d3d23 0%, #382212 100%);
+  border: 2px solid #8c6a43;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(254, 226, 170, 0.32), inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+  border-image: url('../images/ui/pill_wood.png') 14 26 14 26 fill / 5px 10px stretch;
+}
+.hud-pill-stone {
+  background: linear-gradient(180deg, #524c44 0%, #2f2b27 100%);
+  border: 2px solid #82786a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(245, 238, 220, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
+}
+.hud-pill-green {
+  background: linear-gradient(180deg, #2d4c33 0%, #1c3120 100%);
+  border: 2px solid #788068;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(187, 247, 208, 0.24), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
+  border-image: url('../images/ui/pill_green.png') 14 26 14 26 fill / 5px 10px stretch;
+}
+.hud-pill-blue {
+  background: linear-gradient(180deg, #234666 0%, #162d44 100%);
+  border: 2px solid #6d7d8c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(186, 230, 253, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
+  border-image: url('../images/ui/pill_blue.png') 14 26 14 26 fill / 5px 10px stretch;
+}
+.hud-pill-purple {
+  background: linear-gradient(180deg, #4b315d 0%, #2c1c38 100%);
+  border: 2px solid #806f8c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(233, 213, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
+  border-image: url('../images/ui/pill_purple.png') 14 26 14 26 fill / 5px 10px stretch;
+}
+
+@media (max-width: 639px) {
+  .hud-pill-wood,
+  .hud-pill-stone,
+  .hud-pill-green,
+  .hud-pill-blue,
+  .hud-pill-purple {
+    padding: 0.16rem 0.48rem;
+    gap: 0.26rem;
+    font-size: 10.5px;
+  }
+}
+
+/* ---- Signature Oakhaven Buttons ---- */
+.btn-gold {
+  background: linear-gradient(180deg, #e0b259 0%, #a97622 55%, #8d5f17 100%) !important;
+  color: #1c1106 !important;
+  border: 2px solid #f5d895 !important;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 248, 222, 0.65),
+    inset 0 -2px 0 rgba(76, 44, 8, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.4);
+}
+.btn-crimson {
+  background: linear-gradient(180deg, #a7272c 0%, #76171b 58%, #5b1013 100%) !important;
+  color: #fff4df !important;
+  border: 2px solid #d7aa58 !important;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 212, 180, 0.3),
+    inset 0 -2px 0 rgba(36, 4, 6, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.btn-oak {
+  background: linear-gradient(180deg, #694427 0%, #442a16 60%, #2f1c0e 100%) !important;
+  color: #f9e8c3 !important;
+  border: 2px solid #a87f47 !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(254, 226, 170, 0.32),
+    inset 0 -2px 0 rgba(16, 8, 4, 0.65) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+.btn-oak:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.btn-stone {
+  background: linear-gradient(180deg, #5c564e 0%, #3a3631 60%, #262320 100%) !important;
+  color: #f1e6d2 !important;
+  border: 2px solid #8a8073 !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 248, 232, 0.28),
+    inset 0 -2px 0 rgba(14, 12, 10, 0.65) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+.btn-stone:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* ---- Beveled Metallic HP / MP / XP Bars (Matching Mockups 1, 2, 4, 5) ---- */
+.oakhaven-bar-track,
+#sheet-hp-bar,
+#sheet-mp-bar,
+#sheet-xp-bar,
+#combat-hero-hp-bar,
+#combat-hero-mp-bar,
+#enemy-hp-bar {
+  position: relative;
+}
+.oakhaven-bar-track {
+  background: linear-gradient(180deg, #110d0a 0%, #1e1813 100%) !important;
+  border: 1.5px solid #6c6052 !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(232, 190, 107, 0.18);
+  border-radius: 9999px;
+}
+#sheet-hp-bar,
+#combat-hero-hp-bar,
+#enemy-hp-bar {
+  background: linear-gradient(180deg, #d83a3e 0%, #9b1d22 55%, #691014 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 200, 200, 0.42), inset 0 -1px 0 rgba(40, 0, 0, 0.55);
+}
+#sheet-mp-bar,
+#combat-hero-mp-bar {
+  background: linear-gradient(180deg, #3b8fd9 0%, #1f5f9c 55%, #123c66 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(205, 236, 255, 0.45), inset 0 -1px 0 rgba(0, 18, 42, 0.55);
+}
+#sheet-xp-bar {
+  background: linear-gradient(180deg, #f3c65d 0%, #c48a20 58%, #8f600f 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 210, 0.55), inset 0 -1px 0 rgba(60, 36, 0, 0.5);
+}
+
+/* ---- Riveted Crimson Active Tabs & Dark Oak Inactive Tabs ---- */
+.sheet-tab-btn,
+.combat-cat-tab {
+  background: linear-gradient(180deg, #3d2c1e 0%, #241911 100%);
+  border: 1.5px solid #6b563c;
+  color: #d6c3a1;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.14), 0 2px 4px rgba(0, 0, 0, 0.45);
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+}
+.sheet-tab-btn:hover,
+.combat-cat-tab:hover {
+  border-color: #a8834b;
+  color: #f9ebd0;
+}
+.sheet-tab-btn.is-active,
+.combat-cat-tab.is-active {
+  background: linear-gradient(180deg, #a6252a 0%, #6f1519 100%) !important;
+  border: 1.5px solid #e0b35c !important;
+  color: #fff3da !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 218, 178, 0.35),
+    0 0 10px rgba(166, 37, 42, 0.55) !important;
+}
+
+/* ---- Recessed Bronze-Framed Slots (Equipment, Backpack, Stats) ---- */
+#sheet-stats-row > div,
+#equipment-slots > div,
+#backpack-grid > div,
+#shared-pouch-grid > div,
+#npc-inventory-grid > div {
+  background: linear-gradient(180deg, #271d15 0%, #19120d 100%) !important;
+  border: 1.5px solid rgba(176, 136, 76, 0.48) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 232, 190, 0.08);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#equipment-slots > div:hover,
+#backpack-grid > div:hover,
+#shared-pouch-grid > div:hover {
+  border-color: rgba(232, 190, 107, 0.85) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 8px rgba(200, 151, 66, 0.28);
+}
+
+/* ---- Bottom Carved Oak Party HUD Bar & Dock ---- */
+#party-hud-bar {
+  background-color: #1c130d !important;
+  background-image:
+    linear-gradient(180deg, rgba(44, 30, 19, 0.90) 0%, rgba(18, 12, 8, 0.96) 100%),
+    url('../images/ui/tex_wood_dark.webp') !important;
+  background-size: 100% 100%, 480px auto !important;
+  border-top: 3px solid #73685a !important;
+  box-shadow:
+    0 -8px 26px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(232, 190, 107, 0.34) !important;
+}
+#bottom-dock {
+  border-top: 1px solid rgba(184, 142, 78, 0.35) !important;
+}
+
+/* ---- VTT Combat Dock & Target Card ---- */
+#vtt-combat-dock > .fantasy-hud-pill,
+#vtt-target-card {
+  background-color: #1c130d !important;
+  background-image:
+    linear-gradient(180deg, rgba(38, 27, 18, 0.92) 0%, rgba(19, 13, 9, 0.96) 100%),
+    url('../images/ui/tex_wood_dark.webp') !important;
+  background-size: 100% 100%, 420px auto !important;
+  border: 2px solid #786958 !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(232, 190, 107, 0.28) !important;
+}
+
+/* ---- Custom Bronze & Dark-Oak Scrollbars ---- */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #140e0a; border-left: 1px solid #2a1e15; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6e5232 0%, #44311c 100%);
+  border: 1px solid #967242;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8f6b41 0%, #5c4225 100%);
+}
