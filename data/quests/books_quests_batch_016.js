@@ -32,7 +32,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Levoča Outskirts • Pine Line",
         title: "Wolves of the Dark Wood",
         text: "Pale-eyed forest wolves driven mad by the Singing Tree's eerie chorus leap over the split-rail fence!",
-        enemy: { name: "Pale-Eyed Forest Wolves", desc: "Feral pack hunters stirred up by old woodland magic.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["SALT_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("pale_eyed_forest_wolves_1qbfuqx"), desc: "Feral pack hunters stirred up by old woodland magic.", xp: 55, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["SALT_WARD"] },
         choices: [
           { t: "Follow the haunting lullaby deep into the glade of the Singing Tree!", to: 3 }
         ]
@@ -41,7 +41,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Glade of the Singing Tree",
         title: "The Hollow Man",
         text: "Beneath a gnarled oak whose leaves whisper a chilling melody stands the tall, bark-skinned Hollow Man—once guardian to the forest witch, now bound to the Singing Tree's dark lullaby!",
-        enemy: { name: "The Hollow Man", desc: "Lanky, hollow-chested woodland construct hunting heads at midnight.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 50, items: ["bq_singing_tree_chime"], weakCw: ["SALT_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_hollow_man_1jnfaez"), desc: "Lanky, hollow-chested woodland construct hunting heads at midnight.", xp: 75, gold: 50, items: ["bq_singing_tree_chime"], weakCw: ["SALT_WARD"] },
         choices: [
           { t: "Quiet the Singing Tree's cursed boughs and return to Levoča at dawn!", to: 4 }
         ]
@@ -101,7 +101,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Honey Cave • Waxen Galleries",
         title: "Swarm of the Hive",
         text: "Amber honeycomb glows along the damp cavern walls as agitated giant worker bees and wax-armored drones swoop down to protect the royal chamber!",
-        enemy: { name: "Giant Hive Drones & Swarm", desc: "Fierce woodland bees defending the golden comb.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["BEE_RESPECT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("giant_hive_drones_swarm_deq7bz"), desc: "Fierce woodland bees defending the golden comb.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["BEE_RESPECT"] },
         choices: [
           { t: "Enter the Royal Comb where Lyla is enthralled by the Honey Queen!", to: 3 }
         ]
@@ -110,7 +110,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Honey Cave • Royal Comb",
         title: "The Honey Queen",
         text: "Crowned in gleaming amber wax, the majestic yet jealous Honey Queen hovers before enchanted Lyla: 'She loves the bees—she shall tend our comb forever!'",
-        enemy: { name: "The Honey Queen", desc: "Fey-touched giant queen bee commanding royal nectar magic.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_royal_amber_comb"], weakCw: ["BEE_RESPECT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_honey_queen_1vfolyk"), desc: "Fey-touched giant queen bee commanding royal nectar magic.", xp: 95, gold: 65, items: ["bq_royal_amber_comb"], weakCw: ["BEE_RESPECT"] },
         choices: [
           { t: "Wake Lyla from the sweet trance and lead her safely out of the cave!", to: 4 }
         ]
@@ -171,7 +171,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Deep Woods • Eagehrt's Camp",
         title: "Blood-Marked Raiders",
         text: "Hardened mercenary troops bearing glowing crimson runes across their iron gauntlets rush out from behind felled pine logs, leveling notched spears!",
-        enemy: { name: "Eagehrt's Blood-Marked Troops", desc: "Ruthless forest raiders empowered by stolen life-force.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLOOD_WARD_BROKEN", "CAMP_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("eagehrt_s_blood_marked_troops_1ufqkr2"), desc: "Ruthless forest raiders empowered by stolen life-force.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLOOD_WARD_BROKEN", "CAMP_FLANKED"] },
         choices: [
           { t: "Push into the ravine hollow to confront Captain Eagehrt beside his crimson campfire!", to: 3 }
         ]
@@ -180,7 +180,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ravine Hollow • Crimson Camp",
         title: "Captain Eagehrt",
         text: "Clutching a pulsing blood-stone harvested from Incot, merciless Captain Eagehrt draws his notched greatsword beside a smoking fire: 'Weak villagers! Their lives bought my survival—and now yours will too!'",
-        enemy: { name: "Captain Eagehrt", desc: "Cold-blooded raider captain wielding stolen blood-mark magic.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_incot_vengeance_blade"], weakCw: ["BLOOD_WARD_BROKEN", "ELDER_BLESSING", "CAMP_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("captain_eagehrt_1vpxdjh"), desc: "Cold-blooded raider captain wielding stolen blood-mark magic.", xp: 140, gold: 95, items: ["bq_incot_vengeance_blade"], weakCw: ["BLOOD_WARD_BROKEN", "ELDER_BLESSING", "CAMP_FLANKED"] },
         choices: [
           { t: "Pick up the pulsing crimson blood-stone from the mud beside the dying campfire.", to: 9 }
         ]
@@ -268,7 +268,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Paths of Gamayun • Wolf Hollow",
         title: "Hounds of the Ritual",
         text: "Dire forest wolves with silver-streaked pelts spring out of the ferns to test the chosen champion!",
-        enemy: { name: "Gamayun Dire Wolves", desc: "Massive primal wolves enforcing the ancient forest trial.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SILVER_FANG"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gamayun_dire_wolves_l36z96"), desc: "Massive primal wolves enforcing the ancient forest trial.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SILVER_FANG"] },
         choices: [
           { t: "Confront the towering Great Wolf inside the Belly of the Beast!", to: 3 }
         ]
@@ -277,7 +277,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ancient Glade • Belly of the Beast",
         title: "Lord of the Fang",
         text: "Towering taller than a warhorse, the ancient Great Wolf of the Fang steps from the fog with eyes like burning coals: 'Blood or steel—prove your right to leave my wood!'",
-        enemy: { name: "Great Wolf of the Fang", desc: "Mythic lupine lord of the ancient woodland trial.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_crimson_hood_cloak"], weakCw: ["SILVER_FANG"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("great_wolf_of_the_fang_1ulp2ge"), desc: "Mythic lupine lord of the ancient woodland trial.", xp: 175, gold: 120, items: ["bq_crimson_hood_cloak"], weakCw: ["SILVER_FANG"] },
         choices: [
           { t: "Claim victory in the Challenge of the Fang and escort Czerwonya home!", to: 4 }
         ]
@@ -338,7 +338,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Still Tower • Guard Loft",
         title: "Bugbear Wardens",
         text: "Tallow lanterns swing wildly from the rafters as hulking bugbears armed with spiked morningstars overturn their dice-table to block the winding stone stairs!",
-        enemy: { name: "Still Tower Bugbears", desc: "Brutal goblinoid raiders guarding the stolen griffon clutch.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOWER_CLIMB"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("still_tower_bugbears_1j88q89"), desc: "Brutal goblinoid raiders guarding the stolen griffon clutch.", xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOWER_CLIMB"] },
         choices: [
           { t: "Climb up to the Spiral Landing directly beneath the belfry.", to: 7 }
         ]
@@ -347,7 +347,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Still Tower • Belfry Nest",
         title: "The Corrupted Ogre Chief",
         text: "Rain gusts through the arched belfry windows where three speckled obsidian eggs wobble in a straw nest—tiny black beaks already tapping through the shells! Towering over the nest, the massive Corrupted Ogre Chief hefts an iron-banded greatclub with a guttural roar!",
-        enemy: { name: "Corrupted Ogre Chief", desc: "Towering ogre warlord holding Lesharrkk's hatching griffon clutch.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 210, gold: 140, items: ["bq_lesharrkk_feather_cloak"], weakCw: ["TOWER_CLIMB", "CURSE_LOOSENED", "BELFRY_TRAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("corrupted_ogre_chief_9l6lh1"), desc: "Towering ogre warlord holding Lesharrkk's hatching griffon clutch.", xp: 210, gold: 140, items: ["bq_lesharrkk_feather_cloak"], weakCw: ["TOWER_CLIMB", "CURSE_LOOSENED", "BELFRY_TRAP"] },
         choices: [
           { t: "Shatter the ogre's curse-fetish to restore Lesharrkk and shelter the hatchlings!", to: 4 }
         ]
@@ -410,7 +410,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Still Tower • Belfry Pantry",
         title: "The Goblin Bell-Ringer",
         text: "Screeching at the top of his lungs, the startled Goblin Bell-Ringer kicks open a crate—unleashing a snarling Cave Badger right across the flour-dusted floor!",
-        enemy: { name: "Goblin Bell-Ringer & Cave Badger", desc: "Panicked tower lookout and his ferocious burrowing pet.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("goblin_bell_ringer_cave_badger_kdeh92"), desc: "Panicked tower lookout and his ferocious burrowing pet.", xp: 95, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
         choices: [
           { t: "Finish rigging the brass counterweight (BELFRY_TRAP) and return to the landing.", to: 7, onChoose: { cw: "BELFRY_TRAP", msg: "Rigged the belfry counterweight trap (BELFRY_TRAP)!" } },
           { t: "Rig the counterweight (BELFRY_TRAP) and charge up into the Belfry Nest!", to: 3, onChoose: { cw: "BELFRY_TRAP", msg: "Rigged the counterweight (BELFRY_TRAP) and stormed the belfry!" } }
@@ -447,7 +447,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Stormy Woods • Webbed Clearing",
         title: "Brood of the Spider Crone",
         text: "Rain-slicked giant phase-spiders and briar-constructs scuttle down lightning-lit trunks to claim Jędza's stolen power!",
-        enemy: { name: "Storm-Wood Web Stalkers", desc: "Venomous arachnids and forest husks serving rival hag Mavra.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["IVY_COUNTER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("storm_wood_web_stalkers_c8j7lc"), desc: "Venomous arachnids and forest husks serving rival hag Mavra.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["IVY_COUNTER"] },
         choices: [
           { t: "Kick open the crooked door of Mavra's House and seize the cure!", to: 3 }
         ]
@@ -456,7 +456,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mavra's House • Cauldron Room",
         title: "Mavra, Rival of the Crone",
         text: "Cackling beside a bubbling cauldron of spider-gall, the twisted hag Mavra weaves crackling webs across the rafters: 'Jędza's crown never lies—and today her power is mine!'",
-        enemy: { name: "Mavra, Hag of the Web", desc: "Cunning forest hag brewing dark venom and stolen prophecies.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 175, items: ["bq_spider_crone_ivy_crown"], weakCw: ["IVY_COUNTER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mavra_hag_of_the_web_sju68s"), desc: "Cunning forest hag brewing dark venom and stolen prophecies.", xp: 265, gold: 175, items: ["bq_spider_crone_ivy_crown"], weakCw: ["IVY_COUNTER"] },
         choices: [
           { t: "Claim the pure curative elixir and race back to the Witch's Teat Inn!", to: 4 }
         ]
@@ -516,7 +516,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Kingdom of the Briar • Thorn Maze",
         title: "Briar-Tangled Stormboars & Vine Golems",
         text: "Snorting Stormboars tangled in barbed vines and towering Vine Golems thunder through the living thorn-corridors!",
-        enemy: { name: "Briar Stormboars & Vine Golem", desc: "Pain-maddened woodland beasts and animated thorn-constructs.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ROOT_ARCH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_stormboars_vine_golem_9k568d"), desc: "Pain-maddened woodland beasts and animated thorn-constructs.", xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ROOT_ARCH"] },
         choices: [
           { t: "Breach the woven throne room of the Briar Palace!", to: 3 }
         ]
@@ -525,7 +525,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Briar Palace • Throne of Thorns",
         title: "The King of Thorns",
         text: "Crowned in razor-sharp crimson brambles, the towering King of Thorns rises from his living throne: 'The dominion of mortals is over! The Kingdom of the Briar shall swallow the road!'",
-        enemy: { name: "The King of Thorns", desc: "Fierce fey sovereign commanding living brambles and blood-thorns.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 315, gold: 200, items: ["bq_briar_king_blade"], weakCw: ["ROOT_ARCH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_king_of_thorns_1deglul"), desc: "Fierce fey sovereign commanding living brambles and blood-thorns.", xp: 315, gold: 200, items: ["bq_briar_king_blade"], weakCw: ["ROOT_ARCH"] },
         choices: [
           { t: "Sever the heart-root beneath the Briar Throne to wither the thorny blight!", to: 4 }
         ]
@@ -586,7 +586,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Frozen Trail • Doresh's Hunt",
         title: "Ghost Knights of Doresh",
         text: "Armored in rime-crusted iron atop skeletal steeds whose breath freezes mid-air, the ghoulish Ghost Knights of Doresh lower frost-rimmed lances and thunder down the birch trail!",
-        enemy: { name: "Ghost Knights of Doresh", desc: "Undead winter riders hunting freezing woodland villagers.", hp: 66, ac: 16, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["KNIGHTS_SHAKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ghost_knights_of_doresh_1cwizfm"), desc: "Undead winter riders hunting freezing woodland villagers.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["KNIGHTS_SHAKEN"] },
         choices: [
           { t: "Tend to woodcutter Vasily and the rescued serfs behind the fallen birch.", to: 3 }
         ]
@@ -645,7 +645,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of the Woods • The Vodyanoi's Pool",
         title: "Thief of the Forest's Fire",
         text: "Clutching the sunken brazier of trapped hearth-flames beneath his mossy bulk, a bloated, frog-faced Ancient Vodyanoi surges from the freezing black water with a thunderous croak!",
-        enemy: { name: "Ancient Vodyanoi of the Pool", desc: "Malevolent water-spirit hoarding the stolen warmth of the entire forest.", hp: 82, ac: 16, atk: 9, dmg: 11, xp: 355, gold: 225, items: ["bq_grandmothers_ember_brooch"], weakCw: ["BABA_EMBER", "POOL_BOILED", "CHAIN_SNAPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ancient_vodyanoi_of_the_pool_pu70xn"), desc: "Malevolent water-spirit hoarding the stolen warmth of the entire forest.", xp: 355, gold: 225, items: ["bq_grandmothers_ember_brooch"], weakCw: ["BABA_EMBER", "POOL_BOILED", "CHAIN_SNAPPED"] },
         choices: [
           { t: "Haul the glowing iron brazier above the ice and return fire to the forest!", to: 9 }
         ]
@@ -716,7 +716,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Roots of the Great Oak • Charred Tunnel",
         title: "Draconic Kin & Root-Burners",
         text: "Smoke-breathing wyrmlings and fire-scarred woodland cultists fan the Zmey's waking embers!",
-        enemy: { name: "Zmey Brood & Flame Cultists", desc: "Fierce draconic servants freeing their three-headed master.", hp: 82, ac: 16, atk: 10, dmg: 12, xp: 345, gold: 205, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["OAK_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("zmey_brood_flame_cultists_1c9nnu2"), desc: "Fierce draconic servants freeing their three-headed master.", xp: 345, gold: 205, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["OAK_WARD"] },
         choices: [
           { t: "Face the awakening three-headed Zmey in its root-bound cavern!", to: 3 }
         ]
@@ -725,7 +725,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cavern Beneath the Oak • Dragon's Lair",
         title: "The Three-Headed Zmey",
         text: "Sinuous scaly necks coil around the shattered oak roots as the towering, Three-Headed Vengeful Zmey roars with triple fury—jaws blazing with primordial dragonfire!",
-        enemy: { name: "The Vengeful Three-Headed Zmey", desc: "Ancient multi-headed woodland dragon burning with centuries of rage.", hp: 98, ac: 17, atk: 11, dmg: 13, xp: 455, gold: 290, items: ["bq_zmey_triple_scale_mail"], weakCw: ["OAK_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_vengeful_three_headed_zmey_1a3k2ev"), desc: "Ancient multi-headed woodland dragon burning with centuries of rage.", xp: 455, gold: 290, items: ["bq_zmey_triple_scale_mail"], weakCw: ["OAK_WARD"] },
         choices: [
           { t: "Slay the Zmey and claim its centuries-old hoard beneath the oak!", to: 4 }
         ]
@@ -787,7 +787,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Finger-Fortress • Leafy Huts",
         title: "Sentinels of Family Starless",
         text: "Feral fey scouts in moth-wing cloaks and animated twig-guardians leap along the swaying rope-bridges linking the five massive trunks, whistling sharp woodland battle-calls!",
-        enemy: { name: "Family Starless Scouts", desc: "Sinister treetop fey defending their leafy fortress.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["STAR_TIMING"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("family_starless_scouts_81nsw5"), desc: "Sinister treetop fey defending their leafy fortress.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["STAR_TIMING"] },
         choices: [
           { t: "Step out onto the swaying Five-Bough Crossing between the giant trunks.", to: 7 }
         ]
@@ -796,7 +796,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tallest Finger • Star-Ritual Platform",
         title: "Matriarch of Family Starless",
         text: "Crowning the highest twisted bough sits a broad bark platform lit by a glowing stone bowl of midnight-blue sap. Draped in starless black moss, the veiled Matriarch of Family Starless raises a silver sickle, chanting to rouse the sleeping body of ancient Derende beneath the earth!",
-        enemy: { name: "Matriarch of Family Starless", desc: "Dark fey ritualist awakening the buried limbs of Derende.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_derende_finger_twig"], weakCw: ["STAR_TIMING", "SAP_SPOILED", "CUTTER_SAVED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("matriarch_of_family_starless_7ahc8p"), desc: "Dark fey ritualist awakening the buried limbs of Derende.", xp: 95, gold: 65, items: ["bq_derende_finger_twig"], weakCw: ["STAR_TIMING", "SAP_SPOILED", "CUTTER_SAVED"] },
         choices: [
           { t: "Overturn the glowing sap bowl and claim the Matriarch's bark-scroll map!", to: 4 }
         ]
@@ -898,7 +898,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tongue of Derende • Outer Ring",
         title: "Thoulous's Spear",
         text: "Disciplined ghoul legionaries clad in black iron plate advance in a tight spear-wall across the luminescent fungi!",
-        enemy: { name: "Thoulous's Ghoul Legionaries", desc: "Iron-armored undead soldiers guarding the summoning circle.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BEAST_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thoulous_s_ghoul_legionaries_1bihmzu"), desc: "Iron-armored undead soldiers guarding the summoning circle.", xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BEAST_ALLY"] },
         choices: [
           { t: "Confront Iron Ghoul Captain Thoulous and the two necromancers at the heart of the Tongue!", to: 3 }
         ]
@@ -907,7 +907,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tongue of Derende • Summoning Mound",
         title: "Captain Thoulous & The Necromancers",
         text: "Wielding a black-iron halberd, Captain Thoulous steps before the chanting necromancers as the ground rumbles with an ancient woodland voice: 'Derende's spirit belongs to the Imperium!'",
-        enemy: { name: "Iron Ghoul Captain Thoulous", desc: "Ruthless undead commander protecting the dark spirit-binding ritual.", hp: 58, ac: 15, atk: 7, dmg: 8, undead: true, xp: 215, gold: 145, items: ["bq_thoulous_iron_spear"], weakCw: ["BEAST_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("iron_ghoul_captain_thoulous_17ohdtd"), desc: "Ruthless undead commander protecting the dark spirit-binding ritual.", xp: 215, gold: 145, items: ["bq_thoulous_iron_spear"], weakCw: ["BEAST_ALLY"] },
         choices: [
           { t: "Break the necromancers' circle and listen to Derende's fading warning!", to: 4 }
         ]
@@ -968,7 +968,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of Derende • Cocoon Canopy",
         title: "Derendian Mutants",
         text: "Warped piney rootwalkers and iridescent silk-beasts mutated by the Heart's wild magic surge through the luminous undergrowth!",
-        enemy: { name: "Derendian Rootwalkers & Silk-Beasts", desc: "Mutated forest guardians warped by the Moth Abomination's aura.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 305, gold: 180, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["HEART_CHANT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("derendian_rootwalkers_silk_beasts_2abiom"), desc: "Mutated forest guardians warped by the Moth Abomination's aura.", xp: 305, gold: 180, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["HEART_CHANT"] },
         choices: [
           { t: "Step into the beating timber sanctuary where the colossal Moth Abomination nests!", to: 3 }
         ]
@@ -977,7 +977,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of Derende • Beating Core",
         title: "The Derendian Moth Abomination",
         text: "Spreading titanic wings dusted in blinding, mutating spores, the Derendian Moth Abomination shrieks across the ancient canopy—draining the lifeblood of the forest's Heart!",
-        enemy: { name: "Derendian Moth Abomination", desc: "Colossal fey-mutated insect avatar terrorizing the Heart of the woods.", hp: 88, ac: 16, atk: 10, dmg: 12, xp: 395, gold: 250, items: ["bq_heart_of_derende_amulet"], weakCw: ["HEART_CHANT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("derendian_moth_abomination_1wb5z9k"), desc: "Colossal fey-mutated insect avatar terrorizing the Heart of the woods.", xp: 395, gold: 250, items: ["bq_heart_of_derende_amulet"], weakCw: ["HEART_CHANT"] },
         choices: [
           { t: "Cleanse the beating Heart of Derende and restore balance to the primeval woods!", to: 4 }
         ]

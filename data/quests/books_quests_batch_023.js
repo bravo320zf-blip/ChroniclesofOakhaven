@@ -43,7 +43,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Courtyard",
         title: "The Uninvited Guest",
         text: "Lanterns flicker along the sea-wall as Quolo's charmed watchmen and a stitched arcane construct step between you and the cellar door, eyes glassy with enchanted devotion!",
-        enemy: { name: "Quolo's Charmed Experiments", desc: "Twitching arcane constructs and bewitched guardians defending the false wizard's cellar.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("quolo_s_charmed_experiments_143viqd"), desc: "Twitching arcane constructs and bewitched guardians defending the false wizard's cellar.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Press down the damp cellar steps toward the chanting.", to: 4 }
         ]
@@ -62,7 +62,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Memory Ziggurat",
         title: "Quolo's Shattered Illusion",
         text: "Quolo snarls from behind an obsidian altar, clutching a stolen wand while a gaunt, grave-cold angatra lunges forward with a gleaming sea-witch's blade to defend its master's stolen glory!",
-        enemy: { name: "Quolo & The Bound Angatra", desc: "A fraudulent illusionist backed by a cursed undead guardian wielding a sea-forged blade.", hp: 58, ac: 15, atk: 7, dmg: 10, undead: true, xp: 165, gold: 120, items: ["bq_quolo_sea_witch_blade"], weakCw: ["MEMORY_PULSE_TRACED", "TOWER_INFILTRATED", "FOCUS_SHATTERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("quolo_the_bound_angatra_qegw4d"), desc: "A fraudulent illusionist backed by a cursed undead guardian wielding a sea-forged blade.", xp: 165, gold: 120, items: ["bq_quolo_sea_witch_blade"], weakCw: ["MEMORY_PULSE_TRACED", "TOWER_INFILTRATED", "FOCUS_SHATTERED"] },
         choices: [
           { t: "Shatter the memory-loom and climb back up into the dawn light.", to: 6 }
         ]
@@ -123,7 +123,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dockside Alley",
         title: "The Bloodied Letter",
         text: "The silent killers close in with cold, mechanical precision—sent by someone who desperately wants Marko's bloodline silenced.",
-        enemy: { name: "Salamondre's Choir-Assassins", desc: "Disciplined killers wearing silver clef-pins beneath their cloaks.", hp: 64, ac: 15, atk: 8, dmg: 11, xp: 155, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ASSASSINS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("salamondre_s_choir_assassins_rcdz4w"), desc: "Disciplined killers wearing silver clef-pins beneath their cloaks.", xp: 155, gold: 75, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ASSASSINS_FLANKED"] },
         choices: [
           { t: "Lead Marko to safety and decode Conte's blood-stained letter.", to: 3 }
         ]
@@ -141,7 +141,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Sentinels' Nave",
         title: "The Undying Adherents",
         text: "Pale, skeletal musicians raise bone-strung viols and rusted halberds, convinced their master's symphony will one day restore their flesh!",
-        enemy: { name: "Choir Sentinels", desc: "Armored undead guardians marching in eerie tempo to Salamondre's dirge.", hp: 68, ac: 16, atk: 8, dmg: 12, undead: true, xp: 165, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("choir_sentinels_gedqy9"), desc: "Armored undead guardians marching in eerie tempo to Salamondre's dirge.", xp: 165, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 3 },
         choices: [
           { t: "Step onto the grand amphitheater stage where Salamondre raises his baton!", to: 5 }
         ]
@@ -150,7 +150,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Amphitheater of Bone",
         title: "The Virtuoso Lich",
         text: "Golden chandeliers blaze over a sunken stage. Clad in tattered velvet and a gleaming porcelain mask, the Virtuoso Lich Salamondre sweeps his bone baton across the air—unleashing a shattering necrotic crescendo while Giselle struggles in silver chains behind him!",
-        enemy: { name: "Salamondre, Virtuoso Lich", desc: "An undead maestro wielding sonic necromancy and a cursed conductor's baton.", hp: 82, ac: 16, atk: 9, dmg: 13, undead: true, xp: 240, gold: 160, items: ["bq_virtuoso_tuning_baton"], weakCw: ["ACOUSTICS_MUFFLED", "CHOIR_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("salamondre_virtuoso_lich_psh57y"), desc: "An undead maestro wielding sonic necromancy and a cursed conductor's baton.", xp: 240, gold: 160, items: ["bq_virtuoso_tuning_baton"], weakCw: ["ACOUSTICS_MUFFLED", "CHOIR_FLANK"] },
         choices: [
           { t: "Unchain Giselle and seize the Thrice-Cursed Heart before the lich can reform!", to: 6 }
         ]
@@ -221,7 +221,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Wine Cellar",
         title: "Derro Raiders",
         text: "Wild-eyed pale derro leap from atop the oak casks, shrieking nonsense rhymes as they jab hooked spears and hurl sour wine bottles!",
-        enemy: { name: "Derro Cellar Guards", desc: "Crazed subterranean raiders looting the vineyard and hoarding captives.", hp: 36, ac: 13, atk: 5, dmg: 7, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["TRACKS_FOUND", "CELLAR_SCOUTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("derro_cellar_guards_bn1ouy"), desc: "Crazed subterranean raiders looting the vineyard and hoarding captives.", xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["TRACKS_FOUND", "CELLAR_SCOUTED"] },
         choices: [
           { t: "Unlock the back finishing room and find Khemma!", to: 4 }
         ]
@@ -230,7 +230,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Deep Aging Vault",
         title: "The Derro Explorer",
         text: "Beside a cracked stone tunnel at the back of the vault, a burly derro explorer wearing a shaggy grizzlehide cloak tries to drag a snarling, terrified bearfolk cub toward the Underworld!",
-        enemy: { name: "Derro Explorer & Pack-Beasts", desc: "A ruthless subterranean scout draped in an enchanted bear-pelt cloak.", hp: 48, ac: 14, atk: 6, dmg: 9, xp: 135, gold: 85, items: ["bq_grizzlehide_cloak"], weakCw: ["AMBUSH_CELLAR", "TRACKS_FOUND"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("derro_explorer_pack_beasts_goujot"), desc: "A ruthless subterranean scout draped in an enchanted bear-pelt cloak.", xp: 135, gold: 85, items: ["bq_grizzlehide_cloak"], weakCw: ["AMBUSH_CELLAR", "TRACKS_FOUND"] },
         choices: [
           { t: "Cut Khemma's ropes and calm the frightened cub.", to: 5 }
         ]
@@ -309,7 +309,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Haze-Shrouded Shore",
         title: "Blinking Predators",
         text: "The shoreline flickers—one heartbeat empty, the next teeming with translucent phase-spiders and displaced hill-beasts snapping out of silver mist!",
-        enemy: { name: "Phase-Shifted Stalkers", desc: "Predators flickering unpredictably between the Material and Ethereal realms.", hp: 62, ac: 15, atk: 8, dmg: 11, xp: 155, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["PHASE_TUNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("phase_shifted_stalkers_nzjc88"), desc: "Predators flickering unpredictably between the Material and Ethereal realms.", xp: 155, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["PHASE_TUNED"] },
         choices: [
           { t: "Push deeper into the glowing lakeside cave at the eye of the haze.", to: 4 }
         ]
@@ -327,7 +327,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Eye of the Phase-Rift",
         title: "The Rift-Warden",
         text: "A colossal, many-limbed ethereal horror steps halfway out of the glowing prism, its body rippling with starlight and crackling spatial force!",
-        enemy: { name: "Jingar Phase-Warden", desc: "An apex ethereal predator drawn to Zara's shattered planar prism.", hp: 80, ac: 16, atk: 9, dmg: 13, xp: 235, gold: 150, items: ["bq_phase_prism_amulet"], weakCw: ["PHASE_TUNED", "RIFT_ANCHORED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("jingar_phase_warden_1s4jkw2"), desc: "An apex ethereal predator drawn to Zara's shattered planar prism.", xp: 235, gold: 150, items: ["bq_phase_prism_amulet"], weakCw: ["PHASE_TUNED", "RIFT_ANCHORED"] },
         choices: [
           { t: "Seal the fractured prism and watch the dark haze evaporate over Lake Jingar.", to: 6 }
         ]
@@ -409,12 +409,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Waterfall Terraces",
         title: "Thorn-Mutants of the Wastes",
         text: "Warp-touched creepers and spore-spitting shamblers surge out of the mist-drenched terraces, lashing with barbed vines as the canyon shudders under the approaching Cocoon!",
-        enemy: {
-          name: "Waste-Mutated Shamblers",
-          desc: "Twisted botanical horrors warped by the chaotic magic of the Wastes.",
-          hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 50,
-          resist: ["poison"],
-          vuln: ["fire"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("waste_mutated_shamblers_bywvvk"),
+          desc: "Twisted botanical horrors warped by the chaotic magic of the Wastes.", xp: 110, gold: 50,
           items: rollRandomLoot(["consumable", "material"], 1, "uncommon"),
           flee: 1
         },
@@ -448,14 +444,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Pool of the Shrine Tree",
         title: "The Apex Bloom",
         text: "At the heart of the emerald pool stands the radiant Shrine Tree, its golden seed-pods gleaming like lanterns beneath a vaulted sky of mist. Rising from the water before it is a colossal, root-armored Waste-Behemoth awakened by the approaching Cocoon's tremors!",
-        enemy: {
-          name: "Blighted Oasis Guardian",
-          desc: "A towering treant-mutant fused with crystal-studded Waste roots and toxic spore sacs.",
-          hp: 58, ac: 15, atk: 7, dmg: 10, xp: 165, gold: 110,
-          isBoss: true,
-          abilities: ["cleave", "poison_spit", "summon_minion"],
-          resist: ["poison", "cold"],
-          vuln: ["fire"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("blighted_oasis_guardian_1rodqar"),
+          desc: "A towering treant-mutant fused with crystal-studded Waste roots and toxic spore sacs.", xp: 165, gold: 110,
           items: ["bq_shrine_tree_seed_charm"],
           weakCw: ["DOOR_UNLOCKED", "TERRACE_HIGHGROUND", "DEFOLIANT_READY", "ROOTS_WITHERED", "FLOODGATE_OPEN"]
         },
@@ -567,7 +557,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Alehouse Back-Alley",
         title: "House Aldous-Donner's Enforcers",
         text: "Cloaked bailiffs bearing black-hammer iron maces block both ends of the cobble lane, snarling: 'Hand over the stone, runner—or sleep beneath the river pilings!'",
-        enemy: { name: "Aldous-Donner Enforcers", desc: "Corrupt noble house toughs sent to silence witnesses and seize the treasury stone.", hp: 40, ac: 13, atk: 6, dmg: 8, xp: 95, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["ALLEY_DROP", "HOUSE_KNOWN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("aldous_donner_enforcers_1o15v9s"), desc: "Corrupt noble house toughs sent to silence witnesses and seize the treasury stone.", xp: 95, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["ALLEY_DROP", "HOUSE_KNOWN"] },
         choices: [
           { t: "Scale the timber rain-gutter onto the festival rooftops toward the bell-tower exchange!", to: 6 }
         ]
@@ -587,7 +577,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bell-Tower Rooftop",
         title: "The Black-Hammer Collector",
         text: "Beneath the great bronze bell waits House Aldous-Donner's chief fixer—Vesper, a silver-tongued duelist in dark chainmail with the onyx Black Hammer Signet glinting on his sword-hand. 'Such enthusiasm for a simple rock,' he purrs, drawing a rune-etched rapier as fireworks paint the sky crimson. 'Hand it over, and I'll let you walk down the stairs.'",
-        enemy: { name: "Aldous-Donner Chief Fixer", desc: "A ruthless noble-house duelist wearing the Black Hammer Signet.", hp: 48, ac: 14, atk: 7, dmg: 9, xp: 140, gold: 90, items: ["bq_aldous_black_hammer_signet"], weakCw: ["RS_TRUST", "HOUSE_KNOWN", "VESPER_DAZZLED", "WATCHMAN_GONE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("aldous_donner_chief_fixer_1qvskdt"), desc: "A ruthless noble-house duelist wearing the Black Hammer Signet.", xp: 140, gold: 90, items: ["bq_aldous_black_hammer_signet"], weakCw: ["RS_TRUST", "HOUSE_KNOWN", "VESPER_DAZZLED", "WATCHMAN_GONE"] },
         choices: [
           { t: "Deliver the recovered ledger-stone to RS beneath the festival lanterns.", to: 8 }
         ]
@@ -657,7 +647,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twelve Goats Taproom",
         title: "Brawl Beneath the Antlers",
         text: "Crossbow bolts zip from behind the bar as crimson-robed Dorograd acolytes and sulfur-reeking lesser devils try to drag Malya back out into the night!",
-        enemy: { name: "Dorograd Acolytes & Imps", desc: "Fanatical dark-god cultists backed by cackling infernal minions.", hp: 52, ac: 14, atk: 7, dmg: 10, xp: 130, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["BANDITS_RALLIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dorograd_acolytes_imps_8fet2r"), desc: "Fanatical dark-god cultists backed by cackling infernal minions.", xp: 130, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["BANDITS_RALLIED"] },
         choices: [
           { t: "Hear Malya's plea—her husband Josef is slated for sacrifice at moon-high!", to: 3 }
         ]
@@ -676,7 +666,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sacrificial Tower Yard",
         title: "Gates of Brimstone",
         text: "Moonlight bathes the crumbling watchtower as iron gates creak open and a brimstone-armored cult enforcer steps forward with a barbed glaive!",
-        enemy: { name: "Infernal Tower-Warden", desc: "A hell-touched zealot guarding the sacrificial stair.", hp: 56, ac: 15, atk: 8, dmg: 10, xp: 145, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("infernal_tower_warden_h0jlc2"), desc: "A hell-touched zealot guarding the sacrificial stair.", xp: 145, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 3 },
         choices: [
           { t: "Charge up the spiral stair to the moonlit roof!", to: 5 }
         ]
@@ -685,7 +675,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Roof Altar",
         title: "High Moon Sacrifice",
         text: "Beneath a blazing silver moon, the Dorograd High Priest raises a jagged obsidian dagger over bound Josef while a horned devil materializes out of red smoke!",
-        enemy: { name: "Dorograd High Priest & Devil", desc: "A dark-god ritualist and his summoned infernal patron.", hp: 70, ac: 15, atk: 8, dmg: 12, xp: 205, gold: 135, items: ["bq_twelve_goats_crossbow"], weakCw: ["BRAZIERS_SNUFFED", "BANDITS_RALLIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dorograd_high_priest_devil_1b6b75b"), desc: "A dark-god ritualist and his summoned infernal patron.", xp: 205, gold: 135, items: ["bq_twelve_goats_crossbow"], weakCw: ["BRAZIERS_SNUFFED", "BANDITS_RALLIED"] },
         choices: [
           { t: "Cut Josef free and smash the sacrificial altar!", to: 6 }
         ]
@@ -745,7 +735,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Broken Handle Cellar",
         title: "Gremlins in the Kegs",
         text: "Green-skinned rum gremlins slosh out of a burst ale-barrel, belching intoxicating fumes and waving broken bottle-necks!",
-        enemy: { name: "Rum Gremlin Raiders", desc: "Rowdy fey pests radiating a dizzying aura of stale spirits.", hp: 36, ac: 13, atk: 5, dmg: 7, xp: 85, gold: 40, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rum_gremlin_raiders_14cpsgj"), desc: "Rowdy fey pests radiating a dizzying aura of stale spirits.", xp: 85, gold: 40, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Head out to the burnt roadside ruins to find the clurichaun Oban Byrne.", to: 3 }
         ]
@@ -772,7 +762,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Broken Handle Taproom",
         title: "Lord of the Spilled Keg",
         text: "Flix shrieks and hurls flaming high-proof spirits from the chandelier as his gremlin court swarms the bar!",
-        enemy: { name: "Rum Gremlin Lord Flix", desc: "A crown-wearing fey tyrant intoxicated with chaos and stolen spirits.", hp: 48, ac: 14, atk: 6, dmg: 9, xp: 140, gold: 85, items: ["bq_clurichaun_lucky_tankard"], weakCw: ["OBAN_WON", "OBAN_INSPIRED", "FAST_TRACK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rum_gremlin_lord_flix_vtepce"), desc: "A crown-wearing fey tyrant intoxicated with chaos and stolen spirits.", xp: 140, gold: 85, items: ["bq_clurichaun_lucky_tankard"], weakCw: ["OBAN_WON", "OBAN_INSPIRED", "FAST_TRACK"] },
         choices: [
           { t: "Watch the dizzying gremlin aura lift as the sleeping patrons wake!", to: 6 }
         ]
@@ -832,7 +822,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ogrodu Barricade",
         title: "Goblins of the Hedge",
         text: "Soot-skinned shadow goblins leap from the darkened foliage with jagged shears and creeping gloom-magic!",
-        enemy: { name: "Shadow Goblin Raiders", desc: "Wicked shadow-fey pouring out of Mazar Manor's corrupted hedge-labyrinth.", hp: 44, ac: 14, atk: 6, dmg: 8, xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_goblin_raiders_pgognu"), desc: "Wicked shadow-fey pouring out of Mazar Manor's corrupted hedge-labyrinth.", xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Enter the shadowy hedge-labyrinth toward Mazar Manor at its heart.", to: 3 }
         ]
@@ -859,7 +849,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Arborstone Conservatory",
         title: "Lord of the Shadow Maze",
         text: "Beneath a shattered glass dome stands the pulsing black Arborstone, thick shadow-roots snaking outward across Ogrodu. Floating before it, the Umbral Vampire hisses with void-cold fury as it draws a silvered dueling foil!",
-        enemy: { name: "Mazar's Umbral Vampire", desc: "An incorporeal shadow-undead bound to the cursed Arborstone.", hp: 60, ac: 15, atk: 7, dmg: 10, undead: true, xp: 170, gold: 115, items: ["bq_arborstone_silver_blade"], weakCw: ["ROZALIA_HELP", "STONE_NOTES", "FRAMES_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mazar_s_umbral_vampire_9ambet"), desc: "An incorporeal shadow-undead bound to the cursed Arborstone.", xp: 170, gold: 115, items: ["bq_arborstone_silver_blade"], weakCw: ["ROZALIA_HELP", "STONE_NOTES", "FRAMES_BROKEN"] },
         choices: [
           { t: "Trace the counter-runes to cleanly deactivate the Arborstone!", to: 6 }
         ]
@@ -928,7 +918,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Village Lane",
         title: "Masked Mercenaries",
         text: "Hired sellswords wearing bronze masks fan out from the cottages, barking orders to keep intruders away from the central spire!",
-        enemy: { name: "Mharoti Hired Guards", desc: "Masked mercenaries paid to shield the Dragon-Empire spy cell.", hp: 16, ac: 11, atk: 3, dmg: 4, xp: 40, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "common"), flee: 1, weakCw: ["CAMP_FAVOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_hired_guards_1jx3ax0"), desc: "Masked mercenaries paid to shield the Dragon-Empire spy cell.", xp: 40, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "common"), flee: 1, weakCw: ["CAMP_FAVOR"] },
         choices: [
           { t: "Kick open the iron-bound door of the central spire!", to: 4 }
         ]
@@ -946,7 +936,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spire Command Loft",
         title: "The Kobold Spellclerk",
         text: "A sharp-eyed kobold spellclerk in crimson spy-robes leaps onto a map table, crackling a lightning-charged discipline rod as two edjet initiates rush to protect their officer!",
-        enemy: { name: "Mharoti Kobold Spellclerk", desc: "A cunning Dragon-Empire spy-officer wielding a crackling discipline rod.", hp: 20, ac: 12, atk: 4, dmg: 5, xp: 60, gold: 40, items: ["bq_mharoti_discipline_rod"], weakCw: ["CIPHER_KNOWN", "DOGS_BYPASSED", "CODEBOOKS_TAKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_kobold_spellclerk_h1dwl4"), desc: "A cunning Dragon-Empire spy-officer wielding a crackling discipline rod.", xp: 60, gold: 40, items: ["bq_mharoti_discipline_rod"], weakCw: ["CIPHER_KNOWN", "DOGS_BYPASSED", "CODEBOOKS_TAKEN"] },
         choices: [
           { t: "Gather the last Mharoti dispatches and hurry back to Capleon camp!", to: 6 }
         ]

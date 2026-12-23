@@ -48,7 +48,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Northcord Trail",
         title: "Briars in the Mist",
         text: "Roots erupt from the muddy logging track as chittering twig-blights and a strangling vine-horror surge from the saw-stumps!",
-        enemy: { name: "Briar Blights & Vine Stalker", desc: "Thorn-wreathed forest constructs awakened by timber-cutting.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 45, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_blights_vine_stalker_bi9a57"), desc: "Thorn-wreathed forest constructs awakened by timber-cutting.", xp: 45, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Follow the heavy, earth-shaking root-tracks deeper into the old grove.", to: 5 }
         ]
@@ -57,7 +57,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Felled Heart-Oak",
         title: "Clearing the Briar-Tangle",
         text: "The briar-pack shrieks like splintering wood as it lunges across the saw-dusted clearing!",
-        enemy: { name: "Briar Blights & Vine Stalker", desc: "Thorn-wreathed forest constructs awakened by timber-cutting.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 45, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLIGHTS_SCORCHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_blights_vine_stalker_bi9a57"), desc: "Thorn-wreathed forest constructs awakened by timber-cutting.", xp: 45, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["BLIGHTS_SCORCHED"] },
         choices: [
           { t: "Follow the massive root-tracks deeper into the ancient grove.", to: 5 }
         ]
@@ -66,7 +66,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Old-Growth Clearing",
         title: "The Returning Treant",
         text: "Beyond the cut-line, three bound loggers huddle beneath a towering canopy as a thirty-foot figure of gnarled oak and silver lichen steps from the mist—Mossbeard, the fabled treant who planted these woods centuries ago! His amber eyes burn with grief, yet his gnarled servants—two stone-barked root-wardens—step forward to test your intent.",
-        enemy: { name: "Mossbeard's Root-Wardens", desc: "Animated oaken guardians defending the ancient treant.", hp: 24, ac: 12, atk: 4, dmg: 5, xp: 58, gold: 25, items: ["bq_mossbeard_sap_vial"], flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mossbeard_s_root_wardens_131uysf"), desc: "Animated oaken guardians defending the ancient treant.", xp: 58, gold: 25, items: ["bq_mossbeard_sap_vial"], flee: 1 },
         choices: [
           { t: "Lower your weapon and call out to Mossbeard about the felled heart-oak.", to: 6 }
         ]
@@ -158,7 +158,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Boathouse Pier",
         title: "Ambush on the Pilings",
         text: "Green-tinted flames lick the damp pilings as the hooded saboteurs fan out across the boathouse pier, waving bone-hilted daggers and oil-soaked torches. 'You're too late, meddler!' their leader rasps. 'The barge is already in position!'",
-        enemy: { name: "Barrow-Cult Arsonists", desc: "Hooded saboteurs hired to murder Mossbeard and break the forest ward.", hp: 22, ac: 12, atk: 4, dmg: 5, xp: 55, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SABOTEURS_SPOTTED", "BEAM_DROPPED", "FIRE_CONTAINED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("barrow_cult_arsonists_14nyh2o"), desc: "Hooded saboteurs hired to murder Mossbeard and break the forest ward.", xp: 55, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SABOTEURS_SPOTTED", "BEAM_DROPPED", "FIRE_CONTAINED"] },
         choices: [
           { t: "Race down the outer gangplank to board the fog-shrouded river barge!", to: 6 },
           { t: "Vault across the blazing pilings straight to Mossbeard's side!", to: 7 }
@@ -178,7 +178,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Blazing Docks",
         title: "The Barge Wight-Captain",
         text: "With a deafening crack of splintered oak, the cursed harpoon flies across the water and buries itself deep in Mossbeard's heartwood! Black-green rot spiders swiftly up the ancient treant's bark. Roaring a hollow battle-cry, the armored wight-captain vaults from the barge onto the blazing pier to finish the deed—and cuts off your path with a frost-rimed halberd!",
-        enemy: { name: "Barge Wight-Captain", desc: "Armored undead assassin wielding a blight-forged harpoon and frost-rimed halberd.", hp: 26, ac: 12, atk: 5, dmg: 5, undead: true, xp: 75, gold: 45, items: ["bq_blight_ward_brooch"], weakCw: ["TRUCE_BROKERED", "SABOTEURS_SPOTTED", "BARGE_SPOTTED", "CULT_LEDGER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("barge_wight_captain_kfpiup"), desc: "Armored undead assassin wielding a blight-forged harpoon and frost-rimed halberd.", xp: 75, gold: 45, items: ["bq_blight_ward_brooch"], weakCw: ["TRUCE_BROKERED", "SABOTEURS_SPOTTED", "BARGE_SPOTTED", "CULT_LEDGER"] },
         choices: [
           { t: "Kneel beside the collapsing treant as the river mist turns ice-cold.", to: 8 }
         ]
@@ -262,7 +262,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mill Ford",
         title: "The Risen Vanguard",
         text: "Rotting barrow-warriors and shrieking shadows scramble over the timber barricade!",
-        enemy: { name: "Hollow Barrow Vanguard", desc: "Ancient undead unleashed by Mossbeard's death.", hp: 26, ac: 12, atk: 5, dmg: 5, undead: true, xp: 68, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["VANGUARD_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hollow_barrow_vanguard_1j9vkx0"), desc: "Ancient undead unleashed by Mossbeard's death.", xp: 68, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["VANGUARD_BROKEN"] },
         choices: [
           { t: "Push across the bridge into the cursed Hollow Barrow grove!", to: 3 }
         ]
@@ -280,7 +280,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hollow Barrow",
         title: "Lord of the Creeping Dead",
         text: "Cloaked in grave-frost and wielding a bone-scythe, the Barrow Necromancer turns upon you with hollow, blazing eyes!",
-        enemy: { name: "Malakor, Barrow Necromancer", desc: "Undead warlord who orchestrated Mossbeard's assassination.", hp: 34, ac: 13, atk: 5, dmg: 6, undead: true, xp: 110, gold: 80, items: ["bq_mossbeard_heartwood_staff"], weakCw: ["MENHIR_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("malakor_barrow_necromancer_fx37di"), desc: "Undead warlord who orchestrated Mossbeard's assassination.", xp: 110, gold: 80, items: ["bq_mossbeard_heartwood_staff"], weakCw: ["MENHIR_CRACKED"] },
         choices: [
           { t: "Plant Mossbeard's Golden Acorn in the cleansed soil of the grove!", to: 5 }
         ]
@@ -349,7 +349,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Outer Courtyard",
         title: "Utratch's Mercenary Rabble",
         text: "Two battle-scarred veterans and hired scouts draw steel beneath the clattering archway while Utratch shouts shrill orders from the high rookery windows!",
-        enemy: { name: "Utratch's Mercenary Guard", desc: "Ruthless sell-swords hired to guard the necromancer's wards.", hp: 34, ac: 13, atk: 6, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["WARD_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("utratch_s_mercenary_guard_85uvtd"), desc: "Ruthless sell-swords hired to guard the necromancer's wards.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["WARD_BROKEN"] },
         choices: [
           { t: "Slip up the ruined chapel stair to scout the Rookery Gallery first.", to: 10 },
           { t: "Climb the cracked tower stairs straight into Utratch's ritual chamber!", to: 3 }
@@ -359,7 +359,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Keep",
         title: "The Unhatched Nest",
         text: "Bone-shards rattle across the flagstone hall! Utratch the Necromancer stands behind a glowing chalk circle as two skeletal, winged dragonlings—the Unhatched—hiss cold necrotic vapor from a ruined rookery! 'At last—living marrow to wake my brood!'",
-        enemy: { name: "Utratch & The Unhatched", desc: "Ambitious necromancer and her skeletal undead dragonlings.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 155, gold: 105, items: ["bq_unhatched_bone_amulet"], weakCw: ["WARD_BROKEN", "CIRCLE_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("utratch_the_unhatched_5rxgz8"), desc: "Ambitious necromancer and her skeletal undead dragonlings.", xp: 155, gold: 105, items: ["bq_unhatched_bone_amulet"], weakCw: ["WARD_BROKEN", "CIRCLE_CRACKED"] },
         choices: [
           { t: "Shatter the remaining binding stones and search Utratch's satchel.", to: 4 }
         ]
@@ -468,12 +468,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Cellblock Nine",
         title: "The Strangled Jailer",
         text: "Iron bars rattle violently along the damp corridor as the translucent ghost of an old jailer—strangled against his own cell bars fifty years ago—lunges from a bare stone bench, howling for discipline!",
-        enemy: {
-          name: "Ghost of the Strangled Jailer",
-          desc: "Vengeful prison specter obsessed with iron discipline.",
-          hp: 36, ac: 13, atk: 6, dmg: 6, undead: true, xp: 100, gold: 45,
-          resist: ["necrotic", "cold"],
-          vuln: ["radiant"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ghost_of_the_strangled_jailer_121zr7b"),
+          desc: "Vengeful prison specter obsessed with iron discipline.", xp: 100, gold: 45,
           items: rollRandomLoot(["consumable", "valuable"], 1, "rare"),
           flee: 1,
           weakCw: ["CLIFF_ENTRY", "CELL_KEYS"]
@@ -507,14 +503,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Warden's Hall",
         title: "Dragonborn Edjet Captain",
         text: "Scaled boots ring across the torchlit flagstones as a disciplined Dragonborn Edjet Captain and his elite prison guards draw gleaming shortswords, golden embers curling from their jaws!",
-        enemy: {
-          name: "Dragonborn Edjet Captain",
-          desc: "Fire-breathing imperial prison champion commanding Illyria's garrison.",
-          hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 110,
-          isBoss: true,
-          abilities: ["breath", "cleave", "shield_wall"],
-          resist: ["fire"],
-          vuln: ["cold"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dragonborn_edjet_captain_8yskuz"),
+          desc: "Fire-breathing imperial prison champion commanding Illyria's garrison.", xp: 155, gold: 110,
           items: ["bq_illyria_edjet_blade"],
           weakCw: ["CLIFF_ENTRY", "CELL_KEYS", "ARMORY_SABOTAGED"]
         },
@@ -605,7 +595,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lecture Hall",
         title: "Smashed Desks & Fallen Apprentices",
         text: "Inside the ruined underground lecture hall, snapped staffs and crushed inkwells litter the flagstones. Two ravenous ceiling ghouls drop down to defend their grisly feast!",
-        enemy: { name: "Cavern Ceiling Ghouls", desc: "Pale undead stalking the ruined arcane college.", hp: 26, ac: 12, atk: 5, dmg: 5, undead: true, xp: 68, gold: 32, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GHOULS_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cavern_ceiling_ghouls_1ag7e84"), desc: "Pale undead stalking the ruined arcane college.", xp: 68, gold: 32, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GHOULS_SPOTTED"] },
         choices: [
           { t: "Sanctify the fallen half-orc apprentice Goru so he cannot rise, then enter the sanctum!", badge: "Spirit / Herbalism DC 10", check: { stat: "spirit", skill: "Herbalism", dc: 10, pass: 3, fail: 3, passMsg: "You lay Goru to rest and claim his arcane ward-chalk!", failMsg: "You hurry onward as cold arcane whispers draw near." }, onPass: { cw: "GORU_WARD" } },
           { t: "Press straight into the glowing inner sanctum!", to: 3 }
@@ -615,7 +605,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Sanctum",
         title: "The Spelldrinker",
         text: "Arcane sparks crackle violently around a gaunt, translucent undead horror—a Spelldrinker—lapping raw blue ley-energy from shattered crystal focuses!",
-        enemy: { name: "The Spelldrinker", desc: "Magic-resistant undead predator that devours arcane essence.", hp: 36, ac: 14, atk: 6, dmg: 6, undead: true, xp: 115, gold: 80, items: ["bq_spelldrinker_prism"], weakCw: ["GORU_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_spelldrinker_12fnjrf"), desc: "Magic-resistant undead predator that devours arcane essence.", xp: 115, gold: 80, items: ["bq_spelldrinker_prism"], weakCw: ["GORU_WARD"] },
         choices: [
           { t: "Gather the surviving spellbooks and crystal focuses from the ruined hall.", to: 4 }
         ]
@@ -683,7 +673,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Common Room",
         title: "Smiling Faces, Shifting Skin",
         text: "The smiling tavern servers melt like tallow—revealing pale, eyeless Doppelgangers closing in from the spotless tile corridors alongside the swooping mudroom Cloaker!",
-        enemy: { name: "Doppelganger Staff & Cloaker", desc: "Shapeshifting tavern killers and their ambush predator.", hp: 72, ac: 15, atk: 9, dmg: 10, xp: 240, gold: 130, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CLOAKER_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("doppelganger_staff_cloaker_7hznoi"), desc: "Shapeshifting tavern killers and their ambush predator.", xp: 240, gold: 130, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CLOAKER_SPOTTED"] },
         choices: [
           { t: "Pick the heavy iron lock to Red Lenny's cellar workshop!", reqSkill: "Lockpicking", badge: "Lockpicking", to: 3, onChoose: { cw: "WORKSHOP_BREACHED", msg: "You slip silently into Lenny's workshop before he finishes his ward!" } },
           { t: "Kick down the reinforced cellar door to Lenny & Kishi's workshop!", to: 3 }
@@ -693,7 +683,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lenny's Workshop",
         title: "The Butcher & The Fiend-Crafter",
         text: "Demonology tomes, planar-binding scrolls, and sputtering iron constructs line the tiled workshop. Red Lenny and his ruthless partner Kishi whirl around with cleavers and hellfire!",
-        enemy: { name: "Red Lenny & Kishi", desc: "Fiendish construct-smith and his deadly doppelganger partner.", hp: 88, ac: 16, atk: 10, dmg: 11, xp: 340, gold: 240, items: ["bq_lenny_planar_cleaver"], weakCw: ["WORKSHOP_BREACHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("red_lenny_kishi_ggve99"), desc: "Fiendish construct-smith and his deadly doppelganger partner.", xp: 340, gold: 240, items: ["bq_lenny_planar_cleaver"], weakCw: ["WORKSHOP_BREACHED"] },
         choices: [
           { t: "Release the captive travelers in the locked pantry and burn the fiendish ledgers!", to: 4 }
         ]
@@ -762,7 +752,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Chamber of the Seal",
         title: "Sevarra's Wyvern Knights",
         text: "In the heart of the seven-stair rotunda, a cracked basalt altar pulses with molten lava like a colossal beating heart. Before the gleaming adamantium portal to the inner sanctum step two elite Red Dragonborn Wyvern Knights, crimson cloaks flaring as their greatswords ignite!",
-        enemy: { name: "Red Dragonborn Wyvern Knights", desc: "Fire-breathing elite honor guard of the volcanic temple.", hp: 145, ac: 19, atk: 14, dmg: 16, xp: 620, gold: 320, items: rollRandomLoot(["consumable", "valuable"], 2, "legendary"), flee: 8, weakCw: ["MAW_BYPASSED", "VENT_COOLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("red_dragonborn_wyvern_knights_o6h9h4"), desc: "Fire-breathing elite honor guard of the volcanic temple.", xp: 620, gold: 320, items: rollRandomLoot(["consumable", "valuable"], 2, "legendary"), flee: 8, weakCw: ["MAW_BYPASSED", "VENT_COOLED"] },
         choices: [
           { t: "Storm through the adamantium portal into the Molten Sanctum!", to: 3 }
         ]
@@ -771,7 +761,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Molten Sanctum",
         title: "High Priestess Sevarra & Flame Drakes",
         text: "Rivers of white-hot coals ring the vaulted inner sanctuary where the Seal of Rhydaas throbs with volcanic wrath. Draped in gilded dragonscale, High Priestess Sevarra raises a blazing obsidian censer as her brood of Flame Drakes swoops down through the ember-haze!",
-        enemy: { name: "High Priestess Sevarra & Flame Drakes", desc: "Draconic fire-zealot and her scorching volcanic brood.", hp: 175, ac: 20, atk: 15, dmg: 18, xp: 850, gold: 520, items: ["bq_rhydaas_adamantium_aegis"], weakCw: ["MAW_BYPASSED", "VENT_COOLED", "SEAL_UNBOUND"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("high_priestess_sevarra_flame_drakes_fwrujz"), desc: "Draconic fire-zealot and her scorching volcanic brood.", xp: 850, gold: 520, items: ["bq_rhydaas_adamantium_aegis"], weakCw: ["MAW_BYPASSED", "VENT_COOLED", "SEAL_UNBOUND"] },
         choices: [
           { t: "Quench the beating lava-altar and claim the temple's silver icons!", to: 4 }
         ]
@@ -842,7 +832,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Magma Conduit Gallery",
         title: "Obsidian Forge-Sentinels",
         text: "Two towering golems of cracked obsidian veined with molten gold stride out from the conduit alcoves, raising glowing hammer-fists to defend the valves!",
-        enemy: { name: "Obsidian Magma-Sentinels", desc: "Volcanic temple constructs fueled by caldera heat.", hp: 120, ac: 18, atk: 13, dmg: 14, xp: 480, gold: 240, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 8 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("obsidian_magma_sentinels_ltkjm3"), desc: "Volcanic temple constructs fueled by caldera heat.", xp: 480, gold: 240, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 8 },
         choices: [
           { t: "Shut down the magma conduit valve (VENT_COOLED) and return to the Cloister.", to: 8, onChoose: { cw: "VENT_COOLED", msg: "Choked the volcanic conduits—cooling the sanctum's flames (VENT_COOLED)!" } },
           { t: "Shut the valve (VENT_COOLED) and charge straight into the Chamber of the Seal!", to: 2, onChoose: { cw: "VENT_COOLED", msg: "Choked the volcanic conduits (VENT_COOLED) and stormed the rotunda!" } }
@@ -879,7 +869,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Hallway",
         title: "Rimy Frost & Frozen Dead",
         text: "Your breath hangs white in the upper hallway—and your own shadow refuses to move in unison with your body! Frost-covered zombie travelers lurch from the guest rooms!",
-        enemy: { name: "Frost-Stricken Travelers", desc: "Frozen undead victims of the coaching house curse.", hp: 54, ac: 14, atk: 8, dmg: 8, undead: true, xp: 165, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SHADOW_KNOWN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frost_stricken_travelers_1djc8jz"), desc: "Frozen undead victims of the coaching house curse.", xp: 165, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SHADOW_KNOWN"] },
         choices: [
           { t: "Confront the heartless Detached Shadow clinging to the stairwell rafters!", to: 3 }
         ]
@@ -888,7 +878,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Stairwell",
         title: "The Detached Shadow",
         text: "A razor-edged entity of living darkness peels free from the frost-crusted ceiling, drinking lantern-light as it lunges!",
-        enemy: { name: "The Detached Shadow", desc: "Heartless entity of pure freezing shadow haunting the inn.", hp: 66, ac: 15, atk: 9, dmg: 9, undead: true, xp: 235, gold: 150, items: ["bq_seven_steeds_lantern"], weakCw: ["SHADOW_KNOWN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_detached_shadow_stfjx0"), desc: "Heartless entity of pure freezing shadow haunting the inn.", xp: 235, gold: 150, items: ["bq_seven_steeds_lantern"], weakCw: ["SHADOW_KNOWN"] },
         choices: [
           { t: "Secure the missing merchant wagon in the stableyard as warmth returns.", to: 4 }
         ]
@@ -956,7 +946,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shrine Antechamber",
         title: "Bucca Snare-Traps",
         text: "Moss-draped flagstones hide a taut rope-snare rigged across the doorway! Cackling, pointy-eared Bucca bandits leap from behind fallen pillars guarding a glittering stash of stolen gemstones!",
-        enemy: { name: "Marsh Bucca Tricksters", desc: "Spiteful fey-kin laying snares around the ruined shrine.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 48, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["YOUTHS_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("marsh_bucca_tricksters_13flybb"), desc: "Spiteful fey-kin laying snares around the ruined shrine.", xp: 48, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["YOUTHS_CLUE"] },
         choices: [
           { t: "Rush into the flooded worshipping chamber to free Ulran!", to: 3 }
         ]
@@ -965,7 +955,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ingyf's Lair",
         title: "Ingyf the Bagiennik",
         text: "Bubbling swamp-ooze coats the sunken altar where young Ulran hangs tied above a murky pool! A slick, acid-slicked Bagiennik—Ingyf—rises from the mud with a guttural hiss!",
-        enemy: { name: "Ingyf, Marsh Bagiennik", desc: "Bizarre, acid-sputtering swamp fey ruling the flooded shrine.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 55, items: ["bq_bagiennik_marsh_charm"], weakCw: ["YOUTHS_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ingyf_marsh_bagiennik_1sk9tmz"), desc: "Bizarre, acid-sputtering swamp fey ruling the flooded shrine.", xp: 75, gold: 55, items: ["bq_bagiennik_marsh_charm"], weakCw: ["YOUTHS_CLUE"] },
         choices: [
           { t: "Cut Ulran down and recover the bucca's pilfered village gemstones!", to: 4 }
         ]
@@ -1034,7 +1024,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ralio's Quarters",
         title: "Cultists & Blueprints",
         text: "A humming bullseye lantern illuminates dozens of inked arcane parchments detailing an ominous four-stand metallic Beacon—while fanatical Returner zealots bar the spiral stair to the summit!",
-        enemy: { name: "Returner Cult Zealots", desc: "Fanatical rebels guarding the tower stairwell.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["TOWER_INFILTRATED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("returner_cult_zealots_1fgcdlm"), desc: "Fanatical rebels guarding the tower stairwell.", xp: 135, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["TOWER_INFILTRATED"] },
         choices: [
           { t: "Study Ralio's parchments to learn the Beacon's emergency shutdown glyph!", badge: "Arcana / Perception DC 12", check: { stat: "arcana", skill: "Perception", dc: 12, pass: 3, fail: 3, passMsg: "You memorize the shutdown rune—giving you the edge atop the tower!", failMsg: "Crackling thunder overhead forces you straight up the stairs!" }, onPass: { cw: "BEACON_SHUTDOWN" } },
           { t: "Duck up the side service stair to sabotage the Conduit Gallery first.", to: 10 },
@@ -1045,7 +1035,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Summit",
         title: "Ralio & The Planar Beacon",
         text: "Violet lightning lashes around a colossal metal orb mounted on four enchanted stands! Tormented cult-architect Ralio—realizing too late the catastrophic rift Yenithia's Beacon will tear open—still refuses to surrender his dream: 'Stand back! The old glory returns tonight!'",
-        enemy: { name: "Ralio, Architect of the Beacon", desc: "Desperate cult fanatic channeling the unstable planar orb.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 195, gold: 135, items: ["bq_returner_beacon_shard"], weakCw: ["BEACON_SHUTDOWN", "TOWER_INFILTRATED", "CONDUIT_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ralio_architect_of_the_beacon_84l37d"), desc: "Desperate cult fanatic channeling the unstable planar orb.", xp: 195, gold: 135, items: ["bq_returner_beacon_shard"], weakCw: ["BEACON_SHUTDOWN", "TOWER_INFILTRATED", "CONDUIT_CUT"] },
         choices: [
           { t: "Trigger the shutdown glyph and collapse the four enchanted stands!", to: 4 }
         ]

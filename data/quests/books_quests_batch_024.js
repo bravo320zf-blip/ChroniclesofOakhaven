@@ -39,7 +39,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Oubliette",
         title: "Corridors of Lost Memory",
         text: "Inside the Oubliette, moss-rimmed cobbles float lazily through silent violet mist while half-remembered lullabies echo from shuttered arches. At the warmth of your lantern, restless shadow-husks peel away from the cracked stone walls, reaching with hollow grey fingers!",
-        enemy: { name: "Oubliette Shadow-Husks", desc: "Hollow undead remnants wandering the amputated shadow-road.", hp: 22, ac: 12, atk: 4, dmg: 5, undead: true, xp: 55, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LANTERN_CHARGED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("oubliette_shadow_husks_wwpvpn"), desc: "Hollow undead remnants wandering the amputated shadow-road.", xp: 55, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LANTERN_CHARGED"] },
         choices: [
           { t: "Follow Tymon's frantic cries straight into the Cloister of Echoes.", to: 3 },
           { t: "Detour through a quiet side-arch into the Gallery of Forgotten Names.", to: 8 }
@@ -61,7 +61,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cell of the Forgotten",
         title: "Master of the Oubliette",
         text: "Huddled behind a cracked marble pillar, apprentice Tymon clutches his knees in terror as the Forgotten—a tall, crowned wraith draped in tattered shadow-banners—sweeps down from its floating dais to drink his last memories! 'Another name for the silence,' it rasps, raising a blade of frozen mist!",
-        enemy: { name: "The Forgotten", desc: "A tyrannical wraith ruling the undead of the Oubliette.", hp: 28, ac: 13, atk: 5, dmg: 6, undead: true, xp: 85, gold: 50, items: ["bq_memoria_lantern"], weakCw: ["LANTERN_CHARGED", "SILVER_CHALK", "TRUE_NAME_RECALLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_forgotten_6pvhkt"), desc: "A tyrannical wraith ruling the undead of the Oubliette.", xp: 85, gold: 50, items: ["bq_memoria_lantern"], weakCw: ["LANTERN_CHARGED", "SILVER_CHALK", "TRUE_NAME_RECALLED"] },
         choices: [
           { t: "Pull Tymon to his feet and guide him back toward the silver archway.", to: 5 }
         ]
@@ -121,7 +121,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cell of the Forgotten",
         title: "The Seared Wraith",
         text: "Hissing through smoking shadow-ribbons, the sun-burned Forgotten lunges desperately across the cracked marble as Tymon scrambles to safety behind you!",
-        enemy: { name: "The Forgotten (Seared)", desc: "Crown-wraith weakened by dawn-light from the Light of Memoria.", hp: 22, ac: 12, atk: 5, dmg: 5, undead: true, xp: 90, gold: 55, items: ["bq_memoria_lantern"], weakCw: ["LANTERN_CHARGED", "TRUE_NAME_RECALLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_forgotten_seared_s6g75q"), desc: "Crown-wraith weakened by dawn-light from the Light of Memoria.", xp: 90, gold: 55, items: ["bq_memoria_lantern"], weakCw: ["LANTERN_CHARGED", "TRUE_NAME_RECALLED"] },
         choices: [
           { t: "Pull Tymon to his feet and guide him back toward the silver archway.", to: 5 }
         ]
@@ -166,7 +166,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Village of Shimmer",
         title: "Claws in the Smoke",
         text: "Gaunt, long-clawed shadow hounds and pale fey skirmishers prowl between the thatched cottages, herding captives toward a black carriage!",
-        enemy: { name: "Shadow-Road Stalkers", desc: "Pitch-eyed fey hounds and dark-court raiders pillaging Shimmer.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["REED_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_road_stalkers_5mamth"), desc: "Pitch-eyed fey hounds and dark-court raiders pillaging Shimmer.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["REED_FLANK"] },
         choices: [
           { t: "Follow the black carriage tracks into the silver-thorned glade.", to: 3 }
         ]
@@ -185,7 +185,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twilight Pavilion",
         title: "The Longest Shadow",
         text: "Beneath a lantern of purple flame, the disgraced Shadow-Fey Huntsman draws a twin-edged gloom-blade, his own elongated shadow rising like a second warrior beside him!",
-        enemy: { name: "Shadow-Fey Huntsman", desc: "A ruthless twilight courtier commanding a living blade of shadow.", hp: 58, ac: 15, atk: 7, dmg: 10, xp: 170, gold: 115, items: ["bq_longest_shadow_blade"], weakCw: ["VEIL_SHATTERED", "REED_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_fey_huntsman_s3qml6"), desc: "A ruthless twilight courtier commanding a living blade of shadow.", xp: 170, gold: 115, items: ["bq_longest_shadow_blade"], weakCw: ["VEIL_SHATTERED", "REED_FLANK"] },
         choices: [
           { t: "Unlock the black carriage and free Teppen's kin and Shimmer's captives.", to: 5 }
         ]
@@ -244,7 +244,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Wellenreiter Main Deck",
         title: "Reavers of the Ice-Sea",
         text: "Snarling trollkin bandits vault over the rail, swinging notched boarding-axes as sea-spray lashes the planks!",
-        enemy: { name: "Trollkin Longship Reavers", desc: "Fierce northern raiders hunting the shipping lanes off Wolfheim.", hp: 30, ac: 13, atk: 5, dmg: 6, xp: 75, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LONGSHIP_DAMAGED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("trollkin_longship_reavers_1el91ur"), desc: "Fierce northern raiders hunting the shipping lanes off Wolfheim.", xp: 75, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LONGSHIP_DAMAGED"] },
         choices: [
           { t: "Make landfall at Wolfheim and speak with Revna Ravenstone.", to: 3 }
         ]
@@ -263,7 +263,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Reavers' Sea-Cave",
         title: "The Baleful Eye",
         text: "Inside the torch-lit cavern, a towering trollkin jarl brandishes a pulsing violet talisman—the Baleful Eye—while the snow-white worg pup snarls fiercely from an iron cage behind him!",
-        enemy: { name: "Trollkin Jarl & Ice-Hounds", desc: "A ruthless reaver captain empowered by a dread fear-talisman.", hp: 38, ac: 13, atk: 6, dmg: 7, xp: 105, gold: 65, items: ["bq_white_worg_fang_charm"], weakCw: ["FJORD_SNEAK", "LONGSHIP_DAMAGED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("trollkin_jarl_ice_hounds_qjt4ud"), desc: "A ruthless reaver captain empowered by a dread fear-talisman.", xp: 105, gold: 65, items: ["bq_white_worg_fang_charm"], weakCw: ["FJORD_SNEAK", "LONGSHIP_DAMAGED"] },
         choices: [
           { t: "Smash the Baleful Eye and unlock the albino worg pup's iron cage!", to: 5 }
         ]
@@ -322,7 +322,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Uvalius's Workroom",
         title: "Runaway Automaton Guards",
         text: "Brass shutters clang down as a pair of wind-up clockwork hounds and a sparking lens-turret lunge across the workbenches!",
-        enemy: { name: "Haywire Clockwork Watchdogs", desc: "Brass-and-spring workshop guardians driven berserk by planar static.", hp: 30, ac: 13, atk: 5, dmg: 6, xp: 75, gold: 40, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VALVE_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("haywire_clockwork_watchdogs_h5rwcw"), desc: "Brass-and-spring workshop guardians driven berserk by planar static.", xp: 75, gold: 40, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VALVE_SPOTTED"] },
         choices: [
           { t: "Descend the stone stairs into the humming planar wine-cellar.", to: 3 }
         ]
@@ -341,7 +341,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Phase Engine",
         title: "The Gear-Rift Construct",
         text: "Forged of half-solid crystal and whirling clockwork rings, the planar automaton levitates over the shattered workbench and fires lances of blinding optical light!",
-        enemy: { name: "Planar Optical Construct", desc: "A rogue extradimensional automaton summoned by Uvalius's misfired engine.", hp: 38, ac: 14, atk: 6, dmg: 7, xp: 105, gold: 60, items: ["bq_uvalius_optic_lens"], weakCw: ["VALVE_SPOTTED", "ENGINE_SLOWED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("planar_optical_construct_1pssle2"), desc: "A rogue extradimensional automaton summoned by Uvalius's misfired engine.", xp: 105, gold: 60, items: ["bq_uvalius_optic_lens"], weakCw: ["VALVE_SPOTTED", "ENGINE_SLOWED"] },
         choices: [
           { t: "Shut down the phase engine and recover Uvalius's final research ledger.", to: 5 }
         ]
@@ -400,7 +400,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cliffside Camp",
         title: "The Grave Raiders",
         text: "Bickering mercenaries snatch up crossbows and boarding axes as you crest the slick stone steps!",
-        enemy: { name: "Grave Raider Mercenaries", desc: "Cruel tomb-looters who left innocent guides to die in the ruins.", hp: 38, ac: 13, atk: 6, dmg: 7, xp: 90, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["FOG_APPROACH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("grave_raider_mercenaries_sr5020"), desc: "Cruel tomb-looters who left innocent guides to die in the ruins.", xp: 90, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["FOG_APPROACH"] },
         choices: [
           { t: "Climb into the ruined lighthouse vault before the coastal undead close in!", to: 3 }
         ]
@@ -419,7 +419,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Beacon Lantern Room",
         title: "The Drowned Keeper",
         text: "Green witch-fire blazes inside the shattered Fresnel lens as the Drowned Keeper—a barnacle-crusted undead captain—bars the seaward escape arch!",
-        enemy: { name: "Drowned Lighthouse Keeper", desc: "An ancient sea-wight bound to Beacon Rock's cursed lantern.", hp: 48, ac: 14, atk: 6, dmg: 9, undead: true, xp: 140, gold: 85, items: ["bq_beacon_lens_buckler"], weakCw: ["FOG_APPROACH", "RELIC_EXTRACTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("drowned_lighthouse_keeper_k4qiua"), desc: "An ancient sea-wight bound to Beacon Rock's cursed lantern.", xp: 140, gold: 85, items: ["bq_beacon_lens_buckler"], weakCw: ["FOG_APPROACH", "RELIC_EXTRACTED"] },
         choices: [
           { t: "Relight the true beacon brazier and guide the survivors down to the rowboat.", to: 5 }
         ]
@@ -478,7 +478,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Root-Woven Hall",
         title: "Sentinels of the Willow",
         text: "Beneath the earth, glowing moss lights a cavernous root-hall where thorn-masked fey wardens level briar spears to keep mortal busybodies out!",
-        enemy: { name: "Witchwillow Briar-Wardens", desc: "Fey guardians sworn to protect Yffreyja's subterranean court.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LILLI_TRUTH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("witchwillow_briar_wardens_1bw9evl"), desc: "Fey guardians sworn to protect Yffreyja's subterranean court.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LILLI_TRUTH"] },
         choices: [
           { t: "Step into the lantern-lit bower where Yffreyja holds court with Lilli.", to: 3 }
         ]
@@ -497,7 +497,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Circle of Weeping Roots",
         title: "Yffreyja's Champion",
         text: "A towering knight woven from silver willow-heartwood and moonlit armor rises from the roots, saluting you with a crackling thorn-greatsword!",
-        enemy: { name: "Willow-Heart Champion", desc: "Yffreyja's fey duelist guarding the release of mortal bargains.", hp: 58, ac: 15, atk: 7, dmg: 10, xp: 165, gold: 115, items: ["bq_witchwillow_cloak"], weakCw: ["LILLI_TRUTH", "FEY_HONOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("willow_heart_champion_ia7t95"), desc: "Yffreyja's fey duelist guarding the release of mortal bargains.", xp: 165, gold: 115, items: ["bq_witchwillow_cloak"], weakCw: ["LILLI_TRUTH", "FEY_HONOR"] },
         choices: [
           { t: "Accept Yffreyja's nod of respect and escort Lilli back to the surface.", to: 5 }
         ]
@@ -556,7 +556,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Gallery of Bound Bones",
         title: "The Tireless Dead",
         text: "Glowing runes flare across the brows of skeletal laborers and armored overseers, forcing them to attack even against their own will!",
-        enemy: { name: "Sigil-Bound Overseers", desc: "Undead tomb-guards enslaved by Naz'Vaza's glowing profane markings.", hp: 46, ac: 14, atk: 6, dmg: 8, undead: true, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["CONDUITS_SEEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sigil_bound_overseers_316b5d"), desc: "Undead tomb-guards enslaved by Naz'Vaza's glowing profane markings.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["CONDUITS_SEEN"] },
         choices: [
           { t: "Press onward to the Vault of the Glowing Heart.", to: 3 }
         ]
@@ -575,7 +575,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of the Ossuary",
         title: "Naz'Vaza Unmasked",
         text: "Behind a gleaming porcelain mask hides the risen revenant of Naz'Vaza, channeling blinding necrotic fire from a floating crystal Heart of fused bones!",
-        enemy: { name: "Naz'Vaza, Masked Tyrant", desc: "A cruel undead overseer empowered by the Heart of the Glowing Ossuary.", hp: 60, ac: 15, atk: 7, dmg: 10, undead: true, xp: 170, gold: 115, items: ["bq_nazvaza_mask"], weakCw: ["CONDUITS_SEEN", "WEIGHT_DROPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("naz_vaza_masked_tyrant_13t2sww"), desc: "A cruel undead overseer empowered by the Heart of the Glowing Ossuary.", xp: 170, gold: 115, items: ["bq_nazvaza_mask"], weakCw: ["CONDUITS_SEEN", "WEIGHT_DROPPED"] },
         choices: [
           { t: "Shatter the Glowing Heart and free every bound soul in the ossuary!", to: 5 }
         ]
@@ -636,7 +636,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Rutyer Mill Road",
         title: "The Hunting Bugbears",
         text: "Fey-hired bugbear trackers burst from the reeds around the creaking wooden waterwheel, swinging spiked morningstars and snarling in the name of a Summer Court lord!",
-        enemy: { name: "Fey-Bound Hunting Bugbears", desc: "Brutish woodland hunters patrolling Riverbend for a Summer Court lord.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SATYR_CLUE", "BUGBEAR_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fey_bound_hunting_bugbears_9lksm0"), desc: "Brutish woodland hunters patrolling Riverbend for a Summer Court lord.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SATYR_CLUE", "BUGBEAR_FLANK"] },
         choices: [
           { t: "Inspect the shimmering emerald reflection glowing at the bottom of Rutyer Millpond.", to: 3 }
         ]
@@ -656,7 +656,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Threshold of the Rushing River",
         title: "The Eel Hounds",
         text: "Slick, amphibious fey hounds with crackling fins and needle-sharp fangs surge out of the foaming rapids to tear apart mortal trespassers!",
-        enemy: { name: "River King's Eel Hounds", desc: "Amphibious fey beasts guarding the sunken crossing into the Summer Lands.", hp: 56, ac: 14, atk: 7, dmg: 10, xp: 155, gold: 95, items: ["bq_riverbend_pearl_ring"], weakCw: ["SATYR_CLUE", "CLEAN_SWIM", "LILY_SALVE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("river_king_s_eel_hounds_1mi5h3k"), desc: "Amphibious fey beasts guarding the sunken crossing into the Summer Lands.", xp: 155, gold: 95, items: ["bq_riverbend_pearl_ring"], weakCw: ["SATYR_CLUE", "CLEAN_SWIM", "LILY_SALVE"] },
         choices: [
           { t: "Climb onto the sunlit moss bank of the Fey Summer Lands.", to: 5 }
         ]
@@ -737,7 +737,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Frog Marsh",
         title: "The Boar Patrol",
         text: "Tusked fey war-boars ridden by bronze-armored redcaps thunder down the mossy causeway, lowering barbed lances!",
-        enemy: { name: "Summer Court Boar Patrol", desc: "Aggressive fey outriders policing the marsh roads of the Summer Lands.", hp: 48, ac: 14, atk: 6, dmg: 9, xp: 115, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["NAIN_ROUGE_TIP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("summer_court_boar_patrol_1irixo0"), desc: "Aggressive fey outriders policing the marsh roads of the Summer Lands.", xp: 115, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["NAIN_ROUGE_TIP"] },
         choices: [
           { t: "Press into the lantern-hung birch glade ahead.", to: 3 }
         ]
@@ -756,7 +756,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Silver Meadow",
         title: "The Cutting Quicklings",
         text: "Moving faster than the eye can blink, wicked silver-haired quicklings dart through the tall grass with twin razor-daggers!",
-        enemy: { name: "Cutting Quickling Pack", desc: "Blindingly fast fey assassins ambushing travelers bound for the Fair.", hp: 56, ac: 15, atk: 7, dmg: 10, xp: 165, gold: 105, items: ["bq_quickling_razor_dagger"], weakCw: ["NAIN_ROUGE_TIP", "QUICKLINGS_SLOWED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cutting_quickling_pack_j8m5i9"), desc: "Blindingly fast fey assassins ambushing travelers bound for the Fair.", xp: 165, gold: 105, items: ["bq_quickling_razor_dagger"], weakCw: ["NAIN_ROUGE_TIP", "QUICKLINGS_SLOWED"] },
         choices: [
           { t: "Follow the distant sound of harps and laughter toward the Birch Queen's Fair.", to: 5 }
         ]
@@ -817,7 +817,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Fey Bazaar",
         title: "The Vile Gnomes",
         text: "Behind the mages' silk pavilion, cackling Vile Gnomes—spies of the River King—leap from beneath a spice wagon with poisoned hooks!",
-        enemy: { name: "Vile Gnome Saboteurs", desc: "Spiteful fey tricksters hired to keep mortal investigators away from the Queen's pavilion.", hp: 54, ac: 15, atk: 7, dmg: 10, xp: 135, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ETTIN_CHARMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("vile_gnome_saboteurs_1vhvtuh"), desc: "Spiteful fey tricksters hired to keep mortal investigators away from the Queen's pavilion.", xp: 135, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ETTIN_CHARMED"] },
         choices: [
           { t: "Seek audience at the Birch Queen's pavilion—where Ellessandra herself has arrived!", to: 3 }
         ]
@@ -836,7 +836,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Fairground Tournament Ring",
         title: "The Raid Recruiter",
         text: "Clad in kelp-trimmed steel and crowned with river-reeds, the River King's Raid Recruiter mocks mortal weakness and summons a whirling water-glaive!",
-        enemy: { name: "River King's Raid Recruiter", desc: "A ruthless fey war-captain mustering raiders to sack Riverbend.", hp: 66, ac: 15, atk: 8, dmg: 11, xp: 195, gold: 130, items: ["bq_birch_queen_mantle"], weakCw: ["ETTIN_CHARMED", "BIRCH_SEAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("river_king_s_raid_recruiter_1l8wzz2"), desc: "A ruthless fey war-captain mustering raiders to sack Riverbend.", xp: 195, gold: 130, items: ["bq_birch_queen_mantle"], weakCw: ["ETTIN_CHARMED", "BIRCH_SEAL"] },
         choices: [
           { t: "Claim the Recruiter's Fey Road pass and head for the Deeper Woods!", to: 5 }
         ]
@@ -897,7 +897,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Ettercap Grove",
         title: "Silk & Venom",
         text: "Thick silver cobwebs curtain the trail as chittering ettercaps and giant phase-spiders drop from the canopy!",
-        enemy: { name: "Ettercap Web-Weavers", desc: "Venomous arachnid hunters choking the Fey Road to the bridge.", hp: 56, ac: 15, atk: 7, dmg: 10, xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WYRM_BLESSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ettercap_web_weavers_14la06j"), desc: "Venomous arachnid hunters choking the Fey Road to the bridge.", xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WYRM_BLESSED"] },
         choices: [
           { t: "Slash free of the webs and emerge beside the canyon of the Fluttering Bridge!", to: 3 }
         ]
@@ -915,7 +915,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Span of Moth-Wings",
         title: "Warden of the Fey Road",
         text: "Swirling gale-winds whip across the gorge as the Wing-Bridge Warden—a tempest-spirit in shimmering bronze plate—levels a crackling lightning-spear!",
-        enemy: { name: "Fluttering Bridge Warden", desc: "A gale-winged fey sentinel testing all who seek the Source of the River.", hp: 68, ac: 15, atk: 8, dmg: 12, xp: 200, gold: 135, items: ["bq_fluttering_bridge_spear"], weakCw: ["WYRM_BLESSED", "SURE_FOOTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fluttering_bridge_warden_pgg3t"), desc: "A gale-winged fey sentinel testing all who seek the Source of the River.", xp: 200, gold: 135, items: ["bq_fluttering_bridge_spear"], weakCw: ["WYRM_BLESSED", "SURE_FOOTED"] },
         choices: [
           { t: "Step onto the far bank where the roaring Source of the River gleams ahead.", to: 5 }
         ]
@@ -976,7 +976,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Cascades",
         title: "Courtiers of the River",
         text: "Inside the shimmering waterfall-palace, Lady Budena and Knurlnap the Water Bearer unleash armored nixie lancers to test whether a mortal deserves audience with their King!",
-        enemy: { name: "River Court Lancers", desc: "Coral-armored fey guards defending the throne of the River King.", hp: 64, ac: 16, atk: 8, dmg: 11, xp: 160, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["LORELEI_RESISTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("river_court_lancers_1s5huma"), desc: "Coral-armored fey guards defending the throne of the River King.", xp: 160, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["LORELEI_RESISTED"] },
         choices: [
           { t: "Approach the driftwood-and-sapphire throne of the River King!", to: 3 }
         ]
@@ -995,7 +995,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Sunken Arena",
         title: "Duel in the Court",
         text: "Clad in iridescent fish-scale plate and wielding a pearl-hilted trident, Sir Lijon Troutscales—finest duelist of the River Court—strikes like a breaking wave!",
-        enemy: { name: "Sir Lijon Troutscales", desc: "The River King's peerless champion clad in enchanted scale-mail.", hp: 82, ac: 16, atk: 9, dmg: 13, xp: 245, gold: 165, items: ["bq_troutscales_trident"], weakCw: ["LORELEI_RESISTED", "DUEL_TELL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sir_lijon_troutscales_nzcf0x"), desc: "The River King's peerless champion clad in enchanted scale-mail.", xp: 245, gold: 165, items: ["bq_troutscales_trident"], weakCw: ["LORELEI_RESISTED", "DUEL_TELL"] },
         choices: [
           { t: "Lower your blade respectfully as Sir Lijon yields the arena!", to: 5 }
         ]
@@ -1056,7 +1056,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mill Bridge",
         title: "The First Wave",
         text: "Snarling redcaps, eel hounds, and tide-callers swarm across the slick mill-bridge beneath flashing lightning!",
-        enemy: { name: "River King's Vanguard", desc: "Fey tide-raiders and redcaps storming the barricades of Rutyer Mill.", hp: 66, ac: 15, atk: 8, dmg: 12, xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MILL_WARDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("river_king_s_vanguard_1dn7bb0"), desc: "Fey tide-raiders and redcaps storming the barricades of Rutyer Mill.", xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MILL_WARDED"] },
         choices: [
           { t: "Catch your breath as the millpond swells into a towering wave!", to: 3 }
         ]
@@ -1075,7 +1075,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Flooded Mill-Yard",
         title: "Wrath of the River King",
         text: "Towering in armor of living current and crowned with storm-sapphires, the River King sweeps a colossal tide-halberd across the mill-yard—unleashing the full fury of the Summer Rivers!",
-        enemy: { name: "The River King", desc: "Immortal fey sovereign of the Summer Rivers, wielding storm and cataract.", hp: 92, ac: 17, atk: 10, dmg: 14, xp: 310, gold: 210, items: ["bq_river_king_crown"], weakCw: ["MILL_WARDED", "LAW_INVOKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_river_king_vr8q53"), desc: "Immortal fey sovereign of the Summer Rivers, wielding storm and cataract.", xp: 310, gold: 210, items: ["bq_river_king_crown"], weakCw: ["MILL_WARDED", "LAW_INVOKED"] },
         choices: [
           { t: "Stand tall as the storm-waters subside and the River King bows his crowned head.", to: 5 }
         ]

@@ -31,7 +31,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sable Forest • Tertso's Stand",
         title: "Shadow Wolf Hunt",
         text: "Smoke-furred Shadow Wolves burst from the thorny undergrowth beside Sohana's Hollow, their glowing amber eyes fixed squarely on the Night Messenger's dispatch satchel!",
-        enemy: { name: "Sable Shadow Wolves", desc: "Twilight-born pack hunters stalking the forest road.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["COURIER_MARKS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sable_shadow_wolves_8jbeu7"), desc: "Twilight-born pack hunters stalking the forest road.", xp: 55, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["COURIER_MARKS"] },
         choices: [
           { t: "Push past the Third Fork toward the ancient Warding Circle!", to: 3 }
         ]
@@ -40,7 +40,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sable Forest • The Warding Circle",
         title: "The Waylayer at the Circle",
         text: "At the moonlit stones of the Warding Circle stands a hooded highway-fey flanked by thorny shadow hounds: 'Hand over the Corremel parcel, deputy, and walk away breathing!'",
-        enemy: { name: "Sable Road Waylayer", desc: "Cunning shadow-road bandit hired to intercept the Night Messengers.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 50, items: ["bq_night_messenger_pin"], weakCw: ["COURIER_MARKS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sable_road_waylayer_bfafvm"), desc: "Cunning shadow-road bandit hired to intercept the Night Messengers.", xp: 75, gold: 50, items: ["bq_night_messenger_pin"], weakCw: ["COURIER_MARKS"] },
         choices: [
           { t: "Cross the Warding Circle onto the lantern-lit road to Corremel!", to: 4 }
         ]
@@ -101,7 +101,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tenebrous Plain • Ash-Hollow",
         title: "Shadow Beast Hunt",
         text: "Gaunt, ink-black Shadow Beasts prowl out of the dry reeds with amber eyes, driven forward by the haunting, breathless whistle of Oma's iron reed pipe!",
-        enemy: { name: "Tenebrous Shadow Beasts", desc: "Lithe twilight predators stalking the banks of the Lethe.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["MERY_MEMORY", "RIBBON_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tenebrous_shadow_beasts_10s9oaa"), desc: "Lithe twilight predators stalking the banks of the Lethe.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["MERY_MEMORY", "RIBBON_FREED"] },
         choices: [
           { t: "Creep behind Oma's cottage to inspect her glowing Lantern-Shed first.", to: 9 },
           { t: "Confront Oma Rattenfanger at her front hearth to claim Mery's freedom!", to: 3 }
@@ -111,7 +111,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Oma's Cottage • The Black Hearth",
         title: "Oma Rattenfanger",
         text: "Her kindly grandmotherly smile splits into a jagged fey snarl as Oma Rattenfanger lifts her iron piper's crook: 'Ungrateful guests! Nobody comes looking for the lost ones—Mery belongs to the plain now!'",
-        enemy: { name: "Oma Rattenfanger", desc: "Sinister fey kidnapper who feeds on lost children's loneliness.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_lethe_memory_locket"], weakCw: ["MERY_MEMORY", "RIBBON_FREED", "LAUGHS_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("oma_rattenfanger_1tb4r3y"), desc: "Sinister fey kidnapper who feeds on lost children's loneliness.", xp: 95, gold: 65, items: ["bq_lethe_memory_locket"], weakCw: ["MERY_MEMORY", "RIBBON_FREED", "LAUGHS_FREED"] },
         choices: [
           { t: "Snap Oma's iron pipe and lead Mery safely back through the twilight veil!", to: 4 }
         ]
@@ -211,7 +211,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Womford Green • Frozen Cottages",
         title: "Briar Husks of Womford",
         text: "Twisted thorn-puppets wearing faded villagers' aprons lurch out of the darkened bakery and smithy, dragging barbed root-whips across the cobbles!",
-        enemy: { name: "Briar Husks & Living Roots", desc: "Thorn-animated puppets of the swallowed village.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["ROOT_SIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_husks_living_roots_1i8fe0a"), desc: "Thorn-animated puppets of the swallowed village.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["ROOT_SIGHT"] },
         choices: [
           { t: "Follow the echoing sobs into Womford's overgrown chapel!", to: 3 }
         ]
@@ -220,7 +220,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Womford Chapel • The Weeping Altar",
         title: "The Weeper in Shadow",
         text: "Draped in black moss and tears of liquid shadow, the towering Weeper in Shadow rises from the ruined altar—its sorrowful shriek rattling every timber in the lost village!",
-        enemy: { name: "The Weeper in Shadow", desc: "Malevolent spirit of grief binding Womford to the living wood.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 135, gold: 90, items: ["bq_womford_tear_pendant"], weakCw: ["ROOT_SIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_weeper_in_shadow_1ulvk0z"), desc: "Malevolent spirit of grief binding Womford to the living wood.", xp: 135, gold: 90, items: ["bq_womford_tear_pendant"], weakCw: ["ROOT_SIGHT"] },
         choices: [
           { t: "Shatter the shadow-root heart beneath the altar to free Womford's trapped spirits!", to: 4 }
         ]
@@ -291,7 +291,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Moonlit Conservatory • Briar Maze",
         title: "Hired Fey Duelists",
         text: "Moonlight filters through towering arches of pale roses as you follow fresh bootprints between the hedges. Before you can carry your findings back to the throne, two masked shadow-fey duelists step silently from the blossoms with frost-coated rapiers leveled at your heart!",
-        enemy: { name: "Masked Rose-Court Duelists", desc: "Silken assassins sent to silence your investigation.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["THORN_PROOF", "AMBUSHER_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("masked_rose_court_duelists_1cbdvdi"), desc: "Silken assassins sent to silence your investigation.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["THORN_PROOF", "AMBUSHER_SPOTTED"] },
         choices: [
           { t: "Claim a silver-thorn monogrammed glove from the fallen duelist and return to the Grand Ballroom!", to: 4 }
         ]
@@ -310,7 +310,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Court of Pale Roses • Grand Ballroom",
         title: "The Unmasked Conspirator",
         text: "Cornered by your evidence, Lord Vaelis drops all courtly pretense—his silken cloak exploding into a cyclone of razor-sharp pale rose petals as he lunges forward with an enchanted thorn-blade!",
-        enemy: { name: "Lord of the Poisoned Rose", desc: "Treacherous fey noble behind the handmaid's assassination.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 170, gold: 115, items: ["bq_pale_rose_rapier"], weakCw: ["THORN_PROOF", "EXPOSED_IN_COURT", "VINDESOL_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lord_of_the_poisoned_rose_gpix4u"), desc: "Treacherous fey noble behind the handmaid's assassination.", xp: 170, gold: 115, items: ["bq_pale_rose_rapier"], weakCw: ["THORN_PROOF", "EXPOSED_IN_COURT", "VINDESOL_WARD"] },
         choices: [
           { t: "Disarm the conspirator and lay his thorn-blade before the King and Lady Vindesol!", to: 6 }
         ]
@@ -390,7 +390,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Brightsigh Tower • Hall of Shards",
         title: "Blackwood Undead & Mirror Shades",
         text: "Restless Blackwood undead and razor-edged glass reflections peel themselves from the mirrored walls, slashing silently from every angle!",
-        enemy: { name: "Mirror Shades & Blackwood Dead", desc: "Glass-born reflections and forest undead guarding the tower.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["MIRROR_INSIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mirror_shades_blackwood_dead_1uanric"), desc: "Glass-born reflections and forest undead guarding the tower.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["MIRROR_INSIGHT"] },
         choices: [
           { t: "Climb the crystalline stair to Fultaris's ensorcelled study!", to: 3 }
         ]
@@ -399,7 +399,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Brightsigh Tower • Summit Chamber",
         title: "The Queen's Mirror-Warden",
         text: "While Fultaris stares blankly into a silver basin, a towering crystalline Mirror-Warden left by the Queen of Night and Magic coalesces from swirling shards to guard his endless penance!",
-        enemy: { name: "The Glass Mirror-Warden", desc: "Spell-reflecting construct enforcing the Queen's bitter curse.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 175, gold: 115, items: ["bq_brightsigh_glass_buckler"], weakCw: ["MIRROR_INSIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_glass_mirror_warden_34amqx"), desc: "Spell-reflecting construct enforcing the Queen's bitter curse.", xp: 175, gold: 115, items: ["bq_brightsigh_glass_buckler"], weakCw: ["MIRROR_INSIGHT"] },
         choices: [
           { t: "Smash the enchanted basin and rouse Fultaris from his stupor!", to: 4 }
         ]
@@ -459,7 +459,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Leer Village • The Briar Hedge",
         title: "Thorn-Brutes of the Trollstone",
         text: "Snorting umbral cultists and twisted bramble-hounds charge out of the muddy alleyways, determined to keep Big Briar fed!",
-        enemy: { name: "Leer Cultists & Bramble Hounds", desc: "Fey-touched villagers and thorny beasts guarding the offerings.", hp: 46, ac: 14, atk: 6, dmg: 7, xp: 145, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TROLLSTONE_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("leer_cultists_bramble_hounds_1an6pur"), desc: "Fey-touched villagers and thorny beasts guarding the offerings.", xp: 145, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TROLLSTONE_CRACKED"] },
         choices: [
           { t: "Face the towering fey horror Big Briar as she crashes out of the brambles!", to: 3 }
         ]
@@ -468,7 +468,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Leer Square • The Trollstone Circle",
         title: "Big Briar Arrives",
         text: "Wreathed in barbed vines and reeking of dark loam, monstrous fey hag-troll Big Briar stomps into the square, licking her crooked fangs: 'Where are my sweet little piggies?!'",
-        enemy: { name: "Big Briar", desc: "Hulking, thorny fey monstrosity feasting on transformed villagers.", hp: 58, ac: 14, atk: 7, dmg: 8, xp: 205, gold: 135, items: ["bq_big_briar_trollstone"], weakCw: ["TROLLSTONE_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("big_briar_1dt8w9d"), desc: "Hulking, thorny fey monstrosity feasting on transformed villagers.", xp: 205, gold: 135, items: ["bq_big_briar_trollstone"], weakCw: ["TROLLSTONE_CRACKED"] },
         choices: [
           { t: "Shatter the mossy trollstone to break Big Briar's transformation curse!", to: 4 }
         ]
@@ -528,7 +528,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Paletree Rise • Jagged Crags",
         title: "Shadow-Touched Manticore",
         text: "A winged, tail-spiked Manticore with eyes like embers swoops out of the twilight sky, unleashing a volley of iron-hard quills across the rocks!",
-        enemy: { name: "Shadow-Touched Manticore", desc: "Ferocious winged predator hunting the crags of Paletree Rise.", hp: 48, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MELGROS_MAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_touched_manticore_1vxoxs"), desc: "Ferocious winged predator hunting the crags of Paletree Rise.", xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MELGROS_MAP"] },
         choices: [
           { t: "Enter the sunken stone vault beneath the withered pale tree!", to: 3 }
         ]
@@ -537,7 +537,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Melgros Vault • The Echoing Hall",
         title: "Guardian of Paletree Rise",
         text: "Eerie brass-like trumpeting shakes the stone vault as the ancient shadow-guardian of Melgros rises from its gilded sarcophagus to defend the lost treasure!",
-        enemy: { name: "The Trumpeting Vault-Warden", desc: "Resonant shadow-construct guarding Melgros's buried hoard.", hp: 58, ac: 15, atk: 7, dmg: 8, xp: 210, gold: 145, items: ["bq_melgros_vault_circlet"], weakCw: ["MELGROS_MAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_trumpeting_vault_warden_r6hn2o"), desc: "Resonant shadow-construct guarding Melgros's buried hoard.", xp: 210, gold: 145, items: ["bq_melgros_vault_circlet"], weakCw: ["MELGROS_MAP"] },
         choices: [
           { t: "Claim the Melgros relics and carry word back to the Shuttered Tower!", to: 4 }
         ]
@@ -597,7 +597,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Palace of Wine • Sunken Banquet Hall",
         title: "The Tusk Raiders",
         text: "Overturning silver wine-tables, burly Tusk brigands and snarling tusked hounds charge across the stained marble!",
-        enemy: { name: "The Tusk Raiders", desc: "Brutal bandits and war-boars occupying the fey palace.", hp: 52, ac: 14, atk: 7, dmg: 8, xp: 185, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CELLAR_ENTRY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_tusk_raiders_pprr3t"), desc: "Brutal bandits and war-boars occupying the fey palace.", xp: 185, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CELLAR_ENTRY"] },
         choices: [
           { t: "Ascend to the shattered Music Balcony where Fergus holds the Horn of Revels!", to: 3 }
         ]
@@ -606,7 +606,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Palace of Wine • The Music Balcony",
         title: "Fergus ap Hywell",
         text: "Bristling into monstrous hybrid form, barrel-chested wereboar Fergus ap Hywell blows a deafening note on the golden Horn of Revels and charges with wicked ivory tusks!",
-        enemy: { name: "Fergus ap Hywell, Wereboar Chief", desc: "Ferocious wereboar warlord wielding the enchanted Horn of Revels.", hp: 66, ac: 15, atk: 8, dmg: 9, xp: 255, gold: 165, items: ["bq_horn_of_revels_charm"], weakCw: ["CELLAR_ENTRY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fergus_ap_hywell_wereboar_chief_g35ytx"), desc: "Ferocious wereboar warlord wielding the enchanted Horn of Revels.", xp: 255, gold: 165, items: ["bq_horn_of_revels_charm"], weakCw: ["CELLAR_ENTRY"] },
         choices: [
           { t: "Wrest the Horn of Revels from Fergus's grasp and drive the Tusks out!", to: 4 }
         ]
@@ -666,7 +666,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sodality Cloister • Hall of Vows",
         title: "Silent Initiates",
         text: "Masked initiates of the Sodality of Silent Rites glide across the flagstones—fighting in eerie, spell-enforced silence with curved shadow-knives!",
-        enemy: { name: "Sodality Silent Initiates", desc: "Disciplined shadow-monks sworn to guard forbidden Winter secrets.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SILENT_ENTRY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sodality_silent_initiates_a0gnhe"), desc: "Disciplined shadow-monks sworn to guard forbidden Winter secrets.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SILENT_ENTRY"] },
         choices: [
           { t: "Descend into the frost-rimmed reliquary where the Sodality Master channels the stolen statue!", to: 3 }
         ]
@@ -675,7 +675,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sodality Reliquary • Sovereign's Circle",
         title: "Master of Silent Rites",
         text: "Before the glowing Winter Court statue stands the gaunt Master of Silent Rites, weaving frost-veined shadow magic to unlock the Moonlit King's buried power!",
-        enemy: { name: "Master of Silent Rites", desc: "Esoteric shadow-mage commanding winter-forged wards.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 170, items: ["bq_sovereign_circle_ring"], weakCw: ["SILENT_ENTRY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("master_of_silent_rites_e9lglq"), desc: "Esoteric shadow-mage commanding winter-forged wards.", xp: 265, gold: 170, items: ["bq_sovereign_circle_ring"], weakCw: ["SILENT_ENTRY"] },
         choices: [
           { t: "Secure the stolen Winter statue and slip back out into Corremel's fog!", to: 4 }
         ]
@@ -735,7 +735,7 @@ window.OAKHAVEN.registerQuests({
         zone: "House of Reciprocities • Parlor of Scales",
         title: "The Debt-Collectors",
         text: "Porcelain-masked servants carrying weighted brass scales glide out of the tapestries to collect 'payment in blood and light'!",
-        enemy: { name: "Manor Debt-Collectors", desc: "Porcelain-masked fey enforcers wielding weighted chains.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 225, gold: 130, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["LEDGER_LOOPHOLE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("manor_debt_collectors_jwc4yz"), desc: "Porcelain-masked fey enforcers wielding weighted chains.", xp: 225, gold: 130, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["LEDGER_LOOPHOLE"] },
         choices: [
           { t: "Break into the Vault of Contracts where the House's Mistress holds Urshaka's kin!", to: 3 }
         ]
@@ -744,7 +744,7 @@ window.OAKHAVEN.registerQuests({
         zone: "House of Reciprocities • Vault of Contracts",
         title: "Mistress of Reciprocities",
         text: "Surrounded by glowing jars of stolen memories and light, the towering Mistress of Reciprocities tips her golden balance: 'Nothing is free beneath my roof, brightlander!'",
-        enemy: { name: "Mistress of Reciprocities", desc: "Ruthless fey broker who enslaves travelers through twisted debts.", hp: 72, ac: 16, atk: 9, dmg: 10, xp: 300, gold: 190, items: ["bq_urshaka_light_totem"], weakCw: ["LEDGER_LOOPHOLE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mistress_of_reciprocities_1i85fhu"), desc: "Ruthless fey broker who enslaves travelers through twisted debts.", xp: 300, gold: 190, items: ["bq_urshaka_light_totem"], weakCw: ["LEDGER_LOOPHOLE"] },
         choices: [
           { t: "Burn the blood-ink ledger and lead Urshaka's family back to the crossroads!", to: 4 }
         ]
@@ -804,7 +804,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pluming Lantern • Velvet Parlor",
         title: "Shades of the Salon",
         text: "Perfumed smoke twists into razor-clawed Nightmare Shades as the salon's velvet curtains slam shut behind you!",
-        enemy: { name: "Velvet Nightmare Shades", desc: "Memory-fed apparitions guarding the Pluming Lantern's back rooms.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MELODY_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("velvet_nightmare_shades_pmx32a"), desc: "Memory-fed apparitions guarding the Pluming Lantern's back rooms.", xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MELODY_CLUE"] },
         choices: [
           { t: "Kick open the gilded memory-vault where the two Dream-Thieves feast on Eldreth's past!", to: 3 }
         ]
@@ -813,7 +813,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pluming Lantern • Memory Vault",
         title: "The Two Dream-Thieves",
         text: "Surrounded by glowing glass bottles filled with stolen laughter and song, the twin Dream-Thieves lash out with psychic blades: 'His memories taste far too sweet to return!'",
-        enemy: { name: "The Twin Dream-Thieves", desc: "Insidious mind-predators harvesting noble memories in Corremel.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 310, gold: 195, items: ["bq_pluming_lantern_charm"], weakCw: ["MELODY_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_twin_dream_thieves_psd0jj"), desc: "Insidious mind-predators harvesting noble memories in Corremel.", xp: 310, gold: 195, items: ["bq_pluming_lantern_charm"], weakCw: ["MELODY_CLUE"] },
         choices: [
           { t: "Uncork the glowing memory-vials to restore Eldreth Umbril's mind!", to: 4 }
         ]
@@ -873,7 +873,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Oshragora • Clockwork Plaza",
         title: "Temporal Stalkers",
         text: "Flickering in and out of two timelines at once, jagged hourglass-constructs and time-warped hounds lunge to devour anyone carrying mortal time!",
-        enemy: { name: "Oshragora Temporal Stalkers", desc: "Blinking chrono-beasts born from Oshragora's shattered wards.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CHRONO_STEP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("oshragora_temporal_stalkers_1g1cm1e"), desc: "Blinking chrono-beasts born from Oshragora's shattered wards.", xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CHRONO_STEP"] },
         choices: [
           { t: "Breach the fracturing doors of the Architect's Temporal Vault!", to: 3 }
         ]
@@ -882,7 +882,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Architect's Vault • The Pendulum Core",
         title: "The Paradox Sentinel",
         text: "Inside the vault, the architect's daughter strains to hold the collapsing wards as a towering Paradox Sentinel—corrupted by centuries of storm-echoes—strikes with twin scythes of frozen light!",
-        enemy: { name: "The Paradox Sentinel", desc: "Corrupted chronomantic guardian swinging blades of fractured time.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 315, gold: 200, items: ["bq_oshragora_hourglass"], weakCw: ["CHRONO_STEP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_paradox_sentinel_1qx06d0"), desc: "Corrupted chronomantic guardian swinging blades of fractured time.", xp: 315, gold: 200, items: ["bq_oshragora_hourglass"], weakCw: ["CHRONO_STEP"] },
         choices: [
           { t: "Stabilize the vault-stone and escort the Time-Twister's daughter to safety!", to: 4 }
         ]
@@ -942,7 +942,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sun Palace • Hall of Eclipsed Gold",
         title: "Eclipsed Solar Sentinels",
         text: "Burnished golden armor animated by bitter grief marches down the grand stair, blades blazing with cold black-gold flame!",
-        enemy: { name: "Eclipsed Solar Sentinels", desc: "Corrupted golden palace guards burning with dark eclipse fire.", hp: 66, ac: 16, atk: 8, dmg: 10, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOLAR_BEAM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("eclipsed_solar_sentinels_18k6o7f"), desc: "Corrupted golden palace guards burning with dark eclipse fire.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOLAR_BEAM"] },
         choices: [
           { t: "Enter the Sun King's Sanctum where the trapped Heart of Radiance flickers!", to: 3 }
         ]
@@ -951,7 +951,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sun Palace • Throne of the Lost Sun",
         title: "The Shade of Grief",
         text: "Crowning the empty golden throne looms a towering manifestation of the Sun King's undying sorrow—wielding a blazing greatsword of eclipsed sunlight!",
-        enemy: { name: "Avatar of the Eclipsed Sun", desc: "Incarnate grief of the vanished Sun King guarding his final radiance.", hp: 82, ac: 16, atk: 9, dmg: 11, xp: 355, gold: 225, items: ["bq_sun_king_radiant_crest"], weakCw: ["SOLAR_BEAM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("avatar_of_the_eclipsed_sun_fbf3mq"), desc: "Incarnate grief of the vanished Sun King guarding his final radiance.", xp: 355, gold: 225, items: ["bq_sun_king_radiant_crest"], weakCw: ["SOLAR_BEAM"] },
         choices: [
           { t: "Purify the Heart of Radiance and release the Sun King's thousand-year sorrow!", to: 4 }
         ]

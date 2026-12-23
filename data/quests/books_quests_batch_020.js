@@ -36,7 +36,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Caverns of Smoke",
         title: "Guardians of the Eleven Hells",
         text: "Brimstone-wreathed devils and ash-scaled mountain drakes lunge from the smoke-stained arches to bar intruders from Ghoss's treasure focus!",
-        enemy: { name: "Infernal Ash-Guardians", desc: "Hell-bound fiends drawn to Ghoss's fiery focus.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 300, gold: 165, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GHOSS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("infernal_ash_guardians_17p0kca"), desc: "Hell-bound fiends drawn to Ghoss's fiery focus.", xp: 300, gold: 165, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GHOSS_FLANKED"] },
         choices: [
           { t: "Push past the magma cascades into the Firefalls Sanctum!", to: 3 }
         ]
@@ -45,7 +45,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Firefalls Sanctum",
         title: "Incinis & The Dragon's Focus",
         text: "Curtains of molten lava cascade down basalt columns around a gleaming planar focus! Incinis—the blazing draconic-infernal warden left guarding the stolen Charms of Lada—unfurls wings of living cinder!",
-        enemy: { name: "Incinis, Warden of the Firefalls", desc: "Volcanic guardian of Ghoss's stolen temple hoard.", hp: 98, ac: 17, atk: 11, dmg: 12, xp: 420, gold: 290, items: ["bq_charms_of_lada"], weakCw: ["GHOSS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("incinis_warden_of_the_firefalls_1njr7a2"), desc: "Volcanic guardian of Ghoss's stolen temple hoard.", xp: 420, gold: 290, items: ["bq_charms_of_lada"], weakCw: ["GHOSS_FLANKED"] },
         choices: [
           { t: "Claim the radiant Charms of Lada and ransack Ghoss's side-coffers!", to: 4 }
         ]
@@ -120,7 +120,7 @@ window.OAKHAVEN.registerQuests({
         text: [
           "Frost rims the gilded arches of the Helari catacombs. One by one, pale undead kinsmen wearing tarnished family signets heave aside their overturned stone lids, eyes burning with bitter winter flame to guard Sianis's forbidden rune!"
         ],
-        enemy: { name: "Undead Helari Kinsmen", desc: "Risen victims of Sianis's desperate pact with Chernobog.", hp: 64, ac: 15, atk: 9, dmg: 9, undead: true, xp: 210, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RAVENFOLK_INTEL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("undead_helari_kinsmen_mma6rg"), desc: "Risen victims of Sianis's desperate pact with Chernobog.", xp: 210, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RAVENFOLK_INTEL"] },
         choices: [
           { t: "Search the quiet side-chapel Mourning Reliquary before stepping into the Inner Sanctum.", to: 9 },
           { t: "Cross the frost-slick threshold straight into Sianis's Inner Sanctum!", to: 3 }
@@ -133,7 +133,7 @@ window.OAKHAVEN.registerQuests({
           "Black ice coats the floor of Sianis Helari's Inner Sanctum, converging on an obsidian sarcophagus etched with a pulsing crimson resurrection rune.",
           "Crouched atop the lid snarls a towering, dog-headed <strong>Psoglav Crypt-Warden</strong>—Chernobog's abyssal enforcer—its iron claws showering blue sparks off the stone as it leaps!"
         ],
-        enemy: { name: "Psoglav Crypt-Warden", desc: "Savage abyssal fiend guarding Sianis's sarcophagus.", hp: 78, ac: 16, atk: 10, dmg: 10, xp: 300, gold: 195, items: ["bq_sianis_rune_signet"], flee: 2, weakCw: ["RAVENFOLK_INTEL", "COUNTER_RUNE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("psoglav_crypt_warden_1l1eh6"), desc: "Savage abyssal fiend guarding Sianis's sarcophagus.", xp: 300, gold: 195, items: ["bq_sianis_rune_signet"], flee: 2, weakCw: ["RAVENFOLK_INTEL", "COUNTER_RUNE"] },
         choices: [
           { t: "Step up to Sianis's pulsing obsidian sarcophagus to unmake Chernobog's dark rune!", to: 4 }
         ]
@@ -253,7 +253,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Courtyard",
         title: "The Thick-Hided Mauler",
         text: "The hulking Trollkin brute roars and swings his heavy maul across the dusty courtyard!",
-        enemy: { name: "Desert Trollkin Enforcer", desc: "Thick-hided hired muscle guarding the secret parley.", hp: 14, ac: 11, atk: 3, dmg: 3, xp: 34, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["DUNE_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("desert_trollkin_enforcer_yqfyz5"), desc: "Thick-hided hired muscle guarding the secret parley.", xp: 34, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["DUNE_FLANK"] },
         choices: [
           { t: "Burst into the tower chamber before the Tibereshi Priest seals the pact!", to: 3 }
         ]
@@ -262,7 +262,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Vault",
         title: "Pact of the Scorpion",
         text: "Beside a bronze scorpion brazier stands a grim Tibereshi Priest clutching stolen survey maps of Anu-Asir!",
-        enemy: { name: "Tibereshi Priest & Acolyte", desc: "Desert cultists plotting to seize the ruins of Anu-Asir.", hp: 18, ac: 11, atk: 4, dmg: 4, xp: 52, gold: 32, items: ["bq_selket_stinger_pin"], weakCw: ["DUNE_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tibereshi_priest_acolyte_o3mmsk"), desc: "Desert cultists plotting to seize the ruins of Anu-Asir.", xp: 52, gold: 32, items: ["bq_selket_stinger_pin"], weakCw: ["DUNE_FLANK"] },
         choices: [
           { t: "Seize the stolen council maps and tend the courier's wounded horse!", to: 4 }
         ]
@@ -330,7 +330,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of the Brazier",
         title: "The Extinguished Hearth",
         text: "Frost-coated dwarven shields line a silent hall centered on an unlit magical brazier—built to repel sea spirits! Pale, brine-dripping specters surge from the icy arches as you approach!",
-        enemy: { name: "Rime Sea-Spirits", desc: "Vengeful ocean phantoms that overran Binalric.", hp: 20, ac: 11, atk: 4, dmg: 4, undead: true, xp: 48, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RIME_BREACHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rime_sea_spirits_uwo28q"), desc: "Vengeful ocean phantoms that overran Binalric.", xp: 48, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RIME_BREACHED"] },
         choices: [
           { t: "Strike flint to the magical dwarven brazier to rally its warmth against the cold!", to: 3, onChoose: { cw: "BRAZIER_LIT", msg: "Roaring golden embers thaw the hall—weakening the ancient sea-curse!" } },
           { t: "Leave the brazier dark and slip straight into the Slatelight Vault!", to: 3 }
@@ -340,7 +340,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Slatelight Vault",
         title: "The Firegeist & Frost-Warden",
         text: "Crackling embers clash with howling ocean-frost as a wild Firegeist and the spectral Sea-Warden battle for dominion over the pedestal holding the Slatelight Ring!",
-        enemy: { name: "Binalric Firegeist & Frost-Warden", desc: "Elemental flame spirit and icy sea-phantom guarding the vault.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 78, gold: 55, items: ["bq_slatelight_ring"], weakCw: ["BRAZIER_LIT", "RIME_BREACHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("binalric_firegeist_frost_warden_tei89p"), desc: "Elemental flame spirit and icy sea-phantom guarding the vault.", xp: 78, gold: 55, items: ["bq_slatelight_ring"], weakCw: ["BRAZIER_LIT", "RIME_BREACHED"] },
         choices: [
           { t: "Claim the Slatelight Ring and gather the seafaring dwarves' salvaged coin!", to: 4 }
         ]
@@ -408,7 +408,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ledger Pavilion",
         title: "Nebmontu & The Masked Fanatics",
         text: "Dropping his polite veneer, silver-tongued Nebmontu signals three copper-masked cult fanatics to silence you beside the stacked papyrus salt-contracts!",
-        enemy: { name: "Nebmontu & Mammon Fanatics", desc: "Greedy cult overseer and his copper-masked enforcers.", hp: 54, ac: 14, atk: 8, dmg: 8, xp: 165, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MINE_INFILTRATED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("nebmontu_mammon_fanatics_erkoza"), desc: "Greedy cult overseer and his copper-masked enforcers.", xp: 165, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MINE_INFILTRATED"] },
         choices: [
           { t: "Ride the timber mine-hoist down into the glittering lower salt-vault!", to: 3 }
         ]
@@ -417,7 +417,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Gilded Salt-Vault",
         title: "The Gilded Devil",
         text: "Clad in clinking armor forged from thousands of stamped gold coins, a towering Gilded Devil steps out from behind crystalline salt pillars, eyes gleaming with infernal avarice!",
-        enemy: { name: "Gilded Devil of Ghatazi", desc: "Coin-mailed devil overseeing Mammon's salt-pit tithes.", hp: 68, ac: 16, atk: 9, dmg: 9, xp: 245, gold: 195, items: ["bq_mammon_coin_mail"], weakCw: ["MINE_INFILTRATED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gilded_devil_of_ghatazi_1o6h7aj"), desc: "Coin-mailed devil overseeing Mammon's salt-pit tithes.", xp: 245, gold: 195, items: ["bq_mammon_coin_mail"], weakCw: ["MINE_INFILTRATED"] },
         choices: [
           { t: "Free the chained salt-miners and confiscate Mammon's tithe-chest!", to: 4 }
         ]
@@ -485,7 +485,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Manor Interior Hallway",
         title: "Shadow-Fey Guardians",
         text: "Inside the velvet-draped foyer, a bronze icon of Akyishigal glints upon a dresser—just as two sleek Shadow-Fey Guardians and a snarling gnarljak lunge from the gloom!",
-        enemy: { name: "Shadow-Fey Guardians & Gnarljak", desc: "Fanatical fey bodyguards defending Lady Maedera's manor.", hp: 56, ac: 15, atk: 8, dmg: 8, xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ASPERA_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_fey_guardians_gnarljak_1xkzjci"), desc: "Fanatical fey bodyguards defending Lady Maedera's manor.", xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ASPERA_ALLY"] },
         choices: [
           { t: "Kick open the moonlit conservatory doors to face Lady Maedera!", to: 3 }
         ]
@@ -494,7 +494,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Moonlit Conservatory",
         title: "Lady Maedera d'Faucon",
         text: "Beneath cracked glass domes, Lady Maedera d'Faucon—the Chimeric Mage—weaves shimmering fey illusions and abyssal chitin-magic to shield her captive townsfolk!",
-        enemy: { name: "Lady Maedera d'Faucon", desc: "Shadow-fey chimeric archmage devoted to dark bargains.", hp: 66, ac: 15, atk: 9, dmg: 9, xp: 245, gold: 165, items: ["bq_maedera_chimeric_focus"], weakCw: ["ASPERA_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lady_maedera_d_faucon_1ntu0vo"), desc: "Shadow-fey chimeric archmage devoted to dark bargains.", xp: 245, gold: 165, items: ["bq_maedera_chimeric_focus"], weakCw: ["ASPERA_ALLY"] },
         choices: [
           { t: "Release the kidnapped townsfolk from the cellar cages!", to: 4 }
         ]
@@ -562,7 +562,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Overgrown Roof-Garden",
         title: "Owl Harpies of the Pyramid",
         text: "Cracked stonework bursts with wild vines around a southeast stone pyramid—where a pair of razor-taloned Owl Harpies swoop down in dead silence!",
-        enemy: { name: "Roof-Garden Owl Harpies", desc: "Silent winged predators tolerated as palace sentries.", hp: 64, ac: 15, atk: 9, dmg: 9, xp: 210, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["MOSAIC_CIPHER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("roof_garden_owl_harpies_1jcb6g8"), desc: "Silent winged predators tolerated as palace sentries.", xp: 210, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["MOSAIC_CIPHER"] },
         choices: [
           { t: "Descend into the Golden Sanctum to meet Mesannaki the Lamassu!", to: 3 }
         ]
@@ -571,7 +571,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Golden Sanctum",
         title: "Trial of the Lamassu",
         text: "Towering beneath gilded pillars stands Mesannaki, an ancient winged celestial Lamassu! 'Many thieves seek my vault,' the guardian rumbles. 'Prove your strength and resolve in honorable trial!'",
-        enemy: { name: "Mesannaki's Golden Construct", desc: "Celestial lion-forged guardian testing worthy seekers.", hp: 76, ac: 16, atk: 10, dmg: 10, xp: 300, gold: 190, items: ["bq_lamassu_golden_diadem"], weakCw: ["MOSAIC_CIPHER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mesannaki_s_golden_construct_1g7f07p"), desc: "Celestial lion-forged guardian testing worthy seekers.", xp: 300, gold: 190, items: ["bq_lamassu_golden_diadem"], weakCw: ["MOSAIC_CIPHER"] },
         choices: [
           { t: "Bow before Mesannaki and receive the ancient pilgrim scrolls!", to: 4 }
         ]
@@ -639,7 +639,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twisting Corridors",
         title: "Echoes of the Maze",
         text: "Scratching laughter bounces off the blind corners as crazed maze-prowlers and animated stone guardians converge on your lantern-light!",
-        enemy: { name: "Labyrinth Stalkers", desc: "Shadow-twisted guardians patrolling the Moon Kingdom's halls.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 68, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["POET_GUIDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("labyrinth_stalkers_gv7he1"), desc: "Shadow-twisted guardians patrolling the Moon Kingdom's halls.", xp: 135, gold: 68, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["POET_GUIDED"] },
         choices: [
           { t: "Follow the final shaft of silver moonlight into the Central Rotunda!", to: 3 }
         ]
@@ -648,7 +648,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Central Rotunda",
         title: "Broken, Hunter of the Maze",
         text: "Crouched beneath a cracked silver moon-mirror snarls Broken—a shattered, blade-wielding horror that has hunted lost delvers in this dark maze for decades!",
-        enemy: { name: "Broken, Terror of the Labyrinth", desc: "Relentless mad predator stalking the Moon Kingdom's heart.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 195, gold: 135, items: ["bq_moon_poet_keyblade"], weakCw: ["POET_GUIDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("broken_terror_of_the_labyrinth_zb57gh"), desc: "Relentless mad predator stalking the Moon Kingdom's heart.", xp: 195, gold: 135, items: ["bq_moon_poet_keyblade"], weakCw: ["POET_GUIDED"] },
         choices: [
           { t: "Claim the four inlaid royal keys and open the Moon Kingdom's exit vault!", to: 4 }
         ]
@@ -717,7 +717,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Trapped Cargo Hold",
         title: "The Baron's Left-Behind Guardians",
         text: "Storm-charged brass wards and stowaway smugglers hired by the ship's disgraced former baron leap from behind salt-barrels with belaying pins and spark-knives to keep Marie de Lech from sailing!",
-        enemy: { name: "Baron's Storm-Smugglers", desc: "Saboteurs and spark-wards left aboard the Queen's Desire.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 98, gold: 52, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ILLUSION_PIERCED", "WIRE_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("baron_s_storm_smugglers_1pnp5i4"), desc: "Saboteurs and spark-wards left aboard the Queen's Desire.", xp: 98, gold: 52, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ILLUSION_PIERCED", "WIRE_CUT"] },
         choices: [
           { t: "Duck through the forward bilge hatch to check the smugglers' hidden stash.", to: 9 },
           { t: "Corner the illusionist ringleader in the Captain's Cabin!", to: 3 }
@@ -727,7 +727,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Captain's Cabin",
         title: "The Shipboard Illusionist",
         text: "Surrounded by crackling glass storm-bottles and whispering sea-shells glued to the stern-windows, the baron's hired sea-mage spins in a swirl of salt-mist! 'That upstart captain will never leave Messori Harbor!'",
-        enemy: { name: "Baron's Storm-Illusionist", desc: "Cunning maritime mage orchestrating the 'curse' on the ship.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 110, items: ["bq_queens_desire_compass"], weakCw: ["ILLUSION_PIERCED", "WIRE_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("baron_s_storm_illusionist_qcgdm"), desc: "Cunning maritime mage orchestrating the 'curse' on the ship.", xp: 155, gold: 110, items: ["bq_queens_desire_compass"], weakCw: ["ILLUSION_PIERCED", "WIRE_CUT"] },
         choices: [
           { t: "Shatter the whispering storm-bottles and declare the galleon clean!", to: 4 }
         ]
@@ -834,7 +834,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Surf Line",
         title: "Bone Crabs of the Leeward Shore",
         text: "Three clacking, ivory-shelled Bone Crabs surge out of the foam to defend their carrion feast!",
-        enemy: { name: "Swarm of Bone Crabs", desc: "Carrion-eating crustacean horrors haunting the island.", hp: 25, ac: 12, atk: 5, dmg: 5, xp: 68, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CORAL_TABLETS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("swarm_of_bone_crabs_1heela6"), desc: "Carrion-eating crustacean horrors haunting the island.", xp: 68, gold: 30, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CORAL_TABLETS"] },
         choices: [
           { t: "Climb the cliff-path to the Standing Stones as a sinuous predator stalks the grass!", to: 3 }
         ]
@@ -843,7 +843,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ring of Sacral Stones",
         title: "The Island Serpopard",
         text: "Scenting blood from the beach, a long-necked, fanged Serpopard coils between the crab-shaped standing stones—leaping straight at you as Brechen lights the ritual candles!",
-        enemy: { name: "Island Serpopard", desc: "Serpentine feline apex predator guarding the sacral stones.", hp: 34, ac: 13, atk: 6, dmg: 6, xp: 112, gold: 78, items: ["bq_leeward_endless_flask"], weakCw: ["CORAL_TABLETS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("island_serpopard_yaf5l2"), desc: "Serpentine feline apex predator guarding the sacral stones.", xp: 112, gold: 78, items: ["bq_leeward_endless_flask"], weakCw: ["CORAL_TABLETS"] },
         choices: [
           { t: "Complete the counterclockwise candle-ritual and claim the island's hidden cache!", to: 4 }
         ]

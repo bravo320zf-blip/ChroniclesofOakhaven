@@ -31,7 +31,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Sanctum • Hall of Icons",
         title: "Warped Shrine Sentinels",
         text: "Twisted cultists clutching obsidian censers step from behind weeping stone icons, chanting in an unearthly cadence!",
-        enemy: { name: "Sanctum Zealots & Ash-Hounds", desc: "Dream-addled cultists guarding the buried Elder shrine.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["GLYPH_INVERTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sanctum_zealots_ash_hounds_1mbttl9"), desc: "Dream-addled cultists guarding the buried Elder shrine.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["GLYPH_INVERTED"] },
         choices: [
           { t: "Breach the circular inner sanctum before the awakening ritual peaks!", to: 3 }
         ]
@@ -40,7 +40,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Sanctum • Altar of the Mother",
         title: "The Dreaming Priestess",
         text: "Floating above a pulsing pool of star-flecked shadow, the Dreaming Priestess raises a jagged icon: 'Mother wakes! The Wastes shall kneel!'",
-        enemy: { name: "The Dreaming Priestess", desc: "Eldritch conduit channeling the whispers of a buried Elder power.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 135, gold: 90, items: ["bq_sanctum_obsidian_icon"], weakCw: ["GLYPH_INVERTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_dreaming_priestess_s0c97l"), desc: "Eldritch conduit channeling the whispers of a buried Elder power.", xp: 135, gold: 90, items: ["bq_sanctum_obsidian_icon"], weakCw: ["GLYPH_INVERTED"] },
         choices: [
           { t: "Shatter the pulsing obsidian icon and collapse the ritual circle!", to: 4 }
         ]
@@ -100,7 +100,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Temple Nave • Hall of Starved Monks",
         title: "Star-Touched Husks",
         text: "Desiccated cultists with glowing violet starlight burning inside their empty eye sockets shamble from the sand-drifted alcoves!",
-        enemy: { name: "Star-Touched Cult Husks", desc: "Undead remnants of the starved Cult of Anax Apogeion.", hp: 34, ac: 13, atk: 5, dmg: 6, undead: true, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["STAR_DIAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("star_touched_cult_husks_1o9rh7e"), desc: "Undead remnants of the starved Cult of Anax Apogeion.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["STAR_DIAL"] },
         choices: [
           { t: "Enter the Star-Vault where the Scroll of Anax Apogeion rests!", to: 3 }
         ]
@@ -109,7 +109,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Star-Vault • Dais of Apogeion",
         title: "The Void-Touched Hierophant",
         text: "Cradling the glowing silver Scroll of Anax Apogeion, the skeletal Hierophant of Apogeion levitates amid orbiting chunks of meteoric iron!",
-        enemy: { name: "Hierophant of Anax Apogeion", desc: "Undead cosmic prophet guarding the forbidden star-scroll.", hp: 42, ac: 14, atk: 6, dmg: 6, undead: true, xp: 135, gold: 95, items: ["bq_anax_star_scroll_case"], weakCw: ["STAR_DIAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hierophant_of_anax_apogeion_1k5u7x1"), desc: "Undead cosmic prophet guarding the forbidden star-scroll.", xp: 135, gold: 95, items: ["bq_anax_star_scroll_case"], weakCw: ["STAR_DIAL"] },
         choices: [
           { t: "Claim the sealed Scroll of Anax Apogeion and ascend into the sunlight!", to: 4 }
         ]
@@ -180,7 +180,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Alchemist's Isle • Bubbling Shore",
         title: "Mutated River Oozes",
         text: "Iridescent, crackling alchemical oozes and warped brass homunculi slither across the wet stones to defend the island laboratory!",
-        enemy: { name: "Alchemical Oozes & Homunculi", desc: "Volatile spill-creatures mutated by planar river magic.", hp: 34, ac: 12, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VIVI_COMPASS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("alchemical_oozes_homunculi_tt4qlw"), desc: "Volatile spill-creatures mutated by planar river magic.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VIVI_COMPASS"] },
         choices: [
           { t: "Inspect the mossy drainage culvert beside the workshop steps before bursting in.", to: 4 },
           { t: "Storm straight into the glass-domed island workshop!", to: 7 }
@@ -219,7 +219,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Island Laboratory • Planar Alembic",
         title: "The Warped Alchemist",
         text: "Clutching the glowing brass Arc of the Sextant beneath a cracked crystal dome, the wild-eyed island alchemist hurls shimmering planar flasks across the stone floor: 'The river speaks to me—you'll never take the Arc!'",
-        enemy: { name: "The Warped Island Alchemist", desc: "Planar-obsessed experimenter armed with unstable transmutation flasks.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_sextant_brass_arc"], weakCw: ["VIVI_COMPASS", "ALEMBIC_DRAINED", "BACKWATER_LANDING"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_warped_island_alchemist_7l364q"), desc: "Planar-obsessed experimenter armed with unstable transmutation flasks.", xp: 140, gold: 95, items: ["bq_sextant_brass_arc"], weakCw: ["VIVI_COMPASS", "ALEMBIC_DRAINED", "BACKWATER_LANDING"] },
         choices: [
           { t: "Unbolt the humming Arc of the Sextant and ferry back to Vivi Sparksprocket!", to: 8 }
         ]
@@ -281,7 +281,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Basalt Pillar • Hall of Dust",
         title: "Ashen Wardens",
         text: "Swirling dust-devils coalesce into bronze-armored skeletal guardians wielding sun-bleached halberds!",
-        enemy: { name: "Basalt Dust-Wardens", desc: "Ancient undead sentinels bound to the Pillars of the Gods.", hp: 40, ac: 14, atk: 6, dmg: 6, undead: true, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SPIRE_CLIMB"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("basalt_dust_wardens_1t8dfda"), desc: "Ancient undead sentinels bound to the Pillars of the Gods.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["SPIRE_CLIMB"] },
         choices: [
           { t: "Step into the skylit burial pinnacle of the mystic Amniox!", to: 3 }
         ]
@@ -290,7 +290,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pillar Summit • Amniox's Tomb",
         title: "The Shade of Amniox",
         text: "Black celestial feathers drift through the dusty shaft of sunlight as the undead mystic Amniox rises from his basalt bier, clutching the blazing amulet of fallen Arakiel!",
-        enemy: { name: "Amniox, Mystic of Arakiel", desc: "Fallen-celestial-touched undead sorcerer guarding his tomb.", hp: 50, ac: 15, atk: 7, dmg: 7, undead: true, xp: 175, gold: 115, items: ["bq_arakiel_fallen_amulet"], weakCw: ["SPIRE_CLIMB"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("amniox_mystic_of_arakiel_narzhx"), desc: "Fallen-celestial-touched undead sorcerer guarding his tomb.", xp: 175, gold: 115, items: ["bq_arakiel_fallen_amulet"], weakCw: ["SPIRE_CLIMB"] },
         choices: [
           { t: "Lay Amniox to dust and claim the cleansed celestial amulet!", to: 4 }
         ]
@@ -350,7 +350,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Metal Meteor • Corridors of Glass",
         title: "Disciples of the God-King",
         text: "Silver-masked cultists wielding crackling metallic rods and alien hound-constructs swarm down the tilted corridor!",
-        enemy: { name: "God-King Disciples & Constructs", desc: "Zealous wasteland cultists armed with salvaged star-metal rods.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["HULL_HATCH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("god_king_disciples_constructs_y6fd09"), desc: "Zealous wasteland cultists armed with salvaged star-metal rods.", xp: 125, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["HULL_HATCH"] },
         choices: [
           { t: "Breach the humming inner Vault where the God-King's arcane engine pulses!", to: 3 }
         ]
@@ -359,7 +359,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Vault of the God-King • Core Chamber",
         title: "The Star-Born Champion",
         text: "Bathed in blinding violet light from the meteor's planar engine, the armored High Disciple of the God-King channels dreadwalker lightning to tear open a rift!",
-        enemy: { name: "High Disciple of the God-King", desc: "Star-armored sorcerer channeling an alien planar engine.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_godking_star_rod"], weakCw: ["HULL_HATCH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("high_disciple_of_the_god_king_1jdlywq"), desc: "Star-armored sorcerer channeling an alien planar engine.", xp: 175, gold: 120, items: ["bq_godking_star_rod"], weakCw: ["HULL_HATCH"] },
         choices: [
           { t: "Shut down the unstable planar engine and salvage the Vault's treasures!", to: 4 }
         ]
@@ -419,7 +419,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sunken Peat Bog • The Lantern Trail",
         title: "Marsh Will-o'-Wisps",
         text: "Crackling spheres of ghostly blue lightning—hungry Will-o'-Wisps—dart out of the reeds, trying to drain the life from anyone near Mikos's bogged-down wagon!",
-        enemy: { name: "Swarm of Will-o'-Wisps", desc: "Lethal marshland spirit-lights feeding on fear and life-force.", hp: 40, ac: 15, atk: 6, dmg: 6, undead: true, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FIRM_PEAT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("swarm_of_will_o_wisps_1r72fqu"), desc: "Lethal marshland spirit-lights feeding on fear and life-force.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FIRM_PEAT"] },
         choices: [
           { t: "Reach Mikos's mired wagon where a cursed marsh-artifact is waking a bog horror!", to: 3 }
         ]
@@ -428,7 +428,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mired Wagon • The Cursed Curio",
         title: "The Bog-Ruin Wraith",
         text: "Cowering under his canvas tarp, trader Mikos Addlebury points at a glowing jade idol in his crate—from which rises a towering, peat-dripping Bog-Ruin Wraith!",
-        enemy: { name: "The Bog-Ruin Wraith", desc: "Vengeful marshland specter bound to Mikos's newly purchased curio.", hp: 50, ac: 14, atk: 7, dmg: 7, undead: true, xp: 175, gold: 120, items: ["bq_mikos_marsh_lantern"], weakCw: ["FIRM_PEAT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_bog_ruin_wraith_19kh4zo"), desc: "Vengeful marshland specter bound to Mikos's newly purchased curio.", xp: 175, gold: 120, items: ["bq_mikos_marsh_lantern"], weakCw: ["FIRM_PEAT"] },
         choices: [
           { t: "Banish the wraith and help Mikos haul his wagon back to firm ground!", to: 4 }
         ]
@@ -489,7 +489,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cleaved Pyramid • Outer Gallery",
         title: "Desert Gnolls & Caustic Slimes",
         text: "Cackling wasteland gnolls drive oozing, sun-baked Desert Slimes ahead of them through the cracked sandstone corridors, their rusty spears glinting in the crater's eerie blue glow!",
-        enemy: { name: "Wastes Gnolls & Desert Slimes", desc: "Scavenging hyena-folk and corrosive sand-oozes.", hp: 46, ac: 14, atk: 6, dmg: 7, xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRATER_STEALTH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wastes_gnolls_desert_slimes_qpeeso"), desc: "Scavenging hyena-folk and corrosive sand-oozes.", xp: 150, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRATER_STEALTH"] },
         choices: [
           { t: "Inspect the cracked Scribe's Vault off the outer gallery first.", to: 9 },
           { t: "Descend straight into the glowing impact chamber where the Flaying Star burns!", to: 3 }
@@ -499,7 +499,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pyramid Heart • The Flaying Star",
         title: "Tyrant Queen Okalveka",
         text: "Crowned in razor-bright meteoric shards, the undying Tyrant Queen Okalveka rises beside the humming Flaying Star—radiating blistering starlight and ancient fury! 'Another worm crawling into my tomb? Even the heavens could not unseat me!'",
-        enemy: { name: "Tyrant Queen Okalveka", desc: "Star-scarred undead sovereign fused with the fallen Omen Star.", hp: 58, ac: 15, atk: 7, dmg: 8, undead: true, xp: 210, gold: 140, items: ["bq_flaying_star_diadem"], weakCw: ["CRATER_STEALTH", "MYNNA_BLESSING", "STAR_MIRROR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tyrant_queen_okalveka_14uhb9x"), desc: "Star-scarred undead sovereign fused with the fallen Omen Star.", xp: 210, gold: 140, items: ["bq_flaying_star_diadem"], weakCw: ["CRATER_STEALTH", "MYNNA_BLESSING", "STAR_MIRROR"] },
         choices: [
           { t: "Shatter the tyrant's star-scepter and claim the buried royal hoard!", to: 4 }
         ]
@@ -599,7 +599,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spider's Eye Canyon • Webbed Chokepoint",
         title: "Canyon Raiders & Silk Stalkers",
         text: "Masked trade-bandits and giant chittering wasteland spiders rappel down silk cables to hijack the gold chests!",
-        enemy: { name: "Web-Raiders & Giant Spiders", desc: "Cutthroat caravan pirates teamed with venomous canyon arachnids.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 90, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WEB_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("web_raiders_giant_spiders_mj5l6v"), desc: "Cutthroat caravan pirates teamed with venomous canyon arachnids.", xp: 155, gold: 90, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["WEB_CUT"] },
         choices: [
           { t: "Climb into the Spider's Eye cavern overlook to crush the ambush leader!", to: 3 }
         ]
@@ -608,7 +608,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spider's Eye Overlook • Brood Lair",
         title: "The Silk-Lord & Broodmother",
         text: "Perched beside a glittering hoard of looted trade-gems, the ruthless Silk-Lord commands a monstrous Wasteland Broodmother with clicking mandibles!",
-        enemy: { name: "Silk-Lord & Broodmother", desc: "Venomous bandit captain and her giant arachnid matriarch.", hp: 58, ac: 15, atk: 7, dmg: 8, xp: 210, gold: 145, items: ["bq_spiders_eye_emerald"], weakCw: ["WEB_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("silk_lord_broodmother_1r2n1ao"), desc: "Venomous bandit captain and her giant arachnid matriarch.", xp: 210, gold: 145, items: ["bq_spiders_eye_emerald"], weakCw: ["WEB_CUT"] },
         choices: [
           { t: "Clear the canyon pass and guide the merchant wagons safely through!", to: 4 }
         ]
@@ -668,7 +668,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Void-Vessel • Stasis Corridor",
         title: "Vessel Security Drones",
         text: "Hovering spheres of polished star-iron and mind-swapped thralls emerge from cracked crystal stasis pods, firing arcs of pale lightning!",
-        enemy: { name: "Void-Vessel Drones & Thralls", desc: "Automated ship guardians and mind-hijacked wasteland scouts.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TERLYN_CIPHER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("void_vessel_drones_thralls_yn28wg"), desc: "Automated ship guardians and mind-hijacked wasteland scouts.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TERLYN_CIPHER"] },
         choices: [
           { t: "Breach the Shattered Bridge where Captain Ocras's mind-engine hums!", to: 3 }
         ]
@@ -677,7 +677,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Void-Vessel • The Shattered Bridge",
         title: "Captain Ocras, Void-Voyager",
         text: "Encased in a gleaming crystalline exo-frame wired to the ship's psychic core, Captain Ocras speaks with a chilling chorus of voices: 'Your living shells will carry my crew back to the stars!'",
-        enemy: { name: "Captain Ocras, Void-Voyager", desc: "Ancient planar captain wielding psychic lightning and an exo-frame.", hp: 68, ac: 16, atk: 8, dmg: 9, xp: 265, gold: 170, items: ["bq_ocras_chrono_lens"], weakCw: ["TERLYN_CIPHER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("captain_ocras_void_voyager_14zehdi"), desc: "Ancient planar captain wielding psychic lightning and an exo-frame.", xp: 265, gold: 170, items: ["bq_ocras_chrono_lens"], weakCw: ["TERLYN_CIPHER"] },
         choices: [
           { t: "Power down the mind-transfer core and free the captive scouts!", to: 4 }
         ]
@@ -747,7 +747,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ravine Sanctuary • Outer Veil",
         title: "Devotees of the Tumultuous Dark",
         text: "Shadow-veiled cultists chanting chaotic hymns surge out of the jagged caves alongside shifting void-stalkers!",
-        enemy: { name: "Tumultuous Dark Cultists", desc: "Chaos-touched fanatics guarding Calviana's wasteland sanctuary.", hp: 54, ac: 15, atk: 7, dmg: 8, resist: ["necrotic"], vuln: ["radiant"], xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CHANT_READ"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tumultuous_dark_cultists_14slj29"), desc: "Chaos-touched fanatics guarding Calviana's wasteland sanctuary.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CHANT_READ"] },
         choices: [
           { t: "Press deeper into the echoing Hall of Cracked Mirrors!", to: 4 }
         ]
@@ -777,7 +777,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shadow Amphitheater • Abyssal Rift",
         title: "Calviana, Voice of the Dark",
         text: "Wreathed in crackling tendrils of chaotic gloom, Calviana reaches toward trembling Sylphie beside the whispering rift: 'She chose the Dark—and now the Dark claims you both!'",
-        enemy: { name: "Calviana, Voice of the Dark", desc: "Silver-tongued wasteland warlock serving the Tumultuous Dark.", isBoss: true, hp: 68, ac: 15, atk: 8, dmg: 9, abilities: ["summon_minion", "breath"], resist: ["necrotic"], vuln: ["radiant"], xp: 265, gold: 175, items: ["bq_tumultuous_dark_mantle"], weakCw: ["SYLPHIE_DOUBT", "MIRRORS_BROKEN", "CHANT_READ"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("calviana_voice_of_the_dark_107boas"), desc: "Silver-tongued wasteland warlock serving the Tumultuous Dark.", xp: 265, gold: 175, items: ["bq_tumultuous_dark_mantle"], weakCw: ["SYLPHIE_DOUBT", "MIRRORS_BROKEN", "CHANT_READ"] },
         choices: [
           { t: "Shield Sylphie as the unanchored abyssal rift begins to violently collapse!", to: 7 }
         ]
