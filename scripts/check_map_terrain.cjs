@@ -56,8 +56,14 @@ for(const m of [mask,mirrored,still,creek,cropped,surf]){
 }
 const gridFallback=M.gridWater([["open","water","open"]]);
 assert.ok(gridFallback.points.length&&gridFallback.points.every(p=>!p.track));
-let strokes=0;
-const mock={save(){},restore(){},scale(){},beginPath(){},moveTo(){},lineTo(){},ellipse(){},stroke(){strokes++;}};
+let strokes=0,depth=0,ellipses=0;
+function validateEllipse(...args){
+ assert.equal(args.length,7,"Canvas ellipse requires x,y,radiusX,radiusY,rotation,startAngle,endAngle");
+ assert.ok(args.every(Number.isFinite),"ellipse arguments must be finite");
+ assert.ok(args[2]>=0&&args[3]>=0,"ellipse radii must be positive");
+ assert.equal(args[5],0);assert.equal(args[6],2*Math.PI);ellipses++;
+}
+const mock={save(){depth++;},restore(){depth--;},scale(){},beginPath(){},moveTo(){},lineTo(){},ellipse:validateEllipse,stroke(){strokes++;}};
 M.drawWater(mock,1200,800,1000,creek);assert.ok(strokes>0,"flow renderer draws");
 window.matchMedia=()=>({matches:true});strokes=0;M.drawWater(mock,1200,800,1000,creek);assert.equal(strokes,0,"reduced motion suppresses water");delete window.matchMedia;
 console.log("Water current, bend, mirrored/cropped art, surf, dry art, clipping and reduced motion passed.");
@@ -79,7 +85,7 @@ assert.ok(woodcutters.points.some(p=>p.track&&p.dy>.5&&p.dx>.15),"willow creek f
 assert.ok(woodcutters.points.every(p=>p.x<65),"woodcutters clearing and road remain still");
 const render=(ts,mask)=>{
  let paths=[],maxAlpha=0;
- const c={...mock,globalAlpha:0,beginPath(){},moveTo(x,y){paths.push([x,y]);},lineTo(x,y){paths.push([x,y]);},ellipse(x,y,r){paths.push([x,y,r]);},stroke(){maxAlpha=Math.max(maxAlpha,this.globalAlpha);}};
+ const c={...mock,globalAlpha:0,beginPath(){},moveTo(x,y){paths.push([x,y]);},lineTo(x,y){paths.push([x,y]);},ellipse(...args){validateEllipse(...args);paths.push(args);},stroke(){maxAlpha=Math.max(maxAlpha,this.globalAlpha);}};
  M.drawWater(c,1200,800,ts,mask);return {paths,maxAlpha};
 };
 const frameA=render(1000,woodcutters),frameB=render(1500,woodcutters);
@@ -119,3 +125,29 @@ assert.ok(townSource.includes("this.canStep(cx,cy,nx,ny)"),"click movement uses 
 assert.ok(townSource.includes("this.canStep(this.hero.x,this.hero.y,nx,ny)"),"keyboard movement uses edge checks");
 assert.ok(v.includes("ownerReach=computeReachable"),"summons use connected spawn tiles");
 console.log("Fence and cliff barriers, mirrored roads, bridge/ford connectivity and shared movement checks passed.");
+
+// Exercise the actual still-water branch on successive animation frames.
+const beforeEllipses=ellipses;
+for(let ts=0;ts<3000;ts+=33){
+ const n=ellipses;
+ M.drawWater(mock,1200,800,ts,still);
+ assert.ok(ellipses>n,"still-water ellipse must be drawn each frame");
+ assert.equal(depth,0,"canvas save/restore must balance");
+}
+assert.ok(ellipses>beforeEllipses);
+M.drawWater(mock,1200,800,500,gridFallback);
+assert.equal(depth,0);
+const originalError=console.error;let reports=0;
+try{
+ console.error=()=>reports++;
+ const bad={...mock,ellipse(){throw Error("simulated optional water failure");}};
+ for(let i=0;i<2;i++){
+  M.drawWater(bad,1200,800,500,still);
+  assert.equal(depth,0,"failed water draw must restore canvas state");
+ }
+ assert.equal(reports,1,"same decorative failure is reported once");
+}finally{console.error=originalError;}
+const n=ellipses;
+M.drawWater(mock,1200,800,533,still);
+assert.ok(ellipses>n,"water continues after transient failure");
+console.log("Strict Canvas ellipse arguments, 91 successive still-water frames, and isolated effect failure recovery passed.");

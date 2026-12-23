@@ -250,10 +250,14 @@ function fromImage(im,src,cols,rows,opts={}){
  }catch(_){/* missing or inaccessible art: retain authored grids */}
  if(result){if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,result);}return result;
 }
+// Decorative water must not prevent the actor layer from drawing.
+let lastWaterDrawError=null;
 function drawWater(ctx,w,h,ts,mask){
  if(!mask?.points?.length||reducedMotion())return;
  const wet=mask.visual||mask.wet,t=ts/1000;
- ctx.save();ctx.scale(w/W,h/H);ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.save();
+ try {
+ ctx.scale(w/W,h/H);ctx.lineCap="round";ctx.lineJoin="round";
  for(const p of mask.points){
   const a=((t*(p.track?.length?p.speed*.44:.34)+p.phase)%1+1)%1;
   const fade=Math.sin(a*Math.PI);
@@ -283,10 +287,16 @@ function drawWater(ctx,w,h,ts,mask){
    const r=.35+.65*fade;
    if(!clearWater(wet,p.x,p.y,r+.2))continue;
    ctx.globalAlpha=style.stillAlpha*fade;ctx.strokeStyle="#d0e9e5";ctx.lineWidth=style.stillWidth;
-   ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.38,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.38,0,0,Math.PI*2);ctx.stroke();
   }
  }
- ctx.restore();
+ } catch(error) {
+  const message=String(error?.message||error);
+  if(message!==lastWaterDrawError)console.error("Water animation frame failed",error);
+  lastWaterDrawError=message;
+ } finally {
+  ctx.restore();
+ }
 }
 // Coarse fallback only when art is unavailable or an authored wet grid has
 // no recognizable surface pixels. Quiet glints are constrained to the tiles.
