@@ -5360,7 +5360,22 @@
       return "oakhaven";
     }
 
-    function findNearestSettlementForNode(startNodeId) {
+    function isSettlementDiscovered(loc) {
+      if (!loc || !loc.id) return false;
+      if (loc.id === "oakhaven_village" || loc.id === "oakhaven") return true;
+      const disc = Array.isArray(state?.discoveredWorldTiles) ? state.discoveredWorldTiles : [];
+      if (disc.includes(loc.id) || disc.includes(`poi_${loc.id}`)) return true;
+      const byId = window.OAKHAVEN?.worldMap?.BY_ID;
+      if (byId) {
+        for (const tid of disc) {
+          if (byId[tid]?.parentLocId === loc.id) return true;
+        }
+      }
+      return false;
+    }
+
+    function findNearestSettlementForNode(startNodeId, opts = {}) {
+      const discoveredOnly = opts.discoveredOnly !== false;
       const wm = window.OAKHAVEN?.worldMap;
       const curId = resolveGraphNodeId(startNodeId);
       if (!wm?.getShortestPath || !wm?.LOCATIONS) {
@@ -5372,7 +5387,7 @@
       const curTile = wm.BY_ID?.[curId];
       if (curTile?.parentLocId) {
         const curLoc = wm.LOCATIONS.find(l => l && l.id === curTile.parentLocId);
-        if (curLoc && SETTLEMENT_TYPES.includes(curLoc.type)) {
+        if (curLoc && SETTLEMENT_TYPES.includes(curLoc.type) && (!discoveredOnly || isSettlementDiscovered(curLoc))) {
           const isOak = curLoc.id === "oakhaven_village";
           const targetMapId = isOak ? "oakhaven" : `poi_${curLoc.id}`;
           if (isOak || wm.BY_ID?.[targetMapId]) {
@@ -5383,6 +5398,7 @@
       let best = null;
       for (const loc of wm.LOCATIONS) {
         if (!loc || !SETTLEMENT_TYPES.includes(loc.type)) continue;
+        if (discoveredOnly && !isSettlementDiscovered(loc)) continue;
         const isOak = loc.id === "oakhaven_village";
         const targetNodeId = isOak ? "outskirts" : `poi_${loc.id}`;
         const targetMapId = isOak ? "oakhaven" : `poi_${loc.id}`;
