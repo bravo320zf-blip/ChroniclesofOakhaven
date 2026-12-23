@@ -6,48 +6,7 @@
   "use strict";
 
 	// Global Difficulty Tuning (Adjust these multipliers anytime!)
-    const DIFFICULTY = {
-      enemyHpMult: 2.15,      // +115% Enemy HP across all encounters (encourages full party play)
-      enemyAcBonus: 3,        // +3 Enemy AC base (+1 extra every 3 hero levels)
-      enemyAtkBonus: 3,       // +3 Enemy Attack base (+1 extra every 2 hero levels)
-      enemyDmgMult: 1.80,     // +80% Enemy Damage (+1 flat floor)
-      skillDcBonus: 2,        // +2 DC on all Skill Checks (+1 every 3 hero levels)
-      hazardDmgMult: 1.60,    // +60% Trap & Failed-Check damage
-      bossEnrageThreshold: 0.5 // Bosses (base HP >= 28) enrage below 50% HP (+2 DMG, +1 ATK)
-    };
-
-    const DIFFICULTY_MODES = {
-      adventurer: {
-        id: "adventurer", label: "Adventurer", icon: "🛡️", short: "Story Pace",
-        hpMult: 0.80, acMod: -1, atkMod: -1, dmgMult: 0.80, bossCd: 4, rewardMult: 0.85,
-        desc: "Relaxed story pace. Foes have -20% HP/DMG and slower specials (85% XP & Gold)."
-      },
-      veteran: {
-        id: "veteran", label: "Veteran", icon: "⚔️", short: "Standard",
-        hpMult: 1.00, acMod: 0, atkMod: 0, dmgMult: 1.00, bossCd: 3, rewardMult: 1.00,
-        desc: "Balanced tactical challenge. Standard enemy stats and Boss specials every 3 turns (100% XP & Gold)."
-      },
-      tactician: {
-        id: "tactician", label: "Tactician", icon: "🔥", short: "Hard +30%",
-        hpMult: 1.35, acMod: 1, atkMod: 2, dmgMult: 1.25, bossCd: 2, rewardMult: 1.30,
-        desc: "Harder tactical combat! Foes gain +35% HP, +25% DMG, +2 ATK, +1 AC & faster Boss specials (+30% XP & Gold)."
-      },
-      nightmare: {
-        id: "nightmare", label: "Nightmare", icon: "💀", short: "Brutal +65%",
-        hpMult: 1.75, acMod: 2, atkMod: 3, dmgMult: 1.55, bossCd: 2, rewardMult: 1.65,
-        desc: "Brutal gauntlet! Foes gain +75% HP, +55% DMG, +3 ATK, +2 AC & lethal Boss specials (+65% XP & Gold)."
-      }
-    };
-
-    const CHALLENGE_MODIFIERS = [
-      { id: "blood_moon", name: "Blood Moon", icon: "🩸", hpMult: 1.35, dmgMult: 1.20, rewardBonus: 0.35, desc: "+35% Enemy HP & +20% DMG → +35% XP & Gold" },
-      { id: "armored_elites", name: "Armored Elites", icon: "🛡️", acMod: 2, atkMod: 1, rewardBonus: 0.25, desc: "+2 Enemy AC & +1 ATK → +25% XP & Gold" },
-      { id: "iron_will", name: "Iron Will", icon: "🚫", noPotions: true, rewardBonus: 0.30, desc: "No Healing Potions in combat → +30% XP & Gold" },
-      { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" },
-      { id: "relentless_foes", name: "Relentless Foes", icon: "⚡", bossCdMod: -1, atkMod: 1, rewardBonus: 0.25, desc: "Faster Boss Specials (-1t CD) & +1 ATK → +25% XP & Gold" },
-      { id: "glass_cannon", name: "Glass Cannon", icon: "🔥", dmgMult: 1.35, heroDmgMult: 1.35, rewardBonus: 0.25, desc: "Hero & Foes both deal +35% DMG → +25% XP & Gold" },
-      { id: "titan_ward", name: "Titan's Ward", icon: "🗿", hpMult: 1.50, acMod: 1, rewardBonus: 0.30, desc: "+50% Enemy HP & +1 AC → +30% XP & Gold" }
-    ];
+    const {DIFFICULTY,DIFFICULTY_MODES,CHALLENGE_MODIFIERS}=window.OAKHAVEN.GameRules;
 
     function getDifficultyCfg(st = state) {
       const id = st?.difficulty || "veteran";
@@ -277,14 +236,14 @@
     const SHARED_VAULT_KEY = "chronicles_of_oakhaven_shared_vault_v1";
     const MAX_SAVE_SLOTS = 5;
     let activeSaveSlot = 0;
-    const GUILD_STAT_UPGRADE_COSTS = [500, 1000, 1500];
-    const GUILD_SKILL_COST = 500;
-    const GUILD_MAX_SKILLS = 3;
-    const GUILD_SPELL_COST = 500;
-    const GUILD_MAX_SPELLS = 2;
-    const MAX_PREPARED_SPELLS = 4;
-    const GUILD_MAX_ABILITIES = 3;
-    const MAX_PREPARED_ABILITIES = 4;
+    const GUILD_STAT_UPGRADE_COSTS = window.OAKHAVEN.GameRules.GUILD_STAT_UPGRADE_COSTS;
+    const GUILD_SKILL_COST = window.OAKHAVEN.GameRules.GUILD_SKILL_COST;
+    const GUILD_MAX_SKILLS = window.OAKHAVEN.GameRules.GUILD_MAX_SKILLS;
+    const GUILD_SPELL_COST = window.OAKHAVEN.GameRules.GUILD_SPELL_COST;
+    const GUILD_MAX_SPELLS = window.OAKHAVEN.GameRules.GUILD_MAX_SPELLS;
+    const MAX_PREPARED_SPELLS = window.OAKHAVEN.GameRules.MAX_PREPARED_SPELLS;
+    const GUILD_MAX_ABILITIES = window.OAKHAVEN.GameRules.GUILD_MAX_ABILITIES;
+    const MAX_PREPARED_ABILITIES = window.OAKHAVEN.GameRules.MAX_PREPARED_ABILITIES;
 
     const defaultArchId = ARCHETYPES[0]?.id || "warrior";
     const defaultRaceId = RACES[0]?.id || "human";
@@ -708,7 +667,7 @@
       druid_green_spirit: "druid_circle_of_the_green"
     };
 
-    const MAX_HERO_LEVEL = 20;
+    const MAX_HERO_LEVEL = window.OAKHAVEN.GameRules.MAX_HERO_LEVEL;
     const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
     const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
     const HC_HEROIC_SOULS_KEY = "oakhaven_hc_heroic_souls_v1";
@@ -1595,7 +1554,7 @@
       return `<div class="${sizeCls} rounded-lg bg-stone-900 border border-amber-700/50 flex items-center justify-center ${iconCls} shrink-0">${meta.icon}</div>`;
     }
 
-    const EQUIP_COMPARE_SLOTS = ["weapon", "armor", "offhand", "accessory", "cloak"];
+    const EQUIP_COMPARE_SLOTS = window.OAKHAVEN.GameRules.EQUIP_COMPARE_SLOTS;
 
     function getCompareEquippedItem(it, opts = {}) {
       if (!it || !EQUIP_COMPARE_SLOTS.includes(it.type)) return null;
@@ -2046,7 +2005,7 @@
       }
     }
 	
-	const MAX_MAT_STACK = 20;
+	const MAX_MAT_STACK = window.OAKHAVEN.GameRules.MAX_MAT_STACK;
     let dragStackInfo = null; // { container: "backpack"|"stash", index: number }
 
     function isStackableMaterial(itemId) {
@@ -3984,7 +3943,6 @@
       smoke: [],
       embers: [],
       leaves: [],
-      ripples: [],
       birds: [],
       nextBirdTs: 0,
       chimneys: [
@@ -4009,7 +3967,6 @@
       TOWN_AMBIENT.smoke = [];
       TOWN_AMBIENT.embers = [];
       TOWN_AMBIENT.leaves = [];
-      TOWN_AMBIENT.ripples = [];
       TOWN_AMBIENT.birds = [];
       // First bird flock arrives shortly after entering town, then every 20–40s
       TOWN_AMBIENT.nextBirdTs = ts + 5000 + Math.random() * 4000;
@@ -4059,16 +4016,6 @@
         });
       }
 
-      // Seed river shimmer ripples along the bottom-left stream
-      for (let i = 0; i < 14; i++) {
-        TOWN_AMBIENT.ripples.push({
-          t: Math.random(),
-          offset: (Math.random() - 0.5) * 0.032,
-          speed: 0.022 + Math.random() * 0.014,
-          len: 0.014 + Math.random() * 0.016,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
     }
 
     function spawnBirdFlock(ts) {
@@ -4107,28 +4054,6 @@
       const minDim = Math.min(w, h);
 
       ctx.save();
-
-      // 1. River water shimmer ripples (flowing under the wooden bridge)
-      for (const rp of TOWN_AMBIENT.ripples) {
-        rp.t += rp.speed * dt;
-        if (rp.t > 1) rp.t -= 1;
-        // Quadratic river curve from (0.0, 0.72) through (0.28, 0.88) to (0.60, 1.00)
-        const u = rp.t;
-        const inv = 1 - u;
-        const rx = inv * inv * 0.00 + 2 * inv * u * 0.27 + u * u * 0.60;
-        const ry = inv * inv * 0.72 + 2 * inv * u * 0.88 + u * u * 1.00 + rp.offset;
-        // Skip drawing over the bridge deck itself (x ~ 0.19..0.30)
-        if (rx > 0.185 && rx < 0.305) continue;
-        const alpha = Math.sin(u * Math.PI) * (0.28 + 0.18 * Math.sin(tSec * 2.4 + rp.phase));
-        if (alpha <= 0.02) continue;
-        ctx.strokeStyle = `rgba(224, 247, 255, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, minDim * 0.0022);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(rx * w, ry * h);
-        ctx.lineTo((rx + rp.len) * w, (ry + rp.len * 0.42) * h);
-        ctx.stroke();
-      }
 
       // 2. Forge hearth pulsing fire glow + rising glowing embers
       const fx = 0.535 * w;
@@ -4394,7 +4319,7 @@
     let townHeroTrail = [];
     let townPartyFollowers = [];
 
-    const SKILL_CHECKS_PER_TRIP = 2;
+    const SKILL_CHECKS_PER_TRIP = window.OAKHAVEN.GameRules.SKILL_CHECKS_PER_TRIP;
 
     function ensureTripSkillChecks(st = state) {
       if (!st || typeof st !== "object") return {};
@@ -5165,6 +5090,9 @@
           streets.weather(ctx,mapImage,ts,w,h);
           streets.villageCrowd(ctx,window.OAKHAVEN.Interiors,ts,w,h);
           streets.birds(ctx,ts,w,h);
+        } else {
+          const M=window.OAKHAVEN.MapTerrain;
+          M.drawWater(ctx,w,h,ts,M.fromImage(mapImage,mapImage.src,MAP_COLS,MAP_ROWS));
         }
       } else {
         drawFallbackTownMap(ctx, w, h);
@@ -13017,7 +12945,7 @@
       };
 
       const activeCat = FORGE_CATEGORIES.find(c => c.id === currentForgeTab) || FORGE_CATEGORIES[0];
-      const FORGE_RARITY_RANK = { common: 1, uncommon: 2, rare: 3, very_rare: 4, legendary: 5, fabled: 6 };
+      const FORGE_RARITY_RANK = Object.fromEntries(Object.entries(RARITY_META).map(([key,meta])=>[key,meta.rank]));
       const getForgeRarityRank = (item) => {
         const r = (item?.rarity || "").toLowerCase();
         if (FORGE_RARITY_RANK[r]) return FORGE_RARITY_RANK[r];

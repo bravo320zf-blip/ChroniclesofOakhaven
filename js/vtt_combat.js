@@ -2473,7 +2473,7 @@
 
       // 1.5 Under-Token Live Map Animations (lava glow, flowing water, crystals, torches, canopy light, mist)
       if (window.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
-        const waterMask=hasPaintedBg?window.OAKHAVEN.MapTerrain.fromImage(bgImg,s.mapUrl,COLS,ROWS,{grid:s.grid}):null;
+        const waterMask=hasPaintedBg?window.OAKHAVEN.MapTerrain.fromImage(bgImg,s.mapUrl,COLS,ROWS,{grid:s.grid,biome:s.biome}):null;
         window.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, W, H, s.mapUrl, s.biome, now, s.grid, waterMask);
         window.OAKHAVEN.MapTerrain.drawWater(ctx,W,H,now,waterMask);
       }

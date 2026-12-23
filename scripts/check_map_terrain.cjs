@@ -1,7 +1,7 @@
 /* node scripts/check_map_terrain.cjs */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const window={};for(const p of ["js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window});
+const window={};for(const p of ["data/maps/terrain_profiles.js","js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window});
 const M=window.OAKHAVEN.MapTerrain,src="images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg";
 function reachable(sx,sy,ok){const q=[[sx,sy]],seen=new Set([sx+","+sy]);while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+","+b;if(ok(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b]);}}}return seen;}
 const open=(x,y)=>x>=0&&x<18&&y>=0&&y<12&&!["water","wall"].includes(M.bridgeTile(src,x,y,18,12)||M.authored(src,(x+.5)/18,(y+.5)/12));
