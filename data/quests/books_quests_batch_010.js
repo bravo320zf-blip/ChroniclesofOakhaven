@@ -4,7 +4,7 @@
    ============================================================ */
 window.OAKHAVEN.registerQuests({
   // ==========================================================
-  // 1. THE RIVER TOMB (6 PAGES • LV 8)
+  // 1. THE RIVER TOMB (10 PAGES • LV 8)
   // ==========================================================
   bk_b10_tob2_8_river_tomb: {
     id: "bk_b10_tob2_8_river_tomb",
@@ -15,55 +15,119 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Brildwyn Sunstalker (Rusty Flagon Tavern)",
     summary: "Aid dwarven survivor Brildwyn Sunstalker to enter barbarian chieftain Sgavaldyr's newly exposed riverbed tomb, recover her fallen captain Kressel's body, and destroy the ancient Hongaek unleashed from its sarcophagus.",
-    totalPages: 6,
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Dammed Riverbed",
+        zone: "Dammed Riverbed • Exposed Island",
         title: "Mud-Slick Crypt",
         safeRetreat: true,
-        text: "A newly built river dam has drained the waters around a centuries-submerged island tomb! Brildwyn Sunstalker points with trembling hands toward the dripping doorway where mercenary captain Kressel's band fell to venomous guardians.",
-        enemy: { name: "Sgavaldyr's Venom-Crypt Undead", desc: "Plague-etched tomb warriors guarding the ancient chieftain.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, xp: 195, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Timber beams creak beneath the booming weight of Foreman Odran's new coffer-dam, holding back twenty feet of churning gray river so that a drowned island barrow gleams wet and green in the cold afternoon light. Dwarven shield-bearer Brildwyn Sunstalker steadies her scarred axe beside the arched lintel, mud caked up to her knees and grief tightening her voice.",
+          "\"Three nights ago Captain Kressel marched six blades through that dripping arch expecting plain drowned iron,\" Brildwyn whispers. \"Only I crawled back past the venom-gas. Bring Kressel's body and silver signet back to daylight—before Odran has to crack the sluices ahead of tomorrow's flood!\""
+        ],
         choices: [
-          { t: "Press into the Sarcophagus Chamber where Kressel fell!", to: 2 }
+          { t: "Read the silt-lines above the archway for a dry upper crack bypassing the entry ambush.", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 3, fail: 2, passMsg: "Sharp sight! A root-draped drainage notch slips straight into the side sluice alcove above the undead watch!", failMsg: "Clammy river mist masks the masonry until wet boots slap out of the dark!" }, onPass: { cw: "SILT_BYPASS", xp: 30 } },
+          { t: "Study the oily green venom-streaks dried across the mud-slick steps before descending.", badge: "Survival DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 2, fail: 2, passMsg: "You spot every blistered spit-mark and warn the party to keep clear of the flanking niches!", failMsg: "The sour river stench blurs the trail as rusted blades scrape stone ahead." }, onPass: { cw: "VENOM_TRACKED", xp: 25 } },
+          { t: "Light a pitch lantern and press straight down the dripping stairs into the entry gallery.", to: 2 }
         ]
       },
       2: {
-        zone: "Sarcophagus Chamber",
-        title: "The Sealed Hongaek",
-        text: "Beside Kressel's fallen armor coils the terrible, plague-breathing Hongaek that broke free of Sgavaldyr's stone coffin!",
-        enemy: { name: "Sgavaldyr's Hongaek", desc: "Ancient venomous horror sealed inside the chieftain's tomb.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 285, gold: 185, items: ["bq_sgavaldyr_venom_axe"] },
+        zone: "Flooded Entry Gallery",
+        title: "Sgavaldyr's Drowned Guard",
+        text: [
+          "River weeds hang like rotting curtains from iron torch-sconces along the slick stone gallery. Behind overturned barrow shields rise pale, barnacle-crusted tomb warriors bearing bronze axes streaked with dark green plague-ichor!",
+          "\"Sgavaldyr sleeps dry no longer!\" rasps their hollow champion as venomous mist curls out of cracked helm-slits."
+        ],
+        enemy: { name: "Sgavaldyr's Venom-Crypt Undead", desc: "Plague-etched tomb warriors guarding the ancient chieftain.", hp: 66, ac: 16, atk: 9, dmg: 10, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 195, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["SILT_BYPASS", "VENOM_TRACKED"] },
         choices: [
-          { t: "Reverently carry Kressel's body and signet back to Brildwyn!", to: 3 }
+          { t: "Slip past the shattered shields into the dry side sluice alcove.", to: 3 }
         ]
       },
       3: {
-        zone: "Riverbank Camp",
-        title: "A Mercenary's Rest",
-        text: "Brildwyn Sunstalker bows deeply in gratitude, honoring Kressel's memory and paying your full share of the company's purse.",
+        zone: "Upper Sluice Alcove",
+        title: "Odran's Stakes & Salvage",
+        text: [
+          "A wooden chute wedged between ancient limestone blocks drains stray seepage cleanly down into Foreman Odran's pump trench. Half-wedged beneath a collapsed plank sits a mud-caked mule strongbox from Kressel's ill-fated supply train, alongside pale river-reeds and chalky quicklime dust."
+        ],
         choices: [
-          { t: "Return to Oakhaven.", to: 4 }
+          { t: "Pick the silt-jammed padlock on Kressel's supply strongbox.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 4, fail: 4, failDmg: 5, passMsg: "Click! Inside gleam 85 GP in campaign silver and a stoppered vial of bitter Antidote!", failMsg: "A rusted spring snaps against your thumb (-5 HP) before the hasp yields!" }, onPass: { gold: 85, items: ["antidote"], xp: 30 } },
+          { t: "Crush riverbank quicklime and silver-reeds into a sharp antivenom salve.", badge: "Herbalism DC 14", check: { stat: "spirit", skill: "Herbalism", dc: 14, pass: 4, fail: 4, passMsg: "Crisp minty paste coats every boot and cloak (+14 HP, +4 MP), blunting the Hongaek's plague-mist!", failMsg: "Damp limestone spoils half the batch, leaving only a mild soothing wash." }, onPass: { cw: "ANTIVENOM_BALM", healHp: 14, healMp: 4, xp: 35 } },
+          { t: "Follow the carved bronze door deeper into the Drowned Shield-Hall.", to: 4 }
         ]
       },
       4: {
-        zone: "Oakhaven Road",
-        title: "Rising Waters",
-        text: "Behind you, the sluice gates reopen and the river reclaims Sgavaldyr's silent tomb.",
+        zone: "Drowned Shield-Hall",
+        title: "Relics of Chieftain Sgavaldyr",
+        text: [
+          "Massive river-smoothed pillars line a vaulted hall hammered with faded bronze plaques praising Chieftain Sgavaldyr—a feared raider sealed alive beneath the current alongside a serpent-fiend sworn never to taste dry air again. Ahead gleams the open stone rim of the Sarcophagus Chamber, echoing with heavy wet coils scraping dry marble."
+        ],
         choices: [
-          { t: "Head back to town.", to: 5 }
+          { t: "Decipher the ancient bronze binding-oath stamped on the central torque relief.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 5, fail: 5, passMsg: "You memorize the three broken syllable-wards etched into the plaque—sapping the Hongaek's venom shield!", failMsg: "Centuries of green river-tarnish eat away the final binding rune." }, onPass: { cw: "TORQUE_WARD", xp: 35 } },
+          { t: "Edge silently behind the moss-slick pillars to mark where Kressel's pack fell.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 5, fail: 5, passMsg: "Silent as falling silt, you spot the Hongaek coiled blindly beside the fractured coffin—perfect strike angle!", failMsg: "A loose river-pebble pings across the marble, drawing a low hissing rattle from inside!" }, onPass: { cw: "SERPENT_FLANKED", xp: 30 } },
+          { t: "Ready steel and advance to the threshold of the broken sarcophagus.", to: 5 }
         ]
       },
       5: {
-        zone: "Rusty Flagon Tavern",
-        title: "A Toast to Kressel",
-        text: "Brildwyn raises a mug to her fallen friends and your courage.",
+        zone: "Broken Coffin Threshold",
+        title: "Gas Above the Stone Lid",
+        text: [
+          "A heavy slab of granite lies split squarely in two, weeping pale emerald mist that hangs waist-high across the marble dais. Beside the steps lies Captain Kressel's torn cloak and hammered brass helm, untouched save for smoking acid-burn along the crest."
+        ],
         choices: [
-          { t: "Finish the adventure.", to: 6 }
+          { t: "[Firebolt] Ignite the pocket of drifting tomb-gas to sear the coiled Hongaek before it lunges!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 6, onChoose: { cw: "GAS_IGNITED", xp: 40, msg: "A booming orange flash rips across the dais, blistering the Hongaek's plague-scales!" } },
+          { t: "[Turn Undead] Channel crisp Dawn-light across the broken slab to quiet lingering barrow spirits!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 6, onChoose: { cw: "GAS_IGNITED", xp: 40, msg: "Golden radiance burns away the emerald haze, exposing the serpent-horror inside!" } },
+          { t: "Heave a silt-heavy bronze brazier off its plinth onto the serpent's lower coils!", badge: "Athletics DC 14", check: { stat: "might", skill: "Athletics", dc: 14, pass: 6, fail: 6, failDmg: 6, passMsg: "CRASH! Heavy bronze slams cleanly onto the dais, knocking the Hongaek off-angle!", failMsg: "Wet algae slips beneath your boot (-6 HP) as the Hongaek rears into the torchlight!" }, onPass: { cw: "SERPENT_FLANKED", xp: 30 } },
+          { t: "Step squarely over the threshold and face the unleashed Hongaek!", to: 6 }
         ]
       },
       6: {
+        zone: "Sarcophagus Chamber",
+        title: "The Sealed Hongaek",
+        text: [
+          "Rising ten feet tall behind Captain Kressel's battered shield coils the ancient Hongaek—ribbed in bronze-green scales, jaws dripping fuming emerald venom that sizzles across dry flagstones!",
+          "With a booming hiss that shakes mud from the vault rafters, the tomb-fiend snaps free of Sgavaldyr's coffin to swallow every warm breath in the crypt!"
+        ],
+        enemy: { name: "Sgavaldyr's Hongaek", desc: "Ancient venomous horror sealed inside the chieftain's tomb.", isBoss: true, hp: 82, ac: 16, atk: 10, dmg: 11, abilities: ["breath", "poison_spit", "summon_minion"], resist: ["poison", "acid"], vuln: ["fire", "radiant"], xp: 285, gold: 185, items: ["bq_sgavaldyr_venom_axe"], weakCw: ["ANTIVENOM_BALM", "TORQUE_WARD", "SERPENT_FLANKED", "GAS_IGNITED"] },
+        choices: [
+          { t: "Bind Captain Kressel's body cleanly and search beside the shattered sarcophagus.", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Sarcophagus Chamber • Quiet Stillness",
+        title: "Kressel's Last Rest",
+        text: [
+          "As the Hongaek slumps silent across the fractured marble, cool clean draft drifts down from the dammed archway. Beside Kressel's gauntleted hand glints his silver company signet—and a wax-wrapped bronze torque tucked cleanly into Sgavaldyr's empty niche."
+        ],
+        choices: [
+          { t: "Inspect Kressel's cracked leather belt-pouch for the company's buried pay-coins.", badge: "Perception DC 13", check: { stat: "spirit", skill: "Perception", dc: 13, pass: 8, fail: 8, passMsg: "You recover Kressel's sealed oilcloth coin-roll (+75 GP) meant for the widow's trust!", failMsg: "Most of the small pouches dissolved into green sludge during the long flood." }, onPass: { gold: 75, xp: 25 } },
+          { t: "Bind minor burns with clean bandages and bear Kressel respectfully toward daylight.", to: 8, onChoose: { healHp: 16, msg: "Caught your breath in fresh river air and dressed your wounds (+16 HP)." } }
+        ]
+      },
+      8: {
+        zone: "Riverbank Camp",
+        title: "A Mercenary's Rest",
+        text: [
+          "Evening fires crackle warmly along Foreman Odran's timber embankment as Brildwyn Sunstalker kneels beside the wrapped litter of her fallen captain, pressing Kressel's silver signet quietly into her palm.",
+          "\"You kept your steel steady where six good swords broke,\" Brildwyn says softly, unbuckling the heavy company pay-chest. \"Kressel would've poured you double himself. Signal Odran—let the river lock Sgavaldyr's name dark forever.\""
+        ],
+        choices: [
+          { t: "Signal Foreman Odran to raise the heavy sluice-gates and march toward Oakhaven.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "Oakhaven Road • Rusty Flagon Tavern",
+        title: "Rising Waters & A Quiet Toast",
+        text: [
+          "Behind you, foaming white water booms across the opened dam and climbs swiftly over the dripping stone lintel until only ripples remain where Sgavaldyr's tomb stood. Later beneath the Rusty Flagon's warm beams, Brildwyn lifts a full pewter mug toward Kressel's empty chair and nods gratefully to your party."
+        ],
+        choices: [
+          { t: "Raise your mug in tribute and complete the chronicle.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Conqueror of the River Tomb",
-        text: "The Hongaek is destroyed and Kressel's company is avenged.",
+        text: "The ancient Hongaek lies broken beneath twenty feet of cold running river, Kressel's company rests honored, and Sgavaldyr's bronze torque gleams quietly beside your name.",
         ending: { type: "true", title: "Slayer of the River Tomb", xp: 320, gold: 305, trophy: "Sgavaldyr's Bronze Torque" },
         choices: []
       }
@@ -71,7 +135,7 @@ window.OAKHAVEN.registerQuests({
   },
 
   // ==========================================================
-  // 2. HOUSE OF THE WORM GOD (6 PAGES • LV 9)
+  // 2. HOUSE OF THE WORM GOD (10 PAGES • LV 9)
   // ==========================================================
   bk_b10_tob2_9_worm_god: {
     id: "bk_b10_tob2_9_worm_god",
@@ -82,55 +146,116 @@ window.OAKHAVEN.registerQuests({
     autoDiscover: false,
     discoverySource: "Merchant Osdek Tanner (Rusty Flagon Tavern)",
     summary: "Track merchant Osdek Tanner's missing wife Sylvia to a dilapidated crime-boss manor in the slums—where cannibal cultists of the Worm God Hriggala were slaughtered and raised as undead horrors by their own vengeful victim!",
-    totalPages: 6,
+    totalPages: 10,
     pages: {
       1: {
-        zone: "Slum Manor Parlor",
-        title: "The Slaughtered Cult",
+        zone: "Slum Alley • Leaning Manor",
+        title: "Whispers Behind Rotten Shutters",
         safeRetreat: true,
-        text: "Searching for missing Sylvia Tanner, you force open the rotting shutters of an abandoned manor—and find grisly cannibal cultists transformed by Hriggala into shambling, worm-ridden undead horrors!",
-        enemy: { name: "Risen Cultists of Hriggala", desc: "Slaughtered cannibal zealots animated by the Worm God.", hp: 74, ac: 16, atk: 10, dmg: 11, undead: true, xp: 230, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        text: [
+          "Drizzling alley fog pools around broken cobblestones outside a sagging three-story tenement once owned by a vanished crime boss. Merchant Osdek Tanner wrings his rain-soaked wool cap, knuckles pale as bone: \"Watch-Sergeant Merek promised pitch-torches at dawn, but Sylvia can't wait that long! Three beggars swore they heard her crying through that attic grate before the shutters slammed shut.\"",
+          "Faint sweet rot curls through the keyhole—mingled with guttering tallow smoke and dry scraping footsteps across warped parlor boards."
+        ],
         choices: [
-          { t: "Descend to the cellar where oozes and the vengeful revenant prowl!", to: 2 }
+          { t: "Scan the rain-slick brick eaves for a hidden delivery hatch bypassing the parlor ambush.", badge: "Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 3, fail: 2, passMsg: "There! An unbolted cellar coal-chute drops cleanly beside the feast hall—catching the undead off-angle!", failMsg: "Soot smears the brick shadows as rattling hands smash open the front latch!" }, onPass: { cw: "ALLEY_HATCH", xp: 30 } },
+          { t: "Press an ear beneath the cracked parlor shutter to count the shuffling cultists inside.", badge: "Stealth DC 14", check: { stat: "agility", skill: "Stealth", dc: 14, pass: 2, fail: 2, passMsg: "You count every blind lunge and mark the doorway's clear flank before bursting in!", failMsg: "A loose cobblestone clicks beneath your heel, rousing hollow moans indoors!" }, onPass: { cw: "CULT_SCOUTED", xp: 25 } },
+          { t: "Kick straight through the warped front door with weapon drawn!", to: 2 }
         ]
       },
       2: {
-        zone: "Manor Basement",
-        title: "The Vengeful Victim & Cellar Oozes",
-        text: "Beside a locked storage cage holding terrified Sylvia Tanner rises the terrifying, wrath-driven Undead Revenant that massacred the cult—flanked by acid-dripping basement oozes!",
-        enemy: { name: "Hriggala's Vengeful Revenant", desc: "Powerful undead horror born from the cannibal cult's final crime.", hp: 92, ac: 17, atk: 11, dmg: 12, undead: true, xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        zone: "Slum Manor Parlor",
+        title: "The Slaughtered Cult",
+        text: [
+          "Toppled oak benches and torn velvet drapes scatter across grease-stained floorboards. Half a dozen cannibal zealots of the Worm God Hriggala stagger upright in torn crimson aprons—their throats jaggedly slashed, pale writhing worms pulsing inside their ribs as a deeper fury drags them relentlessly forward!"
+        ],
+        enemy: { name: "Risen Cultists of Hriggala", desc: "Slaughtered cannibal zealots animated by the Worm God.", hp: 74, ac: 16, atk: 10, dmg: 11, undead: true, abilities: ["poison_spit", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 230, gold: 105, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ALLEY_HATCH", "CULT_SCOUTED"] },
         choices: [
-          { t: "Unlock the cage and lead Sylvia Tanner out into clean street air!", to: 3 }
+          { t: "Step over the shattered shrine into the candle-smoked feast hall.", to: 3 }
         ]
       },
       3: {
-        zone: "Tanner Residence",
-        title: "Reunion in Tears",
-        text: "Overjoyed to hold his wife unharmed, Osdek Tanner pays out his full 500 GP reward and alerts the watch to burn down the cursed manor.",
+        zone: "Blood-Stained Feast Hall",
+        title: "The Fallen Crime-Boss Ledger",
+        text: [
+          "A long banquet table groans beneath melted tallow idols shaped like spiraling eyeless worms. Clearly the cult slaughtered their own host before a far darker wrath butchered them all in turn—for deep claw-gouges rake straight through oak beams leading toward the cellar stairs."
+        ],
         choices: [
-          { t: "Return to Oakhaven.", to: 4 }
+          { t: "Dissect the tallow worm-sigil chalked beneath the altar to weaken Hriggala's curse.", badge: "Arcana DC 14", check: { stat: "arcana", skill: "Arcana", dc: 14, pass: 4, fail: 4, passMsg: "Snapping the salt-line breaks the manor's necrotic siphon—weakening the vengeful horror downstairs!", failMsg: "Soot flares cold across your fingers before you trace the hinge rune." }, onPass: { cw: "WORM_SIGIL_BROKEN", xp: 35 } },
+          { t: "Pry open the old crime-boss's false floorboard chest beside the hearth.", badge: "Lockpicking DC 14", check: { stat: "agility", skill: "Lockpicking", dc: 14, pass: 4, fail: 4, failDmg: 6, passMsg: "Jackpot! Inside rest 110 GP in laundered silver and a corked Health Potion!", failMsg: "A rusted needle-spring bites your knuckle (-6 HP), though the lid springs clear!" }, onPass: { gold: 110, items: ["health_potion"], xp: 30 } },
+          { t: "Move quietly past the banquet table into the rot-wood pantry.", to: 4 }
         ]
       },
       4: {
-        zone: "City Slums",
-        title: "Ashes of the Cult",
-        text: "Clean flames purge the House of the Worm God to bare cobblestones.",
+        zone: "Rot-Wood Pantry & Cellar Hatch",
+        title: "Acid on the Stairs",
+        text: [
+          "Thin amber drips hiss faintly down the mossy cellar steps where acid-slick oozes trail blindly beneath the cult's abandoned meat-hooks. From far below floats a trembling woman's whisper: \"Please... someone... the door won't open!\""
+        ],
         choices: [
-          { t: "Collect your reward.", to: 5 }
+          { t: "Crush dried pantry cloves and salt-root into a pungent mask against the cellar miasma.", badge: "Herbalism DC 14", check: { stat: "spirit", skill: "Herbalism", dc: 14, pass: 5, fail: 5, passMsg: "Sharp clove-oil clears your chest (+14 HP, +5 MP) and dulls the cellar rot!", failMsg: "Brittle dusty spice crumbles harmlessly before binding." }, onPass: { cw: "CLOVE_WARD", healHp: 14, healMp: 5, xp: 30 } },
+          { t: "Trace clean dry flagstones along the wall to dodge the dripping oozes' seam.", badge: "Survival DC 14", check: { stat: "spirit", skill: "Survival", dc: 14, pass: 5, fail: 5, passMsg: "You mark every dry step cleanly down the cellar throat—flanking the revenant below!", failMsg: "Slick grease catches your heel halfway down the cramped shaft." }, onPass: { cw: "OOZE_BYPASS", xp: 30 } },
+          { t: "Ease open the bolted hatch and look down into the cistern cellar.", to: 5 }
         ]
       },
       5: {
-        zone: "Oakhaven Market",
-        title: "Safe Streets",
-        text: "Merchants praise your swift rescue.",
+        zone: "Rim of the Cistern Cellar",
+        title: "Voice From the Iron Cage",
+        text: [
+          "Through drifting yellow vapor you see Sylvia Tanner huddled safely behind rusted iron bars—while ten paces ahead hovers a gaunt, fury-lit revenant trailing broken chain links, surrounded by two bubbling cellar oozes!"
+        ],
         choices: [
-          { t: "Complete the adventure.", to: 6 }
+          { t: "[Firebolt] Scorch the nearest acid-ooze pool back down the cellar drain!", reqSpell: "Firebolt", badge: "Spell • Firebolt", to: 6, onChoose: { cw: "OOZE_SCORCHED", xp: 40, msg: "Crackling flame pops the oozes back into steam, clearing your line toward the revenant!" } },
+          { t: "[Turn Undead] Raise crisp radiant light to steady Sylvia and rattle the revenant's wrath!", reqSpell: "Turn Undead", badge: "Spell • Turn Undead", to: 6, onChoose: { cw: "OOZE_SCORCHED", xp: 40, msg: "Pure dawn-light sears the dark cellar haze, shaking the vengeful horror's poise!" } },
+          { t: "Call out clearly that Sylvia Tanner is a fellow captive—not one of the cultists!", badge: "Persuasion DC 14", check: { stat: "spirit", skill: "Persuasion", dc: 14, pass: 6, fail: 6, passMsg: "The revenant pauses a heartbeat, torn by ancient pity—giving you a huge opening!", failMsg: "Blinded by endless betrayal, the revenant screeches and charges straight up the stairs!" }, onPass: { cw: "SPIRIT_EASED", xp: 35 } },
+          { t: "Vault the iron stair-rail and face Hriggala's Vengeful Revenant!", to: 6 }
         ]
       },
       6: {
+        zone: "Manor Basement",
+        title: "The Vengeful Victim & Cellar Oozes",
+        text: [
+          "Beside the locked storage cage holding terrified Sylvia Tanner rises the terrifying, wrath-driven Undead Revenant that butchered the entire cannibal cult—pale eyes burning like white-hot coals while acid-dripping cellar oozes surge along its flanks!"
+        ],
+        enemy: { name: "Hriggala's Vengeful Revenant", desc: "Powerful undead horror born from the cannibal cult's final crime.", isBoss: true, hp: 92, ac: 17, atk: 11, dmg: 12, undead: true, abilities: ["soul_drain", "cleave", "summon_minion"], resist: ["necrotic", "acid"], vuln: ["radiant", "fire"], xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["WORM_SIGIL_BROKEN", "CLOVE_WARD", "OOZE_BYPASS", "OOZE_SCORCHED", "SPIRIT_EASED"] },
+        choices: [
+          { t: "Break the padlock on Sylvia's cage and guide her safely out into clean night air!", to: 7 }
+        ]
+      },
+      7: {
+        zone: "Manor Cellar • The Broken Cage",
+        title: "Mercy Beyond Vengeance",
+        text: [
+          "As the revenant crumbles quietly into peaceful gray dust, its burning gaze softens for a single heartbeat before fading forever. Sylvia Tanner stumbles sobbing into your cloak as clean alley rain sweeps softly down through the open chute."
+        ],
+        choices: [
+          { t: "Sweep a torn silk satchel beside the cage for Sylvia's stolen merchant rings.", badge: "Lockpicking DC 13", check: { stat: "agility", skill: "Lockpicking", dc: 13, pass: 8, fail: 8, passMsg: "Unscathed! You return her keepsake box and pocket a grateful finder's share (+55 GP).", failMsg: "The rusted clasp gave way earlier, leaving nothing inside." }, onPass: { gold: 55, xp: 25 } },
+          { t: "Wrap Sylvia in a dry wool cloak and lead her swiftly home to Osdek.", to: 8, onChoose: { healHp: 16, msg: "Caught your breath in clean rain-washed night air (+16 HP)." } }
+        ]
+      },
+      8: {
+        zone: "Tanner Residence",
+        title: "Reunion in Tears",
+        text: [
+          "Lanterns burst bright across the Tanner stoop as Osdek drops to both knees holding Sylvia close, weeping with fierce relief. \"Every copper I swore—and my house's word for life,\" Osdek promises, pressing his bulging purse into your hands while a runner sprints for Watch-Sergeant Merek's torch squad."
+        ],
+        choices: [
+          { t: "Join Watch-Sergeant Merek back at the cursed tenement.", to: 9 }
+        ]
+      },
+      9: {
+        zone: "City Slums • Oakhaven Market",
+        title: "Ashes of the Cult",
+        text: [
+          "Pitch-soaked faggots roar cleanly against the dawn sky as Merek's watchmen burn Hriggala's tainted manor down to bare wet cobblestones—every trace of worm-wax and cellar rot washed away beneath the smoke. By afternoon, grateful shopkeepers across Oakhaven Market nod warmly whenever your boots pass by."
+        ],
+        choices: [
+          { t: "Accept Osdek's silver gratitude seal and complete the chronicle.", to: 10 }
+        ]
+      },
+      10: {
         zone: "Epilogue",
         title: "Purger of the Worm House",
-        text: "Sylvia Tanner is home safe and Hriggala's slum shrine is ash.",
+        text: "Sylvia Tanner sleeps safe beside her hearth, Hriggala's slum shrine lies in clean cold ash, and the city streets rest quiet once more.",
         ending: { type: "true", title: "Deliverer of Sylvia Tanner", xp: 365, gold: 350, trophy: "Tanner's Silver Gratitude Seal" },
         choices: []
       }

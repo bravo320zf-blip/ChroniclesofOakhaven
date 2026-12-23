@@ -1,5 +1,5 @@
 {
-  "totalPasses": 113,
+  "totalPasses": 114,
   "history": [
     {
       "pass": 1,
@@ -785,6 +785,15 @@
       ],
       "file": "data/quests/books_quests_batch_017.js",
       "summary": "Expanded the two thinnest quests in the game (Automated Banditry & Rainforest Reckoning) from 6 to 10 pages each with rich 2-paragraph prose, NPC voices (Factor Halden, Tinker Bramble, Ruck Iron-Key; Elder Sori, Hunter Kadu, Pip-of-the-Moss), branching tactical side-pages, and 20 new Kokoro-82M MP3 voice clips (manifest total: 4942)."
+    },
+    {
+      "pass": 114,
+      "questIds": [
+        "bk_b10_tob2_8_river_tomb",
+        "bk_b10_tob2_9_worm_god"
+      ],
+      "file": "data/quests/books_quests_batch_010.js",
+      "summary": "Expanded The River Tomb (Lv 8) and House of the Worm God (Lv 9) from 6 terse pages to 10 atmospheric branching pages each with NPC dialogue (Brildwyn Sunstalker, Foreman Odran, Osdek & Sylvia Tanner, Watch-Sergeant Merek), skill/spell/ability branches, codewords feeding weakCw, wired boss specials + elemental resist/vuln, and 20 new Kokoro-82M MP3 voice clips (manifest total: 4962)."
     }
   ],
   "questPasses": {
@@ -912,6 +921,8 @@
     "bk_b8_ms_6_fallen_star": 112,
     "bk_b8_prep_5_icebound": 112,
     "bk_b17_tob3_auto_banditry": 113,
-    "bk_b17_tob3_rainforest": 113
+    "bk_b17_tob3_rainforest": 113,
+    "bk_b10_tob2_8_river_tomb": 114,
+    "bk_b10_tob2_9_worm_god": 114
   }
 }
