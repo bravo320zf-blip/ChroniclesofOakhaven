@@ -5342,31 +5342,118 @@
       return (wt.day - 1) * DAY_MINUTES + wt.minutes;
     }
 
-    function findNearestSettlementForCourier() {
+    const SETTLEMENT_TYPES = ["starter_village", "village", "town", "city", "capital_city"];
+
+    function resolveGraphNodeId(nodeId) {
+      if (!nodeId) return "oakhaven";
       const wm = window.OAKHAVEN?.worldMap;
-      const curId = getCurrentWorldNodeId();
+      const mw = window.OAKHAVEN?.MASSIVE_WILDERNESS;
+      const quad = mw?.QUADRANTS_BY_ID?.[nodeId];
+      if (quad) {
+        const b = state?.massiveDetours?.clusters?.[quad.clusterId];
+        if (b?.nodeA && wm?.BY_ID?.[b.nodeA]) return b.nodeA;
+        if (state?.currentOutskirtsNodeId && wm?.BY_ID?.[state.currentOutskirtsNodeId]) return state.currentOutskirtsNodeId;
+        return "oakhaven";
+      }
+      if (wm?.BY_ID?.[nodeId]) return nodeId;
+      if (wm?.LOCATIONS_BY_ID?.[nodeId]?.nodeId) return wm.LOCATIONS_BY_ID[nodeId].nodeId;
+      return "oakhaven";
+    }
+
+    function findNearestSettlementForNode(startNodeId) {
+      const wm = window.OAKHAVEN?.worldMap;
+      const curId = resolveGraphNodeId(startNodeId);
       if (!wm?.getShortestPath || !wm?.LOCATIONS) {
-        return { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", steps: 4, days: 1 };
+        return { id: "oakhaven", name: "Oakhaven Village", mapId: "oakhaven", type: "starter_village", steps: 0, days: 1 };
+      }
+      if (curId === "oakhaven") {
+        return { id: "oakhaven", name: "Oakhaven Village", mapId: "oakhaven", type: "starter_village", steps: 0, days: 1 };
+      }
+      const curTile = wm.BY_ID?.[curId];
+      if (curTile?.parentLocId) {
+        const curLoc = wm.LOCATIONS.find(l => l && l.id === curTile.parentLocId);
+        if (curLoc && SETTLEMENT_TYPES.includes(curLoc.type)) {
+          const isOak = curLoc.id === "oakhaven_village";
+          const targetMapId = isOak ? "oakhaven" : `poi_${curLoc.id}`;
+          if (isOak || wm.BY_ID?.[targetMapId]) {
+            return { id: isOak ? "oakhaven" : curLoc.id, name: curLoc.name || "Oakhaven Village", mapId: targetMapId, type: curLoc.type, steps: 0, days: 1 };
+          }
+        }
       }
       let best = null;
       for (const loc of wm.LOCATIONS) {
-        if (!loc || !["village", "town", "city", "capital_city"].includes(loc.type)) continue;
-        const targetNodeId = (loc.id === "oakhaven_village") ? "oakhaven" : `poi_${loc.id}`;
+        if (!loc || !SETTLEMENT_TYPES.includes(loc.type)) continue;
+        const isOak = loc.id === "oakhaven_village";
+        const targetNodeId = isOak ? "outskirts" : `poi_${loc.id}`;
+        const targetMapId = isOak ? "oakhaven" : `poi_${loc.id}`;
         if (!wm.BY_ID?.[targetNodeId]) continue;
         const pth = wm.getShortestPath(curId, targetNodeId);
         if (!pth) continue;
         if (!best || pth.steps < best.steps) {
           best = {
-            id: loc.id === "oakhaven_village" ? "oakhaven" : loc.id,
-            name: loc.name || "Oakhaven",
-            mapId: targetNodeId,
-            steps: Math.max(1, pth.steps)
+            id: isOak ? "oakhaven" : loc.id,
+            name: loc.name || "Oakhaven Village",
+            mapId: targetMapId,
+            type: loc.type,
+            steps: Math.max(0, pth.steps)
           };
         }
       }
-      if (!best) best = { id: "oakhaven", name: "Oakhaven", mapId: "oakhaven", steps: 4 };
-      const days = Math.max(1, Math.min(7, Math.ceil(best.steps / 4)));
+      if (!best) best = { id: "oakhaven", name: "Oakhaven Village", mapId: "oakhaven", type: "starter_village", steps: 4 };
+      const days = Math.max(1, Math.min(7, Math.ceil(Math.max(1, best.steps) / 4)));
       return { ...best, days };
+    }
+
+    function findNearestSettlementForCourier() {
+      const res = findNearestSettlementForNode(getCurrentWorldNodeId());
+      const steps = Math.max(1, res.steps || 1);
+      return { ...res, steps, days: Math.max(1, Math.min(7, Math.ceil(steps / 4))) };
+    }
+
+    function getQuestNearestSettlement(adv) {
+      let anchor = null;
+      if (state?.questReturnMap?.mapId) anchor = state.questReturnMap.mapId;
+      else if (state?.outskirtsReturnSpot?.mapId) anchor = state.outskirtsReturnSpot.mapId;
+      else if (adv && !adv.isRandomEncounter && adv.id) {
+        anchor = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(adv.id, ADVENTURES)?.nodeId || null;
+      }
+      if (!anchor) anchor = getCurrentWorldNodeId();
+      return findNearestSettlementForNode(anchor);
+    }
+
+    function formatSettlementProseName(name) {
+      return String(name || "Oakhaven").replace(/\s*\([^)]*\)\s*$/, "").trim() || "Oakhaven";
+    }
+
+    function shouldLocalizeQuestPage(adv, page, pageNum) {
+      if (!adv || adv.isRandomEncounter || !page) return false;
+      if (page.ending) return true;
+      const totalP = adv.totalPages || Object.keys(adv.pages || {}).length || 1;
+      if (Number(pageNum) >= Math.max(2, totalP - 2)) return true;
+      if (Number(pageNum) > 1) {
+        const chTxt = (page.choices || []).map(c => c?.t || "").join(" ");
+        const hay = `${page.zone || ""} ${page.title || ""} ${chTxt}`;
+        if (/(return|back|ride|march|sail|head|road|carry|bring|report|deliver|escort|ferry|toast).{0,36}oakhaven|oakhaven\s+(road|market|forge|guildhall|tavern|watch|quay|gates)|rusty flagon/i.test(hay)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function localizeQuestSettlementText(raw, settle) {
+      if (typeof raw !== "string" || !raw || !settle || settle.id === "oakhaven" || /^oakhaven/i.test(settle.name || "")) {
+        return raw;
+      }
+      const pName = formatSettlementProseName(settle.name);
+      return raw
+        .replace(/\bOakhaven Village\b/gi, pName)
+        .replace(/\bOakhaven's\b/gi, `${pName}'s`)
+        .replace(/\bOakhaven\b/gi, pName)
+        .replace(/\bthe Rusty Flagon Tavern\b/gi, `the local tavern in ${pName}`)
+        .replace(/\bRusty Flagon Tavern\b/gi, `${pName} Tavern`)
+        .replace(/\bthe Rusty Flagon's\b/gi, `the ${pName} tavern's`)
+        .replace(/\bthe Rusty Flagon\b/gi, `the tavern in ${pName}`)
+        .replace(/\bRusty Flagon\b/gi, `${pName} Tavern`);
     }
 
     function checkCompanionTownRuns() {
@@ -5727,34 +5814,41 @@
       return h > 0 ? `${h}h ${m}m` : `${m}m`;
     }
 
-    function travelToBoundSettlement(opts = {}) {
+    function travelToSettlement(settle, opts = {}) {
       if (!state) return;
-      const bp = getBindPoint(state);
+      const target = (settle && settle.id && settle.name)
+        ? { id: settle.id, name: settle.name, mapId: settle.mapId || (settle.id === "oakhaven" ? "oakhaven" : `poi_${settle.id}`), type: settle.type || "village" }
+        : { ...DEFAULT_BIND_POINT };
       state.outskirtsExpedition = null;
       state.questReturnMap = null;
       state.outskirtsReturnSpot = null;
       state.activeAdv = null;
       activeCombat = null;
+      resetTripTrailVariants(state);
       closeBuildingModal();
       closeCharacterSheet();
 
-      if (bp.id === "oakhaven" || !window.OAKHAVEN?.worldMap?.BY_ID?.[bp.mapId]) {
+      if (target.id === "oakhaven" || !window.OAKHAVEN?.worldMap?.BY_ID?.[target.mapId]) {
         state.currentOutskirtsNodeId = null;
         enterTown(opts.oakhavenDistrict || "square", !!opts.openTempleModal);
         return;
       }
 
-      state.currentOutskirtsNodeId = bp.mapId;
-      ensureWorldTileDiscovered(bp.mapId);
-      ensureWorldTileDiscovered(bp.id);
+      state.currentOutskirtsNodeId = target.mapId;
+      ensureWorldTileDiscovered(target.mapId);
+      ensureWorldTileDiscovered(target.id);
       enterTown("square", false, { keepTripChecks: !!opts.keepTripChecks, returningToOutskirts: true });
-      window.OAKHAVEN?.Interiors?.enter(bp.mapId, { skipRandomRoll: true });
+      window.OAKHAVEN?.Interiors?.enter(target.mapId, { skipRandomRoll: true });
       bgm("town");
       amb("village");
       updateMapHud();
       syncTownPartyFollowers();
       renderSheet();
       renderPartyBar();
+    }
+
+    function travelToBoundSettlement(opts = {}) {
+      travelToSettlement(getBindPoint(state), opts);
     }
 
     async function triggerHeroRecall() {
@@ -13809,6 +13903,31 @@
       stopAutoWalk();
       state.mode = "adventure";
       if (!adv.isRandomEncounter && !adv.isQuestDiscoveryFinale) {
+        if (!state.questReturnMap) {
+          if (state.outskirtsReturnSpot?.mapId) {
+            const retMeta = window.OAKHAVEN?.worldMap?.BY_ID?.[state.outskirtsReturnSpot.mapId];
+            state.questReturnMap = {
+              mapId: state.outskirtsReturnSpot.mapId,
+              spawnDir: "south",
+              biome: retMeta?.biome || state.outskirtsExpedition?.biome || "emerald_heartland",
+              zoneId: state.outskirtsExpedition?.zoneId || "thornwood",
+              campRestedAt: state.outskirtsExpedition?.campRestedAt || {},
+              spot: (typeof state.outskirtsReturnSpot.x === "number")
+                ? { x: state.outskirtsReturnSpot.x, y: state.outskirtsReturnSpot.y }
+                : null
+            };
+          } else if (state.currentOutskirtsNodeId && window.OAKHAVEN?.worldMap?.BY_ID?.[state.currentOutskirtsNodeId]) {
+            const retMeta = window.OAKHAVEN.worldMap.BY_ID[state.currentOutskirtsNodeId];
+            state.questReturnMap = {
+              mapId: state.currentOutskirtsNodeId,
+              spawnDir: "south",
+              biome: retMeta?.biome || state.outskirtsExpedition?.biome || "emerald_heartland",
+              zoneId: state.outskirtsExpedition?.zoneId || "thornwood",
+              campRestedAt: state.outskirtsExpedition?.campRestedAt || {},
+              spot: null
+            };
+          }
+        }
         state.outskirtsExpedition = null;
         state.innRested = false;
         state.templeBlessed = false;
@@ -14302,6 +14421,19 @@
             campRestedAt: prevExp.campRestedAt || {},
             isQuestEntrance: !!prevExp.isQuestEntrance,
             spot: prevExp.heroSpot || null
+          };
+        } else if (state.outskirtsReturnSpot?.mapId) {
+          const retMeta = window.OAKHAVEN?.worldMap?.BY_ID?.[state.outskirtsReturnSpot.mapId];
+          state.questReturnMap = {
+            mapId: state.outskirtsReturnSpot.mapId,
+            spawnDir: "south",
+            biome: retMeta?.biome || prevExp?.biome || "emerald_heartland",
+            zoneId: prevExp?.zoneId || "thornwood",
+            campRestedAt: prevExp?.campRestedAt || {},
+            isQuestEntrance: false,
+            spot: (typeof state.outskirtsReturnSpot.x === "number")
+              ? { x: state.outskirtsReturnSpot.x, y: state.outskirtsReturnSpot.y }
+              : null
           };
         } else {
           state.questReturnMap = null;
@@ -18607,8 +18739,12 @@
       const adv = ADVENTURES[state.activeAdv.id];
       const page = adv.pages[state.activeAdv.page];
 
-      document.getElementById("adv-header-meta").textContent = `${adv.title} • ${page.zone}${state.activeAdv?.torchLit ? " • 🔥 Torch Lit (+2 Checks)" : ""}`;
-      document.getElementById("adv-page-title").textContent = page.title;
+      const nearestSettle = getQuestNearestSettlement(adv);
+      const doLocalize = shouldLocalizeQuestPage(adv, page, state.activeAdv.page);
+      const loc = (s) => doLocalize ? localizeQuestSettlementText(s, nearestSettle) : s;
+
+      document.getElementById("adv-header-meta").textContent = `${adv.title} • ${loc(page.zone)}${state.activeAdv?.torchLit ? " • 🔥 Torch Lit (+2 Checks)" : ""}`;
+      document.getElementById("adv-page-title").textContent = loc(page.title);
       document.getElementById("adv-page-num").textContent = state.activeAdv.page;
       const pageTotalEl = document.getElementById("adv-page-total");
       if (pageTotalEl) pageTotalEl.textContent = "";
@@ -18617,17 +18753,17 @@
       if (banner?.text) {
         const cls = { good:"bg-emerald-950/90 border-emerald-600/70 text-emerald-100", bad:"bg-red-950/90 border-red-600/70 text-red-100", info:"bg-stone-900 border-amber-600/60 text-amber-100" };
         bEl.className = `mb-5 p-3 rounded-xl border text-xs sm:text-sm font-medium pop-in ${cls[banner.type]||cls.info}`;
-        bEl.textContent = banner.text;
+        bEl.textContent = loc(banner.text);
         bEl.classList.remove("hidden");
       } else bEl.classList.add("hidden");
 
-      const paras = Array.isArray(page.text) ? page.text : [page.text];
+      const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
       document.getElementById("adv-prose").innerHTML = paras.map(p => `<p>${p}</p>`).join("");
       const dead = state.activeAdv.dead;
-      const narrKey = `${adv.id}:${state.activeAdv.page}:${page.title || ""}`;
+      const narrKey = `${adv.id}:${state.activeAdv.page}:${page.title || ""}:${nearestSettle?.id || "oakhaven"}`;
       if (narrKey !== lastNarratedPageKey) {
         lastNarratedPageKey = narrKey;
-        window.OAKHAVEN_NARRATOR?.setPage(page.title, paras, !dead);
+        window.OAKHAVEN_NARRATOR?.setPage(loc(page.title), paras, !dead);
       }
       document.getElementById("adv-merchant-box").classList.toggle("hidden", !page.merchant || dead);
 
@@ -18669,20 +18805,26 @@
         const kickerEl = document.getElementById("ending-kicker");
         const primaryBtn = document.getElementById("btn-return-town-victory");
         const earlyReturnBtn = document.getElementById("btn-expedition-return-town");
-        const retNodeName = retMap ? (window.OAKHAVEN?.worldMap?.BY_ID?.[retMap.mapId]?.name || "the Frontier Path") : "";
+        const retNodeName = retMap ? (window.OAKHAVEN?.MASSIVE_WILDERNESS?.QUADRANTS_BY_ID?.[retMap.mapId]?.name || window.OAKHAVEN?.worldMap?.BY_ID?.[retMap.mapId]?.name || "the Frontier Path") : "";
+        const alreadyAtNearest = !!(
+          (retMap && (retMap.mapId === nearestSettle.mapId || (nearestSettle.id === "oakhaven" && retMap.mapId === "oakhaven")))
+          || (retSpot && (retSpot.mapId === nearestSettle.mapId || (nearestSettle.id === "oakhaven" && retSpot.mapId === "oakhaven")))
+        );
         if (kickerEl) {
           if (retMap) {
-            kickerEl.textContent = `Nortaria Adventure Complete • Return to ${retNodeName}`;
+            kickerEl.textContent = alreadyAtNearest
+              ? `Adventure Complete • Return to ${retNodeName}`
+              : `Adventure Complete • Continue at ${retNodeName} or travel to ${nearestSettle.name}`;
           } else if (retSpot && !isTrailExp) {
-            kickerEl.textContent = `Wilderness Discovery Complete • Return to ${retSpotName}`;
+            kickerEl.textContent = `Wilderness Discovery Complete • Near ${nearestSettle.name}`;
           } else {
             const targetMaps = exp?.questTriggerMaps || exp?.maxMaps || 6;
             kickerEl.textContent = isTrailExp
               ? `Outskirts Trail • 🗺️ ${exp.mapsVisited}/${targetMaps} Maps`
-              : (exp ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete` : "Adventure Complete");
+              : (exp ? `Wilderness Expedition • Encounter ${exp.step} of ${exp.total} Complete` : `Adventure Complete • Near ${nearestSettle.name}`);
           }
         }
-        document.getElementById("ending-title").textContent = page.ending.title;
+        document.getElementById("ending-title").textContent = loc(page.ending.title);
         const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
         const bonusMats = Array.isArray(state.activeAdv?.endingBonusMats) ? state.activeAdv.endingBonusMats : [];
         const matsPart = bonusMats.length ? ` • ⚒️ ${bonusMats.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
@@ -18692,9 +18834,11 @@
         document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}${upkeepDue}`;
         if (primaryBtn) {
           if (retMap) {
-            primaryBtn.textContent = `🗺️ Return to ${retNodeName} →`;
+            primaryBtn.textContent = alreadyAtNearest
+              ? `🗺️ Return to ${retNodeName} →`
+              : `🗺️ Continue at ${retNodeName} →`;
           } else if (retSpot && !hasMoreExp) {
-            primaryBtn.textContent = `🗺️ Return to ${retSpotName} →`;
+            primaryBtn.textContent = `🗺️ Continue at ${retSpotName} →`;
           } else if (hasMoreExp && isTrailExp) {
             const targetMaps = exp.questTriggerMaps || exp.maxMaps || 6;
             const readyForQuest = (exp.mapsVisited >= targetMaps);
@@ -18707,14 +18851,26 @@
               ? `🧭 Press On to the Trail's End (Final Encounter ${nextStep}/${exp.total}) →`
               : `🧭 Continue Deeper into the Wilds (Encounter ${nextStep} of ${exp.total}) →`;
           } else {
-            primaryBtn.textContent = "Return to Oakhaven →";
+            primaryBtn.textContent = `🌀 Teleport to ${nearestSettle.name} →`;
           }
         }
-        if (earlyReturnBtn) earlyReturnBtn.classList.toggle("hidden", !hasMoreExp);
+        if (earlyReturnBtn) {
+          const showTeleport = (retMap && !alreadyAtNearest)
+            || (retSpot && !alreadyAtNearest && !state.pendingCampRest)
+            || hasMoreExp;
+          earlyReturnBtn.textContent = `🌀 Teleport to ${nearestSettle.name}`;
+          earlyReturnBtn.dataset.settleId = nearestSettle.id;
+          earlyReturnBtn.dataset.settleMapId = nearestSettle.mapId;
+          earlyReturnBtn.classList.toggle("hidden", !showTeleport);
+        }
       } else {
         endPanel.classList.add("hidden");
         chWrap.classList.toggle("hidden", !!activeCombat || dead);
-        document.getElementById("btn-retreat-town").classList.toggle("hidden", !page.safeRetreat);
+        const retreatBtn = document.getElementById("btn-retreat-town");
+        if (retreatBtn) {
+          retreatBtn.textContent = `← Return to ${getBindPoint(state).name}`;
+          retreatBtn.classList.toggle("hidden", !page.safeRetreat);
+        }
         const list = document.getElementById("adv-choices-list");
         list.innerHTML = "";
         ensureHeroProgressionState(state);
@@ -18737,7 +18893,7 @@
           }
           const btn = document.createElement("button");
           btn.className = `w-full text-left px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-2 ${sp?"choice-btn choice-btn-special":"choice-btn"}`;
-          btn.innerHTML = `<span class="font-story text-base sm:text-lg font-semibold">${ch.t}</span>${badgeText?`<span class="px-2 py-0.5 rounded bg-[#241910] text-amber-300 text-[11px] font-bold">${badgeText}</span>`:""}`;
+          btn.innerHTML = `<span class="font-story text-base sm:text-lg font-semibold">${loc(ch.t)}</span>${badgeText?`<span class="px-2 py-0.5 rounded bg-[#241910] text-amber-300 text-[11px] font-bold">${badgeText}</span>`:""}`;
           btn.onclick = () => handleAdvChoice(ch);
           list.appendChild(btn);
         });
@@ -21547,28 +21703,26 @@
       if (curAdv && !curAdv.isRandomEncounter && state?.questReturnMap?.mapId) {
         const ret = state.questReturnMap;
         state.questReturnMap = null;
-        const retName = window.OAKHAVEN?.worldMap?.BY_ID?.[ret.mapId]?.name || "the Frontier Path";
+        state.outskirtsReturnSpot = null;
+        const retName = window.OAKHAVEN?.MASSIVE_WILDERNESS?.QUADRANTS_BY_ID?.[ret.mapId]?.name
+          || window.OAKHAVEN?.worldMap?.BY_ID?.[ret.mapId]?.name
+          || "the Frontier Path";
         if (returnHeroToOutskirtsNode(ret, `🗺️ Returned to ${retName} — continue your journey across Nortaria!`)) {
           return;
         }
       }
-      if (state) {
-        state.outskirtsExpedition = null;
-        state.questReturnMap = null;
-        state.currentOutskirtsNodeId = null;
-      }
-      enterTown("square", false);
+      const nearest = getQuestNearestSettlement(curAdv);
+      travelToSettlement(nearest, { oakhavenDistrict: "square" });
     });
     const btnExpReturn = document.getElementById("btn-expedition-return-town");
     if (btnExpReturn) {
       btnExpReturn.addEventListener("click", () => {
-        if (state) {
-          state.outskirtsExpedition = null;
-          state.questReturnMap = null;
-          state.currentOutskirtsNodeId = null;
-        }
-        addLog("Headed back to Oakhaven with your wilderness haul.", "info");
-        enterTown("outskirts", false);
+        const curAdv = state && state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
+        const nearest = getQuestNearestSettlement(curAdv);
+        sfx("scroll");
+        addLog(`🌀 Teleported to ${nearest.name} with your adventure spoils.`, "info");
+        toast(`🌀 Teleported to ${nearest.name}!`, "good");
+        travelToSettlement(nearest, { oakhavenDistrict: "outskirts" });
       });
     }
     document.getElementById("btn-resurrect-temple").addEventListener("click", resurrectAtTemple);
@@ -22330,6 +22484,16 @@
             return;
           }
           state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+          const curNodeMeta = window.OAKHAVEN?.worldMap?.BY_ID?.[mapId];
+          state.questReturnMap = {
+            mapId,
+            spawnDir: "south",
+            biome: curNodeMeta?.biome || state.outskirtsExpedition?.biome || "emerald_heartland",
+            zoneId: state.outskirtsExpedition?.zoneId || "thornwood",
+            campRestedAt: state.outskirtsExpedition?.campRestedAt || {},
+            isQuestEntrance: spot.kind !== "city",
+            spot: { x: heroX, y: heroY }
+          };
           const ids = Array.isArray(spot.allQuestIds) && spot.allQuestIds.length ? spot.allQuestIds : [spot.questId];
           if (ids.length === 1) {
             const adv = ADVENTURES[ids[0]];
