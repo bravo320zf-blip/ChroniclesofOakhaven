@@ -2184,8 +2184,7 @@
       { id: "schematic",      label: "Crafting Schematics",   icon: "📜" },
       { id: "spell_scroll",   label: "Spell Scrolls",         icon: "✨" },
       { id: "ability_manual", label: "Combat Manuals",        icon: "📕" },
-      { id: "camping_kit",    label: "Camping Kits",          icon: "⛺" },
-      { id: "ability_manual", label: "Combat Manuals",        icon: "📕" }
+      { id: "camping_kit",    label: "Camping Kits",          icon: "⛺" }
     ];
     const VAULT_VALID_TYPES = new Set(VAULT_ITEM_TYPES.map(t => t.id));
 
@@ -2214,7 +2213,10 @@
         const legacy = Array.isArray(target.stash) ? target.stash : [];
         target.stashTabs = [legacy];
       }
-      target.stashTabs = target.stashTabs.map(t => (Array.isArray(t) ? t : []));
+      // Repeated capacity lookups must not detach arrays held by tab editors.
+      for (let i = 0; i < target.stashTabs.length; i++) {
+        if (!Array.isArray(target.stashTabs[i])) target.stashTabs[i] = [];
+      }
 
       const hasValidCap = typeof target.vaultCapacity === "number" && target.vaultCapacity >= 20;
       let totalCap = hasValidCap
@@ -13241,6 +13243,66 @@
       });
     }
 
+    // Stage edits/deletion on a copy. Never discard a stack or reset its lock
+    // or kit durability if a filter change leaves no room for its contents.
+    function planVaultTabEdit(target, editIdx, nextMeta, remove = false) {
+      ensureStashTabs(target);
+      if (!Number.isInteger(editIdx) || editIdx <= 0 || editIdx >= target.stashTabs.length) return null;
+      const draft = {vaultCapacity: target.vaultCapacity, stashTabs: cloneVaultTabs(target.stashTabs),
+        stashTabMeta: cloneVaultTabMeta(target.stashTabMeta), activeStashTab: editIdx};
+      let displaced;
+      if (remove) {
+        displaced = draft.stashTabs.splice(editIdx, 1)[0];
+        draft.stashTabMeta.splice(editIdx, 1);
+        draft.activeStashTab = 0;
+      } else {
+        const filters = sanitizeVaultTabFilters(nextMeta.filters), kept = [];
+        displaced = [];
+        for (const entry of draft.stashTabs[editIdx]) {
+          const item = ITEMS_DB[getEntryId(entry)];
+          (!filters.length || (item && filters.includes(item.type || "valuable")) ? kept : displaced).push(entry);
+        }
+        if (nextMeta.slots < kept.length) return null;
+        draft.stashTabs[editIdx] = kept;
+        draft.stashTabMeta[editIdx] = {...nextMeta, filters, isGeneral:false};
+      }
+      ensureStashTabs(draft);
+      if (draft.vaultCapacity !== target.vaultCapacity) return null;
+      for (const entry of displaced) {
+        const id = getEntryId(entry);
+        const order = remove ? [0] : getSmartDepositOrder(id,draft).filter(i=>i!==editIdx);
+        let placed = false;
+        for (const i of order) {
+          if (draft.stashTabs[i].length < getTabSlotCapacity(i,draft)) {
+            draft.stashTabs[i].push(entry); placed=true; break;
+          }
+        }
+        if (placed) continue;
+        if (!isStackableMaterial(id)) return null;
+        let remaining=getEntryQty(entry);
+        for (const i of order) {
+          const arr=draft.stashTabs[i];
+          for (let j=0;j<arr.length&&remaining>0;j++) {
+            const other=arr[j];
+            if(getEntryId(other)!==id||isVaultEntryShared(other)!==isVaultEntryShared(entry))continue;
+            const add=Math.min(remaining,Math.max(0,MAX_MAT_STACK-getEntryQty(other)));
+            if(!add)continue;
+            arr[j]={...(typeof other==="object"?other:{}),id,qty:getEntryQty(other)+add};
+            remaining-=add;
+          }
+          if(!remaining)break;
+        }
+        if(remaining)return null;
+      }
+      return {draft,moved:displaced.length};
+    }
+    function applyVaultTabEdit(target,plan) {
+      target.stashTabs=plan.draft.stashTabs;
+      target.stashTabMeta=plan.draft.stashTabMeta;
+      target.activeStashTab=plan.draft.activeStashTab;
+      ensureStashTabs(target);
+    }
+
     let vaultTabModalState = { editIdx: null, box: null, color: "amber", slots: 10, filters: [] };
 
     function closeVaultTabModal() {
@@ -13407,16 +13469,9 @@
           const delArr = curTabs[editIdx] || [];
           const delName = curMeta[editIdx]?.name || `Tab ${editIdx + 1}`;
           const returnedSlots = curMeta[editIdx]?.slots || 0;
-          // Free the custom tab's slots back into General before moving its items into General (guaranteed to fit)
-          curMeta.splice(editIdx, 1);
-          curTabs.splice(editIdx, 1);
-          ensureStashTabs(state);
-          delArr.forEach(entry => {
-            const id = getEntryId(entry);
-            const qty = getEntryQty(entry);
-            if (id && qty > 0) addItemToContainer("stash:0", id, qty, getTabSlotCapacity(0));
-          });
-          state.activeStashTab = 0;
+          const plan=planVaultTabEdit(state,editIdx,null,true);
+          if(!plan)return toast("Cannot delete tab: not enough room to move its items safely.","bad");
+          applyVaultTabEdit(state,plan);
           persistVaultChange();
           closeVaultTabModal();
           toast(`🗑️ Deleted "${delName}" — ${delArr.length ? `moved ${delArr.length} stack(s) & ` : ""}returned ${returnedSlots} slots to ${getTabMeta(0).name}!`, "info");
@@ -13446,6 +13501,9 @@
 
           const nextFilters = sanitizeVaultTabFilters(vaultTabModalState.filters);
           const liveGeneralFree = getGeneralFreeSlots();
+          if(isEdit&&(!curTabs[editIdx]||!state.stashTabMeta[editIdx])) {
+            closeVaultTabModal();return toast("This tab no longer exists. Reopen the vault.","bad");
+          }
           const liveMinSlots = isEdit ? Math.max(1, curTabs[editIdx].length) : 1;
           const liveMaxSlots = isEdit ? (state.stashTabMeta[editIdx].slots + liveGeneralFree) : liveGeneralFree;
           if (!isEdit && liveGeneralFree < 1) {
@@ -13454,76 +13512,12 @@
           const nextSlots = Math.max(liveMinSlots, Math.min(liveMaxSlots, Math.floor(Number(slotsInput?.value || vaultTabModalState.slots) || liveMinSlots)));
 
           if (isEdit) {
-            // Check if any existing items inside this tab no longer match nextFilters
-            const tabArr = curTabs[editIdx];
-            const mismatched = [];
-            const kept = [];
-            tabArr.forEach(entry => {
-              const id = getEntryId(entry);
-              const it = ITEMS_DB[id];
-              const ok = !nextFilters.length || (it && nextFilters.includes(it.type || "valuable"));
-              if (ok) kept.push(entry);
-              else mismatched.push(entry);
-            });
-
-            if (mismatched.length > 0) {
-              // Tentatively check whether General / other matching tabs can absorb mismatched items after slot adjustment
-              const newGenCap = Math.max(0, state.stashTabMeta[0].slots + state.stashTabMeta[editIdx].slots - nextSlots);
-              const genFreeAfter = Math.max(0, newGenCap - curTabs[0].length);
-              if (mismatched.length > genFreeAfter) {
-                // Might still fit via stacking or other matching tabs, let's simulate!
-                const simArr = curTabs[0].map(e => (e && typeof e === "object" ? { ...e } : e));
-                let simFail = false;
-                for (const entry of mismatched) {
-                  const id = getEntryId(entry);
-                  let rem = getEntryQty(entry);
-                  if (isStackableMaterial(id)) {
-                    for (let k = 0; k < simArr.length && rem > 0; k++) {
-                      if (getEntryId(simArr[k]) === id && getEntryQty(simArr[k]) < MAX_MAT_STACK) {
-                        const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(simArr[k]));
-                        simArr[k] = { id, qty: getEntryQty(simArr[k]) + add };
-                        rem -= add;
-                      }
-                    }
-                    while (rem > 0 && simArr.length < newGenCap) {
-                      const add = Math.min(rem, MAX_MAT_STACK);
-                      simArr.push({ id, qty: add });
-                      rem -= add;
-                    }
-                  } else {
-                    while (rem > 0 && simArr.length < newGenCap) {
-                      simArr.push(id);
-                      rem--;
-                    }
-                  }
-                  if (rem > 0) { simFail = true; break; }
-                }
-                if (simFail) {
-                  return toast(`Cannot filter out ${mismatched.length} existing item(s) — not enough space in ${getTabMeta(0).name}!`, "bad");
-                }
-              }
-            }
-
-            state.stashTabMeta[editIdx].name = nextName;
-            state.stashTabMeta[editIdx].color = nextColor;
-            state.stashTabMeta[editIdx].slots = nextSlots;
-            state.stashTabMeta[editIdx].filters = nextFilters;
-            curTabs[editIdx] = kept;
-            ensureStashTabs(state);
-
-            // Re-route mismatched items into matching filtered tabs or General
-            if (mismatched.length > 0) {
-              mismatched.forEach(entry => {
-                const id = getEntryId(entry);
-                const qty = getEntryQty(entry);
-                if (id && qty > 0) addItemToVaultSmart(id, qty);
-              });
-              toast(`✅ Updated "${nextName}" & moved ${mismatched.length} non-matching stack(s) to General!`, "good");
-            } else {
-              toast(`✅ Updated "${nextName}" (${nextSlots} slots)!`, "good");
-            }
+            const plan=planVaultTabEdit(state,editIdx,{name:nextName,slots:nextSlots,filters:nextFilters,color:nextColor});
+            if(!plan)return toast("Cannot update tab: not enough room to move its items safely.","bad");
+            applyVaultTabEdit(state,plan);
+            toast(`✅ Updated "${nextName}" (${nextSlots} slots)${plan.moved ? ` & moved ${plan.moved} non-matching stack(s)` : ""}!`,"good");
           } else {
-            curTabs.push([]);
+            state.stashTabs.push([]);
             state.stashTabMeta.push({
               name: nextName,
               slots: nextSlots,
@@ -13531,7 +13525,7 @@
               color: nextColor,
               isGeneral: false
             });
-            state.activeStashTab = curTabs.length - 1;
+            state.activeStashTab = state.stashTabs.length - 1;
             ensureStashTabs(state);
             toast(`✨ Created tab "${nextName}" with ${nextSlots} slots!`, "gold");
           }
@@ -13735,7 +13729,7 @@
           if (!doesTabAcceptItem(targetTabIdx, id)) {
             return toast(`⛔ "${targetMeta.name}" only accepts: ${formatVaultFilterNames(targetTabIdx)}!`, "bad");
           }
-          const added = addItemToContainer(dstKey, id, qty, targetCap, container.startsWith("stash") ? isVaultEntryShared(srcEntry) : false);
+          const added = addItemToContainer(dstKey, id, qty, targetCap, container.startsWith("stash") ? isVaultEntryShared(srcEntry) : false, getEntryDurability(srcEntry,id));
           if (added <= 0) return toast(`"${targetMeta.name}" is full (${tabs[targetTabIdx].length}/${targetCap})!`, "bad");
           if (added >= qty) srcArr.splice(srcIdx, 1);
           else srcArr[srcIdx] = container.startsWith("stash") ? makeVaultEntry(id, qty - added, isVaultEntryShared(srcEntry)) : { id, qty: qty - added };
