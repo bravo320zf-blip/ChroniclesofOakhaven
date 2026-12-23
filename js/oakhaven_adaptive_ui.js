@@ -170,14 +170,16 @@
       const collapsed=dock.classList.toggle("oh-actions-collapsed");
       compactButton.textContent=collapsed?"Show actions":"Hide actions";
       compactButton.setAttribute("aria-expanded",String(!collapsed));
+      setPopover(null);
     },"oh-collapse-actions");
     compactButton.setAttribute("aria-expanded","true");
     $("combat-category-tabs")?.addEventListener("click",()=>{
       dock.classList.remove("oh-actions-collapsed");compactButton.textContent="Hide actions";compactButton.setAttribute("aria-expanded","true");
     });
-    cancelButton=button("Cancel target",()=>{
+    cancelButton=button("Cancel",()=>{
       const v=window.OAKHAVEN?.VTT;if(v?.active&&v.state?.targetMode)v.cancelTargetMode();
     },"oh-target-cancel");cancelButton.hidden=true;
+    cancelButton.title="Cancel targeting";cancelButton.setAttribute("aria-label","Cancel targeting");
     mapCenter=button("Center map",()=>{
       const v=window.OAKHAVEN?.VTT;if(v){v.cameraManualPan=false;v.cameraOx=null;v.cameraOy=null;}
     });
@@ -201,6 +203,7 @@
     logToggle?.addEventListener("click",()=>setPopover(null));
     favoriteRow=make("div");favoriteRow.id="oh-favorites";favoriteRow.hidden=true;
     footer.append(favoriteRow);
+    favoriteRow.addEventListener("click",e=>{if(e.target.closest("button:not(:disabled)"))setPopover(null);});
     editor=make("div");editor.id="oh-favorite-editor";editor.hidden=true;
     picker=select("Action to pin",[]);picker.id="oh-favorite-picker";
     pinButton=button("Pin",()=>{
