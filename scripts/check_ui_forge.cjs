@@ -1,0 +1,26 @@
+/* Run node scripts/check_ui_forge.cjs from a repository checkout. */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+const exists=p=>fs.existsSync(path.join(__dirname,"..",p));
+const manifest=JSON.parse(read("assets/ui/asset-index.json"));
+const assets=[...manifest.ui.map(x=>x.path),...Object.values(manifest.art).flat()];
+assert.equal(new Set(assets).size,assets.length);
+assert.equal(assets.length,manifest.counts.visual);assert.equal(manifest.ui.length,manifest.counts.ui);
+for(const p of assets)assert.ok(exists(p),p);
+const window={};vm.runInNewContext(read("js/oakhaven_ui_assets.js"),{window});
+const F=window.OAKHAVEN.UIForge;
+for(const a of manifest.ui)assert.equal(F.asset(a.path.split("/").pop()),a.path);
+assert.equal(F.slot("accessory"),"images/ui/slot_ring.png");assert.equal(F.slot("weapon"),"images/ui/slot_weapon.png");
+assert.equal(JSON.stringify(F.atlas),JSON.stringify(manifest.heroic));
+for(const cell of F.atlas.cells)assert.ok(cell.x>=0&&cell.y>=0&&cell.x+cell.width<=F.atlas.width&&cell.y+cell.height<=F.atlas.height);
+const css=read("css/oakhaven_components.css"),legacy=read("css/oakhaven_ui.css"),adaptive=read("css/oakhaven_adaptive.css");
+const defs=new Set([...css.matchAll(/(--oh-ui-[\w-]+)\s*:/g)].map(m=>m[1]));
+for(const m of (css+legacy+adaptive).matchAll(/var\((--oh-ui-[\w-]+)/g))assert.ok(defs.has(m[1])||["--oh-ui-icon-x","--oh-ui-icon-y"].includes(m[1]),m[1]);
+for(const m of (css+legacy+adaptive).matchAll(/url\(["']?\.\.\/((?:assets|images)\/[^)"']+)["']?\)/g))assert.ok(assets.includes(m[1]),m[1]);
+const game=read("chronicles_of_oakhaven_the_gamebook_rpg.html"),gallery=read("ui-library.html");
+for(const src of [game,gallery,read("js/engine.js")])for(const m of src.matchAll(/(?:src|href)="((?:assets\/ui|images\/ui)\/[^"$]+\.(?:png|webp|jpg|svg))"/g))assert.ok(assets.includes(m[1]),m[1]);
+assert.ok(game.includes('data-oh-ui="forge"'));assert.ok(game.includes("oakhaven_components.css?v=2"));assert.ok(gallery.includes("oakhaven_components.css?v=2"));
+assert.ok(game.indexOf("oakhaven_ui_assets.js")<game.indexOf("heroic_tree_ui.js"));
+assert.ok(game.indexOf("oakhaven_ui_assets.js")<game.indexOf("engine.js"));
+for(const p of ["js/engine.js","js/party_system.js","js/heroic_tree_ui.js","js/oakhaven_ui_assets.js","js/oakhaven_ui_library.js"])new Function(read(p));
+console.log("UI Forge catalog, registry, atlas, CSS variables and references verified.");
