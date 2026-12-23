@@ -132,12 +132,8 @@
     }
 
     :root { --party-bar-h: 0px; }
-    body.party-bar-active { --party-bar-h: 138px; }
-    body.party-bar-active.party-actions-visible { --party-bar-h: 176px; }
-    @media (max-width: 639px) {
-      body.party-bar-active { --party-bar-h: 130px; }
-      body.party-bar-active.party-actions-visible { --party-bar-h: 166px; }
-    }
+    /* The party system measures the actual bar height on :root.
+       Do not shadow that inherited value with fixed body heights. */
     body.party-bar-active #town-hub-view,
     body.party-bar-active #combat-panel,
     body.party-bar-active #modal-building,
@@ -175,6 +171,12 @@
     }
     body.party-bar-active #vtt-combat-dock {
       bottom: calc(var(--party-bar-h) + 8px);
+      max-height: calc(100dvh - var(--party-bar-h) - 16px - env(safe-area-inset-top, 0px));
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+    body.party-bar-active #vtt-combat-dock > * {
+      flex-shrink: 0;
     }
     body.party-bar-active #adventure-view {
       padding-bottom: calc(var(--party-bar-h) + 3rem);
