@@ -1,7 +1,7 @@
 /* Run node scripts/check_encounter_scenes.cjs */
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const env={window:{}};
-for(const file of ["data/maps/outskirts_encounters.js","js/living_encounters.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),env);
+for(const file of ["data/maps/summon_bestiary.js","data/maps/outskirts_encounters.js","js/living_encounters.js"])vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),env);
 const {LivingEncounters:le,OutskirtsEncounters:{LIST}}=env.window.OAKHAVEN;
 const grid=Array.from({length:12},(_,y)=>Array.from({length:18},(_,x)=>x>=1&&x<=16&&y>=1&&y<=10?".":"#").join(""));
 const def={grid,triggerZones:[{walkTo:{x:1,y:5},x1:0,y1:4,x2:1,y2:6},{walkTo:{x:16,y:5},x1:16,y1:4,x2:17,y2:6}],sceneZones:[{x1:8,y1:3,x2:9,y2:4}],nortariaBiome:"emerald_heartland"};

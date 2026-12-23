@@ -7510,9 +7510,9 @@
     }
 
     const WILDERNESS_ZONES = [
-      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], bonusMats: ["alchemical_oil", "moonstone_shard", "iron_ore"], beast: { name: "Thornwood Timber Wolves", desc: "Lean grey frontier wolves hunting along the pine ridge.", undead: false }, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
-      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], bonusMats: ["frost_essence", "dragonscale_scrap", "alchemical_oil"], beast: { name: "Saltfang Reef-Stalkers", desc: "Armored tide-pool predators skittering out of coastal caves.", undead: false }, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
-      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], bonusMats: ["obsidian_dust", "moonstone_shard", "runed_shards"], beast: { name: "Moorland Bone-Stalkers", desc: "Risen skeletal raiders prowling the fog-shrouded cairns.", undead: true }, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
+      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], bonusMats: ["alchemical_oil", "moonstone_shard", "iron_ore"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("thornwood_timber_wolves_rnpqv7"), desc: "Lean grey frontier wolves hunting along the pine ridge."}, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
+      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], bonusMats: ["frost_essence", "dragonscale_scrap", "alchemical_oil"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("saltfang_reef_stalkers_1v8917c"), desc: "Armored tide-pool predators skittering out of coastal caves."}, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
+      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], bonusMats: ["obsidian_dust", "moonstone_shard", "runed_shards"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("moorland_bone_stalkers_xhwmsn"), desc: "Risen skeletal raiders prowling the fog-shrouded cairns."}, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
     ];
 
     function renderDistrictOutskirts(box) {
@@ -7855,8 +7855,7 @@
               zone: zone.name,
               title: "Frontier Skirmish",
               text: `The highway brigands close in across the dirt track, slashing wildly to take your pack!`,
-              enemy: {
-                name: "Frontier Highway Bandits",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_highway_bandits_1b3sd5r"),
                 desc: `Desperate road-brigands preying on travelers outside ${zone.name}.`,
                 hp: 14 + lv * 7,
                 ac: 11 + Math.floor(lv / 2),
@@ -8654,8 +8653,7 @@
                 zone: zone.name,
                 title: "Clash at the Snare-Camp",
                 text: `'Mind your own business, town-folk!' The poacher kicks embers toward your boots and lunges across the clearing!`,
-                enemy: {
-                  name: "Frontier Poacher",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_poacher_1tpu4hz"),
                   desc: "Wiry outlaw armed with barbed snares and a heavy hunting knife.",
                   hp: poacherHp,
                   ac: poacherAc,
@@ -8880,8 +8878,7 @@
                 zone: zone.name,
                 title: "Daggers on the Culvert",
                 text: `'Drop your coin-pouch and walk!' the lead cutpurse hisses, lunging across the mossy stones!`,
-                enemy: {
-                  name: "Highway Cutpurses",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("highway_cutpurses_by12q3"),
                   desc: "Desperate road-brigands preying on frontier travelers.",
                   hp: cutpurseHp,
                   ac: cutpurseAc,
@@ -9107,8 +9104,7 @@
                 zone: zone.name,
                 title: "Fangs in the Bracken",
                 text: `Thorns scatter from their bristling pelts as the Briar-Wolves leap across the muddy track!`,
-                enemy: {
-                  name: "Briar-Wolf Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_wolf_pack_1uhc1oc"),
                   desc: "Thorn-matted frontier predators hunting the outskirts.",
                   hp: wolfHp,
                   ac: wolfAc,
@@ -9332,8 +9328,7 @@
                 zone: zone.name,
                 title: "Grinding Stone",
                 text: `Vines snap and stone knuckles thunder as the Moss-Bound Sentinel swings to defend its post!`,
-                enemy: {
-                  name: "Moss-Bound Sentinel",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_bound_sentinel_1tcd5w1"),
                   desc: "Ancient ivy-choked stone guardian of Oakhaven's forgotten borders.",
                   hp: golemHp,
                   ac: golemAc,
@@ -9485,14 +9480,12 @@
                 zone: zone.name,
                 title: "Cold Blue Fire",
                 text: `Crackling arcs of pale spirit-fire hiss through the hawthorn branches as the Moor-Wisp lunges!`,
-                enemy: {
-                  name: "Restless Moor-Wisp",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("restless_moor_wisp_1sp9plb"),
                   desc: "Wandering lantern-spirit haunting an untended frontier cairn.",
                   hp: wispHp,
                   ac: wispAc,
                   atk: wispAtk,
                   dmg: wispDmg,
-                  undead: true,
                   xp: Math.round(baseXp * 1.4),
                   gold: Math.round(baseGold * 1.15),
                   items: [altMatId],
@@ -9949,8 +9942,7 @@
                 zone: zone.name,
                 title: "Skirmish on the Timbers",
                 text: `Splinters fly from the weathered bridge rails as the frontier highwaymen rush you with notched cutlasses and crossbows!`,
-                enemy: {
-                  name: "Frontier Bridge Highwaymen",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_bridge_highwaymen_kfo4cd"),
                   desc: "Opportunistic toll-bandits blocking the ravine crossing.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10173,8 +10165,7 @@
                 zone: zone.name,
                 title: "Pack of Mire-Hounds",
                 text: `Mud sprays from clawed paws as the scavenger mire-hounds fan out around the overturned wagon, snapping fiercely!`,
-                enemy: {
-                  name: "Scavenger Mire-Hounds",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("scavenger_mire_hounds_1lypfwx"),
                   desc: "Feral frontier hounds fiercely guarding a wrecked supply cart.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
@@ -10255,8 +10246,7 @@
                 zone: zone.name,
                 title: "Soot-Crowned Cinder-Spriggans",
                 text: `Crackling with red-hot embers, a pair of twisted wooden cinder-spriggans burst out of the kiln mouth brandishing glowing iron pokers!`,
-                enemy: {
-                  name: "Soot-Crowned Cinder-Spriggans",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("soot_crowned_cinder_spriggans_1byy92y"),
                   desc: "Mischievous ember-kin nesting inside an abandoned frontier kiln.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -10408,8 +10398,7 @@
                 zone: zone.name,
                 title: "Ruin-Stalker Goblin Pack",
                 text: `Snarling over their pilfered bronze scraps, the ruin-stalker goblins vault across the fallen tower blocks with notched shortswords and slings!`,
-                enemy: {
-                  name: "Ruin-Stalker Goblins",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ruin_stalker_goblins_2etej9"),
                   desc: "Clever frontier scavengers stripping an old watchtower beacon.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -10561,8 +10550,7 @@
                 zone: zone.name,
                 title: "Frontier Contraband Runners",
                 text: `Shouting harsh curses over the overturned barrels, the contraband runners dart between the rocks with crossbows and boarding blades!`,
-                enemy: {
-                  name: "Frontier Contraband Runners",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_contraband_runners_1bmvgpa"),
                   desc: "Wary smugglers defending a hidden ravine supply cache.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10642,10 +10630,9 @@
                 zone: zone.name,
                 title: "Moss-Crowned Bell-Wight",
                 text: `Rusted chain links whip through the chill air as the Moss-Crowned Bell-Wight surges forward with a freezing moan!`,
-                enemy: {
-                  name: "Moss-Crowned Bell-Wight",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_crowned_bell_wight_19o0h1v"),
                   desc: "Restless borderland sentinel bound to a sunken bronze warning bell.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
                   items: [matId, "moonstone_shard"], flee: 4
                 },
@@ -10723,8 +10710,7 @@
                 zone: zone.name,
                 title: "Pack of Crag-Hounds",
                 text: `Snapping jaws and brindled fur blur across the spilled brass pots as the Crag-Hounds swarm around the overturned cart!`,
-                enemy: {
-                  name: "Wild Crag-Hound Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wild_crag_hound_pack_5trg81"),
                   desc: "Lean, cunning frontier scavengers emboldened by an easy meal.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 1.0),
@@ -10804,8 +10790,7 @@
                 zone: zone.name,
                 title: "Sap-Armored Giant Beetle",
                 text: `Amber shards glitter across its thick obsidian carapace as the Giant Beetle charges forward with earth-shaking clicks!`,
-                enemy: {
-                  name: "Sap-Armored Giant Beetle",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sap_armored_giant_beetle_grc3ij"),
                   desc: "Heavy-shelled woodland titan coated in hardened golden resin.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
@@ -10885,8 +10870,7 @@
                 zone: zone.name,
                 title: "Waystation Highwaymen",
                 text: `Knocking over a cracked mail-bench for cover, the highwaymen loose stinging arrows across the cobbles!`,
-                enemy: {
-                  name: "Frost-Spurred Highwaymen",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frost_spurred_highwaymen_1yk159r"),
                   desc: "Opportunistic road-bandits squatting in an abandoned courier post.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10966,8 +10950,7 @@
                 zone: zone.name,
                 title: "Lantern-Wisp Swarm",
                 text: `Crackling with chill blue static, the Lantern-Wisp Swarm spirals around your shoulders with piercing whispers!`,
-                enemy: {
-                  name: "Lantern-Wisp Swarm",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lantern_wisp_swarm_wwlcm6"),
                   desc: "Hungry mire-lights feeding on lost wanderers' warmth.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
@@ -11047,8 +11030,7 @@
                 zone: zone.name,
                 title: "Burrowing Shale-Draker",
                 text: `Razor-edged slate scales scrape against the quarry wall as the Burrowing Shale-Draker lunges forward in a cloud of stone dust!`,
-                enemy: {
-                  name: "Burrowing Shale-Draker",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("burrowing_shale_draker_1xrcows"),
                   desc: "Armored subterranean lizard guarding a silver-vein quarry pit.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
@@ -11128,8 +11110,7 @@
                 zone: zone.name,
                 title: "Rune-Woven Gargoyle",
                 text: `Grinding stone claws tear up turf and moss as the Rune-Woven Gargoyle dives across the clearing!`,
-                enemy: {
-                  name: "Rune-Woven Gargoyle",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rune_woven_gargoyle_1ffghxa"),
                   desc: "Weathered frontier boundary sentinel animated by ancient wards.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
@@ -11209,8 +11190,7 @@
                 zone: zone.name,
                 title: "Borderland Poachers",
                 text: `Cursing at your interference, the Borderland Poachers dart behind mossy stumps with short-swords and iron-tipped bolts!`,
-                enemy: {
-                  name: "Borderland Poachers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("borderland_poachers_d2zgu4"),
                   desc: "Ruthless illegal trappers hunting sacred frontier game.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -11290,10 +11270,9 @@
                 zone: zone.name,
                 title: "Moorland Bone-Hound Pack",
                 text: `Bleached ribs clatter across the heather as the Moorland Bone-Hounds circle and snap with cold spectral jaws!`,
-                enemy: {
-                  name: "Moorland Bone-Hound Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moorland_bone_hound_pack_xrjvml"),
                   desc: "Relentless skeletal hounds bound to an ancient standing-stone cairn.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
                   items: [matId, "alchemical_oil"], flee: 4
                 },
@@ -11368,11 +11347,9 @@
                 zone: zone.name,
                 title: "Thornwood Amber-Wasps",
                 text: `Translucent wings blur in the dappled light as the Thornwood Amber-Wasps dive in stinging arcs around the hollowed elm!`,
-                enemy: {
-                  name: "Thornwood Amber-Wasps",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thornwood_amber_wasps_61cz8x"),
                   desc: "Fierce woodland giant wasps defending a rich golden hive.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.0),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11447,11 +11424,9 @@
                 zone: zone.name,
                 title: "Saltfang Tide-Skulkers",
                 text: `Salt spray flies across the slick boulders as the Saltfang Tide-Skulkers lunge with barnacle-crusted gaffs and barbed nets!`,
-                enemy: {
-                  name: "Saltfang Tide-Skulkers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("saltfang_tide_skulkers_1xme28w"),
                   desc: "Amphibious coastal scavengers armed with rusted salvage gaffs.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["cold"], vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
                   items: [matId, "alchemical_oil"], flee: 4
                 },
@@ -11526,11 +11501,9 @@
                 zone: zone.name,
                 title: "Ash-Bound Wisp Stalkers",
                 text: `Cinder-cloaked spirits drift silently out of the ruined kiln, hurling icy-blue bolts of ghostly ember-fire!`,
-                enemy: {
-                  name: "Ash-Bound Wisp Stalkers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ash_bound_wisp_stalkers_syuicf"),
                   desc: "Restless ember-spirits haunting a collapsed moorland charcoal kiln.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic", "fire"], vuln: ["radiant", "cold"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.05),
                   items: [matId, "torch"], flee: 4
                 },
@@ -11597,12 +11570,8 @@
                 zone: zone.name,
                 title: "Grimjaw the Iron-Tusked",
                 text: `Lowering twin iron-sheathed tusks, Grimjaw the Iron-Tusked barrels across the clearing like an armored battering ram!`,
-                enemy: {
-                  name: "Grimjaw the Iron-Tusked",
-                  desc: "A notorious frontier Elite Bounty—an iron-barded dire war-boar with razor tusks.",
-                  isBoss: true, hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["cleave", "shield_wall"],
-                  resist: ["poison"], vuln: ["fire"],
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("grimjaw_the_iron_tusked_16xqeyn"),
+                  desc: "A notorious frontier Elite Bounty—an iron-barded dire war-boar with razor tusks.", hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   weakCw: ["BOUNTY_SNARED"],
                   xp: Math.round(baseXp * 2.0), gold: Math.round(baseGold * 1.8),
                   items: [...bountyLoot, matId], flee: 4
@@ -11669,11 +11638,9 @@
                 zone: zone.name,
                 title: "Briar-Stag Hatchlings",
                 text: `Vines whip through the underbrush as the Briar-Stag Hatchlings bound across the mossy clearing!`,
-                enemy: {
-                  name: "Briar-Stag Hatchlings",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_stag_hatchlings_12subik"),
                   desc: "Thorn-crowned woodland beasts guarding an ancient frontier milestone.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.95),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11737,11 +11704,9 @@
                 zone: zone.name,
                 title: "Tide-Mist Harpies",
                 text: `Salt-matted wings snap in the gale as the Tide-Mist Harpies rake across the rocks with hooked talons!`,
-                enemy: {
-                  name: "Tide-Mist Harpies",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tide_mist_harpies_np21ul"),
                   desc: "Fierce sea-cliff scavengers nesting near coastal beacon posts.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
                   items: [matId, "torch"], flee: 4
                 },
@@ -11805,11 +11770,9 @@
                 zone: zone.name,
                 title: "Peat-Risen Ghoul-Scavengers",
                 text: `Dripping black bog-mud, the Peat-Risen Ghoul-Scavengers scramble over the broken cart wheels with snapping claws!`,
-                enemy: {
-                  name: "Peat-Risen Ghoul-Scavengers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("peat_risen_ghoul_scavengers_rl6ki5"),
                   desc: "Ravenous moorland undead picking through a sunken abbey relic-cart.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic"], vuln: ["radiant"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11873,11 +11836,9 @@
                 zone: zone.name,
                 title: "Bramble-Back Boars",
                 text: `Thorn-matted hides bristling, the Bramble-Back Boars plow through the mud with flashing tusks!`,
-                enemy: {
-                  name: "Bramble-Back Boars",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bramble_back_boars_1rptovt"),
                   desc: "Fierce woodland tuskers nesting beside a wrecked timber wagon.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11941,11 +11902,9 @@
                 zone: zone.name,
                 title: "Salt-Scale Snap-Drakes",
                 text: `Sea-spray hisses off shimmering blue-grey scales as the Salt-Scale Snap-Drakes dart across the tidal rocks!`,
-                enemy: {
-                  name: "Salt-Scale Snap-Drakes",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("salt_scale_snap_drakes_4kb2nl"),
                   desc: "Territorial coastal drakes hunting among tide-pool wreckage.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["cold"], vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.0),
                   items: [matId, "torch"], flee: 4
                 },
@@ -12009,11 +11968,9 @@
                 zone: zone.name,
                 title: "Cairn-Bound Barrow Hounds",
                 text: `Pale blue fire trails from skeletal ribs as the Cairn-Bound Barrow Hounds lunge out of the moorland fog!`,
-                enemy: {
-                  name: "Cairn-Bound Barrow Hounds",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cairn_bound_barrow_hounds_exgltg"),
                   desc: "Spectral hounds bound to an ancient moorland boundary cairn.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic"], vuln: ["radiant"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -12078,11 +12035,9 @@
                 zone: zone.name,
                 title: "Bog-Lurker Drakes",
                 text: `Scaly crests flare amber as the Bog-Lurker Drakes splash onto the wagon track, jaws dripping caustic marsh-bile!`,
-                enemy: {
-                  name: "Bog-Lurker Drakes",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bog_lurker_drakes_1xe6lj2"),
                   desc: "Feral lesser drakes nesting near cracked frontier milestones.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["poison_spit"], resist: ["poison"], vuln: ["cold"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.1),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -12147,11 +12102,9 @@
                 zone: zone.name,
                 title: "Cinder-Spore Crawlers",
                 text: `Glowing red vents flare beneath iron-hard carapace plates as the Cinder-Spore Crawlers scuttle out of the kiln ash!`,
-                enemy: {
-                  name: "Cinder-Spore Crawlers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cinder_spore_crawlers_125tq5l"),
                   desc: "Ash-burrowing centipedes feeding on smoldering charcoal embers.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["breath"], resist: ["fire"], vuln: ["cold"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "mana_elixir"], flee: 4
                 },
@@ -12216,11 +12169,9 @@
                 zone: zone.name,
                 title: "Hollow-Bark Brigands",
                 text: `Bark-masked highwaymen vault off the splintered wagon bed with rusted axes raised!`,
-                enemy: {
-                  name: "Hollow-Bark Brigands",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hollow_bark_brigands_1nf2xkf"),
                   desc: "Desperate frontier cutthroats stripping bogged-down merchant wagons.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["cleave"], resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.45), gold: Math.round(baseGold * 1.15),
                   items: [matId, "health_potion"], flee: 4
                 },

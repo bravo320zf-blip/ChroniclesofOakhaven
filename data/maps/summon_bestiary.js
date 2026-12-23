@@ -7319,3 +7319,2220 @@ Object.assign(window.OAKHAVEN.Bestiary.enemies, {
     "undead": true
   }
 });
+
+Object.assign(window.OAKHAVEN.Bestiary.enemies, {
+  "goblin_sentries_qdcd2n": {
+    "ac": 9,
+    "atk": 2,
+    "dmg": 3,
+    "hp": 13,
+    "name": "Goblin Sentries",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "goblin_brute_1n7w6bp": {
+    "abilities": [
+      "cleave"
+    ],
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 16,
+    "name": "Goblin Brute",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "skeleton_sentinel_1rwa9hr": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 15,
+    "name": "Skeleton Sentinel",
+    "resist": [
+      "necrotic",
+      "poison"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "cistern_lurker_1knl6rn": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Cistern Lurker",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "giant_cave_spider_9lhinh": {
+    "abilities": [
+      "poison_spit"
+    ],
+    "ac": 11,
+    "atk": 3,
+    "dmg": 5,
+    "hp": 20,
+    "name": "Giant Cave Spider",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "stone_gargoyle_1nqexqq": {
+    "abilities": [
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Stone Gargoyle",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "spectral_duelist_1bjpqji": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Spectral Duelist",
+    "resist": [
+      "necrotic",
+      "cold"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "bone_golem_1dy6m7p": {
+    "abilities": [
+      "cleave",
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "isBoss": true,
+    "name": "Bone Golem",
+    "resist": [
+      "necrotic",
+      "poison"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "lich_king_malakor_1m2xpzc": {
+    "abilities": [
+      "breath",
+      "summon_minion",
+      "shield_wall"
+    ],
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 34,
+    "isBoss": true,
+    "name": "Lich-King Malakor",
+    "resist": [
+      "necrotic",
+      "cold",
+      "poison"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant",
+      "fire"
+    ]
+  },
+  "briar_acolyte_1vmyku7": {
+    "abilities": [
+      "poison_spit"
+    ],
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 15,
+    "name": "Briar Acolyte",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "blight_wolves_dtje4s": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 16,
+    "name": "Blight Wolves",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "druid_wight_1nrvwkq": {
+    "abilities": [
+      "poison_spit"
+    ],
+    "ac": 11,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Druid Wight",
+    "resist": [
+      "necrotic",
+      "poison"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant",
+      "fire"
+    ]
+  },
+  "barrow_stalker_e5cdd3": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 19,
+    "name": "Barrow Stalker",
+    "resist": [
+      "necrotic",
+      "cold"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "stag_wraith_lord_uts96w": {
+    "abilities": [
+      "cleave",
+      "breath"
+    ],
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 20,
+    "isBoss": true,
+    "name": "Stag-Wraith Lord",
+    "resist": [
+      "necrotic",
+      "cold"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant",
+      "fire"
+    ]
+  },
+  "stag_wraith_lord_16cplr1": {
+    "abilities": [
+      "cleave",
+      "breath",
+      "summon_minion"
+    ],
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 26,
+    "isBoss": true,
+    "name": "Stag-Wraith Lord",
+    "resist": [
+      "necrotic",
+      "cold"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant",
+      "fire"
+    ]
+  },
+  "kobold_sappers_1d5dmuv": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Kobold Sappers",
+    "vuln": [
+      "cold"
+    ]
+  },
+  "tunnel_crawler_1518uj6": {
+    "abilities": [
+      "poison_spit"
+    ],
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Tunnel Crawler",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "clockwork_sentry_1qt4ydp": {
+    "abilities": [
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Clockwork Sentry",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "magma_mephit_1v5apc4": {
+    "abilities": [
+      "breath"
+    ],
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Magma Mephit",
+    "resist": [
+      "fire"
+    ],
+    "vuln": [
+      "cold"
+    ]
+  },
+  "obsidian_golem_overridden_w2nh2x": {
+    "abilities": [
+      "cleave",
+      "shield_wall"
+    ],
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "isBoss": true,
+    "name": "Obsidian Golem (Overridden)",
+    "resist": [
+      "fire",
+      "poison"
+    ],
+    "vuln": [
+      "cold",
+      "lightning"
+    ]
+  },
+  "obsidian_golem_1gns3vh": {
+    "abilities": [
+      "cleave",
+      "breath",
+      "shield_wall"
+    ],
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "isBoss": true,
+    "name": "Obsidian Golem",
+    "resist": [
+      "fire",
+      "poison"
+    ],
+    "vuln": [
+      "cold",
+      "lightning"
+    ]
+  },
+  "crimson_spell_knight_1jexmvv": {
+    "abilities": [
+      "cleave",
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Crimson Spell-Knight",
+    "resist": [
+      "fire"
+    ],
+    "vuln": [
+      "cold"
+    ]
+  },
+  "arcane_wisps_apkna": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 20,
+    "name": "Arcane Wisps",
+    "resist": [
+      "lightning"
+    ],
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "mirror_phantom_1iprjkk": {
+    "abilities": [
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 24,
+    "name": "Mirror Phantom",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "astral_elemental_2u2xjk": {
+    "abilities": [
+      "breath"
+    ],
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Astral Elemental",
+    "resist": [
+      "fire",
+      "lightning"
+    ],
+    "vuln": [
+      "cold"
+    ]
+  },
+  "vaelen_s_echo_unstable_wo32qy": {
+    "abilities": [
+      "breath",
+      "shield_wall"
+    ],
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "isBoss": true,
+    "name": "Vaelen's Echo (Unstable)",
+    "resist": [
+      "lightning",
+      "cold"
+    ],
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "astral_archmage_s_echo_14g53at": {
+    "abilities": [
+      "breath",
+      "summon_minion",
+      "shield_wall"
+    ],
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "isBoss": true,
+    "name": "Astral Archmage's Echo",
+    "resist": [
+      "lightning",
+      "cold"
+    ],
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "sahuagin_raiders_1rbksqf": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 15,
+    "name": "Sahuagin Raiders",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "giant_reef_crab_12luuwh": {
+    "abilities": [
+      "shield_wall"
+    ],
+    "ac": 11,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 17,
+    "name": "Giant Reef Crab",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "skeletal_buccaneers_jwkxf5": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Skeletal Buccaneers",
+    "resist": [
+      "necrotic",
+      "poison"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "drowned_bosun_1u11l5z": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Drowned Bosun",
+    "undead": true
+  },
+  "captain_marrowbone_weakened_7hq35s": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Captain Marrowbone (Weakened)",
+    "undead": true
+  },
+  "captain_marrowbone_t2fzp6": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 27,
+    "name": "Captain Marrowbone",
+    "undead": true
+  },
+  "plague_cultists_18f71ex": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 17,
+    "name": "Plague Cultists"
+  },
+  "caustic_ooze_1uktl0q": {
+    "ac": 9,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Caustic Ooze"
+  },
+  "cult_alchemist_b5nnp0": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Cult Alchemist"
+  },
+  "blight_abomination_4mqpc": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Blight Abomination",
+    "undead": true
+  },
+  "blight_apothecary_weakened_9luny4": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Blight Apothecary (Weakened)"
+  },
+  "master_malgrath_1wm61xr": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 28,
+    "name": "Master Malgrath"
+  },
+  "frost_goblin_raiders_r0fl76": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 17,
+    "name": "Frost-Goblin Raiders"
+  },
+  "glacier_ice_stalker_t4giep": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Glacier Ice-Stalker"
+  },
+  "jarl_skaldor_weakened_16futqw": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Jarl Skaldor (Weakened)"
+  },
+  "jarl_skaldor_l337gm": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 29,
+    "name": "Jarl Skaldor"
+  },
+  "sseth_serpent_guards_pzblw0": {
+    "ac": 11,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 19,
+    "name": "Sseth Serpent-Guards"
+  },
+  "high_priest_sszar_shaken_1ka64y8": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "High Priest Sszar (Shaken)"
+  },
+  "high_priest_sszar_1psk8xm": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 27,
+    "name": "High Priest Sszar"
+  },
+  "clockwork_hounds_16kfv62": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Clockwork Hounds"
+  },
+  "brass_sentinel_1lhzipd": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Brass Sentinel"
+  },
+  "arch_machinist_core_glitched_a2v4vv": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Arch-Machinist Core (Glitched)"
+  },
+  "arch_machinist_core_1ww6au8": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Arch-Machinist Core"
+  },
+  "cinder_knights_drewox": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Cinder Knights",
+    "undead": true
+  },
+  "ash_wraith_champion_1351xri": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Ash-Wraith Champion",
+    "undead": true
+  },
+  "the_red_baron_weakened_1ialopn": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 27,
+    "name": "The Red Baron (Weakened)",
+    "undead": true
+  },
+  "the_undying_red_baron_12njqyx": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "The Undying Red Baron",
+    "undead": true
+  },
+  "giant_bog_toad_1p6hwj1": {
+    "ac": 10,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Giant Bog-Toad"
+  },
+  "swamp_hag_morwenna_unwarded_1gw3hb6": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Swamp Hag Morwenna (Unwarded)"
+  },
+  "swamp_hag_morwenna_3680zw": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Swamp Hag Morwenna"
+  },
+  "crystal_salt_beetles_14e49qd": {
+    "ac": 11,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Crystal Salt-Beetles"
+  },
+  "quartz_shard_wraith_333473": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Quartz Shard-Wraith"
+  },
+  "crystal_bound_overseer_1f367mg": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Crystal-Bound Overseer"
+  },
+  "drowned_wreckers_1sojrlh": {
+    "ac": 10,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 18,
+    "name": "Drowned Wreckers",
+    "undead": true
+  },
+  "lantern_warden_dimmed_x3u1ga": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 21,
+    "name": "Lantern-Warden (Dimmed)",
+    "undead": true
+  },
+  "the_lantern_warden_mqribm": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 27,
+    "name": "The Lantern-Warden",
+    "undead": true
+  },
+  "black_banner_cutthroats_1fwnl7g": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Black Banner Cutthroats"
+  },
+  "warlord_vane_cornered_16qw0q": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Warlord Vane (Cornered)"
+  },
+  "warlord_vane_1iatvzj": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 28,
+    "name": "Warlord Vane"
+  },
+  "amber_forged_sentinel_97vigp": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Amber-Forged Sentinel"
+  },
+  "dusk_priestess_nyra_blinded_1h04i49": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Dusk-Priestess Nyra (Blinded)"
+  },
+  "dusk_priestess_nyra_15lpp8": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Dusk-Priestess Nyra"
+  },
+  "cinder_drake_whelplings_iy9p5a": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Cinder-Drake Whelplings"
+  },
+  "cinder_drake_matriarch_chilled_1jfw2ma": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Cinder-Drake Matriarch (Chilled)"
+  },
+  "cinder_drake_matriarch_dum606": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Cinder-Drake Matriarch"
+  },
+  "cinder_drake_matriarch_staggered_1l95nyy": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Cinder-Drake Matriarch (Staggered)"
+  },
+  "malakor_s_dread_guard_1j9rdac": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Malakor's Dread-Guard",
+    "undead": true
+  },
+  "choir_of_bone_mages_df57es": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 25,
+    "name": "Choir of Bone-Mages",
+    "undead": true
+  },
+  "regent_vaelor_unbound_1rko886": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Regent Vaelor (Unbound)",
+    "undead": true
+  },
+  "death_knight_regent_vaelor_f6uo3x": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Death-Knight Regent Vaelor",
+    "undead": true
+  },
+  "blight_spriggans_edmeck": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 22,
+    "name": "Blight-Spriggans"
+  },
+  "arch_treant_malgroot_purged_u47yxl": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Arch-Treant Malgroot (Purged)"
+  },
+  "arch_treant_malgroot_1hk4v8d": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 33,
+    "name": "Arch-Treant Malgroot"
+  },
+  "deep_one_marauders_1id9x8w": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Deep-One Marauders"
+  },
+  "kraken_priest_orlov_off_balance_knbomr": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Kraken-Priest Orlov (Off-Balance)"
+  },
+  "kraken_priest_orlov_1dkej7q": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Kraken-Priest Orlov"
+  },
+  "quartz_choir_knights_itge44": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Quartz Choir-Knights"
+  },
+  "resonant_sovereign_cracked_jqlmoj": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 29,
+    "name": "Resonant Sovereign (Cracked)"
+  },
+  "the_resonant_sovereign_16tsbm6": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 37,
+    "name": "The Resonant Sovereign"
+  },
+  "magma_wyvern_1loo8xk": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Magma Wyvern"
+  },
+  "ignaroth_chilled_183qszi": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Ignaroth (Chilled)"
+  },
+  "ignaroth_the_elder_wyrm_uq12h3": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 45,
+    "name": "Ignaroth the Elder Wyrm"
+  },
+  "crystal_mounts_predators_tdc32u": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 22,
+    "name": "Crystal Mounts Predators"
+  },
+  "bloodthirsty_krampus_pack_lu8j9l": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Bloodthirsty Krampus Pack"
+  },
+  "heathen_horror_glacier_skeletons_tmpapo": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Heathen Horror & Glacier Skeletons",
+    "undead": true
+  },
+  "progeny_of_acirenzia_1fy7i0h": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 28,
+    "name": "Progeny of Acirenzia",
+    "undead": true
+  },
+  "cavern_progeny_of_acirenzia_hqu6oy": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 28,
+    "name": "Cavern Progeny of Acirenzia",
+    "undead": true
+  },
+  "garnar_bear_warriors_195niuu": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 28,
+    "name": "Garnar Bear Warriors"
+  },
+  "shadow_of_the_echoes_1e2jghy": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 29,
+    "name": "Shadow of the Echoes",
+    "undead": true
+  },
+  "cursed_fanatics_f7v4ic": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 28,
+    "name": "Cursed Fanatics",
+    "undead": true
+  },
+  "iximisi_darkeye_raiders_dylzn3": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Iximisi Darkeye & Raiders"
+  },
+  "murian_s_vampire_acolytes_oq4osu": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 33,
+    "name": "Murian's Vampire Acolytes",
+    "undead": true
+  },
+  "vampire_cultists_of_the_child_4ty8e1": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Vampire Cultists of the Child",
+    "undead": true
+  },
+  "lesser_strix_mire_coven_1ju4un0": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Lesser Strix & Mire Coven"
+  },
+  "mountain_squasc_pack_10h2s6l": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Mountain Squasc Pack"
+  },
+  "priest_servants_of_the_serpent_l1n921": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 34,
+    "name": "Priest & Servants of the Serpent",
+    "undead": true
+  },
+  "glacier_mummy_skeletons_1l08j9s": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 34,
+    "name": "Glacier Mummy & Skeletons",
+    "undead": true
+  },
+  "ancient_tatzelwurm_g12ehj": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 44,
+    "name": "Ancient Tatzelwurm"
+  },
+  "murian_general_sadira_225jmg": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 7,
+    "hp": 46,
+    "name": "Murian & General Sadira",
+    "undead": true
+  },
+  "katryna_silvermoon_defenders_11or128": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 7,
+    "hp": 48,
+    "name": "Katryna Silvermoon & Defenders"
+  },
+  "owlrock_foul_guls_15nosac": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Owlrock Foul Guls"
+  },
+  "sepulchral_guls_lpvpn5": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Sepulchral Guls"
+  },
+  "cemetery_lemures_11yiknh": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 35,
+    "name": "Cemetery Lemures",
+    "undead": true
+  },
+  "mirgan_grimfeather_horror_1370zuz": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 48,
+    "name": "Mirgan Grimfeather & Horror"
+  },
+  "vaas_cemetery_lemures_fvujai": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 40,
+    "name": "Vaas Cemetery Lemures",
+    "undead": true
+  },
+  "vanisia_enthralled_priestess_1j1yor": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 48,
+    "name": "Vanisia, Enthralled Priestess",
+    "undead": true
+  },
+  "streghi_badelisk_s9yfax": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 46,
+    "name": "Streghi Badelisk"
+  },
+  "arkea_witch_of_mazarol_19cbx4d": {
+    "ac": 15,
+    "atk": 8,
+    "dmg": 8,
+    "hp": 56,
+    "name": "Arkea, Witch of Mazarol"
+  },
+  "alchemical_fire_elementals_16cyq7b": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 48,
+    "name": "Alchemical Fire Elementals"
+  },
+  "popin_porphyr_flesh_golems_15kr0pa": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 52,
+    "name": "Popin Porphyr & Flesh Golems"
+  },
+  "urid_unspeakable_revenant_1soqjja": {
+    "ac": 15,
+    "atk": 8,
+    "dmg": 8,
+    "hp": 56,
+    "name": "Urid, Unspeakable Revenant",
+    "undead": true
+  },
+  "possessed_enclave_assassins_r4ak60": {
+    "ac": 15,
+    "atk": 8,
+    "dmg": 8,
+    "hp": 54,
+    "name": "Possessed Enclave Assassins"
+  },
+  "broken_vault_ghasts_y5k7bt": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 52,
+    "name": "Broken Vault Ghasts",
+    "undead": true
+  },
+  "daughters_of_vengeance_1h9ce0w": {
+    "ac": 15,
+    "atk": 8,
+    "dmg": 8,
+    "hp": 54,
+    "name": "Daughters of Vengeance",
+    "undead": true
+  },
+  "swarm_of_maggot_men_13049mw": {
+    "ac": 14,
+    "atk": 8,
+    "dmg": 8,
+    "hp": 56,
+    "name": "Swarm of Maggot Men"
+  },
+  "amelera_the_ghost_witch_ex367c": {
+    "ac": 16,
+    "atk": 9,
+    "dmg": 9,
+    "hp": 68,
+    "name": "Amelera, The Ghost Witch",
+    "undead": true
+  },
+  "sorokin_spies_hounds_1e8wnr": {
+    "ac": 11,
+    "atk": 3,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Sorokin Spies & Hounds"
+  },
+  "red_goddess_raiders_2tv0mp": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 21,
+    "name": "Red Goddess Raiders"
+  },
+  "veteran_swordbreaker_skeleton_16wrkyv": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Veteran Swordbreaker Skeleton",
+    "undead": true
+  },
+  "derro_gatehouse_guards_1itdqf5": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 20,
+    "name": "Derro Gatehouse Guards"
+  },
+  "derro_keeper_cockatrices_e6htlv": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 4,
+    "hp": 22,
+    "name": "Derro Keeper & Cockatrices"
+  },
+  "graknir_derro_shaman_y11yh1": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 27,
+    "name": "Graknir, Derro Shaman"
+  },
+  "bloody_bones_stalkers_1xwfun0": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 24,
+    "name": "Bloody Bones Stalkers",
+    "undead": true
+  },
+  "exiled_beggar_ghouls_6g4qnu": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Exiled Beggar Ghouls",
+    "undead": true
+  },
+  "carrion_otyugh_1ugq5q9": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Carrion Otyugh"
+  },
+  "the_crawling_charnel_pv2wug": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 34,
+    "name": "The Crawling Charnel",
+    "undead": true
+  },
+  "drow_trapdoor_spiders_12x9g71": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 23,
+    "name": "Drow Trapdoor Spiders"
+  },
+  "sabrae_thriza_fxpuv7": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Sabrae & Thriza"
+  },
+  "nizana_darakhul_infiltrator_1orzlf1": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 33,
+    "name": "Nizana, Darakhul Infiltrator",
+    "undead": true
+  },
+  "deathcap_myconid_colony_12x9bvq": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Deathcap Myconid Colony"
+  },
+  "dinnas_grym_surprised_1f8izb2": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Dinnas Grym (Surprised)",
+    "undead": true
+  },
+  "dinnas_grym_imperial_ghouls_13g1vtp": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Dinnas Grym & Imperial Ghouls",
+    "undead": true
+  },
+  "red_sisters_of_marena_83ea3x": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Red Sisters of Marena"
+  },
+  "vampire_spawn_ux3wfy": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 27,
+    "name": "Vampire Spawn",
+    "undead": true
+  },
+  "the_vampire_curate_weakened_11in8ak": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "The Vampire Curate (Weakened)",
+    "undead": true
+  },
+  "the_vampire_curate_j1ox6g": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "The Vampire Curate",
+    "undead": true
+  },
+  "tunnel_black_puddings_x2h4ba": {
+    "ac": 10,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Tunnel Black Puddings"
+  },
+  "throttle_darakhul_patrol_i7tfub": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 27,
+    "name": "Throttle Darakhul Patrol",
+    "undead": true
+  },
+  "commander_pryor_ellsmark_vbp6oh": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 35,
+    "name": "Commander Pryor Ellsmark",
+    "undead": true
+  },
+  "dru_wytchlight_1jephoe": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Dru Wytchlight",
+    "undead": true
+  },
+  "pass_ghoul_archers_1vfh1q1": {
+    "ac": 11,
+    "atk": 4,
+    "dmg": 5,
+    "hp": 25,
+    "name": "Pass Ghoul Archers",
+    "undead": true
+  },
+  "ledge_darakhul_bombers_tya3n7": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 26,
+    "name": "Ledge Darakhul Bombers",
+    "undead": true
+  },
+  "pravus_s_ghoul_vanguard_1ky5f7m": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 5,
+    "hp": 28,
+    "name": "Pravus's Ghoul Vanguard",
+    "undead": true
+  },
+  "sir_pravus_ghost_knight_1fw2r05": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 36,
+    "name": "Sir Pravus, Ghost Knight",
+    "undead": true
+  },
+  "order_of_the_ebon_star_14w4baj": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 34,
+    "name": "Order of the Ebon Star",
+    "undead": true
+  },
+  "imperium_executioner_squad_pty2vw": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 35,
+    "name": "Imperium Executioner Squad",
+    "undead": true
+  },
+  "radka_s_ghoul_guard_qupe43": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Radka's Ghoul Guard",
+    "undead": true
+  },
+  "prison_wraiths_ryaife": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 28,
+    "name": "Prison Wraiths",
+    "undead": true
+  },
+  "radka_s_hell_hounds_1ntx4kf": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Radka's Hell Hounds"
+  },
+  "imperial_ghoul_supervisors_1b9r9lr": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 29,
+    "name": "Imperial Ghoul Supervisors",
+    "undead": true
+  },
+  "vampire_priestess_radka_cornered_gl3tjh": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Vampire Priestess Radka (Cornered)",
+    "undead": true
+  },
+  "vampire_priestess_radka_jnndlm": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 42,
+    "name": "Vampire Priestess Radka",
+    "undead": true
+  },
+  "waktwaza_s_deathcaps_17iyf0o": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 30,
+    "name": "Waktwaza's Deathcaps"
+  },
+  "ilxanthiard_s_rot_ghouls_86zgnx": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 32,
+    "name": "Ilxanthiard's Rot-Ghouls",
+    "undead": true
+  },
+  "ilxanthiard_paragon_of_rot_xx8upp": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 42,
+    "name": "Ilxanthiard, Paragon of Rot",
+    "undead": true
+  },
+  "gizzard_bone_swarms_1wv1tb2": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 34,
+    "name": "Gizzard Bone Swarms",
+    "undead": true
+  },
+  "citadel_corpse_mound_irri94": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 35,
+    "name": "Citadel Corpse Mound",
+    "undead": true
+  },
+  "automata_devils_dyp0ch": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Automata Devils"
+  },
+  "decoy_hierophant_lich_127owyt": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Decoy Hierophant Lich",
+    "undead": true
+  },
+  "pact_lich_augrimm_disrupted_5719jc": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 42,
+    "name": "Pact Lich Augrimm (Disrupted)",
+    "undead": true
+  },
+  "pact_lich_augrimm_hx7bqx": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 50,
+    "name": "Pact Lich Augrimm",
+    "undead": true
+  },
+  "sunseeker_cave_giants_8m7xfs": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Sunseeker Cave Giants"
+  },
+  "corrupting_ooze_fungi_1xweifi": {
+    "ac": 11,
+    "atk": 6,
+    "dmg": 6,
+    "hp": 34,
+    "name": "Corrupting Ooze & Fungi"
+  },
+  "sunseeker_barracks_giants_y58fr4": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Sunseeker Barracks Giants"
+  },
+  "shaman_savvess_qgsesd": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 46,
+    "name": "Shaman Savvess"
+  },
+  "cave_touched_dwarves_1a64npv": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Cave-Touched Dwarves"
+  },
+  "stoneboar_assassins_a0v5ab": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Stoneboar Assassins"
+  },
+  "stoneboar_archmage_wmp3vt": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 38,
+    "name": "Stoneboar Archmage"
+  },
+  "ashkreigel_adult_cave_dragon_1fkqeqp": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 48,
+    "name": "Ashkreigel, Adult Cave Dragon"
+  },
+  "ashkreigel_the_undying_tyrant_7x02w2": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 54,
+    "name": "Ashkreigel the Undying Tyrant"
+  },
+  "briarwood_outlaw_1bevfuc": {
+    "ac": 12,
+    "atk": 4,
+    "dmg": 6,
+    "hp": 22,
+    "name": "Briarwood Outlaw"
+  },
+  "marshland_snapper_1ln2qg3": {
+    "ac": 13,
+    "atk": 4,
+    "dmg": 6,
+    "hp": 24,
+    "name": "Marshland Snapper"
+  },
+  "giant_mill_rat_pack_1ewa6z8": {
+    "ac": 12,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Giant Mill-Rat Pack"
+  },
+  "kingsroad_cutpurse_ocyxe8": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 24,
+    "name": "Kingsroad Cutpurse"
+  },
+  "viaduct_river_stalker_1tsqyd9": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 28,
+    "name": "Viaduct River-Stalker"
+  },
+  "willow_ford_smuggler_efz6gi": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Willow Ford Smuggler"
+  },
+  "abbey_crypt_warden_cu402t": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 30,
+    "name": "Abbey Crypt Warden"
+  },
+  "bell_tower_ghoul_69dk34": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 28,
+    "name": "Bell-Tower Ghoul"
+  },
+  "shadowfen_mire_lurker_c7xw5m": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 28,
+    "name": "Shadowfen Mire-Lurker"
+  },
+  "drowned_barge_hand_1flz8cf": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 30,
+    "name": "Drowned Barge-Hand"
+  },
+  "bog_rune_shade_1xtwkcx": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 30,
+    "name": "Bog-Rune Shade"
+  },
+  "blackreed_viper_brood_sov8zm": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 6,
+    "hp": 26,
+    "name": "Blackreed Viper Brood"
+  },
+  "fen_hound_scavenger_104z2oo": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 28,
+    "name": "Fen-Hound Scavenger"
+  },
+  "moss_bound_sentinel_8yy0jq": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Moss-Bound Sentinel"
+  },
+  "greenflame_vault_guardian_1hybei3": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Greenflame Vault Guardian"
+  },
+  "highland_crag_stalker_5gri51": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 28,
+    "name": "Highland Crag-Stalker"
+  },
+  "tide_cave_smuggler_1rf769b": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 32,
+    "name": "Tide-Cave Smuggler"
+  },
+  "loch_kelpie_shade_a3pv2k": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 32,
+    "name": "Loch Kelpie Shade"
+  },
+  "winch_yard_buccaneer_iw7yud": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 32,
+    "name": "Winch-Yard Buccaneer"
+  },
+  "sea_cave_cutthroat_1p0iyih": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Sea-Cave Cutthroat"
+  },
+  "ironreach_stone_golem_1wpsjbr": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Ironreach Stone-Golem"
+  },
+  "deepvein_kobold_sapper_1nahee8": {
+    "ac": 13,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 30,
+    "name": "Deepvein Kobold Sapper"
+  },
+  "chasm_rock_harpy_1ef0z4h": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Chasm Rock-Harpy"
+  },
+  "gorge_shadow_stalker_2tbqe7": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 36,
+    "name": "Gorge Shadow-Stalker"
+  },
+  "deepvein_rail_reaver_z5vbv5": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Deepvein Rail-Reaver"
+  },
+  "armored_slate_beetle_pfkecd": {
+    "ac": 15,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 36,
+    "name": "Armored Slate-Beetle"
+  },
+  "slag_forged_sentinel_gvq4z4": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 40,
+    "name": "Slag-Forged Sentinel"
+  },
+  "root_stalker_briarhound_d2gnyi": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 30,
+    "name": "Root-Stalker Briarhound"
+  },
+  "spore_crowned_myconid_1egkszi": {
+    "ac": 13,
+    "atk": 5,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Spore-Crowned Myconid"
+  },
+  "moss_gilded_guardian_1ctmq2c": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 7,
+    "hp": 34,
+    "name": "Moss-Gilded Guardian"
+  },
+  "amber_sap_dryad_stalker_1vm3ji6": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 36,
+    "name": "Amber-Sap Dryad Stalker"
+  },
+  "elderwood_lantern_warden_12zpbp": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Elderwood Lantern-Warden"
+  },
+  "ley_rift_shard_elemental_1hfa9fd": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 36,
+    "name": "Ley-Rift Shard Elemental"
+  },
+  "astral_prism_construct_ahfhb6": {
+    "ac": 15,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Astral Prism Construct"
+  },
+  "clockwork_star_keeper_hb4t53": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 40,
+    "name": "Clockwork Star-Keeper"
+  },
+  "rift_touched_gargoyle_7s8naa": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Rift-Touched Gargoyle"
+  },
+  "mirror_glass_automaton_ln84ft": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 40,
+    "name": "Mirror-Glass Automaton"
+  },
+  "rime_cursed_corsair_w438gt": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Rime-Cursed Corsair"
+  },
+  "glacial_ice_stalker_p93m0j": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 8,
+    "hp": 40,
+    "name": "Glacial Ice-Stalker"
+  },
+  "frost_fang_cave_bear_cnf9y5": {
+    "ac": 14,
+    "atk": 7,
+    "dmg": 9,
+    "hp": 42,
+    "name": "Frost-Fang Cave Bear"
+  },
+  "winter_mane_dire_wolf_1p6gfij": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Winter-Mane Dire Wolf"
+  },
+  "rime_glass_ice_mephit_pack_1tbf7eh": {
+    "ac": 14,
+    "atk": 6,
+    "dmg": 8,
+    "hp": 38,
+    "name": "Rime-Glass Ice Mephit Pack"
+  },
+  "frost_runed_lake_sentinel_7jywrg": {
+    "ac": 15,
+    "atk": 7,
+    "dmg": 9,
+    "hp": 44,
+    "name": "Frost-Runed Lake Sentinel"
+  },
+  "barrow_sentinel_6qnu6f": {
+    "name": "Barrow Sentinel",
+    "resist": [
+      "necrotic"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "colonnade_briar_spriggan_173sway": {
+    "name": "Colonnade Briar-Spriggan",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "fen_mire_warden_1v0gmiq": {
+    "name": "Fen Mire-Warden",
+    "resist": [
+      "necrotic"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "elen_ley_sentinel_1nytw4h": {
+    "name": "Elen Ley-Sentinel",
+    "resist": [
+      "lightning"
+    ],
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "highland_harpy_scout_1t1yiy4": {
+    "name": "Highland Harpy Scout",
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "loch_stalker_crab_10w5nb8": {
+    "name": "Loch-Stalker Crab",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "crate_venom_weaver_xinp18": {
+    "name": "Crate Venom-Weaver",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "camp_cutpurse_2pl0d8": {
+    "name": "Camp Cutpurse"
+  },
+  "ring_guardian_thorn_sprites_1azrx26": {
+    "name": "Ring-Guardian Thorn Sprites",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "protective_dire_owlbear_1daf6vr": {
+    "name": "Protective Dire Owlbear"
+  },
+  "roadside_chest_mimic_1yqm8h9": {
+    "name": "Roadside Chest-Mimic",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "brigand_bounty_stalker_1obcf9f": {
+    "name": "Brigand Bounty-Stalker"
+  },
+  "restless_cairn_knight_1r058da": {
+    "name": "Restless Cairn-Knight",
+    "resist": [
+      "necrotic"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "blight_straw_effigy_18nsdkt": {
+    "name": "Blight-Straw Effigy",
+    "vuln": [
+      "fire"
+    ]
+  },
+  "rock_back_tide_crusher_fov6n1": {
+    "name": "Rock-Back Tide-Crusher",
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "sore_loser_goblin_gambler_11of88c": {
+    "name": "Sore-Loser Goblin Gambler"
+  },
+  "ley_rift_wraith_qw7kwd": {
+    "name": "Ley-Rift Wraith",
+    "resist": [
+      "lightning"
+    ]
+  },
+  "frostbound_revenant_156rtzh": {
+    "name": "Frostbound Revenant",
+    "resist": [
+      "cold"
+    ],
+    "undead": true,
+    "vuln": [
+      "fire"
+    ]
+  },
+  "thornwood_timber_wolves_rnpqv7": {
+    "name": "Thornwood Timber Wolves",
+    "undead": false
+  },
+  "saltfang_reef_stalkers_1v8917c": {
+    "name": "Saltfang Reef-Stalkers",
+    "undead": false
+  },
+  "moorland_bone_stalkers_xhwmsn": {
+    "name": "Moorland Bone-Stalkers",
+    "undead": true
+  },
+  "frontier_highway_bandits_1b3sd5r": {
+    "name": "Frontier Highway Bandits"
+  },
+  "frontier_poacher_1tpu4hz": {
+    "name": "Frontier Poacher"
+  },
+  "highway_cutpurses_by12q3": {
+    "name": "Highway Cutpurses"
+  },
+  "briar_wolf_pack_1uhc1oc": {
+    "name": "Briar-Wolf Pack"
+  },
+  "moss_bound_sentinel_1tcd5w1": {
+    "name": "Moss-Bound Sentinel"
+  },
+  "restless_moor_wisp_1sp9plb": {
+    "name": "Restless Moor-Wisp",
+    "undead": true
+  },
+  "frontier_bridge_highwaymen_kfo4cd": {
+    "name": "Frontier Bridge Highwaymen"
+  },
+  "scavenger_mire_hounds_1lypfwx": {
+    "name": "Scavenger Mire-Hounds"
+  },
+  "soot_crowned_cinder_spriggans_1byy92y": {
+    "name": "Soot-Crowned Cinder-Spriggans"
+  },
+  "ruin_stalker_goblins_2etej9": {
+    "name": "Ruin-Stalker Goblins"
+  },
+  "frontier_contraband_runners_1bmvgpa": {
+    "name": "Frontier Contraband Runners"
+  },
+  "moss_crowned_bell_wight_19o0h1v": {
+    "name": "Moss-Crowned Bell-Wight",
+    "undead": true
+  },
+  "wild_crag_hound_pack_5trg81": {
+    "name": "Wild Crag-Hound Pack"
+  },
+  "sap_armored_giant_beetle_grc3ij": {
+    "name": "Sap-Armored Giant Beetle"
+  },
+  "frost_spurred_highwaymen_1yk159r": {
+    "name": "Frost-Spurred Highwaymen"
+  },
+  "lantern_wisp_swarm_wwlcm6": {
+    "name": "Lantern-Wisp Swarm"
+  },
+  "burrowing_shale_draker_1xrcows": {
+    "name": "Burrowing Shale-Draker"
+  },
+  "rune_woven_gargoyle_1ffghxa": {
+    "name": "Rune-Woven Gargoyle"
+  },
+  "borderland_poachers_d2zgu4": {
+    "name": "Borderland Poachers"
+  },
+  "moorland_bone_hound_pack_xrjvml": {
+    "name": "Moorland Bone-Hound Pack",
+    "undead": true
+  },
+  "thornwood_amber_wasps_61cz8x": {
+    "name": "Thornwood Amber-Wasps",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "saltfang_tide_skulkers_1xme28w": {
+    "name": "Saltfang Tide-Skulkers",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "ash_bound_wisp_stalkers_syuicf": {
+    "name": "Ash-Bound Wisp Stalkers",
+    "resist": [
+      "necrotic",
+      "fire"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant",
+      "cold"
+    ]
+  },
+  "grimjaw_the_iron_tusked_16xqeyn": {
+    "abilities": [
+      "cleave",
+      "shield_wall"
+    ],
+    "isBoss": true,
+    "name": "Grimjaw the Iron-Tusked",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "briar_stag_hatchlings_12subik": {
+    "name": "Briar-Stag Hatchlings",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "tide_mist_harpies_np21ul": {
+    "name": "Tide-Mist Harpies",
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "peat_risen_ghoul_scavengers_rl6ki5": {
+    "name": "Peat-Risen Ghoul-Scavengers",
+    "resist": [
+      "necrotic"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "bramble_back_boars_1rptovt": {
+    "name": "Bramble-Back Boars",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  },
+  "salt_scale_snap_drakes_4kb2nl": {
+    "name": "Salt-Scale Snap-Drakes",
+    "resist": [
+      "cold"
+    ],
+    "vuln": [
+      "lightning"
+    ]
+  },
+  "cairn_bound_barrow_hounds_exgltg": {
+    "name": "Cairn-Bound Barrow Hounds",
+    "resist": [
+      "necrotic"
+    ],
+    "undead": true,
+    "vuln": [
+      "radiant"
+    ]
+  },
+  "bog_lurker_drakes_1xe6lj2": {
+    "abilities": [
+      "poison_spit"
+    ],
+    "name": "Bog-Lurker Drakes",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "cold"
+    ]
+  },
+  "cinder_spore_crawlers_125tq5l": {
+    "abilities": [
+      "breath"
+    ],
+    "name": "Cinder-Spore Crawlers",
+    "resist": [
+      "fire"
+    ],
+    "vuln": [
+      "cold"
+    ]
+  },
+  "hollow_bark_brigands_1nf2xkf": {
+    "abilities": [
+      "cleave"
+    ],
+    "name": "Hollow-Bark Brigands",
+    "resist": [
+      "poison"
+    ],
+    "vuln": [
+      "fire"
+    ]
+  }
+});

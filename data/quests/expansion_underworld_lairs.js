@@ -33,17 +33,17 @@ window.OAKHAVEN.registerQuests({
             { t:"Descend the trapdoor into the Cellar.", to:7 },
             { t:"Sneak through the secret panel into the East Wing.", badge:"Perception / Stealth DC 10", check:{ stat:"spirit", skill:"Perception", dc:10, pass:6, fail:6, failDmg:2, passMsg:"You catch the raiders off guard!", failMsg:"A creaking floorboard alerts the guards (-2 HP)!" }, onPass:{ cw:"EAST_SURPRISE" } }
           ]},
-          5: { zone:"Common Room", title:"Ambush by the Hearth", text:"Anton and Kalena flick hidden daggers as their snarling wolf-dogs leap forward!", enemy:{ name:"Sorokin Spies & Hounds", desc:"Cultist innkeepers and their hounds.", hp:20, ac:11, atk:3, dmg:4, xp:40, gold:24, items: rollRandomLoot(["consumable","valuable"], 1, "uncommon"), flee:1 }, choices:[
+          5: { zone:"Common Room", title:"Ambush by the Hearth", text:"Anton and Kalena flick hidden daggers as their snarling wolf-dogs leap forward!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sorokin_spies_hounds_1e8wnr"), desc:"Cultist innkeepers and their hounds.", xp:40, gold:24, items: rollRandomLoot(["consumable","valuable"], 1, "uncommon"), flee:1 }, choices:[
             { t:"Check the East Wing barracks.", to:6 },
             { t:"Head through the Kitchen down to the Cellar.", to:7 }
           ]},
-          6: { zone:"East Wing", title:"Morgau Raiders", text:"A Red Goddess Cult Fanatic and two Morgau raiders burst from the guest rooms with drawn steel!", enemy:{ name:"Red Goddess Raiders", desc:"Escorts bound for Morgau.", hp:21, ac:11, atk:4, dmg:4, xp:44, gold:28, items: rollRandomLoot(["weapon","armor","consumable"], 1, "uncommon"), weakCw:["EAST_SURPRISE"], flee:1 }, choices:[
+          6: { zone:"East Wing", title:"Morgau Raiders", text:"A Red Goddess Cult Fanatic and two Morgau raiders burst from the guest rooms with drawn steel!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("red_goddess_raiders_2tv0mp"), desc:"Escorts bound for Morgau.", xp:44, gold:28, items: rollRandomLoot(["weapon","armor","consumable"], 1, "uncommon"), weakCw:["EAST_SURPRISE"], flee:1 }, choices:[
             { t:"Free the pilgrims in the West Wing & head to the Cellar.", to:7, onChoose:{ cw:"PILGRIMS_FREED", xp:20, msg:"Freed the pilgrims in the West Wing (+20 XP)!" } }
           ]},
           7: { zone:"Cellar", title:"The Wine Rack Secret", text:"Sacks of root vegetables hang above salted meats. Behind the massive wine rack on the eastern wall, you hear the unmistakable sound of running water and quiet sobbing!", choices:[
             { t:"Find the hidden catch and swing open the wine rack.", badge:"Perception / Lockpicking DC 9", check:{ stat:"spirit", skill:"Perception", dc:9, pass:8, fail:8, failDmg:2, passMsg:"The rack swings open silently!", failMsg:"A falling bottle nicks your brow (-2 HP) as you force the rack!" } }
           ]},
-          8: { zone:"Hidden Prison", title:"The Veteran Swordbreaker", text:"An underground stream rushes past iron cages holding eight exhausted captives! Standing watch with fossilized, blade-cracking bones is a Veteran Swordbreaker Skeleton!", enemy:{ name:"Veteran Swordbreaker Skeleton", desc:"Fossilized undead warden.", hp:25, ac:12, atk:4, dmg:5, undead:true, xp:65, gold:35, items:["ul_swordbreaker_blade", ...rollRandomLoot(["valuable","consumable"], 1, "rare")] }, choices:[
+          8: { zone:"Hidden Prison", title:"The Veteran Swordbreaker", text:"An underground stream rushes past iron cages holding eight exhausted captives! Standing watch with fossilized, blade-cracking bones is a Veteran Swordbreaker Skeleton!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("veteran_swordbreaker_skeleton_16wrkyv"), desc:"Fossilized undead warden.", xp:65, gold:35, items:["ul_swordbreaker_blade", ...rollRandomLoot(["valuable","consumable"], 1, "rare")] }, choices:[
             { t:"Unlock the cages and crack open the lodge's treasure chest!", to:9 }
           ]},
           9: { zone:"Hidden Prison", title:"Captives Freed", text:"Across the stream sits the lodge's locked strongbox! Inside rest 45 GP and random salvaged valuables as the grateful prisoners cheer.", onEnter:{ gold:45, items: rollRandomLoot(["valuable","consumable","accessory"], 1, "rare"), msg:"Looted 45 GP & random treasure!" }, choices:[
@@ -78,12 +78,12 @@ window.OAKHAVEN.registerQuests({
             { t:"Creep through the Giant Bat Roost to the east.", to:5 },
             { t:"Slip into the violet-lit Fungus Garden to the north.", to:6 }
           ]},
-          3: { zone:"Entry Hall", title:"Derro Gatehouse Skirmish", text:"Three cackling Derro Guards vault over the low stone barricades, snapping hooked aklys clubs on leather thongs as mushroom-oil lanterns sway overhead!", enemy:{ name:"Derro Gatehouse Guards", desc:"Wild-eyed subterranean fanatics defending the spiked gate.", hp:20, ac:11, atk:4, dmg:4, xp:42, gold:22, items: rollRandomLoot(["consumable","material"], 1, "uncommon"), flee:1 }, choices:[
+          3: { zone:"Entry Hall", title:"Derro Gatehouse Skirmish", text:"Three cackling Derro Guards vault over the low stone barricades, snapping hooked aklys clubs on leather thongs as mushroom-oil lanterns sway overhead!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("derro_gatehouse_guards_1itdqf5"), desc:"Wild-eyed subterranean fanatics defending the spiked gate.", xp:42, gold:22, items: rollRandomLoot(["consumable","material"], 1, "uncommon"), flee:1 }, choices:[
             { t:"Investigate the Cockatrice Coop to the south.", to:4 },
             { t:"Press east into the Giant Bat Roost.", to:5 },
             { t:"Slip north into the Deadly Fungus Garden.", to:6 }
           ]},
-          4: { zone:"Cockatrice Coop", title:"The Petrification Keeper", text:"Iron-mesh pens rattle with four agitated, scaly-winged Cockatrices! Beside a cluttered workbench stacked with glass jars labeled 'Stone-to-Flesh Balm,' a grinning derro alchemist prods a life-sized limestone statue of a terrified Oakhaven outrider—still clutching a broken caravan lantern!", enemy:{ name:"Derro Keeper & Cockatrices", desc:"Hissing scaly birds and their mad alchemist handler.", hp:22, ac:11, atk:4, dmg:4, xp:48, gold:20, items:["ul_stone_flesh_balm", ...rollRandomLoot(["material","valuable"], 1, "uncommon")], flee:2 }, choices:[
+          4: { zone:"Cockatrice Coop", title:"The Petrification Keeper", text:"Iron-mesh pens rattle with four agitated, scaly-winged Cockatrices! Beside a cluttered workbench stacked with glass jars labeled 'Stone-to-Flesh Balm,' a grinning derro alchemist prods a life-sized limestone statue of a terrified Oakhaven outrider—still clutching a broken caravan lantern!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("derro_keeper_cockatrices_e6htlv"), desc:"Hissing scaly birds and their mad alchemist handler.", xp:48, gold:20, items:["ul_stone_flesh_balm", ...rollRandomLoot(["material","valuable"], 1, "uncommon")], flee:2 }, choices:[
             { t:"Smear a dab of Stone-to-Flesh Balm across the petrified outrider to revive him.", to:11 },
             { t:"Pocket the balm and move east through the Giant Bat Roost.", to:5 },
             { t:"Circle back north toward the glowing Fungus Garden.", to:6 }
@@ -106,7 +106,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Play along with Graknir's madness—pretend to kneel by the chair, then strike when he leans close!", badge:"Persuasion / Spirit DC 10", check:{ stat:"spirit", skill:"Persuasion", dc:10, pass:8, fail:8, passMsg:"Graknir cackles with delight and leans right into your blade—caught completely off guard!", failMsg:"His wild eyes narrow—'Trickster! Burn with the rest!'" }, onPass:{ cw:"GRAKNIR_FLANKED" } },
             { t:"Charge straight across the chamber before he can finish his chant!", to:8 }
           ]},
-          8: { zone:"Graknir's Chamber", title:"Shaman of the Darkness", text:"Acrid incense swirls around a leering basalt bat-idol as Shaman Graknir shrieks dissonant incantations and hurls snapping arcs of subterranean shadow across the flagstones!", enemy:{ name:"Graknir, Derro Shaman", desc:"Deranged Speaker to the Darkness who rules the bastion.", hp:27, ac:12, atk:4, dmg:5, xp:70, gold:48, items:["ul_derro_aklys", ...rollRandomLoot(["consumable","valuable","accessory"], 1, "rare")], weakCw:["GRAKNIR_FLANKED","CRYSTAL_SHATTERED","BATS_STAMPEDED"] }, choices:[
+          8: { zone:"Graknir's Chamber", title:"Shaman of the Darkness", text:"Acrid incense swirls around a leering basalt bat-idol as Shaman Graknir shrieks dissonant incantations and hurls snapping arcs of subterranean shadow across the flagstones!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("graknir_derro_shaman_y11yh1"), desc:"Deranged Speaker to the Darkness who rules the bastion.", xp:70, gold:48, items:["ul_derro_aklys", ...rollRandomLoot(["consumable","valuable","accessory"], 1, "rare")], weakCw:["GRAKNIR_FLANKED","CRYSTAL_SHATTERED","BATS_STAMPEDED"] }, choices:[
             { t:"Cut Caravan-Master Tovin free and claim Graknir's brass strongbox key.", to:9 }
           ]},
           9: { zone:"Graknir's Chamber", title:"Spoils of the Bastion", text:"With Graknir overthrown, the amethyst shards on the iron chair dim and cool. You slash Tovin's hemp bindings—the salt-merchant collapses in relief, thanking you profusely for sparing him from Graknir's 'sun-siphon.' Using the key from Graknir's sash, you unlock his fur-lined chest to claim 50 GP and confiscated caravan goods.", onEnter:{ gold:50, items: rollRandomLoot(["weapon","armor","valuable","consumable"], 1, "rare"), msg:"Claimed 50 GP & random bastion loot!" }, choices:[
@@ -165,7 +165,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Bridge of Sorrows",
             title: "The Bloody Ambush",
             text: "Beyond a swaying rope bridge spanning a dry fissure stand three slashed canvas tents—the last camp of Tunnel-Scout Derrick's lost survey team. Dried blood darkens the flattened bedrolls, and as your boots hit the far bank, two glistening, skinless Bloody Bones uncoil from inside the torn tents with shrieking claws!",
-            enemy: { name: "Bloody Bones Stalkers", desc: "Horrific skinless undead drawn to the sinkhole.", hp: 24, ac: 12, atk: 4, dmg: 5, undead: true, xp: 56, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 2, "rare"), flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bloody_bones_stalkers_1xwfun0"), desc: "Horrific skinless undead drawn to the sinkhole.", xp: 56, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 2, "rare"), flee: 1 },
             choices: [
               { t: "Search Derrick's blood-smudged field ledger inside the command tent.", to: 11 },
               { t: "Grab Derrick's brass insignia pack and rappel straight into the Bone Pit.", to: 4, onChoose: { gold: 35, msg: "Recovered 35 GP & explorer tokens from the camp!" } }
@@ -196,7 +196,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Den of Exiles",
             title: "Exiled Beggar Ghouls",
             text: "A ragged curtain of stitched hides conceals a foul hollow littered with gnawed marrow-bones. Eight starving Beggar Ghouls—wretches banished from the Ghoul Imperium for failing their masters—hiss in unison and scramble across the cave walls with black-nailed claws!",
-            enemy: { name: "Exiled Beggar Ghouls", desc: "Ravenous outcast undead driven mad by hunger.", hp: 25, ac: 11, atk: 4, dmg: 5, undead: true, xp: 60, gold: 25, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 4 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("exiled_beggar_ghouls_6g4qnu"), desc: "Ravenous outcast undead driven mad by hunger.", xp: 60, gold: 25, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 4 },
             choices: [
               { t: "Return to Gorgul's cave to claim your reward and summon its aid!", reqCw: "OTYUGH_PACT", badge: "OTYUGH_PACT", to: 13 },
               { t: "Return to the Bone Pit crossroads to explore further.", to: 4 },
@@ -207,7 +207,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Collector's Cave",
             title: "Wrath of the Otyugh",
             text: "Gorgul roars in betrayal, sending neatly stacked skull-pyramids crashing down in an avalanche of ivory as spiked tentacles whip across the alcove!",
-            enemy: { name: "Carrion Otyugh", desc: "Territorial subterranean scavenger.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 65, gold: 55, items: ["ul_onyx_fang_dagger"], flee: 4 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("carrion_otyugh_1ugq5q9"), desc: "Territorial subterranean scavenger.", xp: 65, gold: 55, items: ["ul_onyx_fang_dagger"], flee: 4 },
             choices: [
               { t: "Gather the Onyx Fang Dagger and face the monstrosity in the Bone Pit!", to: 8 }
             ]
@@ -216,7 +216,7 @@ window.OAKHAVEN.registerQuests({
             zone: "The Bone Pit",
             title: "The Crawling Charnel",
             text: "With a deafening crack of snapping marrow, the entire central bone mound heaves upright! Hundreds of fused skulls, grasping ribs, and rusted halberds knit together into a towering juggernaut of stray necromancy—the Crawling Charnel—lurching toward you in a tidal wave of clattering ivory!",
-            enemy: { name: "The Crawling Charnel", desc: "Huge amalgam of animated bones and sinew.", hp: 34, ac: 13, atk: 5, dmg: 6, undead: true, xp: 115, gold: 80, items: ["ul_charnel_maul", ...rollRandomLoot(["valuable", "accessory"], 1, "very_rare")], weakCw: ["OTYUGH_ALLY", "CHARNEL_SIGIL"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_crawling_charnel_pv2wug"), desc: "Huge amalgam of animated bones and sinew.", xp: 115, gold: 80, items: ["ul_charnel_maul", ...rollRandomLoot(["valuable", "accessory"], 1, "very_rare")], weakCw: ["OTYUGH_ALLY", "CHARNEL_SIGIL"] },
             choices: [
               { t: "Climb out through the ventilation tunnel behind the collapsed mound!", to: 9 }
             ]
@@ -287,7 +287,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Give Vaelis's secret call-signs to be escorted inside.", to:3, onChoose:{ cw:"DROW_TRUCE", msg:"The drow scouts lower their crossbows and escort you in!" } },
             { t:"Disarm the tripwires and sneak past the picket.", badge:"Stealth / Perception DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:2, fail:2, failDmg:3, passMsg:"You slip past the scouts unseen!", failMsg:"A bell chimes—a drow bolt grazes your arm (-3 HP)!" } }
           ]},
-          2: { zone:"Mid Canyon", title:"Trapdoor Spider Ambush", text:"Cleared dirt hides punji pit traps and two massive Trapdoor Spiders bursting from covered burrows!", enemy:{ name:"Drow Trapdoor Spiders", desc:"Trained canyon ambush predators.", hp:23, ac:11, atk:4, dmg:5, xp:52, gold:20, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
+          2: { zone:"Mid Canyon", title:"Trapdoor Spider Ambush", text:"Cleared dirt hides punji pit traps and two massive Trapdoor Spiders bursting from covered burrows!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("drow_trapdoor_spiders_12x9g71"), desc:"Trained canyon ambush predators.", xp:52, gold:20, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
             { t:"Advance to the Officers' Camp.", to:3 }
           ]},
           3: { zone:"Officers' Camp", title:"Lieutenant Ryld's Suspicions", text:"Drow Mage Ryld meets you beside three silk tents, glancing nervously at rival officers Sabrae and Thriza. 'Commander Nizana hasn't eaten a bite since returning from the Underworld—and her robes smell of the grave!'", choices:[
@@ -297,7 +297,7 @@ window.OAKHAVEN.registerQuests({
           4: { zone:"Officers' Camp", title:"Alliance With Ryld", text:"Seeing the forged ghoul letters, Ryld's eyes widen. 'She's a darakhul infiltrator! Take this spidersilk mantle—I'll back your blade when we confront her!'", onEnter:{ cw:"RYLD_ALLY", items:["ul_sicarius_silk"], msg:"Gained RYLD_ALLY & Spidersilk Mantle of Sicarius!" }, choices:[
             { t:"Enter the Warded Cave behind the brush!", to:6 }
           ]},
-          5: { zone:"Officers' Camp", title:"Rival Officers' Ambush", text:"Priestess Sabrae and Veteran Thriza draw poisoned blades to silence you!", enemy:{ name:"Sabrae & Thriza", desc:"Ambitious drow officers.", hp:25, ac:12, atk:4, dmg:5, xp:60, gold:40, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
+          5: { zone:"Officers' Camp", title:"Rival Officers' Ambush", text:"Priestess Sabrae and Veteran Thriza draw poisoned blades to silence you!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sabrae_thriza_fxpuv7"), desc:"Ambitious drow officers.", xp:60, gold:40, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
             { t:"Push past them into the Warded Cave!", to:6 }
           ]},
           6: { zone:"Warded Cave", title:"The Glyph of Warding", text:"Spider-silk rolls and supply casks line a narrow cliff cave. A faint abjuration rune hums across the floor before the Commander's Quarters!", choices:[
@@ -308,7 +308,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Expose her before Ryld and strike together!", reqCw:"NIZANA_EXPOSED", badge:"NIZANA_EXPOSED", to:8 },
             { t:"Duel the Darakhul Commander alone!", to:8 }
           ]},
-          8: { zone:"Commander's Quarters", title:"Arcane Storm in the Cavern", text:"Crackling lightning and necrotic stench fill the cave as Nizana unleashes her full undead fury!", enemy:{ name:"Nizana, Darakhul Infiltrator", desc:"Undead spellcaster impersonating a drow commander.", hp:33, ac:13, atk:5, dmg:6, undead:true, xp:115, gold:95, items:["ul_black_pearl_brooch", ...rollRandomLoot(["weapon","accessory","consumable"], 1, "very_rare")], weakCw:["RYLD_ALLY","NIZANA_EXPOSED"] }, choices:[
+          8: { zone:"Commander's Quarters", title:"Arcane Storm in the Cavern", text:"Crackling lightning and necrotic stench fill the cave as Nizana unleashes her full undead fury!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("nizana_darakhul_infiltrator_1orzlf1"), desc:"Undead spellcaster impersonating a drow commander.", xp:115, gold:95, items:["ul_black_pearl_brooch", ...rollRandomLoot(["weapon","accessory","consumable"], 1, "very_rare")], weakCw:["RYLD_ALLY","NIZANA_EXPOSED"] }, choices:[
             { t:"Open Nizana's locked footlocker!", to:9 }
           ]},
           9: { zone:"Commander's Quarters", title:"The Traitor's Footlocker", text:"Inside rest Nizana's darakhul orders, 60 GP, and random drow treasures. Ryld assumes command of Camp Sicarius and pledges an alliance against the Ghoul Imperium.", onEnter:{ gold:60, items: rollRandomLoot(["valuable","consumable"], 1, "rare"), msg:"Claimed 60 GP & random drow loot!" }, choices:[
@@ -365,7 +365,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Mushroom Grove",
             title: "Slumber Spores!",
             text: "With a chorus of hollow clicks, the colony rises to defend its glowing garden—four towering Deathcap Myconids billow suffocating clouds of choking sleep-spores as their gnarled fists swing down!",
-            enemy: { name: "Deathcap Myconid Colony", desc: "Fungal guardians of Skullcap Forest.", hp: 26, ac: 11, atk: 4, dmg: 5, xp: 62, gold: 20, items: ["glowcap_spores", "ul_skullcap_draught"], flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deathcap_myconid_colony_12x9bvq"), desc: "Fungal guardians of Skullcap Forest.", xp: 62, gold: 20, items: ["glowcap_spores", "ul_skullcap_draught"], flee: 1 },
             choices: [
               { t: "Search the Luminescent Clearing beyond the fallen stalks.", to: 5 },
               { t: "Press straight toward the eastern Stert Cavern exit.", to: 6 }
@@ -394,7 +394,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Cavern Exit",
             title: "Turned Tables",
             text: "Anticipating Ghloolhg's telepathic betrayal, you launch a sudden counterstrike from the high ridge—catching Dinnas Grym off-balance before his ghouls can flank you!",
-            enemy: { name: "Dinnas Grym (Surprised)", desc: "Necrophage ghast caught off-guard.", hp: 26, ac: 12, atk: 5, dmg: 5, undead: true, xp: 90, gold: 65, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dinnas_grym_surprised_1f8izb2"), desc: "Necrophage ghast caught off-guard.", xp: 90, gold: 65, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
             choices: [
               { t: "Collect your trophies and hike up the Stert Trail toward Oakhaven!", to: 9 }
             ]
@@ -403,7 +403,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Cavern Exit",
             title: "Claws in the Spores",
             text: "Dinnas Grym lets out a bone-rattling shriek as he and his Imperial Ghouls lunge through the drifting blue mist with paralytic claws!",
-            enemy: { name: "Dinnas Grym & Imperial Ghouls", desc: "Ghoul Imperium hunter and his pack.", hp: 32, ac: 12, atk: 5, dmg: 6, undead: true, xp: 110, gold: 75, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "very_rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dinnas_grym_imperial_ghouls_13g1vtp"), desc: "Ghoul Imperium hunter and his pack.", xp: 110, gold: 75, items: rollRandomLoot(["weapon", "armor", "accessory", "valuable"], 1, "very_rare"), flee: 5, weakCw: ["SPORE_MASKED"] },
             choices: [
               { t: "Collect your trophies and hike up the Stert Trail toward Oakhaven!", to: 9 }
             ]
@@ -467,14 +467,14 @@ window.OAKHAVEN.registerQuests({
             { t:"Kiss the alabaster mask to open the lock (-2 HP).", to:5, onChoose:{ dmg:2, msg:"Tiny fangs prick your lip (-2 HP), blushing the mask as the door unlocks!" } },
             { t:"Pick the arcane seal with Lockpicking.", reqSkill:"Lockpicking", badge:"Lockpicking", to:5 }
           ]},
-          3: { zone:"Narthex of the Chosen", title:"The Three Red Sisters", text:"Around an alabaster font brimming with fresh blood stand three crimson-robed Red Sisters, snapping barbed whips!", enemy:{ name:"Red Sisters of Marena", desc:"Blood-magic priestesses.", hp:26, ac:12, atk:4, dmg:5, xp:62, gold:35, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
+          3: { zone:"Narthex of the Chosen", title:"The Three Red Sisters", text:"Around an alabaster font brimming with fresh blood stand three crimson-robed Red Sisters, snapping barbed whips!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("red_sisters_of_marena_83ea3x"), desc:"Blood-magic priestesses.", xp:62, gold:35, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
             { t:"Step into the Unholy Nave.", to:5 }
           ]},
           4: { zone:"Hall of the Penitent", title:"The Shadow Whips", text:"Lithe shadows holding whips cling to the candle-lit walls, lashing anyone who passes!", choices:[
             { t:"Recite the repentance plaques while hurrying through.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:5, fail:5, failDmg:4, passMsg:"The shadow whips miss you!", failMsg:"Shadow lashes sear your back (-4 HP)!" } },
             { t:"Snuff the green flames with Turn Undead!", reqSpell:"Turn Undead", mp:4, badge:"Turn Undead (4 MP)", to:5, onChoose:{ cw:"FLAMES_SNUFFED", msg:"Extinguishing the candles banishes the shadow whips!" } }
           ]},
-          5: { zone:"Unholy Nave", title:"The Curate's Spawn", text:"Massive iron chandeliers drip green light over dark pews as two snarling Vampire Spawn drop from the rafters!", enemy:{ name:"Vampire Spawn", desc:"Fanged offspring of the Curate.", hp:27, ac:12, atk:5, dmg:5, undead:true, xp:68, gold:32, items: rollRandomLoot(["valuable","material"], 1, "rare"), flee:1 }, choices:[
+          5: { zone:"Unholy Nave", title:"The Curate's Spawn", text:"Massive iron chandeliers drip green light over dark pews as two snarling Vampire Spawn drop from the rafters!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("vampire_spawn_ux3wfy"), desc:"Fanged offspring of the Curate.", xp:68, gold:32, items: rollRandomLoot(["valuable","material"], 1, "rare"), flee:1 }, choices:[
             { t:"Search the Vestry & Curate's Old Quarters.", to:6 },
             { t:"Ascend directly to the High Priest's Quarters!", to:8 }
           ]},
@@ -489,10 +489,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Strike while his soul-flame lair power is disrupted!", reqCw:"FLAMES_SNUFFED", badge:"FLAMES_SNUFFED", to:9 },
             { t:"Challenge the Vampire Curate in his green-fire sanctum!", to:10 }
           ]},
-          9: { zone:"High Priest's Quarters", title:"Fading Green Fire", text:"Without his reflected flames, the Curate hisses and lunges with a venom-slicked fang dagger!", enemy:{ name:"The Vampire Curate (Weakened)", desc:"Vampire patrician stripped of soul-flame magic.", hp:30, ac:12, atk:5, dmg:6, undead:true, xp:120, gold:95, items:["ul_curate_venom_blade", ...rollRandomLoot(["valuable","accessory"], 1, "very_rare")] }, choices:[
+          9: { zone:"High Priest's Quarters", title:"Fading Green Fire", text:"Without his reflected flames, the Curate hisses and lunges with a venom-slicked fang dagger!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_vampire_curate_weakened_11in8ak"), desc:"Vampire patrician stripped of soul-flame magic.", xp:120, gold:95, items:["ul_curate_venom_blade", ...rollRandomLoot(["valuable","accessory"], 1, "very_rare")] }, choices:[
             { t:"Open the Curate's locked iron chest!", to:11 }
           ]},
-          10: { zone:"High Priest's Quarters", title:"Inferno of Soul-Flames", text:"Rays of blinding green fire erupt from the candelabra as the Vampire Curate attacks!", enemy:{ name:"The Vampire Curate", desc:"Soul-flame empowered vampire lord.", hp:38, ac:13, atk:6, dmg:7, undead:true, xp:145, gold:115, items:["ul_curate_venom_blade", ...rollRandomLoot(["weapon","accessory"], 1, "very_rare")] }, choices:[
+          10: { zone:"High Priest's Quarters", title:"Inferno of Soul-Flames", text:"Rays of blinding green fire erupt from the candelabra as the Vampire Curate attacks!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_vampire_curate_j1ox6g"), desc:"Soul-flame empowered vampire lord.", xp:145, gold:115, items:["ul_curate_venom_blade", ...rollRandomLoot(["weapon","accessory"], 1, "very_rare")] }, choices:[
             { t:"Open the Curate's locked iron chest!", to:11 }
           ]},
           11: { zone:"High Priest's Quarters", title:"The Patrician's Hoard", text:"Hidden inside the coffin dirt lies the key to the iron chest: 75 GP, red garnets, and a random treasure!", onEnter:{ gold:75, items: rollRandomLoot(["weapon","armor","valuable"], 1, "very_rare"), msg:"Claimed 75 GP & random cathedral treasure!" }, choices:[
@@ -520,10 +520,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Bypass the barricade through the northern ooze-tunnels.", to:2 },
             { t:"Charge the barricade head-on!", to:3 }
           ]},
-          2: { zone:"Northern Warren", title:"Black Pudding Tunnels", text:"Corrosive Black Puddings drop from the narrow ceiling!", enemy:{ name:"Tunnel Black Puddings", desc:"Acidic subterranean oozes.", hp:26, ac:10, atk:5, dmg:5, xp:62, gold:20, items: rollRandomLoot(["material","consumable"], 1, "rare"), flee:1 }, choices:[
+          2: { zone:"Northern Warren", title:"Black Pudding Tunnels", text:"Corrosive Black Puddings drop from the narrow ceiling!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("tunnel_black_puddings_x2h4ba"), desc:"Acidic subterranean oozes.", xp:62, gold:20, items: rollRandomLoot(["material","consumable"], 1, "rare"), flee:1 }, choices:[
             { t:"Slip out behind the barricade into the Camp.", to:4, onChoose:{ cw:"CAMP_INFILTRATED", msg:"Bypassed the barricade cleanly!" } }
           ]},
-          3: { zone:"Barricade", title:"Falling Stalagmites!", text:"Ghoul sentries shoot fractured pillars (-3 HP) as two Darakhul drop from the wall!", onEnter:{ dmg:3, msg:"Falling stone grazes you (-3 HP)!" }, enemy:{ name:"Throttle Darakhul Patrol", desc:"Armored ghoul border guards.", hp:27, ac:12, atk:5, dmg:5, undead:true, xp:68, gold:35, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
+          3: { zone:"Barricade", title:"Falling Stalagmites!", text:"Ghoul sentries shoot fractured pillars (-3 HP) as two Darakhul drop from the wall!", onEnter:{ dmg:3, msg:"Falling stone grazes you (-3 HP)!" }, enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("throttle_darakhul_patrol_i7tfub"), desc:"Armored ghoul border guards.", xp:68, gold:35, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
             { t:"Push into the Outpost Camp.", to:4 }
           ]},
           4: { zone:"Outpost Camp", title:"Rivalry in the Dark", text:"Inside the camp stand Commander Pryor Ellsmark's war room, Second-in-Command Dru Wytchlight's silk quarters, and the stone Prison.", choices:[
@@ -539,10 +539,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Strike down Dru Wytchlight right here for her Shadow-Orb!", to:8 },
             { t:"Accept her dark truce to weaken Commander Ellsmark!", to:7, onChoose:{ cw:"DRU_BETRAYAL", msg:"Dru's skeletons lock the barracks—Ellsmark stands isolated!" } }
           ]},
-          7: { zone:"War Room", title:"Commander Pryor Ellsmark", text:"Surrounded by maps of Zobeck, Iron Ghoul Commander Pryor Ellsmark hefts his heavy steel! 'No spy leaves the Throttle alive!'", enemy:{ name:"Commander Pryor Ellsmark", desc:"Iron Ghoul warlord of the Throttle.", hp:35, ac:13, atk:5, dmg:6, undead:true, xp:125, gold:90, items:["ul_ellsmark_plate", ...rollRandomLoot(["weapon","valuable"], 1, "very_rare")], weakCw:["PRISONERS_ARMED","DRU_BETRAYAL"] }, choices:[
+          7: { zone:"War Room", title:"Commander Pryor Ellsmark", text:"Surrounded by maps of Zobeck, Iron Ghoul Commander Pryor Ellsmark hefts his heavy steel! 'No spy leaves the Throttle alive!'", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("commander_pryor_ellsmark_vbp6oh"), desc:"Iron Ghoul warlord of the Throttle.", xp:125, gold:90, items:["ul_ellsmark_plate", ...rollRandomLoot(["weapon","valuable"], 1, "very_rare")], weakCw:["PRISONERS_ARMED","DRU_BETRAYAL"] }, choices:[
             { t:"Grab Ellsmark's war-chest and escort Heinrek to freedom!", to:9 }
           ]},
-          8: { zone:"Wytchlight's Quarters", title:"Duel of Shadows", text:"Dru Wytchlight raises violet bolts as her Shadow Skeletons lunge!", enemy:{ name:"Dru Wytchlight", desc:"Darakhul shadowmancer.", hp:32, ac:12, atk:5, dmg:6, undead:true, xp:120, gold:85, items:["ul_wytchlight_focus", ...rollRandomLoot(["accessory","consumable"], 1, "very_rare")] }, choices:[
+          8: { zone:"Wytchlight's Quarters", title:"Duel of Shadows", text:"Dru Wytchlight raises violet bolts as her Shadow Skeletons lunge!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("dru_wytchlight_1jephoe"), desc:"Darakhul shadowmancer.", xp:120, gold:85, items:["ul_wytchlight_focus", ...rollRandomLoot(["accessory","consumable"], 1, "very_rare")] }, choices:[
             { t:"Free Heinrek from the prison and smash through the gate!", to:9 }
           ]},
           9: { zone:"Outpost Exit", title:"Breakout From the Throttle", text:"Before the barricade's fail-safe can collapse the road, you sprint clear with Heinrek Klaussen, 60 GP in imperial pay, and random salvage!", onEnter:{ gold:60, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), msg:"Escaped with 60 GP & random salvage!" }, choices:[
@@ -569,17 +569,17 @@ window.OAKHAVEN.registerQuests({
             { t:"Dive aside from his trampling charge!", badge:"Agility DC 10", check:{ stat:"agility", skill:"Athletics", dc:10, pass:2, fail:2, failDmg:4, passMsg:"You roll cleanly past the hooves!", failMsg:"The ghoulsteed clips your shoulder (-4 HP)!" } },
             { t:"Brace with Arcane Shield as he thunders past!", reqSpell:"Arcane Shield", mp:3, badge:"Arcane Shield (3 MP)", to:2 }
           ]},
-          2: { zone:"Overhang Ledge", title:"Pravus's Second Pass", text:"Crossbow bolts rain down from ten Ghoul Archers perched twenty feet above as Sir Pravus wheels around!", enemy:{ name:"Pass Ghoul Archers", desc:"Undead sharpshooters dropping into melee.", hp:25, ac:11, atk:4, dmg:5, undead:true, xp:60, gold:28, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
+          2: { zone:"Overhang Ledge", title:"Pravus's Second Pass", text:"Crossbow bolts rain down from ten Ghoul Archers perched twenty feet above as Sir Pravus wheels around!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("pass_ghoul_archers_1vfh1q1"), desc:"Undead sharpshooters dropping into melee.", xp:60, gold:28, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
             { t:"Sprint onward toward the illusory alcoves!", to:3 }
           ]},
           3: { zone:"Illusory Alcoves", title:"The Hidden Cache", text:"Spotting shimmering rock walls, you glimpse ghoul ambushers and piles of fallen travelers' gear!", choices:[
             { t:"Expose the illusions with Detect Traps / Perception & loot them!", badge:"Perception / Arcana DC 11", check:{ stat:"spirit", skill:"Perception", dc:11, pass:4, fail:5, passMsg:"You outflank the ambush and snatch a jade scroll tube!", failMsg:"Ghouls burst straight out of the rock!" }, onPass:{ cw:"PRAVUS_SLOWED", gold:45, items: rollRandomLoot(["consumable","valuable"], 1, "rare") } },
             { t:"Sprint past the alcoves without stopping!", to:5 }
           ]},
-          4: { zone:"Mid Pass", title:"Alchemist's Fire Volley!", text:"Two Darakhul perched on 15-foot ledges hurl blazing flasks of Alchemist's Fire down into the narrow canyon!", enemy:{ name:"Ledge Darakhul Bombers", desc:"Fire-hurling undead soldiers.", hp:26, ac:12, atk:5, dmg:5, undead:true, xp:68, gold:40, items:["alchemist_bomb", ...rollRandomLoot(["valuable"], 1, "rare")], flee:1 }, choices:[
+          4: { zone:"Mid Pass", title:"Alchemist's Fire Volley!", text:"Two Darakhul perched on 15-foot ledges hurl blazing flasks of Alchemist's Fire down into the narrow canyon!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ledge_darakhul_bombers_tya3n7"), desc:"Fire-hurling undead soldiers.", xp:68, gold:40, items:["alchemist_bomb", ...rollRandomLoot(["valuable"], 1, "rare")], flee:1 }, choices:[
             { t:"Press onward to the Deadfall Choke-Point!", to:6 }
           ]},
-          5: { zone:"Mid Pass", title:"Ambush in the Narrow!", text:"Ghouls burst from the illusory walls as blazing flasks rain from above!", enemy:{ name:"Pravus's Ghoul Vanguard", desc:"Relentless pass defenders.", hp:28, ac:12, atk:5, dmg:5, undead:true, xp:70, gold:35, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
+          5: { zone:"Mid Pass", title:"Ambush in the Narrow!", text:"Ghouls burst from the illusory walls as blazing flasks rain from above!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("pravus_s_ghoul_vanguard_1ky5f7m"), desc:"Relentless pass defenders.", xp:70, gold:35, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
             { t:"Press onward to the Deadfall Choke-Point!", to:6 }
           ]},
           6: { zone:"Deadfall Zone", title:"Pravus's Fifth Pass", text:"Sir Pravus charges across a stone pressure plate—unleashing an avalanche of boulders from the canyon rim!", choices:[
@@ -590,7 +590,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Engage Sir Pravus on foot among the rubble!", reqCw:"STEED_UNHORSED", badge:"STEED_UNHORSED", to:8 },
             { t:"Meet Sir Pravus's mounted charge head-on!", to:8 }
           ]},
-          8: { zone:"Pass Summit", title:"Clash of the Ghost Knight", text:"Blue spectral fire trails off the Breaker Lance as Sir Pravus strikes with relentless martial fury!", enemy:{ name:"Sir Pravus, Ghost Knight", desc:"Undying warden of Closed Throat Pass.", hp:36, ac:13, atk:6, dmg:6, undead:true, xp:135, gold:95, items:["ul_breaker_lance","ul_ghost_knight_helm"], weakCw:["STEED_UNHORSED","PRAVUS_SLOWED"] }, choices:[
+          8: { zone:"Pass Summit", title:"Clash of the Ghost Knight", text:"Blue spectral fire trails off the Breaker Lance as Sir Pravus strikes with relentless martial fury!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sir_pravus_ghost_knight_1fw2r05"), desc:"Undying warden of Closed Throat Pass.", xp:135, gold:95, items:["ul_breaker_lance","ul_ghost_knight_helm"], weakCw:["STEED_UNHORSED","PRAVUS_SLOWED"] }, choices:[
             { t:"Step free of Closed Throat Pass!", to:9 }
           ]},
           9: { zone:"Pass Exit", title:"Open Skies Ahead", text:"The ghost knight's armor clatters empty onto the stone. You collect 50 GP and random spoils from his saddlebags before marching home.", onEnter:{ gold:50, items: rollRandomLoot(["consumable","valuable","accessory"], 1, "very_rare"), msg:"Claimed 50 GP & random spoils!" }, choices:[
@@ -625,13 +625,13 @@ window.OAKHAVEN.registerQuests({
             { t:"Accept the alliance and resupply at the Ebon Star Armory (+10 HP)!", to:5, onChoose:{ cw:"EBON_ALLY", healHp:10, items: rollRandomLoot(["consumable","weapon","armor"], 1, "rare"), msg:"Allied with the Ebon Star! Restored 10 HP & resupplied!" } },
             { t:"Betray them and seize their strongpoint for yourself!", to:4 }
           ]},
-          4: { zone:"Inner Chamber", title:"Clash in the Starlight", text:"Commander Polama Hoffe, Goffery Pales, and Priest Finyeas rally to defend their sanctuary!", enemy:{ name:"Order of the Ebon Star", desc:"Rogue darakhul rebels fighting for freedom.", hp:34, ac:13, atk:5, dmg:6, undead:true, xp:125, gold:95, items:["ul_ebon_star_signet", ...rollRandomLoot(["weapon","armor","valuable"], 1, "very_rare")] }, choices:[
+          4: { zone:"Inner Chamber", title:"Clash in the Starlight", text:"Commander Polama Hoffe, Goffery Pales, and Priest Finyeas rally to defend their sanctuary!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("order_of_the_ebon_star_14w4baj"), desc:"Rogue darakhul rebels fighting for freedom.", xp:125, gold:95, items:["ul_ebon_star_signet", ...rollRandomLoot(["weapon","armor","valuable"], 1, "very_rare")] }, choices:[
             { t:"Plunder their armory and escape through the Tangle of Tunnels!", to:8 }
           ]},
           5: { zone:"Shrine of Sarastra", title:"Finyeas's Blessing", text:"Priest Finyeas Scurlock anoints your steel at the shrine of the Queen of Night and Magic (+6 MP) as alarms ring from the Tangle of Tunnels!", onEnter:{ cw:"SARASTRA_BLESS", healMp:6, msg:"Restored 6 MP & gained SARASTRA_BLESS!" }, choices:[
             { t:"Intercept the Ghoul Imperium strike force in the Tangle of Tunnels!", to:6 }
           ]},
-          6: { zone:"Tangle of Tunnels", title:"Imperium Hunter-Killers", text:"A squad of elite Iron Ghouls and a Darakhul Executioner burst from the maze toward the Starlit Chambers!", enemy:{ name:"Imperium Executioner Squad", desc:"Elite ghoul hunters from Marrowheart.", hp:35, ac:13, atk:6, dmg:6, undead:true, xp:130, gold:85, items: rollRandomLoot(["weapon","accessory","valuable"], 1, "very_rare"), weakCw:["SARASTRA_BLESS"] }, choices:[
+          6: { zone:"Tangle of Tunnels", title:"Imperium Hunter-Killers", text:"A squad of elite Iron Ghouls and a Darakhul Executioner burst from the maze toward the Starlit Chambers!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("imperium_executioner_squad_pty2vw"), desc:"Elite ghoul hunters from Marrowheart.", xp:130, gold:85, items: rollRandomLoot(["weapon","accessory","valuable"], 1, "very_rare"), weakCw:["SARASTRA_BLESS"] }, choices:[
             { t:"Return to Polama and Goffery in triumph!", to:7 }
           ]},
           7: { zone:"Inner Chamber", title:"Friends of the Ebon Star", text:"Polama clasps your arm in gratitude, presenting you with the Signet of the Ebon Star, Goffery's tunnel maps, and 60 GP from their war-chest!", onEnter:{ gold:60, items:["ul_ebon_star_signet", ...rollRandomLoot(["consumable","valuable"], 1, "rare")], msg:"Awarded Signet of the Ebon Star & 60 GP!" }, choices:[
@@ -664,17 +664,17 @@ window.OAKHAVEN.registerQuests({
             { t:"Spot the poisoned spiked pit and edge along the ledge.", badge:"Perception / Agility DC 11", check:{ stat:"spirit", skill:"Perception", dc:11, pass:2, fail:2, failDmg:5, passMsg:"You skirt the poisoned spikes cleanly!", failMsg:"You slip onto a poisoned spike (-5 HP)!" } },
             { t:"Charge the ghoul watchpost immediately!", to:2 }
           ]},
-          2: { zone:"Ghoul Nest", title:"The Iron Ghoul's Den", text:"An Iron Ghoul and six shrieking ghouls erupt from bone-strewn nests!", enemy:{ name:"Radka's Ghoul Guard", desc:"Iron Ghoul and lesser undead.", hp:30, ac:12, atk:5, dmg:6, undead:true, xp:78, gold:45, items: rollRandomLoot(["accessory","valuable","consumable"], 1, "rare"), flee:1 }, choices:[
+          2: { zone:"Ghoul Nest", title:"The Iron Ghoul's Den", text:"An Iron Ghoul and six shrieking ghouls erupt from bone-strewn nests!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("radka_s_ghoul_guard_qupe43"), desc:"Iron Ghoul and lesser undead.", xp:78, gold:45, items: rollRandomLoot(["accessory","valuable","consumable"], 1, "rare"), flee:1 }, choices:[
             { t:"Inspect the Prison Pit to the west.", to:3 },
             { t:"Slip into Radka's Quarters to the east.", to:4 }
           ]},
-          3: { zone:"Prison Pit", title:"Wraith Wardens", text:"Nine captives huddle at the bottom of a 20-foot flooded pit while two Wraiths circle overhead! 'They just dragged another prisoner north to the black trench!' one shouts.", enemy:{ name:"Prison Wraiths", desc:"Incorporeal undead born of the black pool.", hp:28, ac:12, atk:5, dmg:6, undead:true, xp:82, gold:30, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
+          3: { zone:"Prison Pit", title:"Wraith Wardens", text:"Nine captives huddle at the bottom of a 20-foot flooded pit while two Wraiths circle overhead! 'They just dragged another prisoner north to the black trench!' one shouts.", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("prison_wraiths_ryaife"), desc:"Incorporeal undead born of the black pool.", xp:82, gold:30, items: rollRandomLoot(["consumable","material"], 1, "rare"), flee:1 }, choices:[
             { t:"Toss down the harness to free the prisoners & rush north!", to:5, onChoose:{ cw:"CAPTIVES_SAVED", xp:30, msg:"Freed the nine captives (+30 XP)!" } }
           ]},
-          4: { zone:"Radka's Quarters", title:"The Hell Hound Kennel", text:"Sulfur hangs over Radka's polished coffin and teak desk—guarded by four snarling Hell Hounds!", enemy:{ name:"Radka's Hell Hounds", desc:"Fiery fiendish guard beasts.", hp:30, ac:13, atk:5, dmg:6, xp:85, gold:55, items:["ul_ruby_rivener_set", ...rollRandomLoot(["valuable"], 1, "very_rare")], flee:1 }, choices:[
+          4: { zone:"Radka's Quarters", title:"The Hell Hound Kennel", text:"Sulfur hangs over Radka's polished coffin and teak desk—guarded by four snarling Hell Hounds!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("radka_s_hell_hounds_1ntx4kf"), desc:"Fiery fiendish guard beasts.", xp:85, gold:55, items:["ul_ruby_rivener_set", ...rollRandomLoot(["valuable"], 1, "very_rare")], flee:1 }, choices:[
             { t:"Burn Radka's research notes & head to the Spawning Trench!", to:6, onChoose:{ cw:"HOUNDS_SLAIN", msg:"Destroyed Radka's notes & silenced her hounds!" } }
           ]},
-          5: { zone:"Receiving Chamber", title:"The Imperial Supervisors", text:"Three Imperial Ghouls prepare shackles around a stone table.", enemy:{ name:"Imperial Ghoul Supervisors", desc:"Darakhul overseers.", hp:29, ac:12, atk:5, dmg:6, undead:true, xp:80, gold:40, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
+          5: { zone:"Receiving Chamber", title:"The Imperial Supervisors", text:"Three Imperial Ghouls prepare shackles around a stone table.", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("imperial_ghoul_supervisors_1b9r9lr"), desc:"Darakhul overseers.", xp:80, gold:40, items: rollRandomLoot(["consumable","valuable"], 1, "rare"), flee:1 }, choices:[
             { t:"Check the Shrine of Green Fire nearby (+8 HP).", to:6 },
             { t:"Burst straight into the Wraith-Spawning Chamber!", to:7 }
           ]},
@@ -685,10 +685,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Cut the pulley rope with Agility to save the captive first!", badge:"Agility DC 11", check:{ stat:"agility", skill:"Perception", dc:11, pass:8, fail:9, passMsg:"You yank the captive clear before the shadow strikes!", failMsg:"A wraith rises from the trench to aid Radka!" }, onPass:{ cw:"NO_WRAITH" } },
             { t:"Charge Vampire Priestess Radka directly!", to:9 }
           ]},
-          8: { zone:"Spawning Chamber", title:"Radka Cornered!", text:"Without her hounds or a fresh wraith, Radka snarls and lashes out with dark blood-magic!", enemy:{ name:"Vampire Priestess Radka (Cornered)", desc:"High Priestess of the Red Goddess.", hp:34, ac:13, atk:6, dmg:7, undead:true, xp:155, gold:130, items:["ul_radka_sanguine_whip", ...rollRandomLoot(["weapon","armor","accessory"], 1, "very_rare")], weakCw:["HOUNDS_SLAIN","SHRINE_BROKEN"] }, choices:[
+          8: { zone:"Spawning Chamber", title:"Radka Cornered!", text:"Without her hounds or a fresh wraith, Radka snarls and lashes out with dark blood-magic!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("vampire_priestess_radka_cornered_gl3tjh"), desc:"High Priestess of the Red Goddess.", xp:155, gold:130, items:["ul_radka_sanguine_whip", ...rollRandomLoot(["weapon","armor","accessory"], 1, "very_rare")], weakCw:["HOUNDS_SLAIN","SHRINE_BROKEN"] }, choices:[
             { t:"Purify the Trench of Liquid Shadow!", to:10 }
           ]},
-          9: { zone:"Spawning Chamber", title:"Mistress of the Soul Rivener", text:"Liquid shadow flares as Radka unleashes her sanguine whip and necrotic spells!", enemy:{ name:"Vampire Priestess Radka", desc:"Master of the Soul Rivener caverns.", hp:42, ac:14, atk:6, dmg:7, undead:true, xp:180, gold:150, items:["ul_radka_sanguine_whip", ...rollRandomLoot(["weapon","armor","accessory"], 1, "legendary")], weakCw:["HOUNDS_SLAIN","SHRINE_BROKEN"] }, choices:[
+          9: { zone:"Spawning Chamber", title:"Mistress of the Soul Rivener", text:"Liquid shadow flares as Radka unleashes her sanguine whip and necrotic spells!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("vampire_priestess_radka_jnndlm"), desc:"Master of the Soul Rivener caverns.", xp:180, gold:150, items:["ul_radka_sanguine_whip", ...rollRandomLoot(["weapon","armor","accessory"], 1, "legendary")], weakCw:["HOUNDS_SLAIN","SHRINE_BROKEN"] }, choices:[
             { t:"Purify the Trench of Liquid Shadow!", to:10 }
           ]},
           10: { zone:"Spawning Chamber", title:"Sealing the Dark Pool", text:"As Radka turns to ash, you topple the shrine braziers into the black trench, collapsing the cursed cavern ceiling to seal the pool forever. You gather 75 GP and random relics before retreating.", onEnter:{ gold:75, items: rollRandomLoot(["valuable","consumable","accessory"], 1, "very_rare"), msg:"Claimed 75 GP & random treasure!" }, choices:[
@@ -735,7 +735,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Beneath twenty-foot violet toadstools, the soft fungal carpet suddenly heaves upright! Six bulbous <strong>Deathcap Myconids</strong> detach from the moss, rattling hollow caps as they sling clouds of choking spores across the trail!"
             ],
-            enemy: { name: "Waktwaza's Deathcaps", desc: "Fanatical fungal servants guarding the approach to Ilxanthiard's lair.", hp: 30, ac: 12, atk: 5, dmg: 6, xp: 85, gold: 35, items: rollRandomLoot(["weapon", "valuable", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["SPORE_IMMUNITY"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("waktwaza_s_deathcaps_17iyf0o"), desc: "Fanatical fungal servants guarding the approach to Ilxanthiard's lair.", xp: 85, gold: 35, items: rollRandomLoot(["weapon", "valuable", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["SPORE_IMMUNITY"] },
             choices: [
               { t: "Inspect a flickering amber lantern beside a ruined alchemist's still off the main path.", to: 12 },
               { t: "Advance deeper toward the rotting Giant Worm Corpses.", to: 3 }
@@ -759,7 +759,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Draped in luminous lichen and rusted underworld mail, <strong>Iron Ghouls</strong> and <strong>Imperial Ghouls</strong> lunge out of the cavernous ribs of the dead worms!"
             ],
-            enemy: { name: "Ilxanthiard's Rot-Ghouls", desc: "Fungal-infected undead raiders prowling the worm cadavers.", hp: 32, ac: 13, atk: 5, dmg: 6, undead: true, xp: 92, gold: 48, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), weakCw: ["GHOULS_BLASTED"], flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ilxanthiard_s_rot_ghouls_86zgnx"), desc: "Fungal-infected undead raiders prowling the worm cadavers.", xp: 92, gold: 48, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), weakCw: ["GHOULS_BLASTED"], flee: 1 },
             choices: [
               { t: "Carefully inspect the spore-ringed treasure sack wedged between the worm's ribs.", to: 5 },
               { t: "Step through the shimmering spore-curtain into the Circle of Toadstools!", to: 6 }
@@ -796,7 +796,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Ilxanthiard unleashes a roaring torrent of deadly Waktwaza spores while sweeping his corroded blade across the circle!"
             ],
-            enemy: { name: "Ilxanthiard, Paragon of Rot", desc: "Fungal-mutated darakhul champion of the Forest of Forgetting.", hp: 42, ac: 14, atk: 6, dmg: 7, undead: true, xp: 185, gold: 135, items: ["ul_paragon_rot_blade", ...rollRandomLoot(["armor", "accessory", "valuable"], 1, "legendary")], weakCw: ["STALKS_BURNED", "SPORE_IMMUNITY"], flee: 4 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ilxanthiard_paragon_of_rot_xx8upp"), desc: "Fungal-mutated darakhul champion of the Forest of Forgetting.", xp: 185, gold: 135, items: ["ul_paragon_rot_blade", ...rollRandomLoot(["armor", "accessory", "valuable"], 1, "legendary")], weakCw: ["STALKS_BURNED", "SPORE_IMMUNITY"], flee: 4 },
             choices: [
               { t: "Cut down the captive explorers and claim the cavern hoard!", to: 8 }
             ]
@@ -894,7 +894,7 @@ window.OAKHAVEN.registerQuests({
             zone: "The Gizzard",
             title: "Pillars of Bone",
             text: "The worm's petrified gizzard opens into a cavernous ribbed chamber where ancient, half-digested stone pillars jut from the floor. As your boots strike the shale, two towering Bone Swarms peel away from the walls with a dry clatter alongside a grinning Barbed Devil!",
-            enemy: { name: "Gizzard Bone Swarms", desc: "Animated skeletal pillars flanked by an infernal gatehouse devil.", hp: 34, ac: 13, atk: 6, dmg: 6, undead: true, xp: 105, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gizzard_bone_swarms_1wv1tb2"), desc: "Animated skeletal pillars flanked by an infernal gatehouse devil.", xp: 105, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
             choices: [
               { t: "Pry open a half-petrified dwarven strongbox wedged in the gizzard ribs before descending.", badge: "Lockpicking / Athletics DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 3, fail: 3, passMsg: "Click! Inside lies a forgotten pouch of 35 GP and a clean healing draught (+6 HP)!", failMsg: "The corroded clasp snaps shut—better keep moving before reinforcements arrive." }, onPass: { gold: 35, healHp: 6 } },
               { t: "Descend the coiled stone gut into the Hall of the Fallen.", to: 3 }
@@ -904,7 +904,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Hall of the Fallen",
             title: "Corpse Mound & Trophies",
             text: "Broken shields, cracked wizard staves, and silver-trimmed cloaks of failed intruders line the alcoves of the Hall of the Fallen. Before a pair of rune-etched bronze double doors, desiccated bodies spill together into a shambling Corpse Mound!",
-            enemy: { name: "Citadel Corpse Mound", desc: "Hulking undead sentinel stitched from defeated trespassers.", hp: 35, ac: 13, atk: 6, dmg: 6, undead: true, xp: 110, gold: 50, items: rollRandomLoot(["weapon", "armor", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["FANG_SCOUT"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("citadel_corpse_mound_irri94"), desc: "Hulking undead sentinel stitched from defeated trespassers.", xp: 110, gold: 50, items: rollRandomLoot(["weapon", "armor", "consumable"], 1, "very_rare"), flee: 1, weakCw: ["FANG_SCOUT"] },
             choices: [
               { t: "Carefully disarm the crackling lightning glyph etched across the bronze double doors.", badge: "Lockpicking / Arcana DC 11", check: { stat: "arcana", skill: "Lockpicking", dc: 11, pass: 4, fail: 4, failDmg: 5, passMsg: "You ground the arcane wire cleanly—and spot Augrimm's true fiendish pact-seal etched on the latch!", failMsg: "Blue lightning snaps across your gauntlets (-5 HP) as the doors shudder open!" }, onPass: { cw: "PACT_NAME" } },
               { t: "Read the glyph's flow with Detect Traps to disarm it effortlessly.", badge: "Detect Traps", reqSpell: "Detect Traps", to: 4, onChoose: { cw: "PACT_NAME", msg: "You disarm the rune effortlessly and memorize Augrimm's true fiendish pact-seal!" } }
@@ -914,7 +914,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Interrogation Chamber",
             title: "Automata Devils & The Captured Scout",
             text: "The rhythmic clang of brass gears echoes from a circular stone cell! Two ticking, infernal Automata Devils loom with glowing iron tongs over a bound Shadow-Fey scout—Lyris of the Moonlit Court—trying to extract Kaelis's secrets!",
-            enemy: { name: "Automata Devils", desc: "Infernal clockwork torturers fueled by hellish steam.", hp: 36, ac: 13, atk: 6, dmg: 7, xp: 120, gold: 60, items: rollRandomLoot(["accessory", "valuable"], 1, "very_rare"), flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("automata_devils_dyp0ch"), desc: "Infernal clockwork torturers fueled by hellish steam.", xp: 120, gold: 60, items: rollRandomLoot(["accessory", "valuable"], 1, "very_rare"), flee: 1 },
             choices: [
               { t: "Unbind and heal Shadow-Fey scout Lyris so she can share her intelligence and fight beside you!", to: 5, onChoose: { cw: "FEY_RESCUED", msg: "Grateful, Lyris whispers: 'Beware the lich ahead—he is a memory-wiped DECOY! And pull The Undiscovered Country in the Scriptorium!'" } },
               { t: "Press onward immediately toward the glowing chamber below before the alarm spreads.", to: 5 }
@@ -936,7 +936,7 @@ window.OAKHAVEN.registerQuests({
             zone: "False Lair • Altar",
             title: "Shattering the Proxy",
             text: "Necrotic arcs lash across the stone ribs as the Deluded Hierophant Lich unleashes its stolen spells!",
-            enemy: { name: "Decoy Hierophant Lich", desc: "Memory-wiped lesser lich serving as Augrimm's expendable proxy.", hp: 38, ac: 13, atk: 6, dmg: 7, undead: true, xp: 145, gold: 110, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "legendary"), weakCw: ["DECOY_CRACKED"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("decoy_hierophant_lich_127owyt"), desc: "Memory-wiped lesser lich serving as Augrimm's expendable proxy.", xp: 145, gold: 110, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "legendary"), weakCw: ["DECOY_CRACKED"] },
             choices: [
               { t: "Slip through the concealed balcony arch behind the altar into the False Treasure Room.", to: 7 }
             ]
@@ -987,7 +987,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Stinger Spire",
             title: "The Pact Unraveled",
             text: "The silver summoning circle shatters in a blinding burst of sparks! Deprived of his Deathwisp and fiendish tether, Pact Lich Augrimm snarls furiously and raises his infernal staff for a desperate duel!",
-            enemy: { name: "Pact Lich Augrimm (Disrupted)", desc: "Infernal lich whose summoning circle falters beneath your sabotage.", hp: 42, ac: 14, atk: 6, dmg: 7, undead: true, xp: 210, gold: 175, items: ["ul_augrimm_pact_staff", "ul_worm_carapace_mail"], weakCw: ["PACT_NAME"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("pact_lich_augrimm_disrupted_5719jc"), desc: "Infernal lich whose summoning circle falters beneath your sabotage.", xp: 210, gold: 175, items: ["ul_augrimm_pact_staff", "ul_worm_carapace_mail"], weakCw: ["PACT_NAME"] },
             choices: [
               { t: "Claim the Citadel's true arcane hoard and approach the calm white cat!", to: 13 }
             ]
@@ -996,7 +996,7 @@ window.OAKHAVEN.registerQuests({
             zone: "Stinger Spire",
             title: "Master of Devils and Bone",
             text: "Infernal hellfire and crackling necrotic lightning erupt across the tapering Stinger Spire as Pact Lich Augrimm unleashes the full fury of his unbroken pact!",
-            enemy: { name: "Pact Lich Augrimm", desc: "Supreme fiend-bound lich of the Breaching Worm Citadel.", hp: 50, ac: 15, atk: 7, dmg: 8, undead: true, xp: 245, gold: 210, items: ["ul_augrimm_pact_staff", "ul_worm_carapace_mail"], weakCw: ["PACT_NAME"] },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("pact_lich_augrimm_hx7bqx"), desc: "Supreme fiend-bound lich of the Breaching Worm Citadel.", xp: 245, gold: 210, items: ["ul_augrimm_pact_staff", "ul_worm_carapace_mail"], weakCw: ["PACT_NAME"] },
             choices: [
               { t: "Claim the Citadel's true arcane hoard and approach the calm white cat!", to: 13 }
             ]
@@ -1033,25 +1033,25 @@ window.OAKHAVEN.registerQuests({
         summary: "Journey to the underground Dark River, outwit shrunken cave giants and albino crocodiles, and stop Shaman Savvess's daylight-immunity elixir.",
         totalPages: 10,
         pages: {
-          1: { zone:"Western Landing", title:"The Dark River", safeRetreat:true, text:"Sickly glowing mushrooms line the banks of the black underground river. Two oddly Medium-sized Cave Giants patrol beside a grease-coated cargo skiff!", enemy:{ name:"Sunseeker Cave Giants", desc:"Shrunken giants that snap back to Huge size!", hp:36, ac:13, atk:6, dmg:7, xp:120, gold:45, items: rollRandomLoot(["consumable","valuable"], 1, "very_rare"), flee:1 }, choices:[
+          1: { zone:"Western Landing", title:"The Dark River", safeRetreat:true, text:"Sickly glowing mushrooms line the banks of the black underground river. Two oddly Medium-sized Cave Giants patrol beside a grease-coated cargo skiff!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sunseeker_cave_giants_8m7xfs"), desc:"Shrunken giants that snap back to Huge size!", xp:120, gold:45, items: rollRandomLoot(["consumable","valuable"], 1, "very_rare"), flee:1 }, choices:[
             { t:"Investigate the Phosphorescent Foulness shelf for glittering gems.", to:2 },
             { t:"Cross the Dark River toward the Eastern Landing.", to:3 }
           ]},
-          2: { zone:"Fungal Shelf", title:"The Corrupting Ooze", text:"Rotting remains conceal 2,000 gp worth of sparkling gems—guarded by a stinking Corrupting Ooze and Violet Fungi!", enemy:{ name:"Corrupting Ooze & Fungi", desc:"Symbiotic toxic horror.", hp:34, ac:11, atk:6, dmg:6, xp:115, gold:95, items: rollRandomLoot(["accessory","valuable"], 1, "very_rare"), flee:1 }, choices:[
+          2: { zone:"Fungal Shelf", title:"The Corrupting Ooze", text:"Rotting remains conceal 2,000 gp worth of sparkling gems—guarded by a stinking Corrupting Ooze and Violet Fungi!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("corrupting_ooze_fungi_1xweifi"), desc:"Symbiotic toxic horror.", xp:115, gold:95, items: rollRandomLoot(["accessory","valuable"], 1, "very_rare"), flee:1 }, choices:[
             { t:"Cross the Dark River to the Eastern Landing.", to:3 }
           ]},
           3: { zone:"Eastern Landing", title:"Albino Crocs & Stone Rams", text:"Giant Albino Crocodiles lurk in the southern shallows, while a dwarven stone battering-ram pressure plate guards the barracks door!", choices:[
             { t:"Spot and wedge the stone battering-ram plate!", badge:"Perception / Tinkering DC 12", check:{ stat:"spirit", skill:"Perception", dc:12, pass:4, fail:4, failDmg:5, passMsg:"You jam the trap cleanly—the giants inside stay asleep!", failMsg:"Stone cylinders slam you into the river (-5 HP)!" }, onPass:{ cw:"BARRACKS_QUIET" } },
             { t:"Bluff the crocodiles in Giant and slip straight to the barracks.", badge:"Persuasion DC 11", check:{ stat:"spirit", skill:"Persuasion", dc:11, pass:4, fail:4, failDmg:4, passMsg:"The crocs let you pass!", failMsg:"A massive jaw snaps at your boot (-4 HP)!" } }
           ]},
-          4: { zone:"Giant Barracks", title:"The Broken Dwarven Smithy", text:"Four shrunken Cave Giants snore amid shattered dwarven workbenches! Beneath the debris glints an incomplete Hammer of Thunderbolts!", enemy:{ name:"Sunseeker Barracks Giants", desc:"Brutal raiders of the Sunseeker Tribe.", hp:38, ac:13, atk:6, dmg:7, xp:130, gold:60, items:["ul_thunderbolt_hammer", ...rollRandomLoot(["material","consumable"], 1, "very_rare")], weakCw:["BARRACKS_QUIET"], flee:1 }, choices:[
+          4: { zone:"Giant Barracks", title:"The Broken Dwarven Smithy", text:"Four shrunken Cave Giants snore amid shattered dwarven workbenches! Beneath the debris glints an incomplete Hammer of Thunderbolts!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sunseeker_barracks_giants_y58fr4"), desc:"Brutal raiders of the Sunseeker Tribe.", xp:130, gold:60, items:["ul_thunderbolt_hammer", ...rollRandomLoot(["material","consumable"], 1, "very_rare")], weakCw:["BARRACKS_QUIET"], flee:1 }, choices:[
             { t:"Storm Savvess's Alchemical Chamber!", to:5 }
           ]},
           5: { zone:"Alchemical Chamber", title:"Shaman Savvess", text:"Over a bubbling cauldron of Dark River water stands Cave Giant Shaman Savvess, wielding a rune-etched Impact Club! Three captives hang above the fire.", choices:[
             { t:"Shatter her cauldron with Firebolt or Chain Lightning!", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:6, onChoose:{ cw:"CAULDRON_RUINED", msg:"Boiling elixir splashes across the floor—Savvess's ward falters!" } },
             { t:"Rush Savvess before she finishes her spell!", to:6 }
           ]},
-          6: { zone:"Alchemical Chamber", title:"Wrath of the Sunseeker Shaman", text:"Tattoos glowing with arcane force, Savvess swings her Impact Club and hurls shrinking darts!", enemy:{ name:"Shaman Savvess", desc:"Arcane leader of the Sunseeker Cave Giants.", hp:46, ac:14, atk:7, dmg:8, xp:225, gold:165, items:["ul_impact_club", ...rollRandomLoot(["weapon","armor","accessory"], 1, "legendary")], weakCw:["CAULDRON_RUINED"] }, choices:[
+          6: { zone:"Alchemical Chamber", title:"Wrath of the Sunseeker Shaman", text:"Tattoos glowing with arcane force, Savvess swings her Impact Club and hurls shrinking darts!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("shaman_savvess_qgsesd"), desc:"Arcane leader of the Sunseeker Cave Giants.", xp:225, gold:165, items:["ul_impact_club", ...rollRandomLoot(["weapon","armor","accessory"], 1, "legendary")], weakCw:["CAULDRON_RUINED"] }, choices:[
             { t:"Free the three captives and cleanse the Dark River!", to:7 }
           ]},
           7: { zone:"Alchemical Chamber", title:"Cleansing the Dark River", text:"Savvess falls! Before the Ghoul Imperium can claim the river's sun-muting waters, you pour holy water and diamond dust into the current to purify it forever.", choices:[
@@ -1084,31 +1084,31 @@ window.OAKHAVEN.registerQuests({
             { t:"Spot and disable the crushing-ceiling tripwire.", badge:"Perception / Lockpicking DC 11", check:{ stat:"spirit", skill:"Perception", dc:11, pass:2, fail:2, failDmg:6, passMsg:"You cut the wire silently!", failMsg:"BOOM! Falling rock crushes down (-6 HP)!" } },
             { t:"Search the abandoned Tool Benches first.", to:3 }
           ]},
-          2: { zone:"Cavern Floor", title:"Cave-Touched Zealots", text:"Three gray-skinned, stone-clawed Cave-Touched Dwarves leap from behind the bone heaps!", enemy:{ name:"Cave-Touched Dwarves", desc:"Dragon-blessed Stoneboar loyalists.", hp:36, ac:14, atk:6, dmg:7, xp:130, gold:55, items: rollRandomLoot(["consumable","valuable"], 1, "very_rare"), flee:1 }, choices:[
+          2: { zone:"Cavern Floor", title:"Cave-Touched Zealots", text:"Three gray-skinned, stone-clawed Cave-Touched Dwarves leap from behind the bone heaps!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cave_touched_dwarves_1a64npv"), desc:"Dragon-blessed Stoneboar loyalists.", xp:130, gold:55, items: rollRandomLoot(["consumable","valuable"], 1, "very_rare"), flee:1 }, choices:[
             { t:"Inspect the Tool Benches to the west.", to:3 },
             { t:"Begin climbing the Ziggurat's Quiet Tier!", to:4 }
           ]},
           3: { zone:"Tool Benches", title:"The Hidden War Pick", text:"Beneath an oilcloth on the old smith's bench gleams a razor-sharp Impaling War Pick, plus a small dwarven signal drum for calming Ashkreigel's pet purple worm!", onEnter:{ cw:"WORM_DRUM", items:["ul_impaling_pick"], msg:"Found Impaling War Pick & Worm Signal Drum!" }, choices:[
             { t:"Climb the Ziggurat's Quiet Tier!", to:4 }
           ]},
-          4: { zone:"Quiet Tier", title:"First Gem Key: The Emerald", text:"Three fanatical Dwarven Assassins drop from the bone wall, guarding the Emerald Key!", enemy:{ name:"Stoneboar Assassins", desc:"Fanatical guardians of the first tier.", hp:36, ac:13, atk:6, dmg:7, xp:135, gold:65, items: rollRandomLoot(["valuable","consumable"], 1, "very_rare"), flee:1 }, choices:[
+          4: { zone:"Quiet Tier", title:"First Gem Key: The Emerald", text:"Three fanatical Dwarven Assassins drop from the bone wall, guarding the Emerald Key!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("stoneboar_assassins_a0v5ab"), desc:"Fanatical guardians of the first tier.", xp:135, gold:65, items: rollRandomLoot(["valuable","consumable"], 1, "very_rare"), flee:1 }, choices:[
             { t:"Take the Emerald Key and climb to the Shifting Tier!", to:5, onChoose:{ cw:"KEY_EMERALD", msg:"Claimed Key 1/3: Emerald Key!" } }
           ]},
           5: { zone:"Shifting Tier", title:"Second Gem Key: The Diamond", text:"Loose bones writhe with bleached, poisonous Centipede Swarms guarding a glittering Diamond!", choices:[
             { t:"Incinerate the swarms with Firebolt / Sunburst and grab the Diamond!", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:6, onChoose:{ cw:"KEY_DIAMOND", msg:"Claimed Key 2/3: Diamond Key!" } },
             { t:"Dart in with Agility to snatch the Diamond!", badge:"Agility DC 12", check:{ stat:"agility", skill:"Survival", dc:12, pass:6, fail:6, failDmg:5, passMsg:"You snatch the Diamond unscathed!", failMsg:"Venomous bites sting your hands (-5 HP), yet you claim the Diamond!" }, onPass:{ cw:"KEY_DIAMOND" } }
           ]},
-          6: { zone:"Magical Tier", title:"Third Gem Key: The Ruby", text:"Rune-inscribed bones glow as a Dwarven Archmage conjures swirling arcane fire!", enemy:{ name:"Stoneboar Archmage", desc:"Ashkreigel's supreme spellcaster.", hp:38, ac:13, atk:6, dmg:7, xp:150, gold:80, items: rollRandomLoot(["accessory","consumable"], 1, "legendary"), flee:1 }, choices:[
+          6: { zone:"Magical Tier", title:"Third Gem Key: The Ruby", text:"Rune-inscribed bones glow as a Dwarven Archmage conjures swirling arcane fire!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("stoneboar_archmage_wmp3vt"), desc:"Ashkreigel's supreme spellcaster.", xp:150, gold:80, items: rollRandomLoot(["accessory","consumable"], 1, "legendary"), flee:1 }, choices:[
             { t:"Claim the Ruby Key and reach Ashkreigel's Roost!", to:7, onChoose:{ cw:"KEY_RUBY", msg:"Claimed Key 3/3: Ruby Key!" } }
           ]},
           7: { zone:"Ashkreigel's Roost", title:"The Three Skeletal Hands", text:"At the pyramid's summit, three giant skeletal arms reach skyward. Below, a massive Purple Worm shifts restlessly in the northern wall!", choices:[
             { t:"Beat the dwarven signal drum to keep the Purple Worm asleep, then place the 3 Gems!", reqCw:"WORM_DRUM", badge:"WORM_DRUM", to:8, onChoose:{ cw:"WORM_CALMED", msg:"The Purple Worm slumbers peacefully as the ziggurat trembles!" } },
             { t:"Place the three gems into the skeletal hands!", to:9 }
           ]},
-          8: { zone:"Ashkreigel's Roost", title:"Ashkreigel the Cave Dragon", text:"Stone and bone part as Adult Cave Dragon Ashkreigel glides straight out of the pyramid's core! 'Impudent surface-worm! Kneel and mine my gold, or die!'", enemy:{ name:"Ashkreigel, Adult Cave Dragon", desc:"Paranoid subterranean dragon lord.", hp:48, ac:14, atk:7, dmg:8, xp:240, gold:200, items:["ul_ashkreigel_plate", ...rollRandomLoot(["weapon","accessory"], 1, "fabled")], weakCw:["WORM_CALMED"] }, choices:[
+          8: { zone:"Ashkreigel's Roost", title:"Ashkreigel the Cave Dragon", text:"Stone and bone part as Adult Cave Dragon Ashkreigel glides straight out of the pyramid's core! 'Impudent surface-worm! Kneel and mine my gold, or die!'", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ashkreigel_adult_cave_dragon_1fkqeqp"), desc:"Paranoid subterranean dragon lord.", xp:240, gold:200, items:["ul_ashkreigel_plate", ...rollRandomLoot(["weapon","accessory"], 1, "fabled")], weakCw:["WORM_CALMED"] }, choices:[
             { t:"Excavate the Ziggurat's Heart and free the Stoneboar Clan!", to:10 }
           ]},
-          9: { zone:"Ashkreigel's Roost", title:"Dragon & Worm!", text:"The cavern shakes as Adult Cave Dragon Ashkreigel erupts from the ziggurat, roaring for his minions!", enemy:{ name:"Ashkreigel the Undying Tyrant", desc:"Full-fury Adult Cave Dragon.", hp:54, ac:15, atk:7, dmg:8, xp:275, gold:230, items:["ul_ashkreigel_plate", ...rollRandomLoot(["weapon","accessory"], 1, "fabled")] }, choices:[
+          9: { zone:"Ashkreigel's Roost", title:"Dragon & Worm!", text:"The cavern shakes as Adult Cave Dragon Ashkreigel erupts from the ziggurat, roaring for his minions!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ashkreigel_the_undying_tyrant_7x02w2"), desc:"Full-fury Adult Cave Dragon.", xp:275, gold:230, items:["ul_ashkreigel_plate", ...rollRandomLoot(["weapon","accessory"], 1, "fabled")] }, choices:[
             { t:"Excavate the Ziggurat's Heart and free the Stoneboar Clan!", to:10 }
           ]},
           10: { zone:"Ziggurat Heart", title:"Liberation of Stoneboar", text:"With Ashkreigel slain, the enslaved dwarves pour out of the deep tunnels cheering! Together you unearth the dragon's hoard: 120 GP and two legendary treasures!", onEnter:{ gold:120, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 2, "fabled"), msg:"Claimed 120 GP & 2 Fabled-tier hoard treasures!" }, choices:[

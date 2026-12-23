@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 global.window = {};
 global.Image = class {};
+require("../data/maps/summon_bestiary.js");
 require("../data/maps/nortaria_world_graph.js");
 require("../data/maps/settlements.js");
 require("../data/maps/world_expansion.js");

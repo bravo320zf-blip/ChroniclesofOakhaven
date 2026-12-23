@@ -105,6 +105,7 @@ const ctx = {
   }}
 };
 ctx.OAKHAVEN = ctx.window.OAKHAVEN;
+vm.runInNewContext(fs.readFileSync("data/maps/summon_bestiary.js", "utf8"), ctx);
 for (const f of fs.readdirSync('data/quests').filter(x => x.endsWith('.js'))) {
   vm.runInNewContext(fs.readFileSync(path.join('data/quests', f), 'utf8'), ctx);
 }
@@ -121,7 +122,7 @@ for (const [qid, q] of Object.entries(ctx.window.OAKHAVEN.quests)) {
 const eng = fs.readFileSync('js/engine.js', 'utf8');
 const zM = eng.match(/const WILDERNESS_ZONES = \[[\s\S]*?\n    \];/);
 if (zM) {
-  const zones = new Function(zM[0] + '; return WILDERNESS_ZONES;')();
+  const zones = new Function('window', zM[0] + '; return WILDERNESS_ZONES;')(ctx.window);
   for (const z of zones) {
     for (const e of (z.enemies || [])) {
       if (e && e.name && !monsters[e.name]) {

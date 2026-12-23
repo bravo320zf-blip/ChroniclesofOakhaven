@@ -994,10 +994,9 @@
               zone,
               title: "Crate-Nesting Venom Weaver",
               text: "A fist-thick black spider drops from the spilled straw, jaws dripping acid!",
-              enemy: {
-                name: "Crate Venom-Weaver",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("crate_venom_weaver_xinp18"),
                 desc: "A giant arachnid drawn to warm herbal spills inside the wrecked cart.",
-                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: s.xp, gold: s.gp, items: ["antidote", "alchemical_oil"], flee: 5
               },
               choices: [{ t: "Gather the remaining unbroken vials inside the crate!", to: 4 }]
@@ -1093,8 +1092,7 @@
               zone,
               title: "Returning Camp-Prowler",
               text: "A knife-wielding cutpurse darts back into the firelight to reclaim his stolen gear!",
-              enemy: {
-                name: "Camp Cutpurse",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("camp_cutpurse_2pl0d8"),
                 desc: "A nervous robber who bolted at your boots and crept back too bold.",
                 hp: Math.round(s.hp * 0.9), ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: s.xp, gold: s.gp, items: ["health_potion"], flee: 4
@@ -1264,10 +1262,9 @@
               zone,
               title: "Offended Thorn-Sprites",
               text: "Shrill laughter echoes as spiky moss-clad sprites dive at your knees!",
-              enemy: {
-                name: "Ring-Guardian Thorn Sprites",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ring_guardian_thorn_sprites_1azrx26"),
                 desc: "Quick, prickly forest sprites fiercely protective of their spore circle.",
-                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: s.xp, gold: s.gp, items: ["glowcap_spores"], flee: 4
               },
               choices: [{ t: "Gather the remaining glowing spores after they scatter!", to: 2 }]
@@ -1355,8 +1352,7 @@
               zone,
               title: "Furious Dire Owlbear",
               text: "Feathers puffed twice her width, the towering mother owlbear charges—and you break the gate mid-clash so her cub escapes while you fight defensively!",
-              enemy: {
-                name: "Protective Dire Owlbear",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("protective_dire_owlbear_1daf6vr"),
                 desc: "A massive feathered forest apex beast defending her alarmed young.",
                 hp: Math.round(s.hp * 1.15), ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: Math.round(s.xp * 1.3), gold: s.gp, items: ["greater_potion"], flee: 4
@@ -1434,10 +1430,9 @@
               zone,
               title: "Roadside Mimic!",
               text: "Wooden ribs crack open into rows of jagged ivory teeth as the chest springs off the mud on pseudopod limbs!",
-              enemy: {
-                name: "Roadside Chest-Mimic",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("roadside_chest_mimic_1yqm8h9"),
                 desc: "A greedy ambush shapeshifter masquerading as lost merchant coin.",
-                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: Math.round(s.xp * 1.35), gold: Math.round(s.gp * 1.15), items: ["greater_potion", "moonstone_shard"], flee: 4
               },
               choices: [{ t: "Gather the coins & vials gleaming inside the defeated shapeshifter!", to: 2 }]
@@ -1527,8 +1522,7 @@
               zone,
               title: "Pursuing Road-Stalker",
               text: "\"There's the runner!\" a scarred scout yells, lunging from the weeds while Pip ducks behind a boulder!",
-              enemy: {
-                name: "Brigand Bounty-Stalker",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("brigand_bounty_stalker_1obcf9f"),
                 desc: "A ruthless courier-hunter trailing Oakhaven's dispatch bags.",
                 hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: s.xp, gold: s.gp, items: ["health_potion"], flee: 4
@@ -1695,10 +1689,9 @@
               zone,
               title: "Restless Cairn-Knight",
               text: "Frost-bound mail clangs up from the earth as a proud, grieving revenant raises his chipped greatsword!",
-              enemy: {
-                name: "Restless Cairn-Knight",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("restless_cairn_knight_1r058da"),
                 desc: "An oath-bound spirit still guarding the old border roads of Oakhaven.",
-                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: Math.round(s.xp * 1.3), gold: s.gp, items: ["iron_ore", "bone_dust"], flee: 4
               },
               choices: [{ t: "Claim the fallen knight's antique war-pouch!", to: 2 }]
@@ -1963,10 +1956,9 @@
               zone,
               title: "Blight-Straw Effigy",
               text: "Dry reeds hiss as wicked briar-claws burst from the coat sleeves!",
-              enemy: {
-                name: "Blight-Straw Effigy",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("blight_straw_effigy_18nsdkt"),
                 desc: "A cursed border scarecrow woven around a dark Thornwood sprig.",
-                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg, vuln: ["fire"],
+                hp: s.hp, ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: Math.round(s.xp * 1.25), gold: s.gp, items: ["torch", "runed_shards"], flee: 4
               },
               choices: [{ t: "Retrieve the watchman's stash from the fallen coat!", to: 2 }]
@@ -2054,10 +2046,9 @@
               zone,
               title: "Shell-Armored Tide-Crusher",
               text: "Spiny slate legs surge out from under the tilted cask as a cliff crab clacks massive pincers!",
-              enemy: {
-                name: "Rock-Back Tide-Crusher",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rock_back_tide_crusher_fov6n1"),
                 desc: "A jagged-shelled coastal crab sheltering under drifted timber.",
-                hp: s.hp, ac: s.ac + 1, atk: s.atk, dmg: s.dmg, vuln: ["lightning"],
+                hp: s.hp, ac: s.ac + 1, atk: s.atk, dmg: s.dmg,
                 xp: Math.round(s.xp * 1.15), gold: s.gp, items: ["sea_salt"], flee: 4
               },
               choices: [{ t: "Crack open the barrel top and claim the corked cargo!", to: 2 }]
@@ -2233,8 +2224,7 @@
               zone,
               title: "Sore-Loser Goblin Gambler",
               text: "Waving a stolen skillet and jagged shiv, a furious goblin bursts back to protect his lucky dice!",
-              enemy: {
-                name: "Sore-Loser Goblin Gambler",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sore_loser_goblin_gambler_11of88c"),
                 desc: "A pint-sized brawler convinced his pair of bone sixes was about to pay out.",
                 hp: Math.round(s.hp * 0.9), ac: s.ac, atk: s.atk, dmg: s.dmg,
                 xp: s.xp, gold: s.gp, items: ["health_potion", "bone_dust"], flee: 4
@@ -3663,7 +3653,7 @@
             3: {
               zone, title: "Ley-Rift Wraith",
               text: "The swirling fissure screams open as a shimmering violet wraith surges out around the brazier!",
-              enemy: { name: "Ley-Rift Wraith", desc: "A crackling remnant of unstable planar energy drawn to spilled spellcraft.", hp: Math.round(s.hp * 1.05), ac: s.ac + 1, atk: s.atk, dmg: s.dmg, xp: s.xp, gold: s.gp, resist: ["lightning"], items: ["runed_shards", "mana_elixir"], flee: 5 },
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ley_rift_wraith_qw7kwd"), desc: "A crackling remnant of unstable planar energy drawn to spilled spellcraft.", hp: Math.round(s.hp * 1.05), ac: s.ac + 1, atk: s.atk, dmg: s.dmg, xp: s.xp, gold: s.gp, items: ["runed_shards", "mana_elixir"], flee: 5 },
               choices: [{ t: "Gather the wizard's glowing satchel and shards!", to: 4 }]
             },
             4: {
@@ -3731,7 +3721,7 @@
             3: {
               zone, title: "Frostbound Revenant",
               text: "Cold mist explodes from the sapphire shrine as the frozen expedition guard staggers upright!",
-              enemy: { name: "Frostbound Revenant", desc: "An oath-bound northern scout preserved inside translucent glacial ice.", hp: Math.round(s.hp * 1.0), ac: s.ac, atk: s.atk, dmg: s.dmg, undead: true, resist: ["cold"], vuln: ["fire"], xp: s.xp, gold: s.gp, items: ["alchemical_oil", "health_potion"], flee: 5 },
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frostbound_revenant_156rtzh"), desc: "An oath-bound northern scout preserved inside translucent glacial ice.", hp: Math.round(s.hp * 1.0), ac: s.ac, atk: s.atk, dmg: s.dmg, xp: s.xp, gold: s.gp, items: ["alchemical_oil", "health_potion"], flee: 5 },
               choices: [{ t: "Claim the dry gear lashed to the snow-sled!", to: 4 }]
             },
             4: {
