@@ -2689,6 +2689,13 @@
 
     const itemGainPopupQueue = [];
     let itemGainPopupActive = false;
+    let dismissItemGainPopup = null;
+    // Dismiss notifications without consuming the click/touch or altering awarded loot.
+    document.addEventListener("pointerdown", () => {
+      if (!itemGainPopupActive) return;
+      itemGainPopupQueue.length = 0;
+      dismissItemGainPopup?.(true);
+    }, {capture:true, passive:true});
 
     function flushNextItemGainedPopup() {
       if (itemGainPopupActive) return;
@@ -2720,20 +2727,30 @@
       card.innerHTML = buildSingleItemCardHtml(it, { qty, headerBanner, showClose: false });
       box.appendChild(card);
 
-      requestAnimationFrame(() => {
-        card.classList.add("show");
-      });
-
-      const showMs = itemGainPopupQueue.length > 0 ? 2300 : 3200;
-      setTimeout(() => {
+      let timer, removeTimer, fading = false;
+      function finish() {
+        clearTimeout(timer);
+        clearTimeout(removeTimer);
+        card.remove();
+        dismissItemGainPopup = null;
+        itemGainPopupActive = false;
+        flushNextItemGainedPopup();
+      }
+      dismissItemGainPopup = (quick = false) => {
+        clearTimeout(timer);
+        if (fading && !quick) return;
+        fading = true;
+        clearTimeout(removeTimer);
+        if (quick) card.classList.add("quick-dismiss");
         card.classList.remove("show");
         card.classList.add("fade-out");
-        setTimeout(() => {
-          card.remove();
-          itemGainPopupActive = false;
-          flushNextItemGainedPopup();
-        }, 460);
-      }, showMs);
+        removeTimer = setTimeout(finish, quick ? 100 : 460);
+      };
+      requestAnimationFrame(() => {
+        if (!fading && card.isConnected) card.classList.add("show");
+      });
+      const showMs = itemGainPopupQueue.length > 0 ? 2300 : 3200;
+      timer = setTimeout(() => dismissItemGainPopup?.(), showMs);
     }
 
     function showItemGainedPopup(itemId, qty = 1, opts = {}) {
@@ -15121,19 +15138,28 @@
       return !isOffensive;
     }
 
-    function combatAllyStrike(ally) {
+    function combatAllyStrike(ally, npcOwner = null, npcTarget = null) {
       if (!activeCombat || !ally || !ally.isAlly || ally.hp <= 0) return;
       const v = window.OAKHAVEN?.VTT;
       if (!v || !v.active || !v.state) return;
-      if (v.state.turn !== "hero" || v.state.moving) return;
-      if (ally.actionUsed) return toast(`${ally.name} has already attacked this turn!`, "info");
-      const target = v.getSelectedEnemy();
+      if (v.state.moving || activeCombat.victoryPending) return;
+      if (npcOwner) {
+        const cur = v.state.turnOrder?.[v.state.turnIdx];
+        if (v.state.turn !== "companion" || cur?.kind !== "companion" || cur.id !== npcOwner.id ||
+            v.isPlayerSummon(ally) || ally.ownerId !== npcOwner.id || npcOwner.hp <= 0) return;
+      } else if (v.state.turn !== "hero" || !v.isPlayerSummon(ally)) return;
+      if (ally.actionUsed) {
+        if (!npcOwner) toast(`${ally.name} has already attacked this turn!`, "info");
+        return;
+      }
+      const target = npcTarget || v.getSelectedEnemy();
       if (!target || target.hp <= 0) return;
 
       const dist = v.getUnitDistFt ? v.getUnitDistFt(ally, target) : Math.max(Math.abs(ally.x - target.x), Math.abs(ally.y - target.y)) * 5;
       const maxRange = ally.rangeFt || 5;
       if (dist > maxRange) {
-        return toast(`${ally.name} is ${dist}ft away (range ${maxRange}ft) — click a blue tile to move ${ally.name} closer first!`, "bad");
+        if (!npcOwner) toast(`${ally.name} is ${dist}ft away (range ${maxRange}ft) — click a blue tile to move ${ally.name} closer first!`, "bad");
+        return;
       }
 
       ally.actionUsed = true;
@@ -18210,11 +18236,11 @@
             dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (cSubP.summonDmgBonus || 0),
             dmgType: "physical", rangeFt: 5
           };
-          const ally = v.spawnAlly(tpl ? ab.summonKey : null, sCfg);
+          const ally = v.spawnAlly(tpl ? ab.summonKey : null, { ...sCfg, ownerId: compUnit.id });
           if (ally) { spawned++; sfx("summon"); }
         }
         if (spawned > 0) {
-          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${tpl?.name || ab.summon?.name || "Ally"} onto the battlemap!`);
+          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${tpl?.name || ab.summon?.name || "Ally"} onto the battlemap (controlled by ${compRef.name})!`);
         }
       }
       if (!totalDamageDealt && !(ab.healDice || ab.healBase) && !(ab.summonKey || ab.summon) && !ab.partyBuff && !ab.craftItem) {
@@ -18238,8 +18264,30 @@
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const cSkills = Array.isArray(compRef.skills) ? compRef.skills : [];
       const herbBonus = cSkills.includes("Herbalism") ? 2 : 0;
+      let ownedSummonsActed = false;
       const finishTurn = (delay = 480) => {
-        if (activeCombat && activeCombat.hp <= 0) return resolveCombatVictory();
+        if (!activeCombat || sessionId !== activeCombatSessionId) return;
+        if (activeCombat.hp <= 0) return resolveCombatVictory();
+        // Summons act after their own NPC, including ones created this turn.
+        // Reuse the existing summon attack resolver; never spend a hero action.
+        if (!ownedSummonsActed && v?.active && compUnit.hp > 0 && !compRef.downed && compRef.hp > 0) {
+          ownedSummonsActed = true;
+          const owned = v.getLivingAllies().filter(a => !v.isPlayerSummon(a) && a.ownerId === compUnit.id);
+          for (const ally of owned) {
+            if (!activeCombat || !v.active || activeCombat.hp <= 0 || activeCombat.victoryPending) break;
+            ally.moveLeft = ally.speed;
+            ally.actionUsed = false;
+            const beforeMove = ally.moveLeft;
+            const target = v.moveOwnedSummonAI(ally, compUnit);
+            if (!activeCombat || !v.active) break;
+            if (ally.moveLeft < beforeMove) {
+              activeCombat.log.unshift(`${ally.icon} ${ally.name} (${compRef.name}'s summon) moves ${beforeMove - ally.moveLeft} ft.`);
+            }
+            if (ally.hp > 0 && target) combatAllyStrike(ally, compUnit, target);
+          }
+        }
+        if (!activeCombat || !v?.active || sessionId !== activeCombatSessionId || activeCombat.victoryPending) return;
+        if (activeCombat.hp <= 0) return resolveCombatVictory();
         renderCombatPanel();
         renderSheet();
         setTimeout(() => {
