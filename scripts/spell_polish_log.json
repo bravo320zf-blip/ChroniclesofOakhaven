@@ -1,6 +1,6 @@
 {
-  "totalPasses": 33,
-  "totalSpellsPolished": 160,
+  "totalPasses": 35,
+  "totalSpellsPolished": 170,
   "totalCatalogSpells": 1209,
   "spellPasses": {
     "Ambush": 1,
@@ -556,6 +556,18 @@
       ],
       "file": "data/spells/books_deep_magic_1.js",
       "summary": "Polished 5 spells into distinct VTT 5e archetypes: Chronal Lance (60ft Temporal Force Bolt: 1d10+2+Arcana force + Chill + +10ft Move + Status Punisher), Circle of Devastation (Lv.9 45ft 20ft-Radius Cataclysmic Ruin AoE: 4d10+5+Arcana force + -3 AC Shred + 10ft Push + Difficult Gravity Hazard + Status Punisher), Circle of Wind (Bonus Gale Ward: +3 AC Shield + +2 AC Evade + -1 DR + +10ft Move), Claim Lair (Lv.6 30ft 15ft-Radius Territorial Dominance AoE: 3d8+3+Arcana bludgeoning + Chill + Root + +3 AC Shield + Difficult Gravity Hazard + Status Punisher), and Clash of Glaciers (Lv.5 45ft 15ft-Radius Crushing Ice-Wall AoE: 3d8+3+Arcana frost + Chill + Root + -2 AC Shred + Difficult Frost Hazard + Status Punisher)."
+    },
+    {
+      "pass": 35,
+      "spells": [
+        "Claws of the Earth Dragon",
+        "Cloak of Fiendish Menace",
+        "Clockwork Bodyguard",
+        "Clockwork Bolt",
+        "Closing in"
+      ],
+      "file": "data/spells/books_deep_magic_1.js",
+      "summary": "Polished 5 spells into distinct VTT 5e archetypes: Claws of the Earth Dragon (Lv.5 40ft 10ft-Radius Tectonic Maw AoE: 3d8+3+Arcana bludgeoning + 5ft Pull + Root + -2 AC Shred + Difficult Shattered Faultline + Status Punisher), Cloak of Fiendish Menace (Bonus Infernal Threat Ward: Chill + +3 AC Shield + 50% Reflect + -1 DR + +2 ATK), Clockwork Bodyguard (Lv.5 Conjuration Summon: eldritch_servitor), Clockwork Bolt (45ft Razor Gear-Shot: 1d8+Arcana slashing + -1 AC Shred + Gear-Nick DoT + Status Punisher), and Closing in (Lv.3 40ft Claustrophobic Dread: 2d8+2+Arcana psychic + Root + Chill + Crushing Dread DoT + Status Punisher)."
     }
   ]
 }
