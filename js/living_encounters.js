@@ -1145,6 +1145,7 @@
   function initEncounter(enc, ctx) {
     if (!enc || enc.liveReady) return enc;
     const entry = enc.entry || {};
+    const portrait = global.OAKHAVEN.SettlementMarkets?.specialPortrait(entry.id, "walk");
     const mode = entry.livingMode || (enc.kind === "ambush" ? "camp_stealth" : "living_discovery");
     enc.livingMode = mode;
     enc.propType = entry.propType || (mode === "camp_stealth" ? "bandit_camp" : mode === "road_merchant" || mode === "merchant_ambush" ? "merchant_cart" : "chest");
@@ -1198,7 +1199,7 @@
           friendly: true,
           name: entry.merchantName || "Traveling Merchant",
           icon: "🛒",
-          img: entry.merchantImg || "images/tokens/human_bard.png",
+          img: portrait || entry.merchantImg || "images/tokens/merchants/corwin_1.png",
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
@@ -1225,7 +1226,7 @@
           downed: false,
           name: entry.merchantName || (entry.propType === "prison_wagon" ? "Shackled Watch-Guard" : "Traveling Merchant"),
           icon: entry.propType === "prison_wagon" ? "🛡️" : "🛒",
-          img: entry.merchantImg || (entry.propType === "prison_wagon" ? "images/tokens/human_warrior.png" : "images/tokens/human_bard.png"),
+          img: portrait || entry.merchantImg || (entry.propType === "prison_wagon" ? "images/tokens/human_warrior.png" : "images/tokens/merchants/halric_1.png"),
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
@@ -1244,7 +1245,7 @@
           isLeader: false,
           name: entry.npcName || entry.title,
           icon: entry.icon || "🧑",
-          img: entry.npcImg,
+          img: portrait || entry.npcImg,
           rx: enc.sceneActorSpots?.[0]?.x ?? enc.x + 1.35,
           ry: enc.sceneActorSpots?.[0]?.y ?? enc.y - 0.12,
           speech: "", speechUntil: 0
@@ -1492,6 +1493,7 @@
         }
         if (enc.pathIdx > (enc.midIdx ?? 2)) {
           enc.phase = "ambush_live";
+          m.img = global.OAKHAVEN.SettlementMarkets?.specialPortrait(enc.entry?.id, "alarm") || m.img;
           enc.ambushStartTs = ts;
           enc.rescueDeadlineTs = ts + 10000;
           enc.x = m.rx; enc.y = m.ry;
@@ -1927,8 +1929,9 @@
           }).join("") : `<div class="text-center text-xs text-stone-500 py-6">Your backpack is empty.</div>`);
 
       modal.innerHTML = `<div class="w-full max-w-lg rounded-2xl border border-amber-500/50 bg-stone-950 shadow-2xl overflow-hidden">
-        <div class="flex items-center justify-between border-b border-stone-800 bg-stone-900 px-4 py-3">
-          <div>
+        <div class="flex items-center justify-between gap-2 border-b border-stone-800 bg-stone-900 px-4 py-3">
+          ${cfg.portrait ? `<img src="${cfg.portrait}" alt="" width="48" height="48" class="shrink-0 rounded-full">` : ""}
+          <div class="flex-1 min-w-0">
             <div class="font-display text-lg font-bold text-amber-300">🛒 ${title}</div>
             <div class="text-xs text-stone-400">${subtitle}${discount > 0 ? ` • <span class="text-emerald-300 font-semibold">${Math.round(discount * 100)}% Rescue Discount!</span>` : ""}</div>
           </div>

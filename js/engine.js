@@ -7986,6 +7986,7 @@
           isRandomEncounter: true,
           title: `${zone.icon} ${zone.name} — Traveling Peddler`,
           subtitle: "Roadside Bargain",
+          merchantScene: "barnaby_quill",
           difficulty: "Encounter",
           recommendedLevel: lv,
           totalPages: 4,
@@ -9178,6 +9179,7 @@
             isRandomEncounter: true,
             title: `${zone.icon} ${zone.name} — Stranded Lantern-Peddler`,
             subtitle: "Sudden Squall Rescue",
+            merchantScene: "stranded_lantern_peddler",
             difficulty: "Hazard",
             recommendedLevel: lv,
             totalPages: 4,
@@ -9726,6 +9728,7 @@
             isRandomEncounter: true,
             title: `${zone.icon} ${zone.name} — Fog-Bound Relic Peddler`,
             subtitle: "Wandering Curio Trader",
+            merchantScene: "fog_bound_relic_peddler",
             difficulty: "Social",
             recommendedLevel: lv,
             totalPages: 4,
@@ -12437,7 +12440,7 @@
                   refreshRoadsideHud();
                   setTimeout(() => {
                     const hooks = window.OAKHAVEN?.Interiors?.hooks;
-                    hooks?.openRoadMerchantShop?.({ entry: { merchantName: lo.merchantName } }, {
+                    hooks?.openRoadMerchantShop?.({ entry: { id: lo.encounterId, merchantName: lo.merchantName } }, {
                       discount: 0.25,
                       title: `${lo.merchantName || "Grateful Merchant"} (Rescued!)`,
                       subtitle: "Thank you for saving my life!"
@@ -12525,9 +12528,12 @@
           </div>
         </div>
         <div class="p-3 rounded-xl bg-stone-950/70 border border-amber-700/30 mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex-1 min-w-[200px]">
-            <div class="font-display text-sm font-bold text-amber-200">${shop.name} — <span class="text-stone-400 font-normal">${shop.npc}</span></div>
-            <div class="text-xs text-stone-300 italic">${shopGreeting}</div>
+          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+            <img src="images/tokens/${shop.token}" alt="" width="56" height="56" class="shrink-0 rounded-full">
+            <div class="min-w-0">
+              <div class="font-display text-sm font-bold text-amber-200">${shop.name} - <span class="text-stone-400 font-normal">${shop.npc}</span></div>
+              <div class="text-xs text-stone-300 italic">${shopGreeting}</div>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-speak-shopkeeper" type="button" class="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition" title="Hear ${shop.npc} speak">🔊</button>
@@ -18969,6 +18975,12 @@
       } else bEl.classList.add("hidden");
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
+      const merchantScene = page.merchant ? "vexx" : adv.merchantScene || adv.randomEncounterId;
+      const portrait = merchantScene === "merchant_bandit_ambush" && state.pendingLivingOutcome?.kind === "take_all"
+        ? "" : window.OAKHAVEN.SettlementMarkets.specialPortrait(merchantScene, state.activeAdv.page);
+      const portraitEl = document.getElementById("adv-merchant-portrait");
+      portraitEl.hidden = !portrait;
+      if (portrait) portraitEl.src = portrait;
       document.getElementById("adv-prose").innerHTML = paras.map(p => `<p>${p}</p>`).join("");
       const dead = state.activeAdv.dead;
       const narrKey = `${adv.id}:${state.activeAdv.page}:${page.title || ""}:${nearestSettle?.id || "oakhaven"}`;
@@ -21178,6 +21190,7 @@
     }
 
     function renderDungeonMerchant() {
+      document.getElementById("dm-portrait").src = window.OAKHAVEN.SettlementMarkets.specialPortrait("vexx","trade");
       document.getElementById("dm-gold").textContent = state.gold;
 
       const buyEl = document.getElementById("dm-buy");
@@ -23028,6 +23041,7 @@
             stockIds,
             discount: opts.discount || 0,
             title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
+            portrait: window.OAKHAVEN.SettlementMarkets.specialPortrait(enc?.entry?.id, "trade"),
             subtitle: opts.subtitle || "Roadside Caravan Trade",
             bindItemInspection: bindItemTooltip,
             clearItemInspection: () => hideItemTooltip(true),
@@ -23102,6 +23116,7 @@
             const lv = Math.max(1, state.level || 1);
             state.pendingLivingOutcome = {
               kind: enc.outcome,
+              encounterId: enc.entry?.id,
               merchantName: enc.entry?.merchantName || "Merchant Halric",
               bonusGold: enc.outcome === "rescue" ? Math.round(30 + lv * 10) : Math.round(65 + lv * 18)
             };

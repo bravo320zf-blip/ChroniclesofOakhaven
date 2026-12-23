@@ -19,14 +19,32 @@ let day=1;
 O.getWorldTime=()=>({day});
 assert(I.enter('market'));
 const original=I.def;
+const portraits=new Set();
 for(const loc of O.NORTARIA_WORLD_GRAPH.locations.filter(l=>/city|town|village/.test(l.type))){
   const id=loc.id==='oakhaven_village'?'market':'poi_'+loc.id+'_lot_0';
   assert(I.enter(id),id);
   assert.equal(I.def.marketLocation.id,loc.id);
   assert.deepEqual(I.npcs.map(n=>n.action.shop),M.roster(loc));
+  for(const n of I.npcs){
+    const key=n.action.shop;
+    assert.match(n.tokenImg,new RegExp('^images/tokens/merchants/'+key+'_[1-9]\\.png$'));
+    assert(fs.existsSync(n.tokenImg),n.tokenImg);
+    assert.equal('images/tokens/'+M.shop({},loc,key,4).token,n.tokenImg);
+    portraits.add(n.tokenImg);
+  }
+  if(loc.id!=='oakhaven_village'){
+    const sellers=I.npcs;
+    for(const index of [5,7]){
+      assert(I.enter('poi_'+loc.id+'_lot_'+index));
+      const seller=I.npcs[0];
+      assert.equal(seller.tokenImg,sellers.find(n=>n.action.shop===seller.action.shop).tokenImg);
+    }
+    I.enter(id);
+  }
   if(!O.MarketLayouts.sets[loc.biome]?.[loc.type.endsWith('city')?'city':'village_town'])
     assert.equal(I.def.bgImg,'images/interiors/town_market.jpg');
 }
+assert.equal(portraits.size,81);
 for(const biome in O.MarketLayouts.sets)for(const size in O.MarketLayouts.sets[biome]){
   const loc={id:'test',biome,type:size==='city'?'city':'town'};
   const room=M.room(original,loc);

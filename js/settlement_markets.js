@@ -6,15 +6,15 @@
   const special = ['curios', 'scrolls', 'outfitter', 'alchemist', 'materials', 'arcane', 'manuals'];
   const all = [...base, ...special];
   const names = {
-    armory: ['Armory', 'Steel and shields for the road.', 'dwarf_warrior.png', '#dc2626'],
-    apothecary: ['Apothecary', 'Fresh remedies and restorative draughts.', 'halfling_druid.png', '#059669'],
-    curios: ['Trinket Merchant', 'Charms, rings and curios with stories of their own.', 'elf_arcanist.png', '#7c3aed'],
-    scrolls: ['Scroll Scribe', 'Carefully copied spells for patient students.', 'erina_arcanist.png', '#2563eb'],
-    outfitter: ['Expedition Outfitter', 'Cloaks, camp kits and supplies for long journeys.', 'human_bard.png', '#a16207'],
-    alchemist: ['Alchemist', 'Measured mixtures and volatile flasks.', 'halfling_druid.png', '#d97706'],
-    materials: ['Crafting Supplier', 'Ore, herbs and reagents from local trade routes.', 'dwarf_warrior.png', '#78716c'],
-    arcane: ['Arcane Outfitter', 'Staves, robes and spellcasting implements.', 'elf_arcanist.png', '#0891b2'],
-    manuals: ['Combat Instructor', 'Written techniques for experienced adventurers.', 'human_warrior.png', '#be123c']
+    armory: ['Armory', 'Steel and shields for the road.', '#dc2626'],
+    apothecary: ['Apothecary', 'Fresh remedies and restorative draughts.', '#059669'],
+    curios: ['Trinket Merchant', 'Charms, rings and curios with stories of their own.', '#7c3aed'],
+    scrolls: ['Scroll Scribe', 'Carefully copied spells for patient students.', '#2563eb'],
+    outfitter: ['Expedition Outfitter', 'Cloaks, camp kits and supplies for long journeys.', '#a16207'],
+    alchemist: ['Alchemist', 'Measured mixtures and volatile flasks.', '#d97706'],
+    materials: ['Crafting Supplier', 'Ore, herbs and reagents from local trade routes.', '#78716c'],
+    arcane: ['Arcane Outfitter', 'Staves, robes and spellcasting implements.', '#0891b2'],
+    manuals: ['Combat Instructor', 'Written techniques for experienced adventurers.', '#be123c']
   };
   // Explicit rosters prevent otherwise-identical villages; all also carry essential services.
   const rosters = {
@@ -61,8 +61,41 @@
     const extra=rosters[loc.id] || special.slice().sort((a,b)=>hash(loc.id+a)-hash(loc.id+b)).slice(0,n);
     return [...base,...extra];
   }
+  // Sheet positions are numbered 1–9 in reading order. Keep returning sellers
+  // recognizable across restocks, districts and new settlements added to the graph.
+  // Each column is a shop in "all" order; a dash leaves room for future stalls.
+  const portraits = {
+    oakhaven_village:    '111-1----',
+    briarwatch:          '32--2-4--',
+    riverwood:           '53--75---',
+    stonebridge:         '48----1-1',
+    bramblewood:         '25---2-1-',
+    millers_crossing:    '86---73--',
+    emberton:            '67--6---2',
+    crown_reach:         '785439825',
+    blackwater:          '943--4---',
+    bogsend:             '129---7--',
+    brahrwatch:          '457-----3',
+    cragside:            '23----94-',
+    greyhaven_port:      '862691534',
+    loch_caledon:        '69-25----',
+    varad_loch:          '3683-----',
+    ironvein:            '91-7--2--',
+    ironhammer_citadel:  '574845681',
+    sylvanor:            '245567168',
+    duskwood:            '49--8--5-',
+    pirate_bay_east:     '676-34--9',
+    eldergrove:          '72-1---3-',
+    aetheris:            '388963797',
+    pirate_bay_north:    '98-84-58-',
+    northport:           '613349277',
+    frostfall_citadel:   '957598846',
+    icewind_vale:        '84---6--8'
+  };
   function vendor(loc,key) {
-    const [name,quote,token,color] = names[key];
+    const [name,quote,color] = names[key];
+    const slot=Number(portraits[loc.id]?.[all.indexOf(key)]) || 1+hash(loc.id+':'+key)%9;
+    const token='merchants/'+key+'_'+slot+'.png';
     const original=O.shops[key];
     const npc=loc.id==='oakhaven_village' && original?.npc ? original.npc : first[hash(loc.id+key)%first.length]+' '+last[hash(key+loc.id)%last.length];
     return {name, npc, quote:loc.id==='oakhaven_village' && original?.quote || '"'+quote+'"',token,color};
@@ -120,7 +153,7 @@
   function localRoom(template,loc) {
     return {...template,npcs:(template.npcs||[]).map(n=>{
       const key=n.action?.shop;if(!names[key])return n;
-      const v=vendor(loc,key);return {...n,id:loc.id+'_'+key+'_shopkeeper',name:v.npc,role:v.name,barks:[v.quote]};
+      const v=vendor(loc,key);return {...n,id:loc.id+'_'+key+'_shopkeeper',name:v.npc,role:v.name,tokenImg:"images/tokens/"+v.token,color:v.color,barks:[v.quote]};
     })};
   }
   // Resolve at entry so an overnight restock never moves a stall under the player.
@@ -204,5 +237,26 @@
     ctx.restore();
     if(!indoor) O.Streets.birds(ctx,ts,w,h);
   }
-  O.SettlementMarkets={location,roster,vendor,shop,room,localRoom,generate,visit,browse,ambience};
+  // Each pose list contains one-based positions on the approved sheet. Rotate
+  // suitable expressions by game day, keeping rerenders and reloads stable.
+  const specialPoses = {
+    vexx: {1:[1,5,4], trade:[2,3,6,7,8,9]},
+    traveling_road_merchant: {walk:[1,4,7,9], 1:[5,3,6], 2:[2], trade:[5,6,3,8]},
+    merchant_bandit_ambush: {walk:[1,2,3], alarm:[5,4,6], 1:[5,4,6], 4:[7], trade:[8,9]},
+    mysterious_peddler: {walk:[1,2,3], 1:[5,7,6], 2:[9,4], 3:[8], 4:[1]},
+    barnaby_quill: {1:[1,2,4], 2:[5,6,9], 3:[3,7], 4:[8,2]},
+    stranded_lantern_peddler: {1:[3,1,2], 2:[5,7,8], 3:[9,6], 4:[4,7]},
+    fog_bound_relic_peddler: {1:[2,1,5], 2:[3,7,8], 3:[9,4,6], 4:[8]}
+  };
+  const encounterSheets = {
+    traveling_road_merchant:'corwin', merchant_bandit_ambush:'halric',
+    mysterious_peddler:'lantern_draped_peddler'
+  };
+  function specialPortrait(id,scene,day=O.getWorldTime?.()?.day || 1) {
+    const poses=specialPoses[id]?.[scene];
+    if(!Array.isArray(poses))return '';
+    const slot=poses[Math.max(0,Math.floor(day)-1)%poses.length];
+    return 'images/tokens/merchants/'+(encounterSheets[id]||id)+'_'+slot+'.png';
+  }
+  O.SettlementMarkets={location,roster,vendor,shop,room,localRoom,generate,visit,browse,ambience,specialPortrait};
 })();

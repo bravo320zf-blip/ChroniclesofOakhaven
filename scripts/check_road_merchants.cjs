@@ -6,6 +6,29 @@ const path = require("node:path");
 const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../js/living_encounters.js"), "utf8"), sandbox);
 const le = sandbox.window.OAKHAVEN.LivingEncounters;
+for(const src of ['../js/settlement_markets.js','../data/maps/outskirts_encounters.js']){
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,src),'utf8'),sandbox);
+}
+const {SettlementMarkets:markets,OutskirtsEncounters:encounters}=sandbox.window.OAKHAVEN;
+const sheets={
+  vexx:'vexx',traveling_road_merchant:'corwin',merchant_bandit_ambush:'halric',
+  mysterious_peddler:'lantern_draped_peddler',barnaby_quill:'barnaby_quill',
+  stranded_lantern_peddler:'stranded_lantern_peddler',fog_bound_relic_peddler:'fog_bound_relic_peddler'
+};
+for(const [id,sheet] of Object.entries(sheets)){
+  const seen=new Set();
+  for(const scene of ['walk','trade','alarm',1,2,3,4]){
+    for(let day=1;day<=9;day++){
+      const file=markets.specialPortrait(id,scene,day);
+      if(!file)continue;
+      assert.match(file,new RegExp('^images/tokens/merchants/'+sheet+'_[1-9]\\.png$'));
+      assert(fs.existsSync(path.join(__dirname,'..',file)),file);
+      seen.add(file);
+    }
+  }
+  assert.equal(seen.size,9,id);
+}
+assert.equal(markets.specialPortrait('escaped_prison_wagon','trade'), '');
 const def = { triggerZones: [{dir:"west",walkTo:{x:0,y:5}},{dir:"east",walkTo:{x:17,y:5}},{dir:"north",walkTo:{x:8,y:0}}] };
 const walkable=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<18&&y>=0&&y<12;
 function findPath(x,y,tx,ty) {
@@ -20,9 +43,14 @@ function findPath(x,y,tx,ty) {
   }
   return [];
 }
-for (const mode of ["road_merchant","merchant_ambush"]) {
-  const e={x:8,y:5,entry:{livingMode:mode},kind:"discovery"};
+const marla={x:8,y:5,entry:encounters.LIST.find(e=>e.id==='mysterious_peddler'),kind:'discovery'};
+le.initEncounter(marla,{def,now:0,isWalkableFn:walkable,findPathFn:findPath});
+assert.match(marla.friendlyNpc.img,/lantern_draped_peddler_1\.png$/);
+for (const id of ["traveling_road_merchant","merchant_bandit_ambush","escaped_prison_wagon"]) {
+  const entry=encounters.LIST.find(e=>e.id===id), mode=entry.livingMode;
+  const e={x:8,y:5,entry,kind:entry.kind};
   le.initEncounter(e,{def,now:0,isWalkableFn:walkable,findPathFn:findPath});
+  assert.equal(e.merchantActor.img,entry.merchantImg);
   assert.equal(e.phase,"walking");
   let prev={x:e.x,y:e.y};
   for(const p of e.roadPath){assert.ok(walkable(p.x,p.y));assert.equal(Math.abs(p.x-prev.x)+Math.abs(p.y-prev.y),1);prev=p;}
@@ -41,6 +69,7 @@ for (const mode of ["road_merchant","merchant_ambush"]) {
   } else {
     for(let i=100;i<1000&&e.phase==="walking";i++)le.update(e,world,i*50,.05);
     assert.equal(e.phase,"ambush_live");
+    assert.equal(e.merchantActor.img,id==='escaped_prison_wagon'?entry.merchantImg:'images/tokens/merchants/halric_5.png');
     assert.ok(e.actors.length>0);
     assert.equal(e.rescueDeadlineTs-e.ambushStartTs,10000);
   }

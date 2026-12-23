@@ -500,10 +500,11 @@
 
             <div id="adv-roll-banner" class="hidden mb-5 p-3 rounded-xl border text-xs sm:text-sm font-medium"></div>
 
-            <div id="adv-prose" class="story-prose font-story text-lg sm:text-[1.2rem] leading-relaxed space-y-4 text-[#241910]"></div>
+            <img id="adv-merchant-portrait" hidden width="96" height="96" style="float:left;margin:0 1rem .5rem 0;border-radius:50%" alt="">
+            <div id="adv-prose" style="display:flow-root" class="story-prose font-story text-lg sm:text-[1.2rem] leading-relaxed space-y-4 text-[#241910]"></div>
 
             <!-- Mid-Dungeon Merchant Callout (Vexx) -->
-            <div id="adv-merchant-box" class="hidden mt-5 p-4 rounded-xl bg-amber-900/15 border border-amber-800/40 flex flex-wrap items-center justify-between gap-3">
+            <div id="adv-merchant-box" style="clear:both" class="hidden mt-5 p-4 rounded-xl bg-amber-900/15 border border-amber-800/40 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="font-display font-bold text-base text-[#3b210a]">Vexx's Underground Stall</h4>
                 <p class="text-xs text-[#584330]">Buy potions or steel, or sell loot from your backpack.</p>
@@ -1403,8 +1404,9 @@
 
   <div id="modal-dungeon-merchant" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="leather-panel rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5">
-      <div class="flex items-center justify-between border-b border-amber-700/30 pb-3 mb-4">
-        <div>
+      <div class="flex flex-wrap items-center gap-3 justify-between border-b border-amber-700/30 pb-3 mb-4">
+        <img id="dm-portrait" width="56" height="56" class="shrink-0 rounded-full" alt="">
+        <div class="flex-1">
           <h2 class="font-display text-lg font-bold text-amber-300">Vexx's Underground Stall</h2>
           <p class="text-xs text-stone-400">"Fresh potions and crypt-tested steel!"</p>
         </div>
@@ -1575,8 +1577,8 @@
   <script src="data/maps/quest_entrance_banter.js?v=2"></script>
   <script src="data/maps/world_map.js?v=11"></script>
   <script src="data/maps/massive_wilderness.js?v=7"></script>
-  <script src="data/maps/outskirts_encounters.js?v=10"></script>
-  <script src="js/living_encounters.js?v=9"></script>
+  <script src="data/maps/outskirts_encounters.js?v=11"></script>
+  <script src="js/living_encounters.js?v=10"></script>
   <script src="data/maps/encounter_art.js?v=1"></script>
   <script src="js/theurge_vfx.js?v=1"></script>
   <script src="js/combat_vfx.js?v=9"></script>
@@ -1588,7 +1590,7 @@
   <script src="data/maps/illustrated_districts.js?v=7"></script>
   <script src="js/living_streets.js?v=18"></script>
   <script src="data/maps/market_layouts.js?v=1"></script>
-  <script src="js/settlement_markets.js?v=2"></script>
+  <script src="js/settlement_markets.js?v=4"></script>
   <script src="js/settlement_rooms.js?v=10"></script>
   <script src="js/town_interiors.js?v=71"></script>
   <script src="js/party_system.js?v=35"></script>
@@ -1597,6 +1599,6 @@
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=8"></script>
   <script src="js/oakhaven_adaptive_ui.js?v=2"></script>
-  <script src="js/engine.js?v=199"></script>
+  <script src="js/engine.js?v=201"></script>
 </body>
 </html>
