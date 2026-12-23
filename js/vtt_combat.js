@@ -433,6 +433,7 @@
       for (const [dx, dy] of dirs) {
         const nx = cur.x + dx, ny = cur.y + dy;
         if (!isWalkable(grid, nx, ny, blockedPos)) continue;
+        if (opts?.avoidExit && !canUnitFit(grid, nx, ny, opts.sizeTiles || 1, blockedPos)) continue;
         if (dx !== 0 && dy !== 0) {
           if (grid[cur.y][nx] === "wall" && grid[ny][cur.x] === "wall") continue;
         }
@@ -992,7 +993,7 @@
       if (!s) return null;
       if (s.activeAllyIdx >= 0) {
         const a = s.allies[s.activeAllyIdx];
-        if (a && a.hp > 0) return a;
+        if (a && a.hp > 0 && this.isPlayerSummon(a)) return a;
         s.activeAllyIdx = -1;
       }
       return s.hero;
@@ -1003,10 +1004,19 @@
       return (this.state.allies || []).filter(a => a.hp > 0);
     },
 
+    // Missing ownerId means a legacy/player summon; companion ownership is explicit.
+    isPlayerSummon(ally) {
+      return !!ally && (ally.ownerId == null || ally.ownerId === "hero");
+    },
+
+    getPlayerSummons() {
+      return this.getLivingAllies().filter(a => this.isPlayerSummon(a));
+    },
+
     selectUnit(allyIdx = -1) {
       const s = this.state;
       if (!s) return;
-      if (allyIdx >= 0 && (!s.allies[allyIdx] || s.allies[allyIdx].hp <= 0)) allyIdx = -1;
+      if (allyIdx >= 0 && (!s.allies[allyIdx] || s.allies[allyIdx].hp <= 0 || !this.isPlayerSummon(s.allies[allyIdx]))) return;
       s.activeAllyIdx = allyIdx;
       this.cameraManualPan = false;
       this.recomputeHeroReachable();
@@ -1024,14 +1034,19 @@
       };
       const cfg = Object.assign({}, base, custom || {});
       const blocked = this.getBlockedSet(null);
-      // Find nearest open footprint to Hero respecting canonical summon size
+      // Spawn beside the actual summoner, not always beside the hero.
       const summonKey = typeof keyOrTpl === "string" ? keyOrTpl : "";
       const sSizeInfo = window.OAKHAVEN?.monsterSizes?.summons?.[summonKey] || { size: "Medium", tiles: 1 };
-      const fit = findNearestFit(s.grid, s.hero.x, s.hero.y, sSizeInfo.tiles || 1, blocked);
-      if (!fit) return null;
+      const ownerId = cfg.ownerId ?? "hero";
+      const owner = ownerId === "hero" ? s.hero : (s.companions || []).find(c => c.id === ownerId);
+      if (!owner || owner.hp <= 0) return null;
+      const fit = findNearestFit(s.grid, owner.x, owner.y, sSizeInfo.tiles || 1, blocked);
+      if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)) return null;
       const ally = {
         id: s.allies.length,
         isAlly: true,
+        ownerId,
+        ownerName: ownerId === "hero" ? "Hero" : owner.name,
         name: cfg.name,
         icon: cfg.icon || "🐾",
         artPath: cfg.artPath || null,
@@ -1547,8 +1562,14 @@
       // Clicking a living Summoned Ally token (any tile of its footprint) -> switch control & inspect!
       const clickedAllyIdx = (s.allies || []).findIndex(a => a.hp > 0 && unitContainsTile(a, tx, ty));
       if (clickedAllyIdx >= 0) {
-        s.selectedTarget = { kind: "ally", id: s.allies[clickedAllyIdx].id };
-        this.selectUnit(clickedAllyIdx);
+        const ally = s.allies[clickedAllyIdx];
+        if (this.isPlayerSummon(ally)) {
+          s.selectedTarget = { kind: "ally", id: ally.id };
+          this.selectUnit(clickedAllyIdx);
+        } else {
+          this.setHudTarget({ kind: "ally", id: ally.id });
+          this.spawnFloat(ally.x, ally.y, "NPC CONTROLLED", "#93c5fd");
+        }
         return;
       }
 
@@ -1669,7 +1690,7 @@
       s.hero.dodging = false;
       s.hero.disengaged = false;
       for (const a of (s.allies || [])) {
-        if (a.hp > 0) {
+        if (a.hp > 0 && this.isPlayerSummon(a)) {
           a.moveLeft = a.speed;
           a.actionUsed = false;
         }
@@ -1677,6 +1698,57 @@
       this.getSelectedEnemy();
       this.recomputeHeroReachable();
       this.updateHud(activeCombat);
+    },
+
+    // NPC summons get one normal movement budget and one attack on their owner's turn.
+    // Keep their footprint and the same terrain/opportunity-attack rules as manual summons.
+    moveOwnedSummonAI(ally, owner) {
+      const s = this.state;
+      if (!s || !this.active || !ally || ally.hp <= 0 || !owner || owner.hp <= 0 ||
+          this.isPlayerSummon(ally) || ally.ownerId !== owner.id || s.turn !== "companion") return null;
+      const enemies = this.getLivingEnemies();
+      if (!enemies.length) return null;
+      const range = ally.rangeFt || 5;
+      const canAttack = (unit, enemy) => unitDistFt(unit, enemy) <= range &&
+        !checkLineAndCover(s.grid, unit.x, unit.y, enemy.x, enemy.y).blocked;
+      const blocked = this.getBlockedSet(ally);
+      const reach = computeReachable(s.grid, ally.x, ally.y, ally.moveLeft, blocked,
+        { flies: !!ally.flies, isAquatic: !!ally.flies, sizeTiles: unitSize(ally), avoidExit: true });
+      const priority = e => owner.stance === "aggressive" ? e.hp :
+        owner.stance === "guard" ? unitDistFt(s.hero,e) : unitDistFt(ally,e);
+      let best = null;
+      for (const enemy of enemies) {
+        for (let y=0;y<ROWS;y++) for (let x=0;x<COLS;x++) {
+          const cost=reach.dist[y][x];
+          if (!Number.isFinite(cost)) continue;
+          const pos={...ally,x,y};
+          const dist=unitDistFt(pos,enemy);
+          const inRange=canAttack(pos,enemy);
+          // Prefer any legal attack, then a nearby reachable firing/melee position.
+          const hazard=s.zones?.some(z=>z.hazardDmg>0&&z.tiles.has(x+","+y)) ? 45 : 0;
+          const score=(inRange?0:10000+dist*20)+priority(enemy)*0.05+cost+hazard;
+          if (!best || score<best.score) best={enemy,x,y,score};
+        }
+      }
+      if (!best) return null;
+      const path=reconstructStepPath(reach,ally.x,ally.y,best.x,best.y)||[];
+      for (const step of path) {
+        const next={...ally,x:step.x,y:step.y};
+        if (this.callbacks?.triggerOpportunityAttack) {
+          for (const enemy of this.getLivingEnemies()) {
+            if (!enemy.reactionUsed && unitDistFt(ally,enemy)<=5 && unitDistFt(next,enemy)>5) {
+              enemy.reactionUsed=true;
+              this.callbacks.triggerOpportunityAttack(enemy,ally);
+              if (!this.active || ally.hp<=0) return null;
+            }
+          }
+        }
+        ally.x=step.x;ally.y=step.y;
+        ally.moveLeft=Math.max(0,ally.moveLeft-step.stepCost);
+      }
+      this.recomputeHeroReachable();
+      if (best.enemy.hp>0 && canAttack(ally,best.enemy)) return best.enemy;
+      return this.getLivingEnemies().filter(e=>canAttack(ally,e)).sort((a,b)=>priority(a)-priority(b))[0]||null;
     },
 
     // Move an autonomous Party Companion tactically on the grid during their initiative turn
@@ -2197,7 +2269,7 @@
       // Update Active Unit Switcher Bar (Hero + Living Summoned Allies)
       const sw = document.getElementById("vtt-unit-switcher");
       if (sw) {
-        const livingAllies = this.getLivingAllies();
+        const livingAllies = this.getPlayerSummons();
         if (livingAllies.length === 0) {
           sw.classList.add("hidden");
           sw.innerHTML = "";
@@ -2823,14 +2895,15 @@
         ctx.restore();
       }
 
-      // 6. Player-Controlled Summoned Ally Tokens (Multi-Tile Footprint + Bestiary Portraits + Emerald Rings + HP Bars)
+      // 6. Summoned allies: emerald for player-owned, blue for NPC-owned.
       for (const a of (s.allies || [])) {
         if (a.hp <= 0) continue;
         const asz = unitSize(a);
         const ax = (a.vx + asz / 2) * TILE;
         const ay = (a.vy + asz / 2) * TILE;
         const ar = asz > 1 ? (asz * TILE * 0.43) : 27;
-        const isControlled = (s.activeAllyIdx === a.id);
+        const playerOwned = this.isPlayerSummon(a);
+        const isControlled = playerOwned && (s.activeAllyIdx === a.id);
         ctx.save();
         if (asz > 1) {
           ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
@@ -2870,7 +2943,7 @@
         ctx.beginPath();
         ctx.arc(ax, ay, ar, 0, Math.PI * 2);
         ctx.lineWidth = 3;
-        ctx.strokeStyle = isControlled ? "#6ee7b7" : "#10b981";
+        ctx.strokeStyle = isControlled ? "#6ee7b7" : (playerOwned ? "#10b981" : "#60a5fa");
         ctx.stroke();
         // Ally HP bar
         const aPct = Math.max(0, Math.min(1, a.hp / Math.max(1, a.maxHp)));
