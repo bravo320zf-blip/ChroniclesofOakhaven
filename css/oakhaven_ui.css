@@ -750,6 +750,16 @@ body.party-bar-active #modal-hall-of-legends {
   min-height: 0 !important;
 }
 
+/* ---- Centered Item Acquired Picture Card Popup ---- */
+#item-gain-popup-container .item-gain-card {
+  width: min(92vw, 370px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88), 0 0 28px rgba(217, 159, 60, 0.28) !important;
+}
+#item-gain-popup-container .item-gain-card img.w-14.h-14 {
+  width: 4rem;
+  height: 4rem;
+}
+
 /* ---- Custom Bronze & Dark-Oak Scrollbars ---- */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: #140e0a; border-left: 1px solid #2a1e15; }

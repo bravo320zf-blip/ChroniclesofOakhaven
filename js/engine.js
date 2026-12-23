@@ -2686,44 +2686,59 @@
       numEl.select();
     }
 
-    function showItemGainedPopup(itemId, qty = 1) {
-      const it = ITEMS_DB[itemId];
-      const box = document.getElementById("item-gain-popup-container");
-      if (!it || !box) return;
+    const itemGainPopupQueue = [];
+    let itemGainPopupActive = false;
 
-      // Keep at most 3 simultaneous popups so screen stays clean
-      while (box.children.length >= 3) {
-        box.firstElementChild.remove();
+    function flushNextItemGainedPopup() {
+      if (itemGainPopupActive) return;
+      const box = document.getElementById("item-gain-popup-container");
+      if (!box || !itemGainPopupQueue.length) return;
+      const next = itemGainPopupQueue.shift();
+      const it = next && ITEMS_DB[next.itemId];
+      if (!it) {
+        flushNextItemGainedPopup();
+        return;
       }
 
-      const rarityBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity) : "";
-      const qtyTxt = qty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-400/60 text-[10px] font-bold text-amber-200">×${qty}</span>` : "";
-      const card = document.createElement("div");
-      card.className = "item-gain-card fantasy-hud-pill rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shadow-2xl border border-amber-400/70";
-      card.innerHTML = `
-        ${renderItemThumbHtml(it, "w-12 h-12 sm:w-14 sm:h-14", "text-2xl")}
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 mb-0.5">
-            <span class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Item Acquired</span>
-            ${rarityBadge}
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-display text-xs sm:text-sm font-bold text-amber-100 truncate">${it.name}</span>
-            ${qtyTxt}
-          </div>
-          <p class="text-[11px] text-stone-300/95 leading-snug line-clamp-2 mt-0.5">${it.desc || ""}</p>
+      itemGainPopupActive = true;
+      box.innerHTML = "";
+
+      const qty = Math.max(1, next.qty || 1);
+      const label = next.opts?.label || "✨ Item Acquired";
+      const qtyPill = qty > 1
+        ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/90 border border-amber-400/60 text-[10px] font-bold text-amber-200">×${qty}</span>`
+        : "";
+      const headerBanner = `
+        <div class="flex items-center justify-center gap-2 pb-1.5 mb-0.5 border-b border-amber-500/45">
+          <span class="font-display text-[11px] uppercase tracking-[0.14em] font-bold text-amber-300 drop-shadow">${label}</span>
+          ${qtyPill}
         </div>`;
+
+      const card = document.createElement("div");
+      card.className = "item-gain-card oakhaven-panel w-[min(92vw,370px)] max-h-[82dvh] overflow-hidden p-4 sm:p-5 space-y-2.5 text-xs text-stone-200 pointer-events-none";
+      card.innerHTML = buildSingleItemCardHtml(it, { qty, headerBanner, showClose: false });
       box.appendChild(card);
 
       requestAnimationFrame(() => {
         card.classList.add("show");
       });
 
+      const showMs = itemGainPopupQueue.length > 0 ? 2300 : 3200;
       setTimeout(() => {
         card.classList.remove("show");
         card.classList.add("fade-out");
-        setTimeout(() => card.remove(), 380);
-      }, 3000);
+        setTimeout(() => {
+          card.remove();
+          itemGainPopupActive = false;
+          flushNextItemGainedPopup();
+        }, 460);
+      }, showMs);
+    }
+
+    function showItemGainedPopup(itemId, qty = 1, opts = {}) {
+      if (!ITEMS_DB[itemId]) return;
+      itemGainPopupQueue.push({ itemId, qty: Math.max(1, qty || 1), opts: opts || {} });
+      flushNextItemGainedPopup();
     }
 
     function canFitItemInBackpack(itemId, qty = 1) {
@@ -2995,7 +3010,7 @@
         return false;
       }
       if (!opts.silent) {
-        showItemGainedPopup(itemId, added);
+        showItemGainedPopup(itemId, added, opts);
       }
       return true;
     }
@@ -12356,7 +12371,8 @@
                 } else if (lo.kind === "take_all") {
                   const bonusG = lo.bonusGold || 85;
                   state.gold = (state.gold || 0) + bonusG;
-                  addItemToContainer("backpack", "health_potion", 2);
+                  const addedPot = addItemToContainer("backpack", "health_potion", 2);
+                  if (addedPot > 0) showItemGainedPopup("health_potion", addedPot, { label: "💰 Strongbox Spoils" });
                   addLog(`💰 Claimed the fallen merchant's strongbox & bandit spoils! (+${bonusG}g, 2× Healing Potion)`, "gold");
                   toast(`💰 Strongbox claimed! +${bonusG}g & supplies!`, "gold");
                   saveToSlot(activeSaveSlot, true);
@@ -13081,22 +13097,27 @@
           if (sentToVault) notes.push(`sent to ${vaultLabel}`);
 
           const spentMatIds = Object.keys(rec.mats || {});
+          let craftedQty = 1;
+          let salvagedId = null;
           if (spentMatIds.length > 0 && partyHasSkill("Tinkering") && Math.random() < 0.25) {
             const salvageId = spentMatIds[Math.floor(Math.random() * spentMatIds.length)];
             if (addItemToContainer("backpack", salvageId, 1, 12) > 0 || addItemToAnyStashTab(salvageId, 1) > 0) {
+              salvagedId = salvageId;
               notes.push(`⚙️ Tinkering salvaged 1x ${ITEMS_DB[salvageId]?.name || salvageId}`);
               persistVaultChange();
             }
           }
           if ((resItem.type === "consumable" || resItem.type === "bomb") && partyHasSkill("Alchemy") && Math.random() < 0.25) {
             if (addItemToContainer("backpack", rec.result, 1, 12) > 0 || addItemToAnyStashTab(rec.result, 1) > 0) {
+              craftedQty += 1;
               notes.push(`⚗️ Alchemy brewed +1 bonus ${resItem.name}`);
               persistVaultChange();
             }
           }
 
           sfx("forge");
-          showItemGainedPopup(rec.result, 1);
+          showItemGainedPopup(rec.result, craftedQty, { label: "⚒️ Forged Item" });
+          if (salvagedId) showItemGainedPopup(salvagedId, 1, { label: "⚙️ Tinkering Salvage" });
           toast(`Crafted ${resItem.name}!${notes.length ? ` (${notes.join(", ")})` : ""}`, "good");
           addLog(`Crafted ${resItem.name} at the Forge.`, "gold");
           renderDistrictForge(box);
@@ -22280,7 +22301,6 @@
               state.currentOutskirtsNodeId = "outskirts";
             }
             updateMapHud();
-            toast("🧭 Back at the Oakhaven Outskirts Trailhead", "info");
             return;
           }
 
@@ -22326,12 +22346,14 @@
           }
           advanceWorldTime(45);
           // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
-          const trailFinds = [];
+          const trailLogs = [];
+          const trailNotices = [];
           if (partyHasSkill("Herbalism") && Math.random() < 0.40) {
             const herbPool = ["glowcap_spores", "alchemical_oil", "frost_essence", "sea_salt", "health_potion"];
             const herbId = herbPool[Math.floor(Math.random() * herbPool.length)];
             if (ITEMS_DB[herbId] && (addToPack(herbId, 1, { silent: true }) || addItemToAnyStashTab(herbId, 1) > 0)) {
-              trailFinds.push(`🌿 Herbalism foraged ${ITEMS_DB[herbId].name}`);
+              trailLogs.push(`🌿 Herbalism foraged ${ITEMS_DB[herbId].name}`);
+              showItemGainedPopup(herbId, 1, { label: "🌿 Herbalism Foraged" });
             }
           }
           if (partyHasSkill("Tracking") && Math.random() < 0.30) {
@@ -22339,7 +22361,8 @@
             if ((state.level || 1) >= 10) trackPool.push("dragonscale_scrap");
             const matId = trackPool[Math.floor(Math.random() * trackPool.length)];
             if (ITEMS_DB[matId] && (addToPack(matId, 1, { silent: true }) || addItemToAnyStashTab(matId, 1) > 0)) {
-              trailFinds.push(`🐾 Tracking found ${ITEMS_DB[matId].name}`);
+              trailLogs.push(`🐾 Tracking found ${ITEMS_DB[matId].name}`);
+              showItemGainedPopup(matId, 1, { label: "🐾 Tracking Found" });
             }
           }
           if (partyHasSkill("Survival")) {
@@ -22349,7 +22372,9 @@
             if (state.hp < sd.maxHp || state.mp < sd.maxMp) {
               state.hp = Math.min(sd.maxHp, (state.hp || 0) + hGain);
               state.mp = Math.min(sd.maxMp, (state.mp || 0) + mGain);
-              trailFinds.push(`🏕️ Survival recovered +${hGain} HP / +${mGain} MP`);
+              const survMsg = `🏕️ Survival recovered +${hGain} HP / +${mGain} MP`;
+              trailLogs.push(survMsg);
+              trailNotices.push(survMsg);
             }
             const PartyMod = window.OAKHAVEN?.Party;
             (state.party || []).forEach(comp => {
@@ -22359,9 +22384,9 @@
               comp.mp = Math.min(cd.maxMp, comp.mp + Math.max(1, Math.round(cd.maxMp * 0.15)));
             });
           }
-          if (trailFinds.length) {
-            addLog(trailFinds.join(" • "), "good");
-            toast(trailFinds.join(" • "), "gold");
+          if (trailLogs.length) {
+            addLog(trailLogs.join(" • "), "good");
+            if (trailNotices.length) toast(trailNotices.join(" • "), "gold");
             renderSheet();
             renderPartyBar();
           }
@@ -22403,7 +22428,6 @@
           // Persistent Road Progression: count path battlemaps (all 325 quests now live at physical entrances or settlements)
           exp.mapsVisited = (exp.mapsVisited || 0) + 1;
           updateMapHud();
-          toast(`${biomeObj?.icon || nextDef.icon || "🗺️"} ${nextDef.name}`, "info");
         },
         isWorldTileDiscovered: (tileId) => !!(state && Array.isArray(state.discoveredWorldTiles) && state.discoveredWorldTiles.includes(tileId)),
         getMapQuestSpots: (mapId) => {
@@ -22761,6 +22785,7 @@
               const added = addItemToContainer("backpack", itemId, 1);
               if (!added) { state.gold += cost; toast("Backpack is full!", "bad"); return false; }
               sfx("coin");
+              showItemGainedPopup(itemId, 1, { label: "🛒 Purchased" });
               addLog(`🛒 Bought ${item.name} from traveling merchant for ${cost}g.`, "gold");
               saveToSlot(activeSaveSlot, true);
               renderHeroPanel();
@@ -22790,7 +22815,9 @@
           const g = payload.gold || 0, xp = payload.xp || 0;
           if (g) state.gold = (state.gold || 0) + g;
           if (xp) gainXp(xp);
-          if (payload.item && ITEMS_DB[payload.item]) addItemToContainer("backpack", payload.item, 1);
+          if (payload.item && ITEMS_DB[payload.item]) {
+            addToPack(payload.item, 1, { label: payload.title ? `📦 ${payload.title}` : "📦 Roadside Find" });
+          }
           sfx("coin");
           addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${payload.item ? `, +${ITEMS_DB[payload.item]?.name || payload.item}` : ""}!`, "gold");
           toast(`📦 ${payload.title || "Found!"} (+${g}g, +${xp} XP)`, "good");
