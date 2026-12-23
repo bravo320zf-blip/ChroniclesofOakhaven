@@ -1340,8 +1340,12 @@
       if (!INTERIOR_DEFS[targetLoc] && String(targetLoc || "").startsWith("outskirts_")) {
         targetLoc = "outskirts";
       }
-      const def = INTERIOR_DEFS[targetLoc];
+      let def = INTERIOR_DEFS[targetLoc];
       if (!def) return false;
+      if(def.marketLocation){
+        def=global.OAKHAVEN.SettlementMarkets.visit(def,global.OAKHAVEN.getWorldTime?.()?.day||1);
+        this.nextMarketChat=0;
+      }
       this.stopWalk();
       this.active = true;
       // Keep the street population in place during visits to shops and adjacent districts.
@@ -1378,7 +1382,7 @@
       let sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
         ? opts.spawnPos
         : ((opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn);
-      if (def.isOutskirts && def.grid[sp.y]?.[sp.x] !== ".") {
+      if ((def.isOutskirts || def.marketLocation) && def.grid[sp.y]?.[sp.x] !== ".") {
         sp = def.spawn;
       }
       this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y, walkCycle: 0, isMoving: false };
@@ -1422,7 +1426,7 @@
           ...n,
           x: start.x,
           y: start.y,
-          wpIdx: 0,
+          wpIdx: def.marketLocation ? 1 : 0,
           speed: n.speed != null ? n.speed : 1.35,
           isMoving: false,
           pauseUntil: now + 1200 + i * 700,
@@ -1484,12 +1488,13 @@
 
       this.wanderers = this.cityCrowds.get(targetLoc) || (def.wanderers || []).map((w, i) => {
         if (w.tokenImg) getImg(w.tokenImg);
-        const start = w.stops[w.pedestrian ? 0 : i % w.stops.length] || { x: 8, y: 7 };
+        const first=w.pedestrian || def.marketLocation ? 0 : i % w.stops.length;
+        const start = w.stops[first] || { x: 8, y: 7 };
         return {
           ...w,
           x: start.x,
           y: start.y,
-          stopIdx: w.pedestrian ? 1 : i % w.stops.length,
+          stopIdx: w.pedestrian ? 1 : first,
           speed: 1.55 + (i % 3) * 0.2,
           isMoving: false,
           pauseUntil: def.city ? now + (i * 347 % 1850) : now + 900 + i * 650,
@@ -2099,7 +2104,7 @@
       const ny = this.hero.y + dy;
 
       const bumpedNpc = this.npcs.find(n => !n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 0.85);
-      if (bumpedNpc && (!fromAutoWalk || this.targetNpcId === bumpedNpc.id)) {
+      if (bumpedNpc && ((!fromAutoWalk && !this.def.marketLocation) || this.targetNpcId === bumpedNpc.id)) {
         this.stopWalk();
         this.triggerNpc(bumpedNpc);
         return false;
@@ -2160,7 +2165,7 @@
         return true;
       }
 
-      if (!fromAutoWalk) {
+      if (!fromAutoWalk && !this.def.marketLocation) {
         const nearNpc = this.npcs.find(n => {
           if (n.id === this.lastInteractedNpcId) return false;
           const triggerDist = n.behindCounter ? 2.15 : 1.15;
@@ -2855,7 +2860,9 @@
           npc.isMoving = false;
           continue;
         }
-        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8) || this.hoverNpcId === npc.id) {
+        const pauseForHero=this.def.marketLocation ? this.targetNpcId===npc.id :
+          Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8);
+        if (pauseForHero || this.hoverNpcId === npc.id) {
           npc.isMoving = false;
           continue;
         }
@@ -2872,7 +2879,7 @@
           npc.y = target.y;
           npc.isMoving = false;
           npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
-          npc.pauseUntil = ts + 1800 + Math.random() * 2600;
+          npc.pauseUntil = ts + (this.def.marketLocation ? 850+Math.random()*1700 : 1800+Math.random()*2600);
           if (npc.barks && npc.barks.length && Math.random() < 0.35 && ts > npc.speechUntil) {
             npc.speech = npc.barks[Math.floor(Math.random() * npc.barks.length)];
             npc.speechUntil = ts + 2800;
@@ -2902,7 +2909,7 @@
         // Preserve Oakhaven's stops, pauses and conversations, taking the aisles
         // between them instead of cutting diagonally through furniture.
         let next=target;
-        if (this.def.districtId) {
+        if (this.def.districtId || this.def.marketLocation) {
           if (!w.route) {
             let x=Math.round(w.x), y=Math.round(w.y);
             w.route=this.findPath(x,y,target.x,target.y).map(step=>{
@@ -2924,7 +2931,9 @@
           w.isMoving = false;
           w.stopIdx = (w.stopIdx + 1) % w.stops.length;
           w.pauseUntil = ts + 2400 + Math.random() * 3200;
-          if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
+          if(this.def.marketLocation){
+            global.OAKHAVEN.SettlementMarkets.browse(this,w,target,ts);
+          } else if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
             w.speech = w.barks[Math.floor(Math.random() * w.barks.length)];
             w.speechUntil = ts + 2600;
             const nearMerch = this.npcs.find(n => Math.hypot(n.x - w.x, n.y - w.y) <= 2.6);
@@ -3046,6 +3055,7 @@
       }
       const hasTownExitDoor = eMaxX >= eMinX;
 
+      if(this.def.marketLocation)global.OAKHAVEN.SettlementMarkets.ambience(ctx,w,h,ts,this.def.marketLocation);
       // 4. Townsfolk and customers
       const speechQueue = [];
       for (const wr of this.wanderers) {
@@ -3055,7 +3065,7 @@
           tokenImg: wr.tokenImg,
           color: wr.color,
           accent: "#e7e5e4",
-          scale: this.def.city ? .34 : .40,
+          scale: this.def.city || this.def.marketLocation ? .34 : .40,
           label: wr.pedestrian ? "" : wr.name,
           isWanderer: true,
           isMoving: !!wr.isMoving,
@@ -3300,7 +3310,7 @@
         if (npc.lot) continue;
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
         const sc = isHover ? 0.52 : 0.46;
-        const sp = ts < npc.speechUntil ? npc.speech : "";
+        const sp = ts < npc.speechUntil && !(ts<npc.replyAt) ? npc.speech : "";
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
           icon: npc.icon,
           tokenImg: npc.tokenImg,
@@ -3308,7 +3318,7 @@
           color: npc.color,
           accent: npc.accent,
           scale: sc,
-          label: npc.name,
+          label: this.def.marketLocation && !isHover ? npc.role : npc.name,
           sublabel: npc.role,
           highlight: isHover,
           hasLead: npc.hasLead,
@@ -4072,11 +4082,13 @@
         ctx.font = `700 ${Math.max(9, Math.round(ch * 0.19))}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const tw = ctx.measureText(opts.label).width + 12;
+        const limit=this.def.marketLocation && !opts.highlight ? cw*.96 : Infinity;
+        const tw = Math.min(ctx.measureText(opts.label).width + 12,limit);
         ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
         ctx.fillRect(px - tw * 0.5, py + r + 3, tw, 16);
         ctx.fillStyle = opts.highlight ? "#fde047" : "#fef3c7";
-        ctx.fillText(opts.label, px, py + r + 11);
+        if(Number.isFinite(limit))ctx.fillText(opts.label, px, py + r + 11,Math.max(1,limit-5));
+        else ctx.fillText(opts.label, px, py + r + 11);
       }
 
       if (opts.speech) {

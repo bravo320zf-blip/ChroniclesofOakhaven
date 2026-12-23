@@ -111,7 +111,7 @@
   }
   function room(template,loc) {
     const points=[[4,5],[10,5],[12,8],[2,6],[8,6],[10,8],[2,9],[5,10],[14,10]];
-    return {...template,npcs:roster(loc).map((key,i)=>{
+    return {...template,marketLocation:loc,npcs:roster(loc).map((key,i)=>{
       const v=vendor(loc,key), existing=template.npcs?.find(n=>n.action?.shop===key);
       const [x,y]=points[i];
       return {...existing,id:loc.id+'_'+key+'_vendor',name:v.npc,role:v.name,tokenImg:'images/tokens/'+v.token,color:v.color,accent:'#fde68a',icon:existing?.icon||'🛒',waypoints:[{x,y}],speed:0,barks:[v.quote],action:{type:'market',shop:key}};
@@ -123,5 +123,86 @@
       const v=vendor(loc,key);return {...n,id:loc.id+'_'+key+'_shopkeeper',name:v.npc,role:v.name,barks:[v.quote]};
     })};
   }
-  O.SettlementMarkets={location,roster,vendor,shop,room,localRoom,generate};
+  // Resolve at entry so an overnight restock never moves a stall under the player.
+  function visit(room,day) {
+    const loc=room.marketLocation;
+    const size=['city','capital_city'].includes(loc.type)?'city':'village_town';
+    const variants=O.MarketLayouts.sets[loc.biome]?.[size];
+    const index=variants ? (hash(loc.id)+Math.floor((day-1)/3))%variants.length : 0;
+    const plan=O.MarketLayouts.plans[variants?.[index] || 'courtyard'];
+    const src=variants ? 'images/battlemaps/Markets/'+loc.biome+'_'+size+'_market_v0'+(index+1)+'.webp.jpeg' : room.bgImg;
+    const grid=variants ? plan.grid : room.grid;
+    const spawn={x:grid[11].indexOf('E'),y:10};
+    const npcs=room.npcs.map((n,i)=>({...n,speed: .76+(i%4)*.13,
+      waypoints:plan.routes[i].map(([x,y])=>({x,y})),barks:[]}));
+    // Prefer a free tile beside both ends of the patrol. Keep browsing spots distinct.
+    const spots=[];
+    const distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+    const patrols=npcs.flatMap(n=>n.waypoints);
+    for(const [seller,n] of npcs.entries()){
+      const candidates=[];
+      for(const {x,y} of n.waypoints) for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const p={x:x+dx,y:y+dy,seller};
+        if(grid[p.y]?.[p.x]!=='.'||!distance(p,spawn)||n.waypoints.some(q=>!distance(p,q))) continue;
+        const cost=10*spots.some(q=>!distance(p,q))+4*patrols.some(q=>!distance(p,q))
+          +Math.max(...n.waypoints.map(q=>distance(p,q)));
+        candidates.push({p,cost});
+      }
+      spots.push(candidates.sort((a,b)=>a.cost-b.cost)[0].p);
+    }
+    const customers=room.wanderers.slice(0,size==='city'?4:3);
+    const wanderers=customers.map((w,i)=>{
+      const start=Math.floor(i*spots.length/customers.length);
+      return {...w,stops:spots.slice(start).concat(spots.slice(0,start))};
+    });
+    return {...room,grid,spawn,nortariaBiome:loc.biome,customBgImg:src,bgImg:src,
+      props:variants?[]:room.props,npcs,wanderers};
+  }
+
+  const trades={
+    armory:['Will this edge hold?', 'Try it on that oak block.'],
+    apothecary:['Anything for blisters?', 'Comfrey balm. Just a dab.'],
+    curios:['Is it meant to glow?', 'Only in moonlight. Usually.'],
+    scrolls:['Will the ink run?', 'Sealed with beeswax.'],
+    outfitter:['A cloak for the rain?', 'Try this waxed one.'],
+    alchemist:['Why is it fizzing?', 'Easy now. Keep it upright.'],
+    materials:['Is that silver ore?', 'Fresh from the mines.'],
+    arcane:['May I hold the wand?', 'Point it away from us.'],
+    manuals:['Any field guides?', 'Here. Hand-drawn maps, too.']
+  };
+  function browse(scene,w,target,ts) {
+    const n=scene.npcs[target.seller];
+    if(!n || ts<n.speechUntil || ts<(scene.nextMarketChat||0))return;
+    // Give each seller a turn before repeating any of the exchanges.
+    if(n.hasChatted){
+      if(scene.npcs.some(other=>!other.hasChatted))return;
+      for(const other of scene.npcs)other.hasChatted=false;
+    }
+    n.hasChatted=true;
+    const lines=w.lastShop===target.seller || Math.random()<.25
+      ? ["What's your best price?","Take two and we'll talk."] : trades[n.action.shop];
+    w.lastShop=target.seller;
+    w.speech=lines[0]; w.speechUntil=ts+1800;
+    n.speech=lines[1]; n.replyAt=ts+1850; n.speechUntil=ts+4000;
+    w.pauseUntil=n.pauseUntil=ts+4200;
+    scene.nextMarketChat=ts+4300;
+  }
+  function ambience(ctx,w,h,ts,loc) {
+    const t=ts/1000, indoor=loc.biome==='ironreach';
+    ctx.save();
+    ctx.scale(w/900,h/600);
+    for(let i=0;i<32;i++){
+      const gust=t*48+16*Math.sin(t*1.5);
+      const x=indoor? (i*347)%900+8*Math.sin(i+t) : (i*347+gust*(.7+i%3*.22))%940-20;
+      const y=indoor?600-(t*31+i*127)%600:(i*127+16*Math.sin(i+t*1.4)+t*9)%620-10;
+      ctx.fillStyle=indoor?'#ffb552':i%3?'#ffe3a2':'#b2c769';
+      ctx.globalAlpha=.42+.26*Math.sin(t*2+i);
+      ctx.beginPath();
+      ctx.ellipse(x,y,indoor?1.4:3,1.1,t*2+i,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+    if(!indoor) O.Streets.birds(ctx,ts,w,h);
+  }
+  O.SettlementMarkets={location,roster,vendor,shop,room,localRoom,generate,visit,browse,ambience};
 })();
