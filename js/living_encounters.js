@@ -30,9 +30,33 @@
     torch: "images/camp/torch_stake.png"
   };
 
-  // Populate after slicing user-generated 3x3 painterly event prop sheets into images/events/*.png
-  // Leaving entries omitted avoids 404 console errors while pure atmospheric FX run cleanly.
-  const EVENT_PROP_SPRITES = {};
+  // Sliced painterly 3x3 event prop sprites (images/events/*.png) with transparent alpha.
+  // Baked-on-map POIs & sceneZones keep pure atmospheric FX via bakedOnMap: true.
+  const EVENT_PROP_SPRITES = {
+    merchant_cart: "images/events/merchant_cart.png",
+    lantern_cart: "images/events/merchant_cart.png",
+    cart: "images/events/cart.png",
+    prison_wagon: "images/events/prison_wagon.png",
+    chest: "images/events/chest.png",
+    buried_box: "images/events/buried_box.png",
+    smuggler_crates: "images/events/smuggler_crates.png",
+    cauldron: "images/events/cauldron.png",
+    tinker_bench: "images/events/tinker_bench.png",
+    barrel: "images/events/barrel.png",
+    shrine: "images/events/shrine.png",
+    pilgrim_shrine: "images/events/shrine.png",
+    wayshrine: "images/events/shrine.png",
+    monolith: "images/events/monolith.png",
+    mushrooms: "images/events/mushrooms.png",
+    cage: "images/events/cage.png",
+    scarecrow: "images/events/scarecrow.png",
+    stump: "images/events/stump.png",
+    hollow_tree: "images/events/stump.png",
+    boat: "images/events/boat.png",
+    well: "images/events/well.png",
+    fountain: "images/events/well.png",
+    wolf_feast: "images/events/wolf_feast.png"
+  };
 
   function drawSpriteWithShadow(ctx, src, px, py, w, h) {
     const im = src ? getSprite(src) : null;

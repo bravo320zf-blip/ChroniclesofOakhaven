@@ -1,5 +1,5 @@
 // Chronicles of Oakhaven — Option C Connected 2x2 Massive Wilderness Regions
-// Batch 1 + Batch 2: Emerald Heartland (12) + Shadowfen Marshes (12) + Highland Moors (12) + Ironreach (12) = 48 maps.
+// Batch 1 + Batch 2 + Batch 3: 6 biomes, 18 clusters, 72 maps (EH 12 + SF 12 + HM 12 + IR 12 + SC 12 + MR 12).
 // Every quadrant registers exact hand-measured exitSpots, live VttMapFX profiles, and a handcrafted exploration POI.
 (function () {
   window.OAKHAVEN = window.OAKHAVEN || {};
@@ -1528,6 +1528,756 @@
             effects: ["water", "embers", "dust", "birds"],
             tint: "#f59e0b",
             waterPts: [[0.58, 0.74], [0.44, 0.72], [0.64, 0.54]]
+          }
+        }
+      }
+    },
+
+    // =========================================================================
+    // 5. SYLVAN CANOPY & ELDERWOOD
+    // =========================================================================
+    {
+      id: "sc_rootbasin",
+      name: "Sun-Dappled Root Basin",
+      biome: "sylvan_canopy",
+      legacyEncounterBiome: "thornwood",
+      fxTheme: "fey",
+      icon: "🌳",
+      entryA: { quadId: "mw_sc_rootbasin_nw", dir: "west" },
+      exitB: { quadId: "mw_sc_rootbasin_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_sc_rootbasin_nw",
+          name: "Root Basin • Brook Spring",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_rootbasin_nw.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), east: spot("east", 6), south: spot("south", 9) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_sc_rootbasin_ne", "Birch Owl-Shrine", "west"),
+            south: ex("mw_sc_rootbasin_sw", "Braided Root-Arch", "north")
+          },
+          poi: {
+            id: "poi_sc_rootbasin_nw",
+            x: 9, y: 6, icon: "💧", title: "Stepped Brook Spring Pool",
+            stat: "spirit", skill: "Herbalism", dc: 11,
+            intro: "A crystal-clear emerald brook wells up inside a mossy boulder spring ringed by pale blossoms and tangled silver roots.",
+            passText: "You gather dewy glowcap spores along the rim and drink the chilled spring water, restoring strength across the party!",
+            failText: "The slippery stones slow your foraging, though the cool woodland spring still lifts your spirits.",
+            altLabel: "Gather herbs along the spring",
+            gold: 26, xp: 38, healPct: 0.35, item: "glowcap_spores"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#86efac",
+            waterPts: [[0.50, 0.50], [0.50, 0.68], [0.50, 0.88]],
+            canopyPts: [[0.14, 0.14], [0.46, 0.12], [0.84, 0.16], [0.84, 0.84]]
+          }
+        },
+        ne: {
+          id: "mw_sc_rootbasin_ne",
+          name: "Root Basin • Birch Owl-Shrine",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_rootbasin_ne.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 4), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_sc_rootbasin_nw", "Brook Spring", "east"),
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_sc_rootbasin_se", "Mushroom Amphitheater", "north")
+          },
+          poi: {
+            id: "poi_sc_rootbasin_ne",
+            x: 9, y: 5, icon: "🦉", title: "Birch-Ringed Stone Owl-Shrine",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Pale white-barked birches cradle a mossy carved owl-shrine bathed in drifting golden pollen and twin stone lanterns.",
+            passText: "You align the fallen lantern offering with the shrine glyphs — gentle woodland magic refills your focus and yields a mana elixir!",
+            failText: "The stone owl remains quiet, though a few tarnished pilgrim coins glint among the white fallen petals.",
+            altLabel: "Inspect the carved owl-shrine",
+            gold: 28, xp: 42, mpPct: 0.35, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["canopy", "birds", "leaves", "fireflies", "torches"],
+            tint: "#fde047",
+            lightPts: [[0.43, 0.44], [0.59, 0.44]],
+            canopyPts: [[0.16, 0.14], [0.82, 0.18], [0.86, 0.78]]
+          }
+        },
+        sw: {
+          id: "mw_sc_rootbasin_sw",
+          name: "Root Basin • Braided Root-Arch",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_rootbasin_sw.webp",
+          spawn: { x: 6, y: 6 },
+          exitSpots: { north: spot("north", 9), west: spot("west", 6), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_sc_rootbasin_nw", "Brook Spring", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_sc_rootbasin_se", "Mushroom Amphitheater", "west")
+          },
+          poi: {
+            id: "poi_sc_rootbasin_sw",
+            x: 9, y: 6, icon: "🌿", title: "Living Braided Root-Arch Bridge",
+            stat: "agility", skill: "Perception", dc: 12,
+            intro: "Colossal living braided tree roots arch gracefully across a rushing turquoise brook lined with damp mossy stepping stones.",
+            passText: "Tucked inside a dry knot-hollow along the arch rests a ranger's oiled pouch packed with road-gold and a fresh healing potion!",
+            failText: "A snap of damp bark echoes beneath the bridge — a thorny root-stalker hound leaps from the ferns!",
+            altLabel: "Search the braided root-arch",
+            gold: 32, xp: 44, item: "health_potion",
+            enemy: { name: "Root-Stalker Briarhound", hp: 30, ac: 13, atk: 5, dmg: 7, xp: 56, gold: 32, biome: "thornwood" }
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#6ee7b7",
+            waterPts: [[0.52, 0.16], [0.51, 0.34], [0.50, 0.68], [0.50, 0.88]],
+            canopyPts: [[0.14, 0.16], [0.84, 0.18], [0.16, 0.84], [0.86, 0.84]]
+          }
+        },
+        se: {
+          id: "mw_sc_rootbasin_se",
+          name: "Root Basin • Mushroom Amphitheater",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_rootbasin_se.webp",
+          spawn: { x: 6, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 9), east: spot("east", 6) },
+          exits: {
+            west: ex("mw_sc_rootbasin_sw", "Braided Root-Arch", "east"),
+            north: ex("mw_sc_rootbasin_ne", "Birch Owl-Shrine", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_sc_rootbasin_se",
+            x: 9, y: 7, icon: "🍄", title: "Luminous Mushroom Amphitheater",
+            stat: "spirit", skill: "Herbalism", dc: 12,
+            intro: "Giant pale-gold and soft-violet mushrooms glow softly inside a shaded hollow encircling a cracked mossy stone altar.",
+            passText: "Harvesting gently around the outer ring, you collect vibrant glowcap spores and spot an old herbalist's buried coin tin!",
+            failText: "A dense violet spore puff rises from the altar — a towering myconid guardian lurches into the clearing!",
+            altLabel: "Harvest the giant glowing caps",
+            gold: 34, xp: 48, item: "glowcap_spores",
+            enemy: { name: "Spore-Crowned Myconid", hp: 34, ac: 13, atk: 5, dmg: 7, xp: 62, gold: 34, biome: "thornwood" }
+          },
+          fx: {
+            effects: ["canopy", "leaves", "fireflies", "spores", "crystals"],
+            tint: "#c084fc",
+            crystalPts: [[0.46, 0.56], [0.58, 0.56], [0.52, 0.72]],
+            canopyPts: [[0.14, 0.16], [0.84, 0.18], [0.18, 0.86], [0.86, 0.84]]
+          }
+        }
+      }
+    },
+    {
+      id: "sc_silverleaf",
+      name: "Silverleaf Ruined Glade",
+      biome: "sylvan_canopy",
+      legacyEncounterBiome: "thornwood",
+      fxTheme: "fey",
+      icon: "🌳",
+      entryA: { quadId: "mw_sc_silverleaf_nw", dir: "north" },
+      exitB: { quadId: "mw_sc_silverleaf_se", dir: "south" },
+      quads: {
+        nw: {
+          id: "mw_sc_silverleaf_nw",
+          name: "Silverleaf • Sundial Mosaic",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_silverleaf_nw.webp",
+          spawn: { x: 6, y: 5 },
+          exitSpots: { north: spot("north", 6), east: spot("east", 6), south: spot("south", 8) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            east: ex("mw_sc_silverleaf_ne", "Crescent Lily-Pond", "west"),
+            south: ex("mw_sc_silverleaf_sw", "Elven Colonnade Dais", "north")
+          },
+          poi: {
+            id: "poi_sc_silverleaf_nw",
+            x: 10, y: 5, icon: "☀️", title: "Silver-Birch Elven Sundial",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Moss-inlaid white marble curves around a serene elven sundial mosaic dusted with pale blue wildflowers and silver birch leaves.",
+            passText: "Turning the tarnished gnomon into the noon shaft wakes a faint chime — restoring mana and exposing hidden runed shards!",
+            failText: "The bronze pointer sticks fast in old moss, leaving only stray silver tucked in the cracked dial ring.",
+            altLabel: "Examine the sundial mosaic",
+            gold: 28, xp: 44, mpPct: 0.35, item: "runed_shards"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#93c5fd",
+            waterPts: [[0.46, 0.70], [0.50, 0.78]],
+            canopyPts: [[0.12, 0.22], [0.86, 0.18], [0.86, 0.80]]
+          }
+        },
+        ne: {
+          id: "mw_sc_silverleaf_ne",
+          name: "Silverleaf • Crescent Lily-Pond",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_silverleaf_ne.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_sc_silverleaf_nw", "Sundial Mosaic", "east"),
+            south: ex("mw_sc_silverleaf_se", "Fallen Elven Statue", "north")
+          },
+          poi: {
+            id: "poi_sc_silverleaf_ne",
+            x: 10, y: 6, icon: "🪷", title: "Crescent Reflecting Lily-Pond",
+            stat: "spirit", skill: "Herbalism", dc: 11,
+            intro: "A calm crescent white-stone basin cradles shimmering turquoise water dotted with pale blossoms and submerged carved steps.",
+            passText: "Skimming the clear pool edge yields a cooling draught and a sealed alabaster vial bobbing among the reeds!",
+            failText: "Only cool petals brush your fingers, yet resting briefly by the serene basin eases your wounds.",
+            altLabel: "Search the submerged marble steps",
+            gold: 26, xp: 40, healPct: 0.35, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#67e8f9",
+            waterPts: [[0.54, 0.48], [0.60, 0.54], [0.58, 0.62]],
+            canopyPts: [[0.18, 0.14], [0.84, 0.18], [0.86, 0.82]]
+          }
+        },
+        sw: {
+          id: "mw_sc_silverleaf_sw",
+          name: "Silverleaf • Elven Colonnade Dais",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_silverleaf_sw.webp",
+          spawn: { x: 9, y: 4 },
+          exitSpots: { north: spot("north", 9), west: spot("west", 8), east: spot("east", 8) },
+          exits: {
+            north: ex("mw_sc_silverleaf_nw", "Sundial Mosaic", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_sc_silverleaf_se", "Fallen Elven Statue", "west")
+          },
+          poi: {
+            id: "poi_sc_silverleaf_sw",
+            x: 13, y: 8, icon: "🏛️", title: "Sunlit Marble Colonnade Dais",
+            stat: "might", skill: "Perception", dc: 12,
+            intro: "Pale broken elven arches frame an open circular flagstone dais carpeted in drifting golden leaves and creeping ivy.",
+            passText: "Lifting a loose crescent tile reveals a dry mason's cache holding alchemical oil and ancient silver coin!",
+            failText: "Carved dust drifts off the broken lintel as a moss-gilded stone guardian animates along the dais rim!",
+            altLabel: "Pry up the loose dais tile",
+            gold: 36, xp: 48, item: "alchemical_oil",
+            enemy: { name: "Moss-Gilded Guardian", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 36, biome: "thornwood" }
+          },
+          fx: {
+            effects: ["canopy", "birds", "leaves", "fireflies"],
+            tint: "#fde68a",
+            canopyPts: [[0.14, 0.14], [0.84, 0.16], [0.16, 0.86]]
+          }
+        },
+        se: {
+          id: "mw_sc_silverleaf_se",
+          name: "Silverleaf • Fallen Elven Statue",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_silverleaf_se.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 9), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_sc_silverleaf_sw", "Elven Colonnade Dais", "east"),
+            north: ex("mw_sc_silverleaf_ne", "Crescent Lily-Pond", "south"),
+            south: ex(null, "Road Onward", "north", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_sc_silverleaf_se",
+            x: 10, y: 6, icon: "🗿", title: "Fallen Elven Statue & Dew-Spring",
+            stat: "spirit", skill: "Perception", dc: 12,
+            intro: "A colossal weathered stone elven figure lies draped in vivid emerald moss and white blossoms beside a small glowing dew-spring.",
+            passText: "Cupping water from the spring beneath the statue's carved palm refreshes mind and body — leaving a gleaming mana elixir!",
+            failText: "The moss clings stubbornly to the stone, though a peaceful pause by the spring mends tired limbs.",
+            altLabel: "Pause beside the glowing dew-spring",
+            gold: 30, xp: 46, healPct: 0.30, mpPct: 0.30, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#6ee7b7",
+            waterPts: [[0.58, 0.58], [0.62, 0.56]],
+            canopyPts: [[0.14, 0.16], [0.86, 0.18], [0.88, 0.80]]
+          }
+        }
+      }
+    },
+    {
+      id: "sc_hearttree",
+      name: "Hearttree Sanctuary",
+      biome: "sylvan_canopy",
+      legacyEncounterBiome: "thornwood",
+      fxTheme: "fey",
+      icon: "🌳",
+      entryA: { quadId: "mw_sc_hearttree_nw", dir: "west" },
+      exitB: { quadId: "mw_sc_hearttree_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_sc_hearttree_nw",
+          name: "Hearttree • Twin Dew-Pools",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_hearttree_nw.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), east: spot("east", 6), south: spot("south", 4) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_sc_hearttree_ne", "Petal Root-Vault", "west"),
+            south: ex("mw_sc_hearttree_sw", "Hollow Titan Trunk", "north")
+          },
+          poi: {
+            id: "poi_sc_hearttree_nw",
+            x: 10, y: 6, icon: "💧", title: "Twin Crescent Dew-Pools",
+            stat: "spirit", skill: "Herbalism", dc: 12,
+            intro: "Twin crescent stone basins hold radiant golden-green dew beneath white-blossoming boughs flanking the ancient root road.",
+            passText: "You draw crystal dew from both basins — renewing health and arcane vigor alongside a pristine mana elixir!",
+            failText: "A faint shimmer fades across the stone curb, yet stray silver coins and calm rest remain yours.",
+            altLabel: "Drink from the crescent dew-pools",
+            gold: 30, xp: 46, healPct: 0.35, mpPct: 0.35, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#5eead4",
+            waterPts: [[0.54, 0.32], [0.62, 0.36], [0.49, 0.68], [0.55, 0.72]],
+            canopyPts: [[0.14, 0.14], [0.84, 0.14], [0.14, 0.86], [0.86, 0.86]]
+          }
+        },
+        ne: {
+          id: "mw_sc_hearttree_ne",
+          name: "Hearttree • Petal Root-Vault",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_hearttree_ne.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_sc_hearttree_nw", "Twin Dew-Pools", "east"),
+            south: ex("mw_sc_hearttree_se", "Golden-Root Plaza", "north")
+          },
+          poi: {
+            id: "poi_sc_hearttree_ne",
+            x: 11, y: 5, icon: "🌼", title: "Sunlit Root-Vault Petal Ring",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "Arched ancient roots weave a hidden vaulted canopy over glowing white-and-gold blossoms and tiny carved stone offering bowls.",
+            passText: "Behind the furthest offering bowl rests a waxed leather bundle packed with luminous glowcap spores and forest gold!",
+            failText: "Drifting petals conceal the deeper nook, leaving only a few small coins resting in the bowls.",
+            altLabel: "Inspect the stone offering bowls",
+            gold: 28, xp: 44, item: "glowcap_spores"
+          },
+          fx: {
+            effects: ["canopy", "birds", "leaves", "fireflies"],
+            tint: "#fef08a",
+            canopyPts: [[0.14, 0.14], [0.60, 0.22], [0.86, 0.22], [0.86, 0.82]]
+          }
+        },
+        sw: {
+          id: "mw_sc_hearttree_sw",
+          name: "Hearttree • Hollow Titan Trunk",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_hearttree_sw.webp",
+          spawn: { x: 5, y: 4 },
+          exitSpots: { north: spot("north", 5), south: spot("south", 5), east: spot("east", 8) },
+          exits: {
+            north: ex("mw_sc_hearttree_nw", "Twin Dew-Pools", "south"),
+            south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
+            east: ex("mw_sc_hearttree_se", "Golden-Root Plaza", "west")
+          },
+          poi: {
+            id: "poi_sc_hearttree_sw",
+            x: 10, y: 6, icon: "🪵", title: "Glowing Hollow Titan Heart-Tree",
+            stat: "might", skill: "Survival", dc: 13,
+            intro: "A fallen titan trunk splits straight across the mossy clearing, its splintered core pulsing gently with warm golden sap-moss.",
+            passText: "Scraping clear golden resin inside the hollow trunk yields potent alchemical oil and a tucked amber-era coin pouch!",
+            failText: "The amber sap flares brightly as an angered dryad stalker steps smoothly out of the splintered bark!",
+            altLabel: "Reach into the glowing hollow trunk",
+            gold: 38, xp: 52, item: "alchemical_oil",
+            enemy: { name: "Amber-Sap Dryad Stalker", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 68, gold: 38, biome: "thornwood" }
+          },
+          fx: {
+            effects: ["canopy", "birds", "leaves", "fireflies", "torches"],
+            tint: "#fbbf24",
+            lightPts: [[0.58, 0.54], [0.52, 0.58]],
+            canopyPts: [[0.14, 0.18], [0.86, 0.16], [0.16, 0.84], [0.86, 0.88]]
+          }
+        },
+        se: {
+          id: "mw_sc_hearttree_se",
+          name: "Hearttree • Golden-Root Plaza",
+          img: "images/battlemaps/massive/sylvan_canopy/sc_hearttree_se.webp",
+          spawn: { x: 5, y: 7 },
+          exitSpots: { west: spot("west", 8), north: spot("north", 10), east: spot("east", 7) },
+          exits: {
+            west: ex("mw_sc_hearttree_sw", "Hollow Titan Trunk", "east"),
+            north: ex("mw_sc_hearttree_ne", "Petal Root-Vault", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_sc_hearttree_se",
+            x: 10, y: 6, icon: "🏮", title: "Sacred Golden-Root Mosaic Plaza",
+            stat: "arcana", skill: "Arcana", dc: 13,
+            intro: "Four carved stone pillars crowned with amber glass lanterns surround a sacred golden-root mosaic inlaid into the mossy sanctuary floor.",
+            passText: "Harmonizing the four lantern flames bathes the plaza in radiant warmth — restoring HP & MP and revealing glowing runed shards!",
+            failText: "The amber glass rings loudly as a towering Elderwood Lantern-Warden coalesces inside the sacred mosaic!",
+            altLabel: "Test the four amber lanterns",
+            gold: 44, xp: 56, healPct: 0.35, mpPct: 0.40, item: "runed_shards",
+            enemy: { name: "Elderwood Lantern-Warden", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 44, biome: "thornwood" }
+          },
+          fx: {
+            effects: ["canopy", "birds", "leaves", "fireflies", "torches"],
+            tint: "#fbbf24",
+            lightPts: [[0.46, 0.42], [0.68, 0.42], [0.46, 0.72], [0.68, 0.72]],
+            canopyPts: [[0.14, 0.14], [0.86, 0.16], [0.16, 0.86], [0.88, 0.86]]
+          }
+        }
+      }
+    },
+
+    // =========================================================================
+    // 6. MYSTIC REACH & LEYLANDS
+    // =========================================================================
+    {
+      id: "mr_shardfield",
+      name: "Shardfield Ley Basin",
+      biome: "mystic_reach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "tower",
+      icon: "✨",
+      entryA: { quadId: "mw_mr_shardfield_nw", dir: "west" },
+      exitB: { quadId: "mw_mr_shardfield_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_mr_shardfield_nw",
+          name: "Shardfield • Scholar's Circle",
+          img: "images/battlemaps/massive/mystic_reach/mr_shardfield_nw.webp",
+          spawn: { x: 5, y: 4 },
+          exitSpots: { west: spot("west", 3), east: spot("east", 6), south: spot("south", 6) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_mr_shardfield_ne", "Levitating Chasm Span", "west"),
+            south: ex("mw_mr_shardfield_sw", "Astrolabe Courtyard", "north")
+          },
+          poi: {
+            id: "poi_mr_shardfield_nw",
+            x: 10, y: 7, icon: "💠", title: "Arcane Scholar's Rune Circle",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Fallen brass compass rings and inscribed marble tablets surround a shimmering geometric scholar's circle etched along a cyan ley seam.",
+            passText: "Aligning the brass rings channels crisp arcane clarity — refilling your mana and unearthing hum-charged runed shards!",
+            failText: "A sharp spark nips your glove, though loose silver and a few etched flakes still lie between the marble cracks.",
+            altLabel: "Realign the fallen brass rings",
+            gold: 30, xp: 46, mpPct: 0.40, item: "runed_shards"
+          },
+          fx: {
+            effects: ["crystals", "arcane", "mist", "dust"],
+            tint: "#67e8f9",
+            crystalPts: [[0.56, 0.58], [0.42, 0.66], [0.22, 0.24], [0.84, 0.28], [0.84, 0.82]]
+          }
+        },
+        ne: {
+          id: "mw_mr_shardfield_ne",
+          name: "Shardfield • Levitating Chasm Span",
+          img: "images/battlemaps/massive/mystic_reach/mr_shardfield_ne.webp",
+          spawn: { x: 4, y: 3 },
+          exitSpots: { west: spot("west", 2), south: spot("south", 10) },
+          exits: {
+            west: ex("mw_mr_shardfield_nw", "Scholar's Circle", "east"),
+            south: ex("mw_mr_shardfield_se", "Violet Arcane Spring", "north")
+          },
+          poi: {
+            id: "poi_mr_shardfield_ne",
+            x: 9, y: 5, icon: "💎", title: "Levitating Marble Chasm Bridge",
+            stat: "agility", skill: "Arcana", dc: 13,
+            intro: "Shattered white-marble road slabs hover quietly inches above a radiant cyan ley fissure drifting with luminous dust.",
+            passText: "Stepping rhythmically over the hovering slabs, you pluck pure humming runed shards from the radiant fissure edge!",
+            failText: "A slab tilts sharply beneath your boot — a shimmering Ley-Rift Shard Elemental rises straight out of the glowing gap!",
+            altLabel: "Leap across the hovering slabs",
+            gold: 40, xp: 52, item: "runed_shards",
+            enemy: { name: "Ley-Rift Shard Elemental", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 70, gold: 40, biome: "ruins" }
+          },
+          fx: {
+            effects: ["crystals", "arcane", "mist", "fireflies"],
+            tint: "#38bdf8",
+            crystalPts: [[0.50, 0.34], [0.44, 0.56], [0.36, 0.80], [0.16, 0.54], [0.84, 0.34]]
+          }
+        },
+        sw: {
+          id: "mw_mr_shardfield_sw",
+          name: "Shardfield • Astrolabe Courtyard",
+          img: "images/battlemaps/massive/mystic_reach/mr_shardfield_sw.webp",
+          spawn: { x: 8, y: 3 },
+          exitSpots: { north: spot("north", 8), west: spot("west", 6), south: spot("south", 8), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_mr_shardfield_nw", "Scholar's Circle", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
+            east: ex("mw_mr_shardfield_se", "Violet Arcane Spring", "west")
+          },
+          poi: {
+            id: "poi_mr_shardfield_sw",
+            x: 7, y: 6, icon: "🔮", title: "Crystal-Ringed Astrolabe Courtyard",
+            stat: "arcana", skill: "Arcana", dc: 13,
+            intro: "Six tall violet-and-cyan quartz spires pulse faintly around a sunken carved-marble astrolabe courtyard etched with star lines.",
+            passText: "Matching the star lines draws down a gentle blue harmonic — recharging your mana and revealing a gleaming mana elixir!",
+            failText: "The six spires hum in sharp discord as an Astral Prism Construct descends to guard the astrolabe!",
+            altLabel: "Touch the central star-dial",
+            gold: 42, xp: 56, mpPct: 0.45, item: "mana_elixir",
+            enemy: { name: "Astral Prism Construct", hp: 38, ac: 15, atk: 6, dmg: 8, xp: 74, gold: 42, biome: "ruins" }
+          },
+          fx: {
+            effects: ["crystals", "arcane", "mist", "dust"],
+            tint: "#a78bfa",
+            crystalPts: [[0.42, 0.52], [0.14, 0.28], [0.86, 0.28], [0.82, 0.78]]
+          }
+        },
+        se: {
+          id: "mw_mr_shardfield_se",
+          name: "Shardfield • Violet Arcane Spring",
+          img: "images/battlemaps/massive/mystic_reach/mr_shardfield_se.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 7), east: spot("east", 6) },
+          exits: {
+            west: ex("mw_mr_shardfield_sw", "Astrolabe Courtyard", "east"),
+            north: ex("mw_mr_shardfield_ne", "Levitating Chasm Span", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_mr_shardfield_se",
+            x: 10, y: 5, icon: "🌸", title: "Violet Arcane Spring Pool",
+            stat: "spirit", skill: "Arcana", dc: 12,
+            intro: "Luminous blossoms drift calmly across a circular violet-tinted spring pool lined with polished white stone and tiny humming quartz shards.",
+            passText: "Dipping a flask into the radiant pool fills it with crisp mana elixir while soothing aches across your entire party!",
+            failText: "The shimmering surface ripples away quickly, yet lingering by the tranquil basin still eases road-fatigue.",
+            altLabel: "Fill a flask from the violet spring",
+            gold: 34, xp: 48, healPct: 0.35, mpPct: 0.45, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "crystals", "arcane", "fireflies"],
+            tint: "#c084fc",
+            waterPts: [[0.56, 0.42], [0.60, 0.46]],
+            crystalPts: [[0.58, 0.44], [0.14, 0.36], [0.84, 0.24], [0.84, 0.84]]
+          }
+        }
+      }
+    },
+    {
+      id: "mr_observatory",
+      name: "Shattered Observatory Plateau",
+      biome: "mystic_reach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "tower",
+      icon: "✨",
+      entryA: { quadId: "mw_mr_observatory_nw", dir: "west" },
+      exitB: { quadId: "mw_mr_observatory_se", dir: "south" },
+      quads: {
+        nw: {
+          id: "mw_mr_observatory_nw",
+          name: "Observatory • Telescope Mount",
+          img: "images/battlemaps/massive/mystic_reach/mr_observatory_nw.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { north: spot("north", 5), west: spot("west", 6), east: spot("east", 6), south: spot("south", 5) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_mr_observatory_ne", "Sapphire Star-Well", "west"),
+            south: ex("mw_mr_observatory_sw", "Shattered Astrolabe", "north")
+          },
+          poi: {
+            id: "poi_mr_observatory_nw",
+            x: 10, y: 6, icon: "🔭", title: "Giant Celestial Telescope Mount",
+            stat: "arcana", skill: "Perception", dc: 12,
+            intro: "Broken crystal lens fragments scatter across the curved stone-and-brass plinth of a long-missing celestial telescope.",
+            passText: "Sorting beneath the tarnished mounting ring turns up a pristine cluster of runed shards and an astronomer's coin case!",
+            failText: "Most shards are clouded by years of wind, yet a few bright coins gleam inside the brass pivot groove.",
+            altLabel: "Search the brass telescope ring",
+            gold: 34, xp: 48, item: "runed_shards"
+          },
+          fx: {
+            effects: ["crystals", "arcane", "dust", "birds"],
+            tint: "#fbbf24",
+            crystalPts: [[0.58, 0.50], [0.14, 0.26], [0.86, 0.26], [0.86, 0.80]]
+          }
+        },
+        ne: {
+          id: "mw_mr_observatory_ne",
+          name: "Observatory • Sapphire Star-Well",
+          img: "images/battlemaps/massive/mystic_reach/mr_observatory_ne.webp",
+          spawn: { x: 4, y: 6 },
+          exitSpots: { west: spot("west", 6), south: spot("south", 12) },
+          exits: {
+            west: ex("mw_mr_observatory_nw", "Telescope Mount", "east"),
+            south: ex("mw_mr_observatory_se", "Fissure Plank Bridge", "north")
+          },
+          poi: {
+            id: "poi_mr_observatory_ne",
+            x: 7, y: 6, icon: "🌌", title: "Sapphire Star-Reflecting Well",
+            stat: "spirit", skill: "Arcana", dc: 13,
+            intro: "Even under bright sky, tiny pinpoints of silver starlight twinkle deep inside this circular stone-rimmed well of dark sapphire water.",
+            passText: "Gazing peacefully into the mirrored constellations steadies your spirit — restoring deep mana, health, and a rare elixir!",
+            failText: "A drifting cliff breeze scatters the reflected stars, though a sip from the cold stone basin refreshes you.",
+            altLabel: "Peer into the star-filled water",
+            gold: 36, xp: 52, healPct: 0.30, mpPct: 0.50, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "crystals", "arcane", "mist"],
+            tint: "#60a5fa",
+            waterPts: [[0.40, 0.48], [0.42, 0.54]],
+            crystalPts: [[0.41, 0.50], [0.68, 0.78], [0.82, 0.66], [0.14, 0.28]]
+          }
+        },
+        sw: {
+          id: "mw_mr_observatory_sw",
+          name: "Observatory • Shattered Astrolabe",
+          img: "images/battlemaps/massive/mystic_reach/mr_observatory_sw.webp",
+          spawn: { x: 5, y: 3 },
+          exitSpots: { north: spot("north", 5), east: spot("east", 5) },
+          exits: {
+            north: ex("mw_mr_observatory_nw", "Telescope Mount", "south"),
+            east: ex("mw_mr_observatory_se", "Fissure Plank Bridge", "west")
+          },
+          poi: {
+            id: "poi_mr_observatory_sw",
+            x: 7, y: 6, icon: "⚙️", title: "Shattered Celestial Astrolabe",
+            stat: "arcana", skill: "Arcana", dc: 13,
+            intro: "Interlocking tarnished brass gear-rings lie cracked across a grand sunken mosaic floor overlooked by fractured quartz spires.",
+            passText: "Freeing the jammed outer meridian ring yields glistening obsidian dust and a cache of antique celestial gold!",
+            failText: "Rusted teeth grind loudly across stone — awakening a Clockwork Star-Keeper beside the broken dome!",
+            altLabel: "Turn the cracked brass meridian ring",
+            gold: 44, xp: 58, item: "obsidian_dust",
+            enemy: { name: "Clockwork Star-Keeper", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 78, gold: 44, biome: "ruins" }
+          },
+          fx: {
+            effects: ["crystals", "arcane", "mist", "dust"],
+            tint: "#38bdf8",
+            crystalPts: [[0.42, 0.52], [0.68, 0.56], [0.58, 0.78], [0.14, 0.28]]
+          }
+        },
+        se: {
+          id: "mw_mr_observatory_se",
+          name: "Observatory • Fissure Plank Bridge",
+          img: "images/battlemaps/massive/mystic_reach/mr_observatory_se.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 8), south: spot("south", 6) },
+          exits: {
+            west: ex("mw_mr_observatory_sw", "Shattered Astrolabe", "east"),
+            north: ex("mw_mr_observatory_ne", "Sapphire Star-Well", "south"),
+            south: ex(null, "Road Onward", "north", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_mr_observatory_se",
+            x: 9, y: 6, icon: "🌉", title: "Bronze-Plank Crystal Fissure",
+            stat: "agility", skill: "Perception", dc: 13,
+            intro: "Sturdy bronze-bound planks bridge a jagged glowing cyan chasm tearing straight across the ruined marble courtyard.",
+            passText: "Spotting a surveyor's strap hooked beneath the far plank, you haul up humming runed shards and heavy silver coin!",
+            failText: "A bronze bolt pings sharply down into the chasm — drawing a Rift-Touched Gargoyle off the fractured pillars!",
+            altLabel: "Check beneath the bronze plank bridge",
+            gold: 42, xp: 56, item: "runed_shards",
+            enemy: { name: "Rift-Touched Gargoyle", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 76, gold: 42, biome: "ruins" }
+          },
+          fx: {
+            effects: ["crystals", "arcane", "mist"],
+            tint: "#22d3ee",
+            crystalPts: [[0.54, 0.42], [0.48, 0.66], [0.44, 0.86], [0.14, 0.28], [0.86, 0.22]]
+          }
+        }
+      }
+    },
+    {
+      id: "mr_mirrorpools",
+      name: "Mirrorpool Gardens",
+      biome: "mystic_reach",
+      legacyEncounterBiome: "ruins",
+      fxTheme: "tower",
+      icon: "✨",
+      entryA: { quadId: "mw_mr_mirrorpools_nw", dir: "north" },
+      exitB: { quadId: "mw_mr_mirrorpools_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_mr_mirrorpools_nw",
+          name: "Mirrorpools • Garden Gazebo",
+          img: "images/battlemaps/massive/mystic_reach/mr_mirrorpools_nw.webp",
+          spawn: { x: 4, y: 4 },
+          exitSpots: { north: spot("north", 4), east: spot("east", 6), south: spot("south", 4) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            east: ex("mw_mr_mirrorpools_ne", "Sky-Mirror Obelisks", "west"),
+            south: ex("mw_mr_mirrorpools_sw", "Star-Pool Courtyard", "north")
+          },
+          poi: {
+            id: "poi_mr_mirrorpools_nw",
+            x: 9, y: 6, icon: "⛲", title: "Ivy-Wrapped Marble Gazebo",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "Slender ivy-draped marble columns encircle a peaceful garden gazebo floor beside a mirror-clear turquoise reflecting pool.",
+            passText: "Resting beneath the pale arches, you spot a forgotten satchel behind a bench stocked with a health potion and port silver!",
+            failText: "Fallen blossoms blanket the flagstones, yet the quiet sunlit garden still restores a measure of vitality.",
+            altLabel: "Search behind the gazebo columns",
+            gold: 30, xp: 44, healPct: 0.30, item: "health_potion"
+          },
+          fx: {
+            effects: ["water", "canopy", "birds", "leaves", "fireflies"],
+            tint: "#38bdf8",
+            waterPts: [[0.64, 0.42], [0.72, 0.54], [0.64, 0.64], [0.22, 0.88]],
+            canopyPts: [[0.14, 0.14], [0.86, 0.14], [0.16, 0.86], [0.86, 0.86]]
+          }
+        },
+        ne: {
+          id: "mw_mr_mirrorpools_ne",
+          name: "Mirrorpools • Sky-Mirror Obelisks",
+          img: "images/battlemaps/massive/mystic_reach/mr_mirrorpools_ne.webp",
+          spawn: { x: 4, y: 6 },
+          exitSpots: { west: spot("west", 6), south: spot("south", 10) },
+          exits: {
+            west: ex("mw_mr_mirrorpools_nw", "Garden Gazebo", "east"),
+            south: ex("mw_mr_mirrorpools_se", "Silver-Petal Portal Ring", "north")
+          },
+          poi: {
+            id: "poi_mr_mirrorpools_ne",
+            x: 11, y: 5, icon: "🔷", title: "Twin Quartz Obelisks & Basin",
+            stat: "arcana", skill: "Arcana", dc: 13,
+            intro: "Slender humming violet quartz obelisks flank a tranquil sky-mirror basin strewn with floating petals over submerged golden star mosaics.",
+            passText: "Tracing the submerged star lines wakes a calm harmonic pulse — refilling your mana and lifting glowing runed shards to the rim!",
+            failText: "The basin ripples gently out of tune, leaving only pale petals and a few stray coins glinting in the shallows.",
+            altLabel: "Attune the twin quartz obelisks",
+            gold: 34, xp: 50, mpPct: 0.45, item: "runed_shards"
+          },
+          fx: {
+            effects: ["water", "crystals", "arcane", "fireflies"],
+            tint: "#a78bfa",
+            waterPts: [[0.54, 0.48], [0.62, 0.48], [0.68, 0.48], [0.14, 0.22], [0.16, 0.78]],
+            crystalPts: [[0.46, 0.34], [0.80, 0.60]]
+          }
+        },
+        sw: {
+          id: "mw_mr_mirrorpools_sw",
+          name: "Mirrorpools • Star-Pool Courtyard",
+          img: "images/battlemaps/massive/mystic_reach/mr_mirrorpools_sw.webp",
+          spawn: { x: 4, y: 4 },
+          exitSpots: { north: spot("north", 3), west: spot("west", 2), south: spot("south", 5), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_mr_mirrorpools_nw", "Garden Gazebo", "south"),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
+            east: ex("mw_mr_mirrorpools_se", "Silver-Petal Portal Ring", "west")
+          },
+          poi: {
+            id: "poi_mr_mirrorpools_sw",
+            x: 10, y: 6, icon: "✨", title: "Star-Inlaid Mirror-Pool",
+            stat: "spirit", skill: "Arcana", dc: 12,
+            intro: "Crisp white stepping stones cross a geometric turquoise pool inlaid with glowing pale-gold star lines and soft floating lantern light.",
+            passText: "Walking the stepping stones in harmonic order fills your mind with serene brilliance — restoring HP & MP and leaving a mana elixir!",
+            failText: "Cool mist curls around your boots, yet pausing atop the tranquil pool still eases minor wounds.",
+            altLabel: "Follow the stepping stones across",
+            gold: 34, xp: 48, healPct: 0.35, mpPct: 0.35, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "crystals", "arcane", "fireflies"],
+            tint: "#67e8f9",
+            waterPts: [[0.54, 0.48], [0.60, 0.56], [0.54, 0.68], [0.80, 0.80]],
+            crystalPts: [[0.56, 0.52]]
+          }
+        },
+        se: {
+          id: "mw_mr_mirrorpools_se",
+          name: "Mirrorpools • Silver-Petal Portal Ring",
+          img: "images/battlemaps/massive/mystic_reach/mr_mirrorpools_se.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 10), east: spot("east", 7) },
+          exits: {
+            west: ex("mw_mr_mirrorpools_sw", "Star-Pool Courtyard", "east"),
+            north: ex("mw_mr_mirrorpools_ne", "Sky-Mirror Obelisks", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_mr_mirrorpools_se",
+            x: 10, y: 7, icon: "🌀", title: "Sunken Silver-Petal Portal Ring",
+            stat: "arcana", skill: "Arcana", dc: 13,
+            intro: "Fallen silver petals carpet a sunken dry circular stone portal-ring surrounded by carved chevron runes and four weathered marble benches.",
+            passText: "Brushing silver petals clear of the outer chevrons triggers a quiet silver chime — revealing pure runed shards and ancient coins!",
+            failText: "The chevron runes flash pale lavender as a sleek Mirror-Glass Automaton rises from the center ring!",
+            altLabel: "Clear the silver-petal portal ring",
+            gold: 46, xp: 60, item: "runed_shards",
+            enemy: { name: "Mirror-Glass Automaton", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 80, gold: 46, biome: "ruins" }
+          },
+          fx: {
+            effects: ["crystals", "arcane", "leaves", "fireflies"],
+            tint: "#e9d5ff",
+            crystalPts: [[0.58, 0.64], [0.50, 0.64], [0.66, 0.64]]
           }
         }
       }
