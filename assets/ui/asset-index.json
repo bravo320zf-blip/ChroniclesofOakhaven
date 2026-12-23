@@ -1,13 +1,63 @@
 {
-  "version": 1,
-  "sourceCommit": "f924160eb4ed3d1a841860bb29be19b855b6cd03",
+  "version": 2,
+  "sourceCommit": "1b30848ee55534eb48fdff138cd84ddc51f8a9ee",
   "counts": {
-    "ui": 63,
+    "ui": 73,
     "heroicIcons": 30,
-    "visual": 3459,
+    "visual": 3470,
     "voice": 4962
   },
   "ui": [
+    {
+      "path": "assets/ui/icons/add.svg",
+      "category": "Utility icons",
+      "bytes": 516
+    },
+    {
+      "path": "assets/ui/icons/check.svg",
+      "category": "Utility icons",
+      "bytes": 516
+    },
+    {
+      "path": "assets/ui/icons/filter.svg",
+      "category": "Utility icons",
+      "bytes": 534
+    },
+    {
+      "path": "assets/ui/icons/folder.svg",
+      "category": "Utility icons",
+      "bytes": 624
+    },
+    {
+      "path": "assets/ui/icons/lock.svg",
+      "category": "Utility icons",
+      "bytes": 656
+    },
+    {
+      "path": "assets/ui/icons/save.svg",
+      "category": "Utility icons",
+      "bytes": 620
+    },
+    {
+      "path": "assets/ui/icons/search.svg",
+      "category": "Utility icons",
+      "bytes": 568
+    },
+    {
+      "path": "assets/ui/icons/transfer.svg",
+      "category": "Utility icons",
+      "bytes": 580
+    },
+    {
+      "path": "assets/ui/icons/trash.svg",
+      "category": "Utility icons",
+      "bytes": 598
+    },
+    {
+      "path": "assets/ui/icons/unlock.svg",
+      "category": "Utility icons",
+      "bytes": 650
+    },
     {
       "path": "assets/ui/wooden/corner-bottom-left.png",
       "category": "Wooden construction",
@@ -3913,6 +3963,7 @@
       "images/tokens/wildshape/hawk_alt.png",
       "images/tokens/wildshape/lion.png",
       "images/tokens/wildshape/lion_alt.png",
+      "images/tokens/wildshape/owl.svg",
       "images/tokens/wildshape/panther.png",
       "images/tokens/wildshape/panther_alt.png",
       "images/tokens/wildshape/raven.png",

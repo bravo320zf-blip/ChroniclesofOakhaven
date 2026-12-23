@@ -96,28 +96,28 @@ body {
 /* ---- Reusable 9-Slice Carved Wooden & Iron-Riveted Panel System ---- */
 .oakhaven-panel,
 .leather-panel {
-  background-color: #23140b !important;
+  background-color: var(--oh-ui-panel-bg) !important;
   background-image:
-    linear-gradient(180deg, rgba(22, 13, 8, 0.44) 0%, rgba(14, 8, 5, 0.58) 100%),
-    var(--oh-ui-asset-wood, url('../assets/ui/wooden/wood-texture.png')) !important;
-  background-size: 100% 100%, 192px 192px !important;
+    var(--oh-ui-panel-shade),
+    var(--oh-ui-asset-wood) !important;
+  background-size: 100% 100%, var(--oh-ui-wood-tile) var(--oh-ui-wood-tile) !important;
   background-repeat: no-repeat, repeat !important;
   background-clip: padding-box !important;
   border: 10px solid transparent !important;
   border-radius: 0 !important;
-  border-image-source: var(--oh-ui-asset-panel, url('../assets/ui/wooden/panel-9slice.png')) !important;
+  border-image-source: var(--oh-ui-asset-panel) !important;
   border-image-slice: 100 !important;
   border-image-width: 28px !important;
   border-image-outset: 0 !important;
   border-image-repeat: round !important;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82) !important;
+  box-shadow: var(--oh-ui-panel-shadow) !important;
 }
 @media (max-width: 639px) {
   .oakhaven-panel,
   .leather-panel {
     border-width: 8px !important;
     border-image-width: 22px !important;
-    background-size: 100% 100%, 156px 156px !important;
+    background-size: 100% 100%, var(--oh-ui-wood-tile) var(--oh-ui-wood-tile) !important;
   }
 }
 
@@ -128,16 +128,16 @@ body {
 #item-tooltip,
 #subclass-tooltip,
 #heroic-tree-inspector {
-  background-color: #23140b !important;
+  background-color: var(--oh-ui-panel-bg) !important;
   background-image:
     linear-gradient(180deg, rgba(22, 13, 8, 0.48) 0%, rgba(14, 8, 5, 0.62) 100%),
-    var(--oh-ui-asset-wood, url('../assets/ui/wooden/wood-texture.png')) !important;
+    var(--oh-ui-asset-wood) !important;
   background-size: 100% 100%, 144px 144px !important;
   background-repeat: no-repeat, repeat !important;
   background-clip: padding-box !important;
   border: 6px solid transparent !important;
   border-radius: 0 !important;
-  border-image-source: var(--oh-ui-asset-panel, url('../assets/ui/wooden/panel-9slice.png')) !important;
+  border-image-source: var(--oh-ui-asset-panel) !important;
   border-image-slice: 100 !important;
   border-image-width: 18px !important;
   border-image-outset: 0 !important;
@@ -147,13 +147,13 @@ body {
 
 /* Decorative wooden UI accents from assets/ui/wooden/ */
 .oakhaven-nameplate {
-  background-image: var(--oh-ui-asset-nameplate, url('../assets/ui/wooden/nameplate.png'));
+  background-image: var(--oh-ui-asset-nameplate);
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
 }
 .oakhaven-red-banner {
-  background-image: var(--oh-ui-asset-banner, url('../assets/ui/wooden/red-banner.png'));
+  background-image: var(--oh-ui-asset-banner);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: top center;
@@ -162,13 +162,13 @@ body {
   width: 14px;
   height: 14px;
   display: inline-block;
-  background-image: var(--oh-ui-asset-rivet, url('../assets/ui/wooden/iron-rivet.png'));
+  background-image: var(--oh-ui-asset-rivet);
   background-size: contain;
   background-repeat: no-repeat;
   pointer-events: none;
 }
 .oakhaven-moss {
-  background-image: var(--oh-ui-asset-moss, url('../assets/ui/wooden/moss.png'));
+  background-image: var(--oh-ui-asset-moss);
   background-size: contain;
   background-repeat: no-repeat;
   pointer-events: none;
@@ -179,7 +179,7 @@ body {
   background-color: var(--parchment-light);
   background-image:
     radial-gradient(ellipse at center, rgba(255, 248, 228, 0.45) 0%, rgba(185, 146, 86, 0.26) 80%, rgba(132, 92, 42, 0.42) 100%),
-    var(--oh-ui-asset-parchment, url('../images/ui/tex_parchment.webp'));
+    var(--oh-ui-asset-parchment);
   background-size: 100% 100%, cover;
   background-position: center;
   color: var(--ink-walnut) !important;
@@ -199,7 +199,7 @@ body {
 .choice-btn {
   background: linear-gradient(180deg, rgba(249, 236, 206, 0.94) 0%, rgba(226, 200, 152, 0.94) 100%) !important;
   border: 2px solid #7d5b32 !important;
-  border-image: var(--oh-ui-asset-plaque, url('../images/ui/plaque_parchment_9slice.png')) 22 30 22 30 fill / 10px 14px stretch !important;
+  border-image: var(--oh-ui-asset-plaque) 22 30 22 30 fill / 10px 14px stretch !important;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   color: var(--ink-walnut) !important;
 }
@@ -210,7 +210,7 @@ body {
 .choice-btn-special {
   background: linear-gradient(180deg, #f9e6b4 0%, #e4c178 100%) !important;
   border: 2px solid #a16f22 !important;
-  border-image: var(--oh-ui-asset-plaque, url('../images/ui/plaque_parchment_9slice.png')) 22 30 22 30 fill / 10px 14px stretch !important;
+  border-image: var(--oh-ui-asset-plaque) 22 30 22 30 fill / 10px 14px stretch !important;
 }
 
 /* ---- Recessed Parchment Inspector inside Heroic Passive Tree ---- */
@@ -218,7 +218,7 @@ body {
   background: linear-gradient(180deg, rgba(244, 229, 194, 0.95), rgba(224, 198, 150, 0.93)) !important;
   color: var(--ink-walnut) !important;
   border: 2px solid #7c5c34 !important;
-  border-image: var(--oh-ui-asset-plaque, url('../images/ui/plaque_parchment_9slice.png')) 22 30 22 30 fill / 10px 14px stretch !important;
+  border-image: var(--oh-ui-asset-plaque) 22 30 22 30 fill / 10px 14px stretch !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 #heroic-tree-inspector > div [class*="text-stone-"],
@@ -285,7 +285,7 @@ button.hud-pill-purple:active {
   background: linear-gradient(180deg, #5d3d23 0%, #382212 100%);
   border: 2px solid #8c6a43;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(254, 226, 170, 0.32), inset 0 -2px 0 rgba(0, 0, 0, 0.55);
-  border-image: var(--oh-ui-asset-pill-wood, url('../images/ui/pill_wood.png')) 14 26 14 26 fill / 5px 10px stretch;
+  border-image: var(--oh-ui-asset-pill-wood) 14 26 14 26 fill / 5px 10px stretch;
 }
 .hud-pill-stone {
   background: linear-gradient(180deg, #524c44 0%, #2f2b27 100%);
@@ -296,19 +296,19 @@ button.hud-pill-purple:active {
   background: linear-gradient(180deg, #2d4c33 0%, #1c3120 100%);
   border: 2px solid #788068;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(187, 247, 208, 0.24), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
-  border-image: var(--oh-ui-asset-pill-green, url('../images/ui/pill_green.png')) 14 26 14 26 fill / 5px 10px stretch;
+  border-image: var(--oh-ui-asset-pill-green) 14 26 14 26 fill / 5px 10px stretch;
 }
 .hud-pill-blue {
   background: linear-gradient(180deg, #234666 0%, #162d44 100%);
   border: 2px solid #6d7d8c;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(186, 230, 253, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
-  border-image: var(--oh-ui-asset-pill-blue, url('../images/ui/pill_blue.png')) 14 26 14 26 fill / 5px 10px stretch;
+  border-image: var(--oh-ui-asset-pill-blue) 14 26 14 26 fill / 5px 10px stretch;
 }
 .hud-pill-purple {
   background: linear-gradient(180deg, #4b315d 0%, #2c1c38 100%);
   border: 2px solid #806f8c;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(233, 213, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.58);
-  border-image: var(--oh-ui-asset-pill-purple, url('../images/ui/pill_purple.png')) 14 26 14 26 fill / 5px 10px stretch;
+  border-image: var(--oh-ui-asset-pill-purple) 14 26 14 26 fill / 5px 10px stretch;
 }
 
 @media (max-width: 639px) {
@@ -325,9 +325,9 @@ button.hud-pill-purple:active {
 
 /* ---- Signature Oakhaven Buttons ---- */
 .btn-gold {
-  background: linear-gradient(180deg, #e0b259 0%, #a97622 55%, #8d5f17 100%) !important;
+  background: var(--oh-ui-button-gold-bg) !important;
   color: #1c1106 !important;
-  border: 2px solid #f5d895 !important;
+  border: 2px solid var(--oh-ui-button-gold-border) !important;
   box-shadow:
     0 3px 10px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 248, 222, 0.65),
@@ -335,18 +335,18 @@ button.hud-pill-purple:active {
   text-shadow: 0 1px 0 rgba(255, 240, 200, 0.4);
 }
 .btn-crimson {
-  background: linear-gradient(180deg, #a7272c 0%, #76171b 58%, #5b1013 100%) !important;
+  background: var(--oh-ui-button-primary-bg) !important;
   color: #fff4df !important;
   border: 2px solid #d7aa58 !important;
-  border-image: var(--oh-ui-asset-button-crimson, url('../images/ui/btn_crimson_9slice.png')) 20 42 20 42 fill / 8px 16px stretch !important;
+  border-image: var(--oh-ui-asset-button-crimson) 20 42 20 42 fill / 8px 16px stretch !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.62);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
 }
 .btn-oak {
-  background: linear-gradient(180deg, #694427 0%, #442a16 60%, #2f1c0e 100%) !important;
+  background: var(--oh-ui-button-oak-bg) !important;
   color: #f9e8c3 !important;
   border: 2px solid #a87f47 !important;
-  border-image: var(--oh-ui-asset-button-oak, url('../images/ui/btn_oak_9slice.png')) 20 42 20 42 fill / 8px 16px stretch !important;
+  border-image: var(--oh-ui-asset-button-oak) 20 42 20 42 fill / 8px 16px stretch !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
   transition: filter 0.14s ease, transform 0.12s ease;
@@ -356,10 +356,10 @@ button.hud-pill-purple:active {
   transform: translateY(-1px);
 }
 .btn-stone {
-  background: linear-gradient(180deg, #5c564e 0%, #3a3631 60%, #262320 100%) !important;
+  background: var(--oh-ui-button-stone-bg) !important;
   color: #f1e6d2 !important;
   border: 2px solid #8a8073 !important;
-  border-image: var(--oh-ui-asset-button-stone, url('../images/ui/btn_stone_9slice.png')) 20 42 20 42 fill / 8px 16px stretch !important;
+  border-image: var(--oh-ui-asset-button-stone) 20 42 20 42 fill / 8px 16px stretch !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.68) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
   transition: filter 0.14s ease, transform 0.12s ease;
@@ -417,7 +417,7 @@ button.hud-pill-purple:active {
   position: relative;
 }
 .oakhaven-bar-track {
-  background: linear-gradient(180deg, #110d0a 0%, #1e1813 100%) !important;
+  background: var(--oh-ui-meter-track) !important;
   border: 1.5px solid #6c6052 !important;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(232, 190, 107, 0.18);
   border-radius: 9999px;
@@ -425,27 +425,27 @@ button.hud-pill-purple:active {
 #sheet-hp-bar,
 #combat-hero-hp-bar,
 #enemy-hp-bar {
-  background: linear-gradient(180deg, #d83a3e 0%, #9b1d22 55%, #691014 100%) !important;
+  background: var(--oh-ui-meter-hp) !important;
   box-shadow: inset 0 1px 0 rgba(255, 200, 200, 0.42), inset 0 -1px 0 rgba(40, 0, 0, 0.55);
 }
 #sheet-mp-bar,
 #combat-hero-mp-bar {
-  background: linear-gradient(180deg, #3b8fd9 0%, #1f5f9c 55%, #123c66 100%) !important;
+  background: var(--oh-ui-meter-mp) !important;
   box-shadow: inset 0 1px 0 rgba(205, 236, 255, 0.45), inset 0 -1px 0 rgba(0, 18, 42, 0.55);
 }
 #sheet-xp-bar {
-  background: linear-gradient(180deg, #f3c65d 0%, #c48a20 58%, #8f600f 100%) !important;
+  background: var(--oh-ui-meter-xp) !important;
   box-shadow: inset 0 1px 0 rgba(255, 248, 210, 0.55), inset 0 -1px 0 rgba(60, 36, 0, 0.5);
 }
 
 /* ---- Riveted Crimson Active Tabs & Dark Oak Inactive Tabs ---- */
 .sheet-tab-btn,
 .combat-cat-tab {
-  background: linear-gradient(180deg, #3d2c1e 0%, #241911 100%);
-  border: 1.5px solid #6b563c;
-  color: #d6c3a1;
+  background: var(--oh-ui-tab-bg);
+  border: 1.5px solid var(--oh-ui-tab-border);
+  color: var(--oh-ui-tab-ink);
   box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.14), 0 2px 4px rgba(0, 0, 0, 0.45);
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: var(--oh-ui-display);
   font-weight: 700;
 }
 .sheet-tab-btn:hover,
@@ -455,9 +455,9 @@ button.hud-pill-purple:active {
 }
 .sheet-tab-btn.is-active,
 .combat-cat-tab.is-active {
-  background: linear-gradient(180deg, #a6252a 0%, #6f1519 100%) !important;
+  background: var(--oh-ui-tab-active-bg) !important;
   border: 1.5px solid #e0b35c !important;
-  border-image: var(--oh-ui-asset-button-crimson, url('../images/ui/btn_crimson_9slice.png')) 20 42 20 42 fill / 6px 12px stretch !important;
+  border-image: var(--oh-ui-asset-button-crimson) 20 42 20 42 fill / 6px 12px stretch !important;
   color: #fff3da !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
   box-shadow: 0 0 10px rgba(166, 37, 42, 0.55) !important;
@@ -469,8 +469,8 @@ button.hud-pill-purple:active {
 #backpack-grid > div,
 #shared-pouch-grid > div,
 #npc-inventory-grid > div {
-  background: linear-gradient(180deg, #271d15 0%, #19120d 100%) !important;
-  border: 1.5px solid rgba(176, 136, 76, 0.48) !important;
+  background: var(--oh-ui-card-bg) !important;
+  border: 1.5px solid var(--oh-ui-card-border) !important;
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 232, 190, 0.08);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -487,16 +487,16 @@ button.hud-pill-purple:active {
   min-height: 0 !important;
   padding: 5px 14px 6px !important;
   gap: 5px;
-  background-color: #23140b !important;
+  background-color: var(--oh-ui-panel-bg) !important;
   background-image:
     linear-gradient(180deg, rgba(22, 13, 8, 0.44) 0%, rgba(14, 8, 5, 0.60) 100%),
-    var(--oh-ui-asset-wood, url('../assets/ui/wooden/wood-texture.png')) !important;
-  background-size: 100% 100%, 192px 192px !important;
+    var(--oh-ui-asset-wood) !important;
+  background-size: 100% 100%, var(--oh-ui-wood-tile) var(--oh-ui-wood-tile) !important;
   background-repeat: no-repeat, repeat !important;
   background-clip: padding-box !important;
   border: 8px solid transparent !important;
   border-radius: 0 !important;
-  border-image-source: var(--oh-ui-asset-panel, url('../assets/ui/wooden/panel-9slice.png')) !important;
+  border-image-source: var(--oh-ui-asset-panel) !important;
   border-image-slice: 100 !important;
   border-image-width: 24px !important;
   border-image-outset: 0 !important;
@@ -510,7 +510,7 @@ button.hud-pill-purple:active {
   left: 24px;
   width: 64px;
   height: 42px;
-  background-image: var(--oh-ui-asset-moss, url('../assets/ui/wooden/moss.png'));
+  background-image: var(--oh-ui-asset-moss);
   background-size: contain;
   background-repeat: no-repeat;
   opacity: 0.92;
@@ -522,7 +522,7 @@ button.hud-pill-purple:active {
     padding: 3px 6px 5px !important;
     border-width: 6px !important;
     border-image-width: 18px !important;
-    background-size: 100% 100%, 156px 156px !important;
+    background-size: 100% 100%, var(--oh-ui-wood-tile) var(--oh-ui-wood-tile) !important;
   }
   #party-hud-bar::before {
     width: 44px;

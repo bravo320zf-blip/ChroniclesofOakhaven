@@ -315,7 +315,7 @@
       el.textContent = "";
       if (iconFile) {
         const im = document.createElement("img");
-        im.src = `images/ui/${iconFile}`;
+        im.src = window.OAKHAVEN?.UIForge?.asset(iconFile) || `images/ui/${iconFile}`;
         im.alt = "";
         im.className = "ui-ico";
         el.appendChild(im);
@@ -670,7 +670,8 @@
         bad:  "bg-red-950 border-red-500/70 text-red-200",
         info: "bg-sky-950 border-sky-500/70 text-sky-200"
       };
-      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium pop-in ${cls[type] || cls.gold}`;
+      el.className = `oh-ui-live-notice pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium pop-in ${cls[type] || cls.gold}`;
+      el.dataset.tone = type;
       el.textContent = msg;
       box.appendChild(el);
       window.OAKHAVEN?.AdaptiveUI?.recordNotice?.(msg, type);
@@ -13636,7 +13637,7 @@
                 ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
                 : "bg-stone-900 border-stone-700 text-stone-500 cursor-not-allowed"
             }" ${generalFree > 0 ? "" : "disabled"} title="${generalFree > 0 ? `Allocate slots from your ${generalFree} free General slots into a new custom tab` : "No free General slots left to allocate — Expand Vault (+20 Slots) first"}">
-              ➕ New Tab ${generalFree > 0 ? `(${generalFree} free to allocate)` : "(0 free)"}
+              <img class="oh-ui-utility-icon" src="assets/ui/icons/add.svg" alt="" aria-hidden="true"> New Tab ${generalFree > 0 ? `(${generalFree} free to allocate)` : "(0 free)"}
             </button>
             <button id="btn-unlock-stash-tab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
               canBuySlots ? "btn-gold shadow" : "bg-stone-900 border border-stone-700 text-stone-500 cursor-not-allowed"
@@ -13661,7 +13662,7 @@
                     anyLocked
                       ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
                       : "bg-stone-900 hover:bg-stone-800 border-stone-600 text-stone-200"
-                  }" title="${anyLocked ? "Allow party companions to use all items in this tab" : "Lock all items in this tab to your Hero only"}">${anyLocked ? "🔓 Unlock Tab" : "🔒 Lock Tab"}</button>`;
+                  }" title="${anyLocked ? "Allow party companions to use all items in this tab" : "Lock all items in this tab to your Hero only"}">${anyLocked ? `<img class="oh-ui-utility-icon" src="assets/ui/icons/unlock.svg" alt="" aria-hidden="true"> Unlock Tab` : `<img class="oh-ui-utility-icon" src="assets/ui/icons/lock.svg" alt="" aria-hidden="true"> Lock Tab`}</button>`;
                 })() : ""}
                 ${matchingBackpackCount > 0 ? `<button id="btn-deposit-matching" type="button" class="px-2 py-0.5 rounded bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-500/60 text-[10px] font-bold text-emerald-100">📥 Deposit Matching (${matchingBackpackCount})</button>` : ""}
                 <button id="btn-edit-active-tab" type="button" class="px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[10px] font-semibold text-stone-300">⚙️ Edit Tab</button>
@@ -20085,7 +20086,7 @@
         const it = itemId ? ITEMS_DB[itemId] : null;
         const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
         const fallbackIcon = (it && it.icon) || slotFallbackIcons[k] || "🎒";
-        const frameImg = slotFrameImgs[k] || "images/ui/slot_weapon.png";
+        const frameImg = window.OAKHAVEN?.UIForge?.slot(k) || slotFrameImgs[k] || "images/ui/slot_weapon.png";
         const pills = it && typeof collectItemStatPills === "function" ? collectItemStatPills(it) : [];
         const rarityHtml = it && typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity || "common") : "";
         const statHtml = pills.length

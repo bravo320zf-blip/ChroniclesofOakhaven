@@ -2011,11 +2011,11 @@
     if (id === "hero") {
       if ((st.shieldTurns || 0) > 0) add("🛡️", `${st.shieldTurns}t`, `Arcane Ward (+3 AC) — ${st.shieldTurns} turns left`, BUFF_SKY);
       if ((st.evadeTurns || 0) > 0) add("🌑", `${st.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${st.evadeTurns} turns left`, BUFF_PURPLE);
-      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing: +1 AC (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
-      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Blessing: +1 Max Luck (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
+      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing: +1 AC (Active until quest ends)", BUFF_EMERALD, global.OAKHAVEN?.UIForge?.asset("icon_leaf.png") || "images/ui/icon_leaf.png");
+      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Blessing: +1 Max Luck (Active until quest ends)", BUFF_EMERALD, global.OAKHAVEN?.UIForge?.asset("icon_leaf.png") || "images/ui/icon_leaf.png");
       if (st.innBuff) {
         const bLbl = st.innBuff.charAt(0).toUpperCase() + st.innBuff.slice(1);
-        add("🛏️", "Q", `Well-Rested: +1 ${bLbl} (Active until quest ends)`, BUFF_PURPLE, "images/ui/icon_crystal.png");
+        add("🛏️", "Q", `Well-Rested: +1 ${bLbl} (Active until quest ends)`, BUFF_PURPLE, global.OAKHAVEN?.UIForge?.asset("icon_crystal.png") || "images/ui/icon_crystal.png");
       }
       if (activeCombat) {
         if (activeCombat.rageActive) add("🔥", "∞", "Rage Active (2× Damage Dealt / 2× Taken)", DEBUFF_ROSE);

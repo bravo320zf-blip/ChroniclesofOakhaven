@@ -10,10 +10,11 @@
 
   // The user-provided transparent 6 × 5 atlas. Source rectangles are measured
   // from the actual 1374 × 1145 image, not inferred from equal grid cells.
-  const ICON_ATLAS = "images/ui/heroic_node_icons.webp";
-  const ICON_SIZE = 216;
-  const ICON_X = [33,252,472,689,906,1127];
-  const ICON_Y = [39,260,475,687,901];
+  const ICON_ATLAS = global.OAKHAVEN.UIForge.asset("heroic_node_icons.webp");
+  const atlas = global.OAKHAVEN.UIForge.atlas;
+  const ICON_SIZE = atlas.cells[0].width;
+  const ICON_X = atlas.cells.slice(0,6).map(c=>c.x);
+  const ICON_Y = atlas.cells.filter((_,i)=>i%6===0).map(c=>c.y);
   const NODE_ART = {
     "hc_origin": 0,
     "might_root": 1,
@@ -156,7 +157,7 @@
     const { x, y } = nodeArt(node);
     c.save();
     if (!isAlloc && !isAvail) c.globalAlpha *= 0.72;
-    if (atlasImage.complete && atlasImage.naturalWidth === 1374 && atlasImage.naturalHeight === 1145) {
+    if (atlasImage.complete && atlasImage.naturalWidth === atlas.width && atlasImage.naturalHeight === atlas.height) {
       c.drawImage(atlasImage, x, y, ICON_SIZE, ICON_SIZE, node.x-size/2, node.y-size/2, size, size);
     } else {
       c.fillStyle = "#d8b66d";

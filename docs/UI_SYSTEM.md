@@ -1,10 +1,10 @@
-# Oakhaven Unified UI System v1
+# Oakhaven Unified UI System v2
 
 The UI Forge is the visual reference: [open it](../ui-library.html). The game continues to use its existing UI, layout, and game logic. The unified stylesheet is now loaded by the live game, with compatibility aliases in the legacy CSS; new screens should use the opt-in `oh-ui-*` classes. Migrate existing screens individually, retaining all IDs, data attributes, event handlers, and state.
 
 ## Files
 - `css/oakhaven_components.css` — canonical colors, art URLs, typography, spacing, responsive components.
-- `assets/ui/asset-index.json` — 63 dedicated UI originals, 30 atlas cell coordinates, and 3459 visual file paths in total; generated from Git tree f924160eb4ed3d1a841860bb29be19b855b6cd03. 4962 voice assets are counted, not duplicated or loaded.
+- `assets/ui/asset-index.json` — 73 dedicated UI originals, 30 atlas cell coordinates, and 3470 visual file paths in total; refreshed from the repository plus new utility icons. 4962 voice assets are counted, not duplicated or loaded.
 - `ui-library.html` — interactive component gallery and searchable paginated asset vault.
 - `css/oakhaven_ui_library.css`, `js/oakhaven_ui_library.js` — isolated gallery presentation and behavior.
 
@@ -44,3 +44,12 @@ Modifiers are complete class names, e.g. `oh-ui-button oh-ui-button--primary`. C
 4. When artwork changes, refresh the asset index and bump stylesheet/script cache versions as appropriate.
 
 The library has no dependency on Tailwind or game state. The font families are the same as the live game, with system/serif fallbacks. The visual reference can be served through GitHub Pages; a raw file:// page cannot reliably fetch its JSON manifest.
+
+## Live-game integration (v2)
+The game body opts into the Forge with `data-oh-ui="forge"`. The shared stylesheet now owns panel, recessed card, button, tab, meter, field, focus and notification visual recipes. Legacy classes and generated templates receive these recipes through tokens and visual-only compatibility selectors. Explicit `oh-ui-*` classes remain preferred for new screens. No global layout reset is used.
+
+- `js/oakhaven_ui_assets.js` is a synchronous lookup of UI filenames and Heroic atlas coordinates derived from the catalog. HUD, equipment, and Heroic node rendering consume it.
+- `assets/ui/icons/` contains ten bronze utility SVGs (save, folder, transfer, add, lock, unlock, search, filter, trash, check). They are functional vector artwork, not new painted illustrations. Pair icons with visible labels or accessible names.
+- The existing Owl token is indexed. No original art is duplicated.
+- Skin coverage includes creation/launch, character sheets, inventory, shops, vault, crafting, guild, inn, temple, recruitment, adventure choices, combat controls, party HUD, journal/map, Heroic Souls, Wild Shape/summons, rest controls, notifications, help/manual, settings, save/import/export and dialogs. Canvas terrain, combat VFX, portrait art, action semantics, and game mechanics retain their specialized implementation.
+- Not every old template is rewritten to explicit component markup; compatibility is intentional to preserve dynamic controls and responsive geometry. Browser/device QA remains required.
