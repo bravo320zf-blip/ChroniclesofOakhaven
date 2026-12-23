@@ -2823,7 +2823,41 @@
     };
   }
 
+  // Bind roads to outward-facing portals on the actual 2x2 artwork.
+  const OPPOSITE = {north:"south",south:"north",east:"west",west:"east"};
+  const OUTER_SIDES = {nw:["north","west"],ne:["north","east"],sw:["south","west"],se:["south","east"]};
+  function portals(cluster,dir) {
+    return Object.entries(cluster?.quads||{}).flatMap(([key,q])=>
+      (OUTER_SIDES[key]||[]).filter(d=>(!dir||d===dir)&&q.exits?.[d]?.external&&q.exitSpots?.[d]?.spawn)
+        .map(d=>({quadId:q.id,dir:d,role:q.exits[d].role})));
+  }
+  function directionalPair(cluster,fromA,fromB=OPPOSITE[fromA]) {
+    if(!OPPOSITE[fromA]||fromB!==OPPOSITE[fromA])return null;
+    const a=portals(cluster,OPPOSITE[fromA]),b=portals(cluster,OPPOSITE[fromB]);
+    const rank=(p,preferred)=>p.quadId===preferred?.quadId&&p.dir===preferred?.dir?0:1;
+    a.sort((x,y)=>rank(x,cluster.entryA)-rank(y,cluster.entryA));
+    b.sort((x,y)=>rank(x,cluster.exitB)-rank(y,cluster.exitB));
+    for(const pa of a)for(const pb of b)if(pa.quadId!==pb.quadId)return {portalA:pa,portalB:pb};
+    return null;
+  }
+  function bindDirection(cluster,nodeA,nodeB,dirA,dirB=OPPOSITE[dirA]){
+    const pair=directionalPair(cluster,dirA,dirB);
+    return pair?{clusterId:cluster.id,nodeA,nodeB,returnDirToA:dirA,returnDirToB:dirB,...pair}:null;
+  }
+  function matchesPortal(p,quadId,dir){return !!p&&p.quadId===quadId&&p.dir===dir;}
+  function externalDestination(binding,quadId,dir,legacyRole){
+    if(!binding)return null;
+    if(binding.portalA&&binding.portalB){
+      if(matchesPortal(binding.portalA,quadId,dir))return {targetId:binding.nodeA,spawnDir:binding.returnDirToA};
+      if(matchesPortal(binding.portalB,quadId,dir))return {targetId:binding.nodeB,spawnDir:binding.returnDirToB};
+      return null;
+    }
+    // Preserve an escape route for saves already inside a legacy cluster.
+    return legacyRole==="entryA"?{targetId:binding.nodeA,spawnDir:binding.returnDirToA||"south"}:{targetId:binding.nodeB,spawnDir:binding.returnDirToB||"north"};
+  }
+
   window.OAKHAVEN.MASSIVE_WILDERNESS = {
+    OPPOSITE,portals,directionalPair,bindDirection,externalDestination,
     CLUSTERS,
     CLUSTERS_BY_BIOME,
     QUADRANTS_BY_ID,

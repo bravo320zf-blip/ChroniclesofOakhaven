@@ -1666,6 +1666,7 @@
 
     isTriggerZoneAccessible(tz) {
       if (!tz) return false;
+      if(tz.isMassiveExternalExit&&this.hooks?.isMassiveExitAccessible&&!this.hooks.isMassiveExitAccessible(this.locationId,tz))return false;
       if (tz.isQuestEntranceSpur && this.hooks?.isSpurExitVisible) {
         return !!this.hooks.isSpurExitVisible(tz, this.locationId);
       }
@@ -1803,19 +1804,21 @@
     },
 
     triggerPathZone(tz) {
-      if (!tz || !this.active) return;
+      if (!tz || !this.active || !this.isTriggerZoneAccessible(tz)) return;
       this.stopWalk();
       if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
       const dir = tz.dir || (tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null))));
       const wm = window.OAKHAVEN?.worldMap;
       const nb = (dir && wm?.getNeighbor) ? wm.getNeighbor(this.locationId, dir) : null;
       let nextId = tz.targetId || (nb ? nb.id : null);
-      let nextSpawnDir = tz.spawnDir || "south";
+      const opposite={north:"south",south:"north",west:"east",east:"west"};
+      let nextSpawnDir = (this.def.isMassiveWilderness&&!tz.isMassiveExternalExit?opposite[dir]:tz.spawnDir) || opposite[dir] || "south";
       const detour = this.hooks?.resolveMassiveTransition?.(this.locationId, nextId, tz);
       if (detour && detour.targetId && INTERIOR_DEFS[detour.targetId]) {
         nextId = detour.targetId;
         if (detour.spawnDir) nextSpawnDir = detour.spawnDir;
       }
+      if(tz.isMassiveExternalExit&&!detour)return;
       if (nextId === "oakhaven") {
         this.exit();
         return;
@@ -1826,7 +1829,7 @@
       const sameMultiMap = (this.def.city && this.def.city.id === nextDef.city?.id) ||
         (this.def.massiveClusterId && this.def.massiveClusterId === nextDef.massiveClusterId);
       if(sameMultiMap && typeof document!=="undefined"
-          && !global.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+          && !global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
         const frame=document.createElement("canvas");
         frame.width=1536;
         frame.height=1024;

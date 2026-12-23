@@ -4717,6 +4717,13 @@
       const close=document.createElement("button");close.className="oh-ui-button";close.textContent="Close";close.onclick=()=>dlg.close();dlg.append(close);dlg.addEventListener("close",()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
     }
 
+    // Refresh live HUD without resetting the world or reopening a screen.
+    function refreshRoadsideHud() {
+      if(!state)return;
+      renderPartyBar();
+      updateMapHud();
+    }
+
     function renderPartyBar() {
       if (window.OAKHAVEN?.Party?.renderPartyHudBar) {
         window.OAKHAVEN.Party.renderPartyHudBar(state, getPartyUiContext());
@@ -5086,9 +5093,12 @@
 
       // If inside a walkable Town Interior map, delegate rendering to Interiors!
       if (isInterior) {
-        window.OAKHAVEN.Interiors.render(ctx, w, h, ts);
-        ctx.restore();
-        ctx.restore();
+        try {
+          window.OAKHAVEN.Interiors.render(ctx,w,h,ts);
+        } finally {
+          ctx.restore();
+          ctx.restore();
+        }
         return;
       }
 
@@ -5277,17 +5287,26 @@
     function startMapLoop() {
       if (mapAnimFrame) cancelAnimationFrame(mapAnimFrame);
       mapLastDrawTs = 0;
+      let lastDrawError=null;
       const tick = (ts) => {
         if (!state || state.mode !== "town" || document.hidden) {
           mapAnimFrame = null;
           return;
         }
         // Smooth ~30 FPS living town loop; pauses completely while any modal covers the map
-        if (!isAnyBlockingModalOpen() && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
-          mapLastDrawTs = ts;
-          renderTownMapCanvas(ts);
+        try {
+          if (!isAnyBlockingModalOpen() && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
+            mapLastDrawTs = ts;
+            renderTownMapCanvas(ts);
+            lastDrawError=null;
+          }
+        } catch(error) {
+          const key=String(error?.stack||error);
+          if(key!==lastDrawError)console.error("Town map frame failed",error);
+          lastDrawError=key;
+        } finally {
+          mapAnimFrame=state?.mode==="town"&&!document.hidden?requestAnimationFrame(tick):null;
         }
-        mapAnimFrame = requestAnimationFrame(tick);
       };
       mapAnimFrame = requestAnimationFrame(tick);
     }
@@ -12412,7 +12431,7 @@
                   addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g reward & a 25% roadside discount!`, "gold");
                   toast(`🎉 Merchant Rescued! +${bonusG}g & 25% off their wares!`, "good");
                   saveToSlot(activeSaveSlot, true);
-                  renderHeroPanel();
+                  refreshRoadsideHud();
                   setTimeout(() => {
                     const hooks = window.OAKHAVEN?.Interiors?.hooks;
                     hooks?.openRoadMerchantShop?.({ entry: { merchantName: lo.merchantName } }, {
@@ -12429,7 +12448,7 @@
                   addLog(`💰 Claimed the fallen merchant's strongbox & bandit spoils! (+${bonusG}g, 2× Healing Potion)`, "gold");
                   toast(`💰 Strongbox claimed! +${bonusG}g & supplies!`, "gold");
                   saveToSlot(activeSaveSlot, true);
-                  renderHeroPanel();
+                  refreshRoadsideHud();
                 } else {
                   toast("Back on the trail right where that encounter began.", "info");
                 }
@@ -22394,6 +22413,11 @@
           }
           return residents[homeId];
         },
+        isMassiveExitAccessible: (curId,tz) => {
+          const MW=window.OAKHAVEN?.MASSIVE_WILDERNESS;
+          const q=MW?.QUADRANTS_BY_ID?.[curId],binding=state?.massiveDetours?.clusters?.[q?.clusterId];
+          return !binding||!!MW.externalDestination(binding,curId,tz.dir,tz.externalRole);
+        },
         resolveMassiveTransition: (curId, nextId, tz) => {
           const MW = window.OAKHAVEN?.MASSIVE_WILDERNESS;
           if (!MW || !state) return null;
@@ -22401,64 +22425,51 @@
           det.edges ||= {};
           det.clusters ||= {};
 
-          // Case A: Exiting a 2x2 Massive Wilderness Cluster via an external exit
           if (tz?.isMassiveExternalExit) {
-            const curQ = MW.QUADRANTS_BY_ID?.[curId];
-            const binding = curQ ? det.clusters[curQ.clusterId] : null;
-            if (!binding) return { targetId: "outskirts", spawnDir: "north" };
-            if (tz.externalRole === "entryA") {
-              return { targetId: binding.nodeA, spawnDir: binding.returnDirToA || "south" };
-            }
-            return { targetId: binding.nodeB, spawnDir: binding.returnDirToB || "north" };
+            const curQ=MW.QUADRANTS_BY_ID?.[curId],binding=det.clusters[curQ?.clusterId];
+            if(!binding)return {targetId:"outskirts",spawnDir:"north"};
+            return MW.externalDestination(binding,curId,tz.dir,tz.externalRole);
           }
-
-          // Case B: Internal crossing inside a Massive Wilderness Cluster -> let town_interiors pan normally
           if (MW.QUADRANTS_BY_ID?.[curId] || MW.QUADRANTS_BY_ID?.[nextId]) return null;
-
-          // Case C: Walking between two regular trail nodes -> trip-locked random detour insertion
           if (!curId || !nextId || tz?.isQuestEntranceSpur) return null;
           const wm = window.OAKHAVEN?.worldMap;
-          const curNode = wm?.BY_ID?.[curId];
-          const nxtNode = wm?.BY_ID?.[nextId];
-          const isNormalTrail = (n) => n && n.nodeType === "trail" && !n.approach && !n.isSettlement && !n.isQuestEntrance && !n.isQuestSpurTrail && n.id !== "outskirts";
-          if (!isNormalTrail(curNode) || !isNormalTrail(nxtNode) || curNode.biome !== nxtNode.biome) return null;
-          const biomeClusters = MW.CLUSTERS_BY_BIOME?.[curNode.biome];
-          if (!Array.isArray(biomeClusters) || !biomeClusters.length) return null;
-
-          const edgeKey = [curId, nextId].sort().join("|");
-          if (Object.prototype.hasOwnProperty.call(det.edges, edgeKey)) {
-            const locked = det.edges[edgeKey];
-            if (!locked || locked === "none") return null;
-            const c = MW.CLUSTERS.find(cl => cl.id === locked.clusterId);
-            if (!c) return null;
-            const enteringFromA = curId === locked.nodeA;
-            const dest = enteringFromA ? c.entryA : c.exitB;
-            return { targetId: dest.quadId, spawnDir: dest.dir };
+          const curNode = wm?.BY_ID?.[curId],nxtNode=wm?.BY_ID?.[nextId];
+          const isNormalTrail=n=>n&&n.nodeType==="trail"&&!n.approach&&!n.isSettlement&&!n.isQuestEntrance&&!n.isQuestSpurTrail&&n.id!=="outskirts";
+          if (!isNormalTrail(curNode)||!isNormalTrail(nxtNode)||curNode.biome!==nxtNode.biome)return null;
+          const dir=tz?.dir,opposite=MW.OPPOSITE[dir];
+          if(!opposite||(tz?.spawnDir&&tz.spawnDir!==opposite))return null;
+          const biomeClusters=MW.CLUSTERS_BY_BIOME?.[curNode.biome];
+          if(!biomeClusters?.length)return null;
+          const edgeKey=[curId,nextId].sort().join("|");
+          if(Object.hasOwn(det.edges,edgeKey)){
+            const locked=det.edges[edgeKey];
+            if(!locked||locked==="none")return null;
+            const c=MW.CLUSTERS.find(cl=>cl.id===locked.clusterId);
+            if(!c)return null;
+            const enteringFromA=curId===locked.nodeA;
+            if(!enteringFromA&&curId!==locked.nodeB)return null;
+            let binding=det.clusters[c.id];
+            if(!binding?.portalA||!binding?.portalB){
+              const aDir=enteringFromA?dir:opposite,bDir=MW.OPPOSITE[aDir];
+              binding=MW.bindDirection(c,locked.nodeA,locked.nodeB,aDir,bDir);
+              if(!binding){det.edges[edgeKey]="none";return null;}
+              det.clusters[c.id]=binding;
+            }
+            const dest=enteringFromA?binding.portalA:binding.portalB;
+            return dest?.dir===opposite?{targetId:dest.quadId,spawnDir:dest.dir}:null;
           }
-
-          const avail = biomeClusters.filter(cl => !det.clusters[cl.id]);
-          if (!avail.length) {
-            det.edges[edgeKey] = "none";
-            return null;
-          }
-          det.stepsSinceCluster = (det.stepsSinceCluster || 0) + 1;
-          const trigger = det.stepsSinceCluster >= 4 || (det.stepsSinceCluster >= 2 && Math.random() < 0.28);
-          if (!trigger) {
-            det.edges[edgeKey] = "none";
-            return null;
-          }
-
-          const chosen = avail[Math.floor(Math.random() * avail.length)];
-          det.edges[edgeKey] = { clusterId: chosen.id, nodeA: curId, nodeB: nextId };
-          det.clusters[chosen.id] = {
-            nodeA: curId,
-            nodeB: nextId,
-            returnDirToA: tz?.dir || "south",
-            returnDirToB: tz?.spawnDir || "north"
-          };
-          det.stepsSinceCluster = 0;
-          toast(`🗺️ Entered ${chosen.name} — explore all 4 connected wilderness maps!`, "gold");
-          return { targetId: chosen.entryA.quadId, spawnDir: chosen.entryA.dir };
+          const avail=biomeClusters.filter(cl=>!det.clusters[cl.id]&&MW.directionalPair(cl,dir,opposite));
+          if(!avail.length){det.edges[edgeKey]="none";return null;}
+          det.stepsSinceCluster=(det.stepsSinceCluster||0)+1;
+          const trigger=det.stepsSinceCluster>=4||(det.stepsSinceCluster>=2&&Math.random()<0.28);
+          if(!trigger){det.edges[edgeKey]="none";return null;}
+          const chosen=avail[Math.floor(Math.random()*avail.length)];
+          const binding=MW.bindDirection(chosen,curId,nextId,dir,opposite);
+          det.edges[edgeKey]={clusterId:chosen.id,nodeA:curId,nodeB:nextId};
+          det.clusters[chosen.id]=binding;
+          det.stepsSinceCluster=0;
+          toast(`🗺️ Entered ${chosen.name} — explore all 4 connected wilderness maps!`,"gold");
+          return {targetId:binding.portalA.quadId,spawnDir:binding.portalA.dir};
         },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
@@ -22976,7 +22987,7 @@
               showItemGainedPopup(itemId, 1, { label: "🛒 Purchased" });
               addLog(`🛒 Bought ${item.name} from traveling merchant for ${cost}g.`, "gold");
               saveToSlot(activeSaveSlot, true);
-              renderHeroPanel();
+              refreshRoadsideHud();
               return true;
             },
             onSell: (bpIdx) => {
@@ -22993,7 +23004,7 @@
               sfx("coin");
               addLog(`🪙 Sold ${it.name} to traveling merchant for ${val}g.`, "gold");
               saveToSlot(activeSaveSlot, true);
-              renderHeroPanel();
+              refreshRoadsideHud();
               return true;
             }
           });
@@ -23011,7 +23022,7 @@
           addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${foundItem ? `, +${ITEMS_DB[foundItem]?.name || foundItem}` : ""}!`, "gold");
           toast(`📦 ${payload.title || "Found!"} (+${g}g, +${xp} XP)`, "good");
           saveToSlot(activeSaveSlot, true);
-          renderHeroPanel();
+          refreshRoadsideHud();
         },
         getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
         onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
