@@ -31,7 +31,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Proudheart Pasture • Hay Barn",
         title: "The Herd Skulker",
         text: "Shedding its bloodied cloak of stolen champion fleece, a lithe, sharp-fanged Herd Skulker lunges out of the shadows beside the hayloft!",
-        enemy: { name: "The Herd Skulker", desc: "Cunning fleece-draped predator that hides inside sheep flocks.", hp: 24, ac: 12, atk: 4, dmg: 4, xp: 65, gold: 40, items: ["bq_proudheart_wool_cloak"], weakCw: ["SKULKER_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_herd_skulker_s807mk"), desc: "Cunning fleece-draped predator that hides inside sheep flocks.", xp: 65, gold: 40, items: ["bq_proudheart_wool_cloak"], weakCw: ["SKULKER_SPOTTED"] },
         choices: [
           { t: "Calm the remaining Wool-Off sheep and call Farmer Grumbo out of the farmhouse!", to: 3 }
         ]
@@ -99,7 +99,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shaded Sandstone Basin",
         title: "Caustic Desert Slimes",
         text: "Shimmering like pools of false oasis water, two ravenous Desert Slimes ooze across the basin floor toward the cornered, spitting dromedaries!",
-        enemy: { name: "Caustic Desert Slimes", desc: "Translucent sand-oozes that ambush thirsty desert travelers.", hp: 24, ac: 11, atk: 4, dmg: 4, xp: 65, gold: 40, items: ["bq_caravan_water_flask"], weakCw: ["CANYON_RIM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("caustic_desert_slimes_19m0ncc"), desc: "Translucent sand-oozes that ambush thirsty desert travelers.", xp: 65, gold: 40, items: ["bq_caravan_water_flask"], weakCw: ["CANYON_RIM"] },
         choices: [
           { t: "Soothe the dromedaries with oats and lead the entire string back to the caravan!", to: 3 }
         ]
@@ -168,7 +168,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hundedel Yard • Trench Line",
         title: "Razorback Crab & Bandit Guards",
         text: "Feathers explode into the air as a snapping, shell-spiked Razorback Crab and two desperate escaped outlaws burst out of the chicken coop to hold the farmhouse porch!",
-        enemy: { name: "Escaped Outlaws & Razorback Crab", desc: "Desperate jailbreakers and a spiky farmyard crustacean.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["DRAGONETTE_TRUCE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("escaped_outlaws_razorback_crab_1d3kol8"), desc: "Desperate jailbreakers and a spiky farmyard crustacean.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["DRAGONETTE_TRUCE"] },
         choices: [
           { t: "Circle the farmhouse to find the smartest way inside.", to: 7 }
         ]
@@ -177,7 +177,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hundedel Farmhouse • Kitchen",
         title: "The Jailbreak Ringleader",
         text: "Flour dust hangs in the warm kitchen light where young Tobias Hundedel sits bound to a milking stool. Brandishing a stolen magistrate's saber over the scrubbed oak table, the Outlaw Ringleader snarls: 'I ain't going back in irons!'",
-        enemy: { name: "Outlaw Ringleader", desc: "Notorious escaped brigand holding the Hundedel boy hostage.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 65, items: ["bq_hundedel_dragonette_charm"], weakCw: ["DRAGONETTE_TRUCE", "CELLAR_FLANK", "BANDIT_DISARMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("outlaw_ringleader_qbag8d"), desc: "Notorious escaped brigand holding the Hundedel boy hostage.", xp: 95, gold: 65, items: ["bq_hundedel_dragonette_charm"], weakCw: ["DRAGONETTE_TRUCE", "CELLAR_FLANK", "BANDIT_DISARMED"] },
         choices: [
           { t: "Untie young Tobias and hand the bound outlaws over to the magistrate's deputies!", to: 4 }
         ]
@@ -240,7 +240,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Barn Hayloft",
         title: "The Hayloft Ambush",
         text: "Scrambling out of the straw with a curse, the startled Barn Lookout whistles up a snarling Hay-Hound across the timber loft!",
-        enemy: { name: "Barn Lookout & Hay-Hound", desc: "Outlaw rear-guard and his scrappy farmyard hound.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("barn_lookout_hay_hound_hjq4f7"), desc: "Outlaw rear-guard and his scrappy farmyard hound.", xp: 55, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 7 },
         choices: [
           { t: "Seize the outlaws' spare blades (BANDIT_DISARMED) and return to the yard.", to: 7, onChoose: { cw: "BANDIT_DISARMED", msg: "Cut off the Ringleader's backup weapons (BANDIT_DISARMED)!" } },
           { t: "Seize their spare gear (BANDIT_DISARMED) and storm the farmhouse kitchen!", to: 3, onChoose: { cw: "BANDIT_DISARMED", msg: "Cut off the Ringleader's backup gear (BANDIT_DISARMED) and charged the kitchen!" } }
@@ -284,7 +284,7 @@ window.OAKHAVEN.registerQuests({
           "Your boots crunch onto wet shingle beside the <em>Gilded Tern</em>'s shattered waist. Cold brine hisses through broken planking, carrying the scent of crushed cinnamon and ozone.",
           "Without warning, the nearest tide pool rears up into a translucent, grasping <strong>Beach Weird</strong> while a razor-beaked <strong>Guardian Archaeopteryx</strong> shrieks down from the splintered mainmast to defend its newfound hoard!"
         ],
-        enemy: { name: "Beach Weird & Guardian Archaeopteryx", desc: "Elemental surf-spirit and razor-beaked cliff scavenger guarding the wreck.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["CLEAN_DESCENT", "BOSUN_TIP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("beach_weird_guardian_archaeopteryx_1fm5wgn"), desc: "Elemental surf-spirit and razor-beaked cliff scavenger guarding the wreck.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["CLEAN_DESCENT", "BOSUN_TIP"] },
         choices: [
           { t: "Duck into the tilted forecastle to search the sunken chart-room before the tide seals it.", to: 8 },
           { t: "Wade straight through the foaming mid-deck toward the captain's flooded stern cabin.", to: 3 }
@@ -297,7 +297,7 @@ window.OAKHAVEN.registerQuests({
           "Ankle-deep turquoise surf surges through the shattered stern windows of the captain's quarters. Barnacled charts bob across the water, framing a heavy brass-bound strongbox bolted beside the rudder-post.",
           "Coiled protectively around the chest lurks a spiny, armored <strong>Cove Pescavitus</strong>—its dorsal fins flaring like rusted daggers as its jaws snap through the rising foam!"
         ],
-        enemy: { name: "Cove Pescavitus", desc: "Ferocious spine-backed coastal ambush predator hoarding shipwreck salvage.", hp: 32, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 70, items: ["bq_lonely_cove_spyglass"], flee: 2, weakCw: ["CLEAN_DESCENT", "BOSUN_TIP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cove_pescavitus_1rg6rz4"), desc: "Ferocious spine-backed coastal ambush predator hoarding shipwreck salvage.", xp: 95, gold: 70, items: ["bq_lonely_cove_spyglass"], flee: 2, weakCw: ["CLEAN_DESCENT", "BOSUN_TIP"] },
         choices: [
           { t: "Run your fingertips along the strongbox's base to check for a hidden smuggler's compartment.", badge: "Detect Traps / Luck DC 12", check: { stat: "luck", skill: "Detect Traps", dc: 12, pass: 9, fail: 4, passMsg: "Click! A spring-loaded panel slides open beneath the waxed velvet lining!", failMsg: "Nothing hidden turns up—and a booming breaker warns that high tide is minutes away!" } },
           { t: "Lash the brass strongbox into a rope sling and haul it toward the cliff-winch before high tide floods the cove!", to: 4 }
@@ -415,7 +415,7 @@ window.OAKHAVEN.registerQuests({
           "The cobble courtyard smells sharply of scorched grease and fresh sawdust. Overturned merchant crates spill linen bolts across puddles of rainwater while iron levers groan overhead inside the loft.",
           "A spinning, plate-armored Clockwork Armadillo uncurls with a furious metallic rattle beside a scythe-rigged Harvest Horse—its brass jaw snapping sparks as grinning outlaws wave crossbows behind the wagon-barricade!"
         ],
-        enemy: { name: "Clockwork Armadillo & Harvest Horse", desc: "Hijacked mechanical constructs turned into highway raiders.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["GEARS_JAMMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("clockwork_armadillo_harvest_horse_f13jpu"), desc: "Hijacked mechanical constructs turned into highway raiders.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["GEARS_JAMMED"] },
         choices: [
           { t: "Check the pried-open guild supply chest near the waterwheel before climbing.", to: 9 },
           { t: "Storm straight into the mill-loft where the bandit chief commands a Clockwork Pugilist!", to: 3 }
@@ -428,7 +428,7 @@ window.OAKHAVEN.registerQuests({
           "Sawdust rains from shaking rafters as the Bandit Chief—Ruck Iron-Key—crouches beside a whirring mahogany command-box studded with brass toggle-levers and glowing copper coils. \"Hands off my retirement fund!\" he barks, yanking the crimson crank all the way down.",
           "With a booming hiss of pressurized steam, a towering Clockwork Pugilist steps forward off its oak pedestal, hammering twin riveted iron fists together hard enough to rattle every shingle on the roof!"
         ],
-        enemy: { name: "Clockwork Pugilist & Bandit Chief", desc: "Heavy brass boxing construct and its clever outlaw master.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_clockwork_pugilist_knuckles"], weakCw: ["GEARS_JAMMED", "KILL_SWITCH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("clockwork_pugilist_bandit_chief_1952mku"), desc: "Heavy brass boxing construct and its clever outlaw master.", xp: 140, gold: 95, items: ["bq_clockwork_pugilist_knuckles"], weakCw: ["GEARS_JAMMED", "KILL_SWITCH"] },
         choices: [
           { t: "Smash the command-box and return the recovered trade goods to the guild!", to: 4 }
         ]
@@ -543,7 +543,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bakery Kitchen • Blazing Ovens",
         title: "Runaway Dough & Oven Sparks",
         text: "Swellings of cursed yeast-ooze and angry fire-sparks spill out of the brick ovens as panicked Amaranth flutters overhead!",
-        enemy: { name: "Cursed Yeast-Oozes & Oven Sparks", desc: "Sabotaged magical dough monsters rampaging through the kitchen.", hp: 34, ac: 12, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["NIGHTSHADE_TRAIL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cursed_yeast_oozes_oven_sparks_7wowbk"), desc: "Sabotaged magical dough monsters rampaging through the kitchen.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["NIGHTSHADE_TRAIL"] },
         choices: [
           { t: "Drop into the flour cellar to corner the true poisoner!", to: 3 }
         ]
@@ -552,7 +552,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bakery Cellar • Spice Vault",
         title: "The Rival Saboteur",
         text: "Caught red-handed clutching a vial of nightshade and corrupted starter-yeast, the envious Guild Saboteur hurls caustic alchemical flasks to silence you!",
-        enemy: { name: "Envious Confectioner Saboteur", desc: "Poison-slinging rival who framed Amaranth the Bakery Drake.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_amaranth_hearth_charm"], weakCw: ["NIGHTSHADE_TRAIL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("envious_confectioner_saboteur_i913ro"), desc: "Poison-slinging rival who framed Amaranth the Bakery Drake.", xp: 140, gold: 95, items: ["bq_amaranth_hearth_charm"], weakCw: ["NIGHTSHADE_TRAIL"] },
         choices: [
           { t: "Drag the saboteur out to clear Amaranth's good name!", to: 4 }
         ]
@@ -612,7 +612,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bardic College • Practice Wing",
         title: "Origami Golems & Animated Quartet",
         text: "Razor-edged Origami Golems folded from ancient scores whirl around a floating Animated Quartet of violins and cellos!",
-        enemy: { name: "Animated Quartet & Origami Golems", desc: "Enchanted musical instruments and paper constructs gone haywire.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["COUNTER_MELODY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("animated_quartet_origami_golems_5g2tfs"), desc: "Enchanted musical instruments and paper constructs gone haywire.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["COUNTER_MELODY"] },
         choices: [
           { t: "Burst onto the Grand Stage where Budanyek is trapped behind the Clockwork Conductor!", to: 3 }
         ]
@@ -621,7 +621,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bardic College • Grand Stage",
         title: "The Clockwork Conductor",
         text: "Waving twin electrified batons before a terrified Budanyek, the towering Clockwork Conductor demands an encore to the death!",
-        enemy: { name: "The Clockwork Conductor", desc: "Obsessive mechanical maestro commanding sonic shocks.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_conductor_ivory_baton"], weakCw: ["COUNTER_MELODY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_clockwork_conductor_17qurd4"), desc: "Obsessive mechanical maestro commanding sonic shocks.", xp: 140, gold: 95, items: ["bq_conductor_ivory_baton"], weakCw: ["COUNTER_MELODY"] },
         choices: [
           { t: "Silence the Conductor and lead Budanyek safely back to his friends!", to: 4 }
         ]
@@ -681,7 +681,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lush Cornfield • Barbed Furrows",
         title: "Tripwire Patches & Cult Reapers",
         text: "Snapping Tripwire Patches of living bramble lash across the loam alongside sickle-wielding harvest cultists!",
-        enemy: { name: "Harvest Cultists & Tripwire Patches", desc: "Fanatical soil-worshipers and living carnivorous bramble traps.", hp: 34, ac: 13, atk: 5, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VINES_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("harvest_cultists_tripwire_patches_wm8x88"), desc: "Fanatical soil-worshipers and living carnivorous bramble traps.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["VINES_CUT"] },
         choices: [
           { t: "Charge the blood-soaked Scarecrow Altar where a captive traveler hangs bound!", to: 3 }
         ]
@@ -690,7 +690,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cornfield Heart • Scarecrow Altar",
         title: "The Harvest Hierophant",
         text: "Crowned in blackened wheat-stalks, the sinister Harvest Hierophant raises a bloodstained scythe over the bound traveler: 'The soil hungers—feed the roots!'",
-        enemy: { name: "The Harvest Hierophant", desc: "Devious dark druid enslaving Sycamore Crossing with blood-crop magic.", hp: 42, ac: 14, atk: 6, dmg: 6, xp: 140, gold: 95, items: ["bq_sycamore_golden_sickle"], weakCw: ["VINES_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_harvest_hierophant_19vqmjl"), desc: "Devious dark druid enslaving Sycamore Crossing with blood-crop magic.", xp: 140, gold: 95, items: ["bq_sycamore_golden_sickle"], weakCw: ["VINES_CUT"] },
         choices: [
           { t: "Cut the traveler free and shatter the dark idol poisoning the village soil!", to: 4 }
         ]
@@ -750,7 +750,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pavilion Gallery • Hall of Mirrors",
         title: "Doppelixirs & Veritigibbet",
         text: "Living potion-mimic Doppelixirs and a swinging, truth-demanding Veritigibbet block the archway to The Maestro's stage!",
-        enemy: { name: "Doppelixirs & Veritigibbet", desc: "Whimsical yet lethal fey guardians enforcing The Maestro's secrecy.", hp: 40, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FAKE_SCANDAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("doppelixirs_veritigibbet_aq00oe"), desc: "Whimsical yet lethal fey guardians enforcing The Maestro's secrecy.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FAKE_SCANDAL"] },
         choices: [
           { t: "Confront The Maestro himself atop his velvet whisper-stage!", to: 3 }
         ]
@@ -759,7 +759,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pavilion Stage • Vault of Whispers",
         title: "The Maestro",
         text: "Flourishing a gilded baton amid floating whisper-orbs, The Maestro bows mockingly: 'Every secret has a price—and yours shall be your hide!'",
-        enemy: { name: "The Maestro", desc: "Grandiose secret-hoarding fey lord commanding illusions and moppets.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_maestro_whisper_mask"], weakCw: ["FAKE_SCANDAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_maestro_1ro5q8j"), desc: "Grandiose secret-hoarding fey lord commanding illusions and moppets.", xp: 175, gold: 120, items: ["bq_maestro_whisper_mask"], weakCw: ["FAKE_SCANDAL"] },
         choices: [
           { t: "Snatch the blackmail scroll from the velvet pedestal and step back through the planar curtain!", to: 4 }
         ]
@@ -827,7 +827,7 @@ window.OAKHAVEN.registerQuests({
           "Sunbeams pierce the misty canopy in sharp golden shafts, illuminating a knee-deep carpet of decaying palm fronds that hiss softly beneath every bootstep. The air hangs thick with sweet, sickly rot and the sour tang of bruised nightshade.",
           "Corrosive Leavesrot Ooze spills steadily down from overhead boughs as thorny, whip-fast Monkey's Bane Vines erupt from the moss to drag you off your footing!"
         ],
-        enemy: { name: "Leavesrot Ooze & Monkey's Bane Vine", desc: "Lethal jungle flora and decaying forest slime.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CANOPY_SENSE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("leavesrot_ooze_monkey_s_bane_vine_oiz2hr"), desc: "Lethal jungle flora and decaying forest slime.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CANOPY_SENSE"] },
         choices: [
           { t: "Pause by the mossy offering stone hidden in the hollow root-arch.", to: 9 },
           { t: "Enter the sun-dappled Fey Grove where the Rainforest Ogre holds sway!", to: 3 }
@@ -840,7 +840,7 @@ window.OAKHAVEN.registerQuests({
           "At the heart of the ancient hollow, wild orchids blaze violet and gold around a mossy spring stone where the little Aziza sprites used to dance beneath dappled sunlight. Now jagged stumps, cracked blossoms, and torn fern-curtains scar the sacred ring.",
           "Draped in glistening emerald moss and hauling a splintered ironwood trunk across one hulking shoulder, the Rainforest Ogre roars loud enough to shake bright toucans shrieking into the sky—lowering his brow to crush any intruder daring to cross the spring!"
         ],
-        enemy: { name: "Rainforest Ogre", desc: "Moss-cloaked jungle giant driving Bukofa's settlers back.", hp: 50, ac: 14, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_bukofa_jade_totem"], weakCw: ["CANOPY_SENSE", "GROVE_PACT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rainforest_ogre_cilx14"), desc: "Moss-cloaked jungle giant driving Bukofa's settlers back.", xp: 175, gold: 120, items: ["bq_bukofa_jade_totem"], weakCw: ["CANOPY_SENSE", "GROVE_PACT"] },
         choices: [
           { t: "Make peace with the grove's gentle Aziza spirits and return to Bukofa!", to: 4 }
         ]
@@ -955,7 +955,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Rocky Pass • Ambush Ledge",
         title: "Ridge Scavengers",
         text: "Bold mountain scavengers drawn by the Catamount's leftover caravan kills pounce from the boulders!",
-        enemy: { name: "Pass Stalkers & Cliff Hyenas", desc: "Opportunistic predators feeding along the disrupted highway.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["UPWIND_STALK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("pass_stalkers_cliff_hyenas_1i39s2u"), desc: "Opportunistic predators feeding along the disrupted highway.", xp: 125, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["UPWIND_STALK"] },
         choices: [
           { t: "Ascend to the sunlit boulder-den where the Great Catamount snarls!", to: 3 }
         ]
@@ -964,7 +964,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Catamount Den • High Crag",
         title: "The Great Catamount",
         text: "Muscles rippling beneath tawny fur, the massive Great Catamount drops silently from an overhang with a thunderous roar and scythe-like claws!",
-        enemy: { name: "The Great Catamount", desc: "Monstrous territorial mountain lion terrorizing Bay's Burrow.", hp: 50, ac: 15, atk: 7, dmg: 7, xp: 175, gold: 120, items: ["bq_catamount_claw_charm"], weakCw: ["UPWIND_STALK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_great_catamount_1wsd3yv"), desc: "Monstrous territorial mountain lion terrorizing Bay's Burrow.", xp: 175, gold: 120, items: ["bq_catamount_claw_charm"], weakCw: ["UPWIND_STALK"] },
         choices: [
           { t: "Drive the defeated beast out of the pass and signal the waiting caravans!", to: 4 }
         ]
@@ -1024,7 +1024,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spiteful Keep • Courtyard",
         title: "Daeodon & Kobold Ettin",
         text: "A tusked prehistoric Daeodon boar and a bickering two-headed Kobold Ettin rush across the flagstones flanked by mischievous Dokkaebi!",
-        enemy: { name: "Daeodon & Kobold Ettin", desc: "Ferocious keep-beasts and two-headed draconic servants of Lord Gorgo.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TRICK_EXPOSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("daeodon_kobold_ettin_15swrla"), desc: "Ferocious keep-beasts and two-headed draconic servants of Lord Gorgo.", xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TRICK_EXPOSED"] },
         choices: [
           { t: "Kick open the forge-hall doors to confront Lord Gorgo himself!", to: 3 }
         ]
@@ -1033,7 +1033,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spiteful Keep • Artisan's Forge",
         title: "Lord Gorgo, Cunning Artisan Ogre",
         text: "Hefting a blazing runic forging-hammer, the towering Lord Gorgo grins with shrewd malice: 'You don't like Gorgo's prices? Then pay in steel!'",
-        enemy: { name: "Lord Gorgo, Artisan Ogre", desc: "Cunning, magically armed ogre-smith ruling Spiteful Keep.", hp: 58, ac: 15, atk: 7, dmg: 8, xp: 215, gold: 145, items: ["bq_gorgo_artisan_hammer"], weakCw: ["TRICK_EXPOSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lord_gorgo_artisan_ogre_rbxqge"), desc: "Cunning, magically armed ogre-smith ruling Spiteful Keep.", xp: 215, gold: 145, items: ["bq_gorgo_artisan_hammer"], weakCw: ["TRICK_EXPOSED"] },
         choices: [
           { t: "Claim Gorgo's genuine masterwork relics from his locked anvil-chest!", to: 4 }
         ]

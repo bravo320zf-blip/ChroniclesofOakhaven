@@ -75,7 +75,7 @@
             failText: "A hidden cord snaps a warning bell — two ragged scouts rush from the brambles to defend their hoard!",
             altLabel: "Pry the chest open quickly",
             gold: 28, xp: 35, item: "health_potion",
-            enemy: { name: "Briarwood Outlaw", hp: 22, ac: 12, atk: 4, dmg: 6, xp: 40, gold: 24, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briarwood_outlaw_1bevfuc"), xp: 40, gold: 24, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -131,7 +131,7 @@
             failText: "The dock planks groan and you slip knee-deep, though you still fish out a few tarnished coins and stir a snapping river beast!",
             altLabel: "Wade out to check the boat",
             gold: 30, xp: 34, item: "health_potion",
-            enemy: { name: "Marshland Snapper", hp: 24, ac: 13, atk: 4, dmg: 6, xp: 44, gold: 22, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("marshland_snapper_1ln2qg3"), xp: 44, gold: 22, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -160,7 +160,7 @@
             failText: "Loose floorboards rattle beneath your boots — bloated river-rats surge out of the dark gear-pit!",
             altLabel: "Search the old millstone pit",
             gold: 36, xp: 40, item: "health_potion",
-            enemy: { name: "Giant Mill-Rat Pack", hp: 26, ac: 12, atk: 5, dmg: 6, xp: 48, gold: 28, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("giant_mill_rat_pack_1ewa6z8"), xp: 48, gold: 28, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -201,7 +201,7 @@
             failText: "The scales creak under your weight — a territorial bandit lurking among the barrels springs out!",
             altLabel: "Rummage through the cellar",
             gold: 30, xp: 36, item: "health_potion",
-            enemy: { name: "Kingsroad Cutpurse", hp: 24, ac: 13, atk: 5, dmg: 6, xp: 45, gold: 26, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("kingsroad_cutpurse_ocyxe8"), xp: 45, gold: 26, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -257,7 +257,7 @@
             failText: "Loose stone slips — a river troll-hound splashes up from beneath the ruined span!",
             altLabel: "Check beneath the broken pier",
             gold: 34, xp: 42, item: "health_potion",
-            enemy: { name: "Viaduct River-Stalker", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 30, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("viaduct_river_stalker_1tsqyd9"), xp: 52, gold: 30, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -286,7 +286,7 @@
             failText: "A crate drops onto gravel — a hired smuggler leaps out waving a shortblade!",
             altLabel: "Raid the draped crates",
             gold: 38, xp: 40, item: "health_potion",
-            enemy: { name: "Willow Ford Smuggler", hp: 26, ac: 13, atk: 5, dmg: 6, xp: 48, gold: 32, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("willow_ford_smuggler_efz6gi"), xp: 48, gold: 32, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -355,7 +355,7 @@
             failText: "Cold air billows upward — a skeletal abbey warden clatters up the stairs with a rusted halberd!",
             altLabel: "Inspect the stair landing",
             gold: 40, xp: 45, item: "mana_elixir",
-            enemy: { name: "Abbey Crypt Warden", hp: 30, ac: 13, atk: 5, dmg: 7, xp: 56, gold: 34, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("abbey_crypt_warden_cu402t"), xp: 56, gold: 34, biome: "ruins" }
           },
           fx: {
             effects: ["torches", "canopy", "birds", "leaves", "dust"],
@@ -383,7 +383,7 @@
             failText: "The bell clangs loudly across the ruins — startling a pair of ruin-haunting scavengers!",
             altLabel: "Search beneath the bronze bell",
             gold: 36, xp: 40, item: "health_potion",
-            enemy: { name: "Bell-Tower Ghoul", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 28, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bell_tower_ghoul_69dk34"), xp: 52, gold: 28, biome: "ruins" }
           },
           fx: {
             effects: ["canopy", "birds", "leaves", "dust"],
@@ -483,7 +483,7 @@
             failText: "Disturbing the peat stacks rouses a mud-slicked mire crawler from beneath the crates!",
             altLabel: "Search the camp crates",
             gold: 30, xp: 38, item: "torch",
-            enemy: { name: "Shadowfen Mire-Lurker", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 28, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadowfen_mire_lurker_c7xw5m"), xp: 52, gold: 28, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores"],
@@ -511,7 +511,7 @@
             failText: "The hull cracks beneath your boot — pale swamp ghouls drag themselves up from the murky stern!",
             altLabel: "Haul up the floating cargo",
             gold: 38, xp: 42, item: "health_potion",
-            enemy: { name: "Drowned Barge-Hand", hp: 30, ac: 13, atk: 5, dmg: 7, xp: 56, gold: 32, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("drowned_barge_hand_1flz8cf"), xp: 56, gold: 32, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores"],
@@ -607,7 +607,7 @@
             failText: "Your touch ripples the dark water — a mist-woven swamp shade rises to challenge the trespasser!",
             altLabel: "Trace the carved runes",
             gold: 36, xp: 46, mpPct: 0.45, item: "mana_elixir",
-            enemy: { name: "Bog-Rune Shade", hp: 30, ac: 13, atk: 5, dmg: 7, xp: 58, gold: 32, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bog_rune_shade_1xtwkcx"), xp: 58, gold: 32, biome: "swamp" }
           },
           fx: {
             effects: ["water", "mist", "fireflies", "spores", "arcane"],
@@ -636,7 +636,7 @@
             failText: "A plank snaps underfoot — startling a venomous bog viper curled inside the rope coils!",
             altLabel: "Inspect the hanging eel-traps",
             gold: 32, xp: 38, item: "health_potion",
-            enemy: { name: "Blackreed Viper Brood", hp: 26, ac: 13, atk: 5, dmg: 6, xp: 48, gold: 26, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("blackreed_viper_brood_sov8zm"), xp: 48, gold: 26, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores"],
@@ -706,7 +706,7 @@
             failText: "Something hisses from under the broken axle — a hungry fen-hound lunges out!",
             altLabel: "Search the wrecked wagon",
             gold: 34, xp: 38, item: "health_potion",
-            enemy: { name: "Fen-Hound Scavenger", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 28, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fen_hound_scavenger_104z2oo"), xp: 52, gold: 28, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores"],
@@ -761,7 +761,7 @@
             failText: "Stone dust cascades from the arch — a moss-bound stone sentinel stirs beside the pillar!",
             altLabel: "Examine the archway keystone",
             gold: 40, xp: 46, item: "mana_elixir",
-            enemy: { name: "Moss-Bound Sentinel", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 62, gold: 34, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_bound_sentinel_8yy0jq"), xp: 62, gold: 34, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores"],
@@ -790,7 +790,7 @@
             failText: "The greenflame braziers flare tall — a guardian wisp-knight coalesces above the ancient seal!",
             altLabel: "Test the ancient vault seal",
             gold: 52, xp: 60, healPct: 0.35, mpPct: 0.45, item: "mana_elixir",
-            enemy: { name: "Greenflame Vault Guardian", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 75, gold: 48, biome: "swamp" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greenflame_vault_guardian_1hybei3"), xp: 75, gold: 48, biome: "swamp" }
           },
           fx: {
             effects: ["water", "torches", "mist", "fireflies", "spores", "arcane"],
@@ -836,7 +836,7 @@
             failText: "Loose slate tumbles down the bank — a hungry moorland crag-stalker springs from the heather!",
             altLabel: "Search beneath the cairn stones",
             gold: 28, xp: 36, item: "alchemical_oil",
-            enemy: { name: "Highland Crag-Stalker", hp: 28, ac: 13, atk: 5, dmg: 7, xp: 52, gold: 28, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("highland_crag_stalker_5gri51"), xp: 52, gold: 28, biome: "cliffs" }
           },
           fx: {
             effects: ["birds", "mist", "dust"],
@@ -916,7 +916,7 @@
             failText: "Boots skid across wet kelp — a sharp-eyed tide-cave smuggler leaps out from behind the barrels!",
             altLabel: "Search the shipwreck ribs",
             gold: 40, xp: 46, item: "sea_salt",
-            enemy: { name: "Tide-Cave Smuggler", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 58, gold: 34, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tide_cave_smuggler_1rf769b"), xp: 58, gold: 34, biome: "cliffs" }
           },
           fx: {
             effects: ["water", "birds", "mist"],
@@ -983,7 +983,7 @@
             failText: "A cold mist rises from the loch edge — a weeping kelpie shade coalesces over the spiral stone!",
             altLabel: "Walk straight to the center boulder",
             gold: 34, xp: 48, mpPct: 0.35, item: "runed_shards",
-            enemy: { name: "Loch Kelpie Shade", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 60, gold: 32, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("loch_kelpie_shade_a3pv2k"), xp: 60, gold: 32, biome: "cliffs" }
           },
           fx: {
             effects: ["water", "birds", "mist", "arcane"],
@@ -1077,7 +1077,7 @@
             failText: "The winch chain screeches across iron — alerting a cliff-top lookout skulking beside the shed!",
             altLabel: "Turn the heavy winch wheel",
             gold: 36, xp: 44, item: "alchemical_oil",
-            enemy: { name: "Winch-Yard Buccaneer", hp: 32, ac: 13, atk: 5, dmg: 7, xp: 58, gold: 32, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("winch_yard_buccaneer_iw7yud"), xp: 58, gold: 32, biome: "cliffs" }
           },
           fx: {
             effects: ["water", "birds", "mist"],
@@ -1104,7 +1104,7 @@
             failText: "A loose stone splashes into the tide-pool — two cutthroats rush out from the cavern gloom!",
             altLabel: "Step into the dark sea-cave",
             gold: 38, xp: 46, item: "sea_salt",
-            enemy: { name: "Sea-Cave Cutthroat", hp: 34, ac: 13, atk: 6, dmg: 7, xp: 62, gold: 36, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sea_cave_cutthroat_1p0iyih"), xp: 62, gold: 36, biome: "cliffs" }
           },
           fx: {
             effects: ["water", "birds", "mist"],
@@ -1202,7 +1202,7 @@
             failText: "Shifting rubble clatters loudly — awakening a moss-crusted guardian construct among the stones!",
             altLabel: "Inspect the fallen keystone",
             gold: 38, xp: 48, item: "runed_shards",
-            enemy: { name: "Ironreach Stone-Golem", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 70, gold: 38, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ironreach_stone_golem_1wpsjbr"), xp: 70, gold: 38, biome: "ruins" }
           },
           fx: {
             effects: ["birds", "dust", "mist"],
@@ -1229,7 +1229,7 @@
             failText: "Loose rubble tumbles from the timber roof — a deepvein kobold sapper bolts out swinging a pick!",
             altLabel: "Check the ore wheelbarrows",
             gold: 34, xp: 44, item: "iron_ore",
-            enemy: { name: "Deepvein Kobold Sapper", hp: 30, ac: 13, atk: 6, dmg: 7, xp: 58, gold: 32, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deepvein_kobold_sapper_1nahee8"), xp: 58, gold: 32, biome: "ruins" }
           },
           fx: {
             effects: ["torches", "dust", "birds"],
@@ -1347,7 +1347,7 @@
             failText: "The pulley shrieks — startling a fierce rock-harpy roosting beneath the broken span!",
             altLabel: "Reel up the dangling cable-sling",
             gold: 38, xp: 46, item: "iron_ore",
-            enemy: { name: "Chasm Rock-Harpy", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 34, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("chasm_rock_harpy_1ef0z4h"), xp: 64, gold: 34, biome: "ruins" }
           },
           fx: {
             effects: ["mist", "dust", "birds"],
@@ -1402,7 +1402,7 @@
             failText: "A territorial crag-stalker hisses from the dark overhang, defending its dry stone den!",
             altLabel: "Peer inside the dark cavern",
             gold: 38, xp: 46, item: "runed_shards",
-            enemy: { name: "Gorge Shadow-Stalker", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 66, gold: 36, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gorge_shadow_stalker_2tbqe7"), xp: 66, gold: 36, biome: "ruins" }
           },
           fx: {
             effects: ["mist", "dust", "birds"],
@@ -1441,7 +1441,7 @@
             failText: "The gate chain snaps tight — drawing a skulking mine-bandit out from behind the timber props!",
             altLabel: "Check the lantern-lit iron gate",
             gold: 38, xp: 46, item: "iron_ore",
-            enemy: { name: "Deepvein Rail-Reaver", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 34, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deepvein_rail_reaver_z5vbv5"), xp: 64, gold: 34, biome: "ruins" }
           },
           fx: {
             effects: ["torches", "dust", "birds"],
@@ -1495,7 +1495,7 @@
             failText: "Rotten staves collapse into dust — startling an armored ruin beetle nesting under the flagstones!",
             altLabel: "Rummage beneath the crane hook",
             gold: 36, xp: 46, item: "health_potion",
-            enemy: { name: "Armored Slate-Beetle", hp: 36, ac: 15, atk: 6, dmg: 7, xp: 66, gold: 34, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("armored_slate_beetle_pfkecd"), xp: 66, gold: 34, biome: "ruins" }
           },
           fx: {
             effects: ["dust", "birds", "mist"],
@@ -1522,7 +1522,7 @@
             failText: "Residual heat hisses unexpectedly from the old hearth — a cinder-charged slag construct rises from the trough!",
             altLabel: "Chisel the glassy smelter rim",
             gold: 46, xp: 56, item: "obsidian_dust",
-            enemy: { name: "Slag-Forged Sentinel", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 76, gold: 44, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("slag_forged_sentinel_gvq4z4"), xp: 76, gold: 44, biome: "ruins" }
           },
           fx: {
             effects: ["water", "embers", "dust", "birds"],
@@ -1622,7 +1622,7 @@
             failText: "A snap of damp bark echoes beneath the bridge — a thorny root-stalker hound leaps from the ferns!",
             altLabel: "Search the braided root-arch",
             gold: 32, xp: 44, item: "health_potion",
-            enemy: { name: "Root-Stalker Briarhound", hp: 30, ac: 13, atk: 5, dmg: 7, xp: 56, gold: 32, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("root_stalker_briarhound_d2gnyi"), xp: 56, gold: 32, biome: "thornwood" }
           },
           fx: {
             effects: ["water", "canopy", "birds", "leaves", "fireflies"],
@@ -1651,7 +1651,7 @@
             failText: "A dense violet spore puff rises from the altar — a towering myconid guardian lurches into the clearing!",
             altLabel: "Harvest the giant glowing caps",
             gold: 34, xp: 48, item: "glowcap_spores",
-            enemy: { name: "Spore-Crowned Myconid", hp: 34, ac: 13, atk: 5, dmg: 7, xp: 62, gold: 34, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("spore_crowned_myconid_1egkszi"), xp: 62, gold: 34, biome: "thornwood" }
           },
           fx: {
             effects: ["canopy", "leaves", "fireflies", "spores", "crystals"],
@@ -1747,7 +1747,7 @@
             failText: "Carved dust drifts off the broken lintel as a moss-gilded stone guardian animates along the dais rim!",
             altLabel: "Pry up the loose dais tile",
             gold: 36, xp: 48, item: "alchemical_oil",
-            enemy: { name: "Moss-Gilded Guardian", hp: 34, ac: 14, atk: 6, dmg: 7, xp: 64, gold: 36, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_gilded_guardian_1ctmq2c"), xp: 64, gold: 36, biome: "thornwood" }
           },
           fx: {
             effects: ["canopy", "birds", "leaves", "fireflies"],
@@ -1869,7 +1869,7 @@
             failText: "The amber sap flares brightly as an angered dryad stalker steps smoothly out of the splintered bark!",
             altLabel: "Reach into the glowing hollow trunk",
             gold: 38, xp: 52, item: "alchemical_oil",
-            enemy: { name: "Amber-Sap Dryad Stalker", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 68, gold: 38, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("amber_sap_dryad_stalker_1vm3ji6"), xp: 68, gold: 38, biome: "thornwood" }
           },
           fx: {
             effects: ["canopy", "birds", "leaves", "fireflies", "torches"],
@@ -1898,7 +1898,7 @@
             failText: "The amber glass rings loudly as a towering Elderwood Lantern-Warden coalesces inside the sacred mosaic!",
             altLabel: "Test the four amber lanterns",
             gold: 44, xp: 56, healPct: 0.35, mpPct: 0.40, item: "runed_shards",
-            enemy: { name: "Elderwood Lantern-Warden", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 44, biome: "thornwood" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("elderwood_lantern_warden_12zpbp"), xp: 74, gold: 44, biome: "thornwood" }
           },
           fx: {
             effects: ["canopy", "birds", "leaves", "fireflies", "torches"],
@@ -1969,7 +1969,7 @@
             failText: "A slab tilts sharply beneath your boot — a shimmering Ley-Rift Shard Elemental rises straight out of the glowing gap!",
             altLabel: "Leap across the hovering slabs",
             gold: 40, xp: 52, item: "runed_shards",
-            enemy: { name: "Ley-Rift Shard Elemental", hp: 36, ac: 14, atk: 6, dmg: 8, xp: 70, gold: 40, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ley_rift_shard_elemental_1hfa9fd"), xp: 70, gold: 40, biome: "ruins" }
           },
           fx: {
             effects: ["crystals", "arcane", "mist", "fireflies"],
@@ -1998,7 +1998,7 @@
             failText: "The six spires hum in sharp discord as an Astral Prism Construct descends to guard the astrolabe!",
             altLabel: "Touch the central star-dial",
             gold: 42, xp: 56, mpPct: 0.45, item: "mana_elixir",
-            enemy: { name: "Astral Prism Construct", hp: 38, ac: 15, atk: 6, dmg: 8, xp: 74, gold: 42, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("astral_prism_construct_ahfhb6"), xp: 74, gold: 42, biome: "ruins" }
           },
           fx: {
             effects: ["crystals", "arcane", "mist", "dust"],
@@ -2120,7 +2120,7 @@
             failText: "Rusted teeth grind loudly across stone — awakening a Clockwork Star-Keeper beside the broken dome!",
             altLabel: "Turn the cracked brass meridian ring",
             gold: 44, xp: 58, item: "obsidian_dust",
-            enemy: { name: "Clockwork Star-Keeper", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 78, gold: 44, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("clockwork_star_keeper_hb4t53"), xp: 78, gold: 44, biome: "ruins" }
           },
           fx: {
             effects: ["crystals", "arcane", "mist", "dust"],
@@ -2148,7 +2148,7 @@
             failText: "A bronze bolt pings sharply down into the chasm — drawing a Rift-Touched Gargoyle off the fractured pillars!",
             altLabel: "Check beneath the bronze plank bridge",
             gold: 42, xp: 56, item: "runed_shards",
-            enemy: { name: "Rift-Touched Gargoyle", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 76, gold: 42, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rift_touched_gargoyle_7s8naa"), xp: 76, gold: 42, biome: "ruins" }
           },
           fx: {
             effects: ["crystals", "arcane", "mist"],
@@ -2272,7 +2272,7 @@
             failText: "The chevron runes flash pale lavender as a sleek Mirror-Glass Automaton rises from the center ring!",
             altLabel: "Clear the silver-petal portal ring",
             gold: 46, xp: 60, item: "runed_shards",
-            enemy: { name: "Mirror-Glass Automaton", hp: 40, ac: 15, atk: 7, dmg: 8, xp: 80, gold: 46, biome: "ruins" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mirror_glass_automaton_ln84ft"), xp: 80, gold: 46, biome: "ruins" }
           },
           fx: {
             effects: ["crystals", "arcane", "leaves", "fireflies"],
@@ -2342,7 +2342,7 @@
             failText: "Ice cracks sharply underfoot — a frost-encrusted corsair spirit drags itself up the tilted deck!",
             altLabel: "Climb onto the frozen deck",
             gold: 42, xp: 56, item: "alchemical_oil",
-            enemy: { name: "Rime-Cursed Corsair", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 42, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rime_cursed_corsair_w438gt"), xp: 74, gold: 42, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "crystals", "mist"],
@@ -2396,7 +2396,7 @@
             failText: "Frost snaps along the bridge timbers as a jagged Glacial Ice-Stalker leaps out of the chasm shadow!",
             altLabel: "Cross the narrow ice bridge carefully",
             gold: 44, xp: 58, item: "sea_salt",
-            enemy: { name: "Glacial Ice-Stalker", hp: 40, ac: 14, atk: 7, dmg: 8, xp: 78, gold: 44, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("glacial_ice_stalker_p93m0j"), xp: 78, gold: 44, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "crystals", "mist"],
@@ -2462,7 +2462,7 @@
             failText: "A sharp icicle snaps off the arch — waking a massive Frost-Fang Cave Bear inside the gloom!",
             altLabel: "Slip inside the icy cave mouth",
             gold: 44, xp: 60, item: "iron_ore",
-            enemy: { name: "Frost-Fang Cave Bear", hp: 42, ac: 14, atk: 7, dmg: 9, xp: 82, gold: 44, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frost_fang_cave_bear_cnf9y5"), xp: 82, gold: 44, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "crystals", "mist"],
@@ -2490,7 +2490,7 @@
             failText: "A low growl echoes between the bleached tusks — a sleek Winter-Mane Dire Wolf leaps from the drift!",
             altLabel: "Search beneath the giant ribs",
             gold: 40, xp: 54, item: "alchemical_oil",
-            enemy: { name: "Winter-Mane Dire Wolf", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 40, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("winter_mane_dire_wolf_1p6gfij"), xp: 74, gold: 40, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "mist"],
@@ -2584,7 +2584,7 @@
             failText: "Crystalline wings flutter inside the blue glow — a Rime-Glass Ice Mephit Pack swirls out!",
             altLabel: "Examine the glowing blue fissure",
             gold: 42, xp: 56, item: "runed_shards",
-            enemy: { name: "Rime-Glass Ice Mephit Pack", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 76, gold: 42, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rime_glass_ice_mephit_pack_1tbf7eh"), xp: 76, gold: 42, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "crystals", "mist"],
@@ -2638,7 +2638,7 @@
             failText: "The deep ice booms beneath your boots as a towering Frost-Runed Lake Sentinel rises above the glowing ring!",
             altLabel: "Channel the submerged ice rune-ring",
             gold: 50, xp: 66, healPct: 0.35, mpPct: 0.50, item: "runed_shards",
-            enemy: { name: "Frost-Runed Lake Sentinel", hp: 44, ac: 15, atk: 7, dmg: 9, xp: 88, gold: 50, biome: "cliffs" }
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frost_runed_lake_sentinel_7jywrg"), xp: 88, gold: 50, biome: "cliffs" }
           },
           fx: {
             effects: ["snow", "aurora", "crystals", "arcane"],

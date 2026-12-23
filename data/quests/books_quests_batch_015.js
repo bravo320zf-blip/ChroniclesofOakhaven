@@ -41,7 +41,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Espolmar Mine • Iron Vein Gallery",
         title: "Tangleside Ambushers",
         text: "Iron-spiked barricades block the basalt drift as Tangleside raiders and a snarling chaos-mutated mine-hound charge out of the dark!",
-        enemy: { name: "Tangleside Raiders & Mine-Hound", desc: "Ruthless wasteland scavengers holding the warped mine.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ADIT_FLANK", "MINE_MAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tangleside_raiders_mine_hound_hox6dq"), desc: "Ruthless wasteland scavengers holding the warped mine.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ADIT_FLANK", "MINE_MAP"] },
         choices: [
           { t: "Investigate the muffled tapping behind the bolted Powder Magazine door.", to: 4 },
           { t: "Push straight into the deep Chaos Sump where Hirschel and Nadia are held!", to: 7 }
@@ -80,7 +80,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Espolmar Mine • The Chaos Sump",
         title: "The Tangleside Boss",
         text: "Beside a shimmering fissure of raw wasteland magic, the scarred Tangleside War-Boss holds Hirschel and Nadia at axe-point, violet sparks dancing along his jagged blade: 'No one leaves Espolmar alive!'",
-        enemy: { name: "Tangleside War-Boss", desc: "Chaos-touched raider chieftain wielding a jagged basalt greataxe.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 170, items: ["bq_espolmar_basalt_maul"], weakCw: ["ADIT_FLANK", "CHUTE_DROPPED", "FAULT_MAPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tangleside_war_boss_12awu2l"), desc: "Chaos-touched raider chieftain wielding a jagged basalt greataxe.", xp: 265, gold: 170, items: ["bq_espolmar_basalt_maul"], weakCw: ["ADIT_FLANK", "CHUTE_DROPPED", "FAULT_MAPPED"] },
         choices: [
           { t: "Cut Hirschel and Nadia free and escort them back to the surface!", to: 8 }
         ]
@@ -152,7 +152,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Crystalline Tower • Prismatic Stair",
         title: "Faceted Constructs",
         text: "Towering crystal golems and refracted arcane sparks glide down the spiraling alabaster steps, slicing the air with blinding prismatic edges!",
-        enemy: { name: "Prismatic Crystal Constructs", desc: "Living quartz-and-magic guardians born from runaway Mage War experiments.", hp: 60, ac: 15, atk: 8, dmg: 9, resist: ["lightning", "poison"], vuln: ["fire"], xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_CHIME"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("prismatic_crystal_constructs_15y5q4c"), desc: "Living quartz-and-magic guardians born from runaway Mage War experiments.", xp: 230, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["CRYSTAL_CHIME"] },
         choices: [
           { t: "Climb past the shattered quartz shards into the Alchemist's Conservatory!", to: 4 }
         ]
@@ -182,7 +182,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Peak • The Crystalline Sepulcher",
         title: "The Heart of Refracted Arcana",
         text: "At the center of the blinding domed chamber hovers a towering Prismatic Arch-Warden, coalesced from centuries of leaking Mage War artifacts and razor quartz!",
-        enemy: { name: "Prismatic Arch-Warden", desc: "Sentient crystalline entity commanding beams of pure refracted magic.", isBoss: true, hp: 74, ac: 16, atk: 9, dmg: 10, abilities: ["shield_wall", "breath"], resist: ["lightning", "cold"], vuln: ["fire"], xp: 310, gold: 195, items: ["bq_crystalline_prism_core"], weakCw: ["CRYSTAL_CHIME", "LENS_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("prismatic_arch_warden_1fhf3ba"), desc: "Sentient crystalline entity commanding beams of pure refracted magic.", xp: 310, gold: 195, items: ["bq_crystalline_prism_core"], weakCw: ["CRYSTAL_CHIME", "LENS_CRACKED"] },
         choices: [
           { t: "Claim the fallen Prism Core and examine the sealed relic-drawer in the workbench!", to: 7 }
         ]
@@ -260,7 +260,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Portal Maze • Crossroads of Rifts",
         title: "Rival Hunters & Rift-Stalkers",
         text: "Greedy mercenary treasure-hunters clash with phase-shifting planar beasts spilling out of an unsealed archway!",
-        enemy: { name: "Rival Portal-Hunters & Rift-Beasts", desc: "Cutthroat competitors and stray planar predators in Everstrife's maze.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PORTAL_SHORTCUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rival_portal_hunters_rift_beasts_j987ch"), desc: "Cutthroat competitors and stray planar predators in Everstrife's maze.", xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["PORTAL_SHORTCUT"] },
         choices: [
           { t: "Leap through the golden keystone portal into Everstrife's inner hoard!", to: 3 }
         ]
@@ -269,7 +269,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Maze Heart • Everstrife's Hoard",
         title: "The Hoard-Warden & Planar Drake",
         text: "Everstrife may be gone, but the dragon left behind a ferocious Wasteland Rift-Drake and animated draconic wards guarding its glittering mounds of planar gold!",
-        enemy: { name: "Everstrife's Rift-Drake Warden", desc: "Chaos-breathing drake sworn to guard the vanished dragon's hoard.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 315, gold: 205, items: ["bq_everstrife_portal_key"], weakCw: ["PORTAL_SHORTCUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("everstrife_s_rift_drake_warden_14fcs6v"), desc: "Chaos-breathing drake sworn to guard the vanished dragon's hoard.", xp: 315, gold: 205, items: ["bq_everstrife_portal_key"], weakCw: ["PORTAL_SHORTCUT"] },
         choices: [
           { t: "Stabilize the keystone portal and claim your share of the dragon's hoard!", to: 4 }
         ]
@@ -329,7 +329,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Buried Temple • Hall of Tomorrow's Dream",
         title: "Dreadwalker Cult Undead",
         text: "Bandaged cultists pulsing with alien purple static lurch from their sarcophagi, whispering the dreadwalker's terrible name!",
-        enemy: { name: "Children of Tomorrow's Dream", desc: "Void-mummified cultists sworn to guard the buried offering.", hp: 66, ac: 15, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOMB_COUNTERWEIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("children_of_tomorrow_s_dream_1mbxz9y"), desc: "Void-mummified cultists sworn to guard the buried offering.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TOMB_COUNTERWEIGHT"] },
         choices: [
           { t: "Breach the sealed Treasure Vault holding the Horizon Glass!", to: 3 }
         ]
@@ -338,7 +338,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Treasure Vault • Shrine of Vh'al Zhubbuth",
         title: "Herald of the Dreadwalker",
         text: "Hovering before the gleaming Horizon Glass, a multi-eyed Dreadwalker Herald tears open the air with tendrils of crushing entropy!",
-        enemy: { name: "Herald of Vh'al Zhubbuth", desc: "Aberrant temple guardian bound to protect the Horizon Glass.", hp: 82, ac: 16, atk: 9, dmg: 11, xp: 355, gold: 225, items: ["bq_horizon_glass_lens"], weakCw: ["TOMB_COUNTERWEIGHT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("herald_of_vh_al_zhubbuth_1bb8cc3"), desc: "Aberrant temple guardian bound to protect the Horizon Glass.", xp: 355, gold: 225, items: ["bq_horizon_glass_lens"], weakCw: ["TOMB_COUNTERWEIGHT"] },
         choices: [
           { t: "Lift the Horizon Glass from the altar and ascend before the dunes collapse!", to: 4 }
         ]
@@ -398,7 +398,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Gullet • Brass Orrery",
         title: "Chaos-Warped Sentinels",
         text: "Spinning planetary gears hiss as storm-charged undead soldiers from Svatobor's ancient legions lunge across the chasm!",
-        enemy: { name: "Svatobor's Chaos-Warped Guard", desc: "Undead Mage-War veterans crackling with Aurufina's storm magic.", hp: 66, ac: 16, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOAVE_NOTES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("svatobor_s_chaos_warped_guard_n7tg20"), desc: "Undead Mage-War veterans crackling with Aurufina's storm magic.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SOAVE_NOTES"] },
         choices: [
           { t: "Reach the Observatory's sunken lens-chamber where Soave is cornered!", to: 3 }
         ]
@@ -407,7 +407,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Observatory Core • Chaos Moon Lens",
         title: "The Gullet Horror",
         text: "Crouched behind a cracked telescope lens, archaeologist Soave Dirtscrabbler shouts a warning as a monstrous, spell-devouring Chaos-Moon Maw erupts from the abyss!",
-        enemy: { name: "The Chaos-Moon Maw", desc: "Colossal spell-warped horror lurking at the bottom of the Gullet.", hp: 82, ac: 16, atk: 9, dmg: 11, xp: 355, gold: 230, items: ["bq_chaos_moon_astrolabe"], weakCw: ["SOAVE_NOTES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_chaos_moon_maw_cln62c"), desc: "Colossal spell-warped horror lurking at the bottom of the Gullet.", xp: 355, gold: 230, items: ["bq_chaos_moon_astrolabe"], weakCw: ["SOAVE_NOTES"] },
         choices: [
           { t: "Haul Soave and her priceless Mage-War journals back up to the surface!", to: 4 }
         ]
@@ -467,7 +467,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Walking Fortress • Sinew Barracks",
         title: "Fleshwarped Wardens",
         text: "Hulking, multi-armed stitched brutes and acid-spitting homunculi stampede down the swaying iron corridor to guard the pilgrim pens!",
-        enemy: { name: "Fleshwarped Siege-Wardens", desc: "Grotesque multi-limbed guardians stitched together inside the moving keep.", hp: 82, ac: 16, atk: 10, dmg: 12, xp: 345, gold: 205, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["NERVE_SEVERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fleshwarped_siege_wardens_142olo2"), desc: "Grotesque multi-limbed guardians stitched together inside the moving keep.", xp: 345, gold: 205, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["NERVE_SEVERED"] },
         choices: [
           { t: "Smash into the swaying Crucible Spire where the mad Fleshwarper steers the fortress!", to: 3 }
         ]
@@ -476,7 +476,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Walking Fortress • The Crucible Spire",
         title: "The Grand Fleshwarper",
         text: "Wired into the fortress's beating heart-core with brass surgical arms, the Grand Fleshwarper laughs maniacally: 'The pilgrims wanted to be reforged—I shall make them glorious!'",
-        enemy: { name: "The Grand Fleshwarper", desc: "Deranged biomancer commanding a colossal living siege-fortress.", hp: 98, ac: 17, atk: 11, dmg: 13, xp: 455, gold: 285, items: ["bq_fleshwarper_storm_blade"], weakCw: ["NERVE_SEVERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_grand_fleshwarper_y653lj"), desc: "Deranged biomancer commanding a colossal living siege-fortress.", xp: 455, gold: 285, items: ["bq_fleshwarper_storm_blade"], weakCw: ["NERVE_SEVERED"] },
         choices: [
           { t: "Sever the heart-core to halt the Walking Fortress and unlock the pilgrims' cages!", to: 4 }
         ]
@@ -536,7 +536,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sulfurous Rift • Satarre Barricade",
         title: "Satarre Fanatics & Spawn",
         text: "Fierce satarre war-priests chanting to wake the Slumberer unleash armored pincer-spawn across the broken canyon!",
-        enemy: { name: "Satarre War-Priests & Pincer-Spawn", desc: "Ruthless wasteland raiders serving the colossal Slumberer.", hp: 112, ac: 18, atk: 13, dmg: 16, xp: 520, gold: 320, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["PATROL_BOMBS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("satarre_war_priests_pincer_spawn_18mhnba"), desc: "Ruthless wasteland raiders serving the colossal Slumberer.", xp: 520, gold: 320, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["PATROL_BOMBS"] },
         choices: [
           { t: "Descend into the shaking abyss where Ssileficus the Slumberer uncoils!", to: 3 }
         ]
@@ -545,7 +545,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Abyssal Maw • Lair of the Slumberer",
         title: "Ssileficus the Slumberer",
         text: "Hundreds of bilious eyes snap open above a circular, jagged maw! Trailing armored tentacles and crushing pincers, Ssileficus the Slumberer surges upward to devour the Wastes!",
-        enemy: { name: "Ssileficus the Slumberer", desc: "Colossal spiny-scaled eldritch leviathan of the deep Wastes.", hp: 138, ac: 19, atk: 14, dmg: 18, xp: 710, gold: 440, items: ["bq_ssileficus_carapace_plate"], weakCw: ["PATROL_BOMBS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ssileficus_the_slumberer_13gszhi"), desc: "Colossal spiny-scaled eldritch leviathan of the deep Wastes.", xp: 710, gold: 440, items: ["bq_ssileficus_carapace_plate"], weakCw: ["PATROL_BOMBS"] },
         choices: [
           { t: "Drive the final blow through Ssileficus's maw and rescue the surviving Wasteriders!", to: 4 }
         ]
@@ -605,7 +605,7 @@ window.OAKHAVEN.registerQuests({
         zone: "City of Wonders • Sunken Hanging Gardens",
         title: "Leviathans of the Nexus",
         text: "Crashing through petrified flower-terraces, titanic ley-infused Void Worms and undead sorcerer-kings surge to tear you apart!",
-        enemy: { name: "Nexus Worm-Behemoths & Undead Lords", desc: "Colossal ley-mutated wyrms guarding the City of Wonders.", hp: 150, ac: 20, atk: 16, dmg: 20, undead: true, xp: 750, gold: 450, items: rollRandomLoot(["consumable", "material"], 1, "legendary"), flee: 1, weakCw: ["LEY_NEXUS_TAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("nexus_worm_behemoths_undead_lords_1l14jhl"), desc: "Colossal ley-mutated wyrms guarding the City of Wonders.", xp: 750, gold: 450, items: rollRandomLoot(["consumable", "material"], 1, "legendary"), flee: 1, weakCw: ["LEY_NEXUS_TAP"] },
         choices: [
           { t: "Enter the Crown Spire where the immortal Worm King sits astride the world's ley lines!", to: 3 }
         ]
@@ -614,7 +614,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Crown Spire • Throne of the Ley Nexus",
         title: "The Immortal Worm King",
         text: "Crowned in writhing arcane fire and towering amid swirling ley-storms, the legendary Worm King speaks with the voice of grinding continents: 'Empires turn to dust—only the Worm endures!'",
-        enemy: { name: "The Worm King, Sovereign of Entropy", desc: "Mythic max-level overlord commanding the ruined City of Wonders.", hp: 185, ac: 21, atk: 17, dmg: 22, undead: true, xp: 1000, gold: 650, items: ["bq_worm_king_nexus_crown"], weakCw: ["LEY_NEXUS_TAP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_worm_king_sovereign_of_entropy_k3c9cl"), desc: "Mythic max-level overlord commanding the ruined City of Wonders.", xp: 1000, gold: 650, items: ["bq_worm_king_nexus_crown"], weakCw: ["LEY_NEXUS_TAP"] },
         choices: [
           { t: "Shatter the Worm King's staff and restore the ley-line nexus to pure light!", to: 4 }
         ]
@@ -675,7 +675,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Devil-Mouth Chapel • Churning Gears",
         title: "Angel of Pestilence",
         text: "Four monstrous cold-iron gears grind in the walls as an exalted Mummified Angel of Pestilence raises her plague-scarab brand and breathes a roaring cloud of locusts across the nave!",
-        enemy: { name: "Mummified Angel of Pestilence", desc: "Fallen, plague-branded celestial guarding the devil-mouth bridge.", hp: 66, ac: 16, atk: 8, dmg: 10, undead: true, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SACRED_AUGURY", "GEARS_JAMMED", "ACID_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mummified_angel_of_pestilence_ldf7uc"), desc: "Fallen, plague-branded celestial guarding the devil-mouth bridge.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SACRED_AUGURY", "GEARS_JAMMED", "ACID_WARD"] },
         choices: [
           { t: "Advance past the fallen celestial into the echoing Hall of Stolen Vessels.", to: 9 }
         ]
@@ -684,7 +684,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sun-Disk Pavilion • The Blight Core",
         title: "The Horned Harbinger & Ark Colossus",
         text: "Two straining columns of locusts part! Out steps a horned harbinger jangling with pestilent totems beside the towering, brimstone-framed Twisted Ark Colossus, wailing skulls glowing fiercely inside its iron chest!",
-        enemy: { name: "Twisted Ark Colossus & Harbinger", desc: "Brimstone-corrupted colossus carrying humanity's stolen Sacred Vessels.", hp: 84, ac: 16, atk: 9, dmg: 11, xp: 360, gold: 230, items: ["bq_mercy_iron_nimbus"], weakCw: ["SACRED_AUGURY", "VESSEL_FREED", "SOULS_SOOTHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("twisted_ark_colossus_harbinger_1yytwpl"), desc: "Brimstone-corrupted colossus carrying humanity's stolen Sacred Vessels.", xp: 360, gold: 230, items: ["bq_mercy_iron_nimbus"], weakCw: ["SACRED_AUGURY", "VESSEL_FREED", "SOULS_SOOTHED"] },
         choices: [
           { t: "Step toward the cracked brimstone core to purify the recovered Sacred Vessels!", to: 4 }
         ]
@@ -783,7 +783,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hallowed Halls • The Scarlet Foyer",
         title: "Guardians of Anubis's Columns",
         text: "Beneath two grand alabaster columns of Anubis with cupped hands, giant desert scorpions and sand-preserved tomb guards scuttle across the scarlet flagstones!",
-        enemy: { name: "Tomb Guardians & Giant Scorpions", desc: "Venomous desert beasts and ancient sentinels of Anu-Asir.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["JUGGERNAUT_JAMMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tomb_guardians_giant_scorpions_1639axq"), desc: "Venomous desert beasts and ancient sentinels of Anu-Asir.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["JUGGERNAUT_JAMMED"] },
         choices: [
           { t: "Push open the massive golden doors into the Funerary Sanctum of Tiberesh!", to: 3 }
         ]
@@ -792,7 +792,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Funerary Complex • Sanctum of Tiberesh",
         title: "Tiberesh, False God-King",
         text: "Wearing an eerie finned angler-fish headdress and wielding a gem-studded hook-rod, the undead false prophet Tiberesh rises from his sunken sarcophagus!",
-        enemy: { name: "Tiberesh, False God-King", desc: "Cursed sorcerer-king wearing an angler-fish crown and wielding a hooked rod.", hp: 32, ac: 13, atk: 5, dmg: 6, undead: true, xp: 95, gold: 65, items: ["bq_tiberesh_hooked_rod"], weakCw: ["JUGGERNAUT_JAMMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tiberesh_false_god_king_1gvl3ay"), desc: "Cursed sorcerer-king wearing an angler-fish crown and wielding a hooked rod.", xp: 95, gold: 65, items: ["bq_tiberesh_hooked_rod"], weakCw: ["JUGGERNAUT_JAMMED"] },
         choices: [
           { t: "Claim Tiberesh's relics and return to the Golden Falcon Antiquities camp!", to: 4 }
         ]

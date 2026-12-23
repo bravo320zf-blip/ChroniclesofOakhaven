@@ -1050,10 +1050,9 @@
     spawnAlly(keyOrTpl, custom = null, restored = null) {
       const s = this.state;
       if (!s) return null;
-      const bestiary = window.OAKHAVEN?.summonBestiary || {};
-      const base = (typeof keyOrTpl === "string" ? bestiary[keyOrTpl] : keyOrTpl) || bestiary.wolf || {
-        name: "Summoned Companion", icon: "🐾", hp: 24, ac: 13, speed: 30, atk: 5, dmgDice: "2d6", dmgBonus: 2, dmgType: "physical", rangeFt: 5
-      };
+      const bestiary = window.OAKHAVEN.Bestiary;
+      const base = (typeof keyOrTpl === "string" ? bestiary.getSummon(keyOrTpl) : keyOrTpl) || restored || custom;
+      if (!base) return null;
       const cfg = Object.assign({}, base, custom || {},restored||{});
       const blocked = this.getBlockedSet(null);
       // Spawn beside the actual summoner, not always beside the hero.

@@ -40,7 +40,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Auction Pens",
         title: "Jubb's Bazaar Bruisers",
         text: "Greedy bidding spectators scatter as Jubb-il-Fatmina's hired market-bruisers swing brass knuckles and butcher hooks!",
-        enemy: { name: "Jubb's Market Bruisers", desc: "Crooked auction guards defending the 'magic pig' scam.", hp: 25, ac: 12, atk: 5, dmg: 5, xp: 68, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["NULAH_UNLATCHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("jubb_s_market_bruisers_153qo9k"), desc: "Crooked auction guards defending the 'magic pig' scam.", xp: 68, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["NULAH_UNLATCHED"] },
         choices: [
           { t: "Corner Jubb-il-Fatmina before she flees down the alley with Nulah!", to: 3 }
         ]
@@ -49,7 +49,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cul-de-Sac Alley",
         title: "Jubb-il-Fatmina's Last Stand",
         text: "Clutching a squirming ribbon-wearing piglet under one arm, repulsive farmer Jubb-il-Fatmina swings a heavy cleaver beside her snarling mastiff!",
-        enemy: { name: "Jubb-il-Fatmina & Hound", desc: "Scheming pig-farmer determined to cash in on the festival.", hp: 33, ac: 13, atk: 6, dmg: 6, xp: 110, gold: 78, items: ["bq_bastet_ribbon_charm"], weakCw: ["NULAH_UNLATCHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("jubb_il_fatmina_hound_1pdwmmo"), desc: "Scheming pig-farmer determined to cash in on the festival.", xp: 110, gold: 78, items: ["bq_bastet_ribbon_charm"], weakCw: ["NULAH_UNLATCHED"] },
         choices: [
           { t: "Scoop up safe, grunting Nulah and hurry back to Omar-bac-Maheem!", to: 4 }
         ]
@@ -119,7 +119,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dusty Lanes",
         title: "Gnoll Hunting Pack",
         text: "Laughing gnoll trackers leap from rooftop awnings with jagged hyena-spears!",
-        enemy: { name: "Gnoll Alley-Trackers", desc: "Ravenous desert scavengers chasing Armina through the lanes.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 70, gold: 38, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ARMINA_CALMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gnoll_alley_trackers_yy2n8m"), desc: "Ravenous desert scavengers chasing Armina through the lanes.", xp: 70, gold: 38, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["ARMINA_CALMED"] },
         choices: [
           { t: "Face the gnoll pack-leader charging atop a fierce War Ostrich!", to: 3 }
         ]
@@ -128,7 +128,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dry Wash Arena",
         title: "War Ostrich Riders",
         text: "Feathers fly as a horned Gnoll Huntmaster spurs two massive, kicking War Ostriches straight across the dry wash!",
-        enemy: { name: "Gnoll Huntmaster & War Ostrich", desc: "Fierce mounted hunter determined to claim the red-haired piglet.", hp: 35, ac: 13, atk: 6, dmg: 6, xp: 115, gold: 85, items: ["bq_nefertari_date_pouch"], weakCw: ["ARMINA_CALMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gnoll_huntmaster_war_ostrich_ij549p"), desc: "Fierce mounted hunter determined to claim the red-haired piglet.", xp: 115, gold: 85, items: ["bq_nefertari_date_pouch"], weakCw: ["ARMINA_CALMED"] },
         choices: [
           { t: "Gather the frightened Armina and return swiftly to Omar's courtyard!", to: 4 }
         ]
@@ -198,7 +198,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Wine Vault",
         title: "Darjenta's Six Brothers",
         text: "Six chittering Ratfolk rogues armed with curved cheese-knives and slings swarm out from behind the dusty barrels!",
-        enemy: { name: "Darjenta's Ratfolk Brothers", desc: "Nimble cellar cutthroats hunting the blonde piglet.", hp: 28, ac: 13, atk: 5, dmg: 5, xp: 75, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["CELLAR_SURPRISE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("darjenta_s_ratfolk_brothers_nyeljf"), desc: "Nimble cellar cutthroats hunting the blonde piglet.", xp: 75, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["CELLAR_SURPRISE"] },
         choices: [
           { t: "Corner The Feaster and his fierce bride Darjenta beside the glowing hearth!", to: 3 }
         ]
@@ -207,7 +207,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Banquet Kitchen",
         title: "The Feaster & Darjenta",
         text: "Wielding twin silver-plated carving knives, the notorious ratfolk rogue known as The Feaster and his lethal bride Darjenta spring across the banquet table!",
-        enemy: { name: "The Feaster & Darjenta", desc: "Cunning ratfolk rogue couple orchestrating the Night of Pigs feast.", hp: 38, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 95, items: ["bq_feaster_carving_twin"], weakCw: ["CELLAR_SURPRISE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_feaster_darjenta_1ovc77y"), desc: "Cunning ratfolk rogue couple orchestrating the Night of Pigs feast.", xp: 125, gold: 95, items: ["bq_feaster_carving_twin"], weakCw: ["CELLAR_SURPRISE"] },
         choices: [
           { t: "Lift singing little Madgit safely into your cloak and sprint for the Temple of Bastet!", to: 4 }
         ]
@@ -276,7 +276,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Belcassel House",
         title: "The Death Dog Depository",
         text: "Shredded linens fly as a snarling, two-headed Death Dog bursts from the hall closet while drunken cikavak birds dive from the rafters!",
-        enemy: { name: "Caged Death Dog & Cikavaks", desc: "Two-headed hound and mischievous winged pests.", hp: 14, ac: 11, atk: 3, dmg: 3, xp: 34, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["CLOSET_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("caged_death_dog_cikavaks_1b7eo2s"), desc: "Two-headed hound and mischievous winged pests.", xp: 34, gold: 18, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["CLOSET_SPOTTED"] },
         choices: [
           { t: "Confront mad bird-keeper Jerome Bell in the parlor!", to: 3 }
         ]
@@ -285,7 +285,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Belcassel Parlor",
         title: "Jerome Bell's Roost",
         text: "Surrounded by wicker birdcages and empty brandy casks, wild-eyed Jerome Bell commands his largest, razor-beaked Brood Cikavak to attack!",
-        enemy: { name: "Jerome Bell & Brood Cikavak", desc: "Obsessed farm-cultist and his prized unnatural bird.", hp: 18, ac: 11, atk: 4, dmg: 4, xp: 52, gold: 32, items: ["bq_cikavak_feather_charm"], weakCw: ["CLOSET_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("jerome_bell_brood_cikavak_17tawgi"), desc: "Obsessed farm-cultist and his prized unnatural bird.", xp: 52, gold: 32, items: ["bq_cikavak_feather_charm"], weakCw: ["CLOSET_SPOTTED"] },
         choices: [
           { t: "Search Jerome's desk for letters revealing who taught him this dark bird-craft!", to: 4 }
         ]
@@ -355,7 +355,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shrine Courtyard",
         title: "Rumble in the Henhouse",
         text: "Feathers explode across the flagstones as mutated, iron-beaked Cockatrices and charmed acolytes burst from the temple coop!",
-        enemy: { name: "Enraged Henhouse Cockatrices", desc: "Petrifying, foul-tempered birds loosed upon the shrine.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 48, gold: 28, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CHARLETTE_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("enraged_henhouse_cockatrices_6csf7y"), desc: "Petrifying, foul-tempered birds loosed upon the shrine.", xp: 48, gold: 28, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CHARLETTE_FREED"] },
         choices: [
           { t: "Burst beneath the stained-glass windows of Freyr and Freyja!", to: 3 }
         ]
@@ -364,7 +364,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twin-Gods Shrine",
         title: "Yvette's Avian Warden",
         text: "Before the five statues of Freyr and Freyja stands Yvette's sinister avian guardian—a towering feathered harpy-witch keeping the shrine enthralled while Yvette flees toward Fellmire Swamp!",
-        enemy: { name: "Shrine Harpy-Enchantress", desc: "Wicked bird-witch left behind to cover Yvette's escape.", hp: 27, ac: 12, atk: 5, dmg: 5, xp: 78, gold: 55, items: ["bq_freyja_vine_chalice"], weakCw: ["CHARLETTE_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shrine_harpy_enchantress_kkstwc"), desc: "Wicked bird-witch left behind to cover Yvette's escape.", xp: 78, gold: 55, items: ["bq_freyja_vine_chalice"], weakCw: ["CHARLETTE_FREED"] },
         choices: [
           { t: "Shatter the charm-idol and free the remaining shrine sisters!", to: 4 }
         ]
@@ -434,7 +434,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Formal Dining Room",
         title: "Claws on Mahogany",
         text: "Splintered mahogany chairs fly as warped, feathered Swamp-Mutants and rabid guard-beasts leap from the shadowed private dining cabinets!",
-        enemy: { name: "Fellmire Avian Mutants", desc: "Twisted multi-eyed horrors spawned in Count Yhandoulx's swamp.", hp: 28, ac: 12, atk: 5, dmg: 5, xp: 75, gold: 42, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MANOR_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fellmire_avian_mutants_ngan7w"), desc: "Twisted multi-eyed horrors spawned in Count Yhandoulx's swamp.", xp: 75, gold: 42, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["MANOR_FLANKED"] },
         choices: [
           { t: "Ascend to the manor's grand aviary to confront Count Yhandoulx and Yvette!", to: 3 }
         ]
@@ -443,7 +443,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Yhandoulx Aviary",
         title: "Birds of a Feather",
         text: "Beneath shattered skylight glass, monstrously transformed Count Yhandoulx spreads razor-feathered wings beside the scheming Yvette, unleashing a whirlwind of talons and chemical mist!",
-        enemy: { name: "Count Yhandoulx & Yvette", desc: "Warped avian noble and the architect of the Fowl Play curse.", hp: 38, ac: 14, atk: 6, dmg: 6, xp: 125, gold: 95, items: ["bq_yhandoulx_talon_cloak"], weakCw: ["MANOR_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("count_yhandoulx_yvette_13zd23q"), desc: "Warped avian noble and the architect of the Fowl Play curse.", xp: 125, gold: 95, items: ["bq_yhandoulx_talon_cloak"], weakCw: ["MANOR_FLANKED"] },
         choices: [
           { t: "Smash the alchemical mutagen vats and cleanse Fellmire Manor!", to: 4 }
         ]
@@ -511,7 +511,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Cataloguing",
         title: "Overdue Undead",
         text: "Hissing 'QUIET!' through dry jaws, robed Zombie Librarians and animated flying grimoires converge down the dusty aisles!",
-        enemy: { name: "Undead Library Staff", desc: "Shuffling zombie archivists and razor-edged flying tomes.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 138, gold: 72, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["LIBRARY_QUIET"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("undead_library_staff_3dfqos"), desc: "Shuffling zombie archivists and razor-edged flying tomes.", xp: 138, gold: 72, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["LIBRARY_QUIET"] },
         choices: [
           { t: "Enter the Head Librarian's Office and the chamber of Scribings of Air!", to: 3 }
         ]
@@ -520,7 +520,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Head Librarian's Office",
         title: "Head Librarian Amra Zabbas",
         text: "Floating amidst swirling air-runes and glowing wind-scrolls, spectral Head Librarian Amra Zabbas refuses to let any mortal borrow Qezzit Qire's forbidden treatise!",
-        enemy: { name: "Amra Zabbas, Head Librarian", desc: "Ancient undead archivist wielding wind-carved arcana.", hp: 58, ac: 15, atk: 8, dmg: 8, undead: true, xp: 198, gold: 138, items: ["bq_qezzit_air_codex"], weakCw: ["LIBRARY_QUIET"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("amra_zabbas_head_librarian_csu26q"), desc: "Ancient undead archivist wielding wind-carved arcana.", xp: 198, gold: 138, items: ["bq_qezzit_air_codex"], weakCw: ["LIBRARY_QUIET"] },
         choices: [
           { t: "Retrieve Sabine Felderol's requested tome and antique library furnishings!", to: 4 }
         ]
@@ -589,7 +589,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ruin Watchtower",
         title: "Gnome Cult of the Eleven Hells",
         text: "At the top of the crumbling limestone stairs, four red-robed Gnome Cult Fanatics whirl around a glowing iron brazier! Their brass goggles reflect leaping crimson sparks as they hurl crackling hellfire bolts across the watchtower battlements!",
-        enemy: { name: "Gnome Hell-Cult Fanatics", desc: "Twisted diabolists conducting forbidden creature-fusion rites.", hp: 54, ac: 15, atk: 8, dmg: 8, xp: 168, gold: 92, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 8, weakCw: ["RITUAL_DECODED", "BRIMSTONE_TRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gnome_hell_cult_fanatics_1jphvei"), desc: "Twisted diabolists conducting forbidden creature-fusion rites.", xp: 168, gold: 92, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 8, weakCw: ["RITUAL_DECODED", "BRIMSTONE_TRACKED"] },
         choices: [
           { t: "Descend to the shattered courtyard where the Infernal Centaur rampages!", to: 3 }
         ]
@@ -598,7 +598,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shattered Courtyard",
         title: "The Crazed Infernal Centaur",
         text: "Stone splinters beneath iron-shod hooves as a titanic, half-mad Infernal Centaur bursts through the corral gate! Cinder-smoke pours from its flaming nostrils and broken ritual chains trail from its flanks—a tragic beast fused with brimstone and driven berserk by the cult's torment!",
-        enemy: { name: "Crazed Infernal Centaur", desc: "Tragic, hellfire-fused monstrosity driven insane by the cult.", hp: 68, ac: 15, atk: 9, dmg: 9, xp: 245, gold: 168, items: ["bq_hellfire_horseshoe_charm"], weakCw: ["RITUAL_DECODED", "MERCY_BRAND"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("crazed_infernal_centaur_1y65x4y"), desc: "Tragic, hellfire-fused monstrosity driven insane by the cult.", xp: 245, gold: 168, items: ["bq_hellfire_horseshoe_charm"], weakCw: ["RITUAL_DECODED", "MERCY_BRAND"] },
         choices: [
           { t: "Burn the forbidden Eleven Hells ritual tomes and lay the beast to rest.", to: 4 }
         ]
@@ -669,7 +669,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lower Corral",
         title: "The Winch-Keeper's Imp",
         text: "A cackling gnome diabolist drops from the hay-loft waving a white-hot branding iron while a winged Cinder Imp spits sparks from the rafters!",
-        enemy: { name: "Hell-Cult Winch-Keeper & Cinder Imp", desc: "Cruel cult handler and his fiery familiar guarding the corral winch.", hp: 38, ac: 14, atk: 6, dmg: 7, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hell_cult_winch_keeper_cinder_imp_1o382pm"), desc: "Cruel cult handler and his fiery familiar guarding the corral winch.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
         choices: [
           { t: "Kick the winch-lever free (MERCY_BRAND) and return to the ridge.", to: 8, onChoose: { cw: "MERCY_BRAND", msg: "Released the burning goad-chain (MERCY_BRAND)!" } },
           { t: "Release the goad-chain (MERCY_BRAND) and charge up the watchtower stairs!", to: 2, onChoose: { cw: "MERCY_BRAND", msg: "Released the burning goad-chain (MERCY_BRAND) and stormed the tower!" } }
@@ -706,7 +706,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Eastern Guard Tower",
         title: "Fiends of the Courtyard",
         text: "Snarling barbed fiends and corrupted mercenaries pour from the grime-coated courtyard towers!",
-        enemy: { name: "Hallowhall Fiend Garrison", desc: "Infernal squatters defiling Magdar's storied keep.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 300, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GLYPH_CLEARED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hallowhall_fiend_garrison_1cajcvb"), desc: "Infernal squatters defiling Magdar's storied keep.", xp: 300, gold: 170, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GLYPH_CLEARED"] },
         choices: [
           { t: "March into the great throne hall to banish Hallowhall's Abyssal Usurper!", to: 3 }
         ]
@@ -715,7 +715,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Great Hall of Hallowhall",
         title: "The Abyssal Usurper",
         text: "Enthroned beneath the defaced rose-and-blade banner sits a horned Abyssal Warlord wreathed in shadow-flame, laughing as it hefts a colossal iron halberd!",
-        enemy: { name: "Maldrath, Abyssal Usurper", desc: "Tyrannical fiend lord claiming Hallowhall as its bastion.", hp: 98, ac: 17, atk: 11, dmg: 12, xp: 425, gold: 295, items: ["bq_hallowhall_rose_aegis"], weakCw: ["GLYPH_CLEARED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("maldrath_abyssal_usurper_1i9gjyg"), desc: "Tyrannical fiend lord claiming Hallowhall as its bastion.", xp: 425, gold: 295, items: ["bq_hallowhall_rose_aegis"], weakCw: ["GLYPH_CLEARED"] },
         choices: [
           { t: "Raise the Queen's banner over Hallowhall and claim the guard tower hoard!", to: 4 }
         ]
@@ -784,7 +784,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Covered Snake Hole",
         title: "Slavers & Sun-Basking Vipers",
         text: "Cackling gnoll slavers herd chained desert travelers toward a creaking wooden cliff-lift while a writhing nest of giant sun-basking vipers bursts from beneath a cracked sandstone boulder!",
-        enemy: { name: "Red Wastes Slavers & Vipers", desc: "Ruthless desert gnolls and venomous boulder-snakes.", hp: 72, ac: 16, atk: 9, dmg: 10, xp: 245, gold: 135, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GNOLLS_BURIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("red_wastes_slavers_vipers_1mfgljv"), desc: "Ruthless desert gnolls and venomous boulder-snakes.", xp: 245, gold: 135, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GNOLLS_BURIED"] },
         choices: [
           { t: "Search the Slaver Quartermaster's Tent before ascending the crag.", to: 9 },
           { t: "Climb the side rigging-ladder to the Rigging Winch Platform to sabotage the Aerie's canopies.", to: 10 },
@@ -795,7 +795,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Dark Aerie",
         title: "Forresh of Laughing Fire",
         text: "High atop the sun-scorched crag, winged aerialist horrors swoop down from billowing crimson silk canopies as their ruthless master Forresh ignites twin scimitars of laughing desert flame! 'Welcome to the high wire, groundling!' he jeers!",
-        enemy: { name: "Forresh & Aerie Horrors", desc: "Winged desert tyrant commanding the sinister Aerial Circus.", hp: 88, ac: 16, atk: 10, dmg: 11, xp: 345, gold: 240, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED", "CANOPY_CUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("forresh_aerie_horrors_10ymb04"), desc: "Winged desert tyrant commanding the sinister Aerial Circus.", xp: 345, gold: 240, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED", "CANOPY_CUT"] },
         choices: [
           { t: "Release the desert captives and claim the slavers' strongbox!", to: 4 }
         ]
@@ -874,7 +874,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Dark Aerie",
         title: "Grounded Tyrant",
         text: "Tangled in fallen crimson silk, Forresh's aerialist lackeys crash into the crates—leaving Forresh snarling on the open timber deck! Forced to fight without his airborne ambush, the desert tyrant whirls his blazing scimitars in desperate fury!",
-        enemy: { name: "Forresh of Laughing Fire (Grounded)", desc: "Desert circus tyrant stripped of his canopy ambush.", hp: 74, ac: 15, atk: 9, dmg: 10, xp: 340, gold: 250, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("forresh_of_laughing_fire_grounded_zgncbn"), desc: "Desert circus tyrant stripped of his canopy ambush.", xp: 340, gold: 250, items: ["bq_dark_aerie_wingcloak"], weakCw: ["GNOLLS_BURIED"] },
         choices: [
           { t: "Release the desert captives and claim the slavers' strongbox!", to: 4 }
         ]

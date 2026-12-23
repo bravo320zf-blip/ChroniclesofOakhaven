@@ -1247,7 +1247,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 border border-sky-500/60 text-sky-200 font-bold shrink-0">${sp.mp || 1} MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1273,7 +1273,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-orange-200 font-bold shrink-0">⏳ ${ab.cooldown || 3}t CD • 0 MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1301,7 +1301,7 @@
                 <span class="font-bold text-amber-200">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${lvlBadgeCls(ab.level)}">Lv. ${ab.level}</span>
               </div>
-              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>
+              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
             </div>
           `).join("")}
         </div>
@@ -1453,7 +1453,7 @@
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-amber-950 text-amber-300 border-amber-500/60">1/Quest</span>
               </div>
             </div>
-            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>
+            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sig)}
           </div>
         ` : ""}
         ${(gearNames.length || skillList.length || spellList.length) ? `
@@ -1574,7 +1574,7 @@
               ${ab.charges ? `${ab.charges}/Quest` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
             </span>
           </div>
-          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>
+          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
         </div>`;
     }
 
@@ -1691,7 +1691,7 @@
                 </div>
               </div>
               ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
+              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}` : ""}
             </div>`;
         }
       }
@@ -1718,7 +1718,7 @@
                 </div>
               </div>
               ${abTags.length ? `<div class="flex flex-wrap gap-1">${abTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}
+              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}` : ""}
             </div>`;
         }
       }
@@ -3153,7 +3153,7 @@
             b.type = "button";
             b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-purple-950/50 border-purple-400 text-purple-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-purple-700/60"}`;
             const abPreview = Array.isArray(sc.abilities) && sc.abilities[0] ? sc.abilities[0].desc : (sc.desc || "");
-            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>`;
+            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>${(sc.abilities||[]).map(ab=>window.OAKHAVEN.Bestiary.previewHtml(ab)).join("")}`;
             b.onmouseenter = (e) => { sfx("hover"); showSubclassTooltip(sc, e); };
             b.onmousemove = (e) => positionSubclassTooltip(e);
             b.onmouseleave = () => hideSubclassTooltip();
@@ -3233,7 +3233,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-sky-600/60"}`;
-        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>`;
+        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}`;
         b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e); };
         b.onmousemove = (e) => positionSubclassTooltip(e);
         b.onmouseleave = () => hideSubclassTooltip();
@@ -3258,7 +3258,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-orange-950/65 border-orange-400 text-orange-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-orange-600/60"}`;
-          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>`;
+          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
           b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e); };
           b.onmousemove = (e) => positionSubclassTooltip(e);
           b.onmouseleave = () => hideSubclassTooltip();
@@ -4734,8 +4734,8 @@
 
 
     const magic=()=>window.OAKHAVEN.PersistentMagic;
-    const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
-    const summonKeyFor=ab=>ab.summonKey||"custom:"+(ab.summon?.name||"ally");
+    const isSummoning=ab=>!!window.OAKHAVEN.Bestiary.keyFor(ab);
+    const summonKeyFor=ab=>window.OAKHAVEN.Bestiary.keyFor(ab);
     function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
     function summonDetails(ab){
       if(!isSummoning(ab))return "";
@@ -7510,9 +7510,9 @@
     }
 
     const WILDERNESS_ZONES = [
-      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], bonusMats: ["alchemical_oil", "moonstone_shard", "iron_ore"], beast: { name: "Thornwood Timber Wolves", desc: "Lean grey frontier wolves hunting along the pine ridge.", undead: false }, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
-      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], bonusMats: ["frost_essence", "dragonscale_scrap", "alchemical_oil"], beast: { name: "Saltfang Reef-Stalkers", desc: "Armored tide-pool predators skittering out of coastal caves.", undead: false }, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
-      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], bonusMats: ["obsidian_dust", "moonstone_shard", "runed_shards"], beast: { name: "Moorland Bone-Stalkers", desc: "Risen skeletal raiders prowling the fog-shrouded cairns.", undead: true }, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
+      { id: "thornwood", name: "Thornwood Wilds", icon: "🌲", desc: "Misty pine trails, rushing river ravines, herb glades, and hidden forest ruins.", mats: ["glowcap_spores", "runed_shards"], bonusMats: ["alchemical_oil", "moonstone_shard", "iron_ore"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("thornwood_timber_wolves_rnpqv7"), desc: "Lean grey frontier wolves hunting along the pine ridge."}, themeWords: ["forest", "wood", "grove", "willow", "briar", "fey", "mill", "river", "tree", "beast", "bear", "worg", "thorn"] },
+      { id: "cliffs", name: "Saltfang Coast & Cliffs", icon: "🌊", desc: "Sea-sprayed headlands, tidal caves, weathered footbridges, and smuggler coves.", mats: ["sea_salt", "iron_ore"], bonusMats: ["frost_essence", "dragonscale_scrap", "alchemical_oil"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("saltfang_reef_stalkers_1v8917c"), desc: "Armored tide-pool predators skittering out of coastal caves."}, themeWords: ["sea", "coast", "ship", "pirate", "island", "harbor", "cove", "dock", "barge", "beacon", "salt", "kraken", "water", "lake"] },
+      { id: "ruins", name: "Old Abbey Moorlands", icon: "🏚️", desc: "Fog-wrapped cairns, crumbling border roads, bandit ambushes, and sunken crypts.", mats: ["bone_dust", "shadow_essence"], bonusMats: ["obsidian_dust", "moonstone_shard", "runed_shards"], beast: { ...window.OAKHAVEN.Bestiary.getEnemy("moorland_bone_stalkers_xhwmsn"), desc: "Risen skeletal raiders prowling the fog-shrouded cairns."}, themeWords: ["crypt", "tomb", "barrow", "undead", "ossuary", "abbey", "tower", "spire", "citadel", "shadow", "ghoul", "lich", "vampire", "dungeon", "ruin"] }
     ];
 
     function renderDistrictOutskirts(box) {
@@ -7855,8 +7855,7 @@
               zone: zone.name,
               title: "Frontier Skirmish",
               text: `The highway brigands close in across the dirt track, slashing wildly to take your pack!`,
-              enemy: {
-                name: "Frontier Highway Bandits",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_highway_bandits_1b3sd5r"),
                 desc: `Desperate road-brigands preying on travelers outside ${zone.name}.`,
                 hp: 14 + lv * 7,
                 ac: 11 + Math.floor(lv / 2),
@@ -8654,8 +8653,7 @@
                 zone: zone.name,
                 title: "Clash at the Snare-Camp",
                 text: `'Mind your own business, town-folk!' The poacher kicks embers toward your boots and lunges across the clearing!`,
-                enemy: {
-                  name: "Frontier Poacher",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_poacher_1tpu4hz"),
                   desc: "Wiry outlaw armed with barbed snares and a heavy hunting knife.",
                   hp: poacherHp,
                   ac: poacherAc,
@@ -8880,8 +8878,7 @@
                 zone: zone.name,
                 title: "Daggers on the Culvert",
                 text: `'Drop your coin-pouch and walk!' the lead cutpurse hisses, lunging across the mossy stones!`,
-                enemy: {
-                  name: "Highway Cutpurses",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("highway_cutpurses_by12q3"),
                   desc: "Desperate road-brigands preying on frontier travelers.",
                   hp: cutpurseHp,
                   ac: cutpurseAc,
@@ -9107,8 +9104,7 @@
                 zone: zone.name,
                 title: "Fangs in the Bracken",
                 text: `Thorns scatter from their bristling pelts as the Briar-Wolves leap across the muddy track!`,
-                enemy: {
-                  name: "Briar-Wolf Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_wolf_pack_1uhc1oc"),
                   desc: "Thorn-matted frontier predators hunting the outskirts.",
                   hp: wolfHp,
                   ac: wolfAc,
@@ -9332,8 +9328,7 @@
                 zone: zone.name,
                 title: "Grinding Stone",
                 text: `Vines snap and stone knuckles thunder as the Moss-Bound Sentinel swings to defend its post!`,
-                enemy: {
-                  name: "Moss-Bound Sentinel",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_bound_sentinel_1tcd5w1"),
                   desc: "Ancient ivy-choked stone guardian of Oakhaven's forgotten borders.",
                   hp: golemHp,
                   ac: golemAc,
@@ -9485,14 +9480,12 @@
                 zone: zone.name,
                 title: "Cold Blue Fire",
                 text: `Crackling arcs of pale spirit-fire hiss through the hawthorn branches as the Moor-Wisp lunges!`,
-                enemy: {
-                  name: "Restless Moor-Wisp",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("restless_moor_wisp_1sp9plb"),
                   desc: "Wandering lantern-spirit haunting an untended frontier cairn.",
                   hp: wispHp,
                   ac: wispAc,
                   atk: wispAtk,
                   dmg: wispDmg,
-                  undead: true,
                   xp: Math.round(baseXp * 1.4),
                   gold: Math.round(baseGold * 1.15),
                   items: [altMatId],
@@ -9949,8 +9942,7 @@
                 zone: zone.name,
                 title: "Skirmish on the Timbers",
                 text: `Splinters fly from the weathered bridge rails as the frontier highwaymen rush you with notched cutlasses and crossbows!`,
-                enemy: {
-                  name: "Frontier Bridge Highwaymen",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_bridge_highwaymen_kfo4cd"),
                   desc: "Opportunistic toll-bandits blocking the ravine crossing.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10173,8 +10165,7 @@
                 zone: zone.name,
                 title: "Pack of Mire-Hounds",
                 text: `Mud sprays from clawed paws as the scavenger mire-hounds fan out around the overturned wagon, snapping fiercely!`,
-                enemy: {
-                  name: "Scavenger Mire-Hounds",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("scavenger_mire_hounds_1lypfwx"),
                   desc: "Feral frontier hounds fiercely guarding a wrecked supply cart.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
@@ -10255,8 +10246,7 @@
                 zone: zone.name,
                 title: "Soot-Crowned Cinder-Spriggans",
                 text: `Crackling with red-hot embers, a pair of twisted wooden cinder-spriggans burst out of the kiln mouth brandishing glowing iron pokers!`,
-                enemy: {
-                  name: "Soot-Crowned Cinder-Spriggans",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("soot_crowned_cinder_spriggans_1byy92y"),
                   desc: "Mischievous ember-kin nesting inside an abandoned frontier kiln.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -10408,8 +10398,7 @@
                 zone: zone.name,
                 title: "Ruin-Stalker Goblin Pack",
                 text: `Snarling over their pilfered bronze scraps, the ruin-stalker goblins vault across the fallen tower blocks with notched shortswords and slings!`,
-                enemy: {
-                  name: "Ruin-Stalker Goblins",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ruin_stalker_goblins_2etej9"),
                   desc: "Clever frontier scavengers stripping an old watchtower beacon.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -10561,8 +10550,7 @@
                 zone: zone.name,
                 title: "Frontier Contraband Runners",
                 text: `Shouting harsh curses over the overturned barrels, the contraband runners dart between the rocks with crossbows and boarding blades!`,
-                enemy: {
-                  name: "Frontier Contraband Runners",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frontier_contraband_runners_1bmvgpa"),
                   desc: "Wary smugglers defending a hidden ravine supply cache.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10642,10 +10630,9 @@
                 zone: zone.name,
                 title: "Moss-Crowned Bell-Wight",
                 text: `Rusted chain links whip through the chill air as the Moss-Crowned Bell-Wight surges forward with a freezing moan!`,
-                enemy: {
-                  name: "Moss-Crowned Bell-Wight",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moss_crowned_bell_wight_19o0h1v"),
                   desc: "Restless borderland sentinel bound to a sunken bronze warning bell.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
                   items: [matId, "moonstone_shard"], flee: 4
                 },
@@ -10723,8 +10710,7 @@
                 zone: zone.name,
                 title: "Pack of Crag-Hounds",
                 text: `Snapping jaws and brindled fur blur across the spilled brass pots as the Crag-Hounds swarm around the overturned cart!`,
-                enemy: {
-                  name: "Wild Crag-Hound Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wild_crag_hound_pack_5trg81"),
                   desc: "Lean, cunning frontier scavengers emboldened by an easy meal.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.25), gold: Math.round(baseGold * 1.0),
@@ -10804,8 +10790,7 @@
                 zone: zone.name,
                 title: "Sap-Armored Giant Beetle",
                 text: `Amber shards glitter across its thick obsidian carapace as the Giant Beetle charges forward with earth-shaking clicks!`,
-                enemy: {
-                  name: "Sap-Armored Giant Beetle",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sap_armored_giant_beetle_grc3ij"),
                   desc: "Heavy-shelled woodland titan coated in hardened golden resin.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
@@ -10885,8 +10870,7 @@
                 zone: zone.name,
                 title: "Waystation Highwaymen",
                 text: `Knocking over a cracked mail-bench for cover, the highwaymen loose stinging arrows across the cobbles!`,
-                enemy: {
-                  name: "Frost-Spurred Highwaymen",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("frost_spurred_highwaymen_1yk159r"),
                   desc: "Opportunistic road-bandits squatting in an abandoned courier post.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.2),
@@ -10966,8 +10950,7 @@
                 zone: zone.name,
                 title: "Lantern-Wisp Swarm",
                 text: `Crackling with chill blue static, the Lantern-Wisp Swarm spirals around your shoulders with piercing whispers!`,
-                enemy: {
-                  name: "Lantern-Wisp Swarm",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lantern_wisp_swarm_wwlcm6"),
                   desc: "Hungry mire-lights feeding on lost wanderers' warmth.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.1),
@@ -11047,8 +11030,7 @@
                 zone: zone.name,
                 title: "Burrowing Shale-Draker",
                 text: `Razor-edged slate scales scrape against the quarry wall as the Burrowing Shale-Draker lunges forward in a cloud of stone dust!`,
-                enemy: {
-                  name: "Burrowing Shale-Draker",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("burrowing_shale_draker_1xrcows"),
                   desc: "Armored subterranean lizard guarding a silver-vein quarry pit.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
@@ -11128,8 +11110,7 @@
                 zone: zone.name,
                 title: "Rune-Woven Gargoyle",
                 text: `Grinding stone claws tear up turf and moss as the Rune-Woven Gargoyle dives across the clearing!`,
-                enemy: {
-                  name: "Rune-Woven Gargoyle",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rune_woven_gargoyle_1ffghxa"),
                   desc: "Weathered frontier boundary sentinel animated by ancient wards.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.15),
@@ -11209,8 +11190,7 @@
                 zone: zone.name,
                 title: "Borderland Poachers",
                 text: `Cursing at your interference, the Borderland Poachers dart behind mossy stumps with short-swords and iron-tipped bolts!`,
-                enemy: {
-                  name: "Borderland Poachers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("borderland_poachers_d2zgu4"),
                   desc: "Ruthless illegal trappers hunting sacred frontier game.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.15),
@@ -11290,10 +11270,9 @@
                 zone: zone.name,
                 title: "Moorland Bone-Hound Pack",
                 text: `Bleached ribs clatter across the heather as the Moorland Bone-Hounds circle and snap with cold spectral jaws!`,
-                enemy: {
-                  name: "Moorland Bone-Hound Pack",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moorland_bone_hound_pack_xrjvml"),
                   desc: "Relentless skeletal hounds bound to an ancient standing-stone cairn.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
                   items: [matId, "alchemical_oil"], flee: 4
                 },
@@ -11368,11 +11347,9 @@
                 zone: zone.name,
                 title: "Thornwood Amber-Wasps",
                 text: `Translucent wings blur in the dappled light as the Thornwood Amber-Wasps dive in stinging arcs around the hollowed elm!`,
-                enemy: {
-                  name: "Thornwood Amber-Wasps",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thornwood_amber_wasps_61cz8x"),
                   desc: "Fierce woodland giant wasps defending a rich golden hive.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 1.0),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11447,11 +11424,9 @@
                 zone: zone.name,
                 title: "Saltfang Tide-Skulkers",
                 text: `Salt spray flies across the slick boulders as the Saltfang Tide-Skulkers lunge with barnacle-crusted gaffs and barbed nets!`,
-                enemy: {
-                  name: "Saltfang Tide-Skulkers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("saltfang_tide_skulkers_1xme28w"),
                   desc: "Amphibious coastal scavengers armed with rusted salvage gaffs.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["cold"], vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.1),
                   items: [matId, "alchemical_oil"], flee: 4
                 },
@@ -11526,11 +11501,9 @@
                 zone: zone.name,
                 title: "Ash-Bound Wisp Stalkers",
                 text: `Cinder-cloaked spirits drift silently out of the ruined kiln, hurling icy-blue bolts of ghostly ember-fire!`,
-                enemy: {
-                  name: "Ash-Bound Wisp Stalkers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ash_bound_wisp_stalkers_syuicf"),
                   desc: "Restless ember-spirits haunting a collapsed moorland charcoal kiln.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic", "fire"], vuln: ["radiant", "cold"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.05),
                   items: [matId, "torch"], flee: 4
                 },
@@ -11597,12 +11570,8 @@
                 zone: zone.name,
                 title: "Grimjaw the Iron-Tusked",
                 text: `Lowering twin iron-sheathed tusks, Grimjaw the Iron-Tusked barrels across the clearing like an armored battering ram!`,
-                enemy: {
-                  name: "Grimjaw the Iron-Tusked",
-                  desc: "A notorious frontier Elite Bounty—an iron-barded dire war-boar with razor tusks.",
-                  isBoss: true, hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["cleave", "shield_wall"],
-                  resist: ["poison"], vuln: ["fire"],
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("grimjaw_the_iron_tusked_16xqeyn"),
+                  desc: "A notorious frontier Elite Bounty—an iron-barded dire war-boar with razor tusks.", hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   weakCw: ["BOUNTY_SNARED"],
                   xp: Math.round(baseXp * 2.0), gold: Math.round(baseGold * 1.8),
                   items: [...bountyLoot, matId], flee: 4
@@ -11669,11 +11638,9 @@
                 zone: zone.name,
                 title: "Briar-Stag Hatchlings",
                 text: `Vines whip through the underbrush as the Briar-Stag Hatchlings bound across the mossy clearing!`,
-                enemy: {
-                  name: "Briar-Stag Hatchlings",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("briar_stag_hatchlings_12subik"),
                   desc: "Thorn-crowned woodland beasts guarding an ancient frontier milestone.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.3), gold: Math.round(baseGold * 0.95),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11737,11 +11704,9 @@
                 zone: zone.name,
                 title: "Tide-Mist Harpies",
                 text: `Salt-matted wings snap in the gale as the Tide-Mist Harpies rake across the rocks with hooked talons!`,
-                enemy: {
-                  name: "Tide-Mist Harpies",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tide_mist_harpies_np21ul"),
                   desc: "Fierce sea-cliff scavengers nesting near coastal beacon posts.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
                   items: [matId, "torch"], flee: 4
                 },
@@ -11805,11 +11770,9 @@
                 zone: zone.name,
                 title: "Peat-Risen Ghoul-Scavengers",
                 text: `Dripping black bog-mud, the Peat-Risen Ghoul-Scavengers scramble over the broken cart wheels with snapping claws!`,
-                enemy: {
-                  name: "Peat-Risen Ghoul-Scavengers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("peat_risen_ghoul_scavengers_rl6ki5"),
                   desc: "Ravenous moorland undead picking through a sunken abbey relic-cart.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic"], vuln: ["radiant"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11873,11 +11836,9 @@
                 zone: zone.name,
                 title: "Bramble-Back Boars",
                 text: `Thorn-matted hides bristling, the Bramble-Back Boars plow through the mud with flashing tusks!`,
-                enemy: {
-                  name: "Bramble-Back Boars",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bramble_back_boars_1rptovt"),
                   desc: "Fierce woodland tuskers nesting beside a wrecked timber wagon.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.35), gold: Math.round(baseGold * 1.0),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -11941,11 +11902,9 @@
                 zone: zone.name,
                 title: "Salt-Scale Snap-Drakes",
                 text: `Sea-spray hisses off shimmering blue-grey scales as the Salt-Scale Snap-Drakes dart across the tidal rocks!`,
-                enemy: {
-                  name: "Salt-Scale Snap-Drakes",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("salt_scale_snap_drakes_4kb2nl"),
                   desc: "Territorial coastal drakes hunting among tide-pool wreckage.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  resist: ["cold"], vuln: ["lightning"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.0),
                   items: [matId, "torch"], flee: 4
                 },
@@ -12009,11 +11968,9 @@
                 zone: zone.name,
                 title: "Cairn-Bound Barrow Hounds",
                 text: `Pale blue fire trails from skeletal ribs as the Cairn-Bound Barrow Hounds lunge out of the moorland fog!`,
-                enemy: {
-                  name: "Cairn-Bound Barrow Hounds",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cairn_bound_barrow_hounds_exgltg"),
                   desc: "Spectral hounds bound to an ancient moorland boundary cairn.",
-                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg, undead: true,
-                  resist: ["necrotic"], vuln: ["radiant"],
+                  hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -12078,11 +12035,9 @@
                 zone: zone.name,
                 title: "Bog-Lurker Drakes",
                 text: `Scaly crests flare amber as the Bog-Lurker Drakes splash onto the wagon track, jaws dripping caustic marsh-bile!`,
-                enemy: {
-                  name: "Bog-Lurker Drakes",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bog_lurker_drakes_1xe6lj2"),
                   desc: "Feral lesser drakes nesting near cracked frontier milestones.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["poison_spit"], resist: ["poison"], vuln: ["cold"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.1),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -12147,11 +12102,9 @@
                 zone: zone.name,
                 title: "Cinder-Spore Crawlers",
                 text: `Glowing red vents flare beneath iron-hard carapace plates as the Cinder-Spore Crawlers scuttle out of the kiln ash!`,
-                enemy: {
-                  name: "Cinder-Spore Crawlers",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cinder_spore_crawlers_125tq5l"),
                   desc: "Ash-burrowing centipedes feeding on smoldering charcoal embers.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["breath"], resist: ["fire"], vuln: ["cold"],
                   xp: Math.round(baseXp * 1.4), gold: Math.round(baseGold * 1.05),
                   items: [matId, "mana_elixir"], flee: 4
                 },
@@ -12216,11 +12169,9 @@
                 zone: zone.name,
                 title: "Hollow-Bark Brigands",
                 text: `Bark-masked highwaymen vault off the splintered wagon bed with rusted axes raised!`,
-                enemy: {
-                  name: "Hollow-Bark Brigands",
+                enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hollow_bark_brigands_1nf2xkf"),
                   desc: "Desperate frontier cutthroats stripping bogged-down merchant wagons.",
                   hp: foeHp, ac: foeAc, atk: foeAtk, dmg: foeDmg,
-                  abilities: ["cleave"], resist: ["poison"], vuln: ["fire"],
                   xp: Math.round(baseXp * 1.45), gold: Math.round(baseGold * 1.15),
                   items: [matId, "health_potion"], flee: 4
                 },
@@ -12779,7 +12730,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-sky-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showSpellTooltip(sp, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -12823,7 +12774,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-orange-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showAbilityTooltip(ab, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -15607,12 +15558,9 @@
         if (sp.summonKey && v?.active && v.state) {
           if(!checkSummon(sp))return;
           const sumSubP = getSubclassPassiveTotals(state);
-          const bestiary = window.OAKHAVEN?.summonBestiary || {};
-          const tpl = bestiary[sp.summonKey] || {};
-          const ally = v.spawnAlly(sp.summonKey, {
-            hp: (tpl.hp || 24) + (sumSubP.summonHpBonus || 0),
-            dmgBonus: (tpl.dmgBonus || 2) + (sumSubP.summonDmgBonus || 0)
-          });
+          const profile = window.OAKHAVEN.Bestiary.resolve(sp, {kind:"spell",level:state.level,bonuses:sumSubP});
+          if (!profile) return toast("Missing summoned creature profile.","bad");
+          const ally = v.spawnAlly(summonKeyFor(sp), profile);
           if(!ally)return toast("No space for a summon.","info");
           if (ally) {
             consumeVttSlot(slot);
@@ -16594,7 +16542,7 @@
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
         const icon = ab.icon || "🌟";
-        if (ab.summon) sfx("summon");
+        if (isSummoning(ab)) sfx("summon");
         else if (ab.stunTurns) sfx("stun");
         else if (ab.guaranteedCrit) sfx("crit");
         else if (ab.multiStrike) sfx("sword");
@@ -16854,46 +16802,28 @@
           });
           activeCombat.log.unshift(`${isPull ? "🧲" : "💨"} [${ab.name}] ${isPull ? "Pulled" : "Hurl"} foes ${distFt}ft!`);
         }
-        if (ab.summonKey || ab.summon) {
-          const bestiary = window.OAKHAVEN?.summonBestiary || {};
-          const tpl = (ab.summonKey && bestiary[ab.summonKey]) ? bestiary[ab.summonKey] : null;
-          const sCount = Math.max(1, Math.min(3, ab.summonCount || 1));
-          const statScale = Math.floor((d.s[ab.dmgStat || "arcana"] || 0) / 3);
-          if (v?.active && v.state) {
+        if (isSummoning(ab)) {
+          const B = window.OAKHAVEN.Bestiary;
+          const profile = B.resolve(ab, {level:state.level,stats:d.s,bonuses:subP});
+          const sCount = B.count(ab);
+          if (!profile) toast("Missing summoned creature profile.","bad");
+          else if (v?.active && v.state) {
             let spawnedCount = 0;
             for (let si = 0; si < sCount; si++) {
-              const sCfg = tpl ? {
-                ...tpl,
-                hp: (tpl.hp || 24) + (subP.summonHpBonus || 0),
-                dmgBonus: (tpl.dmgBonus || 2) + (subP.summonDmgBonus || 0) + statScale
-              } : {
-                name: ab.summon.name,
-                artPath: ab.summon.artPath || null,
-                icon: ab.summon.icon || "🐾",
-                hp: Math.max(18, (ab.summon.dmg || 6) * 4) + (subP.summonHpBonus || 0),
-                ac: 13,
-                speed: 35,
-                atk: Math.max(4, Math.floor((state.level || 1) / 2) + 4),
-                dmgDice: "2d6",
-                dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (subP.summonDmgBonus || 0),
-                dmgType: "physical",
-                rangeFt: 5
-              };
-              const ally = v.spawnAlly(tpl ? ab.summonKey : null, sCfg);
+              const ally = v.spawnAlly(summonKeyFor(ab), profile);
               if (ally) {
                 spawnedCount++;
                 v.playAbilityVfx({ kind: abKind, obj: ab, toUnit: ally, targeting: tInfo.tgt });
               }
             }
             if (spawnedCount > 0) {
-              const sName = tpl?.name || ab.summon?.name || "Ally";
-              activeCombat.log.unshift(`${icon} Summoned ${spawnedCount > 1 ? `${spawnedCount}x ` : ""}${sName} onto the battlemap!`);
+              activeCombat.log.unshift(`${icon} Summoned ${spawnedCount > 1 ? `${spawnedCount}x ` : ""}${profile.name} onto the battlemap!`);
             }
           } else {
-            const sName = tpl?.name || ab.summon?.name || "Summoned Ally";
-            const sDmg = tpl ? (6 + (subP.summonDmgBonus || 0) + statScale) : (ab.summon?.dmg || 6);
-            activeCombat.summon = { name: sName, icon: tpl?.icon || ab.summon?.icon || "🐾", dmg: sDmg * sCount, turns: 4 };
-            activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${sCount > 1 ? `${sCount}x ` : ""}${sName} (${activeCombat.summon.dmg} dmg/turn for 4t)!`);
+            const statScale = Math.floor((d.s[ab.dmgStat || "arcana"] || 0) / 3);
+            const sDmg = profile.custom ? profile.legacyDmg : 6 + (subP.summonDmgBonus || 0) + statScale;
+            activeCombat.summon = { name: profile.name, icon: profile.icon || "🐾", dmg: sDmg * sCount, turns: 4 };
+            activeCombat.log.unshift(`${activeCombat.summon.icon} Summoned ${sCount > 1 ? `${sCount}x ` : ""}${profile.name} (${activeCombat.summon.dmg} dmg/turn for 4t)!`);
           }
         }
         if (ab.selfBuffAtk) {
@@ -18331,33 +18261,17 @@
         });
         activeCombat.log.unshift(`🎺 [${compRef.name} • ${ab.name}] rallies the whole party (${pb.healBase ? `+${pb.healBase} HP ` : ""}${pb.atk ? `+${pb.atk} ATK ` : ""}${pb.ac ? `+${pb.ac} AC ` : ""}for ${pTurns}t)!`);
       }
-      if ((ab.summonKey || ab.summon) && v?.active && v.state && typeof v.spawnAlly === "function") {
-        const bestiary = window.OAKHAVEN?.summonBestiary || {};
-        const tpl = (ab.summonKey && bestiary[ab.summonKey]) ? bestiary[ab.summonKey] : null;
-        const sCount = Math.max(1, Math.min(2, ab.summonCount || 1));
-        const statScale = Math.floor((cd.s[ab.dmgStat || "arcana"] || 0) / 3);
+      if (isSummoning(ab) && v?.active && v.state && typeof v.spawnAlly === "function") {
+        const B = window.OAKHAVEN.Bestiary;
+        const profile = B.resolve(ab, {level:compRef.level,stats:cd.s,bonuses:cSubP});
+        const sCount = B.count(ab,"ability",true);
         let spawned = 0;
-        for (let si = 0; si < sCount; si++) {
-          const sCfg = tpl ? {
-            ...tpl,
-            hp: (tpl.hp || 24) + (cSubP.summonHpBonus || 0),
-            dmgBonus: (tpl.dmgBonus || 2) + (cSubP.summonDmgBonus || 0) + statScale
-          } : {
-            name: ab.summon.name,
-            artPath: ab.summon.artPath || null,
-            icon: ab.summon.icon || "🐾",
-            hp: Math.max(18, (ab.summon.dmg || 6) * 4) + (cSubP.summonHpBonus || 0),
-            ac: 13, speed: 35,
-            atk: Math.max(4, Math.floor((compRef.level || 1) / 2) + 4),
-            dmgDice: "2d6",
-            dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (cSubP.summonDmgBonus || 0),
-            dmgType: "physical", rangeFt: 5
-          };
-          const ally = v.spawnAlly(tpl ? ab.summonKey : null, { ...sCfg, ownerId: compUnit.id });
+        if (profile) for (let si = 0; si < sCount; si++) {
+          const ally = v.spawnAlly(summonKeyFor(ab), { ...profile, ownerId: compUnit.id });
           if (ally) { spawned++; sfx("summon"); }
         }
         if (spawned > 0) {
-          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${tpl?.name || ab.summon?.name || "Ally"} onto the battlemap (controlled by ${compRef.name})!`);
+          activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] summoned ${spawned > 1 ? `${spawned}x ` : ""}${profile.name} onto the battlemap (controlled by ${compRef.name})!`);
         }
       }
       if (!totalDamageDealt && !(ab.healDice || ab.healBase) && !(ab.summonKey || ab.summon) && !ab.partyBuff && !ab.craftItem) {
@@ -18630,7 +18544,7 @@
           executeCompanionAbility(compRef, compUnit, pick.ab, { cd, cSubP, target, v, kind: "item", itemId: pick.itemId, item: ITEMS_DB[pick.itemId] });
         } else if (preferSpell) {
           const sp = atkSpells[Math.floor(Math.random() * atkSpells.length)];
-          if(sp.summonKey){const tpl=window.OAKHAVEN.summonBestiary[sp.summonKey]||{};const ally=v.spawnAlly(sp.summonKey,{ownerId:compRef.id,hp:(tpl.hp||24)+(cSubP.summonHpBonus||0),dmgBonus:(tpl.dmgBonus||2)+(cSubP.summonDmgBonus||0)});if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
+          if(sp.summonKey){const profile=window.OAKHAVEN.Bestiary.resolve(sp,{kind:"spell",level:compRef.level,bonuses:cSubP});const ally=profile?v.spawnAlly(summonKeyFor(sp),{...profile,ownerId:compRef.id}):null;if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.dmgStat || sp.stat || "arcana"] || 0;
@@ -19276,6 +19190,8 @@
           ).join("");
         }
         if (dEl) dEl.textContent = info.desc || "No additional details.";
+        const summonEl = document.getElementById("ability-inspect-summon");
+        if (summonEl) summonEl.innerHTML = info.summonHtml || "";
         inspectModal.classList.remove("hidden");
       }
       function bindAbilityInspect(el, info) {
@@ -19518,7 +19434,8 @@
             title: `${ab.icon || "🌟"} ${ab.name}`,
             source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", subTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
-            desc: ab.desc
+            desc: ab.desc,
+            summonHtml: window.OAKHAVEN.Bestiary.previewHtml(ab,{level:state.level,stats:getDerived(state).s,bonuses:getSubclassPassiveTotals(state)})
           };
           bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
@@ -19567,7 +19484,8 @@
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
-            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab)
+            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab),
+              summonHtml: window.OAKHAVEN.Bestiary.previewHtml(ab,{level:state.level,stats:getDerived(state).s,bonuses:getSubclassPassiveTotals(state)})
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
@@ -19621,7 +19539,8 @@
           title: `${sp.icon || "✨"} ${sp.name}`,
           source: `✨ Prepared Spell${spSum?.schoolLabel ? ` • ${spSum.schoolLabel}` : (sp.school ? ` • ${sp.school}` : "")}`,
           badges: spBadges,
-          desc: (sp.desc || "Arcane spell.")+summonDetails(sp)
+          desc: (sp.desc || "Arcane spell.")+summonDetails(sp),
+              summonHtml: window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell",level:state.level,bonuses:getSubclassPassiveTotals(state)})
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
@@ -19824,6 +19743,7 @@
         };
       }
       const d = isHero ? getDerived(state) : (_partyMod?.getCompanionDerived?.(activeChar, ITEMS_DB) || getDerived(activeChar));
+      const summonPreview = (ab,kind="ability") => window.OAKHAVEN.Bestiary.previewHtml(ab,{kind,level:activeChar.level,stats:d.s,bonuses:getSubclassPassiveTotals(activeChar),companion:!isHero});
 
       if (isHero) {
         if (state.hp > d.maxHp) state.hp = d.maxHp;
@@ -20474,7 +20394,7 @@
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${summonPreview(classAb)}`;
           if(classAb.id==="wild_shape"&&!isRecruit){
             const f=magic().form(activeChar,state);
             if(f){
@@ -20577,7 +20497,7 @@
                   ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-purple-800 hover:bg-purple-700 text-purple-100 text-[10px] font-bold">Use${ab.mp ? ` (${ab.mp} MP)` : ""}</button>` : ""}
                 </div>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>`;
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonPreview(ab)}`;
             const useBtn = card.querySelector("button");
             if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
@@ -20615,7 +20535,7 @@
               </div>
             </div>
             <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonPreview(ab)}`;
           const useBtn = card.querySelector("button");
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
@@ -20840,7 +20760,7 @@
                     ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
                   </div>
                   ${renderAbilityBadgeRow(ab)}
-                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonPreview(ab)}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20878,7 +20798,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
                 </div>
                 ${ab ? renderAbilityBadgeRow(ab) : ""}
-                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}`;
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonPreview(ab)}` : ""}`;
               shAbEl.appendChild(r);
             });
           }
@@ -20908,7 +20828,7 @@
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
               ${renderSpellBadgeRow(sp)}
-              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonPreview(sp,"spell")}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20959,7 +20879,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
               ${sp ? renderSpellBadgeRow(sp) : ""}
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}`;
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonPreview(sp,"spell")}` : ""}`;
             spEl.appendChild(r);
           });
         }

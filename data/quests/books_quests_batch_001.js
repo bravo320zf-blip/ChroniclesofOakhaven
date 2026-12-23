@@ -40,7 +40,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Storage Room",
         title: "The Oil Casks",
         text: "On the second landing, leaking whale-oil casks slick the stone floor. Giant cliff-scuttling crabs burst from behind the broken barrels, clacking their salt-encrusted pincers!",
-        enemy: { name: "Marblehead Cliff Crabs", desc: "Armored giant crabs nesting among oil barrels.", resist: ["cold"], vuln: ["lightning"], hp: 16, ac: 10, atk: 3, dmg: 3, xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("marblehead_cliff_crabs_1vsnpxx"), desc: "Armored giant crabs nesting among oil barrels.", xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
         choices: [
           { t: "Ascend to the glass-paned Beacon Room.", to: 4 },
           { t: "Use the keeper's log clue to find the hidden cellar trapdoor.", reqCw: "KEEPER_LOG", badge: "KEEPER_LOG", to: 5 }
@@ -68,7 +68,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bat Cave",
         title: "Swarm of the Sea Cave",
         text: "Shrieking cave bats swirl down from the stalactites in a blinding cloud!",
-        enemy: { name: "Sea-Cave Bat Swarm", desc: "Frenzied cave bats defending their roost.", vuln: ["fire", "lightning"], hp: 18, ac: 11, atk: 3, dmg: 3, xp: 40, gold: 10, items: rollRandomLoot(["material"], 1, "common"), flee: 5 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sea_cave_bat_swarm_17fnd80"), desc: "Frenzied cave bats defending their roost.", xp: 40, gold: 10, items: rollRandomLoot(["material"], 1, "common"), flee: 5 },
         choices: [
           { t: "Press deeper toward the eerie violet glow at the tidal cove.", to: 7 }
         ]
@@ -77,7 +77,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Aberrant Acolyte's Shrine",
         title: "Whispers Beneath the Cliff",
         text: "In the forgotten smugglers' sea cave, a twisted cultist kneels before a barnacle-encrusted idol pulled from the deep. 'The beacon stays dark!' the aberrant acolyte hisses, raising a crackling coral staff as tide-water surges around your boots!",
-        enemy: { name: "Aberrant Tide Acolyte", desc: "Deep-sea cultist guarding a profane tidal shrine.", isBoss: true, abilities: ["poison_spit"], resist: ["cold"], vuln: ["radiant"], hp: 22, ac: 11, atk: 4, dmg: 4, xp: 55, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon") },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("aberrant_tide_acolyte_bp54ys"), desc: "Deep-sea cultist guarding a profane tidal shrine.", xp: 55, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon") },
         choices: [
           { t: "Shatter the coral idol and return to Northwatch with your survey.", to: 8 }
         ]
@@ -121,7 +121,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lower Trunk • Guard Room",
         title: "Greengloss Sentries",
         text: "Two black-feathered Greengloss scouts crouch behind timber arrow-slits, rattling bone dice beside a smoky brazier. Spotting you, they mimic a hawk's shriek and draw curved sabres!",
-        enemy: { name: "Greengloss Ravenfolk Scouts", desc: "Cunning feathered highwaymen.", vuln: ["lightning"], hp: 22, ac: 11, atk: 4, dmg: 4, xp: 45, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SNARES_CLEARED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greengloss_ravenfolk_scouts_1kttril"), desc: "Cunning feathered highwaymen.", xp: 45, gold: 25, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["SNARES_CLEARED"] },
         choices: [
           { t: "Advance into the Central Hall and check the Jailor's Room.", to: 3 }
         ]
@@ -130,7 +130,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Second Bough • Jailor's Room",
         title: "The Captive Courier",
         text: "A ring of iron keys hangs beside a cramped wooden cage holding Courier Alaric, a bruised noble messenger captured along the Margreve road. A hulking Greengloss jailor steps from the storeroom, hefting a spiked cudgel!",
-        enemy: { name: "Greengloss Jailor", desc: "Cruel ravenfolk turnkey.", abilities: ["shield_wall"], hp: 24, ac: 12, atk: 4, dmg: 4, xp: 50, gold: 30, items: rollRandomLoot(["consumable"], 1, "uncommon"), flee: 1, weakCw: ["BOUGH_INFILTRATOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greengloss_jailor_1xals0r"), desc: "Cruel ravenfolk turnkey.", xp: 50, gold: 30, items: rollRandomLoot(["consumable"], 1, "uncommon"), flee: 1, weakCw: ["BOUGH_INFILTRATOR"] },
         choices: [
           { t: "Unlock the cage and free Courier Alaric.", to: 4 },
           { t: "Leave the cells for later and climb toward the Common Room.", to: 5 }
@@ -160,7 +160,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mid-Trunk • Common Room",
         title: "Feast of Stolen Wine",
         text: "Half-plucked pheasants and stolen casks litter the tree's broad midsection. Three Greengloss cutthroats overturn tables and vault toward you with flashing daggers!",
-        enemy: { name: "Greengloss Cutthroats", desc: "Rowdy ravenfolk raiders defending their hoard.", abilities: ["cleave"], hp: 26, ac: 12, atk: 4, dmg: 5, xp: 60, gold: 35, items: rollRandomLoot(["valuable", "material"], 1, "uncommon"), flee: 3, weakCw: ["WINE_DRUGGED", "FREED_COURIER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greengloss_cutthroats_3258z4"), desc: "Rowdy ravenfolk raiders defending their hoard.", xp: 60, gold: 35, items: rollRandomLoot(["valuable", "material"], 1, "uncommon"), flee: 3, weakCw: ["WINE_DRUGGED", "FREED_COURIER"] },
         choices: [
           { t: "Pick the lock on the Bandit Treasure Chamber.", badge: "Agility / Lockpicking DC 12", check: { stat: "agility", skill: "Lockpicking", dc: 12, pass: 7, fail: 8, passMsg: "The iron clasp clicks open!", failMsg: "The lock jams—you head straight for the Chieftain's Chamber." } },
           { t: "Ascend directly to the Chieftain's Chamber.", to: 8 }
@@ -180,7 +180,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Upper Crown • Chieftain's Chamber",
         title: "Lord of the Midnight Tree",
         text: "Draped in stolen silks, the Greengloss Chieftain perches atop a carved mahogany throne. 'That pale old crow sent a ground-walker to do her dirty work?' he mocks, leaping forward with twin wicked blades!",
-        enemy: { name: "Greengloss Chieftain", desc: "Agile ravenfolk bandit lord.", isBoss: true, abilities: ["cleave", "summon_minion"], vuln: ["lightning"], hp: 30, ac: 13, atk: 5, dmg: 5, xp: 75, gold: 50, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["CHIEFTAIN_STUDIED", "BOUGH_INFILTRATOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greengloss_chieftain_zhfklb"), desc: "Agile ravenfolk bandit lord.", xp: 75, gold: 50, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["CHIEFTAIN_STUDIED", "BOUGH_INFILTRATOR"] },
         choices: [
           { t: "Snatch the Chieftain's brass falconer's whistle and climb out toward the canopy!", to: 9 }
         ]
@@ -198,7 +198,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Giant Ravens' Aerie",
         title: "Wings Over the Canopy",
         text: "High in the starlit crown of the oak, two massive war-trained Giant Ravens dive with obsidian wings to avenge their fallen master!",
-        enemy: { name: "Greengloss Giant Ravens", desc: "Enormous black-winged canopy predators.", vuln: ["lightning", "fire"], hp: 28, ac: 12, atk: 5, dmg: 5, xp: 70, gold: 20, items: rollRandomLoot(["material", "valuable"], 1, "rare"), weakCw: ["RAVENS_RATTLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("greengloss_giant_ravens_sbkomb"), desc: "Enormous black-winged canopy predators.", xp: 70, gold: 20, items: rollRandomLoot(["material", "valuable"], 1, "rare"), weakCw: ["RAVENS_RATTLED"] },
         choices: [
           { t: "Signal the Starkfeather Clan and meet Courier Alaric at the root-arch below!", reqCw: "FREED_COURIER", to: 11 },
           { t: "Signal the Starkfeather Clan from the starlit crown of the tree.", to: 12 }
@@ -252,7 +252,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ground Floor • Guardhouse",
         title: "Goblinoid Guardhouse",
         text: "Cracked flagstones and rusted shields from the ancient siege litter the guardroom. A pack of snarling hobgoblins and goblin skirmishers overturn a mess table to block the stairs!",
-        enemy: { name: "Gragmir's Goblinoid Raiders", desc: "Disciplined borderland hobgoblins and goblin scouts.", abilities: ["shield_wall"], hp: 28, ac: 12, atk: 5, dmg: 5, xp: 65, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["RUBBLE_APPROACH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gragmir_s_goblinoid_raiders_ykp6f3"), desc: "Disciplined borderland hobgoblins and goblin scouts.", xp: 65, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["RUBBLE_APPROACH"] },
         choices: [
           { t: "Pry up the iron grate in the floor leading down to the Oubliette.", to: 3 },
           { t: "Press upward toward the First Floor landing.", to: 4 }
@@ -282,7 +282,7 @@ window.OAKHAVEN.registerQuests({
         zone: "First Floor • Fetish Chamber",
         title: "Skorg's Fetish Chamber",
         text: "Bone rattles and smoldering incense choke the first floor. Goblin witchdoctor Skorg screeches curses, waving a skull-topped staff as dark hexes crackle through the air!",
-        enemy: { name: "Skorg, Goblin Witchdoctor", desc: "Vengeful hex-slinging goblin shaman.", abilities: ["poison_spit"], resist: ["poison"], vuln: ["fire"], hp: 30, ac: 12, atk: 5, dmg: 6, xp: 80, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 2, weakCw: ["TOTEM_BROKEN", "DAGNY_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("skorg_goblin_witchdoctor_o6bnzi"), desc: "Vengeful hex-slinging goblin shaman.", xp: 80, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 2, weakCw: ["TOTEM_BROKEN", "DAGNY_FREED"] },
         choices: [
           { t: "Search Skorg's bone altar for stolen moonstones and climb to the Second Floor.", to: 6 }
         ]
@@ -311,7 +311,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Roof",
         title: "Gragmir's Last Stand",
         text: "Wind howls across the crenellated roof where the usurper once fell. Towering nine feet tall in scavenged mail, Gragmir hefts a spiked iron beam. 'Little hero wants to bleed on my stones? Come try!'",
-        enemy: { name: "Gragmir the Clever Ogre", desc: "Cunning, heavily armored ogre war-chief.", isBoss: true, abilities: ["cleave", "shield_wall"], resist: ["cold"], vuln: ["fire"], hp: 40, ac: 13, atk: 6, dmg: 7, xp: 115, gold: 80, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare"), weakCw: ["DAGNY_FREED", "HIGH_GROUND"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gragmir_the_clever_ogre_15n349j"), desc: "Cunning, heavily armored ogre war-chief.", xp: 115, gold: 80, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "rare"), weakCw: ["DAGNY_FREED", "HIGH_GROUND"] },
         choices: [
           { t: "Sound the militia horn from the battlements and descend to the pass!", to: 9 }
         ]
@@ -373,7 +373,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Front Hall & Library",
         title: "Guardians of the Archive",
         text: "Cool air scented with cedar oil and desert jasmine greets you inside Raganni's three-sided library hall. Towering scroll-cases rise to a gilded dome—and as your boots touch the mosaic floor, two jackal-headed sandstone constructs step down from marble alcoves with humming bronze halberds!",
-        enemy: { name: "Sandstone Arcane Sentinels", desc: "Animated desert constructs built by Raganni.", abilities: ["shield_wall"], resist: ["poison", "necrotic"], vuln: ["lightning"], hp: 36, ac: 13, atk: 5, dmg: 6, xp: 85, gold: 40, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 1, weakCw: ["WARD_BYPASSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sandstone_arcane_sentinels_bn0mxa"), desc: "Animated desert constructs built by Raganni.", xp: 85, gold: 40, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 1, weakCw: ["WARD_BYPASSED"] },
         choices: [
           { t: "Explore the Workshop and Summoning Chamber.", to: 3 },
           { t: "Slip into the Hanging Indoor Garden.", to: 4 },
@@ -384,7 +384,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Summoning Chamber",
         title: "Bound Dust Mephits",
         text: "Brass astrolabes and charred crucibles line Raganni's workshop. On the floor, a cracked copper binding circle hisses with heat—spilling cackling desert-fire elementals left behind from the archmage's final experiments!",
-        enemy: { name: "Bound Desert Mephits", desc: "Cackling creatures of salt-wind and ember.", abilities: ["breath"], resist: ["fire"], vuln: ["cold"], hp: 34, ac: 13, atk: 6, dmg: 6, xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bound_desert_mephits_6nbsh3"), desc: "Cackling creatures of salt-wind and ember.", xp: 85, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 2 },
         choices: [
           { t: "Claim Raganni's crystal-capped Prism Staff and visit the Indoor Garden.", to: 4, onChoose: { items: ["bq_raganni_prism_staff"], msg: "Claimed Raganni's Prism Staff!" } },
           { t: "Claim Raganni's Prism Staff and ascend straight to the Treasure Rooms.", to: 5, onChoose: { items: ["bq_raganni_prism_staff"], msg: "Claimed Raganni's Prism Staff!" } }
@@ -415,7 +415,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Antechamber",
         title: "Asenath's Temple Guard",
         text: "Beneath vaulted sandstone arches leading to the tower's peak, gold-masked catfolk zealots loyal to the Bastet priestess step out with flashing curved khopeshes to bar the stairs!",
-        enemy: { name: "Bastet Temple Zealots", desc: "Lithe desert warriors protecting Asenath's ritual.", abilities: ["cleave"], resist: ["fire"], hp: 38, ac: 14, atk: 6, dmg: 6, xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 5, weakCw: ["BASTET_PARLEY", "WARD_BYPASSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bastet_temple_zealots_4e0n3s"), desc: "Lithe desert warriors protecting Asenath's ritual.", xp: 95, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 5, weakCw: ["BASTET_PARLEY", "WARD_BYPASSED"] },
         choices: [
           { t: "Hold up Raganni's final letter at the pinnacle threshold to reach Asenath's heart.", reqCw: "BASTET_PARLEY", badge: "BASTET_PARLEY", to: 12 },
           { t: "Burst straight into Raganni's Bedchamber at the peak of the redoubt!", to: 7 }
@@ -425,7 +425,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Raganni's Bedchamber",
         title: "The Soul-Binding Ritual",
         text: "In the triangular apex chamber, Bastet priestess Asenath chants frantically over Raganni's linen-wrapped form as black soul-fire spirals toward his closed eyes! 'You will not steal him from me a second time!' she cries, summoning howling necrotic desert winds!",
-        enemy: { name: "Asenath & Risen Raganni", desc: "Grief-mad Bastet priestess and the half-awakened archmage.", isBoss: true, abilities: ["summon_minion", "breath"], resist: ["necrotic", "fire"], vuln: ["radiant"], hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 145, gold: 100, items: rollRandomLoot(["weapon", "accessory", "armor"], 1, "rare"), weakCw: ["ASENATH_WARNED", "PRISM_ATTUNED", "BASTET_PARLEY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("asenath_risen_raganni_dnhi5d"), desc: "Grief-mad Bastet priestess and the half-awakened archmage.", xp: 145, gold: 100, items: rollRandomLoot(["weapon", "accessory", "armor"], 1, "rare"), weakCw: ["ASENATH_WARNED", "PRISM_ATTUNED", "BASTET_PARLEY"] },
         choices: [
           { t: "Shatter the obsidian soul-binding urn so Raganni may finally rest.", to: 8 }
         ]
@@ -504,7 +504,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ground & First Floor",
         title: "Flickering Ambush",
         text: "Halfway up the crumbling stone steps, the air ripples like heat-haze—two pale, eight-eyed Phase Spiders materialize out of nowhere, fangs dripping paralytic venom!",
-        enemy: { name: "Grimspire Phase Spiders", desc: "Planar arachnids flickering between realms.", abilities: ["poison_spit"], resist: ["poison"], vuln: ["fire", "lightning"], hp: 40, ac: 14, atk: 6, dmg: 7, xp: 100, gold: 40, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("grimspire_phase_spiders_1vho3bb"), desc: "Planar arachnids flickering between realms.", xp: 100, gold: 40, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Climb past the collapsed Second Floor to the Ethereal Gate.", to: 3 }
         ]
@@ -531,7 +531,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ethereal Tower • Third Level",
         title: "Hunters in the Fog",
         text: "Three oversized Phase Spider Hunters drop from the ceiling rafters on invisible strands of ethereal silk!",
-        enemy: { name: "Ethereal Brood Hunters", desc: "Fierce guardians of the matriarch's lair.", abilities: ["poison_spit", "cleave"], resist: ["poison", "cold"], vuln: ["radiant"], hp: 44, ac: 14, atk: 7, dmg: 7, xp: 115, gold: 50, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 4 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ethereal_brood_hunters_hv6uih"), desc: "Fierce guardians of the matriarch's lair.", xp: 115, gold: 50, items: rollRandomLoot(["material", "valuable"], 1, "rare"), flee: 4 },
         choices: [
           { t: "Descend to the Second Level where the air hums with planar energy.", to: 6 }
         ]
@@ -549,7 +549,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ethereal Tower • First Level",
         title: "The Phase Spider Matriarch",
         text: "Towering over glowing clusters of translucent eggs, the colossal Phase Spider Matriarch shrieks like rending silk! Her chitin shimmers between flesh and mist as she lunges!",
-        enemy: { name: "Phase Spider Matriarch", desc: "Colossal planar arachnid queen defending her clutch.", isBoss: true, abilities: ["poison_spit", "summon_minion"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], hp: 54, ac: 15, atk: 7, dmg: 8, xp: 165, gold: 110, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SPIDER_LORE", "ANCHOR_TUNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("phase_spider_matriarch_t59x2g"), desc: "Colossal planar arachnid queen defending her clutch.", xp: 165, gold: 110, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SPIDER_LORE", "ANCHOR_TUNED"] },
         choices: [
           { t: "Destroy the rift crystal and sprint back through the closing Ethereal Gate!", to: 8 }
         ]
@@ -611,7 +611,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of a Hundred Spears",
         title: "The Skewer Corridor",
         text: "Iron-tipped spears jut from concealed wall slots the length of the ground hall, guarding the spiral stair. Hardened marauder crossbowmen crouch behind overturned oak tables along the overhead gallery, bolts glinting in the lantern-light!",
-        enemy: { name: "Rough Run Tower Guards", desc: "Hardened river-bandit veterans.", abilities: ["shield_wall"], resist: ["cold"], vuln: ["lightning"], hp: 46, ac: 14, atk: 7, dmg: 7, xp: 120, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SPEAR_TRAP_SPOTTED", "GALLERY_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rough_run_tower_guards_c1pbvt"), desc: "Hardened river-bandit veterans.", xp: 120, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SPEAR_TRAP_SPOTTED", "GALLERY_FLANKED"] },
         choices: [
           { t: "Weave past the spear-ports and climb into the Defensive Maze above.", to: 4 }
         ]
@@ -660,7 +660,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Rooftop",
         title: "The Marauder Twins",
         text: "Cold mist rises from the roaring rapids around the open parapet. Back-to-back beneath their tattered black river-banner stand Kael and Korra, the notorious Marauder Twins—twin warlords fighting in deadly synchronized rhythm! 'Our dam, our river, our toll!' they roar in unison as steel flashes through the spray!",
-        enemy: { name: "The Marauder Twins", desc: "Synchronized twin warlords commanding the Rough Run.", isBoss: true, abilities: ["cleave", "shield_wall"], resist: ["cold"], vuln: ["lightning", "fire"], hp: 62, ac: 15, atk: 8, dmg: 9, xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SWORDS_JAMMED", "TWINS_RATTLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_marauder_twins_m1500w"), desc: "Synchronized twin warlords commanding the Rough Run.", xp: 190, gold: 130, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SWORDS_JAMMED", "TWINS_RATTLED"] },
         choices: [
           { t: "Light the green alchemical signal flare atop the parapet for Captain Maren!", to: 9 }
         ]
@@ -719,7 +719,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Chamber of Lost Battles",
         title: "The Possessed Pillar",
         text: "In the center of a frescoed rotunda, a marble statue of an ancient blademaster holds an ornate silver sword point-down upon its palms—the first key to the Vault of Ages. The moment you lift the blade, the stone pillar animates in a swirl of arcane fire!",
-        enemy: { name: "Possessed Elven Pillar", desc: "Animated marble sentinel of the Lost Battles.", abilities: ["cleave", "shield_wall"], resist: ["poison", "necrotic"], vuln: ["lightning"], hp: 56, ac: 15, atk: 8, dmg: 9, xp: 155, gold: 65, items: ["bq_solanna_keyblade"], flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("possessed_elven_pillar_far6dh"), desc: "Animated marble sentinel of the Lost Battles.", xp: 155, gold: 65, items: ["bq_solanna_keyblade"], flee: 1 },
         choices: [
           { t: "Bear the Archive Keyblade upward to the Chamber of Lost Knowledge.", to: 3 }
         ]
@@ -737,7 +737,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Chamber of Societal Schism",
         title: "Echoes of the Sundering",
         text: "Spectral figures of high-elven mages and shadow-cloaked exiles clash endlessly across a mirrored floor! As you cross, two shimmering Echo Wardens turn their spectral spears upon you!",
-        enemy: { name: "Schism Echo Wardens", desc: "Manifested phantoms of ancient elven civil war.", abilities: ["cleave"], resist: ["cold", "necrotic"], vuln: ["radiant"], hp: 60, ac: 15, atk: 8, dmg: 9, undead: true, xp: 170, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("schism_echo_wardens_fyz67j"), desc: "Manifested phantoms of ancient elven civil war.", xp: 170, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 3 },
         choices: [
           { t: "Insert the Keyblade into the gilded doors of the Vault of Ages.", to: 5 }
         ]
@@ -755,7 +755,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Vault of Ages",
         title: "Keeper of the Archive",
         text: "Within the domed vault gleam millennia of elven manuscripts, star-charts, and jeweled regalia. Rising from the floor mosaic, a radiant Astral Sentinel raises a halberd of pure starlight for your final trial!",
-        enemy: { name: "Astral Archive Sentinel", desc: "Supreme magical construct guarding Solanna Bael.", isBoss: true, abilities: ["cleave", "shield_wall", "breath"], resist: ["radiant", "poison"], vuln: ["necrotic"], hp: 70, ac: 16, atk: 9, dmg: 10, xp: 225, gold: 150, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ELVEN_RESPECT", "VAULT_BLESSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("astral_archive_sentinel_1fjzidj"), desc: "Supreme magical construct guarding Solanna Bael.", xp: 225, gold: 150, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ELVEN_RESPECT", "VAULT_BLESSED"] },
         choices: [
           { t: "Claim the sealed scrolls of elven heritage from the Vault.", to: 7 }
         ]
@@ -806,7 +806,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dining Hall & Parlor",
         title: "Vaine's Hired Blades",
         text: "Beneath crystal chandeliers, three cloaked guild assassins rise from the velvet settees, drawing balanced rapiers!",
-        enemy: { name: "Windward Guild Assassins", desc: "Elite thieves' guild bodyguards.", abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["radiant"], hp: 64, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("windward_guild_assassins_t9x5ux"), desc: "Elite thieves' guild bodyguards.", xp: 175, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Search the Parlor bookshelves for a hidden passage.", to: 3 }
         ]
@@ -824,7 +824,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Trophy Room",
         title: "Stolen Splendor",
         text: "Glass cases display royal signets, jeweled daggers, and gilded masks stolen from across the realm. Two clockwork hound-constructs spring to life from the corners!",
-        enemy: { name: "Clockwork Vault Hounds", desc: "Whirring brass-and-steel guard constructs.", abilities: ["cleave", "shield_wall"], resist: ["poison", "cold"], vuln: ["lightning"], hp: 66, ac: 16, atk: 9, dmg: 9, xp: 185, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("clockwork_vault_hounds_kiibnc"), desc: "Whirring brass-and-steel guard constructs.", xp: 185, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3 },
         choices: [
           { t: "Ignore the trapped False Treasure Room and open the true secret vault!", reqCw: "DECOY_KNOWN", badge: "DECOY_KNOWN", to: 5 },
           { t: "Test the gleaming gilded door marked with Vaine's crest.", to: 6 }
@@ -852,7 +852,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Windward Roof",
         title: "Duel With the Guildmaster",
         text: "Salt wind whips across the slate roof where a tethered glider awaits! Jerron Vaine turns with an effortless smirk, twirling twin poisoned stilettos. 'Impressive climb—pity your story ends over the rocks!'",
-        enemy: { name: "Guildmaster Jerron Vaine", desc: "Cunning master thief armed with poisoned twin blades.", isBoss: true, abilities: ["cleave", "poison_spit", "summon_minion"], resist: ["poison"], vuln: ["fire", "radiant"], hp: 78, ac: 16, atk: 10, dmg: 10, xp: 255, gold: 180, items: rollRandomLoot(["weapon", "accessory", "cloak"], 1, "very_rare"), weakCw: ["DECOY_KNOWN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("guildmaster_jerron_vaine_myg8qk"), desc: "Cunning master thief armed with poisoned twin blades.", xp: 255, gold: 180, items: rollRandomLoot(["weapon", "accessory", "cloak"], 1, "very_rare"), weakCw: ["DECOY_KNOWN"] },
         choices: [
           { t: "Bind Vaine in iron cuffs and signal the harbor watch.", to: 8 }
         ]
@@ -903,7 +903,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sacristy & Vestry",
         title: "Ashes of the Corrupt",
         text: "Tarnished thuribles and scorched vestments litter the Sacristy. Wreathed in dark smoke, ash-wraiths of the fallen invaders rise to bar the Sanctuary doors!",
-        enemy: { name: "Cinder-Wraith Invaders", desc: "Scorched undead remnants of the spire's desecrators.", abilities: ["breath"], resist: ["fire", "necrotic"], vuln: ["cold", "radiant"], hp: 72, ac: 16, atk: 9, dmg: 10, undead: true, xp: 205, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cinder_wraith_invaders_10dwgc3"), desc: "Scorched undead remnants of the spire's desecrators.", xp: 205, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Pass through the Sanctuary to the Test of the Saints.", to: 3 }
         ]
@@ -921,7 +921,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Test of Light",
         title: "Hall of Mirrors",
         text: "Blinding shafts of focused sunlight crisscross a circular gallery. Shadow-fiends lurking in the dark alcoves lunge whenever a beam shifts!",
-        enemy: { name: "Eclipse Shadow-Fiends", desc: "Darkness-born creatures trapped between sunbeams.", abilities: ["cleave", "summon_minion"], resist: ["necrotic", "cold"], vuln: ["radiant"], hp: 76, ac: 16, atk: 10, dmg: 10, undead: true, xp: 215, gold: 105, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("eclipse_shadow_fiends_btgq9h"), desc: "Darkness-born creatures trapped between sunbeams.", xp: 215, gold: 105, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3 },
         choices: [
           { t: "Align the central prism mirror to illuminate the upper shrine.", badge: "Spirit / Arcana DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 5, fail: 5, failDmg: 7, passMsg: "Golden light floods the upper chamber—the Sun God's Boons open!", failMsg: "A stray beam sears your cloak (-7 HP) before clicking into place!" }, onPass: { cw: "LIGHT_ALIGNED" } }
         ]
@@ -939,7 +939,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Prison of the Gilded Apostate",
         title: "The Fallen High Cleric",
         text: "Chained in melted gold within the domed apex stands the Gilded Apostate—the treacherous priest who first opened the spire to darkness! Breaking free in a roar of profane flame, he raises a blackened sun-mace!",
-        enemy: { name: "The Gilded Apostate", desc: "Cursed fallen arch-priest clad in molten gold.", isBoss: true, abilities: ["cleave", "breath", "summon_minion"], resist: ["fire", "necrotic"], vuln: ["cold", "radiant"], hp: 90, ac: 17, atk: 11, dmg: 12, undead: true, xp: 295, gold: 210, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SUN_FAVOR", "SAINTS_PASSED", "LIGHT_ALIGNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_gilded_apostate_1j1xgo"), desc: "Cursed fallen arch-priest clad in molten gold.", xp: 295, gold: 210, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SUN_FAVOR", "SAINTS_PASSED", "LIGHT_ALIGNED"] },
         choices: [
           { t: "Consecrate the apex altar with the purified solar flame.", to: 7 }
         ]
@@ -999,7 +999,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Entry Hall & Antechamber",
         title: "Disciples of the Gale",
         text: "Ozone stings your throat as armored Stormcaller Zealots chant around crackling iron braziers, hurling javelins of thunder down the nave!",
-        enemy: { name: "Stormcaller Temple Guards", desc: "Lightning-infused warrior-priests of the Storm God.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 240, gold: 115, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["STORM_GROUNDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("stormcaller_temple_guards_76ii3h"), desc: "Lightning-infused warrior-priests of the Storm God.", xp: 240, gold: 115, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["STORM_GROUNDED"] },
         choices: [
           { t: "Inspect the muffled knocking behind the copper maintenance grate beside the stairs.", to: 3 },
           { t: "Ascend directly into the crackling Hall of Coronas.", to: 4 }
@@ -1019,7 +1019,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Coronas",
         title: "Orbs of St. Elmo's Fire",
         text: "Floating spheres of violet-blue plasma drift between tall copper pillars, coalescing into twin Air Elementals roaring with mountain thunder!",
-        enemy: { name: "Tempest Lightning Elementals", desc: "Living cyclones crackling with mountain thunder.", hp: 86, ac: 17, atk: 11, dmg: 11, xp: 255, gold: 120, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3, weakCw: ["STORM_GROUNDED", "GUTTER_INFILTRATOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("tempest_lightning_elementals_gthxd0"), desc: "Living cyclones crackling with mountain thunder.", xp: 255, gold: 120, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 3, weakCw: ["STORM_GROUNDED", "GUTTER_INFILTRATOR"] },
         choices: [
           { t: "Climb the bronze spiral stair into the humming Surge Room.", to: 5 }
         ]
@@ -1068,7 +1068,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cathedral of the Tempest",
         title: "Wrath of the High Stormcaller",
         text: "Open to the raging sky beneath a forest of glowing iron spires, the Cathedral of the Tempest roars like a waterfall. Floating amid blue lightning, the High Stormcaller raises his storm-staff: 'No mortal defies the Thunder Lord! Perish in the gale!'",
-        enemy: { name: "High Stormcaller of the Peak", desc: "Master tempest-cleric channeling the mountain hurricane.", hp: 104, ac: 17, atk: 12, dmg: 13, xp: 345, gold: 250, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["STORM_GROUNDED", "COILS_DRAINED", "EYE_OF_STORM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("high_stormcaller_of_the_peak_x8xnl3"), desc: "Master tempest-cleric channeling the mountain hurricane.", xp: 345, gold: 250, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["STORM_GROUNDED", "COILS_DRAINED", "EYE_OF_STORM"] },
         choices: [
           { t: "Shatter the central lightning-conduit spire!", to: 10 }
         ]

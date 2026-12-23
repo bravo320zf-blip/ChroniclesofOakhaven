@@ -44,7 +44,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pit of the Dust Goblins",
         title: "Shaman Sisskuss",
         text: "Surrounded by dust-pale goblin cultists waving stolen village silver, shaman Sisskuss raises a shadow-wreathed bone staff over weeping siblings Rennie and Linde!",
-        enemy: { name: "Shaman Sisskuss & Dust Goblins", desc: "Shadow-fey venerating dust goblin cultists.", isBoss: true, hp: 28, ac: 12, atk: 5, dmg: 5, abilities: ["poison_spit", "summon_minion", "cleave"], resist: ["poison"], vuln: ["fire", "radiant"], xp: 70, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), weakCw: ["FEYCIRCLE_STEALTH", "SELANG_DEAL"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shaman_sisskuss_dust_goblins_iivf2l"), desc: "Shadow-fey venerating dust goblin cultists.", xp: 70, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), weakCw: ["FEYCIRCLE_STEALTH", "SELANG_DEAL"] },
         choices: [
           { t: "Untie Rennie and Linde and escort them back to Hana!", to: 4 }
         ]
@@ -134,7 +134,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hassan's Alcove",
         title: "Wormhearted Defilers",
         text: "Bloated undead cultists—Wormhearted Suffragans of Qorgeth—hunch around a carved marble bier, prying at wizard Hassan's rune-bound spellbook with corroded iron crowbars! Sensing fresh blood, they whirl with chattering jaws!",
-        enemy: { name: "Qorgeth's Wormhearted Raiders", desc: "Necrotic worm-ridden cultists plundering the heroes' crypt.", hp: 40, ac: 13, atk: 6, dmg: 7, undead: true, abilities: ["poison_spit", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("qorgeth_s_wormhearted_raiders_11ctv2s"), desc: "Necrotic worm-ridden cultists plundering the heroes' crypt.", xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH"] },
         choices: [
           { t: "Inspect Hassan's rescued spellbook for a counter-ward against the crypt's corruption.", badge: "Arcana DC 12", check: { stat: "arcana", skill: "Arcana", dc: 12, pass: 6, fail: 7, passMsg: "A page of emerald warding sigils leaps into focus—ready to shatter the worm-curse!", failMsg: "The ink shimmers unreadably as green lightning crackles from the central hall!" }, onPass: { cw: "HASSAN_WARD", xp: 30 } },
           { t: "Stride directly into the Hall of the Three Heroes!", to: 7 }
@@ -162,7 +162,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of the Three Heroes",
         title: "Wrath of Krythitas, Hassan & Tymande",
         text: "Blinded by agony from the invading parasites, the spectral forms of Krythitas, Hassan, and Tymande surge overhead in a storm of emerald lightning—while a colossal, writhing Worm-Avatar erupts from the cracked central dais, puppeting the tomb's ancient wards!",
-        enemy: { name: "Cursed Worm-Avatar of the Crypt", desc: "Writhing mass of Qorgeth's carrion worms puppeteering the tomb's wards.", isBoss: true, hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, abilities: ["poison_spit", "seismic_slam", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 145, gold: 85, items: ["bq_tymande_venom_dagger"], flee: 4, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH", "HASSAN_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cursed_worm_avatar_of_the_crypt_j2hmjp"), desc: "Writhing mass of Qorgeth's carrion worms puppeteering the tomb's wards.", xp: 145, gold: 85, items: ["bq_tymande_venom_dagger"], flee: 4, weakCw: ["FEY_ALLIES", "KRYTHITAS_OATH", "HASSAN_WARD"] },
         choices: [
           { t: "Speak the calmed heroes' names and listen to their final warning.", to: 8 }
         ]
@@ -224,7 +224,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Charnel Gallery",
         title: "Wormheart Suffragans",
         text: "Rotting robes boiling with pale maggots, Qorgeth's Wormheart Suffragans chant in chorus to block the central altar!",
-        enemy: { name: "Wormheart Suffragans", desc: "Devoted undead priests of Qorgeth, Prince of Decay.", hp: 52, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["soul_drain", "poison_spit"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 145, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["PETRING_REDEEMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wormheart_suffragans_1eocdh3"), desc: "Devoted undead priests of Qorgeth, Prince of Decay.", xp: 145, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["PETRING_REDEEMED"] },
         choices: [
           { t: "Storm the Summoning Pit before the Malakbel Demon speaks!", to: 3 }
         ]
@@ -233,7 +233,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Summoning Pit",
         title: "The Malakbel of Decay",
         text: "Rising from a rift of writhing shadow-worms hovers a terrifying six-winged Malakbel Demon, drawing breath to speak the Utterance of Certain Decay across Feycircle!",
-        enemy: { name: "Malakbel of Certain Decay", desc: "Blazing corrupted demon summoned by Qorgeth's Wormhearts.", isBoss: true, hp: 66, ac: 15, atk: 8, dmg: 9, abilities: ["breath", "poison_spit", "soul_drain", "nova"], resist: ["fire", "necrotic", "poison"], vuln: ["radiant", "cold"], xp: 215, gold: 145, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["PETRING_REDEEMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("malakbel_of_certain_decay_kvb5vy"), desc: "Blazing corrupted demon summoned by Qorgeth's Wormhearts.", xp: 215, gold: 145, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["PETRING_REDEEMED"] },
         choices: [
           { t: "Collapse the worm-altar and seal Qorgeth's shrine forever!", to: 4 }
         ]
@@ -315,7 +315,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Subterranean Lairs • Canal Arch",
         title: "The Umbers Ambush",
         text: "Chittering roachling rogues and corrupt city watchmen loyal to Lord Vermin drop from the damp limestone arches with gleaming poisoned daggers!",
-        enemy: { name: "Lord Vermin's Umbers", desc: "Subterranean roachling cutthroats serving the newest Exalted.", hp: 44, ac: 14, atk: 7, dmg: 7, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["fire"], xp: 120, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SEWER_BYPASS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lord_vermin_s_umbers_1vl74k7"), desc: "Subterranean roachling cutthroats serving the newest Exalted.", xp: 120, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SEWER_BYPASS"] },
         choices: [
           { t: "Press deeper along the moss-slick aqueduct toward the Vault of Tiberesh!", to: 4 }
         ]
@@ -337,7 +337,7 @@ window.OAKHAVEN.registerQuests({
           "Draped across an ancient limestone sarcophagus gleams the silver-woven <strong>Shroud of Tiberesh</strong>, radiating a cool, cleansing hush against the damp sewer air.",
           "Blocking the stone steps looms Lord Vermin's carapace-armored <strong>Umber Crypt-Warden</strong> and two foaming plague-hounds! <em>'The eight-year contest belongs to Lord Vermin!'</em> it hisses!"
         ],
-        enemy: { name: "Umber Crypt-Warden", desc: "Elite roachling assassin and plague-hounds guarding the Shroud of Tiberesh.", isBoss: true, hp: 54, ac: 15, atk: 7, dmg: 8, abilities: ["poison_spit", "cleave", "summon_minion"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 170, gold: 115, items: ["bq_shroud_of_tiberesh"], weakCw: ["PLAGUE_ANTIDOTE", "FLOOD_FLUSHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("umber_crypt_warden_f2eac0"), desc: "Elite roachling assassin and plague-hounds guarding the Shroud of Tiberesh.", xp: 170, gold: 115, items: ["bq_shroud_of_tiberesh"], weakCw: ["PLAGUE_ANTIDOTE", "FLOOD_FLUSHED"] },
         choices: [
           { t: "Lift the sacred Shroud of Tiberesh from the limestone sarcophagus!", to: 6 }
         ]
@@ -407,7 +407,7 @@ window.OAKHAVEN.registerQuests({
         safeRetreat: true,
         text: "Beneath the sun-drenched crystal dome of Bemmea's conservatory, Magocracy agent Finnius Kalarex presses a humming indigo ley-line chime into your palm to track the runaway Leystone found by the late mage Askalan. Moments before you step onto the glowing teleportation circle, masked zealots of the Sons of Vael Turog crash straight through the glass roof with crackling wands!",
         onEnter: { items: ["bq_indigo_star_chime"], msg: "Received the Bemmean Ley-Line Chime!" },
-        enemy: { name: "Sons of Vael Turog", desc: "Arcane zealots seeking to seize the Leystone's power.", hp: 58, ac: 15, atk: 8, dmg: 9, abilities: ["nova", "shield_wall"], resist: ["psychic", "force"], vuln: ["lightning", "radiant"], xp: 170, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sons_of_vael_turog_istmih"), desc: "Arcane zealots seeking to seize the Leystone's power.", xp: 170, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Step onto the humming teleportation circle to reach the Western Wastes!", to: 8 }
         ]
@@ -426,7 +426,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sanctum of the Indigo Star",
         title: "Ixaranum the Void Dragon",
         text: "Circling the glowing Indigo Star like a moth of living darkness, the young void dragon Ixaranum unfurls wings flecked with cold constellations and unleashes a shattering pulse of cosmic gravity! 'The Star is my feast—begone, servants of Bemmea!'",
-        enemy: { name: "Ixaranum, Young Void Dragon", desc: "Star-hungry void dragon claiming the empowered Leystone.", isBoss: true, hp: 76, ac: 16, atk: 9, dmg: 11, abilities: ["breath", "nova", "seismic_slam", "shield_wall"], resist: ["necrotic", "psychic", "cold"], vuln: ["radiant", "force"], xp: 265, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LEYSTONE_CALMED", "VOID_ANCHOR"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ixaranum_young_void_dragon_k08ir4"), desc: "Star-hungry void dragon claiming the empowered Leystone.", xp: 265, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LEYSTONE_CALMED", "VOID_ANCHOR"] },
         choices: [
           { t: "Set the sentient Indigo Star free into the safe cosmic wilds, disabling the runaway Leystone!", to: 4, onChoose: { cw: "STAR_FREED", healHp: 14, msg: "The Indigo Star pulses gratefully (+14 HP) before drifting safely away!" } },
           { t: "Seal the Indigo Star safely in a containment sphere for the Magocracy of Bemmea.", to: 4, onChoose: { gold: 100, msg: "Secured the Indigo Star for Bemmea's bonus bounty (+100 GP)!" } }
@@ -497,7 +497,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Ley-Cracked Waystone",
         title: "Wastes Void-Hounds",
         text: "Two translucent, star-speckled Wastes Void-Hounds leap out of the crackling violet air with snapping jaws of cold gravity!",
-        enemy: { name: "Wastes Void-Hounds", desc: "Mana-warped predatory beasts drawn to the runaway Leystone.", hp: 48, ac: 14, atk: 7, dmg: 8, abilities: ["cleave", "nova"], resist: ["necrotic", "psychic"], vuln: ["radiant"], xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wastes_void_hounds_1b97dp3"), desc: "Mana-warped predatory beasts drawn to the runaway Leystone.", xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 8 },
         choices: [
           { t: "Ground the quieted waystone (VOID_ANCHOR) and return to the dunes.", to: 8, onChoose: { cw: "VOID_ANCHOR", msg: "Anchored your footing against void gravity (VOID_ANCHOR)!" } },
           { t: "Absorb the grounded ward (VOID_ANCHOR) and march straight to the Singing Leystone!", to: 2, onChoose: { cw: "VOID_ANCHOR", msg: "Anchored against void gravity (VOID_ANCHOR) and approached the Leystone!" } }
@@ -534,7 +534,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Gale Colonnade",
         title: "Gnoll Archthieves",
         text: "Cackling gnoll raiders draped in stolen Capleon silks block the marble stables where Baron Cazagoza's spotless ivory camel stands tethered!",
-        enemy: { name: "Odjanbago's Gnoll Archthieves", desc: "Greedy sky-pirate gnolls serving out of fear and avarice.", hp: 64, ac: 15, atk: 8, dmg: 9, abilities: ["cleave", "nova"], resist: ["lightning"], vuln: ["cold"], xp: 190, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["AECHATTA_PROMISE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("odjanbago_s_gnoll_archthieves_drnjld"), desc: "Greedy sky-pirate gnolls serving out of fear and avarice.", xp: 190, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["AECHATTA_PROMISE"] },
         choices: [
           { t: "Storm the Wind Throne Hall to confront Archthief Matriarch Odjanbago!", to: 3 }
         ]
@@ -543,7 +543,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of the Wind Throne",
         title: "Matriarch Odjanbago",
         text: "Lounging atop the floating palace's control throne with golden chains binding the weeping djinni Leyla, Archthief Matriarch Odjanbago snarls as hurricane gusts whirl around her!",
-        enemy: { name: "Odjanbago, Gnoll Archthief Matriarch", desc: "Vicious gnoll warlord wielding stolen sky-palace wind magic.", isBoss: true, hp: 82, ac: 16, atk: 10, dmg: 11, abilities: ["cleave", "nova", "shield_wall", "seismic_slam"], resist: ["lightning", "thunder"], vuln: ["cold", "acid"], xp: 285, gold: 195, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["AECHATTA_PROMISE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("odjanbago_gnoll_archthief_matriarch_uszc8m"), desc: "Vicious gnoll warlord wielding stolen sky-palace wind magic.", xp: 285, gold: 195, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["AECHATTA_PROMISE"] },
         choices: [
           { t: "Shatter Leyla's golden chains and ask her to free Aechatta's air spirit as well!", to: 4, onChoose: { items: ["bq_leyla_wind_ring"], healHp: 18, msg: "Stunned by your selflessness, Leyla emancipates Aechatta (+18 HP) and gifts Leyla's Freed-Djinni Band!" } }
         ]
@@ -610,7 +610,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Undying Arena",
         title: "Deskorma & The Corpse Tearers",
         text: "Roaring mithral-armored darakhul legionaries cheer as power-hungry gladiator Deskorma and Corpse Tearer champions rush across the sand!",
-        enemy: { name: "Deskorma & Corpse Tearer Champions", desc: "Treacherous dwarf gladiator and mithral-clad darakhul duelists.", hp: 76, ac: 17, atk: 10, dmg: 11, undead: true, abilities: ["cleave", "shield_wall"], resist: ["necrotic", "poison"], vuln: ["radiant", "lightning"], xp: 245, gold: 120, items: ["bq_gonderif_mithral_mail"], flee: 1, weakCw: ["PIT_ALLIES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deskorma_corpse_tearer_champions_1fl1h45"), desc: "Treacherous dwarf gladiator and mithral-clad darakhul duelists.", xp: 245, gold: 120, items: ["bq_gonderif_mithral_mail"], flee: 1, weakCw: ["PIT_ALLIES"] },
         choices: [
           { t: "Lead the slave rebellion straight through the Duke's gate against the Masked Warden!", to: 3 }
         ]
@@ -619,7 +619,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Arena Gatehouse",
         title: "The Masked Warden",
         text: "Blocking the hidden mine-lift out of Gonderif stands the towering Masked Warden and the darakhul duke's elite bodyguard! 'No meat leaves the Undying Tournament alive!'",
-        enemy: { name: "The Masked Warden of Gonderif", desc: "Merciless darakhul arena-master wielding bone-cleaving steel.", isBoss: true, hp: 92, ac: 17, atk: 11, dmg: 12, undead: true, abilities: ["cleave", "shield_wall", "soul_drain", "seismic_slam"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["PIT_ALLIES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_masked_warden_of_gonderif_1020b86"), desc: "Merciless darakhul arena-master wielding bone-cleaving steel.", xp: 325, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["PIT_ALLIES"] },
         choices: [
           { t: "Escape through the secret pit tunnel with Alejandra and Khadamar!", to: 4 }
         ]
@@ -698,7 +698,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Skyreach Outer Bailey",
         title: "Orc Raiders & Cult Vanguard",
         text: "Howling mountain orcs and frost-cloaked Cult of the Dragon fanatics swarm over the tilted battlements in a flurry of iron grapples and black-fletched arrows!",
-        enemy: { name: "Dragon Cult & Glacier Orcs", desc: "Rival warbands racing to plunder crashed Skyreach Castle.", hp: 82, ac: 16, atk: 11, dmg: 11, abilities: ["cleave", "breath"], resist: ["cold"], vuln: ["fire"], xp: 250, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GIANT_ALLIES", "AVALANCHE_STRIKE", "HARPOONS_LOST"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dragon_cult_glacier_orcs_kl57yf"), desc: "Rival warbands racing to plunder crashed Skyreach Castle.", xp: 250, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GIANT_ALLIES", "AVALANCHE_STRIKE", "HARPOONS_LOST"] },
         choices: [
           { t: "Climb toward the Upper Keep as blinding white wings blot out the blizzard!", to: 4 }
         ]
@@ -717,7 +717,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Skyreach Upper Keep",
         title: "Glazhael the Cloudchaser",
         text: "Diving through the howling sleet onto the frost-rimed courtyard crashes Glazhael—the ferocious Adult White Dragon leading the Cult of the Dragon's aerial assault, frost-vapor pouring from his jagged maw!",
-        enemy: { name: "Glazhael, Adult White Dragon", desc: "Savage frost-breathing dragon determined to reclaim Tiamat's hoard.", isBoss: true, hp: 108, ac: 17, atk: 12, dmg: 14, abilities: ["breath", "seismic_slam", "shield_wall", "cleave"], resist: ["cold"], vuln: ["fire"], xp: 385, gold: 270, items: ["bq_skyreach_frost_greatsword"], weakCw: ["GIANT_ALLIES", "CASTLE_AWAKENED", "WARD_BURN", "FROST_COVER"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("glazhael_adult_white_dragon_1x2v3yk"), desc: "Savage frost-breathing dragon determined to reclaim Tiamat's hoard.", xp: 385, gold: 270, items: ["bq_skyreach_frost_greatsword"], weakCw: ["GIANT_ALLIES", "CASTLE_AWAKENED", "WARD_BURN", "FROST_COVER"] },
         choices: [
           { t: "Join Blagothkus at the crystal helm to lift Skyreach Castle back into the clouds!", to: 6 }
         ]
@@ -807,7 +807,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Charnel House Alley",
         title: "Sweet Hasna & The Dogs of Per-Bastet",
         text: "Cornered beneath striped spice-awnings, Abdul-Haqq's jealous henchwoman Sweet Hasna clutches the eerie Calling Cat pendant around her neck while Dogs of Per-Bastet thugs draw curved blades!",
-        enemy: { name: "Sweet Hasna & Thieves' Guild Dogs", desc: "Jealous spy and cutthroats of the Dogs of Per-Bastet.", isBoss: true, hp: 32, ac: 12, atk: 5, dmg: 6, abilities: ["cleave", "poison_spit"], resist: ["poison"], vuln: ["radiant"], xp: 85, gold: 45, items: ["bq_calling_cat_charm"], weakCw: ["HASNA_TRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sweet_hasna_thieves_guild_dogs_1pg46rd"), desc: "Jealous spy and cutthroats of the Dogs of Per-Bastet.", xp: 85, gold: 45, items: ["bq_calling_cat_charm"], weakCw: ["HASNA_TRACKED"] },
         choices: [
           { t: "Claim Part One of the ancient rhyming map and the Calling Cat!", to: 3 }
         ]
@@ -876,7 +876,7 @@ window.OAKHAVEN.registerQuests({
         title: "Hunters of the Calling Cat",
         safeRetreat: true,
         text: "Drawn straight to the Calling Cat pendant, bandaged feline-masked undead emerge from the dry sand-waves of the River of Sand to punish anyone meddling with the Growling Sanctuary!",
-        enemy: { name: "Sanctuary Sand-Undead", desc: "Mummified guardians tracking the Calling Cat charm.", hp: 38, ac: 13, atk: 6, dmg: 6, undead: true, abilities: ["cleave", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 100, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sanctuary_sand_undead_qtu57j"), desc: "Mummified guardians tracking the Calling Cat charm.", xp: 100, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Track imp spy Sharbit straight to Abdul-Haqq's wind-chime lair!", to: 2 }
         ]
@@ -885,7 +885,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Abdul-Haqq's Chime-Den",
         title: "The Jealous Werecrocodile",
         text: "Beneath dozens of chiming gold-and-obsidian wind chimes, massive gnoll-werecrocodile Abdul-Haqq lunges out from silk cushions beside a cobalt pitcher and warm crocodile eggs! 'Karima's pets will make a fine supper!'",
-        enemy: { name: "Abdul-Haqq & Imp Sharbit", desc: "Cunning gnoll/werecrocodile Dogs-guild boss and his imp spy.", isBoss: true, hp: 46, ac: 14, atk: 7, dmg: 7, abilities: ["poison_spit", "cleave", "summon_minion"], resist: ["fire", "poison"], vuln: ["cold", "radiant"], xp: 150, gold: 95, items: rollRandomLoot(["weapon", "accessory"], 1, "rare") },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("abdul_haqq_imp_sharbit_16e6j1s"), desc: "Cunning gnoll/werecrocodile Dogs-guild boss and his imp spy.", xp: 150, gold: 95, items: rollRandomLoot(["weapon", "accessory"], 1, "rare") },
         choices: [
           { t: "Seize Part Two of the rhyming text and raid the gold-bound wind chimes!", to: 3, onChoose: { gold: 80, cw: "FULL_RHYME", msg: "United BOTH halves of the rhyme and claimed 80 GP in Per-Bastet curios!" } }
         ]
@@ -963,7 +963,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Great Cats",
         title: "Spectral Lions & Sand-Mummies",
         text: "Carved basalt statues of lions and leopards shimmer with amber fire—leaping down as spectral feline guardians to protect the bloated idol at the sanctum's heart!",
-        enemy: { name: "Growling Sanctuary Guardians", desc: "Ancient spectral lions and mummified cat-priests.", hp: 50, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["seismic_slam", "soul_drain"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 150, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BASTET_RHYME"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("growling_sanctuary_guardians_vyw2ib"), desc: "Ancient spectral lions and mummified cat-priests.", xp: 150, gold: 80, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BASTET_RHYME"] },
         choices: [
           { t: "Enter the Vault of the Empty Socket!", to: 3 }
         ]
@@ -972,7 +972,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sanctum of the Grimalkin",
         title: "The Grimalkin Idol",
         text: "Upon a sandstone pedestal sits the uncanny Grimalkin Idol—a bloated smug-faced cat statue with a single empty, blood-stained eye socket! Rising in golden fury to defend the artifact is the High Keeper of the Sanctuary!",
-        enemy: { name: "High Keeper of the Growling Sanctuary", desc: "Feline-masked immortal guardian of the Grimalkin Idol.", isBoss: true, hp: 58, ac: 15, atk: 8, dmg: 8, undead: true, abilities: ["soul_drain", "shield_wall", "nova", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 185, gold: 130, items: ["bq_grimalkin_idol"], weakCw: ["BASTET_RHYME"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("high_keeper_of_the_growling_sanctuary_15k9bo5"), desc: "Feline-masked immortal guardian of the Grimalkin Idol.", xp: 185, gold: 130, items: ["bq_grimalkin_idol"], weakCw: ["BASTET_RHYME"] },
         choices: [
           { t: "Secure the Grimalkin Idol and ascend the sand-shaft back to daylight!", to: 4 }
         ]

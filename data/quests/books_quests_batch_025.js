@@ -41,7 +41,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bleakspire Gatehouse",
         title: "Ash-Bound Legion",
         text: "Tall skeletal doom-champions in pitted bronze armor march out of the smoking archway, leveling crackling necrotic glaives!",
-        enemy: { name: "Bleakspire Doom-Guards", desc: "Ancient undead sentinels bound to the Lich King's iron tower.", hp: 92, ac: 17, atk: 11, dmg: 14, undead: true, xp: 260, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["SPIRE_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bleakspire_doom_guards_97r947"), desc: "Ancient undead sentinels bound to the Lich King's iron tower.", xp: 260, gold: 135, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["SPIRE_FLANKED"] },
         choices: [
           { t: "Ascend the spiral gallery toward the Lich King's lightning-crowned sanctum.", to: 3 }
         ]
@@ -60,7 +60,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bleakspire Crown Sanctum",
         title: "The Lich King of Bleakspire",
         text: "Enthroned amid swirling ash and jagged storm-glass sits the Lich King of Bleakspire, raising a crackling scepter of blackened bone!",
-        enemy: { name: "Lich King of Bleakspire", desc: "An immortal undead sovereign commanding storm-fire and ash.", hp: 116, ac: 18, atk: 12, dmg: 16, undead: true, xp: 390, gold: 260, items: ["bq_bleakspire_scepter"], weakCw: ["SPIRE_FLANKED", "RODS_SEVERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lich_king_of_bleakspire_fk1nvy"), desc: "An immortal undead sovereign commanding storm-fire and ash.", xp: 390, gold: 260, items: ["bq_bleakspire_scepter"], weakCw: ["SPIRE_FLANKED", "RODS_SEVERED"] },
         choices: [
           { t: "Shatter the obsidian phylactery altar before the spire collapses!", to: 5 }
         ]
@@ -117,7 +117,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Spiked Courtyard",
         title: "Warlord's Vanguard",
         text: "Chaos-scarred mercenaries and horned doom-champions charge across the rusted flagstones!",
-        enemy: { name: "Rustspike Doom-Champions", desc: "Brutal spiked-plate enforcers sworn to the Lord of Ruin.", hp: 84, ac: 16, atk: 10, dmg: 13, xp: 235, gold: 120, items: rollRandomLoot(["consumable", "weapon"], 1, "very_rare"), flee: 1, weakCw: ["GRATE_BREACHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rustspike_doom_champions_uq7s5k"), desc: "Brutal spiked-plate enforcers sworn to the Lord of Ruin.", xp: 235, gold: 120, items: rollRandomLoot(["consumable", "weapon"], 1, "very_rare"), flee: 1, weakCw: ["GRATE_BREACHED"] },
         choices: [
           { t: "Climb the rusted grand stair into the Lord of Ruin's hall.", to: 3 }
         ]
@@ -136,7 +136,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Throne of Scrap-Iron",
         title: "The Lord of Ruin",
         text: "Towering in crimson skin and jagged iron plate, the ferocious oni tyrant hefts a colossal rusted glaive crackling with frost and ruin!",
-        enemy: { name: "The Lord of Ruin", desc: "A colossal oni warlord commanding the iron fortress of Rustspike.", hp: 106, ac: 17, atk: 11, dmg: 15, xp: 350, gold: 230, items: ["bq_rustspike_glaive"], weakCw: ["GRATE_BREACHED", "BRAZIER_SMOKE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_lord_of_ruin_1c5v3b4"), desc: "A colossal oni warlord commanding the iron fortress of Rustspike.", xp: 350, gold: 230, items: ["bq_rustspike_glaive"], weakCw: ["GRATE_BREACHED", "BRAZIER_SMOKE"] },
         choices: [
           { t: "Lower the tyrant's iron banner and free the captive tribute-bearers.", to: 5 }
         ]
@@ -203,7 +203,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cathedral Nave",
         title: "Cult of the Woods",
         text: "Antler-masked cultists and twisted woodland zealots rush down the mossy aisles waving curved sacrificial sickles!",
-        enemy: { name: "Black Goat Cultists", desc: "Fanatical ritualists restoring the dark cathedral in the Blasted Forest.", hp: 66, ac: 15, atk: 8, dmg: 11, resist: ["poison"], vuln: ["fire"], xp: 170, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["VATS_DESTROYED", "SCAFFOLD_LOOSE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("black_goat_cultists_1m2mvyy"), desc: "Fanatical ritualists restoring the dark cathedral in the Blasted Forest.", xp: 170, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["VATS_DESTROYED", "SCAFFOLD_LOOSE"] },
         choices: [
           { t: "Slip into the quiet sacristy alcove beside the flickering apse!", to: 4 }
         ]
@@ -233,7 +233,7 @@ window.OAKHAVEN.registerQuests({
         zone: "High Altar of the Goat",
         title: "Mother Speaker Bonabella",
         text: "Draped in braided black wool and crowned with twisted ram-horns, Mother Speaker Bonabella calls down eldritch storm-sparks to defend her profane fane!",
-        enemy: { name: "Mother Speaker Bonabella", desc: "High priestess of the Blasted Forest's dark cathedral.", isBoss: true, hp: 82, ac: 16, atk: 9, dmg: 13, abilities: ["poison_spit", "summon_minion"], resist: ["poison", "necrotic"], vuln: ["fire", "radiant"], xp: 245, gold: 165, items: ["bq_black_goat_censer"], weakCw: ["VATS_DESTROYED", "ALTAR_PURGED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mother_speaker_bonabella_oon0u7"), desc: "High priestess of the Blasted Forest's dark cathedral.", xp: 245, gold: 165, items: ["bq_black_goat_censer"], weakCw: ["VATS_DESTROYED", "ALTAR_PURGED"] },
         choices: [
           { t: "Topple the dark altar and inspect the iron-chained tithe chest beneath!", to: 7 }
         ]
@@ -309,7 +309,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Black Peat Channel",
         title: "Lurkers Beneath the Lilies",
         text: "Bubbling mud erupts beside the reed-banks as clawed mire-fiends lunge toward your boat!",
-        enemy: { name: "Ghost-Light Mire Fiends", desc: "Bog-dwelling demons bound to guard the hag's watery approach.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["HAG_UNMASKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ghost_light_mire_fiends_1xn2dfr"), desc: "Bog-dwelling demons bound to guard the hag's watery approach.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["HAG_UNMASKED"] },
         choices: [
           { t: "Tie off at the mossy dock and step onto Amabel's fetish-hung porch.", to: 3 }
         ]
@@ -328,7 +328,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Hag's Stilt-Shack",
         title: "Amabel Merryweather",
         text: "Her kindly grandmother illusion melts away in green smoke—revealing a taloned green hag shrieking curses from beside her bubbling cauldron!",
-        enemy: { name: "Amabel Merryweather, Green Hag", desc: "A deceitful swamp hag preying on lost wayfarers in the Ghost Light Marshes.", hp: 60, ac: 15, atk: 7, dmg: 10, xp: 170, gold: 115, items: ["bq_ghost_light_lantern"], weakCw: ["HAG_UNMASKED", "FETISH_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("amabel_merryweather_green_hag_239d2o"), desc: "A deceitful swamp hag preying on lost wayfarers in the Ghost Light Marshes.", xp: 170, gold: 115, items: ["bq_ghost_light_lantern"], weakCw: ["HAG_UNMASKED", "FETISH_BROKEN"] },
         choices: [
           { t: "Tip the hag's cauldron and free the trapped swamp-sprites.", to: 5 }
         ]
@@ -385,7 +385,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tin-Roof Bazaar",
         title: "Chaos Goblin Enforcers",
         text: "Giggling chaos goblins leap off spice-carts swinging jagged scrap-cleavers and hurling smoke-pots!",
-        enemy: { name: "Nichenevin Scrap-Guards", desc: "Rowdy dust-goblin enforcers protecting the black-market auction.", hp: 38, ac: 13, atk: 6, dmg: 7, xp: 90, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["VIP_PASS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("nichenevin_scrap_guards_epks2j"), desc: "Rowdy dust-goblin enforcers protecting the black-market auction.", xp: 90, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["VIP_PASS"] },
         choices: [
           { t: "Duck beneath the crimson velvet flaps of the Archmage's auction pavilion!", to: 3 }
         ]
@@ -404,7 +404,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Grand Auction Ring",
         title: "Dust Goblin Archmage",
         text: "Perched on a pile of mismatched cushions in a tattered velvet robe, the Dust Goblin Archmage cackles and fires erratic bolts of raw wasteland magic!",
-        enemy: { name: "Dust Goblin Archmage", desc: "An eccentric goblin spellcaster hoarding stolen arcane wares.", hp: 48, ac: 14, atk: 6, dmg: 9, xp: 140, gold: 90, items: ["bq_nichenevin_spark_wand"], weakCw: ["VIP_PASS", "ORB_SWAPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dust_goblin_archmage_1outdcz"), desc: "An eccentric goblin spellcaster hoarding stolen arcane wares.", xp: 140, gold: 90, items: ["bq_nichenevin_spark_wand"], weakCw: ["VIP_PASS", "ORB_SWAPPED"] },
         choices: [
           { t: "Grab the Oakhaven strongbox and dash out before the whole bazaar riots!", to: 5 }
         ]
@@ -471,7 +471,7 @@ window.OAKHAVEN.registerQuests({
         zone: "East Gate Breach",
         title: "Slitherjack Pack",
         text: "Wirily coiled wasteland slitherjacks whip through the splintered gate timbers, scales hissing against the briars as they snap venom-dripping jaws at the defenders!",
-        enemy: { name: "Wasteland Slitherjacks", desc: "Lithe, warp-touched predators raiding Tangleside's livestock and defenders.", hp: 46, ac: 14, atk: 6, dmg: 8, xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["PITCH_GATE", "SCOUT_ANGLES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wasteland_slitherjacks_ndqg45"), desc: "Lithe, warp-touched predators raiding Tangleside's livestock and defenders.", xp: 110, gold: 55, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["PITCH_GATE", "SCOUT_ANGLES"] },
         choices: [
           { t: "Rally the defenders toward the central well as a thunderous roar shakes the timber arch!", to: 5 }
         ]
@@ -481,7 +481,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Culvert Ambush",
         text: "You catch the raiders completely off-guard in the narrow stone trough! A crested slitherjack pack-alpha recoils from your blade, trapped between the iron grate and your steel.",
         onEnter: { cw: "CULVERT_SEALED", msg: "You slam the iron sluice-grate behind the pack, saving Tangleside's livestock pens!" },
-        enemy: { name: "Slitherjack Pack-Alpha", desc: "A scarred, venom-spitting brood leader caught in the narrow culvert.", hp: 42, ac: 14, atk: 6, dmg: 8, xp: 120, gold: 70, items: ["health_potion"], flee: 1, weakCw: ["SCOUT_ANGLES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("slitherjack_pack_alpha_g5un19"), desc: "A scarred, venom-spitting brood leader caught in the narrow culvert.", xp: 120, gold: 70, items: ["health_potion"], flee: 1, weakCw: ["SCOUT_ANGLES"] },
         choices: [
           { t: "Sprint back to the central well-square as a massive roar shatters the east arch!", to: 5 }
         ]
@@ -511,7 +511,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Burning Barricade",
         title: "The Chaos Troll",
         text: "Towering above the lantern-lit dust with crackling raw-magic spines jutting from its shoulders, the Mutated Chaos Troll bellows from both jaws and swings an uprooted iron-shod wagon-axle!",
-        enemy: { name: "Mutated Chaos Troll", desc: "A monstrous wasteland brute driven into frenzy by border storms.", isBoss: true, hp: 62, ac: 15, atk: 7, dmg: 10, xp: 175, gold: 115, abilities: ["cleave"], vuln: ["fire"], items: ["bq_tangleside_thorn_buckler"], weakCw: ["PITCH_GATE", "CHARRED_HIDE", "SLUICE_DROP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mutated_chaos_troll_1quewyj"), desc: "A monstrous wasteland brute driven into frenzy by border storms.", xp: 175, gold: 115, items: ["bq_tangleside_thorn_buckler"], weakCw: ["PITCH_GATE", "CHARRED_HIDE", "SLUICE_DROP"] },
         choices: [
           { t: "Step over the smoking hulk before its storm-warped heart can reignite!", to: 8 }
         ]
@@ -579,7 +579,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Vitrified Junction",
         title: "Ruins-Drake Brood",
         text: "Scaled lesser drakes hiss from ledges of melted rock, spitting caustic ash!",
-        enemy: { name: "Lesser Ruins-Drakes", desc: "Territorial winged reptiles nesting in the Chaos Drake's outer maze.", hp: 74, ac: 16, atk: 9, dmg: 12, xp: 205, gold: 100, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["MAZE_MAPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lesser_ruins_drakes_1i5k74k"), desc: "Territorial winged reptiles nesting in the Chaos Drake's outer maze.", xp: 205, gold: 100, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["MAZE_MAPPED"] },
         choices: [
           { t: "Climb through the crystal-lined vent into the great hoard cavern.", to: 3 }
         ]
@@ -598,7 +598,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Vitrified Hoard",
         title: "The Wasteland Chaos Drake",
         text: "Unfurling jagged wings pulsing with shifting arcane colors, the Wasteland Chaos Drake unleashes a torrent of crackling prismatic flame!",
-        enemy: { name: "Wasteland Chaos Drake", desc: "An apex chaos-infused drake hoarding borderland treasure.", hp: 94, ac: 17, atk: 10, dmg: 14, xp: 310, gold: 210, items: ["bq_chaos_drake_scale_mail"], weakCw: ["MAZE_MAPPED", "SPIRE_DROPPED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wasteland_chaos_drake_12mndc3"), desc: "An apex chaos-infused drake hoarding borderland treasure.", xp: 310, gold: 210, items: ["bq_chaos_drake_scale_mail"], weakCw: ["MAZE_MAPPED", "SPIRE_DROPPED"] },
         choices: [
           { t: "Claim the unmelted bullion and climb out of the glass labyrinth.", to: 5 }
         ]
@@ -656,12 +656,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Rib-Cage Gallery",
         title: "Colossus Flesh-Golems",
         text: "Inside the pulsing arcane corridors of the giant, stitched flesh-golems and crackling brass repair-drones lumber out of shadowed alcoves to repel boarders!",
-        enemy: {
-          name: "Dread Colossus Golems",
-          desc: "Internal constructs maintaining Nygethuaac's colossal frame.",
-          hp: 94, ac: 17, atk: 11, dmg: 14, xp: 265, gold: 140,
-          resist: ["poison", "lightning"],
-          vuln: ["fire"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dread_colossus_golems_7i0hvb"),
+          desc: "Internal constructs maintaining Nygethuaac's colossal frame.", xp: 265, gold: 140,
           items: rollRandomLoot(["consumable", "material"], 1, "very_rare"),
           flee: 1,
           weakCw: ["CLEAN_BOARDING", "BELFRY_SCHEMATIC"]
@@ -706,14 +702,8 @@ window.OAKHAVEN.registerQuests({
         zone: "The Heart-Furnace",
         title: "Core of Nygethuaac",
         text: "Crowned in crackling blue arcs and tethered to a glowing bronze crystal, Nygethuaac's Heart-Warden—an eldritch core intelligence animating the Dread Colossus—lashes out with lightning-charged tendrils!",
-        enemy: {
-          name: "Nygethuaac's Heart-Warden",
-          desc: "The eldritch core intelligence animating the Dread Colossus.",
-          hp: 118, ac: 18, atk: 12, dmg: 16, xp: 395, gold: 265,
-          isBoss: true,
-          abilities: ["breath", "shield_wall", "summon_minion"],
-          resist: ["lightning", "poison"],
-          vuln: ["cold", "radiant"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("nygethuaac_s_heart_warden_1tav3bv"),
+          desc: "The eldritch core intelligence animating the Dread Colossus.", xp: 395, gold: 265,
           items: ["bq_colossus_heart_plate"],
           weakCw: ["CLEAN_BOARDING", "BELFRY_SCHEMATIC", "COILS_DRAINED", "VALVE_JAMMED"]
         },
@@ -793,12 +783,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Floating Stone Ring",
         title: "Chaos Orbs & Diabolists",
         text: "Crackling spheres of raw prismatic energy and horned diabolists perched on spinning slabs unleash bolts of wild warp-fire across the rift!",
-        enemy: {
-          name: "Chaos Orbs & Rift Diabolists",
-          desc: "Volatile planar entities and cultists guarding the widening Raw Chaos Portal.",
-          hp: 84, ac: 16, atk: 10, dmg: 13, xp: 240, gold: 125,
-          resist: ["fire", "necrotic"],
-          vuln: ["radiant"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("chaos_orbs_rift_diabolists_1g58pfk"),
+          desc: "Volatile planar entities and cultists guarding the widening Raw Chaos Portal.", xp: 240, gold: 125,
           items: rollRandomLoot(["consumable", "material"], 1, "very_rare"),
           flee: 1,
           weakCw: ["RIFT_ATTUNED", "LANTERN_SIGIL"]
@@ -843,14 +829,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Eye of the Chaos Portal",
         title: "The Void Lord",
         text: "Crowned in starless darkness and wielding a greatsword of condensed antimagic, the Borderland Void Lord roars with the sound of shattering glass as the floating ring trembles beneath your boots!",
-        enemy: {
-          name: "Borderland Void Lord",
-          desc: "An alien planar sovereign attempting to anchor a permanent Chaos Rift.",
-          hp: 108, ac: 17, atk: 11, dmg: 15, xp: 355, gold: 235,
-          isBoss: true,
-          abilities: ["breath", "shield_wall", "summon_minion"],
-          resist: ["necrotic", "cold"],
-          vuln: ["radiant"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("borderland_void_lord_r94kwn"),
+          desc: "An alien planar sovereign attempting to anchor a permanent Chaos Rift.", xp: 355, gold: 235,
           items: ["bq_chaos_portal_ring"],
           weakCw: ["RIFT_ATTUNED", "LANTERN_SIGIL", "PYLON_SHATTERED", "SEAL_INVERTED"]
         },
@@ -930,7 +910,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Alchemical Sluice",
         title: "Mutated River-Crabs",
         text: "Towering tentacled crabs dripping iridescent sludge scuttle out of the glowing mill-race, their barnacled shells crackling with unstable reagents!",
-        enemy: { name: "Alchemical Tentacled Crabs", desc: "River crustaceans mutated by volatile runoff into armored horrors.", hp: 56, ac: 15, atk: 7, dmg: 10, xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SALVE_MIXED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("alchemical_tentacled_crabs_1onrt25"), desc: "River crustaceans mutated by volatile runoff into armored horrors.", xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["SALVE_MIXED"] },
         choices: [
           { t: "Investigate the beached skiff by the willow weir before entering.", to: 8 },
           { t: "Kick open the brass-bolted door of the bubbling distillery!", to: 3 }
@@ -952,7 +932,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Distillery Loft",
         title: "The Mad Alchemist & Abomination",
         text: "Cackling behind cracked brass goggles, Master Vessik hurls volatile flasks from the catwalk while his stitched, vat-born abomination stomps forward in a cloud of glowing mist! 'My golden river! My masterpiece! You'll dissolve like the rest!'",
-        enemy: { name: "Mad Alchemist & Abomination", desc: "A reckless borderland transmuter and his glowing vat-born guardian.", hp: 70, ac: 15, atk: 8, dmg: 12, xp: 205, gold: 135, items: ["bq_alchemy_river_flask"], weakCw: ["SALVE_MIXED", "VALVES_REVERSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mad_alchemist_abomination_dypd6p"), desc: "A reckless borderland transmuter and his glowing vat-born guardian.", xp: 205, gold: 135, items: ["bq_alchemy_river_flask"], weakCw: ["SALVE_MIXED", "VALVES_REVERSED"] },
         choices: [
           { t: "Shut down the distillery furnaces and flush the sluice with clean spring water!", to: 5 }
         ]
@@ -1049,7 +1029,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Sun-Mirrors",
         title: "Automaton Wardens",
         text: "Gleaming bronze warden-robots with sun-forged halberds step smoothly from their niches to bar the inner pyramid!",
-        enemy: { name: "God-King's Warden Automatons", desc: "Ancient empire constructs powered by immortal solar crystals.", hp: 98, ac: 18, atk: 11, dmg: 15, xp: 295, gold: 160, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["TRAPS_DISARMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("god_king_s_warden_automatons_1p0cyyw"), desc: "Ancient empire constructs powered by immortal solar crystals.", xp: 295, gold: 160, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["TRAPS_DISARMED"] },
         choices: [
           { t: "Step through the mirrored archway into the Royal Treasury.", to: 3 }
         ]
@@ -1068,7 +1048,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sanctum of the God-King",
         title: "The Immortal God-King",
         text: "Rising from his golden sarcophagus in radiant sun-plate and a blazing khopesh, the ancient God-King declares: 'Prove yourself worthy of an empire's legacy—or turn to ash!'",
-        enemy: { name: "The Immortal God-King", desc: "Undying sovereign of a buried wasteland empire wielding solar fury.", hp: 126, ac: 18, atk: 12, dmg: 17, undead: true, xp: 450, gold: 300, items: ["bq_god_king_khopesh"], weakCw: ["TRAPS_DISARMED", "PRISM_SHIFTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_immortal_god_king_13uvzpi"), desc: "Undying sovereign of a buried wasteland empire wielding solar fury.", xp: 450, gold: 300, items: ["bq_god_king_khopesh"], weakCw: ["TRAPS_DISARMED", "PRISM_SHIFTED"] },
         choices: [
           { t: "Claim the fallen sovereign's royal seal as the vault bows in silent tribute.", to: 5 }
         ]

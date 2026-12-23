@@ -38,7 +38,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Entrance Hall",
         title: "Coppery Stains",
         text: "A thick coppery scent hangs in the dark hall. Rust-red stains coat the flagstones, and pale Vampire Spawn servants drop from the vaulted ceiling with bared fangs!",
-        enemy: { name: "Bloodstone Vampire Spawn", desc: "Starved thralls guarding the Nightreaver's threshold.", hp: 86, ac: 17, atk: 11, dmg: 11, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 260, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bloodstone_vampire_spawn_1yh2liv"), desc: "Starved thralls guarding the Nightreaver's threshold.", xp: 260, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Inspect the hidden crimson runes beside the spiral staircase.", badge: "Arcana / Perception DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 3, fail: 3, passMsg: "You disrupt a blood-siphon sigil feeding the Nightreaver's vitality!", failMsg: "The dark runes pulse silently as you ascend." }, onPass: { cw: "BLOOD_SIGIL_BROKEN", msg: "Disrupted the Nightreaver's Blood Siphon!" } },
           { t: "Ascend directly to the Hall of Tormented Souls.", to: 3 }
@@ -48,7 +48,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Tormented Souls",
         title: "Wails of Two Centuries",
         text: "Caged spirit-lanterns line the curved walls, trapping the ghosts of the Nightreaver's victims. A swirling Crimson Wraith bursts from a shattered lantern!",
-        enemy: { name: "Crimson Blood-Wraith", desc: "Vengeful spirit twisted by blood necromancy.", hp: 90, ac: 17, atk: 11, dmg: 12, undead: true, abilities: ["breath", "cleave"], resist: ["necrotic", "physical"], vuln: ["radiant", "force"], xp: 275, gold: 130, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("crimson_blood_wraith_xpxohp"), desc: "Vengeful spirit twisted by blood necromancy.", xp: 275, gold: 130, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 2 },
         choices: [
           { t: "Shatter the spirit-lanterns to free the trapped souls before climbing.", to: 4, onChoose: { cw: "SOULS_FREED", healHp: 16, msg: "Grateful spirits bless you (+16 HP) before passing on!" } },
           { t: "Press straight up to the Sanguine Laboratory.", to: 4 }
@@ -67,7 +67,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Blood Sanctum",
         title: "The Nightreaver Awakens",
         text: "Wrapped in a cloak of living crimson mist, the ancient vampire blood mage known as the Nightreaver rises from his obsidian throne! 'The Lord Marshal sends fresh blood to my table,' he purrs, summoning swarms of bats as his Blood Feast magic flares!",
-        enemy: { name: "The Nightreaver", desc: "200-year-old vampire blood mage of Bloodstone Tower.", hp: 112, ac: 18, atk: 12, dmg: 14, undead: true, isBoss: true, abilities: ["summon_minion", "breath", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 380, gold: 280, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["BLOOD_SIGIL_BROKEN", "SOULS_FREED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_nightreaver_1sxbiho"), desc: "200-year-old vampire blood mage of Bloodstone Tower.", xp: 380, gold: 280, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["BLOOD_SIGIL_BROKEN", "SOULS_FREED"] },
         choices: [
           { t: "Drive a stake through the Nightreaver's heart and burn his coffin!", to: 6 }
         ]
@@ -127,13 +127,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Ivory Antechamber",
         title: "Warped Dimensions",
         text: "Inside, the Ivory Tower is vastly wider than its slender exterior! Tall starlight mirrors stretch into dizzying infinity, and aristocrats in silver masks step directly out of the glass with drawn rapiers!",
-        enemy: {
-          name: "Shadow Fey Mirror-Duelists",
-          desc: "Aristocratic fey blades sworn to defend the Lunar Knight's threshold.",
-          hp: 92, ac: 17, atk: 12, dmg: 12, xp: 290, gold: 140,
-          abilities: ["cleave", "shield_wall"],
-          resist: ["cold", "necrotic"],
-          vuln: ["radiant"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("shadow_fey_mirror_duelists_1gq5059"),
+          desc: "Aristocratic fey blades sworn to defend the Lunar Knight's threshold.", xp: 290, gold: 140,
           items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"),
           flee: 1,
           weakCw: ["FEY_ETIQUETTE", "MIRROR_SIGIL"]
@@ -166,13 +161,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Silver Hounds",
         title: "The Moonlit Pack",
         text: "Translucent lunar hounds with eyes like burning white stars prowl a marble bridge suspended over a bottomless chasm of drifting silver clouds!",
-        enemy: {
-          name: "Lunar Star-Hounds",
-          desc: "Fey pack-beasts wreathed in blinding moonlight.",
-          hp: 96, ac: 18, atk: 12, dmg: 13, xp: 310, gold: 150,
-          abilities: ["breath", "poison_spit"],
-          resist: ["radiant", "cold"],
-          vuln: ["necrotic"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lunar_star_hounds_1u0cn9f"),
+          desc: "Fey pack-beasts wreathed in blinding moonlight.", xp: 310, gold: 150,
           items: rollRandomLoot(["material", "valuable"], 1, "very_rare"),
           flee: 4,
           weakCw: ["MIRROR_SIGIL"]
@@ -205,14 +195,8 @@ window.OAKHAVEN.registerQuests({
         zone: "Court of the Lunar Knight",
         title: "Flashing Blade Dance",
         text: "Radiant moonbeams explode from the Lunar Knight's rapier and parrying dagger as he flashes in silver arcs across the starlit marble floor!",
-        enemy: {
-          name: "The Lunar Knight",
-          desc: "Exiled right hand of the Moonlit King, master of radiant fey bladework.",
-          hp: 122, ac: 18, atk: 13, dmg: 15, xp: 430, gold: 320,
-          isBoss: true,
-          abilities: ["cleave", "shield_wall", "breath"],
-          resist: ["radiant", "cold"],
-          vuln: ["necrotic"],
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_lunar_knight_9ev98i"),
+          desc: "Exiled right hand of the Moonlit King, master of radiant fey bladework.", xp: 430, gold: 320,
           items: ["bq_lunar_knight_spurs"],
           weakCw: ["HONOR_DUEL", "LUNAR_OATH", "HONOR_PROVEN", "RELIQUARY_BLESSED"]
         },
@@ -285,7 +269,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Misty Pine Trail",
         title: "A Trollkin in the Mist",
         text: "Snarling out of the coastal fog steps Ornfisk, a hulking Mossback trollkin raider backed by six yipping kobold scouts armed with demonfire flasks!",
-        enemy: { name: "Ornfisk & Kobold Scouts", desc: "Mossback trollkin raider and kobold skirmishers.", hp: 30, ac: 12, atk: 5, dmg: 5, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["fire"], xp: 75, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RAIDER_AMBUSH_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ornfisk_kobold_scouts_7qjzrg"), desc: "Mossback trollkin raider and kobold skirmishers.", xp: 75, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["RAIDER_AMBUSH_SPOTTED"] },
         choices: [
           { t: "Follow the shoreline toward the palisade of Nargenstal.", to: 3 }
         ]
@@ -303,7 +287,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Rocky Beach",
         title: "Claws of the Sea King",
         text: "Svetvik cracks his iron prod as Execlactas the Sea King Crab charges across the wet shingle!",
-        enemy: { name: "Svetvik & Execlactas", desc: "Trollkin beast-handler and giant armored sea crab.", hp: 34, ac: 13, atk: 5, dmg: 6, abilities: ["cleave", "shield_wall"], resist: ["cold", "physical"], vuln: ["lightning", "acid"], xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("svetvik_execlactas_xdxtw8"), desc: "Trollkin beast-handler and giant armored sea crab.", xp: 85, gold: 45, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Slip through the timber palisade into Nargenstal!", to: 5, onChoose: { cw: "CRAB_SLAIN", msg: "Cleared the shore route!" } }
         ]
@@ -321,7 +305,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Great Barn",
         title: "Moregoth's Watch",
         text: "Massive trollkin guard Moregoth and a pack of kobold sentries lounge before the barred barn doors, roasting stolen mutton!",
-        enemy: { name: "Moregoth & Kobold Guards", desc: "Trollkin jailor and kobold spearmen guarding the captives.", hp: 36, ac: 13, atk: 6, dmg: 6, abilities: ["cleave", "shield_wall"], resist: ["poison"], vuln: ["fire"], xp: 95, gold: 50, items: rollRandomLoot(["weapon", "consumable"], 1, "rare"), flee: 5 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("moregoth_kobold_guards_thsqti"), desc: "Trollkin jailor and kobold spearmen guarding the captives.", xp: 95, gold: 50, items: rollRandomLoot(["weapon", "consumable"], 1, "rare"), flee: 5 },
         choices: [
           { t: "Unbar the barn doors and rally the freed villagers!", to: 7 }
         ]
@@ -365,7 +349,7 @@ window.OAKHAVEN.registerQuests({
         title: "Counterattack by Night",
         safeRetreat: true,
         text: "Under a cold coastal moon, war-horns blare from the Frost Maiden Inn! Screaming trollkin berserkers charge down the muddy lane to retake the Great Barn!",
-        enemy: { name: "Mossback Night Reavers", desc: "Ferocious trollkin counterattacking under cover of darkness.", hp: 38, ac: 13, atk: 6, dmg: 6, abilities: ["cleave"], resist: ["poison", "cold"], vuln: ["fire"], xp: 95, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mossback_night_reavers_14k9yzx"), desc: "Ferocious trollkin counterattacking under cover of darkness.", xp: 95, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Pursue the routed raiders toward the village dock.", to: 2 }
         ]
@@ -383,7 +367,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shepherd's Hill",
         title: "The Blood Price",
         text: "At the edge of the village stands the Mossback Trollkin Shaman, chanting over raven-bone fetishes to summon a storm of blood-ice over the harbor!",
-        enemy: { name: "Mossback Trollkin Shaman", desc: "Fierce tribal spellcaster demanding the Blood Price.", hp: 40, ac: 13, atk: 6, dmg: 7, abilities: ["breath", "summon_minion"], resist: ["cold", "necrotic"], vuln: ["fire", "radiant"], xp: 110, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mossback_trollkin_shaman_1r9c78c"), desc: "Fierce tribal spellcaster demanding the Blood Price.", xp: 110, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Kick apart the bone-altar and march on the Frost Maiden Inn!", to: 4, onChoose: { healHp: 10, msg: "Broke the Shaman's curse and caught your second wind (+10 HP)!" } }
         ]
@@ -401,7 +385,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Frost Maiden Common Room",
         title: "The Red-Armored Horror",
         text: "Overturning the oak hearth-table, the towering ogre chieftain Coalkell rises in battered crimson plate! 'Little crows dare peck at Coalkell?! I'll paint the sea red with you!'",
-        enemy: { name: "Coalkell the Red-Armored Ogre", desc: "Brutal ogre chieftain of the Mossback Reavers.", hp: 48, ac: 14, atk: 7, dmg: 8, isBoss: true, abilities: ["cleave", "shield_wall", "breath"], resist: ["fire", "physical"], vuln: ["lightning", "cold"], xp: 155, gold: 105, items: ["bq_coalkell_maul"], weakCw: ["COALKELL_WEAKNESS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("coalkell_the_red_armored_ogre_fu7wcc"), desc: "Brutal ogre chieftain of the Mossback Reavers.", xp: 155, gold: 105, items: ["bq_coalkell_maul"], weakCw: ["COALKELL_WEAKNESS"] },
         choices: [
           { t: "Cast Coalkell's crimson helm into the square to scatter the remaining kobolds!", to: 6 }
         ]
@@ -474,7 +458,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Wheel-Barricade",
         title: "Goblin Outriders",
         text: "Three scrappy goblin bandits wearing battered soup pots as helmets pop out from behind stacked hay bales! One bangs a copper frying pan like a war-drum while the others hurl rotten turnips and brandish jagged shortswords: 'For General Dib! Get the tall-legs!'",
-        enemy: { name: "Dib's Wagon Lackeys", desc: "Scrappy goblin bandits wearing soup-pot helmets and brandishing rusty blades.", hp: 15, ac: 10, atk: 3, dmg: 3, abilities: ["cleave"], resist: ["poison"], vuln: ["fire"], xp: 35, gold: 15, items: rollRandomLoot(["consumable"], 1, "common"), flee: 1, weakCw: ["DIB_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dib_s_wagon_lackeys_133ltbv"), desc: "Scrappy goblin bandits wearing soup-pot helmets and brandishing rusty blades.", xp: 35, gold: 15, items: rollRandomLoot(["consumable"], 1, "common"), flee: 1, weakCw: ["DIB_FLANKED"] },
         choices: [
           { t: "Vault over the wheel-barricade into the wagon's canvas-draped courtyard.", to: 5 }
         ]
@@ -516,7 +500,7 @@ window.OAKHAVEN.registerQuests({
           "Perched atop a teetering pyramid of stolen Gouda wheels and peppercorn crates stands <strong>Dib Halfling-Chewer</strong> himself, brandishing a notched butcher's cleaver and a heavy iron-rimmed wagon-wheel buckler! Behind him, charcoal blueprints for a far larger, spike-wheeled carriage are pinned to the floorboards with bent forks.",
           "<em>'None breach the Impregnable Fortress of Dib!'</em> he shrieks, hopping down with surprising agility. <em>'Taste steel and wagon-grease!'</em>"
         ],
-        enemy: { name: "Dib Halfling-Chewer & Guard", desc: "Ambitious, surprisingly crafty goblin wagon-lord wielding a cleaver and wheel-shield.", hp: 20, ac: 11, atk: 4, dmg: 4, isBoss: true, abilities: ["shield_wall", "cleave"], resist: ["poison"], vuln: ["fire"], xp: 50, gold: 30, items: ["bq_dib_wagon_shield"], weakCw: ["DIB_STUNG", "HONOR_DUEL", "BANNER_BURNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dib_halfling_chewer_guard_26gcns"), desc: "Ambitious, surprisingly crafty goblin wagon-lord wielding a cleaver and wheel-shield.", xp: 50, gold: 30, items: ["bq_dib_wagon_shield"], weakCw: ["DIB_STUNG", "HONOR_DUEL", "BANNER_BURNED"] },
         choices: [
           { t: "Corner Dib before he can reach the rear floorboards!", to: 8 }
         ]
@@ -587,7 +571,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Wagon Lower Deck",
         title: "The Firework Crew",
         text: "Inside the rattling wooden belly, goblin sappers light sputtering alchemical rockets aimed out the arrow-slits!",
-        enemy: { name: "Dib's Goblin Sappers", desc: "Reckless goblin grenadiers riding the lower deck.", hp: 22, ac: 11, atk: 4, dmg: 4, abilities: ["poison_spit"], resist: ["fire"], vuln: ["cold"], xp: 45, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dib_s_goblin_sappers_170y7oo"), desc: "Reckless goblin grenadiers riding the lower deck.", xp: 45, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Sabotage the steering axle before climbing to the roof!", badge: "Might / Lockpicking DC 11", check: { stat: "might", skill: "Athletics", dc: 11, pass: 3, fail: 3, passMsg: "You wedge an iron crowbar into the gear-box—the juggernaut lurches!", failMsg: "The axle shakes too violently to jam." }, onPass: { cw: "AXLE_JAMMED", msg: "Jammed the Wagon of Doom's gears!" } },
           { t: "Climb the ladder straight to the armored roof!", to: 3 }
@@ -597,7 +581,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Wagon Roof",
         title: "The Worg Draft-Drivers",
         text: "Two armored goblin whip-masters spur the snarling draft-worgs pulling the juggernaut through the trees!",
-        enemy: { name: "Goblin Outrider & Draft-Worg", desc: "Snarling worg beast and goblin driver.", hp: 25, ac: 12, atk: 4, dmg: 5, abilities: ["cleave", "poison_spit"], resist: [], vuln: ["fire"], xp: 55, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("goblin_outrider_draft_worg_vttjer"), desc: "Snarling worg beast and goblin driver.", xp: 55, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 2 },
         choices: [
           { t: "Climb up to Dib's Iron Crow's Nest!", to: 4 }
         ]
@@ -606,7 +590,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Crow's Nest",
         title: "Dib's Final Contraption",
         text: "Wearing goggles and a tin-plate breastplate, Dib Halfling-Chewer cranks a multi-barrel crossbow bolted to the roof! 'This time Dib wins! Taste the Wagon of Doom!'",
-        enemy: { name: "Dib, Captain of the Wagon of Doom", desc: "Armored goblin mastermind firing his homemade repeater.", hp: 30, ac: 12, atk: 5, dmg: 5, isBoss: true, abilities: ["shield_wall", "breath", "cleave"], resist: ["fire"], vuln: ["lightning", "acid"], xp: 75, gold: 55, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["AXLE_JAMMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dib_captain_of_the_wagon_of_doom_12d0leu"), desc: "Armored goblin mastermind firing his homemade repeater.", xp: 75, gold: 55, items: rollRandomLoot(["weapon", "accessory"], 1, "rare"), weakCw: ["AXLE_JAMMED"] },
         choices: [
           { t: "Cut the worg harnesses and pull the emergency brake!", to: 5 }
         ]
@@ -666,7 +650,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Occupied Boulevard",
         title: "Dragonkin Patrol",
         text: "Scaled Mharoti dragonkin soldiers and their kobold trackers block the plaza before the crossroads temple, demanding tribute in the name of their dragon mistress!",
-        enemy: { name: "Mharoti Occupation Patrol", desc: "Armored dragonkin legionaries and kobold scouts.", hp: 48, ac: 14, atk: 7, dmg: 7, abilities: ["shield_wall", "cleave"], resist: ["fire"], vuln: ["cold"], xp: 125, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_occupation_patrol_1us1mc7"), desc: "Armored dragonkin legionaries and kobold scouts.", xp: 125, gold: 60, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Enter the torchlit sanctuary of the Temple of Hecate.", to: 3 }
         ]
@@ -693,7 +677,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Labyrinth Threshold",
         title: "Rival Treasure Hunters",
         text: "Before you can descend, a band of ruthless dragon-cult mercs leaps from the ruined galleries to steal the curative vial!",
-        enemy: { name: "Mharoti Relic-Hunters", desc: "Cutthroat mercenaries hired to seize the Heart of Roshgazi.", hp: 52, ac: 15, atk: 7, dmg: 8, abilities: ["poison_spit", "cleave"], resist: ["fire"], vuln: ["cold"], xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_relic_hunters_1nq1mkr"), desc: "Cutthroat mercenaries hired to seize the Heart of Roshgazi.", xp: 140, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 3 },
         choices: [
           { t: "Secure the curative vial and step onto the threshold of the First Labyrinth!", to: 6 }
         ]
@@ -755,7 +739,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Second Maze: Streets of Kaptaria",
         title: "Phantoms of the Tannery",
         text: "Suddenly you stand on phantom cobbled streets pulled from a distant city! Flickering street-lamps cast twisted shadows across brick tanneries as Spectral Fists erupt from the walls alongside maddened Minotaur Shades driven wild by the cracked Heart!",
-        enemy: { name: "Maddened Labyrinth Shades", desc: "Lost echoes of ancient minotaur guardians.", hp: 54, ac: 15, atk: 8, dmg: 8, undead: true, xp: 150, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MAZE_ATTUNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("maddened_labyrinth_shades_xe1yhb"), desc: "Lost echoes of ancient minotaur guardians.", xp: 150, gold: 70, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["MAZE_ATTUNED"] },
         choices: [
           { t: "Investigate a softly glowing lantern-shrine tucked inside the phantom tannery alley.", to: 11 },
           { t: "Cross the shimmering archway straight into the Third Maze.", to: 3 }
@@ -775,7 +759,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Third Maze: Broken Gallery",
         title: "Guardians of the Crack",
         text: "Crystalline maze-constructs born from the Labyrinth's feverish delirium rise from the shattered mosaic tiles, their faceted limbs humming with discordant light to bar your path!",
-        enemy: { name: "Fractured Maze Constructs", desc: "Jagged living stone guardians warped by the Heart's madness.", hp: 56, ac: 15, atk: 8, dmg: 9, xp: 160, gold: 80, items: rollRandomLoot(["valuable", "material"], 1, "very_rare"), flee: 3, weakCw: ["FACE_CALMED", "MAZE_ATTUNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fractured_maze_constructs_n9zett"), desc: "Jagged living stone guardians warped by the Heart's madness.", xp: 160, gold: 80, items: rollRandomLoot(["valuable", "material"], 1, "very_rare"), flee: 3, weakCw: ["FACE_CALMED", "MAZE_ATTUNED"] },
         choices: [
           { t: "Pause in the silver-lit Resonance Ante-Chamber before opening the doors to the Heart.", to: 12 },
           { t: "Push straight through the towering brass doors into the Heart of Roshgazi!", to: 5 }
@@ -794,7 +778,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of Roshgazi",
         title: "The Fever Breaks",
         text: "As the golden curative seals the crystal fractures in a chime of silver resonance, a raging manifestation of the maze's three-hundred-year madness tears free as a towering Living Labyrinth Elemental!",
-        enemy: { name: "Avatar of the Mad Maze", desc: "Chaotic stone-and-starlight manifestation expelled from the Heart.", hp: 64, ac: 15, atk: 8, dmg: 9, xp: 195, gold: 120, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["MAZE_ATTUNED", "CURATIVE_PRIMED", "PILGRIM_HYMN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("avatar_of_the_mad_maze_1c3s9an"), desc: "Chaotic stone-and-starlight manifestation expelled from the Heart.", xp: 195, gold: 120, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["MAZE_ATTUNED", "CURATIVE_PRIMED", "PILGRIM_HYMN"] },
         choices: [
           { t: "Watch the Heart of Roshgazi settle into a calm, steady pulse of silver light!", to: 7 }
         ]
@@ -885,7 +869,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Moonlit Amphitheater",
         title: "The Kobold Host",
         text: "Fanatical dragon-sworn kobolds and flame-wielding drake-knights rush to pin you down before their mistress lands!",
-        enemy: { name: "Mharoti Dragon-Sworn Host", desc: "Zealous kobold archers and armored dragonkin vanguard.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_dragon_sworn_host_1pt1gtc"), desc: "Zealous kobold archers and armored dragonkin vanguard.", xp: 175, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Stand your ground as the dragon crashes down onto the marble tiles!", to: 3 }
         ]
@@ -894,7 +878,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Roshgazi Amphitheater",
         title: "Breath of the Mharoti",
         text: "With a thunderous beat of leathery wings, the ambitious Mharoti dragon alights atop the labyrinth entrance! 'You healed the Heart just in time for me to claim it, little mortal! Kneel or burn!'",
-        enemy: { name: "Mharoti Flame-Dragon", desc: "Ambitious young dragon seeking dominion over the First Labyrinth.", hp: 76, ac: 16, atk: 9, dmg: 11, xp: 260, gold: 195, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LABYRINTH_AID"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mharoti_flame_dragon_13yje6s"), desc: "Ambitious young dragon seeking dominion over the First Labyrinth.", xp: 260, gold: 195, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["LABYRINTH_AID"] },
         choices: [
           { t: "Drive the wounded dragon from the skies of Roshgazi!", to: 4 }
         ]
@@ -961,7 +945,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Outer Vault",
         title: "The Blood Pudding",
         text: "Crimson channels run along the vaulted floor toward a bubbling central drain. Suddenly, a glistening, acidic mass of congealed crimson rises from the basin—a Blood Pudding!",
-        enemy: { name: "Sanguine Blood Pudding", desc: "Heaving necrotic ooze born from Alkava's experiments.", hp: 42, ac: 13, atk: 6, dmg: 7, xp: 105, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sanguine_blood_pudding_29mho6"), desc: "Heaving necrotic ooze born from Alkava's experiments.", xp: 105, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Advance past the storage alcoves to the Holding Cells.", to: 3 }
         ]
@@ -970,7 +954,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Holding Cells",
         title: "Blood Zombies",
         text: "Iron cages line the damp corridor—several Karvolia villagers still breathe inside, weak and pale! Guarding the keys shamblers of crimson-drenched undead lurch forward!",
-        enemy: { name: "Alkava's Blood Zombies", desc: "Necromantic corpses animated by stolen lifeblood.", hp: 44, ac: 14, atk: 7, dmg: 7, undead: true, xp: 115, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("alkava_s_blood_zombies_2a4ad7"), desc: "Necromantic corpses animated by stolen lifeblood.", xp: 115, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 2 },
         choices: [
           { t: "Unlock the cages and guide the surviving villagers to the stairs!", to: 4, onChoose: { cw: "VILLAGERS_SAVED", healHp: 10, msg: "Freed the surviving Karvolia donors and tended your wounds (+10 HP)!" } }
         ]
@@ -988,7 +972,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Blood Sanctum",
         title: "Sister Alkava of the Red Goddess",
         text: "Intoxicated by the forbidden power she hid from her own priesthood, Sister Alkava floats inches above a crimson altar, eyes glowing ruby! 'You dare interrupt my ascension?! Your veins will fill the next cauldron!'",
-        enemy: { name: "Sister Alkava", desc: "Power-drunk blood priestess of the Red Goddess.", hp: 56, ac: 15, atk: 8, dmg: 8, xp: 175, gold: 120, items: ["bq_alkava_chalice"], weakCw: ["CAULDRON_LORE", "CAULDRON_TOPPLES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sister_alkava_1557cwb"), desc: "Power-drunk blood priestess of the Red Goddess.", xp: 175, gold: 120, items: ["bq_alkava_chalice"], weakCw: ["CAULDRON_LORE", "CAULDRON_TOPPLES"] },
         choices: [
           { t: "Purify the altar and collapse the profane Blood Vaults.", to: 6 }
         ]
@@ -1047,7 +1031,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Perfume District",
         title: "Alley of Saffron & Claws",
         text: "Head-spinning scents of myrrh and rosewater fill the winding awnings. Suddenly, a gang of rival alley-thugs corners you beside a fountain of sleeping temple cats!",
-        enemy: { name: "Perfume District Cutpurses", desc: "Nimble street thieves hunting the Grimalkin Eye.", hp: 16, ac: 10, atk: 3, dmg: 3, xp: 35, gold: 20, items: rollRandomLoot(["consumable", "valuable"], 1, "common"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("perfume_district_cutpurses_1sklj24"), desc: "Nimble street thieves hunting the Grimalkin Eye.", xp: 35, gold: 20, items: rollRandomLoot(["consumable", "valuable"], 1, "common"), flee: 1 },
         choices: [
           { t: "Follow the trail of sand-touched footprints toward the Pit's rim.", to: 3 }
         ]
@@ -1065,7 +1049,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Rooftop Awning",
         title: "Three Sides to Every Story",
         text: "The moment the Grimalkin Eye touches your palm, both Mistress Henna's crew and the gnoll merchant's hyena-handlers leap onto the bazaar rooftops demanding you hand it over!",
-        enemy: { name: "Gnoll Enforcer & Hyena", desc: "Treacherous gnoll bruiser trying to seize the relic.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 50, gold: 30, items: ["bq_grimalkin_eye"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gnoll_enforcer_hyena_er5kaf"), desc: "Treacherous gnoll bruiser trying to seize the relic.", xp: 50, gold: 30, items: ["bq_grimalkin_eye"] },
         choices: [
           { t: "Return the Grimalkin Eye's guardianship to Bastet's temple priests (keep its blessing).", to: 5, onChoose: { cw: "BASTET_BLESSED", msg: "The priests of Bastet reward your honor with gold and a charm!" } },
           { t: "Strike a clever deal with Mistress Henna to split the finder's fee.", to: 5, onChoose: { gold: 35, msg: "Henna laughs in delight and shares 35 GP!" } }
@@ -1124,7 +1108,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Quiet Village",
         safeRetreat: true,
         text: "An eerie, damp hush hangs over the timber hamlet of Hulgig. Violet puffballs sprout along every fencepost, and shambling husks crusted in glowing fungi—Sporeborn—lurch out of the twilight mist toward the barricaded village longhouse!",
-        enemy: { name: "Hulgig Sporeborn", desc: "Fungal-infected husks wandering the hamlet.", hp: 16, ac: 10, atk: 3, dmg: 3, xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hulgig_sporeborn_vuyz7y"), desc: "Fungal-infected husks wandering the hamlet.", xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1 },
         choices: [
           { t: "Knock at the barricaded Hulgig Longhouse to speak with Elder Maren first.", to: 9 },
           { t: "Follow the glowing violet spore-trail straight down into the limestone caverns.", to: 2 }
@@ -1154,7 +1138,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Gloomy Waterway",
         title: "Subterranean Ambush",
         text: "Phosphorescent ripples shimmer across a dark underground stream as contagion-maddened Cave Beetles and Sporeborn guards burst from the mossy fungal banks!",
-        enemy: { name: "Waterway Sporeborn & Beetles", desc: "Contagion-maddened cavern scavengers.", hp: 18, ac: 11, atk: 3, dmg: 3, xp: 40, gold: 20, items: rollRandomLoot(["material", "consumable"], 1, "uncommon"), flee: 3 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("waterway_sporeborn_beetles_uwjd1v"), desc: "Contagion-maddened cavern scavengers.", xp: 40, gold: 20, items: rollRandomLoot(["material", "consumable"], 1, "uncommon"), flee: 3 },
         choices: [
           { t: "Slip up to the quiet Hero's Rest alcove before facing Enok.", to: 10 },
           { t: "Clear the fallen rubble and step straight into the Fungal Garden.", to: 5 }
@@ -1164,7 +1148,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Fungal Garden",
         title: "Enok, The Spore Lord",
         text: "Towering bioluminescent toadstools illuminate the vaulted garden like stained glass. At its center stands Enok—swollen with virulent violet spores, weeping telepathically even as the contagion forces their massive limbs to strike! 'End this blight... save Bellgrove!'",
-        enemy: { name: "Enok, Corrupted Spore Lord", desc: "Infected mycolid leader wracked by the virulent fungal blight.", hp: 23, ac: 11, atk: 4, dmg: 4, xp: 60, gold: 40, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), weakCw: ["BELLGROVE_ALLY", "SPORE_CURE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("enok_corrupted_spore_lord_p3zoie"), desc: "Infected mycolid leader wracked by the virulent fungal blight.", xp: 60, gold: 40, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), weakCw: ["BELLGROVE_ALLY", "SPORE_CURE"] },
         choices: [
           { t: "Scatter your pure blue Antidote Mist over Enok's roots so the Spore Lord survives!", reqCw: "SPORE_CURE", badge: "SPORE_CURE", to: 6, onChoose: { gold: 25, xp: 25, msg: "The violet crust flakes away harmlessly—Enok rises healed as Bellgrove cheers (+25 GP, +25 XP)!" } },
           { t: "Burn away the virulent violet core so the clean spores can regrow!", to: 6 },

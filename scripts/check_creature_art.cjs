@@ -3,8 +3,9 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 global.window = global;
 require("../js/registry");
+require("../data/maps/summon_bestiary.js");
 for (const id of ["monster_art_manifest", "nortaria_world_graph", "world_map",
-  "outskirts_encounters", "encounter_art", "summon_bestiary"]) {
+  "outskirts_encounters", "encounter_art"]) {
   require("../data/maps/" + id);
 }
 for (const file of fs.readdirSync("data/quests")) {
@@ -36,8 +37,9 @@ const engine = fs.readFileSync("js/engine.js", "utf8");
 for (const match of engine.matchAll(/(?:enemy:|beast:|const foePool = .*?\[)\s*\{\s*name:\s*"([^"]+)"/g)) {
   names.add(match[1]);
 }
+for (const entry of Object.values(window.OAKHAVEN.Bestiary.enemies)) names.add(entry.name);
 for (const name of names) assert.ok(monsterArt.byName[name], "Missing portrait for " + name);
-for (const path of [...Object.values(monsterArt.byName), ...Object.values(summonBestiary).map(s => s.artPath)]) {
+for (const path of [...Object.values(monsterArt.byName), ...Object.values(summonBestiary).map(s => s.artPath), ...Object.values(window.OAKHAVEN.Bestiary.customSummons).map(s => s.artPath)]) {
   assert.ok(fs.existsSync(path), "Missing file " + path);
 }
 for (const undead of [true, false]) {

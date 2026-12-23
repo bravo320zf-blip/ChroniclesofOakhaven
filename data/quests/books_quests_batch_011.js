@@ -34,7 +34,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 1 • Shrine of Charun & Cells",
         title: "Ushulx & The Crimson Ogre Scar",
         text: "Flickering tallow lamps reveal iron torture racks and a grim Shrine of Charun. Charging out of Cell 109 lumbers Scar—the Gaoler's tusked crimson ogre assistant—swinging a meat-cleaver while blood cultist Ushulx bargains desperately from behind the bars!",
-        enemy: { name: "Scar the Crimson Ogre & Guards", desc: "Tusked crimson brute enforcing the Gaoler's dungeons.", hp: 28, ac: 12, atk: 5, dmg: 5, xp: 70, gold: 40, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CRYPT_SNEAK", "POPPY_DRAUGHT", "CHARUN_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("scar_the_crimson_ogre_guards_19njutl"), desc: "Tusked crimson brute enforcing the Gaoler's dungeons.", xp: 70, gold: 40, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CRYPT_SNEAK", "POPPY_DRAUGHT", "CHARUN_WARD"] },
         choices: [
           { t: "Duck into the smoky Guard Pantry to cut the alarm bells and check the strongbox.", to: 10 },
           { t: "Confront the infamous Gaoler inside his iron-barred bedchamber!", to: 3 }
@@ -44,7 +44,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 1 • Gaoler's Chamber",
         title: "The Bogeyman of Redtower",
         text: "Rattling heavy iron manacles and a wicked flensing hook, the terrifying Gaoler steps from the shadows beside the descending stairs to the Alchemist's Furnace! 'Fresh guests for the oubliette! Redtower never learns!'",
-        enemy: { name: "The Gaoler of Scarlet Citadel", desc: "Notorious torturer and kidnapper feared across Redtower.", hp: 32, ac: 12, atk: 5, dmg: 5, xp: 85, gold: 60, items: ["bq_gaoler_iron_keys"], weakCw: ["CRYPT_SNEAK", "OGRE_DRUGGED", "CHARUN_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_gaoler_of_scarlet_citadel_14shyzs"), desc: "Notorious torturer and kidnapper feared across Redtower.", xp: 85, gold: 60, items: ["bq_gaoler_iron_keys"], weakCw: ["CRYPT_SNEAK", "OGRE_DRUGGED", "CHARUN_WARD"] },
         choices: [
           { t: "Unlock the cells to free the Redtower captives and uncover the stairs to Level 2!", to: 4 }
         ]
@@ -154,7 +154,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 2 • Ooze Essence Extractor",
         title: "Danaska Maksilov & Super-Oozes",
         text: "Drenched in glowing reagents, obsessed alchemist Danaska Maksilov unleashes her alchemically supercharged, intelligent Acid Oozes across the furnace floor!",
-        enemy: { name: "Danaska Maksilov & Acid Oozes", desc: "Mad alchemist and her hyper-corrosive distilled oozes.", hp: 34, ac: 12, atk: 5, dmg: 6, xp: 90, gold: 50, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GOBLIN_PLAN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("danaska_maksilov_acid_oozes_17ycqub"), desc: "Mad alchemist and her hyper-corrosive distilled oozes.", xp: 90, gold: 50, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["GOBLIN_PLAN"] },
         choices: [
           { t: "Cross the shimmering Time Tributary into the Arcane Scriptorium!", to: 3 }
         ]
@@ -163,7 +163,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 2 • Arcane Scriptorium",
         title: "Cagoth-ze & The Time Construct",
         text: "Beside a hovering brass Time Construct bending the citadel's ley lines stands Cagoth-ze, Gellert's formidable arcane lieutenant! 'You dare disturb the master's research?!'",
-        enemy: { name: "Cagoth-ze, Lieutenant of Gellert", desc: "Powerful spellcaster harnessing the Scriptorium's Time Construct.", hp: 40, ac: 13, atk: 6, dmg: 6, xp: 115, gold: 80, items: ["bq_time_construct_gear"], weakCw: ["GOBLIN_PLAN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cagoth_ze_lieutenant_of_gellert_1h0jewf"), desc: "Powerful spellcaster harnessing the Scriptorium's Time Construct.", xp: 115, gold: 80, items: ["bq_time_construct_gear"], weakCw: ["GOBLIN_PLAN"] },
         choices: [
           { t: "Stabilize the Time Construct and unbar the spiral stair descending to Level 3!", to: 4 }
         ]
@@ -235,7 +235,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 3 • Sunken Mess Hall",
         title: "The Barracks Trollkin Warband",
         text: "Bellowing harsh war-cries in Gellert's name, disciplined Trollkin Raiders lock iron shields across the hearth-lit mess hall and surge forward with hooked spears!",
-        enemy: { name: "Barracks Trollkin Warband", desc: "Disciplined trollkin mercenaries holding Level 3 for Gellert.", hp: 48, ac: 14, atk: 7, dmg: 7, xp: 140, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["RAIDER_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("barracks_trollkin_warband_9ronnc"), desc: "Disciplined trollkin mercenaries holding Level 3 for Gellert.", xp: 140, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["RAIDER_FLANKED"] },
         choices: [
           { t: "Explore the ancient Dwarven Ring-Mage Forge to the north.", to: 3 },
           { t: "Search the Trollkin Sergeants' Quarters to the west.", to: 4 },
@@ -296,7 +296,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 3 • Clacking Caverns",
         title: "The Swarm & Trollkin Chief",
         text: "Deafening chitinous clicking echoes through the stalactite hall as the towering Trollkin Garrison Chief hefts a serrated halberd and the skittering subterranean Swarm surges across the wet basalt toward Shaft 317!",
-        enemy: { name: "Trollkin Chief & Cavern Swarm", desc: "Brutal warband commander and skittering underground horrors.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 190, gold: 130, items: ["bq_dwarven_ring_mage_band"], weakCw: ["SWARM_DISRUPTED", "CHIEF_AMBUSHED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("trollkin_chief_cavern_swarm_1v5modk"), desc: "Brutal warband commander and skittering underground horrors.", xp: 190, gold: 130, items: ["bq_dwarven_ring_mage_band"], weakCw: ["SWARM_DISRUPTED", "CHIEF_AMBUSHED"] },
         choices: [
           { t: "Secure the iron winch of Shaft 317 and inspect the dwarven armory locker.", to: 9 }
         ]
@@ -379,7 +379,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 4 • Guano Gallery",
         title: "Winged Cavern Predators",
         text: "Monstrous cave-bats and bound infernal imps dive out of the darkness around the sulfur-lit stalagmites, talons and barbed tails flashing!",
-        enemy: { name: "Cavern Dire-Bats & Imps", desc: "Screaming winged guardians patrolling the Diabolist's halls.", hp: 54, ac: 15, atk: 8, dmg: 8, resist: ["fire"], vuln: ["cold"], xp: 160, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["FACTIONS_DIVIDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cavern_dire_bats_imps_vue69d"), desc: "Screaming winged guardians patrolling the Diabolist's halls.", xp: 160, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["FACTIONS_DIVIDED"] },
         choices: [
           { t: "Press onward to the iron-banded doors of the Infernal Ante-Vault!", to: 4 }
         ]
@@ -409,7 +409,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 4 • Diabolist's Sanctum",
         title: "The Citadel Diabolist",
         text: "Wreathed in hellfire beside a towering Barbed Devil stands Gellert's loyal Diabolist, sworn to bar all intruders from descending to the Black River! 'None reach the master's river alive!'",
-        enemy: { name: "Gellert's Diabolist & Barbed Devil", desc: "Infernal summoner and fiendish bodyguard holding Level 4.", isBoss: true, hp: 68, ac: 15, atk: 8, dmg: 9, abilities: ["breath", "summon_minion"], resist: ["fire"], vuln: ["cold", "radiant"], xp: 225, gold: 155, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["FACTIONS_DIVIDED", "DEVIL_NAME", "CIRCLE_CRACKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gellert_s_diabolist_barbed_devil_17yf2lu"), desc: "Infernal summoner and fiendish bodyguard holding Level 4.", xp: 225, gold: 155, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["FACTIONS_DIVIDED", "DEVIL_NAME", "CIRCLE_CRACKED"] },
         choices: [
           { t: "Banish the Barbed Devil's remnants and inspect the sanctum's iron strongbox!", to: 7 }
         ]
@@ -480,7 +480,7 @@ window.OAKHAVEN.registerQuests({
         title: "The Reversing Current",
         safeRetreat: true,
         text: "A glossy subterranean river flows silently through ancient obsidian docks—then abruptly reverses its current in a pulse of blue ley-line magic! Shadow-fey river-stalkers emerge from the dark mist!",
-        enemy: { name: "Black River Shadow-Stalkers", desc: "Planar river-beasts drawn to the shadow road's overlap.", hp: 66, ac: 16, atk: 9, dmg: 10, xp: 200, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("black_river_shadow_stalkers_1d8r5g"), desc: "Planar river-beasts drawn to the shadow road's overlap.", xp: 200, gold: 95, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Cross the ley-lit ferry stone toward the deep Pool at the far bend!", to: 2 }
         ]
@@ -489,7 +489,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 5 • The Deep Pool",
         title: "Horror in the Pool",
         text: "Boiling up from the confluence of water, shadow road, and ley energy rises an ancient, tentacled eldritch Horror in the Pool that Gellert uses to guard the stair to Level 6!",
-        enemy: { name: "The Horror in the Pool", desc: "Abyssal shadow-river monstrosity guarding the lowest stairs.", hp: 84, ac: 16, atk: 10, dmg: 11, xp: 295, gold: 195, items: ["bq_black_river_oar_staff"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_horror_in_the_pool_1rsf7u1"), desc: "Abyssal shadow-river monstrosity guarding the lowest stairs.", xp: 295, gold: 195, items: ["bq_black_river_oar_staff"] },
         choices: [
           { t: "Step through the screaming wind-gate descending into Level 6: The Howling Halls!", to: 3 }
         ]
@@ -567,7 +567,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Level 6 • Chamber of the Sphere",
         title: "Void-Storm Sentinels",
         text: "Crackling Void Elementals and twisted ley-constructs rise around the humming black Sphere to shred anyone approaching Gellert's sanctuary!",
-        enemy: { name: "Howling Hall Void Sentinels", desc: "Elemental maelstrom horrors fueled by intersecting ley lines.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["WIND_BAFFLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("howling_hall_void_sentinels_1jomzs0"), desc: "Elemental maelstrom horrors fueled by intersecting ley lines.", xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["WIND_BAFFLED"] },
         choices: [
           { t: "Unseal the obsidian doors to Gellert the Gruesome's Inner Sanctum!", to: 3 }
         ]
@@ -645,7 +645,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Void Nexus",
         title: "Battle for the Scarlet Citadel",
         text: "Channeling screaming spheres of Void energy and undead guardians of House Holzanger, Gellert the Gruesome fights with centuries of cold malice!",
-        enemy: { name: "Gellert the Gruesome", desc: "Legendary Void-sorcerer and master of the Scarlet Citadel.", hp: 114, ac: 18, atk: 12, dmg: 14, xp: 430, gold: 320, items: ["bq_gellert_void_grimoire"], weakCw: ["LEY_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("gellert_the_gruesome_52am5y"), desc: "Legendary Void-sorcerer and master of the Scarlet Citadel.", xp: 430, gold: 320, items: ["bq_gellert_void_grimoire"], weakCw: ["LEY_BROKEN"] },
         choices: [
           { t: "Shatter Gellert's Void lectern and seal the deep ley nexus forever!", to: 3 }
         ]
@@ -720,7 +720,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Odeum Stage",
         title: "The Herald of Darkness",
         text: "As the fey audience writhes in dark ecstasy, the Herald of Darkness and her three shadow-priests unleash waves of blinding gloom across the footlights!",
-        enemy: { name: "Herald of Darkness & Priests", desc: "Dreadful fey master of ceremonies and her shadow-clergy.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 180, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SONG_RESISTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("herald_of_darkness_priests_1ma3r63"), desc: "Dreadful fey master of ceremonies and her shadow-clergy.", xp: 265, gold: 180, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SONG_RESISTED"] },
         choices: [
           { t: "Shatter the shadow-lanterns to break the Odeum's spell over the mortal guests!", to: 3 }
         ]
@@ -813,7 +813,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sunken Narthex",
         title: "Vine-Choked Temple Sentinel",
         text: "\"Crack-snap!\" An ancient temple guard's bones, bound tightly in thorny emerald creepers, drops from the chandelier rafters with raised stone halberd!",
-        enemy: { name: "Vine-Choked Sentinel", desc: "Skeletal temple warden animated by parasitic heartwood roots.", hp: 66, ac: 15, atk: 9, dmg: 9, undead: true, abilities: ["cleave", "poison_spit"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 185, gold: 95, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TANGLE_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("vine_choked_sentinel_1kf3pv6"), desc: "Skeletal temple warden animated by parasitic heartwood roots.", xp: 185, gold: 95, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["TANGLE_SPOTTED"] },
         choices: [
           { t: "Check on Mirella before descending toward the Ossuary Vestibule.", to: 5, onChoose: { healHp: 8, msg: "Mirella binds a bandage around your forearm (+8 HP) before retreating outside." } },
           { t: "Press immediately deeper into the Ossuary Vestibule.", to: 5 }
@@ -856,7 +856,7 @@ window.OAKHAVEN.registerQuests({
           "Across a circular sunken floor ribbed in golden inlays hangs a cathedral-sized canopy of thrashing vines. Dropping down from the rafters with shattering impact lands the **Awakened Vine Troll Skeleton**—massive pale troll bones lashed together by pulsing emerald tendrils, gripping a carved **Staff of the Python** like a war-maul!",
           "Hollow sockets blaze violet as the towering skeleton snaps its jaw and whips its barbed ceiling roots across the flagstones!"
         ],
-        enemy: { name: "Awakened Vine Troll Skeleton", desc: "Colossal root-bound undead troll skeleton commanding the temple canopy.", hp: 92, ac: 16, atk: 10, dmg: 12, undead: true, isBoss: true, abilities: ["cleave", "poison_spit", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["fire", "radiant"], xp: 340, gold: 210, items: ["bq_tangled_python_staff"], weakCw: ["TANGLE_SPOTTED", "PYTHON_GLYPHS_READ", "CEDAR_OIL", "TAPROOT_BURNED", "ROOTS_CONSECRATED", "TAPROOT_CRUSHED", "CHIMES_SILENCED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("awakened_vine_troll_skeleton_9gj29i"), desc: "Colossal root-bound undead troll skeleton commanding the temple canopy.", xp: 340, gold: 210, items: ["bq_tangled_python_staff"], weakCw: ["TANGLE_SPOTTED", "PYTHON_GLYPHS_READ", "CEDAR_OIL", "TAPROOT_BURNED", "ROOTS_CONSECRATED", "TAPROOT_CRUSHED", "CHIMES_SILENCED"] },
         choices: [
           { t: "Lift the fallen serpent staff and inspect the cracked crystal pedestal beneath the canopy.", to: 9 }
         ]
@@ -941,7 +941,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Base of the Sparking Spire",
         title: "Crackling Copper Stairs",
         text: "Blue arcs dance across copper stair-rails as rogue storm-sparks animate hovering brass sentinel-drones on the lower landings!",
-        enemy: { name: "Spire Spark-Drones", desc: "Overcharged copper constructs jolting intruders.", hp: 74, ac: 16, atk: 10, dmg: 11, xp: 235, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["COILS_DRAINED", "DRONES_FLANKED", "GROUND_SHUNTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("spire_spark_drones_i3rbc1"), desc: "Overcharged copper constructs jolting intruders.", xp: 235, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["COILS_DRAINED", "DRONES_FLANKED", "GROUND_SHUNTED"] },
         choices: [
           { t: "Slip through the service door into the Artificer's Storage Vault.", to: 5 },
           { t: "Harvest intact storm-tempered copper coils from the downed drones before climbing higher.", badge: "Spirit / Survival DC 15", check: { stat: "spirit", skill: "Survival", dc: 15, pass: 7, fail: 8, failDmg: 6, passMsg: "You unspool 80 GP of pristine storm-copper and climb to a barometer overlook above the crown!", failMsg: "Residual capacitor charge snaps your knuckles (-6 HP) as you hurry up toward the Apex Threshold." }, onPass: { cw: "COILS_SALVAGED", gold: 80, xp: 40 } },
@@ -1000,7 +1000,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Apex Capacitor",
         title: "The Runaway Storm-Colossus",
         text: "Surrounded by spinning copper rings shooting thunderbolts into the storm clouds stands a towering, overcharged Storm-Colossus!",
-        enemy: { name: "Overcharged Storm-Colossus", desc: "Massive lightning-infused construct on the verge of overload.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["APEX_ROUTED", "CONDUCTORS_CUT", "BREAKER_ARMED", "STATIC_BLED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("overcharged_storm_colossus_1mbpach"), desc: "Massive lightning-infused construct on the verge of overload.", xp: 330, gold: 215, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["APEX_ROUTED", "CONDUCTORS_CUT", "BREAKER_ARMED", "STATIC_BLED"] },
         choices: [
           { t: "Throw the main grounding breaker to bleed the lingering lightning harmlessly into the valley bedrock!", to: 11 }
         ]
@@ -1044,7 +1044,7 @@ window.OAKHAVEN.registerQuests({
         title: "Weeping Stones",
         safeRetreat: true,
         text: "Through a dead forest whose shadows dredge up bitter memories, black droplets weep down canyon walls toward the bone-strewn lair of evil oracle Lurinax—who divined the season the world will end!",
-        enemy: { name: "Eyes of Lurinax (Gibbering Mouthers)", desc: "Maddening multi-eyed horrors babbling forbidden prophecies.", hp: 82, ac: 16, atk: 11, dmg: 11, xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("eyes_of_lurinax_gibbering_mouthers_6lmxp0"), desc: "Maddening multi-eyed horrors babbling forbidden prophecies.", xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Step onto the painted Ocular Sigil to confront Lurinax himself!", to: 2 }
         ]
@@ -1053,7 +1053,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Meditation Mound of Bones",
         title: "Lurinax, Master of Visions",
         text: "Coiled atop splintered bones beside arcane tomes rises a colossal spectral serpent with a bearded old man's head and shadowy arms—the wicked spirit naga Lurinax! The floor's glowing Ocular Sigil flares with impending doom!",
-        enemy: { name: "Lurinax, Oracular Spirit Naga", desc: "Centuries-old serpent oracle guarding end-of-days prophecies.", hp: 104, ac: 17, atk: 12, dmg: 13, xp: 380, gold: 265, items: ["bq_lurinax_ocular_charm"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lurinax_oracular_spirit_naga_ci5fvy"), desc: "Centuries-old serpent oracle guarding end-of-days prophecies.", xp: 380, gold: 265, items: ["bq_lurinax_ocular_charm"] },
         choices: [
           { t: "Scatter Lurinax's dark ritual mortar and free the trapped souls of his victims!", to: 3 }
         ]
@@ -1125,7 +1125,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Obsidian Reliquary • Outer Colonnade",
         title: "Court of the Unburied",
         text: "Silver cobwebs drape frozen marble columns where Aganatha's spectral honor guard patrols in silent lockstep, their frost-rimmed halberds raised in eternal vigil!",
-        enemy: { name: "Aganatha's Spectral Honor Guard", desc: "Frost-wreathed phantom knights defending their restless queen.", hp: 88, ac: 17, atk: 11, dmg: 12, undead: true, xp: 295, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("aganatha_s_spectral_honor_guard_13xfps6"), desc: "Frost-wreathed phantom knights defending their restless queen.", xp: 295, gold: 145, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Follow the faint lantern glow toward the Frozen Ossuary Alcove.", to: 3 }
         ]
@@ -1201,7 +1201,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Throne-Crypt of Aganatha",
         title: "The Restless Shadow-Queen",
         text: "Crowned in swirling shadow-frost, the towering phantom Queen Aganatha shrieks in centuries-old sorrow as necrotic lightning arcs across the crypt!",
-        enemy: { name: "Queen Aganatha, Shadow-Wraith", desc: "Mighty undead sovereign trapped between life and rest.", hp: 112, ac: 18, atk: 12, dmg: 14, undead: true, xp: 420, gold: 295, items: ["bq_aganatha_shroud"], weakCw: ["GUARD_FLANKED", "CHIMES_QUIETED", "VOW_SPOKEN", "BRAZIERS_LIT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("queen_aganatha_shadow_wraith_4rb6j9"), desc: "Mighty undead sovereign trapped between life and rest.", xp: 420, gold: 295, items: ["bq_aganatha_shroud"], weakCw: ["GUARD_FLANKED", "CHIMES_QUIETED", "VOW_SPOKEN", "BRAZIERS_LIT"] },
         choices: [
           { t: "Drape the consecrated silver shroud gently over her sarcophagus to grant her eternal peace!", to: 10 }
         ]

@@ -32,7 +32,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Rat-Filled Alley",
         title: "Wharfling Ambush",
         text: "Wedged between two collapsed customs sheds, heaps of damp sailcloth and crates suddenly erupt as chittering wharflings and oversized dock-rats swarm out waving rusty shivs!",
-        enemy: { name: "Wharflings & Dock Rats", desc: "Scrappy rat-kin scavengers defending their alley.", hp: 16, ac: 10, atk: 3, dmg: 3, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["fire"], xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["PIER_SCOUTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wharflings_dock_rats_zoyuye"), desc: "Scrappy rat-kin scavengers defending their alley.", xp: 35, gold: 15, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["PIER_SCOUTED"] },
         choices: [
           { t: "Approach the last intact riverside warehouse where lantern-light flickers.", to: 8 }
         ]
@@ -41,7 +41,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Intact Warehouse",
         title: "Matimer's Hoard",
         text: "Swaying oil lanterns glitter over heaps of stolen brass keys, tarnished silverware, and the Watch Captain's polished parade helmet perched atop a barrel. Dropping nimbly from the shadows steps Matimer—a sly, shape-shifting doppelrat flanked by grinning ratfolk cutpurses!",
-        enemy: { name: "Matimer the Doppelrat", desc: "Sly shape-shifting ratfolk gang boss.", hp: 21, ac: 11, atk: 4, dmg: 4, isBoss: true, abilities: ["summon_minion", "poison_spit", "cleave"], resist: ["poison", "psychic"], vuln: ["radiant", "fire"], xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon"), weakCw: ["PIER_SCOUTED", "RAT_BANE", "RAFTER_DROP"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("matimer_the_doppelrat_yh9ftz"), desc: "Sly shape-shifting ratfolk gang boss.", xp: 55, gold: 40, items: rollRandomLoot(["valuable", "consumable"], 1, "uncommon"), weakCw: ["PIER_SCOUTED", "RAT_BANE", "RAFTER_DROP"] },
         choices: [
           { t: "Claim the Watch Captain's parade helmet and the brass postern gate key.", to: 4, onChoose: { gold: 35, cw: "PARADE_HELM_FOUND", msg: "Recovered the parade helmet and 35 GP in silver trinkets!" } }
         ]
@@ -169,7 +169,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Room of Respite",
         title: "The Kobold Guardpost",
         text: "Crumbled stone benches and overturned pewter flagons litter the dwarves' old break-hall. Eight fanatical kobold sappers with soot-smeared snouts scramble from behind the barricaded tables, brandishing iron pokers and shrieking in jagged Draconic to defend their young flame-lord!",
-        enemy: { name: "Everforge Kobold Patrol", desc: "Frenzied kobold sappers loyal to Igbalneum.", hp: 22, ac: 11, atk: 4, dmg: 4, abilities: ["poison_spit", "cleave"], resist: ["fire"], vuln: ["cold"], xp: 45, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["DART_DISARMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("everforge_kobold_patrol_1e3gv42"), desc: "Frenzied kobold sappers loyal to Igbalneum.", xp: 45, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["DART_DISARMED"] },
         choices: [
           { t: "Climb the iron service ladder into the Upper Bellows Gallery before entering the Great Forge.", to: 6 },
           { t: "Shove open the massive bronze double doors and march straight into the blazing Great Forge!", to: 7 }
@@ -190,7 +190,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Great Forge",
         title: "Igbalneum & Sage Spencius",
         text: "Under a thirty-foot soot-blackened vault roars an eternal elemental furnace! Sparks cascade like falling stars around the runed Great Anvil, where the young flame dragon Igbalneum coils with ember-bright eyes and a throat full of molten fire. Beside him, elderly Sage Spencius waves a smoking copper censer to widen the shrieking planar rift. 'Foolish interloper!' Spencius cries as Igbalneum spreads its blazing wings. 'Witness a true flame dragon's apotheosis!'",
-        enemy: { name: "Igbalneum, Flame Wyrmling", desc: "Smoldering flame dragon attempting a planar transformation.", hp: 32, ac: 12, atk: 5, dmg: 5, isBoss: true, abilities: ["breath", "cleave", "shield_wall"], resist: ["fire"], vuln: ["cold"], xp: 80, gold: 55, items: rollRandomLoot(["material", "valuable"], 1, "rare"), weakCw: ["EVERFORGE_BLESSED", "RIFT_STARVED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("igbalneum_flame_wyrmling_mejcbs"), desc: "Smoldering flame dragon attempting a planar transformation.", xp: 80, gold: 55, items: rollRandomLoot(["material", "valuable"], 1, "rare"), weakCw: ["EVERFORGE_BLESSED", "RIFT_STARVED"] },
         choices: [
           { t: "Corner the trembling Sage Spencius before he can stabilize the fading rift!", to: 8 },
           { t: "Kick the copper censer into the ash-pit and shout for Polla to bring the consecrated water!", to: 9 }
@@ -260,7 +260,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Old City Tunnels",
         title: "Rotten Kings Cutthroats",
         text: "Torches spaced thirty feet apart light earthen corridors reeking of damp fungus. Three snarling wererat enforcers block the arched tunnel with silvered daggers!",
-        enemy: { name: "Rotten Kings Enforcers", desc: "Sinister wererat gangsters patrolling the cisterns.", hp: 30, ac: 12, atk: 5, dmg: 5, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["radiant", "fire"], xp: 70, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rotten_kings_enforcers_vgws7e"), desc: "Sinister wererat gangsters patrolling the cisterns.", xp: 70, gold: 35, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Follow the purple spore glow to the Mushroom Vat Room.", to: 3 }
         ]
@@ -278,7 +278,7 @@ window.OAKHAVEN.registerQuests({
         zone: "King Sketch's Chamber",
         title: "Lord of the Underbelly",
         text: "Clutching an oak treasure chest beside a three-foot sewer escape tunnel, the scarred wererat lord King Sketch bares his yellow fangs! 'No guard dog takes Sketch's crown!'",
-        enemy: { name: "King Sketch, Wererat Lord", desc: "Cunning crime boss of the Rotten Kings.", hp: 38, ac: 13, atk: 6, dmg: 6, isBoss: true, abilities: ["summon_minion", "poison_spit", "cleave"], resist: ["poison", "physical"], vuln: ["radiant", "fire"], xp: 105, gold: 85, items: ["bq_rotten_king_mask"], weakCw: ["WATER_SAVED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("king_sketch_wererat_lord_1icd2vy"), desc: "Cunning crime boss of the Rotten Kings.", xp: 105, gold: 85, items: ["bq_rotten_king_mask"], weakCw: ["WATER_SAVED"] },
         choices: [
           { t: "Block the eastern escape tunnel and seize Sketch's ivory dice and hoard!", to: 5, onChoose: { gold: 55, msg: "Claimed King Sketch's ivory dice and coin hoard (+55 GP)!" } }
         ]
@@ -345,7 +345,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pendulum Hall",
         title: "Clockwork Guardians",
         text: "Two brass-plated Clockwork Guardians left behind by the suspicious Clockworkers' Guild whirr to life, raising ticking bronze halberds!",
-        enemy: { name: "Guild Clockwork Guardians", desc: "Wind-up brass sentinels patrolling Gyre's tower.", hp: 32, ac: 13, atk: 5, dmg: 6, abilities: ["shield_wall", "cleave"], resist: ["poison", "psychic"], vuln: ["lightning", "force"], xp: 80, gold: 35, items: rollRandomLoot(["material", "valuable"], 1, "uncommon"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("guild_clockwork_guardians_5zf53p"), desc: "Wind-up brass sentinels patrolling Gyre's tower.", xp: 80, gold: 35, items: rollRandomLoot(["material", "valuable"], 1, "uncommon"), flee: 1 },
         choices: [
           { t: "Climb the iron catwalks into the massive Gear Chamber.", to: 3 }
         ]
@@ -363,7 +363,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Belfry",
         title: "Azza Gremlins of the Spark",
         text: "Perched among disconnected solid-bronze bells, three crackling blue-skinned Azza Gremlins cackle around a jury-rigged lightning projector! 'More toys for the gears!' they hiss, firing jolts of thunder!",
-        enemy: { name: "Azza Lightning Gremlins", desc: "Mischievous electrical fey powering a rogue storm device.", hp: 36, ac: 13, atk: 6, dmg: 6, isBoss: true, abilities: ["nova", "summon_minion", "shield_wall"], resist: ["lightning"], vuln: ["cold", "force"], xp: 100, gold: 60, items: ["bq_clockwork_chime"], weakCw: ["GEARS_LOCKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("azza_lightning_gremlins_1k8uwp9"), desc: "Mischievous electrical fey powering a rogue storm device.", xp: 100, gold: 60, items: ["bq_clockwork_chime"], weakCw: ["GEARS_LOCKED"] },
         choices: [
           { t: "Reconnect the bronze bells and restore Jenneline Gyre's monument!", to: 5 }
         ]
@@ -451,7 +451,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lindwurm's Hollow",
         title: "The Dread Ice Wyrm",
         text: "Coiled around a gleaming hoard of frost-quartz crystals and an iron-bound cage holding the ravenfolk Doom Croaker, a serpentine, frost-scaled Lindwurm rears up with a bone-chilling roar!",
-        enemy: { name: "Yggdrasil Ice Lindwurm", desc: "Wingless frost-breathing drake conquering the World Tree boughs.", hp: 48, ac: 14, atk: 7, dmg: 8, isBoss: true, abilities: ["breath", "seismic_slam", "shield_wall"], resist: ["cold"], vuln: ["fire"], xp: 150, gold: 100, items: ["bq_lindwurm_amulet"], weakCw: ["WYRM_FLANKED", "WYRM_BLINDED", "SAP_WARD"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("yggdrasil_ice_lindwurm_1k27a5i"), desc: "Wingless frost-breathing drake conquering the World Tree boughs.", xp: 150, gold: 100, items: ["bq_lindwurm_amulet"], weakCw: ["WYRM_FLANKED", "WYRM_BLINDED", "SAP_WARD"] },
         choices: [
           { t: "Unlock the frosted cage and free the ravenfolk Doom Croaker!", to: 5 }
         ]
@@ -503,7 +503,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Frosted Boughs",
         title: "Coerced Ravenfolk Scouts",
         text: "Torn between honor and dread of the ice wyrm, the black-feathered ravenfolk sentries swoop down from the frosted needles with iron spears flashing!",
-        enemy: { name: "Press-Ganged Ravenfolk", desc: "Reluctant ravenfolk warriors forced to serve the lindwurm.", hp: 34, ac: 13, atk: 5, dmg: 6, abilities: ["cleave", "shield_wall"], resist: ["cold"], vuln: ["lightning"], xp: 85, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("press_ganged_ravenfolk_6un7q1"), desc: "Reluctant ravenfolk warriors forced to serve the lindwurm.", xp: 85, gold: 35, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Spare the fallen scouts, vow to free their Doom Croaker, and enter the Worm Tunnels!", to: 3 }
         ]
@@ -548,7 +548,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Veiled Courtyard",
         title: "Naydleh the Captive Mirager",
         text: "Beside the dry gravel pit disguised as a turquoise pool, shimmering heat-fiends—Naydleh the mirager's sand-wraiths—lunge out trying to shatter Imsim's prison and devour passing mortals!",
-        enemy: { name: "Naydleh's Sand-Miragers", desc: "Treacherous desert illusion-fiends hungry for travelers' moisture.", hp: 40, ac: 13, atk: 6, dmg: 7, abilities: ["nova", "soul_drain"], resist: ["fire", "psychic"], vuln: ["cold", "radiant"], xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("naydleh_s_sand_miragers_xjbumc"), desc: "Treacherous desert illusion-fiends hungry for travelers' moisture.", xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Confront Imsim at his barred private den as the illusion flickers!", to: 4 }
         ]
@@ -557,7 +557,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Imsim's Den",
         title: "Truth Beneath the Sand",
         text: "With a snap of his fingers, Imsim drops the mirage—revealing crumbling sandstone walls, a tiny exquisite rug, a hookah, and rare philosophy volumes! Testing whether you are friend or plunderer, Imsim conjures living sand-blades!",
-        enemy: { name: "Imsim the Trickster Dau", desc: "Clever desert fey master of mirage arcane.", hp: 44, ac: 14, atk: 7, dmg: 7, isBoss: true, abilities: ["nova", "summon_minion", "breath"], resist: ["fire", "psychic"], vuln: ["cold", "force"], xp: 135, gold: 80, items: ["bq_imsim_mirage_ring"], weakCw: ["MIRAGE_SEEN", "IMSIM_PLEASED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("imsim_the_trickster_dau_2m4bk6"), desc: "Clever desert fey master of mirage arcane.", xp: 135, gold: 80, items: ["bq_imsim_mirage_ring"], weakCw: ["MIRAGE_SEEN", "IMSIM_PLEASED"] },
         choices: [
           { t: "Accept Imsim's laughing truce and trade stories over real dates and water.", to: 5 }
         ]
@@ -625,7 +625,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cave Entrance",
         title: "Jarzon's Cultist Crew",
         text: "Seven of Captain Jarzon's most fanatical pirates—four of them newly initiated acolytes of Shar-Ngolyeth—leap up from the campfire!",
-        enemy: { name: "Inheritor Pirate Acolytes", desc: "Sea-cultist buccaneers devoted to That Which Lurks Beneath the Tide.", hp: 42, ac: 13, atk: 6, dmg: 7, abilities: ["cleave", "poison_spit"], resist: ["cold"], vuln: ["lightning", "radiant"], xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["COVE_SURPRISE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("inheritor_pirate_acolytes_c7m1hl"), desc: "Sea-cultist buccaneers devoted to That Which Lurks Beneath the Tide.", xp: 105, gold: 50, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["COVE_SURPRISE"] },
         choices: [
           { t: "Follow the prisoner cages deeper into the tidal grotto.", to: 3 }
         ]
@@ -643,7 +643,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Deck of the Inheritor",
         title: "Captain Jarzon's Blood-Tide",
         text: "Draped in barnacle-crusted sea-silk atop the quarterdeck, Captain Jarzon raises a glowing obsidian idol! 'Shar-Ngolyeth rises! Your blood will crown the waves!'",
-        enemy: { name: "Captain Jarzon of the Inheritor", desc: "Fanatical pirate-priest channeling abyssal tide-magic.", hp: 56, ac: 15, atk: 7, dmg: 8, isBoss: true, abilities: ["soul_drain", "summon_minion", "cleave"], resist: ["cold", "necrotic"], vuln: ["lightning", "radiant"], xp: 170, gold: 120, items: ["bq_inheritor_cutlass"], weakCw: ["BERTRAM_SAVED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("captain_jarzon_of_the_inheritor_xxp8z4"), desc: "Fanatical pirate-priest channeling abyssal tide-magic.", xp: 170, gold: 120, items: ["bq_inheritor_cutlass"], weakCw: ["BERTRAM_SAVED"] },
         choices: [
           { t: "Plunder the Inheritor's hold before sailing out of the cove!", to: 5, onChoose: { gold: 90, msg: "Looted 90 GP and coastal gems from the Inheritor's hold!" } }
         ]
@@ -710,7 +710,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Outer Cloister",
         title: "Night Scorpions",
         text: "Shadowy carapace clicks across the mosaic floor as venomous Night Scorpions—the very beasts that poisoned the townsfolk—scuttle out from behind carved eye-pillars!",
-        enemy: { name: "Temple Night Scorpions", desc: "Venomous subterranean arachnids guarding Sanvi's halls.", hp: 44, ac: 14, atk: 7, dmg: 7, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["fire", "cold"], xp: 115, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("temple_night_scorpions_1q5cczw"), desc: "Venomous subterranean arachnids guarding Sanvi's halls.", xp: 115, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1 },
         choices: [
           { t: "Press deeper into the Hall of Unblinking Vision.", to: 3 }
         ]
@@ -719,7 +719,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hall of Unblinking Vision",
         title: "The Oculo Swarm",
         text: "Hundreds of disembodied, blinking eyeballs drift down from the domed ceiling in a chattering, hypnotic cloud—an Oculo Swarm!",
-        enemy: { name: "Sanvi's Oculo Swarm", desc: "Unsettling storm of floating, darting mystic eyes.", hp: 46, ac: 14, atk: 7, dmg: 7, isBoss: true, abilities: ["nova", "soul_drain", "shield_wall"], resist: ["psychic", "arcane"], vuln: ["radiant", "force"], xp: 125, gold: 55, items: rollRandomLoot(["valuable", "consumable"], 1, "rare"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("sanvi_s_oculo_swarm_l44ku7"), desc: "Unsettling storm of floating, darting mystic eyes.", xp: 125, gold: 55, items: rollRandomLoot(["valuable", "consumable"], 1, "rare"), flee: 2 },
         choices: [
           { t: "Step through the curtain of starlight into the Inner Sanctum.", to: 4 }
         ]
@@ -796,7 +796,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Shoreline Laboratory",
         title: "Enthralled Alchemists",
         text: "Blank-eyed alchemists—including Vernor Avilleton—mechanically drip pale green lake-nectar into healing vials! Blocking the bridge to the stilted lake pavilion lumbers a dripping, moss-covered Lake Troll!",
-        enemy: { name: "Zaeriez's Lake Troll", desc: "Regenerating aquatic troll serving as the rusalka's bodyguard.", hp: 54, ac: 14, atk: 8, dmg: 8, abilities: ["seismic_slam", "cleave"], resist: ["cold", "poison"], vuln: ["fire", "acid"], xp: 150, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("zaeriez_s_lake_troll_19x5d6j"), desc: "Regenerating aquatic troll serving as the rusalka's bodyguard.", xp: 150, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Cross the timber bridge into the Lakeside Vat Chamber!", to: 3 }
         ]
@@ -814,7 +814,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lakeside Vat Chamber",
         title: "Zaeriez the Rusalka",
         text: "Rising gracefully from the central water-vat with streaming emerald hair and a gleaming strand of lake pearls, the wicked rusalka Zaeriez sings a haunting melody as lashing tendrils of water whip across the floor!",
-        enemy: { name: "Zaeriez, Lake Rusalka", desc: "Conniving water-fey corrupting the city's potions.", hp: 62, ac: 15, atk: 8, dmg: 9, isBoss: true, abilities: ["soul_drain", "poison_spit", "summon_minion"], resist: ["cold", "poison"], vuln: ["fire", "lightning"], xp: 195, gold: 130, items: ["bq_rusalka_pearls"], weakCw: ["VAT_CLEANSED", "GUARD_TRUST"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("zaeriez_lake_rusalka_704hl0"), desc: "Conniving water-fey corrupting the city's potions.", xp: 195, gold: 130, items: ["bq_rusalka_pearls"], weakCw: ["VAT_CLEANSED", "GUARD_TRUST"] },
         choices: [
           { t: "Watch the trance lift from Vernor Avilleton and the surviving alchemists!", to: 5 }
         ]
@@ -882,7 +882,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Termite Tunnels",
         title: "Flesh-Eating Swarm",
         text: "Cramped clay passages erupt with chittering Giant Termites and crawling swarms hungry for living meat!",
-        enemy: { name: "Carnivorous Termite Swarm", desc: "Voracious giant insects defending the mound.", hp: 50, ac: 14, atk: 7, dmg: 8, abilities: ["poison_spit", "cleave"], resist: ["acid"], vuln: ["fire", "force"], xp: 140, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1, weakCw: ["HIVE_STEALTH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("carnivorous_termite_swarm_rka2yi"), desc: "Voracious giant insects defending the mound.", xp: 140, gold: 45, items: rollRandomLoot(["material", "consumable"], 1, "rare"), flee: 1, weakCw: ["HIVE_STEALTH"] },
         choices: [
           { t: "Follow the crimson demonic chanting deeper beneath the mound.", to: 3 }
         ]
@@ -891,7 +891,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sacrificial Cavern",
         title: "Devin Graysmith in Chains",
         text: "Beneath a swirling rift at the base of the clay chimney lies blacksmith Devin Graysmith! Three chitinous, insectoid Spawn of Arbeyach chant over a blood circle to summon the demonic herald Ia'Affrat!",
-        enemy: { name: "Three Spawn of Arbeyach", desc: "Demonic vermin-fiends completing a catastrophic summoning.", hp: 64, ac: 15, atk: 8, dmg: 9, isBoss: true, abilities: ["summon_minion", "poison_spit", "seismic_slam"], resist: ["poison", "fire"], vuln: ["radiant", "cold"], xp: 205, gold: 135, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("three_spawn_of_arbeyach_l1gn"), desc: "Demonic vermin-fiends completing a catastrophic summoning.", xp: 205, gold: 135, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare") },
         choices: [
           { t: "Kick apart the blood circle and cut Devin Graysmith free!", to: 4 }
         ]
@@ -958,7 +958,7 @@ window.OAKHAVEN.registerQuests({
         title: "Assault on the Rowboat",
         safeRetreat: true,
         text: "Hired by merchant envoy Ricard Baron, you row through choking sea-fog toward a barnacle-clad obsidian island that rose overnight. Suddenly, four amphibian Deep Ones and a circling Coral Drake erupt from the surf!",
-        enemy: { name: "Deep Ones & Coral Drake", desc: "Fish-eyed sea cultists and their tamed reef-drake.", hp: 58, ac: 15, atk: 8, dmg: 9, abilities: ["breath", "cleave"], resist: ["cold"], vuln: ["lightning"], xp: 170, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deep_ones_coral_drake_1vku2eo"), desc: "Fish-eyed sea cultists and their tamed reef-drake.", xp: 170, gold: 75, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1 },
         choices: [
           { t: "Haul your rowboat onto the black basalt beach and climb toward the Temple Maw.", to: 2 }
         ]
@@ -976,7 +976,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Flooded Nave",
         title: "Tide-Priests of the Abyss",
         text: "Waist-deep freezing brine fills the pillared nave where elite Deep One Hybrid Priests chant in bubbling voices!",
-        enemy: { name: "Deep One Abyssal Priests", desc: "Hulking amphibious priests channeling freezing surf.", hp: 62, ac: 15, atk: 8, dmg: 9, abilities: ["soul_drain", "nova"], resist: ["cold", "psychic"], vuln: ["lightning", "radiant"], xp: 185, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 2 },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("deep_one_abyssal_priests_s12plt"), desc: "Hulking amphibious priests channeling freezing surf.", xp: 185, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 2 },
         choices: [
           { t: "Climb the slick altar steps into the Inner Maw!", to: 4 }
         ]
@@ -985,7 +985,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Inner Maw",
         title: "Idol of Shar-Ngolyeth",
         text: "Before a pulsating stone Idolic Deity stands the spectral, tide-bound form of Captain Jarzon! 'The oceans shall swallow the dry world!' the living idol booms as both phantom pirate and animated stone deity lunge!",
-        enemy: { name: "Idolic Deity of Shar-Ngolyeth", desc: "Living stone avatar of That Which Lurks Beneath the Waves.", hp: 74, ac: 16, atk: 9, dmg: 11, isBoss: true, abilities: ["seismic_slam", "shield_wall", "summon_minion"], resist: ["cold", "physical", "psychic"], vuln: ["lightning", "force"], xp: 255, gold: 175, items: ["bq_deep_ones_trident"], weakCw: ["IDOL_SECRET"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("idolic_deity_of_shar_ngolyeth_15hsa0s"), desc: "Living stone avatar of That Which Lurks Beneath the Waves.", xp: 255, gold: 175, items: ["bq_deep_ones_trident"], weakCw: ["IDOL_SECRET"] },
         choices: [
           { t: "Cleave the cracked obsidian idol in two!", to: 5 }
         ]
@@ -1052,7 +1052,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Dragon's Claws Courtyard",
         title: "Red Cliff Wyvern Riders",
         text: "Hardened Nurian ex-mercenaries armed with lances and backed by a snarling tethered Wyvern charge across the sandstone plaza!",
-        enemy: { name: "Red Cliff Raiders & Wyvern", desc: "Caravan-raiding mercenaries and their venomous wyvern mount.", hp: 62, ac: 15, atk: 8, dmg: 9, abilities: ["poison_spit", "cleave"], resist: ["poison"], vuln: ["cold", "lightning"], xp: 180, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["WYVERN_EVADED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("red_cliff_raiders_wyvern_12e7vhj"), desc: "Caravan-raiding mercenaries and their venomous wyvern mount.", xp: 180, gold: 85, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["WYVERN_EVADED"] },
         choices: [
           { t: "Enter the echoing stone jaws leading into the Monument's sanctum.", to: 3 }
         ]
@@ -1070,7 +1070,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Crown of the Thunderer",
         title: "Zahiil & The Divine Spark",
         text: "Crowned in crackling blue lightning beside a blinding golden orb hovers Zahiil, the power-hungry Mharoti half-blue dragon mage! 'The Titan's Spark is MINE!' he bellows as arcane thunder shakes the monument!",
-        enemy: { name: "Zahiil, Half-Blue Dragon Mage", desc: "Cursed draconic archmage channeling a stolen Titan's Spark.", hp: 78, ac: 16, atk: 9, dmg: 11, isBoss: true, abilities: ["breath", "nova", "shield_wall"], resist: ["lightning", "arcane"], vuln: ["cold", "force"], xp: 265, gold: 185, items: ["bq_thunderer_spark_orb"], weakCw: ["ZAHIIL_CURSE_KNOWN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("zahiil_half_blue_dragon_mage_jk1syi"), desc: "Cursed draconic archmage channeling a stolen Titan's Spark.", xp: 265, gold: 185, items: ["bq_thunderer_spark_orb"], weakCw: ["ZAHIIL_CURSE_KNOWN"] },
         choices: [
           { t: "Contain the unstable Divine Spark as Zahiil's curse overwhelms him!", to: 5 }
         ]

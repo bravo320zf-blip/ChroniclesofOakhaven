@@ -812,10 +812,9 @@
               zone: "Whispering Crypts Entrance",
               title: "Barrow Sentinel",
               text: "Bronze mail scraping against weathered limestone, the Barrow Sentinel raises its notched warhammer!",
-              enemy: {
-                name: "Barrow Sentinel",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("barrow_sentinel_6qnu6f"),
                 desc: "An undying tomb-warden pledged to guard Nortaria's oldest frontier crypts.",
-                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.3), gold: gp, items: ["bone_dust"], flee: 4
               },
               choices: [{ t: "Unlock the silver reliquary inside the barrow niche!", to: 3 }]
@@ -887,10 +886,9 @@
               zone: "Aethelgard Sunken Colonnade",
               title: "Colonnade Briar-Spriggan",
               text: "Razor-sharp ivy lashes outward across the cracked marble flagstones!",
-              enemy: {
-                name: "Colonnade Briar-Spriggan",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("colonnade_briar_spriggan_173sway"),
                 desc: "A territorial ruin spirit woven from sunlit emerald ivy and shattered marble.",
-                hp, ac, atk, dmg, vuln: ["fire"], resist: ["poison"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.3), gold: gp, items: ["glowcap_spores"], flee: 4
               },
               choices: [{ t: "Gather the offerings tucked beneath the flooded mosaic seal!", to: 3 }]
@@ -962,10 +960,9 @@
               zone: "Sunken Keep Causeway",
               title: "Fen Mire-Warden",
               text: "Barnacle-crusted halberd raised high, the Fen Mire-Warden charges through waist-deep water!",
-              enemy: {
-                name: "Fen Mire-Warden",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fen_mire_warden_1v0gmiq"),
                 desc: "A drowned sentinel still keeping watch over Sunken Keep's marsh approaches.",
-                hp, ac, atk, dmg, undead: true, resist: ["necrotic"], vuln: ["radiant"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.35), gold: gp, items: ["obsidian_dust"], flee: 4
               },
               choices: [{ t: "Haul the garrison strongbox onto the bricks!", to: 3 }]
@@ -1037,10 +1034,9 @@
               zone: "Standing Stones of Elen",
               title: "Elen Ley-Sentinel",
               text: "Crackling rings of starlight whirl around the sentinel across the highland moor!",
-              enemy: {
-                name: "Elen Ley-Sentinel",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("elen_ley_sentinel_1nytw4h"),
                 desc: "An arcane construct guarding the ancient highland ley-convergence of Nortaria.",
-                hp, ac, atk, dmg, resist: ["lightning"], vuln: ["radiant"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.35), gold: gp, items: ["runed_shards"], flee: 4
               },
               choices: [{ t: "Retrieve the silvered rune-satchel from the central obelisk!", to: 3 }]
@@ -1112,10 +1108,9 @@
               zone: "Dun-Kaelen Ruin",
               title: "Highland Harpy Scout",
               text: "Talons flashing in the salt wind, the Harpy swoops down across Dun-Kaelen!",
-              enemy: {
-                name: "Highland Harpy Scout",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("highland_harpy_scout_1t1yiy4"),
                 desc: "A swift cliff-nesting raider watching the western highland ruins.",
-                hp, ac, atk, dmg, vuln: ["lightning"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.35), gold: gp, items: ["iron_ore"], flee: 4
               },
               choices: [{ t: "Pull the garrison pay-box from beneath the watch-bell!", to: 3 }]
@@ -1187,10 +1182,9 @@
               zone: "Misty Loch Shoreline",
               title: "Loch-Stalker Crab",
               text: "Pincers snapping through cold mist, the giant armored crustacean charges!",
-              enemy: {
-                name: "Loch-Stalker Crab",
+              enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("loch_stalker_crab_10w5nb8"),
                 desc: "A shell-armored predator nesting beside forgotten highland loch contraband.",
-                hp, ac, atk, dmg, resist: ["cold"], vuln: ["lightning"],
+                hp, ac, atk, dmg,
                 xp: Math.round(xp * 1.35), gold: gp, items: ["sea_salt"], flee: 4
               },
               choices: [{ t: "Crack the tar seal on the smuggler's chest!", to: 3 }]

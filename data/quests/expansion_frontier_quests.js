@@ -21,7 +21,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Descend the broad frost-carved stair.", to:2 },
             { t:"Squeeze into the glowing crystal crevasse.", to:3, badge:"Survival / Agility DC 9", check:{ stat:"agility", skill:"Survival", dc:9, pass:3, fail:3, failDmg:3, passMsg:"You traverse the razor-ice cleanly!", failMsg:"Jagged icicles nick your shoulder (-3 HP)." } }
           ]},
-          2: { zone:"Outer Glacier", title:"The Frozen Guardhouse", text:"Two shaggy Frost-Goblins crouch beside a whale-oil brazier, sharpening bone spears around a pile of salvaged traveler packs!", enemy:{ name:"Frost-Goblin Raiders", desc:"Fur-clad glacier scavengers.", hp:17, ac:10, atk:3, dmg:4, xp:34, gold:20, items: rollRandomLoot(["consumable","material","valuable"], 1), flee:1 }, choices:[
+          2: { zone:"Outer Glacier", title:"The Frozen Guardhouse", text:"Two shaggy Frost-Goblins crouch beside a whale-oil brazier, sharpening bone spears around a pile of salvaged traveler packs!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("frost_goblin_raiders_r0fl76"), desc:"Fur-clad glacier scavengers.", xp:34, gold:20, items: rollRandomLoot(["consumable","material","valuable"], 1), flee:1 }, choices:[
             { t:"Rummage through the salvaged traveler packs.", to:4 },
             { t:"Press deeper toward the Mirror-Ice Bridge.", to:5 }
           ]},
@@ -32,7 +32,7 @@ window.OAKHAVEN.registerQuests({
           4: { zone:"Outer Glacier", title:"The Salvaged Crates", text:"Beneath frosted furs you uncover a cache of supplies left by northern traders.", onEnter:{ gold:22, items: rollRandomLoot(["weapon","armor","consumable","valuable"], 2), msg:"Looted 22 GP & 2 random items from the frost-cache!" }, choices:[
             { t:"Advance to the Mirror-Ice Bridge.", to:5 }
           ]},
-          5: { zone:"Chasm of Rime", title:"The Mirror-Ice Bridge", text:"A razor-thin span of sheer blue ice crosses a bottomless glacier chasm. Halfway across, a translucent Ice Stalker uncoils from the frost!", enemy:{ name:"Glacier Ice-Stalker", desc:"Crystalline ambush predator.", hp:21, ac:11, atk:4, dmg:5, xp:45, gold:24, items:["frost_essence", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
+          5: { zone:"Chasm of Rime", title:"The Mirror-Ice Bridge", text:"A razor-thin span of sheer blue ice crosses a bottomless glacier chasm. Halfway across, a translucent Ice Stalker uncoils from the frost!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("glacier_ice_stalker_t4giep"), desc:"Crystalline ambush predator.", xp:45, gold:24, items:["frost_essence", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
             { t:"Inspect the Rune-Carved Hearth on the far side.", to:6 },
             { t:"Climb straight to the Hall of the Frost Jarl.", to:8 }
           ]},
@@ -47,10 +47,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Speak 'Ignis-Vael' to shatter his frost armor!", reqCw:"FROST_WARD_BROKEN", badge:"FROST_WARD_BROKEN", to:9 },
             { t:"Challenge Jarl Skaldor directly!", to:10 }
           ]},
-          9: { zone:"Jarl's Hall", title:"The Cracking Glacier", text:"Skaldor's icy carapace shatters in a spray of snow! Roaring in fury, the weakened giant swings his halberd!", enemy:{ name:"Jarl Skaldor (Weakened)", desc:"Frost Giant chieftain without his ice-ward.", hp:23, ac:11, atk:4, dmg:5, xp:85, gold:70, items:["frostbite_halberd", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
+          9: { zone:"Jarl's Hall", title:"The Cracking Glacier", text:"Skaldor's icy carapace shatters in a spray of snow! Roaring in fury, the weakened giant swings his halberd!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("jarl_skaldor_weakened_16futqw"), desc:"Frost Giant chieftain without his ice-ward.", xp:85, gold:70, items:["frostbite_halberd", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
             { t:"Claim the Jarl's Vault and exit the glacier!", to:11 }
           ]},
-          10: { zone:"Jarl's Hall", title:"Wrath of the Frost Jarl", text:"Blizzard winds swirl around the throne as Jarl Skaldor brings the Frostbite Halberd crashing down!", enemy:{ name:"Jarl Skaldor", desc:"Mighty Frost Giant of Frostpeak.", hp:29, ac:12, atk:5, dmg:6, xp:105, gold:80, items:["frostbite_halberd", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          10: { zone:"Jarl's Hall", title:"Wrath of the Frost Jarl", text:"Blizzard winds swirl around the throne as Jarl Skaldor brings the Frostbite Halberd crashing down!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("jarl_skaldor_l337gm"), desc:"Mighty Frost Giant of Frostpeak.", xp:105, gold:80, items:["frostbite_halberd", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Claim the Jarl's Vault and exit the glacier!", to:11 }
           ]},
           11: { zone:"Jarl's Vault", title:"Spoils of the Glacier", text:"Behind the mammoth-rib throne sits an ironbound sea-chest overflowing with northern bullion and salvaged gear.", onEnter:{ gold:45, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Looted 45 GP & a random vault item!" }, choices:[
@@ -88,7 +88,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Descend into the Main Serpent Hall.", to:2 },
             { t:"Check the half-submerged western drainage grate first.", to:13 }
           ]},
-          4: { zone:"Serpent Hall", title:"The Brood-Pit", text:"Dry, echoing hissing fills a sunken stone amphitheater ringed with cracked egg-basins. Two scaly Serpent-Guard Cultists drop from the mossy ledges with curved bronze blades flashing!", enemy:{ name:"Sseth Serpent-Guards", desc:"Fanatical temple wardens.", hp:19, ac:11, atk:3, dmg:4, xp:38, gold:25, items:["antidote", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
+          4: { zone:"Serpent Hall", title:"The Brood-Pit", text:"Dry, echoing hissing fills a sunken stone amphitheater ringed with cracked egg-basins. Two scaly Serpent-Guard Cultists drop from the mossy ledges with curved bronze blades flashing!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("sseth_serpent_guards_pzblw0"), desc:"Fanatical temple wardens.", xp:38, gold:25, items:["antidote", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
             { t:"Unlock the Jade Treasury Door with your Jade Fang Key.", reqCw:"JADE_KEY", badge:"JADE_KEY", to:5 },
             { t:"Search the Priest's bubbling Alchemy Cellar.", to:6 },
             { t:"Slip behind the carved jade screen toward the glowing Serpent Brazier.", to:15 },
@@ -108,10 +108,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Strike while the snuffed Serpent Brazier starves Sszar's ritual fumes!", reqCw:"BRAZIER_SNUFFED", badge:"BRAZIER_SNUFFED", to:8 },
             { t:"Engage High Priest Sszar in battle head-on!", to:9 }
           ]},
-          8: { zone:"Inner Sanctum", title:"Venom Defied", text:"Sszar's curling toxic mist dissipates harmlessly around your shoulders! His golden eyes widen in alarm as his ritual falters—forcing the High Priest to lunge desperately with his wavy kris!", enemy:{ name:"High Priest Sszar (Shaken)", desc:"Serpent-lord whose poison ritual failed.", hp:22, ac:11, atk:4, dmg:5, xp:85, gold:65, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          8: { zone:"Inner Sanctum", title:"Venom Defied", text:"Sszar's curling toxic mist dissipates harmlessly around your shoulders! His golden eyes widen in alarm as his ritual falters—forcing the High Priest to lunge desperately with his wavy kris!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("high_priest_sszar_shaken_1ka64y8"), desc:"Serpent-lord whose poison ritual failed.", xp:85, gold:65, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Inspect the towering Jade Idol's gleaming ruby eyes!", to:10 }
           ]},
-          9: { zone:"Inner Sanctum", title:"Fangs of Sseth", text:"Sizzling green mist coils around the High Priest's wavy blade as Sszar weaves forward with blinding, serpentine speed!", enemy:{ name:"High Priest Sszar", desc:"Master of the Sunken Temple.", hp:27, ac:12, atk:5, dmg:5, xp:100, gold:75, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
+          9: { zone:"Inner Sanctum", title:"Fangs of Sseth", text:"Sizzling green mist coils around the High Priest's wavy blade as Sszar weaves forward with blinding, serpentine speed!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("high_priest_sszar_1psk8xm"), desc:"Master of the Sunken Temple.", xp:100, gold:75, items:["serpent_fang_kris", ...rollRandomLoot(["valuable","material"], 1)] }, choices:[
             { t:"Inspect the towering Jade Idol's gleaming ruby eyes!", to:10 }
           ]},
           10: { zone:"Inner Sanctum", title:"The Idol's Secret", text:"With High Priest Sszar vanquished, the colossal stone cobra's jaw grinds open with a deep rumble—revealing a concealed offering coffer glittering with ancient temple treasure!", onEnter:{ gold:40, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Found 40 GP & a random treasure inside the idol!" }, choices:[
@@ -156,7 +156,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Unbolt the ticking maintenance hatch.", badge:"Agility / Lockpicking DC 10", check:{ stat:"agility", skill:"Lockpicking", dc:10, pass:3, fail:2, passMsg:"The brass latch gives with a crisp click—you slip unseen into the Control Loft!", failMsg:"A scalding steam-vent hisses from the hinge, forcing you onto the main conveyor!" } },
             { t:"Study the shuddering pressure-gauge manifold for a safe service route.", badge:"Arcana / Detect Traps DC 11", check:{ stat:"arcana", skill:"Detect Traps", dc:11, pass:13, fail:2, passMsg:"You memorize the exhaust rhythm and slip up to the Boiler Gallery!", failMsg:"A relief whistle shrieks overhead—you duck onto the conveyor belt!" }, onChoose:{ cw:"VALVE_MAP" } }
           ]},
-          2: { zone:"Assembly Floor", title:"The Steam-Hound Patrol", text:"The conveyor dumps you onto oil-stained grating beneath swinging iron cranes. Two brass-plated Clockwork Hounds pivot on squealing bevel-gears, emerald lens-eyes locking onto your chest as copper sparks spit from their hinged jaws!", enemy:{ name:"Clockwork Hounds", desc:"Relentless mechanical watchdogs.", hp:22, ac:12, atk:4, dmg:5, xp:48, gold:28, items:["alchemical_oil", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
+          2: { zone:"Assembly Floor", title:"The Steam-Hound Patrol", text:"The conveyor dumps you onto oil-stained grating beneath swinging iron cranes. Two brass-plated Clockwork Hounds pivot on squealing bevel-gears, emerald lens-eyes locking onto your chest as copper sparks spit from their hinged jaws!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("clockwork_hounds_16kfv62"), desc:"Relentless mechanical watchdogs.", xp:48, gold:28, items:["alchemical_oil", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
             { t:"Climb the brass ladder to Pip's Control Loft.", to:3 },
             { t:"Follow the catwalk toward a desperate shout in the Boiler Gallery.", to:13 },
             { t:"Enter the Spinning Gear-Maze directly.", to:4 }
@@ -170,7 +170,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Pace your steps to the pressure-gauge rhythm you memorized.", reqCw:"VALVE_MAP", badge:"VALVE_MAP", to:5, onChoose:{ msg:"You glide through the dead-zones between steam bursts without a scratch!" } },
             { t:"Sprint straight through the hissing steam bursts!", badge:"Agility / Athletics DC 11", check:{ stat:"agility", skill:"Athletics", dc:11, pass:5, fail:5, failDmg:4, passMsg:"You vault a turning spoke and roll cleanly through the steam!", failMsg:"Scalding white vapor blisters your forearm (-4 HP)!" } }
           ]},
-          5: { zone:"Dynamo Wing", title:"The Aether Dynamo", text:"Crackling blue lightning arcs between twin copper coils that smell like a summer storm. Inside a fluted glass containment cylinder hovers the Aether-Coil Gauntlet—guarded by a towering Brass Sentinel whose furnace-chest glows furnace-orange!", enemy:{ name:"Brass Sentinel", desc:"Heavy-armored foundry guardian.", hp:24, ac:12, atk:4, dmg:5, xp:55, gold:34, items:["aether_gauntlet", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
+          5: { zone:"Dynamo Wing", title:"The Aether Dynamo", text:"Crackling blue lightning arcs between twin copper coils that smell like a summer storm. Inside a fluted glass containment cylinder hovers the Aether-Coil Gauntlet—guarded by a towering Brass Sentinel whose furnace-chest glows furnace-orange!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("brass_sentinel_1lhzipd"), desc:"Heavy-armored foundry guardian.", xp:55, gold:34, items:["aether_gauntlet", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
             { t:"Salvage the Artificer's Locker for extra supplies.", to:6 },
             { t:"Inspect the humming Capacitor Siphon feeding the Core Chamber.", to:15 },
             { t:"March straight into the Arch-Machinist Core Chamber.", to:7 }
@@ -185,10 +185,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Overload its coils with Chain Lightning!", reqSpell:"Chain Lightning", mp:4, badge:"Chain Lightning (4 MP)", to:8, onChoose:{ msg:"Arcing bolts cascade across the Core's plating, blowing its surge-fuses!" } },
             { t:"Attack the Arch-Machinist Core head-on!", to:9 }
           ]},
-          8: { zone:"Core Chamber", title:"System Malfunction!", text:"Warning bells clang across the rotunda as the Core's shield-rings drop in showers of white sparks! 'ERR-RROR—DIRECTIVE CORRUPT!' Its brass arms whip wildly as it lunges!", enemy:{ name:"Arch-Machinist Core (Glitched)", desc:"Overloaded mechanical mastermind.", hp:24, ac:12, atk:4, dmg:5, xp:95, gold:80, items:["runed_shards", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          8: { zone:"Core Chamber", title:"System Malfunction!", text:"Warning bells clang across the rotunda as the Core's shield-rings drop in showers of white sparks! 'ERR-RROR—DIRECTIVE CORRUPT!' Its brass arms whip wildly as it lunges!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("arch_machinist_core_glitched_a2v4vv"), desc:"Overloaded mechanical mastermind.", xp:95, gold:80, items:["runed_shards", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Pull the Master Shutdown Lever!", to:10 }
           ]},
-          9: { zone:"Core Chamber", title:"Full-Power Purge", text:"Twin Tesla arcs roar to life with a deafening crack as the Arch-Machinist Core spins at lethal speed, bathing the rotunda in blinding blue fire!", enemy:{ name:"Arch-Machinist Core", desc:"Apex construct of Brasshaven.", hp:32, ac:13, atk:5, dmg:6, xp:120, gold:95, items:["runed_shards", ...rollRandomLoot(["valuable","weapon"], 1)] }, choices:[
+          9: { zone:"Core Chamber", title:"Full-Power Purge", text:"Twin Tesla arcs roar to life with a deafening crack as the Arch-Machinist Core spins at lethal speed, bathing the rotunda in blinding blue fire!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("arch_machinist_core_1ww6au8"), desc:"Apex construct of Brasshaven.", xp:120, gold:95, items:["runed_shards", ...rollRandomLoot(["valuable","weapon"], 1)] }, choices:[
             { t:"Pull the Master Shutdown Lever!", to:10 }
           ]},
           10: { zone:"Core Chamber", title:"Silence in the Gearworks", text:"With a long, sighing hiss of steam, every piston and flywheel in Brasshaven grinds to a peaceful halt. Beneath the silenced Core, a hidden brass vault clicks open, revealing 50 GP and a gleaming artificer treasure!", onEnter:{ gold:50, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Claimed 50 GP & a random vault treasure!" }, choices:[
@@ -234,7 +234,7 @@ window.OAKHAVEN.registerQuests({
             { t:"March boldly across the blackened drawbridge.", to:2 },
             { t:"Sneak through the charred stable-postern.", badge:"Stealth / Perception DC 10", check:{ stat:"agility", skill:"Stealth", dc:10, pass:3, fail:2, passMsg:"You slip unseen into the keep's armory!", failMsg:"A skeletal hound barks—you're forced to the main gate!" } }
           ]},
-          2: { zone:"Outer Bailey", title:"The Cinder Vanguard", text:"Two armored Cinder Knights step through the smoke, halberds glowing cherry-red!", enemy:{ name:"Cinder Knights", desc:"Undying soldiers of the Red Baron.", hp:24, ac:12, atk:5, dmg:5, undead:true, xp:58, gold:35, items:["iron_ore", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
+          2: { zone:"Outer Bailey", title:"The Cinder Vanguard", text:"Two armored Cinder Knights step through the smoke, halberds glowing cherry-red!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cinder_knights_drewox"), desc:"Undying soldiers of the Red Baron.", xp:58, gold:35, items:["iron_ore", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
             { t:"Raid the Smoke-Filled Armory.", to:3 },
             { t:"Ascend the Charred Keep Stairs.", to:5 }
           ]},
@@ -245,7 +245,7 @@ window.OAKHAVEN.registerQuests({
           4: { zone:"War-Room", title:"The Siege Banner", text:"A charred tapestry reveals the Baron's cursed oath-stone hidden behind his throne. You also pry loose the Baron's Cinder Signet from a war-map pin!", onEnter:{ cw:"OATH_KNOWN", items:["signet_of_cinders"], msg:"Found Baron's Cinder Signet & learned OATH_KNOWN!" }, choices:[
             { t:"Ascend the Charred Keep Stairs.", to:5 }
           ]},
-          5: { zone:"Upper Keep", title:"The Hall of Fallen Banners", text:"A towering Ash-Wraith Champion bars the iron doors of the Great Hall, waving a flaming mace!", enemy:{ name:"Ash-Wraith Champion", desc:"The Red Baron's undead lieutenant.", hp:26, ac:12, atk:5, dmg:6, undead:true, xp:65, gold:40, items: rollRandomLoot(["weapon","armor","consumable","valuable"], 2), flee:1 }, choices:[
+          5: { zone:"Upper Keep", title:"The Hall of Fallen Banners", text:"A towering Ash-Wraith Champion bars the iron doors of the Great Hall, waving a flaming mace!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ash_wraith_champion_1351xri"), desc:"The Red Baron's undead lieutenant.", xp:65, gold:40, items: rollRandomLoot(["weapon","armor","consumable","valuable"], 2), flee:1 }, choices:[
             { t:"Catch your breath in the Chapel Alcove (+10 HP).", to:6 },
             { t:"Kick open the doors to the Red Baron's Hall!", to:7 }
           ]},
@@ -257,10 +257,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Shake his undead guard with Persuasion!", reqSkill:"Persuasion", badge:"Persuasion", to:8, onChoose:{ msg:"Your commanding words rattle the Baron's dark resolve!" } },
             { t:"Cross blades with the Red Baron at full strength!", to:9 }
           ]},
-          8: { zone:"Great Hall", title:"The Cracked Oath", text:"His crimson aura flickers as the Baron roars and charges across the ash-strewn flagstones!", enemy:{ name:"The Red Baron (Weakened)", desc:"Undying warlord whose dark oath falters.", hp:27, ac:12, atk:5, dmg:6, undead:true, xp:115, gold:95, items:["baron_greatsword", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          8: { zone:"Great Hall", title:"The Cracked Oath", text:"His crimson aura flickers as the Baron roars and charges across the ash-strewn flagstones!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_red_baron_weakened_1ialopn"), desc:"Undying warlord whose dark oath falters.", xp:115, gold:95, items:["baron_greatsword", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Claim the War-Chest behind the throne!", to:10 }
           ]},
-          9: { zone:"Great Hall", title:"Duel of Ash and Steel", text:"Sparks erupt like fireworks with every thunderous clash of the Red Baron's Greatsword!", enemy:{ name:"The Undying Red Baron", desc:"Dread lord of Ashen Keep.", hp:36, ac:13, atk:6, dmg:7, undead:true, xp:145, gold:115, items:["baron_greatsword", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          9: { zone:"Great Hall", title:"Duel of Ash and Steel", text:"Sparks erupt like fireworks with every thunderous clash of the Red Baron's Greatsword!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_undying_red_baron_12njqyx"), desc:"Dread lord of Ashen Keep.", xp:145, gold:115, items:["baron_greatsword", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Claim the War-Chest behind the throne!", to:10 }
           ]},
           10: { zone:"Great Hall", title:"The Baron's War-Chest", text:"As the Red Baron crumbles to grey cinders, his ironbound war-chest unlocks—filled with 60 GP and random battlefield spoils!", onEnter:{ gold:60, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Looted 60 GP & random war-chest gear!" }, choices:[
@@ -300,7 +300,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Investigate a muffled shout coming from the reedy shallows.", to:13 },
             { t:"Head back to the boardwalk toward Cypress Island.", to:4 }
           ]},
-          4: { zone:"Cypress Island", title:"The Bog-Toad Ambush", text:"The black water erupts in a curtain of duckweed as a colossal, warty Giant Bog-Toad lunges onto the roots, snapping out a barbed tongue!", enemy:{ name:"Giant Bog-Toad", desc:"Morwenna's ravenous swamp guardian.", hp:20, ac:10, atk:4, dmg:4, xp:42, gold:22, items:["glowcap_spores", ...rollRandomLoot(["valuable","material"], 1)], flee:1 }, choices:[
+          4: { zone:"Cypress Island", title:"The Bog-Toad Ambush", text:"The black water erupts in a curtain of duckweed as a colossal, warty Giant Bog-Toad lunges onto the roots, snapping out a barbed tongue!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("giant_bog_toad_1p6hwj1"), desc:"Morwenna's ravenous swamp guardian.", xp:42, gold:22, items:["glowcap_spores", ...rollRandomLoot(["valuable","material"], 1)], flee:1 }, choices:[
             { t:"Search the Hollow Cypress Root-Cellar.", to:5 },
             { t:"Creep behind the hut to the Willow of Trapped Lanterns.", to:15 },
             { t:"Approach Morwenna's Stilted Witch-Hut directly.", to:7 }
@@ -318,10 +318,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Strike while her shattered spirit-lanterns leave her wards bare!", reqCw:"LANTERNS_BROKEN", badge:"LANTERNS_BROKEN", to:8 },
             { t:"Confront Swamp Hag Morwenna in battle!", to:9 }
           ]},
-          8: { zone:"Witch-Hut", title:"The Broken Hex", text:"Morwenna shrieks as her emerald ward-rings unravel in spitting violet sparks! 'Meddling wretch!' Snarling, she lunges with her gnarled staff!", enemy:{ name:"Swamp Hag Morwenna (Unwarded)", desc:"Cornered witch of Gloomfen.", hp:21, ac:11, atk:4, dmg:5, xp:82, gold:65, items:["witchwood_staff", ...rollRandomLoot(["consumable","valuable"], 1)] }, choices:[
+          8: { zone:"Witch-Hut", title:"The Broken Hex", text:"Morwenna shrieks as her emerald ward-rings unravel in spitting violet sparks! 'Meddling wretch!' Snarling, she lunges with her gnarled staff!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("swamp_hag_morwenna_unwarded_1gw3hb6"), desc:"Cornered witch of Gloomfen.", xp:82, gold:65, items:["witchwood_staff", ...rollRandomLoot(["consumable","valuable"], 1)] }, choices:[
             { t:"Tip over the bubbling cauldron and search the hut!", to:10 }
           ]},
-          9: { zone:"Witch-Hut", title:"Wrath of the Mire-Witch", text:"Crackling swamp-lightning and venomous cackles fill the cramped stilted hut as Morwenna unleashes her full fury!", enemy:{ name:"Swamp Hag Morwenna", desc:"Ancient ruler of the Gloomfen Bog.", hp:26, ac:12, atk:5, dmg:5, xp:98, gold:75, items:["witchwood_staff", ...rollRandomLoot(["accessory","valuable"], 1)] }, choices:[
+          9: { zone:"Witch-Hut", title:"Wrath of the Mire-Witch", text:"Crackling swamp-lightning and venomous cackles fill the cramped stilted hut as Morwenna unleashes her full fury!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("swamp_hag_morwenna_3680zw"), desc:"Ancient ruler of the Gloomfen Bog.", xp:98, gold:75, items:["witchwood_staff", ...rollRandomLoot(["accessory","valuable"], 1)] }, choices:[
             { t:"Tip over the bubbling cauldron and search the hut!", to:10 }
           ]},
           10: { zone:"Witch-Hut", title:"The Cauldron's Hoard", text:"Under the loosened floorboards beneath the overturned cauldron gleams a tar-sealed waterproof chest holding 45 GP and a random treasure!", onEnter:{ gold:45, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Looted 45 GP & a random treasure!" }, choices:[
@@ -374,7 +374,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Resist the crystal hum with Spirit or Lore.", badge:"Spirit / Lore DC 10", check:{ stat:"spirit", skill: "Arcana", dc:10, pass:4, fail:4, failDmg:3, passMsg:"You steady your mind against the resonance!", failMsg:"Dizzying echoes knock you against jagged salt (-3 HP)!" } },
             { t:"Smash a pulsing quartz node with Might.", badge:"Might DC 9", check:{ stat:"might", skill:"Athletics", dc:9, pass:4, fail:4, failDmg:2, passMsg:"The hum falters cleanly!", failMsg:"Flying crystal splinters nick your arm (-2 HP)!" } }
           ]},
-          4: { zone:"Salt Tunnels", title:"The Crystal Crawlers", text:"Two translucent Salt-Beetles drop from the ceiling, mandibles chiming like glass bells!", enemy:{ name:"Crystal Salt-Beetles", desc:"Quartz-shelled tunnel scavengers.", hp:18, ac:11, atk:3, dmg:4, xp:38, gold:22, items:["moonstone_shard", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
+          4: { zone:"Salt Tunnels", title:"The Crystal Crawlers", text:"Two translucent Salt-Beetles drop from the ceiling, mandibles chiming like glass bells!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("crystal_salt_beetles_14e49qd"), desc:"Quartz-shelled tunnel scavengers.", xp:38, gold:22, items:["moonstone_shard", ...rollRandomLoot(["material","valuable"], 1)], flee:1 }, choices:[
             { t:"Check the collapsed Foreman's Alcove.", to:5 },
             { t:"March toward the Sealed Breach Wall.", to:6 }
           ]},
@@ -385,10 +385,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Shine the Echo-Glass Lantern to break his trance!", reqCw:"ECHO_CALM", badge:"ECHO_CALM", to:7 },
             { t:"Subdue the Enthralled Overseer in combat!", to:8 }
           ]},
-          7: { zone:"The Breach", title:"The Shattered Trance", text:"The lantern's warm beam cracks the violet crystal on his brow! Staggering, the crystal shell peels off into a furious Shard-Wraith!", enemy:{ name:"Quartz Shard-Wraith", desc:"Resonant spirit freed from the overseer.", hp:21, ac:11, atk:4, dmg:5, xp:75, gold:55, items:["moonstone_shard", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          7: { zone:"The Breach", title:"The Shattered Trance", text:"The lantern's warm beam cracks the violet crystal on his brow! Staggering, the crystal shell peels off into a furious Shard-Wraith!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("quartz_shard_wraith_333473"), desc:"Resonant spirit freed from the overseer.", xp:75, gold:55, items:["moonstone_shard", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Seal the outer breach and escort the miners home!", to:9 }
           ]},
-          8: { zone:"The Breach", title:"Clash at the Breach", text:"Violet arcs dance off the crystalline maul as the possessed overseer charges!", enemy:{ name:"Crystal-Bound Overseer", desc:"Resonance-controlled mine boss.", hp:26, ac:12, atk:4, dmg:5, xp:85, gold:60, items:["moonstone_shard", ...rollRandomLoot(["weapon","valuable"], 1)] }, choices:[
+          8: { zone:"The Breach", title:"Clash at the Breach", text:"Violet arcs dance off the crystalline maul as the possessed overseer charges!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("crystal_bound_overseer_1f367mg"), desc:"Resonance-controlled mine boss.", xp:85, gold:60, items:["moonstone_shard", ...rollRandomLoot(["weapon","valuable"], 1)] }, choices:[
             { t:"Seal the outer breach and inspect the deeper cathedral!", to:9 }
           ]},
           9: { zone:"The Breach", title:"Glimpse of the Crystal Deep", text:"Through a crack in the salt-wall you glimpse an immense subterranean cathedral of singing quartz—far too vast to explore today. You pocket 35 GP and random salvage before leading the freed miners out.", onEnter:{ gold:35, items: rollRandomLoot(["consumable","valuable","material"], 1), msg:"Looted 35 GP & random salvage!" }, choices:[
@@ -419,7 +419,7 @@ window.OAKHAVEN.registerQuests({
           2: { zone:"Oil-Shed", title:"Barnaby's Storm-Locker", text:"Dry beneath oiled canvas hangs the Keeper's Storm-Coat alongside random salvaged gear and a brass lens-wrench!", onEnter:{ cw:"LENS_WRENCH", items:["keepers_oilskin", ...rollRandomLoot(["consumable","material"], 1)], msg:"Found Keeper's Storm-Coat, LENS_WRENCH & random loot!" }, choices:[
             { t:"Enter the lighthouse base.", to:3 }
           ]},
-          3: { zone:"Lower Tower", title:"The Flooded Spiral", text:"Cold surf sloshes across the bottom steps as two kelp-draped Drowned Wreckers lunge with rusted boat-hooks!", enemy:{ name:"Drowned Wreckers", desc:"Undead reef-looters.", hp:18, ac:10, atk:3, dmg:4, undead:true, xp:38, gold:22, items:["sea_salt", ...rollRandomLoot(["valuable","consumable"], 1)], flee:1 }, choices:[
+          3: { zone:"Lower Tower", title:"The Flooded Spiral", text:"Cold surf sloshes across the bottom steps as two kelp-draped Drowned Wreckers lunge with rusted boat-hooks!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("drowned_wreckers_1sojrlh"), desc:"Undead reef-looters.", xp:38, gold:22, items:["sea_salt", ...rollRandomLoot(["valuable","consumable"], 1)], flee:1 }, choices:[
             { t:"Climb to the Watchroom Gallery.", to:4 }
           ]},
           4: { zone:"Mid Tower", title:"The Cracked Gallery", text:"Gale winds howl through shattered windows across a missing stretch of spiral stair!", choices:[
@@ -433,10 +433,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Jam the brass lens-gear with Barnaby's Wrench!", reqCw:"LENS_WRENCH", badge:"LENS_WRENCH", to:7 },
             { t:"Confront the Lantern-Warden head-on!", to:8 }
           ]},
-          7: { zone:"Lantern Room", title:"The Sputtering Beacon", text:"With a screech of brass, the green lens jams and dims! Shrieking, the weakened phantom lunges!", enemy:{ name:"Lantern-Warden (Dimmed)", desc:"Ghostly keeper severed from his beacon.", hp:21, ac:11, atk:4, dmg:5, undead:true, xp:78, gold:60, items:["stormglass_blade", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          7: { zone:"Lantern Room", title:"The Sputtering Beacon", text:"With a screech of brass, the green lens jams and dims! Shrieking, the weakened phantom lunges!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("lantern_warden_dimmed_x3u1ga"), desc:"Ghostly keeper severed from his beacon.", xp:78, gold:60, items:["stormglass_blade", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Relight the true golden oil-lamp!", to:9 }
           ]},
-          8: { zone:"Lantern Room", title:"Wrath of the Green Flame", text:"Emerald lightning arcs from the spinning lens as the Lantern-Warden slashes!", enemy:{ name:"The Lantern-Warden", desc:"Undying phantom of Dreadmoor Reef.", hp:27, ac:12, atk:5, dmg:5, undead:true, xp:92, gold:70, items:["stormglass_blade", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          8: { zone:"Lantern Room", title:"Wrath of the Green Flame", text:"Emerald lightning arcs from the spinning lens as the Lantern-Warden slashes!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_lantern_warden_mqribm"), desc:"Undying phantom of Dreadmoor Reef.", xp:92, gold:70, items:["stormglass_blade", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Relight the true golden oil-lamp!", to:9 }
           ]},
           9: { zone:"Lantern Room", title:"Safe Harbor Restored", text:"Warm golden light sweeps across the dark waves once more, guiding a distant merchant brig clear of the rocks. You gather 40 GP in reef-salvage from the gallery.", onEnter:{ gold:40, items: rollRandomLoot(["valuable","consumable"], 1), msg:"Collected 40 GP & random salvage!" }, choices:[
@@ -494,7 +494,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Stolen Oakhaven supply wagons crowd the cobbled courtyard beneath Ravencrest's keep. Three scarred <strong>Black Banner Cutthroats</strong> vault over the wagon-rails with curved sabers drawn: <em>\"Look what wandered into Vane's hill!\"</em>"
             ],
-            enemy: { name: "Black Banner Cutthroats", desc: "Hardened caravan raiders guarding Ravencrest's courtyard.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 42, gold: 28, items: rollRandomLoot(["consumable", "valuable", "material"], 1), weakCw: ["ARROWS_SPIKED"], flee: 1 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("black_banner_cutthroats_1fwnl7g"), desc: "Hardened caravan raiders guarding Ravencrest's courtyard.", xp: 42, gold: 28, items: rollRandomLoot(["consumable", "valuable", "material"], 1), weakCw: ["ARROWS_SPIKED"], flee: 1 },
             choices: [
               { t: "Check the iron-barred cellar hatch where muffled voices are calling for help!", to: 11 },
               { t: "Raid the Quartermaster's locked merchant wagon before climbing to the keep.", to: 4 },
@@ -542,7 +542,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Vane's grin vanishes as he realizes his crossbowmen cannot back him up! With a furious snarl, the cornered warlord charges recklessly off the dais!"
             ],
-            enemy: { name: "Warlord Vane (Cornered)", desc: "Black Banner commander isolated without his archers.", hp: 23, ac: 11, atk: 4, dmg: 5, xp: 82, gold: 65, items: ["ravencrest_halberd", ...rollRandomLoot(["valuable", "consumable"], 1)], flee: 5 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("warlord_vane_cornered_16qw0q"), desc: "Black Banner commander isolated without his archers.", xp: 82, gold: 65, items: ["ravencrest_halberd", ...rollRandomLoot(["valuable", "consumable"], 1)], flee: 5 },
             choices: [
               { t: "Seize the Citadel War-Chest behind Vane's chair!", to: 9 }
             ]
@@ -553,7 +553,7 @@ window.OAKHAVEN.registerQuests({
             text: [
               "Vane's heavy halberd whistles through the torchlit air in wide, deadly arcs as the Black Banner warlord presses his advantage!"
             ],
-            enemy: { name: "Warlord Vane", desc: "Ruthless mercenary leader of Ravencrest Citadel.", hp: 28, ac: 12, atk: 5, dmg: 6, xp: 98, gold: 75, items: ["ravencrest_halberd", ...rollRandomLoot(["valuable", "accessory"], 1)], flee: 5 },
+            enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("warlord_vane_1iatvzj"), desc: "Ruthless mercenary leader of Ravencrest Citadel.", xp: 98, gold: 75, items: ["ravencrest_halberd", ...rollRandomLoot(["valuable", "accessory"], 1)], flee: 5 },
             choices: [
               { t: "Seize the Citadel War-Chest behind Vane's chair!", to: 9 }
             ]
@@ -634,7 +634,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Angle a bronze mirror with Lore / Arcana.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:4, fail:4, failDmg:4, passMsg:"You redirect the beam to melt the inner seal!", failMsg:"Blinding glare scorches your cloak (-4 HP)!" }, onPass:{ cw:"SUN_SEAL_MELTED" } },
             { t:"Roll swiftly beneath the beam with Agility.", badge:"Agility DC 10", check:{ stat:"agility", skill:"Athletics", dc:10, pass:4, fail:4, failDmg:4, passMsg:"You tumble cleanly past the heat!", failMsg:"Heat blisters your arm (-4 HP)!" } }
           ]},
-          4: { zone:"Amber Nave", title:"The Amber Sentinel", text:"A tall golden construct cracks free from the wall, swinging a heavy crystal blade!", enemy:{ name:"Amber-Forged Sentinel", desc:"Ancient sun-temple automaton.", hp:24, ac:12, atk:4, dmg:5, xp:52, gold:34, items:["golden_scarab", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
+          4: { zone:"Amber Nave", title:"The Amber Sentinel", text:"A tall golden construct cracks free from the wall, swinging a heavy crystal blade!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("amber_forged_sentinel_97vigp"), desc:"Ancient sun-temple automaton.", xp:52, gold:34, items:["golden_scarab", ...rollRandomLoot(["material","consumable"], 1)], flee:1 }, choices:[
             { t:"Search the Priest's Offering Vault.", to:5 },
             { t:"Ascend to the Dome of the Solar Lens.", to:6 }
           ]},
@@ -645,10 +645,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Unleash the redirected sunbeam to blind her!", reqCw:"SUN_SEAL_MELTED", badge:"SUN_SEAL_MELTED", to:7 },
             { t:"Charge Dusk-Priestess Nyra before she strikes!", to:8 }
           ]},
-          7: { zone:"Solar Dome", title:"Blinded by Dawn", text:"Golden light floods the dome, shattering Nyra's shadow-ward as she lunges desperately!", enemy:{ name:"Dusk-Priestess Nyra (Blinded)", desc:"Shadow cultist stripped of her veil.", hp:24, ac:12, atk:4, dmg:5, xp:92, gold:75, items:["solaris_mace", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          7: { zone:"Solar Dome", title:"Blinded by Dawn", text:"Golden light floods the dome, shattering Nyra's shadow-ward as she lunges desperately!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("dusk_priestess_nyra_blinded_1h04i49"), desc:"Shadow cultist stripped of her veil.", xp:92, gold:75, items:["solaris_mace", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Secure the Solar Lens!", to:9 }
           ]},
-          8: { zone:"Solar Dome", title:"Eclipse in the Dome", text:"Violet shadow-whips erupt around Nyra as she swings the stolen Sun-Mace!", enemy:{ name:"Dusk-Priestess Nyra", desc:"Champion of the Eclipse Cult.", hp:30, ac:13, atk:5, dmg:6, xp:110, gold:85, items:["solaris_mace", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          8: { zone:"Solar Dome", title:"Eclipse in the Dome", text:"Violet shadow-whips erupt around Nyra as she swings the stolen Sun-Mace!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("dusk_priestess_nyra_15lpp8"), desc:"Champion of the Eclipse Cult.", xp:110, gold:85, items:["solaris_mace", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Secure the Solar Lens!", to:9 }
           ]},
           9: { zone:"Solar Dome", title:"The Preserved Lens", text:"With Nyra vanquished, the Solar Lens hums softly in warm amber light. You gather 50 GP and a random temple treasure.", onEnter:{ gold:50, items: rollRandomLoot(["valuable","consumable","material"], 1), msg:"Found 50 GP & random loot!" }, choices:[
@@ -685,7 +685,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Cool the vents ahead with Frost Nova.", reqSpell:"Frost Nova", mp:4, badge:"Frost Nova (4 MP)", to:4, onChoose:{ cw:"DRAKE_CHILLED", xp:15, msg:"Rime frost seals the ridge vents cleanly (DRAKE_CHILLED, +15 XP)!" } },
             { t:"Wedge a heavy basalt slab into the main fissure to divert the steam upward.", badge:"Athletics / Might DC 12", check:{ stat:"might", skill:"Athletics", dc:12, pass:12, fail:4, failDmg:4, passMsg:"With a groan of stone, you shunt the scalding steam plume up toward the upper nest!", failMsg:"The boiling vent bucks the slab aside, grazing your gauntlets (-4 HP) before you press on!" } }
           ]},
-          4: { zone:"Outer Nest", title:"The Cinder-Whelplings", text:"The ledge opens into a bowl of warm black gravel littered with cracked eggshells as big as shields. Two snapping Cinder-Drake Whelplings unfurl ember-veined wings, hissing and spitting bright arcs of sparks across your path!", enemy:{ name:"Cinder-Drake Whelplings", desc:"Fierce volcanic hatchlings guarding the outer bowl.", hp:23, ac:12, atk:5, dmg:5, xp:55, gold:32, items:["dragonscale_scrap", ...rollRandomLoot(["material","valuable"], 1)], flee:1, weakCw:["HUNTER_TACTICS"] }, choices:[
+          4: { zone:"Outer Nest", title:"The Cinder-Whelplings", text:"The ledge opens into a bowl of warm black gravel littered with cracked eggshells as big as shields. Two snapping Cinder-Drake Whelplings unfurl ember-veined wings, hissing and spitting bright arcs of sparks across your path!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cinder_drake_whelplings_iy9p5a"), desc:"Fierce volcanic hatchlings guarding the outer bowl.", xp:55, gold:32, items:["dragonscale_scrap", ...rollRandomLoot(["material","valuable"], 1)], flee:1, weakCw:["HUNTER_TACTICS"] }, choices:[
             { t:"Inspect the Charred Hoard Alcove tucked behind the eggshells.", to:5 },
             { t:"Explore the shimmering Ash-Glass Gallery off to the east.", to:13 },
             { t:"Step directly onto the Broodmother's Crag!", to:6 }
@@ -701,10 +701,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Use Torin's field notes to strike her flared throat-seam on the inhale!", reqCw:"HUNTER_TACTICS", badge:"HUNTER_TACTICS", to:14 },
             { t:"Face the Cinder-Drake Matriarch in open battle!", to:8 }
           ]},
-          7: { zone:"Broodmother's Crag", title:"Frost Against Flame", text:"A roaring wall of cold mist and hissing steam chokes the Matriarch's fire-breath mid-roar! Blinded by white vapor and coughing black soot, the weakened drake lunges forward with razor claws!", enemy:{ name:"Cinder-Drake Matriarch (Chilled)", desc:"Volcanic drake stripped of her flame.", hp:25, ac:12, atk:5, dmg:5, xp:95, gold:75, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
+          7: { zone:"Broodmother's Crag", title:"Frost Against Flame", text:"A roaring wall of cold mist and hissing steam chokes the Matriarch's fire-breath mid-roar! Blinded by white vapor and coughing black soot, the weakened drake lunges forward with razor claws!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cinder_drake_matriarch_chilled_1jfw2ma"), desc:"Volcanic drake stripped of her flame.", xp:95, gold:75, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
             { t:"Claim the nest's spoils and gaze into the Caldera!", to:9 }
           ]},
-          8: { zone:"Broodmother's Crag", title:"Fury of the Ridge", text:"Sheets of blinding orange flame sweep across the basalt shelf, turning pebbles into glowing coals as the Cinder-Drake Matriarch dives upon you at full fury!", enemy:{ name:"Cinder-Drake Matriarch", desc:"Apex predator of the outer crags.", hp:32, ac:13, atk:5, dmg:6, xp:115, gold:85, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
+          8: { zone:"Broodmother's Crag", title:"Fury of the Ridge", text:"Sheets of blinding orange flame sweep across the basalt shelf, turning pebbles into glowing coals as the Cinder-Drake Matriarch dives upon you at full fury!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cinder_drake_matriarch_dum606"), desc:"Apex predator of the outer crags.", xp:115, gold:85, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
             { t:"Claim the nest's spoils and gaze into the Caldera!", to:9 }
           ]},
           9: { zone:"Broodmother's Crag", title:"A Roar From Below", text:"As the Matriarch crashes across the ash, a deep seismic roar shakes the entire mountain from its roots! Far below in the glowing volcanic caldera, something ancient and immense shifts beneath a crust of magma—an Elder Wyrm has smelled drake-blood. You snatch 50 GP and a gleaming relic from the bone-cairn before sprinting back down the switchbacks.", onEnter:{ gold:50, items: rollRandomLoot(["valuable","accessory","consumable"], 1), msg:"Looted 50 GP & random treasure!" }, choices:[
@@ -722,7 +722,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Bathe your burns in the cool mineral spring and coat your cloak against heat.", onChoose:{ cw:"CALDERA_WARD", healHp:10, healMp:4, msg:"Mineral water restores +10 HP, +4 MP & wards your gear against heat (CALDERA_WARD)!" }, to:6 },
             { t:"Salvage the intact Alchemist's Bomb from the hunter's pack and ascend.", onChoose:{ items:["alchemist_bomb"], msg:"Salvaged an Alchemist's Bomb!" }, to:6 }
           ]},
-          14: { zone:"Broodmother's Crag", title:"Hunter's Opening", text:"Just as Torin sketched, the Matriarch flares her crimson neck-frills wide for two telltale heartbeats—and you surge forward before her fire-sac can ignite! Your opening blow tears loose a shower of glowing scales, staggering the great drake as battle erupts!", enemy:{ name:"Cinder-Drake Matriarch (Staggered)", desc:"Volcanic drake caught mid-inhale by Torin's tactics.", hp:26, ac:12, atk:5, dmg:5, xp:105, gold:80, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
+          14: { zone:"Broodmother's Crag", title:"Hunter's Opening", text:"Just as Torin sketched, the Matriarch flares her crimson neck-frills wide for two telltale heartbeats—and you surge forward before her fire-sac can ignite! Your opening blow tears loose a shower of glowing scales, staggering the great drake as battle erupts!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("cinder_drake_matriarch_staggered_1l95nyy"), desc:"Volcanic drake caught mid-inhale by Torin's tactics.", xp:105, gold:80, items:["drakefang_spear","dragonscale_scrap"], weakCw:["CALDERA_WARD"] }, choices:[
             { t:"Claim the nest's spoils and gaze into the Caldera!", to:9 }
           ]}
         }
@@ -749,7 +749,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Creep along the shadowed upper gallery to scout the Dread-Guard's patrol!", badge:"Stealth / Perception DC 12", check:{ stat:"agility", skill:"Stealth", dc:12, pass:2, fail:2, passMsg:"You spot the weak seams in the Dread-Guard's blackened plate from above!", failMsg:"Loose obsidian clatters down the spiral—alerting the armored sentinels below!" }, onPass:{ cw:"VANGUARD_FLANKED" } },
             { t:"Inspect a fallen Dawn-Paladin's shattered reliquary near the chasm rim.", to:3 }
           ]},
-          2: { zone:"Hall of Regents", title:"The Dread-Guard Vanguard", text:"Two towering Skeletal Knights in mirror-blackened plate step smoothly from carved wall-alcoves, igniting soulfire halberds across the marble threshold!", enemy:{ name:"Malakor's Dread-Guard", desc:"Elite undead honor guard sworn to protect the Lich-King's hidden crypt.", hp:26, ac:12, atk:5, dmg:6, undead:true, xp:68, gold:42, items:["obsidian_dust", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1, weakCw:["VANGUARD_FLANKED"] }, choices:[
+          2: { zone:"Hall of Regents", title:"The Dread-Guard Vanguard", text:"Two towering Skeletal Knights in mirror-blackened plate step smoothly from carved wall-alcoves, igniting soulfire halberds across the marble threshold!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("malakor_s_dread_guard_1j9rdac"), desc:"Elite undead honor guard sworn to protect the Lich-King's hidden crypt.", xp:68, gold:42, items:["obsidian_dust", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1, weakCw:["VANGUARD_FLANKED"] }, choices:[
             { t:"Enter the Soul-Forge Chamber to the east where blue embers still glow.", to:4 },
             { t:"Follow a faint hymn of silver bells into the Crypt of Weeping Banners.", to:13 },
             { t:"Advance straight toward the Chanting Nave.", to:6 }
@@ -765,7 +765,7 @@ window.OAKHAVEN.registerQuests({
             { t:"[Turn Undead] Flood the crystal lens with pure sunlight to overload the conduit!", reqSpell:"Turn Undead", to:14 },
             { t:"Shatter the conduit with Arcana or focused Lore!", badge:"Arcana / Spirit DC 11", check:{ stat:"spirit", skill: "Arcana", dc:11, pass:6, fail:6, failDmg:4, passMsg:"The conduit explodes in white sparks, severing Vaelor's dark link!", failMsg:"Necrotic sparks sear your gauntlets (-4 HP) before the lens cracks!" }, onPass:{ cw:"CONDUIT_BROKEN" } }
           ]},
-          6: { zone:"Chanting Nave", title:"The Necromancer Choir", text:"Beneath vaulted ribs of carved bone, three hooded Liches-in-waiting raise iron censers—channeling violet beams into a levitating obsidian casket!", enemy:{ name:"Choir of Bone-Mages", desc:"Malakor's ritual cultists weaving the Lich-King's resurrection.", hp:25, ac:12, atk:5, dmg:6, undead:true, xp:72, gold:48, items:["starlight_vial", ...rollRandomLoot(["valuable","material"], 1)], flee:1, weakCw:["CONDUIT_BROKEN"] }, choices:[
+          6: { zone:"Chanting Nave", title:"The Necromancer Choir", text:"Beneath vaulted ribs of carved bone, three hooded Liches-in-waiting raise iron censers—channeling violet beams into a levitating obsidian casket!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("choir_of_bone_mages_df57es"), desc:"Malakor's ritual cultists weaving the Lich-King's resurrection.", xp:72, gold:48, items:["starlight_vial", ...rollRandomLoot(["valuable","material"], 1)], flee:1, weakCw:["CONDUIT_BROKEN"] }, choices:[
             { t:"Pause to gather the Purified Phylactery Shard from the silenced altar.", to:7 },
             { t:"Kick open the bronze doors to the Phylactery Throne!", to:8 }
           ]},
@@ -776,10 +776,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Invoke the Dawn-Seal to shatter his resurrection circle!", reqCw:"DAWN_SEAL", badge:"DAWN_SEAL", to:9 },
             { t:"Duel Regent Vaelor at full strength!", to:10 }
           ]},
-          9: { zone:"Phylactery Throne", title:"The Broken Resurrection", text:"Golden sunrise erupts from the Dawn-Seal across the obsidian floor, cracking Vaelor's dark runes and snuffing out Malakor's levitating crown as the Death-Knight charges in desperate fury!", enemy:{ name:"Regent Vaelor (Unbound)", desc:"Death-Knight stripped of Malakor's dark resurrection blessing.", hp:30, ac:12, atk:5, dmg:6, undead:true, xp:130, gold:110, items:["soulreaver_claymore", ...rollRandomLoot(["valuable","accessory"], 1)], weakCw:["CONDUIT_BROKEN", "BANNER_BLESSED"] }, choices:[
+          9: { zone:"Phylactery Throne", title:"The Broken Resurrection", text:"Golden sunrise erupts from the Dawn-Seal across the obsidian floor, cracking Vaelor's dark runes and snuffing out Malakor's levitating crown as the Death-Knight charges in desperate fury!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("regent_vaelor_unbound_1rko886"), desc:"Death-Knight stripped of Malakor's dark resurrection blessing.", xp:130, gold:110, items:["soulreaver_claymore", ...rollRandomLoot(["valuable","accessory"], 1)], weakCw:["CONDUIT_BROKEN", "BANNER_BLESSED"] }, choices:[
             { t:"Shatter Malakor's iron crown and seal the Grand Necropolis forever!", to:11 }
           ]},
-          10: { zone:"Phylactery Throne", title:"Clash of the Undying", text:"Blue soulfire screams off the Soulreaver Claymore with every earth-shaking blow as Vaelor fights to complete his master's dark rite!", enemy:{ name:"Death-Knight Regent Vaelor", desc:"Supreme champion of Malakor's undying court.", hp:38, ac:13, atk:6, dmg:7, undead:true, xp:155, gold:130, items:["soulreaver_claymore", ...rollRandomLoot(["valuable","weapon"], 1)], weakCw:["CONDUIT_BROKEN", "BANNER_BLESSED"] }, choices:[
+          10: { zone:"Phylactery Throne", title:"Clash of the Undying", text:"Blue soulfire screams off the Soulreaver Claymore with every earth-shaking blow as Vaelor fights to complete his master's dark rite!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("death_knight_regent_vaelor_f6uo3x"), desc:"Supreme champion of Malakor's undying court.", xp:155, gold:130, items:["soulreaver_claymore", ...rollRandomLoot(["valuable","weapon"], 1)], weakCw:["CONDUIT_BROKEN", "BANNER_BLESSED"] }, choices:[
             { t:"Shatter Malakor's iron crown and seal the Grand Necropolis forever!", to:11 }
           ]},
           11: { zone:"Phylactery Throne", title:"Final Silence of Malakor", text:"As Regent Vaelor crumbles into grey ash, the violet flames across the Grand Necropolis gutter out forever. You shatter the iron crown upon the dais and claim 75 GP and a gleaming relic from the Regent's coffer before ascending back to the marshes.", onEnter:{ gold:75, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Claimed 75 GP & random treasure!" }, choices:[
@@ -817,7 +817,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Slip into the narrow High Root-Gallery to scout above the vault.", badge:"Stealth / Survival DC 11", check:{ stat:"agility", skill:"Stealth", dc:11, pass:10, fail:2, passMsg:"You climb noiselessly into the upper root-gallery overlooking the cavern!", failMsg:"Slick pitch gives way beneath your boot—you slide right into the Sap-Drenched Vault!" }, onPass:{ cw:"ROOT_FLANKED", xp:20, msg:"Gained high-ground vantage (ROOT_FLANKED, +20 XP)!" } },
             { t:"Rappel down Lyra's silver rope into the Sap-Drenched Vault.", to:2 }
           ]},
-          2: { zone:"Root-Caverns", title:"The Blight-Spriggans", text:"Warm black sap drips from braided ceiling-roots into puddles that hiss softly against the limestone. As your boots press into the damp loam, three gnarled bark-creatures peel straight off the cavern walls with a dry splintering crack—hollow violet eyes flaring as they raise jagged thorn-claws!", enemy:{ name:"Blight-Spriggans", desc:"Void-twisted forest spirits guarding the taproots.", hp:22, ac:11, atk:4, dmg:5, xp:52, gold:30, items:["glowcap_spores", ...rollRandomLoot(["consumable","material"], 1)], flee:1, weakCw:["ROOT_FLANKED"] }, choices:[
+          2: { zone:"Root-Caverns", title:"The Blight-Spriggans", text:"Warm black sap drips from braided ceiling-roots into puddles that hiss softly against the limestone. As your boots press into the damp loam, three gnarled bark-creatures peel straight off the cavern walls with a dry splintering crack—hollow violet eyes flaring as they raise jagged thorn-claws!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("blight_spriggans_edmeck"), desc:"Void-twisted forest spirits guarding the taproots.", xp:52, gold:30, items:["glowcap_spores", ...rollRandomLoot(["consumable","material"], 1)], flee:1, weakCw:["ROOT_FLANKED"] }, choices:[
             { t:"Follow the pulsing black taproots deeper toward the Deep Spring.", to:4 },
             { t:"Climb a pale-barked fissure behind their nest into the High Root-Gallery.", to:10 }
           ]},
@@ -839,10 +839,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Press the attack while the severed Void-Node drains its armor!", reqCw:"NODE_SEVERED", badge:"NODE_SEVERED", to:7 },
             { t:"Battle Arch-Treant Malgroot at full fury!", to:8 }
           ]},
-          7: { zone:"Root-Sanctum", title:"The Splitting Bark", text:"Emerald light fractures the void-crust across Malgroot's colossal trunk! Sheets of blackened pitch hiss into harmless mist as the staggered elder tree bellows in half-remembered anguish and swings its massive boughs!", enemy:{ name:"Arch-Treant Malgroot (Purged)", desc:"Corrupted elder tree losing its void armor.", hp:26, ac:12, atk:5, dmg:5, xp:98, gold:75, items:["heartwood_bowblade", ...rollRandomLoot(["valuable","consumable"], 1)], weakCw:["NODE_SEVERED"] }, choices:[
+          7: { zone:"Root-Sanctum", title:"The Splitting Bark", text:"Emerald light fractures the void-crust across Malgroot's colossal trunk! Sheets of blackened pitch hiss into harmless mist as the staggered elder tree bellows in half-remembered anguish and swings its massive boughs!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("arch_treant_malgroot_purged_u47yxl"), desc:"Corrupted elder tree losing its void armor.", xp:98, gold:75, items:["heartwood_bowblade", ...rollRandomLoot(["valuable","consumable"], 1)], weakCw:["NODE_SEVERED"] }, choices:[
             { t:"Kneel beside the fallen giant and cleanse the Deep Spring!", to:9 }
           ]},
-          8: { zone:"Root-Sanctum", title:"Wrath of the Blight-Wood", text:"Tremors shake loose stalactites from the cavern ceiling as Malgroot slams colossal root-fists down, spraying caustic black sap across the sanctum floor!", enemy:{ name:"Arch-Treant Malgroot", desc:"Void-corrupted heart of the forest.", hp:33, ac:13, atk:5, dmg:6, xp:118, gold:85, items:["heartwood_bowblade", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          8: { zone:"Root-Sanctum", title:"Wrath of the Blight-Wood", text:"Tremors shake loose stalactites from the cavern ceiling as Malgroot slams colossal root-fists down, spraying caustic black sap across the sanctum floor!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("arch_treant_malgroot_1hk4v8d"), desc:"Void-corrupted heart of the forest.", xp:118, gold:85, items:["heartwood_bowblade", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Kneel beside the fallen giant and cleanse the Deep Spring!", to:9 }
           ]},
           9: { zone:"Root-Sanctum", title:"Pure Waters Flow", text:"As the last black thread of void-sap dissolves from its heartwood, Malgroot's hollow eyes soften to warm golden sap-light for a single grateful heartbeat before settling into peaceful mossy slumber. Beneath the roots, crystal springwater surges upward to nourish all of Thornwood, washing 50 GP and a gleaming relic from the cleansed silt!", onEnter:{ gold:50, items: rollRandomLoot(["valuable","material","consumable"], 1), msg:"Found 50 GP & random loot!" }, choices:[
@@ -887,7 +887,7 @@ window.OAKHAVEN.registerQuests({
           2: { zone:"Seabed", title:"The Admiral's Locker", text:"Inside a barnacle-sealed chest lies the Leviathan Admiral's Coat and a random shipwreck item!", onEnter:{ items:["pirate_king_coat", ...rollRandomLoot(["consumable","valuable"], 1)], msg:"Claimed Leviathan Admiral's Coat & random loot!" }, choices:[
             { t:"Board The Leviathan's Maw.", to:3 }
           ]},
-          3: { zone:"Main Deck", title:"The Coral-Bound Crew", text:"Barnacle-armored Deep-One Marauders rise from the rigging with barbed tridents!", enemy:{ name:"Deep-One Marauders", desc:"Abyssal sea-cultists.", hp:23, ac:12, atk:4, dmg:5, xp:55, gold:35, items:["sea_salt", ...rollRandomLoot(["valuable","consumable"], 1)], flee:1 }, choices:[
+          3: { zone:"Main Deck", title:"The Coral-Bound Crew", text:"Barnacle-armored Deep-One Marauders rise from the rigging with barbed tridents!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("deep_one_marauders_1id9x8w"), desc:"Abyssal sea-cultists.", xp:55, gold:35, items:["sea_salt", ...rollRandomLoot(["valuable","consumable"], 1)], flee:1 }, choices:[
             { t:"Inspect the Sunken Treasure Hold.", to:4 },
             { t:"Storm the Coral-Throne Forecastle.", to:5 }
           ]},
@@ -898,10 +898,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Press the advantage while the ship tilts!", reqCw:"ANCHOR_CUT", badge:"ANCHOR_CUT", to:6 },
             { t:"Challenge Kraken-Priest Orlov directly!", to:7 }
           ]},
-          6: { zone:"Forecastle", title:"Broken Tide", text:"His tidal ward shatters as the listing deck throws Orlov off balance!", enemy:{ name:"Kraken-Priest Orlov (Off-Balance)", desc:"Abyssal priest severed from the whirlpool.", hp:25, ac:12, atk:5, dmg:5, xp:95, gold:80, items:["abyssal_trident", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
+          6: { zone:"Forecastle", title:"Broken Tide", text:"His tidal ward shatters as the listing deck throws Orlov off balance!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("kraken_priest_orlov_off_balance_knbomr"), desc:"Abyssal priest severed from the whirlpool.", xp:95, gold:80, items:["abyssal_trident", ...rollRandomLoot(["valuable","consumable"], 1)] }, choices:[
             { t:"Claim the Abyssal Vault before the dome collapses!", to:8 }
           ]},
-          7: { zone:"Forecastle", title:"Wrath of the Deep", text:"Crashing waves and lightning erupt from the Abyssal Tide-Trident!", enemy:{ name:"Kraken-Priest Orlov", desc:"Master of the drowned fleet.", hp:32, ac:13, atk:5, dmg:6, xp:115, gold:95, items:["abyssal_trident", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
+          7: { zone:"Forecastle", title:"Wrath of the Deep", text:"Crashing waves and lightning erupt from the Abyssal Tide-Trident!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("kraken_priest_orlov_1dkej7q"), desc:"Master of the drowned fleet.", xp:115, gold:95, items:["abyssal_trident", ...rollRandomLoot(["valuable","accessory"], 1)] }, choices:[
             { t:"Claim the Abyssal Vault before the dome collapses!", to:8 }
           ]},
           8: { zone:"Forecastle", title:"The Rising Waters", text:"You grab 55 GP and a random relic from the helm-chest as seawater begins pouring back into the lagoon!", onEnter:{ gold:55, items: rollRandomLoot(["valuable","consumable","material"], 1), msg:"Snatched 55 GP & random loot!" }, choices:[
@@ -937,7 +937,7 @@ window.OAKHAVEN.registerQuests({
           2: { zone:"Prism Nave", title:"The Resonant Bulwark", text:"Prying free the golem's intact shield-arm yields the Resonant Quartz Bulwark and a random gem treasure!", onEnter:{ items:["quartz_bulwark", ...rollRandomLoot(["valuable","material"], 1)], msg:"Claimed Resonant Quartz Bulwark & random loot!" }, choices:[
             { t:"Enter the Grand Choir Hall.", to:3 }
           ]},
-          3: { zone:"Choir Hall", title:"The Crystal Sentinels", text:"Two faceless Quartz Knights detach from the cathedral walls, blades humming with sonic force!", enemy:{ name:"Quartz Choir-Knights", desc:"Living crystal guardians.", hp:26, ac:13, atk:5, dmg:6, xp:68, gold:42, items:["moonstone_shard", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
+          3: { zone:"Choir Hall", title:"The Crystal Sentinels", text:"Two faceless Quartz Knights detach from the cathedral walls, blades humming with sonic force!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("quartz_choir_knights_itge44"), desc:"Living crystal guardians.", xp:68, gold:42, items:["moonstone_shard", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
             { t:"Inspect the Tuning Altar.", to:4 },
             { t:"Ascend the Prism Steps to the Sovereign's Dais.", to:5 }
           ]},
@@ -948,10 +948,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Exploit the fractured harmony and strike!", reqCw:"HARMONY_BROKEN", badge:"HARMONY_BROKEN", to:6 },
             { t:"Engage the Resonant Sovereign head-on!", to:7 }
           ]},
-          6: { zone:"Sovereign's Dais", title:"Shattered Chord", text:"Fissures spiderweb across the Sovereign's crystal crown as it lunges with blinding speed!", enemy:{ name:"Resonant Sovereign (Cracked)", desc:"Crystalline entity losing its harmonic shield.", hp:29, ac:12, atk:5, dmg:6, xp:125, gold:105, items:["prism_greatsword","moonstone_shard"] }, choices:[
+          6: { zone:"Sovereign's Dais", title:"Shattered Chord", text:"Fissures spiderweb across the Sovereign's crystal crown as it lunges with blinding speed!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("resonant_sovereign_cracked_jqlmoj"), desc:"Crystalline entity losing its harmonic shield.", xp:125, gold:105, items:["prism_greatsword","moonstone_shard"] }, choices:[
             { t:"Claim the Diamond Treasury!", to:8 }
           ]},
-          7: { zone:"Sovereign's Dais", title:"Symphony of Shards", text:"Prismatic beams ricochet across the cathedral as the Sovereign swings its colossal sword!", enemy:{ name:"The Resonant Sovereign", desc:"Immortal ruler of the Crystal Deep.", hp:37, ac:13, atk:6, dmg:7, xp:150, gold:125, items:["prism_greatsword","moonstone_shard"] }, choices:[
+          7: { zone:"Sovereign's Dais", title:"Symphony of Shards", text:"Prismatic beams ricochet across the cathedral as the Sovereign swings its colossal sword!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("the_resonant_sovereign_16tsbm6"), desc:"Immortal ruler of the Crystal Deep.", xp:150, gold:125, items:["prism_greatsword","moonstone_shard"] }, choices:[
             { t:"Claim the Diamond Treasury!", to:8 }
           ]},
           8: { zone:"Sovereign's Dais", title:"Silence in the Deep", text:"With a chime like a thousand falling bells, the Sovereign shatters into harmless stardust. You gather 65 GP and a random treasure.", onEnter:{ gold:65, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 1), msg:"Looted 65 GP & random treasure!" }, choices:[
@@ -987,7 +987,7 @@ window.OAKHAVEN.registerQuests({
           2: { zone:"Slayer's Alcove", title:"Relics of a Fallen Hero", text:"Beside a melted shield rests an intact Elder-Wyrm Scale Plate forged from shed scales and a Phoenix Tonic!", onEnter:{ items:["elder_scale_plate","phoenix_tonic"], msg:"Claimed Elder-Wyrm Scale Plate & Phoenix Tonic!" }, choices:[
             { t:"March down the Obsidian Causeway.", to:3 }
           ]},
-          3: { zone:"Obsidian Causeway", title:"The Magma Drake-Guard", text:"An armored Magma Wyvern swoops across the lava bridge to bar your approach!", enemy:{ name:"Magma Wyvern", desc:"Ignaroth's fierce volcanic sentinel.", hp:30, ac:13, atk:5, dmg:6, xp:85, gold:55, items:["dragonscale_scrap", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
+          3: { zone:"Obsidian Causeway", title:"The Magma Drake-Guard", text:"An armored Magma Wyvern swoops across the lava bridge to bar your approach!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("magma_wyvern_1loo8xk"), desc:"Ignaroth's fierce volcanic sentinel.", xp:85, gold:55, items:["dragonscale_scrap", ...rollRandomLoot(["consumable","valuable"], 1)], flee:1 }, choices:[
             { t:"Inspect the Frost-Crystal Chimney on the cavern wall.", to:4 },
             { t:"Advance straight to the Dragon's Hoard!", to:6 }
           ]},
@@ -1001,10 +1001,10 @@ window.OAKHAVEN.registerQuests({
             { t:"Strike while the glacier-steam weakens his scales!", reqCw:"WYRM_CHILLED", badge:"WYRM_CHILLED", to:7 },
             { t:"Challenge Ignaroth the Elder Wyrm at full fury!", to:8 }
           ]},
-          7: { zone:"Dragon's Hoard", title:"Steam and Steel", text:"Cracked and steaming, Ignaroth's scales yield to your steel as the mighty wyrm lunges!", enemy:{ name:"Ignaroth (Chilled)", desc:"Ancient Ember-Wyrm weakened by glacial steam.", hp:36, ac:13, atk:6, dmg:7, xp:175, gold:150, items:["dragonfire_blade","heart_of_ignaroth"] }, choices:[
+          7: { zone:"Dragon's Hoard", title:"Steam and Steel", text:"Cracked and steaming, Ignaroth's scales yield to your steel as the mighty wyrm lunges!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ignaroth_chilled_183qszi"), desc:"Ancient Ember-Wyrm weakened by glacial steam.", xp:175, gold:150, items:["dragonfire_blade","heart_of_ignaroth"] }, choices:[
             { t:"Stand triumphant atop the Dragon's Hoard!", to:9 }
           ]},
-          8: { zone:"Dragon's Hoard", title:"Legend of the Dragon-Slayer", text:"Dragonfire erupts across the gold mountain in the fiercest battle Oakhaven has ever known!", enemy:{ name:"Ignaroth the Elder Wyrm", desc:"Supreme Apex Dragon of Wyrm Ridge.", hp:45, ac:14, atk:7, dmg:8, xp:220, gold:200, items:["dragonfire_blade","heart_of_ignaroth"] }, choices:[
+          8: { zone:"Dragon's Hoard", title:"Legend of the Dragon-Slayer", text:"Dragonfire erupts across the gold mountain in the fiercest battle Oakhaven has ever known!", enemy:{ ...window.OAKHAVEN.Bestiary.getEnemy("ignaroth_the_elder_wyrm_uq12h3"), desc:"Supreme Apex Dragon of Wyrm Ridge.", xp:220, gold:200, items:["dragonfire_blade","heart_of_ignaroth"] }, choices:[
             { t:"Stand triumphant atop the Dragon's Hoard!", to:9 }
           ]},
           9: { zone:"Dragon's Hoard", title:"The Greatest Hoard", text:"Ignaroth collapses with a thunderous sigh, his furnace fading to embers. You fill your pack with 100 GP and two random legendary spoils!", onEnter:{ gold:100, items: rollRandomLoot(["weapon","armor","accessory","valuable"], 2), msg:"Claimed 100 GP & 2 random hoard treasures!" }, choices:[

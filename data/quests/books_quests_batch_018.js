@@ -42,7 +42,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mountain Redoubt • Terrace of Clouds",
         title: "Cloudhoof Assassins & Alpine Creepers",
         text: "Prayer flags snap in the freezing gale as silent, sure-footed Cloudhoof Assassins drop from the eaves alongside frost-scaled Alpine Creepers, steel gleaming to silence nosy outsiders!",
-        enemy: { name: "Cloudhoof Assassins & Alpine Creepers", desc: "Swift alpine killers guarding the deceptive mountain sanctuary.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["INCENSE_EXPOSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cloudhoof_assassins_alpine_creepers_1kqlobu"), desc: "Swift alpine killers guarding the deceptive mountain sanctuary.", xp: 155, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["INCENSE_EXPOSED"] },
         choices: [
           { t: "Investigate the quiet Dormitory Cloister beside the terrace before facing the Guru.", to: 4 },
           { t: "Kick open the gilded doors straight into the Meditation Hall!", to: 7 }
@@ -81,7 +81,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Meditation Hall • Soul-Mirror",
         title: "The Perfidious Guru",
         text: "Shedding his serene mortal illusion in a burst of sulfur, the Lesser Infernal Tutor unfolds barbed wings beside the towering soul-trapping mirror: 'Your devotion is mine—sign in ash!'",
-        enemy: { name: "Lesser Infernal Tutor", desc: "Fiendish deceiver harvesting seekers' souls atop the mountain.", hp: 58, ac: 15, atk: 7, dmg: 8, xp: 215, gold: 145, items: ["bq_guru_prayer_beads"], weakCw: ["INCENSE_EXPOSED", "MIRROR_CRACKED", "CLIFF_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("lesser_infernal_tutor_hxoj2x"), desc: "Fiendish deceiver harvesting seekers' souls atop the mountain.", xp: 215, gold: 145, items: ["bq_guru_prayer_beads"], weakCw: ["INCENSE_EXPOSED", "MIRROR_CRACKED", "CLIFF_FLANK"] },
         choices: [
           { t: "Shatter the soul-mirror completely and free the entranced pilgrims!", to: 8 }
         ]
@@ -143,7 +143,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lighthouse Base • Flooded Cellar",
         title: "Bilge Gremlins & Gullkin Hunters",
         text: "Cackling Bilge Gremlins led by a bosun swarm up from the tide-pool cellar while Gullkin Hunters strike from the broken shutters!",
-        enemy: { name: "Bilge Gremlin Bosun & Gullkin", desc: "Sabotaging sea-fey and feathered coastal raiders.", hp: 54, ac: 15, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FOG_SCOUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("bilge_gremlin_bosun_gullkin_dgpyeu"), desc: "Sabotaging sea-fey and feathered coastal raiders.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FOG_SCOUT"] },
         choices: [
           { t: "Climb the spiraling iron stair to the dark lantern-room!", to: 3 }
         ]
@@ -152,7 +152,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lighthouse Peak • Lantern Room",
         title: "The Eel-Muraenid",
         text: "Coiled around the unlit oil-mirror, a monstrous, snapping Muraenid sea-horror lunges through the shattered glass to keep Wrackwater's beacon dark!",
-        enemy: { name: "Wrackwater Muraenid", desc: "Ferocious amphibious eel-beast commanding the lighthouse ambush.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 175, items: ["bq_wrackwater_beacon_lens"], weakCw: ["FOG_SCOUT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("wrackwater_muraenid_11g5cen"), desc: "Ferocious amphibious eel-beast commanding the lighthouse ambush.", xp: 265, gold: 175, items: ["bq_wrackwater_beacon_lens"], weakCw: ["FOG_SCOUT"] },
         choices: [
           { t: "Ignite the great lighthouse mirror and guide the supply ship safely into harbor!", to: 4 }
         ]
@@ -219,7 +219,7 @@ window.OAKHAVEN.registerQuests({
           "Broken dwarven ale-kegs bleed dark stout across the steaming cobblestones while molten slag gutters hiss beside the inner foundry gates.",
           "With a booming laugh, brutal <strong>Ogre Alleybashers</strong> hoist iron crowbars and banded casks, smashing straight through the courtyard barricades!"
         ],
-        enemy: { name: "Ogre Alleybashers", desc: "Hulking street-brawling ogres serving the Thursir twins.", hp: 54, ac: 14, atk: 7, dmg: 8, xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FOUNDRY_FLANK", "FURNACE_CHOKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ogre_alleybashers_1jmd4nn"), desc: "Hulking street-brawling ogres serving the Thursir twins.", xp: 190, gold: 110, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FOUNDRY_FLANK", "FURNACE_CHOKED"] },
         choices: [
           { t: "Inspect the soot-stained Clan Vault off the courtyard before the giants bar the Great Hall.", to: 8 },
           { t: "Storm straight into the blazing Great Anvil Hall where the Twin Thursir Giants forge runic iron!", to: 3 }
@@ -232,7 +232,7 @@ window.OAKHAVEN.registerQuests({
           "Heat hits like a hammer as you burst beneath the vaulted granite arches of the Great Anvil Hall. White-hot embers rain like falling stars from a colossal central crucible.",
           "Towering beside the sacred anvil, the frost-bearded <strong>Thursir Armorer Giant</strong> and flame-crowned <strong>Thursir Hearth Priestess</strong> lift glowing runic hammers: <em>\"This mountain iron belongs to the Thursir now!\"</em>"
         ],
-        enemy: { name: "Twin Thursir Forge-Giants", desc: "Runic frost-giant armorer and flame-channeling hearth priestess.", hp: 68, ac: 15, atk: 8, dmg: 9, xp: 265, gold: 180, items: ["bq_lost_forge_tongs"], flee: 2, weakCw: ["FOUNDRY_FLANK", "FURNACE_CHOKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("twin_thursir_forge_giants_r85dtm"), desc: "Runic frost-giant armorer and flame-channeling hearth priestess.", xp: 265, gold: 180, items: ["bq_lost_forge_tongs"], flee: 2, weakCw: ["FOUNDRY_FLANK", "FURNACE_CHOKED"] },
         choices: [
           { t: "Search behind the Hearth Priestess's basalt heat-shields for the stolen caravan strongboxes!", badge: "Perception / Luck DC 13", check: { stat: "luck", skill: "Perception", dc: 13, pass: 9, fail: 4, passMsg: "Behind the iron screens sit three intact dwarven caravan chests!", failMsg: "The crucible groans violently—no time to search before it blows!" } },
           { t: "Rush to stabilize the runaway runic crucible before it cracks the Great Anvil!", to: 4 }
@@ -343,7 +343,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Menagerie Courtyard • Caged Pens",
         title: "Dire Owlbear & Razorfeather Raptors",
         text: "A roaring Dire Owlbear and slashing Razorfeather Raptors leap across the flagstones alongside darting Slithy Toves!",
-        enemy: { name: "Dire Owlbear & Razorfeather Raptors", desc: "Arcanely engineered apex predators guarding Millard's estate.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["KENNEL_LURE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("dire_owlbear_razorfeather_raptors_1cmwxhr"), desc: "Arcanely engineered apex predators guarding Millard's estate.", xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["KENNEL_LURE"] },
         choices: [
           { t: "Burst into the Hunting Arena where Margrave Millard unleashes his Grolar Bear Alpha!", to: 3 }
         ]
@@ -352,7 +352,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hunting Arena • Margrave's Balcony",
         title: "Margrave Millard & Grolar Bear Alpha",
         text: "Clapping madly from his box, Margrave Millard pulls a lever—releasing his towering, frost-furred Grolar Bear Alpha straight at you and the bound captives!",
-        enemy: { name: "Grolar Bear Alpha & Margrave Millard", desc: "Colossal hybrid bear-titan and its deranged aristocratic creator.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 315, gold: 205, items: ["bq_millard_beast_whistle"], weakCw: ["KENNEL_LURE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("grolar_bear_alpha_margrave_millard_1q0myyp"), desc: "Colossal hybrid bear-titan and its deranged aristocratic creator.", xp: 315, gold: 205, items: ["bq_millard_beast_whistle"], weakCw: ["KENNEL_LURE"] },
         choices: [
           { t: "Subdue the Margrave, unlock the captive cages, and seal the breeding vats!", to: 4 }
         ]
@@ -412,7 +412,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Arboretum • Winter Gallery",
         title: "Ice Willow & Alpine Creepers",
         text: "Whipping frozen tendrils like crystal chains, a towering Ice Willow and predatory Alpine Creepers seal the central conservatory!",
-        enemy: { name: "Ice Willow & Alpine Creepers", desc: "Subzero botanical horrors guarding the overgrown island greenhouse.", hp: 60, ac: 15, atk: 8, dmg: 9, xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STEAM_THAW"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ice_willow_alpine_creepers_158b8ky"), desc: "Subzero botanical horrors guarding the overgrown island greenhouse.", xp: 235, gold: 140, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STEAM_THAW"] },
         choices: [
           { t: "Approach the crystalline specimen-pedestal guarded by the Ice Golem!", to: 3 }
         ]
@@ -421,7 +421,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Green Sanctum • Specimen Pedestal",
         title: "The Ice Golem Guardian",
         text: "Bound to protect its late mistress's prized botanical treasure, a colossal, translucent Ice Golem steps before the glowing rare plant!",
-        enemy: { name: "Arboretum Ice Golem", desc: "Unrelenting glacial construct defending the scholar's rarest bloom.", hp: 74, ac: 16, atk: 9, dmg: 10, xp: 315, gold: 205, items: ["bq_green_sanctum_bloom"], weakCw: ["STEAM_THAW"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("arboretum_ice_golem_1y36czy"), desc: "Unrelenting glacial construct defending the scholar's rarest bloom.", xp: 315, gold: 205, items: ["bq_green_sanctum_bloom"], weakCw: ["STEAM_THAW"] },
         choices: [
           { t: "Carefully pot the priceless exotic bloom and sail back to the Academy!", to: 4 }
         ]
@@ -482,7 +482,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sunken Ship • Flooded Cargo Deck",
         title: "Breakwater Troll & Dire Lionfish",
         text: "Shattered spice-casks and drifting velvet drift across the murky cargo deck. Out of the coral-crusted bilge surges a barnacle-armored Breakwater Troll, its jagged claws sweeping through the water beside darting venomous Dire Lionfish!",
-        enemy: { name: "Breakwater Troll & Dire Lionfish", desc: "Regenerating sea-troll and venomous reef predators nesting in the wreck.", hp: 66, ac: 15, atk: 8, dmg: 10, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STERN_DIVE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("breakwater_troll_dire_lionfish_1o0cvoo"), desc: "Regenerating sea-troll and venomous reef predators nesting in the wreck.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["STERN_DIVE"] },
         choices: [
           { t: "Swim into the Flooded Purser's Vault behind the fallen cargo net.", to: 8 },
           { t: "Investigate the eerie violet glow seeping from the Quartermaster's Cabin.", to: 9 },
@@ -493,7 +493,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Grand Salon • Mother Celeste's Bower",
         title: "The Brine Hag & Wrackwraith",
         text: "Beneath a chandelier tangled in glowing sea-kelp, the hideous Brine Hag Mother Celeste perches atop a stack of barnacle-bound treasure chests, her silver-ringed claws weaving freezing brine-curses. 'Fresh guests for my salon!' she cackles as a wailing Wrackwraith sweeps out of the flooded gallery to strike!",
-        enemy: { name: "Mother Celeste, Brine Hag & Wrackwraith", desc: "Sinister sea-hag and drowned spirit haunting the sunken salons.", hp: 82, ac: 16, atk: 9, dmg: 11, undead: true, xp: 355, gold: 230, items: ["bq_celeste_pearl_chalice"], weakCw: ["STERN_DIVE", "ANCHOR_SEVERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mother_celeste_brine_hag_wrackwraith_1opc71m"), desc: "Sinister sea-hag and drowned spirit haunting the sunken salons.", xp: 355, gold: 230, items: ["bq_celeste_pearl_chalice"], weakCw: ["STERN_DIVE", "ANCHOR_SEVERED"] },
         choices: [
           { t: "Rig salvage-floats to the merchant chests and surface with the cargo!", to: 4 }
         ]
@@ -565,7 +565,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Grand Salon • Mother Celeste's Bower",
         title: "The Hag Alone",
         text: "With a grateful sigh of drifting silver bubbles, the Wrackwraith dissolves into peaceful light—leaving Mother Celeste screeching in fury! Stripped of her spectral bodyguard, the Brine Hag lashes out alone with freezing kelp-hexes and hooked claws!",
-        enemy: { name: "Mother Celeste, the Brine Hag", desc: "Furious sea-hag stripped of her spectral Wrackwraith.", hp: 68, ac: 15, atk: 9, dmg: 10, xp: 340, gold: 240, items: ["bq_celeste_pearl_chalice"], weakCw: ["STERN_DIVE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mother_celeste_the_brine_hag_2h5u93"), desc: "Furious sea-hag stripped of her spectral Wrackwraith.", xp: 340, gold: 240, items: ["bq_celeste_pearl_chalice"], weakCw: ["STERN_DIVE"] },
         choices: [
           { t: "Rig salvage-floats to the merchant chests and surface with the cargo!", to: 4 }
         ]
@@ -601,7 +601,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Caldera Rim • Smoking Fissures",
         title: "Planar Ibexians",
         text: "Fierce, bronze-horned Ibexian marauders leap across glowing lava fissures, trying to widen the volcano's planar rifts!",
-        enemy: { name: "Rampaging Planar Ibexians", desc: "Horned extraplanar raiders pouring out of Mount Magra's rifts.", hp: 66, ac: 16, atk: 8, dmg: 10, xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BASALT_RIDGE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rampaging_planar_ibexians_1nphamx"), desc: "Horned extraplanar raiders pouring out of Mount Magra's rifts.", xp: 265, gold: 155, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BASALT_RIDGE"] },
         choices: [
           { t: "Descend to the blazing magma-heart where an Obsidian Ophidian coils around the rift!", to: 3 }
         ]
@@ -610,7 +610,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Caldera Heart • Planar Magma Rift",
         title: "The Obsidian Ophidian",
         text: "Wreathed in volcanic glass and searing magma, a colossal Obsidian Ophidian rears out of the crackling portal—threatening to trigger Mount Magra's eruption!",
-        enemy: { name: "The Obsidian Ophidian", desc: "Volcanic-glass serpent guardian channeling planar eruption fire.", hp: 84, ac: 16, atk: 9, dmg: 11, xp: 360, gold: 230, items: ["bq_magra_obsidian_fang"], weakCw: ["BASALT_RIDGE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_obsidian_ophidian_1ate6mc"), desc: "Volcanic-glass serpent guardian channeling planar eruption fire.", xp: 360, gold: 230, items: ["bq_magra_obsidian_fang"], weakCw: ["BASALT_RIDGE"] },
         choices: [
           { t: "Collapse the planar rift-anchor and calm the trembling caldera!", to: 4 }
         ]
@@ -670,7 +670,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Eclipsed Chapel • Shattered Windows",
         title: "Stained Glass Moths & Copperkill Slimes",
         text: "Razor-winged Stained Glass Moths swoop from the rose window while Copperkill & Sinoper Oozes and a grinding Gearmass surge toward Pol's ladder!",
-        enemy: { name: "Stained Glass Moths & Gearmass", desc: "Lethal living glass insects and corrosive chapel constructs.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 305, gold: 180, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FONT_BLESSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("stained_glass_moths_gearmass_qhpc5"), desc: "Lethal living glass insects and corrosive chapel constructs.", xp: 305, gold: 180, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["FONT_BLESSED"] },
         choices: [
           { t: "Hold the final vigil as a shadowed Apostle steps out of the eclipsed altar!", to: 3 }
         ]
@@ -679,7 +679,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Eclipsed Chapel • The Miracle Mural",
         title: "The Eclipsed Apostle",
         text: "With Pol's final brushstroke moments away, a terrifying Dark Apostle erupts from the cracked altar to smear the radiant mural in shadow!",
-        enemy: { name: "The Eclipsed Apostle", desc: "Malevolent heresy-spirit determined to snuff out Pol's angelic mural.", hp: 88, ac: 16, atk: 10, dmg: 12, undead: true, xp: 400, gold: 255, items: ["bq_pol_radiant_brush"], weakCw: ["FONT_BLESSED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_eclipsed_apostle_jb32pg"), desc: "Malevolent heresy-spirit determined to snuff out Pol's angelic mural.", xp: 400, gold: 255, items: ["bq_pol_radiant_brush"], weakCw: ["FONT_BLESSED"] },
         choices: [
           { t: "Watch Pol's final brushstroke ignite the chapel in dazzling angelic light!", to: 4 }
         ]
@@ -739,7 +739,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sanctuary of the Twisted Claw • Velvet Hall",
         title: "Rakshasa Myrmidon & Servitors",
         text: "Tiger-headed Rakshasa Myrmidons and spell-cloaked Rakshasa Servitors draw curved, cursed blades amidst burning incense!",
-        enemy: { name: "Rakshasa Myrmidon & Servitors", desc: "Fiendish feline warriors defending the hidden urban cabal.", hp: 82, ac: 16, atk: 10, dmg: 12, xp: 345, gold: 210, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MIRROR_SEAM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rakshasa_myrmidon_servitors_1fcrcdz"), desc: "Fiendish feline warriors defending the hidden urban cabal.", xp: 345, gold: 210, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["MIRROR_SEAM"] },
         choices: [
           { t: "Storm the inner sanctum where the Rakshasa Slayer and Pustakam guard their blackmail vault!", to: 3 }
         ]
@@ -748,7 +748,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twisted Sanctuary • Blackmail Vault",
         title: "Rakshasa Slayer & Pustakam",
         text: "Wreathed in shimmering spell-wards, the lethal Rakshasa Slayer and tome-bound Rakshasa Pustakam snarl: 'No mortal leaves the Twisted Claw alive!'",
-        enemy: { name: "Rakshasa Slayer & Pustakam", desc: "Fiendish master assassin and arcane grimoire-lord of the cabal.", hp: 98, ac: 17, atk: 11, dmg: 13, xp: 455, gold: 295, items: ["bq_twisted_claw_stiletto"], weakCw: ["MIRROR_SEAM"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rakshasa_slayer_pustakam_1bl707z"), desc: "Fiendish master assassin and arcane grimoire-lord of the cabal.", xp: 455, gold: 295, items: ["bq_twisted_claw_stiletto"], weakCw: ["MIRROR_SEAM"] },
         choices: [
           { t: "Seize the Rakshasa cabal's ledgers and expose the safehouse to the city!", to: 4 }
         ]
@@ -808,7 +808,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twilight Ridge • Binding Circle",
         title: "Psychophant Cultists & Leashed Lesions",
         text: "Mind-warping Psychophant Cultists unleash horrifying Leashed Lesions to capture the rearing black stallion—and slay anyone interfering!",
-        enemy: { name: "Psychophant Cultists & Leashed Lesions", desc: "Planar zealots and writhing psychic horrors hunting the Púca.", hp: 90, ac: 17, atk: 11, dmg: 13, xp: 385, gold: 235, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ANCHOR_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("psychophant_cultists_leashed_lesions_zg6pku"), desc: "Planar zealots and writhing psychic horrors hunting the Púca.", xp: 385, gold: 235, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["ANCHOR_BROKEN"] },
         choices: [
           { t: "Confront the wild, silver-chained Púca before it bolts through the village!", to: 3 }
         ]
@@ -817,7 +817,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Standing Stones • Midnight Crossing",
         title: "The Silver-Chained Púca",
         text: "Eyes blazing with wild fey fire, the shapeshifting Púca rears amid whipping silver chains—testing your mettle in a furious midnight clash!",
-        enemy: { name: "The Silver-Chained Púca", desc: "Powerful shapeshifting fey trickster draped in enchanted silver chains.", hp: 108, ac: 17, atk: 12, dmg: 14, xp: 510, gold: 325, items: ["bq_puca_silver_bridle"], weakCw: ["ANCHOR_BROKEN"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_silver_chained_p_ca_1fs9ft8"), desc: "Powerful shapeshifting fey trickster draped in enchanted silver chains.", xp: 510, gold: 325, items: ["bq_puca_silver_bridle"], weakCw: ["ANCHOR_BROKEN"] },
         choices: [
           { t: "Earn the Púca's grudging truce and send it galloping far beyond the village!", to: 4 }
         ]
@@ -877,7 +877,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Fungal Caverns • Ossuary Trail",
         title: "Duskwilt Horrors",
         text: "Twisted, essence-draining Duskwilt predators rise from the remains of previous fallen heroes along the glowing cavern floor!",
-        enemy: { name: "Cavern Duskwilt Pack", desc: "Soul-siphoning subterranean predators serving the Deep King.", hp: 96, ac: 17, atk: 12, dmg: 14, xp: 420, gold: 260, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["SPORE_RIDGE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cavern_duskwilt_pack_wz144q"), desc: "Soul-siphoning subterranean predators serving the Deep King.", xp: 420, gold: 260, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["SPORE_RIDGE"] },
         choices: [
           { t: "Enter the echoing Cathedral of Spores where the Deep King awaits!", to: 3 }
         ]
@@ -886,7 +886,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Cathedral of Spores • Throne of the Deep",
         title: "The Deep King, Cave Sovereign",
         text: "Radiating crushing psychic pressure amid drifting emerald spores, the alien Cave Sovereign—the dreaded Deep King—reaches out to harvest your spirit!",
-        enemy: { name: "The Deep King, Cave Sovereign", desc: "Fell alien intelligence feeding on spiritual essence deep beneath the world.", hp: 118, ac: 18, atk: 13, dmg: 15, xp: 575, gold: 360, items: ["bq_deep_king_sovereign_crown"], weakCw: ["SPORE_RIDGE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_deep_king_cave_sovereign_1ycza96"), desc: "Fell alien intelligence feeding on spiritual essence deep beneath the world.", xp: 575, gold: 360, items: ["bq_deep_king_sovereign_crown"], weakCw: ["SPORE_RIDGE"] },
         choices: [
           { t: "Shatter the Deep King's essence-nexus and claim the fallen expeditions' hoard!", to: 4 }
         ]

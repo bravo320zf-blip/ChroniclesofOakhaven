@@ -44,7 +44,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Bleak Rock • Fighting Pit",
         title: "Mutagenic Mayhem",
         text: "Glowing green saliva drips from snapping jaws as the alchemically supercharged dogmoles churn the sawdust into flying clods and charge straight at you!",
-        enemy: { name: "Enraged Giant Dogmoles", desc: "Alchemically supercharged burrowing beasts tearing through Bleak Rock.", hp: 66, ac: 15, atk: 9, dmg: 10, xp: 195, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["CROWD_SAVED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("enraged_giant_dogmoles_lf16dp"), desc: "Alchemically supercharged burrowing beasts tearing through Bleak Rock.", xp: 195, gold: 80, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["CROWD_SAVED"] },
         choices: [
           { t: "Inspect the foaming green watering trough to find a counter-agent before giving chase!", to: 5 },
           { t: "Vault the broken pit wall and chase the shady peddler straight into Bleak Rock Alley!", to: 6 }
@@ -84,7 +84,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Granary Mud-Alley",
         title: "The Shady Peddler",
         text: "Backed by his hired Granitehold bruisers and the massive Alpha Dogmole foaming with crimson alchemy, Vexil hurls sputtering vials to cover his escape!",
-        enemy: { name: "Alpha Dogmole & Alchemist's Bruisers", desc: "Mutated burrowing juggernaut and desperate pit-handlers.", hp: 82, ac: 16, atk: 10, dmg: 11, xp: 280, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALCHEMIST_SPOTTED", "CART_SABOTAGED", "NEUTRALIZER_READY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("alpha_dogmole_alchemist_s_bruisers_18vwofe"), desc: "Mutated burrowing juggernaut and desperate pit-handlers.", xp: 280, gold: 185, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["ALCHEMIST_SPOTTED", "CART_SABOTAGED", "NEUTRALIZER_READY"] },
         choices: [
           { t: "Smash the remaining rage-vials in the icy horse-trough and check the overturned wagon!", to: 8 }
         ]
@@ -164,7 +164,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Crater Floor",
         title: "Hellshot Hell Hounds",
         text: "Leaping out of the split iron shell in a swirl of sulfur sparks, a pack of blazing Hell Hounds snaps molten jaws through the choking smoke!",
-        enemy: { name: "Hellshot Hell Hounds", desc: "Blazing infernal hounds fired inside a fire-giant arcane cannonball.", hp: 74, ac: 16, atk: 10, dmg: 11, resist: ["fire"], vuln: ["cold"], xp: 230, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["UPWIND_VANTAGE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("hellshot_hell_hounds_mb0jzr"), desc: "Blazing infernal hounds fired inside a fire-giant arcane cannonball.", xp: 230, gold: 105, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["UPWIND_VANTAGE"] },
         choices: [
           { t: "Push through the thinning smoke toward the hissing brass gas-brazier!", to: 4 }
         ]
@@ -203,7 +203,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Subterranean Spotting Chamber",
         title: "Fire-Giant Forward Spotter",
         text: "Towering beneath the soot-blackened vault, a scarred Fire-Giant Artillerist hefts a white-hot iron ramrod as fiery salamander sappers hiss at his heels: 'The mountain guns will flatten your wooden forts by sundown!'",
-        enemy: { name: "Fire-Giant Artillerist & Sappers", desc: "Brutal giant siege-engineer testing arcane hellshot weapons for war.", isBoss: true, hp: 92, ac: 17, atk: 11, dmg: 12, abilities: ["cleave", "breath"], resist: ["fire"], vuln: ["cold"], xp: 325, gold: 215, items: ["bq_hellshot_shard_plate"], weakCw: ["GAS_CLEARED", "POWDER_RIGGED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fire_giant_artillerist_sappers_g4h881"), desc: "Brutal giant siege-engineer testing arcane hellshot weapons for war.", xp: 325, gold: 215, items: ["bq_hellshot_shard_plate"], weakCw: ["GAS_CLEARED", "POWDER_RIGGED"] },
         choices: [
           { t: "Inspect the giant's iron-bound firing ledger and obsidian range-prism!", to: 8 }
         ]
@@ -303,7 +303,7 @@ window.OAKHAVEN.registerQuests({
           "Barbed glaives and whistling spine-volleys erupt from the mist as four spined devils and two bearded devils surge across the frost-slick marble steps to block the sanctuary!",
           "\"The Chain-Master claims heaven's well!\" one horned brute bellows in grating Infernal as heat radiates from his bristling beard."
         ],
-        enemy: { name: "Spined & Bearded Devil Guard", desc: "Infernal vanguard blocking the Fountain of the Planetar.", hp: 82, ac: 16, atk: 11, dmg: 11, abilities: ["cleave", "poison_spit"], resist: ["fire", "poison"], vuln: ["cold", "radiant"], xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RIDGE_FLANK", "DEVILS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("spined_bearded_devil_guard_xms9mn"), desc: "Infernal vanguard blocking the Fountain of the Planetar.", xp: 255, gold: 120, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["RIDGE_FLANK", "DEVILS_FLANKED"] },
         choices: [
           { t: "Bind minor burns with snow and Dawn-salve before pressing to the Outer Basin Ring.", to: 5, onChoose: { healHp: 12, msg: "Pure mountain snow and Isolde's dawn-salve steady your strength (+12 HP)." } },
           { t: "Climb over the fallen marble archway toward the Outer Basin Ring.", to: 5 }
@@ -339,7 +339,7 @@ window.OAKHAVEN.registerQuests({
           "Dozens of razor-hooked iron chains whip across the brackish water like thrashing serpents as the towering Chain Devil glares through iron-bound slats, sneering in sibilant triumph!",
           "\"Let heaven's own fountain drown in hellfire!\" it roars, raising both shackled fists as the dark basin boils red!"
         ],
-        enemy: { name: "Infernal Chain Devil", desc: "Sadistic fiend commanding animated barbed chains.", isBoss: true, hp: 104, ac: 17, atk: 12, dmg: 13, abilities: ["cleave", "seismic_slam", "summon_minion", "shield_wall"], resist: ["fire", "poison", "cold"], vuln: ["radiant"], xp: 375, gold: 255, items: ["bq_planetar_fountain_chalice"], weakCw: ["DAWN_OIL", "CHAINS_SEVERED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("infernal_chain_devil_lsbrno"), desc: "Sadistic fiend commanding animated barbed chains.", xp: 375, gold: 255, items: ["bq_planetar_fountain_chalice"], weakCw: ["DAWN_OIL", "CHAINS_SEVERED"] },
         choices: [
           { t: "Invoke a prayer of restoration to cleanse the brackish waters of the Fountain!", badge: "Spirit DC 15", check: { stat: "spirit", skill: "Arcana", dc: 15, pass: 8, fail: 8, passMsg: "Pure golden light surges through the basin—granting the Planetar's celestial boon (+20 HP)!", failMsg: "The infernal ritual is broken, and crisp mountain rain begins washing the stone clean." }, onPass: { healHp: 20, cw: "PLANETAR_BOON" } },
           { t: "Shatter the last smoking hell-pitons and toss the black iron into the abyss.", to: 8 }
@@ -432,7 +432,7 @@ window.OAKHAVEN.registerQuests({
           "Muffled harp music still drifts down through the stone arches as rotting rebel wights burst from teetering mounds of cellar refuse with notched halberds!",
           "\"Still feasting over our ribs!\" a hollow voice grates from beneath a rusted iron helm as freezing grave-chill rolls across the flooded pavers."
         ],
-        enemy: { name: "Cellar Rebel Wights", desc: "Bitter undead soldiers entombed beneath the banquet hall.", hp: 94, ac: 17, atk: 12, dmg: 13, undead: true, abilities: ["soul_drain", "cleave"], resist: ["necrotic", "cold"], vuln: ["radiant", "fire"], xp: 320, gold: 155, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CELLAR_CHUTE", "WIGHTS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cellar_rebel_wights_c5zzjr"), desc: "Bitter undead soldiers entombed beneath the banquet hall.", xp: 320, gold: 155, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CELLAR_CHUTE", "WIGHTS_FLANKED"] },
         choices: [
           { t: "Bind icy cuts with pantry brandy and linen before pushing to the Bricked-Up Niche.", to: 5, onChoose: { healHp: 14, msg: "Stinging cellar brandy and dry linen brace you against the chill (+14 HP)." } },
           { t: "Wade past the shattered refuse heaps toward the Bricked-Up Execution Niche.", to: 5 }
@@ -468,7 +468,7 @@ window.OAKHAVEN.registerQuests({
           "Swarming together into a whispering, multi-limbed horror of fused rebel ribs and cracked skulls, the Bone Collective drags fresh wights out of the dark water to bar your escape!",
           "\"Remember how the crown feasts on treason's bones!\" a thousand dry jaws hiss together as razor-sharp phalanges lash across the stones!"
         ],
-        enemy: { name: "The Rebel Bone Collective", desc: "Unsettling hivemind swarm of vengeful skeletal fragments.", isBoss: true, hp: 122, ac: 18, atk: 13, dmg: 15, undead: true, abilities: ["summon_minion", "soul_drain", "nova", "cleave"], resist: ["necrotic", "piercing", "cold"], vuln: ["radiant", "bludgeoning"], xp: 460, gold: 320, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["REBEL_TRUTH", "BONES_CALMED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_rebel_bone_collective_93iw71"), desc: "Unsettling hivemind swarm of vengeful skeletal fragments.", xp: 460, gold: 320, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["REBEL_TRUTH", "BONES_CALMED"] },
         choices: [
           { t: "Say a quiet rite over the still skulls and climb back toward the pantry stairs.", to: 8 }
         ]
@@ -532,7 +532,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Obsidian Bridge",
         title: "The Mirror-Sworn Vanguard",
         text: "Clad in mirror-polished half-plate that flashes blindingly against the black basalt, Archmage Vaeloria's elite Mirror-Sworn soldiers lock tower shields across the narrow glass span!",
-        enemy: { name: "Mirror-Sworn Vanguard", desc: "Enchanted elite soldiers sent to seize the grove's mirror.", hp: 108, ac: 18, atk: 13, dmg: 14, xp: 380, gold: 185, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GORGE_AMBUSH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mirror_sworn_vanguard_6s5cro"), desc: "Enchanted elite soldiers sent to seize the grove's mirror.", xp: 380, gold: 185, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["GORGE_AMBUSH"] },
         choices: [
           { t: "Inspect the fallen vanguard captain's shattered visor and sealed march orders first.", badge: "Perception / Arcana DC 16", check: { stat: "spirit", skill: "Perception", dc: 16, pass: 5, fail: 4, passMsg: "You uncover a desperate handwritten warning tucked inside the captain's scroll-case!", failMsg: "Only fractured mirror-dust remains as violet lightning crackles up the gorge." } },
           { t: "Press straight up the gorge crest to confront Archmage Vaeloria!", to: 4 }
@@ -589,7 +589,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of the Sacred Tree",
         title: "The Mirror-Seeker's Aberration",
         text: "Warping the black obsidian cliffs into dizzying, impossible reflections, a titanic, many-eyed Planar Mirror-Aberration surges toward the ancient mirror nested in the Heart-Tree's roots!",
-        enemy: { name: "Planar Mirror-Aberration", desc: "Nightmarish cosmic horror unleashed to shatter the grove's defenses.", hp: 138, ac: 19, atk: 14, dmg: 16, xp: 560, gold: 390, items: ["bq_obsidian_grove_mirror"], weakCw: ["VAELORIA_ALLY", "RIFT_FRACTURED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("planar_mirror_aberration_tudg5n"), desc: "Nightmarish cosmic horror unleashed to shatter the grove's defenses.", xp: 560, gold: 390, items: ["bq_obsidian_grove_mirror"], weakCw: ["VAELORIA_ALLY", "RIFT_FRACTURED"] },
         choices: [
           { t: "Turn the Ward-Glass against the rift and seal the Obsidian Pass!", to: 9 }
         ]
@@ -687,7 +687,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Lower Tally Room",
         title: "Animated Vault-Coin Swarm",
         text: "With a deafening chime like a dropped treasure chest, hundreds of razor-rimmed bronze and gold coins levitate off the flagstones in a whirling golden vortex, lunging straight at your eyes and throat!",
-        enemy: { name: "Animated Vault-Coin Swarm", desc: "Chittering vortex of Mammon-cursed currency animated by the Master Coin.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 45, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LEDGER_DECODED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("animated_vault_coin_swarm_1gsm99z"), desc: "Chittering vortex of Mammon-cursed currency animated by the Master Coin.", xp: 45, gold: 30, items: rollRandomLoot(["consumable", "valuable"], 1, "uncommon"), flee: 1, weakCw: ["LEDGER_DECODED"] },
         choices: [
           { t: "Bind a torn linen strip around your knuckles and descend to the Shrine Antechamber.", to: 5, onChoose: { healHp: 6, msg: "Halrik's spare linen bandage steadies your grip (+6 HP)." } },
           { t: "Press straight through the arched vault door into the Shrine Antechamber.", to: 5 }
@@ -719,7 +719,7 @@ window.OAKHAVEN.registerQuests({
           "Stacked bars of tarnished bullion frame a sunken mosaic of a grasping golden hand. Hissing from atop a gilded pedestal, a sinewy, pale-skinned **Valkruung** brandishes a blazing **Master Coin** between crooked talons—commanding a hurricane of razor-edged sovereigns!",
           "\"Mine by right of ledger and blood!\" the creature rasps, hurling a shimmering arc of cursed coinage across the stone!"
         ],
-        enemy: { name: "Valkruung & Greed Swarm", desc: "Lurking planar scavenger commanding a hurricane of biting gold coins.", hp: 30, ac: 12, atk: 5, dmg: 5, isBoss: true, abilities: ["poison_spit", "summon_minion"], xp: 85, gold: 70, items: ["bq_kolchak_master_coin"], weakCw: ["VAULT_SHORTCUT", "LEDGER_DECODED", "COIN_WARDED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("valkruung_greed_swarm_18czm06"), desc: "Lurking planar scavenger commanding a hurricane of biting gold coins.", xp: 85, gold: 70, items: ["bq_kolchak_master_coin"], weakCw: ["VAULT_SHORTCUT", "LEDGER_DECODED", "COIN_WARDED"] },
         choices: [
           { t: "Snatch the glowing Master Coin off the pedestal and snuff its greed-rune!", to: 8 }
         ]
@@ -799,7 +799,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Forsaken Courtyard",
         title: "Burrowing Pack",
         text: "Dirt erupts around the central well as mangy, red-eyed hyenas burst from their concealed tunnels, cackling wildly to herd you away from the armory doors!",
-        enemy: { name: "Burrowing Hyena Pack", desc: "Clever pack-hunters striking from dug-out courtyard tunnels.", hp: 24, ac: 12, atk: 5, dmg: 5, xp: 55, gold: 25, items: ["bone_dust"], flee: 1, weakCw: ["MIMIC_SPOTTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("burrowing_hyena_pack_1rpo5vs"), desc: "Clever pack-hunters striking from dug-out courtyard tunnels.", xp: 55, gold: 25, items: ["bone_dust"], flee: 1, weakCw: ["MIMIC_SPOTTED"] },
         choices: [
           { t: "Descend the cellar steps to burn out the buzzing pestilence-swarm nest first.", to: 6 },
           { t: "Advance straight into the Command Yard where the Crocotta Alpha waits!", to: 7 }
@@ -827,7 +827,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Command Yard",
         title: "The Crocotta's Cackle",
         text: "Emerging from the shadowed armory porch, the massive Crocotta Alpha bares jaws thick enough to snap iron spears. 'Drop your blade, soldier—that's an order!' it barks in the dead captain's voice before lunging across the cobbles!",
-        enemy: { name: "Crocotta Alpha", desc: "Cunning voice-mimicking predator commanding the forsaken fort.", hp: 36, ac: 13, atk: 6, dmg: 6, xp: 105, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 4, weakCw: ["MIMIC_SPOTTED", "PLAGUE_WARDED", "HIVE_BURNED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("crocotta_alpha_txzgwk"), desc: "Cunning voice-mimicking predator commanding the forsaken fort.", xp: 105, gold: 55, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 4, weakCw: ["MIMIC_SPOTTED", "PLAGUE_WARDED", "HIVE_BURNED"] },
         choices: [
           { t: "Inspect the purified garrison supply locker and Captain's vault!", badge: "Codeword: Hive Burned", reqCw: "HIVE_BURNED", to: 9 },
           { t: "Unlock the sealed Captain's Office to recover the pay-chest and medicines.", to: 8 }
@@ -916,7 +916,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Thorny Maze",
         title: "Corrupted Briar-Fey",
         text: "Shrill laughter echoes through the knotted black hedges as warped quicklings and violet-eyed briar-beasts drop from the canopy with sap-stained claws!",
-        enemy: { name: "Corrupted Briar-Fey", desc: "Once-gentle woodland creatures warped by the failed ritual.", hp: 38, ac: 13, atk: 6, dmg: 6, xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BRIAR_PATH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("corrupted_briar_fey_1ycvxy0"), desc: "Once-gentle woodland creatures warped by the failed ritual.", xp: 100, gold: 45, items: rollRandomLoot(["consumable", "material"], 1, "rare"), flee: 1, weakCw: ["BRIAR_PATH"] },
         choices: [
           { t: "Bind your thorn-cuts and press onward to the Weeping Willow Ring.", to: 5, onChoose: { healHp: 6, msg: "Silver willow salve cools the thorn-stings (+6 HP)." } },
           { t: "Follow the pulsing purple light straight toward the Weeping Willow Ring.", to: 5 }
@@ -948,7 +948,7 @@ window.OAKHAVEN.registerQuests({
           "At the heart of the circular glade stands dryad Ilkarayda's blackened oak beside a towering rune-carved obelisk. Rising twelve feet tall out of coiled ironwood limbs, the **Enraged Vine Golem** drags thick barbed tendrils weeping violet grief across the flagstones!",
           "With a hollow roar like snapping timber, the colossal construct raises both thorny fists to crush every intruder in its mistress's grove!"
         ],
-        enemy: { name: "Enraged Vine Golem", desc: "Massive thorny construct maddened by its dryad's death.", hp: 52, ac: 14, atk: 7, dmg: 8, isBoss: true, abilities: ["seismic_slam", "shield_wall"], resist: ["poison"], vuln: ["fire"], xp: 165, gold: 95, items: ["bq_ilkarayda_vine_band"], weakCw: ["BRIAR_PATH", "SAP_BALM", "SIGILS_BROKEN", "DRYAD_MEMORY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("enraged_vine_golem_1jodvho"), desc: "Massive thorny construct maddened by its dryad's death.", xp: 165, gold: 95, items: ["bq_ilkarayda_vine_band"], weakCw: ["BRIAR_PATH", "SAP_BALM", "SIGILS_BROKEN", "DRYAD_MEMORY"] },
         choices: [
           { t: "Kneel beside the cracked obelisk and mend its mossy heart-glyphs.", to: 8 }
         ]
@@ -1039,7 +1039,7 @@ window.OAKHAVEN.registerQuests({
           "Snapping yellow teeth and salt-pale claws lunge out from behind broken pews as hunched sea-ghouls and a skull-crowned Priest of the Unsated God surge forward!",
           "\"The Webbed Queen claims the flesh, and we feast on the marrow!\" the gaunt priest rasps, raising a barnacled thigh-bone mace."
         ],
-        enemy: { name: "Ghouls of the Unsated God", desc: "Ravenous sea-shrine ghouls and their profane priest.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, abilities: ["poison_spit", "cleave"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SURF_PATH", "GHOULS_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("ghouls_of_the_unsated_god_18exlhs"), desc: "Ravenous sea-shrine ghouls and their profane priest.", xp: 135, gold: 65, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["SURF_PATH", "GHOULS_FLANKED"] },
         choices: [
           { t: "Wash the salt-rot from your gauntlets and cross onto the Webbed Chasm Bridge.", to: 5, onChoose: { healHp: 8, msg: "Clean spray and Orin's spiced flask steady your breath (+8 HP)." } },
           { t: "Step swiftly onto the Webbed Chasm Bridge toward the second sea-stack.", to: 5 }
@@ -1075,7 +1075,7 @@ window.OAKHAVEN.registerQuests({
           "Unfolding eight obsidian-tipped spider legs beneath a gaunt elven torso draped in drowned funeral silk, Deathweaver Nafresi glides down a shimmering silver web over a sunken salt-altar!",
           "\"My new flock feeds me well, land-walker—now spin quiet while the tide claims your breath!\""
         ],
-        enemy: { name: "Nafresi, Undead Deathweaver", desc: "Cunning necrotic arachnid-horror ruling the sea-cliff ruins.", hp: 56, ac: 15, atk: 8, dmg: 8, undead: true, isBoss: true, abilities: ["poison_spit", "soul_drain", "summon_minion"], resist: ["necrotic", "poison"], vuln: ["radiant", "fire"], xp: 185, gold: 125, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SALT_FLAME", "WEBS_BURNED", "SURF_PATH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("nafresi_undead_deathweaver_1464c8s"), desc: "Cunning necrotic arachnid-horror ruling the sea-cliff ruins.", xp: 185, gold: 125, items: rollRandomLoot(["weapon", "armor", "accessory"], 1, "very_rare"), weakCw: ["SALT_FLAME", "WEBS_BURNED", "SURF_PATH"] },
         choices: [
           { t: "Burn away the last necrotic webs, free the remaining sailors, and seize the sea-idol!", to: 8 }
         ]
@@ -1167,7 +1167,7 @@ window.OAKHAVEN.registerQuests({
           "Waterlogged wool cloaks and pale hands rise silently through freezing black water as half a dozen Drowned Thyrdun Shades drift forward, gasping phantom pleas for air!",
           "\"Hold the timbers—don't let the sluice give way!\" their hollow chorus sobs as freezing claws reach out to drag you under."
         ],
-        enemy: { name: "Drowned Thyrdun Shades", desc: "Restless spirits of colonists lost in the dam collapse.", hp: 50, ac: 14, atk: 7, dmg: 8, undead: true, abilities: ["soul_drain", "cleave"], resist: ["cold", "necrotic"], vuln: ["radiant", "fire"], xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["DAM_BYPASS", "SHADES_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("drowned_thyrdun_shades_1h7nc44"), desc: "Restless spirits of colonists lost in the dam collapse.", xp: 145, gold: 65, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["DAM_BYPASS", "SHADES_FLANKED"] },
         choices: [
           { t: "Catch your breath beside the warm steam-pipe and advance to the Tailings Bulkhead.", to: 5, onChoose: { healHp: 9, msg: "Dry steam from the pressure pipe thaws numbed fingers (+9 HP)." } },
           { t: "Push past the iron rail-switches into the Tailings Bulkhead.", to: 5 }
@@ -1203,7 +1203,7 @@ window.OAKHAVEN.registerQuests({
           "Swallowing your torchlight into crushing, motionless gloom, a colossal amalgam of sixty fearful, drowned souls—The Thyrdun Overshadow—rears out of the mud-slick floor like a tidal wave of grasping silhouettes!",
           "Dozens of sorrowful whispers crash at once against your mind as it lunges to extinguish every spark of hope."
         ],
-        enemy: { name: "The Thyrdun Overshadow", desc: "Nightmarish undead abomination born from collective terror.", hp: 64, ac: 15, atk: 8, dmg: 9, undead: true, isBoss: true, abilities: ["soul_drain", "nova", "summon_minion"], resist: ["cold", "necrotic", "psychic"], vuln: ["radiant", "fire"], xp: 215, gold: 140, items: ["bq_thyrdun_miner_pick"], weakCw: ["CLAN_NAMES", "DREAD_DISPELLED", "DAM_BYPASS"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_thyrdun_overshadow_19kojw8"), desc: "Nightmarish undead abomination born from collective terror.", xp: 215, gold: 140, items: ["bq_thyrdun_miner_pick"], weakCw: ["CLAN_NAMES", "DREAD_DISPELLED", "DAM_BYPASS"] },
         choices: [
           { t: "Speak a solemn prayer of release as the Overshadow dissolves into peaceful golden motes!", to: 8 }
         ]
@@ -1286,7 +1286,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Geothermal Crystal Forest",
         title: "Trees of Singing Quartz",
         text: "Steaming mineral vents mist over towering rainbow-prism crystal pillars! As heavy chimes roll across the basalt floor, faceted Geothermal Crystal Sentinels detach from the glowing walls with raised razor-edged quartz blades!",
-        enemy: { name: "Geothermal Crystal Sentinels", desc: "Razor-edged living mineral constructs guarding the caverns.", hp: 58, ac: 15, atk: 8, dmg: 9, xp: 175, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CORIN_SAVED", "QUARTZ_CRACKED", "SENTRY_FLANKED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("geothermal_crystal_sentinels_1hgdzr"), desc: "Razor-edged living mineral constructs guarding the caverns.", xp: 175, gold: 90, items: rollRandomLoot(["material", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["CORIN_SAVED", "QUARTZ_CRACKED", "SENTRY_FLANKED"] },
         choices: [
           { t: "Slip through the eastern obsidian fissure toward the Prospector's Vault and steam pressure-wheel.", to: 5 },
           { t: "Search the upper crystal canopy for flawless singing star-quartz nodes before entering the sanctum.", badge: "Spirit / Perception DC 14", check: { stat: "spirit", skill: "Perception", dc: 14, pass: 7, fail: 8, failDmg: 5, passMsg: "You spot a pristine vein of resonant star-quartz tucked behind a translucent prism-pane!", failMsg: "Razor-edged crystal splinters slice your glove (-5 HP) as you reach the Sanctum Archway empty-handed." }, onPass: { cw: "PRIME_SAMPLES", gold: 65, xp: 35 } },
@@ -1345,7 +1345,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Heart of the Monolith",
         title: "The Alien Crystal-Tender",
         text: "Hovering before the towering fifty-foot singing quartz monolith pulses an alien, prism-winged entity that channels searing beams of refracted starlight across the cavern floor!",
-        enemy: { name: "Guardian of the Crystalline Monolith", desc: "Alien planar gardener protecting its mineral sanctum.", hp: 74, ac: 16, atk: 9, dmg: 11, xp: 265, gold: 185, items: ["bq_monolith_crystal_lens"], weakCw: ["MONOLITH_PATTERN", "STEAM_BLINDED", "MIRROR_TILTED", "GARDENER_HESITATES"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("guardian_of_the_crystalline_monolith_cov60a"), desc: "Alien planar gardener protecting its mineral sanctum.", xp: 265, gold: 185, items: ["bq_monolith_crystal_lens"], weakCw: ["MONOLITH_PATTERN", "STEAM_BLINDED", "MIRROR_TILTED", "GARDENER_HESITATES"] },
         choices: [
           { t: "Claim the Geothermal Monolith Prism and ascend through the cooling chimney before the vents surge.", to: 11 }
         ]
@@ -1418,7 +1418,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Horseshoe Rock Pools",
         title: "Water Scorpions in the Shallows",
         text: "Foam erupts across the crimson-stained shallows as a mated pair of colossal Water Scorpions surge out of the subterranean spring-cleft, twin pincers clacking like iron shears to defend their brood!",
-        enemy: { name: "Mated Giant Water Scorpions", desc: "Armored aquatic arachnids emerged from the subterranean river.", hp: 66, ac: 16, atk: 9, dmg: 10, xp: 195, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["OUTRIDER_SAVED", "PREDATORS_BLOODIED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mated_giant_water_scorpions_10h93ok"), desc: "Armored aquatic arachnids emerged from the subterranean river.", xp: 195, gold: 85, items: rollRandomLoot(["consumable", "material"], 1, "very_rare"), flee: 1, weakCw: ["OUTRIDER_SAVED", "PREDATORS_BLOODIED"] },
         choices: [
           { t: "Duck behind the cascading waterfall to check the sunken caravan cistern first.", to: 6 },
           { t: "Look up—shrieking shadows drop from the date palms as the nesting Kezai dives!", to: 7 }
@@ -1447,7 +1447,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Date Palm Grove",
         title: "The Nesting Kezai",
         text: "Fiercely guarding its clutch among the sun-drenched fronds, a terrifying Matriarch Oasis Kezai dives out of the blinding glare with flashing claws and scorching desert fury!",
-        enemy: { name: "Matriarch Oasis Kezai", desc: "Deadly territorial desert predator claiming the oasis palms.", hp: 80, ac: 16, atk: 10, dmg: 11, xp: 280, gold: 185, items: ["bq_horseshoe_oasis_spear"], weakCw: ["PREDATORS_BLOODIED", "NEST_BLINDSPOT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("matriarch_oasis_kezai_yjtcf2"), desc: "Deadly territorial desert predator claiming the oasis palms.", xp: 280, gold: 185, items: ["bq_horseshoe_oasis_spear"], weakCw: ["PREDATORS_BLOODIED", "NEST_BLINDSPOT"] },
         choices: [
           { t: "Clear the pools and raise the safe-water banner atop Horseshoe Rock!", to: 8 }
         ]

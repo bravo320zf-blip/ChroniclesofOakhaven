@@ -37,7 +37,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Furnace Docks",
         title: "Dockside Cutthroats",
         text: "Hired dock-toughs paid by the scheming brothers bar the smokestack alley while a glowing, brass-collared monkey-spirit pelts lanterns from the rafters!",
-        enemy: { name: "Kassir's Hired Cutthroats", desc: "Greedy dockside thugs racing to snatch the iron flask.", hp: 14, ac: 11, atk: 3, dmg: 3, xp: 34, gold: 20, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["FLASK_PHRASE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("kassir_s_hired_cutthroats_1066p9t"), desc: "Greedy dockside thugs racing to snatch the iron flask.", xp: 34, gold: 20, items: rollRandomLoot(["consumable", "material"], 1, "common"), flee: 1, weakCw: ["FLASK_PHRASE"] },
         choices: [
           { t: "Corner the blazing monkey spirit beside the glowing Furnace kiln!", to: 3 }
         ]
@@ -46,7 +46,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Furnace Kiln",
         title: "The Efreeti's Monkey Spirit",
         text: "Sparks dance off the soot-blackened kiln as the furious, fire-tailed Monkey Spirit leaps onto the dropped iron flask, hurling cinders and snapping fangs!",
-        enemy: { name: "Cinder-Tailed Monkey Spirit", desc: "Fiery elemental trickster bound to an ancient efreeti flask.", hp: 18, ac: 12, atk: 4, dmg: 4, xp: 52, gold: 32, items: ["bq_efreeti_monkey_flask"], weakCw: ["FLASK_PHRASE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("cinder_tailed_monkey_spirit_g7dhld"), desc: "Fiery elemental trickster bound to an ancient efreeti flask.", xp: 52, gold: 32, items: ["bq_efreeti_monkey_flask"], weakCw: ["FLASK_PHRASE"] },
         choices: [
           { t: "Seal the iron flask safely and confiscate the brothers' bribery purse!", to: 4 }
         ]
@@ -114,7 +114,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Burial Antechamber",
         title: "Serpent Wraith & Servant of Yig",
         text: "Luminous green mist curls from shattered jars as a coiled Snake-Wraith and a clattering Skeletal Servant of Yig lunge to bar the hidden chamber!",
-        enemy: { name: "Serpent Wraith & Yig Servant", desc: "Undead reptilian guardians of Xulthas-Ka's tomb.", hp: 56, ac: 15, atk: 8, dmg: 8, undead: true, xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["URNS_INTACT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("serpent_wraith_yig_servant_1ec93zo"), desc: "Undead reptilian guardians of Xulthas-Ka's tomb.", xp: 170, gold: 90, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["URNS_INTACT"] },
         choices: [
           { t: "Slide back the tiled rock slab into the hidden obsidian chamber!", to: 3 }
         ]
@@ -123,7 +123,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Hidden Obsidian Chamber",
         title: "The Black Sarcophagus",
         text: "In the center of the spade-shaped vault rests a solid obsidian sarcophagus traced with void calligraphy! Luminous green vapor coalesces into the towering, serpent-headed shade of Xulthas-Ka!",
-        enemy: { name: "Xulthas-Ka, Serpent Shade", desc: "Ancient void-touched serpent lich bound to the obsidian tomb.", hp: 68, ac: 16, atk: 9, dmg: 9, undead: true, xp: 245, gold: 175, items: ["bq_xulthas_obsidian_scarab"], weakCw: ["URNS_INTACT"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("xulthas_ka_serpent_shade_osmu7k"), desc: "Ancient void-touched serpent lich bound to the obsidian tomb.", xp: 245, gold: 175, items: ["bq_xulthas_obsidian_scarab"], weakCw: ["URNS_INTACT"] },
         choices: [
           { t: "Claim the void-etched relic within the sarcophagus and seal the slab!", to: 4 }
         ]
@@ -191,7 +191,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Swamp Waterway",
         title: "The Former Hideout",
         text: "Hidden behind drooping cypress roots yawns the smugglers' flooded swamp grotto—now overrun by frog-faced Cueyatl ambushers hired by Graydion!",
-        enemy: { name: "Swamp Cueyatl Raiders", desc: "Amphibious jungle-stalkers guarding Graydion's captives.", hp: 46, ac: 14, atk: 7, dmg: 7, xp: 135, gold: 68, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["BEATRIZ_GUIDE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("swamp_cueyatl_raiders_1vxec8g"), desc: "Amphibious jungle-stalkers guarding Graydion's captives.", xp: 135, gold: 68, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["BEATRIZ_GUIDE"] },
         choices: [
           { t: "Storm the inner grotto dock where Graydion awaits!", to: 3 }
         ]
@@ -200,7 +200,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Inner Grotto",
         title: "Graydion's Double-Cross",
         text: "Standing beside a moored smuggling skiff, ruthless schemer Graydion sneers and draws twin poisoned sabers as his cueyatl champion leaps from the murky water!",
-        enemy: { name: "Graydion & Cueyatl Champion", desc: "Treacherous smuggler-hunter and his amphibious bodyguard.", hp: 58, ac: 15, atk: 8, dmg: 8, xp: 195, gold: 135, items: ["bq_trombei_smuggler_blade"], weakCw: ["BEATRIZ_GUIDE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("graydion_cueyatl_champion_1bucs"), desc: "Treacherous smuggler-hunter and his amphibious bodyguard.", xp: 195, gold: 135, items: ["bq_trombei_smuggler_blade"], weakCw: ["BEATRIZ_GUIDE"] },
         choices: [
           { t: "Untie the missing Trombei captives and claim Graydion's contraband chest!", to: 4 }
         ]
@@ -268,7 +268,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Briar Stairwell",
         title: "Bramble-Hounds",
         text: "Snarling hounds woven from twisting rose-thorns and roots bound down the spiraling stone steps!",
-        enemy: { name: "Thorny Bramble-Hounds", desc: "Fierce plant-beasts sent to hunt the missing crown.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 48, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CROWN_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("thorny_bramble_hounds_7jxqxf"), desc: "Fierce plant-beasts sent to hunt the missing crown.", xp: 48, gold: 25, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["CROWN_CLUE"] },
         choices: [
           { t: "Ascend to the vine-choked throne room of the Bramble King!", to: 3 }
         ]
@@ -277,7 +277,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Tower Crown",
         title: "The Broken King",
         text: "Standing a head taller than any mortal, a figure woven from hundreds of thorny vines weeps with rage and despair—the Bramble King, still a heartbroken boy beneath his briar form!",
-        enemy: { name: "The Bramble King", desc: "Towering vine-monarch consumed by grief over his lost crown.", hp: 27, ac: 12, atk: 5, dmg: 5, xp: 78, gold: 55, items: ["bq_bramble_king_circlet"], weakCw: ["CROWN_CLUE"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_bramble_king_gsa25b"), desc: "Towering vine-monarch consumed by grief over his lost crown.", xp: 78, gold: 55, items: ["bq_bramble_king_circlet"], weakCw: ["CROWN_CLUE"] },
         choices: [
           { t: "Return the tarnished crown plucked from the magpie nest and calm his wrath!", to: 4 }
         ]
@@ -345,7 +345,7 @@ window.OAKHAVEN.registerQuests({
         zone: "The Gallery of Statues",
         title: "Awakened Fungal Thralls",
         text: "Lining the vaulted hall stand eerie, elf-shaped fungal 'statues'—tragic Arbonesse victims claimed by the Enoki Scepter—suddenly stepping off their plinths to block your path!",
-        enemy: { name: "Fungal Elf-Thralls", desc: "Spore-animated woodland guardians of the Fungal Citadel.", hp: 55, ac: 14, atk: 8, dmg: 8, xp: 168, gold: 88, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["NODULE_OPENED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fungal_elf_thralls_1eim9v0"), desc: "Spore-animated woodland guardians of the Fungal Citadel.", xp: 168, gold: 88, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["NODULE_OPENED"] },
         choices: [
           { t: "Press into the glowing cap-throne room of the Mushroom Queen!", to: 3 }
         ]
@@ -354,7 +354,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Mycelial Throne Room",
         title: "The Mushroom Queen",
         text: "Crowned in bioluminescent toadstools and brandishing the pulsing Enoki Scepter, the proud Mushroom Queen unleashes billowing violet clouds of virulent spores!",
-        enemy: { name: "The Mushroom Queen", desc: "Imperious fungal sovereign wielding the blighted Enoki Scepter.", hp: 68, ac: 15, atk: 9, dmg: 9, xp: 245, gold: 170, items: ["bq_enoki_spore_scepter"], weakCw: ["NODULE_OPENED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_mushroom_queen_1el5xux"), desc: "Imperious fungal sovereign wielding the blighted Enoki Scepter.", xp: 245, gold: 170, items: ["bq_enoki_spore_scepter"], weakCw: ["NODULE_OPENED"] },
         choices: [
           { t: "Shatter the blight-core beneath her throne and cleanse the Arbonesse glade!", to: 4 }
         ]
@@ -422,7 +422,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Twilight Boundary",
         title: "Weft of Shadow Sentinels",
         text: "Blade-dancing shadow fey assassins serving the Weft of Shadow materialize out of the hazy air around Qeldar's shattered planar road!",
-        enemy: { name: "Weft of Shadow Sentinels", desc: "Elusive twilight duelists defending the Blot's heart.", hp: 92, ac: 17, atk: 11, dmg: 12, xp: 340, gold: 185, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BLOT_ANCHORED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("weft_of_shadow_sentinels_10ou70e"), desc: "Elusive twilight duelists defending the Blot's heart.", xp: 340, gold: 185, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["BLOT_ANCHORED"] },
         choices: [
           { t: "Storm the boiling chamber of the Cauldron of Souls!", to: 3 }
         ]
@@ -431,7 +431,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Chamber of the Cauldron",
         title: "The Night Hag Coven",
         text: "Around a colossal iron Cauldron of Souls boiling with captured starlight cackles a coven of three Night Hags—harvesting essence to expand The Blot across the Summer Lands!",
-        enemy: { name: "Night Hag Coven of The Blot", desc: "Wicked planar hags fueling the soul-harvesting Cauldron.", hp: 112, ac: 18, atk: 12, dmg: 13, xp: 475, gold: 325, items: ["bq_blot_soul_lantern"], weakCw: ["BLOT_ANCHORED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("night_hag_coven_of_the_blot_10f2o1w"), desc: "Wicked planar hags fueling the soul-harvesting Cauldron.", xp: 475, gold: 325, items: ["bq_blot_soul_lantern"], weakCw: ["BLOT_ANCHORED"] },
         choices: [
           { t: "Overturn the Cauldron of Souls and release the trapped planar spirits!", to: 4 }
         ]
@@ -499,7 +499,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Main Hold",
         title: "Gas Spores & Drowned Marines",
         text: "Water-rotted crates float across the dark hold where bloated fungal Gas Spores drift beside risen Illyrian deck-skeletons!",
-        enemy: { name: "Drowned Marines & Gas Spores", desc: "Salt-crusted undead sailors and bursting hold-fungi.", hp: 46, ac: 14, atk: 7, dmg: 7, undead: true, xp: 138, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["PORT_BREACH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("drowned_marines_gas_spores_z48vwv"), desc: "Salt-crusted undead sailors and bursting hold-fungi.", xp: 138, gold: 70, items: rollRandomLoot(["consumable", "valuable"], 1, "rare"), flee: 1, weakCw: ["PORT_BREACH"] },
         choices: [
           { t: "Descend the flooded stairs into the lower hold to face the Nameless Warrior!", to: 3 }
         ]
@@ -508,7 +508,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Flooded Lower Hold",
         title: "The Nameless Warrior",
         text: "Clinging eternally to the shattered keel where rescue never came, the armored, salt-weeping Nameless Warrior raises a notched naval glaive in silent, heartbroken fury!",
-        enemy: { name: "The Nameless Warrior", desc: "Vengeful undead survivor of the forgotten naval slaughter.", hp: 58, ac: 15, atk: 8, dmg: 8, undead: true, xp: 195, gold: 135, items: ["bq_menalcas_sea_glaive"], weakCw: ["PORT_BREACH"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("the_nameless_warrior_1bief2x"), desc: "Vengeful undead survivor of the forgotten naval slaughter.", xp: 195, gold: 135, items: ["bq_menalcas_sea_glaive"], weakCw: ["PORT_BREACH"] },
         choices: [
           { t: "Salute the fallen soldier and salvage the ship's intact pay-chest!", to: 4 }
         ]
@@ -577,7 +577,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Frozen Stream",
         title: "Fraughashar & Snowcats",
         text: "Three cackling, icicle-toothed Fraughashar winter-fey and prowling Snowcats snarl across the frozen stream beside the villagers' desperate barricade!",
-        enemy: { name: "Fraughashar & Prowling Snowcats", desc: "Sadistic winter-fey and Kettek's feline hunting pack.", hp: 20, ac: 11, atk: 4, dmg: 4, xp: 50, gold: 28, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FJELLGARD_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("fraughashar_prowling_snowcats_185r7s2"), desc: "Sadistic winter-fey and Kettek's feline hunting pack.", xp: 50, gold: 28, items: rollRandomLoot(["consumable", "material"], 1, "uncommon"), flee: 1, weakCw: ["FJELLGARD_FLANK"] },
         choices: [
           { t: "Confront the grinning fey hunter Kettek in the village hall!", to: 3 }
         ]
@@ -586,7 +586,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Fjellgard Hall",
         title: "Kettek the Cheshirian Hunter",
         text: "Perched atop the overturned mead-table grins Kettek, a cruel cheshirian fey hunter who turned Fjellgard into his personal winter hunting preserve!",
-        enemy: { name: "Kettek, Fey Hunter", desc: "Cruel cheshirian stalker terrorizing Fjellgard.", hp: 26, ac: 12, atk: 5, dmg: 5, xp: 78, gold: 55, items: ["bq_fjellgard_frost_cloak"], weakCw: ["FJELLGARD_FLANK"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("kettek_fey_hunter_1a8cq47"), desc: "Cruel cheshirian stalker terrorizing Fjellgard.", xp: 78, gold: 55, items: ["bq_fjellgard_frost_cloak"], weakCw: ["FJELLGARD_FLANK"] },
         choices: [
           { t: "Unbar the villagers' timber barricade and tend to the grateful survivors!", to: 4 }
         ]
@@ -664,7 +664,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Howling Sun Palisade",
         title: "Werewolf Initiates",
         text: "Howling beneath a blood-pale sun, feral initiates of the Pack of the Howling Sun leap from the timber palisade alongside falseman Albrus Svendig!",
-        enemy: { name: "Howling Sun Werewolves", desc: "Savage lycanthrope raiders loyal to the Pack's Mother.", hp: 66, ac: 15, atk: 9, dmg: 9, xp: 215, gold: 110, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ESBEN_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("howling_sun_werewolves_14qhpsb"), desc: "Savage lycanthrope raiders loyal to the Pack's Mother.", xp: 215, gold: 110, items: rollRandomLoot(["consumable", "valuable"], 1, "very_rare"), flee: 1, weakCw: ["ESBEN_ALLY"] },
         choices: [
           { t: "Storm the bone-hung longhouse to confront the Pack's Mother!", to: 3 }
         ]
@@ -673,7 +673,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Pack Longhouse",
         title: "Mother of the Howling Sun",
         text: "Wreathed in lunar frenzy beside vats of mutagenic serum, the towering alpha known as Mother lunges with razor claws to silence Uffi Toothless's spies forever!",
-        enemy: { name: "Mother, Alpha of the Howling Sun", desc: "Cunning werewolf matriarch commanding the northern raiders.", hp: 78, ac: 16, atk: 10, dmg: 10, xp: 305, gold: 200, items: ["bq_frosttuft_silver_axe"], weakCw: ["ESBEN_ALLY"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("mother_alpha_of_the_howling_sun_1un18iz"), desc: "Cunning werewolf matriarch commanding the northern raiders.", xp: 305, gold: 200, items: ["bq_frosttuft_silver_axe"], weakCw: ["ESBEN_ALLY"] },
         choices: [
           { t: "Shatter the serum vats and release the captives from Hoydeholm!", to: 4 }
         ]
@@ -751,7 +751,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Sacrificial Altar",
         title: "Thursir Giants of Surtur",
         text: "Towering, iron-bearded Thursir Giants heft glowing warhammers around the sacrificial altar where eleven terrified northern captives huddle in chains!",
-        enemy: { name: "Rune-Forged Thursir Giants", desc: "Massive fire-sworn giants guarding the polar altar.", hp: 112, ac: 18, atk: 12, dmg: 14, xp: 450, gold: 240, items: rollRandomLoot(["consumable", "valuable"], 2, "very_rare"), flee: 1, weakCw: ["RUNES_PREVENTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("rune_forged_thursir_giants_1d07uzs"), desc: "Massive fire-sworn giants guarding the polar altar.", xp: 450, gold: 240, items: rollRandomLoot(["consumable", "valuable"], 2, "very_rare"), flee: 1, weakCw: ["RUNES_PREVENTED"] },
         choices: [
           { t: "Free the eleven captives and storm the blazing Polar Beacon Sanctum!", to: 3 }
         ]
@@ -760,7 +760,7 @@ window.OAKHAVEN.registerQuests({
         zone: "Polar Beacon Sanctum",
         title: "High Flame-Speaker of Surtur",
         text: "Beneath an open roof pouring molten starfire into the polar sky stands the High Flame-Speaker of Surtur, channeling the full fury of the Fire Giant King's realm!",
-        enemy: { name: "High Flame-Speaker of Surtur", desc: "Apocalyptic fire-zealot igniting the Polar Beacon.", hp: 132, ac: 19, atk: 13, dmg: 15, xp: 620, gold: 410, items: ["bq_surtur_polar_brand"], weakCw: ["RUNES_PREVENTED"] },
+        enemy: { ...window.OAKHAVEN.Bestiary.getEnemy("high_flame_speaker_of_surtur_94mh5f"), desc: "Apocalyptic fire-zealot igniting the Polar Beacon.", xp: 620, gold: 410, items: ["bq_surtur_polar_brand"], weakCw: ["RUNES_PREVENTED"] },
         choices: [
           { t: "Quench the Polar Beacon in glacial meltwater and seal Surtur's rift!", to: 4 }
         ]
