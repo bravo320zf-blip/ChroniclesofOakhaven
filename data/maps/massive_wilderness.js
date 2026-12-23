@@ -1,5 +1,5 @@
 // Chronicles of Oakhaven — Option C Connected 2x2 Massive Wilderness Regions
-// Batch 1 + Batch 2 + Batch 3: 6 biomes, 18 clusters, 72 maps (EH 12 + SF 12 + HM 12 + IR 12 + SC 12 + MR 12).
+// Batch 1 + Batch 2 + Batch 3 + Batch 4: 7 biomes, 21 clusters, 84 maps (EH 12 + SF 12 + HM 12 + IR 12 + SC 12 + MR 12 + FM 12).
 // Every quadrant registers exact hand-measured exitSpots, live VttMapFX profiles, and a handcrafted exploration POI.
 (function () {
   window.OAKHAVEN = window.OAKHAVEN || {};
@@ -2278,6 +2278,372 @@
             effects: ["crystals", "arcane", "leaves", "fireflies"],
             tint: "#e9d5ff",
             crystalPts: [[0.58, 0.64], [0.50, 0.64], [0.66, 0.64]]
+          }
+        }
+      }
+    },
+
+    // =========================================================================
+    // 7. FROSTBOUND MARCHES
+    // =========================================================================
+    {
+      id: "fm_glacier_crack",
+      name: "Glacier-Crack Basin",
+      biome: "frostbound_marches",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "arctic",
+      icon: "❄️",
+      entryA: { quadId: "mw_fm_glacier_crack_nw", dir: "north" },
+      exitB: { quadId: "mw_fm_glacier_crack_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_fm_glacier_crack_nw",
+          name: "Glacier-Crack • Standing Rune Stones",
+          img: "images/battlemaps/massive/frostbound_marches/fm_glacier_crack_nw.webp",
+          spawn: { x: 10, y: 3 },
+          exitSpots: { north: spot("north", 10), east: spot("east", 4), south: spot("south", 9) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            east: ex("mw_fm_glacier_crack_ne", "Frozen Shipwreck", "west"),
+            south: ex("mw_fm_glacier_crack_sw", "Red-Flagged Shelter", "north")
+          },
+          poi: {
+            id: "poi_fm_glacier_crack_nw",
+            x: 7, y: 5, icon: "🗿", title: "Snow-Buried Standing Rune Stones",
+            stat: "arcana", skill: "Arcana", dc: 12,
+            intro: "Wind-scoured standing stones ring a frost-bare slate slab half-buried in sculpted blue-white snowdrifts beside a cracked ice stream.",
+            passText: "Brushing frost off the northernmost glyph wakes a gentle sapphire hum — restoring mana and revealing cold-forged runed shards!",
+            failText: "The wind steals the echo quickly, though stray traveler silver glints beneath the snow rim.",
+            altLabel: "Clear frost from the slate slab",
+            gold: 32, xp: 48, mpPct: 0.40, item: "runed_shards"
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#7dd3fc",
+            crystalPts: [[0.40, 0.44], [0.80, 0.25], [0.76, 0.78]]
+          }
+        },
+        ne: {
+          id: "mw_fm_glacier_crack_ne",
+          name: "Glacier-Crack • Frozen Shipwreck",
+          img: "images/battlemaps/massive/frostbound_marches/fm_glacier_crack_ne.webp",
+          spawn: { x: 4, y: 5 },
+          exitSpots: { west: spot("west", 5), south: spot("south", 7) },
+          exits: {
+            west: ex("mw_fm_glacier_crack_nw", "Standing Rune Stones", "east"),
+            south: ex("mw_fm_glacier_crack_se", "Sapphire Chasm Bridge", "north")
+          },
+          poi: {
+            id: "poi_fm_glacier_crack_ne",
+            x: 10, y: 5, icon: "🚢", title: "Glacier-Bound Ancient Shipwreck",
+            stat: "luck", skill: "Perception", dc: 13,
+            intro: "The frost-caked wooden prow and broken mast of an ancient hull jut eerily out of translucent sapphire glacial ice beside scattered crates.",
+            passText: "Inside the dry frozen hold sits a waxed lantern-oil flask and a sealed sailor's lockbox thick with silver coin!",
+            failText: "Ice cracks sharply underfoot — a frost-encrusted corsair spirit drags itself up the tilted deck!",
+            altLabel: "Climb onto the frozen deck",
+            gold: 42, xp: 56, item: "alchemical_oil",
+            enemy: { name: "Rime-Cursed Corsair", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 42, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#38bdf8",
+            crystalPts: [[0.58, 0.42], [0.24, 0.22], [0.82, 0.28], [0.30, 0.72]]
+          }
+        },
+        sw: {
+          id: "mw_fm_glacier_crack_sw",
+          name: "Glacier-Crack • Red-Flagged Shelter",
+          img: "images/battlemaps/massive/frostbound_marches/fm_glacier_crack_sw.webp",
+          spawn: { x: 8, y: 4 },
+          exitSpots: { north: spot("north", 9), south: spot("south", 7), east: spot("east", 4) },
+          exits: {
+            north: ex("mw_fm_glacier_crack_nw", "Standing Rune Stones", "south"),
+            south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
+            east: ex("mw_fm_glacier_crack_se", "Sapphire Chasm Bridge", "west")
+          },
+          poi: {
+            id: "poi_fm_glacier_crack_sw",
+            x: 11, y: 7, icon: "🚩", title: "Abandoned Traveler Shelter",
+            stat: "spirit", skill: "Survival", dc: 12,
+            intro: "Snowbanks press against the low stone hearth walls of a roofless traveler shelter marked by a bright weathered red cloth trail-pole.",
+            passText: "Stacked neatly behind the windward hearth lies dry tinder, a fresh torch, and a warming flask — restoring party vigor!",
+            failText: "Snow has drifted across the firewood pile, though resting out of the biting wind still eases your fatigue.",
+            altLabel: "Search beside the cold stone hearth",
+            gold: 30, xp: 44, healPct: 0.35, item: "torch"
+          },
+          fx: {
+            effects: ["snow", "aurora", "mist"],
+            tint: "#bae6fd"
+          }
+        },
+        se: {
+          id: "mw_fm_glacier_crack_se",
+          name: "Glacier-Crack • Sapphire Chasm Bridge",
+          img: "images/battlemaps/massive/frostbound_marches/fm_glacier_crack_se.webp",
+          spawn: { x: 5, y: 4 },
+          exitSpots: { west: spot("west", 4), north: spot("north", 6), east: spot("east", 5) },
+          exits: {
+            west: ex("mw_fm_glacier_crack_sw", "Red-Flagged Shelter", "east"),
+            north: ex("mw_fm_glacier_crack_ne", "Frozen Shipwreck", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_fm_glacier_crack_se",
+            x: 10, y: 7, icon: "🌉", title: "Sapphire Glacier Chasm Bridge",
+            stat: "agility", skill: "Perception", dc: 13,
+            intro: "A narrow stone-rimmed timber bridge lined with red trail flags arches high over a radiant sapphire glacial crevasse.",
+            passText: "Spotting a surveyor's satchel lashed neatly to the far stake, you recover pure sea-salt crystals and heavy arctic silver!",
+            failText: "Frost snaps along the bridge timbers as a jagged Glacial Ice-Stalker leaps out of the chasm shadow!",
+            altLabel: "Cross the narrow ice bridge carefully",
+            gold: 44, xp: 58, item: "sea_salt",
+            enemy: { name: "Glacial Ice-Stalker", hp: 40, ac: 14, atk: 7, dmg: 8, xp: 78, gold: 44, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#22d3ee",
+            crystalPts: [[0.54, 0.22], [0.60, 0.52], [0.46, 0.84]]
+          }
+        }
+      }
+    },
+    {
+      id: "fm_mammoth_hollow",
+      name: "Frostpine Mammoth Hollow",
+      biome: "frostbound_marches",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "arctic",
+      icon: "❄️",
+      entryA: { quadId: "mw_fm_mammoth_hollow_nw", dir: "west" },
+      exitB: { quadId: "mw_fm_mammoth_hollow_se", dir: "south" },
+      quads: {
+        nw: {
+          id: "mw_fm_mammoth_hollow_nw",
+          name: "Mammoth Hollow • Windbreak Camp",
+          img: "images/battlemaps/massive/frostbound_marches/fm_mammoth_hollow_nw.webp",
+          spawn: { x: 4, y: 6 },
+          exitSpots: { west: spot("west", 6), east: spot("east", 5), south: spot("south", 9) },
+          exits: {
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_fm_mammoth_hollow_ne", "Icicle Cavern", "west"),
+            south: ex("mw_fm_mammoth_hollow_sw", "Mammoth Ribcage", "north")
+          },
+          poi: {
+            id: "poi_fm_mammoth_hollow_nw",
+            x: 8, y: 4, icon: "⛺", title: "Stone Windbreak Winter Camp",
+            stat: "spirit", skill: "Survival", dc: 12,
+            intro: "A sheltered stone windbreak ring holds cold hearth ashes, bare tent poles, and frost-dusted chests beside the pine trail.",
+            passText: "Under a dry wool tarp inside the windbreak sits a fresh healing potion and a neat leather pouch of northern coin!",
+            failText: "The crates hold only frozen rations, yet pausing behind the stone ring warms tired hands.",
+            altLabel: "Check the weathered supply chests",
+            gold: 30, xp: 44, healPct: 0.30, item: "health_potion"
+          },
+          fx: {
+            effects: ["snow", "aurora", "mist"],
+            tint: "#bae6fd"
+          }
+        },
+        ne: {
+          id: "mw_fm_mammoth_hollow_ne",
+          name: "Mammoth Hollow • Icicle Cavern",
+          img: "images/battlemaps/massive/frostbound_marches/fm_mammoth_hollow_ne.webp",
+          spawn: { x: 5, y: 5 },
+          exitSpots: { west: spot("west", 5), north: spot("north", 15), south: spot("south", 8) },
+          exits: {
+            west: ex("mw_fm_mammoth_hollow_nw", "Windbreak Camp", "east"),
+            north: ex(null, "Road Onward", "south", { external: true, role: "exitB" }),
+            south: ex("mw_fm_mammoth_hollow_se", "Geothermal Hot-Spring", "north")
+          },
+          poi: {
+            id: "poi_fm_mammoth_hollow_ne",
+            x: 9, y: 3, icon: "🕳️", title: "Icicle-Lined Slate Cavern",
+            stat: "agility", skill: "Stealth", dc: 13,
+            intro: "Translucent icicles frame a dark arched slate cave mouth overlooking pale frost-ferns and heavy clawed tracks in the snow.",
+            passText: "Creeping past the slumbering beast's den ledge, you lift a miner's bundle of rich iron ore and northern silver!",
+            failText: "A sharp icicle snaps off the arch — waking a massive Frost-Fang Cave Bear inside the gloom!",
+            altLabel: "Slip inside the icy cave mouth",
+            gold: 44, xp: 60, item: "iron_ore",
+            enemy: { name: "Frost-Fang Cave Bear", hp: 42, ac: 14, atk: 7, dmg: 9, xp: 82, gold: 44, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#7dd3fc",
+            crystalPts: [[0.50, 0.26], [0.44, 0.22], [0.58, 0.24]]
+          }
+        },
+        sw: {
+          id: "mw_fm_mammoth_hollow_sw",
+          name: "Mammoth Hollow • Mammoth Ribcage",
+          img: "images/battlemaps/massive/frostbound_marches/fm_mammoth_hollow_sw.webp",
+          spawn: { x: 9, y: 3 },
+          exitSpots: { north: spot("north", 9), south: spot("south", 9), east: spot("east", 5) },
+          exits: {
+            north: ex("mw_fm_mammoth_hollow_nw", "Windbreak Camp", "south"),
+            south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
+            east: ex("mw_fm_mammoth_hollow_se", "Geothermal Hot-Spring", "west")
+          },
+          poi: {
+            id: "poi_fm_mammoth_hollow_sw",
+            x: 8, y: 5, icon: "🦴", title: "Colossal Frozen Mammoth Ribcage",
+            stat: "might", skill: "Survival", dc: 13,
+            intro: "Curving bleached-white ribs and towering ancient tusks arch out of sculpted blue-white snowdrifts beside the bone-ridge trail.",
+            passText: "Sheltered inside the giant hollow ribcage rests a hunter's oil flask and a leather purse forgotten in an earlier thaw!",
+            failText: "A low growl echoes between the bleached tusks — a sleek Winter-Mane Dire Wolf leaps from the drift!",
+            altLabel: "Search beneath the giant ribs",
+            gold: 40, xp: 54, item: "alchemical_oil",
+            enemy: { name: "Winter-Mane Dire Wolf", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 74, gold: 40, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "mist"],
+            tint: "#cbd5e1"
+          }
+        },
+        se: {
+          id: "mw_fm_mammoth_hollow_se",
+          name: "Mammoth Hollow • Geothermal Hot-Spring",
+          img: "images/battlemaps/massive/frostbound_marches/fm_mammoth_hollow_se.webp",
+          spawn: { x: 5, y: 5 },
+          exitSpots: { west: spot("west", 5), north: spot("north", 8), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_fm_mammoth_hollow_sw", "Mammoth Ribcage", "east"),
+            north: ex("mw_fm_mammoth_hollow_ne", "Icicle Cavern", "south"),
+            south: ex(null, "Road Onward", "north", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_fm_mammoth_hollow_se",
+            x: 8, y: 5, icon: "♨️", title: "Steaming Turquoise Geothermal Spring",
+            stat: "spirit", skill: "Herbalism", dc: 12,
+            intro: "Warm turquoise steam curls upward from a miraculously thawed emerald-moss basin framed by wet black basalt against deep winter snow.",
+            passText: "Resting beside the mineral-warmed pool restores deep health and mana while yielding a pristine Mana Elixir!",
+            failText: "Steam blurs your search among the wet reeds, though the soothing warmth still mends tired limbs.",
+            altLabel: "Rest beside the steaming spring",
+            gold: 34, xp: 50, healPct: 0.45, mpPct: 0.40, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["water", "snow", "mist", "fireflies"],
+            tint: "#5eead4",
+            waterPts: [[0.44, 0.42], [0.48, 0.48], [0.42, 0.52]]
+          }
+        }
+      }
+    },
+    {
+      id: "fm_rime_lake",
+      name: "Rime-Glass Lake & Rune Islets",
+      biome: "frostbound_marches",
+      legacyEncounterBiome: "cliffs",
+      fxTheme: "arctic",
+      icon: "❄️",
+      entryA: { quadId: "mw_fm_rime_lake_nw", dir: "west" },
+      exitB: { quadId: "mw_fm_rime_lake_se", dir: "east" },
+      quads: {
+        nw: {
+          id: "mw_fm_rime_lake_nw",
+          name: "Rime-Glass Lake • Frozen Timber Dock",
+          img: "images/battlemaps/massive/frostbound_marches/fm_rime_lake_nw.webp",
+          spawn: { x: 4, y: 5 },
+          exitSpots: { north: spot("north", 4), west: spot("west", 5), east: spot("east", 5), south: spot("south", 7) },
+          exits: {
+            north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
+            west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
+            east: ex("mw_fm_rime_lake_ne", "Sapphire Glacier Fissure", "west"),
+            south: ex("mw_fm_rime_lake_sw", "Rune-Stone Islets", "north")
+          },
+          poi: {
+            id: "poi_fm_rime_lake_nw",
+            x: 10, y: 5, icon: "🚣", title: "Frosted Timber Dock & Skiffs",
+            stat: "luck", skill: "Perception", dc: 12,
+            intro: "Two ice-bound wooden skiffs rock silently beside a frosted timber dock strung with glowing iron lanterns and ice-fishing rope holes.",
+            passText: "Inside the dry stern locker of the nearer skiff rests a corked keg of fine sea-salt and a purse of harbor coin!",
+            failText: "The fishing ropes are frozen solid, though stray silver glints beside a frost-rimmed lantern post.",
+            altLabel: "Inspect the frozen wooden skiffs",
+            gold: 34, xp: 48, item: "sea_salt"
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "torches"],
+            tint: "#38bdf8",
+            lightPts: [[0.42, 0.44], [0.75, 0.43]],
+            crystalPts: [[0.58, 0.25], [0.68, 0.72], [0.84, 0.48]]
+          }
+        },
+        ne: {
+          id: "mw_fm_rime_lake_ne",
+          name: "Rime-Glass Lake • Sapphire Glacier Fissure",
+          img: "images/battlemaps/massive/frostbound_marches/fm_rime_lake_ne.webp",
+          spawn: { x: 4, y: 5 },
+          exitSpots: { west: spot("west", 5), south: spot("south", 9) },
+          exits: {
+            west: ex("mw_fm_rime_lake_nw", "Frozen Timber Dock", "east"),
+            south: ex("mw_fm_rime_lake_se", "Submerged Ice Rune-Ring", "north")
+          },
+          poi: {
+            id: "poi_fm_rime_lake_ne",
+            x: 12, y: 3, icon: "💎", title: "Sapphire Glacier Fissure Cave",
+            stat: "arcana", skill: "Perception", dc: 13,
+            intro: "Radiant sapphire-cyan light pours from a shoreline glacier fissure hung with crisp icicles overlooking a pine-capped lake islet.",
+            passText: "Chiseling delicately along the glowing fissure mouth yields bright runed shards and ancient frozen silver!",
+            failText: "Crystalline wings flutter inside the blue glow — a Rime-Glass Ice Mephit Pack swirls out!",
+            altLabel: "Examine the glowing blue fissure",
+            gold: 42, xp: 56, item: "runed_shards",
+            enemy: { name: "Rime-Glass Ice Mephit Pack", hp: 38, ac: 14, atk: 6, dmg: 8, xp: 76, gold: 42, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#22d3ee",
+            crystalPts: [[0.68, 0.26], [0.74, 0.22], [0.66, 0.36]]
+          }
+        },
+        sw: {
+          id: "mw_fm_rime_lake_sw",
+          name: "Rime-Glass Lake • Rune-Stone Islets",
+          img: "images/battlemaps/massive/frostbound_marches/fm_rime_lake_sw.webp",
+          spawn: { x: 8, y: 3 },
+          exitSpots: { north: spot("north", 8), east: spot("east", 6) },
+          exits: {
+            north: ex("mw_fm_rime_lake_nw", "Frozen Timber Dock", "south"),
+            east: ex("mw_fm_rime_lake_se", "Submerged Ice Rune-Ring", "west")
+          },
+          poi: {
+            id: "poi_fm_rime_lake_sw",
+            x: 7, y: 6, icon: "🪨", title: "Rune-Stone Snowy Lake Islets",
+            stat: "spirit", skill: "Arcana", dc: 12,
+            intro: "Thick white ice shelves link rugged snowy lake islets studded with ancient rune-stones, frosted spruce trees, and stacked cairns.",
+            passText: "Harmonizing the weathered islet cairns draws down pale arctic shimmer — renewing your mana and yielding a Mana Elixir!",
+            failText: "The drifting lake frost silences the cairns quickly, though a few old coins glint beside the center stone.",
+            altLabel: "Trace the weathered islet runes",
+            gold: 34, xp: 48, mpPct: 0.40, item: "mana_elixir"
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "mist"],
+            tint: "#7dd3fc",
+            crystalPts: [[0.38, 0.56], [0.62, 0.36], [0.80, 0.52]]
+          }
+        },
+        se: {
+          id: "mw_fm_rime_lake_se",
+          name: "Rime-Glass Lake • Submerged Ice Rune-Ring",
+          img: "images/battlemaps/massive/frostbound_marches/fm_rime_lake_se.webp",
+          spawn: { x: 5, y: 6 },
+          exitSpots: { west: spot("west", 6), north: spot("north", 5), east: spot("east", 6) },
+          exits: {
+            west: ex("mw_fm_rime_lake_sw", "Rune-Stone Islets", "east"),
+            north: ex("mw_fm_rime_lake_ne", "Sapphire Glacier Fissure", "south"),
+            east: ex(null, "Road Onward", "west", { external: true, role: "exitB" })
+          },
+          poi: {
+            id: "poi_fm_rime_lake_se",
+            x: 11, y: 6, icon: "🔮", title: "Submerged Arcane Ice Rune-Ring",
+            stat: "arcana", skill: "Arcana", dc: 14,
+            intro: "A giant radiant pale-cyan circular arcane rune-ring glows beneath crystal-clear translucent sapphire lake ice laced with white radial cracks.",
+            passText: "Attuning your palm over the glowing center seal fills the party with luminous vigor — restoring HP & MP and lifting pure runed shards!",
+            failText: "The deep ice booms beneath your boots as a towering Frost-Runed Lake Sentinel rises above the glowing ring!",
+            altLabel: "Channel the submerged ice rune-ring",
+            gold: 50, xp: 66, healPct: 0.35, mpPct: 0.50, item: "runed_shards",
+            enemy: { name: "Frost-Runed Lake Sentinel", hp: 44, ac: 15, atk: 7, dmg: 9, xp: 88, gold: 50, biome: "cliffs" }
+          },
+          fx: {
+            effects: ["snow", "aurora", "crystals", "arcane"],
+            tint: "#22d3ee",
+            crystalPts: [[0.60, 0.54], [0.54, 0.54], [0.66, 0.54], [0.60, 0.46], [0.60, 0.62]]
           }
         }
       }
