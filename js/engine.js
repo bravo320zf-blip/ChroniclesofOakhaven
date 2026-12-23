@@ -671,6 +671,7 @@
       el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium pop-in ${cls[type] || cls.gold}`;
       el.textContent = msg;
       box.appendChild(el);
+      window.OAKHAVEN?.AdaptiveUI?.recordNotice?.(msg, type);
       setTimeout(() => {
         el.style.opacity = "0";
         el.style.transition = "opacity 0.25s ease";
@@ -3723,6 +3724,13 @@
 
     function updateMapHud() {
       if (!state) return;
+      const questTracker = document.getElementById("oh-quest-tracker");
+      if (questTracker) {
+        const activeQuest = state.activeQuestId && !state.completedQuests?.[state.activeQuestId] ? ADVENTURES[state.activeQuestId] : null;
+        questTracker.classList.toggle("hidden", !activeQuest || state.mode !== "town" || !!activeCombat);
+        const titleEl = questTracker.querySelector("span");
+        if (titleEl) titleEl.textContent = activeQuest?.title || "";
+      }
       const TI = window.OAKHAVEN?.Interiors;
       const reenterBtn = document.getElementById("btn-reenter-building");
       const landmarkBtn = document.getElementById("btn-outskirts-landmark");
@@ -19622,6 +19630,29 @@
       const isHero = sheetView.mode === "hero";
       const isRecruit = sheetView.mode === "recruit";
       const isCompanion = sheetView.mode === "companion";
+      const switcher = document.getElementById("oh-character-select");
+      if (switcher) {
+        const wrap = document.getElementById("oh-character-switcher");
+        if (wrap) wrap.classList.toggle("hidden", isRecruit);
+        switcher.replaceChildren();
+        const heroOption = document.createElement("option");
+        heroOption.value = "hero"; heroOption.textContent = state.name + " (Hero)";
+        switcher.append(heroOption);
+        (state.party || []).forEach(c => {
+          const option = document.createElement("option");
+          option.value = "companion:" + c.id; option.textContent = c.name;
+          switcher.append(option);
+        });
+        switcher.value = isCompanion ? "companion:" + activeChar.id : "hero";
+        switcher.onchange = () => {
+          if (switcher.value === "hero") {
+            sheetView = { mode: "hero", id: null };
+            setSheetTab("gear"); renderSheet();
+          } else {
+            openUnifiedNpcSheet("companion", switcher.value.slice("companion:".length));
+          }
+        };
+      }
       const d = isHero ? getDerived(state) : (_partyMod?.getCompanionDerived?.(activeChar, ITEMS_DB) || getDerived(activeChar));
 
       if (isHero) {
@@ -20017,8 +20048,14 @@
 
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-stone-800 text-xs cursor-grab active:cursor-grabbing transition";
-        r.innerHTML = `<div class="min-w-0">
-            <div class="flex items-center gap-1.5">
+        r.classList.add("oh-item-card");
+        r.dataset.ohRarity = String(it.rarity || "common").toLowerCase();
+        r.dataset.ohValue = String((it.value || 0) * qty);
+        r.dataset.ohType = it.type || "";
+        r.innerHTML = `<div class="oh-inventory-info min-w-0">
+            ${renderItemThumbHtml(it, "w-11 h-11", "text-xl")}
+            <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span data-item-name class="text-stone-100 font-semibold truncate">${it.name}</span>
               ${qtyBadge}
               ${durBadge}
@@ -20027,15 +20064,16 @@
             </div>
             <div class="text-[10px] text-stone-400 truncate">${it.desc}</div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            ${equippable?`<button data-act="eq" class="px-1.5 py-0.5 rounded bg-amber-900/70 hover:bg-amber-800 text-[10px] text-amber-100">Eq</button>`:""}
+          </div>
+          <div class="oh-item-actions flex items-center gap-1 shrink-0">
+            ${equippable?`<button data-act="eq" class="px-1.5 py-0.5 rounded bg-amber-900/70 hover:bg-amber-800 text-[10px] text-amber-100">Equip</button>`:""}
             ${usable?`<button data-act="use" class="px-1.5 py-0.5 rounded bg-emerald-900/70 hover:bg-emerald-800 text-[10px] text-emerald-100">Use</button>`:""}
             ${isSchematic?`<button data-act="learn" class="px-1.5 py-0.5 rounded bg-purple-900/80 hover:bg-purple-800 text-[10px] text-purple-100 font-bold">📜 Learn</button>`:""}
             ${isSpellScroll?`<button data-act="learn_spell" class="px-1.5 py-0.5 rounded bg-sky-900/80 hover:bg-sky-800 text-[10px] text-sky-100 font-bold">✨ Learn</button>`:""}
             ${isAbilityManual?`<button data-act="learn_ability" class="px-1.5 py-0.5 rounded bg-orange-900/80 hover:bg-orange-800 text-[10px] text-orange-100 font-bold">📕 Learn</button>`:""}
             ${pouchAllowed?`<button data-act="pouch" class="px-1.5 py-0.5 rounded bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/50 text-[10px] text-emerald-200" title="Place in Shared 5-Slot Party Pouch">Pouch</button>`:""}
             ${inTown?`<button data-act="stash" class="px-1.5 py-0.5 rounded bg-sky-900/70 hover:bg-sky-800 text-[10px] text-sky-100" title="Deposit to Stash">Vault</button>`:""}
-            <button data-act="drop" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400">✕</button>
+            <button data-act="drop" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400" title="Drop item" aria-label="Drop item">Drop</button>
           </div>`;
 
         attachStackInteractions(r, "backpack", i);
@@ -20188,7 +20226,13 @@
             pr.className = "flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-950 border border-emerald-800/45 text-xs cursor-grab active:cursor-grabbing transition";
             pr.setAttribute("draggable", "true");
             pr.title = "Companions auto-use in battle • Drag directly onto a Party Portrait to use/equip now";
-            pr.innerHTML = `<div class="min-w-0">
+            pr.classList.add("oh-item-card");
+            pr.dataset.ohRarity = String(pit.rarity || "common").toLowerCase();
+            pr.dataset.ohType = pit.type || "";
+            pr.dataset.ohValue = String((pit.value || 0) * pqty);
+            pr.innerHTML = `<div class="oh-inventory-info min-w-0">
+                ${renderItemThumbHtml(pit, "w-11 h-11", "text-xl")}
+                <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span data-item-name class="text-emerald-100 font-semibold truncate">${pit.name}</span>
                   ${pqBadge}
@@ -20197,7 +20241,8 @@
                 </div>
                 <div class="text-[10px] text-stone-400 truncate">${pit.desc}</div>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
+              </div>
+              <div class="oh-item-actions flex items-center gap-1 shrink-0">
                 <button data-act="to_bag" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-stone-200" title="Move back to Personal Backpack">→ Bag</button>
                 <button data-act="drop_pouch" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400">✕</button>
               </div>`;
@@ -21333,11 +21378,13 @@
         slots[idx] = { ...state, savedAt: new Date().toLocaleString() };
         writeSaveSlots(slots, vaultObj);
         localStorage.setItem(SAVE_KEY, JSON.stringify(slots[idx]));
+        window.OAKHAVEN?.AdaptiveUI?.showSaveStatus?.(true);
         if (!silent) {
           sfx("scroll");
           toast(`Saved ${state.name} to Slot ${idx + 1}!`, "good");
         }
       } catch (err) {
+        window.OAKHAVEN?.AdaptiveUI?.showSaveStatus?.(false);
         if (!silent) toast("Could not save to LocalStorage.", "bad");
       }
     }
