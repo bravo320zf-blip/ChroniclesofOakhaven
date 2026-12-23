@@ -132,8 +132,13 @@
       persist();refreshFavorites();
     });
     picker.addEventListener("change",refreshFavorites);
-    editor.append(picker,pinButton);
-    const favoriteToggle=button("★ Favorites",()=>{editor.hidden=!editor.hidden;favoriteToggle.setAttribute("aria-expanded",String(!editor.hidden));refreshFavorites();});
+    const inspect=button("Inspect",()=>{
+      const original=actions().get(picker.value);
+      if(original)original.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,button:2}));
+    });
+    inspect.title="Inspect selected action without using it";
+    editor.append(picker,pinButton,inspect);
+    const favoriteToggle=button("★ Favorites / inspect",()=>{editor.hidden=!editor.hidden;favoriteToggle.setAttribute("aria-expanded",String(!editor.hidden));refreshFavorites();});
     favoriteToggle.setAttribute("aria-expanded","false");main.append(favoriteToggle,editor);
     let queued=false;
     const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
@@ -226,8 +231,47 @@
     details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Pin favorites and press 1–6 on PC. Use +/− and Fit / Follow to adjust the map. Party: select ⓘ for character details. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
     help.append(details);
   }
+  const notices=[];
+  let noticeList=null;
+  let lastSave=null;
+  function drawNotices(){
+    if(!noticeList)return;
+    noticeList.replaceChildren();
+    if(!notices.length){noticeList.append(make("p","","No notifications this session."));return;}
+    notices.forEach(n=>{
+      const row=make("p","",n.text);
+      const t=make("time","",n.at.toLocaleTimeString());row.append(t);
+      if(n.type==="bad")row.style.color="#ffc1b9";
+      noticeList.append(row);
+    });
+  }
+  function showSaveStatus(ok){
+    lastSave={ok,at:new Date()};
+    const el=$("oh-save-status");
+    if(!el)return;
+    el.textContent=ok?"Local save "+lastSave.at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Local save failed";
+    el.classList.toggle("oh-save-error",!ok);
+  }
+  function setupNotices(){
+    const menu=$("modal-menu")?.firstElementChild;
+    if(!menu)return;
+    const details=make("details","oh-interface-help");
+    details.append(make("summary","oh-label","Recent notifications"));
+    noticeList=make("div");noticeList.id="oh-notifications";
+    details.append(noticeList,button("Clear notifications",()=>{notices.length=0;drawNotices();}));
+    menu.append(details);drawNotices();
+    if(lastSave)showSaveStatus(lastSave.ok);
+  }
+  window.OAKHAVEN=window.OAKHAVEN||{};
+  window.OAKHAVEN.AdaptiveUI={
+    recordNotice(msg,type){
+      notices.unshift({text:String(msg),type,at:new Date()});if(notices.length>50)notices.pop();
+      drawNotices();
+    },
+    showSaveStatus
+  };
   function start(){
-    applyPrefs();setupSettings();setupCombat();setupInventory();setupJournal();setupHelp();
+    applyPrefs();setupSettings();setupCombat();setupInventory();setupJournal();setupHelp();setupNotices();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
