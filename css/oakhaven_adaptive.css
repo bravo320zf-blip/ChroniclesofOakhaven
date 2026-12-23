@@ -3,9 +3,9 @@
   --oh-text-scale: 1;
   --oh-control: 34px;
   --oh-gap: 8px;
-  --oh-ink: #f3e7cf;
-  --oh-muted: #c5b79f;
-  --oh-gold: #e5bf76;
+  --oh-ink: var(--oh-ui-ink, #f3e7cf);
+  --oh-muted: var(--oh-ui-muted, #c5b79f);
+  --oh-gold: var(--oh-ui-gold, #e5bf76);
 }
 body { font-size: calc(15px * var(--oh-text-scale)); color: var(--oh-ink); }
 button, input, select, textarea { font-family: inherit; }
@@ -629,7 +629,7 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 .oh-heroic-art {
   display:inline-block; width:44px; height:44px; flex:0 0 auto;
   aspect-ratio:1; vertical-align:middle;
-  background-image:url("../images/ui/heroic_node_icons.webp");
+  background-image:var(--oh-ui-asset-heroic, url("../images/ui/heroic_node_icons.webp"));
   background-repeat:no-repeat;
   background-size:636.1111111111111% 530.0925925925926%;
   background-position:var(--oh-icon-x,2.849740932642487%) var(--oh-icon-y,4.198062432723358%);

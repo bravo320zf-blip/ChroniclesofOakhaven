@@ -1,0 +1,25 @@
+/* Standalone reference page; never imports the game engine or saves. */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const el = (tag, className, value) => { const n=document.createElement(tag); if(className)n.className=className;if(value!==undefined)n.textContent=value;return n; };
+  const title = value => value.split("/").pop().replace(/\.[^.]+$/,"").replace(/[_-]/g," ");
+  const status = msg => { $("demo-status").textContent=msg+" (demo only)."; };
+  document.querySelectorAll("[data-demo-action]").forEach(b=>b.addEventListener("click",()=>status(b.dataset.demoAction)));
+  $("demo-give-select").addEventListener("change",e=>{$("demo-give").disabled=!e.target.value;});
+  $("demo-give").addEventListener("click",()=>status("Give to "+$("demo-give-select").value));
+  const tabs=[...document.querySelectorAll('[role="tab"]')], texts=["Gear & backpack content.","Skills & magic content.","Quest journal content."];
+  function activate(i,focus=false){tabs.forEach((t,j)=>{t.setAttribute("aria-selected",String(i===j));t.tabIndex=i===j?0:-1;});$("demo-tab-panel").textContent=texts[i];$("demo-tab-panel").setAttribute("aria-labelledby",tabs[i].id);if(focus)tabs[i].focus();}
+  tabs.forEach((t,i)=>{t.addEventListener("click",()=>activate(i));t.addEventListener("keydown",e=>{let next;if(e.key==="ArrowRight")next=(i+1)%tabs.length;else if(e.key==="ArrowLeft")next=(i+tabs.length-1)%tabs.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=tabs.length-1;else return;e.preventDefault();activate(next,true);});});
+  $("demo-dialog-open").addEventListener("click",()=>$("demo-dialog").showModal());
+  $("demo-dialog").addEventListener("close",()=>$("demo-dialog-open").focus());
+  $("resize-demo").addEventListener("input",e=>{$("resizable-panel").style.width=e.target.value+"px";});
+  let catalog=[],page=0;const pageSize=24,collection=$("asset-collection"),category=$("asset-category"),search=$("asset-search");
+  function visibleCollection(){return collection.value==="ui"?catalog.filter(x=>x.ui):catalog;}
+  function categories(){const old=category.value;category.replaceChildren(new Option("All categories",""));for(const name of [...new Set(visibleCollection().map(x=>x.category))].sort())category.add(new Option(name,name));if([...category.options].some(o=>o.value===old))category.value=old;}
+  function render(){const q=search.value.trim().toLowerCase(), subset=visibleCollection().filter(x=>(!category.value||x.category===category.value)&&(!q||x.path.toLowerCase().includes(q)||x.category.toLowerCase().includes(q)));const pages=Math.max(1,Math.ceil(subset.length/pageSize));page=Math.max(0,Math.min(page,pages-1));$("asset-status").textContent=subset.length.toLocaleString()+" matching files";$("asset-page").textContent="Page "+(page+1)+" of "+pages;$("asset-prev").disabled=page===0;$("asset-next").disabled=page>=pages-1;const fragment=document.createDocumentFragment();
+    for(const a of subset.slice(page*pageSize,(page+1)*pageSize)){const card=el("article","forge-asset"),img=el("img");img.src=a.path;img.alt=title(a.path);img.loading="lazy";img.decoding="async";const name=el("strong","",title(a.path)),path=el("code","",a.path),link=el("a","","Open original");link.href=a.path;link.target="_blank";link.rel="noopener";const copy=el("button","oh-ui-button oh-ui-button--small oh-ui-button--secondary","Copy path");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(a.path);copy.textContent="Copied";}catch{const range=document.createRange();range.selectNodeContents(path);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent="Path selected";}});card.append(img,name,path,link,copy);fragment.append(card);}
+    $("asset-gallery").replaceChildren(fragment);}
+  collection.addEventListener("change",()=>{page=0;categories();render();});category.addEventListener("change",()=>{page=0;render();});search.addEventListener("input",()=>{page=0;render();});$("asset-prev").addEventListener("click",()=>{page--;render();});$("asset-next").addEventListener("click",()=>{page++;render();});
+  fetch("assets/ui/asset-index.json").then(r=>{if(!r.ok)throw Error("Catalog "+r.status);return r.json();}).then(data=>{catalog=data.ui.map(x=>({...x,ui:true}));for(const [category,paths] of Object.entries(data.art))for(const path of paths)catalog.push({path,category,ui:false});categories();render();const fragment=document.createDocumentFragment();for(const cell of data.heroic.cells){const card=el("div","forge-icon-card"),icon=el("span","oh-ui-heroic-icon");icon.setAttribute("aria-hidden","true");icon.style.setProperty("--oh-ui-icon-x",cell.x/(data.heroic.width-cell.width)*100+"%");icon.style.setProperty("--oh-ui-icon-y",cell.y/(data.heroic.height-cell.height)*100+"%");card.append(icon,el("span","",title(cell.name)));fragment.append(card);}$("heroic-gallery").replaceChildren(fragment);}).catch(e=>{$("asset-status").textContent="Asset catalog could not load. Open this page through GitHub Pages or an HTTP server.";console.warn(e);});
+})();
