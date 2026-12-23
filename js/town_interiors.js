@@ -23,7 +23,7 @@
       im.onerror = () => {
         if (fallbackSrc && im.src.indexOf(fallbackSrc) === -1) {
           im.src = fallbackSrc;
-        }
+        } else im._failed=true;
       };
       im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=8" : "");
       imgCache[key] = im;
@@ -1318,6 +1318,14 @@
           return;
         }
         const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
+        if(this.def.isOutskirts&&!this.def.isSettlement&&!this.def.district){
+          // Follow a legal route one square at a time; never interpolate a
+          // straight line from one side of a river to the other.
+          if(Math.hypot(f.x-f.rx,f.y-f.ry)>.08){occupied.add(`${f.x},${f.y}`);return;}
+          const step=this.findPath(f.x,f.y,spot.x,spot.y)[0];
+          if(step){f.x+=step.dx;f.y+=step.dy;}
+          occupied.add(`${f.x},${f.y}`);return;
+        }
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
@@ -1354,6 +1362,7 @@
       }
       const prevMapSrc = (this.def && this.def.id !== def.id) ? (this.def.customBgImg || this.def.bgImg || null) : null;
       this.def = def;
+      this._terrainKey=null;this._terrainMask=null;this._appliedTerrain=null;
       const trailOpts = { ...opts, prevMapSrc };
       const appliedDynamic = this.applyDynamicTrailLayout(def, trailOpts);
       if (!appliedDynamic && def.frames?.length) {
@@ -1455,7 +1464,7 @@
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
           const le=global.OAKHAVEN?.LivingEncounters;
           const isRoad=["road_merchant","merchant_ambush"].includes(rolled.entry?.livingMode);
-          if(le?.initEncounter && !isRoad){
+          if(le?.initEncounter && (!isRoad||this.terrainPending())){
             // Wait briefly for map art before selecting a stable composition.
             rolled.scenePending=true; rolled.sceneDeadline=now+1800;
           }else if(le?.initEncounter){
@@ -1526,11 +1535,42 @@
       if (this.hooks?.onExit) this.hooks.onExit(prevId);
     },
 
+    terrainMask() {
+      const def=this.def;
+      if(!def?.isOutskirts||def.isSettlement||def.district)return null;
+      const src=def.customBgImg||def.bgImg,im=getImg(src,def.bgImg);
+      const custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
+      const M=global.OAKHAVEN.MapTerrain;
+      const key=[src,im?.src,!!im?._ready,!!def.frame?.flipX,JSON.stringify(def.bgCrop||null)].join("|");
+      if(this._terrainKey!==key){this._terrainKey=key;this._terrainMask=M.fromImage(im,src,COLS,ROWS,{flip:custom&&!!def.frame?.flipX,crop:!custom?def.bgCrop:null});}
+      return this._terrainMask;
+    },
+    terrainPending() {
+      if(!this.def?.isOutskirts||this.def.isSettlement||this.def.district)return false;
+      const im=getImg(this.def.customBgImg||this.def.bgImg,this.def.bgImg);
+      return !!im&&!im._ready&&!im._failed;
+    },
+    reconcileTerrain() {
+      const mask=this.terrainMask();
+      if(!mask||this._appliedTerrain===mask)return;
+      this._appliedTerrain=mask;
+      if(!this.isWalkable(this.hero.x,this.hero.y)){
+        const safe=this.snapWalkableTile(this.hero.x,this.hero.y);
+        this.hero.x=this.hero.rx=safe.x;this.hero.y=this.hero.ry=safe.y;this.stopWalk();
+      }
+      if((this.partyFollowers||[]).some(f=>!this.isWalkable(Math.round(f.x),Math.round(f.y)))){
+        this.partyFollowers=[];this.syncPartyFollowers();
+      }
+    },
     isWalkable(x, y) {
       if (!this.def || x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
       const row = this.def.grid[y];
       if (!row || x >= row.length) return false;
-      return row[x] !== "#";
+      if(row[x]==="#")return false;
+      if(!this.def.isOutskirts||this.def.isSettlement||this.def.district)return true;
+      const M=global.OAKHAVEN.MapTerrain,src=this.def.customBgImg||this.def.bgImg;
+      const a=M.bridgeTile(src,x,y,COLS,ROWS,!!this.def.frame?.flipX)||M.authored(src,(x+.5)/COLS,(y+.5)/ROWS,!!this.def.frame?.flipX)||this.terrainMask()?.cells[y]?.[x];
+      return a!=="wall"&&a!=="water";
     },
 
     isExit(x, y) {
@@ -2038,7 +2078,8 @@
 
     moveHero(dx, dy, fromAutoWalk = false) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return false;
-      if (this.activeRandomEncounter?.phase === "animating") return false;
+      if (this.activeRandomEncounter?.phase === "animating"||this.terrainPending()) return false;
+      this.reconcileTerrain();
       if (global.OAKHAVEN?.CampRest?.isActive?.()) return false;
       const nx = this.hero.x + dx;
       const ny = this.hero.y + dy;
@@ -2050,7 +2091,7 @@
         return false;
       }
 
-      if (!this.isWalkable(nx, ny)) {
+      if (!this.isWalkable(nx, ny)||(dx&&dy&&(!this.isWalkable(this.hero.x+dx,this.hero.y)||!this.isWalkable(this.hero.x,this.hero.y+dy)))) {
         if (!fromAutoWalk) {
           const counterNpc = this.npcs.find(n => n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 1.85);
           if (counterNpc) {
@@ -2621,7 +2662,7 @@
       const le = global.OAKHAVEN?.LivingEncounters;
       if(enc?.scenePending){
         const terrainScore=sceneTerrain(this.def);
-        if(!terrainScore&&ts<enc.sceneDeadline)return;
+        if(this.terrainPending()||(!terrainScore&&ts<enc.sceneDeadline))return;
         enc.scenePending=false;
         le?.initEncounter(enc,{def:this.def,now:ts,hero:this.hero,terrainScore,
           reserved:this.getActiveQuestSpots().map(p=>({x:p.x,y:p.y})),
@@ -2741,10 +2782,15 @@
     updateActors(ts) {
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
+      if(this.terrainPending())return;
+      this.reconcileTerrain();
 
       this.updateDialogueSequence(ts);
       this.updateLivingCompanions(ts, dt);
       this.updateOutskirtsExplorers(ts, dt);
+      if(this.def.isOutskirts&&!this.def.isSettlement&&!this.def.district&&ts>(this._nextTerrainFollow||0)){
+        this._nextTerrainFollow=ts+160;this.updatePartyFollowers();
+      }
       this.updateRandomEncounter(ts, dt);
 
       const hdx = this.hero.x - this.hero.rx;
@@ -2960,7 +3006,9 @@
       // 1.5 Live Map Environmental Animation Under-Layer (Wilderness Trails & Quest Entrances)
       if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
         const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
-        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null);
+        const mask=this.terrainMask();
+        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null, mask);
+        global.OAKHAVEN.MapTerrain.drawWater(ctx,w,h,ts,mask);
       }
 
       // 2. Gather Exit Door Tiles (no yellow squares, door icon, or text — hover/long-press sunlight only)

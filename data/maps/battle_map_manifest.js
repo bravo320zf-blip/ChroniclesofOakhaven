@@ -971,7 +971,7 @@ window.OAKHAVEN.battleMaps = {
     },
     "images/battlemaps/quests/bm_swamp_boardwalk.jpg": {
       rows: ["WW...W...WW.", "WWW..WW...W.", ".WW...W...W.", "...W..WWWW..", "..WW........", "..W.WWW..W..", "WW...WW..WW.", "W....WW....."],
-      heroSpawn: [2, 3], enemySpawn: [9, 4]
+      heroSpawn: [4, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg": {
       rows: ["###..##..###", "#..........#", "....C.......", "............", "...W..#.....", "............", "#....W..C..#", "###......###"],

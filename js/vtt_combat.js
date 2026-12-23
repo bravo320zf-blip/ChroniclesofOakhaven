@@ -97,7 +97,7 @@
         const x = ax + dx, y = ay + dy;
         if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
         const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "exit") return false;
+        if (t === "wall" || t === "cover" || t === "water" || t === "exit") return false;
         if (blockedPos && blockedPos.has(`${x},${y}`)) return false;
       }
     }
@@ -279,7 +279,7 @@
   function isWalkable(grid, x, y, blocked) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
     const t = grid[y][x];
-    if (t === "wall" || t === "cover") return false;
+    if (t === "wall" || t === "cover" || t === "water") return false;
     if (blocked) {
       if (blocked instanceof Set) {
         if (blocked.has(`${x},${y}`)) return false;
@@ -332,7 +332,7 @@
         const k = `${x},${y}`;
         if (used.has(k)) continue;
         const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "exit") continue;
+        if (t === "wall" || t === "cover" || t === "water" || t === "exit") continue;
         if (reachDist && !isFinite(reachDist[y]?.[x])) continue;
         const dPrim = chebyshev(x, y, primarySpawn.x, primarySpawn.y);
         const dHero = chebyshev(x, y, heroSpawn.x, heroSpawn.y);
@@ -380,7 +380,7 @@
           if (hs[0] === x && hs[1] === y) return false;
           if (es[0] === x && es[1] === y) return false;
           const t = grid[y][x];
-          if (t === "wall" || t === "cover") return false;
+          if (t === "wall" || t === "cover" || t === "water") return false;
           return isFinite(reach.dist[y]?.[x]);
         };
         const leftOrder = [3, 4, 2, 5, 1, 6, 0, 7];
@@ -433,9 +433,11 @@
       for (const [dx, dy] of dirs) {
         const nx = cur.x + dx, ny = cur.y + dy;
         if (!isWalkable(grid, nx, ny, blockedPos)) continue;
-        if (opts?.avoidExit && !canUnitFit(grid, nx, ny, opts.sizeTiles || 1, blockedPos)) continue;
+        const sz=opts?.sizeTiles||1;
+        if ((opts?.avoidExit||sz>1) && !canUnitFit(grid, nx, ny, sz, blockedPos)) continue;
         if (dx !== 0 && dy !== 0) {
-          if (grid[cur.y][nx] === "wall" && grid[ny][cur.x] === "wall") continue;
+          if(!isWalkable(grid,nx,cur.y,blockedPos)||!isWalkable(grid,cur.x,ny,blockedPos))continue;
+          if(sz>1&&(!canUnitFit(grid,nx,cur.y,sz,blockedPos)||!canUnitFit(grid,cur.x,ny,sz,blockedPos)))continue;
         }
         const tileType = grid[ny][nx];
         const inDiffZone = VTT.state?.zones?.some(z => z.difficult && z.tiles.has(`${nx},${ny}`));
@@ -1877,7 +1879,7 @@
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
         if (blocked.has(`${nx},${ny}`)) continue;
         const t = s.grid[ny][nx];
-        if (t === "wall" || t === "cover" || t === "exit") continue;
+        if (t === "wall" || t === "cover" || t === "water" || t === "exit") continue;
         spot = { x: nx, y: ny };
         break;
       }
@@ -2469,7 +2471,9 @@
 
       // 1.5 Under-Token Live Map Animations (lava glow, flowing water, crystals, torches, canopy light, mist)
       if (window.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
-        window.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, W, H, s.mapUrl, s.biome, now, s.grid);
+        const waterMask=hasPaintedBg?window.OAKHAVEN.MapTerrain.fromImage(bgImg,s.mapUrl,COLS,ROWS,{grid:s.grid}):null;
+        window.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, W, H, s.mapUrl, s.biome, now, s.grid, waterMask);
+        window.OAKHAVEN.MapTerrain.drawWater(ctx,W,H,now,waterMask);
       }
 
       // 2. Reachable movement overlay (blue for Hero, emerald for Summon) OR Yellow Range Overlay!
@@ -2849,7 +2853,7 @@
         const tType = s.grid[y][x];
         const label = provokesOA
           ? `⚠ OA! (${c}ft)`
-          : (canMove ? (tType === "water" ? `Swim ${c}ft` : `Move ${c}ft`) : (tType === "water" ? "Water (Half Move)" : (tType === "cover" ? "Half Cover +2 AC" : (tType === "wall" ? "Impassable" : (tType === "difficult" ? "Difficult (10ft)" : `${distFt(s.hero.x, s.hero.y, x, y)}ft`)))));
+          : (canMove ? (tType === "water" ? `Swim ${c}ft` : `Move ${c}ft`) : (tType === "water" ? "Water (Impassable)" : (tType === "cover" ? "Half Cover +2 AC" : (tType === "wall" ? "Impassable" : (tType === "difficult" ? "Difficult (10ft)" : `${distFt(s.hero.x, s.hero.y, x, y)}ft`)))));
         ctx.fillStyle = "rgba(12, 10, 9, 0.85)";
         ctx.fillRect(x * TILE + 2, Math.max(2, y * TILE - 20), TILE - 4, 18);
         ctx.fillStyle = provokesOA ? "#fca5a5" : "#fef3c7";

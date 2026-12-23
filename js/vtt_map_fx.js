@@ -592,7 +592,7 @@
   }
 
   window.OAKHAVEN.VttMapFX = {
-    drawUnderTokens(ctx, W, H, mapUrl, biome, now, grid) {
+    drawUnderTokens(ctx, W, H, mapUrl, biome, now, grid, waterMask=null) {
       if (!ctx || !W || !H) return;
       const profile = getProfile(mapUrl, biome);
       const effects = profile.effects || [];
@@ -601,7 +601,7 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
-      if (effects.includes("water"))    drawWater(ctx, W, H, pool, t, rgb);
+      if (!waterMask&&effects.includes("water")) drawWater(ctx, W, H, pool, t, rgb);
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);
       if (effects.includes("torches"))  drawTorches(ctx, W, H, profile.lightPts, t, rgb);
