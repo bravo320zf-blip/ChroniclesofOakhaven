@@ -195,7 +195,7 @@
     }
   </style>
   <link rel="stylesheet" href="css/oakhaven_ui.css?v=6" />
-  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=4" />
+  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=5" />
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -1220,35 +1220,48 @@
     </div>
   </div>
 
-  <!-- HARDCORE HEROIC PASSIVE SKILL TREE MODAL (121 Nodes) -->
-  <div id="modal-heroic-tree" class="hidden fixed inset-0 z-[95] bg-black/92 backdrop-blur-md flex flex-col p-2 sm:p-4">
-    <div class="leather-panel rounded-2xl w-full h-full flex flex-col overflow-hidden border-2 border-amber-500/75 shadow-2xl">
-      <!-- Top Bar -->
-      <div class="px-3 sm:px-4 py-2.5 border-b border-amber-700/40 bg-stone-950/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <img src="images/ui/crest_oakhaven_tree.png" alt="" class="oakhaven-crest-sm shrink-0" />
-            <h3 class="font-display text-base sm:text-lg font-bold text-amber-200 leading-tight">Heroic Soul Passive Tree</h3>
-            <span id="heroic-tree-souls-count" class="hud-pill-wood text-[11px] font-bold text-amber-200"><img src="images/ui/icon_crystal.png" alt="" class="ui-ico" /><span>0 / 0 Souls</span></span>
+  <!-- HEROIC PASSIVE SKILL TREE: presentation only -->
+  <div id="modal-heroic-tree" class="hidden fixed inset-0 z-[95] bg-black/92 backdrop-blur-md flex flex-col p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="heroic-tree-title">
+    <div class="leather-panel oh-tree-shell w-full h-full flex flex-col overflow-hidden">
+      <header class="oh-tree-header">
+        <div class="oh-tree-heading">
+          <img src="images/ui/crest_oakhaven_tree.png" alt="" class="oakhaven-crest-sm shrink-0" />
+          <div class="oh-tree-title-wrap">
+            <h3 id="heroic-tree-title" class="font-display">Heroic Soul Passive Tree</h3>
+            <div id="heroic-tree-hero-label">Per-Hero Build</div>
           </div>
-          <div id="heroic-tree-hero-label" class="text-[11px] text-stone-400 truncate mt-0.5">Per-Hero Build • Shared Hardcore Souls</div>
+          <button id="close-heroic-tree" type="button" class="ui-close-btn" title="Close Passive Tree" aria-label="Close Passive Tree"><img src="images/ui/icon_close.png" alt="" /></button>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <input id="heroic-tree-search" type="search" placeholder="Search node / crit / fire..." class="w-40 sm:w-52 px-2.5 py-1 rounded-lg bg-stone-900 border border-stone-700 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500" />
-          <button id="btn-heroic-tree-zoom-out" type="button" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-bold text-stone-200" title="Zoom Out">−</button>
-          <button id="btn-heroic-tree-center" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-amber-200" title="Center View">Center</button>
-          <button id="btn-heroic-tree-zoom-in" type="button" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-bold text-stone-200" title="Zoom In">+</button>
-          <button id="btn-heroic-tree-reset" type="button" class="px-2.5 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-rose-500/50 text-xs font-semibold text-rose-200">↺ Reset</button>
-          <button id="close-heroic-tree" type="button" class="ui-close-btn" title="Close Passive Tree"><img src="images/ui/icon_close.png" alt="Close" /></button>
+        <div id="heroic-tree-souls-count" class="oh-tree-budget" aria-live="polite"></div>
+        <div class="oh-tree-toolbar">
+          <input id="heroic-tree-search" type="search" placeholder="Search skills or bonuses…" aria-label="Search passive skills" />
+          <select id="heroic-tree-wing" aria-label="Filter skill branch"><option value="">All branches</option></select>
+          <select id="heroic-tree-results" aria-label="Find and focus a skill"><option value="">Find a skill…</option></select>
+          <div class="oh-tree-zoom">
+            <button id="btn-heroic-tree-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+            <button id="btn-heroic-tree-center" type="button" title="Fit entire tree">Fit</button>
+            <button id="btn-heroic-tree-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="btn-heroic-tree-focus" type="button" title="Focus selected skill">Focus</button>
+          </div>
         </div>
-      </div>
-
-      <!-- Canvas + Inspector Body -->
-      <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
-        <div class="relative flex-1 min-h-[280px] bg-stone-950 overflow-hidden">
-          <canvas id="heroic-tree-canvas" class="w-full h-full block touch-none"></canvas>
+      </header>
+      <div class="oh-tree-body">
+        <div class="oh-tree-stage">
+          <canvas id="heroic-tree-canvas" class="w-full h-full block touch-none" aria-label="Interactive passive skill constellation. Use the skill selector to navigate without dragging."></canvas>
+          <div class="oh-tree-legend" aria-label="Node status legend">
+            <span><i class="oh-tree-dot active"></i>Awakened</span>
+            <span><i class="oh-tree-dot ready"></i>Available</span>
+            <span><i class="oh-tree-dot locked"></i>Locked</span>
+          </div>
         </div>
-        <aside id="heroic-tree-inspector" class="w-full lg:w-80 xl:w-96 max-h-[38vh] lg:max-h-none overflow-y-auto overscroll-contain border-t lg:border-t-0 lg:border-l border-amber-800/35 bg-stone-950/95 p-3 space-y-3 shrink-0"></aside>
+        <div class="oh-tree-details">
+          <div class="oh-tree-details-bar">
+            <span id="heroic-tree-selection-label">Soul Nexus</span>
+            <button id="btn-heroic-tree-details" type="button" aria-controls="heroic-tree-inspector" aria-expanded="true">Hide details</button>
+          </div>
+          <aside id="heroic-tree-inspector" aria-label="Selected skill and build totals"></aside>
+          <div class="oh-tree-reset-row"><button id="btn-heroic-tree-reset" type="button">↺ Reset tree</button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1557,7 +1570,7 @@
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
-  <script src="js/heroic_tree_ui.js?v=5"></script>
+  <script src="js/heroic_tree_ui.js?v=6"></script>
   <script src="js/oakhaven_adaptive_ui.js?v=2"></script>
   <script src="js/engine.js?v=187"></script>
 </body>
