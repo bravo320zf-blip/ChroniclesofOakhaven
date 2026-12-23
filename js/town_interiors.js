@@ -593,7 +593,7 @@
     const hasNorth = !!exits.north;
     const hasSouth = !!exits.south && exits.south.targetId !== "oakhaven";
     const isTrailhead = node.id === "outskirts";
-    const isDeadEnd = !node.district && !node.isQuestEntrance && Object.keys(exits).length === 1;
+    const isDeadEnd = !node.isMassiveWilderness && !node.district && !node.isQuestEntrance && Object.keys(exits).length === 1;
     const hasWest = !!exits.west;
     const hasEast = !!exits.east;
     const rows = [];

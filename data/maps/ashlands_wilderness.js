@@ -41,8 +41,8 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "se",
         "Forsaken Watchring",
-        "0,6 4,6 7,6 9,4 11,3 13,4 14,6 14,9 14,11;5,6 5,4 5,2;14,6 13,7 12,7",
-        "12,7",
+        "0,6 4,6 7,6 9,4 11,3 13,4 14,6 14,9 14,11;6,6 6,4 6,2",
+        "14,6",
         "Watchring Offerings",
         "A ring of ancient braziers overlooks the chasm.",
         "2,69 17,76 26,86 42,82 57,94 66,100",
@@ -54,13 +54,13 @@ const O=g.OAKHAVEN ||= {},raw=[
     "ember_oasis",
     "Ember Oasis",
     "nw:w:6",
-    "ne:e:6",
-    "nw:e:ne:w:6 nw:s:sw:n:9 ne:s:se:n:9",
+    "ne:e:5",
+    "nw:e:ne:w:5 nw:s:sw:n:9 ne:s:se:n:9",
     [
       [
         "nw",
         "Smoldering Cavemouth",
-        "0,6 4,6 7,5 9,4;5,6 6,8 9,11;7,5 10,5 12,4 14,5 15,6 17,6;14,5 14,8 14,11",
+        "0,6 4,6 7,5 9,4;5,6 6,8 8,9 9,11;8,9 10,10 12,10 14,10 14,7 14,5 15,5 17,5",
         "9,4",
         "Cave of the Ash Moths",
         "Warm air escapes a dark fissure above the old road.",
@@ -72,7 +72,7 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "ne",
         "Ruined Thermal Baths",
-        "0,6 4,6 6,6 8,5 10,4 12,4 14,5 15,6 17,6;6,6 7,7 8,9 9,11;14,5 14,8 14,11",
+        "0,5 4,5 6,6 8,5 10,4 12,4 14,5 17,5;6,6 7,7 8,9 9,11;14,5 14,8 14,11",
         "8,5",
         "Thermal Bath Relics",
         "Ancient arches surround clear mineral springs.",
@@ -120,8 +120,8 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "nw",
         "Sulfur Fumaroles",
-        "0,6 3,6 5,5 7,4 9,3 11,4 14,5 17,6;4,6 5,8 7,9 8,11;6,5 7,6",
-        "7,6",
+        "0,6 3,6 5,5 7,4 9,3 11,4 14,5 17,6;4,6 5,8 7,9 8,11;6,5 6,6",
+        "6,6",
         "Sulfur Vent Samples",
         "Mineral crusts surround bubbling vents.",
         "39,20 41,40 44,52;63,18 60,36 57,49",
@@ -130,8 +130,8 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "ne",
         "Obsidian Spine",
-        "0,6 4,6 6,5 9,4 11,2 11,0;6,5 6,7 7,8 9,10 9,11;6,6 7,6",
-        "7,6",
+        "0,6 4,6 6,5 9,4 11,2 11,0;6,5 6,7 7,8 9,10 9,11",
+        "6,5",
         "Obsidian Survey Marker",
         "A survey marker stands near a black crystal.",
         "73,0 78,23 88,34 87,66 73,95;66,55 58,67 47,78",
@@ -140,8 +140,8 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "sw",
         "Fallen Titan Overlook",
-        "8,0 8,2 10,4 12,5 14,6 17,6;10,4 10,5 11,6",
-        "10,5",
+        "8,0 8,2 10,4 12,5 14,6 17,6",
+        "10,4",
         "Fallen Titan's Relic",
         "A colossal statue is marooned in molten rock.",
         "63,0 69,17 76,27 85,36;86,58 79,74 62,83 43,90 19,74 11,54;1,50 13,34 28,28 40,37",
@@ -150,8 +150,8 @@ const O=g.OAKHAVEN ||= {},raw=[
       [
         "se",
         "Four-Fire Sanctuary",
-        "0,6 3,6 5,5 8,4 10,4 12,5 15,6 17,6;9,0 9,2 8,4;5,5 6,6 8,7 9,8;10,4 11,5 10,6 9,8",
-        "9,8",
+        "0,6 3,6 5,5 6,4 7,3 9,3 11,3 12,4 14,5 17,6;9,0 9,2 9,3;6,4 7,5 8,6 9,6;12,4 11,5 10,6 9,6",
+        "9,6",
         "Sanctuary of Four Flames",
         "Four braziers burn within a volcanic stone ring.",
         "60,0 55,9 43,17;0,30 11,38;12,56 12,68 27,76 37,72;66,48 68,65 79,78 86,81 70,87 56,98",
@@ -186,6 +186,9 @@ O.AshlandsWilderness={raw,build(spot,ex){return raw.map(([key,name,entry,exit,li
  function add(q,d,center,target,role){const dir=dirs[d];quads[q].exitSpots[dir]=spot(dir,+center);quads[q].exits[dir]=ex(target?id(target):null,target?quads[target].name:role==="entryA"?"Back to Road":"Road Onward",opp[dir],target?{}:{external:true,role});}
  for(const link of links.split(" ")){const [a,ad,b,bd,c]=link.split(":");add(a,ad,c,b);add(b,bd,c,a);}
  const A=entry.split(":"),B=exit.split(":");add(...A,null,"entryA");add(...B,null,"exitB");
- return {id:"al_"+key,name,biome:"ashlands",legacyEncounterBiome:"volcano",fxTheme:"volcano",icon:"🌋",entryA:{quadId:id(A[0]),dir:dirs[A[1]]},exitB:{quadId:id(B[0]),dir:dirs[B[1]]},quads};
+ // Inward spawn follows the curving approach, not a straight projection off the seam.
+ const spawnOverrides={cinder_gorge:{nw:{south:[7,9]}},ember_oasis:{nw:{south:[8,9]},ne:{south:[8,9]}},caldera:{nw:{south:[7,9]}}};
+ for(const [q,dirs] of Object.entries(spawnOverrides[key]||{}))for(const [dir,[x,y]] of Object.entries(dirs))quads[q].exitSpots[dir].spawn={x,y};
+ return {id:"al_"+key,name,biome:"ashlands",legacyEncounterBiome:"ruins",fxTheme:"volcano",icon:"🌋",entryA:{quadId:id(A[0]),dir:dirs[A[1]]},exitB:{quadId:id(B[0]),dir:dirs[B[1]]},quads};
 });}};
 })(window);
