@@ -1187,7 +1187,7 @@
       positionSubclassTooltip(evt);
     }
 
-    function showSpellTooltip(sp, evt) {
+    function showSpellTooltip(sp, evt, preview=false) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || !sp) return;
       setCreationTooltipAccent(tip, "spell");
@@ -1206,13 +1206,13 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 border border-sky-500/60 text-sky-200 font-bold shrink-0">${sp.mp || 1} MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>${summonHtml(sp,state,{creation:preview})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
     }
 
-    function showAbilityTooltip(ab, evt) {
+    function showAbilityTooltip(ab, evt, preview=false) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || !ab) return;
       setCreationTooltipAccent(tip, "ability");
@@ -1232,7 +1232,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-orange-200 font-bold shrink-0">⏳ ${ab.cooldown || 3}t CD • 0 MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>${summonHtml(ab,state,{creation:preview})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1260,7 +1260,7 @@
                 <span class="font-bold text-amber-200">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${lvlBadgeCls(ab.level)}">Lv. ${ab.level}</span>
               </div>
-              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>
+              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>${summonHtml(ab,null,{creation:true,subclassId:sc.id,classId:sc.classId})}
             </div>
           `).join("")}
         </div>
@@ -1412,7 +1412,7 @@
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-amber-950 text-amber-300 border-amber-500/60">1/Quest</span>
               </div>
             </div>
-            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>
+            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>${summonHtml(sig,null,{creation:true,classId:cls.id,subclassId:cls.id===creation.archId?creation.subclassId:null})}
           </div>
         ` : ""}
         ${(gearNames.length || skillList.length || spellList.length) ? `
@@ -1533,7 +1533,7 @@
               ${ab.charges ? `${ab.charges}/Quest` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
             </span>
           </div>
-          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>
+          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>${summonHtml(ab)}
         </div>`;
     }
 
@@ -1650,7 +1650,7 @@
                 </div>
               </div>
               ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
+              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}${summonHtml(sp)}
             </div>`;
         }
       }
@@ -1677,7 +1677,7 @@
                 </div>
               </div>
               ${abTags.length ? `<div class="flex flex-wrap gap-1">${abTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}
+              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}${summonHtml(ab)}
             </div>`;
         }
       }
@@ -3112,7 +3112,7 @@
             b.type = "button";
             b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-purple-950/50 border-purple-400 text-purple-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-purple-700/60"}`;
             const abPreview = Array.isArray(sc.abilities) && sc.abilities[0] ? sc.abilities[0].desc : (sc.desc || "");
-            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>`;
+            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>${(sc.abilities||[]).map(ab=>summonHtml(ab,null,{creation:true,subclassId:sc.id,classId:sc.classId,compact:true})).join("")}`;
             b.onmouseenter = (e) => { sfx("hover"); showSubclassTooltip(sc, e); };
             b.onmousemove = (e) => positionSubclassTooltip(e);
             b.onmouseleave = () => hideSubclassTooltip();
@@ -3192,8 +3192,8 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-sky-600/60"}`;
-        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>`;
-        b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e); };
+        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>${summonHtml(sp,null,{creation:true,compact:true})}`;
+        b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e,true); };
         b.onmousemove = (e) => positionSubclassTooltip(e);
         b.onmouseleave = () => hideSubclassTooltip();
         b.onblur = () => hideSubclassTooltip();
@@ -3217,8 +3217,8 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-orange-950/65 border-orange-400 text-orange-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-orange-600/60"}`;
-          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>`;
-          b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e); };
+          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>${summonHtml(ab,null,{creation:true,compact:true})}`;
+          b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e,true); };
           b.onmousemove = (e) => positionSubclassTooltip(e);
           b.onmouseleave = () => hideSubclassTooltip();
           b.onblur = () => hideSubclassTooltip();
@@ -4659,14 +4659,27 @@
 
 
     const magic=()=>window.OAKHAVEN.PersistentMagic;
-    const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
-    const summonKeyFor=ab=>ab.summonKey||"custom:"+(ab.summon?.name||"ally");
+    const isSummoning=ab=>magic().isSummoning(ab);
+    const summonKeyFor=ab=>magic().summonKeyFor(ab);
     function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
-    function summonDetails(ab){
-      if(!isSummoning(ab))return "";
-      const key=summonKeyFor(ab),[stat,days]=magic().rule(key),stats=getDerived(state).s;
-      return " • "+days+" in-game day(s) • "+stat+" limit "+magic().capFor(key,stats)+" • "+(window.OAKHAVEN?.VTT?.summonCapacity?.(key,"hero")??0)+" slot(s) available";
+    function summonCreationStats(subclassId=creation.subclassId,classId=creation.archId){
+      const arch=ARCHETYPES.find(x=>x.id===classId)||ARCHETYPES[0],race=RACES.find(x=>x.id===creation.raceId);
+      const baseStats=Object.fromEntries(["might","agility","arcana","spirit","luck"].map(k=>[k,5+(creation.bonus[k]||0)+(race?.statBonuses?.[k]||0)+(k==="luck"?(arch.bonusLuck||0):0)]));
+      return getDerived({level:1,classId:arch.id,subclassId,baseStats,equipment:{...arch.gear},skills:creation.skills},true).s;
     }
+    function summonInfoFor(ab,actor=state,opts={}){
+      if(!isSummoning(ab))return null;
+      if(opts.creation||!actor)return magic().summonInfo(ab,null,"hero",summonCreationStats(opts.subclassId,opts.classId),true);
+      const registered=actor===state||(state?.party||[]).some(c=>c===actor);
+      if(registered&&activeCombat)window.OAKHAVEN?.VTT?.syncPersistentAllies?.();
+      const stats=actor===state?getDerived(actor).s:(window.OAKHAVEN?.Party?.getCompanionDerived?.(actor,ITEMS_DB)?.s||getDerived(actor).s);
+      return magic().summonInfo(ab,registered?state:null,actor===state?"hero":actor.id,stats,!registered);
+    }
+    function summonHtml(ab,actor=state,opts={}){return magic().summonInfoHtml(summonInfoFor(ab,actor,opts),!!opts.compact);}
+    function summonDetails(ab,actor=state){
+      const info=summonInfoFor(ab,actor);return info?" • "+info.headline+" • "+info.detail+" "+info.scaling:"";
+    }
+    function summonButtonText(ab){const v=summonInfoFor(ab);return v?" · "+v.active+"/"+v.max+" summons ("+v.remaining+" free)":"";}
     function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
     function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
     function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay))return {mode:"ranged",meleeReach:5,rangeFt:60,name:w?.name||"Ranged Weapon"};if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
@@ -12707,7 +12720,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-sky-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>${summonHtml(sp)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showSpellTooltip(sp, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -12751,7 +12764,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-orange-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonHtml(ab)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showAbilityTooltip(ab, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -19414,7 +19427,7 @@
             title: `${classAb.icon} ${classAb.name}`,
             source: "🌟 Class Signature Ability",
             badges: [used ? "Used Today" : "Ready (1/Day)", clsTgt.badge, state.className || "Class"],
-            desc: classAb.desc
+            desc: (classAb.desc||"")+summonDetails(classAb)
           });
           abRow.appendChild(b);
         }
@@ -19439,18 +19452,18 @@
           b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${summonDetails(ab)}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const tag = !canSummon(ab)?"Summon limit":used?"Used":(cost>0?`${cost} MP`:"1/Combat");
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
-          b.textContent = label;
+          b.textContent = label+summonButtonText(ab);
           b.onclick = () => combatSubclassAbility(ab);
           bindRangeHover(b, subTgt, subKey);
           const subInspect = {
             title: `${ab.icon || "🌟"} ${ab.name}`,
             source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", subTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
-            desc: ab.desc
+            desc: (ab.desc||"")+summonDetails(ab)
           };
           bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect, subTgt, subKey);
+          if (isBonus) addToBonusTray(label+summonButtonText(ab), b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect, subTgt, subKey);
         });
         if (classAbCount === 0) {
           abRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No active class skills unlocked yet.</span>`;
@@ -19488,7 +19501,7 @@
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
           if (cost > 0) parts.push(`${cost} MP`);
           const label = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
-          b.textContent = label;
+          b.textContent = label+summonButtonText(ab);
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
           bindRangeHover(b, itemTgt, itemKey);
           const gearInspect = {
@@ -19499,7 +19512,7 @@
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect, itemTgt, itemKey);
+          if (isBonus) addToBonusTray(label+summonButtonText(ab), b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect, itemTgt, itemKey);
         });
       }
 
@@ -19539,7 +19552,7 @@
         b.title += summonDetails(sp);
         const costTag = magic().form(state,state) ? "Animal form" : !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${costTag})`;
-        b.textContent = label;
+        b.textContent = label+summonButtonText(sp);
         b.onclick = () => combatSpell(sp.name);
         bindRangeHover(b, spTgt, spKey);
         const spBadges = spSum
@@ -19553,7 +19566,7 @@
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
-        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name), undefined, spInspect, spTgt, spKey);
+        if (isBonus) addToBonusTray(label+summonButtonText(sp), b.title, ok, () => combatSpell(sp.name), undefined, spInspect, spTgt, spKey);
       });
       if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
@@ -19606,7 +19619,7 @@
             title: `${ab.icon || "💥"} ${ab.name}`,
             source: `💥 Martial Ability • ${ab.archetype || "Combat Technique"}`,
             badges: abBadges,
-            desc: ab.desc || "Cooldown-based martial ability."
+            desc: (ab.desc || "Cooldown-based martial ability.")+summonDetails(ab)
           };
           bindAbilityInspect(b, abInspect);
           mabRow.appendChild(b);
@@ -20402,7 +20415,7 @@
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${summonHtml(classAb,activeChar)}`;
           if(classAb.id==="wild_shape"&&!isRecruit){
             const f=magic().form(activeChar,state);
             if(f){
@@ -20505,7 +20518,7 @@
                   ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-purple-800 hover:bg-purple-700 text-purple-100 text-[10px] font-bold">Use${ab.mp ? ` (${ab.mp} MP)` : ""}</button>` : ""}
                 </div>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>`;
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonHtml(ab,activeChar)}`;
             const useBtn = card.querySelector("button");
             if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
@@ -20543,7 +20556,7 @@
               </div>
             </div>
             <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonHtml(ab,activeChar)}`;
           const useBtn = card.querySelector("button");
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
@@ -20768,7 +20781,7 @@
                     ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
                   </div>
                   ${renderAbilityBadgeRow(ab)}
-                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonHtml(ab,activeChar)}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20806,7 +20819,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
                 </div>
                 ${ab ? renderAbilityBadgeRow(ab) : ""}
-                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}`;
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}${summonHtml(ab,activeChar)}`;
               shAbEl.appendChild(r);
             });
           }
@@ -20836,7 +20849,7 @@
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
               ${renderSpellBadgeRow(sp)}
-              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonHtml(sp,activeChar)}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20887,7 +20900,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
               ${sp ? renderSpellBadgeRow(sp) : ""}
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}`;
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}${summonHtml(sp,activeChar)}`;
             spEl.appendChild(r);
           });
         }

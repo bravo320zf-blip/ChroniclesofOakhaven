@@ -25,3 +25,23 @@ st.worldTime={day:3,minutes:479};assert.equal(M.followers(st).length,1);st.world
 st.worldTime={day:5,minutes:480};assert.equal(M.form(st.party[0],st),null);
 for(const key of Object.keys(M.rules)){assert.ok(M.rule(key)[1]>0);assert.ok(M.capFor(key,{arcana:100,spirit:100})<=4);}
 console.log("Persistent magic regression checks passed");
+
+const snap={hp:20,worldTime:{day:1,minutes:480},party:[{id:"npc",hp:20}],persistentSummons:[]};
+const spell={summonKey:"wolf"},stats={spirit:15,arcana:5};
+let info=M.summonInfo(spell,snap,"hero",stats);
+assert.equal(info.max,3);assert.equal(info.active,0);assert.equal(info.remaining,3);
+assert.ok(info.headline.includes("0/3"));assert.ok(M.summonInfoHtml(info).includes("Max summons: 3"));
+M.register(snap,{ownerId:"hero",name:"Wolf",hp:24,maxHp:24},"wolf");
+M.register(snap,{ownerId:"hero",name:"Ghoul",hp:22,maxHp:22},"ghoul");
+info=M.summonInfo(spell,snap,"hero",stats);
+assert.equal(info.active,1);assert.equal(info.remaining,1);assert.equal(info.remaining,M.capacity(snap,"hero","wolf",stats));
+assert.equal(M.summonInfo({summonKey:"giant"},null,"hero",{arcana:30},true).max,1);
+assert.equal(M.summonInfo({summon:{name:"Custom"}},null,"hero",{arcana:10},true).max,2);
+assert.equal(M.summonInfo({},snap,"hero",stats),null);
+assert.equal(M.summonInfo(spell,snap,"npc",{spirit:10}).active,0);
+for(let i=0;i<6;i++)M.register(snap,{ownerId:"npc",name:"Wolf",hp:1,maxHp:1},"wolf");
+assert.equal(M.summonInfo(spell,snap,"hero",stats).remaining,0);
+snap.persistentSummons[0].hp=0;assert.equal(M.summonInfo(spell,snap,"hero",stats).active,0);
+snap.worldTime.day=10;assert.equal(M.summonInfo(spell,snap,"hero",stats).remaining,3);
+assert.equal(snap.persistentSummons.length,8,"UI preview must not mutate save records");
+console.log("Summon limit display and shared capacity tests passed.");

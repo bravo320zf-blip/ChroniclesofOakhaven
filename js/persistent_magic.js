@@ -30,11 +30,37 @@ function vision(c,s){return form(c,s)?.vision||4;}
 function list(s){if(!s)return [];if(!Array.isArray(s.persistentSummons))s.persistentSummons=[];return s.persistentSummons;}
 function prune(s){if(!s)return [];const removed=[],seen=new Set();s.persistentSummons=list(s).filter(a=>{const c=owner(s,a?.ownerId),ok=a&&typeof a.uid==="string"&&!seen.has(a.uid)&&a.hp>0&&a.expiresAt>now(s)&&c&&!c.dead;if(ok)seen.add(a.uid);else if(a)removed.push(a);return ok;});return removed;}
 function capFor(k,stats){const [stat,days,max=4]=rule(k);return Math.max(1,Math.min(max,Math.floor((Number(stats?.[stat])||0)/5)));}
-function capacity(s,id,k,stats){prune(s);const all=list(s),own=all.filter(a=>a.ownerId===id),total=Math.max(1,Math.min(4,Math.floor(Math.max(Number(stats?.arcana)||0,Number(stats?.spirit)||0)/5)));return Math.max(0,Math.min(capFor(k,stats)-own.filter(a=>a.key===k).length,total-own.length,8-all.length));}
+// Shared limit calculation for both casting and read-only UI previews.
+const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
+const summonKeyFor=ab=>ab?.summonKey||"custom:"+(ab?.summon?.name||"ally");
+function summonStatus(s,id,k,stats){
+ const [stat,days,hardCap=4]=rule(k),seen=new Set();
+ const all=(s?.persistentSummons||[]).filter(a=>{
+  const c=owner(s,a?.ownerId),ok=a&&typeof a.uid==="string"&&!seen.has(a.uid)&&a.hp>0&&a.expiresAt>now(s)&&c&&!c.dead;
+  if(ok)seen.add(a.uid);return ok;
+ });
+ const own=all.filter(a=>a.ownerId===id),active=own.filter(a=>a.key===k).length;
+ const max=capFor(k,stats),casterMax=Math.max(1,Math.min(4,Math.floor(Math.max(Number(stats?.arcana)||0,Number(stats?.spirit)||0)/5))),partyMax=8;
+ return {stat,days,hardCap,max,active,casterMax,casterActive:own.length,partyMax,partyActive:all.length,remaining:Math.max(0,Math.min(max-active,casterMax-own.length,partyMax-all.length))};
+}
+function capacity(s,id,k,stats){prune(s);return summonStatus(s,id,k,stats).remaining;}
+function summonInfo(ab,s,id,stats,preview=false){
+ if(!isSummoning(ab))return null;
+ const v=summonStatus(s,id,summonKeyFor(ab),stats);
+ const stat=v.stat==="spirit"?"Spirit":"Arcana";
+ const headline=preview?"Max summons: "+v.max:"Summons: "+v.active+"/"+v.max+" active";
+ const detail=preview?"At current build stats; shared caster max "+v.casterMax+"; company max "+v.partyMax+".":"Max summons: "+v.max+"; "+v.remaining+" available. All your summons: "+v.casterActive+"/"+v.casterMax+"; company: "+v.partyActive+"/"+v.partyMax+".";
+ const scaling="1 per 5 "+stat+" (min 1, type cap "+v.hardCap+"). Duration: "+v.days+" in-game day"+(v.days===1?"":"s")+".";
+ return {...v,headline,detail,scaling};
+}
+function summonInfoHtml(info,compact=false){
+ if(!info)return "";
+ return '<div class="mt-1.5 rounded border border-amber-700/50 bg-stone-950/70 p-1.5 text-[10px] leading-snug break-words" data-summon-limit><div class="font-bold text-amber-200">'+info.headline+'</div>'+(compact?"":'<div class="text-stone-200">'+info.detail+'</div><div class="text-stone-400">'+info.scaling+'</div>')+'</div>';
+}
 const fields=["name","icon","artPath","maxHp","hp","ac","speed","atk","dmgDice","dmgBonus","dmgType","rangeFt","flies","stunChance","chillTurns","rootTurns","pushFt","undeadDouble","dot","desc","sizeTiles","sizeLabel"];
 function register(s,a,k){s.summonSerial=Math.max(0,Number(s.summonSerial)||0)+1;const r={uid:"summon_"+s.summonSerial,ownerId:a.ownerId,key:k,expiresAt:now(s)+rule(k)[1]*DAY};for(const f of fields)r[f]=a[f];list(s).push(r);a.persistentUid=r.uid;a.expiresAt=r.expiresAt;return r;}
 function sync(s,allies){if(!s)return;for(const a of allies||[]){const r=list(s).find(x=>x.uid===a.persistentUid);if(r)r.hp=Math.min(r.maxHp,Math.max(0,a.hp));}return prune(s);}
 function followers(s){prune(s);return list(s).filter(a=>available(s,a.ownerId)).map(a=>({id:a.uid,name:a.name,hp:a.hp,portraitSrc:a.artPath,fallbackSrc:a.artPath,isSummon:true}));}
 function remaining(s,expires){const n=Math.max(0,Math.ceil(expires-now(s))),d=Math.floor(n/DAY),h=Math.floor(n%DAY/60);return d?d+"d "+h+"h":h?h+"h "+n%60+"m":n+"m";}
-O.PersistentMagic={rules,rule,now,owner,available,formDays,form,shape,list,prune,capFor,capacity,register,sync,followers,remaining,byId,learned,skills,maxHp,revert,migrate,skillRule,checkMod,moveDelta,vision};
+O.PersistentMagic={rules,rule,now,owner,available,formDays,form,shape,list,prune,capFor,capacity,summonStatus,summonInfo,summonInfoHtml,isSummoning,summonKeyFor,register,sync,followers,remaining,byId,learned,skills,maxHp,revert,migrate,skillRule,checkMod,moveDelta,vision};
 })(window);

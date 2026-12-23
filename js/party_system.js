@@ -2388,6 +2388,14 @@
   };
 
   function renderAdventurerSheetModal(modal, body, char, mode, st, ctx, activeTab = "gear") {
+    const summonHtmlFor=ab=>{
+      const M=global.OAKHAVEN.PersistentMagic;
+      if(!M.isSummoning(ab))return "";
+      const registered=(st?.party||[]).some(c=>c.id===char.id);
+      if(registered&&global.OAKHAVEN?.VTT?.active)global.OAKHAVEN.VTT.syncPersistentAllies?.();
+      const stats=getCompanionDerived(char,itemsDb).s;
+      return M.summonInfoHtml(M.summonInfo(ab,registered?st:null,char.id,stats,!registered));
+    };
     if (!modal || !body || !char || !st) return;
     const isRecruit = mode === "recruit";
     const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
@@ -2774,7 +2782,7 @@
               <span class="font-bold text-amber-200">${sig.icon || "⭐"} ${sig.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-amber-900/80 text-amber-200">${sig.passive ? "Passive" : "Signature"}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>${summonHtmlFor(sig)}
           </div>
         `);
       }
@@ -2838,7 +2846,7 @@
                 <span class="font-bold ${unlocked ? "text-purple-200" : "text-stone-400"}">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${unlocked ? "bg-emerald-900/80 text-emerald-200" : "bg-stone-800 text-stone-400"}">${unlocked ? `Lv.${ab.level}` : `🔒 Lv.${ab.level}`}</span>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>${summonHtmlFor(ab)}
             </div>
           `;
         }).join("");
@@ -2865,7 +2873,7 @@
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-900/90 border border-teal-600/40 text-teal-300">${metaParts.join(" • ")}</span>
               </div>
               <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
-              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>
+              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonHtmlFor(ab)}
             </div>
           `);
         } else if (it.special || it.passive || it.onHit) {
@@ -2924,7 +2932,7 @@
                 <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
                 ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : ""}
               </div>
-              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}
+              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}${summonHtmlFor(sp)}
             </div>
           `;
         }).join("");
@@ -2946,7 +2954,7 @@
                 <span class="font-bold text-rose-200">${ab?.icon || "💥"} ${abName}${ab?.cooldown != null ? ` (${ab.cooldown}t CD)` : ""}</span>
                 ${ab?.archetype ? `<span class="text-[10px] text-amber-300">${ab.archetype}</span>` : ""}
               </div>
-              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}
+              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}${summonHtmlFor(ab)}
             </div>
           `;
         }).join("");
