@@ -197,7 +197,11 @@
     ctx.beginPath();
     ctx.ellipse(px, py + h * 0.34, w * 0.42, h * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(im, px - w * 0.5, py - h * 0.5, w, h);
+    const ratio = im.naturalWidth / im.naturalHeight;
+    if(Number.isFinite(ratio) && ratio>0) {
+      const fitW=Math.min(w,h*ratio),fitH=Math.min(h,w/ratio);
+      ctx.drawImage(im, px-fitW*.5, py-fitH*.5, fitW, fitH);
+    } else ctx.drawImage(im, px-w*.5, py-h*.5, w,h);
     ctx.restore();
     return true;
   }
@@ -883,6 +887,8 @@
       // chest, buried_box, cage, barrel, scarecrow, stump, hollow_tree, fallback:
       // Draw sliced painted prop if ready; otherwise soft sunlit amber shimmer + firefly motes
       if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.92, u * 0.92);
+      // Mundane random-scene props should look grounded, not enchanted.
+      if (o.scene && !o.hovered) { ctx.restore(); return; }
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       const g = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * (0.76 + 0.12 * pulse));
@@ -1036,6 +1042,106 @@
     "Hold your blades ready, lads."
   ];
 
+
+  // Largest visible dimension of each painted prop, in map tiles. A hero
+  // token is about 0.88 tiles in diameter. A satchel is not a wagon.
+  const PROP_SIZE = Object.freeze({"merchant_cart":1.55,"lantern_cart":1.55,"cart":1.55,"prison_wagon":1.8,"chest":0.66,"buried_box":0.48,"smuggler_crates":0.94,"cauldron":0.88,"tinker_bench":1.28,"barrel":0.58,"shrine":1.25,"pilgrim_shrine":1.25,"wayshrine":1.25,"monolith":1.44,"mushrooms":0.82,"cage":1.45,"scarecrow":0.94,"stump":0.76,"hollow_tree":1.12,"boat":1.65,"well":1.35,"fountain":1.35,"wolf_feast":1.2,"road_barricade":1.72,"bandit_loot":0.64,"snare_net":0.88,"battlefield_bonfire":0.86,"goblin_totem":1.02,"bear_trap":0.46,"wanted_signpost":0.82,"burned_wagon":1.64,"cultist_circle":1.72,"arcane_rift":1.58,"ley_crystals":0.93,"brass_astrolabe":0.72,"stone_sundial":1.15,"obsidian_stones":0.8,"wizard_satchel":0.42,"silver_mirror":0.75,"ley_brazier":0.74,"frost_chest":0.72,"spider_web":1.25,"bear_den":1.8,"bog_pit":1.46,"hollow_log":1.2,"druid_circle":1.75,"griffon_nest":1.45,"briar_sword":0.68,"witch_totem":1.05,"fairy_pool":1.4,"shipwreck_ribs":2.05,"treasure_dig":0.95,"snow_sled":1.4,"fumarole_vent":1.25,"ore_cart":1.5,"coastal_brazier":0.8,"ice_shrine":1.3,"driftwood_raft":1.6,"alpine_cairn":0.94,"bard_blanket":1.06,"herb_rack":0.9,"smith_anvil":0.72,"courier_satchel":0.38,"tarot_rug":1.1,"pilgrim_signpost":0.83,"noble_carriage":1.85,"alembic_stand":0.78,"ranger_target":0.88,"bandit_camp":1.1,"goblin_camp":1.1,"raider_camp":1.1,"campfire":0.65,"npc_campfire":1.1,"bounty_camp":1.15,"minstrel_camp":0.76,"cairn":0.8});
+  const propSize = type => PROP_SIZE[type] || 0.9;
+  const pointSegmentDistance = (x,y,a,b) => {
+    const dx=b.x-a.x,dy=b.y-a.y,k=dx*dx+dy*dy;
+    const f=k?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/k)):0;
+    return Math.hypot(x-a.x-f*dx,y-a.y-f*dy);
+  };
+  function roadDistanceFor(def,walkable) {
+    const ends=(def.encounterRoadExits || def.triggerZones || []).map(z=>z.walkTo).filter(p=>p&&walkable(p.x,p.y));
+    if(!ends.length)return ()=>3;
+    const hub=def.encounterRoadBend || {x:8.5,y:5.5};
+    if(ends.length===2 && (Math.abs(ends[0].x-ends[1].x)<1 || Math.abs(ends[0].y-ends[1].y)<1))
+      return (x,y)=>pointSegmentDistance(x,y,ends[0],ends[1]);
+    return (x,y)=>Math.min(...ends.map(p=>pointSegmentDistance(x,y,p,hub)));
+  }
+  function layoutScene(enc,ctx) {
+    const def=ctx?.def, walkable=ctx?.isWalkableFn;
+    if(!def?.grid || typeof walkable!=="function")return null;
+    const profile=enc.entry.sceneProfile || {mode:"clearing",props:[{type:enc.propType,x:0,y:0},...(enc.extraProps||[]).map(p=>({type:p.propType,x:p.dx,y:p.dy}))]};
+    const biome=def.nortariaBiome;
+    const pieces=profile.props.filter(p=>!p.biomes||!biome||p.biomes.includes(biome));
+    const cols=def.grid[0].length,rows=def.grid.length;
+    const hero=ctx.hero || {x:8,y:5};
+    const zones=[...(def.triggerZones||[]),...(def.sceneZones||[])];
+    const reserved=ctx.reserved || [];
+    const rd=roadDistanceFor(def,walkable);
+    const terrain=ctx.terrainScore || (()=>0);
+    const count=enc.livingMode==="camp_stealth"?Math.max(2,Math.min(4,enc.entry.count||3)):enc.entry.npcImg?1:0;
+    const footprint = (x,y,r) => {
+      if(x-r<.5||x+r>cols-1.5||y-r<.5||y+r>rows-1.5)return false;
+      if(zones.some(z=>Number.isFinite(z.x1)&&Number.isFinite(z.y1)&&x+r+.12>=z.x1-.5&&x-r-.12<=z.x2+.5&&y+r+.12>=z.y1-.5&&y-r-.12<=z.y2+.5))return false;
+      if(reserved.some(p=>Math.hypot(x-p.x,y-p.y)<r+1.15))return false;
+      if(Math.hypot(x-hero.x,y-hero.y)<r+1.6)return false;
+      for(const [dx,dy] of [[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]]){
+        const tx=Math.round(x+dx),ty=Math.round(y+dy);
+        if(!walkable(tx,ty)||def.grid[ty]?.[tx]==="E"||terrain(tx,ty)>=8)return false;
+      }
+      return true;
+    };
+    const candidates=[];
+    for(let y=2;y<rows-2;y++)for(let x=2;x<cols-2;x++){
+      const dist=Math.hypot(x-hero.x,y-hero.y);
+      if(dist<3.1||!footprint(x,y,.35))continue;
+      if(ctx.findPathFn && !ctx.findPathFn(Math.round(hero.x),Math.round(hero.y),x,y)?.length)continue;
+      const road=rd(x,y);
+      const target=profile.mode==="road"?.35:profile.mode==="roadside"?1.8:2.8;
+      const preference=Math.abs(road-target)*1.35+Math.abs(dist-6)*.25+terrain(x,y)*.65;
+      candidates.push({x,y,score:preference});
+    }
+    candidates.sort((a,b)=>a.score-b.score);
+    let best=null;
+    // Try rotations at each candidate. Preserve the relative composition and
+    // grow separation if a big prop would overlap a smaller one.
+    for(const anchor of candidates)for(let rot=0;rot<4;rot++){
+      const placed=[], actorSpots=[];
+      const rotate=(x,y)=>rot===0?[x,y]:rot===1?[-y,x]:rot===2?[-x,-y]:[y,-x];
+      let cost=anchor.score,valid=true;
+      const conflicts=(x,y,r)=>placed.some(p=>Math.hypot(x-p.x,y-p.y)<r+p.r+.12)||actorSpots.some(p=>Math.hypot(x-p.x,y-p.y)<r+.49);
+      for(const piece of pieces){
+        const size=propSize(piece.type),r=size*.5;
+        let [dx,dy]=rotate(piece.x,piece.y),spot=null;
+        // Small offsets preserve the intended arrangement; wider spacing is
+        // attempted only when footprints actually conflict.
+        for(const spread of [1,1.22,1.48,1.75]){
+          const x=anchor.x+dx*spread,y=anchor.y+dy*spread;
+          if(footprint(x,y,r)&&!conflicts(x,y,r)){spot={type:piece.type,x,y,size,r};break;}
+        }
+        if(!spot){valid=false;break;}
+        placed.push(spot);cost+=terrain(Math.round(spot.x),Math.round(spot.y))*.3;
+      }
+      if(!valid)continue;
+      // Camps have a tent to the upper-left of the fire: reserve that real
+      // footprint too instead of letting actors occupy the tent graphic.
+      const tentTypes=new Set(["bandit_camp","goblin_camp","raider_camp","npc_campfire","bounty_camp"]);
+      const tents=placed.filter(p=>tentTypes.has(p.type)).map(p=>({x:p.x-p.size*.67,y:p.y-p.size*.27,r:p.size*.50}));
+      if(tents.some(p=>!footprint(p.x,p.y,p.r)))continue;
+      for(let i=0;i<count;i++){
+        let spot=null;
+        for(const radius of [1.35,1.8,2.25,2.75]) {
+          for(let k=0;k<12;k++){
+            const ang=(k+i*3+rot*2)*Math.PI/6;
+            const x=anchor.x+Math.cos(ang)*radius,y=anchor.y+Math.sin(ang)*radius;
+            if(footprint(x,y,.43)&&!conflicts(x,y,.43)&&!tents.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+.55)){
+              spot={x,y};break;
+            }
+          }
+          if(spot)break;
+        }
+        if(!spot){valid=false;break;}
+        actorSpots.push(spot);
+      }
+      if(!valid)continue;
+      if(!best||cost<best.cost)best={x:anchor.x,y:anchor.y,props:placed,actorSpots,cost};
+    }
+    return best;
+  }
+
   function initEncounter(enc, ctx) {
     if (!enc || enc.liveReady) return enc;
     const entry = enc.entry || {};
@@ -1052,13 +1158,20 @@
     enc.nextBarkTs = (ctx?.now || 0) + 2600;
     enc.extraProps = Array.isArray(entry.extraProps) ? entry.extraProps.map(ep => Object.assign({}, ep)) : [];
     enc.actors = [];
+    if (mode !== "road_merchant" && mode !== "merchant_ambush" && ctx?.def?.grid) {
+      const scene = layoutScene(enc,ctx);
+      if (!scene) { enc.phase="done"; enc.liveReady=true; return enc; }
+      enc.x=scene.x; enc.y=scene.y;
+      enc.sceneProps=scene.props; enc.sceneActorSpots=scene.actorSpots;
+      enc.extraProps=scene.props.filter(p=>p.x!==enc.x||p.y!==enc.y).map(p=>({propType:p.type,dx:p.x-enc.x,dy:p.y-enc.y,scale:p.size}));
+    }
 
     if (mode === "camp_stealth") {
       const n = Math.max(2, Math.min(4, entry.count || 3));
       for (let i = 0; i < n; i++) {
         const ang = (i * Math.PI * 2) / n + 0.4;
-        const ox = enc.x + Math.cos(ang) * 0.85;
-        const oy = enc.y + Math.sin(ang) * 0.72;
+        const ox = enc.sceneActorSpots?.[i]?.x ?? enc.x + Math.cos(ang) * 1.35;
+        const oy = enc.sceneActorSpots?.[i]?.y ?? enc.y + Math.sin(ang) * 1.35;
         enc.actors.push({
           isLeader: i === 0,
           name: i === 0 ? (entry.leaderName || "Camp Leader") : (entry.enemyName || "Raider"),
@@ -1132,8 +1245,8 @@
           name: entry.npcName || entry.title,
           icon: entry.icon || "🧑",
           img: entry.npcImg,
-          rx: enc.x + 0.55,
-          ry: enc.y - 0.12,
+          rx: enc.sceneActorSpots?.[0]?.x ?? enc.x + 1.35,
+          ry: enc.sceneActorSpots?.[0]?.y ?? enc.y - 0.12,
           speech: "", speechUntil: 0
         };
       }
@@ -1307,9 +1420,9 @@
           // Handcart trails smoothly behind
           const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
           const cd = Math.hypot(cdx, cdy);
-          if (cd > 0.72) {
-            m.cartX += (cdx / cd) * (cd - 0.72);
-            m.cartY += (cdy / cd) * (cd - 0.72);
+          if (cd > 1.28) {
+            m.cartX += (cdx / cd) * (cd - 1.28);
+            m.cartY += (cdy / cd) * (cd - 1.28);
           }
           enc.x = m.rx;
           enc.y = m.ry;
@@ -1349,9 +1462,9 @@
           }
           const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
           const cd = Math.hypot(cdx, cdy);
-          if (cd > 0.72) {
-            m.cartX += (cdx / cd) * (cd - 0.72);
-            m.cartY += (cdy / cd) * (cd - 0.72);
+          if (cd > 1.28) {
+            m.cartX += (cdx / cd) * (cd - 1.28);
+            m.cartY += (cdy / cd) * (cd - 1.28);
           }
           enc.x = m.rx; enc.y = m.ry;
         }
@@ -1555,7 +1668,7 @@
         const mx = (m.rx + 0.5) * cw, my = (m.ry + 0.5) * ch;
         const pt = enc.propType || "merchant_cart";
         if (EVENT_PROP_SPRITES[pt]) {
-          drawLivingProp(ctx, cx, cy, u * 0.92, pt, ts, pulse, { hovered: isHov });
+          drawLivingProp(ctx, cx, cy, u * (propSize(pt)/1.15), pt, ts, pulse, { hovered: isHov, scene:true });
         } else {
           // Subtle swaying lantern aura + gentle footstep dust puffs beside the walking merchant token
           drawLivingProp(ctx, mx + u * 0.14, my - u * 0.08, u * 0.78, pt, ts, pulse, { hovered: isHov });
@@ -1575,25 +1688,10 @@
         }
       }
     } else {
-      // Multi-prop diorama rendering: sort background->foreground by dy offset
-      const diorama = [{ propType: enc.propType || "cairn", dx: 0, dy: 0, scale: 1.0, isMain: true }];
-      if (Array.isArray(enc.extraProps)) {
-        for (const ep of enc.extraProps) {
-          if (ep && ep.propType) diorama.push(ep);
-        }
-      }
-      diorama.sort((a, b) => (a.dy || 0) - (b.dy || 0));
-      for (const p of diorama) {
-        drawLivingProp(
-          ctx,
-          px + (p.dx || 0) * cw,
-          py + (p.dy || 0) * ch,
-          u * (p.scale || 0.82),
-          p.propType,
-          ts,
-          pulse,
-          { icon: p.isMain ? enc.entry?.icon : null, hovered: isHov && !!p.isMain }
-        );
+      const diorama = enc.sceneProps || [{type:enc.propType||"cairn",x:enc.x,y:enc.y,size:propSize(enc.propType)},...(enc.extraProps||[]).map(p=>({type:p.propType,x:enc.x+p.dx,y:enc.y+p.dy,size:propSize(p.propType)}))];
+      for (const p of [...diorama].sort((a,b)=>a.y-b.y)) {
+        drawLivingProp(ctx,(p.x+.5)*cw,(p.y+.5)*ch,u*p.size,p.type,ts,pulse,
+          {scene:true,hovered:isHov&&Math.abs(p.x-enc.x)+Math.abs(p.y-enc.y)<.1});
       }
       if (enc.friendlyNpc) {
         const fn = enc.friendlyNpc;
@@ -1641,14 +1739,17 @@
   }
 
   function hitTest(enc, px, py, cw, ch) {
-    if (!enc || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
+    if (!enc || enc.scenePending || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
     const rad = Math.max(cw, ch) * 1.18;
     const pts = [{ x: (enc.x + 0.5) * cw, y: (enc.y + 0.5) * ch }];
+    if (enc.sceneProps) for(const p of enc.sceneProps) pts.push({x:(p.x+.5)*cw,y:(p.y+.5)*ch,rad:Math.min(cw,ch)*(p.size*.55+.15)});
+    if (enc.friendlyNpc) pts.push({x:(enc.friendlyNpc.rx+.5)*cw,y:(enc.friendlyNpc.ry+.5)*ch});
+    for(const a of enc.actors||[]) pts.push({x:(a.rx+.5)*cw,y:(a.ry+.5)*ch,rad:Math.min(cw,ch)*.55});
     if (enc.merchantActor) {
       pts.push({ x: (enc.merchantActor.rx + 0.5) * cw, y: (enc.merchantActor.ry + 0.5) * ch });
       pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
     }
-    if (Array.isArray(enc.extraProps)) {
+    if (!enc.sceneProps && Array.isArray(enc.extraProps)) {
       for (const ep of enc.extraProps) {
         if (ep && ep.propType) {
           pts.push({ x: (enc.x + (ep.dx || 0) + 0.5) * cw, y: (enc.y + (ep.dy || 0) + 0.5) * ch });
@@ -1656,7 +1757,7 @@
       }
     }
     for (const p of pts) {
-      if (Math.hypot(px - p.x, py - p.y) <= rad) {
+      if (Math.hypot(px - p.x, py - p.y) <= (p.rad ?? rad)) {
         const mode = enc.livingMode || "living_discovery";
         let label = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
         if (mode === "road_merchant") label = "🛒 Traveling Merchant — Click to Trade";
@@ -1671,7 +1772,7 @@
   }
 
   function handleClick(enc, interiors, ts) {
-    if (!enc || enc.phase === "done") return false;
+    if (!enc || enc.scenePending || enc.phase === "done") return false;
     const mode = enc.livingMode || "living_discovery";
     const hx = interiors.hero.x, hy = interiors.hero.y;
     const dist = Math.hypot(hx - enc.x, hy - enc.y);
@@ -1829,6 +1930,7 @@
   global.OAKHAVEN.LivingEncounters = {
     PROP_SPRITES: EVENT_PROP_SPRITES,
     PROP_BIOMES: EVENT_PROP_BIOMES,
+    PROP_SIZE, layoutScene,
     inferPropTypeForPoi,
     drawLivingProp,
     drawSceneZoneProp,

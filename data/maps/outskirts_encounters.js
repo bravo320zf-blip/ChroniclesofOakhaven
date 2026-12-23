@@ -4040,6 +4040,74 @@
     }
   };
 
+  // Authored encounter compositions. Positions are relative map tiles;
+  // visual sizes are defined in LivingEncounters, not in the old sprite offsets.
+  const SCENE_PROFILES = {
+    goblin_surround: {"mode":"clearing","props":[{"type":"goblin_totem","x":0,"y":0},{"type":"battlefield_bonfire","x":1.12,"y":0.46}]},
+    highwaymen_toll: {"mode":"road","props":[{"type":"road_barricade","x":0,"y":0},{"type":"bandit_loot","x":1.21,"y":-0.5},{"type":"wanted_signpost","x":-1.27,"y":-0.54}]},
+    timber_wolf_pack: {"mode":"clearing","props":[{"type":"wolf_feast","x":0,"y":0}]},
+    marsh_kobold_snare: {"mode":"clearing","props":[{"type":"snare_net","x":0,"y":0},{"type":"bog_pit","x":1.2,"y":-0.5,"biomes":["shadowfen"]}]},
+    skeleton_patrol: {"mode":"clearing","props":[]},
+    thorn_blight_ambush: {"mode":"clearing","props":[]},
+    trollkin_raider_scouts: {"mode":"clearing","props":[{"type":"bandit_camp","x":0,"y":0}]},
+    harpy_swoop: {"mode":"clearing","props":[]},
+    ghoul_scavengers: {"mode":"clearing","props":[]},
+    rogue_automaton: {"mode":"clearing","props":[]},
+    cultist_tax: {"mode":"clearing","props":[{"type":"cultist_circle","x":0,"y":0},{"type":"obsidian_stones","x":1.15,"y":-0.75,"biomes":["mystic_reach","ironreach","ashlands","highland_moors"]}]},
+    giant_spider_drop: {"mode":"clearing","props":[{"type":"spider_web","x":0,"y":0},{"type":"hollow_log","x":-1.2,"y":-0.5}]},
+    gnoll_hyena_pack: {"mode":"clearing","props":[{"type":"bandit_camp","x":0,"y":0}]},
+    pirate_pressgang: {"mode":"clearing","props":[{"type":"shipwreck_ribs","x":0,"y":0},{"type":"treasure_dig","x":1.85,"y":0.4},{"type":"barrel","x":-1.55,"y":0.75}]},
+    buried_wooden_box: {"mode":"clearing","props":[{"type":"buried_box","x":0,"y":0}]},
+    overturned_apothecary_cart: {"mode":"roadside","props":[{"type":"cart","x":0,"y":0},{"type":"herb_rack","x":1.24,"y":-0.4}]},
+    abandoned_campfire_satchel: {"mode":"clearing","props":[{"type":"campfire","x":0,"y":0},{"type":"courier_satchel","x":0.7,"y":-0.35}]},
+    mossy_dawn_shrine: {"mode":"clearing","props":[{"type":"shrine","x":0,"y":0}]},
+    fairy_mushroom_ring: {"mode":"clearing","props":[{"type":"mushrooms","x":0,"y":0},{"type":"fairy_pool","x":1.3,"y":-0.43}]},
+    caged_owlbear_cub: {"mode":"clearing","props":[{"type":"cage","x":0,"y":0},{"type":"bear_trap","x":1,"y":-0.7}]},
+    mimic_strongbox: {"mode":"clearing","props":[{"type":"chest","x":0,"y":0}]},
+    wounded_guild_courier: {"mode":"roadside","props":[{"type":"courier_satchel","x":0,"y":0},{"type":"burned_wagon","x":-1.4,"y":-0.55}]},
+    mysterious_peddler: {"mode":"roadside","props":[{"type":"lantern_cart","x":0,"y":0}]},
+    sunken_knight_remains: {"mode":"clearing","props":[{"type":"briar_sword","x":0,"y":0}]},
+    crumbling_wishing_well: {"mode":"roadside","props":[{"type":"well","x":0,"y":0}]},
+    hollow_oak_stash: {"mode":"clearing","props":[{"type":"hollow_log","x":0,"y":0}]},
+    whispering_scarecrow: {"mode":"clearing","props":[{"type":"scarecrow","x":0,"y":0}]},
+    washed_up_sea_barrel: {"mode":"clearing","props":[{"type":"barrel","x":0,"y":0},{"type":"driftwood_raft","x":-1.3,"y":-0.6}]},
+    runic_ley_monolith: {"mode":"clearing","props":[{"type":"monolith","x":0,"y":0},{"type":"ley_crystals","x":1.21,"y":0.34}]},
+    goblin_gambling_stump: {"mode":"clearing","props":[{"type":"stump","x":0,"y":0},{"type":"bandit_loot","x":0.9,"y":0.4}]},
+    night_shadow_stalkers: {"mode":"clearing","props":[]},
+    night_bloodmoon_wolves: {"mode":"clearing","props":[]},
+    night_camazotz_bats: {"mode":"clearing","props":[]},
+    night_wisp_stalkers: {"mode":"clearing","props":[]},
+    night_eclipse_fiends: {"mode":"clearing","props":[]},
+    night_barrow_hounds: {"mode":"clearing","props":[{"type":"wolf_feast","x":0,"y":0}]},
+    night_cutthroat_watch: {"mode":"clearing","props":[{"type":"bandit_camp","x":0,"y":0}]},
+    night_dusk_shades: {"mode":"clearing","props":[]},
+    night_forest_shadows: {"mode":"clearing","props":[]},
+    night_broken_ghasts: {"mode":"clearing","props":[]},
+    night_frost_stalker: {"mode":"clearing","props":[{"type":"ice_shrine","x":0,"y":0},{"type":"snow_sled","x":-1.3,"y":0.43}]},
+    night_dusk_priestess: {"mode":"clearing","props":[{"type":"cultist_circle","x":0,"y":0},{"type":"obsidian_stones","x":1.15,"y":-0.75,"biomes":["mystic_reach","ironreach","ashlands","highland_moors"]}]},
+    bandit_campfire_watch: {"mode":"roadside","props":[{"type":"bandit_camp","x":0,"y":0},{"type":"bandit_loot","x":1.24,"y":0.37},{"type":"wanted_signpost","x":-1.32,"y":0.5}]},
+    traveling_road_merchant: {"mode":"travel","props":[]},
+    merchant_bandit_ambush: {"mode":"travel","props":[]},
+    wandering_pilgrim_shrine: {"mode":"roadside","props":[{"type":"shrine","x":0,"y":0},{"type":"pilgrim_signpost","x":-1.21,"y":-0.46}]},
+    rival_adventurer_camp: {"mode":"clearing","props":[{"type":"npc_campfire","x":0,"y":0}]},
+    escaped_prison_wagon: {"mode":"travel","props":[]},
+    bounty_hunter_patrol: {"mode":"roadside","props":[{"type":"bounty_camp","x":0,"y":0},{"type":"wanted_signpost","x":1.27,"y":-0.46},{"type":"ranger_target","x":-1.27,"y":0.53}]},
+    alchemist_boiling_kettle: {"mode":"roadside","props":[{"type":"cauldron","x":0,"y":0},{"type":"alembic_stand","x":1.21,"y":-0.4},{"type":"herb_rack","x":-1.24,"y":0.37}]},
+    dire_wolf_carcass_feast: {"mode":"clearing","props":[{"type":"wolf_feast","x":0,"y":0}]},
+    smuggler_lantern_drop: {"mode":"clearing","props":[{"type":"smuggler_crates","x":0,"y":0}]},
+    tinker_clockwork_stall: {"mode":"roadside","props":[{"type":"tinker_bench","x":0,"y":0},{"type":"smith_anvil","x":1.24,"y":0.37}]},
+    goblin_tolls_bridge: {"mode":"road","props":[{"type":"road_barricade","x":0,"y":0},{"type":"goblin_totem","x":-1.21,"y":-0.53},{"type":"campfire","x":1.12,"y":0.46}]},
+    stranded_minstrel_campfire: {"mode":"roadside","props":[{"type":"minstrel_camp","x":0,"y":0},{"type":"bard_blanket","x":-1.18,"y":0.43}]},
+    fortune_teller_wagon_camp: {"mode":"roadside","props":[{"type":"tarot_rug","x":0,"y":0},{"type":"noble_carriage","x":-1.65,"y":-0.55},{"type":"pilgrim_signpost","x":1.1,"y":-0.65}]},
+    elderwood_druid_glade: {"mode":"clearing","props":[{"type":"druid_circle","x":0,"y":0},{"type":"fairy_pool","x":1.6,"y":-0.65}]},
+    witch_bog_fetish_camp: {"mode":"clearing","props":[{"type":"witch_totem","x":0,"y":0},{"type":"cauldron","x":-1.05,"y":0.6},{"type":"bog_pit","x":1.35,"y":-0.65}]},
+    smuggler_shipwreck_beacon: {"mode":"clearing","props":[{"type":"coastal_brazier","x":0,"y":0},{"type":"shipwreck_ribs","x":-1.7,"y":-0.65},{"type":"treasure_dig","x":1.15,"y":0.55}]},
+    derailed_dwarven_ore_convoy: {"mode":"roadside","props":[{"type":"ore_cart","x":0,"y":0},{"type":"smith_anvil","x":1.25,"y":0.6},{"type":"alpine_cairn","x":-1.35,"y":-0.55}]},
+    shattered_ley_rift_study: {"mode":"clearing","props":[{"type":"arcane_rift","x":0,"y":0},{"type":"brass_astrolabe","x":1.3,"y":-0.55},{"type":"wizard_satchel","x":0.85,"y":1.15},{"type":"ley_brazier","x":-1.25,"y":-0.65}]},
+    frozen_expedition_sled_shrine: {"mode":"roadside","props":[{"type":"snow_sled","x":0,"y":0},{"type":"frost_chest","x":1.25,"y":0.55},{"type":"ice_shrine","x":-1.4,"y":-0.7},{"type":"alpine_cairn","x":0.3,"y":-1.55}]},
+    sulfur_fumarole_cult_altar: {"mode":"clearing","props":[{"type":"fumarole_vent","x":0,"y":0},{"type":"cultist_circle","x":-1.5,"y":0.65},{"type":"obsidian_stones","x":1.15,"y":-0.45}]},
+  };
+
   ENCOUNTERS.forEach((e) => {
     e.spotDc = SPOT_DCS[e.id] || 12;
     const ov = MULTI_PROP_OVERRIDES[e.id];
@@ -4063,6 +4131,7 @@
     if (!e.survivalDc && e.livingMode === "camp_stealth") {
       e.survivalDc = Math.max(10, Math.min(15, e.spotDc - 2));
     }
+    e.sceneProfile = SCENE_PROFILES[e.id];
     if (!e.hoverLabel) {
       e.hoverLabel = `${e.icon || "⛺"} ${e.title}`;
     }

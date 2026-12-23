@@ -31,6 +31,38 @@
     return imgCache[key];
   }
 
+  // Sample the actual painted map (including horizontal flips/crops) once.
+  // This is a conservative visual suitability hint, not a new movement mask.
+  const sceneTerrainCache = new Map();
+  function sceneTerrain(def) {
+    const im=getImg(def.customBgImg||def.bgImg,def.bgImg);
+    if(!im?._ready)return null;
+    const key=[im.src,!!def.frame?.flipX,JSON.stringify(def.bgCrop||null)].join("|");
+    if(sceneTerrainCache.has(key))return sceneTerrainCache.get(key);
+    let score=()=>0;
+    try {
+      const canvas=document.createElement("canvas");canvas.width=COLS*8;canvas.height=ROWS*8;
+      const cx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+      if(def.frame&&def.customBgImg&&im.src.includes(def.customBgImg))global.OAKHAVEN.NortariaLayouts.draw(cx,im,def.frame,w,h);
+      else if(def.bgCrop){const c=def.bgCrop;cx.drawImage(im,im.naturalWidth*c.sx,im.naturalHeight*c.sy,im.naturalWidth*c.sw,im.naturalHeight*c.sh,0,0,w,h);}
+      else cx.drawImage(im,0,0,w,h);
+      const pixels=cx.getImageData(0,0,w,h).data, values=[];
+      for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+        let wet=0,dark=0,edges=0;
+        for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){
+          const i=((y*8+dy)*w+x*8+dx)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2],lum=.299*r+.587*g+.114*b;
+          if((b>r+20&&g>r+8&&lum<165)||(g>r+14&&b>r+10&&lum<100))wet++;
+          if(lum<45)dark++;
+          if(dx&&Math.abs(lum-(.299*pixels[i-4]+.587*pixels[i-3]+.114*pixels[i-2]))>45)edges++;
+        }
+        values.push(wet>=52||dark>=56?8:(wet/64)*3+(dark/64)*3+(edges/64)*1.5);
+      }
+      score=(x,y)=>values[y*COLS+x]??8;
+    }catch(_){/* Canvas unavailable or cross-origin art: use grid/road geometry. */}
+    if(sceneTerrainCache.size>=64)sceneTerrainCache.delete(sceneTerrainCache.keys().next().value);
+    sceneTerrainCache.set(key,score);return score;
+  }
+
   // Pool of painted hero portrait tokens for dynamic Quest-Giver Patrons (hashed by patron ID)
   const PATRON_TOKEN_POOL = [
     "images/tokens/elf_ranger.png",
@@ -723,6 +755,7 @@
         props: [],
         npcs: [],
         wanderers: [],
+        encounterRoadBend: art.bend || null,
         triggerZones: buildNortariaTriggerZones(node),
         sceneZones: Array.isArray(node.sceneZones) ? node.sceneZones : []
       };
@@ -1419,13 +1452,15 @@
         );
         if (rolled) {
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
-          if (global.OAKHAVEN?.LivingEncounters?.initEncounter) {
-            global.OAKHAVEN.LivingEncounters.initEncounter(rolled, {
-              def,
-              now,
-              isWalkableFn: (x, y) => this.isWalkable(x, y),
-              findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
-            });
+          const le=global.OAKHAVEN?.LivingEncounters;
+          const isRoad=["road_merchant","merchant_ambush"].includes(rolled.entry?.livingMode);
+          if(le?.initEncounter && !isRoad){
+            // Wait briefly for map art before selecting a stable composition.
+            rolled.scenePending=true; rolled.sceneDeadline=now+1800;
+          }else if(le?.initEncounter){
+            le.initEncounter(rolled,{def,now,hero:this.hero,
+              isWalkableFn:(x,y)=>this.isWalkable(x,y),
+              findPathFn:(x1,y1,x2,y2)=>this.findPath(x1,y1,x2,y2)});
           }
           if (rolled.phase !== "done") this.activeRandomEncounter = rolled;
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
@@ -1616,6 +1651,8 @@
       def.customBgImg = resolved.src;
       const effNode = { ...def.graphNode, exits: visibleExits, exitSpots: resolved.exitSpots };
       def.grid = makeNortariaOutskirtsGrid(effNode);
+      def.encounterRoadBend = resolved.bend || null;
+      def.encounterRoadExits = Object.entries(resolved.exitSpots||{}).filter(([dir])=>visibleExits[dir]).map(([,p])=>p);
       def.spawnsByDir = {
         south: nortariaExitSpot(effNode, "south").spawn,
         north: nortariaExitSpot(effNode, "north").spawn,
@@ -2568,6 +2605,16 @@
     updateRandomEncounter(ts, dt) {
       const enc = this.activeRandomEncounter;
       const le = global.OAKHAVEN?.LivingEncounters;
+      if(enc?.scenePending){
+        const terrainScore=sceneTerrain(this.def);
+        if(!terrainScore&&ts<enc.sceneDeadline)return;
+        enc.scenePending=false;
+        le?.initEncounter(enc,{def:this.def,now:ts,hero:this.hero,terrainScore,
+          reserved:this.getActiveQuestSpots().map(p=>({x:p.x,y:p.y})),
+          isWalkableFn:(x,y)=>this.isWalkable(x,y),
+          findPathFn:(x1,y1,x2,y2)=>this.findPath(x1,y1,x2,y2)});
+        return;
+      }
 
       // Dynamic road event spawner: while exploring/standing on a wilderness path with no active event,
       // a live Traveling Merchant or timed Bandit-vs-Merchant ambush can walk down the road!
@@ -3486,7 +3533,7 @@
 
     drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue) {
       const enc = this.activeRandomEncounter;
-      if (!enc) return;
+      if (!enc || enc.scenePending) return;
 
       const le = global.OAKHAVEN?.LivingEncounters;
       if (le?.render && enc.liveReady) {
