@@ -1,0 +1,127 @@
+// Settlement-specific, deterministic, finite market inventories.
+(() => {
+  'use strict';
+  const O = window.OAKHAVEN;
+  const base = ['armory', 'apothecary'];
+  const special = ['curios', 'scrolls', 'outfitter', 'alchemist', 'materials', 'arcane', 'manuals'];
+  const all = [...base, ...special];
+  const names = {
+    armory: ['Armory', 'Steel and shields for the road.', 'dwarf_warrior.png', '#dc2626'],
+    apothecary: ['Apothecary', 'Fresh remedies and restorative draughts.', 'halfling_druid.png', '#059669'],
+    curios: ['Trinket Merchant', 'Charms, rings and curios with stories of their own.', 'elf_arcanist.png', '#7c3aed'],
+    scrolls: ['Scroll Scribe', 'Carefully copied spells for patient students.', 'erina_arcanist.png', '#2563eb'],
+    outfitter: ['Expedition Outfitter', 'Cloaks, camp kits and supplies for long journeys.', 'human_bard.png', '#a16207'],
+    alchemist: ['Alchemist', 'Measured mixtures and volatile flasks.', 'halfling_druid.png', '#d97706'],
+    materials: ['Crafting Supplier', 'Ore, herbs and reagents from local trade routes.', 'dwarf_warrior.png', '#78716c'],
+    arcane: ['Arcane Outfitter', 'Staves, robes and spellcasting implements.', 'elf_arcanist.png', '#0891b2'],
+    manuals: ['Combat Instructor', 'Written techniques for experienced adventurers.', 'human_warrior.png', '#be123c']
+  };
+  // Explicit rosters prevent otherwise-identical villages; all also carry essential services.
+  const rosters = {
+    oakhaven_village: ['curios','outfitter'], briarwatch: ['outfitter','materials'], riverwood: ['alchemist','outfitter'],
+    stonebridge: ['materials','manuals'], bramblewood: ['alchemist','arcane'], millers_crossing: ['materials','alchemist'], emberton: ['manuals','outfitter'],
+    blackwater: ['alchemist','curios'], bogsend: ['materials','curios'], brahrwatch: ['manuals','curios'], cragside: ['materials','arcane'],
+    loch_caledon: ['scrolls','outfitter'], varad_loch: ['scrolls','curios'], ironvein: ['materials','scrolls'], duskwood: ['outfitter','arcane'],
+    eldergrove: ['scrolls','arcane'], icewind_vale: ['alchemist','manuals'],
+    pirate_bay_east: ['curios','outfitter','alchemist','manuals'], pirate_bay_north: ['outfitter','materials','scrolls','arcane']
+  };
+  const biomeFocus = {
+    emerald_heartland: ['leather_armor','hunting_blade','iron_ore','glowcap_spores','scout_cloak'],
+    shadowfen: ['venomfang_blade','antidote','glowcap_spores','shadow_essence','shadow_boots'],
+    highland_moors: ['fine_steel_blade','chainmail','sea_salt','travel_cloak','bone_dust'],
+    ironreach: ['dwarven_waraxe','dwarven_plate','steel_shield','iron_ore','runed_shards'],
+    sylvan_canopy: ['hunting_blade','briarweave_mail','scout_cloak','glowcap_spores','moonstone_shard'],
+    mystic_reach: ['runed_staff','apprentice_tome','ring_arcana','runed_shards','moonstone_shard'],
+    frostbound_marches: ['chainmail','sea_coat','frost_essence','camping_kit_uncommon','steel_shield'],
+    ashlands: ['ember_staff','alchemist_bomb','obsidian_dust','alchemical_oil','runeforged_axe']
+  };
+  const pools = {
+    armory: ['iron_sword','runed_staff','apprentice_tome','steel_dagger','hunting_blade','fine_steel_blade','dwarven_waraxe','venomfang_blade','blessed_mace','leather_armor','chainmail','briarweave_mail','dwarven_plate','wooden_shield','steel_shield','sun_buckler','aegis_bastion','runeforged_axe','bk_gambeson','bk_brigandine','bk_khopesh','bk_katar','bk_chakram','bk_estoc','bk_tower_shield','bk_spiked_buckler','bk_parrying_dagger'],
+    apothecary: ['health_potion','mana_elixir','antidote','greater_potion','starlight_vial','torch','camping_kit_common'],
+    curios: ['lucky_coin','ring_vitality','ring_arcana','warding_signet','sunfire_amulet','bk_beads_of_contemplation','bk_medic_s_sash','bk_charm_of_restoration','bk_circlet_of_holly'],
+    scrolls: ['scroll_firebolt','scroll_mend_wounds','scroll_arcane_shield','scroll_shadowstep','scroll_turn_undead','scroll_frost_nova','scroll_detect_traps'],
+    outfitter: ['torch','travel_cloak','scout_cloak','shadow_boots','sea_coat','camping_kit_common','camping_kit_uncommon','camping_kit_rare','bk_knight_sergeant_s_surcoat'],
+    alchemist: ['antidote','alchemist_bomb','elixir_heroism','starlight_vial','phoenix_tonic','bk_smoke_bomb','bk_powder_bomb'],
+    materials: ['iron_ore','glowcap_spores','bone_dust','sea_salt','alchemical_oil','shadow_essence','runed_shards','frost_essence','moonstone_shard','obsidian_dust'],
+    arcane: ['runed_staff','scholar_robes','apprentice_tome','ember_staff','astral_rod','shadow_vestments'],
+    manuals: ['manual_shockwave','manual_shield_bash','manual_whirlwind_slash','manual_harpoon_drag','manual_riposte_stance','manual_heroic_leap','manual_hamstring_strike','manual_sunder_armor','manual_caltrop_scatter','manual_second_wind']
+  };
+  const staples = {armory:['iron_sword','leather_armor','wooden_shield','runed_staff'], apothecary:['health_potion','mana_elixir','torch','camping_kit_common'], outfitter:['torch','camping_kit_common']};
+  const unlimited = new Set(['health_potion','mana_elixir','torch','camping_kit_common']);
+  const first = ['Alden','Mara','Tavin','Ilyra','Brann','Sera','Neris','Oren','Merrit','Vessa','Dain','Liora'];
+  const last = ['Reed','Ashwell','Stonehand','Vale','Thorn','Wren','Dusk','Copper','Frost','Briar','Tide','Moon'];
+  function hash(s) { let h=2166136261; for(const c of String(s)){h=Math.imul(h^c.charCodeAt(0),16777619);} return h>>>0; }
+  function location(id) {
+    id = id==='oakhaven' || !id ? 'oakhaven_village' : id;
+    return O.NORTARIA_WORLD_GRAPH?.locations?.find(l=>l.id===id) || {id,name:id==='oakhaven_village'?'Oakhaven':id,type:'village',biome:'emerald_heartland'};
+  }
+  function roster(loc) {
+    if (['city','capital_city'].includes(loc.type)) return [...all];
+    const n=loc.type==='town'?4:2;
+    const extra=rosters[loc.id] || special.slice().sort((a,b)=>hash(loc.id+a)-hash(loc.id+b)).slice(0,n);
+    return [...base,...extra];
+  }
+  function vendor(loc,key) {
+    const [name,quote,token,color] = names[key];
+    const original=O.shops[key];
+    const npc=loc.id==='oakhaven_village' && original?.npc ? original.npc : first[hash(loc.id+key)%first.length]+' '+last[hash(key+loc.id)%last.length];
+    return {name, npc, quote:loc.id==='oakhaven_village' && original?.quote || '"'+quote+'"',token,color};
+  }
+  function eligible(it, level, city, key) {
+    if(!it || it.unique || it.questOnly || it.noShop || !(it.value>0)) return false;
+    const rank={common:1,uncommon:2,rare:3}[it.rarity||'common'];
+    if(!rank) return false;
+    if(key==='scrolls'||key==='manuals') return level >= (rank===3?8:5) && it.value<=Math.min(180,level*25);
+    if(rank===2 && level<3) return false;
+    if(rank===3 && (level<(city?7:10))) return false;
+    return it.value <= Math.max(32,level*22);
+  }
+  function generate(loc,key,level,cycle) {
+    const city=['city','capital_city'].includes(loc.type);
+    const seed=loc.id+':'+key+':'+cycle;
+    const ids=(pools[key]||[]).filter(id=>eligible(O.items[id],level,city,key));
+    const fixed=(staples[key]||[]).filter(id=>ids.includes(id));
+    const focus=biomeFocus[loc.biome]||[];
+    const score=id=>(focus.includes(id)?0:1)*4294967296+hash(seed+id);
+    const rotated=ids.filter(id=>!fixed.includes(id)).sort((a,b)=>score(a)-score(b)||a.localeCompare(b));
+    const limit=key==='scrolls'||key==='manuals'? (city?3:2) : (city?9:7);
+    const rare = rotated.find(id=>O.items[id].rarity==='rare');
+    const regular=rotated.filter(id=>O.items[id].rarity!=='rare');
+    const selected=[...fixed,...regular].slice(0,Math.max(0,limit-(rare?1:0)));
+    if(rare)selected.push(rare);
+    return selected.map(id=>{
+      const it=O.items[id];
+      const premium=(key==='scrolls'||key==='manuals')?2.2:it.rarity==='rare'?1.65:1.4;
+      // Existing Persuasion discount is capped at 10%; retain profit-free resale even afterwards.
+      const price=Math.max(Math.ceil((it.value+1)/.9),Math.ceil(it.value*premium));
+      const qty=unlimited.has(id)?null:it.type==='material'?4:it.type==='consumable'||it.type==='bomb'?2:1;
+      return {id,price,qty};
+    });
+  }
+  function shop(state,loc,key,day) {
+    const cycle=Math.floor((Math.max(1,Math.floor(day||1))-1)/3);
+    if(!state.settlementMarkets || typeof state.settlementMarkets!=='object' || Array.isArray(state.settlementMarkets)) state.settlementMarkets={};
+    const ledger=state.settlementMarkets;
+    const old=ledger[loc.id];
+    // A single level snapshot for every merchant in the settlement until the next restock.
+    if(!old || old.cycle!==cycle || !old.vendors) ledger[loc.id]={cycle,level:Math.max(1,state.level||1),vendors:{}};
+    const record=ledger[loc.id];
+    if(!Array.isArray(record.vendors[key])) record.vendors[key]=generate(loc,key,record.level,cycle);
+    return {...vendor(loc,key),stock:record.vendors[key],restockDay:cycle*3+4};
+  }
+  function room(template,loc) {
+    const points=[[4,5],[10,5],[12,8],[2,6],[8,6],[10,8],[2,9],[5,10],[14,10]];
+    return {...template,npcs:roster(loc).map((key,i)=>{
+      const v=vendor(loc,key), existing=template.npcs?.find(n=>n.action?.shop===key);
+      const [x,y]=points[i];
+      return {...existing,id:loc.id+'_'+key+'_vendor',name:v.npc,role:v.name,tokenImg:'images/tokens/'+v.token,color:v.color,accent:'#fde68a',icon:existing?.icon||'🛒',waypoints:[{x,y}],speed:0,barks:[v.quote],action:{type:'market',shop:key}};
+    })};
+  }
+  function localRoom(template,loc) {
+    return {...template,npcs:(template.npcs||[]).map(n=>{
+      const key=n.action?.shop;if(!names[key])return n;
+      const v=vendor(loc,key);return {...n,id:loc.id+'_'+key+'_shopkeeper',name:v.npc,role:v.name,barks:[v.quote]};
+    })};
+  }
+  O.SettlementMarkets={location,roster,vendor,shop,room,localRoom,generate};
+})();

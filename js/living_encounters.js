@@ -1869,7 +1869,7 @@
   // Interactive in-game Traveling Merchant Trade Modal (Buy & Sell on the Road)
   function openTradeModal(cfg) {
     if (typeof document === "undefined") return;
-    const { state, itemsDb, stockIds, discount = 0, title = "Traveling Road Merchant", subtitle = "Roadside Caravan Trade", onBuy, onSell, onClose } = cfg || {};
+    const { state, itemsDb, stockIds, discount = 0, title = "Traveling Road Merchant", subtitle = "Roadside Caravan Trade", onBuy, onSell, onClose, bindItemInspection, clearItemInspection } = cfg || {};
     if (!state || !itemsDb) return;
 
     const existing = document.getElementById("modal-road-merchant");
@@ -1884,14 +1884,27 @@
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
     const stock = (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
 
+    const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(); };
+    const bindInspection = (el, id, opts) => {
+      if (!bindItemInspection || !el || !id) return;
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", "Inspect " + (itemsDb[id]?.name || "item"));
+      el.classList.add("focus-visible:outline", "focus-visible:outline-amber-400");
+      bindItemInspection(el, id, opts);
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+      });
+    };
     const render = () => {
+      clearItemInspection?.();
       const bp = Array.isArray(state.backpack) ? state.backpack : [];
       const rows = tab === "buy"
         ? stock.map((s, idx) => {
             const cost = buyPrice(s.item);
             const canAfford = (state.gold || 0) >= cost && !s.sold;
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-stone-700 bg-stone-900/80 px-3 py-2">
-              <div class="min-w-0">
+              <div data-inspect-buy="${idx}" class="min-w-0 flex-1">
                 <div class="text-sm font-semibold text-amber-200 truncate">${s.item.name}</div>
                 <div class="text-[11px] text-stone-400 truncate">${(s.item.desc || s.item.type || "").slice(0, 72)}</div>
               </div>
@@ -1905,7 +1918,7 @@
             const qty = typeof entry === "object" && entry.qty ? entry.qty : 1;
             const val = sellPrice(it);
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-stone-700 bg-stone-900/80 px-3 py-2">
-              <div class="min-w-0">
+              <div data-inspect-sell="${idx}" class="min-w-0 flex-1">
                 <div class="text-sm font-semibold text-stone-100 truncate">${it.name}${qty > 1 ? ` ×${qty}` : ""}</div>
                 <div class="text-[11px] text-stone-400 truncate">${it.type || "item"} • ${it.rarity || "common"}</div>
               </div>
@@ -1931,7 +1944,18 @@
         <div class="max-h-80 overflow-y-auto p-3 space-y-2">${rows || `<div class="text-center text-xs text-stone-500 py-6">Nothing left for sale.</div>`}</div>
       </div>`;
 
-      modal.querySelector("[data-close]")?.addEventListener("click", () => { modal.remove(); if (onClose) onClose(); });
+      modal.querySelectorAll("[data-inspect-buy]").forEach(el => {
+        const s = stock[Number(el.dataset.inspectBuy)];
+        if (s) bindInspection(el, s.id, { price: buyPrice(s.item), slotLabel: "Merchant Stock" });
+      });
+      modal.querySelectorAll("[data-inspect-sell]").forEach(el => {
+        const entry = bp[Number(el.dataset.inspectSell)];
+        const id = typeof entry === "string" ? entry : entry?.id;
+        if (id && itemsDb[id]) bindInspection(el, id, {
+          qty: entry?.qty || 1, price: sellPrice(itemsDb[id]), priceLabel: "Merchant Offer (per item)", slotLabel: "Backpack"
+        });
+      });
+      modal.querySelector("[data-close]")?.addEventListener("click", close);
       modal.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => { tab = btn.dataset.tab; render(); }));
       modal.querySelectorAll("[data-buy]").forEach(btn => btn.addEventListener("click", () => {
         const s = stock[Number(btn.dataset.buy)];
@@ -1946,7 +1970,7 @@
       }));
     };
 
-    modal.addEventListener("click", (e) => { if (e.target === modal) { modal.remove(); if (onClose) onClose(); } });
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
     document.body.appendChild(modal);
     render();
   }

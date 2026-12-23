@@ -828,6 +828,7 @@
     return count;
   }
   registerNortariaGraphInteriors();
+  INTERIOR_DEFS.market = global.OAKHAVEN.SettlementMarkets.room(INTERIOR_DEFS.market,global.OAKHAVEN.SettlementMarkets.location("oakhaven_village"));
 
   const Interiors = {
     COLS,

@@ -1617,7 +1617,7 @@
         : `<div class="w-11 h-11 rounded-lg bg-stone-900 border border-amber-700/50 flex items-center justify-center text-xl shrink-0">${meta.icon}</div>`;
 
       const priceLine = opts.price != null
-        ? `<span>Shop Price: <strong class="text-amber-300">🪙 ${opts.price} GP</strong></span>`
+        ? `<span>${opts.priceLabel || "Shop Price"}: <strong class="text-amber-300">🪙 ${opts.price} GP</strong></span>`
         : `<span>Sell Value: <strong class="text-amber-300">🪙 ${it.value || 0} GP</strong>${qty > 1 ? ` <span class="text-stone-400">(${(it.value || 0) * qty} GP stack)</span>` : ""}</span>`;
 
       const passivePills = collectItemPassivePills(it);
@@ -12508,15 +12508,21 @@
     }
 
     function renderDistrictMarket(box) {
-      const shop = SHOPS[currentShop];
-      const shopGreeting = getShopkeeperGreeting(currentShop, shop);
-      const isSingleStall = !!(focusedInteriorNpc && focusedInteriorNpc.action?.type === "market");
+      hideItemTooltip(true);
+      const markets = window.OAKHAVEN.SettlementMarkets;
+      const settlement = markets.location(getCurrentBindableSettlement()?.id);
+      const availableShops = markets.roster(settlement);
+      if (!availableShops.includes(currentShop)) currentShop = availableShops[0];
+      const shop = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day);
+      const shopGreeting = settlement.id === "oakhaven_village" ? getShopkeeperGreeting(currentShop, shop) : shop.quote;
+      const modalTitle = document.getElementById("building-modal-title");
+      if (modalTitle) modalTitle.textContent = shop.npc + " — " + shop.name;
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-display text-xl font-bold text-amber-300">${isSingleStall ? shop.name : "Market District"}</h3>
-          ${isSingleStall ? "" : `<div class="flex gap-1.5">
-            ${["armory","apothecary","curios"].map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${SHOPS[k].name.split(" ")[0]}</button>`).join("")}
-          </div>`}
+          <div><h3 class="font-display text-xl font-bold text-amber-300">${settlement.name} Market</h3><div class="text-[11px] text-stone-400">${availableShops.length} merchants · Next delivery: Day ${shop.restockDay}</div></div>
+          <div class="flex flex-wrap gap-1.5 w-full">
+            ${availableShops.map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${markets.vendor(settlement,k).name}</button>`).join("")}
+          </div>
         </div>
         <div class="p-3 rounded-xl bg-stone-950/70 border border-amber-700/30 mb-4 flex flex-wrap items-center justify-between gap-2">
           <div class="flex-1 min-w-[200px]">
@@ -12541,7 +12547,7 @@
       if (speakShopBtn) {
         speakShopBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name });
       }
-      const shopVisitKey = `market:${currentShop}`;
+      const shopVisitKey = `market:${settlement.id}:${currentShop}`;
       if (lastTownAutoSpokenKey !== shopVisitKey) {
         lastTownAutoSpokenKey = shopVisitKey;
         window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name, autoOnly: true });
@@ -12558,20 +12564,28 @@
       }
 
       const buyEl = box.querySelector("#mkt-buy");
+      if (!shop.stock.length) buyEl.innerHTML = `<p class="p-3 text-xs text-stone-400">No stock suitable for your current experience. Check again after gaining levels and the next delivery.</p>`;
       shop.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
-        const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
-        const ok = getTownGold() >= effPrice && state.backpack.length < 12;
+        if (!it) return;
+        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price, entry.id));
+        const soldOut = entry.qty === 0;
+        const ok = !soldOut && getTownGold() >= effPrice;
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-        r.innerHTML = `<div><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
+        r.innerHTML = `<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400 break-words">${it.desc || ""}</div><div class="text-[10px] ${soldOut?"text-stone-500":"text-emerald-300"}">${entry.qty===null?"Regular supply":soldOut?"Sold out until delivery":`${entry.qty} in stock`}</div></div>
+          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${soldOut?"Sold out":`${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}`}</button>`;
         r.querySelector("button").onclick = () => {
+          const live = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day).stock.find(e=>e.id===entry.id);
+          if (live !== entry || live.qty===0) return renderDistrictMarket(box);
           if (getTownGold() < effPrice) return toast("Not enough gold!", "bad");
-          if (!addToPack(entry.id)) return;
+          if (!addItemToContainer("backpack",entry.id,1,12)) return toast("Backpack is full!", "bad");
           spendGoldWithVault(effPrice);
+          if (entry.qty!==null) entry.qty--;
           sfx("coin");
+          showItemGainedPopup(entry.id,1,{label:"Purchased"});
           toast(`Bought ${it.name}!`, "gold");
+          saveToSlot(activeSaveSlot,true);
           renderDistrictMarket(box); renderSheet();
         };
         bindItemTooltip(r.querySelector("[data-item-name]"), entry.id, { price: effPrice });
@@ -12601,6 +12615,7 @@
             state.gold += it.value * sellQty;
             sfx("coin");
             toast(`Sold ${sellQty}x ${it.name} for ${it.value * sellQty} GP!`, "good");
+            saveToSlot(activeSaveSlot,true);
             if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
               renderDungeonMerchant();
             } else {
@@ -23014,6 +23029,8 @@
             discount: opts.discount || 0,
             title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
             subtitle: opts.subtitle || "Roadside Caravan Trade",
+            bindItemInspection: bindItemTooltip,
+            clearItemInspection: () => hideItemTooltip(true),
             onBuy: (itemId, cost, item) => {
               if ((state.gold || 0) < cost) { toast("Not enough gold!", "bad"); return false; }
               state.gold -= cost;
