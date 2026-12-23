@@ -7,6 +7,164 @@
 
   const TIER_RADIUS = { origin: 30, small: 16, notable: 23, keystone: 31 };
 
+
+  // The user-provided transparent 6 × 5 atlas. Source rectangles are measured
+  // from the actual 1374 × 1145 image, not inferred from equal grid cells.
+  const ICON_ATLAS = "images/ui/heroic_node_icons.webp";
+  const ICON_SIZE = 216;
+  const ICON_X = [33,252,472,689,906,1127];
+  const ICON_Y = [39,260,475,687,901];
+  const NODE_ART = {
+    "hc_origin": 0,
+    "might_root": 1,
+    "might_stem": 2,
+    "might_fork_l": 3,
+    "might_fork_r": 4,
+    "might_core_notable": 26,
+    "might_lw_1": 3,
+    "might_lw_2": 25,
+    "might_lw_3": 5,
+    "might_lw_notable": 3,
+    "might_rw_1": 1,
+    "might_rw_2": 11,
+    "might_rw_3": 26,
+    "might_rw_notable": 11,
+    "might_mid_1": 2,
+    "might_mid_notable": 26,
+    "might_outer_l": 25,
+    "might_outer_r": 4,
+    "might_bridge": 6,
+    "ks_iron_reflexes": 5,
+    "ks_resolute_technique": 8,
+    "shadow_root": 6,
+    "shadow_stem": 6,
+    "shadow_fork_l": 10,
+    "shadow_fork_r": 9,
+    "shadow_core_notable": 7,
+    "shadow_lw_1": 7,
+    "shadow_lw_2": 6,
+    "shadow_lw_3": 8,
+    "shadow_lw_notable": 7,
+    "shadow_rw_1": 9,
+    "shadow_rw_2": 8,
+    "shadow_rw_3": 9,
+    "shadow_rw_notable": 9,
+    "shadow_mid_1": 6,
+    "shadow_mid_notable": 8,
+    "shadow_outer_l": 7,
+    "shadow_outer_r": 9,
+    "shadow_bridge": 29,
+    "ks_ghost_dance": 7,
+    "ks_crimson_hunger": 9,
+    "arcana_root": 14,
+    "arcana_stem": 13,
+    "arcana_fork_l": 14,
+    "arcana_fork_r": 15,
+    "arcana_core_notable": 12,
+    "arcana_lw_1": 14,
+    "arcana_lw_2": 2,
+    "arcana_lw_3": 14,
+    "arcana_lw_notable": 14,
+    "arcana_rw_1": 13,
+    "arcana_rw_2": 15,
+    "arcana_rw_3": 20,
+    "arcana_rw_notable": 15,
+    "arcana_mid_1": 14,
+    "arcana_mid_notable": 12,
+    "arcana_outer_l": 9,
+    "arcana_outer_r": 3,
+    "arcana_bridge": 29,
+    "ks_blood_magic": 9,
+    "ks_mind_over_matter": 17,
+    "dawn_root": 16,
+    "dawn_stem": 16,
+    "dawn_fork_l": 3,
+    "dawn_fork_r": 22,
+    "dawn_core_notable": 16,
+    "dawn_lw_1": 5,
+    "dawn_lw_2": 2,
+    "dawn_lw_3": 3,
+    "dawn_lw_notable": 5,
+    "dawn_rw_1": 22,
+    "dawn_rw_2": 27,
+    "dawn_rw_3": 16,
+    "dawn_rw_notable": 16,
+    "dawn_mid_1": 17,
+    "dawn_mid_notable": 16,
+    "dawn_outer_l": 3,
+    "dawn_outer_r": 16,
+    "dawn_bridge": 29,
+    "ks_unbroken_vow": 3,
+    "ks_zealots_oath": 16,
+    "fortune_root": 18,
+    "fortune_stem": 19,
+    "fortune_fork_l": 21,
+    "fortune_fork_r": 20,
+    "fortune_core_notable": 18,
+    "fortune_lw_1": 21,
+    "fortune_lw_2": 28,
+    "fortune_lw_3": 21,
+    "fortune_lw_notable": 21,
+    "fortune_rw_1": 28,
+    "fortune_rw_2": 18,
+    "fortune_rw_3": 20,
+    "fortune_rw_notable": 19,
+    "fortune_mid_1": 18,
+    "fortune_mid_notable": 18,
+    "fortune_outer_l": 4,
+    "fortune_outer_r": 18,
+    "fortune_bridge": 29,
+    "ks_avatar_of_fire": 21,
+    "ks_fateweaver": 18,
+    "occult_root": 24,
+    "occult_stem": 23,
+    "occult_fork_l": 23,
+    "occult_fork_r": 3,
+    "occult_core_notable": 24,
+    "occult_lw_1": 23,
+    "occult_lw_2": 23,
+    "occult_lw_3": 23,
+    "occult_lw_notable": 23,
+    "occult_rw_1": 25,
+    "occult_rw_2": 5,
+    "occult_rw_3": 12,
+    "occult_rw_notable": 3,
+    "occult_mid_1": 24,
+    "occult_mid_notable": 22,
+    "occult_outer_l": 23,
+    "occult_outer_r": 25,
+    "occult_bridge": 29,
+    "ks_ancestral_bond": 23,
+    "ks_soul_ward": 10
+  };
+  let atlasImage = null;
+
+  function nodeArt(node) {
+    const i = NODE_ART[node.id] ?? 0;
+    return { x: ICON_X[i % 6], y: ICON_Y[Math.floor(i / 6)] };
+  }
+  function nodeIconHtml(node, small = false) {
+    const { x, y } = nodeArt(node);
+    return `<span aria-hidden="true" class="oh-heroic-art ${small ? "oh-heroic-art-small" : ""}" style="--oh-icon-x:${x/(1374-ICON_SIZE)*100}%;--oh-icon-y:${y/(1145-ICON_SIZE)*100}%"></span>`;
+  }
+  function drawNodeArt(c, node, r, isAlloc, isAvail) {
+    if (!atlasImage) {
+      atlasImage = new Image();
+      atlasImage.src = ICON_ATLAS;
+    }
+    const size = r * (node.tier === "keystone" ? 1.38 : 1.82);
+    const { x, y } = nodeArt(node);
+    c.save();
+    if (!isAlloc && !isAvail) c.globalAlpha *= 0.72;
+    if (atlasImage.complete && atlasImage.naturalWidth === 1374 && atlasImage.naturalHeight === 1145) {
+      c.drawImage(atlasImage, x, y, ICON_SIZE, ICON_SIZE, node.x-size/2, node.y-size/2, size, size);
+    } else {
+      c.fillStyle = "#d8b66d";
+      c.beginPath(); c.arc(node.x,node.y,Math.max(2,r*0.18),0,Math.PI*2); c.fill();
+    }
+    c.restore();
+  }
+
   let bound = false;
   let canvas = null;
   let ctx = null;
@@ -340,6 +498,10 @@
         }
       }
 
+      // Painted node icon; state markers remain above the artwork.
+      drawNodeArt(ctx, node, r, isAlloc, isAvail);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       // A gold center marker distinguishes awakened nodes at overview zoom.
       if (isAlloc) {
         ctx.beginPath();ctx.arc(node.x+r*0.64,node.y-r*0.64,Math.max(4,2.1/cam.zoom),0,Math.PI*2);
@@ -348,13 +510,6 @@
         ctx.beginPath();ctx.arc(node.x,node.y,r+4,0,Math.PI*2);
         ctx.strokeStyle="#eaa83c";ctx.lineWidth=Math.max(2,1.1/cam.zoom);ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
       }
-      // Node Icon
-      const fontSize = node.tier === "keystone" ? 22 : (node.tier === "notable" || node.tier === "origin" ? 19 : 14);
-      ctx.font = `${fontSize}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = isAlloc || isAvail ? "#ffffff" : "rgba(231,229,228,0.85)";
-      ctx.fillText(node.icon || "✦", node.x, node.y + 1);
 
       // Node label when zoomed in enough
       if (cam.zoom >= 0.85 || (node.tier === "keystone" && cam.zoom >= 0.48) || isHovered || isSelected) {
@@ -469,7 +624,7 @@
     inspectorEl.innerHTML = `
       <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2.5">
         <div class="flex items-start gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-stone-900 border flex items-center justify-center text-xl shrink-0" style="border-color:${meta.color}">${activeNode.icon}</div>
+          ${nodeIconHtml(activeNode)}
           <div class="min-w-0">
             <div class="font-display font-bold text-sm text-amber-100 leading-tight">${activeNode.name}</div>
             <div class="flex items-center gap-1.5 mt-1 flex-wrap">
@@ -485,7 +640,7 @@
 
       <div class="p-3 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2 text-xs">
         <div class="font-display text-[11px] uppercase tracking-wider text-amber-300 font-bold">Active Tree Totals</div>
-        ${activeKeystones.length ? `<div class="space-y-1">${activeKeystones.map(k => `<div class="px-2 py-1 rounded bg-amber-950/50 border border-amber-500/40 text-[11px] font-semibold text-amber-200">${k.icon} ${k.name}</div>`).join("")}</div>` : ""}
+        ${activeKeystones.length ? `<div class="space-y-1">${activeKeystones.map(k => `<div class="px-2 py-1 rounded bg-amber-950/50 border border-amber-500/40 text-[11px] font-semibold text-amber-200">${nodeIconHtml(k, true)} ${k.name}</div>`).join("")}</div>` : ""}
         <div class="flex flex-wrap gap-1">${statPills.length ? statPills.map(p => `<span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700 text-[10px] text-stone-200">${p}</span>`).join("") : `<span class="text-[11px] text-stone-500 italic">No passive bonuses allocated yet.</span>`}</div>
       </div>
 
