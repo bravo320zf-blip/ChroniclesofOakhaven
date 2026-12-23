@@ -1073,7 +1073,7 @@
         artPath: cfg.artPath || null,
         x: fit.x, y: fit.y,
         vx: fit.x, vy: fit.y,
-        sizeLabel: sSizeInfo.size || "Medium",
+        sizeLabel: restored?.sizeLabel || sSizeInfo.size || "Medium",
         sizeTiles: fit.sizeTiles || 1,
         hp: cfg.hp || 24,
         maxHp: cfg.maxHp || cfg.hp || 24,

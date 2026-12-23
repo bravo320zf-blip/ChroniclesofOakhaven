@@ -1898,6 +1898,7 @@
       }
 
       const clickedComp = this.findCompanionAtPixel(px, py, rect.width, rect.height);
+      if(clickedComp?.isSummon){this.hooks?.onInspectCompanion?.(clickedComp.id);return;}
       if (clickedComp && Math.hypot(this.hero.x - clickedComp.x, this.hero.y - clickedComp.y) <= 2.5) {
         clickedComp.speech = clickedComp.speech && performance.now() < clickedComp.speechUntil
           ? clickedComp.speech

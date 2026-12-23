@@ -2464,7 +2464,7 @@
         maxHp: cd.maxHp,
         mp: Math.max(0, curMp || 0),
         maxMp: cd.maxMp,
-        primarySrc: comp.portraitSrc || tok.primarySrc,
+        primarySrc: global.OAKHAVEN?.PersistentMagic?.form(comp,st)?.token || comp.portraitSrc || tok.primarySrc,
         fallbackSrc: comp.fallbackSrc || tok.fallbackSrc,
         isHero: false,
         downed: comp.downed || (curHp || 0) <= 0,

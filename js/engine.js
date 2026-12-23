@@ -3947,7 +3947,7 @@
     const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
-      if (buildingModalOpen) return true;
+      if (buildingModalOpen || document.getElementById("persistent-magic-dialog")?.open) return true;
       for (const id of MAP_MODAL_IDS) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) return true;
@@ -4733,6 +4733,11 @@
     const isSummoning=ab=>!!(ab?.summonKey||ab?.summon);
     const summonKeyFor=ab=>ab.summonKey||"custom:"+(ab.summon?.name||"ally");
     function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
+    function summonDetails(ab){
+      if(!isSummoning(ab))return "";
+      const key=summonKeyFor(ab),[stat,days]=magic().rule(key),stats=getDerived(state).s;
+      return " • "+days+" in-game day(s) • "+stat+" limit "+magic().capFor(key,stats)+" • "+(window.OAKHAVEN?.VTT?.summonCapacity?.(key,"hero")??0)+" slot(s) available";
+    }
     function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
     function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
     function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay))return {mode:"ranged",meleeReach:5,rangeFt:60,name:w?.name||"Ranged Weapon"};if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
@@ -4853,7 +4858,7 @@
         occupied.add(`${spot.x},${spot.y}`);
         return {
           id: comp.id,
-          name: comp.name.split(" ")[0],
+          name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
           portraitSrc: comp.portraitSrc,
           fallbackSrc: comp.fallbackSrc,
           downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -17280,6 +17285,7 @@
       }
       activeCombat = null;
       window.OAKHAVEN?.VTT?.stop();
+      refreshPersistentMagic(true);
       sfx("miss");
       bgm("adventure");
       goToAdvPage(dest, { type:"info", text:"You disengaged and fell back." });
@@ -17389,6 +17395,7 @@
       addLog(msg, "good"); toast(msg, "good");
       advanceWorldTime(30);
       activeCombat = null;
+      refreshPersistentMagic(true);
       renderAdvPage({ type:"good", text:msg });
       renderSheet();
     }
@@ -19477,7 +19484,7 @@
             : "bg-purple-950 hover:bg-purple-900 border-purple-500/60 text-purple-200";
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+          b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${summonDetails(ab)}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const tag = !canSummon(ab)?"Summon limit":used?"Used":(cost>0?`${cost} MP`:"1/Combat");
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
           b.textContent = label;
@@ -19512,7 +19519,7 @@
           const hasCharge = maxCh <= 0 || leftCh > 0;
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
-          const ok = hasCharge && !slotSpent && state.mp >= cost;
+          const ok = hasCharge && !slotSpent && state.mp >= cost && canSummon(ab);
           const itemTgt = getTgt("item", ab, { item: ITEMS_DB[itemId] || null });
           const meleeOut = ok && isMeleeOut(itemTgt);
           const itemKey = `item:${itemId}`;
@@ -19523,7 +19530,7 @@
             : "bg-teal-950 hover:bg-teal-900 border-teal-400/70 text-teal-200";
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"} • ${itemTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"} • ${itemTgt.badge}] ${ab.desc}${summonDetails(ab)}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const parts = [];
           if (isBonus) parts.push("⚡");
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
@@ -19536,7 +19543,7 @@
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
-            desc: ab.desc || "Activated ability granted by your equipped item."
+            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab)
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
@@ -19564,7 +19571,7 @@
         const isBonus = isBonusSpell(sp);
         const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const canPay = isHpCost ? (state.hp > mpCost) : (state.mp >= mpCost);
-        const ok = !slotSpent && canPay;
+        const ok = !slotSpent && canPay && canSummon(sp);
         const spTgt = getTgt("spell", sp);
         const spSum = cVfx?.getSpellSummary ? cVfx.getSpellSummary(sp, { weapon: wpNow }) : null;
         const meleeOut = ok && isMeleeOut(spTgt);
@@ -19577,7 +19584,8 @@
         b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
         b.disabled = !ok;
         b.title = `[${spSum ? `${spSum.targetLabel} • ${spSum.rangeLabel} • ${spSum.actionLabel}` : `${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}`}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-        const costTag = isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
+        b.title += summonDetails(sp);
+        const costTag = !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${costTag})`;
         b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
@@ -19589,7 +19597,7 @@
           title: `${sp.icon || "✨"} ${sp.name}`,
           source: `✨ Prepared Spell${spSum?.schoolLabel ? ` • ${spSum.schoolLabel}` : (sp.school ? ` • ${sp.school}` : "")}`,
           badges: spBadges,
-          desc: sp.desc || "Arcane spell."
+          desc: (sp.desc || "Arcane spell.")+summonDetails(sp)
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
@@ -22367,6 +22375,7 @@
           if (buildingModalOpen) renderTown();
         },
         onInspectCompanion: (compId) => {
+          if(magic().list(state).some(a=>a.uid===compId)){openPersistentMagic();return;}
           if (compId) openUnifiedNpcSheet("companion", compId);
         },
         onExit: () => {
