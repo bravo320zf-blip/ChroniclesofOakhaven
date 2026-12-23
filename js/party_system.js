@@ -2853,7 +2853,7 @@
                   <span class="text-stone-100 font-semibold truncate">${cit.name}</span>
                   ${qBadge}${rBadge}
                 </div>
-                <div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>
+                <div class="text-[10px] text-stone-400">${cit.type === "camping_kit" ? `⛺ ${Math.max(0, typeof entry === "object" && Number.isFinite(entry.durability) ? Math.min(entry.durability, cit.maxDurability || 1) : (cit.maxDurability || 1))}/${cit.maxDurability || 1} safe nights remaining` : (cit.desc || "")}</div>
               </div>
             </div>
             <span class="text-amber-400/80 text-[10px] shrink-0">${(cit.value || 0) * cqty} GP</span>

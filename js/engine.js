@@ -2065,33 +2065,58 @@
       return Math.max(1, it.maxDurability || 1);
     }
 
-    function findCampingKitInBackpack() {
-      if (!state || !Array.isArray(state.backpack)) return null;
+    // Camping supplies are company resources, but durability belongs to the
+    // original carrier. Use the most worn usable kit first; ties prefer hero,
+    // then shared pouch, then active companions in party order.
+    function findCampingKitInParty() {
+      if (!state) return null;
+      const packs = [
+        { inventory: state.backpack, ownerName: state.name || "Hero", ownerId: "hero" },
+        { inventory: state.sharedPouch, ownerName: "Shared Party Pouch", ownerId: "sharedPouch" },
+        ...(state.party || []).filter(c => c && !c.dead && !c.downed && !c.townRun && (c.hp || 0) > 0)
+          .map(c => ({ inventory: c.inventory, ownerName: c.name || "Companion", ownerId: c.id }))
+      ];
       let best = null;
-      for (let i = 0; i < state.backpack.length; i++) {
-        const entry = state.backpack[i];
-        const id = getEntryId(entry);
-        const it = ITEMS_DB[id];
-        if (!it || it.type !== "camping_kit") continue;
-        const dur = getEntryDurability(entry, id);
-        if (dur <= 0) continue;
-        if (!best || dur < best.durability) {
-          best = { idx: i, entry, id, item: it, durability: dur, maxDurability: it.maxDurability || dur };
+      for (const pack of packs) {
+        if (!Array.isArray(pack.inventory)) continue;
+        for (let i = 0; i < pack.inventory.length; i++) {
+          const entry = pack.inventory[i];
+          const id = getEntryId(entry), item = ITEMS_DB[id];
+          if (!item || item.type !== "camping_kit") continue;
+          const maxDurability = Math.max(1, item.maxDurability || 1);
+          const durability = Math.min(maxDurability, getEntryDurability(entry, id));
+          if (!Number.isFinite(durability) || durability <= 0) continue;
+          if (!best || durability < best.durability) {
+            best = { ...pack, idx:i, entry, id, item, durability, maxDurability };
+          }
         }
       }
       return best;
     }
 
     function consumeCampingKitDurability() {
-      const kit = findCampingKitInBackpack();
+      const kit = findCampingKitInParty();
       if (!kit) return null;
-      const nextDur = kit.durability - 1;
-      if (nextDur <= 0) {
-        state.backpack.splice(kit.idx, 1);
-      } else {
-        state.backpack[kit.idx] = { id: kit.id, qty: 1, durability: nextDur };
-      }
+      const nextDur = Math.max(0, kit.durability - 1);
+      const qty = getEntryQty(kit.entry);
+      // Normally kits are unstackable. Honor old saves that contain stacks
+      // without deleting the other unused kits or resetting the active kit.
+      if (nextDur <= 0 && qty <= 1) kit.inventory.splice(kit.idx, 1);
+      else kit.inventory[kit.idx] = {
+        ...(typeof kit.entry === "object" && kit.entry ? kit.entry : {}),
+        id: kit.id, qty: nextDur > 0 ? qty : qty - 1,
+        durability: nextDur > 0 ? nextDur : kit.maxDurability
+      };
       return { ...kit, remainingDurability: nextDur };
+    }
+
+    // Apply once at the loot-award boundary, after ordinary drop chances
+    // and rarity rolls. This halves the original chance at every rarity,
+    // including fixed items on random encounters and bonus loot rolls.
+    // Purchasing, crafting, transferring and loading existing kits bypass it.
+    function keepFoundLoot(itemId, rng = Math.random) {
+      const item = ITEMS_DB[itemId];
+      return !!item && (item.type !== "camping_kit" || rng() < 0.5);
     }
 
     function makeStackEntry(itemId, qty = 1, durability = null) {
@@ -3779,10 +3804,10 @@
       if (longRestBtn) {
         longRestBtn.classList.toggle("hidden", !canWildRest);
         if (canWildRest) {
-          const kit = findCampingKitInBackpack();
+          const kit = findCampingKitInParty();
           if (kit) {
             setHudIconLabel(longRestBtn, "icon_moon.png", `Long Rest (Safe ${kit.durability}/${kit.maxDurability})`);
-            longRestBtn.title = `Long Rest using ${kit.item.name} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
+            longRestBtn.title = `Long Rest using ${kit.item.name} from ${kit.ownerName} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
           } else if (syn?.watchfulCompany) {
             setHudIconLabel(longRestBtn, "icon_moon.png", "Long Rest (1/8 Watch)");
             longRestBtn.title = `Long Rest without a Camping Kit — 👁️ Camp Watch (${syn.scoutName}) halves ambush risk to 1 in 8 (+2 Init & Evade if attacked)`;
@@ -6174,7 +6199,7 @@
         const shortOdds = syn?.watchfulCompany ? 0.05 : 0.10; // 1/20 with Camp Watch vs 1/10
         ambushed = Math.random() < shortOdds;
       } else {
-        const kitFound = findCampingKitInBackpack();
+        const kitFound = findCampingKitInParty();
         if (kitFound) {
           usedKit = consumeCampingKitDurability();
           ambushed = false;
@@ -6182,7 +6207,8 @@
             const leftNote = usedKit.remainingDurability > 0
               ? `${usedKit.remainingDurability}/${usedKit.maxDurability} durability left`
               : "used up";
-            addLog(`⛺ Pitched ${usedKit.item.name} (${leftNote}) for an undisturbed Long Rest.`, "info");
+            addLog(`⛺ Used ${usedKit.item.name} from ${usedKit.ownerName} (${leftNote}) for an undisturbed Long Rest.`, "info");
+            toast(`⛺ ${usedKit.ownerName}: ${usedKit.item.name} (${leftNote})`, "info");
           }
         } else {
           const longOdds = syn?.watchfulCompany ? 0.125 : 0.25; // 1/8 with Camp Watch vs 1/4
@@ -14132,7 +14158,7 @@
     }
 
     function handlePartyLootDrops(itemIds, opts = {}) {
-      const ids = (itemIds || []).filter(id => id && ITEMS_DB[id]);
+      const ids = (itemIds || []).filter(id => id && ITEMS_DB[id] && (opts.foundLootChecked || keepFoundLoot(id)));
       if (!ids.length) return { heroNames: [], randomShares: [], rollIds: [], allDropped: [] };
       const PartyMod = window.OAKHAVEN?.Party;
       const living = Array.isArray(state?.party)
@@ -17228,20 +17254,20 @@
         state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + xpAward;
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
       }
-      const rawLootIds = [...(c.items || [])];
+      const rawLootIds = (c.items || []).filter(id => keepFoundLoot(id));
       if (typeof rollEncounterVaultDrop === "function") {
         const bonusDrop = rollEncounterVaultDrop(c);
-        if (bonusDrop) rawLootIds.push(bonusDrop);
+        if (bonusDrop && keepFoundLoot(bonusDrop)) rawLootIds.push(bonusDrop);
         if (state.hardcore && (c.isBoss || Math.random() < 0.5)) {
           const hcDrop = rollEncounterVaultDrop(c);
-          if (hcDrop) {
+          if (hcDrop && keepFoundLoot(hcDrop)) {
             rawLootIds.push(hcDrop);
             addLog(`💀 Hardcore Fortune uncovered extra loot: ${ITEMS_DB[hcDrop]?.name || hcDrop}!`, "gold");
           }
         }
         if (partyHasSkill("Lockpicking") && Math.random() < 0.15) {
           const lockDrop = rollEncounterVaultDrop(c);
-          if (lockDrop) {
+          if (lockDrop && keepFoundLoot(lockDrop)) {
             rawLootIds.push(lockDrop);
             addLog(`🗝️ Lockpicking pried open a hidden cache: ${ITEMS_DB[lockDrop]?.name || lockDrop}!`, "gold");
           }
@@ -17251,9 +17277,9 @@
         const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
         const advCtx = curAdv ? `${curAdv.title || ""} ${curAdv.subtitle || ""}` : "";
         const matDrops = window.OAKHAVEN.rollEncounterMaterialDrops(c, advCtx);
-        matDrops.forEach(mid => { if (mid) rawLootIds.push(mid); });
+        matDrops.forEach(mid => { if (mid && keepFoundLoot(mid)) rawLootIds.push(mid); });
       }
-      const lootRes = handlePartyLootDrops(rawLootIds, { delayMs: 260 });
+      const lootRes = handlePartyLootDrops(rawLootIds, { delayMs: 260, foundLootChecked: true });
       lootRes.allDropped.forEach(id => {
         if (state.activeAdv) state.activeAdv.lootItems.push(id);
       });
@@ -20050,7 +20076,10 @@
                 const cPills = ["weapon", "armor", "offhand", "accessory", "cloak"].includes(cit.type) && typeof collectItemStatPills === "function"
                   ? collectItemStatPills(cit)
                   : [];
-                const subHtml = cPills.length
+                const cDur = getEntryDurability(entry, cid);
+                const subHtml = cDur !== null
+                  ? `<div class="text-[10px] text-indigo-200">⛺ ${cDur}/${cit.maxDurability || 1} safe nights remaining</div>`
+                  : cPills.length
                   ? `<div class="flex flex-wrap gap-1 mt-0.5">${cPills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
                   : `<div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>`;
                 const row = document.createElement("div");
@@ -22910,11 +22939,12 @@
           const g = payload.gold || 0, xp = payload.xp || 0;
           if (g) state.gold = (state.gold || 0) + g;
           if (xp) gainXp(xp);
-          if (payload.item && ITEMS_DB[payload.item]) {
-            addToPack(payload.item, 1, { label: payload.title ? `📦 ${payload.title}` : "📦 Roadside Find" });
+          const foundItem = payload.item && keepFoundLoot(payload.item) ? payload.item : null;
+          if (foundItem) {
+            addToPack(foundItem, 1, { label: payload.title ? `📦 ${payload.title}` : "📦 Roadside Find" });
           }
           sfx("coin");
-          addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${payload.item ? `, +${ITEMS_DB[payload.item]?.name || payload.item}` : ""}!`, "gold");
+          addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${foundItem ? `, +${ITEMS_DB[foundItem]?.name || foundItem}` : ""}!`, "gold");
           toast(`📦 ${payload.title || "Found!"} (+${g}g, +${xp} XP)`, "good");
           saveToSlot(activeSaveSlot, true);
           renderHeroPanel();
