@@ -514,6 +514,35 @@
     ctx.restore();
   }
 
+  function drawAshlands(ctx,W,H,profile,t){
+    if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||window.document?.body?.classList.contains("oh-reduced-motion"))return;
+    ctx.save();try{
+      for(const [i,[x,y]] of (profile.steamPts||[]).entries())for(let j=0;j<5;j++){
+        const a=(t*.19+j*.2+i*.11)%1,r=W*(.012+.025*a);
+        const cx=x*W+Math.sin(i+j+t*.7)*W*.009+a*W*.045,cy=y*H-a*H*.10;
+        const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+        g.addColorStop(0,"rgba(230,221,209,"+(.13*Math.sin(a*Math.PI))+")");g.addColorStop(1,"rgba(230,221,209,0)");
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+      }
+      for(const [i,[x,y]] of (profile.treePts||[]).entries()){
+        const sway=Math.sin(t*1.1+i)*W*.004;
+        ctx.fillStyle="rgba(35,14,10,.12)";ctx.beginPath();ctx.ellipse(x*W+sway,y*H,W*.037,H*.034,0,0,Math.PI*2);ctx.fill();
+        for(let j=0;j<5;j++){
+          const a=(t*.16+j*.2+i*.13)%1;
+          ctx.globalAlpha=.7*Math.sin(a*Math.PI);ctx.fillStyle=j%2?"#b64c30":"#d9843a";
+          ctx.beginPath();ctx.ellipse(x*W+a*W*.15,y*H+Math.sin(t*2+j)*H*.012+a*H*.05,2.5,1.2,t*1.7+j,0,Math.PI*2);ctx.fill();
+        }ctx.globalAlpha=1;
+      }
+      for(const [i,[x,y]] of (profile.batPts||[]).entries())for(let j=0;j<4;j++){
+        const a=(t*.052+j*.025+i*.17)%1;if(a>.42)continue;
+        const u=a/.42,cx=x*W+u*W*.32,cy=y*H-u*H*.13+Math.sin(u*10+j)*H*.025;
+        const size=Math.max(3,W*.004),wing=Math.sin(t*19+j)*size*.65;
+        ctx.globalAlpha=Math.sin(u*Math.PI);ctx.fillStyle="#201714";ctx.beginPath();
+        ctx.moveTo(cx,cy);ctx.quadraticCurveTo(cx-size,cy-wing,cx-size*1.6,cy+size*.4);ctx.lineTo(cx,cy+size*.5);ctx.lineTo(cx+size*1.6,cy+size*.4);ctx.quadraticCurveTo(cx+size,cy-wing,cx,cy);ctx.fill();
+      }
+    }catch(e){/* optional atmosphere never interrupts actor rendering */}finally{ctx.restore();}
+  }
+
   window.OAKHAVEN.VttMapFX = {
     drawUnderTokens(ctx, W, H, mapUrl, biome, now, grid, waterMask=null) {
       if (!ctx || !W || !H) return;
@@ -524,6 +553,7 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
+      if(effects.includes("ashlands")){window.OAKHAVEN.MapTerrain?.drawLavaFlow(ctx,W,H,now,waterMask);drawAshlands(ctx,W,H,profile,t);}
       // Water is drawn once by the map renderer, not by the biome FX layer.
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);

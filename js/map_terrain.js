@@ -8,6 +8,7 @@ function profile(src){return profiles[String(src||"").split("?")[0].split("/").p
 function authored(src,x,y,flip=false){const p=profile(src);if(!p)return null;const px=(flip?1-x:x)*1200,py=y*800;
  if(p.bridge&&px>=522&&px<=678&&py>=240&&py<=560)return "open";
  if(p.open?.some(poly=>inside(poly,px,py)))return "open";
+ if(p.strictWalk)return p.walkPaths?.some(r=>r.points.some((b,i)=>i>0&&pointSegment(px,py,r.points[i-1],b)<=r.radius))?"open":"wall";
  if(p.barriers?.some(line=>line.some((b,i)=>i>0&&pointSegment(px,py,line[i-1],b)<12)))return "wall";
  if(p.water?.some(poly=>inside(poly,px,py)))return "water";
  if(p.solid?.some(poly=>inside(poly,px,py)))return "wall";
@@ -175,6 +176,8 @@ function reducedMotion(){return g.matchMedia?.("(prefers-reduced-motion: reduce)
 function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome=""){
  const wet=new Uint8Array(W*H),visual=new Uint8Array(W*H),weak=new Uint8Array(W*H),solid=new Uint8Array(W*H),p=profile(src),flow=flowProfile(src,biome);
  const flowSegments=pathSegments(flow.paths,flip,crop);
+ const lava=p?.lavaPaths?.length?new Uint8Array(W*H):null;
+ const lavaFlow=lava?{mode:"river",paths:p.lavaPaths,speed:.42}:null;
  const rocky=/ironreach|mountain|cliff|crag|highland|ashlands/i.test(src||"");
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x,k=i*4,r=px[k],g=px[k+1],b=px[k+2],lum=(r+g+b)/3;
@@ -188,7 +191,7 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
   const marsh=flow.mode==="still"&&g>=r+8&&b>=r+4&&Math.abs(g-b)<26&&lum>23&&lum<135;
   const murky=flow.murky&&g>=r+3&&g>=b-6&&lum>19&&lum<130&&(flow.surface||g>r+9);
   const sx=uv[0]*1200,sy=uv[1]*800,within=!flow.surface||flow.surface.some(poly=>inside(poly,sx,sy));
-  const eligible=flow.mode!=="dry"&&a!=="open"&&a!=="wall"&&within&&!flow.exclude?.some(poly=>inside(poly,sx,sy));
+  const eligible=flow.mode!=="dry"&&(p?.strictWalk?!!flow.surface:a!=="open"&&a!=="wall")&&within&&!flow.exclude?.some(poly=>inside(poly,sx,sy));
   // Pale, shallow and green-tinted water can fail the original blue-only test.
   // Use a stronger color seed, then recover adjoining muted water only;
   // never change collision, animate dry art, or bridge across painted banks.
@@ -202,6 +205,7 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
   const canopy=g>r+3&&g>b+14&&lum<76;
   const darkRock=rocky&&lum<63&&Math.max(r,g,b)-Math.min(r,g,b)<32;
   solid[i]=a==="wall"||(!a&&(canopy||darkRock))?1:0;
+  if(lava)lava[i]=r>135&&r>g*1.28&&g>b*1.20&&r-b>75?1:0;
  }
  // Recover at most two pixels from a genuine water seed. This closes
  // short gaps in the color mask without extending animation onto dry ground.
@@ -235,7 +239,7 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
  if(!p)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(cells[y][x]==="water"&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>cells[y+dy]?.[x+dx]==="water"))cells[y][x]=null;
  // Keep the original collision data separate from the water surface used by the renderer.
  const points=buildPoints(visual,flow,flip,crop);
- return {cells,points,wet,visual,src,flip,mode:flow.mode};
+ return {cells,points,wet,visual,src,flip,mode:flow.mode,lava,lavaPoints:lava?buildPoints(lava,lavaFlow,flip,crop):[]};
 }
 function fromImage(im,src,cols,rows,opts={}){
  if(!im||!im.naturalWidth||(!im.complete&&!im._ready))return null;
@@ -298,6 +302,29 @@ function drawWater(ctx,w,h,ts,mask){
   ctx.restore();
  }
 }
+// Moving hot highlights use the same bank-clipped flow tracks as water.
+function drawLavaFlow(ctx,w,h,ts,mask){
+ if(!mask?.lavaPoints?.length||reducedMotion())return;
+ ctx.save();
+ try{
+  ctx.scale(w/W,h/H);ctx.lineCap="round";ctx.lineJoin="round";
+  for(const p of mask.lavaPoints){
+   const a=(ts*.00022+p.phase)%1,fade=Math.sin(a*Math.PI);
+   if(fade<.1)continue;
+   ctx.strokeStyle="#ffe497";ctx.globalAlpha=.52*fade;ctx.lineWidth=.46;
+   if(p.track){
+    const end=(p.track.length-1)*a,start=Math.max(0,end-3.5),pts=[trackAt(p.track,start)];
+    for(let i=Math.ceil(start);i<end;i++)pts.push(p.track[i]);pts.push(trackAt(p.track,end));
+    if(pts.some(([x,y])=>!clearWater(mask.lava,x,y,.55)))continue;
+    ctx.beginPath();ctx.moveTo(...pts[0]);for(const xy of pts.slice(1))ctx.lineTo(...xy);ctx.stroke();
+   }else{
+    const r=.3+.55*fade;if(!clearWater(mask.lava,p.x,p.y,r+.1))continue;
+    ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.45,0,0,Math.PI*2);ctx.stroke();
+   }
+  }
+ }catch(error){if(!lastWaterDrawError){lastWaterDrawError=String(error);console.error("Lava FX failed",error);}}
+ finally{ctx.restore();}
+}
 // Coarse fallback only when art is unavailable or an authored wet grid has
 // no recognizable surface pixels. Quiet glints are constrained to the tiles.
 const gridCache=new Map();
@@ -314,5 +341,5 @@ function gridWater(grid){
  if(gridCache.size>=16)gridCache.delete(gridCache.keys().next().value);
  gridCache.set(key,mask);return mask;
 }
-O.MapTerrain={profile,authored,bridgeTile,stepBlocked,flowProfile,analyzePixels,fromImage,drawWater,gridWater};
+O.MapTerrain={profile,authored,bridgeTile,stepBlocked,flowProfile,analyzePixels,fromImage,drawWater,drawLavaFlow,gridWater};
 })(window);
