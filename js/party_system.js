@@ -829,6 +829,7 @@
   }
 
   function awardPartyXp(st, amt, itemsDb, callbacks) {
+    const P=global.OAKHAVEN.Progression;
     if (!st || !amt || !Array.isArray(st.party) || st.party.length === 0) return;
     const spellsDb = callbacks?.spellsDb || global.OAKHAVEN?.spells || {};
     const addLog = callbacks?.addLog || (() => {});
@@ -836,13 +837,13 @@
     const sfx = callbacks?.sfx || (() => {});
 
     for (const comp of st.party) {
-      if (!comp || comp.level >= 20) continue;
+      if (!comp || comp.level >= P.maxLevel) continue;
       comp.xp = (comp.xp || 0) + amt;
-      let needed = comp.level * 100;
+      let needed = P.required(comp.level,st.progressionMode);
       let leveled = false;
       const build = resolveCompanionBuild(comp);
       const statOrder = build?.statOrder || (CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior).order;
-      while (comp.level < 20 && comp.xp >= needed) {
+      while (comp.level < P.maxLevel && comp.xp >= needed) {
         comp.xp -= needed;
         comp.level++;
         leveled = true;
@@ -876,10 +877,10 @@
         recordCompanionActivity(comp, `Reached Lv.${comp.level} (+1 ${statName})`);
         toast(`⭐ ${comp.name} reached Lv.${comp.level}! (+1 ${statName}, full HP/MP)`, "gold");
         addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} toward ${build.name})!`, "gold");
-        needed = comp.level * 100;
+        needed = P.required(comp.level,st.progressionMode);
       }
       if (leveled) sfx("levelUp");
-      if (comp.level >= 20) comp.xp = 0;
+      if (comp.level >= P.maxLevel) comp.xp = 0;
     }
   }
 
@@ -2415,8 +2416,8 @@
     const tok = getCompanionTokenPaths(char);
     const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
     const mpPct = d.maxMp > 0 ? clamp(Math.round(((char.mp ?? d.maxMp) / d.maxMp) * 100), 0, 100) : 0;
-    const neededXp = char.level >= 20 ? 1 : char.level * 100;
-    const xpPct = char.level >= 20 ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
+    const neededXp = char.level >= global.OAKHAVEN.Progression.maxLevel ? 1 : global.OAKHAVEN.Progression.required(char.level,st.progressionMode);
+    const xpPct = char.level >= global.OAKHAVEN.Progression.maxLevel ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
     const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
     const effHireCost = ctx?.getEffectiveHireCost ? ctx.getEffectiveHireCost(char.hireCost) : char.hireCost;
     const partyFull = (st.party || []).length >= MAX_COMPANIONS;
@@ -2464,7 +2465,7 @@
           <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:${mpPct}%"></div></div>
         </div>
         <div>
-          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= 20 ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
+          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= global.OAKHAVEN.Progression.maxLevel ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-amber-400 transition-all" style="width:${xpPct}%"></div></div>
         </div>
       </div>

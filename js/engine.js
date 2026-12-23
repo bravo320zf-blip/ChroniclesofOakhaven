@@ -258,6 +258,7 @@
       spells: [],
       abilities: [],
       difficulty: "veteran",
+      progressionMode: "standard",
       hardcore: false
     };
     let state = null;
@@ -667,7 +668,8 @@
       druid_green_spirit: "druid_circle_of_the_green"
     };
 
-    const MAX_HERO_LEVEL = window.OAKHAVEN.GameRules.MAX_HERO_LEVEL;
+    const Progression = window.OAKHAVEN.Progression;
+    const MAX_HERO_LEVEL = Progression.maxLevel;
     const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
     const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
     const HC_HEROIC_SOULS_KEY = "oakhaven_hc_heroic_souls_v1";
@@ -1967,7 +1969,7 @@
         return;
       }
       state.xp += amt;
-      let needed = state.level * 100;
+      let needed = Progression.required(state.level,state.progressionMode);
       while (state.level < MAX_HERO_LEVEL && state.xp >= needed) {
         state.xp -= needed;
         state.level++;
@@ -2001,7 +2003,7 @@
           state.xp = 0;
           break;
         }
-        needed = state.level * 100;
+        needed = Progression.required(state.level,state.progressionMode);
       }
     }
 	
@@ -3354,6 +3356,7 @@
         subclassId: sub?.id || null,
         subclassName: sub?.name || "",
         difficulty: creation.difficulty || "veteran",
+        progressionMode: window.OAKHAVEN.Progression.mode(creation.progressionMode).id,
         activeModifiers: [],
         hardcore: !!creation.hardcore,
         level: 1, xp: 0, unspentStatPts: 0,
@@ -14097,7 +14100,9 @@
         const hcGoldMult = (state.hardcore ? 1.25 : 1) + lockGoldMult + treeGoldMult;
         const hcXpMult = (state.hardcore ? 1.20 : 1) + loreXpMult + treeXpMult;
         const endGold = Math.round((page.ending.gold || 0) * endScale * hcGoldMult);
-        const endXp = Math.round((page.ending.xp || 0) * endScale * hcXpMult);
+        const endXp = Progression.award(Math.round((page.ending.xp || 0) * endScale * hcXpMult),adv,"completion");
+        state.activeAdv.endingXpAward = endXp;
+        state.activeAdv.endingGoldAward = endGold;
         if (endGold > 0) {
           if (window.OAKHAVEN?.Party?.splitPartyGold) {
             window.OAKHAVEN.Party.splitPartyGold(state, endGold, getPartyUiContext());
@@ -14140,7 +14145,7 @@
               subtitle: cleanQuestSubtitle(adv.subtitle),
               endingTitle: page.ending.title || "Victory",
               trophy: page.ending.trophy || "",
-              xp: (state.activeAdv.lootXp || 0) + (page.ending.xp || 0),
+              xp: (state.activeAdv.lootXp || 0) + endXp,
               gold: (state.activeAdv.lootGold || 0) + (page.ending.gold || 0),
               items: [...(state.activeAdv.lootItems || [])],
               completedAt: new Date().toISOString()
@@ -14161,7 +14166,7 @@
         state.activeAdv.endingBonusMats = bonusMatIds;
         const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
         sfx("victory");
-        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${page.ending.xp} XP, +${page.ending.gold} GP${matNamesStr})`, "gold");
+        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${endXp} XP, +${endGold} GP${matNamesStr})`, "gold");
         advanceWorldTime(60);
       }
 
@@ -14225,9 +14230,10 @@
         }
         if (state.activeAdv) state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + eff.gold;
       }
-      if (eff.xp) {
-        gainXp(eff.xp);
-        if (state.activeAdv) state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + eff.xp;
+      const effectXp=Progression.award(eff.xp,ADVENTURES[state.activeAdv?.id],"skill");
+      if (effectXp) {
+        gainXp(effectXp);
+        if (state.activeAdv) state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + effectXp;
       }
       const gainedIds = [];
       if (eff.item) gainedIds.push(eff.item);
@@ -14246,7 +14252,11 @@
       if (eff.healHp) state.hp = Math.min(d.maxHp, state.hp + eff.healHp);
       if (eff.healMp) state.mp = Math.min(d.maxMp, state.mp + eff.healMp);
       if (eff.dmg) state.hp = Math.max(0, state.hp - eff.dmg);
-      if (eff.msg) { toast(eff.msg, eff.dmg ? "bad" : "good"); addLog(eff.msg, eff.dmg ? "bad" : "good"); }
+      if (eff.msg) {
+        const msg=effectXp!==eff.xp&&eff.xp?eff.msg.replace(/(\+?)(\d+)\s*XP\b/gi,(match,sign,amount)=>Number(amount)===Number(eff.xp)?sign+effectXp+" XP":match):eff.msg;
+        toast(msg,eff.dmg?"bad":"good");addLog(msg,eff.dmg?"bad":"good");
+      }
+      if(effectXp&&!eff.msg) {toast("+"+effectXp+" XP","good");addLog("+"+effectXp+" XP","good");}
     }
 
     function openSkillCheckPicker(ch, mode = "check") {
@@ -17290,7 +17300,7 @@
       const baseGold = Math.round((c.gold || 0) * rMult * hcGoldMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const baseXp = Math.round((c.xp || 25) * rMult * hcXpMult);
-      const xpAward = subP.xpFindPct > 0 ? Math.round(baseXp * (1 + subP.xpFindPct / 100)) : baseXp;
+      const xpAward = Progression.award(subP.xpFindPct > 0 ? Math.round(baseXp * (1 + subP.xpFindPct / 100)) : baseXp,ADVENTURES[state.activeAdv?.id],c.isBoss?"boss":"combat");
       const goldSplit = (goldAward > 0 && window.OAKHAVEN?.Party?.splitPartyGold)
         ? window.OAKHAVEN.Party.splitPartyGold(state, goldAward, getPartyUiContext())
         : { heroGold: goldAward, compShare: 0, shares: 1 };
@@ -19017,7 +19027,7 @@
         const upkeepDue = (!adv.isRandomEncounter && !retMap && Array.isArray(state.party) && state.party.length > 0)
           ? ` • 🍺 Inn Upkeep on Return: ${state.party.length * 50} GP`
           : "";
-        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}${upkeepDue}`;
+        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}${upkeepDue}`;
         if (primaryBtn) {
           if (retMap) {
             primaryBtn.textContent = alreadyAtNearest
@@ -19882,7 +19892,7 @@
         document.getElementById("sheet-xp-text").textContent = "MAX LEVEL";
         document.getElementById("sheet-xp-bar").style.width = "100%";
       } else {
-        const xpNeed = curLevel * 100;
+        const xpNeed = Progression.required(curLevel,state.progressionMode);
         const curXp = activeChar.xp || 0;
         document.getElementById("sheet-xp-text").textContent = `${curXp} / ${xpNeed}`;
         document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((curXp/xpNeed)*100))}%`;
@@ -21751,7 +21761,32 @@
         else renderCreationValidation(missing);
       }
     });
+    function renderProgressionPicker(scope) {
+      const grid=document.getElementById(scope+"-progression-grid"),desc=document.getElementById(scope+"-progression-desc");
+      if(!grid)return;
+      const target=scope==="menu"&&state?state:creation,selected=Progression.mode(target.progressionMode);
+      if(desc)desc.textContent=selected.desc+" • "+Progression.totalTo(Progression.maxLevel,selected.id).toLocaleString()+" total XP to level "+Progression.maxLevel+".";
+      grid.innerHTML="";
+      for(const mode of Object.values(Progression.modes)){
+        const btn=document.createElement("button");btn.type="button";
+        btn.className="oh-ui-button oh-ui-button--small whitespace-normal min-w-0 text-center "+(mode.id===selected.id?"border-amber-400 bg-amber-950 text-amber-100":"oh-ui-button--secondary");
+        btn.setAttribute("aria-pressed",String(mode.id===selected.id));
+        btn.textContent=mode.label+" ("+mode.multiplier+"× XP required)";
+        btn.onclick=()=>{
+          if(target===state){
+            Progression.setMode(state,mode.id);
+            saveToSlot(activeSaveSlot,true);
+            renderSheet();renderPartyBar();
+            toast("Progression: "+mode.label+" • current levels retained.","info");
+          }else creation.progressionMode=mode.id;
+          sfx("click");renderProgressionPicker(scope);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
     function renderCreationDifficulty() {
+      renderProgressionPicker("creation");
       const grid = document.getElementById("creation-difficulty-grid");
       const desc = document.getElementById("creation-difficulty-desc");
       const pill = document.getElementById("creation-difficulty-pill");
@@ -21783,6 +21818,7 @@
     }
 
     function renderMenuDifficulty() {
+      renderProgressionPicker("menu");
       const grid = document.getElementById("menu-difficulty-grid");
       const desc = document.getElementById("menu-difficulty-desc");
       const badge = document.getElementById("menu-difficulty-badge");

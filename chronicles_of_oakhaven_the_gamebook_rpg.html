@@ -398,6 +398,13 @@
         <div id="creation-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
+      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
+        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
+        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
+        <div id="creation-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="creation-progression-desc" class="text-[11px] text-stone-300"></p>
+      </div>
+
       <!-- Hardcore Mode Toggle + Hall of Legends -->
       <div class="mb-4 space-y-1.5">
         <button id="btn-toggle-hardcore" type="button" class="w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition">
@@ -934,6 +941,13 @@
         <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
       </div>
 
+      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
+        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
+        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
+        <div id="menu-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="menu-progression-desc" class="text-[11px] text-stone-300"></p>
+      </div>
+
       <!-- Map Camera View Setting (moved from top HUD) -->
       <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -1433,6 +1447,7 @@
        ============================================================ -->
   <script src="js/registry.js?v=5"></script>
   <script src="data/rules/game_rules.js?v=1"></script>
+  <script src="data/rules/progression.js?v=1"></script>
   <script src="data/classes/companion_profiles.js?v=1"></script>
   <script src="data/maps/terrain_profiles.js?v=4"></script>
   <script src="data/maps/environment_fx.js?v=1"></script>
@@ -1574,12 +1589,12 @@
   <script src="js/living_streets.js?v=18"></script>
   <script src="js/settlement_rooms.js?v=9"></script>
   <script src="js/town_interiors.js?v=69"></script>
-  <script src="js/party_system.js?v=34"></script>
+  <script src="js/party_system.js?v=35"></script>
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=8"></script>
   <script src="js/oakhaven_adaptive_ui.js?v=2"></script>
-  <script src="js/engine.js?v=197"></script>
+  <script src="js/engine.js?v=198"></script>
 </body>
 </html>
