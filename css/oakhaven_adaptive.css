@@ -453,8 +453,12 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   }
   #sheet-sidebar #equipment-slots > div > button {
     justify-self:end;min-width:92px;max-width:100%;min-height:44px;
-    padding:6px 12px;white-space:normal;
+    padding:6px 12px;white-space:normal;font-size:var(--oh-card-detail)!important;
   }
+  #sheet-sidebar #npc-inventory-grid > div:has([data-item-name]) {
+    display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;
+  }
+  #sheet-sidebar #npc-inventory-grid > div > span:last-child { margin-left:auto; }
   #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card {
     display:flex;flex-direction:column;align-items:stretch;gap:8px;
   }
