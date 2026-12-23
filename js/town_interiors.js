@@ -2078,7 +2078,7 @@
 
     moveHero(dx, dy, fromAutoWalk = false) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return false;
-      if (this.activeRandomEncounter?.phase === "animating"||this.terrainPending()) return false;
+      if (["animating","charging"].includes(this.activeRandomEncounter?.phase)||this.terrainPending()) return false;
       this.reconcileTerrain();
       if (global.OAKHAVEN?.CampRest?.isActive?.()) return false;
       const nx = this.hero.x + dx;
@@ -2101,6 +2101,9 @@
         return false;
       }
 
+      if(global.OAKHAVEN.MapTerrain.profile(this.def.customBgImg||this.def.bgImg)?.bridge
+        && (nx===8||nx===9) && ny>=4&&ny<=7
+        && global.OAKHAVEN?.LivingEncounters?.guardBridge?.(this.activeRandomEncounter,this,nx,ny,performance.now()))return false;
       this.heroTrail.unshift({ x: this.hero.x, y: this.hero.y });
       if (this.heroTrail.length > 14) this.heroTrail.length = 14;
       this.hero.x = nx;

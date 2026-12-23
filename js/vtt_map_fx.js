@@ -74,7 +74,7 @@
     if (Array.isArray(grid) && waterPts.length === 0) {
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          if (grid[y]?.[x] === "W") waterPts.push([(x + 0.5) / COLS, (y + 0.5) / ROWS]);
+          if ((grid[y]?.[x] === "W" || grid[y]?.[x] === "water")) waterPts.push([(x + 0.5) / COLS, (y + 0.5) / ROWS]);
         }
       }
     }
@@ -601,7 +601,19 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
-      if (!waterMask&&effects.includes("water")) drawWater(ctx, W, H, pool, t, rgb);
+      if ((!waterMask||!waterMask.points.length)&&effects.includes("water")&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches&&!window.document?.body?.classList.contains("oh-reduced-motion")){
+        // Painted marsh can be brown rather than blue. Fall back to authored
+        // water cells and clip the effect to them instead of spilling onto land.
+        if(Array.isArray(grid)){
+          const rows=grid.length,cols=grid[0].length;
+          ctx.save();ctx.beginPath();let any=false;
+          for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(grid[y][x]==="water"||grid[y][x]==="W"){
+            ctx.rect(x*W/cols,y*H/rows,W/cols,H/rows);any=true;
+          }
+          if(any){ctx.clip();drawWater(ctx,W,H,pool,t,rgb);}
+          ctx.restore();
+        }else if(!waterMask)drawWater(ctx,W,H,pool,t,rgb);
+      }
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);
       if (effects.includes("torches"))  drawTorches(ctx, W, H, profile.lightPts, t, rgb);

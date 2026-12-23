@@ -1382,7 +1382,8 @@
         const dx = Math.sign(isPull ? (s.hero.x - e.x) : (e.x - s.hero.x));
         const dy = Math.sign(isPull ? (s.hero.y - e.y) : (e.y - s.hero.y));
         const nx = e.x + dx, ny = e.y + dy;
-        if (!isWalkable(s.grid, nx, ny, blocked)) break;
+        if (!canUnitFit(s.grid,nx,ny,unitSize(e),blocked)||
+          (dx&&dy&&(!canUnitFit(s.grid,nx,e.y,unitSize(e),blocked)||!canUnitFit(s.grid,e.x,ny,unitSize(e),blocked))))break;
         e.x = nx; e.y = ny;
         moved += FT_PER_SQ;
       }
@@ -2156,7 +2157,8 @@
       for (let i = 0; i < steps; i++) {
         const nx = targetUnit.x + dx;
         const ny = targetUnit.y + dy;
-        if (!isWalkable(s.grid, nx, ny, blocked) || s.grid[ny]?.[nx] === "exit") break;
+        const size=unitSize(targetUnit);
+        if(!canUnitFit(s.grid,nx,ny,size,blocked)||(dx&&dy&&(!canUnitFit(s.grid,nx,targetUnit.y,size,blocked)||!canUnitFit(s.grid,targetUnit.x,ny,size,blocked))))break;
         targetUnit.x = nx;
         targetUnit.y = ny;
         moved += FT_PER_SQ;

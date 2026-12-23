@@ -1320,12 +1320,31 @@
       const ang = (i * Math.PI * 2) / Math.max(1, enc.actors.length);
       a.tx = Math.max(0.8, Math.min(16.2, cx + Math.cos(ang) * (i === 0 ? 1.2 : 1.45)));
       a.ty = Math.max(0.8, Math.min(10.2, cy + Math.sin(ang) * (i === 0 ? 1.2 : 1.45)));
+      const sx=Math.round(a.rx),sy=Math.round(a.ry);
+      const candidates=[[Math.round(a.tx),Math.round(a.ty)],[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1],[cx,cy]];
+      a.chargePath=[];
+      for(const [x,y] of candidates){
+        if(!interiors.isWalkable?.(x,y))continue;
+        const path=interiors.findPath?.(sx,sy,x,y)||[];
+        if(path.length||(sx===x&&sy===y)){let px=sx,py=sy;a.chargePath=path.map(st=>({x:px+=st.dx,y:py+=st.dy}));break;}
+      }
+      const step=a.chargePath.shift();a.tx=step?.x??a.rx;a.ty=step?.y??a.ry;
       a.isMoving = true;
       if (i === 0) {
         a.speech = cryText || (playerAmbush ? "WHOA—AMBUSH! TO ARMS!" : (enc.entry?.cry || "INTRUDERS! CHARGE!"));
         a.speechUntil = ts + 2200;
       }
     });
+  }
+
+  // A toll-fire on the sole bridge is an actual roadblock, not a decoration.
+  // Successful sneaking can still earn surprise, but cannot bypass this crossing.
+  function guardBridge(enc,interiors,x,y,ts){
+    if(!enc||enc.scenePending||enc.phase!=="armed"||enc.livingMode!=="camp_stealth")return false;
+    const bridgeActor=(enc.actors||[]).some(a=>a.rx>=7.5&&a.rx<=9.5&&a.ry>=3.5&&a.ry<=7.5);
+    if(enc.entry?.id!=="goblin_tolls_bridge"&&!bridgeActor)return false;
+    if(Math.hypot(x-enc.x,y-enc.y)>3.5&&!bridgeActor)return false;
+    beginChargeHero(enc,interiors,ts,enc.stealthPassed);return true;
   }
 
   function launchEncounterNow(enc, interiors) {
@@ -1380,6 +1399,9 @@
       } else if (enc.phase === "charging") {
         let allArrived = true;
         for (const a of (enc.actors || [])) {
+          if(Math.hypot(a.tx-a.rx,a.ty-a.ry)<=.08&&a.chargePath?.length){
+            a.rx=a.tx;a.ry=a.ty;const next=a.chargePath.shift();a.tx=next.x;a.ty=next.y;
+          }
           const dx = a.tx - a.rx, dy = a.ty - a.ry;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
@@ -1578,6 +1600,9 @@
       } else if (enc.phase === "charging") {
         let allArrived = true;
         for (const a of (enc.actors || [])) {
+          if(Math.hypot(a.tx-a.rx,a.ty-a.ry)<=.08&&a.chargePath?.length){
+            a.rx=a.tx;a.ry=a.ty;const next=a.chargePath.shift();a.tx=next.x;a.ty=next.y;
+          }
           const dx = a.tx - a.rx, dy = a.ty - a.ry;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
@@ -1936,6 +1961,7 @@
     drawSceneZoneProp,
     drawMassivePoiScene,
     initEncounter,
+    guardBridge,
     update,
     render,
     hitTest,
