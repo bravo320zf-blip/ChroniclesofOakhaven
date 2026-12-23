@@ -2016,6 +2016,31 @@
     return effects;
   }
 
+  let partyBarResizeBound = false;
+
+  function syncPartyBarHeightVar() {
+    if (!document?.documentElement) return;
+    const bar = document.getElementById("party-hud-bar");
+    const isShown = !!(bar && !bar.classList.contains("hidden"));
+    const h = isShown ? Math.ceil(bar.getBoundingClientRect().height || 0) : 0;
+    document.documentElement.style.setProperty("--party-bar-h", `${h}px`);
+    if (bar && !bar.__oakhavenResizeObs && typeof ResizeObserver === "function") {
+      try {
+        const obs = new ResizeObserver(() => {
+          const curShown = !bar.classList.contains("hidden");
+          const curH = curShown ? Math.ceil(bar.getBoundingClientRect().height || 0) : 0;
+          document.documentElement.style.setProperty("--party-bar-h", `${curH}px`);
+        });
+        obs.observe(bar);
+        bar.__oakhavenResizeObs = obs;
+      } catch (_) {}
+    }
+    if (!partyBarResizeBound && typeof window !== "undefined") {
+      partyBarResizeBound = true;
+      window.addEventListener("resize", syncPartyBarHeightVar);
+    }
+  }
+
   function renderPartyHudBar(st, ctx) {
     const bar = document.getElementById("party-hud-bar");
     const slotsWrap = document.getElementById("party-hud-slots");
@@ -2024,7 +2049,10 @@
     const visible = !!(st && st.name && document.getElementById("main-screen") && !document.getElementById("main-screen").classList.contains("hidden"));
     bar.classList.toggle("hidden", !visible);
     if (document.body) document.body.classList.toggle("party-bar-active", visible);
-    if (!visible) return;
+    if (!visible) {
+      syncPartyBarHeightVar();
+      return;
+    }
 
     const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
     ensurePartyState(st, itemsDb);
@@ -2391,6 +2419,11 @@
         comp
       }));
     });
+
+    syncPartyBarHeightVar();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(syncPartyBarHeightVar);
+    }
   }
 
   // ============================================================

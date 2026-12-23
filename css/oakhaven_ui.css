@@ -93,21 +93,85 @@ body {
   pointer-events: none;
 }
 
-/* ---- Main Carved Dark Oak & Iron-Riveted Panels ---- */
+/* ---- Reusable 9-Slice Carved Wooden & Iron-Riveted Panel System ---- */
+.oakhaven-panel,
 .leather-panel {
-  background-color: var(--oak-dark);
+  background-color: #23140b !important;
   background-image:
-    linear-gradient(180deg, rgba(35, 24, 16, 0.88) 0%, rgba(20, 14, 10, 0.94) 100%),
-    url('../images/ui/tex_wood_dark.webp');
-  background-size: 100% 100%, 420px auto;
-  background-repeat: no-repeat, repeat;
-  border: 2px solid #6f5f4d !important;
-  box-shadow:
-    0 0 0 1px rgba(18, 12, 8, 0.95),
-    0 16px 40px rgba(0, 0, 0, 0.78),
-    inset 0 2px 0 rgba(232, 190, 107, 0.24),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.62),
-    inset 0 0 28px rgba(0, 0, 0, 0.48) !important;
+    linear-gradient(180deg, rgba(22, 13, 8, 0.44) 0%, rgba(14, 8, 5, 0.58) 100%),
+    url('../assets/ui/wooden/wood-texture.png') !important;
+  background-size: 100% 100%, 192px 192px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-clip: padding-box !important;
+  border: 10px solid transparent !important;
+  border-radius: 0 !important;
+  border-image-source: url('../assets/ui/wooden/panel-9slice.png') !important;
+  border-image-slice: 100 !important;
+  border-image-width: 28px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: round !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82) !important;
+}
+@media (max-width: 639px) {
+  .oakhaven-panel,
+  .leather-panel {
+    border-width: 8px !important;
+    border-image-width: 22px !important;
+    background-size: 100% 100%, 156px 156px !important;
+  }
+}
+
+.oakhaven-panel-sm,
+#vtt-combat-dock > .fantasy-hud-pill,
+#vtt-target-card,
+#buff-hover-tooltip,
+#item-tooltip,
+#subclass-tooltip,
+#heroic-tree-inspector {
+  background-color: #23140b !important;
+  background-image:
+    linear-gradient(180deg, rgba(22, 13, 8, 0.48) 0%, rgba(14, 8, 5, 0.62) 100%),
+    url('../assets/ui/wooden/wood-texture.png') !important;
+  background-size: 100% 100%, 144px 144px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-clip: padding-box !important;
+  border: 6px solid transparent !important;
+  border-radius: 0 !important;
+  border-image-source: url('../assets/ui/wooden/panel-9slice.png') !important;
+  border-image-slice: 100 !important;
+  border-image-width: 18px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: round !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.82) !important;
+}
+
+/* Decorative wooden UI accents from assets/ui/wooden/ */
+.oakhaven-nameplate {
+  background-image: url('../assets/ui/wooden/nameplate.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.oakhaven-red-banner {
+  background-image: url('../assets/ui/wooden/red-banner.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top center;
+}
+.oakhaven-rivet {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  background-image: url('../assets/ui/wooden/iron-rivet.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.oakhaven-moss {
+  background-image: url('../assets/ui/wooden/moss.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 /* ---- Aged Parchment Gamebook Story Card ---- */
@@ -150,14 +214,6 @@ body {
 }
 
 /* ---- Recessed Parchment Inspector inside Heroic Passive Tree ---- */
-#heroic-tree-inspector {
-  background-color: var(--oak-dark) !important;
-  background-image:
-    linear-gradient(180deg, rgba(34, 23, 15, 0.92), rgba(20, 14, 10, 0.96)),
-    url('../images/ui/tex_wood_dark.webp') !important;
-  background-size: 100% 100%, 340px auto !important;
-  border-color: #6f5f4d !important;
-}
 #heroic-tree-inspector > div {
   background: linear-gradient(180deg, rgba(244, 229, 194, 0.95), rgba(224, 198, 150, 0.93)) !important;
   color: var(--ink-walnut) !important;
@@ -425,22 +481,55 @@ button.hud-pill-purple:active {
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 8px rgba(200, 151, 66, 0.28);
 }
 
-/* ---- Bottom Carved Oak Party HUD Bar & Dock ---- */
+/* ---- Bottom Carved Oak Party HUD Bar & Dock (9-Slice Wooden Frame) ---- */
 #party-hud-bar {
   height: auto !important;
-  min-height: var(--party-bar-h);
-  padding-top: 6px;
-  padding-bottom: 6px;
+  min-height: 0 !important;
+  padding: 5px 14px 6px !important;
   gap: 5px;
-  background-color: #1c130d !important;
+  background-color: #23140b !important;
   background-image:
-    linear-gradient(180deg, rgba(44, 30, 19, 0.90) 0%, rgba(18, 12, 8, 0.96) 100%),
-    url('../images/ui/tex_wood_dark.webp') !important;
-  background-size: 100% 100%, 480px auto !important;
-  border-top: 3px solid #73685a !important;
-  box-shadow:
-    0 -8px 26px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(232, 190, 107, 0.34) !important;
+    linear-gradient(180deg, rgba(22, 13, 8, 0.44) 0%, rgba(14, 8, 5, 0.60) 100%),
+    url('../assets/ui/wooden/wood-texture.png') !important;
+  background-size: 100% 100%, 192px 192px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-clip: padding-box !important;
+  border: 8px solid transparent !important;
+  border-radius: 0 !important;
+  border-image-source: url('../assets/ui/wooden/panel-9slice.png') !important;
+  border-image-slice: 100 !important;
+  border-image-width: 24px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: round !important;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.85) !important;
+}
+#party-hud-bar::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 24px;
+  width: 64px;
+  height: 42px;
+  background-image: url('../assets/ui/wooden/moss.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 2;
+}
+@media (max-width: 639px) {
+  #party-hud-bar {
+    padding: 3px 6px 5px !important;
+    border-width: 6px !important;
+    border-image-width: 18px !important;
+    background-size: 100% 100%, 156px 156px !important;
+  }
+  #party-hud-bar::before {
+    width: 44px;
+    height: 29px;
+    left: 16px;
+    top: -4px;
+  }
 }
 #party-hud-slots {
   flex-shrink: 0;
@@ -498,18 +587,167 @@ button.hud-pill-purple:active {
   transform: translateY(-1px);
 }
 
-/* ---- VTT Combat Dock & Target Card ---- */
-#vtt-combat-dock > .fantasy-hud-pill,
-#vtt-target-card {
-  background-color: #1c130d !important;
-  background-image:
-    linear-gradient(180deg, rgba(38, 27, 18, 0.92) 0%, rgba(19, 13, 9, 0.96) 100%),
-    url('../images/ui/tex_wood_dark.webp') !important;
-  background-size: 100% 100%, 420px auto !important;
-  border: 2px solid #786958 !important;
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(232, 190, 107, 0.28) !important;
+/* ---- Universal Viewport-Safe Modal Rules (Never Clip Top or Bottom) ---- */
+/* Group A: Modals that sit above #party-hud-bar space when the bar is active */
+#modal-building,
+#modal-menu,
+#modal-journal,
+#modal-worldmap,
+#modal-help,
+#modal-rules,
+#modal-io,
+#modal-slots,
+#modal-dungeon-merchant,
+#modal-confirm-reset,
+#inventory-full-modal,
+#modal-skill-check-picker,
+#modal-loot-roll,
+#modal-hall-of-legends {
+  top: 0 !important;
+  bottom: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: max(0.65rem, env(safe-area-inset-top)) 0.65rem 0.65rem !important;
+}
+body.party-bar-active #modal-building,
+body.party-bar-active #modal-menu,
+body.party-bar-active #modal-journal,
+body.party-bar-active #modal-worldmap,
+body.party-bar-active #modal-help,
+body.party-bar-active #modal-rules,
+body.party-bar-active #modal-io,
+body.party-bar-active #modal-slots,
+body.party-bar-active #modal-dungeon-merchant,
+body.party-bar-active #modal-confirm-reset,
+body.party-bar-active #inventory-full-modal,
+body.party-bar-active #modal-skill-check-picker,
+body.party-bar-active #modal-loot-roll,
+body.party-bar-active #modal-hall-of-legends {
+  bottom: var(--party-bar-h) !important;
+  height: calc(100dvh - var(--party-bar-h)) !important;
+  max-height: calc(100dvh - var(--party-bar-h)) !important;
+}
+
+/* Group B: Full-screen overlays sitting visually above #party-hud-bar */
+#sheet-sidebar,
+#modal-companion-sheet,
+#modal-recruit-inspect,
+#modal-sheet-help,
+#modal-ability-inspect,
+#modal-vault-tab,
+#modal-spell-target,
+#modal-party-upkeep,
+#modal-town-run,
+#modal-heroic-tree,
+#modal-game-dialog {
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: max(0.65rem, env(safe-area-inset-top)) 0.65rem max(0.65rem, env(safe-area-inset-bottom)) !important;
+}
+
+/* Override any conflicting Tailwind max-h-[..vh] on direct modal cards */
+#modal-building > .leather-panel,
+#modal-building > .oakhaven-panel,
+#modal-menu > .leather-panel,
+#modal-menu > .oakhaven-panel,
+#modal-journal > .leather-panel,
+#modal-journal > .oakhaven-panel,
+#modal-worldmap > .leather-panel,
+#modal-worldmap > .oakhaven-panel,
+#modal-help > .leather-panel,
+#modal-help > .oakhaven-panel,
+#modal-rules > .leather-panel,
+#modal-rules > .oakhaven-panel,
+#modal-io > .leather-panel,
+#modal-io > .oakhaven-panel,
+#modal-slots > .leather-panel,
+#modal-slots > .oakhaven-panel,
+#modal-dungeon-merchant > .leather-panel,
+#modal-dungeon-merchant > .oakhaven-panel,
+#modal-confirm-reset > .leather-panel,
+#modal-confirm-reset > .oakhaven-panel,
+#inventory-full-modal > .leather-panel,
+#inventory-full-modal > .oakhaven-panel,
+#modal-skill-check-picker > .leather-panel,
+#modal-skill-check-picker > .oakhaven-panel,
+#modal-loot-roll > .leather-panel,
+#modal-loot-roll > .oakhaven-panel,
+#modal-hall-of-legends > .leather-panel,
+#modal-hall-of-legends > .oakhaven-panel,
+#sheet-sidebar > .leather-panel,
+#sheet-sidebar > .oakhaven-panel,
+#modal-companion-sheet > .leather-panel,
+#modal-companion-sheet > .oakhaven-panel,
+#modal-recruit-inspect > .leather-panel,
+#modal-recruit-inspect > .oakhaven-panel,
+#modal-sheet-help > .leather-panel,
+#modal-sheet-help > .oakhaven-panel,
+#modal-ability-inspect > .leather-panel,
+#modal-ability-inspect > .oakhaven-panel,
+#modal-vault-tab > .leather-panel,
+#modal-vault-tab > .oakhaven-panel,
+#modal-spell-target > .leather-panel,
+#modal-spell-target > .oakhaven-panel,
+#modal-party-upkeep > .leather-panel,
+#modal-party-upkeep > .oakhaven-panel,
+#modal-town-run > .leather-panel,
+#modal-town-run > .oakhaven-panel,
+#modal-heroic-tree > .leather-panel,
+#modal-heroic-tree > .oakhaven-panel,
+#modal-game-dialog > .leather-panel,
+#modal-game-dialog > .oakhaven-panel {
+  max-height: 100% !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  overscroll-behavior: contain;
+}
+
+/* Smooth internal scrolling for single-pane modals */
+#modal-menu > .leather-panel,
+#modal-worldmap > .leather-panel,
+#modal-vault-tab > .leather-panel,
+#modal-spell-target > .leather-panel,
+#modal-party-upkeep > .leather-panel,
+#modal-skill-check-picker > .leather-panel,
+#modal-loot-roll > .leather-panel,
+#modal-town-run > .leather-panel,
+#modal-hall-of-legends > .leather-panel,
+#modal-slots > .leather-panel,
+#modal-rules > .leather-panel,
+#modal-io > .leather-panel,
+#modal-dungeon-merchant > .leather-panel,
+#modal-confirm-reset > .leather-panel,
+#modal-ability-inspect > .leather-panel,
+#modal-game-dialog > .leather-panel,
+#sheet-sidebar > .leather-panel,
+#modal-companion-sheet > .leather-panel,
+#modal-recruit-inspect > .leather-panel,
+#modal-sheet-help > .leather-panel {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Flex-column modals keep header/close button pinned while inner list scrolls */
+#modal-journal > .leather-panel,
+#modal-building > .leather-panel,
+#modal-help > .leather-panel,
+#inventory-full-modal > .leather-panel,
+#modal-heroic-tree > .leather-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+#modal-journal #journal-list,
+#modal-building .overflow-y-auto,
+#modal-help .overflow-y-auto,
+#inventory-full-modal .overflow-y-auto {
+  min-height: 0 !important;
 }
 
 /* ---- Custom Bronze & Dark-Oak Scrollbars ---- */
