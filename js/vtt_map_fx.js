@@ -52,15 +52,6 @@
   function buildPool(key, profile, grid) {
     const rng = makeRng(hashStr(key));
     const effects = new Set(profile?.effects || []);
-    const waterPts = (profile?.waterPts || []).slice();
-    if (Array.isArray(grid) && waterPts.length === 0) {
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-          if ((grid[y]?.[x] === "W" || grid[y]?.[x] === "water")) waterPts.push([(x + 0.5) / COLS, (y + 0.5) / ROWS]);
-        }
-      }
-    }
-
     const lavaPts = (profile?.lavaPts || []).slice();
     if (effects.has("lava") && Array.isArray(grid) && lavaPts.length === 0) {
       for (let y = 0; y < ROWS; y++) {
@@ -133,7 +124,7 @@
       }
     }
 
-    return { rng, waterPts, lavaPts, particles, birds, mists, fireflies };
+    return { rng, lavaPts, particles, birds, mists, fireflies };
   }
 
   function getPool(mapUrl, biome, profile, grid) {
@@ -533,10 +524,11 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
-      if (!waterMask?.points?.length && Array.isArray(grid) && effects.includes("water")) {
+      if (!waterMask && Array.isArray(grid)) {
+        // A loaded image takes precedence, including explicitly dry maps.
+        // Only use coarse water tiles while art is missing or inaccessible.
         const M=window.OAKHAVEN.MapTerrain;
-        // An authored grid is the only safe fallback; never paint random glints on dry land.
-        if(!waterMask || waterMask.points.length===0)M.drawWater(ctx,W,H,now,M.gridWater(grid));
+        M.drawWater(ctx,W,H,now,M.gridWater(grid));
       }
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);

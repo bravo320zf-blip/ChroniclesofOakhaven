@@ -113,8 +113,11 @@ function autoField(wet,flip){
 }
 function buildPoints(wet,flow,flip=false,crop=null){
  const segments=pathSegments(flow.paths,flip,crop),auto=flow.mode==="auto"?autoField(wet,flip):null;
+ const regions=(flow.regions||[]).map(r=>({polygon:r.polygon.map(p=>toSample(p,flip,crop)),d:norm((flip?-1:1)*r.direction[0]/(crop?.sw||1),r.direction[1]/(crop?.sh||1))}));
  const vector=(x,y)=>{
-  if(segments.length)return pathVector(segments,x,y);
+  const path=segments.length?pathVector(segments,x,y):null;
+  if(path)return path;
+  const region=regions.find(r=>inside(r.polygon,x,y));if(region)return region.d;
   if(auto){const i=Math.round(y)*W+Math.round(x);return norm(auto.vx[i]||0,auto.vy[i]||0);}
   return null;
  };
@@ -137,7 +140,7 @@ function buildPoints(wet,flow,flip=false,crop=null){
     return track;
    };
    const track=step(-1).reverse().concat([[x,y]],step(1));
-   if(track.length>=5){points.push({x,y,track,dx:v[0],dy:v[1],phase,speed:flow.speed||.65});continue;}
+   if(track.length>=5){points.push({x,y,track,dx:v[0],dy:v[1],phase,speed:flow.speed||.65,style:flow.mode==="surf"?"surf":"river"});continue;}
   }
   // Quiet water: soft stationary glint, not a fake river.
   if(phase<.62)points.push({x,y,track:null,dx:0,dy:0,phase,speed:.25});
@@ -163,7 +166,9 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
   wet[i]=a==="water"||(a!=="open"&&a!=="wall"&&cool)?1:0;
   // Animation has a stricter mask than collision: painted stones and bridge decks do not move.
   const marsh=flow.mode==="still"&&g>=r+8&&b>=r+4&&Math.abs(g-b)<26&&lum>23&&lum<135;
-  visual[i]=flow.mode!=="dry"&&a!=="open"&&a!=="wall"&&(cool||marsh)&&!flow.exclude?.some(poly=>inside(poly,uv[0]*1200,uv[1]*800))?1:0;
+  const murky=flow.murky&&g>=r+3&&g>=b-6&&lum>19&&lum<130&&(flow.surface||g>r+9);
+  const sx=uv[0]*1200,sy=uv[1]*800,within=!flow.surface||flow.surface.some(poly=>inside(poly,sx,sy));
+  visual[i]=flow.mode!=="dry"&&a!=="open"&&a!=="wall"&&within&&(cool||marsh||murky)&&!flow.exclude?.some(poly=>inside(poly,sx,sy))?1:0;
   const canopy=g>r+3&&g>b+14&&lum<76;
   const darkRock=rocky&&lum<63&&Math.max(r,g,b)-Math.min(r,g,b)<32;
   solid[i]=a==="wall"||(!a&&(canopy||darkRock))?1:0;
@@ -184,11 +189,11 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
  if(!p)for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(cells[y][x]==="water"&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>cells[y+dy]?.[x+dx]==="water"))cells[y][x]=null;
  // Keep the original collision data separate from the water surface used by the renderer.
  const points=buildPoints(visual,flow,flip,crop);
- return {cells,points,wet,visual,src,flip};
+ return {cells,points,wet,visual,src,flip,mode:flow.mode};
 }
 function fromImage(im,src,cols,rows,opts={}){
  if(!im||!im.naturalWidth||(!im.complete&&!im._ready))return null;
- const key=[src,im.src,cols,rows,!!opts.flip,JSON.stringify(opts.crop||null),opts.biome||"",opts.grid?opts.grid.map(r=>r.join(",")).join("|"):"trail"].join("|");
+ const key=[src,im.src,cols,rows,!!opts.flip,JSON.stringify(opts.crop||null),opts.biome||"",opts.grid?opts.grid.map(r=>Array.from(r).join(",")).join("|"):"trail"].join("|");
  if(cache.has(key))return cache.get(key);
  let result=null;
  try{const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d",{willReadFrequently:true});
@@ -216,7 +221,13 @@ function drawWater(ctx,w,h,ts,mask){
    // A short, softly tapered wake glides downstream along the local curve.
    ctx.strokeStyle="#b9dfe1";ctx.globalAlpha=(.12+.13*p.phase)*fade;ctx.lineWidth=.20;
    ctx.beginPath();ctx.moveTo(...points[0]);for(const xy of points.slice(1))ctx.lineTo(...xy);ctx.stroke();
-   if(p.phase>.78){ctx.globalAlpha=.10*fade;ctx.lineWidth=.34;ctx.beginPath();ctx.moveTo(...points[0]);ctx.lineTo(...head);ctx.stroke();}
+   if(p.style==="surf"){
+    // Surf crests are perpendicular to the incoming swell; the center travels shoreward.
+    const r=.65+1.1*p.phase,ox=-p.dy*r,oy=p.dx*r;
+    if([-.9,-.5,0,.5,.9].every(k=>clearWater(wet,head[0]+ox*k,head[1]+oy*k,.4))){
+     ctx.globalAlpha=.13*fade;ctx.lineWidth=.24;ctx.beginPath();ctx.moveTo(head[0]-ox,head[1]-oy);ctx.lineTo(head[0]+ox,head[1]+oy);ctx.stroke();
+    }
+   }
   }else{
    const r=.42+.45*fade;
    if(!clearWater(wet,p.x,p.y,r+.2))continue;
