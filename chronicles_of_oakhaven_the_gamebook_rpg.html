@@ -191,7 +191,7 @@
       background: rgba(6, 78, 59, 0.78) !important;
     }
   </style>
-  <link rel="stylesheet" href="css/oakhaven_ui.css?v=2" />
+  <link rel="stylesheet" href="css/oakhaven_ui.css?v=3" />
 </head>
 <body class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -430,41 +430,11 @@
     <div id="town-hub-view" class="fixed inset-0 z-10 bg-stone-950 transition-opacity duration-500 ease-in-out opacity-100 select-none overflow-hidden">
       <canvas id="town-map-canvas" class="w-full h-full block cursor-pointer touch-none"></canvas>
 
-      <!-- Carved Stone & Oak Location Crest + Action Bar -->
-      <div class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 right-2.5 sm:right-3 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-none">
-        <div id="map-location-pill" class="hud-pill-wood text-[11px] sm:text-xs text-amber-100 max-w-full truncate">
-          <img src="images/ui/icon_scroll.png" alt="" class="ui-ico" />
-          <span id="map-location-label" class="font-display font-bold tracking-wide truncate">Town Square Path</span>
-          <span id="map-coords-label" class="hidden md:inline text-[10px] text-amber-200/70">(11, 11)</span>
-        </div>
-        <button id="btn-mobile-cam-mode" type="button" class="hidden pointer-events-auto hud-pill-stone text-[11px] text-amber-100 font-semibold shrink-0" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
-          <img src="images/ui/icon_compass.png" alt="" class="ui-ico" /><span>Fit Map</span>
-        </button>
-        <button id="btn-reenter-building" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl btn-gold text-[11px] sm:text-xs font-display uppercase tracking-wide shadow-lg shrink-0">
-          Enter
-        </button>
-        <button id="btn-outskirts-landmark" type="button" class="hidden pointer-events-auto hud-pill-green text-[11px] sm:text-xs font-semibold shrink-0">
-          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Landmark</span>
-        </button>
-        <button id="btn-outskirts-worldmap" type="button" class="hidden pointer-events-auto hud-pill-wood text-[11px] sm:text-xs font-semibold shrink-0" title="View the World Map of Nortaria">
-          <img src="images/ui/icon_map.png" alt="" class="ui-ico" /><span>World Map</span>
-        </button>
-        <button id="btn-bind-settlement" type="button" class="hidden pointer-events-auto hud-pill-blue text-[11px] sm:text-xs font-semibold shrink-0" title="Bind your soul to this town or city for Recall and Resurrection">
-          <img src="images/ui/icon_portal.png" alt="" class="ui-ico" /><span>Bind Here</span>
-        </button>
-        <div id="hud-world-clock" class="hidden pointer-events-auto hud-pill-stone text-[11px] font-semibold text-amber-100 shrink-0" title="In-game Day &amp; Time of Day (skills refresh at dawn; night encounters are deadlier)">
+      <!-- Top-Center Day & Time Counter (all other controls moved to Bottom Dock & Menu Settings) -->
+      <div class="fixed top-2.5 sm:top-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center pointer-events-none">
+        <div id="hud-world-clock" class="hidden pointer-events-auto hud-pill-stone text-[11px] sm:text-xs font-semibold text-amber-100 shrink-0 whitespace-nowrap" title="In-game Day &amp; Time of Day (skills refresh at dawn; night encounters are deadlier)">
           ☀️ Day 1 • 8:00 AM
         </div>
-        <button id="btn-short-rest" type="button" class="hidden pointer-events-auto hud-pill-wood text-[11px] sm:text-xs font-semibold shrink-0" title="Short Rest: Recover 3d6 HP anywhere outside town (1-in-10 ambush risk)">
-          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Short Rest</span>
-        </button>
-        <button id="btn-long-rest" type="button" class="hidden pointer-events-auto hud-pill-blue text-[11px] sm:text-xs font-semibold shrink-0" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
-          <img src="images/ui/icon_moon.png" alt="" class="ui-ico" /><span>Long Rest</span>
-        </button>
-        <button id="btn-hud-journal" type="button" class="hidden pointer-events-auto hud-pill-stone text-[11px] sm:text-xs font-semibold shrink-0" title="Open Hero Journal — Active Quests, Clues &amp; Completed Chronicles">
-          <img src="images/ui/icon_journal.png" alt="" class="ui-ico" /><span>Journal</span>
-        </button>
-        <div id="town-blessing-badge" class="hidden flex flex-wrap items-center gap-1.5 max-w-full"></div>
       </div>
     </div>
 
@@ -953,6 +923,17 @@
         <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
       </div>
 
+      <!-- Map Camera View Setting (moved from top HUD) -->
+      <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Map Camera View</div>
+          <div class="text-[11px] text-stone-400">Toggle between Follow Hero Camera and Fit Whole Map.</div>
+        </div>
+        <button id="btn-mobile-cam-mode" type="button" class="hud-pill-stone text-[11px] text-amber-100 font-semibold shrink-0 whitespace-nowrap" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
+          <img src="images/ui/icon_compass.png" alt="" class="ui-ico" /><span>Fit Whole Map</span>
+        </button>
+      </div>
+
       <!-- Audio & Voice Narrator Controls -->
       <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2.5">
         <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Audio, Music &amp; Town/Quest Voices</div>
@@ -1129,13 +1110,32 @@
   <!-- BOTTOM PARTY PORTRAIT HUD BAR + CHARACTER/MENU ACTION STRIP (Centered Desktop & Mobile) -->
   <div id="party-hud-bar" style="height: var(--party-bar-h);" class="hidden fixed inset-x-0 bottom-0 z-[65] bg-stone-950/96 border-t-2 border-amber-600/65 backdrop-blur-md px-1 sm:px-3 pt-1 pb-1.5 flex flex-col items-center justify-end gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] select-none">
     <div id="party-hud-slots" class="w-full overflow-x-auto no-scrollbar drag-scroll-x"></div>
-    <div id="bottom-dock" class="w-full flex items-center justify-center gap-2 pt-0.5 border-t border-amber-800/30">
-      <button id="btn-toggle-sheet" type="button" class="hidden px-3.5 sm:px-5 py-1 rounded-lg btn-oak font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
-        <img src="images/ui/icon_scroll.png" alt="" class="ui-ico" /><span>Character</span>
-      </button>
-      <button id="btn-open-menu" type="button" class="px-3.5 sm:px-5 py-1 rounded-lg btn-stone font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight">
+    <div id="bottom-dock" class="dock-grid pt-0.5 border-t border-amber-800/30">
+      <div class="dock-left no-scrollbar">
+        <button id="btn-outskirts-landmark" type="button" class="hidden hud-pill-green text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Landmark</span>
+        </button>
+        <button id="btn-bind-settlement" type="button" class="hidden hud-pill-blue text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Bind your soul to this town or city for Recall and Resurrection">
+          <img src="images/ui/icon_portal.png" alt="" class="ui-ico" /><span>Bind Here</span>
+        </button>
+        <button id="btn-hud-journal" type="button" class="hidden hud-pill-stone text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Open Hero Journal — Active Quests, Clues &amp; Completed Chronicles">
+          <img src="images/ui/icon_journal.png" alt="" class="ui-ico" /><span>Journal</span>
+        </button>
+        <button id="btn-outskirts-worldmap" type="button" class="hidden hud-pill-wood text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="View the World Map of Nortaria">
+          <img src="images/ui/icon_map.png" alt="" class="ui-ico" /><span>World Map</span>
+        </button>
+      </div>
+      <button id="btn-open-menu" type="button" class="px-3.5 sm:px-5 py-1 rounded-lg btn-stone font-display text-[11px] sm:text-xs uppercase tracking-wide shadow flex items-center gap-1.5 leading-tight shrink-0 whitespace-nowrap">
         <img src="images/ui/icon_gear.png" alt="" class="ui-ico" /><span>Menu</span>
       </button>
+      <div class="dock-right no-scrollbar">
+        <button id="btn-short-rest" type="button" class="hidden hud-pill-wood text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Short Rest: Recover 3d6 HP anywhere outside town (1-in-10 ambush risk)">
+          <img src="images/ui/icon_campfire.png" alt="" class="ui-ico" /><span>Short Rest</span>
+        </button>
+        <button id="btn-long-rest" type="button" class="hidden hud-pill-blue text-[10.5px] sm:text-xs font-semibold shrink-0 whitespace-nowrap" title="Long Rest: Rest until morning to reset daily abilities &amp; spells (Safe with a Camping Kit, or 1-in-4 night ambush risk)">
+          <img src="images/ui/icon_moon.png" alt="" class="ui-ico" /><span>Long Rest</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1398,6 +1398,9 @@
   <!-- Floating Item Inspector Tooltip (Hover + Tap) -->
   <div id="item-tooltip" class="hidden fixed z-[90] max-w-sm w-80 p-3.5 rounded-xl bg-stone-950/95 border-2 border-amber-500/70 shadow-2xl backdrop-blur-md text-xs text-stone-200 space-y-2"></div>
 
+  <!-- Floating Buff / Status Effect Hover Tooltip (Hero & Party Cards) -->
+  <div id="buff-hover-tooltip" class="hidden fixed z-[105] pointer-events-none max-w-[260px] px-3 py-2 rounded-xl leather-panel border border-amber-400/80 shadow-2xl text-xs text-amber-100"></div>
+
   <!-- ============================================================
        MODULAR GAME DATA & CORE ENGINE
        To add an expansion, drop a new .js file into the matching
@@ -1539,11 +1542,11 @@
   <script src="js/living_streets.js?v=17"></script>
   <script src="js/settlement_rooms.js?v=9"></script>
   <script src="js/town_interiors.js?v=57"></script>
-  <script src="js/party_system.js?v=23"></script>
+  <script src="js/party_system.js?v=24"></script>
   <script src="js/manual.js?v=3"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=5"></script>
-  <script src="js/engine.js?v=183"></script>
+  <script src="js/engine.js?v=184"></script>
 </body>
 </html>

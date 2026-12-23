@@ -1968,7 +1968,7 @@
 
   function collectActorEffects(id, st, comp, activeCombat, vttState) {
     const effects = [];
-    const add = (icon, dur, title, cls) => effects.push({ icon, dur, title, cls });
+    const add = (icon, dur, title, cls, img) => effects.push({ icon, dur, title, cls, img: img || null });
     const BUFF_SKY = "bg-sky-950/90 border-sky-500/60 text-sky-200";
     const BUFF_EMERALD = "bg-emerald-950/90 border-emerald-500/60 text-emerald-200";
     const BUFF_AMBER = "bg-amber-950/90 border-amber-500/60 text-amber-200";
@@ -1978,11 +1978,11 @@
     if (id === "hero") {
       if ((st.shieldTurns || 0) > 0) add("🛡️", `${st.shieldTurns}t`, `Arcane Ward (+3 AC) — ${st.shieldTurns} turns left`, BUFF_SKY);
       if ((st.evadeTurns || 0) > 0) add("🌑", `${st.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${st.evadeTurns} turns left`, BUFF_PURPLE);
-      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing (+1 AC until quest ends)", BUFF_AMBER);
-      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Fortune (+1 Max Luck until quest ends)", BUFF_AMBER);
+      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing: +1 AC (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
+      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Blessing: +1 Max Luck (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
       if (st.innBuff) {
         const bLbl = st.innBuff.charAt(0).toUpperCase() + st.innBuff.slice(1);
-        add("🛏️", "Q", `Well-Rested (+1 ${bLbl} until quest ends)`, BUFF_EMERALD);
+        add("🛏️", "Q", `Well-Rested: +1 ${bLbl} (Active until quest ends)`, BUFF_PURPLE, "images/ui/icon_crystal.png");
       }
       if (activeCombat) {
         if (activeCombat.rageActive) add("🔥", "∞", "Rage Active (2× Damage Dealt / 2× Taken)", DEBUFF_ROSE);
@@ -2105,9 +2105,15 @@
             : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
 
       const buffsHtml = awayRun
-        ? `<span class="px-1 py-[1px] rounded border border-sky-500/50 bg-sky-950/90 text-[8.5px] font-bold leading-none shrink-0 whitespace-nowrap text-sky-200">🏃 ${awayRun.destName} (Day ${awayRun.returnDay})</span>`
+        ? `<span class="party-buff-badge px-1 py-[1px] rounded border border-sky-500/50 bg-sky-950/90 text-[8.5px] font-bold leading-none shrink-0 whitespace-nowrap text-sky-200 inline-flex items-center gap-0.5" data-buff-icon="🏃" data-buff-title="${comp.name} is on a Town Run to ${awayRun.destName} (returns Day ${awayRun.returnDay})">🏃 ${awayRun.destName} (Day ${awayRun.returnDay})</span>`
         : effects.length > 0
-          ? effects.map(ef => `<span class="px-1 py-[1px] rounded border text-[8.5px] sm:text-[9px] font-bold leading-none shrink-0 whitespace-nowrap ${ef.cls}" title="${ef.title}">${ef.icon}${ef.dur}</span>`).join("")
+          ? effects.map(ef => {
+              const safeTitle = String(ef.title || "").replace(/"/g, "&quot;");
+              const icoHtml = ef.img
+                ? `<img src="${ef.img}" alt="" class="w-3 h-3 object-contain inline-block shrink-0" />`
+                : `<span>${ef.icon}</span>`;
+              return `<span class="party-buff-badge px-1 py-[1px] rounded border text-[8.5px] sm:text-[9px] font-bold leading-none shrink-0 whitespace-nowrap inline-flex items-center gap-0.5 ${ef.cls}" data-buff-icon="${ef.icon}" data-buff-img="${ef.img || ""}" data-buff-title="${safeTitle}" data-buff-dur="${ef.dur || ""}" title="${safeTitle}">${icoHtml}<span>${ef.dur}</span></span>`;
+            }).join("")
           : `<span class="text-[8.5px] text-stone-600 italic leading-none">No effects</span>`;
 
       card.innerHTML = `
@@ -2135,12 +2141,60 @@
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-h-[15px] pt-0.5">${buffsHtml}</div>
         </div>
       `;
-      const imgEl = card.querySelector("img");
+      const imgEl = card.querySelector("img:not(.w-3)");
       if (ctx?.setImgWithFallback) ctx.setImgWithFallback(imgEl, primarySrc, fallbackSrc);
       else if (imgEl) {
         imgEl.onerror = () => { imgEl.onerror = null; if (fallbackSrc) imgEl.src = fallbackSrc; };
         imgEl.src = primarySrc;
       }
+
+      // Rich instant hover tooltip for buff / status effect icons on character cards
+      const showBuffTip = (badge) => {
+        const tip = document.getElementById("buff-hover-tooltip");
+        if (!tip || !badge) return;
+        const bTitle = badge.getAttribute("data-buff-title") || "";
+        if (!bTitle) return;
+        const bImg = badge.getAttribute("data-buff-img") || "";
+        const bIcon = badge.getAttribute("data-buff-icon") || "✨";
+        tip.textContent = "";
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "flex items-center gap-2";
+        if (bImg) {
+          const im = document.createElement("img");
+          im.src = bImg;
+          im.alt = "";
+          im.className = "w-5 h-5 object-contain shrink-0";
+          rowWrap.appendChild(im);
+        } else {
+          const sp = document.createElement("span");
+          sp.className = "text-base leading-none shrink-0";
+          sp.textContent = bIcon;
+          rowWrap.appendChild(sp);
+        }
+        const txt = document.createElement("div");
+        txt.className = "font-semibold leading-snug text-amber-100";
+        txt.textContent = bTitle;
+        rowWrap.appendChild(txt);
+        tip.appendChild(rowWrap);
+        tip.classList.remove("hidden");
+
+        const rect = badge.getBoundingClientRect();
+        const tw = tip.offsetWidth || 220;
+        const th = tip.offsetHeight || 40;
+        const left = Math.max(8, Math.min(window.innerWidth - tw - 8, rect.left + rect.width * 0.5 - tw * 0.5));
+        const top = Math.max(8, rect.top - th - 8);
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      };
+      const hideBuffTip = () => {
+        const tip = document.getElementById("buff-hover-tooltip");
+        if (tip) tip.classList.add("hidden");
+      };
+      card.querySelectorAll(".party-buff-badge").forEach(badge => {
+        badge.addEventListener("mouseenter", () => showBuffTip(badge));
+        badge.addEventListener("mouseleave", hideBuffTip);
+      });
+      card.addEventListener("click", hideBuffTip);
 
       // Long-press (>=350ms) & right-click on portrait opens equipment/sheet modal
       let pressTimer = null;

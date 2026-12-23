@@ -3778,18 +3778,14 @@
         const activeTxt = activeAdv
           ? ` • ⭐ ${activeAdv.title.length > 26 ? `${activeAdv.title.slice(0, 24)}…` : activeAdv.title}`
           : "";
-        document.getElementById("map-location-label").textContent = `${TI.def.icon} ${TI.def.name}${progTxt}${activeTxt}`;
-        document.getElementById("map-coords-label").textContent = `(${TI.hero.x}, ${TI.hero.y})`;
-
-        if (!isOutskirtsMap || TI.def.id === "outskirts") {
-          reenterBtn.classList.remove("hidden");
-          reenterBtn.textContent = TI.def.districtId ? "← Return to street" : "← Exit to Oakhaven";
-        } else {
-          reenterBtn.classList.add("hidden");
-        }
+        const locLbl = document.getElementById("map-location-label");
+        if (locLbl) locLbl.textContent = `${TI.def.icon} ${TI.def.name}${progTxt}${activeTxt}`;
+        const coordLbl = document.getElementById("map-coords-label");
+        if (coordLbl) coordLbl.textContent = `(${TI.hero.x}, ${TI.hero.y})`;
+        if (reenterBtn) reenterBtn.classList.add("hidden");
 
         if (worldMapBtn) {
-          worldMapBtn.classList.toggle("hidden", !isOutskirtsMap);
+          worldMapBtn.classList.toggle("hidden", !(state && state.mode === "town" && !activeCombat));
         }
 
         if (landmarkBtn) {
@@ -3799,10 +3795,10 @@
             landmarkBtn.classList.remove("hidden");
             if (lm.type === "camp") {
               const used = !!(exp && exp.campRestedAt?.[tile.city ? "poi_" + tile.parentLocId : tile.id]);
-              landmarkBtn.textContent = used ? "🔥 Camp Rested" : "🔥 Short Rest (+35%)";
+              setHudIconLabel(landmarkBtn, "icon_campfire.png", used ? "Camp Rested" : "Short Rest (+35%)");
               landmarkBtn.title = lm.desc;
             } else if (lm.type === "waystone") {
-              landmarkBtn.textContent = `🏛️ Bank Gold (${state.gold || 0} GP)`;
+              setHudIconLabel(landmarkBtn, "icon_coins.png", `Bank Gold (${state.gold || 0} GP)`);
               landmarkBtn.title = lm.desc;
             }
           } else {
@@ -3812,20 +3808,16 @@
         return;
       }
       if (landmarkBtn) landmarkBtn.classList.add("hidden");
-      if (worldMapBtn) worldMapBtn.classList.add("hidden");
+      if (worldMapBtn) worldMapBtn.classList.toggle("hidden", !(state && state.mode === "town" && !activeCombat));
       if (!state.townPos) state.townPos = { x: 11, y: 11 };
       const { x, y } = state.townPos;
       const tile = getMapTile(x, y);
       const bldg = TILE_TO_BUILDING[tile];
-      document.getElementById("map-location-label").textContent = bldg ? `${bldg.icon} ${bldg.name}` : "Oakhaven Town Path";
-      document.getElementById("map-coords-label").textContent = `(${x}, ${y})`;
-
-      if (bldg) {
-        reenterBtn.classList.remove("hidden");
-        reenterBtn.textContent = `Enter ${bldg.name.split(" ")[0]}`;
-      } else {
-        reenterBtn.classList.add("hidden");
-      }
+      const locLbl2 = document.getElementById("map-location-label");
+      if (locLbl2) locLbl2.textContent = bldg ? `${bldg.icon} ${bldg.name}` : "Oakhaven Town Path";
+      const coordLbl2 = document.getElementById("map-coords-label");
+      if (coordLbl2) coordLbl2.textContent = `(${x}, ${y})`;
+      if (reenterBtn) reenterBtn.classList.add("hidden");
     }
 
     function drawFallbackTownMap(ctx, w, h) {
@@ -4272,7 +4264,7 @@
       const camBtn = document.getElementById("btn-mobile-cam-mode");
       if (camBtn) {
         camBtn.classList.remove("hidden");
-        setHudIconLabel(camBtn, "icon_compass.png", townCameraMode === "follow" ? "Fit Map" : "Follow");
+        setHudIconLabel(camBtn, "icon_compass.png", townCameraMode === "follow" ? "Fit Whole Map" : "Follow Hero");
       }
 
       if (townCameraMode === "follow") {
@@ -5307,6 +5299,7 @@
       }
 
       updateMapHud();
+      if (typeof renderPartyHudBar === "function") renderPartyHudBar();
       if (buildingModalOpen) {
         renderActiveBuildingContent();
       }
@@ -21784,7 +21777,7 @@
     document.getElementById("modal-building").addEventListener("click", (e) => {
       if (e.target.id === "modal-building") closeBuildingModal();
     });
-    document.getElementById("btn-reenter-building").addEventListener("click", () => {
+    document.getElementById("btn-reenter-building")?.addEventListener("click", () => {
       if (window.OAKHAVEN?.Interiors?.active) {
         window.OAKHAVEN.Interiors.exit();
         return;
