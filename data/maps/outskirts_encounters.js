@@ -1447,6 +1447,8 @@
       subtitle: "Waving From a Fallen Log",
       propType: "npc_campfire",
       propLabel: "Injured Courier",
+      npcName: "Wounded Guild Courier",
+      npcImg: "images/tokens/human_ranger.png",
       discoverLine: "That's an Oakhaven Guild runner waving for help!",
       companionCallout: "Hey! An Oakhaven messenger's hurt over there!",
       build(lv, mapName) {
@@ -1538,6 +1540,8 @@
       subtitle: "Odd Curios Along the Verge",
       propType: "lantern_cart",
       propLabel: "Road Peddler",
+      npcName: "Lantern-Draped Peddler",
+      npcImg: "images/tokens/human_bard.png",
       discoverLine: "Someone's hung brass lanterns all over a handcart right off the road!",
       companionCallout: "Wait—there's a strange lantern-peddler waving us over!",
       build(lv, mapName) {
