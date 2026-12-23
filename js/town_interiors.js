@@ -1792,6 +1792,11 @@
         this.hoverTriggerLabel = null;
         return true;
       }
+      if (this.def.grid?.[ty]?.[tx] === "E") {
+        this.hoverTriggerId = "tr_e_exit";
+        this.hoverTriggerLabel = null;
+        return true;
+      }
       if (this.locationId === "outskirts" && ty >= 10 && tx >= 7 && tx <= 10) {
         this.hoverTriggerId = "tr_oakhaven_gate";
         this.hoverTriggerLabel = null;
@@ -2895,32 +2900,19 @@
         global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null);
       }
 
-      // 2. Exit Door Glow
-      let hasTownExitDoor = false;
+      // 2. Gather Exit Door Tiles (no yellow squares, door icon, or text — hover/long-press sunlight only)
+      let eMinX = 99, eMaxX = -1, eMinY = 99, eMaxY = -1;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (this.def.grid[y]?.[x] === "E") {
-            hasTownExitDoor = true;
-            ctx.fillStyle = `rgba(217, 119, 6, ${0.38 + 0.22 * pulse})`;
-            ctx.fillRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
-            ctx.strokeStyle = `rgba(251, 191, 36, ${0.75 + 0.25 * pulse})`;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
+            if (x < eMinX) eMinX = x;
+            if (x > eMaxX) eMaxX = x;
+            if (y < eMinY) eMinY = y;
+            if (y > eMaxY) eMaxY = y;
           }
         }
       }
-
-      if (hasTownExitDoor) {
-        ctx.save();
-        ctx.font = `700 ${Math.max(10, Math.round(ch * 0.26))}px Cinzel, serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#fef3c7";
-        ctx.shadowColor = "rgba(0,0,0,0.95)";
-        ctx.shadowBlur = 5;
-        ctx.fillText(this.def.districtId ? "🚪 ↓" : "🚪 EXIT TO OAKHAVEN", 9 * cw, 11.5 * ch);
-        ctx.restore();
-      }
+      const hasTownExitDoor = eMaxX >= eMinX;
 
       // 4. Townsfolk and customers
       const speechQueue = [];
@@ -2941,12 +2933,14 @@
       }
 
       // 2b. Warm Sunlight Edge Rays on Hover / Long-Press (no exit name/arrow spoilers)
-      if (this.def.isOutskirts) {
-        const exitList = Array.isArray(this.def.triggerZones)
+      if (this.def.isOutskirts || hasTownExitDoor) {
+        const exitList = this.def.isOutskirts && Array.isArray(this.def.triggerZones)
           ? this.def.triggerZones.filter(z => this.isTriggerZoneAccessible(z))
           : [];
         if (this.locationId === "outskirts") {
           exitList.push({ id: "tr_oakhaven_gate", dir: "south", x1: 7, y1: 10, x2: 10, y2: 11 });
+        } else if (hasTownExitDoor) {
+          exitList.push({ id: "tr_e_exit", dir: "south", x1: eMinX, y1: eMinY, x2: eMaxX, y2: eMaxY });
         }
         const revealAll = ts < (this.exitLightUntil || 0);
         const unit = Math.min(cw, ch);

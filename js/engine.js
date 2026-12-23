@@ -3756,7 +3756,7 @@
         if (bindable) {
           const isBoundHere = getBindPoint(state).id === bindable.id;
           bindBtn.classList.remove("hidden");
-          setHudIconLabel(bindBtn, isBoundHere ? "icon_leaf.png" : "icon_crystal.png", isBoundHere ? "Bound" : "Bind Here");
+          setHudIconLabel(bindBtn, isBoundHere ? "icon_leaf.png" : "icon_portal.png", isBoundHere ? "Bound" : "Bind Here");
           bindBtn.title = isBoundHere
             ? `Soul bound to ${bindable.name} (Recall & Resurrection point)`
             : `Bind your soul to ${bindable.name} for Recall and Resurrection`;
@@ -19859,11 +19859,19 @@
       const eqEl = document.getElementById("equipment-slots");
       eqEl.innerHTML = "";
       const slotFallbackIcons = { weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
+      const slotFrameImgs = {
+        weapon: "images/ui/slot_weapon.png",
+        armor: "images/ui/slot_armor.png",
+        offhand: "images/ui/slot_offhand.png",
+        accessory: "images/ui/slot_ring.png",
+        cloak: "images/ui/slot_cloak.png"
+      };
       [["weapon","Weapon"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
         const itemId = activeChar.equipment?.[k];
         const it = itemId ? ITEMS_DB[itemId] : null;
         const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
         const fallbackIcon = (it && it.icon) || slotFallbackIcons[k] || "🎒";
+        const frameImg = slotFrameImgs[k] || "images/ui/slot_weapon.png";
         const pills = it && typeof collectItemStatPills === "function" ? collectItemStatPills(it) : [];
         const rarityHtml = it && typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity || "common") : "";
         const statHtml = pills.length
@@ -19874,10 +19882,10 @@
         r.className = `flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-stone-950 border border-stone-800 ${it ? "hover:border-amber-500/60 transition" : ""} text-xs`;
         r.innerHTML = `
           <div ${it ? `data-inspect-slot="${k}"` : ""} class="flex items-center gap-2.5 min-w-0 flex-1 ${it ? "cursor-pointer" : ""}">
-            <div class="w-9 h-9 rounded-lg bg-stone-900 border ${it ? "border-amber-700/45" : "border-stone-800"} flex items-center justify-center shrink-0 overflow-hidden">
+            <div class="ui-slot-frame ${it ? "border border-amber-500/60 bg-stone-900" : ""}">
               ${it && imgSrc
-                ? `<img src="${imgSrc}" alt="${it.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" /><span class="hidden text-base">${fallbackIcon}</span>`
-                : `<span class="text-base ${it ? "" : "opacity-35"}">${fallbackIcon}</span>`}
+                ? `<img src="${imgSrc}" alt="${it.name}" class="w-full h-full object-cover" onerror="this.src='${frameImg}';" />`
+                : `<img src="${frameImg}" alt="${lbl}" class="w-full h-full object-cover ${it ? "opacity-90" : "opacity-85"}" />`}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
