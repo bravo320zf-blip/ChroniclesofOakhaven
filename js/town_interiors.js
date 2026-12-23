@@ -1427,7 +1427,7 @@
               findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
             });
           }
-          this.activeRandomEncounter = rolled;
+          if (rolled.phase !== "done") this.activeRandomEncounter = rolled;
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
           if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
           if (rolled.entry?.merchantImg) getImg(rolled.entry.merchantImg);
@@ -2594,6 +2594,8 @@
                 isWalkableFn: (x, y) => this.isWalkable(x, y),
                 findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
               });
+              // Announce only a successfully initialized, visible road actor.
+              if (dyn.phase !== "walking" || !dyn.merchantActor || !dyn.roadPath?.length) return;
               this.activeRandomEncounter = dyn;
               this.dynamicRoadSpawnedThisVisit = true;
               this.hooks?.toast?.(

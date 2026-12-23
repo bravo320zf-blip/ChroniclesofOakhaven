@@ -984,31 +984,42 @@
     return meta;
   }
 
+  // TownInteriors.findPath returns relative {dx,dy} steps; road actors
+  // require absolute {x,y} positions. Normalize and validate once.
+  function roadRoute(start, end, isWalkableFn, findPathFn) {
+    const steps = findPathFn?.(start.x, start.y, end.x, end.y);
+    if (!Array.isArray(steps) || steps.length < 4) return null;
+    let x = start.x, y = start.y;
+    const path = [];
+    for (const step of steps) {
+      if (Number.isInteger(step?.dx) && Number.isInteger(step?.dy)) {
+        x += step.dx; y += step.dy;
+      } else if (Number.isInteger(step?.x) && Number.isInteger(step?.y)) {
+        x = step.x; y = step.y;
+      } else return null;
+      const previous = path.length ? path[path.length - 1] : start;
+      if (x === previous.x && y === previous.y) continue;
+      if (Math.abs(x - previous.x) + Math.abs(y - previous.y) !== 1 ||
+          !isWalkableFn(x, y)) return null;
+      path.push({ x, y });
+    }
+    if (path.length < 4 || x !== end.x || y !== end.y) return null;
+    return { start, end, path };
+  }
+
   function pickRoadPair(def, isWalkableFn, findPathFn) {
+    if (typeof isWalkableFn !== "function" || typeof findPathFn !== "function") return null;
     const zones = Array.isArray(def?.triggerZones) ? def.triggerZones.filter(z => z.walkTo) : [];
-    const usable = [];
-    for (const z of zones) {
-      const wx = z.walkTo.x, wy = z.walkTo.y;
-      if (isWalkableFn && isWalkableFn(wx, wy)) usable.push({ dir: z.dir, x: wx, y: wy });
+    const usable = zones.map(z => ({ dir: z.dir, x: z.walkTo.x, y: z.walkTo.y }))
+      .filter(p => Number.isInteger(p.x) && Number.isInteger(p.y) && isWalkableFn(p.x, p.y));
+    const routes = [];
+    for (const a of usable) for (const b of usable) {
+      if (a === b || (a.x === b.x && a.y === b.y)) continue;
+      const route = roadRoute(a, b, isWalkableFn, findPathFn);
+      if (route) routes.push(route);
     }
-    if (usable.length >= 2) {
-      const a = usable[Math.floor(Math.random() * usable.length)];
-      const others = usable.filter(u => u.dir !== a.dir);
-      const b = others[Math.floor(Math.random() * others.length)];
-      const path = findPathFn ? findPathFn(a.x, a.y, b.x, b.y) : [];
-      if (path && path.length >= 4) return { start: a, end: b, path };
-    }
-    // Fallback horizontal walk along middle walkable row
-    const pts = [];
-    for (let x = 2; x <= 15; x++) {
-      for (const y of [5, 6, 4, 7]) {
-        if (!isWalkableFn || isWalkableFn(x, y)) { pts.push({ x, y }); break; }
-      }
-    }
-    if (pts.length >= 4) {
-      return { start: pts[0], end: pts[pts.length - 1], path: pts };
-    }
-    return null;
+    // Only announce events with a connected route between real exits.
+    return routes.length ? routes[Math.floor(Math.random() * routes.length)] : null;
   }
 
   const MERCHANT_WARES_BARKS = [
@@ -1083,15 +1094,14 @@
         };
         enc.phase = "walking";
       } else {
-        enc.phase = "armed";
+        enc.phase = "done";
       }
     } else if (mode === "merchant_ambush") {
       const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn);
       if (pair) {
         const midIdx = Math.max(1, Math.min(pair.path.length - 2, Math.floor(pair.path.length * 0.5)));
-        const midPt = pair.path[midIdx];
-        enc.x = midPt.x;
-        enc.y = midPt.y;
+        enc.x = pair.start.x;
+        enc.y = pair.start.y;
         enc.roadPath = pair.path;
         enc.midIdx = midIdx;
         enc.pathIdx = 0;
@@ -1111,7 +1121,7 @@
         };
         enc.phase = "walking";
       } else {
-        enc.phase = "armed";
+        enc.phase = "done";
       }
     } else {
       // living_discovery
@@ -1345,7 +1355,7 @@
           }
           enc.x = m.rx; enc.y = m.ry;
         }
-        if (enc.pathIdx >= (enc.midIdx || 2)) {
+        if (enc.pathIdx > (enc.midIdx ?? 2)) {
           enc.phase = "ambush_live";
           enc.ambushStartTs = ts;
           enc.rescueDeadlineTs = ts + 10000;
