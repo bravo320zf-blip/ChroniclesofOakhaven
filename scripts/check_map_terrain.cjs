@@ -1,7 +1,7 @@
 /* node scripts/check_map_terrain.cjs */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const window={};for(const p of ["js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window});
+const window={};for(const p of ["data/maps/terrain_profiles.js","js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window});
 const M=window.OAKHAVEN.MapTerrain,src="images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg";
 function reachable(sx,sy,ok){const q=[[sx,sy]],seen=new Set([sx+","+sy]);while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+","+b;if(ok(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b]);}}}return seen;}
 const open=(x,y)=>x>=0&&x<18&&y>=0&&y<12&&!["water","wall"].includes(M.bridgeTile(src,x,y,18,12)||M.authored(src,(x+.5)/18,(y+.5)/12));
@@ -34,3 +34,30 @@ let called=false;const guard=new Function("beginChargeHero",L.slice(start,end)+"
 assert.ok(guard({phase:"armed",livingMode:"camp_stealth",entry:{id:"goblin_tolls_bridge"},x:8,y:5,actors:[]},{},8,6,0));assert.ok(called);
 assert.ok(!guard({phase:"done",livingMode:"camp_stealth",entry:{id:"goblin_tolls_bridge"}},{},8,6,0));
 console.log("Bridge choke point, water sampling, 54 combat grids, blocked corners, and toll interception passed.");
+
+/* Direction and visual-mask regressions */
+assert.ok(mask.points.some(p=>p.track&&p.dx>.8),"horizontal channel should move along its axis");
+const mirrored=M.analyzePixels(px,18,12,"synthetic.jpg",true);
+assert.ok(mirrored.points.some(p=>p.track&&p.dx<-.8),"mirrored current must reverse horizontally");
+const still=M.analyzePixels(px,18,12,"shadowfen_synthetic.jpg");
+assert.ok(still.points.length&&still.points.every(p=>!p.track),"marsh water must not fake a current");
+const full=new Uint8ClampedArray(px.length);for(let i=0;i<full.length;i+=4)full.set([65,100,110,255],i);
+const creek=M.analyzePixels(full,18,12,"emerald_heartland_straight_ns_v3.jpg");
+assert.ok(creek.points.some(p=>p.track&&p.dy>.7&&p.dx<-.15),"creek left turn");
+assert.ok(creek.points.some(p=>p.track&&p.dy>.7&&p.dx>.15),"creek right turn");
+const cropped=M.analyzePixels(full,18,12,"emerald_heartland_straight_ns_v3.jpg",false,null,{sx:.7,sy:0,sw:.3,sh:1});
+assert.ok(cropped.points.some(p=>p.track&&p.dy>.4),"cropped creek current");
+const dry=M.analyzePixels(full,12,8,"bm_swamp_venom_nest.jpg");
+assert.equal(dry.points.length,0,"dry map must not animate blue stone or spider webs");
+const surf=M.analyzePixels(full,12,8,"bm_coast_cliffs_shore.jpg");
+assert.ok(surf.points.some(p=>p.style==="surf"&&p.dy<-.8),"waves move shoreward");
+for(const m of [mask,mirrored,still,creek,cropped,surf]){
+ for(const p of m.points)for(const [x,y] of p.track||[[p.x,p.y]])assert.ok(m.visual[Math.round(y)*180+Math.round(x)],"track remains on water");
+}
+const gridFallback=M.gridWater([["open","water","open"]]);
+assert.ok(gridFallback.points.length&&gridFallback.points.every(p=>!p.track));
+let strokes=0;
+const mock={save(){},restore(){},scale(){},beginPath(){},moveTo(){},lineTo(){},ellipse(){},stroke(){strokes++;}};
+M.drawWater(mock,1200,800,1000,creek);assert.ok(strokes>0,"flow renderer draws");
+window.matchMedia=()=>({matches:true});strokes=0;M.drawWater(mock,1200,800,1000,creek);assert.equal(strokes,0,"reduced motion suppresses water");delete window.matchMedia;
+console.log("Water current, bend, mirrored/cropped art, surf, dry art, clipping and reduced motion passed.");

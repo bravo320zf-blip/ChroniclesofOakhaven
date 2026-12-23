@@ -560,35 +560,26 @@
     g.drawImage(img,0,0,240,160);
     let px;
     try { px=g.getImageData(0,0,240,160).data; } catch { return patches; }
-    const water=i=>px[i+2]>px[i]+19 && px[i+1]>px[i]+11 && px[i+2]>65;
     for(let y=2;y<158;y+=2) for(let x=2;x<238;x+=2) {
       const i=4*(y*240+x);
-      const river=water(i)&&water(i+960)&&water(i-960);
       const green=px[i+1]>px[i]+4 && px[i+1]>px[i+2]+36;
       const phase=(i*0.618033989)%1;
-      if(river || (green && phase<.19)) patches.push({x,y,river,p:i%71});
+      if(green && phase<.19) patches.push({x,y,p:i%71});
     }
     return patches;
   }
-  function weather(ctx,img,ts,w,h) {
+  function weather(ctx,img,ts,w,h,opts={}) {
     const t=ts/1000;
-    ctx.save();
-    ctx.scale(w/240,h/160);
-    for(const {x,y,river,p} of terrain.get(img)||sample(img)){
-      const a=(t*.58+p*.163)%1;
-      if(river){
-        ctx.globalAlpha=.64*Math.sin(a*Math.PI);
-        ctx.strokeStyle="#d1faff";
-        ctx.lineWidth=.17;
-        const v=y+3*a-1.5;
-        ctx.beginPath();ctx.moveTo(x-.9,v);
-        ctx.quadraticCurveTo(x,v+.5,x+.9,v+.18*Math.sin(t*6+p));ctx.stroke();
-      }else{
-        const gust=Math.sin(t*2.2-x*.08+p*.02);
-        ctx.globalAlpha=.44+.28*gust;
-        ctx.fillStyle=p%3 ? "#c0c854":"#4a681e";
-        ctx.beginPath();ctx.ellipse(x+gust*.54,y+.23*Math.sin(t*4+p),.47,.2,p+gust*.64,0,Math.PI*2);ctx.fill();
-      }
+    if(!opts.skipWater){
+      const M=window.OAKHAVEN.MapTerrain;
+      M.drawWater(ctx,w,h,ts,M.fromImage(img,opts.src||img.src,18,12,{flip:!!opts.flip,crop:opts.crop||null,biome:opts.biome||""}));
+    }
+    if(opts.waterOnly||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||window.document?.body?.classList.contains("oh-reduced-motion"))return;
+    ctx.save();ctx.scale(w/240,h/160);
+    for(const {x,y,p} of terrain.get(img)||sample(img)){
+      const gust=Math.sin(t*2.2-x*.08+p*.02);
+      ctx.globalAlpha=.44+.28*gust;ctx.fillStyle=p%3?"#c0c854":"#4a681e";
+      ctx.beginPath();ctx.ellipse(x+gust*.54,y+.23*Math.sin(t*4+p),.47,.2,p+gust*.64,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
   }

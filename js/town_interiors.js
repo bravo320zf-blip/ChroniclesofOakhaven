@@ -1542,7 +1542,7 @@
       const custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
       const M=global.OAKHAVEN.MapTerrain;
       const key=[src,im?.src,!!im?._ready,!!def.frame?.flipX,JSON.stringify(def.bgCrop||null)].join("|");
-      if(this._terrainKey!==key){this._terrainKey=key;this._terrainMask=M.fromImage(im,src,COLS,ROWS,{flip:custom&&!!def.frame?.flipX,crop:!custom?def.bgCrop:null});}
+      if(this._terrainKey!==key){this._terrainKey=key;this._terrainMask=M.fromImage(im,custom?src:(def.bgImg||src),COLS,ROWS,{flip:custom&&!!def.frame?.flipX,crop:!custom?def.bgCrop:null,biome:def.fxTheme||def.zoneId});}
       return this._terrainMask;
     },
     terrainPending() {
@@ -2983,9 +2983,14 @@
         ctx.fillRect(0, 0, w, h);
       }
 
+      // Every painted settlement uses the same water renderer, including city districts.
+      if(bgIm?._ready && (this.def.illustrated||this.def.street||this.def.isSettlement)){
+        const M=global.OAKHAVEN.MapTerrain,src=usingCustom?this.def.customBgImg:this.def.bgImg;
+        M.drawWater(ctx,w,h,ts,M.fromImage(bgIm,src,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:this.def.fxTheme||this.def.zoneId}));
+      }
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
-        if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h);
+        if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
         for(const door of this.npcs) {
           if(this.hoverNpcId===door.id || this.targetNpcId===door.id) {
             streets.highlight(ctx,door.lot,cw,ch,`${door.icon} ${door.name}`);
@@ -2994,7 +2999,7 @@
         streets.birds(ctx,ts,w,h);
       } else if (this.def.street) {
         const streets = global.OAKHAVEN.Streets;
-        if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h);
+        if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
         const tree=this.def.tree;
         if(this.def.city) streets.frontage(ctx,this.def.city,getImg(streets.root+"frontages.webp"),cw,ch);
         if(!this.def.city && !this.def.paintedCenter) streets.sprite(ctx,getImg(tree.src),tree.bounds,cw,ch,false);
