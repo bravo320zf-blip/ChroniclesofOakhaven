@@ -353,3 +353,28 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #vtt-combat-dock.oh-compact-combat > .oh-combat-main { padding:2px 4px!important; }
   #vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { min-height:32px!important; }
 }
+
+
+/* Loot notices stay outside the center of play and never intercept input. */
+#item-gain-popup-container {
+  inset: max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) auto auto;
+  width:min(370px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+  height:auto; max-height:calc(100dvh - 16px); padding:0;
+  align-items:flex-end;justify-content:flex-start;
+  pointer-events:none;
+}
+#item-gain-popup-container .item-gain-card {
+  width:100%;max-width:100%;max-height:min(50dvh,360px);
+  overflow:hidden;pointer-events:none;
+}
+#item-gain-popup-container .item-gain-card.quick-dismiss {
+  opacity:0;transform:translateY(-5px);
+  transition:opacity 90ms ease-out, transform 90ms ease-out !important;
+}
+@media(max-width:767px),(pointer:coarse) {
+  #item-gain-popup-container { width:min(300px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))); }
+  #item-gain-popup-container .item-gain-card {
+    padding:10px!important;border-width:4px!important;border-image-width:12px!important;
+  }
+  #item-gain-popup-container .item-gain-card img.w-14.h-14 { width:44px;height:44px; }
+}
