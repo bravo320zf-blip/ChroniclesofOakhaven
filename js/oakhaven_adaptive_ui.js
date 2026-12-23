@@ -100,7 +100,72 @@
     top=make("div");top.id="oh-combat-top";panel.insertBefore(top,dock);top.append(init,target);
     main=$("combat-action-tray")?.parentElement;if(!main)return;
     main.classList.add("oh-combat-main");
-    const footer=make("div","oh-combat-footer fantasy-hud-pill");footer.id="oh-combat-tools";
+    // Keep original gameplay controls and listeners; change presentation only.
+    const economy=$("vtt-round-label")?.parentElement;
+    const oldStatus=economy?.parentElement;
+    const hp=$("combat-hero-hp-text")?.parentElement?.parentElement;
+    const mp=$("combat-hero-mp-text")?.parentElement?.parentElement;
+    const oldVitals=hp?.parentElement;
+    const categories=$("combat-category-tabs")?.parentElement;
+    const tray=$("combat-action-tray");
+    const unitSwitcher=$("vtt-unit-switcher");
+    const log=$("combat-log-popover"), logToggle=$("btn-vtt-log-toggle");
+    const grid=$("btn-vtt-grid"), cam=$("btn-vtt-cam-mode");
+    if(!economy||!oldStatus||!hp||!mp||!oldVitals||!categories||!tray)return;
+
+    dock.classList.add("oh-compact-combat");
+    categories.classList.add("oh-combat-categories");
+    const status=make("div","oh-combat-status");
+    const statusScroll=make("div","oh-combat-status-scroll");
+    statusScroll.setAttribute("role","group");
+    statusScroll.setAttribute("aria-label","Combat status, movement and resources");
+    statusScroll.tabIndex=0;
+    economy.classList.add("oh-combat-economy");
+    hp.classList.add("oh-combat-vital");
+    mp.classList.add("oh-combat-vital");
+    statusScroll.append(economy,hp,mp);
+    const utilities=make("div","oh-combat-utilities");
+    const footer=make("div","oh-combat-popover");footer.id="oh-combat-tools";
+    footer.hidden=true;
+    const toolToggle=button("Tools",()=>setPopover(footer.hidden?"tools":null),"oh-combat-tools-toggle");
+    toolToggle.setAttribute("aria-controls","oh-combat-tools");
+    toolToggle.setAttribute("aria-expanded","false");
+    const units=make("div","oh-combat-popover");units.id="oh-combat-units";units.hidden=true;
+    const unitToggle=button("Units",()=>setPopover(units.hidden?"units":null),"oh-combat-unit-toggle");
+    unitToggle.setAttribute("aria-controls",units.id);
+    unitToggle.setAttribute("aria-expanded","false");
+    unitToggle.hidden=true;
+    function setPopover(which){
+      footer.hidden=which!=="tools";units.hidden=which!=="units";
+      toolToggle.setAttribute("aria-expanded",String(!footer.hidden));
+      unitToggle.setAttribute("aria-expanded",String(!units.hidden));
+      if(which)log?.classList.add("hidden");
+    }
+    if(unitSwitcher){
+      units.append(make("div","oh-label","Control summoned unit"),unitSwitcher);
+      statusScroll.prepend(unitToggle);
+      const syncUnit=()=>{
+        const available=!unitSwitcher.classList.contains("hidden")&&!!unitSwitcher.querySelector("[data-vtt-unit]");
+        unitToggle.hidden=!available;
+        if(!available&&!units.hidden)setPopover(null);
+        if(available){
+          const selected=unitSwitcher.querySelector('[data-vtt-unit].bg-amber-900,[data-vtt-unit].bg-emerald-900');
+          unitToggle.title=selected?"Control: "+selected.textContent.trim():"Switch controlled unit";
+        }
+      };
+      new MutationObserver(syncUnit).observe(unitSwitcher,{childList:true,attributes:true,attributeFilter:["class"]});
+      unitSwitcher.addEventListener("click",e=>{if(e.target.closest("[data-vtt-unit]"))setPopover(null);});
+      syncUnit();
+    }
+    if(grid)utilities.append(grid);
+    if(logToggle)utilities.append(logToggle);
+    utilities.append(toolToggle);
+    status.append(statusScroll,utilities);
+    const latest=$("combat-log-latest");
+    if(latest&&log){latest.classList.add("oh-combat-log-summary");log.insertBefore(latest,$("combat-log"));}
+    if(cam)footer.append(cam);
+    main.insertBefore(status,categories);
+    oldStatus.remove();oldVitals.remove();
     compactButton=button("Hide actions",()=>{
       const collapsed=dock.classList.toggle("oh-actions-collapsed");
       compactButton.textContent=collapsed?"Show actions":"Hide actions";
@@ -126,10 +191,16 @@
       fit.textContent=v.cameraMode==="follow"?"Fit map":"Follow hero";
     });
     const end=$("btn-vtt-end-turn");
-    footer.append(compactButton,cancelButton,zoomOut,zoomIn,mapCenter,fit);
-    if(end)footer.append(end);
-    dock.append(footer);
-    favoriteRow=make("div");favoriteRow.id="oh-favorites";main.append(favoriteRow);
+    // End Turn remains in the category row, never in a secondary footer.
+    if(end)categories.append(end);
+    utilities.prepend(cancelButton);
+    const mapTools=make("div","oh-combat-tool-buttons");
+    mapTools.append(compactButton,zoomOut,zoomIn,mapCenter,fit);
+    footer.append(make("div","oh-label","Combat tools"),mapTools);
+    dock.append(footer,units);
+    logToggle?.addEventListener("click",()=>setPopover(null));
+    favoriteRow=make("div");favoriteRow.id="oh-favorites";favoriteRow.hidden=true;
+    footer.append(favoriteRow);
     editor=make("div");editor.id="oh-favorite-editor";editor.hidden=true;
     picker=select("Action to pin",[]);picker.id="oh-favorite-picker";
     pinButton=button("Pin",()=>{
@@ -145,8 +216,14 @@
     });
     inspect.title="Inspect selected action without using it";
     editor.append(picker,pinButton,inspect);
-    const favoriteToggle=button("★ Favorites / inspect",()=>{editor.hidden=!editor.hidden;favoriteToggle.setAttribute("aria-expanded",String(!editor.hidden));refreshFavorites();});
-    favoriteToggle.setAttribute("aria-expanded","false");main.append(favoriteToggle,editor);
+    const favoriteToggle=button("★ Favorites / inspect",()=>{
+      editor.hidden=!editor.hidden;favoriteRow.hidden=editor.hidden;
+      favoriteToggle.setAttribute("aria-expanded",String(!editor.hidden));refreshFavorites();
+    });
+    favoriteToggle.setAttribute("aria-expanded","false");footer.append(favoriteToggle,editor);
+    document.addEventListener("pointerdown",e=>{
+      if(!dock.contains(e.target)&&(!footer.hidden||!units.hidden))setPopover(null);
+    });
     let queued=false;
     const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
     const observer=new MutationObserver(schedule);
@@ -159,7 +236,11 @@
     const updateMode=()=>{
       const active=!panel.classList.contains("hidden");
       document.body.classList.toggle("oh-combat-active",active);
-      if(!active){document.body.classList.remove("oh-combat-nav-expanded");cancelButton.hidden=true;}
+      if(!active){
+        document.body.classList.remove("oh-combat-nav-expanded");cancelButton.hidden=true;
+        setPopover(null);editor.hidden=true;favoriteRow.hidden=true;
+        favoriteToggle.setAttribute("aria-expanded","false");
+      }
       if(navButton){navButton.hidden=!active;if(!active){navButton.textContent="Navigation";navButton.setAttribute("aria-expanded","false");}}
       if(active){refreshFavorites();fit.textContent=window.OAKHAVEN?.VTT?.cameraMode==="fit"?"Follow hero":"Fit map";}
     };
@@ -235,7 +316,7 @@
     if(!help)return;
     const details=make("details","oh-interface-help");
     const summary=make("summary","oh-label","Quick controls guide");
-    details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Pin favorites and press 1–6 on PC. Use +/− and Fit / Follow to adjust the map. Party: select ⓘ for character details. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
+    details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Open Tools for favorites, action inspection and map controls. Press 1–6 for pinned favorites on PC. Use Units to switch summoned allies. Party: select ⓘ for character details. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
     help.append(details);
   }
   const notices=[];
