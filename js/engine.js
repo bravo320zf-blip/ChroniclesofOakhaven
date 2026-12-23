@@ -1901,7 +1901,7 @@
     });
 
     function hasSkill(ch, skillName) {
-      return !!(ch && Array.isArray(ch.skills) && ch.skills.includes(skillName));
+      return !!ch && window.OAKHAVEN.PersistentMagic.skills(ch,state).includes(skillName);
     }
 
     function partyHasSkill(skillName, st = state) {
@@ -1949,7 +1949,8 @@
       return partyHasSkill("Persuasion", st) ? 5 : 10;
     }
 
-    function getDerived(hero) {
+    function getDerived(hero, ignoreForm=false) {
+      const M=window.OAKHAVEN.PersistentMagic, f=ignoreForm?null:M.form(hero,state||hero);
       const s = { ...hero.baseStats };
       const subB = getSubclassPassiveTotals(hero);
       s.might += subB.might;
@@ -1958,9 +1959,10 @@
       s.spirit += subB.spirit;
       s.luck += subB.luck;
       let ac = 7 + (hero.bonusAc || 0) + subB.ac, atk = (hero.bonusAtk || 0) + subB.atk, hpB = subB.hp, mpB = subB.mp;
-      if (hasSkill(hero, "Athletics")) hpB += 4;
-      if (hasSkill(hero, "Perception")) atk += 1;
-      if (hasSkill(hero, "Tinkering")) ac += 1;
+      const learned=M.learned(hero), effective=ignoreForm?learned:M.skills(hero,state||hero);
+      if (learned.includes("Athletics")) hpB += 4;
+      if (effective.includes("Perception")) atk += 1;
+      if (effective.includes("Tinkering")) ac += 1;
       Object.values(hero.equipment || {}).forEach(id => {
         if (!id || !ITEMS_DB[id]) return;
         const it = ITEMS_DB[id];
@@ -1990,6 +1992,7 @@
       if (subB.keystones?.ks_blood_magic) maxMp = 0;
       maxHp = Math.max(6, maxHp);
       maxMp = Math.max(0, maxMp);
+      if(f){maxHp=M.maxHp(maxHp,f);ac+=f.ac||0;}
       return { s, ac, atk, maxHp, maxMp, maxLuck: s.luck };
     }
 
@@ -3947,7 +3950,7 @@
     const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
-      if (buildingModalOpen || document.getElementById("persistent-magic-dialog")?.open) return true;
+      if (buildingModalOpen || document.getElementById("persistent-magic-dialog")?.open || document.getElementById("wildShapePicker")) return true;
       for (const id of MAP_MODAL_IDS) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) return true;
@@ -4453,7 +4456,7 @@
         level: state.level || 1,
         className: state.className || "Adventurer",
         derived: getDerived(state),
-        skills: Array.isArray(state.skills) ? state.skills : [],
+        skills: magic().skills(state,state),
         downed: (state.hp || 0) <= 0,
         tok: getHeroTokenPaths(state)
       }];
@@ -4465,9 +4468,7 @@
         const tok = PartyMod?.getCompanionTokenPaths
           ? PartyMod.getCompanionTokenPaths(comp)
           : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
-        const compSkills = (Array.isArray(comp.skills) ? comp.skills : [])
-          .map(sk => (typeof sk === "string" ? sk : sk?.name))
-          .filter(Boolean);
+        const compSkills = magic().skills(comp,state);
         roster.push({
           key: comp.id,
           isHero: false,
@@ -4477,8 +4478,8 @@
           className: comp.className || "Companion",
           derived,
           skills: compSkills,
-          downed: !!comp.downed || (comp.hp || 0) <= 0,
-          tok: { primarySrc: comp.portraitSrc || tok.primarySrc, fallbackSrc: comp.fallbackSrc || tok.fallbackSrc }
+          downed: !!comp.downed || !!comp.townRun || (comp.hp || 0) <= 0,
+          tok: { primarySrc: magic().form(comp,state)?.token || comp.portraitSrc || tok.primarySrc, fallbackSrc: comp.fallbackSrc || tok.fallbackSrc }
         });
       });
       return roster;
@@ -4743,9 +4744,10 @@
     function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay))return {mode:"ranged",meleeReach:5,rangeFt:60,name:w?.name||"Ranged Weapon"};if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
     function endWildShape(actor){
       if(!actor?.wildShape)return;
-      const f=(window.OAKHAVEN.WILD_SHAPE_FORMS||[]).find(x=>x.id===actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
-      delete actor.wildShape;
-      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-(f?.move||0));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
+      const f=magic().byId(actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
+      const normal=actor===state?getDerived(actor,true):window.OAKHAVEN.Party.getCompanionDerived(actor,ITEMS_DB,true);
+      magic().revert(actor,normal.maxHp);
+      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-magic().moveDelta(actor,f));u.hp=actor.hp;u.maxHp=normal.maxHp;u.ac=normal.ac;u.atk=normal.atk;if(u.skills instanceof Set)u.skills=new Set(magic().skills(actor,state));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
       if(actor===state){activeCombat.wildShapeActive=false;activeCombat.wildShapeForm=null;v.state.weapon=normalWeapon();v.state.hero.tokenPath=getHeroTokenPaths(state).primarySrc;v.recomputeHeroReachable();}
       else if(u){const wp=window.OAKHAVEN.Party.getCompanionWeaponProfile(actor,ITEMS_DB);u.isRanged=wp.mode==="ranged";u.rangeFt=wp.rangeFt||5;}}
       addLog("🐾 "+(actor.name||"Hero")+" returned to normal form.","info");
@@ -4768,7 +4770,9 @@
       const desc=document.createElement("p");desc.textContent="One summon per five binding-stat points (minimum 1; max 4 per caster, 8 for the company). Powerful summons have lower caps. Durations use in-game time.";dlg.append(desc);
       function row(title,details,action,fn){const card=document.createElement("div");card.className="oh-ui-card oh-ui-stack";const label=document.createElement("strong");label.textContent=title;const note=document.createElement("span");note.textContent=details;const btn=document.createElement("button");btn.className="oh-ui-button oh-ui-button--secondary";btn.textContent=action;btn.disabled=!!activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving);btn.onclick=()=>{if(activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving))return;fn();dlg.close();refreshPersistentMagic(true);renderSheet();if(activeCombat)renderCombatPanel();saveToSlot(activeSaveSlot,true);};card.append(label,note,btn);dlg.append(card);}
       for(const a of m.list(state))row(a.name,(m.owner(state,a.ownerId)?.name||"Hero")+" • "+a.hp+"/"+a.maxHp+" HP • "+m.remaining(state,a.expiresAt)+" left"+(m.available(state,a.ownerId)?"":" • Owner away"),"Dismiss",()=>{state.persistentSummons=m.list(state).filter(x=>x.uid!==a.uid);for(const u of v?.state?.allies||[])if(u.persistentUid===a.uid)u.hp=0;});
-      for(const c of [state,...(state.party||[])]){const f=m.form(c,state);if(f)row(c.name+" · "+f.name,m.remaining(state,c.wildShape.expiresAt)+" left","Return to normal",()=>endWildShape(c));}
+      for(const c of [state,...(state.party||[])]){const f=m.form(c,state);if(f)row(c.name+" · "+f.name,m.remaining(state,c.wildShape.expiresAt)+" left • "+f.desc,"Return to normal",()=>endWildShape(c));
+        else if(canShiftOverworld(c)){const b=document.createElement("button");b.className="oh-ui-button";b.textContent="Choose Wild Shape: "+c.name;b.onclick=()=>{dlg.close();shiftOverworld(c);};dlg.append(b);}
+      }
       const close=document.createElement("button");close.className="oh-ui-button";close.textContent="Close";close.onclick=()=>dlg.close();dlg.append(close);dlg.addEventListener("close",()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
     }
 
@@ -4780,7 +4784,7 @@
       const count=state?magic().list(state).filter(a=>a.hp>0&&a.expiresAt>magic().now(state)).length:0;
       const shaped=state&&[state,...(state.party||[])].some(c=>magic().form(c,state));
       if(bar&&!b){b=document.createElement("button");b.id="btn-persistent-magic";b.className="oh-ui-button oh-ui-button--small pointer-events-auto";b.onclick=openPersistentMagic;bar.append(b);}
-      if(b){b.textContent="Summons & Forms ("+count+")";b.classList.toggle("hidden",!count&&!shaped);}
+      if(b){b.textContent="Summons & Forms ("+count+")";b.classList.toggle("hidden",!count&&!shaped&&!([state,...(state?.party||[])].some(c=>canShiftOverworld(c))));}
     }
 
     function getTownHeroHeading(heroPos) {
@@ -14317,16 +14321,18 @@
           const disabled = actor.downed || (remaining <= 0 && anyStandingWithChecks);
           const fatigued = !actor.downed && remaining <= 0 && !anyStandingWithChecks;
           const fatiguePenalty = fatigued ? -2 : 0;
-          const totalMod = statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
-          const passPct = calc2d6PassPct(totalMod, scaledDc);
-          return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct };
+          const rule=magic().skillRule(actor.char,state,c.skill);
+          const formBonus=magic().checkMod(actor.char,state,c.skill,statVal+skBonus+itemSkBonus)-(statVal+skBonus+itemSkBonus);
+          const totalMod = statVal + skBonus + itemSkBonus + formBonus + torchBonus + fatiguePenalty;
+          const passPct = rule.auto?100:calc2d6PassPct(totalMod, scaledDc);
+          return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct, rule, formBonus };
         });
 
         let bestKey = null;
         let bestScore = -9999;
         evaluated.forEach(ev => {
           if (ev.disabled) return;
-          const score = ev.totalMod * 100 + ev.remaining * 5 + (ev.actor.isHero ? 1 : 0);
+          const score = (ev.rule.auto?100000:ev.totalMod * 100) + ev.remaining * 5 + (ev.actor.isHero ? 1 : 0);
           if (score > bestScore) {
             bestScore = score;
             bestKey = ev.actor.key;
@@ -14352,7 +14358,7 @@
 
         const listEl = body.querySelector("#skill-picker-list");
         evaluated.forEach(ev => {
-          const { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct } = ev;
+          const { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct,rule,formBonus } = ev;
           const isBest = !disabled && actor.key === bestKey;
           const chkBadgeCls = remaining >= 2
             ? "bg-emerald-950 border-emerald-500/60 text-emerald-200"
@@ -14382,13 +14388,13 @@
                 </div>
                 <div class="text-[11px] text-stone-400 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                   <span>Lv.${actor.level} ${actor.className}</span>
-                  <span>• ${c.stat.toUpperCase()} +${statVal}${skBonus ? ` +2` : ""}${itemSkBonus ? ` +${itemSkBonus}` : ""}${torchBonus ? ` +${torchBonus}🔥` : ""}${fatiguePenalty ? ` ${fatiguePenalty}` : ""} = <strong class="text-stone-200">${totalMod >= 0 ? "+" : ""}${totalMod}</strong></span>
+                  <span>• ${c.stat.toUpperCase()} +${statVal}${skBonus ? ` +2` : ""}${itemSkBonus ? ` +${itemSkBonus}` : ""}${formBonus ? ` ${formBonus>=0?"+":""}${formBonus} (Form)` : ""}${torchBonus ? ` +${torchBonus}🔥` : ""}${fatiguePenalty ? ` ${fatiguePenalty}` : ""} = <strong class="text-stone-200">${totalMod >= 0 ? "+" : ""}${totalMod}</strong></span>
                 </div>
               </div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
               <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${chkBadgeCls}">${remaining}/${SKILL_CHECKS_PER_TRIP} Left</span>
-              <span class="text-xs font-bold ${pctCls}">${disabled ? (actor.downed ? "Unavailable" : "Out of Checks") : `${passPct}% Pass`}</span>
+              <span class="text-xs font-bold ${pctCls}">${disabled ? (actor.downed ? "Unavailable" : "Out of Checks") : rule.auto ? "Auto-Pass (Form)" : `${passPct}% Pass`}</span>
             </div>
           `;
           setImgWithFallback(btn.querySelector("img"), actor.tok.primarySrc, actor.tok.fallbackSrc);
@@ -14516,10 +14522,12 @@
         const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
         const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
         const r = roll2d6();
-        const tot = r.total + statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
-        const ok = tot >= scaledDc;
+        const rule=magic().skillRule(actor.char,state,c.skill);
+        const formBonus=magic().checkMod(actor.char,state,c.skill,statVal+skBonus+itemSkBonus)-(statVal+skBonus+itemSkBonus);
+        const tot = r.total + statVal + skBonus + itemSkBonus + formBonus + torchBonus + fatiguePenalty;
+        const ok = rule.auto || tot >= scaledDc;
         const actorShort = (actor.name || "Hero").split(" ")[0];
-        const desc = `🎲 ${actorShort} • ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${fatiguePenalty?`${fatiguePenalty}(Fatigued)`:""}=${tot} vs DC ${scaledDc} (${remAfter}/${SKILL_CHECKS_PER_TRIP} left) — ${ok?"SUCCESS!":"FAILED!"}`;
+        const desc = rule.auto ? `🐾 ${actorShort} • ${c.skill} automatically succeeds in ${magic().form(actor.char,state)?.name} form (${remAfter}/${SKILL_CHECKS_PER_TRIP} checks left).` : `🎲 ${actorShort} • ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${formBonus?`${formBonus>=0?"+":""}${formBonus}(Form)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${fatiguePenalty?`${fatiguePenalty}(Fatigued)`:""}=${tot} vs DC ${scaledDc} (${remAfter}/${SKILL_CHECKS_PER_TRIP} left) — ${ok?"SUCCESS!":"FAILED!"}`;
         addLog(desc, ok ? "good" : "bad");
         renderPartyBar();
         if (ok) {
@@ -15303,7 +15311,7 @@
       const foe = attacker || v?.getSelectedEnemy?.() || { name: activeCombat.name, dmg: activeCombat.dmg, x: v?.state?.enemy?.x || 0, y: v?.state?.enemy?.y || 0 };
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
-      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
+      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
       const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
       const tot = er.total + atk;
@@ -15346,6 +15354,7 @@
     }
 
     function combatRangedStrike(directTarget = null) {
+      if(magic().form(state,state))return toast("Animal forms use natural melee attacks.","info");
       if (!activeCombat || activeCombat.victoryPending) return;
       if (!checkVttActionReady()) return;
       const v = window.OAKHAVEN?.VTT;
@@ -15568,6 +15577,7 @@
 
     function combatSpell(name) {
       if (!activeCombat || activeCombat.victoryPending) return;
+      if(magic().form(state,state))return toast("Return to normal form before casting spells.","info");
       ensureHeroProgressionState(state);
       if (!state.preparedSpells.includes(name)) {
         return toast(`${name} is not prepared! Prepare spells in Oakhaven.`, "bad");
@@ -16928,9 +16938,27 @@
       });
     }
 
-    function openWildShapePicker(onPick) {
+    function canShiftOverworld(actor){
+      return !!state&&!activeCombat&&actor&&(actor===state||(state.party||[]).includes(actor))&&!actor.dead&&!actor.downed&&!actor.townRun&&actor.hp>0&&getHeroClassAbility(actor)?.id==="wild_shape"&&!actor.dailyClassAbilityUsed&&!(actor===state&&state.activeAdv?.classAbilityUsed)&&!magic().form(actor,state);
+    }
+    function shiftOverworld(actor){
+      if(!canShiftOverworld(actor))return toast("Wild Shape is unavailable until its daily use refreshes.","info");
+      const originalState=state;
+      openWildShapePicker(form=>{
+        if(state!==originalState||!canShiftOverworld(actor)||!form)return;
+        const d=actor===state?getDerived(actor,true):window.OAKHAVEN.Party.getCompanionDerived(actor,ITEMS_DB,true);
+        magic().shape(actor,state,form,d.maxHp);
+        actor.dailyClassAbilityUsed=true;
+        if(actor===state&&state.activeAdv)state.activeAdv.classAbilityUsed=true;
+        addLog(actor.name+" assumed "+form.name+" form. "+form.desc,"good");
+        toast(form.icon+" "+actor.name+": "+form.name,"good");
+        refreshPersistentMagic(true);renderSheet();if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();
+        saveToSlot(activeSaveSlot,true);
+      },actor);
+    }
+    function openWildShapePicker(onPick,actor=state) {
       const forms = window.OAKHAVEN?.WILD_SHAPE_FORMS || [];
-      if (!forms.length) { onPick({ id: "bear", name: "Brown Bear", icon: "\u{1F43B}", size: "Large", scale: 1.2, hpPct: 0.4, ac: 3, dmg: 4, move: 10, token: "" }); return; }
+      if (!forms.length) return toast("No Wild Shape forms loaded.","bad");
       const old = document.getElementById("wildShapePicker");
       if (old) old.remove();
       const ov = document.createElement("div");
@@ -16944,7 +16972,7 @@
         </button>`).join("");
       ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
         <div style="font:700 17px Inter,sans-serif;color:#fbbf24;margin-bottom:4px;">\u{1F43E} Wild Shape \u2014 choose your form</div>
-        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts ${magic().formDays(state.level||1)} in-game day(s), or until canceled.</div>
+        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Choose a specialist. HP changes proportionally, with no free healing. Animal forms cannot cast spells or use ranged weapons; Lockpicking, Tinkering, Alchemy and Persuasion lose training and take −4 on checks. Lasts ${magic().formDays(actor.level||1)} in-game day(s), or until canceled.</div>
         <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">${cards}</div>
         <button data-cancel="1" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;background:#292524;color:#d6d3d1;border:1px solid #57534e;cursor:pointer;">Cancel</button>
       </div>`;
@@ -17040,20 +17068,19 @@
             if (!form || !activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
             if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
             markDailyClassUsed();
-            magic().shape(state,state,form);
+            magic().shape(state,state,form,getDerived(state,true).maxHp);
             activeCombat.wildShapeForm = form;
-            const hpGain = Math.max(8, Math.ceil(d.maxHp * form.hpPct));
-            state.hp = Math.min(d.maxHp, state.hp + hpGain);
+            const shaped=getDerived(state);
             activeCombat.wildShapeActive = true;
             sfx("heal");
             if (v?.state) {
-              v.state.hero.bonusUsed = true;v.state.hero.speed+=form.move||0;v.state.hero.moveLeft+=form.move||0;v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
+              v.state.hero.bonusUsed = true;v.state.hero.speed=Math.max(5,v.state.hero.speed+magic().moveDelta(state,form));v.state.hero.moveLeft=Math.max(0,v.state.hero.moveLeft+magic().moveDelta(state,form));v.state.hero.hp=state.hp;v.state.hero.maxHp=shaped.maxHp;v.state.hero.skills=new Set(magic().skills(state,state));v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
               v.state.hero.formTokenPath = form.token; v.state.hero.formIcon = form.icon; v.state.hero.formScale = form.scale;
               v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
-              v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} +${hpGain} HP`, "#34d399", 80);
+              v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} ${state.hp}/${shaped.maxHp} HP`, "#34d399", 80);
             }
-            activeCombat.log.unshift(`${form.icon} [WILD SHAPE! \u2022 Bonus Action] ${form.name} form (${form.size}): +${hpGain} HP, +${form.ac} AC, +${form.dmg} Strike DMG${form.move ? `, +${form.move}ft Move` : ""}!`);
-            toast(`${form.icon} Wild Shape: ${form.name}! +${hpGain} HP, +${form.ac} AC`, "good");
+            activeCombat.log.unshift(`${form.icon} Wild Shape: ${form.name}. ${form.desc} HP ${state.hp}/${shaped.maxHp}.`);
+            toast(`${form.icon} Wild Shape: ${form.name}! ${state.hp}/${shaped.maxHp} HP`, "good");
             renderCombatPanel();
             renderSheet();
           });
@@ -17278,7 +17305,7 @@
     function combatFlee() {
       if (!activeCombat || !activeCombat.flee) return toast("No escape from this battle!", "bad");
       const dest = activeCombat.flee;
-      if (!state.skills.includes("Stealth")) {
+      if (!hasSkill(state,"Stealth")) {
         const dmg = Math.max(1, activeCombat.dmg - 1);
         applyHeroCombatDamage(dmg);
         if (state.hp <= 0) return triggerDeath("Struck down while fleeing!");
@@ -17851,24 +17878,23 @@
           if (!shouldShift) return { used: false, spentAction: false };
           const form = pickCompanionWildShapeForm(compRef, activeCombat);
           compRef.dailyClassAbilityUsed = true;
-          magic().shape(compRef,state,form);
-          const hpGain = Math.max(8, Math.ceil(cd.maxHp * form.hpPct));
-          compRef.hp = Math.min(cd.maxHp, compRef.hp + hpGain);
-          compUnit.hp = compRef.hp;
+          magic().shape(compRef,state,form,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB,true).maxHp);
+          Object.assign(cd,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB));
+          compUnit.hp = compRef.hp;compUnit.maxHp=cd.maxHp;compUnit.ac=cd.ac;compUnit.atk=cd.atk;
           compUnit.wildShapeActive = true;
           compUnit.wildShapeForm = form;
           compUnit.formTokenPath = form.token || null;
           compUnit.formIcon = form.icon || "🐾";
           compUnit.formScale = form.scale || 1;
-          compUnit.speed = (compUnit.speed || 30) + (form.move || 0);
+          compUnit.speed = Math.max(5,(compUnit.speed||30)+magic().moveDelta(compRef,form));
           compUnit.isRanged = false;
           compUnit.rangeFt = 5;
           sfx("heal");
           if (v?.state) {
             v.playAbilityVfx({ kind: "class", obj: ab, fromUnit: compUnit, targeting: { mode: "self", rangeFt: 0 } });
-            v.spawnFloatDelayed(compUnit.x, compUnit.y, `${form.icon} WILD SHAPE! +${hpGain}`, "#34d399", 80);
+            v.spawnFloatDelayed(compUnit.x, compUnit.y, `${form.icon} WILD SHAPE! ${compRef.hp}/${cd.maxHp} HP`, "#34d399", 80);
           }
-          activeCombat.log.unshift(`${form.icon} [${compRef.name} • WILD SHAPE!] Shifts into ${form.name} (${form.size}): +${hpGain} HP, +${form.ac} AC, +${form.dmg} Strike DMG${form.move ? `, +${form.move}ft Move` : ""}!`);
+          activeCombat.log.unshift(`${form.icon} [${compRef.name} • WILD SHAPE!] ${form.name}. ${form.desc}`);
           return { used: true, spentAction: false };
         }
         if (id === "rage") {
@@ -18355,7 +18381,7 @@
       const cd = Party.getCompanionDerived(compRef, ITEMS_DB);
       const wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
-      const cSkills = Array.isArray(compRef.skills) ? compRef.skills : [];
+      const cSkills = magic().skills(compRef,state);
       const herbBonus = cSkills.includes("Herbalism") ? 2 : 0;
       let ownedSummonsActed = false;
       const finishTurn = (delay = 480) => {
@@ -18736,7 +18762,7 @@
           const compRef = (state.party || []).find(p => p.id === cu.id);
           const cSubP = (compRef && Party?.getCompanionPassiveTotals) ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : {};
           const cd = compRef && Party ? Party.getCompanionDerived(compRef, ITEMS_DB) : { ac: cu.ac || 12 };
-          const targetAc = cd.ac + (cu.wildShapeActive ? (cu.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+          const targetAc = cd.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
           const tot = er.total + atk;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, cu.x, cu.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
@@ -18798,7 +18824,7 @@
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
           const enemySyn = Party?.computeCompanySynergies?.(state, ITEMS_DB);
           const ironLineAc = (enemySyn?.ironLine && v?.isAllyWithinFt?.(10)) ? 1 : 0;
-          const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
+          const heroAc = d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
           const tot = er.total + atk - dodgePen;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= heroAc || enemyCrit) {
@@ -19079,11 +19105,11 @@
         const roster = getSkillCheckPartyRoster();
         (page.choices || []).forEach(ch => {
           if (ch.reqSkill && !roster.some(a => !a.downed && a.skills.includes(ch.reqSkill))) return;
-          if (ch.reqSpell && !state.preparedSpells.includes(ch.reqSpell)) return;
+          if (ch.reqSpell && (!state.preparedSpells.includes(ch.reqSpell)||magic().form(state,state))) return;
           if (ch.reqCw && !state.activeAdv.codewords.includes(ch.reqCw)) return;
           const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge);
           let badgeText = ch.badge || "";
-          if (ch.reqSkill && !state.skills.includes(ch.reqSkill)) {
+          if (ch.reqSkill && !hasSkill(state,ch.reqSkill)) {
             const trainedNames = roster
               .filter(a => !a.downed && !a.isHero && a.skills.includes(ch.reqSkill))
               .map(a => a.name.split(" ")[0]);
@@ -19571,7 +19597,7 @@
         const isBonus = isBonusSpell(sp);
         const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const canPay = isHpCost ? (state.hp > mpCost) : (state.mp >= mpCost);
-        const ok = !slotSpent && canPay && canSummon(sp);
+        const ok = !slotSpent && canPay && canSummon(sp) && !magic().form(state,state);
         const spTgt = getTgt("spell", sp);
         const spSum = cVfx?.getSpellSummary ? cVfx.getSpellSummary(sp, { weapon: wpNow }) : null;
         const meleeOut = ok && isMeleeOut(spTgt);
@@ -19585,7 +19611,7 @@
         b.disabled = !ok;
         b.title = `[${spSum ? `${spSum.targetLabel} • ${spSum.rangeLabel} • ${spSum.actionLabel}` : `${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}`}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
         b.title += summonDetails(sp);
-        const costTag = !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
+        const costTag = magic().form(state,state) ? "Animal form" : !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${costTag})`;
         b.textContent = label;
         b.onclick = () => combatSpell(sp.name);
@@ -19738,10 +19764,11 @@
         const subP = getSubclassPassiveTotals(ch);
         spd += (subP.bonusSpeedFt || 0);
       }
-      return spd;
+      return Math.max(5,spd+(magic().form(ch,state)?.move||0));
     }
 
     function getCharWeaponRangeLabel(ch) {
+      if(magic().form(ch,state))return "Natural melee • 5 ft";
       const wId = ch?.equipment?.weapon;
       const w = wId ? ITEMS_DB[wId] : null;
       const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
@@ -20450,6 +20477,18 @@
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
             <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
+          if(classAb.id==="wild_shape"&&!isRecruit){
+            const f=magic().form(activeChar,state);
+            if(f){
+              const note=document.createElement("div");note.className="text-emerald-200 mt-2";note.textContent=f.name+" • "+magic().remaining(state,activeChar.wildShape.expiresAt)+" left. "+f.desc;sigCard.append(note);
+            }
+            const b=document.createElement("button");b.type="button";b.className="oh-ui-button mt-2 w-full";b.textContent=f?"Return to normal form":"Choose Wild Shape";
+            b.disabled=!!activeCombat||(!f&&!canShiftOverworld(activeChar));b.onclick=()=>{
+              if(activeCombat)return;
+              if(magic().form(activeChar,state)){endWildShape(activeChar);refreshPersistentMagic(true);renderSheet();if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();saveToSlot(activeSaveSlot,true);}
+              else shiftOverworld(activeChar);
+            };sigCard.append(b);
+          }
           classAbEl.appendChild(sigCard);
         }
         if (isSpellcasterClass(activeChar)) {
@@ -20605,13 +20644,13 @@
       }
 
       // 5. Trained Skills & Item Skill Bonuses & Spells
-      const skillNames = (activeChar.skills || [])
-        .map(sk => (typeof sk === "string" ? sk : sk?.name))
-        .filter(Boolean);
+      const skillNames = magic().skills(activeChar,state);
       const gearSkEntries = Object.entries(passives.skillBonuses || {}).filter(([sk, v]) => v && !skillNames.includes(sk));
       const trainedCards = skillNames.map(n => {
         const s = SKILLS_LIST.find(x => x.name === n);
         const gearBonus = passives.skillBonuses?.[n] || 0;
+        const rule=magic().skillRule(activeChar,state,n),granted=!magic().learned(activeChar).includes(n);
+        const formPill=(rule.auto||rule.mult!==1||rule.penalty||granted)?`<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-200 text-[9px]">${granted?"Form skill ":""}${rule.auto?"Auto-pass":rule.mult!==1?"×"+rule.mult+" check mod":""}${rule.penalty?" "+rule.penalty:""}</span>`:"";
         const gearPill = gearBonus ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-500/50 text-[9px] font-bold text-teal-200">+${gearBonus} Gear</span>` : "";
         const perksHtml = Array.isArray(s?.perks) && s.perks.length
           ? `<div class="mt-1 space-y-0.5">${s.perks.map(p => `<div class="text-[10px] text-stone-300 leading-snug"><span class="text-teal-300 font-semibold">[${p.tag}]</span> ${p.text}</div>`).join("")}</div>`
@@ -20621,7 +20660,7 @@
             <span class="font-bold text-amber-300">${s?.icon ? `${s.icon} ` : ""}${s ? s.name : n}</span>
             <div class="flex items-center gap-1 shrink-0">
               <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-700/40 text-[9px] font-semibold text-amber-200">+2 Trained</span>
-              ${gearPill}
+              ${gearPill}${formPill}
             </div>
           </div>
           ${perksHtml}
@@ -21676,12 +21715,15 @@
         const mSub = SUBCLASSES.find(sc => sc && sc.id === loaded.subclassId);
         if (mSub) loaded.subclassName = mSub.name;
       }
+      window.OAKHAVEN?.VTT?.stop();
+      state=loaded;activeCombat=null;
+      for(const c of [state,...(state.party||[])])if(c?.wildShape){
+        const d=c===state?getDerived(c,true):window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB,true);
+        magic().migrate(c,state,d.maxHp);
+      }
       ensureHeroProgressionState(loaded);
       window.OAKHAVEN?.Party?.ensurePartyState?.(loaded, ITEMS_DB);
-      window.OAKHAVEN?.VTT?.stop();
-      state = loaded;magic().prune(state);
-      for(const c of [state,...(state.party||[])])if(c?.wildShape&&!magic().form(c,state))delete c.wildShape;
-      activeCombat = null;
+      magic().prune(state);
       showMainScreen();
       if (state.mode === "adventure" && state.activeAdv && ADVENTURES[state.activeAdv.id]) {
         closeBuildingModal();
@@ -22860,21 +22902,21 @@
           ];
           const candidates = [];
           const d = getDerived(state);
-          const heroSkills = Array.isArray(state.skills) ? state.skills : [];
+          const heroSkills = magic().skills(state,state);
           skillDefs.forEach(sd => {
             if (!heroSkills.includes(sd.name)) return;
             const val = d?.s?.[sd.statKey] ?? state.stats?.[sd.statKey] ?? 0;
             const penalty = state._lastScoutBarkActorId === "hero" ? -2 : 0;
-            candidates.push({ id: "hero", skill: sd.name, score: val + sd.affinity() + penalty });
+            candidates.push({ id: "hero", skill: sd.name, score: magic().checkMod(state,state,sd.name,val) + sd.affinity() + penalty });
           });
           (state.party || []).forEach(c => {
             if (!c || c.downed || c.townRun || (c.hp || 0) <= 0 || !Array.isArray(c.skills)) return;
             const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
             const penalty = state._lastScoutBarkActorId === c.id ? -2 : 0;
             skillDefs.forEach(sd => {
-              if (!c.skills.includes(sd.name)) return;
+              if (!hasSkill(c,sd.name)) return;
               const val = cd?.s?.[sd.statKey] ?? c.stats?.[sd.statKey] ?? c[sd.statKey] ?? 0;
-              candidates.push({ id: c.id, skill: sd.name, score: val + sd.affinity() + penalty });
+              candidates.push({ id: c.id, skill: sd.name, score: magic().checkMod(c,state,sd.name,val) + sd.affinity() + penalty });
             });
           });
           if (candidates.length === 0) return null;
@@ -22926,29 +22968,34 @@
         },
         hasPerceptionSkill: () => {
           if (!state) return false;
-          if (Array.isArray(state.skills) && state.skills.includes("Perception")) return true;
-          return (state.party || []).some(c => c && !c.downed && !c.townRun && (c.hp || 0) > 0 && Array.isArray(c.skills) && c.skills.includes("Perception"));
+          return partyHasSkill("Perception");
         },
         companionHasPerception: (compId) => {
           const comp = (state?.party || []).find(c => c && c.id === compId);
-          return !!(comp && !comp.downed && (comp.hp || 0) > 0 && Array.isArray(comp.skills) && comp.skills.includes("Perception"));
+          return !!(comp && !comp.downed && !comp.townRun && (comp.hp || 0) > 0 && hasSkill(comp,"Perception"));
+        },
+        perceptionBonus: () => Math.max(0,...[state,...(state?.party||[])].filter(c=>c&&c.hp>0&&!c.downed&&!c.townRun&&hasSkill(c,"Perception")).map(c=>magic().checkMod(c,state,"Perception",2))),
+        perceptionRange: id => {
+          const c=id==="hero"?state:(state?.party||[]).find(x=>x.id===id);
+          return c&&hasSkill(c,"Perception")?magic().vision(c,state):0;
         },
         toast: (msg, kind) => toast(msg, kind || "info"),
         sfx: (name) => sfx(name),
         rollPartySurvivalCheck: (dc = 12) => {
           if (!state) return { passed: true, dc, rolls: [], firstFailed: null };
           const rollActor = (id, name, spirit, skills, isHero) => {
+            const actor=isHero?state:(state.party||[]).find(c=>c.id===id);
             const d20 = 1 + Math.floor(Math.random() * 20);
             const hasSurv = Array.isArray(skills) && skills.includes("Survival");
-            const bonus = Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0);
+            const bonus = magic().checkMod(actor,state,"Survival",Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0));
             const total = d20 + bonus;
             return { id, name, isHero, roll: d20, bonus, total, passed: total >= dc };
           };
           const rolls = [];
-          rolls.push(rollActor("hero", state.name || "Hero", state.stats?.spirit || 3, state.skills || [], true));
+          rolls.push(rollActor("hero", state.name || "Hero", getDerived(state).s.spirit, magic().skills(state,state), true));
           for (const c of (state.party || [])) {
             if (!c || c.dead || c.downed || c.townRun || (c.hp || 0) <= 0) continue;
-            rolls.push(rollActor(c.id, c.name || "Companion", c.baseStats?.spirit || 3, c.skills || [], false));
+            rolls.push(rollActor(c.id, c.name || "Companion", window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB).s.spirit, magic().skills(c,state), false));
           }
           const firstFailed = rolls.find(r => !r.passed) || null;
           const summary = rolls.map(r => `${r.name}: ${r.total}${r.passed ? "✓" : "✗"}`).join(", ");

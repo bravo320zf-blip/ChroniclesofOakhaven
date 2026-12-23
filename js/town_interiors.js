@@ -1690,20 +1690,22 @@
         return { hasPerception: false, roll: 0, total: 0, dc: spotDc, passed: false };
       }
       const roll = Math.floor(Math.random() * 20) + 1;
-      const total = roll + 2;
+      const total = roll + (this.hooks?.perceptionBonus?.()??2);
       return { hasPerception: true, roll, total, dc: spotDc, passed: total >= spotDc };
     },
 
     isSpotWithinPerceptionRange(gx, gy) {
       const hx = typeof this.hero.rx === "number" ? this.hero.rx : this.hero.x;
       const hy = typeof this.hero.ry === "number" ? this.hero.ry : this.hero.y;
-      if (Math.hypot(hx - gx, hy - gy) <= 4.05) return true;
+      const hr=this.hooks?.perceptionRange?.("hero")??4;
+      if (hr>0&&Math.hypot(hx - gx, hy - gy) <= hr+.05) return true;
       for (const f of (this.partyFollowers || [])) {
         if (!f || f.downed) continue;
         if (this.hooks?.companionHasPerception && !this.hooks.companionHasPerception(f.id)) continue;
         const fx = typeof f.rx === "number" ? f.rx : f.x;
         const fy = typeof f.ry === "number" ? f.ry : f.y;
-        if (Math.hypot(fx - gx, fy - gy) <= 4.05) return true;
+        const r=this.hooks?.perceptionRange?.(f.id)??4;
+        if (r>0&&Math.hypot(fx - gx, fy - gy) <= r+.05) return true;
       }
       return false;
     },

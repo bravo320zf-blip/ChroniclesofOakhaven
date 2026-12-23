@@ -360,7 +360,8 @@
     return totals;
   }
 
-  function getCompanionDerived(comp, itemsDb) {
+  function getCompanionDerived(comp, itemsDb, ignoreForm=false) {
+    const M=global.OAKHAVEN?.PersistentMagic,f=ignoreForm?null:M?.form(comp);
     const base = comp?.baseStats || { might: 4, agility: 4, arcana: 3, spirit: 3, luck: 3 };
     const p = getCompanionPassiveTotals(comp, itemsDb);
     const s = {
@@ -389,15 +390,17 @@
       if (it.maxHp) hpB += it.maxHp;
       if (it.maxMp) mpB += it.maxMp;
     });
-    const skills = Array.isArray(comp?.skills) ? comp.skills : [];
-    if (skills.includes("Athletics")) hpB += 4;
+    const learned=M?.learned(comp)||comp?.skills||[], skills=ignoreForm?learned:(M?.skills(comp)||learned);
+    if (learned.includes("Athletics")) hpB += 4;
     if (skills.includes("Perception")) atk += 1;
     if (skills.includes("Tinkering")) ac += 1;
     ac += Math.floor(s.agility / 2);
     if ((comp?.shieldTurns || 0) > 0) ac += 3;
     if ((comp?.evadeTurns || 0) > 0) ac += 2;
     atk += Math.max(s.might, s.agility);
-    const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
+    const normalHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
+    const maxHp=f?M.maxHp(normalHp,f):normalHp;
+    if(f)ac+=f.ac||0;
     const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
     const initMod = Math.floor((s.agility || 0) / 5) + (skills.includes("Stealth") ? 2 : 0) + (skills.includes("Perception") ? 1 : 0);
     const speed = Math.max(20, 30 + (p.bonusSpeedFt || 0) + (skills.includes("Athletics") ? 5 : 0));

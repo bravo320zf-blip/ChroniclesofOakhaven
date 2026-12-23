@@ -55,7 +55,7 @@ window.OAKHAVEN.registerClasses([
       name: "Wild Shape",
       icon: "🐻",
       freeAction: true,
-      desc: "Once per day (Bonus Action): Choose an animal form (16 beasts from Tiny ravens and vipers to Large bears, lions, crocodiles and giant eagles) for 1 in-game day (2 at level 5, 4 at level 10, 7 at level 15), or until canceled. Your token transforms; bigger beasts restore more HP and gain more AC & strike damage, smaller ones gain more Move."
+      desc: "Once per day (Bonus Action): Choose one of 17 animal forms in or outside combat. Lasts 1 in-game day (2 at level 5, 4 at level 10, 7 at level 15), or until canceled. Each form has distinct temporary skills, check bonuses, HP, AC, damage and movement trade-offs. No free healing on shifting."
     }
   },
   {

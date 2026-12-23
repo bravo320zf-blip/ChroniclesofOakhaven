@@ -196,7 +196,7 @@
     if (/dwarf|gnome|halfling|kobold|derro/.test(race)) spd = 25;
     if (/elf|centaur|tabaxi|catfolk|satyr/.test(race)) spd = 35;
     if (/monk|barbarian|ranger/.test(cls)) spd += 5;
-    if (Array.isArray(heroState?.skills) && heroState.skills.includes("Athletics")) spd += 5;
+    if (window.OAKHAVEN.PersistentMagic.skills(heroState,heroState).includes("Athletics")) spd += 5;
     return spd;
   }
 
@@ -554,7 +554,7 @@
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
       const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
       const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
-      const heroSkills = Array.isArray(heroState?.skills) ? heroState.skills : [];
+      const heroSkills = magic.skills(heroState,heroState);
       const heroInitBonus = (heroSkills.includes("Stealth") ? 2 : 0) + (heroSkills.includes("Perception") ? 1 : 0) + campWatchInit;
       const heroInitObj = rollInitiative(heroDex, heroInitBonus);
 
@@ -591,7 +591,7 @@
         const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
         const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
         if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
-        const cSkills = Array.isArray(comp.skills) ? comp.skills : [];
+        const cSkills = magic.skills(comp,heroState);
         const cInitBonus = (cSkills.includes("Stealth") ? 2 : 0) + (cSkills.includes("Perception") ? 1 : 0) + campWatchInit;
         const initObj = rollInitiative(cd.s?.agility || 1, cInitBonus);
         companions.push({
@@ -723,7 +723,7 @@
           bonusUsed: false,
           dodging: false,
           disengaged: false,
-          skills: new Set(heroState?.skills || []),
+          skills: new Set(heroSkills),
           className: (heroState?.className || heroState?.cls || "").toLowerCase(),
           tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null,
           formTokenPath:heroForm?.token||null,formIcon:heroForm?.icon||null,formScale:heroForm?.scale||1
