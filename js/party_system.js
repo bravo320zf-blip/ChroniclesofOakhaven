@@ -1848,6 +1848,36 @@
   function bindLongPressDrag(rowEl, cfg) {
     if (!rowEl || rowEl._partyDragBound) return;
     rowEl._partyDragBound = true;
+    // Explicit touch-friendly alternative to the same validated drag transfer.
+    queueMicrotask(() => {
+      if (!rowEl.isConnected || !cfg.ctx?.getState || rowEl.querySelector(".oh-give-controls")) return;
+      const stateNow = cfg.ctx.getState();
+      const party = (stateNow?.party || []).filter(c => c && !c.townRun);
+      if (!party.length) return;
+      const controls = document.createElement("div");
+      controls.className = "oh-give-controls oh-toolbar";
+      const picker = document.createElement("select");
+      picker.setAttribute("aria-label", "Give " + cfg.itemName + " to");
+      const placeholder = document.createElement("option");
+      placeholder.value = ""; placeholder.textContent = "Give to…"; picker.appendChild(placeholder);
+      party.forEach(c => {
+        const opt = document.createElement("option"); opt.value = c.id; opt.textContent = c.name;
+        picker.appendChild(opt);
+      });
+      const give = document.createElement("button");
+      give.type = "button"; give.className = "oh-control"; give.textContent = "Give"; give.disabled = true;
+      picker.addEventListener("change", () => { give.disabled = !picker.value; });
+      controls.addEventListener("pointerdown", e => e.stopPropagation());
+      controls.addEventListener("click", e => e.stopPropagation());
+      give.addEventListener("click", e => {
+        e.stopPropagation();
+        if (!picker.value || !rowEl.isConnected) return;
+        const res = giveItemToCompanion(cfg.ctx.getState(), cfg.container, cfg.index, picker.value, cfg.ctx);
+        cfg.ctx.toast?.(res.msg, res.ok ? "gold" : "bad");
+        if (res.ok) { cfg.ctx.addLog?.(res.msg, "info"); cfg.ctx.onPartyChanged?.(); }
+      });
+      controls.append(picker, give); rowEl.appendChild(controls);
+    });
     let holdTimer = null;
     let startX = 0;
     let startY = 0;
@@ -2169,6 +2199,29 @@
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-h-[15px] pt-0.5">${buffsHtml}</div>
         </div>
       `;
+      // Explicit inspection leaves portrait targeting and drag/drop unchanged.
+      const inspectButton = document.createElement("button");
+      inspectButton.type = "button";
+      inspectButton.className = "oh-portrait-inspect";
+      inspectButton.textContent = "ⓘ";
+      inspectButton.title = "Inspect " + name;
+      inspectButton.setAttribute("aria-label", "Inspect " + name);
+      inspectButton.addEventListener("pointerdown", e => e.stopPropagation());
+      inspectButton.addEventListener("contextmenu", e => e.stopPropagation());
+      inspectButton.addEventListener("click", e => {
+        e.stopPropagation();
+        if (isHero) ctx?.openHeroSheet?.();
+        else openCompanionSheet(id, st, ctx);
+      });
+      card.appendChild(inspectButton);
+      card.tabIndex = 0;
+      card.setAttribute("aria-label", name + ", HP " + hp + " of " + maxHp);
+      card.addEventListener("keydown", e => {
+        if (e.target === card && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          card.click();
+        }
+      });
       const imgEl = card.querySelector("img:not(.w-3)");
       if (ctx?.setImgWithFallback) ctx.setImgWithFallback(imgEl, primarySrc, fallbackSrc);
       else if (imgEl) {
