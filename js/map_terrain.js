@@ -2,7 +2,7 @@
    Authored masks use 1200x800 source coordinates; generic masks are conservative.
    Cache the sampled image, flip, crop and grid size, not each animation frame. */
 (function(g){"use strict";const O=g.OAKHAVEN ||= {},W=180,H=120,cache=new Map();
-const data=O.MapTerrainData,profiles=data.profiles;
+const data=O.MapTerrainData,profiles=data.profiles,style=data.waterStyle;
 function inside(poly,x,y){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;}
 function profile(src){return profiles[String(src||"").split("?")[0].split("/").pop()]||null;}
 function authored(src,x,y,flip=false){const p=profile(src);if(!p)return null;const px=(flip?1-x:x)*1200,py=y*800;
@@ -122,28 +122,29 @@ function buildPoints(wet,flow,flip=false,crop=null){
   return null;
  };
  const points=[];
- for(let gy=2;gy<H-2;gy+=3)for(let gx=2;gx<W-2;gx+=3){
+ const area=wet.reduce((n,v)=>n+v,0),spacing=area<1800?2:area<8000?3:4;
+ for(let gy=1;gy<H-1;gy+=spacing)for(let gx=1;gx<W-1;gx+=spacing){
   const i=gy*W+gx,seed=(i*2654435761)>>>0,phase=(seed%997)/997;
   // Stable subpixel jitter avoids rows of identical symbols.
   const x=gx+((seed>>>8)%101/100-.5)*2.2,y=gy+((seed>>>16)%101/100-.5)*2.2;
-  if(!clearWater(wet,x,y,.9)||!wetAt(wet,x-1,y)||!wetAt(wet,x+1,y)||!wetAt(wet,x,y-1)||!wetAt(wet,x,y+1))continue;
+  if(!clearWater(wet,x,y,.65))continue;
   const v=vector(x,y);
   if(v&&Math.hypot(...v)>.5){
    const step=(sign)=>{
     const track=[];let xx=x,yy=y;
-    for(let n=0;n<7;n++){
+    for(let n=0;n<12;n++){
      const d=vector(xx,yy);if(!d||Math.hypot(...d)<.5)break;
      const nx=xx+sign*d[0]*.55,ny=yy+sign*d[1]*.55;
-     if(!clearWater(wet,nx,ny,.7))break;
+     if(!clearWater(wet,nx,ny,.55))break;
      track.push([nx,ny]);xx=nx;yy=ny;
     }
     return track;
    };
    const track=step(-1).reverse().concat([[x,y]],step(1));
-   if(track.length>=5){points.push({x,y,track,dx:v[0],dy:v[1],phase,speed:flow.speed||.65,style:flow.mode==="surf"?"surf":"river"});continue;}
+   if(track.length>=4){points.push({x,y,track,dx:v[0],dy:v[1],phase,speed:flow.speed||.65,style:flow.mode==="surf"?"surf":"river"});continue;}
   }
   // Quiet water: soft stationary glint, not a fake river.
-  if(phase<.62)points.push({x,y,track:null,dx:0,dy:0,phase,speed:.25});
+  if(phase<.82)points.push({x,y,track:null,dx:0,dy:0,phase,speed:.25});
  }
  return points;
 }
@@ -154,7 +155,8 @@ function trackAt(track,u){
 function reducedMotion(){return g.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||g.document?.body?.classList.contains("oh-reduced-motion");}
 
 function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome=""){
- const wet=new Uint8Array(W*H),visual=new Uint8Array(W*H),solid=new Uint8Array(W*H),p=profile(src),flow=flowProfile(src,biome);
+ const wet=new Uint8Array(W*H),visual=new Uint8Array(W*H),weak=new Uint8Array(W*H),solid=new Uint8Array(W*H),p=profile(src),flow=flowProfile(src,biome);
+ const flowSegments=pathSegments(flow.paths,flip,crop);
  const rocky=/ironreach|mountain|cliff|crag|highland|ashlands/i.test(src||"");
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x,k=i*4,r=px[k],g=px[k+1],b=px[k+2],lum=(r+g+b)/3;
@@ -168,10 +170,36 @@ function analyzePixels(px,cols,rows,src,flip=false,grid=null,crop=null,biome="")
   const marsh=flow.mode==="still"&&g>=r+8&&b>=r+4&&Math.abs(g-b)<26&&lum>23&&lum<135;
   const murky=flow.murky&&g>=r+3&&g>=b-6&&lum>19&&lum<130&&(flow.surface||g>r+9);
   const sx=uv[0]*1200,sy=uv[1]*800,within=!flow.surface||flow.surface.some(poly=>inside(poly,sx,sy));
-  visual[i]=flow.mode!=="dry"&&a!=="open"&&a!=="wall"&&within&&(cool||marsh||murky)&&!flow.exclude?.some(poly=>inside(poly,sx,sy))?1:0;
+  const eligible=flow.mode!=="dry"&&a!=="open"&&a!=="wall"&&within&&!flow.exclude?.some(poly=>inside(poly,sx,sy));
+  // Pale, shallow and green-tinted water can fail the original blue-only test.
+  // Use a stronger color seed, then recover adjoining muted water only;
+  // never change collision, animate dry art, or bridge across painted banks.
+  const teal=g>=r+6&&b>=r+3&&g-b<=19&&lum>25&&lum<205;
+  const tile=grid?.[Math.floor(y/H*rows)]?.[Math.floor(x/W*cols)];
+  const guided=a==="water"||tile==="W"||tile==="water"||!!flow.surface||!!(flowSegments.length&&pathVector(flowSegments,x,y));
+  const muted=g>=r+4&&b>=r-3&&g-b<=20&&lum>20&&lum<205;
+  const greenWater=flow.mode==="still"&&guided&&g>=r+3&&g-b<=27&&b>=r-8&&lum>20&&lum<145;
+  visual[i]=eligible&&(cool||teal||marsh||murky||greenWater)?1:0;
+  weak[i]=eligible&&(muted||greenWater)?1:0;
   const canopy=g>r+3&&g>b+14&&lum<76;
   const darkRock=rocky&&lum<63&&Math.max(r,g,b)-Math.min(r,g,b)<32;
   solid[i]=a==="wall"||(!a&&(canopy||darkRock))?1:0;
+ }
+ // Recover at most two pixels from a genuine water seed. This closes
+ // short gaps in the color mask without extending animation onto dry ground.
+ for(let pass=0;pass<2;pass++){
+  const before=visual.slice();
+  for(let i=0;i<visual.length;i++)if(weak[i]&&!before[i]){
+   let count=0;neighbors(i,j=>{count+=before[j];});
+   if(count>=2)visual[i]=1;
+  }
+ }
+ // Reject isolated tiny color patches (blue flowers, gems, single stones).
+ const visited=new Uint8Array(W*H);
+ for(let k=0;k<visual.length;k++)if(visual[k]&&!visited[k]){
+  const q=[k];visited[k]=1;
+  for(let j=0;j<q.length;j++)neighbors(q[j],n=>{if(visual[n]&&!visited[n]){visited[n]=1;q.push(n);}});
+  if(q.length<6)for(const i of q)visual[i]=0;
  }
  const cells=Array.from({length:rows},()=>Array(cols).fill(null));
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
@@ -202,37 +230,42 @@ function fromImage(im,src,cols,rows,opts={}){
  if(c)ctx.drawImage(im,im.naturalWidth*c.sx,im.naturalHeight*c.sy,im.naturalWidth*c.sw,im.naturalHeight*c.sh,0,0,W,H);else ctx.drawImage(im,0,0,W,H);
  result=analyzePixels(ctx.getImageData(0,0,W,H).data,cols,rows,src,!!opts.flip,opts.grid,opts.crop,opts.biome);
  }catch(_){/* missing or inaccessible art: retain authored grids */}
- if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+ if(result){if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(key,result);}return result;
 }
 function drawWater(ctx,w,h,ts,mask){
  if(!mask?.points?.length||reducedMotion())return;
  const wet=mask.visual||mask.wet,t=ts/1000;
  ctx.save();ctx.scale(w/W,h/H);ctx.lineCap="round";ctx.lineJoin="round";
  for(const p of mask.points){
-  const a=(t*(p.track?.length?p.speed*.38:.24)+p.phase)%1;
+  const a=((t*(p.track?.length?p.speed*.44:.34)+p.phase)%1+1)%1;
   const fade=Math.sin(a*Math.PI);
   if(fade<.06)continue;
   if(p.track){
-   const end=(p.track.length-1)*a,start=Math.max(0,end-2.4-(p.phase*.9)),head=trackAt(p.track,end);
+   const end=(p.track.length-1)*a,start=Math.max(0,end-3.7-(p.phase*2)),head=trackAt(p.track,end);
    const points=[trackAt(p.track,start)];
    for(let i=Math.ceil(start);i<end;i++)points.push(p.track[i]);
    points.push(head);
-   if(points.length<2||points.some(([x,y])=>!clearWater(wet,x,y,.45)))continue;
+   if(points.length<2||points.some(([x,y])=>!clearWater(wet,x,y,.55)))continue;
    // A short, softly tapered wake glides downstream along the local curve.
-   ctx.strokeStyle="#b9dfe1";ctx.globalAlpha=(.12+.13*p.phase)*fade;ctx.lineWidth=.20;
-   ctx.beginPath();ctx.moveTo(...points[0]);for(const xy of points.slice(1))ctx.lineTo(...xy);ctx.stroke();
+   // A soft wake plus a brighter moving core makes the motion visible
+   // without drawing repeated static-looking chevrons.
+   ctx.beginPath();ctx.moveTo(...points[0]);for(const xy of points.slice(1))ctx.lineTo(...xy);
+   if(points.every(([x,y])=>clearWater(wet,x,y,.85))){
+    ctx.strokeStyle="#a3d2d5";ctx.globalAlpha=style.haloAlpha*fade;ctx.lineWidth=style.haloWidth;ctx.stroke();
+   }
+   ctx.strokeStyle="#d4f1ed";ctx.globalAlpha=(style.riverAlpha+style.riverVariation*p.phase)*fade;ctx.lineWidth=style.riverWidth;ctx.stroke();
    if(p.style==="surf"){
     // Surf crests are perpendicular to the incoming swell; the center travels shoreward.
     const r=.65+1.1*p.phase,ox=-p.dy*r,oy=p.dx*r;
     if([-.9,-.5,0,.5,.9].every(k=>clearWater(wet,head[0]+ox*k,head[1]+oy*k,.4))){
-     ctx.globalAlpha=.13*fade;ctx.lineWidth=.24;ctx.beginPath();ctx.moveTo(head[0]-ox,head[1]-oy);ctx.lineTo(head[0]+ox,head[1]+oy);ctx.stroke();
+     ctx.globalAlpha=style.surfAlpha*fade;ctx.lineWidth=style.surfWidth;ctx.beginPath();ctx.moveTo(head[0]-ox,head[1]-oy);ctx.lineTo(head[0]+ox,head[1]+oy);ctx.stroke();
     }
    }
   }else{
-   const r=.42+.45*fade;
+   const r=.35+.65*fade;
    if(!clearWater(wet,p.x,p.y,r+.2))continue;
-   ctx.globalAlpha=.11*fade;ctx.strokeStyle="#c2e2df";ctx.lineWidth=.14;
-   ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.38,0,0,Math.PI*2);ctx.stroke();
+   ctx.globalAlpha=style.stillAlpha*fade;ctx.strokeStyle="#d0e9e5";ctx.lineWidth=style.stillWidth;
+   ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.38,0,Math.PI*2);ctx.stroke();
   }
  }
  ctx.restore();

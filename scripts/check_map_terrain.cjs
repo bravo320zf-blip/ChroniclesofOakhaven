@@ -61,3 +61,33 @@ const mock={save(){},restore(){},scale(){},beginPath(){},moveTo(){},lineTo(){},e
 M.drawWater(mock,1200,800,1000,creek);assert.ok(strokes>0,"flow renderer draws");
 window.matchMedia=()=>({matches:true});strokes=0;M.drawWater(mock,1200,800,1000,creek);assert.equal(strokes,0,"reduced motion suppresses water");delete window.matchMedia;
 console.log("Water current, bend, mirrored/cropped art, surf, dry art, clipping and reduced motion passed.");
+
+// Coverage and visibility regression: muted, shallow water under trees.
+const muted=new Uint8ClampedArray(px.length);
+for(let y=0;y<120;y++)for(let x=0;x<180;x++){
+ const cx=45+Math.sin(y/17)*14,water=Math.abs(x-cx)<7;
+ muted.set(water?[82,104,85,255]:[93,111,53,255],(y*180+x)*4);
+}
+const mutedMask=M.analyzePixels(muted,18,12,"unprofiled_creek.webp");
+assert.ok(mutedMask.points.length>40,"muted water is not missed");
+assert.ok(mutedMask.points.some(p=>p.track&&p.dy>.5),"muted channel has a current");
+assert.ok(mutedMask.points.every(p=>Math.abs(p.x-(45+Math.sin(p.y/17)*14))<8),"no highlights on foliage");
+const woodcutters=M.analyzePixels(full,18,12,"emerald_heartland_straight_ns_v5.jpg");
+assert.ok(woodcutters.points.length>50,"woodcutters creek has adequate coverage");
+assert.ok(woodcutters.points.some(p=>p.track&&p.dy>.5&&p.dx<-.15),"willow creek follows leftward bend");
+assert.ok(woodcutters.points.some(p=>p.track&&p.dy>.5&&p.dx>.15),"willow creek follows rightward bend");
+assert.ok(woodcutters.points.every(p=>p.x<65),"woodcutters clearing and road remain still");
+const render=(ts,mask)=>{
+ let paths=[],maxAlpha=0;
+ const c={...mock,globalAlpha:0,beginPath(){},moveTo(x,y){paths.push([x,y]);},lineTo(x,y){paths.push([x,y]);},ellipse(x,y,r){paths.push([x,y,r]);},stroke(){maxAlpha=Math.max(maxAlpha,this.globalAlpha);}};
+ M.drawWater(c,1200,800,ts,mask);return {paths,maxAlpha};
+};
+const frameA=render(1000,woodcutters),frameB=render(1500,woodcutters);
+assert.ok(frameA.maxAlpha>.35,"flow has visible contrast");
+assert.ok(JSON.stringify(frameA.paths)!==JSON.stringify(frameB.paths),"water actually moves between frames");
+const townSource=read("js/town_interiors.js");
+const paint=townSource.slice(townSource.indexOf("    paint(ctx,w,h,ts) {"),townSource.indexOf("// 2. Gather Exit Door Tiles"));
+assert.ok(paint.includes("const waterMask=bgIm?._ready?M.fromImage"));
+assert.equal((paint.match(/M\.drawWater\(/g)||[]).length,1,"only one water layer per painted scene");
+assert.ok(v.includes("terrain.drawWater(ctx,W,H,now,waterMask||"),"combat renders water independently of biome FX");
+console.log("Muted water, willow creek, visible motion, and renderer coverage passed.");

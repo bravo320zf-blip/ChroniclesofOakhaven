@@ -2983,11 +2983,12 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Every painted settlement uses the same water renderer, including city districts.
-      if(bgIm?._ready && (this.def.illustrated||this.def.street||this.def.isSettlement)){
-        const M=global.OAKHAVEN.MapTerrain,src=usingCustom?this.def.customBgImg:this.def.bgImg;
-        M.drawWater(ctx,w,h,ts,M.fromImage(bgIm,src,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:this.def.fxTheme||this.def.zoneId}));
-      }
+      // Water is a property of painted art, independent of navigation and
+      // settlement flags. Sample the exact same crop/flip as the background.
+      const M=global.OAKHAVEN.MapTerrain;
+      const fxBiome=this.def.nortariaBiome||this.def.fxTheme||this.def.zoneId||"";
+      const waterMask=bgIm?._ready?M.fromImage(bgIm,usingCustom?this.def.customBgImg:this.def.bgImg,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:fxBiome}):null;
+      if(waterMask)M.drawWater(ctx,w,h,ts,waterMask);
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
         if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
@@ -3013,10 +3014,8 @@
       }
       // 1.5 Live Map Environmental Animation Under-Layer (Wilderness Trails & Quest Entrances)
       if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
-        const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
-        const mask=this.terrainMask();
-        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null, mask);
-        global.OAKHAVEN.MapTerrain.drawWater(ctx,w,h,ts,mask);
+        const theme = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
+        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, theme, ts, null, waterMask);
       }
 
       // 2. Gather Exit Door Tiles (no yellow squares, door icon, or text — hover/long-press sunlight only)

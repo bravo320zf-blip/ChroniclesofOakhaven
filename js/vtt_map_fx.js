@@ -524,12 +524,7 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
-      if (!waterMask && Array.isArray(grid)) {
-        // A loaded image takes precedence, including explicitly dry maps.
-        // Only use coarse water tiles while art is missing or inaccessible.
-        const M=window.OAKHAVEN.MapTerrain;
-        M.drawWater(ctx,W,H,now,M.gridWater(grid));
-      }
+      // Water is drawn once by the map renderer, not by the biome FX layer.
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);
       if (effects.includes("torches"))  drawTorches(ctx, W, H, profile.lightPts, t, rgb);

@@ -2682,5 +2682,13 @@ Object.assign(waterFlow, {
     ]
   }
 });
-O.MapTerrainData={profiles,waterFlow,defaultMode(src,biome){const name=String(src||"").toLowerCase(),b=String(biome||"").toLowerCase();return /shadowfen|swamp|marsh|bog|harbor|loch|lake|coast|ocean|sea_|frozen|arctic|frostbound/.test(name+" "+b)?"still":"auto";}};
+// Willow creek and woodcutters' clearing: hand-traced visible channel.
+Object.assign(waterFlow["emerald_heartland_straight_ns_v5.jpg"],{
+ paths:[[[309,0],[296,40],[321,86],[350,137],[349,180],[315,226],[274,267],[214,300],[154,337],[103,379],[85,427],[76,476],[97,523],[128,569],[171,610],[220,653],[275,693],[310,743],[324,800]]],
+ surface:[[[260,0],[350,0],[347,44],[375,87],[399,135],[394,180],[368,230],[329,268],[278,306],[206,339],[151,379],[133,419],[123,473],[145,521],[178,565],[218,598],[270,627],[312,670],[346,720],[391,765],[400,800],[238,800],[232,763],[209,721],[180,684],[149,652],[108,614],[74,568],[53,519],[35,476],[36,435],[54,395],[78,351],[124,309],[185,274],[244,236],[277,196],[290,153],[284,116],[265,77],[247,38]]],
+ speed:1.05
+});
+// Central visual tuning: enough contrast to read on painted maps and small screens.
+const waterStyle={riverAlpha:.37,riverVariation:.21,riverWidth:.34,haloAlpha:.16,haloWidth:.85,stillAlpha:.30,stillWidth:.28,surfAlpha:.34,surfWidth:.34};
+O.MapTerrainData={profiles,waterFlow,waterStyle,defaultMode(src,biome){const name=String(src||"").toLowerCase(),b=String(biome||"").toLowerCase();return /shadowfen|swamp|marsh|bog|harbor|loch|lake|coast|ocean|sea_|frozen|arctic|frostbound/.test(name+" "+b)?"still":"auto";}};
 })(window);

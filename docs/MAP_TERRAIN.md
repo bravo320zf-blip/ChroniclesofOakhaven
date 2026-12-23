@@ -13,3 +13,7 @@ The painted-water renderer is shared by battle maps, wilderness trails and settl
 ## Battle-map art review
 
 All 19 battle-map images selected by the existing water-cell/water-FX manifests were inspected. Their named surface profiles now include shoreward waves at the cliff shore and lighthouse, ship-relative wake, underground channels, murky sewer currents, calm temple pools and marshes, and explicit dry maps where a blue stone, web, or magical effect was previously mistaken for water. Reference polygons affect visual water only, not collision. Existing authored collision grids are unchanged. Unavailable image fallback uses the authored grid; a successfully sampled dry image never falls back to water tiles.
+
+## Water visibility and scene coverage
+
+All painted interior, trail, entrance, settlement and combat backgrounds invoke the shared water renderer independently of navigation and biome-FX flags. The visual mask recognizes muted teal and shallow water, with tightly bounded recovery of adjoining pixels; collision masks remain unchanged. Moving wakes have longer tracks and a brighter core, while calm water uses stronger soft glints. Visual tuning lives in `MapTerrainData.waterStyle`. The willow creek / woodcutters' clearing (`emerald_heartland_straight_ns_v5.jpg`) has a hand-traced channel boundary. Explicit dry profiles and exclusion polygons remain authoritative. Reduced motion is still respected; other unprofiled images are inferred and may need individual art profiles.
