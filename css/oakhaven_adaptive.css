@@ -614,3 +614,13 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #modal-heroic-tree .oh-tree-body {flex-direction:row;}
   #modal-heroic-tree .oh-tree-details {flex:0 0 38%;border-top:0;border-left:1px solid #9a7447;}
 }
+
+@media(max-width:900px),(pointer:coarse) and (max-width:1100px) {
+  #modal-heroic-tree .oh-tree-details {flex-basis:min(42dvh,55%);overflow-y:auto;overscroll-behavior:contain;}
+  #modal-heroic-tree .oh-tree-details-bar {position:sticky;top:0;z-index:2;}
+  #modal-heroic-tree #heroic-tree-inspector {flex:0 0 auto;overflow:visible;}
+  #modal-heroic-tree .oh-tree-details.is-collapsed {flex:0 0 auto;}
+}
+@media(max-height:500px) and (min-width:600px) {
+  #modal-heroic-tree .oh-tree-details {flex-basis:38%;}
+}
