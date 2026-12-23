@@ -20,6 +20,9 @@
   let hoveredId = null;
   let selectedId = "hc_origin";
   let searchQuery = "";
+  let wingFilter = "";
+  let previousFocus = null;
+  let fitMode = true;
   let activePointers = new Map();
   let pinchStartDist = 0;
   let pinchStartZoom = 0.44;
@@ -48,6 +51,63 @@
     return { tree, bridge, hero, isHardcoreHero, totalSouls, allocated, allocatedSet: new Set(allocated), spent, available, readOnly };
   }
 
+  function fitsFilter(node) {
+    return (!wingFilter || node.wing === wingFilter) &&
+      (!searchQuery.trim() || nodeMatchesSearch(node, searchQuery.trim().toLowerCase()));
+  }
+
+  function fitTree() {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    // Sector labels lie at radius 1110, with room for their captions.
+    const tree = getTree();
+    const nodes = tree?.NODES || [];
+    const boundsX = Math.max(1210, ...nodes.map(n => Math.abs(n.x) + 130));
+    const boundsY = Math.max(1170, ...nodes.map(n => Math.abs(n.y) + 90));
+    const fit = Math.min((rect.width - 24) / (boundsX * 2), (rect.height - 50) / (boundsY * 2));
+    cam.x = 0; cam.y = 0; cam.zoom = cam.targetZoom = Math.max(0.045, Math.min(1.85, fit));
+    fitMode = true;
+  }
+
+  function showDetails(show) {
+    const details = document.querySelector("#modal-heroic-tree .oh-tree-details");
+    const button = document.getElementById("btn-heroic-tree-details");
+    if (!details || !button) return;
+    details.classList.toggle("is-collapsed", !show);
+    button.textContent = show ? "Hide details" : "Show details";
+    button.setAttribute("aria-expanded", String(show));
+    if (fitMode) requestAnimationFrame(fitTree);
+  }
+
+  function focusNode(id) {
+    const node = getTree()?.NODE_MAP[id];
+    if (!node || !canvas) return;
+    selectedId = id; hoveredId = null; fitMode = false;
+    const rect = canvas.getBoundingClientRect();
+    cam.x = -node.x; cam.y = -node.y;
+    cam.targetZoom = Math.min(1.85, Math.max(0.7, Math.min(rect.width, rect.height) / 520));
+    showDetails(true);
+    renderHeaderAndInspector();
+  }
+
+  function renderResults() {
+    const tree = getTree(), select = document.getElementById("heroic-tree-results");
+    if (!tree || !select) return;
+    const view = getViewContext();
+    const nodes = tree.NODES.filter(fitsFilter);
+    const placeholder = document.createElement("option");
+    placeholder.value = ""; placeholder.textContent = nodes.length ? "Find a skill (" + nodes.length + ")" : "No matching skills";
+    select.replaceChildren(placeholder);
+    for (const n of nodes) {
+      const option = document.createElement("option");
+      option.value = n.id;
+      option.textContent = n.name + (view.allocatedSet.has(n.id) ? " · Awakened" : (!view.readOnly && tree.canAllocate(view.allocated, n.id, view.available) ? " · Available" : " · Locked"));
+      select.appendChild(option);
+    }
+    select.value = nodes.some(n => n.id === selectedId) ? selectedId : "";
+  }
+
   function screenToWorld(clientX, clientY) {
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
@@ -67,7 +127,7 @@
     let best = null;
     let bestDist = Infinity;
     for (const node of tree.NODES) {
-      const r = (TIER_RADIUS[node.tier] || 16) + 8;
+      const r = Math.max((TIER_RADIUS[node.tier] || 16) + 8, Math.min(50, 13 / cam.zoom));
       const d = Math.hypot(wx - node.x, wy - node.y);
       if (d <= r && d < bestDist) {
         best = node;
@@ -83,8 +143,8 @@
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(300, Math.floor(rect.width));
-    const h = Math.max(260, Math.floor(rect.height));
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -124,9 +184,9 @@
 
     // Warm carved dark-oak walnut board gradient (matching Oakhaven UI mockup)
     const bg = ctx.createRadialGradient(cx, cy, 24, cx, cy, Math.max(w, h) * 0.74);
-    bg.addColorStop(0, "#2f2117");
-    bg.addColorStop(0.55, "#1b130d");
-    bg.addColorStop(1, "#0e0906");
+    bg.addColorStop(0, "#35291f");
+    bg.addColorStop(0.55, "#211a17");
+    bg.addColorStop(1, "#100e11");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -164,9 +224,9 @@
 
       const lx = Math.cos(ang) * 1110;
       const ly = Math.sin(ang) * 1110;
-      ctx.font = "700 22px Cinzel, serif";
+      ctx.font = `700 ${Math.max(25, 10 / cam.zoom)}px Cinzel, serif`;
       ctx.fillStyle = meta ? meta.color : "#fbbf24";
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = wingFilter && wingFilter !== wing.id ? 0.3 : 0.98;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText((meta?.name || wing.id).toUpperCase(), lx, ly);
@@ -204,8 +264,8 @@
         ctx.lineWidth = 3;
         ctx.stroke();
       } else {
-        ctx.strokeStyle = "rgba(92, 76, 58, 0.55)";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(161, 135, 99, 0.43)";
+        ctx.lineWidth = Math.max(2, 0.8 / cam.zoom);
         ctx.stroke();
       }
     }
@@ -217,14 +277,14 @@
       const isAvail = !isAlloc && !view.readOnly && tree.canAllocate(view.allocated, node.id, view.available);
       const isHovered = hoveredId === node.id;
       const isSelected = selectedId === node.id;
-      const isMatch = q ? nodeMatchesSearch(node, q) : true;
+      const isMatch = fitsFilter(node);
       const r = TIER_RADIUS[node.tier] || 16;
 
       ctx.save();
-      if (q && !isMatch && !isAlloc) ctx.globalAlpha = 0.25;
+      if ((q || wingFilter) && !isMatch && !isAlloc) ctx.globalAlpha = 0.22;
 
       // Selection / search ring
-      if (q && isMatch) {
+      if ((q || wingFilter) && isMatch) {
         ctx.beginPath();
         ctx.arc(node.x, node.y, r + 11 + pulse * 3, 0, Math.PI * 2);
         ctx.strokeStyle = "#38bdf8";
@@ -249,7 +309,7 @@
         ctx.fillStyle = isAlloc ? "#2c1a0e" : "#171310";
         ctx.fill();
         ctx.lineWidth = isAlloc ? 3.5 : (isAvail ? 2.5 : 2);
-        ctx.strokeStyle = isAlloc ? meta.color : (isAvail ? "#fbbf24" : "#6b5742");
+        ctx.strokeStyle = isAlloc ? "#ffe49b" : (isAvail ? "#fbbf24" : meta.color);
         ctx.stroke();
         ctx.shadowBlur = 0;
 
@@ -267,7 +327,7 @@
         ctx.fillStyle = isAlloc ? "#291c12" : (isAvail ? "#211910" : "#14110f");
         ctx.fill();
         ctx.lineWidth = node.tier === "notable" || node.tier === "origin" ? 3 : 2;
-        ctx.strokeStyle = isAlloc ? meta.color : (isAvail ? "#f59e0b" : "#57493a");
+        ctx.strokeStyle = isAlloc ? "#ffe49b" : (isAvail ? "#f59e0b" : meta.color);
         ctx.stroke();
         ctx.shadowBlur = 0;
 
@@ -285,16 +345,17 @@
       ctx.font = `${fontSize}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = isAlloc || isAvail ? "#ffffff" : "rgba(231,229,228,0.62)";
+      ctx.fillStyle = isAlloc || isAvail ? "#ffffff" : "rgba(231,229,228,0.85)";
       ctx.fillText(node.icon || "✦", node.x, node.y + 1);
 
       // Node label when zoomed in enough
-      if (cam.zoom >= 0.62 || node.tier === "keystone" || isHovered || isSelected) {
-        ctx.font = `${node.tier === "keystone" ? "700 13px" : "600 11px"} Inter, sans-serif`;
-        const lblY = node.y + r + 13;
+      if (cam.zoom >= 0.85 || (node.tier === "keystone" && cam.zoom >= 0.48) || isHovered || isSelected) {
+        const labelSize = Math.max(14, 11 / cam.zoom);
+        ctx.font = `600 ${labelSize}px Inter, sans-serif`;
+        const lblY = node.y + r + labelSize * 0.85;
         const tw = ctx.measureText(node.name).width;
-        ctx.fillStyle = "rgba(12,10,9,0.82)";
-        ctx.fillRect(node.x - tw / 2 - 5, lblY - 8, tw + 10, 16);
+        ctx.fillStyle = "rgba(12,10,9,0.92)";
+        ctx.fillRect(node.x - tw / 2 - 5, lblY - labelSize * 0.65, tw + 10, labelSize * 1.3);
         ctx.fillStyle = isAlloc ? "#fde68a" : (isAvail ? "#fed7aa" : "#a8a29e");
         ctx.fillText(node.name, node.x, lblY);
       }
@@ -320,9 +381,7 @@
     const resetBtn = document.getElementById("btn-heroic-tree-reset");
 
     if (soulsEl) {
-      soulsEl.textContent = view.readOnly
-        ? `🔥 ${view.totalSouls} Shared Soul${view.totalSouls === 1 ? "" : "s"} (Read-Only Preview)`
-        : `🔥 ${view.available} Available / ${view.totalSouls} Total Souls • ${view.spent} Allocated`;
+      soulsEl.innerHTML = `<span class="oh-tree-budget-cell ready"><small>Available</small><strong>${view.readOnly ? "—" : view.available}</strong></span><span class="oh-tree-budget-cell"><small>Shared souls</small><strong>${view.totalSouls}</strong></span><span class="oh-tree-budget-cell"><small>Allocated</small><strong>${view.spent}</strong></span>`;
     }
     if (heroTagEl) {
       heroTagEl.textContent = view.hero
@@ -339,7 +398,10 @@
     const inspectorEl = document.getElementById("heroic-tree-inspector");
     if (!inspectorEl) return;
 
-    const activeNode = tree.NODE_MAP[hoveredId] || tree.NODE_MAP[selectedId] || tree.NODE_MAP.hc_origin;
+    // Inspect a selected skill, never silently replace it while the pointer passes another node.
+    const activeNode = tree.NODE_MAP[selectedId] || tree.NODE_MAP.hc_origin;
+    const selectionLabel = document.getElementById("heroic-tree-selection-label");
+    if (selectionLabel) selectionLabel.textContent = activeNode.name;
     const isAlloc = view.allocatedSet.has(activeNode.id);
     const canAlloc = !view.readOnly && tree.canAllocate(view.allocated, activeNode.id, view.available);
     const canRef = !view.readOnly && tree.canRefund(view.allocated, activeNode.id);
@@ -371,7 +433,7 @@
       : `<div class="text-[11px] text-amber-100/90 space-y-0.5">${(activeNode.statLines || [activeNode.desc]).map(l => `<div>• ${l}</div>`).join("")}</div>`;
 
     const treeTotals = tree.computeTreeTotals(view.allocated);
-    const activeKeystones = Object.keys(treeTotals.keystones).map(id => tree.NODE_MAP[id]).filter(Boolean);
+    const activeKeystones = tree.NODES.filter(n => n.keystoneId && treeTotals.keystones[n.keystoneId]);
     const statPills = [];
     if (treeTotals.might) statPills.push(`+${treeTotals.might} Might`);
     if (treeTotals.agility) statPills.push(`+${treeTotals.agility} Agility`);
@@ -389,6 +451,13 @@
     if (treeTotals.xpFindPct) statPills.push(`+${treeTotals.xpFindPct}% XP`);
     if (treeTotals.summonHpBonus || treeTotals.summonDmgBonus) statPills.push(`Summons +${treeTotals.summonHpBonus}HP / +${treeTotals.summonDmgBonus}Dmg`);
 
+    const extras = { spellCostReduce:"Spell cost reduction", healBonus:"Healing", thornsDmg:"Thorns damage", undeadDmgBonus:"Undead damage", bossDmgBonus:"Boss damage", mpRegen:"MP regen", hpRegen:"HP regen", bombDmgBonus:"Bomb damage" };
+    for (const [key, label] of Object.entries(extras)) if (treeTotals[key]) statPills.push(`${treeTotals[key]>0?"+":""}${treeTotals[key]} ${label}`);
+    if(treeTotals.bonusSpeedFt) statPills.push(`${treeTotals.bonusSpeedFt>0?"+":""}${treeTotals.bonusSpeedFt} ft Speed`);
+    if(treeTotals.critRange===99) statPills.push("Weapon critical hits disabled");
+    else if(treeTotals.critRange<12) statPills.push(`Crit ${treeTotals.critRange}+`);
+    for(const [skill, value] of Object.entries(treeTotals.skillBonus||{})) if(value) statPills.push(`${value>0?"+":""}${value} ${skill}`);
+    const status = activeNode.id === "hc_origin" ? "Always active" : isAlloc ? "Awakened" : view.readOnly ? "Preview only" : canAlloc ? "Available to awaken" : view.available < activeNode.cost ? "Insufficient souls" : "Not connected yet";
     inspectorEl.innerHTML = `
       <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40 space-y-2.5">
         <div class="flex items-start gap-2.5">
@@ -401,6 +470,7 @@
             </div>
           </div>
         </div>
+        <div class="oh-tree-node-status ${isAlloc ? "is-active" : canAlloc ? "is-ready" : ""}">${status}</div>
         ${bodyStatsHtml}
         ${actionHtml}
       </div>
@@ -412,7 +482,7 @@
       </div>
 
       <div class="text-[10px] text-stone-400 leading-relaxed space-y-1 px-1">
-        <div><strong class="text-amber-300">Controls:</strong> Drag to pan • Scroll / pinch to zoom • Click an amber node to awaken • Right-click a leaf node to refund.</div>
+        <div><strong class="text-amber-300">Controls:</strong> Drag to pan • Scroll / pinch to zoom • Select a node to inspect • Use Awaken or Refund to confirm changes.</div>
         <div><strong class="text-rose-300">Heroic Legacy:</strong> Only Lv. 20 Hardcore heroes forge Heroic Souls (+1 on Retire or Fall), while every hero (Standard &amp; Hardcore) saves their own independent passive tree!</div>
       </div>
     `;
@@ -420,13 +490,13 @@
     const allocBtn = document.getElementById("btn-tree-alloc-node");
     if (allocBtn) {
       allocBtn.onclick = () => {
-        if (view.bridge?.allocateNode?.(activeNode.id)) renderHeaderAndInspector();
+        if (view.bridge?.allocateNode?.(activeNode.id)) { renderHeaderAndInspector(); renderResults(); }
       };
     }
     const refBtn = document.getElementById("btn-tree-refund-node");
     if (refBtn) {
       refBtn.onclick = () => {
-        if (view.bridge?.refundNode?.(activeNode.id)) renderHeaderAndInspector();
+        if (view.bridge?.refundNode?.(activeNode.id)) { renderHeaderAndInspector(); renderResults(); }
       };
     }
   }
@@ -441,13 +511,13 @@
     const modal = document.getElementById("modal-heroic-tree");
     document.getElementById("close-heroic-tree")?.addEventListener("click", close);
     document.getElementById("btn-heroic-tree-zoom-in")?.addEventListener("click", () => {
-      cam.targetZoom = Math.min(1.85, cam.targetZoom * 1.25);
+      fitMode = false; cam.targetZoom = Math.min(1.85, cam.targetZoom * 1.25);
     });
     document.getElementById("btn-heroic-tree-zoom-out")?.addEventListener("click", () => {
-      cam.targetZoom = Math.max(0.26, cam.targetZoom * 0.8);
+      fitMode = false; cam.targetZoom = Math.max(0.045, cam.targetZoom * 0.8);
     });
     document.getElementById("btn-heroic-tree-center")?.addEventListener("click", () => {
-      cam.x = 0; cam.y = 0; cam.targetZoom = 0.44;
+      fitTree();
     });
     document.getElementById("btn-heroic-tree-reset")?.addEventListener("click", async () => {
       const view = getViewContext();
@@ -461,12 +531,19 @@
         tone: "danger"
       });
       if (!ok) return;
-      view.bridge?.resetTree?.();
-      renderHeaderAndInspector();
+      if (view.bridge?.resetTree?.()) { renderHeaderAndInspector(); renderResults(); }
     });
     document.getElementById("heroic-tree-search")?.addEventListener("input", (e) => {
-      searchQuery = e.target.value || "";
+      searchQuery = e.target.value || ""; renderResults();
     });
+    const wingSelect = document.getElementById("heroic-tree-wing");
+    for (const wing of getTree()?.WING_SPECS || []) {
+      const option = document.createElement("option"); option.value=wing.id; option.textContent=getTree().WING_META[wing.id].name; wingSelect?.appendChild(option);
+    }
+    wingSelect?.addEventListener("change", e=>{wingFilter=e.target.value;renderResults();});
+    document.getElementById("heroic-tree-results")?.addEventListener("change",e=>{if(e.target.value)focusNode(e.target.value);});
+    document.getElementById("btn-heroic-tree-focus")?.addEventListener("click",()=>focusNode(selectedId));
+    document.getElementById("btn-heroic-tree-details")?.addEventListener("click",e=>showDetails(e.currentTarget.getAttribute("aria-expanded")!=="true"));
     modal?.addEventListener("click", (e) => {
       if (e.target === modal) close();
     });
@@ -477,18 +554,15 @@
       const hit = findNodeAtWorld(wPos.x, wPos.y);
       if (hit) {
         selectedId = hit.id;
-        const view = getViewContext();
-        if (!view.readOnly && view.tree?.canRefund(view.allocated, hit.id)) {
-          view.bridge?.refundNode?.(hit.id);
-        }
-        renderHeaderAndInspector();
+        hoveredId = null; showDetails(true); renderHeaderAndInspector(); renderResults();
       }
     });
 
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.14 : 0.88;
-      const nextZoom = Math.max(0.26, Math.min(1.85, cam.targetZoom * factor));
+      fitMode = false;
+      const nextZoom = Math.max(0.045, Math.min(1.85, cam.targetZoom * factor));
       const before = screenToWorld(e.clientX, e.clientY);
       cam.targetZoom = nextZoom;
       cam.zoom = nextZoom;
@@ -505,9 +579,10 @@
         const pts = Array.from(activePointers.values());
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         pinchStartZoom = cam.targetZoom;
-        isDragging = false;
+        isDragging = false; didDrag = true; fitMode = false;
         return;
       }
+      if(activePointers.size>1)return;
       isDragging = true;
       didDrag = false;
       dragStart = { x: e.clientX, y: e.clientY, camX: cam.x, camY: cam.y };
@@ -520,15 +595,14 @@
       if (activePointers.size === 2 && pinchStartDist > 0) {
         const pts = Array.from(activePointers.values());
         const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cam.targetZoom = Math.max(0.26, Math.min(1.85, pinchStartZoom * (d / pinchStartDist)));
+        cam.targetZoom = Math.max(0.045, Math.min(1.85, pinchStartZoom * (d / pinchStartDist)));
         return;
       }
       if (isDragging) {
         const dx = e.clientX - dragStart.x;
         const dy = e.clientY - dragStart.y;
-        if (Math.hypot(dx, dy) > 5) didDrag = true;
-        cam.x = dragStart.camX + dx / cam.zoom;
-        cam.y = dragStart.camY + dy / cam.zoom;
+        if (Math.hypot(dx, dy) > 5) { didDrag = true; fitMode = false; }
+        if(didDrag){cam.x = dragStart.camX + dx / cam.zoom;cam.y = dragStart.camY + dy / cam.zoom;}
       } else {
         const wPos = screenToWorld(e.clientX, e.clientY);
         const hit = findNodeAtWorld(wPos.x, wPos.y);
@@ -536,29 +610,23 @@
         if (nextHover !== hoveredId) {
           hoveredId = nextHover;
           canvas.style.cursor = hit ? "pointer" : "grab";
-          renderHeaderAndInspector();
         }
       }
     });
 
     const endPointer = (e) => {
       activePointers.delete(e.pointerId);
-      if (!isDragging) return;
+      if (!activePointers.size) pinchStartDist = 0;
+      if (!isDragging || activePointers.size) return;
       const wasClick = !didDrag;
       isDragging = false;
       if (wasClick && e.button === 0) {
         const wPos = screenToWorld(e.clientX, e.clientY);
         const hit = findNodeAtWorld(wPos.x, wPos.y);
         if (hit) {
-          const prevSelected = selectedId;
-          selectedId = hit.id;
-          const view = getViewContext();
-          // On desktop mouse click (or second tap on touch), awaken allocatable nodes immediately!
-          if (!view.readOnly && view.tree?.canAllocate(view.allocated, hit.id, view.available)) {
-            if (e.pointerType !== "touch" || prevSelected === hit.id) {
-              view.bridge?.allocateNode?.(hit.id);
-            }
-          }
+          selectedId = hit.id; hoveredId = null;
+          showDetails(true);
+          renderResults();
           renderHeaderAndInspector();
         }
       }
@@ -566,23 +634,34 @@
 
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", () => { isDragging = false; activePointers.clear(); });
-    window.addEventListener("resize", () => { if (!modal?.classList.contains("hidden")) resizeCanvas(); });
+    window.addEventListener("resize", () => { if (!modal?.classList.contains("hidden")) {resizeCanvas();if(fitMode)fitTree();} });
+    if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(!modal?.classList.contains("hidden")){resizeCanvas();if(fitMode)fitTree();}}).observe(canvas.parentElement);
+    modal?.addEventListener("keydown",e=>{
+      if(e.key==="Escape" && !document.querySelector("#modal-game-dialog:not(.hidden)")){e.stopPropagation();close();}
+    });
   }
 
   function open() {
     bindOnce();
     const modal = document.getElementById("modal-heroic-tree");
     if (!modal) return;
+    previousFocus = document.activeElement;
     modal.classList.remove("hidden");
-    hoveredId = null;
-    resizeCanvas();
-    renderHeaderAndInspector();
+    hoveredId = null; selectedId = "hc_origin"; searchQuery = ""; wingFilter = "";
+    document.getElementById("heroic-tree-search").value = "";
+    document.getElementById("heroic-tree-wing").value = "";
+    showDetails(true);
+    resizeCanvas(); fitTree();
+    renderHeaderAndInspector(); renderResults();
+    document.getElementById("close-heroic-tree")?.focus();
     startLoop();
   }
 
   function close() {
     const modal = document.getElementById("modal-heroic-tree");
     if (modal) modal.classList.add("hidden");
+    isDragging=false;didDrag=false;activePointers.clear();pinchStartDist=0;
+    if(previousFocus?.isConnected)previousFocus.focus();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
