@@ -91,3 +91,31 @@ assert.ok(paint.includes("const waterMask=bgIm?._ready?M.fromImage"));
 assert.equal((paint.match(/M\.drawWater\(/g)||[]).length,1,"only one water layer per painted scene");
 assert.ok(v.includes("terrain.drawWater(ctx,W,H,now,waterMask||"),"combat renders water independently of biome FX");
 console.log("Muted water, willow creek, visible motion, and renderer coverage passed.");
+
+// A narrow fence between two open tiles must still block the crossing.
+const cut="emerald_heartland_straight_ns_v4.jpg";
+const legal=(x,y)=>x>=0&&y>=0&&x<18&&y<12&&![ "wall","water" ].includes(M.authored(cut,(x+.5)/18,(y+.5)/12));
+function flood(src,sx,sy,flip=false){
+ const ok=(x,y)=>x>=0&&y>=0&&x<18&&y<12&&![ "wall","water" ].includes(M.authored(src,(x+.5)/18,(y+.5)/12,flip));
+ const q=[[sx,sy]],seen=new Set([sx+","+sy]);
+ for(let i=0;i<q.length;i++){
+  const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const a=x+dx,b=y+dy,key=a+","+b;
+   if(ok(a,b)&&!seen.has(key)&&!M.stepBlocked(src,x,y,a,b,18,12,flip)){seen.add(key);q.push([a,b]);}
+  }
+ }
+ return seen;
+}
+assert.ok(flood(cut,8,0).has("8,11"),"sunken road remains connected");
+assert.ok(!flood(cut,8,0).has("15,6"),"cannot climb right cliff or fence");
+assert.ok(!flood(cut,8,0).has("3,2"),"cannot bypass kobolds via left pasture");
+assert.ok(flood(cut,9,0,true).has("9,11"),"mirrored road remains connected");
+assert.ok(!flood(cut,9,0,true).has("2,6"),"mirrored fence blocks");
+const bridge="emerald_heartland_straight_ew_v1.jpg";
+assert.ok(flood(bridge,0,6).has("17,6"),"east-west bridge remains passable");
+const ford="emerald_heartland_straight_ew_v5.jpg";
+assert.ok(flood(ford,0,6).has("17,6"),"painted shallow ford remains passable");
+assert.ok(townSource.includes("this.canStep(cx,cy,nx,ny)"),"click movement uses edge checks");
+assert.ok(townSource.includes("this.canStep(this.hero.x,this.hero.y,nx,ny)"),"keyboard movement uses edge checks");
+assert.ok(v.includes("ownerReach=computeReachable"),"summons use connected spawn tiles");
+console.log("Fence and cliff barriers, mirrored roads, bridge/ford connectivity and shared movement checks passed.");

@@ -7,9 +7,27 @@ function inside(poly,x,y){let hit=false;for(let i=0,j=poly.length-1;i<poly.lengt
 function profile(src){return profiles[String(src||"").split("?")[0].split("/").pop()]||null;}
 function authored(src,x,y,flip=false){const p=profile(src);if(!p)return null;const px=(flip?1-x:x)*1200,py=y*800;
  if(p.bridge&&px>=522&&px<=678&&py>=240&&py<=560)return "open";
+ if(p.open?.some(poly=>inside(poly,px,py)))return "open";
+ if(p.barriers?.some(line=>line.some((b,i)=>i>0&&pointSegment(px,py,line[i-1],b)<12)))return "wall";
  if(p.water?.some(poly=>inside(poly,px,py)))return "water";
  if(p.solid?.some(poly=>inside(poly,px,py)))return "wall";
  return null;}
+function pointSegment(x,y,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));
+ return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
+}
+// Sampling along the actual center-to-center step catches thin fences and
+// cliff edges even when both endpoint tiles appear walkable.
+function stepBlocked(src,sx,sy,tx,ty,cols,rows,flip=false,crop=null){
+ const p=profile(src);if(!p)return false;
+ const n=Math.max(1,Math.ceil(Math.hypot((tx-sx)*1200/cols,(ty-sy)*800/rows)/5));
+ for(let j=1;j<=n;j++){
+  const t=j/n,uv=sourcePoint((sx+(tx-sx)*t+.5)/cols,(sy+(ty-sy)*t+.5)/rows,flip,crop);
+  const a=authored(src,uv[0],uv[1]);
+  if(a==="wall"||a==="water")return true;
+ }
+ return false;
+}
 function bridgeTile(src,x,y,cols,rows,flip=false){
  if(!profile(src)?.bridge||cols!==18||rows!==12)return null;
  if(flip)x=17-x;
@@ -286,5 +304,5 @@ function gridWater(grid){
  if(gridCache.size>=16)gridCache.delete(gridCache.keys().next().value);
  gridCache.set(key,mask);return mask;
 }
-O.MapTerrain={profile,authored,bridgeTile,flowProfile,analyzePixels,fromImage,drawWater,gridWater};
+O.MapTerrain={profile,authored,bridgeTile,stepBlocked,flowProfile,analyzePixels,fromImage,drawWater,gridWater};
 })(window);

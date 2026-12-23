@@ -118,6 +118,7 @@
               }
             }
           }
+          if(reachPen)continue;
           const sc = chebyshev(x, y, prefX, prefY) * 10 + (grid[y][x] === "water" ? 15 : 0) + reachPen;
           if (sc < bestScore) { bestScore = sc; best = { x, y, sizeTiles: sz }; }
         }
@@ -1063,8 +1064,9 @@
       if(!restored&&this.summonCapacity(summonKey,ownerId)<=0)return null;
       const owner = ownerId === "hero" ? s.hero : (s.companions || []).find(c => c.id === ownerId);
       if (!owner || owner.hp <= 0) return null;
-      const fit = findNearestFit(s.grid, owner.x, owner.y, restored?.sizeTiles||sSizeInfo.tiles||1, blocked);
-      if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)) return null;
+      const ownerReach=computeReachable(s.grid,owner.x,owner.y,300,null).dist;
+      const fit = findNearestFit(s.grid, owner.x, owner.y, restored?.sizeTiles||sSizeInfo.tiles||1, blocked,ownerReach);
+      if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)||!Number.isFinite(ownerReach[fit.y]?.[fit.x])) return null;
       const ally = {
         id: s.allies.length,
         isAlly: true,

@@ -1203,8 +1203,9 @@
       const slot = slots[(f.slotIdx || 0) % slots.length];
       const prefX = hx - dirX * slot.back + sideX * slot.side;
       const prefY = hy - dirY * slot.back + sideY * slot.side;
+      const reachableFromHero=(x,y)=>!this.def?.isOutskirts||this.def.isSettlement||this.def.district||this.findPath(hx,hy,x,y).length>0;
 
-      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY)) {
+      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY) && reachableFromHero(prefX,prefY)) {
         return { x: prefX, y: prefY };
       }
 
@@ -1216,7 +1217,7 @@
             const tx = hx + dx, ty = hy + dy;
             const dH = Math.max(Math.abs(tx - hx), Math.abs(ty - hy));
             if (dH < 1 || dH > 3 || (tx === hx && ty === hy)) continue;
-            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty)) continue;
+            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty) || !reachableFromHero(tx,ty)) continue;
             const dPref = Math.hypot(tx - prefX, ty - prefY);
             const dPrev = Math.hypot(tx - (f.x ?? hx), ty - (f.y ?? hy));
             const score = dPref + dPrev * 0.14;
@@ -1587,6 +1588,15 @@
       }
     },
 
+    canStep(sx,sy,tx,ty) {
+      if(!this.isWalkable(tx,ty))return false;
+      if(!this.def?.isOutskirts||this.def.isSettlement||this.def.district)return true;
+      const def=this.def,src=def.customBgImg||def.bgImg,M=global.OAKHAVEN.MapTerrain;
+      const im=getImg(src,def.bgImg),custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
+      if(M.stepBlocked(custom?src:(im?._ready?def.bgImg||src:src),sx,sy,tx,ty,COLS,ROWS,custom?!!def.frame?.flipX:(!im?._ready&&!!def.frame?.flipX),custom||!im?._ready?null:def.bgCrop))return false;
+      return true;
+    },
+
     findPath(sx, sy, tx, ty) {
       if (!this.isWalkable(tx, ty)) return [];
       if (sx === tx && sy === ty) return [];
@@ -1598,7 +1608,7 @@
         for (const [dx, dy] of dirs) {
           const nx = cx + dx, ny = cy + dy;
           const k = `${nx},${ny}`;
-          if (!this.isWalkable(nx, ny) || vis.has(k)) continue;
+          if (!this.canStep(cx,cy,nx,ny) || vis.has(k)) continue;
           const next = [...path, { dx, dy }];
           if (nx === tx && ny === ty) return next;
           vis.add(k);
@@ -2091,7 +2101,7 @@
         return false;
       }
 
-      if (!this.isWalkable(nx, ny)||(dx&&dy&&(!this.isWalkable(this.hero.x+dx,this.hero.y)||!this.isWalkable(this.hero.x,this.hero.y+dy)))) {
+      if (!this.canStep(this.hero.x,this.hero.y,nx,ny)||(dx&&dy&&(!this.canStep(this.hero.x,this.hero.y,this.hero.x+dx,this.hero.y)||!this.canStep(this.hero.x,this.hero.y,this.hero.x,this.hero.y+dy)||!this.canStep(this.hero.x+dx,this.hero.y,nx,ny)||!this.canStep(this.hero.x,this.hero.y+dy,nx,ny)))) {
         if (!fromAutoWalk) {
           const counterNpc = this.npcs.find(n => n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 1.85);
           if (counterNpc) {
@@ -2220,7 +2230,7 @@
           while (f.moveAcc >= 1 && f.path && f.path.length) {
             f.moveAcc -= 1;
             const step = f.path.shift();
-            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+            if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
               f.x += step.dx;
               f.y += step.dy;
             }
@@ -2522,7 +2532,7 @@
             while (f.moveAcc >= 1 && f.path.length) {
               f.moveAcc -= 1;
               const step = f.path.shift();
-              if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+              if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
                 f.x += step.dx;
                 f.y += step.dy;
               }
@@ -2544,7 +2554,7 @@
           while (f.moveAcc >= 1 && f.path.length) {
             f.moveAcc -= 1;
             const step = f.path.shift();
-            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+            if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
               f.x += step.dx;
               f.y += step.dy;
             }
