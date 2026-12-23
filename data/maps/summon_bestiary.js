@@ -1,5 +1,5 @@
 /* ============================================================
-   CHRONICLES OF OAKHAVEN — SOURCEBOOK SUMMONED CREATURE BESTIARY
+   CHRONICLES OF OAKHAVEN — CENTRAL CREATURE BESTIARY
    Authentic 5e / Kobold Press stat blocks for player-controlled
    VTT summoned ally tokens (HP, AC, Speed, ATK, DMG, Special, Art)
    ============================================================ */
@@ -9536,3 +9536,160 @@ Object.assign(window.OAKHAVEN.Bestiary.enemies, {
     ]
   }
 });
+
+/* Procedurally scaled road encounter identities and shared stat formula. */
+window.OAKHAVEN.Bestiary.ambushes = {
+  "skritch_s_goblin_ambushers": {
+    "name": "Skritch's Goblin Ambushers",
+    "leaderName": "Skritch the Ear-Biter"
+  },
+  "black_tooth_vane_s_highwaymen": {
+    "name": "Black-Tooth Vane's Highwaymen",
+    "leaderName": "Black-Tooth Vane"
+  },
+  "frostfang_alpha_pack": {
+    "name": "Frostfang Alpha & Pack",
+    "leaderName": "Ashback Alpha"
+  },
+  "spark_keeper_zik_s_sappers": {
+    "name": "Spark-Keeper Zik's Sappers",
+    "leaderName": "Spark-Keeper Zik"
+  },
+  "banner_wight_halden_watchers": {
+    "name": "Banner-Wight Halden & Watchers",
+    "leaderName": "Banner-Wight Halden"
+  },
+  "root_warden_briarmaw_blights": {
+    "name": "Root-Warden Briarmaw & Blights",
+    "leaderName": "Root-Warden Briarmaw"
+  },
+  "krag_iron_tusk_s_raiders": {
+    "name": "Krag Iron-Tusk's Raiders",
+    "leaderName": "Krag Iron-Tusk"
+  },
+  "screech_queen_vexa_s_flock": {
+    "name": "Screech-Queen Vexa's Flock",
+    "leaderName": "Screech-Queen Vexa"
+  },
+  "marrow_chewer_ghouls": {
+    "name": "Marrow-Chewer & Ghouls",
+    "leaderName": "Marrow-Chewer"
+  },
+  "warden_unit_vii_clockwork_hounds": {
+    "name": "Warden-Unit VII & Clockwork Hounds",
+    "leaderName": "Warden-Unit VII"
+  },
+  "cantor_malrik_zealots": {
+    "name": "Cantor Malrik & Zealots",
+    "leaderName": "Cantor Malrik"
+  },
+  "gossamer_broodmother_spinners": {
+    "name": "Gossamer Broodmother & Spinners",
+    "leaderName": "Gossamer Broodmother"
+  },
+  "snarl_fang_yeen_s_pack": {
+    "name": "Snarl-Fang Yeen's Pack",
+    "leaderName": "Snarl-Fang Yeen"
+  },
+  "bosun_red_hook_s_corsairs": {
+    "name": "Bosun Red-Hook's Corsairs",
+    "leaderName": "Bosun Red-Hook"
+  },
+  "midnight_shadow_stalkers": {
+    "name": "Midnight Shadow Stalkers",
+    "leaderName": "Umbral Alpha"
+  },
+  "bloodmoon_blight_wolves": {
+    "name": "Bloodmoon Blight Wolves",
+    "leaderName": "Moon-Fang Alpha"
+  },
+  "camazotz_nightwing_swarm": {
+    "name": "Camazotz Nightwing Swarm",
+    "leaderName": "Bloodwing Matriarch"
+  },
+  "ash_bound_wisp_stalkers": {
+    "name": "Ash-Bound Wisp Stalkers",
+    "leaderName": "Cinder-Will Lantern"
+  },
+  "eclipse_shadow_fiends": {
+    "name": "Eclipse Shadow Fiends",
+    "leaderName": "Vesper Gore-Horn"
+  },
+  "cairn_barrow_hounds": {
+    "name": "Cairn Barrow Hounds",
+    "leaderName": "Marrow-Jaw"
+  },
+  "black_banner_night_watch": {
+    "name": "Black-Banner Night Watch",
+    "leaderName": "Shade-Captain Krell"
+  },
+  "midnight_wailing_shades": {
+    "name": "Midnight Wailing Shades",
+    "leaderName": "Drowned Banshee"
+  },
+  "deepwood_night_lurkers": {
+    "name": "Deepwood Night Lurkers",
+    "leaderName": "Thorn-Wraith"
+  },
+  "crypt_ghast_stalkers": {
+    "name": "Crypt Ghast Stalkers",
+    "leaderName": "Pale Rot-Claw"
+  },
+  "frostfang_prowler_pack": {
+    "name": "Frostfang Prowler Pack",
+    "leaderName": "Frostfang"
+  },
+  "moon_coven_night_zealots": {
+    "name": "Moon-Coven Night Zealots",
+    "leaderName": "Dusk-Binder Nyra"
+  },
+  "red_sash_brigand": {
+    "name": "Red-Sash Brigand",
+    "leaderName": "Cinder-Eye Gareth"
+  },
+  "highway_cutthroat": {
+    "name": "Highway Cutthroat",
+    "leaderName": "Rask the Collector"
+  },
+  "escaped_cutthroat": {
+    "name": "Escaped Cutthroat",
+    "leaderName": "Maddox the Knave"
+  },
+  "dire_stalker": {
+    "name": "Dire Stalker",
+    "leaderName": "Ash-Jaw Alpha"
+  },
+  "lantern_smuggler": {
+    "name": "Lantern Smuggler",
+    "leaderName": "Dock-Boss Vex"
+  },
+  "goblin_toll_scrapper": {
+    "name": "Goblin Toll-Scrapper",
+    "leaderName": "Toll-Boss Nib"
+  },
+  "fen_hex_covenite": {
+    "name": "Fen-Hex Covenite",
+    "leaderName": "Bog-Hag Morwen"
+  },
+  "cliffside_wrecker": {
+    "name": "Cliffside Wrecker",
+    "leaderName": "Captain Corvus"
+  },
+  "cinder_cult_zealot": {
+    "name": "Cinder-Cult Zealot",
+    "leaderName": "Pyre-Cantor Vex"
+  }
+};
+window.OAKHAVEN.Bestiary.scaleRoadStats = function scaleStats(lv, tier) {
+    const level = Math.max(1, Number(lv) || 1);
+    const hard = tier === "hard";
+    const easy = tier === "easy";
+    const dc = hard ? 11 : easy ? 9 : 10;
+    const hp = Math.max(13, Math.round((hard ? 18 : easy ? 12 : 15) + level * (hard ? 4.3 : easy ? 3.2 : 3.8)));
+    const ac = Math.min(18, (hard ? 11 : 10) + Math.floor(level / 2));
+    const atk = Math.min(13, (hard ? 4 : 3) + Math.floor(level * 0.6));
+    const dmg = Math.max(3, Math.round((hard ? 4 : 3) + level * (hard ? 0.95 : easy ? 0.72 : 0.85)));
+    const xp = Math.round((hard ? 36 : easy ? 24 : 30) + level * 13);
+    const gp = Math.round((hard ? 26 : easy ? 16 : 21) + level * 8);
+    return { level, dc, hp, ac, atk, dmg, xp, gp };
+  };

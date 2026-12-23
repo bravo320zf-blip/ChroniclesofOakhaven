@@ -19743,6 +19743,7 @@
         };
       }
       const d = isHero ? getDerived(state) : (_partyMod?.getCompanionDerived?.(activeChar, ITEMS_DB) || getDerived(activeChar));
+      const summonPreview = (ab,kind="ability") => window.OAKHAVEN.Bestiary.previewHtml(ab,{kind,level:activeChar.level,stats:d.s,bonuses:getSubclassPassiveTotals(activeChar),companion:!isHero});
 
       if (isHero) {
         if (state.hp > d.maxHp) state.hp = d.maxHp;
@@ -20393,7 +20394,7 @@
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(classAb)}`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${summonPreview(classAb)}`;
           if(classAb.id==="wild_shape"&&!isRecruit){
             const f=magic().form(activeChar,state);
             if(f){
@@ -20496,7 +20497,7 @@
                   ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-purple-800 hover:bg-purple-700 text-purple-100 text-[10px] font-bold">Use${ab.mp ? ` (${ab.mp} MP)` : ""}</button>` : ""}
                 </div>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonPreview(ab)}`;
             const useBtn = card.querySelector("button");
             if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
@@ -20534,7 +20535,7 @@
               </div>
             </div>
             <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonPreview(ab)}`;
           const useBtn = card.querySelector("button");
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
@@ -20759,7 +20760,7 @@
                     ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
                   </div>
                   ${renderAbilityBadgeRow(ab)}
-                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonPreview(ab)}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20797,7 +20798,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
                 </div>
                 ${ab ? renderAbilityBadgeRow(ab) : ""}
-                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(ab)}` : ""}`;
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonPreview(ab)}` : ""}`;
               shAbEl.appendChild(r);
             });
           }
@@ -20827,7 +20828,7 @@
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
               ${renderSpellBadgeRow(sp)}
-              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonPreview(sp,"spell")}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20878,7 +20879,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
               ${sp ? renderSpellBadgeRow(sp) : ""}
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${window.OAKHAVEN.Bestiary.previewHtml(sp,{kind:"spell"})}` : ""}`;
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonPreview(sp,"spell")}` : ""}`;
             spEl.appendChild(r);
           });
         }
