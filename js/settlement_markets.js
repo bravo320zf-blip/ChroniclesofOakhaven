@@ -163,7 +163,7 @@
     const variants=O.MarketLayouts.sets[loc.biome]?.[size];
     const index=variants ? (hash(loc.id)+Math.floor((day-1)/3))%variants.length : 0;
     const plan=O.MarketLayouts.plans[variants?.[index] || 'courtyard'];
-    const src=variants ? 'images/battlemaps/Markets/'+loc.biome+'_'+size+'_market_v0'+(index+1)+'.webp.jpeg' : room.bgImg;
+    const src=variants ? 'images/battlemaps/Markets/'+loc.biome+'_'+size+'_market_v0'+(index+1)+'.webp.'+(plan.extension || 'jpeg') : room.bgImg;
     const grid=variants ? plan.grid : room.grid;
     const spawn={x:grid[11].indexOf('E'),y:10};
     const npcs=room.npcs.map((n,i)=>({...n,speed: .76+(i%4)*.13,
@@ -222,16 +222,18 @@
   }
   function ambience(ctx,w,h,ts,loc) {
     const t=ts/1000, indoor=loc.biome==='ironreach';
+    const snow=loc.biome==='frostbound_marches', arcane=loc.biome==='mystic_reach';
+    const embers=indoor || loc.biome==='ashlands';
     ctx.save();
     ctx.scale(w/900,h/600);
     for(let i=0;i<32;i++){
       const gust=t*48+16*Math.sin(t*1.5);
       const x=indoor? (i*347)%900+8*Math.sin(i+t) : (i*347+gust*(.7+i%3*.22))%940-20;
-      const y=indoor?600-(t*31+i*127)%600:(i*127+16*Math.sin(i+t*1.4)+t*9)%620-10;
-      ctx.fillStyle=indoor?'#ffb552':i%3?'#ffe3a2':'#b2c769';
+      const y=embers?600-(t*31+i*127)%600:(i*127+16*Math.sin(i+t*1.4)+t*(snow?38:9))%620-10;
+      ctx.fillStyle=embers?'#ffb552':snow?'#ffffff':arcane?'#85eaff':i%3?'#ffe3a2':'#b2c769';
       ctx.globalAlpha=.42+.26*Math.sin(t*2+i);
       ctx.beginPath();
-      ctx.ellipse(x,y,indoor?1.4:3,1.1,t*2+i,0,Math.PI*2);
+      ctx.ellipse(x,y,embers||snow||arcane?1.4:3,1.1,t*2+i,0,Math.PI*2);
       ctx.fill();
     }
     ctx.restore();

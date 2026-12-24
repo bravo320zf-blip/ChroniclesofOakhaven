@@ -292,6 +292,7 @@
   }
 
   function detectEnemyCount(activeCombat, page) {
+    if (activeCombat?.roadTokens?.length) return activeCombat.roadTokens.length;
     if (!activeCombat || activeCombat.isBoss) return 1;
     const name = (activeCombat.name || "").trim();
     const lowName = name.toLowerCase();
@@ -676,7 +677,7 @@
           isRanged: isExtraMinion ? false : isRanged,
           isAquatic,
           icon: isExtraMinion ? "💀" : icon,
-          artPath: monsterArt.forEnemy(activeCombat, i, isExtraMinion),
+          artPath: activeCombat.roadTokens?.[i] || monsterArt.forEnemy(activeCombat, i, isExtraMinion),
           isBoss: !isExtraMinion && !!activeCombat.isBoss && i === 0,
           reactionUsed: false,
           stunned: 0,

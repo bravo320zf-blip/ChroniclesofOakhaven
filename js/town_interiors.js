@@ -1404,7 +1404,8 @@
       this.exploreRecalled = false;
       this.activeRandomEncounter = null;
       this.nextDynamicRoadCheckTs = enterNow + 12000;
-      this.dynamicRoadSpawnedThisVisit = false;
+      // Combat returns rebuild the map but continue the same road visit.
+      this.dynamicRoadSpawnedThisVisit = !!opts.roadEventResolved;
       this.targetQuestSpot = null;
       this.cancelDialogueSequence();
       if (!def.isOutskirts || def.isSettlement || def.district || targetLoc === "oakhaven") {
@@ -1467,12 +1468,12 @@
           this.hero,
           (x, y) => this.isWalkable(x, y),
           seenIds,
-          { skipRandomRoll: !!opts.skipRandomRoll, isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
+          { skipRandomRoll: !!opts.skipRandomRoll, metTravelers: this.hooks?.getMetTravelers?.(), isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
         );
         if (rolled) {
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
           const le=global.OAKHAVEN?.LivingEncounters;
-          const isRoad=["road_merchant","merchant_ambush"].includes(rolled.entry?.livingMode);
+          const isRoad=rolled.isDynamicRoad || rolled.entry?.dynamicRoad;
           if(le?.initEncounter && (!isRoad||this.terrainPending())){
             // Wait briefly for map art before selecting a stable composition.
             rolled.scenePending=true; rolled.sceneDeadline=now+1800;
@@ -1481,7 +1482,10 @@
               isWalkableFn:(x,y)=>this.isWalkable(x,y),
               findPathFn:(x1,y1,x2,y2)=>this.findPath(x1,y1,x2,y2)});
           }
-          if (rolled.phase !== "done") this.activeRandomEncounter = rolled;
+          if (rolled.phase !== "done") {
+            this.activeRandomEncounter = rolled;
+            if (isRoad) this.dynamicRoadSpawnedThisVisit = true;
+          }
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
           if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
           if (rolled.entry?.merchantImg) getImg(rolled.entry.merchantImg);
@@ -2697,8 +2701,7 @@
         return;
       }
 
-      // Dynamic road event spawner: while exploring/standing on a wilderness path with no active event,
-      // a live Traveling Merchant or timed Bandit-vs-Merchant ambush can walk down the road!
+      // At most one passing group per road visit.
       if (!enc || enc.phase === "done") {
         if (
           this.def?.isOutskirts && !this.def?.isSettlement && this.locationId !== "outskirts" &&
@@ -2713,25 +2716,21 @@
               this.hero,
               (x, y) => this.isWalkable(x, y),
               this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [],
-              { isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
+              { metTravelers: this.hooks?.getMetTravelers?.(), isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
             );
             if (dyn && le?.initEncounter) {
               le.initEncounter(dyn, {
+                hero: this.hero,
                 def: this.def,
                 now: ts,
                 isWalkableFn: (x, y) => this.isWalkable(x, y),
                 findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
               });
               // Announce only a successfully initialized, visible road actor.
-              if (dyn.phase !== "walking" || !dyn.merchantActor || !dyn.roadPath?.length) return;
+              if (dyn.phase !== "walking" || !(dyn.merchantActor || dyn.actors.length) || !dyn.roadPath?.length) return;
               this.activeRandomEncounter = dyn;
               this.dynamicRoadSpawnedThisVisit = true;
-              this.hooks?.toast?.(
-                dyn.livingMode === "road_merchant"
-                  ? "🛒 A traveling merchant is heading down the road!"
-                  : "⚠️ Movement down the road ahead!",
-                "info"
-              );
+              this.hooks?.toast?.(dyn.entry.discoverLine || "Movement down the road ahead!", "info");
             }
           }
         }

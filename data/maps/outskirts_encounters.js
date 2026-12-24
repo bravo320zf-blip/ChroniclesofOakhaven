@@ -3850,6 +3850,9 @@
     if (biomeSpecific.length && Math.random() < 0.45) pool = biomeSpecific;
     const entry = pool[Math.floor(Math.random() * pool.length)];
     if (!entry) return null;
+    if (entry.dynamicRoad && !o.kind && mapId!=="outskirts" && def.isOutskirts && !def.isSettlement) {
+      return rollDynamicRoadEvent(mapId,def,heroPos,isWalkableFn,seenIds,o);
+    }
 
     const hx0 = heroPos && typeof heroPos.x === "number" ? heroPos.x : 9;
     const hy0 = heroPos && typeof heroPos.y === "number" ? heroPos.y : 6;
@@ -4137,14 +4140,52 @@
     }
   });
 
+  // These require a connected road, so keep them out of camp and static rolls.
+  function buildPatrol(lv, zone) {
+    const bear = this.id === "woodland_bear";
+    const s = scaleStats(lv, bear ? "hard" : "medium");
+    return {title:this.title, subtitle:zone, recommendedLevel:s.level, difficulty:bear?"Hard":"Medium",
+      totalPages:3, pages:{
+        1:{zone,title:this.title,text:bear ? "A great bear crashes through the brush and charges!" :
+          "Three armed bandits fan out across the road. The leader points at your purse.",
+          enemy:{name:this.title,desc:this.discoverLine,hp:s.hp,ac:s.ac,atk:s.atk,dmg:s.dmg,
+            roadTokens:this.tokens, xp:s.xp,gold:bear?0:s.gp,items:[],flee:3},
+          choices:[{t:"Return to the road",to:2}]},
+        2:{zone,title:"Clear road",text:bear?"Birdsong returns to the woods.":"The highway is clear once more.",
+          ending:{type:"true",title:this.title+" defeated",xp:0,gold:0,trophy:""},choices:[]},
+        3:{zone,title:"Out of sight",text:"You shake off pursuit and slip back onto the path.",
+          ending:{type:"true",title:"Escaped",xp:0,gold:0,trophy:""},choices:[]}
+      }};
+  }
+
+  const travelers = [
+    {id:"prison_escort",kind:"discovery",livingMode:"road_merchant",roadRole:"escort",propType:"prison_wagon",
+      merchantName:"Watch Captain Elin",merchantImg:"images/tokens/human_paladin.png",
+      title:"Prison escort",hoverLabel:"Watch escort - Speak to the guard",discoverLine:"A guard escorts a caged prisoner along the road.",
+      barks:["Keep clear of the cage, please.","The magistrate wants this one alive.","Next stop, the courthouse."]},
+    {id:"traveling_circus",kind:"discovery",livingMode:"road_merchant",roadRole:"circus",propType:"cart",
+      merchantName:"Pip the Ringmaster",merchantImg:"images/tokens/villagers/villager_90.png",
+      title:"The Copper Bell Circus",hoverLabel:"Copper Bell Circus - Ask for a ride",discoverLine:"A circus wagon rolls by, bright with pennants.",
+      barks:["Room on the back for a few more!","Acrobats, fire eaters and a dancing goat!","Catch a ride to our next show!"]},
+    {id:"bandit_patrol",kind:"ambush",livingMode:"road_patrol",title:"Highway Bandits",build:buildPatrol,
+      discoverLine:"A bandit patrol is coming down the road.",hoverLabel:"Bandits - stay out of sight",
+      tokens:["images/monsters/encounters/frontier_highway_bandits.webp","images/tokens/human_rogue.png","images/tokens/half_orc_warrior.png"]},
+    {id:"woodland_bear",kind:"ambush",livingMode:"road_patrol",title:"Great Woodland Bear",build:buildPatrol,
+      discoverLine:"A heavy shape pushes through the undergrowth.",hoverLabel:"Great bear - keep your distance",
+      tokens:["images/tokens/wildshape/bear.png"]}
+  ];
+
   function rollDynamicRoadEvent(mapId, def, heroPos, isWalkableFn, seenIds, opts) {
-    const o = opts || {};
     if (!def || !def.isOutskirts || def.isSettlement || mapId === "outskirts") return null;
-    const isNight = !!o.isNight;
-    // Dynamic road events favor live walking merchants & timed bandit-vs-merchant ambushes
-    const dynamicPool = ENCOUNTERS.filter(e => e.dynamicRoad && (isNight ? e.id !== "traveling_road_merchant" || Math.random() < 0.35 : true));
-    if (!dynamicPool.length) return null;
-    const entry = dynamicPool[Math.floor(Math.random() * dynamicPool.length)];
+    const forest = getBiomeForMap(mapId,def) === "thornwood";
+    // Peaceful trading is twice as likely as a merchant rescue, including at night.
+    const dynamicPool = ENCOUNTERS.filter(e => e.dynamicRoad).concat(
+      travelers.filter(e=>forest || e.id!=="woodland_bear"));
+    dynamicPool.push(dynamicPool.find(e=>e.id==="traveling_road_merchant"));
+    const stories=global.OAKHAVEN?.RoadStories;
+    const entry = stories && Math.random()<.5
+      ? stories.pick(opts?.metTravelers || [],scaleStats)
+      : dynamicPool[Math.floor(Math.random() * dynamicPool.length)];
     return {
       id: entry.id,
       entry,
@@ -4213,6 +4254,11 @@
     getNortariaBiomeForMap,
     rollForMap,
     rollDynamicRoadEvent,
+    restoreRoadStory(id,level,zone){
+      const stories=global.OAKHAVEN.RoadStories;
+      const story=stories?.list.find(s=>s.id===id);
+      return story ? buildEncounterAdventure(stories.entry(story,scaleStats),level,zone) : null;
+    },
     buildEncounterAdventure,
     rollCampAmbushEncounter
   };

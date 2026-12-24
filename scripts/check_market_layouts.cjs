@@ -55,10 +55,26 @@ for(const biome in O.MarketLayouts.sets)for(const size in O.MarketLayouts.sets[b
     used.add(file);
     const {x,y}=def.spawn;
     assert(I.isWalkable(x,y)&&I.isExit(x,y+1));
+    const patrols=new Set();
     for(const n of def.npcs){
+      for(const p of n.waypoints){
+        const tile=p.x+','+p.y;
+        assert(!patrols.has(tile),file+' duplicate patrol '+tile);
+        patrols.add(tile);
+      }
       const [a,b]=n.waypoints;
       assert(n.speed>0&&I.findPath(x,y,a.x,a.y).length&&I.findPath(a.x,a.y,b.x,b.y).length===1,file);
       assert(fs.existsSync(n.tokenImg),n.tokenImg);
+    }
+    // The expanded sets reserve one distinct browsing spot per stall.
+    if(['ashlands','frostbound_marches','mystic_reach'].includes(biome) ||
+       (biome==='sylvan_canopy' && size==='city')){
+      const stops=def.wanderers[0].stops.map(p=>p.x+','+p.y);
+      assert.equal(new Set(stops).size,def.npcs.length,file);
+      assert(stops.every(tile=>!patrols.has(tile)),file);
+      def.grid.forEach((row,j)=>[...row].forEach((cell,i)=>{
+        if(cell==='.' && (i!==x || j!==y))assert(I.findPath(x,y,i,j).length,file);
+      }));
     }
     for(const w of def.wanderers)for(const p of w.stops){
       assert(I.findPath(x,y,p.x,p.y).length,file);
@@ -102,5 +118,6 @@ for(const biome in O.MarketLayouts.sets)for(const size in O.MarketLayouts.sets[b
     assert(!I.active,file);
   }
 }
-assert.equal(used.size,45);
-console.log('PASS: 45 maps, entrances, fallback, patrols, conversations, shopper routes, movement, seller clicks and exits');
+assert.deepEqual(used,images);
+assert.equal(used.size,80);
+console.log('PASS: 80 maps, entrances, fallback, patrols, conversations, shopper routes, movement, seller clicks and exits');

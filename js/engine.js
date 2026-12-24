@@ -3911,7 +3911,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
+    const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
       if (buildingModalOpen || document.getElementById("persistent-magic-dialog")?.open || document.getElementById("wildShapePicker")) return true;
@@ -12416,6 +12416,11 @@
       //    Return the hero right back to the EXACT same battlemap and (x, y) spot!
       if (state && state.outskirtsReturnSpot) {
         const spot = state.outskirtsReturnSpot;
+        const outcome = state.pendingLivingOutcome;
+        const won = outcome && state.activeAdv?.id === "_wilderness_encounter" &&
+          ADVENTURES._wilderness_encounter?.randomEncounterId === outcome.encounterId &&
+          state.activeAdv.defeated?.some(page => page === 2 || page === 3);
+        state.pendingLivingOutcome = null;
         state.outskirtsReturnSpot = null;
         const pendingRest = state.pendingCampRest || null;
         state.pendingCampRest = null;
@@ -12423,26 +12428,34 @@
           { icon: "🗺️", title: pendingRest ? "Surviving the Night..." : "Returning to the Trail", subtitle: "Stepping back onto the Nortaria map..." },
           () => {
             enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true, preserveTownPos: true });
-            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll })) {
+            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll, roadEventResolved: !!outcome || !!spot.roadEventResolved })) {
               updateMapHud();
               if (pendingRest) {
                 launchDeferredMorningRestScene(pendingRest);
-              } else if (state.pendingLivingOutcome) {
-                const lo = state.pendingLivingOutcome;
-                state.pendingLivingOutcome = null;
+              } else if (won) {
+                const lo = outcome;
                 if (lo.kind === "rescue") {
                   const bonusG = lo.bonusGold || 40;
                   state.gold = (state.gold || 0) + bonusG;
-                  addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g reward & a 25% roadside discount!`, "gold");
-                  toast(`🎉 Merchant Rescued! +${bonusG}g & 25% off their wares!`, "good");
+                  if (lo.encounterId !== "merchant_bandit_ambush") {
+                    toast("Guard rescued! +" + bonusG + " gold.", "good");
+                    saveToSlot(activeSaveSlot, true);
+                    refreshRoadsideHud();
+                    return;
+                  }
+                  addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g, 25% off wares and one rare offer at 40% off!`, "gold");
+                  toast(`🎉 Merchant Rescued! +${bonusG}g and a rare item at 40% off!`, "good");
                   saveToSlot(activeSaveSlot, true);
                   refreshRoadsideHud();
+                  const rescuedBy=state;
                   setTimeout(() => {
-                    const hooks = window.OAKHAVEN?.Interiors?.hooks;
+                    const map=window.OAKHAVEN?.Interiors;
+                    if (state!==rescuedBy || !map?.active || map.locationId!==spot.mapId) return;
+                    const hooks = map.hooks;
                     hooks?.openRoadMerchantShop?.({ entry: { id: lo.encounterId, merchantName: lo.merchantName } }, {
-                      discount: 0.25,
+                      rescued: true,
                       title: `${lo.merchantName || "Grateful Merchant"} (Rescued!)`,
-                      subtitle: "Thank you for saving my life!"
+                      subtitle: "I saved my best piece for you."
                     });
                   }, 320);
                 } else if (lo.kind === "take_all") {
@@ -12460,6 +12473,7 @@
               } else {
                 toast("Back on the trail right where that encounter began.", "info");
               }
+              if (spot.roadStory) saveToSlot(activeSaveSlot,true);
             } else if (pendingRest) {
               launchDeferredMorningRestScene(pendingRest);
             }
@@ -14082,6 +14096,7 @@
       document.getElementById("town-hub-view").classList.add("hidden");
       document.getElementById("adventure-view").classList.remove("hidden");
       clearPendingPartyMove(true);
+      if (adv.roadStory) state.activeAdv.roadStory = {id:adv.randomEncounterId,level:adv.recommendedLevel,zone:adv.pages[1].zone};
       addLog(`Embarked on ${adv.title}!`, "gold");
       goToAdvPage(1);
     }
@@ -14272,6 +14287,15 @@
       if (eff.healHp) state.hp = Math.min(d.maxHp, state.hp + eff.healHp);
       if (eff.healMp) state.mp = Math.min(d.maxMp, state.mp + eff.healMp);
       if (eff.dmg) state.hp = Math.max(0, state.hp - eff.dmg);
+      // Minor mishaps can never kill a traveler or take gold from the vault.
+      for (const [field,cost,label,min] of [["hp",eff.bruise,"HP",1],["mp",eff.drainMp,"MP",0],["gold",eff.loseGold,"gold",0]]) {
+        if (!cost) continue;
+        const loss=Math.min(cost,Math.max(0,(state[field] || 0)-min));
+        if (!loss) continue;
+        state[field]-=loss;
+        toast("-"+loss+" "+label,"bad");
+        addLog("Roadside mishap cost "+loss+" "+label+".","bad");
+      }
       if (eff.msg) {
         const msg=effectXp!==eff.xp&&eff.xp?eff.msg.replace(/(\+?)(\d+)\s*XP\b/gi,(match,sign,amount)=>Number(amount)===Number(eff.xp)?sign+effectXp+" XP":match):eff.msg;
         toast(msg,eff.dmg?"bad":"good");addLog(msg,eff.dmg?"bad":"good");
@@ -18975,8 +18999,8 @@
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
       const merchantScene = page.merchant ? "vexx" : adv.merchantScene || adv.randomEncounterId;
-      const portrait = merchantScene === "merchant_bandit_ambush" && state.pendingLivingOutcome?.kind === "take_all"
-        ? "" : window.OAKHAVEN.SettlementMarkets.specialPortrait(merchantScene, state.activeAdv.page);
+      const portrait = adv.roadPortrait || (merchantScene === "merchant_bandit_ambush" && state.pendingLivingOutcome?.kind === "take_all"
+        ? "" : window.OAKHAVEN.SettlementMarkets.specialPortrait(merchantScene, state.activeAdv.page));
       const portraitEl = document.getElementById("adv-merchant-portrait");
       portraitEl.hidden = !portrait;
       if (portrait) portraitEl.src = portrait;
@@ -21721,6 +21745,10 @@
       window.OAKHAVEN?.Party?.ensurePartyState?.(loaded, ITEMS_DB);
       magic().prune(state);
       showMainScreen();
+      if (state.activeAdv?.id === "_wilderness_encounter" && state.activeAdv.roadStory) {
+        const {id,level,zone}=state.activeAdv.roadStory;
+        ADVENTURES._wilderness_encounter=window.OAKHAVEN.OutskirtsEncounters.restoreRoadStory(id,level,zone);
+      }
       if (state.mode === "adventure" && state.activeAdv && ADVENTURES[state.activeAdv.id]) {
         closeBuildingModal();
         document.getElementById("town-hub-view").classList.add("hidden");
@@ -23047,26 +23075,34 @@
           sfx(firstFailed ? "hit" : "click");
           return { passed: !firstFailed, dc, rolls, firstFailed };
         },
+        offerCircusRide: async enc => {
+          const map = window.OAKHAVEN.Interiors, hero=state;
+          if (!hero || !map.active || map.activeRandomEncounter!==enc || enc.offeringRide) return;
+          const dest=findNearestSettlementForNode(map.locationId,{discoveredOnly:false});
+          enc.offeringRide=true;
+          try {
+            const accept=await window.OAKHAVEN.Dialog.confirm({
+              title:"The Copper Bell Circus",
+              message:"Pip pats the back of the wagon. We play "+dest.name+" tonight! Want a free ride there? You'll leave this road immediately.",
+              confirmText:"Ride to "+dest.name,cancelText:"Stay on the road",tone:"gold"
+            });
+            if (!accept || state!==hero || !map.active || map.activeRandomEncounter!==enc) return;
+            enc.phase="done";
+            travelToSettlement(dest);
+            addLog("Rode with the Copper Bell Circus to "+dest.name+".","gold");
+            saveToSlot(activeSaveSlot,true);
+          } finally { enc.offeringRide=false; }
+        },
         openRoadMerchantShop: (enc, opts = {}) => {
           if (!state || !window.OAKHAVEN?.LivingEncounters?.openTradeModal) return;
           const lv = Math.max(1, state.level || 1);
-          const stockIds = ["health_potion", "mana_elixir"];
-          const kitId = lv >= 12 ? "camping_kit_rare" : (lv >= 5 ? "camping_kit_uncommon" : "camping_kit_common");
-          if (ITEMS_DB[kitId]) stockIds.push(kitId);
-          // Add up to 6 level-appropriate bombs/potions/gear items
-          const pool = Object.entries(ITEMS_DB)
-            .filter(([id, it]) => it && !it.unique && it.value > 0 && it.value <= Math.max(85, lv * 45) && ["consumable", "weapon", "armor", "accessory"].includes(it.type) && !stockIds.includes(id))
-            .map(([id]) => id);
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-          }
-          stockIds.push(...pool.slice(0, 6));
+          const rescued=opts.rescued===true && enc.entry?.id==="merchant_bandit_ambush";
+          enc.shopStock ||= window.OAKHAVEN.LivingEncounters.roadStock(ITEMS_DB,lv,rescued);
           window.OAKHAVEN.LivingEncounters.openTradeModal({
             state,
             itemsDb: ITEMS_DB,
-            stockIds,
-            discount: opts.discount || 0,
+            stock: enc.shopStock,
+            discount: rescued ? .25 : 0,
             title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
             portrait: window.OAKHAVEN.SettlementMarkets.specialPortrait(enc?.entry?.id, "trade"),
             subtitle: opts.subtitle || "Roadside Caravan Trade",
@@ -23118,6 +23154,7 @@
           saveToSlot(activeSaveSlot, true);
           refreshRoadsideHud();
         },
+        getMetTravelers: () => state?.metRoadTravelers || [],
         getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
         onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
           if (!state || !enc) return;
@@ -23150,14 +23187,16 @@
           } else {
             state.pendingLivingOutcome = null;
           }
+          if (adv.roadStory) window.OAKHAVEN.RoadStories.remember(state,enc.id);
           if (!Array.isArray(state.seenOutskirtsEncounters)) state.seenOutskirtsEncounters = [];
-          if (!state.seenOutskirtsEncounters.includes(enc.id)) {
+          if (!adv.roadStory && !state.seenOutskirtsEncounters.includes(enc.id)) {
             state.seenOutskirtsEncounters.push(enc.id);
           }
           if (state.seenOutskirtsEncounters.length >= (window.OAKHAVEN?.OutskirtsEncounters?.LIST?.length || 52)) {
             state.seenOutskirtsEncounters = [enc.id];
           }
-          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true,
+            roadStory: !!adv.roadStory, roadEventResolved: !!enc.entry?.dynamicRoad || !!enc.isDynamicRoad };
           ADVENTURES._wilderness_encounter = adv;
           sfx(enc.kind === "ambush" ? "sword" : "scroll");
           addLog(`Outskirts encounter: ${enc.entry?.title || adv.title}!`, "gold");

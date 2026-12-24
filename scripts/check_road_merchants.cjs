@@ -78,3 +78,142 @@ for (const id of ["traveling_road_merchant","merchant_bandit_ambush","escaped_pr
   assert.equal(blocked.phase,"done");assert.equal(blocked.merchantActor,undefined);
 }
 console.log("Road merchant regression checks passed.");
+
+const read=file=>fs.readFileSync(path.join(__dirname,"..",file),"utf8");
+const O=sandbox.window.OAKHAVEN;
+const road={...def,isOutskirts:true,zoneId:"thornwood"};
+const hero={x:8,y:5};
+const rolls=new Map();
+sandbox.Image=class {};
+const canvas=new Proxy({measureText:t=>({width:t.length*5})},{get:(obj,k)=>obj[k]||(()=>({addColorStop(){}}))});
+sandbox.Math=Object.create(Math);
+for(let i=0;i<80;i++){
+  sandbox.Math.random=()=>(i+.5)/80;
+  const e=encounters.rollDynamicRoadEvent("lane",road,hero,walkable,[],{isNight:true});
+  const list=rolls.get(e.id)||[];
+  list.push(e);rolls.set(e.id,list);
+  const other=encounters.rollDynamicRoadEvent("ruins",{...road,zoneId:"ruins"},hero,walkable,[]);
+  assert.notEqual(other.id,"woodland_bear");
+}
+assert.equal(rolls.size,7);
+assert.equal(rolls.get("traveling_road_merchant").length,2*rolls.get("merchant_bandit_ambush").length);
+sandbox.Math.random=()=>0;
+for(const id of ["prison_escort","traveling_circus","woodland_bear","bandit_patrol"]){
+  const e=rolls.get(id)[0];
+  le.initEncounter(e,{def:road,hero,now:0,isWalkableFn:walkable,findPathFn:findPath});
+  assert.equal(e.phase,"walking",id);
+  le.render(canvas,e,720,480,40,40,100,.5,[],{hero});
+  let rides=0,attacks=0;
+  const world={hero:{...hero},findPath,isWalkable:walkable,hooks:{
+    openRoadMerchantShop:()=>assert.fail("Non-merchant opened a shop"),
+    offerCircusRide:()=>rides++,onRandomMapEncounter:()=>attacks++
+  }};
+  if(e.merchantActor){
+    assert(fs.existsSync(path.join(__dirname,"..",e.merchantActor.img)));
+    world.hero={x:e.x,y:e.y};
+    assert(le.handleClick(e,world,100));
+    assert.equal(rides,id==="traveling_circus"?1:0);
+    continue;
+  }
+  const adv=encounters.buildEncounterAdventure(e,25,"Road");
+  assert.equal(adv.pages[1].enemy.roadTokens.length,id==="woodland_bear"?1:3);
+  for(const a of e.actors)assert(fs.existsSync(path.join(__dirname,"..",a.img)));
+  world.hero={x:e.x,y:e.y===1?4:e.y-3};
+  world.isWalkable=()=>false;
+  le.update(e,world,50,.05);
+  assert.equal(e.phase,"walking");
+  world.isWalkable=walkable;
+  for(let i=2;i<=60;i++)le.update(e,world,i*50,.05);
+  assert.equal(attacks,1,id);
+}
+const db={};
+O.registerItems=items=>Object.assign(db,items);
+O.items=db;
+O.registerShops=shops=>{O.shops=shops;};
+vm.runInNewContext(read("data/items/core_items.js"),sandbox);
+const peaceful=le.roadStock(db,50,false),rescued=le.roadStock(db,50,true);
+const special=rescued.filter(row=>row.rescueOnly);
+assert.equal(special.length,1);
+assert.equal(special[0].item.rarity,"rare");
+assert(!peaceful.some(row=>row.id===special[0].id||row.rescueOnly));
+let purchase,paid=0,modal;
+sandbox.document={body:{appendChild:el=>modal=el},getElementById:()=>modal,createElement:()=>({
+  addEventListener(){},querySelector(){return null;},querySelectorAll:selector=>selector==="[data-buy]"?
+    [{dataset:{buy:"0"},addEventListener:(name,fn)=>purchase=fn}]:[]
+})};
+le.openTradeModal({state:{gold:5000},stock:rescued,itemsDb:db,discount:.25,onBuy:(id,cost)=>{
+  assert.equal(id,special[0].id);paid+=cost;return true;
+}});
+purchase();purchase();
+assert.equal(paid,Math.round(special[0].item.value*.60));
+assert(special[0].sold);
+console.log("Travelers, line of sight, charges and single discounted purchase passed.");
+
+const engine=read("js/engine.js");
+const noop=()=>{};
+Object.assign(sandbox,{buildingModalOpen:false,activeSaveSlot:0,addLog:noop,toast:noop,
+  saveToSlot:noop,refreshRoadsideHud:noop,enterTown:noop,updateMapHud:noop,
+  runOutskirtsTransition:(_,fn)=>fn(),setTimeout:fn=>fn(),
+  Image:class{},performance:{now:()=>0}});
+vm.runInContext(engine.slice(engine.indexOf("    const MAP_MODAL_IDS"),engine.indexOf("    function invalidateMapCanvasSize")),sandbox);
+vm.runInContext(engine.slice(engine.indexOf("    function advanceWildernessExpedition"),engine.indexOf("    function renderDistrictMarket")),sandbox);
+let shopOpen=true,shops=0;
+sandbox.document.getElementById=id=>id==="modal-road-merchant" && shopOpen?{classList:{contains:()=>false}}:null;
+for (const file of ["data/maps/nortaria_world_graph","data/maps/settlements","data/maps/world_expansion",
+  "data/maps/quest_entrances","data/maps/world_map","data/maps/terrain_profiles","js/map_terrain",
+  "js/nortaria_layouts","data/maps/illustrated_districts","js/living_streets","data/maps/market_layouts",
+  "js/settlement_rooms","js/town_interiors"]) vm.runInContext(read(file+".js"),sandbox);
+const map=O.Interiors;
+map.init({isBlocked:sandbox.isAnyBlockingModalOpen,openRoadMerchantShop:(_,opts)=>{assert(opts.rescued);shops++;}});
+const lane=Object.values(O.worldMap.BY_ID).find(n=>n.id!=="outskirts" && !n.district && !n.isSettlement && !n.isQuestEntrance && Object.keys(n.exits||{}).length>=2);
+assert(lane);
+let attempts=0;
+const roll=encounters.rollDynamicRoadEvent;
+encounters.rollDynamicRoadEvent=()=>{attempts++;return null;};
+assert(map.enter(lane.id,{skipRandomRoll:true}));
+map.updateRandomEncounter(30000,.05);
+assert.equal(attempts,0,"ordinary shop blocks timer");
+shopOpen=false;
+map.updateRandomEncounter(60000,.05);
+assert.equal(attempts,1,"control visit can spawn");
+for(const [id,defeated] of [["merchant_bandit_ambush",[]],["escaped_prison_wagon",[2]],["merchant_bandit_ambush",[3]]]){
+  sandbox.ADVENTURES={_wilderness_encounter:{randomEncounterId:id}};
+  sandbox.state={activeAdv:{id:"_wilderness_encounter",defeated},pendingLivingOutcome:{kind:"rescue",encounterId:id,bonusGold:45},
+    outskirtsReturnSpot:{mapId:lane.id,x:map.hero.x,y:map.hero.y,skipRandomRoll:true},gold:0};
+  sandbox.advanceWildernessExpedition();
+  assert.equal(sandbox.state.gold,defeated.length?45:0);
+  assert.equal(shops,id==="merchant_bandit_ambush" && defeated.length?1:0);
+  assert.equal(map.dynamicRoadSpawnedThisVisit,true);
+  for(let t=30000;t<=300000;t+=30000){
+    shopOpen=t<180000;
+    map.updateRandomEncounter(t,.05);
+  }
+  assert.equal(attempts,1,"no second event during shopping or after closing");
+}
+encounters.rollDynamicRoadEvent=roll;
+console.log("Real road returns, flee, guard rescue and five-minute spawn suppression passed.");
+
+async function circusRide(){
+  vm.runInContext(engine.slice(engine.indexOf("    const SETTLEMENT_TYPES"),engine.indexOf("    function findNearestSettlementForCourier")),sandbox);
+  vm.runInContext(engine.slice(engine.indexOf("    function travelToSettlement"),engine.indexOf("    function travelToBoundSettlement")),sandbox);
+  const offer=vm.runInContext("({"+engine.slice(engine.indexOf("        offerCircusRide:"),engine.indexOf("        openRoadMerchantShop:"))+"}).offerCircusRide",sandbox);
+  const street=O.worldMap.BY_ID.poi_riverwood;
+  const approach=Object.values(street.exits).map(exit=>O.worldMap.BY_ID[exit.targetId]).find(n=>n&&!n.district);
+  assert(approach && map.enter(approach.id,{skipRandomRoll:true}));
+  const discovered=[];
+  sandbox.state={discoveredWorldTiles:discovered};
+  Object.assign(sandbox,{resetTripTrailVariants:noop,closeBuildingModal:noop,closeCharacterSheet:noop,
+    bgm:noop,amb:noop,syncTownPartyFollowers:noop,renderSheet:noop,renderPartyBar:noop,
+    ensureWorldTileDiscovered:id=>discovered.push(id)});
+  const encounter=map.activeRandomEncounter=rolls.get("traveling_circus")[0];
+  O.Dialog={confirm:async()=>false};
+  await offer(encounter);
+  assert.equal(map.locationId,approach.id);
+  assert.equal(discovered.length,0);
+  O.Dialog.confirm=async opts=>{assert.match(opts.confirmText,/Riverwood/);return true;};
+  await offer(encounter);
+  assert.equal(map.locationId,street.id);
+  assert(discovered.includes("riverwood"));
+  console.log("Declining and accepting a circus ride to undiscovered Riverwood passed.");
+}
+circusRide().catch(err=>{console.error(err);process.exitCode=1;});

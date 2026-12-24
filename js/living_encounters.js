@@ -1013,7 +1013,7 @@
     return { start, end, path };
   }
 
-  function pickRoadPair(def, isWalkableFn, findPathFn) {
+  function pickRoadPair(def, isWalkableFn, findPathFn, hero) {
     if (typeof isWalkableFn !== "function" || typeof findPathFn !== "function") return null;
     const zones = Array.isArray(def?.triggerZones) ? def.triggerZones.filter(z => z.walkTo) : [];
     const usable = zones.map(z => ({ dir: z.dir, x: z.walkTo.x, y: z.walkTo.y }))
@@ -1025,7 +1025,92 @@
       if (route) routes.push(route);
     }
     // Only announce events with a connected route between real exits.
-    return routes.length ? routes[Math.floor(Math.random() * routes.length)] : null;
+    const safe = routes.filter(r=>!hero || Math.hypot(r.start.x-hero.x,r.start.y-hero.y)>4);
+    return safe.length ? safe[Math.floor(Math.random() * safe.length)] : null;
+  }
+
+  function initPatrol(enc,ctx) {
+    const {def,hero,isWalkableFn,findPathFn}=ctx;
+    let route=pickRoadPair(def,isWalkableFn,findPathFn,hero);
+    if (!route) { enc.phase="done"; return; }
+    const bear=enc.id==="woodland_bear";
+    if (bear) {
+      // Join the road from a walkable forest margin, never across a river or rock.
+      const mid=route.path[Math.floor(route.path.length/2)];
+      const margins=[];
+      for(let y=1;y<11;y++) for(let x=1;x<17;x++){
+        if(!isWalkableFn(x,y) || (hero && Math.hypot(x-hero.x,y-hero.y)<5)) continue;
+        const offset=Math.min(...route.path.map(p=>Math.hypot(p.x-x,p.y-y)));
+        if(offset>=3 && (x===1 || x===16 || y===1 || y===10)) margins.push({x,y});
+      }
+      while(margins.length){
+        const start=margins.splice(Math.floor(Math.random()*margins.length),1)[0];
+        const approach=roadRoute(start,mid,isWalkableFn,findPathFn);
+        if(approach){
+          route={start,path:approach.path.concat(route.path.slice(route.path.indexOf(mid)+1))};
+          break;
+        }
+      }
+    }
+    enc.roadPath=[route.start,...route.path];
+    enc.actors=enc.entry.tokens.map((img,i)=>{
+      const index=enc.entry.tokens.length-1-i, p=enc.roadPath[index];
+      return {img,isLeader:!i,rx:p.x,ry:p.y,index:index+1,isMoving:true,walkCycle:i};
+    });
+    enc.phase="walking";
+    enc.x=enc.actors[0].rx; enc.y=enc.actors[0].ry;
+    enc.alertRadius=bear?4.5:3.8;
+  }
+
+  function patrolSees(a,hero,world,radius){
+    const dx=hero.x-a.rx,dy=hero.y-a.ry;
+    if(Math.hypot(dx,dy)>radius)return false;
+    const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*4);
+    let x=Math.round(a.rx),y=Math.round(a.ry);
+    for(let i=1;i<=steps;i++){
+      const nx=Math.round(a.rx+dx*i/steps),ny=Math.round(a.ry+dy*i/steps);
+      if(!world.isWalkable(nx,ny))return false;
+      if(world.canStep && (nx!==x || ny!==y)){
+        if((nx!==x && !world.canStep(x,y,nx,y)) || (ny!==y && !world.canStep(nx,y,nx,ny)))return false;
+      }
+      x=nx; y=ny;
+    }
+    return true;
+  }
+
+  function updatePatrol(enc,world,ts,dt){
+    const hero=world.hero,bear=enc.id==="woodland_bear";
+    if(enc.phase==="walking" && enc.actors.some(a=>patrolSees(a,hero,world,enc.alertRadius))){
+      enc.phase="charging";
+      world.stopWalk?.();
+      for(const a of enc.actors)a.target={x:Math.round(a.rx),y:Math.round(a.ry)};
+      enc.actors[0].speech=bear?"Grrrr!":"There! Cut them off!";
+      enc.actors[0].speechUntil=ts+1600;
+      world.hooks?.toast?.(bear?"The bear charges!":"The patrol spotted you!","bad");
+    }
+    const chasing=enc.phase==="charging";
+    for(const a of enc.actors){
+      if(chasing && patrolSees(a,hero,world,1.05)){
+        world.stopWalk?.();
+        launchEncounterNow(enc,world);
+        return;
+      }
+      if(chasing && !a.target){
+        const x=Math.round(a.rx),y=Math.round(a.ry);
+        const step=world.findPath(x,y,hero.x,hero.y)?.[0];
+        if(!step){enc.phase="done";return;}
+        a.target={x:x+step.dx,y:y+step.dy};
+      }
+      const p=chasing?a.target:enc.roadPath[a.index];
+      if(!p)continue;
+      const dx=p.x-a.rx,dy=p.y-a.ry,d=Math.hypot(dx,dy);
+      const speed=chasing?(bear?6:4.5):1.4;
+      const ratio=d?Math.min(1,dt*speed/d):1;
+      a.rx+=dx*ratio; a.ry+=dy*ratio; a.walkCycle+=dt*speed*6;
+      if(ratio===1){if(chasing)a.target=null;else a.index++;}
+    }
+    enc.x=enc.actors[0].rx; enc.y=enc.actors[0].ry;
+    if(!chasing && enc.actors[0].index>=enc.roadPath.length)enc.phase="done";
   }
 
   const MERCHANT_WARES_BARKS = [
@@ -1159,6 +1244,11 @@
     enc.nextBarkTs = (ctx?.now || 0) + 2600;
     enc.extraProps = Array.isArray(entry.extraProps) ? entry.extraProps.map(ep => Object.assign({}, ep)) : [];
     enc.actors = [];
+    if (mode === "road_patrol") {
+      initPatrol(enc,ctx);
+      enc.liveReady=true;
+      return enc;
+    }
     if (mode !== "road_merchant" && mode !== "merchant_ambush" && ctx?.def?.grid) {
       const scene = layoutScene(enc,ctx);
       if (!scene) { enc.phase="done"; enc.liveReady=true; return enc; }
@@ -1187,7 +1277,7 @@
       }
       enc.phase = "armed";
     } else if (mode === "road_merchant") {
-      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn);
+      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn, ctx?.hero);
       if (pair) {
         enc.x = pair.start.x;
         enc.y = pair.start.y;
@@ -1203,7 +1293,7 @@
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
-          speech: MERCHANT_WARES_BARKS[0],
+          speech: (entry.barks || MERCHANT_WARES_BARKS)[0],
           speechUntil: (ctx?.now || 0) + 3600
         };
         enc.phase = "walking";
@@ -1211,7 +1301,7 @@
         enc.phase = "done";
       }
     } else if (mode === "merchant_ambush") {
-      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn);
+      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn, ctx?.hero);
       if (pair) {
         const midIdx = Math.max(1, Math.min(pair.path.length - 2, Math.floor(pair.path.length * 0.5)));
         enc.x = pair.start.x;
@@ -1357,12 +1447,13 @@
 
   function update(enc, interiors, ts, dt) {
     if (!enc || enc.phase === "done") return;
-    if (interiors.hooks?.isBlocked?.()) return;
+    if (enc.offeringRide || interiors.hooks?.isBlocked?.()) return;
     const mode = enc.livingMode || "living_discovery";
     const hx = typeof interiors.hero.rx === "number" ? interiors.hero.rx : interiors.hero.x;
     const hy = typeof interiors.hero.ry === "number" ? interiors.hero.ry : interiors.hero.y;
     const dHero = Math.hypot(hx - enc.x, hy - enc.y);
 
+    if(mode==="road_patrol") return updatePatrol(enc,interiors,ts,dt);
     // 1. CAMP STEALTH (bandits around campfire / wolf feast / patrol / smugglers)
     if (mode === "camp_stealth") {
       if (enc.phase === "armed") {
@@ -1451,16 +1542,24 @@
           enc.y = m.ry;
           if (ts >= (enc.nextBarkTs || 0)) {
             enc.nextBarkTs = ts + 4800 + Math.random() * 2500;
-            m.speech = MERCHANT_WARES_BARKS[Math.floor(Math.random() * MERCHANT_WARES_BARKS.length)];
+            const barks=enc.entry.barks || MERCHANT_WARES_BARKS;
+            m.speech = barks[Math.floor(Math.random() * barks.length)];
             m.speechUntil = ts + 2800;
           }
           if (enc.pathIdx >= enc.roadPath.length) {
             enc.phase = "done";
           }
         }
-        // Pause if hero steps right in front of the merchant
+        // A distant click asks the traveler to wait until the hero arrives.
+        if (enc.approaching && Math.hypot(interiors.hero.x-m.rx,interiors.hero.y-m.ry)<=2.1) {
+          enc.approaching=false;
+          handleClick(enc,interiors,ts);
+          return;
+        }
+        if (enc.approaching && ts < enc.waitUntil) return;
+        enc.approaching=false;
         const dM = Math.hypot(hx - m.rx, hy - m.ry);
-        if (enc.merchantStopped && dM > 2.8) {
+        if (enc.merchantStopped && (dM > 2.8 || ts >= enc.waitUntil)) {
           enc.merchantStopped = false;
           m.isMoving = true;
         }
@@ -1694,9 +1793,9 @@
         const cx = (m.cartX + 0.5) * cw, cy = (m.cartY + 0.5) * ch;
         const mx = (m.rx + 0.5) * cw, my = (m.ry + 0.5) * ch;
         const pt = enc.propType || "merchant_cart";
-        if (EVENT_PROP_SPRITES[pt]) {
+        if (pt !== "foot" && EVENT_PROP_SPRITES[pt]) {
           drawLivingProp(ctx, cx, cy, u * (propSize(pt)/1.15), pt, ts, pulse, { hovered: isHov, scene:true });
-        } else {
+        } else if (pt !== "foot") {
           // Subtle swaying lantern aura + gentle footstep dust puffs beside the walking merchant token
           drawLivingProp(ctx, mx + u * 0.14, my - u * 0.08, u * 0.78, pt, ts, pulse, { hovered: isHov });
           if (m.isMoving) {
@@ -1709,12 +1808,31 @@
             }
           }
         }
+        if (enc.entry.roadRole === "escort") {
+          drawMiniToken(ctx,cx,cy-u*.1,u*.29,{img:"images/tokens/human_rogue.png"},ts);
+          ctx.save();
+          ctx.strokeStyle="#302a29"; ctx.lineWidth=Math.max(1,u*.045);
+          for(let j=-2;j<=2;j++){
+            ctx.beginPath();ctx.moveTo(cx+j*u*.14,cy-u*.41);ctx.lineTo(cx+j*u*.14,cy+u*.21);ctx.stroke();
+          }
+          ctx.restore();
+        } else if (enc.entry.roadRole === "circus") {
+          ctx.save();
+          ctx.strokeStyle="#f1c272";ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(cx-u*.72,cy-u*.47);ctx.lineTo(cx+u*.72,cy-u*.47);ctx.stroke();
+          ["#eb4562","#ffce45","#35c9b1","#c280fc","#ff9644"].forEach((color,i)=>{
+            const x=cx+(i-2)*u*.27, y=cy-u*.47;
+            ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-u*.13,y);ctx.lineTo(x+u*.13,y);
+            ctx.lineTo(x+Math.sin(ts*.006+i)*u*.07,y+u*.27);ctx.fill();
+          });
+          ctx.restore();
+        }
         drawMiniToken(ctx, mx, my, u * 0.44, m, ts);
         if (m.speech && ts < (m.speechUntil || 0)) {
           speechQueue.push({ gx: m.rx, gy: m.ry, scale: 0.44, text: m.speech, variant: "npc" });
         }
       }
-    } else {
+    } else if (mode !== "road_patrol") {
       const diorama = enc.sceneProps || [{type:enc.propType||"cairn",x:enc.x,y:enc.y,size:propSize(enc.propType)},...(enc.extraProps||[]).map(p=>({type:p.propType,x:enc.x+p.dx,y:enc.y+p.dy,size:propSize(p.propType)}))];
       for (const p of [...diorama].sort((a,b)=>a.y-b.y)) {
         drawLivingProp(ctx,(p.x+.5)*cw,(p.y+.5)*ch,u*p.size,p.type,ts,pulse,
@@ -1729,7 +1847,7 @@
     // 4. Render hostile actors (camps, charging bandits, fleeing bandits)
     for (const a of (enc.actors || [])) {
       const ax = (a.rx + 0.5) * cw, ay = (a.ry + 0.5) * ch;
-      drawMiniToken(ctx, ax, ay, u * (a.isLeader ? 0.44 : 0.36), a, ts);
+      drawMiniToken(ctx, ax, ay, u * (enc.id==="woodland_bear" ? .65 : a.isLeader ? .44 : .36), a, ts);
       if (a.speech && ts < (a.speechUntil || 0)) {
         speechQueue.push({ gx: a.rx, gy: a.ry, scale: a.isLeader ? 0.46 : 0.38, text: a.speech, variant: "enemy" });
       }
@@ -1754,7 +1872,7 @@
     } else if (mode === "merchant_ambush" && enc.phase === "scavenge") {
       drawLabelPill(ctx, px, py - u * 0.85, w, "📦 Abandoned Cart — Scavenge");
     } else if (mode === "road_merchant" && enc.phase === "walking") {
-      drawLabelPill(ctx, px, py - u * 0.95, w, "🛒 Traveling Merchant — Click to Trade", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
+      drawLabelPill(ctx, px, py - u * 0.95, w, enc.entry.hoverLabel || "Traveling Merchant", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
     } else if (isHov) {
       const lbl = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
       drawLabelPill(
@@ -1774,7 +1892,7 @@
     for(const a of enc.actors||[]) pts.push({x:(a.rx+.5)*cw,y:(a.ry+.5)*ch,rad:Math.min(cw,ch)*.55});
     if (enc.merchantActor) {
       pts.push({ x: (enc.merchantActor.rx + 0.5) * cw, y: (enc.merchantActor.ry + 0.5) * ch });
-      pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
+      if (enc.propType !== "foot") pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
     }
     if (!enc.sceneProps && Array.isArray(enc.extraProps)) {
       for (const ep of enc.extraProps) {
@@ -1787,8 +1905,8 @@
       if (Math.hypot(px - p.x, py - p.y) <= (p.rad ?? rad)) {
         const mode = enc.livingMode || "living_discovery";
         let label = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
-        if (mode === "road_merchant") label = "🛒 Traveling Merchant — Click to Trade";
-        else if (mode === "merchant_ambush" && enc.phase === "ambush_live") label = "⚔️ Step In to Save the Merchant!";
+        if (mode === "road_merchant") label = enc.entry.hoverLabel || "Traveling Merchant";
+        else if (mode === "merchant_ambush" && enc.phase === "ambush_live") label = enc.entry.propType==="prison_wagon" ? "Save the guard!" : "Save the merchant!";
         else if (mode === "merchant_ambush" && enc.phase === "looting") label = "💰 Attack Bandits & Take Everything!";
         else if (mode === "merchant_ambush" && enc.phase === "scavenge") label = "📦 Scavenge Overturned Cart";
         else if (mode === "camp_stealth" && enc.stealthPassed) label = `🗡️ Ambush ${enc.entry?.title || "Camp"} (Surprise!)`;
@@ -1804,20 +1922,38 @@
     const hx = interiors.hero.x, hy = interiors.hero.y;
     const dist = Math.hypot(hx - enc.x, hy - enc.y);
 
+    if (mode === "road_patrol") return false;
     if (mode === "road_merchant" && enc.phase === "walking") {
       if (dist <= 2.1) {
+        enc.waitUntil=ts+4500;
         enc.merchantStopped = true;
         if (enc.merchantActor) {
           enc.merchantActor.isMoving = false;
-          enc.merchantActor.speech = "Ho there! Browse my traveling stock!";
+          enc.merchantActor.speech = enc.entry.barks?.[0] || "Ho there! Browse my traveling stock!";
           enc.merchantActor.speechUntil = ts + 3200;
         }
         interiors.stopWalk?.();
+        if (enc.entry.roadRole==="story") {
+          launchEncounterNow(enc,interiors);
+          return true;
+        }
+        if (enc.entry.roadRole==="circus") {
+          interiors.hooks?.offerCircusRide?.(enc);
+          return true;
+        }
+        if (enc.entry.roadRole==="escort") {
+          enc.merchantActor.speech="Taking this one to trial. Watch for his friends.";
+          return true;
+        }
         interiors.hooks?.openRoadMerchantShop?.(enc, { discount: 0, title: enc.entry?.merchantName || "Traveling Road Merchant" });
         return true;
       }
       const p = interiors.findPath?.(hx, hy, Math.round(enc.x), Math.round(enc.y));
-      if (p?.length) { interiors.walkQueue = p; interiors.stepWalk?.(); return true; }
+      if (p?.length) {
+        enc.merchantStopped=true; enc.approaching=true; enc.waitUntil=ts+12000;
+        enc.merchantActor.isMoving=false;
+        interiors.stopWalk?.(); interiors.walkQueue=p; interiors.stepWalk?.(); return true;
+      }
       return false;
     }
 
@@ -1869,22 +2005,44 @@
   }
 
   // Interactive in-game Traveling Merchant Trade Modal (Buy & Sell on the Road)
+  function roadStock(items,level,rescued=false) {
+    const ids=["health_potion","mana_elixir",level>=12?"camping_kit_rare":level>=5?"camping_kit_uncommon":"camping_kit_common"];
+    const normal=[],rare=[];
+    for(const [id,it] of Object.entries(items)){
+      if(!it || it.unique || it.questItem || !(it.value>0) || ids.includes(id)) continue;
+      const gear=["weapon","armor","accessory","offhand","cloak"].includes(it.type);
+      if(gear && it.rarity==="rare") rare.push(id);
+      else if((gear || it.type==="consumable") && it.value<=Math.max(85,level*45)) normal.push(id);
+    }
+    for(let i=0;i<6 && normal.length;i++){
+      ids.push(normal.splice(Math.floor(Math.random()*normal.length),1)[0]);
+    }
+    const rows=ids.filter(id=>items[id]).map(id=>({id,item:items[id],sold:false}));
+    if(rescued && rare.length){
+      const affordable=rare.filter(id=>items[id].value<=Math.max(160,level*50));
+      const pool=affordable.length?affordable:rare;
+      const id=pool[Math.floor(Math.random()*pool.length)];
+      rows.unshift({id,item:items[id],sold:false,rescueOnly:true});
+    }
+    return rows;
+  }
+
   function openTradeModal(cfg) {
     if (typeof document === "undefined") return;
     const { state, itemsDb, stockIds, discount = 0, title = "Traveling Road Merchant", subtitle = "Roadside Caravan Trade", onBuy, onSell, onClose, bindItemInspection, clearItemInspection } = cfg || {};
     if (!state || !itemsDb) return;
 
     const existing = document.getElementById("modal-road-merchant");
-    if (existing) existing.remove();
+    if (existing) return;
 
     const modal = document.createElement("div");
     modal.id = "modal-road-merchant";
     modal.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3";
     let tab = "buy";
 
-    const buyPrice = (it) => Math.max(1, Math.round((it.value || 10) * (1 - discount)));
+    const buyPrice = row => Math.max(1, Math.round((row.item.value || 10) * (1 - (row.rescueOnly ? .4 : discount))));
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
-    const stock = (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
+    const stock = cfg.stock || (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
 
     const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(); };
     const bindInspection = (el, id, opts) => {
@@ -1903,10 +2061,11 @@
       const bp = Array.isArray(state.backpack) ? state.backpack : [];
       const rows = tab === "buy"
         ? stock.map((s, idx) => {
-            const cost = buyPrice(s.item);
+            const cost = buyPrice(s);
             const canAfford = (state.gold || 0) >= cost && !s.sold;
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-stone-700 bg-stone-900/80 px-3 py-2">
               <div data-inspect-buy="${idx}" class="min-w-0 flex-1">
+                ${s.rescueOnly ? '<div class="text-xs font-bold text-violet-300">Rare rescue offer &middot; 40% off &middot; One only</div>' : ""}
                 <div class="text-sm font-semibold text-amber-200 truncate">${s.item.name}</div>
                 <div class="text-[11px] text-stone-400 truncate">${(s.item.desc || s.item.type || "").slice(0, 72)}</div>
               </div>
@@ -1949,7 +2108,7 @@
 
       modal.querySelectorAll("[data-inspect-buy]").forEach(el => {
         const s = stock[Number(el.dataset.inspectBuy)];
-        if (s) bindInspection(el, s.id, { price: buyPrice(s.item), slotLabel: "Merchant Stock" });
+        if (s) bindInspection(el, s.id, { price: buyPrice(s), slotLabel: s.rescueOnly ? "Rescue offer" : "Merchant Stock" });
       });
       modal.querySelectorAll("[data-inspect-sell]").forEach(el => {
         const entry = bp[Number(el.dataset.inspectSell)];
@@ -1963,7 +2122,7 @@
       modal.querySelectorAll("[data-buy]").forEach(btn => btn.addEventListener("click", () => {
         const s = stock[Number(btn.dataset.buy)];
         if (!s || s.sold) return;
-        const cost = buyPrice(s.item);
+        const cost = buyPrice(s);
         if ((state.gold || 0) < cost) return;
         if (onBuy && onBuy(s.id, cost, s.item)) { s.sold = true; render(); }
       }));
@@ -1993,6 +2152,6 @@
     render,
     hitTest,
     handleClick,
-    openTradeModal
+    roadStock, openTradeModal
   };
 })(window);
