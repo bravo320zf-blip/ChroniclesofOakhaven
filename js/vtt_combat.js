@@ -205,9 +205,6 @@
     const wId = heroState?.equipment?.weapon;
     const w = wId && itemsDb ? itemsDb[wId] : null;
     const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
-    if (/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay)) {
-      return { mode: "ranged", meleeReach: 5, rangeFt: 60, name: w?.name || "Ranged Weapon" };
-    }
     if (/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay)) {
       return { mode: "reach", meleeReach: 10, rangeFt: 10, name: w?.name || "Reach Weapon" };
     }

@@ -122,12 +122,23 @@
     const regular=rotated.filter(id=>O.items[id].rarity!=='rare');
     const selected=[...fixed,...regular].slice(0,Math.max(0,limit-(rare?1:0)));
     if(rare)selected.push(rare);
+    // Keep essentials in stock while rotating a level-appropriate selection per family.
+    if(O.Ranged && key==='armory'){
+      for(const [family,def] of Object.entries(O.Ranged.families)){
+        const stock=Object.values(O.Ranged.items).filter(it=>it.family===family && eligible(it,level,city,key));
+        for(const type of ['ranged','ammo']){
+          const options=stock.filter(it=>it.type===type && (type!=='ammo'||it.id!=='ammo_'+family+'_1'));
+          if(options.length)selected.push(options[hash(loc.id+family+type+cycle)%options.length].id);
+        }
+        if(def[3]) selected.push('ammo_'+family+'_1');
+      }
+    }
     return selected.map(id=>{
       const it=O.items[id];
       const premium=(key==='scrolls'||key==='manuals')?2.2:it.rarity==='rare'?1.65:1.4;
       // Existing Persuasion discount is capped at 10%; retain profit-free resale even afterwards.
       const price=Math.max(Math.ceil((it.value+1)/.9),Math.ceil(it.value*premium));
-      const qty=unlimited.has(id)?null:it.type==='material'?4:it.type==='consumable'||it.type==='bomb'?2:1;
+      const qty=it.type==='ammo'?(id.endsWith('_1')?null:12):unlimited.has(id)?null:it.type==='material'?4:it.type==='consumable'||it.type==='bomb'?2:1;
       return {id,price,qty};
     });
   }
@@ -140,6 +151,13 @@
     if(!old || old.cycle!==cycle || !old.vendors) ledger[loc.id]={cycle,level:Math.max(1,state.level||1),vendors:{}};
     const record=ledger[loc.id];
     if(!Array.isArray(record.vendors[key])) record.vendors[key]=generate(loc,key,record.level,cycle);
+    // Add the new counter once to saved markets without refilling sold stock.
+    if(key==='armory' && O.Ranged && !record.vendors[key].some(row=>row.id==='ammo_bow_1')){
+      const stock=record.vendors[key], existing=new Set(stock.map(row=>row.id));
+      for(const row of generate(loc,key,record.level,cycle)){
+        if(O.Ranged.items[row.id] && !existing.has(row.id))stock.push(row);
+      }
+    }
     return {...vendor(loc,key),stock:record.vendors[key],restockDay:cycle*3+4};
   }
   function room(template,loc) {

@@ -125,6 +125,7 @@
     }
 
   // Pull modular content from window.OAKHAVEN
+  const rangedGear = window.OAKHAVEN.Ranged;
   const ARCHETYPES = window.OAKHAVEN.classes;
   const RACES = window.OAKHAVEN.races;
   const SUBCLASSES = window.OAKHAVEN.subclasses;
@@ -1452,6 +1453,8 @@
     let itemTooltipPinnedId = null;
 
     const ITEM_TYPE_META = {
+      ranged:       { label: "Ranged Weapon", icon: "↗" },
+      ammo:         { label: "Ammunition", icon: "➶" },
       weapon:       { label: "Weapon",           icon: "⚔️" },
       armor:        { label: "Armor",            icon: "🛡️" },
       offhand:      { label: "Off-Hand",         icon: "🔰" },
@@ -1470,6 +1473,11 @@
     function collectItemStatPills(item) {
       const stats = [];
       if (!item) return stats;
+      if(item.type==="ranged" || item.type==="ammo"){
+        const detail=item.type==="ranged" ? item.rangeFt+" ft · 1d"+item.die+" + "+item.power :
+          item.element+" · +"+item.accuracy+" hit · +"+item.power+" damage";
+        stats.push({lbl:detail,cls:"bg-amber-950/70 text-amber-200 border-amber-700/50"});
+      }
       if (item.type === "camping_kit" && item.maxDurability) {
         stats.push({ lbl: `⛺ ${item.maxDurability} Durability (Safe Long Rest)`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-500/50" });
       }
@@ -2011,7 +2019,7 @@
 
     function isStackableMaterial(itemId) {
       const t = ITEMS_DB[itemId]?.type;
-      return t === "material" || t === "consumable" || t === "bomb";
+      return t === "ammo" || t === "material" || t === "consumable" || t === "bomb";
     }
 
     function getEntryId(entry) {
@@ -2136,6 +2144,8 @@
       { id: "material",     label: "Resources / Materials", icon: "⚒️" },
       { id: "consumable",   label: "Consumables",           icon: "🧪" },
       { id: "bomb",         label: "Bombs & Throwables",    icon: "💣" },
+      { id: "ranged", label: "Ranged Weapons", icon: "↗" },
+      { id: "ammo", label: "Ammunition", icon: "➶" },
       { id: "weapon",       label: "Weapons",               icon: "⚔️" },
       { id: "armor",        label: "Armor",                 icon: "🛡️" },
       { id: "offhand",      label: "Shields & Off-Hand",    icon: "🔰" },
@@ -3337,6 +3347,7 @@
         (k === "luck" ? (arch.bonusLuck || 0) : 0) +
         (race?.statBonuses?.[k] || 0);
 
+      const kit=rangedGear.starter({classId:arch.id,subclassId:sub?.id});
       const name = document.getElementById("char-name").value.trim();
       const lvl1Pool = Object.values(ADVENTURES).filter(
         adv => adv && !adv.reqQuest && (adv.recommendedLevel || 1) === 1
@@ -3382,8 +3393,8 @@
         guildSkillsLearned: 0,
         guildSpellsLearned: 0,
         guildAbilitiesLearned: 0,
-        equipment: { ...arch.gear },
-        backpack: ["health_potion", "health_potion", "torch"],
+        equipment: { ...arch.gear, ranged:kit?.weapon||null },
+        backpack: ["health_potion", "health_potion", "torch", ...(kit?[kit.stack]:[])],
         stash: [], vaultGold: 0,
         blessing: null, templeBlessed: false, innBuff: null, innRested: false, shieldTurns: 0, evadeTurns: 0,
         discoveredQuests: startingQuests,
@@ -4684,7 +4695,7 @@
     function summonButtonText(ab){const v=summonInfoFor(ab);return v?" · "+v.active+"/"+v.max+" summons ("+v.remaining+" free)":"";}
     function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
     function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
-    function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay))return {mode:"ranged",meleeReach:5,rangeFt:60,name:w?.name||"Ranged Weapon"};if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
+    function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
     function endWildShape(actor){
       if(!actor?.wildShape)return;
       const f=magic().byId(actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
@@ -12999,6 +13010,7 @@
 
       const FORGE_CATEGORIES = [
         { id: "all",        label: "All",               match: () => true },
+        { id: "ammo", label: "Ammunition", match: t => t === "ammo" },
         { id: "weapon",     label: "⚔️ Weapons",        match: t => t === "weapon" },
         { id: "armor",      label: "🛡️ Armor",          match: t => t === "armor" },
         { id: "offhand",    label: "🔰 Off-Hand",       match: t => t === "offhand" },
@@ -14233,7 +14245,7 @@
         const it = ITEMS_DB[id];
         if (!it) return;
         const t = it.type || "valuable";
-        if (t === "material" || t === "consumable" || t === "bomb") {
+        if (t === "ammo" || t === "material" || t === "consumable" || t === "bomb") {
           const share = PartyMod.distributeRandomPartyItem(id, state, ITEMS_DB, pCtx);
           if (share) {
             randomShares.push(`${it.name} → ${share.winnerName}`);
@@ -14764,7 +14776,7 @@
       // CRITICAL DEATH PENALTY: Lose all carried gold, all equipped items, all backpack items!
       state.deaths++;
       state.gold = 0;
-      state.equipment = { weapon: "novice_cudgel", armor: null, offhand: null, accessory: null, cloak: null };
+      state.equipment = { weapon: "novice_cudgel", ranged:null, armor: null, offhand: null, accessory: null, cloak: null };
       state.backpack = [];
       state.blessing = null;
       state.templeBlessed = false;
@@ -14913,7 +14925,7 @@
             if (v.state.hero.actionUsed) return toast("Action already used! Move, use a Bonus Action, control a Summon, or click End Turn.", "info");
             const dist = v.getDistFt();
             const wp = v.state.weapon;
-            if (wp?.mode === "ranged" || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft) {
+            if (dist > (wp?.meleeReach || 5) && (rangedGear.profile(state)?.remaining || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft)) {
               combatRangedStrike(v.getSelectedEnemy());
             } else {
               combatStrike(false);
@@ -15369,14 +15381,19 @@
       if (!activeCombat || activeCombat.victoryPending) return;
       if (!checkVttActionReady()) return;
       const v = window.OAKHAVEN?.VTT;
-      const maxRange = v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.rangeFt || 60) : 45;
+      const shot=rangedGear.profile(state);
+      if(!shot)return toast("Equip a ranged weapon first.","info");
+      if(!shot.remaining)return toast(shot.capacity?"Charge this weapon outside combat.":shot.feed+" in your backpack.","info");
+      const maxRange=shot.rangeFt;
       const executeRanged = (target, dist, los) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (!checkVttActionReady()) return;
+        if(dist>maxRange||los?.blocked||target?.hp<=0)return;
+        if(!rangedGear.spend(state,shot))return toast("Loadout changed. Choose a shot again.","info");
         consumeVttAction();
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
-        const effAtk = d.atk + Math.floor((d.s.agility || 0) / 2)
+        const effAtk = d.atk + shot.accuracy + Math.floor((d.s[shot.stat] || 0) / 2)
           + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
           + (activeCombat.huntersMark ? 3 : 0);
         const hasPerception = (state.skills || []).includes("Perception");
@@ -15389,13 +15406,13 @@
         const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
         const isCrit = ks.ks_resolute_technique ? false : (!!(nam?.guaranteedCrit) || r.total >= critThreshold);
 
-        const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
+        const wItem = shot;
         const fxRes = v?.state
-          ? v.playAbilityVfx({ kind: "ranged", obj: { name: v.state.weapon?.name || "Ranged Shot", dmgType: "piercing", guaranteedCrit: isCrit }, toUnit: target, ctx: { weapon: v.state.weapon, item: wItem }, targeting: { mode: "ranged", rangeFt: maxRange } })
+          ? v.playAbilityVfx({ kind: "ranged", obj: { name: shot.name, dmgType: shot.element, guaranteedCrit: isCrit }, toUnit: target, ctx: { weapon: shot, item: wItem }, targeting: { mode: "ranged", rangeFt: maxRange } })
           : { impactMs: 0 };
 
         if (tot >= effEnemyAc || isCrit || ks.ks_resolute_technique) {
-          let dmg = roll(6) + Math.max(1, Math.floor((d.s.agility || 1) / 2) + Math.floor(effAtk / 4));
+          let dmg = roll(shot.die) + shot.power + Math.max(1, Math.floor((d.s[shot.stat] || 1) / 2) + Math.floor(effAtk / 4));
           if (activeCombat.huntersMark) dmg += 4;
           if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
           if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
@@ -15409,7 +15426,9 @@
             dmg += 4;
             activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
           }
-          let rExtra = "";
+          const elemental=applyElementalMod(dmg,shot.element,activeCombat);
+          dmg=elemental.dmg;
+          let rExtra = elemental.note;
           const cfR = applyCrossfireBonus(dmg, target, true);
           dmg = cfR.dmg;
           if (cfR.note) rExtra += ` [${cfR.note}]`;
@@ -15441,13 +15460,13 @@
             state.currentLuck = Math.min(d.maxLuck, state.currentLuck + 1);
             rExtra += ` (+1 Luck!)`;
           }
-          activeCombat.log.unshift(`🏹 ${nam?.label ? `[${nam.label}] ` : ""}${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${rExtra}`);
+          activeCombat.log.unshift(`🏹 ${nam?.label ? `[${nam.label}] ` : ""}${isCrit ? "CRIT! " : ""}${shot.name} at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${rExtra}`);
         } else {
           if (nam) activeCombat.nextAttackMods = null;
           sfx("miss");
           const selE = target || v?.state?.enemy;
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
-          activeCombat.log.unshift(`🏹 Ranged Shot missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
+          activeCombat.log.unshift(`🏹 ${shot.name} missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
         }
         combatAfterPlayer(fxRes.impactMs);
       };
@@ -15461,7 +15480,7 @@
         return;
       }
 
-      beginAbilityTargeting("ranged", { name: v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.name || "Ranged Attack") : "Ranged Attack" }, { key: "core:ranged", weapon: v?.state?.weapon }, ({ target, distFt: tgtDist, los }) => {
+      beginAbilityTargeting("ranged", { name: shot.name }, { key: "core:ranged", weapon: shot }, ({ target, distFt: tgtDist, los }) => {
         executeRanged(target, tgtDist ?? 20, los || { blocked: false, halfCover: false });
       });
     }
@@ -15478,10 +15497,7 @@
       if (v?.active && v.state) {
         if (v.state.moving) return;
         const wp = v.state.weapon;
-        if (wp?.mode === "ranged") {
-          combatRangedStrike(v.getSelectedEnemy());
-          return;
-        } else {
+        {
           const reach = wp?.meleeReach || 5;
           const approach = v.tryAutoApproach(reach);
           if (!approach.ok) {
@@ -18391,7 +18407,7 @@
 
       const cSubP = Party?.getCompanionPassiveTotals ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : { critRange: 12, skillBonuses: {} };
       const cd = Party.getCompanionDerived(compRef, ITEMS_DB);
-      const wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
+      let wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const cSkills = magic().skills(compRef,state);
       const herbBonus = cSkills.includes("Herbalism") ? 2 : 0;
@@ -18550,6 +18566,9 @@
       }
 
       // 5. Move tactically (respects Wild Shape melee shift & bonusSpeedFt!)
+      wp=compUnit.wildShapeActive?{mode:"melee",rangeFt:5}:Party.getCompanionWeaponProfile(compRef,ITEMS_DB);
+      compUnit.isRanged=wp.mode==="ranged";
+      compUnit.rangeFt=wp.rangeFt;
       const ai = v.moveCompanionAI(compUnit, activeCombat);
       const target = ai.targetEnemy || v.getSelectedEnemy();
       if (ai.movedFt > 0 && target) {
@@ -18588,20 +18607,22 @@
 
         const preferSpell = !compUnit.wildShapeActive && atkSpells.length > 0 && (compUnit.overchargeTurns > 0 || compUnit.nextSpellDouble || compUnit.empowerNextSpell || Party.CASTER_CLASSES?.has(compRef.classId) || ai.distFt > 10 || Math.random() < 0.55);
         const doWeaponStrike = (isBonusFollowup = false) => {
+          const shot=wp.mode==="ranged"&&!compUnit.wildShapeActive?rangedGear.profile(compRef):null;
+          if(wp.mode==="ranged"&&(!shot||!rangedGear.spend(compRef,shot)))return;
           const r = roll2d6();
           const stealthBonus = (compUnit.roundsTaken === 1 && cSkills.includes("Stealth")) ? 2 : 0;
           const hmBonus = compUnit.huntersMark ? 3 : 0;
           const buffBonus = compUnit.atkBuffTurns > 0 ? (compUnit.atkBuff || 0) : 0;
-          const tot = r.total + cd.atk + buffBonus + stealthBonus + hmBonus;
+          const tot = r.total + cd.atk + buffBonus + stealthBonus + hmBonus + (shot?.accuracy||0);
           const critMin = compUnit.huntersMark ? Math.min(cSubP.critRange || 12, 10) : (cSubP.critRange || 12);
           const isCrit = r.total >= critMin;
-          const wItem = compRef.equipment?.weapon ? ITEMS_DB[compRef.equipment.weapon] : null;
+          const wItem = shot || ITEMS_DB[compRef.equipment?.weapon];
           const strikeLabel = compUnit.wildShapeActive
             ? `${compUnit.wildShapeForm?.icon || "🐾"} ${compUnit.wildShapeForm?.name || "Beast"} Claw`
             : (wItem?.name || (wp.mode === "ranged" ? "Bow Shot" : "Melee Strike"));
           const fx = v.playAbilityVfx({
             kind: (!compUnit.wildShapeActive && wp.mode === "ranged") ? "ranged" : "strike",
-            obj: { name: strikeLabel, dmgType: "physical", guaranteedCrit: isCrit },
+            obj: { name: strikeLabel, dmgType: shot?.element||"physical", guaranteedCrit: isCrit },
             fromUnit: compUnit,
             toUnit: target,
             ctx: { weapon: wp, item: compUnit.wildShapeActive ? null : wItem }
@@ -18609,14 +18630,14 @@
           if (tot >= effEnemyAc || isCrit) {
             const wAtk = compUnit.wildShapeActive ? 0 : (wItem?.atk || 1);
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
-            let dmg = roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
+            let dmg = shot ? roll(shot.die)+shot.power+Math.max(1,Math.floor((cd.s[shot.stat]||0)/2)) : roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
             if (compUnit.wildShapeActive) dmg = Math.max(1,dmg+(compUnit.wildShapeForm?.dmg||0));
             if (compUnit.huntersMark) dmg += 4;
             if (activeCombat.undead && cSubP.undeadDmgBonus) dmg += cSubP.undeadDmgBonus;
             if (activeCombat.isBoss && cSubP.bossDmgBonus) dmg += cSubP.bossDmgBonus;
             if (isCrit) dmg = Math.round(dmg * 1.5);
             if (compUnit.rageActive) dmg *= 2;
-            const elem = applyElementalMod(dmg, "physical", activeCombat);
+            const elem = applyElementalMod(dmg, shot?.element||"physical", activeCombat);
             dmg = elem.dmg;
             sfx(isCrit ? "crit" : "sword");
             applyCombatDamage(dmg, [target]);
@@ -19367,7 +19388,8 @@
 
       // Bind static combat buttons once for right-click / long-press inspection + hover yellow range previews
       const strikeTgt = getTgt("strike", null);
-      const rangedTgt = getTgt("ranged", null);
+      const rangedProfile=rangedGear.profile(state);
+      const rangedTgt = getTgt("ranged", null,{weapon:rangedProfile});
       const bombTgt = getTgt("bomb", null);
       const torchTgt = getTgt("torch", null);
       const btnStrikeEl = document.getElementById("btn-c-strike");
@@ -19375,7 +19397,11 @@
       const btnLuckEl = document.getElementById("btn-c-luck");
       const btnBombEl = document.getElementById("btn-c-bomb");
       bindRangeHover(btnStrikeEl, strikeTgt, "core:strike");
-      bindRangeHover(btnRangedEl, rangedTgt, "core:ranged");
+      bindRangeHover(btnRangedEl, rangedProfile?rangedTgt:null, "core:ranged");
+      if(btnRangedEl){
+        btnRangedEl.textContent="Ranged"+(rangedProfile?" ("+rangedProfile.remaining+")":"");
+        btnRangedEl.title=rangedProfile?rangedProfile.name+" · "+rangedProfile.feed:"Equip a ranged weapon";
+      }
       bindRangeHover(btnLuckEl, strikeTgt, "core:luck");
       bindRangeHover(btnBombEl, bombTgt, "item:bomb");
       bindRangeHover(torchBtn, torchTgt, "item:torch");
@@ -19390,7 +19416,7 @@
         title: "🏹 Ranged Attack",
         source: "Core Combat Action",
         badges: ["Action", rangedTgt.badge, "Line of Sight"],
-        desc: "Highlight your weapon's yellow range on the board and click any enemy in range and Line of Sight. Half Cover grants the target +2 AC."
+        desc: (rangedProfile?rangedProfile.feed+". ":"Equip a ranged weapon. ")+"Highlight your weapon's yellow range on the board and click any enemy in range and Line of Sight. Half Cover grants the target +2 AC."
       });
       bindAbilityInspect(btnLuckEl, {
         title: "🍀 Test Your Luck Strike",
@@ -19790,9 +19816,8 @@
       const wId = ch?.equipment?.weapon;
       const w = wId ? ITEMS_DB[wId] : null;
       const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
-      if ((w?.rangeFt || 0) >= 25 || /bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay)) {
-        return `${w?.rangeFt || 60} ft Ranged`;
-      }
+      const shot=rangedGear.profile(ch);
+      if(shot)return shot.rangeFt+" ft Ranged";
       if (/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay)) {
         return "10 ft Reach";
       }
@@ -20094,7 +20119,7 @@
       // Equipment 5 slots (Identical for Hero, Companion, and Recruit)
       const eqEl = document.getElementById("equipment-slots");
       eqEl.innerHTML = "";
-      const slotFallbackIcons = { weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
+      const slotFallbackIcons = { ranged: "↗", weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
       const slotFrameImgs = {
         weapon: "images/ui/slot_weapon.png",
         armor: "images/ui/slot_armor.png",
@@ -20102,7 +20127,7 @@
         accessory: "images/ui/slot_ring.png",
         cloak: "images/ui/slot_cloak.png"
       };
-      [["weapon","Weapon"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
+      [["weapon","Weapon"],["ranged","Ranged"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
         const itemId = activeChar.equipment?.[k];
         const it = itemId ? ITEMS_DB[itemId] : null;
         const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
@@ -20160,6 +20185,10 @@
         const inspectEl = r.querySelector("[data-inspect-slot]");
         if (it && inspectEl) bindItemTooltip(inspectEl, itemId, { slotLabel: `Equipped (${lbl})` });
         eqEl.appendChild(r);
+        if(k==="ranged" && !isRecruit)rangedGear.controls(eqEl,activeChar,()=>!!activeCombat,()=>{
+          renderSheet();
+          if(activeCombat)renderCombatPanel();
+        });
       });
 
       const invWrap = document.getElementById("sheet-hero-inventory-wrap");
@@ -20190,7 +20219,7 @@
                 if (!cit) return;
                 const rBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(cit.rarity) : "";
                 const qBadge = cqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${cqty}</span>` : "";
-                const cPills = ["weapon", "armor", "offhand", "accessory", "cloak"].includes(cit.type) && typeof collectItemStatPills === "function"
+                const cPills = EQUIP_COMPARE_SLOTS.includes(cit.type) && typeof collectItemStatPills === "function"
                   ? collectItemStatPills(cit)
                   : [];
                 const cDur = getEntryDurability(entry, cid);
@@ -20228,7 +20257,7 @@
         const qty = getEntryQty(entry);
         const it = ITEMS_DB[id];
         if (!it) return;
-        const equippable = ["weapon","armor","offhand","accessory","cloak"].includes(it.type);
+        const equippable = EQUIP_COMPARE_SLOTS.includes(it.type);
         const usable = it.type === "consumable";
         const isSchematic = it.type === "schematic";
         const isSpellScroll = it.type === "spell_scroll";
@@ -21721,6 +21750,7 @@
       if (!loaded || !loaded.name || !loaded.baseStats) {
         throw new Error("Invalid save data format.");
       }
+      rangedGear.migrate(loaded);
       if (!loaded.townPos) loaded.townPos = { x: 11, y: 11 };
       if (!Array.isArray(loaded.discoveredQuests)) {
         const lvl1Pool = Object.values(ADVENTURES).filter(

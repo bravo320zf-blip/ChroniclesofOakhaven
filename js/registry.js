@@ -196,19 +196,22 @@
 
     const candidates = Object.values(allItems).filter(it => {
       if (it.unique || it.id === "novice_cudgel") return false;
-      if (types && !types.includes(it.type)) return false;
+      if (types && !types.includes(it.type) &&
+          !(types.includes("weapon") && (it.type==="ranged" || it.type==="ammo"))) return false;
       const rKey = it.rarity || "common";
       const rank = (RARITY_META[rKey] || RARITY_META.common).rank;
       return rank <= maxRank;
     });
 
+    const weight=it=>(RARITY_WEIGHTS[it.rarity || "common"] || 20) *
+      (it.type==="ranged" || it.type==="ammo" ? 0.24 : 1);
     const picks = [];
     for (let i = 0; i < count && candidates.length > 0; i++) {
-      const totalW = candidates.reduce((sum, it) => sum + (RARITY_WEIGHTS[it.rarity || "common"] || 20), 0);
+      const totalW = candidates.reduce((sum, it) => sum + weight(it), 0);
       let r = Math.random() * totalW;
       let chosen = candidates[0];
       for (const it of candidates) {
-        r -= (RARITY_WEIGHTS[it.rarity || "common"] || 20);
+        r -= weight(it);
         if (r <= 0) { chosen = it; break; }
       }
       picks.push(chosen.id);

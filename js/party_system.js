@@ -303,13 +303,9 @@
     const wId = comp?.equipment?.weapon;
     const w = wId && itemsDb ? itemsDb[wId] : null;
     const wName = (w?.name || "").toLowerCase();
-    const cls = (comp?.classId || "").toLowerCase();
-    const isRangedWeapon = w?.rangeFt >= 25 || /(bow|crossbow|sling|javelin|blowgun|dart|staff|wand|rod|orb|grimoire|tome)/.test(wName);
+    const shot=global.OAKHAVEN.Ranged?.profile(comp);
+    if(shot?.remaining)return shot;
     const isReachWeapon = /(spear|halberd|pike|glaive|lance|whip|polearm|quarterstaff)/.test(wName);
-    const isRangedClass = RANGED_CLASSES.has(cls) || comp?.stance === "ranged" || comp?.stance === "support";
-    if (isRangedWeapon || (isRangedClass && !/(sword|axe|mace|hammer|dagger|flail|club|cudgel)/.test(wName))) {
-      return { mode: "ranged", rangeFt: w?.rangeFt || 45, meleeReach: 5, name: w?.name || "Arcane Bolt", atkBonus: w?.atk || 0 };
-    }
     if (isReachWeapon) {
       return { mode: "reach", rangeFt: 10, meleeReach: 10, name: w?.name || "Reach Weapon", atkBonus: w?.atk || 0 };
     }
@@ -319,6 +315,12 @@
   function doesEquipmentFitCompanionBuild(comp, itemId, itemsDb) {
     const it = itemsDb?.[itemId];
     if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return false;
+    if(it.type==="ranged"){
+      // Automated upgrades should never replace a loaded weapon with an unusable one.
+      const ranged=global.OAKHAVEN.Ranged;
+      if(ranged?.profile(comp)?.remaining &&
+          !ranged.profile({...comp,equipment:{...comp.equipment,ranged:itemId}})?.remaining)return false;
+    }
     const cls = (comp?.classId || "warrior").toLowerCase();
     const build = resolveCompanionBuild(comp);
     const order = build?.statOrder || (CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior).order;
@@ -422,6 +424,7 @@
     score += (it.luck || 0) * statWeight("luck");
 
     const nm = (it.name || "").toLowerCase();
+    if(it.type==="ranged")score+=it.power+it.die/2+(global.OAKHAVEN.Ranged?.trained(comp,it.family)?3:0);
     if (it.type === "weapon") {
       if (build.preferredWeapons && build.preferredWeapons.test(nm)) score += 4.5;
       else if (CASTER_CLASSES.has(cls) && /(greataxe|maul|greatsword|halberd|warhammer)/.test(nm)) score -= 2.5;
@@ -477,6 +480,7 @@
     raw.bonusAtk = raw.bonusAtk || 0;
     raw.equipment = {
       weapon: raw.equipment?.weapon || null,
+      ranged: raw.equipment?.ranged || null,
       armor: raw.equipment?.armor || null,
       offhand: raw.equipment?.offhand || null,
       accessory: raw.equipment?.accessory || null,
@@ -531,6 +535,7 @@
           return eid && (!itemsDb || itemsDb[eid]);
         }).slice(0, COMPANION_INV_SLOTS)
       : [];
+    global.OAKHAVEN.Ranged?.migrate(raw);
     raw.recentActivity = Array.isArray(raw.recentActivity) ? raw.recentActivity.filter(Boolean).slice(0, 6) : [];
     raw.guildStatDrills = Math.max(0, parseInt(raw.guildStatDrills, 10) || 0);
     raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance)
@@ -616,8 +621,8 @@
   }
 
   function pickLevelGearForClass(cls, level, itemsDb) {
-    const starter = Object.assign({ weapon: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
-    const equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+    const starter = Object.assign({ weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
+    const equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     if (!itemsDb) return Object.assign(equipment, starter);
 
     const lvl = clamp(parseInt(level, 10) || 1, 1, 20);
@@ -753,6 +758,8 @@
       : (Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : []);
     const availSubs = allSubclasses.filter(sc => sc && sc.classId === cls.id);
     const pickedSub = pickRandom(availSubs) || null;
+    const kit=global.OAKHAVEN.Ranged?.starter({classId:cls.id,subclassId:pickedSub?.id});
+    if(kit)equipment.ranged=kit.weapon;
 
     const spells = Array.isArray(cls.spells) ? cls.spells.slice() : [];
     const spellEntries = Object.values(spellsDb || {});
@@ -797,6 +804,7 @@
       bonusHp: (cls.bonusHp || 0) + (race.bonusHp || 0),
       bonusMp: (cls.bonusMp || 0) + (race.bonusMp || 0),
       bonusAc: race.bonusAc || 0,
+      inventory: kit ? [kit.stack] : [],
       equipment,
       skills,
       spells,
@@ -891,7 +899,7 @@
     if (!it) return 0;
     const stackable = typeof isStackableFn === "function"
       ? isStackableFn(itemId)
-      : (it.type === "material" || it.type === "consumable" || it.type === "bomb");
+      : (it.type === "ammo" || it.type === "material" || it.type === "consumable" || it.type === "bomb");
     let remaining = qty;
     if (stackable) {
       for (let i = 0; i < comp.inventory.length && remaining > 0; i++) {
@@ -955,7 +963,7 @@
     if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
 
     if (!comp.equipment || typeof comp.equipment !== "object") {
-      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+      comp.equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     }
     const prevId = comp.equipment[it.type] || null;
     comp.equipment[it.type] = itemId;
@@ -1252,7 +1260,7 @@
   function canPlaceInSharedPouch(itemId, itemsDb) {
     const it = itemsDb?.[itemId];
     if (!it) return false;
-    return ["consumable", "bomb", "weapon", "armor", "offhand", "cloak", "accessory", "material", "spell_scroll"].includes(it.type);
+    return ["consumable", "bomb", "ammo", "ranged", "weapon", "armor", "offhand", "cloak", "accessory", "material", "spell_scroll"].includes(it.type);
   }
 
   function addToSharedPouch(st, itemId, qty, itemsDb, isStackableFn, maxStack = 20) {
@@ -1325,7 +1333,7 @@
     if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
 
     if (!comp.equipment || typeof comp.equipment !== "object") {
-      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+      comp.equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     }
     const prevId = comp.equipment[it.type] || null;
     comp.equipment[it.type] = itemId;
@@ -1647,8 +1655,15 @@
       return { ok: true, msg: `${comp.name} instantly used ${it.name}! (${comp.hp}/${d.maxHp} HP)` };
     }
 
+    if(it.type==="ammo" && comp){
+      const added=addToCompanionInventory(comp,id,qty,itemsDb,ctx?.isStackableMaterial);
+      if(!added)return {ok:false,msg:"Companion pack full."};
+      if(added===qty)srcArr.splice(srcIdx,1);
+      else srcArr[srcIdx]={id,qty:qty-added};
+      return {ok:true,msg:comp.name+" received "+added+" × "+it.name};
+    }
     // 2. Equippable Gear: swap onto Hero or Companion!
-    if (["weapon", "armor", "offhand", "accessory", "cloak"].includes(it.type)) {
+    if (["weapon", "ranged", "armor", "offhand", "accessory", "cloak"].includes(it.type)) {
       const targetEquip = isHero ? st.equipment : comp.equipment;
       const prevId = targetEquip[it.type] || null;
       targetEquip[it.type] = id;
@@ -2671,7 +2686,7 @@
     // Populate 5 Hero-Style Equipment Slots (Icon artwork + Rarity + Compact Stat Chips — NO lore wall of text!)
     const eqWrap = body.querySelector("#npc-equip-list");
     const itemArtMap = global.OAKHAVEN_ITEM_IMAGES || {};
-    [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
+    [["weapon", "Weapon"], ["ranged", "Ranged"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
       const itemId = char.equipment?.[slot];
       const it = itemId ? itemsDb[itemId] : null;
       const artUrl = itemId ? itemArtMap[itemId] : null;
@@ -2728,6 +2743,11 @@
         }
       }
       eqWrap.appendChild(row);
+      if(slot==="ranged" && !isRecruit)global.OAKHAVEN.Ranged?.controls(eqWrap,char,
+        ()=>!!ctx?.getActiveCombat?.()||!!global.OAKHAVEN.VTT?.active,()=>{
+          ctx?.onPartyChanged?.();
+          renderAdventurerSheetModal(modal,body,char,mode,st,ctx,curTab);
+        });
     });
 
     const modalInvWrap = body.querySelector("#npc-modal-inventory-list");
@@ -3162,7 +3182,7 @@
         const qty = getItemQty(entry);
         const it = itemsDb?.[eid];
         if (!it) return;
-        if (it.type === "material") return; // saved for Vault Party deposit!
+        if (it.type === "ammo" || it.type === "material") return; // Keep ammunition and crafting supplies.
         if (it.type === "consumable" && (it.healHp || it.healMp)) {
           if (keptPotions < 2) { keptPotions++; return; }
         }

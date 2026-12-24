@@ -619,7 +619,7 @@
                     <!-- Tab 1: Core Combat & Tactical Moves -->
                     <div id="combat-tab-combat" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button id="btn-c-strike" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-crimson text-[11px] sm:text-xs font-display whitespace-nowrap inline-flex items-center gap-1"><img src="images/ui/icon_swords.png" alt="" class="ui-ico" /><span>Strike</span></button>
-                      <button id="btn-c-ranged" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Ranged Attack (up to 45ft / 60ft with Bow/Crossbow)">🏹 Ranged</button>
+                      <button id="btn-c-ranged" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Fire equipped ranged weapon">🏹 Ranged</button>
                       <button id="btn-c-luck" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-gold text-[11px] sm:text-xs font-display whitespace-nowrap">🍀 Luck</button>
                       <button id="btn-vtt-dash" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-500/50 text-sky-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Dash (Action): Double your movement speed this turn">💨 Dash</button>
                       <button id="btn-vtt-dodge" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1" title="5e Dodge (Action): Enemy attacks suffer Disadvantage (-3 ATK) until your next turn"><img src="images/ui/icon_shield.png" alt="" class="ui-ico" /><span>Dodge</span></button>
@@ -1447,8 +1447,8 @@
        To add an expansion, drop a new .js file into the matching
        data/ folder and add a single script tag below!
        ============================================================ -->
-  <script src="js/registry.js?v=5"></script>
-  <script src="data/rules/game_rules.js?v=2"></script>
+  <script src="js/registry.js?v=6"></script>
+  <script src="data/rules/game_rules.js?v=3"></script>
   <script src="data/rules/progression.js?v=2"></script>
   <script src="data/classes/companion_profiles.js?v=1"></script>
   <script src="data/maps/terrain_profiles.js?v=4"></script>
@@ -1483,6 +1483,7 @@
   <!-- Crafting Recipes -->
   <script src="data/recipes/core_recipes.js?v=2"></script>
   <script src="data/recipes/expansion_recipes.js?v=2"></script>
+  <script src="data/items/ranged.js?v=1"></script>
 
   <!-- Classes, Races & Subclasses -->
   <script src="data/classes/core_classes.js?v=5"></script>
@@ -1586,20 +1587,20 @@
   <script src="js/map_terrain.js?v=6"></script>
   <script src="js/vtt_map_fx.js?v=7"></script>
   <script src="js/persistent_magic.js?v=3"></script>
-  <script src="js/vtt_combat.js?v=43"></script>
+  <script src="js/vtt_combat.js?v=44"></script>
   <script src="js/nortaria_layouts.js?v=7"></script>
   <script src="data/maps/illustrated_districts.js?v=7"></script>
   <script src="js/living_streets.js?v=19"></script>
   <script src="data/maps/market_layouts.js?v=2"></script>
-  <script src="js/settlement_markets.js?v=5"></script>
+  <script src="js/settlement_markets.js?v=6"></script>
   <script src="js/settlement_rooms.js?v=10"></script>
   <script src="js/town_interiors.js?v=74"></script>
-  <script src="js/party_system.js?v=36"></script>
+  <script src="js/party_system.js?v=37"></script>
   <script src="js/manual.js?v=4"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=9"></script>
   <script src="js/oakhaven_adaptive_ui.js?v=2"></script>
-  <script src="js/engine.js?v=204"></script>
+  <script src="js/engine.js?v=205"></script>
 </body>
 </html>
