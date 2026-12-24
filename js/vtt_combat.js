@@ -2392,18 +2392,14 @@
       const topRect=topEl?.getBoundingClientRect();
       const dockRect=dock?.getBoundingClientRect();
       const topSafe=Math.max(4,topRect&&topRect.height>0&&canvasRect?topRect.bottom-canvasRect.top+5:8);
-      let safeBottom=Math.max(topSafe+1,Math.min(h,dockRect&&dockRect.height>0&&canvasRect?dockRect.top-canvasRect.top-5:h-8));
-      const rail=window.OAKHAVEN.PetOrders?.layoutCards(w,topSafe,safeBottom,canvasRect);
-      if(rail)safeBottom=rail.bottom;
-      const canvasWidth=w;
-      w-=rail?.right||0;
+      const safeBottom=Math.max(topSafe+1,Math.min(h,dockRect&&dockRect.height>0&&canvasRect?dockRect.top-canvasRect.top-5:h-8));
       const usableH=Math.max(1,safeBottom-topSafe);
       const usableW=Math.max(1,w-8);
       const zoom=Math.max(1,Math.min(2.75,this.uiZoom||1));
       const follows=isPortrait&&this.cameraMode==="follow";
       const drawH=(follows?Math.min(usableH,Math.max(usableH,usableW/aspect)):Math.min(usableW/aspect,usableH))*zoom;
       const drawW=drawH*aspect;
-      const centerX=drawW>w?(w-drawW)*.5:Math.min((canvasWidth-drawW)*.5,w-drawW),centerY=topSafe+(usableH-drawH)*.5;
+      const centerX=(w-drawW)*.5,centerY=topSafe+(usableH-drawH)*.5;
       const minX=Math.min(centerX,w-drawW),maxX=Math.max(centerX,0);
       const minY=Math.min(centerY,safeBottom-drawH),maxY=Math.max(centerY,topSafe);
       const focus=(this.state?.turn==="enemy"&&this.getSelectedEnemy())||this.getActiveUnit()||this.state?.hero;
@@ -2415,7 +2411,7 @@
       this.cameraOy=drawH>usableH?Math.max(minY,Math.min(maxY,this.cameraOy)):centerY;
       const camBtn=document.getElementById("btn-vtt-cam-mode");
       if(camBtn&&!camBtn.classList.contains("hidden"))camBtn.classList.add("hidden");
-      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:canvasWidth,safeRight:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
+      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:w,safeRight:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
     },
 
     render(now = performance.now()) {

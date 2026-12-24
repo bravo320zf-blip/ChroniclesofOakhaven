@@ -108,7 +108,7 @@
     const oldVitals=hp?.parentElement;
     const categories=$("combat-category-tabs")?.parentElement;
     const tray=$("combat-action-tray");
-    const unitSwitcher=$("vtt-unit-switcher");
+
     const log=$("combat-log-popover"), logToggle=$("btn-vtt-log-toggle");
     const grid=$("btn-vtt-grid"), cam=$("btn-vtt-cam-mode");
     if(!economy||!oldStatus||!hp||!mp||!oldVitals||!categories||!tray)return;
@@ -130,15 +130,15 @@
     const toolToggle=button("Tools",()=>setPopover(footer.hidden?"tools":null),"oh-combat-tools-toggle");
     toolToggle.setAttribute("aria-controls","oh-combat-tools");
     toolToggle.setAttribute("aria-expanded","false");
-    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.toggleCards();},"oh-combat-unit-toggle");
+    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.nextCard();},"oh-combat-unit-toggle");
     unitToggle.setAttribute("aria-controls","vtt-unit-switcher");
-    unitToggle.setAttribute("aria-expanded","false");
+
     unitToggle.hidden=true;
     function setPopover(which){
       footer.hidden=which!=="tools";
       if(which)log?.classList.add("hidden");
     }
-    if(unitSwitcher)status.prepend(unitToggle);
+    status.prepend(unitToggle);
     if(grid)utilities.append(grid);
     if(logToggle)utilities.append(logToggle);
     utilities.append(toolToggle);

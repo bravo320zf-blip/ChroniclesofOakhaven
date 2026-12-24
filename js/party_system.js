@@ -2011,6 +2011,7 @@
     const hasLivingCompanions = (st.party || []).some(c => isCompanionAvailable(c));
     if (document.body) document.body.classList.toggle("party-actions-visible", visible && canOverworld && hasLivingCompanions);
 
+    const partyScroll = slotsWrap.scrollLeft;
     slotsWrap.innerHTML = "";
     const synInfo = computeCompanySynergies(st, itemsDb);
     if (synInfo.badges.length > 0) {
@@ -2359,6 +2360,8 @@
       isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "hero")
     }));
 
+    global.OAKHAVEN?.PetOrders?.mount(row);
+
     // Slots 1..5: Party Companions
     st.party.forEach(comp => {
       const cd = getCompanionDerived(comp, itemsDb);
@@ -2386,6 +2389,7 @@
       }));
     });
 
+    slotsWrap.scrollLeft = partyScroll;
     syncPartyBarHeightVar();
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(syncPartyBarHeightVar);
