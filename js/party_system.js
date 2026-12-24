@@ -462,7 +462,7 @@
     raw.raceName = raw.raceName || "Human";
     raw.classId = classId;
     raw.className = raw.className || "Warrior";
-    raw.level = clamp(parseInt(raw.level, 10) || 1, 1, 20);
+    raw.level = Math.max(1, parseInt(raw.level, 10) || 1);
     raw.xp = Math.max(0, parseInt(raw.xp, 10) || 0);
     raw.baseStats = {
       might: Math.max(1, raw.baseStats?.might || 4),
@@ -725,7 +725,7 @@
     }
     usedNames.add(name);
 
-    const lvl = clamp(targetLevel, 1, 20);
+    const lvl = Math.max(1, targetLevel);
     const stats = { ...profile.base };
     if (race.statBonuses) {
       Object.entries(race.statBonuses).forEach(([k, v]) => {
@@ -820,7 +820,7 @@
     for (let i = 0; i < count; i++) {
       const recruitable = Math.random() < 0.20; // exact 1-in-5 chance per tavern traveler
       const offset = randInt(-1, 1);
-      const lvl = clamp(heroLv + offset, 1, 20);
+      const lvl = clamp(heroLv + offset, 1, global.OAKHAVEN.Progression.worldCap(st));
       next.push(buildRandomAdventurer(lvl, recruitable, usedNames, ctx));
     }
     st.tavernAdventurers = next;
@@ -837,13 +837,13 @@
     const sfx = callbacks?.sfx || (() => {});
 
     for (const comp of st.party) {
-      if (!comp || comp.level >= P.maxLevel) continue;
+      if (!comp || comp.level >= P.worldCap(st)) continue;
       comp.xp = (comp.xp || 0) + amt;
-      let needed = P.required(comp.level,st.progressionMode);
+      let needed = P.required(comp.level,st.progressionMode,P.worldCap(st));
       let leveled = false;
       const build = resolveCompanionBuild(comp);
       const statOrder = build?.statOrder || (CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior).order;
-      while (comp.level < P.maxLevel && comp.xp >= needed) {
+      while (comp.level < P.worldCap(st) && comp.xp >= needed) {
         comp.xp -= needed;
         comp.level++;
         leveled = true;
@@ -877,10 +877,10 @@
         recordCompanionActivity(comp, `Reached Lv.${comp.level} (+1 ${statName})`);
         toast(`⭐ ${comp.name} reached Lv.${comp.level}! (+1 ${statName}, full HP/MP)`, "gold");
         addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} toward ${build.name})!`, "gold");
-        needed = P.required(comp.level,st.progressionMode);
+        needed = P.required(comp.level,st.progressionMode,P.worldCap(st));
       }
       if (leveled) sfx("levelUp");
-      if (comp.level >= P.maxLevel) comp.xp = 0;
+      if (comp.level >= P.worldCap(st)) comp.xp = 0;
     }
   }
 
@@ -2331,7 +2331,7 @@
     row.appendChild(buildPortraitCard({
       id: "hero",
       name: st.name || "Hero",
-      level: st.level || 1,
+      level: global.OAKHAVEN.Progression.displayLevel(st),
       hp: Math.max(0, st.hp || 0),
       maxHp: hd.maxHp || 20,
       mp: Math.max(0, st.mp || 0),
@@ -2416,8 +2416,8 @@
     const tok = getCompanionTokenPaths(char);
     const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
     const mpPct = d.maxMp > 0 ? clamp(Math.round(((char.mp ?? d.maxMp) / d.maxMp) * 100), 0, 100) : 0;
-    const neededXp = char.level >= global.OAKHAVEN.Progression.maxLevel ? 1 : global.OAKHAVEN.Progression.required(char.level,st.progressionMode);
-    const xpPct = char.level >= global.OAKHAVEN.Progression.maxLevel ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
+    const neededXp = char.level >= global.OAKHAVEN.Progression.worldCap(st) ? 1 : global.OAKHAVEN.Progression.required(char.level,st.progressionMode,global.OAKHAVEN.Progression.worldCap(st));
+    const xpPct = char.level >= global.OAKHAVEN.Progression.worldCap(st) ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
     const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
     const effHireCost = ctx?.getEffectiveHireCost ? ctx.getEffectiveHireCost(char.hireCost) : char.hireCost;
     const partyFull = (st.party || []).length >= MAX_COMPANIONS;
@@ -2465,7 +2465,7 @@
           <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:${mpPct}%"></div></div>
         </div>
         <div>
-          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= global.OAKHAVEN.Progression.maxLevel ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
+          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= global.OAKHAVEN.Progression.worldCap(st) ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-amber-400 transition-all" style="width:${xpPct}%"></div></div>
         </div>
       </div>

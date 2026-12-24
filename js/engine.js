@@ -763,7 +763,7 @@
       if (!treeApi.canAllocate(state.heroicTreeNodes, nodeId, budget.available)) {
         const node = treeApi.NODE_MAP[nodeId];
         if (node && budget.available < (node.cost || 1)) {
-          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn +1 Heroic Soul.", "bad");
+          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn 1 to 8 Heroic Souls.", "bad");
         } else {
           toast("Allocate a connected node first to reach this passive!", "info");
         }
@@ -861,19 +861,17 @@
         bossKills: hero.bossKills || 0,
         quests: Object.keys(hero.completedQuests || {}).length,
         status,
-        soulsEarned: 1,
+        soulsEarned: Progression.souls(hero),
         cause: cause || (status === "retired" ? "Retired in glory at Level 20" : ""),
         updatedAt: new Date().toLocaleDateString()
       };
       const idx = list.findIndex(e => e && e.id === key);
       const isNewLegend = idx === -1;
       const prevSouls = loadHeroicSouls();
-      if (!isNewLegend) list[idx] = entry;
-      else list.unshift(entry);
+      if (!isNewLegend) return list[idx];
+      list.unshift(entry);
       saveHardcoreLegends(list);
-      if (isNewLegend) {
-        saveHeroicSouls(Math.max(prevSouls + 1, getLegendsSoulFloor(list)));
-      }
+      saveHeroicSouls(Math.max(prevSouls + entry.soulsEarned, getLegendsSoulFloor(list)));
       return entry;
     }
 
@@ -890,14 +888,14 @@
             <span class="font-display font-bold text-amber-200">🔥 Shared Heroic Souls</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-900/75 border border-amber-400/60 text-[11px] font-bold text-amber-100">🔥 ${totalSouls} Soul${totalSouls === 1 ? "" : "s"} Earned</span>
           </div>
-          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">+1 Heroic Soul</strong>. Shared Souls power the <strong class="text-amber-200">121-Node Passive Skill Tree</strong> for <strong>all your heroes</strong> (Hardcore &amp; Standard), while each hero weaves their own build!</p>
+          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">1 to 8 Heroic Souls based on XP earned</strong>. Shared Souls power the <strong class="text-amber-200">121-Node Passive Skill Tree</strong> for <strong>all your heroes</strong> (Hardcore, Standard &amp; Story), while each hero weaves their own build!</p>
           <div class="flex justify-end">
             <button type="button" onclick="window.OAKHAVEN?.HeroicTreeUI?.open?.()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-800/90 to-red-900/90 hover:from-amber-700 hover:to-red-800 border border-amber-400/60 text-[11px] font-display font-bold text-amber-100 shadow transition">🌌 ${state ? "Open Heroic Passive Tree" : "Preview 121-Node Passive Tree"}</button>
           </div>
         </div>
       `;
       const entriesHtml = !list.length
-        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge <strong class="text-amber-200">🔥 +1 Heroic Soul</strong>!</div>`
+        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge <strong class="text-amber-200">🔥 1 to 8 Heroic Souls</strong>!</div>`
         : list.map(e => {
             const retired = e.status === "retired";
             const sEarned = Math.max(1, Math.floor(Number(e.soulsEarned) || 1));
@@ -937,7 +935,7 @@
       const ok = await window.OAKHAVEN.Dialog.confirm({
         icon: "👑",
         title: `Retire "${targetHero.name}" in Glory?`,
-        message: `They will be permanently enshrined in the Hall of Legends, forging +1 shared Heroic Soul for all your heroes (Hardcore & Standard) to spend on their Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
+        message: `They will be permanently enshrined in the Hall of Legends, forging ${Progression.soulLabel(Progression.souls(targetHero))} for all your heroes to spend on their Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
         confirmText: "👑 Retire Hero",
         cancelText: "Cancel",
         tone: "gold"
@@ -955,7 +953,7 @@
         }
       } catch (_) {}
       sfx("levelUp");
-      toast(`👑 ${targetHero.name} retired in glory and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+      toast(`👑 ${targetHero.name} retired in glory and forged ${Progression.soulLabel(Progression.souls(targetHero))}! (Total: ${totalSouls})`, "gold");
       if (isActive) {
         document.getElementById("sheet-sidebar")?.classList.add("hidden");
         document.getElementById("modal-slots")?.classList.add("hidden");
@@ -1947,7 +1945,7 @@
       }
       if (hero.shieldTurns > 0) ac += 3;
       atk += Math.max(s.might, s.agility);
-      const lvl = hero.level || 1;
+      const lvl = Progression.statLevel(hero);
       let maxHp = 14 + s.might * 2 + (lvl - 1) * 4 + (hero.bonusHp || 0) + hpB;
       let maxMp = 4 + s.arcana * 2 + (lvl - 1) * 2 + (hero.bonusMp || 0) + mpB;
       if (subB.keystones?.ks_soul_ward) maxHp = Math.max(8, Math.round(maxHp * 0.80));
@@ -1963,24 +1961,24 @@
       if (window.OAKHAVEN?.Party?.awardPartyXp) {
         window.OAKHAVEN.Party.awardPartyXp(state, amt, ITEMS_DB, { spellsDb: SPELLS_LIST, addLog, toast, sfx });
       }
-      if (state.level >= MAX_HERO_LEVEL) {
-        state.level = MAX_HERO_LEVEL;
+      if (state.level >= Progression.worldCap(state)) {
+        state.level = Progression.worldCap(state);
         state.xp = 0;
         return;
       }
       state.xp += amt;
-      let needed = Progression.required(state.level,state.progressionMode);
-      while (state.level < MAX_HERO_LEVEL && state.xp >= needed) {
+      let needed = Progression.heroCost(state);
+      while (state.level < Progression.worldCap(state) && state.xp >= needed) {
         state.xp -= needed;
         state.level++;
         state.unspentStatPts++;
         const d = getDerived(state);
         state.hp = d.maxHp;
         state.mp = d.maxMp;
-        const maxTag = state.level >= MAX_HERO_LEVEL ? " (MAX LEVEL!)" : "";
-        toast(`⭐ LEVEL UP! Reached Level ${state.level}${maxTag}! (+4 Max HP, +2 Max MP, +1 Stat Point)`, "gold");
+        const maxTag = state.level >= Progression.worldCap(state) ? " (MAX LEVEL!)" : "";
+        toast(`⭐ LEVEL UP! Reached Level ${Progression.displayLevel(state)}${maxTag}! (+4 Max HP, +2 Max MP, +1 Stat Point)`, "gold");
         sfx("levelUp");
-        addLog(`Leveled up to Level ${state.level}${maxTag}!`, "gold");
+        addLog(`Leveled up to Level ${Progression.displayLevel(state)}${maxTag}!`, "gold");
         const sub = getHeroSubclass(state);
         if (sub && Array.isArray(sub.abilities)) {
           sub.abilities.filter(ab => ab.level === state.level).forEach(ab => {
@@ -1994,16 +1992,17 @@
             toast(`👑 HARDCORE MILESTONE: You earned the "${hcTitle}" title!`, "gold");
             addLog(`👑 Hardcore Legend Milestone (Lv.${state.level}): "${hcTitle}"!`, "gold");
           }
-          if (state.level >= MAX_HERO_LEVEL) {
+          if (state.level >= Progression.worldCap(state)) {
             toast(`👑 MAX LEVEL! You can now Retire ${state.name} into the Hall of Legends from your Character Sheet or Hero Slots!`, "gold");
-            addLog(`👑 ${state.name} reached Level ${MAX_HERO_LEVEL}! Eligible to Retire in glory to the Hall of Legends.`, "gold");
+            addLog(`👑 ${state.name} reached Level ${Progression.worldCap(state)}! Eligible to Retire in glory to the Hall of Legends.`, "gold");
           }
         }
-        if (state.level >= MAX_HERO_LEVEL) {
+        if (state.level >= Progression.worldCap(state)) {
+          if (Progression.nextDifficulty(state)) toast("Game Plus unlocked! Open the menu to begin your next run.", "gold");
           state.xp = 0;
           break;
         }
-        needed = Progression.required(state.level,state.progressionMode);
+        needed = Progression.heroCost(state);
       }
     }
 	
@@ -3355,7 +3354,7 @@
         raceName: race?.name || "",
         subclassId: sub?.id || null,
         subclassName: sub?.name || "",
-        difficulty: creation.difficulty || "veteran",
+        difficulty: !creation.hardcore && creation.difficulty === "adventurer" ? "adventurer" : "veteran",
         progressionMode: window.OAKHAVEN.Progression.mode(creation.progressionMode).id,
         activeModifiers: [],
         hardcore: !!creation.hardcore,
@@ -4384,7 +4383,7 @@
         isHero: true,
         char: state,
         name: state.name || "Hero",
-        level: state.level || 1,
+        level: Progression.displayLevel(state),
         className: state.className || "Adventurer",
         derived: getDerived(state),
         skills: magic().skills(state,state),
@@ -14696,10 +14695,10 @@
         } catch (_) {}
         if (enshrined) {
           addLog(
-            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged +1 Heroic Soul (Total: ${totalSouls})!`,
+            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged ${Progression.soulLabel(enshrined.soulsEarned)} (Total: ${totalSouls})!`,
             "gold"
           );
-          toast(`🔥 ${state.name} fell at Level ${state.level} and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+          toast(`🔥 ${state.name} fell at Level ${state.level} and forged ${Progression.soulLabel(enshrined.soulsEarned)}! (Total: ${totalSouls})`, "gold");
         } else {
           addLog(
             `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level || 1} in ${ADVENTURES[state.activeAdv.id].title} (Reach Lv. ${MAX_HERO_LEVEL} to forge a Heroic Soul).`,
@@ -19828,8 +19827,8 @@
         if (state.currentLuck > d.maxLuck) state.currentLuck = d.maxLuck;
       }
 
-      if (isHero && state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
-      const curLevel = activeChar.level || 1;
+      const curLevel = isHero ? Progression.displayLevel(state) : activeChar.level || 1;
+      const levelLimit = isHero ? Progression.cap(state) : Progression.worldCap(state);
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
       fitSheetName();
@@ -19848,6 +19847,7 @@
         if (subLabel) {
           pills.push(`<span class="px-2 py-0.5 rounded-md bg-purple-950/85 border border-purple-500/55 text-purple-200 font-semibold">✨ ${subLabel}</span>`);
         }
+        if (isHero && state.plusCycles) pills.push(`<span class="px-2 py-1 text-amber-200">Game Plus ${state.plusCycles} &middot; World Lv. ${state.level}</span>`);
         if (isHero && state.hardcore) {
           pills.push(`<span class="px-2 py-0.5 rounded-md bg-rose-950/85 border border-rose-500/55 text-rose-200 font-semibold">💀 ${getHardcoreTitle(curLevel, state.bossKills || 0)}</span>`);
         }
@@ -19915,11 +19915,11 @@
       document.getElementById("sheet-hp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curHp/d.maxHp)*100)))}%`;
       document.getElementById("sheet-mp-text").textContent = `${curMp} / ${d.maxMp}`;
       document.getElementById("sheet-mp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curMp/d.maxMp)*100)))}%`;
-      if (curLevel >= MAX_HERO_LEVEL) {
+      if (curLevel >= levelLimit) {
         document.getElementById("sheet-xp-text").textContent = "MAX LEVEL";
         document.getElementById("sheet-xp-bar").style.width = "100%";
       } else {
-        const xpNeed = Progression.required(curLevel,state.progressionMode);
+        const xpNeed = Progression.required(curLevel,state.progressionMode,levelLimit);
         const curXp = activeChar.xp || 0;
         document.getElementById("sheet-xp-text").textContent = `${curXp} / ${xpNeed}`;
         document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((curXp/xpNeed)*100))}%`;
@@ -19966,7 +19966,7 @@
         if (canRetire) {
           const retireSub = document.getElementById("sheet-retire-sub");
           if (retireSub) {
-            retireSub.textContent = "Enshrine in the Hall of Legends & forge +1 Shared Heroic Soul without dying.";
+            retireSub.textContent = "Retire to forge " + Progression.soulLabel(Progression.souls(state)) + " for all heroes.";
           }
         }
       }
@@ -21631,7 +21631,7 @@
                 ${isCurrent ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50">Active</span>` : ""}
               </div>
               <div class="font-display text-sm font-bold text-amber-100 truncate mt-0.5">${slotData.name}</div>
-              <div class="text-[10px] text-stone-400 truncate">Lv.${slotData.level || 1} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests${posLabel}</div>
+              <div class="text-[10px] text-stone-400 truncate">Lv.${Progression.displayLevel(slotData)} ${slotData.plusCycles ? "NG+"+slotData.plusCycles : ""} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests${posLabel}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -21793,7 +21793,10 @@
       const grid=document.getElementById(scope+"-progression-grid"),desc=document.getElementById(scope+"-progression-desc");
       if(!grid)return;
       const target=scope==="menu"&&state?state:creation,selected=Progression.mode(target.progressionMode);
-      if(desc)desc.textContent=selected.desc+" • "+Progression.totalTo(Progression.maxLevel,selected.id).toLocaleString()+" total XP to level "+Progression.maxLevel+".";
+      const limit=Progression.cap(target);
+      if(desc) desc.textContent=selected.desc+" "+Progression.totalTo(limit,selected.id).toLocaleString()+" total XP to level "+limit+"."+
+        (target.hardcore ? (target.level>=limit ? " Earned at retirement or death: "+Progression.soulLabel(Progression.souls(target))+"." :
+          " At level 20, retirement or death awards one Soul per 31,350 XP earned, minimum one. Switching speed keeps credit for past XP.") : "");
       grid.innerHTML="";
       for(const mode of Object.values(Progression.modes)){
         const btn=document.createElement("button");btn.type="button";
@@ -21814,13 +21817,14 @@
     }
 
     function renderCreationDifficulty() {
+      if (creation.hardcore) creation.difficulty = "veteran";
       renderProgressionPicker("creation");
       const grid = document.getElementById("creation-difficulty-grid");
       const desc = document.getElementById("creation-difficulty-desc");
       const pill = document.getElementById("creation-difficulty-pill");
       if (!grid) return;
       const cur = DIFFICULTY_MODES[creation.difficulty] || DIFFICULTY_MODES.veteran;
-      if (desc) desc.textContent = cur.desc;
+      if (desc) desc.textContent = creation.hardcore ? "Hardcore uses Standard difficulty with permadeath and no Game Plus." : cur.desc + " Difficulty is permanent.";
       if (pill) pill.textContent = `${cur.icon} ${cur.label} (${cur.short})`;
       grid.innerHTML = "";
       Object.values(DIFFICULTY_MODES).forEach(m => {
@@ -21836,7 +21840,13 @@
           <div class="font-display text-xs font-bold">${m.icon} ${m.label}</div>
           <div class="text-[10px] ${active ? "text-amber-300" : "text-stone-400"}">${m.short}</div>
         `;
+        if (m.id === "tactician" || m.id === "nightmare" || (creation.hardcore && m.id === "adventurer")) {
+          btn.disabled = true;
+          btn.className += " opacity-60 cursor-not-allowed";
+          btn.lastElementChild.textContent = m.id === "tactician" ? "Game Plus 1" : m.id === "nightmare" ? "Game Plus 2+" : "Story only";
+        }
         btn.onclick = () => {
+          if (btn.disabled) return;
           creation.difficulty = m.id;
           sfx("click");
           renderCreationDifficulty();
@@ -21845,41 +21855,58 @@
       });
     }
 
+    async function beginGamePlus() {
+      const hero = state, slot = activeSaveSlot;
+      const next = Progression.nextDifficulty(hero);
+      if (!next || Progression.displayLevel(hero) !== MAX_HERO_LEVEL || activeCombat) return;
+      const tier = DIFFICULTY_MODES[next].label;
+      const ok = await window.OAKHAVEN.Dialog.confirm({
+        title: "Begin Game Plus " + (Progression.cycles(hero)+1) + "?",
+        message: "Return to level 1 on " + tier + " with the world at level " + (hero.level+1) +
+          ". Keep your stats, abilities, belongings, party and quest progress. Your XP bar resets. This updates your current save and cannot be undone.",
+        confirmText: "Begin Game Plus", cancelText: "Stay at level 20", tone: "gold"
+      });
+      if (!ok || state !== hero || slot !== activeSaveSlot || activeCombat) return;
+      const before = {level:hero.level, xp:hero.xp, difficulty:hero.difficulty, plusCycles:hero.plusCycles};
+      if (!Progression.startPlus(hero)) return;
+      saveToSlot(slot,true);
+      const saved = getSaveSlots()[slot];
+      if (saved?.plusCycles !== hero.plusCycles || saved.level !== hero.level || saved.name !== hero.name) {
+        Object.assign(hero,before);
+        toast("Game Plus could not be saved. Your run is unchanged.", "bad");
+        return;
+      }
+      renderMenuDifficulty();
+      renderSheet();
+      renderPartyBar();
+      toast("Game Plus " + hero.plusCycles + " started on " + tier + ". World level " + hero.level + ".", "gold");
+    }
+
     function renderMenuDifficulty() {
       renderProgressionPicker("menu");
       const grid = document.getElementById("menu-difficulty-grid");
-      const desc = document.getElementById("menu-difficulty-desc");
-      const badge = document.getElementById("menu-difficulty-badge");
       if (!grid) return;
-      const curId = state ? (state.difficulty || "veteran") : (creation.difficulty || "veteran");
-      const cur = DIFFICULTY_MODES[curId] || DIFFICULTY_MODES.veteran;
-      if (desc) desc.textContent = cur.desc;
-      if (badge) badge.textContent = `${cur.icon} ${cur.label}`;
       grid.innerHTML = "";
-      Object.values(DIFFICULTY_MODES).forEach(m => {
-        const active = m.id === cur.id;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `px-2 py-2 rounded-lg border text-center transition ${
-          active
-            ? "bg-amber-950/90 border-amber-400 text-amber-100 font-bold shadow"
-            : "bg-stone-900 hover:bg-stone-800 border-stone-700 text-stone-300"
-        }`;
-        btn.innerHTML = `<div class="text-xs leading-tight">${m.icon} ${m.label}</div><div class="text-[9px] opacity-80">${m.short}</div>`;
-        btn.onclick = () => {
-          if (state) state.difficulty = m.id;
-          else creation.difficulty = m.id;
-          sfx("click");
-          renderMenuDifficulty();
-          renderCreationDifficulty();
-          if (state && currentDistrict === "square" && buildingModalOpen) {
-            const box = document.getElementById("town-district-content");
-            if (box) renderDistrictSquare(box);
-          }
-          toast(`${m.icon} Campaign Difficulty set to ${m.label}!`, "info");
-        };
-        grid.appendChild(btn);
-      });
+      const hero = state || creation;
+      const cur = getDifficultyCfg(hero);
+      const next = Progression.nextDifficulty(hero);
+      const ready = state && next && Progression.displayLevel(hero) === MAX_HERO_LEVEL;
+      document.getElementById("menu-difficulty-badge").textContent = cur.label +
+        (hero.plusCycles ? " / Game Plus " + hero.plusCycles : "");
+      const note = hero.hardcore ? "At level 20, retire or fall to forge shared Heroic Souls." :
+        Progression.story(hero) ? "Story mode scales with you through level 99." :
+        "World level " + (hero.level || 1) + ". " + (ready ? "You can begin Game Plus." :
+          "Reach level 20 for Game Plus on " + DIFFICULTY_MODES[next].label + ".");
+      document.getElementById("menu-difficulty-desc").textContent = note + " Difficulty is locked.";
+      if (!ready) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "oh-ui-button col-span-full w-full";
+      btn.disabled = !!activeCombat;
+      btn.textContent = activeCombat ? "Finish combat to begin Game Plus" :
+        "Begin Game Plus " + (Progression.cycles(hero)+1) + " / " + DIFFICULTY_MODES[next].label;
+      btn.onclick = beginGamePlus;
+      grid.appendChild(btn);
     }
 
     function renderHardcoreToggle() {
@@ -21891,12 +21918,12 @@
       if (creation.hardcore) {
         btn.className = "w-full p-3.5 rounded-xl bg-red-950/85 hover:bg-red-950 border-2 border-red-500/80 text-left flex items-center justify-between gap-3 transition shadow-lg";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: ON (Iron-Will Fortune & Permadeath)"; titleEl.className = "font-display text-sm font-bold text-rose-200"; }
-        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & +1 Heroic Soul at Lv. 20 on Retire or Fall for all heroes' 121-Node Passive Trees! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
+        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & 1 to 8 Heroic Souls at Lv. 20 on Retire or Fall for all heroes' 121-Node Passive Trees! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
         if (pillEl) { pillEl.textContent = "💀 Hardcore"; pillEl.className = "px-2.5 py-1 rounded-full bg-red-900 border border-red-400 text-[10px] font-bold uppercase text-rose-100 shrink-0"; }
       } else {
         btn.className = "w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: OFF"; titleEl.className = "font-display text-sm font-bold text-stone-200"; }
-        if (descEl) { descEl.textContent = "Standard Hero — Resurrect at the Temple and spend earned Heroic Souls on the 121-Node Passive Tree. Toggle ON for Hardcore (+20% XP, +25% Gold, Boosted Rare Loot & forge +1 Heroic Soul at Lv. 20)."; descEl.className = "text-[11px] text-stone-400"; }
+        if (descEl) { descEl.textContent = "Standard and Story heroes can resurrect at the Temple and use shared Heroic Souls. Enable Hardcore for permadeath, bonus XP and loot."; descEl.className = "text-[11px] text-stone-400"; }
         if (pillEl) { pillEl.textContent = "Standard"; pillEl.className = "px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0"; }
       }
     }

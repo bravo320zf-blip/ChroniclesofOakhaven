@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const window={};const ctx={window};
-for(const path of ["data/classes/wild_shape_forms.js","js/persistent_magic.js"])vm.runInNewContext(read(path),ctx);
+for(const path of ["data/rules/game_rules.js","data/rules/progression.js","data/classes/wild_shape_forms.js","js/persistent_magic.js"])vm.runInNewContext(read(path),ctx);
 const M=window.OAKHAVEN.PersistentMagic,F=window.OAKHAVEN.WILD_SHAPE_FORMS;
 const st={worldTime:{day:1,minutes:480}};
 window.OAKHAVEN.getWorldTime=()=>st.worldTime;
@@ -35,7 +35,7 @@ const engine=read("js/engine.js"),start=engine.indexOf("    function getDerived(
 assert.ok(start>=0&&end>start);
 const hero={hp:100,level:1,baseStats:{might:10,agility:4,arcana:3,spirit:3,luck:3},skills:[],equipment:{},worldTime:st.worldTime};
 const zero={might:0,agility:0,arcana:0,spirit:0,luck:0,ac:0,atk:0,hp:0,mp:0};
-const derive=new Function("window","state","ITEMS_DB","getSubclassPassiveTotals",engine.slice(start,end)+";return getDerived")(window,hero,{},()=>zero);
+const derive=new Function("window","state","ITEMS_DB","getSubclassPassiveTotals","Progression",engine.slice(start,end)+";return getDerived")(window,hero,{},()=>zero,window.OAKHAVEN.Progression);
 const normal=derive(hero,true);hero.hp=normal.maxHp;M.shape(hero,hero,owl,normal.maxHp);
 assert.equal(derive(hero).maxHp,Math.floor(normal.maxHp/4));assert.equal(derive(hero).atk,normal.atk+1);assert.equal(derive(hero,true).maxHp,normal.maxHp);
 const a=engine.indexOf("    function executeAdvChoice("),b=engine.indexOf("      if (ch.luck)",a);

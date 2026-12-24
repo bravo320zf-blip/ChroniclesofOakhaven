@@ -551,7 +551,7 @@
       heroTagEl.textContent = view.hero
         ? (view.isHardcoreHero
           ? `💀 ${view.hero.name} (Hardcore Lv.${view.hero.level || 1}) — Per-Hero Build`
-          : `🛡️ ${view.hero.name} (Standard Lv.${view.hero.level || 1}) — Per-Hero Build (Shared Hardcore Souls)`)
+          : `🛡️ ${view.hero.name} (${window.OAKHAVEN.Progression.story(view.hero) ? "Story" : "Standard"} Lv.${window.OAKHAVEN.Progression.displayLevel(view.hero)}) — Per-Hero Build (Shared Hardcore Souls)`)
         : "Hall of Legends Tree Preview (Load a Hero to Allocate)";
     }
     if (resetBtn) {
@@ -647,7 +647,7 @@
 
       <div class="text-[10px] text-stone-400 leading-relaxed space-y-1 px-1">
         <div><strong class="text-amber-300">Controls:</strong> Drag to pan • Scroll / pinch to zoom • Select a node to inspect • Use Awaken or Refund to confirm changes.</div>
-        <div><strong class="text-rose-300">Heroic Legacy:</strong> Only Lv. 20 Hardcore heroes forge Heroic Souls (+1 on Retire or Fall), while every hero (Standard &amp; Hardcore) saves their own independent passive tree!</div>
+        <div><strong class="text-rose-300">Heroic Legacy:</strong> Level 20 Hardcore heroes forge 1 to 8 Souls on retirement or death. Standard, Story and Hardcore heroes each spend the full shared budget on their own tree.</div>
       </div>
     `;
 

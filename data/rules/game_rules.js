@@ -12,14 +12,14 @@
 
     const DIFFICULTY_MODES = {
       adventurer: {
-        id: "adventurer", label: "Adventurer", icon: "🛡️", short: "Story Pace",
+        id: "adventurer", label: "Adventure", icon: "🛡️", short: "Story Pace",
         hpMult: 0.80, acMod: -1, atkMod: -1, dmgMult: 0.80, bossCd: 4, rewardMult: 0.85,
-        desc: "Relaxed story pace. Foes have -20% HP/DMG and slower specials (85% XP & Gold)."
+        desc: "Story mode up to level 99. The world matches your level without changing tiers. Foes have -20% HP/DMG and slower specials (85% XP & Gold)."
       },
       veteran: {
-        id: "veteran", label: "Veteran", icon: "⚔️", short: "Standard",
+        id: "veteran", label: "Standard", icon: "⚔️", short: "Balanced",
         hpMult: 1.00, acMod: 0, atkMod: 0, dmgMult: 1.00, bossCd: 3, rewardMult: 1.00,
-        desc: "Balanced tactical challenge. Standard enemy stats and Boss specials every 3 turns (100% XP & Gold)."
+        desc: "Reach level 20 for optional Game Plus. Standard enemy stats and Boss specials every 3 turns (100% XP & Gold)."
       },
       tactician: {
         id: "tactician", label: "Tactician", icon: "🔥", short: "Hard +30%",
