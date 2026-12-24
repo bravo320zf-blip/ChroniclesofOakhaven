@@ -780,3 +780,23 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
     padding:10px; display:block; overflow-anchor:none;
   }
 }
+
+/* Stack actions share the inventory and vault row layouts. */
+.oh-split-action {
+  flex-shrink:0; padding:4px 9px; border:1px solid #916336; border-radius:5px;
+  color:#ffdf9a; background:#382314; font-size:12px; font-weight:600;
+}
+.oh-split-action:is(:hover,:focus-visible) { background:#593919; }
+#modal-split-stack {
+  position:fixed; inset:0; margin:auto; width:min(24rem,94vw);
+  max-height:92vh; max-height:92dvh; overflow:auto; padding:0;
+  background:transparent; color:#f5e8ce; border:none; border-radius:1rem;
+}
+#modal-split-stack::backdrop { background:rgba(0,0,0,.78); }
+#modal-split-stack button:disabled { opacity:.45; cursor:not-allowed; }
+#split-range { min-width:0; }
+@media (pointer:coarse), (max-width:760px) {
+  .oh-split-action, #modal-split-stack :is(input,button) { min-height:44px; }
+  #modal-split-stack button { min-width:44px; }
+  #modal-split-stack #split-num { font-size:16px; }
+}

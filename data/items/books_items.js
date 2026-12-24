@@ -53,7 +53,7 @@ window.OAKHAVEN.registerItems({
       "dmgStat": "might",
       "dmgType": "physical",
       "multiStrike": 2,
-      "desc": "2/Day: Split the twin-bearded axe in a blur for 2× (1d6 + Might) slashing strikes!"
+      "desc": "2/Day. Swing the twin-bearded axe twice. The attack also deals 1d6 + Might physical damage once."
     },
     "desc": "Twin-bearded iron war-axe balanced for rapid follow-up cleaves (+3 Attack, +1 Might, Crit 11+, +1 Athletics) with Flurry of Hatchets."
   },
@@ -387,7 +387,7 @@ window.OAKHAVEN.registerItems({
       "dmgType": "arcane",
       "multiStrike": 2,
       "evadeTurns": 2,
-      "desc": "2/Day (1 MP): Fold a heartbeat of time to strike twice for 2× (2d6 + Arcana) arcane dmg and gain Evade (2t)!"
+      "desc": "2/Day (1 MP). Fold time to strike twice. The attack also deals 2d6 + Arcana arcane damage once. Gain Evade for 2 turns."
     },
     "desc": "Chrono-etched dueling blade that steals heartbeats (+4 Attack, +2 Arcana, Crit 11+, +2 Spell Dmg, +2 Perception) with Split-Second Flash."
   },
@@ -413,7 +413,7 @@ window.OAKHAVEN.registerItems({
       "dmgStat": "agility",
       "dmgType": "arcane",
       "multiStrike": 3,
-      "desc": "2/Day (2 MP): Unleash three ghostly dagger duplicates striking for 3× (1d6 + Agility) force damage!"
+      "desc": "2/Day (2 MP). Send three spectral daggers in a volley. The attack also deals 1d6 + Agility arcane damage once."
     },
     "desc": "Etched silver dagger that splits into ghostly duplicates mid-strike (+Crit, +2 Spell Dmg) and fires a Ninefold Spectral Volley."
   },
@@ -463,9 +463,9 @@ window.OAKHAVEN.registerItems({
       "dmgStat": "arcana",
       "dmgType": "arcane",
       "guaranteedCrit": true,
-      "desc": "2/Day: Loose a shimmering phase-bolt that slips straight through armor for a guaranteed critical 2d6 + Arcana arcane strike!"
+      "desc": "2/Day. Fire a guaranteed critical phase bolt. Add 2d6 + Arcana arcane damage once."
     },
-    "desc": "Ghost-silver war-shaft that slips through solid steel (+Crit, +1 Spell Dmg, +1 Perception) with Spectral Piercer."
+    "desc": "Main-hand relic. Cannot be loaded as ammunition. Ghost-silver war-shaft that slips through solid steel (+Crit, +1 Spell Dmg, +1 Perception) with Spectral Piercer."
   },
   "bk_potion_of_infinite_possibilities": {
     "id": "bk_potion_of_infinite_possibilities",
@@ -551,7 +551,7 @@ window.OAKHAVEN.registerItems({
     "might": 1,
     "passives": { "bossDmgBonus": 2, "bombDmgBonus": 2 },
     "activeAbility": { "name": "Splinter-Burst Volley", "icon": "🏹", "charges": 2, "dmgDice": "2d6", "dmgStat": "might", "dmgType": "piercing", "chillTurns": 1, "desc": "2/Day: Loose a scored iron-headed shaft that bursts on impact for 2d6 + Might piercing dmg and Chill (1t)!" },
-    "desc": "+3 Attack, +1 Might, +2 Boss & Bomb Dmg. Quiver of scored shrapnel-tipped war arrows granting Splinter-Burst Volley."
+    "desc": "Main-hand relic. Cannot be loaded as ammunition. +3 Attack, +1 Might, +2 Boss & Bomb Dmg. Quiver of scored shrapnel-tipped war arrows granting Splinter-Burst Volley."
   },
   "bk_soulbound_wraps": {
     "id": "bk_soulbound_wraps",
@@ -604,7 +604,7 @@ window.OAKHAVEN.registerItems({
     "arcana": 2,
     "passives": { "spellDmgBonus": 2, "critRange": 11, "bossDmgBonus": 2 },
     "activeAbility": { "name": "Stormheart Volley", "icon": "⚡", "charges": 1, "dmgDice": "3d6", "dmgStat": "arcana", "dmgType": "lightning", "chillTurns": 1, "desc": "Loose a lightning-charged arrow for 3d6 + Arcana lightning damage, staggering the target (-2 ATK for 1 turn, 1/Day)." },
-    "desc": "+4 Attack, +2 Arcana (+2 Weapon Dmg, +2 Spell Dmg, +1 Crit Range). Thunder-strung longbow crackling with storm-magic, with Stormheart Volley."
+    "desc": "+4 Attack, +2 Arcana (+2 vs Bosses, +2 Spell Dmg, Crit 11+). Thunder-strung longbow crackling with storm-magic, with Stormheart Volley."
   },
   "bk_victory_banner": {
     "id": "bk_victory_banner",
@@ -754,7 +754,7 @@ window.OAKHAVEN.registerItems({
       "chillTurns": 2,
       "desc": "2/Day (2 MP): Strike the living rowan staff to unleash witch-warding woodland light for 3d8 + Arcana radiant dmg (2x vs Undead), +3 AC (2t), and Chill (2t)!"
     },
-    "desc": "Living scarlet-berried rowan staff cut from the deep Margreve forest (+5 Attack, +3 Arcana, +4 Spell Dmg, -1 MP Cost, +4 vs Undead, +1 MP/turn, +3 Herbalism, +2 Arcana) with Rowan Witch-Ward."
+    "desc": "Living scarlet-berried rowan staff cut from the deep Margreve forest (+5 Attack, +3 Arcana, +4 Spell Dmg, -1 MP Cost, +4 vs Undead, +1 MP/turn, +3 Herbalism, +2 to Arcana checks) with Rowan Witch-Ward."
   },
   "bk_sickle_of_thorns": {
     "id": "bk_sickle_of_thorns",
@@ -866,7 +866,7 @@ window.OAKHAVEN.registerItems({
     "agility": 1,
     "passives": { "critRange": 11, "bossDmgBonus": 2 },
     "activeAbility": { "name": "Blackpowder Blast", "icon": "💥", "charges": 1, "dmgDice": "2d8", "dmgStat": "agility", "dmgType": "piercing", "desc": "Fire a thunderous double-powder shot dealing 2d8 + Agility piercing damage (1/Day)." },
-    "desc": "+3 Attack, +1 Agility (+2 Weapon Dmg, +3 Crit Dmg). Heavy blackpowder matchlock firearm with Blackpowder Blast."
+    "desc": "+3 Attack, +1 Agility (+2 vs Bosses, Crit 11+). Heavy blackpowder matchlock firearm with Blackpowder Blast."
   },
   "bk_blunderbuss": {
     "id": "bk_blunderbuss",
@@ -913,7 +913,7 @@ window.OAKHAVEN.registerItems({
     "might": 1,
     "passives": { "bossDmgBonus": 3, "bombDmgBonus": 4 },
     "activeAbility": { "name": "Thunder-Bore Blast", "icon": "💥", "charges": 2, "dmgDice": "3d6", "dmgStat": "might", "dmgType": "fire", "stunTurns": 1, "desc": "2/Day: Touch off a double-powder iron slug for 3d6 + Might fire dmg and Stun (1t)!" },
-    "desc": "+4 Attack, +1 Might, +3 Boss Dmg, +4 Bomb Dmg. Heavy brass-bound black-powder firearm granting Thunder-Bore Blast."
+    "desc": "Main-hand weapon. Use Thunder-Bore Blast for its special attack. This item does not fill the ranged slot. +4 Attack, +1 Might, +3 Boss Dmg, +4 Bomb Dmg. Heavy brass-bound black-powder firearm granting Thunder-Bore Blast."
   },
   "bk_powder_bomb": {
     "id": "bk_powder_bomb",
@@ -1093,7 +1093,7 @@ window.OAKHAVEN.registerItems({
       "dmgStat": "agility",
       "dmgType": "piercing",
       "guaranteedCrit": true,
-      "desc": "1/Day: Exploit an opening at point-blank range for a guaranteed critical 1d6 + Agility piercing thrust!"
+      "desc": "1/Day. Land a guaranteed critical strike. Add 1d6 + Agility piercing damage once."
     },
     "desc": "Twin-barred horizontal punch-dagger built for swift close-quarters thrusts (+Crit, +1 Stealth) with Twin-Bar Throat Thrust."
   },
@@ -1106,7 +1106,7 @@ window.OAKHAVEN.registerItems({
     "atk": 2,
     "agility": 1,
     "passives": { "critRange": 11, "bossDmgBonus": 2 },
-    "activeAbility": { "name": "Armor-Piercing Lunge", "icon": "🤺", "charges": 2, "dmgDice": "2d6", "dmgStat": "agility", "dmgType": "piercing", "guaranteedCrit": true, "desc": "2/Day: Thread the stiff triangular blade between armor plates for a guaranteed critical 2d6 + Agility piercing strike!" },
+    "activeAbility": { "name": "Armor-Piercing Lunge", "icon": "🤺", "charges": 2, "dmgDice": "2d6", "dmgStat": "agility", "dmgType": "piercing", "guaranteedCrit": true, "desc": "2/Day. Land a guaranteed critical strike. Add 2d6 + Agility piercing damage once." },
     "desc": "+2 Attack, +1 Agility, Crit 11+, +2 Boss Dmg. Rigid mail-piercing tuck sword granting Armor-Piercing Lunge."
   },
   "bk_war_scythe": {

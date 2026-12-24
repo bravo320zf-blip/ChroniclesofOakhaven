@@ -114,3 +114,41 @@ assert.equal(spent,3);
 assert.equal(R.profile(actor).remaining,0);
 assert.equal(actor.backpack[0].qty,1);
 console.log('PASS targeted and direct shots, misses, blocked shots, range, chosen ammo and last charge.');
+
+// Exercise both real item ability paths with controlled attack and damage rolls.
+require('../js/combat_vfx.js');
+const golden=O.items.vom_golden_bolt, volley=golden.activeAbility;
+const aim=O.CombatVFX.getTargeting('item',volley,{item:golden});
+assert.equal(aim.rangeFt,golden.rangeFt);
+assert.equal(O.CombatVFX.buildProfile(volley,'item',aim,{item:golden}).count,2);
+assert(!/endless|self-loading/i.test(golden.desc));
+assert.match(golden.desc,/one bolt/);
+actor.equipment.ranged=golden.id;
+actor.backpack=['ammo_crossbow_1'];
+actor.mp=5;
+fire(target);
+assert.equal(actor.backpack.length,0);
+const attacks=[], impacts=[];
+const scope={...ctx,ITEMS_DB:O.items,checkSummon:()=>true,canSummon:()=>true,
+  isBonusAbility:()=>false,checkVttSlotReady:()=>true,consumeVttSlot(){},
+  beginAbilityTargeting:(kind,ab,opts,execute)=>execute({target,tgt:aim}),
+  roll2d6:()=>({total:attacks.shift()}),getEffectiveEnemyAc:()=>8,
+  rollDiceSpec:dice=>{assert.equal(dice,'1d8');return {total:4};},
+  applyElementalMod:(dmg,type)=>{assert.equal(type,'radiant');return {dmg};},
+  applyCombatDamage:dmg=>impacts.push(dmg)};
+const extract=name=>{
+  const start=engine.indexOf('    function '+name+'(');
+  assert(start>=0,name);
+  return engine.slice(start,engine.indexOf('\n    }',start)+6);
+};
+vm.runInNewContext(['volleyHit','combatSubclassAbility','useEquippedItemAbility','executeCompanionAbility'].map(extract).join('\n'),scope);
+attacks.push(9,9,2,2);
+for(let i=0;i<3;i++)scope.useEquippedItemAbility(golden.id,volley);
+assert.deepEqual(impacts,[18,0]);
+assert.equal(actor.dailyItemCharges[golden.id],2);
+assert.equal(actor.backpack.length,0);
+attacks.push(9,2);
+scope.executeCompanionAbility(npc,{},volley,{kind:'item',itemId:golden.id,item:golden,cd:{atk:1,s:{agility:5}},cSubP:{},target});
+assert.deepEqual(impacts,[18,0,9]);
+assert.equal(attacks.length,0);
+console.log('PASS Golden Bolt ammo, two daily volleys, hero and companion damage, no extra hits.');

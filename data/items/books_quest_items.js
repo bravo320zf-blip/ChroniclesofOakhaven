@@ -62,7 +62,7 @@ window.OAKHAVEN.registerItems({
     maxMp: 4,
     passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Desert Prism Ray", icon: "🌈", charges: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "radiant", chillTurns: 1, desc: "2/Day: Fire a refracted beam of desert sun-fire for 2d8 + Arcana radiant dmg and dazzle the foe (-2 ATK, 1t)!" },
-    desc: "+3 Attack, +2 Arcana, +4 Max MP (+2 Spell Dmg, +1 MP/Turn, +2 Arcana). Crystal-capped staff from the Crescent Desert redoubt with Desert Prism Ray."
+    desc: "+3 Attack, +2 Arcana, +4 Max MP (+2 Spell Dmg, +1 MP/Turn, +2 to Arcana checks). Crystal-capped staff from the Crescent Desert redoubt with Desert Prism Ray."
   },
   "bq_ethereal_fang_blade": {
     id: "bq_ethereal_fang_blade",
@@ -96,7 +96,7 @@ window.OAKHAVEN.registerItems({
     might: 1,
     ac: 1,
     passives: { critRange: 11, thornsDmg: 3, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Twin-Warlord Flurry", icon: "⚔️", charges: 2, dmgDice: "1d10", dmgStat: "might", dmgType: "physical", multiStrike: 2, shieldTurns: 2, desc: "2/Day: Unleash the Marauder Twins' synchronized twin-cut for 2× (1d10 + Might) dmg and +3 AC (2t)!" },
+    activeAbility: { name: "Twin-Warlord Flurry", icon: "⚔️", charges: 2, dmgDice: "1d10", dmgStat: "might", dmgType: "physical", multiStrike: 2, shieldTurns: 2, desc: "2/Day. Make two synchronized cuts. The attack also deals 1d10 + Might physical damage once. Gain +3 AC for 2 turns." },
     desc: "Tempered twin-edge steel seized from the Marauder Twins of Rough Run (+Crit, 3 Counter Thorns, +2 Athletics) with Twin-Warlord Flurry."
   },
   "bq_solanna_keyblade": {
@@ -111,7 +111,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     passives: { critRange: 10, spellDmgBonus: 4, spellCostReduce: 1, skillBonus: { Arcana: 3, Lockpicking: 2 } },
     activeAbility: { name: "Vault-Seal Unbinding", icon: "🗝️", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", stunTurns: 1, shieldTurns: 2, desc: "2/Day (2 MP): Turn the ancient elven archive keyblade to shatter wards for 3d8 + Arcana dmg, Stun (1t), and +3 AC (2t)!" },
-    desc: "Ancient elven relic sword from the Vault of Ages (+5 Attack, +2 Arcana, +1 Spirit, Crit 10+, +4 Spell Dmg, -1 MP Cost, +3 Arcana, +2 Lockpicking) with Vault-Seal Unbinding."
+    desc: "Ancient elven relic sword from the Vault of Ages (+5 Attack, +2 Arcana, +1 Spirit, Crit 10+, +4 Spell Dmg, -1 MP Cost, +3 to Arcana checks, +2 Lockpicking) with Vault-Seal Unbinding."
   },
   "bq_vaine_shadow_mantle": {
     id: "bq_vaine_shadow_mantle",
@@ -438,7 +438,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     agility: 2,
     passives: { critRange: 10, lifesteal: 2, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Royal Aventurine Sting", icon: "🦂", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Royal Venom" }, guaranteedCrit: true, desc: "2/Day: Lunge with the Scorpion Prince's stinger for a guaranteed-crit 2d8 + Agility poison blow + Royal Venom (5/t, 3t)!" },
+    activeAbility: { name: "Royal Aventurine Sting", icon: "🦂", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "poison", dot: { dmg: 5, turns: 3, label: "Royal Venom" }, guaranteedCrit: true, desc: "2/Day. Land a guaranteed critical strike. Add 2d8 + Agility poison damage once. Apply Royal Venom (5 damage per turn for 3 turns)." },
     desc: "Aventurine-hilted venomous blade from the unearthed desert tomb (Crit 10+, Lifesteal 2, +2 Stealth) with Royal Aventurine Sting."
   },
   "bq_shadow_drake_diadem": {
@@ -663,7 +663,7 @@ window.OAKHAVEN.registerItems({
     maxMp: 5,
     passives: { spellDmgBonus: 4, bombDmgBonus: 3, skillBonus: { Stealth: 1 } },
     activeAbility: { name: "Shadow-Toll Fireball", icon: "🔥", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "fire", dot: { dmg: 5, turns: 3, label: "Goblin Cinders" }, desc: "2/Day (2 MP): Blast a roaring fireball for 3d8 + Arcana fire dmg and Goblin Cinders (5/t, 3t)!" },
-    desc: "Scorched fireball wand pried from shadow goblin Hurkl (+4 Spell Dmg, +3 Bomb Dmg) with Shadow-Toll Fireball."
+    desc: "Main-hand focus. Its ability spends MP directly. Scorched fireball wand pried from shadow goblin Hurkl (+4 Spell Dmg, +3 Bomb Dmg) with Shadow-Toll Fireball."
   },
   "bq_obelisk_rune_charm": {
     id: "bq_obelisk_rune_charm",
@@ -1030,7 +1030,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     passives: { spellDmgBonus: 3, critRange: 11, bossDmgBonus: 2 },
     activeAbility: { name: "Neural Agony", icon: "🧠", charges: 2, dmgDice: "3d6", dmgStat: "arcana", dmgType: "psychic", stunTurns: 1, desc: "Fire a nerve-shredding alien pulse dealing 3d6 + Arcana psychic damage and stunning the target for 1 turn (2/Day)." },
-    desc: "+5 Attack, +2 Arcana, +1 Agility (+3 Spell Dmg, +2 Weapon Dmg, +1 Crit Range). Alien crystalline baton salvaged from the Fallen Star above Beryksheim, with Neural Agony."
+    desc: "+5 Attack, +2 Arcana, +1 Agility (+3 Spell Dmg, +2 vs Bosses, Crit 11+). Alien crystalline baton salvaged from the Fallen Star above Beryksheim, with Neural Agony."
   },
   "bq_pallon_pious_cutlass": {
     id: "bq_pallon_pious_cutlass",
@@ -1160,7 +1160,7 @@ window.OAKHAVEN.registerItems({
     atk: 5,
     might: 2,
     passives: { bossDmgBonus: 4, dmgReduce: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Deep-Vein Sundering", icon: "⛏️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "piercing", stunTurns: 1, guaranteedCrit: true, desc: "2/Day: Drive the iron-heart spike through stone and plate for a guaranteed critical 3d6 + Might dmg and Stun (1t)!" },
+    activeAbility: { name: "Deep-Vein Sundering", icon: "⛏️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "piercing", stunTurns: 1, guaranteedCrit: true, desc: "2/Day. Land a guaranteed critical strike. Add 3d6 + Might piercing damage once. Stun the target for 1 turn." },
     desc: "+5 Attack, +2 Might, +4 Boss Dmg, -2 Dmg Taken, +2 Athletics. Heavy dwarven war-pick from Thyrdun Outpost with Deep-Vein Sundering."
   },
   "bq_monolith_crystal_lens": {
@@ -1357,7 +1357,7 @@ window.OAKHAVEN.registerItems({
     spirit: 1,
     passives: { spellDmgBonus: 4, spellCostReduce: 1, mpRegen: 1, lifesteal: 3, skillBonus: { Arcana: 2, Stealth: 2 } },
     activeAbility: { name: "Black River Undertow", icon: "🌊", charges: 2, mp: 2, dmgDice: "3d8", dmgStat: "arcana", dmgType: "necrotic", chillTurns: 3, dot: { dmg: 5, turns: 3, label: "Dark Current" }, desc: "2/Day (2 MP): Sweep subterranean ley-water for 3d8 + Arcana necrotic dmg, Chill (3t), and Dark Current (5/t, 3t)!" },
-    desc: "Ley-infused ironwood staff recovered along the subterranean Black River (+5 Attack, +2 Arcana, +1 Spirit, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, Lifesteal 3, +2 Arcana & Stealth) with Black River Undertow."
+    desc: "Ley-infused ironwood staff recovered along the subterranean Black River (+5 Attack, +2 Arcana, +1 Spirit, +4 Spell Dmg, -1 MP Cost, +1 MP/turn, Lifesteal 3, +2 to Arcana & Stealth checks) with Black River Undertow."
   },
   "bq_gellert_void_grimoire": {
     id: "bq_gellert_void_grimoire",
@@ -1537,7 +1537,7 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     agility: 2,
     passives: { critRange: 11, bossDmgBonus: 5, lifesteal: 2, skillBonus: { Athletics: 2 } },
-    activeAbility: { name: "Cinder-Ripper Flurry", icon: "🔥", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "fire", multiStrike: 2, dot: { dmg: 5, turns: 3, label: "Infernal Cinders" }, desc: "2/Day (2 MP): Slash twice with purified infernal steel for 2× (2d8 + Agility) fire dmg and Infernal Cinders (5/t, 3t)!" },
+    activeAbility: { name: "Cinder-Ripper Flurry", icon: "🔥", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "fire", multiStrike: 2, dot: { dmg: 5, turns: 3, label: "Infernal Cinders" }, desc: "2/Day (2 MP). Slash twice with infernal steel. The attack also deals 2d8 + Agility fire damage once. Apply Infernal Cinders (5 damage per turn for 3 turns)." },
     desc: "Purified infernal steel saber wrested from the demon Xazagra (+Crit, +5 vs Bosses, Lifesteal 2, +2 Athletics) with Cinder-Ripper Flurry."
   },
   "bq_konrad_soul_signet": {
@@ -2169,7 +2169,7 @@ window.OAKHAVEN.registerItems({
     arcana: 2,
     passives: { spellDmgBonus: 2, mpRegen: 1, skillBonus: { Arcana: 1 } },
     activeAbility: { name: "Starless Lash", icon: "🌿", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "force", chillTurns: 1, desc: "2/Day (1 MP): Whip a pale star-vine for 2d6 + Arcana force dmg and Chill (1t)!" },
-    desc: "+3 Attack, +2 Arcana, +2 Spell Dmg, +1 MP/turn, +1 Arcana. Living wood focus from the Finger-Fortress of Family Starless with Starless Lash."
+    desc: "Main-hand focus. Its ability spends MP directly. +3 Attack, +2 Arcana, +2 Spell Dmg, +1 MP/turn, +1 to Arcana checks. Living wood focus from the Finger-Fortress of Family Starless with Starless Lash."
   },
   "bq_thoulous_iron_spear": {
     id: "bq_thoulous_iron_spear",
@@ -2755,7 +2755,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 1,
     passives: { critRange: 11, undeadDmgBonus: 3, spellDmgBonus: 2, skillBonus: { Lockpicking: 2, Perception: 1 } },
-    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, evadeTurns: 1, desc: "2/Day: Follow the Poet's silver arrow for a guaranteed-crit 2d8 + Agility radiant slash and Evade (1t)!" },
+    activeAbility: { name: "Moonlight Arrow-Slash", icon: "🌙", charges: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "radiant", guaranteedCrit: true, evadeTurns: 1, desc: "2/Day. Land a guaranteed critical arrow-slash. Add 2d8 + Agility radiant damage once. Gain Evade for 1 turn." },
     desc: "Electrum-and-silver sword forged from the four Moon Rulers' keys (+5 Attack, +2 Agility, +1 Arcana, Crit 11+, +3 vs Undead, +2 Spell Dmg, +2 Lockpicking, +1 Perception) with Moonlight Arrow-Slash."
   },
   "bq_queens_desire_compass": {
@@ -2943,7 +2943,7 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     agility: 2,
     passives: { critRange: 11, lifesteal: 2, undeadDmgBonus: 3, skillBonus: { Stealth: 2 } },
-    activeAbility: { name: "Ratfolk Twin-Carve", icon: "🔪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, dot: { dmg: 3, turns: 2, label: "Silver Bleed" }, desc: "2/Day: Flash twin silvered cellar blades for 2× (1d8 + Agility) swift strikes and Silver Bleed (3/t, 2t)!" },
+    activeAbility: { name: "Ratfolk Twin-Carve", icon: "🔪", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, dot: { dmg: 3, turns: 2, label: "Silver Bleed" }, desc: "2/Day. Carve twice with the banquet knives. The attack also deals 1d8 + Agility physical damage once. Apply Silver Bleed (3 damage per turn for 2 turns)." },
     desc: "Twin silvered banquet knives seized in Per-Bastet's Old Cellar (+4 Attack, +2 Agility, Crit 11+, Lifesteal 2, +3 vs Undead, +2 Stealth) with Ratfolk Twin-Carve."
   },
   "bq_cikavak_feather_charm": {
@@ -3047,7 +3047,7 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     passives: { spellDmgBonus: 3, critRange: 11, lifesteal: 2, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Tidal Hex-Slash", icon: "🌊", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "arcana", dmgType: "cold", chillTurns: 2, dot: { dmg: 4, turns: 2, label: "Salt-Curse" }, desc: "2/Day (2 MP): Slash with salt-cursed steel for 2d8 + Arcana cold dmg, Salt-Curse (4/t, 2t), and Chill (2t)!" },
-    desc: "Coral-hilted curved blade recovered from Dawnshore's sea-cellar (+3 Attack, +2 Arcana, +1 Agility, +3 Spell Dmg, Crit 11+, Lifesteal 2, +2 Arcana) with Tidal Hex-Slash."
+    desc: "Coral-hilted curved blade recovered from Dawnshore's sea-cellar (+3 Attack, +2 Arcana, +1 Agility, +3 Spell Dmg, Crit 11+, Lifesteal 2, +2 to Arcana checks) with Tidal Hex-Slash."
   },
   "bq_virtuoso_tuning_baton": {
     id: "bq_virtuoso_tuning_baton",
@@ -3060,7 +3060,7 @@ window.OAKHAVEN.registerItems({
     spirit: 2,
     passives: { spellDmgBonus: 3, spellCostReduce: 1, mpRegen: 1, undeadDmgBonus: 5, skillBonus: { Arcana: 2 } },
     activeAbility: { name: "Shattering Crescendo", icon: "🎼", charges: 2, mp: 3, dmgDice: "3d8", dmgStat: "arcana", dmgType: "arcane", undeadDouble: true, stunTurns: 1, desc: "2/Day (3 MP): Conduct a lethal sonic chord for 3d8 + Arcana dmg (2× vs Undead) and Stun (1t)!" },
-    desc: "Ivory-and-silver conductor's rod seized from a Virtuoso Lich (+3 Spell Dmg, -1 MP Cost, +1 MP/t, +5 vs Undead, +2 Arcana) with Shattering Crescendo."
+    desc: "Ivory-and-silver conductor's rod seized from a Virtuoso Lich (+3 Spell Dmg, -1 MP Cost, +1 MP/t, +5 vs Undead, +2 to Arcana checks) with Shattering Crescendo."
   },
   "bq_grizzlehide_cloak": {
     id: "bq_grizzlehide_cloak",
@@ -3124,8 +3124,8 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     luck: 1,
     passives: { critRange: 11, bossDmgBonus: 3, skillBonus: { Perception: 2 } },
-    activeAbility: { name: "Barroom Volley", icon: "🏹", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, chillTurns: 1, desc: "2/Day: Loose two rapid iron bolts for 1d8 + Agility dmg each and rattle the foe (-2 Enemy ATK, 1t)!" },
-    desc: "Well-oiled tavernkeeper's repeating crossbow (+Crit, +3 vs Bosses, +2 Perception) with Barroom Volley."
+    activeAbility: { name: "Barroom Volley", icon: "🏹", charges: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "physical", multiStrike: 2, chillTurns: 1, desc: "2/Day. Fire two bolts in rapid succession. The attack also deals 1d8 + Agility physical damage once. Reduce enemy Attack by 2 for 1 turn." },
+    desc: "Main-hand weapon. Use Barroom Volley for its special attack. This item does not fill the ranged slot. Well-oiled tavernkeeper's repeating crossbow (+Crit, +3 vs Bosses, +2 Perception) with Barroom Volley."
   },
   "bq_clurichaun_lucky_tankard": {
     id: "bq_clurichaun_lucky_tankard",
@@ -3189,7 +3189,7 @@ window.OAKHAVEN.registerItems({
     agility: 2,
     arcana: 1,
     passives: { critRange: 11, lifesteal: 2, skillBonus: { Stealth: 3 } },
-    activeAbility: { name: "Twilight Twin-Strike", icon: "🌑", charges: 2, mp: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "shadow", multiStrike: 2, evadeTurns: 1, desc: "2/Day (2 MP): Strike with both steel and your living shadow for 2 hits (1d8 + Agility each) and Evade (1t)!" },
+    activeAbility: { name: "Twilight Twin-Strike", icon: "🌑", charges: 2, mp: 2, dmgDice: "1d8", dmgStat: "agility", dmgType: "shadow", multiStrike: 2, evadeTurns: 1, desc: "2/Day (2 MP). Strike once with steel and once with your shadow. The attack also deals 1d8 + Agility shadow damage once. Gain Evade for 1 turn." },
     desc: "Twin-edged shadow-fey huntsman's blade (+Crit, Lifesteal 2, +3 Stealth) with Twilight Twin-Strike."
   },
   "bq_white_worg_fang_charm": {
@@ -3276,7 +3276,7 @@ window.OAKHAVEN.registerItems({
     atk: 3,
     agility: 3,
     passives: { critRange: 10, skillBonus: { Stealth: 2, Perception: 2 } },
-    activeAbility: { name: "Blur of Blades", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", multiStrike: 2, evadeTurns: 2, desc: "2/Day: Flash at quickling speed for 2× (2d6 + Agility) rapid strikes and Evade (2t)!" },
+    activeAbility: { name: "Blur of Blades", icon: "⚡", charges: 2, dmgDice: "2d6", dmgStat: "agility", dmgType: "physical", multiStrike: 2, evadeTurns: 2, desc: "2/Day. Make two quicksilver cuts. The attack also deals 2d6 + Agility physical damage once. Gain Evade for 2 turns." },
     desc: "Feather-light fey razor-dagger (+3 Attack, +3 Agility, Crit 10+, +2 Stealth, +2 Perception) with Blur of Blades."
   },
   "bq_birch_queen_mantle": {
@@ -3473,7 +3473,7 @@ window.OAKHAVEN.registerItems({
     might: 3,
     spirit: 3,
     passives: { critRange: 18, undeadDmgBonus: 8, bossDmgBonus: 6, lifesteal: 4 },
-    activeAbility: { name: "Imperial Sun-Cleave", icon: "☀️", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "might", dmgType: "radiant", undeadDouble: true, guaranteedCrit: true, desc: "3/Day (3 MP): Unleash a guaranteed-Crit solar arc for 4d8 + Might radiant dmg (2x vs Undead)!" },
+    activeAbility: { name: "Imperial Sun-Cleave", icon: "☀️", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "might", dmgType: "radiant", undeadDouble: true, guaranteedCrit: true, desc: "3/Day (3 MP). Land a guaranteed critical strike. Add 4d8 + Might radiant damage once. The bonus damage doubles against undead." },
     desc: "+6 Attack, +3 Might, +3 Spirit, Crit 18-20, +8 vs Undead, +6 Boss Dmg, Lifesteal 4. Legendary sun-gold khopesh of a buried empire with Imperial Sun-Cleave."
   }
 });

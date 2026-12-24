@@ -37,10 +37,12 @@
       const cost=ammo?0:family==='wand'?1:2;
       const power=tier+Number(i%4===2)+(family==='slingshot'?1:0);
       const element=ammo?'physical':family==='wand'?'arcane':'radiant';
-      const feed=ammo?ammo+' ammunition':capacity+' charges, '+cost+' MP each outside combat';
+      const feed=ammo?'Each shot uses one '+ammo.toLowerCase()+', even on a miss':
+        'Holds '+capacity+' charges. Each shot spends one. Recharge outside combat for '+cost+' MP per charge';
       add({id:family+'_'+(i+1),name,type:'ranged',family,rangeFt,die,power,capacity,cost,stat,element,
         rarity:ranks[tier],value:[18,45,95,200,400][tier]+2*(i%4),
-        desc:label+' · '+rangeFt+' ft · 1d'+die+' + '+power+' + half '+stat+' · '+feed+'.'});
+        desc:label+' · '+rangeFt+' ft · Base damage 1d'+die+(power?' + '+power:'')+
+          (ammo?'':' '+element)+' · Scales with '+stat+'. '+feed+'.'});
     });
   }
   for(const [family,text] of Object.entries(ammunition)){
@@ -71,7 +73,10 @@
     if(!it)continue;
     const [label,rangeFt,die,kind]=families[family];
     Object.assign(it,{type:'ranged',family,rangeFt,die,power:it.atk||0,capacity:0,stat:'agility',element:'physical',
-      desc:it.desc+' '+label+' · '+rangeFt+' ft · Uses '+kind+' ammunition.'});
+      desc:it.desc+' '+label+' · '+rangeFt+' ft. Each normal shot uses one '+kind.toLowerCase()+', even on a miss.'});
+    if(it.activeAbility && !it.activeAbility.damagePerStrike){
+      it.activeAbility.desc+=' This ability uses no ammunition.';
+    }
     items[id]=it;
   }
   function migrate(actor){

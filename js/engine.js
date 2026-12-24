@@ -1538,7 +1538,7 @@
           <div class="flex items-center justify-between gap-1.5">
             <span class="font-bold text-teal-200">${ab.icon || "⚡"} ${ab.name}</span>
             <span class="px-1.5 py-0.5 rounded bg-teal-900/80 text-teal-200 text-[9px] font-bold uppercase shrink-0">
-              ${ab.charges ? `${ab.charges}/Quest` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
+              ${ab.charges ? `${ab.charges}/Day` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
             </span>
           </div>
           <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>${summonHtml(ab)}
@@ -2313,6 +2313,7 @@
     // Resolves "backpack", "stash" (active tab), or "stash:<idx>" to its array
     function getContainerArray(containerKey) {
       if (containerKey === "backpack") return state.backpack;
+      if (containerKey === "sharedPouch") return state.sharedPouch ??= [];
       const tabs = ensureStashTabs();
       if (containerKey === "stash") return tabs[state.activeStashTab];
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
@@ -2324,6 +2325,7 @@
 
     function getContainerMaxSlots(containerKey) {
       if (containerKey === "backpack") return 12;
+      if (containerKey === "sharedPouch") return window.OAKHAVEN.GameRules.SHARED_POUCH_SLOTS;
       ensureStashTabs();
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
         const idx = parseInt(containerKey.split(":")[1], 10);
@@ -2334,6 +2336,7 @@
 
     function getContainerLabel(containerKey) {
       if (containerKey === "backpack") return "Backpack";
+      if (containerKey === "sharedPouch") return "Party pouch";
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
         const idx = parseInt(containerKey.split(":")[1], 10);
         return getTabMeta(idx).name;
@@ -2443,10 +2446,11 @@
       return qty - remaining;
     }
 
-    // Compacts loose material strings from older saves into stacks of up to 20 while preserving Vault shared flags
+    // Preserve intentional splits. Only merge stacks to repair over-capacity saves.
     function compactContainerStacks(arr, maxSlots) {
       if (!Array.isArray(arr)) return [];
       const out = [];
+      const merge = arr.length > maxSlots || arr.some(e => getEntryQty(e) > MAX_MAT_STACK);
       for (const entry of arr) {
         const id = getEntryId(entry);
         let rem = getEntryQty(entry);
@@ -2454,7 +2458,7 @@
         const dur = getEntryDurability(entry, id);
         if (!id || !ITEMS_DB[id]) continue;
         if (isStackableMaterial(id)) {
-          for (let i = 0; i < out.length && rem > 0; i++) {
+          for (let i = 0; merge && i < out.length && rem > 0; i++) {
             if (getEntryId(out[i]) === id && isVaultEntryShared(out[i]) === sh && getEntryQty(out[i]) < MAX_MAT_STACK) {
               const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(out[i]));
               out[i].qty += add;
@@ -2603,7 +2607,48 @@
       });
     }
 
-    // Custom Split Stack Popup Modal (no browser prompt()!)
+    function addSplitAction(row, key, index) {
+      const entry = getContainerArray(key)[index];
+      const id = getEntryId(entry);
+      if (getEntryQty(entry) <= 1 || !isStackableMaterial(id)) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "oh-split-action";
+      button.textContent = "Split";
+      button.setAttribute("aria-label", "Split " + ITEMS_DB[id].name);
+      button.onclick = ev => {
+        ev.stopPropagation();
+        openSplitStackModal(key, index);
+      };
+      const actions = row.querySelector(".oh-item-actions") || row.querySelector('[data-act="withdraw"]')?.parentElement;
+      if (actions) actions.prepend(button);
+      else row.insertBefore(button, row.lastElementChild);
+    }
+
+    function splitStack(key, index, entry, qty, take, sendToPouch) {
+      const source = getContainerArray(key);
+      const id = getEntryId(entry);
+      if (!entry || source[index] !== entry || getEntryQty(entry) !== qty || !isStackableMaterial(id))
+        return "That stack changed. Select it again.";
+      if (!Number.isInteger(take) || take < 1 || take >= qty) return "Choose an amount smaller than the stack.";
+      if (sendToPouch) {
+        if (key !== "backpack" || !window.OAKHAVEN.Party?.canPlaceInSharedPouch(id, ITEMS_DB))
+          return "This item cannot go in the party pouch.";
+        const pouch = getContainerArray("sharedPouch");
+        const before = pouch.slice();
+        // addItemToContainer replaces filled slots and appends new ones. Roll back partial transfers.
+        if (addItemToContainer("sharedPouch", id, take) !== take) {
+          pouch.splice(0, pouch.length, ...before);
+          return "Not enough pouch space. Choose fewer items or free a slot.";
+        }
+        source[index] = { ...entry, qty: qty - take };
+      } else {
+        if (source.length >= getContainerMaxSlots(key)) return "Free a slot in " + getContainerLabel(key) + " first.";
+        source.splice(index, 1, { ...entry, qty: qty - take }, { ...entry, qty: take });
+      }
+      return null;
+    }
+
     function openSplitStackModal(containerKey, index) {
       const arr = getContainerArray(containerKey);
       const entry = arr[index];
@@ -2611,20 +2656,16 @@
       const id = getEntryId(entry);
       const qty = getEntryQty(entry);
       const maxSlots = getContainerMaxSlots(containerKey);
-      if (qty <= 1) return;
-
-      if (arr.length >= maxSlots) {
-        toast(`No free slot in ${getContainerLabel(containerKey)} to hold a split stack!`, "bad");
-        return;
-      }
-
-      let modal = document.getElementById("modal-split-stack");
-      if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "modal-split-stack";
-        modal.className = "hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4";
-        document.body.appendChild(modal);
-      }
+      if (qty <= 1 || !isStackableMaterial(id) || document.getElementById("modal-split-stack")) return;
+      const canSend = containerKey === "backpack" && window.OAKHAVEN.Party?.canPlaceInSharedPouch(id, ITEMS_DB);
+      const full = arr.length >= maxSlots;
+      if (full && !canSend) return toast("Free a slot in " + getContainerLabel(containerKey) + " to split this stack.", "info");
+      const modal = document.createElement("dialog");
+      modal.id = "modal-split-stack";
+      modal.setAttribute("aria-label", "Split item stack");
+      modal.onkeydown = e => e.stopPropagation();
+      modal.onclose = () => modal.remove();
+      document.body.appendChild(modal);
 
       const item = ITEMS_DB[id];
       const maxTake = qty - 1;
@@ -2634,14 +2675,14 @@
         <div class="leather-panel rounded-2xl max-w-sm w-full p-5 border-2 border-amber-600/60 shadow-2xl pop-in">
           <div class="flex items-center justify-between border-b border-amber-700/30 pb-2.5 mb-3">
             <h3 class="font-display text-base font-bold text-amber-300">Split Item Stack</h3>
-            <button id="split-close-x" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs">✕</button>
+            <button aria-label="Close" id="split-close-x" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs">✕</button>
           </div>
           <p class="text-xs text-stone-300 mb-3">
             How many <strong class="text-amber-200">${item.name}</strong> do you want to take from this stack of <strong>${qty}</strong>?
           </p>
           <div class="flex items-center gap-3 mb-3">
-            <input id="split-range" type="range" min="1" max="${maxTake}" value="${defVal}" class="flex-1 accent-amber-500 cursor-pointer" />
-            <input id="split-num" type="number" min="1" max="${maxTake}" value="${defVal}"
+            <input autofocus aria-label="Amount to take" id="split-range" type="range" min="1" max="${maxTake}" value="${defVal}" class="flex-1 accent-amber-500 cursor-pointer" />
+            <input inputmode="numeric" aria-label="Quantity to take" id="split-num" type="number" min="1" max="${maxTake}" value="${defVal}"
               class="w-16 px-2 py-1.5 rounded-lg bg-stone-950 border border-amber-700/50 text-center text-sm font-bold text-amber-200 focus:outline-none focus:border-amber-400" />
           </div>
           <div class="flex items-center justify-between gap-1.5 mb-4 text-[11px]">
@@ -2649,45 +2690,54 @@
             <button data-q="${Math.max(1, Math.floor(qty / 2))}" class="split-quick flex-1 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">Half (${Math.max(1, Math.floor(qty / 2))})</button>
             <button data-q="${maxTake}" class="split-quick flex-1 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">Leave 1</button>
           </div>
-          <div class="flex justify-end gap-2">
+          <p id="split-preview" aria-live="polite" class="text-sm text-amber-200 mb-3"></p>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="split-send" class="px-3 rounded-lg bg-emerald-900 text-emerald-100 text-xs">Send to pouch</button>
             <button id="split-cancel" class="px-3.5 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">Cancel</button>
-            <button id="split-confirm" class="px-4 py-2 rounded-lg btn-gold text-xs font-display uppercase">Take Stack</button>
+            <button id="split-confirm" class="px-4 py-2 rounded-lg btn-gold text-xs font-display uppercase">Split here</button>
           </div>
         </div>
       `;
 
-      const close = () => modal.classList.add("hidden");
+      const close = () => modal.close();
       const rangeEl = modal.querySelector("#split-range");
       const numEl = modal.querySelector("#split-num");
 
-      const syncVal = (v) => {
-        const clamped = Math.max(1, Math.min(maxTake, parseInt(v, 10) || 1));
-        rangeEl.value = clamped;
-        numEl.value = clamped;
+      const confirm = modal.querySelector("#split-confirm");
+      const send = modal.querySelector("#split-send");
+      const preview = modal.querySelector("#split-preview");
+      if (!canSend) send.remove();
+      const syncVal = v => {
+        const n = Number(v);
+        const valid = Number.isInteger(n) && n >= 1 && n <= maxTake;
+        if (valid) rangeEl.value = n;
+        confirm.disabled = full || !valid;
+        send.disabled = !valid;
+        preview.textContent = valid
+          ? (qty - n) + " remaining / " + n + " selected" + (full ? ". Backpack full. You can still send to the pouch." : "")
+          : "Enter a whole number from 1 to " + maxTake + ".";
       };
-      rangeEl.oninput = () => syncVal(rangeEl.value);
+      rangeEl.oninput = () => syncVal(numEl.value = rangeEl.value);
       numEl.oninput = () => syncVal(numEl.value);
-      modal.querySelectorAll(".split-quick").forEach(b => b.onclick = () => syncVal(b.dataset.q));
+      modal.querySelectorAll(".split-quick").forEach(b => b.onclick = () => syncVal(numEl.value = b.dataset.q));
       modal.querySelector("#split-close-x").onclick = close;
       modal.querySelector("#split-cancel").onclick = close;
       modal.onclick = (e) => { if (e.target === modal) close(); };
 
-      modal.querySelector("#split-confirm").onclick = () => {
-        const take = Math.max(1, Math.min(maxTake, parseInt(numEl.value, 10) || 1));
-        const isStash = String(containerKey).startsWith("stash");
-        const keepShared = isStash && isVaultEntryShared(entry);
-        arr[index] = isStash ? makeVaultEntry(id, qty - take, keepShared) : { id, qty: qty - take };
-        arr.push(isStash ? makeVaultEntry(id, take, keepShared) : { id, qty: take });
-        if (isStash) persistVaultChange();
+      const submit = toPouch => {
+        const take = Number(numEl.value);
+        const error = splitStack(containerKey, index, entry, qty, take, toPouch);
+        if (error) { preview.textContent = error; return; }
+        if (containerKey.startsWith("stash")) persistVaultChange();
         close();
-        toast(`Split ${take}x ${item.name} into a new slot.`, "gold");
-        if (buildingModalOpen && currentDistrict === "stash") renderTown();
+        if (buildingModalOpen && ["stash", "market"].includes(currentDistrict)) renderActiveBuildingContent();
         renderSheet();
+        toast(take + "x " + item.name + (toPouch ? " sent to party pouch." : " split into a new slot."), "good");
       };
-
-      modal.classList.remove("hidden");
-      numEl.focus();
-      numEl.select();
+      confirm.onclick = () => submit(false);
+      send.onclick = () => submit(true);
+      syncVal(defVal);
+      modal.showModal();
     }
 
     const itemGainPopupQueue = [];
@@ -13944,6 +13994,7 @@
             persistVaultChange();
             renderDistrictStash(box); renderSheet();
           };
+          addSplitAction(r, activeContainerKey, i);
           sList.appendChild(r);
         });
       }
@@ -13975,6 +14026,7 @@
             toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "good");
             renderDistrictStash(box); renderSheet();
           };
+          addSplitAction(r, "backpack", i);
           pList.appendChild(r);
         });
       }
@@ -16673,6 +16725,12 @@
       renderSheet();
     }
 
+    // Conjured bolts each roll the listed damage. There is no extra hit after the volley.
+    function volleyHit(ab, stats) {
+      const raw = rollDiceSpec(ab.dmgDice).total + (stats[ab.dmgStat] || 0);
+      return applyElementalMod(raw, ab.dmgType, activeCombat).dmg;
+    }
+
     function combatSubclassAbility(ab, opts = {}) {
       if (!activeCombat || activeCombat.victoryPending || !ab) return;
       if(!checkSummon(ab))return;
@@ -16795,7 +16853,7 @@
           for (let k = 0; k < ab.multiStrike; k++) {
             const r = roll2d6();
             if (r.total + effAtk >= effEnemyAc || r.total >= (subP.critRange || 12)) {
-              let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
+              let sd = ab.damagePerStrike ? volleyHit(ab, d.s) : roll(6) + Math.max(1, Math.floor(effAtk / 3));
               if (r.total >= (subP.critRange || 12)) sd = Math.round(sd * 1.5);
               if (isExecuteTarget) sd *= 2;
               if (activeCombat.rageActive) sd *= 2;
@@ -16822,7 +16880,7 @@
           activeCombat.log.unshift(`${icon} [${ab.name}] CRITICAL STRIKE for ${dmg} dmg${isExecuteTarget ? " [💀 EXECUTE 2x!]" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
         }
 
-        if (ab.dmgDice || ab.dmgBase) {
+        if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase)) {
           const statKey = ab.dmgStat || "might";
           const statVal = d.s[statKey] || 0;
           const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0);
@@ -18308,7 +18366,7 @@
         for (let k = 0; k < ab.multiStrike; k++) {
           const r = roll2d6();
           if (r.total + effAtk >= effEnemyAc || r.total >= critMin) {
-            let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + (compUnit.wildShapeActive ? (compUnit.wildShapeForm?.dmg || 0) : 0);
+            let sd = ab.damagePerStrike ? volleyHit(ab, cd.s) : roll(6) + Math.max(1, Math.floor(effAtk / 3)) + (compUnit.wildShapeActive ? (compUnit.wildShapeForm?.dmg || 0) : 0);
             if (r.total >= critMin) sd = Math.round(sd * 1.5);
             if (isExecute) sd *= 2;
             if (compUnit.rageActive) sd *= 2;
@@ -18334,7 +18392,7 @@
         activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] CRITICAL STRIKE for ${cDmg} dmg!`);
       }
 
-      if ((ab.dmgDice || ab.dmgBase) && abTargets.length) {
+      if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase) && abTargets.length) {
         const statVal = cd.s[ab.dmgStat || "might"] || 0;
         const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0 };
         let dmg = dr.total + (ab.dmgBonus || 0) + (ab.dmgBase || 0) + statVal;
@@ -19693,7 +19751,7 @@
           const gearInspect = {
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
-            badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} uses left today`] : [])],
             desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab)
           };
           bindAbilityInspect(b, gearInspect);
@@ -20505,6 +20563,7 @@
           }
           renderSheet();
         });
+        addSplitAction(r, "backpack", i);
         bpEl.appendChild(r);
       });
       bpEl.scrollTop = backpackScroll;
@@ -20571,15 +20630,18 @@
             PartyMod?.bindLongPressDrag?.(pr, { container: "sharedPouch", index: pIdx, itemId: pid, itemName: pit.name, icon: "", ctx: getPartyUiContext() });
             pr.querySelectorAll("button").forEach(b => b.onclick = () => {
               if (b.dataset.act === "to_bag") {
-                if (!addToPack(pid, pqty)) return;
-                state.sharedPouch.splice(pIdx, 1);
+                const added = addItemToContainer("backpack", pid, pqty);
+                if (!added) return toast("Backpack full!", "bad");
+                if (added === pqty) state.sharedPouch.splice(pIdx, 1);
+                else state.sharedPouch[pIdx] = { ...entry, qty: pqty - added };
                 sfx("click");
-                toast(`Moved ${pqty}x ${pit.name} → Backpack`, "info");
+                toast(`Moved ${added}x ${pit.name} → Backpack`, "info");
               } else if (b.dataset.act === "drop_pouch") {
                 state.sharedPouch.splice(pIdx, 1);
               }
               renderSheet();
             });
+            addSplitAction(pr, "sharedPouch", pIdx);
             pouchEl.appendChild(pr);
           });
         }
@@ -20738,7 +20800,7 @@
           const metaParts = [];
           metaParts.push(isBonus ? "⚡ Bonus" : "Action");
           if (ab.mp) metaParts.push(`${ab.mp} MP`);
-          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} Charges`);
+          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} uses left today`);
           const card = document.createElement("div");
           card.className = "p-2 rounded-lg border text-xs bg-teal-950/35 border-teal-500/50";
           card.innerHTML = `
