@@ -830,7 +830,7 @@
         const vp = this.lastViewport;
         if (!vp || vp.drawW <= 1 || vp.drawH <= 1) return null;
         const screenX = e.clientX - rect.left, screenY = e.clientY - rect.top;
-        if (screenY < (vp.safeTop || 0) || screenY >= (vp.safeBottom ?? rect.height)) return null;
+        if (screenX >= vp.safeRight || screenY < (vp.safeTop || 0) || screenY >= (vp.safeBottom ?? rect.height)) return null;
         const localX = screenX - vp.ox;
         const localY = screenY - vp.oy;
         if (localX < 0 || localY < 0 || localX > vp.drawW || localY > vp.drawH) return null;
@@ -2340,28 +2340,7 @@
       }
       if (elMap) elMap.textContent = s.mapLabel;
 
-      // Update Active Unit Switcher Bar (Hero + Living Summoned Allies)
-      const sw = document.getElementById("vtt-unit-switcher");
-      if (sw) {
-        const livingAllies = this.getPlayerSummons();
-        if (livingAllies.length === 0) {
-          sw.classList.add("hidden");
-          sw.innerHTML = "";
-        } else {
-          sw.classList.remove("hidden");
-          const heroSel = s.activeAllyIdx === -1;
-          let html = `<span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">Control:</span>`;
-          html += `<button type="button" data-vtt-unit="-1" class="px-2 py-0.5 rounded text-[11px] font-bold border ${heroSel ? "bg-amber-900 border-amber-400 text-amber-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"}">🛡️ Hero (${s.hero.moveLeft}ft)</button>`;
-          for (const a of livingAllies) {
-            const aSel = s.activeAllyIdx === a.id;
-            html += `<button type="button" data-vtt-unit="${a.id}" class="px-2 py-0.5 rounded text-[11px] font-bold border ${aSel ? "bg-emerald-900 border-emerald-400 text-emerald-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-emerald-500/60"}">${a.icon} ${a.name}${a.training ? " [Bond Lv " + a.training.level + "]" : ""} (${a.hp}/${a.maxHp} HP • ${a.moveLeft}ft${a.actionUsed ? " • Acted" : ""})</button>`;
-          }
-          sw.innerHTML = html;
-          sw.querySelectorAll("[data-vtt-unit]").forEach(btn => {
-            btn.onclick = () => this.selectUnit(Number(btn.dataset.vttUnit));
-          });
-        }
-      }
+      window.OAKHAVEN.PetOrders?.hud();
 
       const btnDash = document.getElementById("btn-vtt-dash");
       const btnDodge = document.getElementById("btn-vtt-dodge");
@@ -2413,14 +2392,18 @@
       const topRect=topEl?.getBoundingClientRect();
       const dockRect=dock?.getBoundingClientRect();
       const topSafe=Math.max(4,topRect&&topRect.height>0&&canvasRect?topRect.bottom-canvasRect.top+5:8);
-      const safeBottom=Math.max(topSafe+1,Math.min(h,dockRect&&dockRect.height>0&&canvasRect?dockRect.top-canvasRect.top-5:h-8));
+      let safeBottom=Math.max(topSafe+1,Math.min(h,dockRect&&dockRect.height>0&&canvasRect?dockRect.top-canvasRect.top-5:h-8));
+      const rail=window.OAKHAVEN.PetOrders?.layoutCards(w,topSafe,safeBottom,canvasRect);
+      if(rail)safeBottom=rail.bottom;
+      const canvasWidth=w;
+      w-=rail?.right||0;
       const usableH=Math.max(1,safeBottom-topSafe);
       const usableW=Math.max(1,w-8);
       const zoom=Math.max(1,Math.min(2.75,this.uiZoom||1));
       const follows=isPortrait&&this.cameraMode==="follow";
       const drawH=(follows?Math.min(usableH,Math.max(usableH,usableW/aspect)):Math.min(usableW/aspect,usableH))*zoom;
       const drawW=drawH*aspect;
-      const centerX=(w-drawW)*.5,centerY=topSafe+(usableH-drawH)*.5;
+      const centerX=drawW>w?(w-drawW)*.5:Math.min((canvasWidth-drawW)*.5,w-drawW),centerY=topSafe+(usableH-drawH)*.5;
       const minX=Math.min(centerX,w-drawW),maxX=Math.max(centerX,0);
       const minY=Math.min(centerY,safeBottom-drawH),maxY=Math.max(centerY,topSafe);
       const focus=(this.state?.turn==="enemy"&&this.getSelectedEnemy())||this.getActiveUnit()||this.state?.hero;
@@ -2432,7 +2415,7 @@
       this.cameraOy=drawH>usableH?Math.max(minY,Math.min(maxY,this.cameraOy)):centerY;
       const camBtn=document.getElementById("btn-vtt-cam-mode");
       if(camBtn&&!camBtn.classList.contains("hidden"))camBtn.classList.add("hidden");
-      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
+      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:canvasWidth,safeRight:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
     },
 
     render(now = performance.now()) {
@@ -2480,7 +2463,7 @@
       const vp = this.computeViewport(cssW, cssH);
       this.lastViewport = vp;
       // Clip camera rendering to the measured, unobstructed viewport.
-      ctx.beginPath();ctx.rect(0,vp.safeTop,cssW,Math.max(0,vp.safeBottom-vp.safeTop));ctx.clip();
+      ctx.beginPath();ctx.rect(0,vp.safeTop,vp.safeRight,Math.max(0,vp.safeBottom-vp.safeTop));ctx.clip();
 
       // Subtle gilded border framing the battlemap arena
       ctx.strokeStyle = "rgba(212, 166, 86, 0.38)";

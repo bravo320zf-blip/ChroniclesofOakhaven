@@ -19353,7 +19353,6 @@
       if (!activeCombat) return;
       const vttApi = window.OAKHAVEN?.VTT;
       if (vttApi?.active) vttApi.updateHud(activeCombat);
-      petOrders?.hud();
 
       const hd = getDerived(state);
       const chHpTxt = document.getElementById("combat-hero-hp-text");

@@ -185,7 +185,8 @@
   }
   function open(id="hero",uid=null){
     close();
-    scene=game.combat;member=scene?"hero":id;
+    if(game.combat){collapsed=false;hud();return;}
+    scene=null;member=id;
     selected=uid || (scene?O.VTT.getActiveUnit()?.persistentUid:null);
     notice="";
     panel=el(document.body,"dialog",null,"pet-panel");
@@ -322,34 +323,146 @@
     b.hidden=!!game.combat||recruit||!living(id)||(!sources(id).length&&!roster(id).length);
     if(!b.hidden){b.textContent="Pets · "+roster(id).length+" active   /   Summon & manage";b.onclick=()=>open(id);}
   }
+  // Render directly on the map. Keep the selected pet, scroll position and keyboard focus
+  // across combat refreshes without opening the preparation dialog.
+  let lastBoard, lastActive, rail, collapsed=false;
+  function toggleCards(){
+    collapsed=!collapsed;
+    hud();
+  }
+  function showCard(card){
+    if(!card)return;
+    if(rail.classList.contains("pet-side")){
+      if(card.offsetTop<rail.scrollTop)rail.scrollTop=card.offsetTop;
+      else if(card.offsetTop+card.offsetHeight>rail.scrollTop+rail.clientHeight)
+        rail.scrollTop=card.offsetTop+card.offsetHeight-rail.clientHeight;
+    }else rail.scrollLeft=card.offsetLeft;
+  }
+  function layoutCards(w,top,bottom,canvasRect){
+    if(!rail || rail.hidden || !canvasRect || !rail.isConnected)return {right:0,bottom};
+    const side=(w>=780 && w>=canvasRect.height) || (w>=560 && w>canvasRect.height*1.2);
+    const width=side?Math.min(280,Math.max(218,Math.round(w*.23))):Math.min(w-8,500);
+    const height=Math.max(1,Math.floor(bottom-top));
+    const geometry=[side,width,height,canvasRect.left,canvasRect.top,top,bottom,w].join("/");
+    if(rail.dataset.geometry!==geometry){
+      rail.dataset.geometry=geometry;
+      rail.classList.toggle("pet-side",side);
+      rail.style.width=width+"px";
+      rail.style.left=(canvasRect.left+(side?w-width-6:(w-width)/2))+"px";
+      rail.style.maxHeight=height+"px";
+      rail.style.top=side?(canvasRect.top+top)+"px":"auto";
+      rail.style.bottom=side?"auto":(window.innerHeight-canvasRect.top-bottom)+"px";
+      showCard(rail.querySelector(".pet-current"));
+    }
+    return side?{right:width+12,bottom}:{right:0,bottom:Math.max(top+1,bottom-rail.offsetHeight-4)};
+  }
+  function issue(p,name){
+    const error=command(p,name);
+    if(error)return game.warn(error);
+    game.update();
+  }
+  function cardFor(p,i,pets,active,ready,enemy){
+    const card=el(rail,"article",null,"pet-mini"+(active===p?" pet-current":""));
+    card.dataset.unit=p.persistentUid||String(p.id);
+    const title=(i+1)+". "+p.name;
+    card.setAttribute("aria-label",title);
+    const head=el(card,"div",null,"pet-mini-head");
+    const pick=button(head,"",()=>selectUnit(p),!ready,"pet-pick");
+    pick.title="Select "+title+" to move on the map";
+    pick.setAttribute("aria-pressed",String(active===p));
+    if(p.artPath){
+      const img=el(pick,"img");img.alt="";img.onerror=()=>img.remove();img.src=p.artPath;
+    }
+    const text=el(pick,"span",null,"pet-summary");
+    const line=el(text,"span",null,"pet-name");
+    el(line,"strong",title);
+    el(line,"b",p.hp+"/"+p.maxHp+" HP");
+    const hp=el(text,"span",null,"pet-life");
+    el(hp,"span").style.width=Math.min(100,p.hp*100/p.maxHp)+"%";
+    el(text,"span","AC "+p.ac+" · ATK +"+p.atk+" · "+p.moveLeft+" ft left","pet-numbers");
+    if(pets.length>1){
+      const next=button(head,"›",()=>showCard(rail.children[(i+1)%pets.length]),false,"pet-page");
+      next.setAttribute("aria-label","Show next pet");
+    }
+    const actions=el(card,"div",null,"pet-mini-actions");
+    const hit=button(actions,attackLabel(p),()=>attackPet(p),!ready||p.actionUsed||!enemy,"pet-hit");
+    hit.title=enemy?"Target "+enemy.name+" · "+O.VTT.getUnitDistFt(p,enemy)+" ft":"Select a target";
+    const skills=B.unlocked(p);
+    if(p.training){
+      const used=spent(p,"stance");
+      for(const [name,desc] of Object.entries(stances)){
+        const order=button(actions,name,()=>issue(p,name),!ready||used);
+        order.title=desc;
+        order.setAttribute("aria-pressed",String(p.stanceOrder===name));
+      }
+      for(const skill of skills.filter(t=>commands[t.name])){
+        const used=spent(p,skill.name);
+        const b=button(actions,skill.name,()=>issue(p,skill.name),!ready||used,"pet-support");
+        b.title=used?"Used this battle":commands[skill.name];
+        if(used)b.classList.add("pet-spent");
+      }
+    }
+    const auto=skills.filter(t=>!commands[t.name]);
+    if(auto.length){
+      const details=el(card,"details",null,"pet-traits");
+      const summary=el(details,"summary");
+      summary.textContent=auto.map(t=>t.name+(t.once&&spent(p,t.name)?" ✓":"")).join(" · ");
+      for(const t of auto)el(details,"p",t.name+" — "+(t.once&&spent(p,t.name)?"Used this battle.":t.text));
+    }
+    return card;
+  }
   function hud(){
     const v=O.VTT,dock=document.getElementById("vtt-combat-dock");
     if(!dock)return;
-    const p=v.active?v.getActiveUnit():null;
-    const driving=!!p?.isAlly && v.state.turn==="hero" && !v.state.targetMode;
+    const s=v.state,active=v.active?v.getActiveUnit():null;
+    const pets=active && !game.combat?.victoryPending?v.getPlayerSummons():[];
+    const ready=!!active && s.turn==="hero"&&!s.moving&&!s.targetMode;
+    const driving=!!active?.isAlly && s.turn==="hero"&&!s.targetMode;
     dock.classList.toggle("pet-driving",driving);
-    let row=document.getElementById("pet-actions");
+    if(lastBoard!==s){
+      lastBoard=s;lastActive=null;collapsed=false;
+    }
+    if(active?.isAlly && active!==lastActive)collapsed=false;
+    const toggle=document.getElementById("oh-combat-unit-toggle");
+    if(toggle){
+      toggle.hidden=!pets.length;
+      toggle.textContent="Pets "+pets.length;
+      toggle.title=collapsed?"Show pet cards":"Hide pet cards";
+      toggle.setAttribute("aria-expanded",String(!collapsed&&!!pets.length));
+    }
     if(driving){
-      if(!row){
-        row=document.createElement("div");row.id="pet-actions";
-        document.getElementById("combat-action-tray").before(row);
-      }
-      row.replaceChildren();
-      const pets=v.getPlayerSummons(), i=pets.indexOf(p);
-      const enemy=v.getSelectedEnemy();
       let label=document.getElementById("pet-active-label");
       if(!label){
         label=document.createElement("span");label.id="pet-active-label";
         document.getElementById("combat-category-tabs").before(label);
       }
-      label.textContent=(i+1)+". "+p.name+" · "+p.moveLeft+" ft"+(enemy?" → "+enemy.name:"");
-      label.title=label.textContent;
-      button(row,"Hero",()=>selectUnit(null));
-      if(pets.length>1)button(row,"Next",()=>selectUnit(pets[(i+1)%pets.length]));
-      button(row,"Skills",()=>open());
-      button(row,attackLabel(p),()=>attackPet(p),p.actionUsed||v.state.moving,"pet-gold");
+      label.replaceChildren();
+      button(label,"Hero",()=>selectUnit(null),!ready);
+      const target=v.getSelectedEnemy();
+      el(label,"span",active.name+(target?" → "+target.name:""));
     }
-    if(panel && scene)draw();
+    if(!rail){
+      rail=document.getElementById("vtt-unit-switcher");
+      if(!rail)return;
+      document.getElementById("combat-panel").appendChild(rail);
+      rail.className="pet-rail";
+      rail.setAttribute("aria-label","Pet commands");
+      rail.setAttribute("role","region");
+    }
+    rail.hidden=!pets.length||collapsed;
+    if(rail.hidden){lastActive=active;return;}
+    const left=rail.scrollLeft,top=rail.scrollTop;
+    const expanded=new Set([...rail.querySelectorAll("details[open]")].map(d=>d.parentElement.dataset.unit));
+    const focus=document.activeElement;
+    const index=rail.contains(focus)?[...rail.querySelectorAll("button,summary")].indexOf(focus):-1;
+    rail.replaceChildren();
+    const enemy=v.getSelectedEnemy();
+    const cards=pets.map((p,i)=>cardFor(p,i,pets,active,ready,enemy));
+    for(const card of cards)if(expanded.has(card.dataset.unit)&&card.querySelector("details"))card.querySelector("details").open=true;
+    rail.scrollLeft=left;rail.scrollTop=top;
+    if(active!==lastActive && driving)showCard(cards[pets.indexOf(active)]);
+    if(index>=0)rail.querySelectorAll("button,summary")[index]?.focus({preventScroll:true});
+    lastActive=active;
   }
-  O.PetOrders={init:x=>{game=x;},open,close,cast,command,autoPrepare,npcTurn,deploy,hud,sheet,sources,quote,summon,preview};
+  O.PetOrders={init:x=>{game=x;},open,close,cast,command,autoPrepare,npcTurn,deploy,hud,toggleCards,layoutCards,sheet,sources,quote,summon,preview};
 })(window.OAKHAVEN);

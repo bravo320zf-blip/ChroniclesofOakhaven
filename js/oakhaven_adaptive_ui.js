@@ -130,34 +130,15 @@
     const toolToggle=button("Tools",()=>setPopover(footer.hidden?"tools":null),"oh-combat-tools-toggle");
     toolToggle.setAttribute("aria-controls","oh-combat-tools");
     toolToggle.setAttribute("aria-expanded","false");
-    const units=make("div","oh-combat-popover");units.id="oh-combat-units";units.hidden=true;
-    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.open();},"oh-combat-unit-toggle");
-    unitToggle.setAttribute("aria-haspopup","dialog");
+    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.toggleCards();},"oh-combat-unit-toggle");
+    unitToggle.setAttribute("aria-controls","vtt-unit-switcher");
     unitToggle.setAttribute("aria-expanded","false");
     unitToggle.hidden=true;
     function setPopover(which){
-      footer.hidden=which!=="tools";units.hidden=which!=="units";
-      toolToggle.setAttribute("aria-expanded",String(!footer.hidden));
-      unitToggle.setAttribute("aria-expanded",String(!units.hidden));
+      footer.hidden=which!=="tools";
       if(which)log?.classList.add("hidden");
     }
-    if(unitSwitcher){
-      units.append(make("div","oh-label","Control summoned unit"),unitSwitcher);
-      status.prepend(unitToggle);
-      const syncUnit=()=>{
-        const available=!unitSwitcher.classList.contains("hidden")&&!!unitSwitcher.querySelector("[data-vtt-unit]");
-        unitToggle.hidden=!available;
-        if(!available&&!units.hidden)setPopover(null);
-        if(available){
-          const selected=unitSwitcher.querySelector('[data-vtt-unit].bg-amber-900,[data-vtt-unit].bg-emerald-900');
-          unitToggle.textContent="Pets "+(unitSwitcher.querySelectorAll("[data-vtt-unit]").length-1);
-          unitToggle.title=selected?"Control: "+selected.textContent.trim():"Switch controlled unit";
-        }
-      };
-      new MutationObserver(syncUnit).observe(unitSwitcher,{childList:true,attributes:true,attributeFilter:["class"]});
-      unitSwitcher.addEventListener("click",e=>{if(e.target.closest("[data-vtt-unit]"))setPopover(null);});
-      syncUnit();
-    }
+    if(unitSwitcher)status.prepend(unitToggle);
     if(grid)utilities.append(grid);
     if(logToggle)utilities.append(logToggle);
     utilities.append(toolToggle);
@@ -200,7 +181,7 @@
     const mapTools=make("div","oh-combat-tool-buttons");
     mapTools.append(compactButton,zoomOut,zoomIn,mapCenter,fit);
     footer.append(make("div","oh-label","Combat tools"),mapTools);
-    dock.append(footer,units);
+    dock.append(footer);
     logToggle?.addEventListener("click",()=>setPopover(null));
     favoriteRow=make("div");favoriteRow.id="oh-favorites";favoriteRow.hidden=true;
     footer.append(favoriteRow);
@@ -226,7 +207,7 @@
     });
     favoriteToggle.setAttribute("aria-expanded","false");footer.append(favoriteToggle,editor);
     document.addEventListener("pointerdown",e=>{
-      if(!dock.contains(e.target)&&(!footer.hidden||!units.hidden))setPopover(null);
+      if(!dock.contains(e.target)&&!footer.hidden)setPopover(null);
     });
     let queued=false;
     const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
