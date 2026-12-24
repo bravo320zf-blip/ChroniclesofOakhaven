@@ -15402,7 +15402,8 @@
 
       const dist = v.getUnitDistFt ? v.getUnitDistFt(ally, target) : Math.max(Math.abs(ally.x - target.x), Math.abs(ally.y - target.y)) * 5;
       const maxRange = ally.rangeFt || 5;
-      if (dist > maxRange) {
+      if (dist > maxRange && !window.OAKHAVEN.PetBonds.trigger(ally,"charge",target,activeCombat)) {
+        if (ally.hp<=0) return;
         if (!npcOwner) toast(`${ally.name} is ${dist}ft away (range ${maxRange}ft) — click a blue tile to move ${ally.name} closer first!`, "bad");
         return;
       }
@@ -15410,8 +15411,9 @@
       ally.actionUsed = true;
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const r = roll2d6();
-      const tot = r.total + (ally.atk || 5);
-      const isCrit = r.total === 12;
+      const trained = ally.training && window.OAKHAVEN.PetBonds.attack(ally, r.total, target, activeCombat);
+      const tot = trained ? trained.total : r.total + (ally.atk || 5);
+      const isCrit = trained ? trained.crit : r.total === 12;
       const fxRes = v.playAbilityVfx({
         kind: "subclass",
         obj: { name: ally.name, dmgType: ally.dmgType || "physical" },
@@ -15421,12 +15423,23 @@
       });
 
       if (tot >= effEnemyAc || isCrit) {
-        const dr = rollDiceSpec(ally.dmgDice || "2d6");
-        let dmg = dr.total + (ally.dmgBonus || 2);
-        if (ally.undeadDouble && activeCombat.undead) dmg *= 2;
-        if (isCrit) dmg = Math.round(dmg * 1.5);
+        let dmg;
+        if (trained) {
+          dmg = window.OAKHAVEN.PetBonds.damage(ally, roll(6), trained);
+        } else {
+          const dr = rollDiceSpec(ally.dmgDice || "2d6");
+          dmg = dr.total + (ally.dmgBonus || 2);
+          if (ally.undeadDouble && activeCombat.undead) dmg *= 2;
+          if (isCrit) dmg = Math.round(dmg * 1.5);
+        }
         sfx(isCrit ? "crit" : "sword");
+        const before = { injured:target.hp<target.maxHp, wasWounded:target.hp<=target.maxHp/2 };
         applyCombatDamage(dmg, [target]);
+        if (trained) {
+          const killed = target.hp<=0;
+          window.OAKHAVEN.PetBonds.trigger(ally,"hit",target,activeCombat,before);
+          if (killed) window.OAKHAVEN.PetBonds.trigger(ally,"kill",target,activeCombat);
+        }
         v.spawnFloatDelayed(target.x, target.y, `${ally.icon} -${dmg}`, "#6ee7b7", fxRes.impactMs);
         const extras = [];
         if (ally.stunChance && Math.random() < ally.stunChance) {
@@ -15461,6 +15474,10 @@
       renderSheet();
     }
 
+    function petIncomingDamage(ally, dmg, source, foe) {
+      return window.OAKHAVEN.PetBonds.receive(ally,dmg,source,foe,activeCombat);
+    }
+
     function triggerOpportunityAttack(attacker = null, allyVictim = null) {
       if (!activeCombat || activeCombat.stunned > 0) return;
       const v = window.OAKHAVEN?.VTT;
@@ -15470,13 +15487,15 @@
       const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
       const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
-      const tot = er.total + atk;
+      const tot = er.total + atk - (foe.petBlind || 0);
+      foe.petBlind = 0;
       if (tot >= targetAc || er.total === 12) {
         let hitDmg = Math.max(1, (foe.dmg || activeCombat.dmg) - (allyVictim ? 0 : (subP.dmgReduce || 0)));
         if (!allyVictim && activeCombat.rageActive) hitDmg *= 2;
         sfx("enemyHit");
         if (allyVictim) {
-          allyVictim.hp = Math.max(0, allyVictim.hp - hitDmg);
+          hitDmg = petIncomingDamage(allyVictim, hitDmg, "opportunity", foe);
+          if (activeCombat.hp<=0) return resolveCombatVictory();
           activeCombat.log.unshift(`⚠️ OPPORTUNITY ATTACK! ${foe.name} strikes ${allyVictim.name} (${tot} vs AC ${targetAc}) for ${hitDmg} dmg!`);
           if (v?.state) {
             v.spawnAttackFx(foe.x, foe.y, allyVictim.x, allyVictim.y, "#ef4444", false);
@@ -17048,6 +17067,7 @@
                 dmgType: "physical",
                 rangeFt: 5
               };
+              sCfg.bond = window.OAKHAVEN.PetBonds?.create(state, ab, abKind, sCfg);
               const ally = v.spawnAlly(tpl ? ab.summonKey : null, sCfg);
               if (ally) {
                 spawnedCount++;
@@ -17949,8 +17969,8 @@
         for (const ally of (v.state.allies || [])) {
           if (ally.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, ally) <= radFt)) {
             anyHit = true;
-            ally.hp = Math.max(0, ally.hp - splashDmg);
-            v.spawnFloat(ally.x, ally.y, `-${splashDmg}`, fxCol);
+            const taken = petIncomingDamage(ally, splashDmg, "area", foe);
+            v.spawnFloat(ally.x, ally.y, `-${taken}`, fxCol);
             if (isSlam && ally.hp > 0 && v.pushUnitAwayFrom) v.pushUnitAwayFrom(ally, foe, 1);
           }
         }
@@ -18522,6 +18542,7 @@
             dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (cSubP.summonDmgBonus || 0),
             dmgType: "physical", rangeFt: 5
           };
+          sCfg.bond = window.OAKHAVEN.PetBonds?.create(compRef, ab, kind, sCfg);
           const ally = v.spawnAlly(tpl ? ab.summonKey : null, { ...sCfg, ownerId: compUnit.id });
           if (ally) { spawned++; sfx("summon"); }
         }
@@ -18561,7 +18582,8 @@
           const owned = v.getLivingAllies().filter(a => !v.isPlayerSummon(a) && a.ownerId === compUnit.id);
           for (const ally of owned) {
             if (!activeCombat || !v.active || activeCombat.hp <= 0 || activeCombat.victoryPending) break;
-            ally.moveLeft = ally.speed;
+            ally.moveLeft = ally.speed + (ally.nextMoveBonus || 0);
+            ally.nextMoveBonus = 0;
             ally.actionUsed = false;
             const beforeMove = ally.moveLeft;
             const target = v.moveOwnedSummonAI(ally, compUnit);
@@ -18925,7 +18947,8 @@
         const er = roll2d6();
         const flankers = (!ai.isRanged && tgt.unit && v?.countAdjacentEnemies) ? v.countAdjacentEnemies(tgt.unit, foe) : 0;
         const flankBonus = flankers > 0 ? 2 : 0;
-        const atk = activeCombat.atk + flankBonus - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        const atk = activeCombat.atk + flankBonus - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        foe.petBlind = 0;
         const coverBonus = ai.hasHalfCover ? 2 : 0;
         const enemyCrit = er.total === 12;
 
@@ -18982,9 +19005,8 @@
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, au.x, au.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
             const baseFoeDmg = foe.dmg || activeCombat.dmg;
-            const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-            sfx("enemyHit");
-            au.hp = Math.max(0, au.hp - hitDmg);
+            const hitDmg = petIncomingDamage(au, enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg, "direct", foe);
+            sfx(hitDmg ? "enemyHit" : "miss");
             if (v?.state) v.spawnFloat(au.x, au.y, `-${hitDmg}`, "#f87171");
             activeCombat.log.unshift(`💥 ${foe.name} hits ${au.name} (${tot} vs AC ${targetAc}${flankBonus ? " +Flank" : ""}) for ${hitDmg} dmg!`);
           } else {
@@ -19399,6 +19421,12 @@
           if (activeCombat.armorShred && activeCombat.armorShred.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-950/90 border border-orange-400/70 text-[10px] text-orange-200 font-semibold" title="Armor Shredded (-${activeCombat.armorShred.ac} AC)">🔨 -${activeCombat.armorShred.ac} AC (${activeCombat.armorShred.turns}t)</span>`);
           if (activeCombat.markVuln && activeCombat.markVuln.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-400/70 text-[10px] text-rose-200 font-semibold" title="Exposed (+${Math.round(activeCombat.markVuln.pct * 100)}% damage taken)">🎯 +${Math.round(activeCombat.markVuln.pct * 100)}% Dmg (${activeCombat.markVuln.turns}t)</span>`);
           if (activeCombat.tauntTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Taunted onto Hero">🧲 Taunted (${activeCombat.tauntTurns}t)</span>`);
+        } else if (hudTarget.kind === "ally" && u.training) {
+          const t = u.training;
+          const bondTag = label => tags.push(`<span class="px-1.5 py-0.5 rounded border border-emerald-500/60 bg-emerald-950 text-emerald-100 text-[10px]">${label}</span>`);
+          bondTag(`Bond Lv ${t.level} · AC ${u.ac} · ATK +${u.atk}`);
+          bondTag(`${+(100*t.dodge).toFixed(1)}% dodge · +${+(100*t.crit).toFixed(1)}% crit`);
+          window.OAKHAVEN.PetBonds.labels(u).forEach(bondTag);
         } else if (hudTarget.kind === "hero" || hudTarget.kind === "companion") {
           const compObj = hudTarget.kind === "companion" ? (state.party || []).find(c => c.id === hudTarget.id) : null;
           const effs = window.OAKHAVEN?.Party?.collectActorEffects?.(

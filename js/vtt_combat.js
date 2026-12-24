@@ -754,6 +754,7 @@
       this.shakeUntil = 0;
       this.shakeMag = 0;
       for(const record of magic.list(heroState))if(magic.available(heroState,record.ownerId))this.spawnAlly(record.key,{ownerId:record.ownerId},record);
+      this.refreshPetBonds();
 
       const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
       activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
@@ -778,6 +779,16 @@
     syncPersistentAllies(){
       if(this.state&&this.magicState)return window.OAKHAVEN.PersistentMagic.sync(this.magicState,this.state.allies);
       return [];
+    },
+    refreshPetBonds() {
+      const O = window.OAKHAVEN, units = this.state?.allies;
+      if (!units || !this.magicState || !O.PetBonds) return;
+      for (const id of new Set(units.filter(a => a.bond && a.hp > 0).map(a => a.ownerId))) {
+        const owner = O.PersistentMagic.owner(this.magicState, id);
+        if (!owner) continue;
+        const derived = id === "hero" ? this.callbacks.getHeroDerived() : O.Party.getCompanionDerived(owner, this.magicItems);
+        O.PetBonds.refresh(units, id, owner, derived);
+      }
     },
     summonCapacity(key,ownerId="hero"){
       const m=window.OAKHAVEN.PersistentMagic,s=this.magicState;
@@ -1069,6 +1080,7 @@
         id: s.allies.length,
         isAlly: true,
         ownerId,
+        bond: cfg.bond || null,
         ownerName: ownerId === "hero" ? "Hero" : owner.name,
         name: cfg.name,
         icon: cfg.icon || "🐾",
@@ -1101,6 +1113,10 @@
       if(restored){ally.persistentUid=restored.uid;ally.expiresAt=restored.expiresAt;}
       else window.OAKHAVEN.PersistentMagic.register(this.magicState,ally,summonKey);
       s.allies.push(ally);
+      if (!restored && ally.bond) {
+        this.refreshPetBonds();
+        this.syncPersistentAllies();
+      }
       this.spawnRingFx(ally.x, ally.y, 1, "#34d399");
       this.spawnFloat(ally.x, ally.y, `${ally.icon} ${ally.name}!`, "#6ee7b7");
       this.recomputeHeroReachable();
@@ -1441,7 +1457,7 @@
         // 5e Opportunity Attack check on THIS EXACT STEP against every living enemy
         if (!unit.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const e of this.getLivingEnemies()) {
-            if (!e.reactionUsed && tileToUnitChebyshev(prevX, prevY, e) <= 1 && tileToUnitChebyshev(step.x, step.y, e) > 1) {
+            if (!e.stunned && !e.reactionUsed && tileToUnitChebyshev(prevX, prevY, e) <= 1 && tileToUnitChebyshev(step.x, step.y, e) > 1) {
               e.reactionUsed = true;
               this.callbacks.triggerOpportunityAttack(e, unit.isAlly ? unit : null);
               if (!this.active || (unit.isAlly && unit.hp <= 0)) {
@@ -1710,6 +1726,7 @@
       s.moving = false;
       this.cameraManualPan = false;
       if (incrementRound) s.round++;
+      this.refreshPetBonds();
       s.hero.moveLeft = s.hero.speed;
       s.hero.actionUsed = false;
       s.hero.bonusUsed = false;
@@ -1717,7 +1734,8 @@
       s.hero.disengaged = false;
       for (const a of (s.allies || [])) {
         if (a.hp > 0 && this.isPlayerSummon(a)) {
-          a.moveLeft = a.speed;
+          a.moveLeft = a.speed + (a.nextMoveBonus || 0);
+          a.nextMoveBonus = 0;
           a.actionUsed = false;
         }
       }
@@ -1757,15 +1775,41 @@
         }
       }
       if (!best) return null;
+      if (best.score<10000 && window.OAKHAVEN.PetBonds?.trigger(ally,"charge",best.enemy,this.callbacks?.getActiveCombat?.())) return best.enemy;
+      if (ally.hp<=0 || !this.walkSummonPath(ally,reach,best)) return null;
+      if (best.enemy.hp>0 && canAttack(ally,best.enemy)) return best.enemy;
+      return this.getLivingEnemies().filter(e=>canAttack(ally,e)).sort((a,b)=>priority(a)-priority(b))[0]||null;
+    },
+
+    // Charge spends movement and uses the same footprint and reactions as an AI pet.
+    chargePet(ally,target) {
+      const s=this.state;
+      if (!this.active || !s || ally.actionUsed || ally.hp<=0 || target.hp<=0 ||
+          unitDistFt(ally,target)<=5 || ally.moveLeft<5) return false;
+      const reach=computeReachable(s.grid,ally.x,ally.y,Math.min(30,ally.moveLeft),this.getBlockedSet(ally),
+        {flies:!!ally.flies,sizeTiles:unitSize(ally),avoidExit:true});
+      let best=null;
+      for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+        const cost=reach.dist[y][x];
+        if(!Number.isFinite(cost) || (best && cost>=best.cost))continue;
+        if(unitDistFt({...ally,x,y},target)<=5 && !checkLineAndCover(s.grid,x,y,target.x,target.y).blocked)
+          best={x,y,cost};
+      }
+      if(!best || !this.walkSummonPath(ally,reach,best))return false;
+      this.spawnRingFx(ally.x,ally.y,1,"#fbbf24");
+      return unitDistFt(ally,target)<=5;
+    },
+
+    walkSummonPath(ally,reach,best) {
       const path=reconstructStepPath(reach,ally.x,ally.y,best.x,best.y)||[];
       for (const step of path) {
         const next={...ally,x:step.x,y:step.y};
-        if (this.callbacks?.triggerOpportunityAttack) {
+        if (!ally.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const enemy of this.getLivingEnemies()) {
-            if (!enemy.reactionUsed && unitDistFt(ally,enemy)<=5 && unitDistFt(next,enemy)>5) {
+            if (!enemy.stunned && !enemy.reactionUsed && unitDistFt(ally,enemy)<=5 && unitDistFt(next,enemy)>5) {
               enemy.reactionUsed=true;
               this.callbacks.triggerOpportunityAttack(enemy,ally);
-              if (!this.active || ally.hp<=0) return null;
+              if (!this.active || ally.hp<=0) return false;
             }
           }
         }
@@ -1773,8 +1817,7 @@
         ally.moveLeft=Math.max(0,ally.moveLeft-step.stepCost);
       }
       this.recomputeHeroReachable();
-      if (best.enemy.hp>0 && canAttack(ally,best.enemy)) return best.enemy;
-      return this.getLivingEnemies().filter(e=>canAttack(ally,e)).sort((a,b)=>priority(a)-priority(b))[0]||null;
+      return true;
     },
 
     // Move an autonomous Party Companion tactically on the grid during their initiative turn
@@ -2309,7 +2352,7 @@
           html += `<button type="button" data-vtt-unit="-1" class="px-2 py-0.5 rounded text-[11px] font-bold border ${heroSel ? "bg-amber-900 border-amber-400 text-amber-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"}">🛡️ Hero (${s.hero.moveLeft}ft)</button>`;
           for (const a of livingAllies) {
             const aSel = s.activeAllyIdx === a.id;
-            html += `<button type="button" data-vtt-unit="${a.id}" class="px-2 py-0.5 rounded text-[11px] font-bold border ${aSel ? "bg-emerald-900 border-emerald-400 text-emerald-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-emerald-500/60"}">${a.icon} ${a.name} (${a.hp}/${a.maxHp} HP • ${a.moveLeft}ft${a.actionUsed ? " • Acted" : ""})</button>`;
+            html += `<button type="button" data-vtt-unit="${a.id}" class="px-2 py-0.5 rounded text-[11px] font-bold border ${aSel ? "bg-emerald-900 border-emerald-400 text-emerald-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-emerald-500/60"}">${a.icon} ${a.name}${a.training ? " [Bond Lv " + a.training.level + "]" : ""} (${a.hp}/${a.maxHp} HP • ${a.moveLeft}ft${a.actionUsed ? " • Acted" : ""})</button>`;
           }
           sw.innerHTML = html;
           sw.querySelectorAll("[data-vtt-unit]").forEach(btn => {
