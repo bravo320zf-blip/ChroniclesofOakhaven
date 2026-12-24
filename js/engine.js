@@ -3522,6 +3522,7 @@
       if (bgImg && info.img) bgImg.src = info.img;
       if (bannerImg && info.img) bannerImg.src = info.img;
 
+      document.querySelector("#town-district-content .trade-nav")?.remove();
       renderActiveBuildingContent();
 
       // Smooth fade transition: fade out full-screen map, fade in location interior
@@ -12534,6 +12535,75 @@
       startAdventure("_wilderness_encounter");
     }
 
+    // The building body and each desktop list scroll independently. Keep positions
+    // on the live navigation element so closing or switching vendors starts fresh.
+    function captureTradeView(root, key, ids, scroller = root) {
+      const nav = root.querySelector(".trade-nav");
+      const view = nav?.tradeView?.key === key ? nav.tradeView : { key, pane: 0, offsets: [] };
+      const same = view === nav?.tradeView;
+      if (same) view.offsets[view.pane] = scroller.scrollTop;
+      const outer = same ? root.scrollTop : 0;
+      const inner = ids.map(id => same ? root.querySelector("#" + id)?.scrollTop || 0 : 0);
+      return function restore(labels, summary) {
+        const bar = document.createElement("div");
+        bar.className = "trade-nav";
+        bar.tradeView = view;
+        nav?.remove();
+        root.insertBefore(bar, root.querySelector(".trade-info, .trade-lists"));
+        const buttons = labels.map((label, pane) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.onclick = () => {
+            view.offsets[view.pane] = scroller.scrollTop;
+            view.pane = pane;
+            display();
+          };
+          bar.appendChild(button);
+          return button;
+        });
+        if (summary) {
+          const balance = document.createElement("span");
+          balance.textContent = summary;
+          bar.appendChild(balance);
+        }
+        function display() {
+          bar.dataset.pane = String(view.pane);
+          buttons.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view.pane)));
+          scroller.scrollTop = view.offsets[view.pane] || 0;
+        }
+        display();
+        if (root !== scroller) root.scrollTop = outer;
+        ids.forEach((id,i) => {
+          const list = root.querySelector("#" + id);
+          if (list) list.scrollTop = inner[i];
+        });
+      };
+    }
+
+    function purchaseActions(entry, price, funds) {
+      if (entry.qty === 0) return '<button disabled class="text-stone-500">Sold out</button>';
+      const bulk = entry.qty == null ? 10 : entry.qty;
+      const button = (n,label) => {
+        const cost = price * n;
+        const ok = funds >= cost;
+        return `<button type="button" data-buy-count="${n}" class="px-2 py-1 rounded-lg font-bold ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${label} · ${cost} GP</button>`;
+      };
+      const extra = isStackableMaterial(entry.id) && bulk > 1
+        ? button(bulk, entry.qty == null ? "Buy 10" : "Buy All (" + bulk + ")") : "";
+      return '<div class="trade-actions">' + button(1,"Buy 1") + extra + '</div>';
+    }
+
+    // addItemToContainer can fit only part of a stack. A purchase is all or nothing.
+    function packPurchase(id, count) {
+      if (!Number.isSafeInteger(count) || count < 1) return false;
+      const before = state.backpack.slice();
+      if (addItemToContainer("backpack", id, count, 12) === count) return true;
+      state.backpack.splice(0, state.backpack.length, ...before);
+      toast("Not enough backpack space for that quantity.", "bad");
+      return false;
+    }
+
     function renderDistrictMarket(box) {
       hideItemTooltip(true);
       const markets = window.OAKHAVEN.SettlementMarkets;
@@ -12544,7 +12614,9 @@
       const shopGreeting = settlement.id === "oakhaven_village" ? getShopkeeperGreeting(currentShop, shop) : shop.quote;
       const modalTitle = document.getElementById("building-modal-title");
       if (modalTitle) modalTitle.textContent = shop.npc + " — " + shop.name;
+      const restore = captureTradeView(box, "shop:"+settlement.id+":"+currentShop, ["mkt-buy","mkt-sell"]);
       box.innerHTML = `
+        <div class="trade-info">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div><h3 class="font-display text-xl font-bold text-amber-300">${settlement.name} Market</h3><div class="text-[11px] text-stone-400">${availableShops.length} merchants · Next delivery: Day ${shop.restockDay}</div></div>
           <div class="flex flex-wrap gap-1.5 w-full">
@@ -12566,7 +12638,8 @@
           </div>
         </div>
         ${renderAskAroundCardHtml("the merchant")}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+        <div class="trade-lists grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><h4 class="font-display text-xs uppercase text-emerald-400 mb-2">Buy Gear &amp; Supplies</h4><div id="mkt-buy" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
           <div><h4 class="font-display text-xs uppercase text-amber-400 mb-2">Sell From Backpack</h4><div id="mkt-sell" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
         </div>
@@ -12583,7 +12656,7 @@
         window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name, autoOnly: true });
       }
 
-      box.querySelectorAll(".shop-tab").forEach(b => b.onclick = () => { currentShop = b.dataset.shop; renderDistrictMarket(box); });
+      box.querySelectorAll(".shop-tab").forEach(b => b.onclick = () => { currentShop = b.dataset.shop; box.querySelector(".trade-nav")?.remove(); renderDistrictMarket(box); });
       const rumorBtn = box.querySelector("#btn-shop-rumor");
       if (rumorBtn) {
         rumorBtn.onclick = () => {
@@ -12600,24 +12673,26 @@
         if (!it) return;
         const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price, entry.id));
         const soldOut = entry.qty === 0;
-        const ok = !soldOut && getTownGold() >= effPrice;
+
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400 break-words">${it.desc || ""}</div><div class="text-[10px] ${soldOut?"text-stone-500":"text-emerald-300"}">${entry.qty===null?"Regular supply":soldOut?"Sold out until delivery":`${entry.qty} in stock`}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${soldOut?"Sold out":`${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}`}</button>`;
-        r.querySelector("button").onclick = () => {
+          ${purchaseActions(entry, effPrice, getTownGold())}`;
+        r.querySelectorAll("[data-buy-count]").forEach(button => button.onclick = () => {
+          const count = Number(button.dataset.buyCount);
           const live = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day).stock.find(e=>e.id===entry.id);
-          if (live !== entry || live.qty===0) return renderDistrictMarket(box);
-          if (getTownGold() < effPrice) return toast("Not enough gold!", "bad");
-          if (!addItemToContainer("backpack",entry.id,1,12)) return toast("Backpack is full!", "bad");
-          spendGoldWithVault(effPrice);
-          if (entry.qty!==null) entry.qty--;
+          if (live !== entry || (live.qty != null && count > live.qty)) return renderDistrictMarket(box);
+          const total = effPrice * count;
+          if (getTownGold() < total) return toast("Not enough gold!", "bad");
+          if (!packPurchase(entry.id, count)) return;
+          spendGoldWithVault(total);
+          if (entry.qty != null) entry.qty -= count;
           sfx("coin");
-          showItemGainedPopup(entry.id,1,{label:"Purchased"});
-          toast(`Bought ${it.name}!`, "gold");
+          showItemGainedPopup(entry.id,count,{label:"Purchased"});
+          toast(`Bought ${count} × ${it.name} for ${total} GP!`, "gold");
           saveToSlot(activeSaveSlot,true);
           renderDistrictMarket(box); renderSheet();
-        };
+        });
         bindItemTooltip(r.querySelector("[data-item-name]"), entry.id, { price: effPrice });
         buyEl.appendChild(r);
       });
@@ -12657,6 +12732,7 @@
           sellEl.appendChild(r);
         });
       }
+      restore(["Buy","Sell","Merchants"], getTownGold()+" GP");
     }
 
     function renderDistrictGuild(box) {
@@ -13603,7 +13679,9 @@
           }).length
         : 0;
 
+      const restore = captureTradeView(box, "vault:"+activeIdx, ["stash-items-list","stash-pack-list"]);
       box.innerHTML = `
+        <div class="trade-info">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h3 class="font-display text-xl font-bold ${state.hardcore ? "text-rose-300" : "text-amber-300"}">${state.hardcore ? "💀 Hardcore Personal Vault" : "Shared Account Vault"}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -13660,7 +13738,8 @@
         <div class="mb-3 px-3 py-2 rounded-lg bg-stone-950/75 border border-stone-800 text-[11px] text-stone-300 flex flex-wrap items-center justify-between gap-2">
           <span>🔒 Vault items are locked to your <strong>Hero Only</strong> by default. Click <strong>🔒 Hero</strong> on any item (or unlock a tab) to let companions craft, study scrolls, or equip upgrades from it.</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+        <div class="trade-lists grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3 rounded-xl bg-stone-950/55 border ${activeColor.panelBorder}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <h4 class="font-display text-xs uppercase text-amber-300 font-bold">${activeMeta.name} (${activeTabArr.length} / ${activeCap})</h4>
@@ -13708,6 +13787,7 @@
         const targetTabIdx = parseInt(btn.dataset.stashTab, 10);
         btn.onclick = () => {
           state.activeStashTab = targetTabIdx;
+          box.querySelector(".trade-nav")?.remove();
           renderDistrictStash(box);
         };
         btn.addEventListener("dragover", (e) => {
@@ -13898,6 +13978,7 @@
           pList.appendChild(r);
         });
       }
+      restore(["Withdraw","Deposit","Manage"], state.backpack.length+"/12");
     }
     function renderDistrictTemple(box) {
       const hasStJude = state.discoveredQuests.includes("st_jude");
@@ -20250,6 +20331,7 @@
         sheetTownRunBtn.classList.toggle("hidden", !showTrBtn);
       }
       const bpEl = document.getElementById("backpack-grid");
+      const backpackScroll = bpEl.scrollTop;
       bpEl.innerHTML = "";
       if (!state.backpack.length) bpEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Backpack empty.</div>`;
       else state.backpack.forEach((entry, i) => {
@@ -20425,6 +20507,7 @@
         });
         bpEl.appendChild(r);
       });
+      bpEl.scrollTop = backpackScroll;
 
       // Shared Party Pouch (5 Slots)
       const PartyMod = window.OAKHAVEN?.Party;
@@ -20434,6 +20517,7 @@
       const pouchEl = document.getElementById("shared-pouch-grid");
       if (pouchCnt) pouchCnt.textContent = `${pouchArr.length} / ${PartyMod?.SHARED_POUCH_SLOTS || 5} Slots`;
       if (pouchEl) {
+        const pouchScroll = pouchEl.scrollTop;
         pouchEl.innerHTML = "";
         if (!pouchArr.length) {
           pouchEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Shared Party Pouch empty (5 slots).</div>`;
@@ -20499,6 +20583,7 @@
             pouchEl.appendChild(pr);
           });
         }
+        pouchEl.scrollTop = pouchScroll;
       }
 
       }
@@ -21238,11 +21323,14 @@
        11. MID-DUNGEON MERCHANT MODAL (VEXX'S STALL)
        ------------------------------------------------------------ */
     function openDungeonMerchant() {
+      document.querySelector("#modal-dungeon-merchant .trade-nav")?.remove();
       document.getElementById("modal-dungeon-merchant").classList.remove("hidden");
       renderDungeonMerchant();
     }
 
     function renderDungeonMerchant() {
+      const panel = document.querySelector("#modal-dungeon-merchant > .leather-panel");
+      const restore = captureTradeView(panel,"dungeon",["dm-buy","dm-sell"],panel.querySelector(".trade-lists"));
       document.getElementById("dm-portrait").src = window.OAKHAVEN.SettlementMarkets.specialPortrait("vexx","trade");
       document.getElementById("dm-gold").textContent = state.gold;
 
@@ -21251,20 +21339,23 @@
       SHOPS.vexx_dungeon.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
         const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
-        const ok = state.gold >= effPrice && state.backpack.length < 12;
+
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div><div class="font-bold text-amber-200">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
-        r.querySelector("button").onclick = () => {
-          if (!addToPack(entry.id)) return;
-          state.gold -= effPrice;
+          ${purchaseActions(entry, effPrice, state.gold)}`;
+        r.querySelectorAll("[data-buy-count]").forEach(button => button.onclick = () => {
+          const count = Number(button.dataset.buyCount);
+          const total = count * effPrice;
+          if (state.gold < total || !packPurchase(entry.id, count)) return;
+          state.gold -= total;
           sfx("coin");
-          toast(`Bought ${it.name} from Vexx!`, "gold");
-          addLog(`Bought ${it.name} from Vexx (-${effPrice} GP).`, "gold");
+          showItemGainedPopup(entry.id,count,{label:"Purchased"});
+          toast(`Bought ${count} × ${it.name} from Vexx!`, "gold");
+          addLog(`Bought ${count} × ${it.name} from Vexx (-${total} GP).`, "gold");
           renderDungeonMerchant();
           renderSheet();
-        };
+        });
         buyEl.appendChild(r);
       });
 
@@ -21303,6 +21394,7 @@
           sellEl.appendChild(r);
         });
       }
+      restore(["Buy","Sell"]);
     }
 
     /* ------------------------------------------------------------

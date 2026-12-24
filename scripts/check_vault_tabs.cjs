@@ -1,4 +1,6 @@
 /* node scripts/check_vault_tabs.cjs */
+global.window=global;
+require("../data/rules/game_rules.js");
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const src=fs.readFileSync(path.join(__dirname,"../js/engine.js"),"utf8");
 function section(a,b){const i=src.indexOf(a),j=src.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return src.slice(i,j);}

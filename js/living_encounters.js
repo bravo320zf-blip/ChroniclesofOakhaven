@@ -2039,6 +2039,7 @@
     modal.id = "modal-road-merchant";
     modal.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3";
     let tab = "buy";
+    const offsets = { buy: 0, sell: 0 };
 
     const buyPrice = row => Math.max(1, Math.round((row.item.value || 10) * (1 - (row.rescueOnly ? .4 : discount))));
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
@@ -2057,6 +2058,8 @@
       });
     };
     const render = () => {
+      const previous = modal.querySelector("[data-trade-list]");
+      if (previous) offsets[previous.dataset.tradeList] = previous.scrollTop;
       clearItemInspection?.();
       const bp = Array.isArray(state.backpack) ? state.backpack : [];
       const rows = tab === "buy"
@@ -2103,9 +2106,11 @@
           <button data-tab="buy" class="px-3 py-1 rounded-md text-xs font-bold border ${tab === "buy" ? "bg-amber-700 border-amber-400 text-amber-50" : "bg-stone-800 border-stone-700 text-stone-300"}">Buy Goods</button>
           <button data-tab="sell" class="px-3 py-1 rounded-md text-xs font-bold border ${tab === "sell" ? "bg-emerald-700 border-emerald-400 text-emerald-50" : "bg-stone-800 border-stone-700 text-stone-300"}">Sell from Pack</button>
         </div>
-        <div class="max-h-80 overflow-y-auto p-3 space-y-2">${rows || `<div class="text-center text-xs text-stone-500 py-6">Nothing left for sale.</div>`}</div>
+        <div data-trade-list="${tab}" class="max-h-80 overflow-y-auto p-3 space-y-2">${rows || `<div class="text-center text-xs text-stone-500 py-6">Nothing left for sale.</div>`}</div>
       </div>`;
 
+      const list = modal.querySelector("[data-trade-list]");
+      if (list) list.scrollTop = offsets[tab];
       modal.querySelectorAll("[data-inspect-buy]").forEach(el => {
         const s = stock[Number(el.dataset.inspectBuy)];
         if (s) bindInspection(el, s.id, { price: buyPrice(s), slotLabel: s.rescueOnly ? "Rescue offer" : "Merchant Stock" });

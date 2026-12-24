@@ -684,3 +684,99 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
     min-width:44px; min-height:44px; max-width:100%; white-space:normal;
   }
 }
+
+
+/* Commerce shares a scrolling body on phones and independent lists on desktop. */
+.trade-nav { display:none; }
+.trade-info { display:contents; }
+.trade-actions { display:flex; flex-direction:column; gap:5px; flex-shrink:0; }
+.trade-actions button { white-space:nowrap; }
+.trade-lists > div { min-width:0; }
+@media (max-width:767px), (pointer:coarse) and (max-height:540px) {
+  /* Use the space normally reserved for the party portraits while trading. */
+  body:has(#modal-building.pointer-events-auto .trade-nav, #modal-dungeon-merchant:not(.hidden), #modal-road-merchant) #party-hud-bar {
+    visibility:hidden;
+  }
+  body #modal-building:has(.trade-nav), body #modal-dungeon-merchant, body #modal-road-merchant {
+    inset:0 !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px) !important;
+  }
+  body.party-bar-active #modal-dungeon-merchant {
+    bottom:0 !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+  }
+  #modal-building:has(.trade-nav) > .leather-panel,
+  body #modal-dungeon-merchant > .leather-panel, #modal-road-merchant > div {
+    height:100% !important;
+    width:100% !important;
+    max-width:none !important;
+    padding:0 !important;
+    border-width:3px !important;
+    border-radius:0 !important;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden !important;
+  }
+  #modal-building:has(.trade-nav) .leather-panel > div:first-child { height:58px; }
+  #modal-building:has(.trade-nav) .leather-panel > div:first-child > .flex {
+    padding:6px 10px; align-items:center; inset:0;
+  }
+  #modal-building:has(.trade-nav) #building-modal-icon,
+  #modal-building:has(.trade-nav) #town-district-content + div { display:none; }
+  #modal-building:has(.trade-nav) #building-modal-title {
+    font-size:16px; line-height:1.2; overflow:hidden; display:-webkit-box;
+    -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  #modal-building:has(.trade-nav) #btn-exit-building-top { flex:none; font-size:12px; padding-inline:10px; }
+  #town-district-content:has(.trade-nav) {
+    padding:0 10px 16px; overflow-y:auto; overscroll-behavior:contain; overflow-anchor:none;
+  }
+  .trade-nav {
+    position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:5px;
+    padding:6px 0; margin-bottom:10px; background:#1d1510; border-bottom:1px solid #795432;
+  }
+  .trade-nav > button {
+    flex:1; padding:6px 4px; color:#e6ceaa; background:#32251c;
+    border:1px solid #735239; border-radius:7px; font-weight:600;
+  }
+  .trade-nav > button[aria-pressed="true"] {
+    background:#704219; border-color:#edb95d; color:#fff4d2;
+  }
+  .trade-nav > span { color:#f9ce7b; font-size:12px; max-width:24%; overflow-wrap:anywhere; text-align:center; }
+  .trade-nav:not([data-pane="2"]) ~ .trade-info,
+  .trade-nav[data-pane="2"] ~ .trade-lists,
+  .trade-nav[data-pane="0"] ~ .trade-lists > :nth-child(2),
+  .trade-nav[data-pane="1"] ~ .trade-lists > :first-child { display:none; }
+  .trade-lists { grid-template-columns:minmax(0,1fr); }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#stash-items-list,#stash-pack-list) {
+    max-height:none; padding-right:0; overflow:visible;
+  }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#dm-buy,#dm-sell,#stash-items-list,#stash-pack-list) > div,
+  #modal-road-merchant [data-trade-list] > div {
+    flex-wrap:wrap; gap:8px; padding:12px; font-size:14px; overflow-wrap:anywhere;
+  }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#dm-buy,#dm-sell,#stash-items-list,#stash-pack-list) > div > :first-child {
+    flex:1 1 190px; min-width:0;
+  }
+  .trade-lists .shrink-0.flex, .trade-actions { flex-wrap:wrap; max-width:100%; }
+  .trade-actions { flex-direction:row; width:100%; }
+  .trade-actions button { flex:auto; }
+  .trade-lists [class*="text-[10px]"], #modal-road-merchant [class*="text-[10px]"] {
+    font-size:13px; line-height:1.45;
+  }
+  #modal-building:has(.trade-nav) button, #modal-dungeon-merchant button, #modal-road-merchant button {
+    min-height:44px; font-size:14px; line-height:1.25;
+  }
+  #modal-dungeon-merchant > .leather-panel > div:first-child { padding:6px 10px; margin:0; gap:6px; }
+  #modal-dungeon-merchant #dm-portrait, #modal-dungeon-merchant h2 + p { display:none; }
+  #modal-dungeon-merchant h2 { font-size:15px; line-height:1.2; }
+  #modal-dungeon-merchant .trade-nav { margin:0; padding:6px 10px; }
+  #modal-dungeon-merchant .trade-lists, #modal-road-merchant [data-trade-list] {
+    flex:1; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain;
+    padding:10px; display:block; overflow-anchor:none;
+  }
+}
