@@ -755,6 +755,7 @@
       this.shakeMag = 0;
       for(const record of magic.list(heroState))if(magic.available(heroState,record.ownerId))this.spawnAlly(record.key,{ownerId:record.ownerId},record);
       this.refreshPetBonds();
+      window.OAKHAVEN.PetOrders?.deploy(this,activeCombat);
 
       const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
       activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
@@ -799,6 +800,7 @@
       return m.capacity(s,ownerId,key,stats||c.baseStats||c.stats||{});
     },
     stop() {
+      window.OAKHAVEN.PetOrders?.close();
       this.syncPersistentAllies();this.magicState=null;
       this.active = false;
       this.state = null;
@@ -2323,8 +2325,8 @@
         elMove.textContent = `${prefix}: ${activeUnit.moveLeft} / ${activeUnit.speed} ft`;
       }
       if (elAct) {
-        elAct.textContent = s.hero.actionUsed ? "Action: Used" : "Action: Ready";
-        elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${s.hero.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
+        elAct.textContent = (isSummonSelected ? "Pet" : "Action") + (activeUnit.actionUsed ? ": Used" : ": Ready");
+        elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${activeUnit.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
       }
       if (elBon) {
         elBon.textContent = s.hero.bonusUsed ? "Bonus: Used" : "Bonus: Ready";

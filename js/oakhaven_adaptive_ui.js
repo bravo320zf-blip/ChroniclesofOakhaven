@@ -131,8 +131,8 @@
     toolToggle.setAttribute("aria-controls","oh-combat-tools");
     toolToggle.setAttribute("aria-expanded","false");
     const units=make("div","oh-combat-popover");units.id="oh-combat-units";units.hidden=true;
-    const unitToggle=button("Units",()=>setPopover(units.hidden?"units":null),"oh-combat-unit-toggle");
-    unitToggle.setAttribute("aria-controls",units.id);
+    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.open();},"oh-combat-unit-toggle");
+    unitToggle.setAttribute("aria-haspopup","dialog");
     unitToggle.setAttribute("aria-expanded","false");
     unitToggle.hidden=true;
     function setPopover(which){
@@ -143,13 +143,14 @@
     }
     if(unitSwitcher){
       units.append(make("div","oh-label","Control summoned unit"),unitSwitcher);
-      statusScroll.prepend(unitToggle);
+      status.prepend(unitToggle);
       const syncUnit=()=>{
         const available=!unitSwitcher.classList.contains("hidden")&&!!unitSwitcher.querySelector("[data-vtt-unit]");
         unitToggle.hidden=!available;
         if(!available&&!units.hidden)setPopover(null);
         if(available){
           const selected=unitSwitcher.querySelector('[data-vtt-unit].bg-amber-900,[data-vtt-unit].bg-emerald-900');
+          unitToggle.textContent="Pets "+(unitSwitcher.querySelectorAll("[data-vtt-unit]").length-1);
           unitToggle.title=selected?"Control: "+selected.textContent.trim():"Switch controlled unit";
         }
       };

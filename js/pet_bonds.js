@@ -293,7 +293,8 @@
   }
 
   function attack(pet, natural, target, combat, random=Math.random) {
-    const data={accuracy:0,bonus:0,crit:pet.training.crit};
+    const data={accuracy:pet.stanceOrder==="Focus"?2:0,bonus:0,crit:pet.training.crit};
+    if(pet.stanceOrder==="Focus")delete pet.stanceOrder;
     trigger(pet,"attack",target,combat,data);
     return {total:natural+pet.atk+data.accuracy, crit:natural===12 || random()<data.crit, bonus:data.bonus};
   }
@@ -311,6 +312,10 @@
       combat.log.unshift(pet.name+" dodges.");
       return 0;
     }
+    if(pet.stanceOrder==="Brace"){
+      incoming=Math.max(1,Math.floor(incoming*.75));
+      delete pet.stanceOrder;
+    }
     const data={amount:incoming,area,source,random};
     trigger(pet,"defend",foe,combat,data);
     pet.hp=Math.max(0,pet.hp-data.amount);
@@ -319,5 +324,37 @@
     if(pet.hp<=0)trigger(pet,"death",foe,combat,data);
     return data.amount;
   }
-  O.PetBonds = { describe, create, refresh, labels, trigger, attack, damage, receive };
+  function support(pet,skill,pets,owner,stats,combat){
+    const v=O.VTT;
+    const unit=!combat?null:pet.ownerId==="hero"?v.state.hero:v.state.companions.find(c=>c.id===pet.ownerId);
+    const close=(a,b,r)=>!combat || (!!a && !!b && v.getUnitDistFt(a,b)<=r);
+    const heal=(a,pct)=>{
+      if(!a || a.hp<=0 || a.hp>=a.maxHp)return false;
+      a.hp=Math.min(a.maxHp,a.hp+Math.ceil(a.maxHp*pct/100));
+      return true;
+    };
+    const restore=(field,amount,max,range)=>{
+      if(!close(unit,pet,range) || !(owner[field]<max))return false;
+      owner[field]=Math.min(max,owner[field]+amount);
+      if(unit)unit[field]=owner[field];
+      return true;
+    };
+    const friends=pets.filter(a=>a.training && a.hp>0);
+    switch(skill.name){
+      case "Nectar Delivery": return restore("hp",3,stats.maxHp,5);
+      case "Spell Relay": return restore("mp",2,stats.maxMp,10);
+      case "Second Whistle":
+        if(!wounded(pet) || !heal(pet,25))return false;
+        if(combat){pet.moveLeft+=10;v.recomputeHeroReachable();}
+        else pet.nextMoveBonus=10;
+        return true;
+      case "Nurse Bees": return heal(friends.filter(a=>close(a,pet,10)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0],20);
+      case "Rallying Howl":
+        for(const a of friends)if(a!==pet){a.nextMoveBonus=10;heal(a,10);}
+        return friends.length>1;
+      case "Grave Siphon": return friends.filter(a=>heal(a,15)).length>0;
+      default: return false;
+    }
+  }
+  O.PetBonds = { support, unlocked, describe, create, refresh, labels, trigger, attack, damage, receive };
 })(window.OAKHAVEN);

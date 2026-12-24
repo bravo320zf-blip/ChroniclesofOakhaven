@@ -14935,6 +14935,23 @@
        ------------------------------------------------------------ */
     let activeCombatSessionId = 0;
 
+    const petOrders=window.OAKHAVEN.PetOrders;
+    petOrders?.init({
+      get state(){return state;}, get combat(){return activeCombat;},
+      get spells(){return SPELLS_LIST;},
+      abilities:a=>getUnlockedSubclassAbilities(a),
+      stats:a=>a===state?getDerived(a):window.OAKHAVEN.Party.getCompanionDerived(a,ITEMS_DB),
+      passives:a=>a===state?getSubclassPassiveTotals(a):window.OAKHAVEN.Party.getCompanionPassiveTotals(a,ITEMS_DB),
+      spellCost:sp=>getSpellCastCost(sp,state),
+      log:msg=>addLog(msg,"good"), warn:msg=>toast(msg,"info"),
+      attack:p=>combatAllyStrike(p),
+      update(){
+        if(activeCombat)renderCombatPanel();
+        else saveHero();
+        renderSheet();
+      }
+    });
+
     function initCombat(tpl, pageNum) {
       activeCombatSessionId++;
       const mySessionId = activeCombatSessionId;
@@ -14942,6 +14959,8 @@
         window.OAKHAVEN.Party.ensurePartyState(state, ITEMS_DB);
         window.OAKHAVEN.Party.autoUpgradeFromSharedPouch(state, ITEMS_DB, addLog);
       }
+      petOrders?.close();
+      petOrders?.autoPrepare();
       const heroLvl = Math.max(1, state.level || 1);
       const isBoss = !!tpl.isBoss || (tpl.hp || 15) >= 28;
       const scaling = getCombatScaling(state);
@@ -18585,6 +18604,7 @@
             ally.moveLeft = ally.speed + (ally.nextMoveBonus || 0);
             ally.nextMoveBonus = 0;
             ally.actionUsed = false;
+            petOrders?.npcTurn(ally);
             const beforeMove = ally.moveLeft;
             const target = v.moveOwnedSummonAI(ally, compUnit);
             if (!activeCombat || !v.active) break;
@@ -19333,6 +19353,7 @@
       if (!activeCombat) return;
       const vttApi = window.OAKHAVEN?.VTT;
       if (vttApi?.active) vttApi.updateHud(activeCombat);
+      petOrders?.hud();
 
       const hd = getDerived(state);
       const chHpTxt = document.getElementById("combat-hero-hp-text");
@@ -20012,6 +20033,7 @@
       const isHero = sheetView.mode === "hero";
       const isRecruit = sheetView.mode === "recruit";
       const isCompanion = sheetView.mode === "companion";
+      petOrders?.sheet(activeChar,isRecruit);
       const switcher = document.getElementById("oh-character-select");
       if (switcher) {
         const wrap = document.getElementById("oh-character-switcher");
@@ -20791,7 +20813,7 @@
         } else {
           sub.abilities.forEach(ab => {
             const unlocked = (activeChar.level || 1) >= ab.level;
-            const canUseOoc = isHero && unlocked && ab.ooc && !activeCombat;
+            const canUseOoc = unlocked && !activeCombat && ((isHero && ab.ooc) || (!isRecruit && ab.summonKey));
             const card = document.createElement("div");
             card.className = `p-2 rounded-lg border text-xs ${unlocked ? "bg-purple-950/35 border-purple-500/50" : "bg-stone-950 border-stone-800 opacity-60"}`;
             card.innerHTML = `
@@ -20804,7 +20826,7 @@
               </div>
               <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonHtml(ab,activeChar)}`;
             const useBtn = card.querySelector("button");
-            if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
+            if (useBtn) useBtn.onclick = () => ab.summonKey ? petOrders.cast(isHero?"hero":activeChar.id,ab) : useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
           });
         }
@@ -21137,7 +21159,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
-              ${sp.ooc && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
+              ${(sp.ooc || sp.summonKey) && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
             </div>`;
 
           const pb = r.querySelector('[data-act="prep"]');
@@ -21158,6 +21180,7 @@
 
           const cb = r.querySelector('[data-act="cast"]');
           if (cb) cb.onclick = () => {
+            if (sp.summonKey) return petOrders.cast("hero",sp);
             if (!state.preparedSpells.includes(n)) return toast(`${sp.name} must be prepared to cast!`, "bad");
             if (state.mp < sp.mp) return toast(`Need ${sp.mp} MP!`, "bad");
             const sum = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);

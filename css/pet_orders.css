@@ -1,0 +1,59 @@
+/* Pet roster: fixed header, one scroll area, and no map overlay until opened. */
+#pet-panel {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(580px,96vw);
+  max-width:none; max-height:94vh; max-height:94dvh; padding:0;
+  color:#f6ebd4; background:#1c1510; border:1px solid #af8143; border-radius:14px;
+  box-shadow:0 14px 50px #000b; font:14px/1.4 system-ui,sans-serif; overflow:hidden;
+}
+#pet-panel::backdrop { background:#090604b8; }
+#pet-panel .pet-wrap { display:flex; flex-direction:column; max-height:92vh; max-height:92dvh; }
+#pet-panel .pet-body { min-height:0; padding:12px; overflow:auto; overscroll-behavior:contain; }
+#pet-panel :is(.pet-head,.pet-row) { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#pet-panel .pet-head { padding:8px 12px; background:linear-gradient(#472e1b,#2f1e13); border-bottom:1px solid #865e32; }
+#pet-panel .pet-head strong { font: bold 18px Georgia,serif; color:#ffe3a5; }
+#pet-panel .pet-row > :is(strong,div) { flex:1 1 100px; min-width:0; overflow-wrap:anywhere; }
+#pet-panel h4 { font:bold 16px Georgia,serif; color:#fbd486; margin:15px 0 8px; }
+#pet-panel p { margin:5px 0 9px; color:#d9cbb5; }
+#pet-panel .pet-note { margin:0; padding:8px; order:3; background:#352819; border-left:3px solid #c08c49; color:#ffe095; }
+#pet-panel button, #pet-sheet, #pet-actions button {
+  box-sizing:border-box; cursor:pointer; min-height:44px; padding:6px 11px;
+  border-radius:8px; border:1px solid #94734f; color:#fae8cb;
+  background:linear-gradient(#423426,#292018); font:bold 14px/1.25 system-ui,sans-serif;
+  white-space:normal; touch-action:manipulation;
+}
+#pet-panel button:is(:hover,:focus-visible), #pet-actions button:focus-visible, #pet-sheet:focus-visible { outline:2px solid #efca83; outline-offset:-3px; }
+#pet-panel button[aria-pressed=true], #pet-sheet, #vtt-combat-dock #oh-combat-unit-toggle {
+  color:#c6ffec; background:linear-gradient(#154c40,#0d3029); border-color:#59af90;
+}
+#pet-sheet { margin:0 0 8px; width:100%; }
+#pet-sheet[hidden],#pet-actions { display:none; }
+#pet-panel button.pet-gold,#pet-actions button.pet-gold { background:#e3b967; color:#26180a; border-color:#ffdc90; }
+#pet-panel button:disabled,#pet-actions button:disabled { opacity:.58; cursor:default; }
+#pet-panel .pet-body .pet-row > button { flex:1 1 96px; }
+#pet-panel .pet-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr)); gap:6px; margin:8px 0 12px; }
+#pet-panel .pet-list button { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:6px; padding:7px; text-align:left; }
+#pet-panel .pet-list img { width:34px; height:34px; border-radius:50%; grid-row:1/3; object-fit:cover; }
+#pet-panel .pet-list :is(span,small) { grid-column:2; overflow-wrap:anywhere; }
+#pet-panel small { font-size:12px; font-weight:500; color:#bcdfd0; }
+#pet-panel .pet-skill { background:#2a2119; border:1px solid #5b452d; padding:10px; border-radius:9px; margin:7px 0; }
+#pet-panel .pet-skill p:last-child { margin-bottom:0; }
+#pet-panel .pet-skill button { max-width:145px; }
+#vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle { flex:none; padding:4px 8px; white-space:nowrap; }
+#vtt-combat-dock.pet-driving :is(#combat-action-tray,#combat-category-tabs,#oh-favorite-editor) { display:none!important; }
+#vtt-combat-dock.pet-driving #pet-actions { display:flex; align-items:center; gap:5px; min-width:0; }
+#pet-active-label {display:none;}
+#vtt-combat-dock.pet-driving #vtt-bonus-badge {display:none;}
+#vtt-combat-dock.pet-driving #pet-active-label { display:block; min-width:0; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#a5ebd6; font-weight:bold; }
+#pet-actions button { flex:0 0 auto; }
+@media (max-width:600px) {
+  #pet-panel { width:100vw; margin:auto auto 0; border-radius:15px 15px 0 0; }
+  #pet-panel .pet-body { padding:10px 10px max(14px,env(safe-area-inset-bottom)); }
+  #pet-panel .pet-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #vtt-combat-dock.pet-driving #pet-actions { display:flex; gap:4px; }
+  #pet-active-label { font-size:12px; line-height:16px; }
+  #vtt-combat-dock #pet-actions button { flex:1; padding:3px; font-size:13px; min-height:44px; }
+}
+@media (max-height:480px) {
+  #pet-panel .pet-wrap { max-height:94dvh; }
+  #vtt-combat-dock #pet-actions button { min-height:38px; }
+}
