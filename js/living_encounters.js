@@ -206,8 +206,46 @@
     return true;
   }
 
+  // The two shafts face right in the source art. Keep their tips at the
+  // merchant's portrait rim, even on bends and while stopped for trade.
+  const ROAD_CART = "images/events/traveling_merchant_cart.png";
+  const CART_LENGTH = 2.28, CART_TRAIL = 1.39;
+  const coveredCart = pt => pt === "merchant_cart" || pt === "lantern_cart";
+
+  function hitchCart(m, pt, firstStep) {
+    if (coveredCart(pt)) {
+      m.cartX = m.rx - (firstStep.x - m.rx) * CART_TRAIL;
+      m.cartY = m.ry - (firstStep.y - m.ry) * CART_TRAIL;
+    }
+  }
+
+  function towCart(m, pt) {
+    const dx = m.rx - m.cartX, dy = m.ry - m.cartY;
+    const dist = Math.hypot(dx, dy);
+    const trail = coveredCart(pt) ? CART_TRAIL : 1.28;
+    if (dist > 0 && (coveredCart(pt) || dist > trail)) {
+      m.cartX = m.rx - dx * trail / dist;
+      m.cartY = m.ry - dy * trail / dist;
+    }
+  }
+
+  function drawRoadCart(ctx, cx, cy, mx, my, u) {
+    const im = getSprite(ROAD_CART);
+    if (!im?._ready) return;
+    const length = u * CART_LENGTH;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.atan2(my - cy, mx - cx));
+    ctx.shadowColor = "rgba(33, 19, 7, 0.52)";
+    ctx.shadowBlur = u * 0.075;
+    ctx.shadowOffsetY = u * 0.055;
+    ctx.drawImage(im, -length / 2, -length / 4, length, length / 2);
+    ctx.restore();
+  }
+
   // Preload lightweight camp & event prop sprites in browser
   if (typeof Image !== "undefined") {
+    getSprite(ROAD_CART);
     Object.values(CAMP_IMG).forEach(getSprite);
     Object.values(EVENT_PROP_SPRITES).forEach(getSprite);
   }
@@ -1296,6 +1334,7 @@
           speech: (entry.barks || MERCHANT_WARES_BARKS)[0],
           speechUntil: (ctx?.now || 0) + 3600
         };
+        hitchCart(enc.merchantActor, enc.propType, pair.path[0]);
         enc.phase = "walking";
       } else {
         enc.phase = "done";
@@ -1323,6 +1362,7 @@
           speech: entry.propType === "prison_wagon" ? "Halt! The axle broke—watch the trees!" : "Lovely day on the road...",
           speechUntil: (ctx?.now || 0) + 2800
         };
+        hitchCart(enc.merchantActor, enc.propType, pair.path[0]);
         enc.phase = "walking";
       } else {
         enc.phase = "done";
@@ -1532,12 +1572,7 @@
             m.isMoving = true;
           }
           // Handcart trails smoothly behind
-          const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
-          const cd = Math.hypot(cdx, cdy);
-          if (cd > 1.28) {
-            m.cartX += (cdx / cd) * (cd - 1.28);
-            m.cartY += (cdy / cd) * (cd - 1.28);
-          }
+          towCart(m, enc.propType);
           enc.x = m.rx;
           enc.y = m.ry;
           if (ts >= (enc.nextBarkTs || 0)) {
@@ -1582,12 +1617,7 @@
             m.ry += (dy / dist) * st;
             m.walkCycle = (m.walkCycle || 0) + dt * 10;
           }
-          const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
-          const cd = Math.hypot(cdx, cdy);
-          if (cd > 1.28) {
-            m.cartX += (cdx / cd) * (cd - 1.28);
-            m.cartY += (cdy / cd) * (cd - 1.28);
-          }
+          towCart(m, enc.propType);
           enc.x = m.rx; enc.y = m.ry;
         }
         if (enc.pathIdx > (enc.midIdx ?? 2)) {
@@ -1793,7 +1823,9 @@
         const cx = (m.cartX + 0.5) * cw, cy = (m.cartY + 0.5) * ch;
         const mx = (m.rx + 0.5) * cw, my = (m.ry + 0.5) * ch;
         const pt = enc.propType || "merchant_cart";
-        if (pt !== "foot" && EVENT_PROP_SPRITES[pt]) {
+        if (coveredCart(pt)) {
+          drawRoadCart(ctx, cx, cy, mx, my, u);
+        } else if (pt !== "foot" && EVENT_PROP_SPRITES[pt]) {
           drawLivingProp(ctx, cx, cy, u * (propSize(pt)/1.15), pt, ts, pulse, { hovered: isHov, scene:true });
         } else if (pt !== "foot") {
           // Subtle swaying lantern aura + gentle footstep dust puffs beside the walking merchant token

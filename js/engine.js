@@ -3976,7 +3976,7 @@
     const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
-      if (buildingModalOpen || document.getElementById("persistent-magic-dialog")?.open || document.getElementById("wildShapePicker")) return true;
+      if (buildingModalOpen || document.getElementById("wildShapePicker")) return true;
       for (const id of MAP_MODAL_IDS) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) return true;
@@ -4527,7 +4527,11 @@
         vttState: window.OAKHAVEN?.VTT?.state,
         onPartyPortraitClick: (actorId) => {
           const v = window.OAKHAVEN?.VTT;
-          if (!v || !v.active || !v.state || v.state.targetMode?.type !== "ally") return false;
+          if (!v?.active || !v.state) return false;
+          if (v.state.targetMode?.type !== "ally") {
+            if (actorId === "hero" && !v.state.targetMode) petOrders.selectHero();
+            return true;
+          }
           const res = v.confirmAllyTargetById?.(actorId);
           if (res?.handled) {
             if (!res.ok && res.msg) toast(res.msg, "bad");
@@ -4767,20 +4771,6 @@
       if(v?.active&&v.state){const ids=new Set(m.list(state).map(a=>a.uid));for(const a of v.state.allies||[])if(a.persistentUid&&!ids.has(a.persistentUid))a.hp=0;if(v.state.activeAllyIdx>=0&&v.state.allies[v.state.activeAllyIdx]?.hp<=0)v.selectUnit(-1);}
       if(changed){syncTownPartyFollowers();window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();window.OAKHAVEN?.Interiors?.refreshPerceptionChecks?.();renderPartyBar();}
     }
-    function openPersistentMagic(){
-      if(!state)return;const m=magic(),v=window.OAKHAVEN?.VTT;refreshPersistentMagic();
-      document.getElementById("persistent-magic-dialog")?.remove();
-      const dlg=document.createElement("dialog");dlg.id="persistent-magic-dialog";dlg.className="oh-ui-dialog oh-ui-stack";
-      const head=document.createElement("h2");head.className="oh-ui-heading";head.textContent="Summons & Forms";dlg.append(head);
-      const desc=document.createElement("p");desc.textContent="One summon per five binding-stat points (minimum 1; max 4 per caster, 8 for the company). Powerful summons have lower caps. Durations use in-game time.";dlg.append(desc);
-      function row(title,details,action,fn){const card=document.createElement("div");card.className="oh-ui-card oh-ui-stack";const label=document.createElement("strong");label.textContent=title;const note=document.createElement("span");note.textContent=details;const btn=document.createElement("button");btn.className="oh-ui-button oh-ui-button--secondary";btn.textContent=action;btn.disabled=!!activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving);btn.onclick=()=>{if(activeCombat&&(v?.state?.turn!=="hero"||activeCombat.victoryPending||v.state.moving))return;fn();dlg.close();refreshPersistentMagic(true);renderSheet();if(activeCombat)renderCombatPanel();else if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();saveToSlot(activeSaveSlot,true);};card.append(label,note,btn);dlg.append(card);}
-      for(const a of m.list(state))row(a.name,(m.owner(state,a.ownerId)?.name||"Hero")+" • "+a.hp+"/"+a.maxHp+" HP • "+m.remaining(state,a.expiresAt)+" left"+(m.available(state,a.ownerId)?"":" • Owner away"),"Dismiss",()=>{state.persistentSummons=m.list(state).filter(x=>x.uid!==a.uid);for(const u of v?.state?.allies||[])if(u.persistentUid===a.uid)u.hp=0;});
-      for(const c of [state,...(state.party||[])]){const f=m.form(c,state);if(f)row(c.name+" · "+f.name,m.remaining(state,c.wildShape.expiresAt)+" left • "+f.desc,"Return to normal",()=>endWildShape(c));
-        else if(canShiftOverworld(c)){const b=document.createElement("button");b.className="oh-ui-button";b.textContent="Choose Wild Shape: "+c.name;b.onclick=()=>{dlg.close();shiftOverworld(c);};dlg.append(b);}
-      }
-      const close=document.createElement("button");close.className="oh-ui-button";close.textContent="Close";close.onclick=()=>dlg.close();dlg.append(close);dlg.addEventListener("close",()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
-    }
-
     // Refresh live HUD without resetting the world or reopening a screen.
     function refreshRoadsideHud() {
       if(!state)return;
@@ -4792,11 +4782,6 @@
       if (window.OAKHAVEN?.Party?.renderPartyHudBar) {
         window.OAKHAVEN.Party.renderPartyHudBar(state, getPartyUiContext());
       }
-      const bar=document.getElementById("party-hud-bar");let b=document.getElementById("btn-persistent-magic");
-      const count=state?magic().list(state).filter(a=>a.hp>0&&a.expiresAt>magic().now(state)).length:0;
-      const shaped=state&&[state,...(state.party||[])].some(c=>magic().form(c,state));
-      if(bar&&!b){b=document.createElement("button");b.id="btn-persistent-magic";b.className="oh-ui-button oh-ui-button--small pointer-events-auto";b.onclick=openPersistentMagic;bar.append(b);}
-      if(b){b.textContent="Summons & Forms ("+count+")";b.classList.toggle("hidden",!count&&!shaped&&!([state,...(state?.party||[])].some(c=>canShiftOverworld(c))));}
     }
 
     function getTownHeroHeading(heroPos) {
@@ -14945,6 +14930,12 @@
       spellCost:sp=>getSpellCastCost(sp,state),
       log:msg=>addLog(msg,"good"), warn:msg=>toast(msg,"info"),
       attack:p=>combatAllyStrike(p),
+      dismissed(){
+        refreshPersistentMagic(true);
+        if(activeCombat)renderCombatPanel();
+        else if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();
+        renderSheet();saveHero();
+      },
       update(){
         if(activeCombat)renderCombatPanel();
         else saveHero();
@@ -22728,7 +22719,7 @@
           if (buildingModalOpen) renderTown();
         },
         onInspectCompanion: (compId) => {
-          if(magic().list(state).some(a=>a.uid===compId)){openPersistentMagic();return;}
+          if(magic().list(state).some(a=>a.uid===compId)){petOrders.focusCard(compId);return;}
           if (compId) openUnifiedNpcSheet("companion", compId);
         },
         onExit: () => {

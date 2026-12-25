@@ -52,7 +52,7 @@
     panel.append(tools,make("p","text-xs text-stone-300","Interface preferences are stored on this device only. Game saves and rules are unchanged."));
     menu.insertBefore(panel,$("menu-difficulty-wrap")||null);
   }
-  let compactButton, cancelButton, navButton, mapCenter, top, main, favoriteRow, picker, pinButton, editor;
+  let compactButton, cancelButton, mapCenter, top, main, favoriteRow, picker, pinButton, editor;
   const trayIds=["combat-tab-combat","combat-spells","combat-martial-abilities","combat-abilities","combat-tab-items","combat-tab-bonus"];
   function actionKey(b,id) {
     return id+"|"+(b.id||b._inspectInfo?.title||b.textContent.trim().replace(/\s*\([^)]*\)\s*$/,""));
@@ -130,15 +130,10 @@
     const toolToggle=button("Tools",()=>setPopover(footer.hidden?"tools":null),"oh-combat-tools-toggle");
     toolToggle.setAttribute("aria-controls","oh-combat-tools");
     toolToggle.setAttribute("aria-expanded","false");
-    const unitToggle=button("Pets",()=>{setPopover(null);window.OAKHAVEN.PetOrders.nextCard();},"oh-combat-unit-toggle");
-    unitToggle.setAttribute("aria-controls","vtt-unit-switcher");
-
-    unitToggle.hidden=true;
     function setPopover(which){
       footer.hidden=which!=="tools";
       if(which)log?.classList.add("hidden");
     }
-    status.prepend(unitToggle);
     if(grid)utilities.append(grid);
     if(logToggle)utilities.append(logToggle);
     utilities.append(toolToggle);
@@ -213,20 +208,14 @@
     const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refreshFavorites();});};
     const observer=new MutationObserver(schedule);
     trayIds.forEach(id=>{const el=$(id);if(el)observer.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","class","hidden"]});});
-    const nav=$("bottom-dock");
-    if(nav){navButton=button("Navigation",()=>{
-      const expanded=document.body.classList.toggle("oh-combat-nav-expanded");navButton.setAttribute("aria-expanded",String(expanded));
-      navButton.textContent=expanded?"Hide navigation":"Navigation";
-    },"oh-nav-toggle");navButton.setAttribute("aria-expanded","false");nav.append(navButton);}
     const updateMode=()=>{
       const active=!panel.classList.contains("hidden");
       document.body.classList.toggle("oh-combat-active",active);
       if(!active){
-        document.body.classList.remove("oh-combat-nav-expanded");cancelButton.hidden=true;
+        cancelButton.hidden=true;
         setPopover(null);editor.hidden=true;favoriteRow.hidden=true;
         favoriteToggle.setAttribute("aria-expanded","false");
       }
-      if(navButton){navButton.hidden=!active;if(!active){navButton.textContent="Navigation";navButton.setAttribute("aria-expanded","false");}}
       if(active){refreshFavorites();fit.textContent=window.OAKHAVEN?.VTT?.cameraMode==="fit"?"Follow hero":"Fit map";}
     };
     new MutationObserver(updateMode).observe(panel,{attributes:true,attributeFilter:["class"]});updateMode();
@@ -234,7 +223,7 @@
       if(!document.body.classList.contains("oh-combat-active")||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
       if(e.target.closest?.("input,select,textarea,button,[contenteditable]"))return;
       if([...document.querySelectorAll('[id^="modal-"],#sheet-sidebar')].some(visible))return;
-      if(/^[1-6]$/.test(e.key)){
+      if(!dock.classList.contains("pet-driving") && /^[1-6]$/.test(e.key)){
         const key=prefs.favorites.filter(k=>actions().has(k))[Number(e.key)-1];
         const action=actions().get(key);if(action&&!action.disabled){e.preventDefault();action.click();}
       }
@@ -301,7 +290,7 @@
     if(!help)return;
     const details=make("details","oh-interface-help");
     const summary=make("summary","oh-label","Quick controls guide");
-    details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Open Tools for favorites, action inspection and map controls. Press 1–6 for pinned favorites on PC. Use Units to switch summoned allies. Party: select ⓘ for character details. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
+    details.append(summary,make("p","text-sm text-stone-300","Combat: choose an action, then select its target. Use Cancel target to back out. Open Tools for favorites, action inspection and map controls. Press 1–6 for pinned favorites on PC. Select your hero or summon in the party bar to control them. Use the person icon to inspect a character. Inventory: tap an item name to compare gear; use Give to transfer without dragging."));
     help.append(details);
   }
   const notices=[];

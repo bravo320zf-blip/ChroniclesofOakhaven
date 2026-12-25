@@ -2073,8 +2073,8 @@
         : isAllyTargetable
           ? `Click to target ${name} with ${allyTargetMode.spellName}!`
           : (isHero
-            ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}Tap or Hold to open Character Sheet • Drop items to equip/use`
-            : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
+            ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}${activeCombat ? "Tap to control • " : ""}Use the person icon to open the character sheet • Drop items to equip/use`
+            : `${comp.name} (Lv.${comp.level} ${comp.className}) • Use the person icon to inspect Equipment & Stance • Drop items to equip/use`);
 
       const buffsHtml = awayRun
         ? `<span class="party-buff-badge px-1 py-[1px] rounded border border-sky-500/50 bg-sky-950/90 text-[8.5px] font-bold leading-none shrink-0 whitespace-nowrap text-sky-200 inline-flex items-center gap-0.5" data-buff-icon="🏃" data-buff-title="${comp.name} is on a Town Run to ${awayRun.destName} (returns Day ${awayRun.returnDay})">🏃 ${awayRun.destName} (Day ${awayRun.returnDay})</span>`
@@ -2117,7 +2117,7 @@
       const inspectButton = document.createElement("button");
       inspectButton.type = "button";
       inspectButton.className = "oh-portrait-inspect";
-      inspectButton.textContent = "ⓘ";
+      inspectButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="margin:auto"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2a9 7 0 0 1 18 0v2Z"/></svg>';
       inspectButton.title = "Inspect " + name;
       inspectButton.setAttribute("aria-label", "Inspect " + name);
       inspectButton.addEventListener("pointerdown", e => e.stopPropagation());
@@ -2197,7 +2197,7 @@
       let px0 = 0, py0 = 0;
 
       card.addEventListener("pointerdown", (e) => {
-        if (e.button === 2) return;
+        if (e.button === 2 || activeCombat) return;
         triggeredLong = false;
         px0 = e.clientX;
         py0 = e.clientY;
@@ -2232,9 +2232,7 @@
           ctx?.toast?.(`🏃 ${comp.name} is on a Town Run to ${awayRun.destName} — returns Day ${awayRun.returnDay} (~${awayDaysLeft}d left).`, "info");
           return;
         }
-        if (ctx?.onPartyPortraitClick && ctx.onPartyPortraitClick(id)) return;
-        if (isHero) ctx?.openHeroSheet?.();
-        else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
+        ctx?.onPartyPortraitClick?.(id);
       });
 
       // Native HTML5 Drag-and-Drop target (supports Backpack AND Shared Party Pouch rows!)

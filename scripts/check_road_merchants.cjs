@@ -84,6 +84,54 @@ const O=sandbox.window.OAKHAVEN;
 const road={...def,isOutskirts:true,zoneId:"thornwood"};
 const hero={x:8,y:5};
 const rolls=new Map();
+// A working cart should be hitched from the first frame, follow corners, and
+// keep its heading when the trader waits or the bandits arrive.
+{
+  const asset="images/events/traveling_merchant_cart.png";
+  assert(fs.existsSync(path.join(__dirname,"..",asset)));
+  sandbox.Image=class { set src(value){this.path=value;if(value===asset)this.onload();} };
+  const world={hero:{x:17,y:11},hooks:{},partyFollowers:[]};
+  function checkHitch(e){
+    const m=e.merchantActor;
+    const dx=m.rx-m.cartX,dy=m.ry-m.cartY;
+    assert(Math.abs(Math.hypot(dx,dy)-1.39)<1e-6);
+    let angle, drawn=false;
+    const pen=new Proxy({
+      rotate(a){angle=a;},
+      measureText:t=>({width:t.length*5}),
+      drawImage(img,x,y,w,h){
+        if(img.path!==asset)return;
+        drawn=true;
+        assert(w>2*40 && w===2*h);
+        assert(Math.abs(Math.cos(angle)-dx/1.39)<1e-6);
+        assert(Math.abs(Math.sin(angle)-dy/1.39)<1e-6);
+      }
+    },{get:(obj,k)=>obj[k]||(()=>({addColorStop(){}}))});
+    le.render(pen,e,720,480,40,40,200,.5,[],world);
+    assert(drawn);
+  }
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const start={x:8,y:5},end={x:8+dx*4-dy*4,y:5+dy*4+dx*4};
+    const route=[...Array(4).fill({dx,dy}),...Array(4).fill({dx:-dy,dy:dx})];
+    for(const id of ["traveling_road_merchant","merchant_bandit_ambush"]){
+      const entry=encounters.LIST.find(t=>t.id===id);
+      const e={...start,entry,kind:entry.kind};
+      le.initEncounter(e,{def:{triggerZones:[{walkTo:start},{walkTo:end}]},now:0,
+        isWalkableFn:walkable,findPathFn:(x,y)=>x===8&&y===5?route:[]});
+      assert.equal(e.phase,"walking");
+      assert.equal(e.merchantActor.cartX,8-dx*1.39);
+      assert.equal(e.merchantActor.cartY,5-dy*1.39);
+      checkHitch(e);
+      for(let i=1;i<=95 && e.phase==="walking";i++)le.update(e,world,i*50,.05);
+      if(id==="traveling_road_merchant")e.merchantStopped=true;
+      else assert.equal(e.phase,"ambush_live");
+      const before=[e.merchantActor.cartX,e.merchantActor.cartY];
+      le.update(e,world,4900,.05);
+      assert.deepEqual([e.merchantActor.cartX,e.merchantActor.cartY],before);
+      checkHitch(e);
+    }
+  }
+}
 sandbox.Image=class {};
 const canvas=new Proxy({measureText:t=>({width:t.length*5})},{get:(obj,k)=>obj[k]||(()=>({addColorStop(){}}))});
 sandbox.Math=Object.create(Math);

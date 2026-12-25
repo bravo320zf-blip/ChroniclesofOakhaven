@@ -161,11 +161,8 @@ body.oh-reduced-motion *,body.oh-reduced-motion *::before,body.oh-reduced-motion
 #vtt-combat-dock > .oh-combat-footer { flex:0 0 auto; pointer-events:auto; padding:5px 7px; margin:0; border:1px solid #987142; border-radius:6px; background:#281b12f5; }
 #oh-combat-tools #btn-vtt-end-turn { margin-left:auto; }
 #vtt-combat-dock #combat-log-popover { flex:0 1 auto; min-height:0; max-height:28dvh; overflow-y:auto; }
-#oh-combat-tools [hidden],#oh-nav-toggle[hidden] { display:none !important; }
+#oh-combat-tools [hidden] { display:none !important; }
 body.oh-combat-active #bottom-dock.dock-grid { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
-body.oh-combat-active.oh-combat-nav-expanded #bottom-dock .dock-left,
-body.oh-combat-active.oh-combat-nav-expanded #bottom-dock .dock-right { display:flex; flex-wrap:wrap; }
-body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex; }
 #backpack-grid:not(.oh-grid),#shared-pouch-grid:not(.oh-grid) { display:flex; flex-direction:column; gap:6px; }
 #backpack-grid:not(.oh-grid) > *,#shared-pouch-grid:not(.oh-grid) > * { margin:0 !important; flex-wrap:wrap; }
 #shared-pouch-grid.oh-grid .oh-inventory-info { flex:1 1 100%; }
@@ -230,7 +227,6 @@ body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex
 #oh-quest-tracker.hidden { display:none !important; }
 #oh-save-status { line-height:1.15; }
 body.oh-combat-active #oh-save-status { display:none; }
-body.oh-combat-active.oh-combat-nav-expanded #oh-save-status { display:block; }
 #vtt-combat-dock .oh-combat-main #combat-category-tabs { min-width:0; }
 @media(max-width:767px) {
   #vtt-combat-dock .oh-combat-main { max-height:100%; }
@@ -314,7 +310,6 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 #vtt-combat-dock.oh-compact-combat #oh-combat-units[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-favorites[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-favorite-editor[hidden],
-#vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-target-cancel[hidden] { display:none !important; }
 #vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorite-editor:not([hidden]) { display:flex; }
 #vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorites:not([hidden]):empty { display:none; }
@@ -340,7 +335,6 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #vtt-combat-dock.oh-compact-combat .oh-combat-utilities { gap:2px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-utilities button { padding-inline:4px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-status-scroll { gap:4px; }
-  #vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle { flex:0 0 auto; }
   #vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { min-width:88px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-popover,
   #vtt-combat-dock.oh-compact-combat #combat-log-popover { max-height:40dvh; }

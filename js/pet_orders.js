@@ -185,7 +185,7 @@
   }
   function open(id="hero",uid=null){
     close();
-    if(game.combat){nextCard();return;}
+    if(game.combat)return;
     scene=null;member=id;
     selected=uid || (scene?O.VTT.getActiveUnit()?.persistentUid:null);
     notice="";
@@ -232,7 +232,6 @@
     const wrap=el(panel,"div",null,"pet-wrap");
     const head=el(wrap,"div",null,"pet-row pet-head");
     el(head,"strong",fight?"Pet commands":a.name+" · Pets");
-    if(fight)button(head,"Hero",()=>selectUnit(null),!ready);
     button(head,"Close",close);
     const body=el(wrap,"div",null,"pet-body");
     if(notice)el(wrap,"p",notice,"pet-note").setAttribute("role","status");
@@ -258,22 +257,7 @@
       el(title,"strong",p.name);
       el(title,"span",fight?p.moveLeft+" ft left":M.remaining(game.state,p.expiresAt)+" left");
       el(body,"p","AC "+p.ac+"   ·   ATK +"+p.atk+"   ·   "+p.rangeFt+" ft range"+(p.training?"   ·   Bond Lv "+p.training.level:""));
-      if(fight){
-        const foe=v.getSelectedEnemy();
-        el(body,"p",foe?"Target: "+foe.name+" · "+v.getUnitDistFt(p,foe)+" ft":"Select an enemy on the map.");
-        const row=el(body,"div",null,"pet-row");
-        button(row,"Control & move",()=>selectUnit(p),!ready,"pet-gold");
-        button(row,attackLabel(p),()=>attackPet(p),!ready || p.actionUsed || !foe);
-      }
-      if(!fight){
-        const dismiss=button(title,"Dismiss",()=>{
-          if(dismiss.textContent==="Dismiss"){dismiss.textContent="Confirm dismissal";return;}
-          if(game.combat || !roster(member).some(x=>x.uid===p.uid))return;
-          game.state.persistentSummons=M.list(game.state).filter(x=>x.uid!==p.uid);
-          if(a.petStance?.uid===p.uid)delete a.petStance;
-          changed("",p.name+" dismissed. Cast costs are not refunded.");
-        });
-      }
+      if(!fight && member==="hero")dismissButton(title,p,ready);
       if(p.training){
         const order=fight?p.stanceOrder:a.petStance?.uid===p.uid?a.petStance.name:null;
         const used=fight && spent(p,"stance");
@@ -324,7 +308,7 @@
     if(!b.hidden){b.textContent="Pets · "+roster(id).length+" active   /   Summon & manage";b.onclick=()=>open(id);}
   }
   // The party bar owns the scroll area. Reuse the group when party portraits rebuild.
-  let rail, lastActive, page=-1;
+  let rail, lastActive;
   function showCard(card){
     if(!card?.isConnected)return;
     const slots=document.getElementById("party-hud-slots");
@@ -333,10 +317,47 @@
     if(box.left<left)slots.scrollLeft+=box.left-left-3;
     else if(box.right>right)slots.scrollLeft+=box.right-right+3;
   }
-  function nextCard(){
-    if(!rail?.children.length)return;
-    page=(page+1)%rail.children.length;
-    showCard(rail.children[page]);
+  function selectHero(){return selectUnit(null);}
+  function focusCard(uid){
+    const card=Array.from(rail?.children||[]).find(c=>c.dataset.unit===uid);
+    if(card){showCard(card);card.querySelector(".pet-pick")?.focus({preventScroll:true});}
+  }
+  function dismiss(uid){
+    const fight=game.combat, v=O.VTT, s=v?.state;
+    const record=roster("hero").find(p=>p.uid===uid);
+    if(!record)return false;
+    if(fight){
+      if(!v.active || s?.turn!=="hero" || s.moving || s.targetMode || fight.victoryPending)return false;
+      const unit=v.getPlayerSummons().find(p=>p.persistentUid===uid);
+      if(!unit)return false;
+      // Keep array indices stable. Dismissal must not trigger on-death talents.
+      unit.hp=0;
+      if(s.allies[s.activeAllyIdx]===unit || (s.selectedTarget?.kind==="ally" && s.selectedTarget.id===unit.id)){
+        s.selectedTarget={kind:"hero",id:"hero"};
+        s.activeAllyIdx=-1;
+        v.cameraManualPan=false;
+      }
+      v.recomputeHeroReachable();
+    }
+    game.state.persistentSummons=M.list(game.state).filter(p=>p.uid!==uid);
+    if(game.state.petStance?.uid===uid)delete game.state.petStance;
+    game.dismissed();
+    return true;
+  }
+  function dismissButton(parent,p,ready){
+    const uid=p.persistentUid||p.uid;
+    if(p.ownerId!=="hero"||!uid)return;
+    const btn=button(parent,"Dismiss",()=>{
+      if(btn.textContent==="Confirm"){
+        if(dismiss(uid) && panel)draw();
+        return;
+      }
+      btn.textContent="Confirm";
+      btn.setAttribute("aria-label","Confirm dismissal of "+p.name);
+      setTimeout(()=>{btn.textContent="Dismiss";btn.setAttribute("aria-label","Dismiss "+p.name);},3500);
+    },!ready,"pet-dismiss");
+    btn.title="Dismiss "+p.name+" without refunding the cast cost";
+    btn.setAttribute("aria-label","Dismiss "+p.name);
   }
   function mount(row){
     if(!game?.state)return;
@@ -354,14 +375,15 @@
     game.update();
     if(!game.combat)hud();
   }
-  function cardFor(p,i,active,ready,enemy,fight){
+  function cardFor(p,i,active,ready,fight){
+    const owned=O.VTT.isPlayerSummon(p);
     const card=el(rail,"article",null,"pet-mini"+(active===p?" pet-current":""));
     card.dataset.unit=p.persistentUid||p.uid||String(p.id);
     const title=(i+1)+". "+p.name;
     card.setAttribute("aria-label",title);
     const head=el(card,"div",null,"pet-mini-head");
-    const pick=button(head,"",()=>fight?selectUnit(p):open("hero",p.uid),!ready,"pet-pick");
-    pick.title=fight?"Select "+title+" to move on the map":"Manage "+title;
+    const pick=button(head,"",()=>fight?selectUnit(p):open("hero",p.uid),!owned||!ready,"pet-pick");
+    pick.title=owned?(fight?"Select "+title+" to move on the map":"Manage "+title):"Controlled by "+(p.ownerName||actor(p.ownerId)?.name||"companion");
     pick.setAttribute("aria-pressed",String(active===p));
     if(p.artPath){
       const img=el(pick,"img");img.alt="";img.onerror=()=>img.remove();img.src=p.artPath;
@@ -373,7 +395,18 @@
     const hp=el(text,"span",null,"pet-life");
     el(hp,"span").style.width=Math.min(100,p.hp*100/p.maxHp)+"%";
     el(text,"span","AC "+p.ac+" · ATK +"+p.atk+" · "+(fight?p.moveLeft:p.speed)+" ft"+(fight?" left":""),"pet-numbers");
-    const actions=el(card,"div",null,"pet-mini-actions");
+    if(!owned)el(text,"span",pick.title,"pet-owner");
+    else {
+      const row=el(card,"div",null,"pet-mini-actions");
+      if(!fight)actionsFor(row,p,ready,null,false);
+      dismissButton(row,p,ready);
+    }
+    for(const t of B.unlocked(p).filter(t=>!commands[t.name])){
+      pick.title+="\n"+t.name+" — "+(t.once&&spent(p,t.name)?"Used this battle.":t.text);
+    }
+    return card;
+  }
+  function actionsFor(actions,p,ready,enemy,fight){
     if(fight){
       const hit=button(actions,attackLabel(p),()=>attackPet(p),!ready||p.actionUsed||!enemy,"pet-hit");
       hit.title=enemy?"Target "+enemy.name+" · "+O.VTT.getUnitDistFt(p,enemy)+" ft":"Select a target";
@@ -394,53 +427,43 @@
         if(used)b.classList.add("pet-spent");
       }
     }
-    for(const t of skills.filter(t=>!commands[t.name])){
-      pick.title+="\n"+t.name+" — "+(t.once&&spent(p,t.name)?"Used this battle.":t.text);
-    }
-    return card;
   }
   function hud(){
     if(!game?.state)return;
     const v=O.VTT,dock=document.getElementById("vtt-combat-dock");
     const fight=game.combat,s=v?.state;
     const active=fight && v?.active && s && !fight.victoryPending?v.getActiveUnit():null;
-    const pets=fight?(active?v.getPlayerSummons():[]):preview("hero");
     const ready=fight?!!active && s.turn==="hero"&&!s.moving&&!s.targetMode:living("hero");
-    const driving=!!active?.isAlly && s.turn==="hero"&&!s.targetMode;
+    const driving=!!active?.isAlly && v.isPlayerSummon(active) && s.turn==="hero"&&!s.targetMode;
     dock?.classList.toggle("pet-driving",driving);
-    const toggle=document.getElementById("oh-combat-unit-toggle");
-    if(toggle){
-      toggle.hidden=!fight||!pets.length;
-      toggle.textContent="Pets "+pets.length;
-      toggle.title="Jump to the next pet in the party";
-    }
+    const hero=document.querySelector('#party-hud-row [data-party-drop="hero"]');
+    hero?.classList.toggle("hero-current",!!active && active===s.hero && s.turn==="hero" && !s.targetMode);
+    let label=document.getElementById("pet-active-label");
+    label?.replaceChildren();
     if(driving && dock){
-      let label=document.getElementById("pet-active-label");
       if(!label){
-        label=document.createElement("span");label.id="pet-active-label";
+        label=document.createElement("div");label.id="pet-active-label";
         document.getElementById("combat-category-tabs").before(label);
       }
-      label.replaceChildren();
-      button(label,"Hero",()=>selectUnit(null),!ready);
       const target=v.getSelectedEnemy();
       el(label,"span",active.name+(target?" → "+target.name:""));
+      actionsFor(el(label,"div",null,"pet-mini-actions"),active,ready,target,true);
     }
     if(!rail)return;
+    const pets=fight?(active?v.getLivingAllies():[]):companions().flatMap(a=>{
+      const id=idOf(a);
+      return id==="hero"||living(id)?preview(id):[];
+    });
     const slots=document.getElementById("party-hud-slots");
     const left=slots.scrollLeft;
     const focus=document.activeElement;
     const index=rail.contains(focus)?[...rail.querySelectorAll("button")].indexOf(focus):-1;
     rail.replaceChildren();
-    if(!pets.length){lastActive=null;page=-1;return;}
-    const enemy=fight?v.getSelectedEnemy():null;
-    const cards=pets.map((p,i)=>cardFor(p,i,active,ready,enemy,!!fight));
+    const cards=pets.map((p,i)=>cardFor(p,i,active,ready,!!fight));
     slots.scrollLeft=left;
-    if(active!==lastActive && driving){
-      page=pets.indexOf(active);
-      showCard(cards[page]);
-    }
+    if(active!==lastActive && driving)showCard(cards[pets.indexOf(active)]);
     if(index>=0)rail.querySelectorAll("button")[index]?.focus({preventScroll:true});
     lastActive=active;
   }
-  O.PetOrders={init:x=>{game=x;},open,close,cast,command,autoPrepare,npcTurn,deploy,hud,nextCard,mount,sheet,sources,quote,summon,preview};
+  O.PetOrders={init:x=>{game=x;},open,close,cast,command,autoPrepare,npcTurn,deploy,hud,selectHero,focusCard,dismiss,mount,sheet,sources,quote,summon,preview};
 })(window.OAKHAVEN);
