@@ -91,10 +91,11 @@ const rolls=new Map();
   assert(fs.existsSync(path.join(__dirname,"..",asset)));
   sandbox.Image=class { set src(value){this.path=value;if(value===asset)this.onload();} };
   const world={hero:{x:17,y:11},hooks:{},partyFollowers:[]};
-  function checkHitch(e){
+  function checkHitch(e,length){
+    const trail=length/2+.25;
     const m=e.merchantActor;
     const dx=m.rx-m.cartX,dy=m.ry-m.cartY;
-    assert(Math.abs(Math.hypot(dx,dy)-1.39)<1e-6);
+    assert(Math.abs(Math.hypot(dx,dy)-trail)<1e-6);
     let angle, drawn=false;
     const pen=new Proxy({
       rotate(a){angle=a;},
@@ -102,33 +103,40 @@ const rolls=new Map();
       drawImage(img,x,y,w,h){
         if(img.path!==asset)return;
         drawn=true;
-        assert(w>2*40 && w===2*h);
-        assert(Math.abs(Math.cos(angle)-dx/1.39)<1e-6);
-        assert(Math.abs(Math.sin(angle)-dy/1.39)<1e-6);
+        assert.equal(w,length*40); assert.equal(w,2*h);
+        assert(Math.abs(Math.cos(angle)-dx/trail)<1e-6);
+        assert(Math.abs(Math.sin(angle)-dy/trail)<1e-6);
       }
     },{get:(obj,k)=>obj[k]||(()=>({addColorStop(){}}))});
     le.render(pen,e,720,480,40,40,200,.5,[],world);
     assert(drawn);
+    assert(le.hitTest(e,(m.cartX+.5)*40,(m.cartY+.5)*40,40,40));
   }
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
     const start={x:8,y:5},end={x:8+dx*4-dy*4,y:5+dy*4+dx*4};
     const route=[...Array(4).fill({dx,dy}),...Array(4).fill({dx:-dy,dy:dx})];
-    for(const id of ["traveling_road_merchant","merchant_bandit_ambush"]){
-      const entry=encounters.LIST.find(t=>t.id===id);
+    const lengths={traveling_road_merchant:2.28,merchant_bandit_ambush:2.28,traveling_circus:2.56,
+      prison_escort:2.46,escaped_prison_wagon:2.46,passing_hearth:1.96,passing_toll:1.96,passing_keys:2.08,passing_wake:2.38};
+    for(const [id,length] of Object.entries(lengths)){
+      const trail=length/2+.25;
+      const entry=encounters.LIST.find(t=>t.id===id) || {id,kind:"discovery",livingMode:"road_merchant",
+        propType:id==="prison_escort"?"prison_wagon":id==="passing_wake"?"noble_carriage":"cart"};
       const e={...start,entry,kind:entry.kind};
       le.initEncounter(e,{def:{triggerZones:[{walkTo:start},{walkTo:end}]},now:0,
         isWalkableFn:walkable,findPathFn:(x,y)=>x===8&&y===5?route:[]});
       assert.equal(e.phase,"walking");
-      assert.equal(e.merchantActor.cartX,8-dx*1.39);
-      assert.equal(e.merchantActor.cartY,5-dy*1.39);
-      checkHitch(e);
+      assert.equal(e.merchantActor.cartX,8-dx*trail);
+      assert.equal(e.merchantActor.cartY,5-dy*trail);
+      checkHitch(e,length);
       for(let i=1;i<=95 && e.phase==="walking";i++)le.update(e,world,i*50,.05);
-      if(id==="traveling_road_merchant")e.merchantStopped=true;
+      assert(e.merchantActor.cartTravel>0);
+      checkHitch(e,length);
+      if(entry.livingMode==="road_merchant")e.merchantStopped=true;
       else assert.equal(e.phase,"ambush_live");
       const before=[e.merchantActor.cartX,e.merchantActor.cartY];
       le.update(e,world,4900,.05);
       assert.deepEqual([e.merchantActor.cartX,e.merchantActor.cartY],before);
-      checkHitch(e);
+      checkHitch(e,length);
     }
   }
 }

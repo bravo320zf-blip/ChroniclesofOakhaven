@@ -1850,10 +1850,11 @@
         this.paint(frame.getContext("2d"),frame.width,frame.height,performance.now());
         pan={frame,dir,start:performance.now()};
       }
+      const fromMapId = this.locationId;
       this.enter(nextId, { spawnDir: nextSpawnDir, skipRandomRoll: !!nextDef.isMassiveWilderness });
       this.pan=pan;
       if (this.hooks?.onPathTransition) {
-        this.hooks.onPathTransition(nextDef, { ...tz, spawnDir: nextSpawnDir });
+        this.hooks.onPathTransition(nextDef, { ...tz, fromMapId, spawnDir: nextSpawnDir });
       }
     },
 
@@ -3015,6 +3016,7 @@
       const fxBiome=this.def.nortariaBiome||this.def.fxTheme||this.def.zoneId||"";
       const waterMask=bgIm?._ready?M.fromImage(bgIm,usingCustom?this.def.customBgImg:this.def.bgImg,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:fxBiome}):null;
       if(waterMask)M.drawWater(ctx,w,h,ts,waterMask);
+      if(this.def.isMassiveWilderness && usingCustom)M.drawDecks(ctx,this.def.customBgImg,w,h);
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
         if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});

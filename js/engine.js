@@ -620,7 +620,7 @@
     const DAY_MINUTES = 1440;
     const DAWN_RESET_MINUTES = 360; // 6:00 AM daily refresh boundary
 
-    function toast(msg, type = "gold") {
+    function toast(msg, type = "gold", duration = 3000) {
       if (type === "bad") sfx("error");
       const box = document.getElementById("toast-container");
       if (!box) return;
@@ -640,7 +640,7 @@
         el.style.opacity = "0";
         el.style.transition = "opacity 0.25s ease";
         setTimeout(() => el.remove(), 260);
-      }, 3000);
+      }, duration);
     }
 
     function addLog(text, type = "normal") {
@@ -7078,13 +7078,9 @@
       let quote = "";
       if (discovered) {
         quote = `You already marked ${ql.label} on your own chart, friend. No need to ask around further.`;
-      } else if (sameSettlement) {
-        quote = `${adv.title}? Right here inside ${layered?.nearestSettlementName || "the city"}! ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
-      } else if (isNearby) {
-        quote = `Aye, folk round here whisper of ${adv.title}. ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
       } else {
-        const dirTxt = pth?.dirHint ? ` (${pth.dirHint})` : "";
-        quote = `That's well beyond our parish. Head toward ${layered?.nearestSettlementName || "the border town"} in ${layered?.biomeName || "those lands"}${dirTxt} — the locals there know the exact turnoff.`;
+        quote = [layered?.region, hintLevel >= 1 && layered?.fork,
+          hintLevel >= 2 && layered?.sensory, hintLevel >= 3 && ql.label].filter(Boolean).join(" ");
       }
 
       return {
@@ -17329,7 +17325,7 @@
             const blk = v.getBlockedSet(v.state.hero);
             for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
               const nx = tgt.x + dx, ny = tgt.y + dy;
-              if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+              if (v.canLand(nx, ny, blk)) {
                 v.state.hero.x = nx; v.state.hero.y = ny;
                 v.state.hero.vx = nx; v.state.hero.vy = ny;
                 v.recomputeHeroReachable();
@@ -18183,7 +18179,7 @@
           const blk = v.getBlockedSet(compUnit);
           for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
             const nx = target.x + dx, ny = target.y + dy;
-            if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+            if (v.canLand(nx, ny, blk)) {
               compUnit.x = nx; compUnit.y = ny; compUnit.vx = nx; compUnit.vy = ny;
               break;
             }
@@ -18346,7 +18342,7 @@
         const blk = v.getBlockedSet(compUnit);
         for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
           const nx = target.x + dx, ny = target.y + dy;
-          if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+          if (v.canLand(nx, ny, blk)) {
             compUnit.x = nx; compUnit.y = ny; compUnit.vx = nx; compUnit.vy = ny;
             break;
           }
@@ -22440,6 +22436,7 @@
           const layered = window.OAKHAVEN?.QUEST_LOCATIONS?.getLayeredClue?.(adv.id, ADVENTURES) || qLoc?.layeredClue || null;
           const isActive = state.activeQuestId === adv.id;
           const hLvl = getQuestHintLevel(adv.id, state);
+          const knownHere = state.discoveredWorldTiles?.includes(qLoc?.nodeId);
           const hintBadgeHtml = hLvl >= 3
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-900/90 border border-yellow-400/70 text-yellow-200">⭐ Exact Location</span>`
             : hLvl === 2
@@ -22449,9 +22446,10 @@
                 : "";
           const clueBlockHtml = layered
             ? `<div class="rounded-lg bg-stone-900/75 border border-amber-800/35 px-2.5 py-2 space-y-1 text-[11px] text-stone-300">
-                 <div><span class="text-amber-300 font-semibold">🗺️ Region:</span> ${layered.region}</div>
-                 <div><span class="text-emerald-300 font-semibold">🪧 Fork Tell:</span> ${layered.fork}</div>
-                 <div><span class="text-sky-300 font-semibold">🌬️ Sign:</span> ${layered.sensory}</div>
+                 <div>🗺️ ${layered.region}</div>
+                 ${hLvl >= 1 ? `<div class="text-emerald-300">🪧 ${layered.fork}</div>` : ""}
+                 ${hLvl >= 2 ? `<div class="text-sky-300">🔎 ${layered.sensory}</div>` : ""}
+                 ${hLvl >= 3 || knownHere ? `<div class="text-yellow-200">⭐ ${qLoc.label}</div>` : ""}
                </div>`
             : `<div class="text-[11px] text-stone-300 italic pt-0.5">
                  🧭 ${qLoc?.clue ? `<strong class="text-emerald-300">Location Clue:</strong> ${qLoc.clue}` : `<strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.`}
@@ -22477,6 +22475,21 @@
             <p class="text-xs text-stone-300 leading-relaxed">${adv.summary}</p>
             ${clueBlockHtml}
           `;
+          const trailNotes = window.OAKHAVEN.QuestClues?.notes(state, adv.id) || [];
+          if (trailNotes.length) {
+            const details = document.createElement("details");
+            details.className = "text-xs text-stone-300 space-y-1";
+            const summary = document.createElement("summary");
+            summary.className = "cursor-pointer text-amber-200 py-1";
+            summary.textContent = `🐾 Trail clues (${trailNotes.length})`;
+            details.appendChild(summary);
+            for (const note of trailNotes) {
+              const line = document.createElement("p");
+              line.textContent = note;
+              details.appendChild(line);
+            }
+            card.appendChild(details);
+          }
           card.querySelector("[data-set-active-quest]")?.addEventListener("click", () => {
             const nextId = (state.activeQuestId === adv.id) ? null : adv.id;
             state.activeQuestId = nextId;
@@ -22827,6 +22840,12 @@
             return;
           }
           if (nextDef?.id) {
+            const origin = window.OAKHAVEN.worldMap?.BY_ID[tz?.fromMapId] ? tz.fromMapId : state.currentOutskirtsNodeId;
+            const clue = window.OAKHAVEN.QuestClues?.advance(state, ADVENTURES, origin, nextDef.id);
+            if (clue) {
+              toast("🐾 " + clue, "gold", 6000);
+              addLog("🐾 " + ADVENTURES[state.activeQuestId].title + " — " + clue, "gold");
+            }
             state.currentOutskirtsNodeId = nextDef.id;
             ensureWorldTileDiscovered(nextDef.id);
           }
@@ -22985,6 +23004,7 @@
           if (!ql) return spots;
           const ent = ql.ENTRANCES_BY_NODE?.[mapId];
           if (ent) {
+            const [portalX,portalY] = window.OAKHAVEN.MapTerrain?.profile(ent.imgPath)?.portal || [9,3];
             // Collect uncompleted root OR unlocked sequel quests hosted at this entrance
             const hosted = Object.values(ADVENTURES).filter(adv => {
               if (!adv || adv.isRandomEncounter || state.completedQuests?.[adv.id]) return false;
@@ -23002,8 +23022,8 @@
                 allQuestIds: unlocked.map(a => a.id),
                 zoneName: ent.landmarkName,
                 label: unlocked.length > 1 ? `⚔️ Enter: ${ent.landmarkName} (${unlocked.length} Quests)` : `⚔️ Begin: ${primary.title}`,
-                x: 9,
-                y: 3
+                x: portalX,
+                y: portalY
               });
             } else if (hosted.length > 0) {
               spots.push({
@@ -23012,8 +23032,8 @@
                 questId: hosted[0].id,
                 zoneName: ent.landmarkName,
                 label: `🔒 ${ent.landmarkName} (Need Quest Lead)`,
-                x: 9,
-                y: 3
+                x: portalX,
+                y: portalY
               });
             }
           }
@@ -23154,7 +23174,7 @@
         getActiveQuestExitHint: (currentMapId) => {
           if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
           const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(state.activeQuestId, ADVENTURES);
-          if (!ql || ql.kind !== "entrance" || currentMapId === ql.nodeId) return null;
+          if (!ql || ql.kind !== "entrance" || currentMapId === ql.nodeId || getQuestHintLevel(state.activeQuestId) < 2) return null;
           const wm = window.OAKHAVEN?.worldMap;
           const pth = wm?.getShortestPath?.(currentMapId, ql.nodeId);
           if (!pth || !pth.nextDir || pth.steps < 1 || pth.steps > 4) return null;
@@ -23218,46 +23238,12 @@
           const scout = candidates[0];
           state._lastScoutBarkActorId = scout.id;
 
-          const prevSteps = state.lastActiveQuestSteps;
-          state.lastActiveQuestSteps = pth.steps;
-          const dWord = pth.nextDir ? pth.nextDir.toUpperCase() : pth.dirHint;
-          const distPhrase = pth.steps <= 2 ? "just ahead" : (pth.steps <= 6 ? "not far off" : (pth.steps <= 12 ? "some leagues off" : "far across the border"));
-          const stateKey = pth.steps === 0 ? "here"
-            : (pth.steps === 1 ? "next"
-            : (typeof prevSteps === "number" && pth.steps < prevSteps ? "closer"
-            : (typeof prevSteps === "number" && pth.steps > prevSteps ? "farther" : "bearing")));
-
-          const lines = {
-            Perception: {
-              here: `👁️ Hold—every sign for ${adv.title} points right here.`,
-              next: `👁️ Look ${dWord}—I spot the faint turnoff ahead.`,
-              closer: `👁️ We're getting warmer—signs thicken ${dWord}.`,
-              farther: `👁️ Wait, we're drifting away—bear ${dWord}.`,
-              bearing: `👁️ My eyes say ${adv.title} lies ${distPhrase}—head ${dWord}.`
-            },
-            Survival: {
-              here: `🐾 Fresh tracks and disturbed brush—we've arrived.`,
-              next: `🐾 The ground slopes off ${dWord}—footprints lead right in.`,
-              closer: `🐾 Trail's fresher now—keep pushing ${dWord}.`,
-              farther: `🐾 We lost the track—double back ${dWord}.`,
-              bearing: `🐾 Wind and game trails run ${dWord}; it's ${distPhrase}.`
-            },
-            Arcana: {
-              here: `🔮 Feel that resonance? The warded threshold is right here.`,
-              next: `🔮 Faint ley-static pulls straight ${dWord}.`,
-              closer: `🔮 The ambient hum is stronger—follow it ${dWord}.`,
-              farther: `🔮 The arcane thread grows dim—turn back ${dWord}.`,
-              bearing: `🔮 I sense a residual tremor ${distPhrase} to the ${pth.dirHint}; go ${dWord}.`
-            },
-            Stealth: {
-              here: `🗡️ Keep low—we're standing right on the approach.`,
-              next: `🗡️ Someone hid a path to the ${dWord}—foliage is parted.`,
-              closer: `🗡️ Fewer boot-scuffs ahead; stay quiet and edge ${dWord}.`,
-              farther: `🗡️ This road's too well-traveled—cut back ${dWord}.`,
-              bearing: `🗡️ Smuggler's instinct says slip ${dWord}; it's ${distPhrase}.`
-            }
-          };
-          const text = lines[scout.skill]?.[stateKey] || lines.Perception[stateKey];
+          const lastSign = state.questTrails?.[adv.id]?.entries?.filter(entry => entry.sign != null).at(-1);
+          const lastNote = window.OAKHAVEN.QuestClues?.evidence[adv.id]?.[lastSign?.sign];
+          if (!wm.BY_ID[currentMapId] || !ql) return null;
+          const text = pth.steps === 0 ? `We've reached ${ql.label}.`
+            : pth.steps === 1 && getQuestHintLevel(adv.id) >= 2 ? ql.layeredClue.sensory
+            : lastNote ? "Remember what we found? " + lastNote + "." : ql.clue;
           return { actorId: scout.id, skill: scout.skill, text };
         },
         hasPerceptionSkill: () => {

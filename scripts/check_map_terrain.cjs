@@ -1,7 +1,7 @@
 /* node scripts/check_map_terrain.cjs */
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const window={};for(const p of ["data/maps/terrain_profiles.js","js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window});
+const window={};for(const p of ["data/maps/terrain_profiles.js","js/map_terrain.js","data/maps/battle_map_manifest.js"])vm.runInNewContext(read(p),{window,console});
 const M=window.OAKHAVEN.MapTerrain,src="images/interiors/nortaria/trails/emerald_heartland_straight_ns_v2.jpg";
 function reachable(sx,sy,ok){const q=[[sx,sy]],seen=new Set([sx+","+sy]);while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+","+b;if(ok(a,b)&&!seen.has(k)){seen.add(k);q.push([a,b]);}}}return seen;}
 const open=(x,y)=>x>=0&&x<18&&y>=0&&y<12&&!["water","wall"].includes(M.bridgeTile(src,x,y,18,12)||M.authored(src,(x+.5)/18,(y+.5)/12));
@@ -17,12 +17,12 @@ const code=section("  function canUnitFit(","  function findNearestFit(")+sectio
 const C=new Function("const COLS=12,ROWS=8,VTT={state:null};"+code+";return {canUnitFit,isWalkable,computeReachable}")();
 const all=window.OAKHAVEN.battleMaps.mapGrids;
 for(const [p,g] of Object.entries(all)){
- const grid=g.rows.map(row=>[...row].map(ch=>({".":"open","D":"difficult","W":"water","#":"wall","C":"cover"})[ch]));
+ const grid=g.rows.map(row=>[...row].map(ch=>({"L":"lava","G":"gap",".":"open","D":"difficult","W":"water","#":"wall","C":"cover"})[ch]));
  const [sx,sy]=g.heroSpawn,[ex,ey]=g.enemySpawn;
  assert.ok(C.isWalkable(grid,sx,sy),p);assert.ok(C.isWalkable(grid,ex,ey),p);
  const r=C.computeReachable(grid,sx,sy,1000,null);
  assert.ok(Number.isFinite(r.dist[ey][ex]),p);
- for(let y=0;y<8;y++)for(let x=0;x<12;x++)if(["wall","cover","water"].includes(grid[y][x])){
+ for(let y=0;y<8;y++)for(let x=0;x<12;x++)if(["wall","cover","water","gap","lava"].includes(grid[y][x])){
   assert.ok(!C.isWalkable(grid,x,y),p);assert.ok(!C.canUnitFit(grid,x,y,1),p);assert.ok(!Number.isFinite(r.dist[y][x]),p);
  }
 }
@@ -151,3 +151,72 @@ const n=ellipses;
 M.drawWater(mock,1200,800,533,still);
 assert.ok(ellipses>n,"water continues after transient failure");
 console.log("Strict Canvas ellipse arguments, 91 successive still-water frames, and isolated effect failure recovery passed.");
+
+// Exercise the actual loader, target click, and pathfinder with the shipped encounter URLs.
+const sandbox = {window, console, Set};
+vm.runInNewContext(v.replace("window.OAKHAVEN.VTT = VTT;",
+ "window.OAKHAVEN.VTT = VTT; window.testGrid = {buildGridForMap,computeReachable,pickEnemySpawns,checkLineAndCover};"),sandbox);
+const V=window.OAKHAVEN.VTT, T=window.testGrid;
+const maps=window.OAKHAVEN.battleMaps;
+const urls=new Set([...Object.values(maps.biomes),...Object.values(maps.quests),...Object.values(maps.encounters)]);
+for(const url of urls) {
+ const g=maps.mapGrids[url];
+ assert.ok(g && fs.existsSync(path.join(__dirname,"..",url)),url);
+ assert.ok(g.rows.length===8 && g.rows.every(row=>/^[.#GLWCD]{12}$/.test(row)),url);
+ for(const flee of [true,false]){
+  const {grid,heroSpawn:h,enemySpawn:e}=T.buildGridForMap(url,0,"",flee);
+  const {dist}=T.computeReachable(grid,h.x,h.y,300,null);
+  const noExit=T.computeReachable(grid,h.x,h.y,300,null,{avoidExit:true}).dist;
+  let exits=0;
+  grid.forEach((row,y)=>row.forEach((t,x)=>{
+   if(t==="exit") {exits++;assert.ok(Number.isFinite(dist[y][x]),url);}
+   else if(C.isWalkable(grid,x,y))assert.ok(Number.isFinite(noExit[y][x]),url+" isolated "+x+","+y);
+   else assert.equal(dist[y][x],Infinity,url);
+  }));
+  assert.equal(exits>0,flee,url);
+  const spawns=T.pickEnemySpawns(grid,e,h,8,dist);
+  assert.equal(spawns.length,8,url);
+  for(const p of spawns)assert.ok(C.canUnitFit(grid,p.x,p.y,1),url);
+ }
+}
+for(const [key,from,voidTile,landing] of [
+ ["bm_urban_rooftop_chase",[2,2],[3,2],[4,2]],
+ ["bm_fire_magma_river",[2,3],[4,3],[7,3]]
+]){
+ const url=[...urls].find(p=>p.endsWith(key+".jpg"));
+ const {grid}=T.buildGridForMap(url,0,"",false);
+ const [x,y]=from,[tx,ty]=landing;
+ assert.ok(T.computeReachable(grid,x,y,300,null).dist[ty][tx] > (tx-x)*5);
+ assert.equal(T.checkLineAndCover(grid,x,y,tx,ty).blocked,false);
+ let confirmed=0;
+ V.state={grid,turn:"hero",hero:{x,y,moveLeft:30},enemies:[],targetMode:{type:"teleport",rangeFt:30,onConfirm(){confirmed++;}}};
+ V.spawnFloat=V.playAbilityVfx=()=>{};
+ V.handleTileClick(...voidTile);
+ assert.equal(confirmed,0);
+ assert.equal(V.state.hero.x,x);
+ V.handleTileClick(tx,ty);
+ assert.equal(confirmed,1);
+ assert.equal(V.state.hero.x,tx);
+}
+const roof=maps.mapGrids[maps.biomes.rooftops];
+assert.equal(roof.rows[4][6],"G","street under the hero in the reported fight");
+assert.equal(roof.rows[3][3],".","western plank");
+assert.equal(roof.rows[3][8],".","eastern plank");
+assert.equal(roof.rows[6][8],"G","broken planks do not reach the other building");
+assert.equal(maps.encounters.bk_b2_cat_and_mouse_p2,maps.biomes.rooftops);
+for(const flip of [false,true]){
+ const river="ashlands_straight_ew_v1.webp";
+ assert.equal(M.authored(river,flip?.76:.24,.28,flip),"wall");
+ assert.ok(flood(river,0,5,flip).has("17,5"));
+ assert.ok(flood("ashlands_straight_ns_v4.webp",9,0,flip).has("9,11"));
+}
+for(const [src,p] of Object.entries(window.OAKHAVEN.MapTerrainData.profiles)){
+ if(src.startsWith("ent_")){
+  const [x,y]=p.portal||[9,3];
+  assert.ok(flood(src,9,11).has(x+","+y),src);
+ }
+ if(p.deck)for(const path of p.deck)for(const [x,y] of path){
+   assert.equal(M.authored(src,(x+.5)/18,(y+.5)/12),"open",src);
+ }
+}
+console.log("Verified movement and exits on "+urls.size+" combat maps, roof and lava jumps, and painted routes.");

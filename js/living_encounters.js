@@ -206,46 +206,187 @@
     return true;
   }
 
-  // The two shafts face right in the source art. Keep their tips at the
-  // merchant's portrait rim, even on bends and while stopped for trade.
+  // The intact chassis faces right. Wreck sprites belong to stationary scenes.
   const ROAD_CART = "images/events/traveling_merchant_cart.png";
-  const CART_LENGTH = 2.28, CART_TRAIL = 1.39;
-  const coveredCart = pt => pt === "merchant_cart" || pt === "lantern_cart";
-
-  function hitchCart(m, pt, firstStep) {
-    if (coveredCart(pt)) {
-      m.cartX = m.rx - (firstStep.x - m.rx) * CART_TRAIL;
-      m.cartY = m.ry - (firstStep.y - m.ry) * CART_TRAIL;
-    }
+  const vehicles = {
+    traveling_circus: { length: 2.56, body: "circus" },
+    prison_escort: { length: 2.46, body: "cage" },
+    escaped_prison_wagon: { length: 2.46, body: "cage" },
+    passing_wake: { length: 2.38, body: "hearse" },
+    passing_hearth: { length: 1.96, body: "oven" },
+    passing_toll: { length: 1.96, body: "gate" },
+    passing_keys: { length: 2.08, body: "coffin" }
+  };
+  const merchantWagon = { length: 2.28 };
+  const animalRadii = {
+    passing_boar: .49, passing_hound: .4, passing_brood: .51, passing_stag: .54,
+    passing_crown: .33, passing_venom: .3, passing_hawk: .31, passing_croc: .56, passing_fox: .34
+  };
+  function vehicle(enc) {
+    if (enc.propType === "foot") return null;
+    return vehicles[enc.entry.id] || merchantWagon;
   }
 
-  function towCart(m, pt) {
+  function hitchCart(m, enc, firstStep) {
+    const cart = vehicle(enc);
+    if (!cart) return;
+    const dx = firstStep.x - m.rx, dy = firstStep.y - m.ry;
+    const scale = (cart.length / 2 + .25) / (Math.hypot(dx, dy) || 1);
+    m.cartX = m.rx - dx * scale;
+    m.cartY = m.ry - dy * scale;
+  }
+
+  function towCart(m, enc) {
+    const cart = vehicle(enc);
+    if (!cart) return;
     const dx = m.rx - m.cartX, dy = m.ry - m.cartY;
     const dist = Math.hypot(dx, dy);
-    const trail = coveredCart(pt) ? CART_TRAIL : 1.28;
-    if (dist > 0 && (coveredCart(pt) || dist > trail)) {
-      m.cartX = m.rx - dx * trail / dist;
-      m.cartY = m.ry - dy * trail / dist;
+    if (!dist) return;
+    const trail = cart.length / 2 + .25;
+    m.cartTravel = (m.cartTravel || 0) + Math.abs(dist - trail);
+    m.cartX = m.rx - dx * trail / dist;
+    m.cartY = m.ry - dy * trail / dist;
+  }
+
+  // Draw fittings in the wagon's own coordinates (488 x 244), including
+  // the wheels and the bunting, so nothing drifts sideways around corners.
+  function drawFittings(ctx, enc, cart, ts, angle) {
+    const box = (x,y,w,h,color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(x,y,w,h);
+    };
+    function panel(points, color, edge, width = 4) {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i=2;i<points.length;i+=2) ctx.lineTo(points[i],points[i+1]);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (edge) {
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+    const m = enc.merchantActor;
+    const rolling = enc.phase === "walking" && m.isMoving && !enc.merchantStopped;
+    const travel = m.cartTravel || 0;
+    const gold = "#efbf60", dark = "#352018";
+    const roof = [23,122,42,45,295,45,295,201,42,201];
+    const broken = enc.entry.id === "escaped_prison_wagon" && enc.phase !== "walking";
+    for (const side of [-1,1]) {
+      const y = 122 + side * 90;
+      // Tire highlights cycle with ground distance, never with idle time.
+      for (let i=0;i<6;i++) {
+        const x = 87 + (i*22 + 132 - (travel*188)%132)%132;
+        box(x,y-4,5,8,"rgba(207,177,129,.62)");
+      }
+      if (rolling) {
+        for (let i=0;i<3;i++) {
+          const p = (travel*1.65+i/3)%1;
+          ctx.fillStyle = "rgba(231,198,144," + .34*(1-p) + ")";
+          ctx.beginPath();
+          ctx.arc(89-p*89,y+side*p*17,6+p*15,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+    }
+    if (!cart.body) return;
+    if (cart.body === "circus") {
+      // Leave the original canvas folds visible through the dyed stripes.
+      for (let i=0;i<5;i++) {
+        const x = 51+i*51;
+        const tint = i%2 ? "rgba(4,95,101,.80)" : "rgba(166,13,40,.82)";
+        panel([x,51,x+30,51,x+19,122,x+30,193,x,193,x-12,122],tint,"#f1c66e",3);
+      }
+      for (const side of [-1,1]) {
+        const y = 122 + side*65;
+        box(42,y-3,249,6,gold);
+        for (let i=0;i<6;i++) {
+          const x = 45+i*41;
+          const sway = Math.sin(ts*.005+i+side)*6 - (rolling ? 12 : 0);
+          panel([x,y,x+38,y,x+19+sway,y+side*35],["#b71e38","#faba34","#127f80"][i%3],dark,2);
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(157,122,45,0,Math.PI*2);
+      ctx.fillStyle="#203449"; ctx.fill();
+      ctx.strokeStyle=gold; ctx.lineWidth=6; ctx.stroke();
+      panel([157,85,168,110,195,110,174,128,181,154,157,139,133,154,140,128,119,110,146,110],gold,"#af622a",3);
+    } else if (cart.body === "cage") {
+      panel(roof,"#272729","#151416",9);
+      for (let y=56;y<195;y+=23) box(46,y,241,18,"#624331");
+      if (!broken) {
+        ctx.save();
+        ctx.translate(157,122);
+        ctx.rotate(-angle);
+        drawMiniToken(ctx,0,0,61,{img:"images/tokens/human_rogue.png"},ts);
+        ctx.restore();
+      }
+      for (let x=48;x<=292;x+=40) {
+        if (broken && x>90 && x<220) continue;
+        box(x-6,48,14,148,"#19181a");
+        box(x-3,48,6,148,"#969595");
+      }
+      for (const y of [45,183]) {
+        box(39,y,263,18,"#42434a");
+        box(39,y,263,4,"#b4aba0");
+        for (let x=46;x<=290;x+=40) box(x,y+6,7,7,gold);
+      }
+    } else {
+      const hearse = cart.body === "hearse";
+      panel(roof,hearse ? "#211e2a" : "#563622",dark,7);
+      if (hearse || cart.body === "coffin") {
+        panel([48,84,212,61,270,88,270,156,212,183,48,160],hearse ? "#352c43" : "#855032",gold,6);
+        box(95,117,131,10,gold);
+        box(186,86,10,72,gold);
+      } else if (cart.body === "gate") {
+        for(let x=56;x<290;x+=35) box(x,58,28,128,"#216361");
+        for(const y of [70,155]) {
+          box(41,y,254,21,"#f1d191");
+          for(let x=45;x<280;x+=48) panel([x,y,x+24,y,x+36,y+21,x+12,y+21],"#9e3020");
+        }
+      } else if (cart.body === "oven") {
+        box(54,53,222,138,"#242328");
+        for(let y=63;y<185;y+=32) for(let x=62;x<265;x+=52) box(x,y,47,27,"#9c5030");
+        ctx.beginPath(); ctx.arc(135,122,52,0,Math.PI*2);
+        ctx.fillStyle="#191719";ctx.fill();ctx.strokeStyle="#77726c";ctx.lineWidth=10;ctx.stroke();
+        ctx.fillStyle="#ff862e";ctx.beginPath();ctx.arc(135,122,26+4*Math.sin(ts*.01),0,Math.PI*2);ctx.fill();
+        for(let i=0;i<4;i++) {
+          const p=(ts*.0006+i/4)%1;
+          ctx.fillStyle="rgba(213,206,191,"+.55*(1-p)+")";
+          ctx.beginPath();ctx.arc(135-p*148,122+Math.sin(p*6)*18,14+p*32,0,Math.PI*2);ctx.fill();
+        }
+      }
     }
   }
 
-  function drawRoadCart(ctx, cx, cy, mx, my, u) {
+  function drawRoadCart(ctx, enc, cx, cy, mx, my, u, ts) {
+    const cart = vehicle(enc);
+    if (!cart) return;
     const im = getSprite(ROAD_CART);
     if (!im?._ready) return;
-    const length = u * CART_LENGTH;
+    const length = u * cart.length;
+    const angle = Math.atan2(my - cy, mx - cx);
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(Math.atan2(my - cy, mx - cx));
+    ctx.rotate(angle);
+    ctx.save();
     ctx.shadowColor = "rgba(33, 19, 7, 0.52)";
     ctx.shadowBlur = u * 0.075;
     ctx.shadowOffsetY = u * 0.055;
     ctx.drawImage(im, -length / 2, -length / 4, length, length / 2);
+    ctx.restore();
+    ctx.translate(-length / 2, -length / 4);
+    ctx.scale(length/488,length/488);
+    drawFittings(ctx,enc,cart,ts,angle);
     ctx.restore();
   }
 
   // Preload lightweight camp & event prop sprites in browser
   if (typeof Image !== "undefined") {
     getSprite(ROAD_CART);
+    getSprite("images/tokens/human_rogue.png");
     Object.values(CAMP_IMG).forEach(getSprite);
     Object.values(EVENT_PROP_SPRITES).forEach(getSprite);
   }
@@ -377,7 +518,7 @@
     ctx.arc(ax, ay + bob, rad, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (opts.isLeader && !opts.downed) {
+    if (opts.isLeader && !opts.downed && !opts.hideBadge) {
       ctx.font = `${Math.max(9, Math.round(rad * 0.68))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(opts.friendly ? "🛒" : "👑", ax, ay + bob - rad - 3);
@@ -1334,7 +1475,7 @@
           speech: (entry.barks || MERCHANT_WARES_BARKS)[0],
           speechUntil: (ctx?.now || 0) + 3600
         };
-        hitchCart(enc.merchantActor, enc.propType, pair.path[0]);
+        hitchCart(enc.merchantActor, enc, pair.path[0]);
         enc.phase = "walking";
       } else {
         enc.phase = "done";
@@ -1359,10 +1500,10 @@
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
-          speech: entry.propType === "prison_wagon" ? "Halt! The axle broke—watch the trees!" : "Lovely day on the road...",
+          speech: entry.propType === "prison_wagon" ? "Halt! Keep clear of the cage—watch the trees!" : "Lovely day on the road...",
           speechUntil: (ctx?.now || 0) + 2800
         };
-        hitchCart(enc.merchantActor, enc.propType, pair.path[0]);
+        hitchCart(enc.merchantActor, enc, pair.path[0]);
         enc.phase = "walking";
       } else {
         enc.phase = "done";
@@ -1572,7 +1713,7 @@
             m.isMoving = true;
           }
           // Handcart trails smoothly behind
-          towCart(m, enc.propType);
+          towCart(m, enc);
           enc.x = m.rx;
           enc.y = m.ry;
           if (ts >= (enc.nextBarkTs || 0)) {
@@ -1617,7 +1758,7 @@
             m.ry += (dy / dist) * st;
             m.walkCycle = (m.walkCycle || 0) + dt * 10;
           }
-          towCart(m, enc.propType);
+          towCart(m, enc);
           enc.x = m.rx; enc.y = m.ry;
         }
         if (enc.pathIdx > (enc.midIdx ?? 2)) {
@@ -1822,46 +1963,12 @@
       if (m) {
         const cx = (m.cartX + 0.5) * cw, cy = (m.cartY + 0.5) * ch;
         const mx = (m.rx + 0.5) * cw, my = (m.ry + 0.5) * ch;
-        const pt = enc.propType || "merchant_cart";
-        if (coveredCart(pt)) {
-          drawRoadCart(ctx, cx, cy, mx, my, u);
-        } else if (pt !== "foot" && EVENT_PROP_SPRITES[pt]) {
-          drawLivingProp(ctx, cx, cy, u * (propSize(pt)/1.15), pt, ts, pulse, { hovered: isHov, scene:true });
-        } else if (pt !== "foot") {
-          // Subtle swaying lantern aura + gentle footstep dust puffs beside the walking merchant token
-          drawLivingProp(ctx, mx + u * 0.14, my - u * 0.08, u * 0.78, pt, ts, pulse, { hovered: isHov });
-          if (m.isMoving) {
-            for (let i = 0; i < 2; i++) {
-              const dp = ((ts * 0.0014 + i * 0.5) % 1);
-              ctx.fillStyle = `rgba(214, 198, 173, ${((1 - dp) * 0.34).toFixed(3)})`;
-              ctx.beginPath();
-              ctx.arc(cx + (i - 0.5) * u * 0.18, cy + u * 0.24 - dp * u * 0.12, u * (0.06 + dp * 0.1), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-        if (enc.entry.roadRole === "escort") {
-          drawMiniToken(ctx,cx,cy-u*.1,u*.29,{img:"images/tokens/human_rogue.png"},ts);
-          ctx.save();
-          ctx.strokeStyle="#302a29"; ctx.lineWidth=Math.max(1,u*.045);
-          for(let j=-2;j<=2;j++){
-            ctx.beginPath();ctx.moveTo(cx+j*u*.14,cy-u*.41);ctx.lineTo(cx+j*u*.14,cy+u*.21);ctx.stroke();
-          }
-          ctx.restore();
-        } else if (enc.entry.roadRole === "circus") {
-          ctx.save();
-          ctx.strokeStyle="#f1c272";ctx.lineWidth=1.5;
-          ctx.beginPath();ctx.moveTo(cx-u*.72,cy-u*.47);ctx.lineTo(cx+u*.72,cy-u*.47);ctx.stroke();
-          ["#eb4562","#ffce45","#35c9b1","#c280fc","#ff9644"].forEach((color,i)=>{
-            const x=cx+(i-2)*u*.27, y=cy-u*.47;
-            ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-u*.13,y);ctx.lineTo(x+u*.13,y);
-            ctx.lineTo(x+Math.sin(ts*.006+i)*u*.07,y+u*.27);ctx.fill();
-          });
-          ctx.restore();
-        }
-        drawMiniToken(ctx, mx, my, u * 0.44, m, ts);
+        drawRoadCart(ctx, enc, cx, cy, mx, my, u, ts);
+        const radius = animalRadii[enc.entry.id] || .44;
+        const hideBadge = !!enc.entry.roadRole || enc.propType === "prison_wagon";
+        drawMiniToken(ctx, mx, my, u * radius, hideBadge ? {...m, hideBadge} : m, ts);
         if (m.speech && ts < (m.speechUntil || 0)) {
-          speechQueue.push({ gx: m.rx, gy: m.ry, scale: 0.44, text: m.speech, variant: "npc" });
+          speechQueue.push({ gx: m.rx, gy: m.ry, scale: radius, text: m.speech, variant: "npc" });
         }
       }
     } else if (mode !== "road_patrol") {
@@ -1904,7 +2011,9 @@
     } else if (mode === "merchant_ambush" && enc.phase === "scavenge") {
       drawLabelPill(ctx, px, py - u * 0.85, w, "📦 Abandoned Cart — Scavenge");
     } else if (mode === "road_merchant" && enc.phase === "walking") {
-      drawLabelPill(ctx, px, py - u * 0.95, w, enc.entry.hoverLabel || "Traveling Merchant", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
+      const cartAbove = vehicle(enc) && enc.merchantActor?.cartY < enc.y - .4;
+      const labelY = cartAbove && py + u + 14 < h ? py + u : py - u * .95;
+      drawLabelPill(ctx, px, labelY, w, enc.entry.hoverLabel || "Traveling Merchant", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
     } else if (isHov) {
       const lbl = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
       drawLabelPill(
@@ -1924,7 +2033,16 @@
     for(const a of enc.actors||[]) pts.push({x:(a.rx+.5)*cw,y:(a.ry+.5)*ch,rad:Math.min(cw,ch)*.55});
     if (enc.merchantActor) {
       pts.push({ x: (enc.merchantActor.rx + 0.5) * cw, y: (enc.merchantActor.ry + 0.5) * ch });
-      if (enc.propType !== "foot") pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
+      const cart = vehicle(enc);
+      if (cart) {
+        const m = enc.merchantActor;
+        // Use the oriented chassis instead of a wide circle beside the road.
+        const angle = Math.atan2((m.ry-m.cartY)*ch,(m.rx-m.cartX)*cw);
+        const dx = px-(m.cartX+.5)*cw, dy = py-(m.cartY+.5)*ch;
+        const length = cart.length * Math.min(cw,ch);
+        if (Math.abs(dx*Math.cos(angle)+dy*Math.sin(angle)) < length*.54 &&
+            Math.abs(dy*Math.cos(angle)-dx*Math.sin(angle)) < length*.31) pts.push({x:px,y:py});
+      }
     }
     if (!enc.sceneProps && Array.isArray(enc.extraProps)) {
       for (const ep of enc.extraProps) {

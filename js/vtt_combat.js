@@ -96,9 +96,7 @@
       for (let dx = 0; dx < sz; dx++) {
         const x = ax + dx, y = ay + dy;
         if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
-        const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "water" || t === "exit") return false;
-        if (blockedPos && blockedPos.has(`${x},${y}`)) return false;
+        if (!isWalkable(grid, x, y, blockedPos) || grid[y][x] === "exit") return false;
       }
     }
     return true;
@@ -277,7 +275,7 @@
   function isWalkable(grid, x, y, blocked) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
     const t = grid[y][x];
-    if (t === "wall" || t === "cover" || t === "water") return false;
+    if (t === "wall" || t === "cover" || t === "water" || t === "gap" || t === "lava") return false;
     if (blocked) {
       if (blocked instanceof Set) {
         if (blocked.has(`${x},${y}`)) return false;
@@ -331,7 +329,7 @@
         const k = `${x},${y}`;
         if (used.has(k)) continue;
         const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "water" || t === "exit") continue;
+        if (!isWalkable(grid, x, y) || t === "exit") continue;
         if (reachDist && !isFinite(reachDist[y]?.[x])) continue;
         const dPrim = chebyshev(x, y, primarySpawn.x, primarySpawn.y);
         const dHero = chebyshev(x, y, heroSpawn.x, heroSpawn.y);
@@ -367,7 +365,7 @@
     const mapGrids = window.OAKHAVEN?.battleMaps?.mapGrids || {};
     const mg = mapUrl ? mapGrids[mapUrl] : null;
     if (mg && Array.isArray(mg.rows) && mg.rows.length === ROWS) {
-      const charMap = { ".": "open", "W": "water", "#": "wall", "C": "cover", "D": "difficult" };
+      const charMap = { "G": "gap", "L": "lava", ".": "open", "W": "water", "#": "wall", "C": "cover", "D": "difficult" };
       const grid = mg.rows.map(row => row.split("").slice(0, COLS).map(ch => charMap[ch] || "open"));
       const hs = mg.heroSpawn || [2, 4];
       const es = mg.enemySpawn || [9, 3];
@@ -378,8 +376,7 @@
           if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
           if (hs[0] === x && hs[1] === y) return false;
           if (es[0] === x && es[1] === y) return false;
-          const t = grid[y][x];
-          if (t === "wall" || t === "cover" || t === "water") return false;
+          if (!isWalkable(grid, x, y)) return false;
           return isFinite(reach.dist[y]?.[x]);
         };
         const leftOrder = [3, 4, 2, 5, 1, 6, 0, 7];
@@ -395,9 +392,17 @@
           const openPerim = perim.filter(([x, y]) => grid[y][x] === "open");
           picks = openPerim.length ? openPerim : perim;
         }
-        picks.slice(0, 2).forEach(([x, y]) => {
+        // An escape square ends movement. Never strand another tile behind it.
+        let exits = 0;
+        for (const [x, y] of picks) {
+          const original = grid[y][x];
           grid[y][x] = "exit";
-        });
+          const safe = computeReachable(grid, hs[0], hs[1], 300, null, {avoidExit:true}).dist;
+          if (grid.some((row,j) => row.some((cell,i) =>
+              cell !== "exit" && isFinite(reach.dist[j][i]) && !isFinite(safe[j][i])))) {
+            grid[y][x] = original;
+          } else if (++exits === 2) break;
+        }
       }
       return { grid, heroSpawn: { x: hs[0], y: hs[1] }, enemySpawn: { x: es[0], y: es[1] }, hasRealMapGrid: true };
     }
@@ -1125,6 +1130,10 @@
       return ally;
     },
 
+    canLand(x, y, blocked, size = 1) {
+      return !!this.state && canUnitFit(this.state.grid, x, y, size, blocked);
+    },
+
     getBlockedSet(excludeUnit) {
       const s = this.state;
       const set = new Set();
@@ -1156,7 +1165,7 @@
       const u = this.getActiveUnit();
       if (!u) return;
       const opts = u.isAlly
-        ? { flies: !!u.flies, isAquatic: !!u.flies }
+        ? { flies: !!u.flies, isAquatic: !!u.flies, sizeTiles:unitSize(u), avoidExit:true }
         : { isAquatic: s.hero.skills?.has("Athletics"), ignoreDifficult: s.hero.skills?.has("Survival") };
       s.reachable = computeReachable(s.grid, u.x, u.y, u.moveLeft, this.getBlockedSet(u), opts);
     },
@@ -1500,7 +1509,10 @@
             this.spawnFloat(tx, ty, `OUT OF RANGE (${dFt}ft)`, "#f87171");
             return;
           }
-          if (!isWalkable(s.grid, tx, ty, this.getBlockedSet(s.hero))) return;
+          if (!this.canLand(tx, ty, this.getBlockedSet(s.hero))) {
+            this.spawnFloat(tx, ty, "No safe landing", "#fca5a5");
+            return;
+          }
           const ox = s.hero.x, oy = s.hero.y;
           s.hero.x = tx; s.hero.y = ty;
           s.hero.vx = tx; s.hero.vy = ty;
@@ -1841,7 +1853,7 @@
 
       const compRange = c.wildShapeActive ? 5 : (c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5));
       const skills=window.OAKHAVEN.PersistentMagic.skills(c.compRef,this.magicState);
-      const movementOpts={isAquatic:skills.includes("Athletics"),ignoreDifficult:skills.includes("Survival")};
+      const movementOpts={avoidExit:true,isAquatic:skills.includes("Athletics"),ignoreDifficult:skills.includes("Survival")};
       const curDist = unitDistFt(c, target);
       const los = checkLineAndCover(s.grid, c.x, c.y, target.x, target.y);
       const blocked = this.getBlockedSet(c);
@@ -1892,7 +1904,7 @@
         const canAtk = best.d <= compRange && !best.blocked;
         if (!canAtk) {
           const blk2 = this.getBlockedSet(c);
-          const reach2 = computeReachable(s.grid, c.x, c.y, c.speed || 30, blk2, {});
+          const reach2 = computeReachable(s.grid, c.x, c.y, c.speed || 30, blk2, movementOpts);
           let dashBest = null, dashScore = best.d;
           for (let y = 0; y < ROWS; y++) {
             for (let x = 0; x < COLS; x++) {
@@ -1924,8 +1936,7 @@
         const nx = boss.x + dx, ny = boss.y + dy;
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
         if (blocked.has(`${nx},${ny}`)) continue;
-        const t = s.grid[ny][nx];
-        if (t === "wall" || t === "cover" || t === "water" || t === "exit") continue;
+        if (!canUnitFit(s.grid, nx, ny, 1, blocked)) continue;
         spot = { x: nx, y: ny };
         break;
       }
@@ -2014,7 +2025,7 @@
 
       if (curDist <= enemyRange && !los.blocked) {
         if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
-          const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, !!e.isAquatic);
+          const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let best = null, bestScore = Infinity;
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
@@ -2038,7 +2049,7 @@
         return { targetUnit: chosen, canAttack: true, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
-      const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, !!e.isAquatic);
+      const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
       let best = null, bestScore = Infinity;
       for (let y = 0; y <= ROWS - sz; y++) {
         for (let x = 0; x <= COLS - sz; x++) {
@@ -2060,7 +2071,7 @@
         const canAtk = best.d <= enemyRange && !best.blocked;
         if (!canAtk) {
           const blk2 = this.getBlockedSet(e);
-          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, !!e.isAquatic);
+          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let dashBest = null, dashScore = best.d;
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
@@ -2243,11 +2254,11 @@
       let best = null, bestScore = Infinity;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          if (!isWalkable(s.grid, x, y, blocked)) continue;
+          if (!this.canLand(x, y, blocked)) continue;
           const dTgt = tileToUnitChebyshev(x, y, targetEnemy);
           if (dTgt !== 1) continue;
           const dHero = Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) * FT_PER_SQ;
-          if (dHero < bestScore) {
+          if (dHero <= maxRangeFt && dHero < bestScore) {
             bestScore = dHero;
             best = { x, y };
           }
@@ -2267,6 +2278,11 @@
       if (!s || !targetUnit) return { ok: false };
       const hx = s.hero.x, hy = s.hero.y;
       const tx = targetUnit.x, ty = targetUnit.y;
+      const occupied = this.getBlockedSet(targetUnit);
+      occupied.delete(hx + "," + hy);
+      if (!this.canLand(hx, hy, occupied, unitSize(targetUnit)) ||
+          !this.canLand(tx, ty, occupied) ||
+          unitContainsTile({ ...targetUnit, x:hx, y:hy }, tx, ty)) return { ok:false };
       s.hero.x = tx; s.hero.y = ty; s.hero.vx = tx; s.hero.vy = ty;
       targetUnit.x = hx; targetUnit.y = hy; targetUnit.vx = hx; targetUnit.vy = hy;
       this.recomputeHeroReachable();
@@ -2525,7 +2541,7 @@
                 ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
               }
             } else if (dFt <= rFt) {
-              if (rMode === "teleport" && !isWalkable(s.grid, x, y, blockedUnits)) continue;
+              if (rMode === "teleport" && !this.canLand(x, y, blockedUnits)) continue;
               if ((rMode === "melee" || rMode === "ranged") && dFt === 0) continue;
               if (rMode === "ally" && !rangeOverlay.allowSelf && dFt === 0) continue;
               const losCheck = rNeedsLos ? checkLineAndCover(s.grid, s.hero.x, s.hero.y, x, y) : { blocked: false };
@@ -2589,7 +2605,7 @@
           const t = s.grid[y][x];
           const px = x * TILE, py = y * TILE;
           if (!hasPaintedBg) {
-            if (t === "wall") {
+            if (t === "wall" || t === "gap" || t === "lava") {
               ctx.fillStyle = "rgba(24, 20, 18, 0.72)";
               ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
               ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
@@ -2876,7 +2892,7 @@
         ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
 
         const tType = s.grid[y][x];
-        const label = provokesOA
+        const label = tType === "gap" ? "Drop" : tType === "lava" ? "Lava" : provokesOA
           ? `⚠ OA! (${c}ft)`
           : (canMove ? (tType === "water" ? `Swim ${c}ft` : `Move ${c}ft`) : (tType === "water" ? "Water (Impassable)" : (tType === "cover" ? "Half Cover +2 AC" : (tType === "wall" ? "Impassable" : (tType === "difficult" ? "Difficult (10ft)" : `${distFt(s.hero.x, s.hero.y, x, y)}ft`)))));
         ctx.fillStyle = "rgba(12, 10, 9, 0.85)";

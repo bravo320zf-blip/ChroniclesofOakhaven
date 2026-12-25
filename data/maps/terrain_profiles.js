@@ -1116,6 +1116,116 @@ for(const [name,patch] of Object.entries({
  const previous=profiles[name]||{};
  profiles[name]={...previous,...patch};
 }
+// Lava flows cross these roads. Leave the actual deck open in both directions.
+const rect=(x1,y1,x2,y2)=>[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];
+profiles["ashlands_straight_ew_v1.webp"]={
+ open:[rect(0,338,1200,462)],
+ solid:[[[118,0],[245,0],[380,116],[308,234],[345,348],[301,594],[422,800],[200,800],[167,653],[220,520],[185,285],[281,125]]]
+};
+profiles["ashlands_straight_ns_v4.webp"]={
+ open:[rect(532,0,668,800)],
+ solid:[[[0,294],[311,403],[563,391],[808,399],[1200,293],[1200,420],[870,479],[295,477],[0,395]]]
+};
+profiles["ashlands_fork_s_v1.webp"]={
+ open:[rect(0,335,1200,465),rect(532,400,668,800)],
+ solid:[[[651,62],[910,0],[996,122],[859,229],[666,190]]]
+};
+// Stone causeways between molten pools at the volcanic quest gates.
+for(const id of ["bk_b16_marg_grandmothers_fire","bk_b10_tob2_13_fire_fury","bk_b11_p2_11_aganatha","bk_b15_tomb_of_mercy",
+ "bk_b18_tob3_caldera","bk_b19_seal_rhydaas","bk_b20_firefalls_ghoss","bk_b5_fire_cult","bk_b9_tob2_6_crystalline"]){
+ const fury=id.endsWith("fire_fury");
+ const falls=id.endsWith("firefalls_ghoss");
+ const bank=fury ? [[0,0],[510,0],[510,355],[350,432],[275,598],[0,721]]
+   : falls ? [[0,0],[480,0],[480,384],[415,546],[0,454]]
+   : [[0,0],[540,0],[540,478],[237,544],[0,483]];
+ profiles["ent_"+id+".webp"]={
+   open:[rect(550,168,650,800)],
+   solid:[bank,bank.map(([x,y])=>[1200-x,y])]
+ };
+}
+// Snow, shadow and blue stone can resemble deep water in the pixel sampler.
+profiles["frostbound_marches_fork_n_v1.webp"]={open:[rect(0,339,1200,462),rect(542,0,658,410)]};
+profiles["emerald_heartland_straight_ns_v4.jpg"].open=[rect(552,0,665,242)];
+for(const id of ["bk_b15_portal_hunt","bk_b13_time_twister","bk_b14_cry_for_help","bk_pt_11_bloodstone_tower",
+ "bk_pt_12_lunar_knight","bk_b5_trollkin_hunt","bk_bol_18_aboleths_grotto","bk_b13_night_messengers",
+ "thornwood","bk_b20_rime_and_salt","frostpeak","nf_1_secrets_ice","amber_sanctuary","bk_b10_p2_1_starry_breach",
+ "bk_b8_ms_1_crossroads","bk_b13_pale_roses","bk_bol_05_doom_croaker","bk_b19_seven_steeds",
+ "bk_b8_prep_5_icebound","bk_b18_tob3_green_sanctum","bk_b5_ice_maiden","bk_b10_tob2_10_mountain_lotus",
+ "bk_b9_prep_9_atop_mountain",
+ "bk_b16_marg_fang","ul_rising_sun","bk_b8_prep_2_pallon","bk_b16_derende_1",
+ "bk_pt_02_midnight_tree","bk_b12_sea_of_bones","ul_skullcap_forest","bk_b17_tob3_pavilion",
+ "bk_b13_horn_revels","bk_b15_crystalline_sepulcher","bk_b20_rune_crypt_sianis","bk_b15_down_the_gullet",
+ "bk_b25_raw_chaos_portal","bk_b21_trollheim_1","bk_b6_frozen_castle"]){
+ profiles["ent_"+id+".webp"]={open:[rect(548,180,652,800)]};
+}
+// Follow the left fork to the mine door, away from the open sinkhole.
+profiles["ent_ul_midden_flayed.webp"]={
+ portal:[4,3],
+ open:[rect(548,552,652,800),rect(290,550,640,642),rect(238,184,365,638)],
+ solid:[[[392,60],[928,50],[972,310],[750,474],[485,409]]]
+};
+profiles["ent_bk_b18_tob3_deep_king.webp"]={
+ open:[rect(546,546,656,800),rect(276,538,664,638),rect(240,346,376,632),
+       rect(287,332,655,439),rect(542,179,654,423)],
+ solid:[rect(0,426,1200,549)]
+};
+// Massive maps use an 18 x 12 grid. Trace the painted routes in tile centers.
+// Each segment has a little overlap at bends for four-direction movement.
+function band(path,r){
+ const polygons=[];
+ for(let i=1;i<path.length;i++){
+  const [x,y]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-y)||1;
+  const dx=(u-x)/len*r,dy=(v-y)/len*r;
+  polygons.push([[x-dx-dy,y-dy+dx],[x-dx+dy,y-dy-dx],[u+dx+dy,v+dy-dx],[u+dx-dy,v+dy+dx]]
+    .map(([a,b])=>[(a+.5)*1200/18,(b+.5)*800/12]));
+ }
+ return polygons;
+}
+function routes(name,width,paths,deck=[],restrict=false){
+ const open=paths.flatMap(path=>band(path,width));
+ for(const path of deck) open.push(...band(path,.83));
+ profiles[name+".webp"]={open,deck,offPath:restrict};
+}
+// Missing spans connect the painted ends of boardwalks to neighboring maps.
+routes("eh_kingsford_sw",1.15,[[[5,11],[5,8],[8,6],[12,3],[17,4]]],[[[4,0],[4,2],[7,5]]]);
+routes("sf_blackreed_nw",1.25,[[[10,3],[11,8]],[[11,6],[17,6]],[[11,7],[11,11]]],[[[11,0],[11,3]]],true);
+routes("sf_blackreed_ne",1.1,[[[0,6],[5,5]],[[9,7],[11,8],[11,11]]],[[[5,5],[9,7]],[[10,7],[11,5]]],true);
+routes("sf_blackreed_sw",1.15,[[[11,0],[11,6],[17,6]],[[11,6],[6,6],[5,8],[3,9],[3,11]]],[],true);
+routes("sf_blackreed_se",1.15,[[[0,6],[6,6],[9,7],[11,5],[13,7],[17,7]]],[[[6,0],[6,6]]],true);
+routes("sf_greenflame_se",1.1,[[[0,7],[4,7],[6,5],[10,4],[13,7],[17,7]],[[9,4],[9,8]]],[[[5,0],[5,6]]],true);
+routes("sf_greenflame_ne",1.05,[[[0,7],[5,6],[8,7],[10,11]],[[8,7],[11,5]]],[],true);
+routes("sf_greenflame_nw",1.05,[[[0,7],[6,6],[9,7],[17,7]],[[5,0],[6,6],[10,9],[10,11]],[[9,7],[11,5]]],[],true);
+routes("sf_greenflame_sw",1.1,[[[5,0],[6,5],[9,7],[17,7]]],[],true);
+routes("sf_lantern_basin_ne",1.1,[[[0,7],[6,5],[10,6],[11,11]],[[10,0],[11,7]]],[],true);
+routes("sf_lantern_basin_nw",1.1,[[[0,7],[6,5],[11,7],[17,7]],[[11,4],[11,11]]],[],true);
+routes("sf_lantern_basin_se",1.25,[[[0,7],[5,6],[11,6],[17,6]],[[9,0],[7,5],[10,6]]],[],true);
+routes("sf_lantern_basin_sw",1.2,[[[9,0],[9,6],[13,6],[17,7]]],[],true);
+routes("ir_thunderbridge_ne",1.25,[[[0,5],[9,5],[12,5]],[[9,5],[9,11]]],[],true);
+routes("ir_thunderbridge_nw",1.2,[[[8,0],[9,5],[9,11]],[[8,4],[13,5],[17,5]]],[],true);
+routes("ir_thunderbridge_se",1.25,[[[0,5],[6,4],[8,9],[17,9]],[[6,0],[6,4],[10,4]]],[[[9,9],[17,9]]],true);
+routes("ir_thunderbridge_sw",1.4,[[[0,8],[8,9],[17,9]],[[9,0],[9,9]]],[[[11,9],[17,9]]],true);
+routes("sc_silverleaf_nw",1.35,[[[6,0],[6,4],[11,4],[15,6],[17,6]],[[6,4],[5,7],[8,11]]]);
+routes("mr_shardfield_nw",1.35,[[[0,3],[5,6],[10,4],[15,6],[17,6]],[[6,11],[6,6],[10,7]]]);
+routes("mr_shardfield_ne",1.2,[[[0,2],[8,5],[10,7],[10,11]]]);
+routes("mr_observatory_ne",1.3,[[[0,6],[4,6],[6,9],[10,9],[12,11]],[[4,6],[6,3],[10,3],[12,6],[10,9]]]);
+routes("mr_observatory_sw",1.3,[[[5,0],[5,5],[7,6],[10,3],[13,4],[17,5]]],[[[12,4],[15,5]]]);
+routes("mr_observatory_se",1.35,[[[0,6],[7,6],[9,6]],[[8,0],[8,6],[6,11]]]);
+routes("mr_mirrorpools_sw",1.05,[[[0,2],[5,6],[8,6],[8,9],[5,11]],[[3,0],[6,5]],[[8,6],[8,2],[15,2],[17,6]]]);
+for(const [name,paths] of Object.entries({
+ glacier_crack_nw:[[[10,0],[11,4],[17,4]],[[11,4],[9,11]],[[11,4],[7,5]]],
+ glacier_crack_ne:[[[0,5],[4,5],[8,8],[7,11]]],
+ glacier_crack_se:[[[0,4],[5,4],[12,7],[17,5]],[[6,0],[5,4]]],
+ mammoth_hollow_ne:[[[0,5],[7,5],[9,3],[13,5],[15,0]],[[10,5],[8,11]]],
+ mammoth_hollow_sw:[[[9,0],[8,5],[17,5]],[[8,5],[9,11]]],
+ mammoth_hollow_se:[[[0,5],[8,5],[9,11]],[[8,0],[8,5]]],
+ rime_lake_nw:[[[0,5],[6,5],[10,5],[17,5]],[[4,0],[6,5],[7,11]]],
+ rime_lake_ne:[[[0,5],[8,5],[12,3]],[[8,5],[9,11]]],
+ rime_lake_sw:[[[17,6],[7,6],[8,0]]],
+ rime_lake_se:[[[0,6],[6,6],[11,6],[17,6]],[[5,0],[6,6]]]
+})) routes("fm_"+name,1.55,paths);
+// Deep crevasses stay closed outside their bridges.
+profiles["fm_glacier_crack_ne.webp"].solid=[rect(140,0,255,800)];
+profiles["fm_glacier_crack_se.webp"].solid=[[[655,0],[847,0],[449,800],[210,800]]];
 const waterFlow={
   "emerald_heartland_straight_ns_v1.jpg": {
     "paths": [
