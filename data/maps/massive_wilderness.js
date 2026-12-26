@@ -8,6 +8,11 @@
 
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
+  // Travel from the painted path end, with arrivals one step clear of the trigger.
+  function landing(x, y, sx, sy) {
+    return { landing: true, x1:x, x2:x, y1:y, y2:y, walkTo:{x,y}, spawn:{x:sx,y:sy} };
+  }
+
   function spot(dir, center) {
     if (dir === "north" || dir === "south") {
       const c = clamp(Math.round(center), 2, 15);
@@ -241,8 +246,8 @@
           id: "mw_eh_kingsford_sw",
           name: "Old Kingsford • Shattered Viaduct",
           img: "images/battlemaps/massive/emerald_heartland/eh_kingsford_sw.webp",
-          spawn: { x: 6, y: 7 },
-          exitSpots: { north: spot("north", 4), south: spot("south", 5), east: spot("east", 4) },
+          spawn: { x: 5, y: 7 },
+          exitSpots: { north: spot("north", 3), south: spot("south", 5), east: spot("east", 4) },
           exits: {
             north: ex("mw_eh_kingsford_nw", "Ruined Tollhouse", "south"),
             south: ex(null, "Back to Road", "north", { external: true, role: "entryA" }),
@@ -250,7 +255,7 @@
           },
           poi: {
             id: "poi_eh_kingsford_sw",
-            x: 10, y: 5, icon: "🌉", title: "Shattered Viaduct Bridge",
+            x: 9, y: 4, icon: "🌉", title: "Shattered Viaduct Bridge",
             stat: "agility", skill: "Perception", dc: 12,
             intro: "Whitewater foams violently around the mossy broken piers of a collapsed viaduct right below the arched stone bridge.",
             passText: "Spotting a dry niche in the keystone wall, you fish out an old captain's oilskin satchel intact!",
@@ -565,7 +570,7 @@
           name: "Blackreed • Mud-Hillock Camp",
           img: "images/battlemaps/massive/shadowfen/sf_blackreed_nw.webp",
           spawn: { x: 11, y: 4 },
-          exitSpots: { north: spot("north", 11), east: spot("east", 6), south: spot("south", 11) },
+          exitSpots: { north: landing(11,3,11,4), east: spot("east", 6), south: spot("south", 11) },
           exits: {
             north: ex(null, "Back to Road", "south", { external: true, role: "entryA" }),
             east: ex("mw_sf_blackreed_ne", "Basalt Obelisk", "west"),
@@ -592,15 +597,15 @@
           id: "mw_sf_blackreed_ne",
           name: "Blackreed • Tilted Basalt Obelisk",
           img: "images/battlemaps/massive/shadowfen/sf_blackreed_ne.webp",
-          spawn: { x: 6, y: 6 },
-          exitSpots: { west: spot("west", 6), south: spot("south", 11) },
+          spawn: { x: 9, y: 8 },
+          exitSpots: { west: landing(8,8,9,8), south: spot("south", 11) },
           exits: {
             west: ex("mw_sf_blackreed_nw", "Mud-Hillock Camp", "east"),
             south: ex("mw_sf_blackreed_se", "Toadstool Rune-Ring", "north")
           },
           poi: {
             id: "poi_sf_blackreed_ne",
-            x: 11, y: 5, icon: "🗿", title: "Tilted Black Basalt Obelisk",
+            x: 9, y: 7, icon: "🗿", title: "Tilted Black Basalt Obelisk",
             stat: "arcana", skill: "Arcana", dc: 12,
             intro: "A tall rune-etched black monolith leans crookedly out of ringed standing stones in the misty emerald channel.",
             passText: "Translating the drowned cipher unlocks an arcane surge — replenishing mana and yielding a forgotten coin offering!",
@@ -649,8 +654,8 @@
           id: "mw_sf_blackreed_se",
           name: "Blackreed • Toadstool Rune-Ring",
           img: "images/battlemaps/massive/shadowfen/sf_blackreed_se.webp",
-          spawn: { x: 7, y: 6 },
-          exitSpots: { west: spot("west", 6), north: spot("north", 6), east: spot("east", 7) },
+          spawn: { x: 10, y: 6 },
+          exitSpots: { west: landing(8,7,9,7), north: landing(10,4,10,5), east: spot("east", 7) },
           exits: {
             west: ex("mw_sf_blackreed_sw", "Sunken Boat-Shed", "east"),
             north: ex("mw_sf_blackreed_ne", "Basalt Obelisk", "south"),
@@ -774,8 +779,8 @@
           id: "mw_sf_greenflame_se",
           name: "Greenflame • Vault Sanctuary",
           img: "images/battlemaps/massive/shadowfen/sf_greenflame_se.webp",
-          spawn: { x: 7, y: 6 },
-          exitSpots: { west: spot("west", 7), north: spot("north", 5), east: spot("east", 7) },
+          spawn: { x: 7, y: 5 },
+          exitSpots: { west: spot("west", 7), north: landing(5,4,5,5), east: spot("east", 7) },
           exits: {
             west: ex("mw_sf_greenflame_sw", "Cyclopean Gateway", "east"),
             north: ex("mw_sf_greenflame_ne", "Marsh Gas Vents", "south"),
@@ -783,7 +788,7 @@
           },
           poi: {
             id: "poi_sf_greenflame_se",
-            x: 9, y: 7, icon: "🟢", title: "Greenflame Vault Lid",
+            x: 9, y: 4, icon: "🟢", title: "Greenflame Vault Lid",
             stat: "arcana", skill: "Arcana", dc: 13,
             intro: "Four braziers burning pale green encircle an immense circular rune-carved vault lid half-submerged in clear emerald bogwater.",
             passText: "Aligning the outer rune-dial opens a hidden offering drawer overflowing with ancient emerald-era gold & arcane power!",
@@ -1359,7 +1364,7 @@
           name: "Thunderbridge • Whitewater Arch",
           img: "images/battlemaps/massive/ironreach/ir_thunderbridge_sw.webp",
           spawn: { x: 9, y: 9 },
-          exitSpots: { north: spot("north", 9), west: spot("west", 8), east: spot("east", 9) },
+          exitSpots: { north: spot("north", 9), west: spot("west", 8), east: landing(12,9,11,9) },
           exits: {
             north: ex("mw_ir_thunderbridge_nw", "Lion Bridgehead", "south"),
             west: ex(null, "Back to Road", "east", { external: true, role: "entryA" }),
@@ -1387,7 +1392,7 @@
           name: "Thunderbridge • Overhang Goat-Cave",
           img: "images/battlemaps/massive/ironreach/ir_thunderbridge_se.webp",
           spawn: { x: 7, y: 5 },
-          exitSpots: { west: spot("west", 5), north: spot("north", 6), east: spot("east", 9) },
+          exitSpots: { west: spot("west", 5), north: spot("north", 6), east: landing(15,9,14,9) },
           exits: {
             west: ex("mw_ir_thunderbridge_sw", "Whitewater Arch", "east"),
             north: ex("mw_ir_thunderbridge_ne", "Cable-Hoist Landing", "south"),
@@ -1395,7 +1400,7 @@
           },
           poi: {
             id: "poi_ir_thunderbridge_se",
-            x: 10, y: 4, icon: "🕳️", title: "Cairn-Marked Mountain Cavern",
+            x: 7, y: 4, icon: "🕳️", title: "Cairn-Marked Mountain Cavern",
             stat: "spirit", skill: "Survival", dc: 12,
             intro: "Stacked stone cairns frame a dark cavern mouth tucked beneath massive slate overhangs above the curving switchback.",
             passText: "Behind a dry shelf inside the mouth rests an old courier's tin containing runed shards and silver!",
@@ -2106,14 +2111,14 @@
           name: "Observatory • Shattered Astrolabe",
           img: "images/battlemaps/massive/mystic_reach/mr_observatory_sw.webp",
           spawn: { x: 5, y: 3 },
-          exitSpots: { north: spot("north", 5), east: spot("east", 5) },
+          exitSpots: { north: spot("north", 5), east: landing(12,3,11,3) },
           exits: {
             north: ex("mw_mr_observatory_nw", "Telescope Mount", "south"),
             east: ex("mw_mr_observatory_se", "Fissure Plank Bridge", "west")
           },
           poi: {
             id: "poi_mr_observatory_sw",
-            x: 7, y: 6, icon: "⚙️", title: "Shattered Celestial Astrolabe",
+            x: 6, y: 6, icon: "⚙️", title: "Shattered Celestial Astrolabe",
             stat: "arcana", skill: "Arcana", dc: 13,
             intro: "Interlocking tarnished brass gear-rings lie cracked across a grand sunken mosaic floor overlooked by fractured quartz spires.",
             passText: "Freeing the jammed outer meridian ring yields glistening obsidian dust and a cache of antique celestial gold!",

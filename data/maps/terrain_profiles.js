@@ -1181,34 +1181,34 @@ function band(path,r){
  }
  return polygons;
 }
-function routes(name,width,paths,deck=[],restrict=false){
+function routes(name,width,paths,restrict=false){
  const open=paths.flatMap(path=>band(path,width));
- for(const path of deck) open.push(...band(path,.83));
- profiles[name+".webp"]={open,deck,offPath:restrict};
+ profiles[name+".webp"]={open,offPath:restrict};
 }
-// Missing spans connect the painted ends of boardwalks to neighboring maps.
-routes("eh_kingsford_sw",1.15,[[[5,11],[5,8],[8,6],[12,3],[17,4]]],[[[4,0],[4,2],[7,5]]]);
-routes("sf_blackreed_nw",1.25,[[[10,3],[11,8]],[[11,6],[17,6]],[[11,7],[11,11]]],[[[11,0],[11,3]]],true);
-routes("sf_blackreed_ne",1.1,[[[0,6],[5,5]],[[9,7],[11,8],[11,11]]],[[[5,5],[9,7]],[[10,7],[11,5]]],true);
-routes("sf_blackreed_sw",1.15,[[[11,0],[11,6],[17,6]],[[11,6],[6,6],[5,8],[3,9],[3,11]]],[],true);
-routes("sf_blackreed_se",1.15,[[[0,6],[6,6],[9,7],[11,5],[13,7],[17,7]]],[[[6,0],[6,6]]],true);
-routes("sf_greenflame_se",1.1,[[[0,7],[4,7],[6,5],[10,4],[13,7],[17,7]],[[9,4],[9,8]]],[[[5,0],[5,6]]],true);
-routes("sf_greenflame_ne",1.05,[[[0,7],[5,6],[8,7],[10,11]],[[8,7],[11,5]]],[],true);
-routes("sf_greenflame_nw",1.05,[[[0,7],[6,6],[9,7],[17,7]],[[5,0],[6,6],[10,9],[10,11]],[[9,7],[11,5]]],[],true);
-routes("sf_greenflame_sw",1.1,[[[5,0],[6,5],[9,7],[17,7]]],[],true);
-routes("sf_lantern_basin_ne",1.1,[[[0,7],[6,5],[10,6],[11,11]],[[10,0],[11,7]]],[],true);
-routes("sf_lantern_basin_nw",1.1,[[[0,7],[6,5],[11,7],[17,7]],[[11,4],[11,11]]],[],true);
-routes("sf_lantern_basin_se",1.25,[[[0,7],[5,6],[11,6],[17,6]],[[9,0],[7,5],[10,6]]],[],true);
-routes("sf_lantern_basin_sw",1.2,[[[9,0],[9,6],[13,6],[17,7]]],[],true);
-routes("ir_thunderbridge_ne",1.25,[[[0,5],[9,5],[12,5]],[[9,5],[9,11]]],[],true);
-routes("ir_thunderbridge_nw",1.2,[[[8,0],[9,5],[9,11]],[[8,4],[13,5],[17,5]]],[],true);
-routes("ir_thunderbridge_se",1.25,[[[0,5],[6,4],[8,9],[17,9]],[[6,0],[6,4],[10,4]]],[[[9,9],[17,9]]],true);
-routes("ir_thunderbridge_sw",1.4,[[[0,8],[8,9],[17,9]],[[9,0],[9,9]]],[[[11,9],[17,9]]],true);
+// Keep the west-bank approach on grass. Only the painted stone arch crosses the river.
+routes("eh_kingsford_sw",.82,[[[3,0],[3,4],[4,5],[5,6],[5,8],[5,11]],[[5,7],[8,5],[11,3],[13,3],[15,4],[17,4]]]);
+profiles["eh_kingsford_sw.webp"].water=[[[268,0],[480,0],[600,200],[770,330],[905,517],[1200,675],[1200,800],[1050,800],[840,672],[820,800],[665,800],[555,590],[478,420],[442,316],[340,209]]];
+routes("sf_blackreed_nw",.92,[[[11,3],[11,11]],[[9,6],[17,6]],[[10,4],[12,4],[12,7],[9,7],[9,5],[11,5]]],true);
+routes("sf_blackreed_ne",.8,[[[8,8],[9,7],[10,8],[11,9],[11,11]],[[9,7],[9,8],[10,9]]],true);
+routes("sf_blackreed_sw",1.15,[[[11,0],[11,6],[17,6]],[[11,6],[6,6],[5,8],[3,9],[3,11]]],true);
+routes("sf_blackreed_se",.88,[[[8,7],[10,6],[11,4],[12,5],[12,7],[17,7]],[[9,7],[11,7],[11,5],[10,5],[10,4],[12,4]]],true);
+routes("sf_greenflame_se",.8,[[[0,7],[3,7],[6,5],[10,4],[12,5],[13,7],[17,7]],[[5,4],[5,5]]],true);
+routes("sf_greenflame_ne",1.05,[[[0,7],[5,6],[8,7],[10,11]],[[8,7],[11,5]]],true);
+routes("sf_greenflame_nw",1.05,[[[0,7],[6,6],[9,7],[17,7]],[[5,0],[6,6],[10,9],[10,11]],[[9,7],[11,5]]],true);
+routes("sf_greenflame_sw",1.1,[[[5,0],[6,5],[9,7],[17,7]]],true);
+routes("sf_lantern_basin_ne",1.1,[[[0,7],[6,5],[10,6],[11,11]],[[10,0],[11,7]]],true);
+routes("sf_lantern_basin_nw",1.1,[[[0,7],[6,5],[11,7],[17,7]],[[11,4],[11,11]]],true);
+routes("sf_lantern_basin_se",1.25,[[[0,7],[5,6],[11,6],[17,6]],[[9,0],[7,5],[10,6]]],true);
+routes("sf_lantern_basin_sw",1.2,[[[9,0],[9,6],[13,6],[17,7]]],true);
+routes("ir_thunderbridge_ne",1.25,[[[0,5],[9,5],[12,5]],[[9,5],[9,11]]],true);
+routes("ir_thunderbridge_nw",1.2,[[[8,0],[9,5],[9,11]],[[8,4],[13,5],[17,5]]],true);
+routes("ir_thunderbridge_se",.9,[[[0,5],[3,5],[6,4],[7,5],[8,6],[9,7],[12,8],[13,9],[15,9]],[[6,0],[6,4],[7,4]]],true);
+routes("ir_thunderbridge_sw",1.05,[[[0,8],[3,8],[6,9],[10,9],[12,9]],[[9,0],[9,9]]],true);
 routes("sc_silverleaf_nw",1.35,[[[6,0],[6,4],[11,4],[15,6],[17,6]],[[6,4],[5,7],[8,11]]]);
 routes("mr_shardfield_nw",1.35,[[[0,3],[5,6],[10,4],[15,6],[17,6]],[[6,11],[6,6],[10,7]]]);
 routes("mr_shardfield_ne",1.2,[[[0,2],[8,5],[10,7],[10,11]]]);
 routes("mr_observatory_ne",1.3,[[[0,6],[4,6],[6,9],[10,9],[12,11]],[[4,6],[6,3],[10,3],[12,6],[10,9]]]);
-routes("mr_observatory_sw",1.3,[[[5,0],[5,5],[7,6],[10,3],[13,4],[17,5]]],[[[12,4],[15,5]]]);
+routes("mr_observatory_sw",.95,[[[5,0],[5,5],[4,5],[6,3],[9,3],[11,4],[11,3],[12,3]],[[4,5],[6,8],[9,8],[10,6],[11,4]],[[5,5],[6,6]]],true);
 routes("mr_observatory_se",1.35,[[[0,6],[7,6],[9,6]],[[8,0],[8,6],[6,11]]]);
 routes("mr_mirrorpools_sw",1.05,[[[0,2],[5,6],[8,6],[8,9],[5,11]],[[3,0],[6,5]],[[8,6],[8,2],[15,2],[17,6]]]);
 for(const [name,paths] of Object.entries({

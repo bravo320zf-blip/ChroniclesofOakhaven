@@ -215,8 +215,25 @@ for(const [src,p] of Object.entries(window.OAKHAVEN.MapTerrainData.profiles)){
   const [x,y]=p.portal||[9,3];
   assert.ok(flood(src,9,11).has(x+","+y),src);
  }
- if(p.deck)for(const path of p.deck)for(const [x,y] of path){
-   assert.equal(M.authored(src,(x+.5)/18,(y+.5)/12),"open",src);
+}
+const kingsford="eh_kingsford_sw.webp";
+const tileAt=(file,x,y)=>M.authored(file,(x+.5)/18,(y+.5)/12);
+for(const [x,y] of [[4,0],[5,3],[6,4],[9,6],[11,9]])assert.equal(tileAt(kingsford,x,y),"water");
+assert.ok(flood(kingsford,3,0).has("17,4"));
+const bank=reachable(3,0,(x,y)=>x>=0&&x<18&&y>=0&&y<12&&
+ !(x===8&&y===5)&&!["water","wall"].includes(tileAt(kingsford,x,y)));
+assert.ok(bank.has("5,11"),"both western approaches share a bank");
+assert.ok(!bank.has("17,4"),"blocking the stone arch must sever the crossing");
+vm.runInNewContext(read("data/maps/massive_wilderness.js"),{window});
+for(const q of Object.values(window.OAKHAVEN.MASSIVE_WILDERNESS.QUADRANTS_BY_ID)){
+ const spots=Object.values(q.exitSpots);
+ if(!spots.some(s=>s.landing)&&!q.img.endsWith(kingsford))continue;
+ const area=flood(q.img,q.spawn.x,q.spawn.y);
+ for(const spot of spots){
+  for(const {x,y} of [spot.walkTo,spot.spawn]){
+   assert.ok(area.has(x+","+y),q.id+" unreachable at "+x+","+y);
+  }
+  if(spot.landing)assert.notDeepEqual(spot.walkTo,spot.spawn);
  }
 }
 console.log("Verified movement and exits on "+urls.size+" combat maps, roof and lava jumps, and painted routes.");

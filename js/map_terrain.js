@@ -315,34 +315,5 @@ function gridWater(grid){
  if(gridCache.size>=16)gridCache.delete(gridCache.keys().next().value);
  gridCache.set(key,mask);return mask;
 }
-// Supplemental timber spans on the small number of maps where an exit
-// or landing extends beyond the painted bridge. Coordinates match collision.
-function drawDecks(ctx,src,w,h){
- const paths=profile(src)?.deck;
- if(!paths?.length)return;
- ctx.save();
- ctx.scale(w/18,h/12);
- for(const path of paths)for(let i=1;i<path.length;i++){
-  const [x,y]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-y);
-  const count=Math.ceil((len+1)*4),step=(len+1)/count;
-  ctx.save();ctx.translate(x+.5,y+.5);ctx.rotate(Math.atan2(v-y,u-x));
-  ctx.fillStyle="rgba(25,14,6,.6)";ctx.fillRect(-.46,-.61,len+1.05,1.36);
-  for(let j=0;j<count;j++){
-   const a=j*step-.5,off=Math.sin(j*64)*.032;
-   ctx.fillStyle=["#765039","#805e40","#64472f","#916d47"][j%4];
-   ctx.fillRect(a,-.63+off,step-.02,1.26);
-   ctx.fillStyle="rgba(243,199,131,.42)";
-   ctx.fillRect(a,-.62+off,.022,1.22);
-   ctx.fillStyle="#34251b";
-   for(const side of [-1,1])ctx.fillRect(a+.09,side*.49-.03,.055,.055);
-  }
-  for(const side of [-1,1]){
-   ctx.fillStyle="#422f20";ctx.fillRect(-.5,side*.6-.04,len+1,.08);
-   ctx.fillStyle="#b79561";ctx.fillRect(-.5,side*.6-.04,len+1,.026);
-  }
-  ctx.restore();
- }
- ctx.restore();
-}
-O.MapTerrain={profile,drawDecks,authored,bridgeTile,stepBlocked,flowProfile,analyzePixels,fromImage,drawWater,gridWater};
+O.MapTerrain={profile,authored,bridgeTile,stepBlocked,flowProfile,analyzePixels,fromImage,drawWater,gridWater};
 })(window);

@@ -226,12 +226,14 @@
     if(!n || ts<n.speechUntil || ts<(scene.nextMarketChat||0))return;
     // Give each seller a turn before repeating any of the exchanges.
     if(n.hasChatted){
-      if(scene.npcs.some(other=>!other.hasChatted))return;
+      if(scene.npcs.some(other=>other.action?.shop&&!other.hasChatted))return;
       for(const other of scene.npcs)other.hasChatted=false;
     }
     n.hasChatted=true;
-    const lines=w.lastShop===target.seller || Math.random()<.25
+    const news=scene.hooks?.marketReport?.(scene.def?.marketLocation?.id);
+    const lines=news && !w.heardReport ? ["Any word from the square?",news] : w.lastShop===target.seller || Math.random()<.25
       ? ["What's your best price?","Take two and we'll talk."] : trades[n.action.shop];
+    if(news)w.heardReport=true;
     w.lastShop=target.seller;
     w.speech=lines[0]; w.speechUntil=ts+1800;
     n.speech=lines[1]; n.replyAt=ts+1850; n.speechUntil=ts+4000;

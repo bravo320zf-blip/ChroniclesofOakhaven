@@ -2,6 +2,11 @@
 window.OAKHAVEN = window.OAKHAVEN || {};
 window.OAKHAVEN.monsterArt = {
   "byName": {
+    "Powder-Glazed Gang Enforcers": "images/monsters/source/tov_thug.jpg",
+    "Animated Vault-Coin Swarm": "images/ui/icon_coins.png",
+    "Vine-Choked Sentinel": "images/monsters/source/tob2_golem_vine.jpg",
+    "Ley-Rift Wraith": "images/monsters/source/tov_wraith.jpg",
+    "Frostbound Revenant": "images/monsters/custom/hriggala_s_vengeful_revenant.jpg",
     "Sea-Cave Bat Swarm": "images/monsters/source/cc_cave.jpg",
     "Greengloss Ravenfolk Scouts": "images/monsters/source/tob1_ravenfolk.jpg",
     "Greengloss Jailor": "images/monsters/source/tob1_ravenfolk.jpg",

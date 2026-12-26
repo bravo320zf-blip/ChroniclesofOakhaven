@@ -756,6 +756,7 @@
         };
         const tzs = buildNortariaTriggerZones(pseudoNode).map((tz) => {
           const exDef = exits[tz.dir];
+          tz.landing = !!q.exitSpots?.[tz.dir]?.landing;
           if (exDef?.external) {
             tz.isMassiveExternalExit = true;
             tz.externalRole = exDef.role || "exitB";
@@ -1348,6 +1349,7 @@
       if (!def) return false;
       if(def.marketLocation){
         def=global.OAKHAVEN.SettlementMarkets.visit(def,global.OAKHAVEN.getWorldTime?.()?.day||1);
+        global.OAKHAVEN.Society?.envoy(def);
         this.nextMarketChat=0;
       }
       this.stopWalk();
@@ -3016,7 +3018,7 @@
       const fxBiome=this.def.nortariaBiome||this.def.fxTheme||this.def.zoneId||"";
       const waterMask=bgIm?._ready?M.fromImage(bgIm,usingCustom?this.def.customBgImg:this.def.bgImg,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:fxBiome}):null;
       if(waterMask)M.drawWater(ctx,w,h,ts,waterMask);
-      if(this.def.isMassiveWilderness && usingCustom)M.drawDecks(ctx,this.def.customBgImg,w,h);
+
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
         if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
@@ -3095,6 +3097,28 @@
 
         exitList.forEach((ex) => {
           const isLit = revealAll || this.hoverTriggerId === ex.id;
+          // Some trails end at a landing inside the painting. Mark the actual
+          // travel tile instead of illuminating an unreachable edge.
+          if (ex.landing) {
+            ctx.save();
+            ctx.translate((ex.walkTo.x + .5) * cw, (ex.walkTo.y + .5) * ch);
+            ctx.rotate({north:0,east:Math.PI/2,south:Math.PI,west:-Math.PI/2}[ex.dir]);
+            ctx.fillStyle = "rgba(30,21,12,.78)";
+            ctx.strokeStyle = isLit ? "#fff3bc" : "#dfbc76";
+            ctx.lineWidth = Math.max(1,unit*.025);
+            ctx.beginPath();
+            ctx.arc(0,0,unit*.28,0,Math.PI*2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.lineWidth = unit*.055;
+            ctx.beginPath();
+            ctx.moveTo(-unit*.14,unit*.06);
+            ctx.lineTo(0,-unit*.09);
+            ctx.lineTo(unit*.14,unit*.06);
+            ctx.stroke();
+            ctx.restore();
+            return;
+          }
           const prevA = this._exitGlowAlpha[ex.id] || 0;
           const nextA = isLit
             ? Math.max(prevA + (1 - prevA) * 0.34, 0.48)

@@ -3810,6 +3810,10 @@
       const worldMapBtn = document.getElementById("btn-outskirts-worldmap");
       const bindBtn = document.getElementById("btn-bind-settlement");
       const bindable = getCurrentBindableSettlement();
+      if (state?.mode === "town" && !activeCombat && TI?.active && bindable && !state.activeAdv) {
+        const notice = window.OAKHAVEN.Society?.visit(state, TI?.def?.marketLocation?.id || bindable.id);
+        if (notice) toast(notice, "gold");
+      }
       updateWorldClockHud();
       const shortRestBtn = document.getElementById("btn-short-rest");
       const longRestBtn = document.getElementById("btn-long-rest");
@@ -3976,6 +3980,7 @@
     const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
+      if (document.getElementById("nortaria-book")?.open) return true;
       if (buildingModalOpen || document.getElementById("wildShapePicker")) return true;
       for (const id of MAP_MODAL_IDS) {
         const el = document.getElementById(id);
@@ -5404,7 +5409,11 @@
       startMapLoop();
       window.OAKHAVEN_NARRATOR?.preloadForTown([...getActiveBoardLeads(), ...getPendingOutskirtsEncounters()]);
       if (state) state.pendingPartyUpkeep = false;
-      if (!opts?.returningToOutskirts) checkCompanionTownRuns();
+      if (!opts?.returningToOutskirts) {
+        checkCompanionTownRuns();
+        const notice=window.OAKHAVEN.Society?.visit(state,"oakhaven");
+        if(notice)toast(notice,"gold");
+      }
     }
 
     function renderTown() {
@@ -6135,6 +6144,7 @@
       const nextMin = nextAbs % DAY_MINUTES;
       const crossedDawn = Math.floor((nextAbs - DAWN_RESET_MINUTES) / DAY_MINUTES) > Math.floor((prevAbs - DAWN_RESET_MINUTES) / DAY_MINUTES);
       state.worldTime = { day: nextDay, minutes: nextMin };
+      window.OAKHAVEN?.WorldHistory?.advance(nextDay-prevDay);
       refreshPersistentMagic();
       if (crossedDawn) {
         refreshDailyAbilitiesAndSkills(state, opts);
@@ -6148,6 +6158,7 @@
       if (!state) return;
       const wt = getWorldTimeInfo(state);
       const targetDay = wt.minutes < DAWN_RESET_MINUTES ? wt.day : wt.day + 1;
+      window.OAKHAVEN?.WorldHistory?.advance(targetDay-wt.day);
       state.worldTime = { day: targetDay, minutes: 420 }; // 7:00 AM
       refreshPersistentMagic();
       refreshDailyAbilitiesAndSkills(state, opts);
@@ -6161,6 +6172,7 @@
       const normMin = ((Math.floor(targetMinutes) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
       const day = (nextDayIfEarlier && normMin < wt.minutes) ? wt.day + 1 : wt.day;
       state.worldTime = { day, minutes: normMin };
+      window.OAKHAVEN?.WorldHistory?.advance(day-wt.day);
       refreshPersistentMagic();
       updateWorldClockHud();
     }
@@ -6186,7 +6198,9 @@
       const PartyMod = window.OAKHAVEN?.Party;
       const syn = PartyMod?.computeCompanySynergies?.(state, ITEMS_DB);
       if (mode === "short") {
-        const triageBonus = syn?.fieldTriage ? (syn.healerBonus || 0) : 0;
+        const shore=window.OAKHAVEN.WorldSagas?.law(1);
+        const triageBonus = (syn?.fieldTriage ? (syn.healerBonus || 0) : 0)+(shore===0?3:0);
+        if(shore===1)state.mp=Math.min(d.maxMp,(state.mp||0)+3);
         const healAmt = roll(6) + roll(6) + roll(6) + triageBonus; // 3d6 + Triage HP
         const prevHp = state.hp;
         state.hp = Math.min(d.maxHp, (state.hp || 0) + healAmt);
@@ -6196,10 +6210,11 @@
           const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
           const cHeal = roll(6) + roll(6) + roll(6) + triageBonus;
           comp.hp = Math.min(cd.maxHp, (comp.hp || 0) + cHeal);
+          if(shore===1)comp.mp=Math.min(cd.maxMp,(comp.mp||0)+3);
         });
         if (!opts.timeAlreadyAdvanced) advanceWorldTime(120, { silent: false }); // +2h
         sfx("heal");
-        const triNote = triageBonus > 0 ? ` (💚 ${syn.healerName} Triage +${triageBonus})` : "";
+        const triNote = (triageBonus > 0 ? ` (+${triageBonus} recovery)` : "")+(shore===1?" · Shore singers +3 MP":"");
         addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP${triNote} (${actualGain} healed).`, "good");
         toast(`🔥 Short Rest! Party recovered ${triageBonus > 0 ? `3d6+${triageBonus}` : "3d6"} HP (+${actualGain} HP).`, "good");
       } else {
@@ -7217,7 +7232,8 @@
       // 1. Random Ambient Tavern NPC (talkable patron on the inn floor)
       if (focusMode === "ambient") {
         const speaker = focusAct.speaker || focusedInteriorNpc?.name || "Rusty Flagon Patron";
-        const bark = getTavernAmbientBark();
+        const memory=window.OAKHAVEN.WorldSagas?.memory(getCurrentBindableSettlement()?.id);
+        const bark = memory && Math.random()<.5 ? memory.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") : getTavernAmbientBark();
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-stone-950/85 border border-amber-600/45 space-y-3 pop-in">
             <div class="flex items-center justify-between gap-2">
@@ -12478,7 +12494,12 @@
               } else if (won) {
                 const lo = outcome;
                 if (lo.kind === "rescue") {
-                  const bonusG = lo.bonusGold || 40;
+                  if (window.OAKHAVEN.Society) {
+                    const note=window.OAKHAVEN.Society.deed(state,findNearestSettlementForNode(spot.mapId)?.id,
+                      lo.encounterId==="merchant_bandit_ambush"?"rescue":"guard");
+                    if(note)addLog(note,"gold");
+                  }
+                  const bonusG = (lo.bonusGold || 40) + (window.OAKHAVEN.WorldSagas?.law(0)===1?12:0);
                   state.gold = (state.gold || 0) + bonusG;
                   if (lo.encounterId !== "merchant_bandit_ambush") {
                     toast("Guard rescued! +" + bonusG + " gold.", "good");
@@ -12638,10 +12659,11 @@
     function renderDistrictMarket(box) {
       hideItemTooltip(true);
       const markets = window.OAKHAVEN.SettlementMarkets;
-      const settlement = markets.location(getCurrentBindableSettlement()?.id);
+      const settlement = markets.location((window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id) || getCurrentBindableSettlement()?.id);
       const availableShops = markets.roster(settlement);
       if (!availableShops.includes(currentShop)) currentShop = availableShops[0];
       const shop = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day);
+      const terms = window.OAKHAVEN.Society?.market(state,settlement.id);
       const shopGreeting = settlement.id === "oakhaven_village" ? getShopkeeperGreeting(currentShop, shop) : shop.quote;
       const modalTitle = document.getElementById("building-modal-title");
       if (modalTitle) modalTitle.textContent = shop.npc + " — " + shop.name;
@@ -12649,7 +12671,7 @@
       box.innerHTML = `
         <div class="trade-info">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div><h3 class="font-display text-xl font-bold text-amber-300">${settlement.name} Market</h3><div class="text-[11px] text-stone-400">${availableShops.length} merchants · Next delivery: Day ${shop.restockDay}</div></div>
+          <div><h3 class="font-display text-xl font-bold text-amber-300">${settlement.name} Market</h3><div class="text-xs text-amber-200">${terms?.note || ""}</div><div class="text-[11px] text-stone-400">${availableShops.length} merchants · Next delivery: Day ${shop.restockDay}</div></div>
           <div class="flex flex-wrap gap-1.5 w-full">
             ${availableShops.map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${markets.vendor(settlement,k).name}</button>`).join("")}
           </div>
@@ -12702,7 +12724,7 @@
       shop.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
         if (!it) return;
-        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price, entry.id));
+        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price * (1+(terms?.pct || 0)/100), entry.id));
         const soldOut = entry.qty === 0;
 
         const r = document.createElement("div");
@@ -12715,6 +12737,7 @@
           if (live !== entry || (live.qty != null && count > live.qty)) return renderDistrictMarket(box);
           const total = effPrice * count;
           if (getTownGold() < total) return toast("Not enough gold!", "bad");
+          if (terms && terms.pct !== window.OAKHAVEN.Society.market(state,settlement.id).pct) return renderDistrictMarket(box);
           if (!packPurchase(entry.id, count)) return;
           spendGoldWithVault(total);
           if (entry.qty != null) entry.qty -= count;
@@ -14293,6 +14316,10 @@
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
         bonusMatIds.forEach(mid => state.activeAdv.lootItems.push(mid));
         if (!adv.isRandomEncounter) {
+          if (!Object.hasOwn(state.completedQuests,adv.id) && window.OAKHAVEN.Society) {
+            const note = window.OAKHAVEN.Society.deed(state,getQuestNearestSettlement(adv)?.id,"quest",adv);
+            if (note) addLog(note,"gold");
+          }
           state.completedQuests[adv.id] = page.ending.trophy;
           if (state.activeQuestId === adv.id) {
             state.activeQuestId = null;
@@ -17603,6 +17630,7 @@
         });
         addLog(`🏕️ Survival Recovery: Party restored +${hGain} HP & +${mGain} MP after battle.`, "good");
       }
+      window.OAKHAVEN.Society?.victory(state,c=>window.OAKHAVEN.Party?.getCompanionDerived(c,ITEMS_DB));
       const goldTxt = goldSplit.shares > 1
         ? `+${goldSplit.heroGold} GP hero / +${goldSplit.compShare} GP allies`
         : `+${goldAward} GP`;
@@ -22622,6 +22650,28 @@
       sfx("click");
       startWildernessRest("long");
     });
+    function openNortaria(tab="World",house) {
+      if (!state || state.mode!=="town" || activeCombat || state.activeAdv) {
+        toast("Open Nortaria while exploring or in town.","info");
+        return;
+      }
+      const owner=state;
+      const valid=()=>state===owner && state.mode==="town" && !activeCombat && !state.activeAdv;
+      const place=()=>window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id ||
+        getCurrentBindableSettlement()?.id;
+      window.OAKHAVEN.NortariaJournal.open({
+        state, valid, place, skill:partyHasSkill, quests:ADVENTURES, discover:discoverAdventure,
+        persist(){
+          if(!valid())return;
+          refreshRoadsideHud();
+          if(!journalModal?.classList.contains("hidden"))renderJournalModal();
+          saveToSlot(activeSaveSlot,true);
+        }
+      },tab,house);
+    }
+    for (const id of ["journal-nortaria","menu-nortaria"]) {
+      document.getElementById(id)?.addEventListener("click",()=>openNortaria());
+    }
     document.getElementById("btn-hud-journal")?.addEventListener("click", () => {
       sfx("click");
       renderJournalModal();
@@ -22898,7 +22948,7 @@
             toast(nextDef.name, "gold");
             return;
           }
-          advanceWorldTime(45);
+          advanceWorldTime(window.OAKHAVEN.WorldSagas?.law(0)===0?35:45);
           // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
           const trailLogs = [];
           const trailNotices = [];
@@ -23447,8 +23497,14 @@
             }
           );
         },
+        marketReport: id => {
+          if(!state||!id)return;
+          const e=window.OAKHAVEN.Society?.news(state).find(x=>x.loc.id===id);
+          return e && (!e.decision?e.title+"! Ask at the square.":e.decision==="exploit"?"They’ve put prices up again.":e.after);
+        },
         onInteract: (npc) => {
           const act = npc.action || {};
+          if (act.type === "envoy") return openNortaria("Factions",act.house);
           if (act.type === "resident") {
             const candidate = state.houseResidents?.[act.house];
             if (candidate) openUnifiedNpcSheet("recruit", candidate.id);

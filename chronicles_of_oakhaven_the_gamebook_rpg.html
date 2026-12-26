@@ -198,6 +198,7 @@
   <link rel="stylesheet" href="css/oakhaven_ui.css?v=8" />
   <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=11" />
   <link rel="stylesheet" href="css/pet_orders.css?v=4" />
+  <link rel="stylesheet" href="css/nortaria.css?v=2">
 </head>
 <body data-oh-ui="forge" class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -924,6 +925,7 @@
         <button id="close-menu" type="button" class="ui-close-btn" title="Close Menu"><img src="images/ui/icon_close.png" alt="Close" /></button>
       </div>
 
+      <button type="button" id="menu-nortaria" class="nortaria-link w-full">Nortaria · World, Factions &amp; Company</button>
       <!-- Quests Counter -->
       <div id="header-quests-badge" class="hidden px-3 py-2 rounded-xl bg-stone-950/90 border border-amber-700/40 flex items-center justify-between text-xs text-amber-200">
         <span>Adventures Completed</span>
@@ -1044,6 +1046,7 @@
           <button id="close-journal" type="button" class="ui-close-btn" title="Close Journal"><img src="images/ui/icon_close.png" alt="Close" /></button>
         </div>
       </div>
+      <button type="button" id="journal-nortaria" class="nortaria-link mb-2 shrink-0">Nortaria · World, Factions &amp; Company</button>
       <div id="journal-list" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
@@ -1452,7 +1455,7 @@
   <script src="data/rules/game_rules.js?v=3"></script>
   <script src="data/rules/progression.js?v=2"></script>
   <script src="data/classes/companion_profiles.js?v=1"></script>
-  <script src="data/maps/terrain_profiles.js?v=5"></script>
+  <script src="data/maps/terrain_profiles.js?v=6"></script>
   <script src="data/maps/environment_fx.js?v=1"></script>
   <script src="js/oakhaven_ui_assets.js?v=1"></script>
 
@@ -1562,14 +1565,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase_config.js?v=2"></script>
-  <script src="js/cloud_save.js?v=10"></script>
+  <script src="js/cloud_save.js?v=11"></script>
 
   <!-- Audio Engine, Pre-Recorded Voice Manifest, Narrator, VTT Combat & Core Game Engine -->
   <script src="js/audio.js?v=6"></script>
   <script src="data/audio/voice_manifest.js?v=102"></script>
   <script src="js/narrator.js?v=14"></script>
   <script src="data/maps/battle_map_manifest.js?v=31"></script>
-  <script src="data/maps/monster_art_manifest.js?v=3"></script>
+  <script src="data/maps/monster_art_manifest.js?v=4"></script>
   <script src="data/maps/monster_sizes.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=2"></script>
   <script src="data/maps/nortaria_world_graph.js?v=4"></script>
@@ -1579,14 +1582,14 @@
   <script src="data/maps/quest_entrance_banter.js?v=2"></script>
   <script src="data/maps/world_map.js?v=11"></script>
   <script src="data/maps/quest_clues.js?v=1"></script>
-  <script src="data/maps/massive_wilderness.js?v=7"></script>
+  <script src="data/maps/massive_wilderness.js?v=8"></script>
   <script src="data/maps/road_stories.js?v=1"></script>
   <script src="data/maps/outskirts_encounters.js?v=13"></script>
   <script src="js/living_encounters.js?v=15"></script>
   <script src="data/maps/encounter_art.js?v=1"></script>
   <script src="js/theurge_vfx.js?v=1"></script>
   <script src="js/combat_vfx.js?v=10"></script>
-  <script src="js/map_terrain.js?v=7"></script>
+  <script src="js/map_terrain.js?v=8"></script>
   <script src="js/vtt_map_fx.js?v=7"></script>
   <script src="js/pet_bonds.js?v=3"></script>
   <script src="js/persistent_magic.js?v=4"></script>
@@ -1596,15 +1599,24 @@
   <script src="data/maps/illustrated_districts.js?v=7"></script>
   <script src="js/living_streets.js?v=19"></script>
   <script src="data/maps/market_layouts.js?v=2"></script>
-  <script src="js/settlement_markets.js?v=6"></script>
+  <script src="js/settlement_markets.js?v=7"></script>
   <script src="js/settlement_rooms.js?v=10"></script>
-  <script src="js/town_interiors.js?v=76"></script>
+  <script src="js/town_interiors.js?v=78"></script>
   <script src="js/party_system.js?v=39"></script>
   <script src="js/manual.js?v=4"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=9"></script>
   <script src="js/oakhaven_adaptive_ui.js?v=6"></script>
-  <script src="js/engine.js?v=215"></script>
+  <dialog id="nortaria-book" aria-label="Nortaria journal"></dialog>
+  <script src="data/maps/nortaria_society.js?v=1"></script>
+  <script src="data/eighth_bell.js?v=1"></script>
+  <script src="js/nortaria_society.js?v=2"></script>
+  <script src="data/maps/world_sagas.js?v=1"></script>
+  <script src="js/world_history.js?v=1"></script>
+  <script src="js/world_sagas.js?v=1"></script>
+  <script src="js/world_journal.js?v=1"></script>
+  <script src="js/nortaria_journal.js?v=2"></script>
+  <script src="js/engine.js?v=217"></script>
 </body>
 </html>
