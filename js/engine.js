@@ -4884,7 +4884,7 @@
     }
     function summonButtonText(ab){const v=summonInfoFor(ab);return v?" · "+v.active+"/"+v.max+" summons ("+v.remaining+" free)":"";}
     function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
-    function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
+    function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc,wildShapeFormId:f.id}:c;}),...magic().followers(state)];}
     function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
     function endWildShape(actor){
       if(!actor?.wildShape)return;

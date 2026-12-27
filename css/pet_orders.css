@@ -57,8 +57,9 @@
 .oh-hud-member-col .party-portrait-slot {width:100%;min-width:0;max-width:none;}
 #party-hud-row .pet-rail {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;}
 #party-hud-row .pet-rail:empty {display:none;}
-.pet-rail .pet-mini {
-  box-sizing:border-box; flex:none; width:100%; min-width:0; max-width:none; padding:3px; border-radius:7px;
+.pet-rail .pet-mini,
+.pet-rail .pet-mini:has(.pet-dismiss:only-child) {
+  display:block; box-sizing:border-box; flex:none; width:100%; min-width:0; max-width:none; padding:3px; border-radius:7px;
   border:1px solid #b38146; color:#f8eddb; font:10px/1.1 system-ui,sans-serif;
   background:linear-gradient(120deg,#382317f7,#160f0afc); box-shadow:inset 0 0 0 1px #130b06;
 }

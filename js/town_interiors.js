@@ -1274,6 +1274,7 @@
         if (prev && isLiving) {
           prev.name = comp.isSummon?comp.name:comp.name.split(" ")[0];prev.isSummon=!!comp.isSummon;
           prev.ownerId = comp.ownerId || "hero";
+          prev.formId = comp.wildShapeFormId || null;
           prev.portraitSrc = comp.portraitSrc;
           prev.fallbackSrc = comp.fallbackSrc;
           prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
@@ -1284,6 +1285,7 @@
             id: comp.id,
             name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
             ownerId: comp.ownerId || "hero",
+            formId: comp.wildShapeFormId || null,
             portraitSrc: comp.portraitSrc,
             fallbackSrc: comp.fallbackSrc,
             downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -2441,6 +2443,110 @@
       return f?.mode || "follow";
     },
 
+    creatureBark(f, kind) {
+      const key = `${f?.formId || ""} ${f?.name || ""} ${f?.id || ""}`.toLowerCase();
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      let table;
+      if (/wolf|hound|dog|worg|timber/.test(key)) {
+        table = {
+          explore: ["*sniffs the air*", "*low growl, ears perked*", "*pads forward, nose to the ground*"],
+          move: ["*woof!*", "*trots ahead*"],
+          arrive: ["*pants, ears alert*", "*low ruff*"],
+          recall: ["*yips and bounds back*", "*trots back to heel*"],
+          alert: ["*sharp bark!*", "*snarls toward the brush!*"]
+        };
+      } else if (/wraith|spectral|ghost|shade|spirit|phantom|banshee/.test(key)) {
+        table = {
+          explore: ["*hollow, drifting sigh...*", "*pale mist curls silently*", "*faint, echoing whisper...*"],
+          move: ["*glides through the air...*", "*cold, silent drift*"],
+          arrive: ["*hovers in eerie stillness*", "*faint spectral hum...*"],
+          recall: ["*drifts back like cold fog*", "*wisps gather silently*"],
+          alert: ["*chilling, hollow wail!*", "*mist flares with cold light*"]
+        };
+      } else if (/skeleton|bone|zombie|ghoul|undead/.test(key)) {
+        table = {
+          explore: ["*dry bones clatter*", "*hollow rattle...*"],
+          move: ["*clack-clack-clack*", "*stiff, rattling march*"],
+          arrive: ["*stands still, jaw clicking*", "*bones settle*"],
+          recall: ["*rattles back into formation*", "*clattering footsteps*"],
+          alert: ["*sharp rattle of bone!*", "*hisses through clenched teeth*"]
+        };
+      } else if (/owl|raven|crow|hawk|eagle|falcon|bird/.test(key)) {
+        table = {
+          explore: ["*soft hoot in the breeze*", "*glides silently overhead*", "*tilts head, scanning*"],
+          move: ["*flutters onward*", "*wingbeats overhead*"],
+          arrive: ["*perches and ruffles feathers*", "*quiet hoot*"],
+          recall: ["*swoops back down*", "*soft wingbeats*"],
+          alert: ["*sharp screech!*", "*shrill warning cry!*"]
+        };
+      } else if (/bear|boar/.test(key)) {
+        table = {
+          explore: ["*heavy snort, sniffing*", "*low, rumbling grunt*", "*lumbering footsteps*"],
+          move: ["*gruff huff!*", "*heavy trot*"],
+          arrive: ["*huffs and stamps*", "*deep rumble*"],
+          recall: ["*lumbers back*", "*low grunt*"],
+          alert: ["*thunderous roar!*", "*snorts and bristles!*"]
+        };
+      } else if (/panther|cat|lynx|lion|tiger|sabre|cougar|leopard/.test(key)) {
+        table = {
+          explore: ["*silent, stalking prowl*", "*tail flicks, eyes narrowed*", "*low purring rumble*"],
+          move: ["*pads silently forward*", "*sleek bound*"],
+          arrive: ["*crouches low, tail twitching*", "*quiet hiss*"],
+          recall: ["*bounds silently back*", "*soft chuff*"],
+          alert: ["*sharp yowl!*", "*snarls, claws bared!*"]
+        };
+      } else if (/spider|bat|rat|swarm|insect|beetle|scorpion/.test(key)) {
+        table = {
+          explore: ["*faint skittering...*", "*chitinous clicks*", "*nervous squeak*"],
+          move: ["*scuttles ahead*", "*quick skittering*"],
+          arrive: ["*crouches, antennae twitching*", "*quiet chitter*"],
+          recall: ["*scuttles back*", "*quick chittering*"],
+          alert: ["*sharp hiss and clicks!*", "*shrill chittering!*"]
+        };
+      } else if (/treant|oak|elemental|golem|servitor|construct|stone|fire|water|earth|air|wisp/.test(key)) {
+        table = {
+          explore: ["*groaning bark and rustling leaves*", "*low elemental hum*", "*heavy stone footsteps*"],
+          move: ["*crackle of arcane energy*", "*steady rumble*"],
+          arrive: ["*settles with a deep hum*", "*stands like carved stone*"],
+          recall: ["*pulses and drifts back*", "*lumbers back to heel*"],
+          alert: ["*resonant chime of warning!*", "*surges with arcane crackle!*"]
+        };
+      } else if (/imp|fiend|nightmare|demon|hellhound|devil/.test(key)) {
+        table = {
+          explore: ["*sulphurous hiss...*", "*cackles softly*", "*ember-lit snort*"],
+          move: ["*flits through shadow*", "*hooves strike sparks*"],
+          arrive: ["*smolders quietly*", "*wicked chitter*"],
+          recall: ["*snaps back in a curl of smoke*", "*low hiss*"],
+          alert: ["*shrill, fiery shriek!*", "*snarls in a burst of sparks!*"]
+        };
+      } else if (/stag|elk|deer|horse|steed/.test(key)) {
+        table = {
+          explore: ["*antlers raised, sniffing the wind*", "*soft hoofbeat*", "*alert snort*"],
+          move: ["*bounds gracefully*", "*steady trot*"],
+          arrive: ["*stamps a hoof*", "*quiet snort*"],
+          recall: ["*trots back to your side*", "*gentle whinny*"],
+          alert: ["*sharp warning snort!*", "*rears slightly, antlers low!*"]
+        };
+      } else if (/snake|serpent|viper|drake|wyvern|dragon/.test(key)) {
+        table = {
+          explore: ["*sibilant hiss...*", "*slithers silently through the grass*", "*forked tongue flicks*"],
+          move: ["*glides forward*", "*low hiss*"],
+          arrive: ["*coils and watches*", "*quiet hiss*"],
+          recall: ["*slithers back*", "*hisses softly*"],
+          alert: ["*sharp, menacing hiss!*", "*flares hood with a hiss!*"]
+        };
+      } else {
+        table = {
+          explore: ["*sniffs and scans the area*", "*alerts its senses*", "*prowls nearby*"],
+          move: ["*moves out*", "*pads forward*"],
+          arrive: ["*holds position*", "*waits alertly*"],
+          recall: ["*returns to your side*", "*falls back in step*"],
+          alert: ["*sharp warning cry!*", "*alerts to danger!*"]
+        };
+      }
+      return pick(table[kind] || table.explore);
+    },
+
     commandExplore(compId) {
       if (!this.active) return { ok: false, reason: "inactive" };
       const f = (this.partyFollowers || []).find(p => p && p.id === compId);
@@ -2452,7 +2558,7 @@
         this.exploringCompIds.delete(compId);
         f.path = [];
         f.moveAcc = 0;
-        f.speech = "Back on your flank!";
+        f.speech = (f.isSummon || f.formId) ? this.creatureBark(f, "recall") : "Back on your flank!";
         f.speechUntil = now + 2200;
         return { ok: true, name: f.name, exploring: false };
       }
@@ -2464,7 +2570,7 @@
       f.path = [];
       f.moveAcc = 0;
       f.explorePauseUntil = now + 60;
-      f.speech = "Scouting ahead!";
+      f.speech = (f.isSummon || f.formId) ? this.creatureBark(f, "explore") : "Scouting ahead!";
       f.speechUntil = now + 2400;
       return { ok: true, name: f.name, exploring: true };
     },
@@ -2512,7 +2618,7 @@
       f.path = path;
       f.moveAcc = 0;
       f.announceArrive = path.length > 0;
-      f.speech = "Moving there!";
+      f.speech = (f.isSummon || f.formId) ? this.creatureBark(f, "move") : "Moving there!";
       f.speechUntil = now + 2200;
       return { ok: true, name: f.name, x: dest.x, y: dest.y };
     },
@@ -2564,7 +2670,7 @@
         if (wasAway) count++;
       }
       if (firstLiving) {
-        firstLiving.speech = "Regrouping, captain!";
+        firstLiving.speech = (firstLiving.isSummon || firstLiving.formId) ? this.creatureBark(firstLiving, "recall") : "Regrouping, captain!";
         firstLiving.speechUntil = now + 2600;
       }
       return { anyRecalled: count > 0, count };
@@ -2607,7 +2713,7 @@
               f.moveAcc = 0;
               if (f.announceArrive) {
                 f.announceArrive = false;
-                f.speech = "In position!";
+                f.speech = (f.isSummon || f.formId) ? this.creatureBark(f, "arrive") : "In position!";
                 f.speechUntil = ts + 2000;
               }
             }
@@ -2629,7 +2735,7 @@
             f.moveAcc = 0;
             f.explorePauseUntil = ts + 2400 + Math.random() * 2000;
             if (!this.dialogueQueue && Math.random() < 0.34 && ts > (f.speechUntil || 0)) {
-              f.speech = barks[Math.floor(Math.random() * barks.length)];
+              f.speech = (f.isSummon || f.formId) ? this.creatureBark(f, "explore") : barks[Math.floor(Math.random() * barks.length)];
               f.speechUntil = ts + 2600;
             }
           }
@@ -2717,20 +2823,22 @@
         // Party reaction bark
         const alive = (this.partyFollowers || []).filter(f => f && !f.downed);
         if (alive.length && enc.entry?.companionReaction) {
+          const nonCreature = alive.find(f => !f.isSummon && !f.formId);
           const speaker = (triggeredBy && typeof triggeredBy === "object" && !triggeredBy.downed)
             ? triggeredBy
-            : alive[0];
-          speaker.speech = enc.entry.companionReaction;
+            : (nonCreature || alive[0]);
+          speaker.speech = (speaker.isSummon || speaker.formId) ? this.creatureBark(speaker, "alert") : enc.entry.companionReaction;
           speaker.speechUntil = now + 1900;
         }
       } else {
         // Discovery prop callout
         const alive = (this.partyFollowers || []).filter(f => f && !f.downed);
         if (alive.length) {
+          const nonCreature = alive.find(f => !f.isSummon && !f.formId);
           const speaker = (triggeredBy && typeof triggeredBy === "object" && !triggeredBy.downed)
             ? triggeredBy
-            : alive[0];
-          speaker.speech = enc.entry?.companionCallout || enc.entry?.discoverLine || "Look what we found!";
+            : (nonCreature || alive[0]);
+          speaker.speech = (speaker.isSummon || speaker.formId) ? this.creatureBark(speaker, "alert") : (enc.entry?.companionCallout || enc.entry?.discoverLine || "Look what we found!");
           speaker.speechUntil = now + 1800;
         }
       }
