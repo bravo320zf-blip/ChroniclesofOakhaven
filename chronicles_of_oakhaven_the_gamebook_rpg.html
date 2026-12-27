@@ -196,7 +196,7 @@
   </style>
   <link rel="stylesheet" href="css/oakhaven_components.css?v=2" />
   <link rel="stylesheet" href="css/oakhaven_ui.css?v=8" />
-  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=11" />
+  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=12" />
   <link rel="stylesheet" href="css/pet_orders.css?v=4" />
   <link rel="stylesheet" href="css/nortaria.css?v=2">
   <link rel="stylesheet" href="css/fellowship_scenes.css?v=3">
@@ -698,7 +698,7 @@
   <!-- CHARACTER SHEET MODAL -->
   <div id="sheet-sidebar" class="hidden fixed inset-0 z-[74] sheet-modal-shell bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center px-2.5 sm:px-5">
     <div class="leather-panel rounded-2xl max-w-lg w-full sheet-modal-card p-4 sm:p-5 shadow-2xl border-2 border-amber-600/60 pop-in">
-          <!-- Identity & Gold -->
+          <!-- Header Bar: Hero Identity + Controls -->
           <div class="pb-3 mb-3 border-b border-amber-700/30 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -707,7 +707,7 @@
                   <span id="sheet-level" title="Hero Level" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">1</span>
                 </div>
                 <div class="min-w-0 flex-1 overflow-hidden">
-                  <h2 id="sheet-name" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight whitespace-nowrap">Rowan Ashblade</h2>
+                  <h2 id="sheet-name" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight truncate">Rowan Ashblade</h2>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -727,54 +727,60 @@
             </div>
           </div>
 
-          <!-- HP / MP / XP Bars -->
-          <div class="space-y-2 mb-4">
-            <div>
-              <div class="flex justify-between text-xs mb-0.5"><span class="text-rose-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_heart.png" alt="" class="ui-ico" /><span>HP</span></span><span id="sheet-hp-text" class="font-bold">24 / 24</span></div>
-              <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-0.5"><span class="text-sky-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_mana.png" alt="" class="ui-ico" /><span>MP</span></span><span id="sheet-mp-text" class="font-bold">12 / 12</span></div>
-              <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP</span><span id="sheet-xp-text" class="text-stone-300">0 / 100</span></div>
-              <div class="w-full h-2 overflow-hidden oakhaven-bar-track"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
-            </div>
-          </div>
-
-          <!-- Hardcore Heroic Soul Passive Tree Button -->
-          <div id="sheet-heroic-tree-row" class="hidden mb-2.5">
-            <button id="btn-open-heroic-tree" type="button" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-stone-950 via-red-950/55 to-amber-950/60 hover:from-red-950/70 hover:to-amber-900/60 border border-amber-500/55 flex items-center justify-between gap-2 text-xs transition shadow">
-              <div class="flex items-center gap-2 min-w-0 text-left">
-                <span class="oh-heroic-art" aria-hidden="true"></span>
-                <div class="min-w-0">
-                  <div class="font-display font-bold text-amber-200 leading-tight">Heroic Passive Skill Tree</div>
-                  <div class="text-[10px] text-stone-300/85 truncate">121-Node Constellation • Per-Hero Build</div>
+          <!-- Dossier Grid: Left = Vitals & Heroic Tree | Right = Combat Readiness -->
+          <div class="oh-sheet-dossier">
+            <div class="oh-sheet-panel flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div>
+                  <div class="flex justify-between text-xs mb-0.5"><span class="text-rose-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_heart.png" alt="" class="ui-ico" /><span>Health</span></span><span id="sheet-hp-text" class="font-bold">24 / 24</span></div>
+                  <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-0.5"><span class="text-sky-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_mana.png" alt="" class="ui-ico" /><span>Mana</span></span><span id="sheet-mp-text" class="font-bold">12 / 12</span></div>
+                  <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">Experience</span><span id="sheet-xp-text" class="text-stone-300">0 / 100</span></div>
+                  <div class="w-full h-2 overflow-hidden oakhaven-bar-track"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-0.5 shrink-0">
-                <span id="sheet-heroic-souls-badge" class="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[10px] font-semibold text-stone-300">🔥 0 / 0 Souls</span>
-                <span id="sheet-heroic-nodes-badge" class="text-[9px] text-amber-300/80">0 Allocated</span>
+
+              <!-- Hardcore Heroic Soul Passive Tree Button -->
+              <div id="sheet-heroic-tree-row" class="hidden">
+                <button id="btn-open-heroic-tree" type="button" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-stone-950 via-red-950/55 to-amber-950/60 hover:from-red-950/70 hover:to-amber-900/60 border border-amber-500/55 flex items-center justify-between gap-2 text-xs transition shadow">
+                  <div class="flex items-center gap-2 min-w-0 text-left">
+                    <span class="oh-heroic-art" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                      <div class="font-display font-bold text-amber-200 leading-tight">Heroic Passive Skill Tree</div>
+                      <div class="text-[10px] text-stone-300/85 truncate">121-Node Constellation</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <span id="sheet-heroic-souls-badge" class="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[10px] font-semibold text-stone-300">🔥 0 / 0 Souls</span>
+                    <span id="sheet-heroic-nodes-badge" class="text-[9px] text-amber-300/80">0 Allocated</span>
+                  </div>
+                </button>
               </div>
-            </button>
+            </div>
+
+            <div class="oh-sheet-panel flex flex-col justify-between gap-2.5">
+              <div class="text-[10px] uppercase tracking-wider font-display text-amber-400/90 font-bold">Combat Readiness</div>
+              <div class="oh-sheet-combat-grid">
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/shield-ac.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Armor (AC)</div><div id="sheet-ac" class="font-display text-lg font-bold text-amber-300 leading-tight">11</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/sword-atk.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Attack</div><div id="sheet-atk" class="font-display text-lg font-bold text-emerald-400 leading-tight">+4</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/bolt-init.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Initiative</div><div id="sheet-init" class="font-display text-lg font-bold text-sky-300 leading-tight">+0</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/clover-luck.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Fate / Luck</div><div id="sheet-luck" class="font-display text-lg font-bold text-purple-300 leading-tight">5/5</div></div></div>
+              </div>
+            </div>
           </div>
 
           <!-- Level 20 Hardcore Retire Banner -->
           <div id="sheet-retire-banner" class="hidden mb-3 p-2.5 rounded-xl bg-gradient-to-r from-red-950/75 to-amber-950/60 border border-amber-500/60 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-display font-bold text-amber-200">👑 Level 20 Legend Ready to Retire</div>
-              <div id="sheet-retire-sub" class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends &amp; forge shared Heroic Souls without dying.</div>
+              <div id="sheet-retire-sub" class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends &amp; forge 1 Heroic Soul without dying.</div>
             </div>
             <button id="btn-retire-hc-hero" type="button" class="px-2.5 py-1.5 rounded-lg btn-gold text-[11px] font-display uppercase font-bold shrink-0">👑 Retire Hero</button>
-          </div>
-
-          <!-- Combat Pills -->
-          <div class="grid grid-cols-4 gap-1.5 mb-3 text-center">
-            <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">AC</div><div id="sheet-ac" class="font-display text-base font-bold text-amber-300">11</div></div>
-            <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Attack</div><div id="sheet-atk" class="font-display text-base font-bold text-emerald-400">+4</div></div>
-            <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Init</div><div id="sheet-init" class="font-display text-base font-bold text-sky-300">+0</div></div>
-            <div class="p-1.5 rounded-lg bg-stone-950 border border-stone-800"><div class="text-[9px] uppercase text-stone-400">Luck</div><div id="sheet-luck" class="font-display text-base font-bold text-purple-300">5/5</div></div>
           </div>
 
           <!-- Unspent Level-Up Stat Point Banner -->
@@ -782,11 +788,11 @@
             ⭐ Unspent Stat Points: <span id="unspent-pts">0</span> (Click + below)
           </div>
 
-          <!-- 5 Core Stats -->
-          <div id="sheet-stats-row" class="grid grid-cols-5 gap-1.5 mb-2.5 text-center"></div>
+          <!-- 5 Core Attributes -->
+          <div id="sheet-stats-row" class="oh-stats-grid mb-3 text-center"></div>
 
-          <!-- Hidden & Passive Stats Summary -->
-          <div id="sheet-hidden-stats" class="mb-3 p-2 rounded-xl bg-stone-950/85 border border-stone-800 space-y-1.5"></div>
+          <!-- Tactical Mobility & Grouped Passives -->
+          <div id="sheet-hidden-stats" class="mb-3 oh-sheet-panel space-y-2.5"></div>
 
           <div id="oh-character-switcher" class="oh-toolbar">
             <label for="oh-character-select" class="oh-label">Party member</label>
@@ -1613,6 +1619,6 @@
   <script src="js/nortaria_journal.js?v=2"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
   <script src="js/fellowship_scenes.js?v=5"></script>
-  <script src="js/engine.js?v=228"></script>
+  <script src="js/engine.js?v=229"></script>
 </body>
 </html>

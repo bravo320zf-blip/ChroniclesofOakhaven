@@ -794,3 +794,94 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #modal-split-stack button { min-width:44px; }
   #modal-split-stack #split-num { font-size:16px; }
 }
+
+
+/* Character Sheet Dossier Redesign (PC + Mobile) */
+.oh-sheet-dossier {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+@media (min-width: 720px) {
+  .oh-sheet-dossier {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    align-items: stretch;
+  }
+}
+.oh-sheet-panel {
+  background: rgba(17, 12, 9, 0.78);
+  border: 1px solid rgba(173, 130, 74, 0.34);
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  min-width: 0;
+}
+.oh-sheet-combat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.oh-combat-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(12, 9, 7, 0.9);
+  border: 1px solid rgba(120, 96, 66, 0.38);
+  min-width: 0;
+}
+.oh-sheet-ico {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.oh-sheet-ico--sm {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.oh-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+@media (min-width: 520px) {
+  .oh-stats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.oh-tactical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+@media (min-width: 560px) {
+  .oh-tactical-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.oh-tactical-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 9px;
+  background: rgba(20, 15, 11, 0.92);
+  border: 1px solid rgba(120, 96, 66, 0.32);
+  min-width: 0;
+}
+.oh-perk-group {
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(120, 96, 66, 0.24);
+}
+.oh-perk-label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #cbb288;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}

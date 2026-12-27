@@ -2,7 +2,7 @@
   "version": 2,
   "sourceCommit": "1b30848ee55534eb48fdff138cd84ddc51f8a9ee",
   "counts": {
-    "ui": 73,
+    "ui": 87,
     "heroicIcons": 30,
     "visual": 3470,
     "voice": 4962
@@ -372,6 +372,76 @@
       "path": "images/ui/ui_frame_wood_stone.png",
       "category": "Frames, banners & ornaments",
       "bytes": 373979
+    },
+    {
+      "path": "assets/ui/icons/sheet/shield-ac.svg",
+      "category": "Character Sheet icons",
+      "bytes": 639
+    },
+    {
+      "path": "assets/ui/icons/sheet/sword-atk.svg",
+      "category": "Character Sheet icons",
+      "bytes": 603
+    },
+    {
+      "path": "assets/ui/icons/sheet/bolt-init.svg",
+      "category": "Character Sheet icons",
+      "bytes": 539
+    },
+    {
+      "path": "assets/ui/icons/sheet/clover-luck.svg",
+      "category": "Character Sheet icons",
+      "bytes": 817
+    },
+    {
+      "path": "assets/ui/icons/sheet/attr-might.svg",
+      "category": "Character Sheet icons",
+      "bytes": 669
+    },
+    {
+      "path": "assets/ui/icons/sheet/attr-agility.svg",
+      "category": "Character Sheet icons",
+      "bytes": 641
+    },
+    {
+      "path": "assets/ui/icons/sheet/attr-arcana.svg",
+      "category": "Character Sheet icons",
+      "bytes": 563
+    },
+    {
+      "path": "assets/ui/icons/sheet/attr-spirit.svg",
+      "category": "Character Sheet icons",
+      "bytes": 711
+    },
+    {
+      "path": "assets/ui/icons/sheet/attr-luck.svg",
+      "category": "Character Sheet icons",
+      "bytes": 585
+    },
+    {
+      "path": "assets/ui/icons/sheet/boots-speed.svg",
+      "category": "Character Sheet icons",
+      "bytes": 589
+    },
+    {
+      "path": "assets/ui/icons/sheet/target-crit.svg",
+      "category": "Character Sheet icons",
+      "bytes": 667
+    },
+    {
+      "path": "assets/ui/icons/sheet/bow-range.svg",
+      "category": "Character Sheet icons",
+      "bytes": 623
+    },
+    {
+      "path": "assets/ui/icons/sheet/dice-checks.svg",
+      "category": "Character Sheet icons",
+      "bytes": 887
+    },
+    {
+      "path": "assets/ui/icons/sheet/ward-passives.svg",
+      "category": "Character Sheet icons",
+      "bytes": 653
     }
   ],
   "heroic": {

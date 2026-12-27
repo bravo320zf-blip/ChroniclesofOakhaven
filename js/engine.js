@@ -20477,10 +20477,10 @@
             ? `<div class="text-[9px] font-mono text-rose-300/90 leading-none mt-0.5">${baseVal}${bonusVal}</div>`
             : `<div class="text-[9px] font-mono text-stone-500 leading-none mt-0.5">Base ${baseVal}</div>`);
         const box = document.createElement("div");
-        box.className = "px-1 py-1.5 rounded-lg bg-stone-950 border border-stone-800";
+        box.className = "px-2 py-2 rounded-xl bg-stone-950/90 border border-stone-800 flex flex-col items-center justify-center";
         box.title = desc;
-        box.innerHTML = `<div class="text-[9px] tracking-tight text-stone-400 font-semibold truncate">${lbl}</div>
-          <div class="font-display text-sm font-bold ${col} leading-tight">${d.s[k]}</div>
+        box.innerHTML = `<div class="flex items-center justify-center gap-1 text-[10px] tracking-tight text-stone-300 font-semibold"><img src="assets/ui/icons/sheet/attr-${k}.svg" alt="" class="oh-sheet-ico--sm" /><span>${lbl}</span></div>
+          <div class="font-display text-base font-bold ${col} leading-tight mt-0.5">${d.s[k]}</div>
           ${subText}
           ${isHero && state.unspentStatPts>0 ? `<button class="mt-1 w-full rounded bg-emerald-800 hover:bg-emerald-700 text-[10px] font-bold text-white">+</button>` : ""}`;
         const plus = box.querySelector("button");
@@ -20504,45 +20504,47 @@
         const tripLeft = isRecruit ? SKILL_CHECKS_PER_TRIP : getActorTripChecksRemaining(isHero ? "hero" : activeChar.id);
         const mpRegenTotal = (passives.mpRegen || 0) + (isSpellcasterClass(activeChar) ? 1 : 0);
 
-        const bonusChips = [];
-        const addChip = (lbl, cls, tip = "") => bonusChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${cls}">${lbl}</span>`);
+        const combatChips = [];
+        const skillChips = [];
+        const addCombat = (lbl, cls, tip = "") => combatChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${cls}">${lbl}</span>`);
+        const addSkill = (lbl, cls, tip = "") => skillChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${cls}">${lbl}</span>`);
 
-        if (passives.dmgReduce > 0)     addChip(`🛡️ -${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
-        if (passives.lifesteal > 0)     addChip(`🩸 +${passives.lifesteal} Drain/Hit`, "bg-rose-950/75 border-rose-600/50 text-rose-200");
-        if (passives.thornsDmg > 0)     addChip(`🌵 ${passives.thornsDmg} Thorns`, "bg-amber-950/75 border-amber-600/50 text-amber-200");
-        if (passives.spellDmgBonus > 0) addChip(`✨ +${passives.spellDmgBonus} Spell DMG`, "bg-indigo-950/75 border-indigo-500/50 text-indigo-200");
-        if (passives.spellCostReduce > 0) addChip(`🔷 -${passives.spellCostReduce} Spell MP`, "bg-cyan-950/75 border-cyan-600/50 text-cyan-200");
-        if (passives.healBonus > 0)     addChip(`💚 +${passives.healBonus} Heal Power`, "bg-emerald-950/75 border-emerald-600/50 text-emerald-200");
-        if (mpRegenTotal > 0)           addChip(`🔷 +${mpRegenTotal} MP/Turn`, "bg-sky-950/75 border-sky-500/50 text-sky-200");
-        if (passives.hpRegen > 0)       addChip(`❤️ +${passives.hpRegen} HP/Turn`, "bg-rose-950/75 border-rose-500/50 text-rose-200");
-        if (passives.bossDmgBonus > 0)  addChip(`💀 +${passives.bossDmgBonus} vs Bosses`, "bg-purple-950/75 border-purple-500/50 text-purple-200");
-        if (passives.undeadDmgBonus > 0)addChip(`☀️ +${passives.undeadDmgBonus} vs Undead`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
-        if (passives.bombDmgBonus > 0)  addChip(`💣 +${passives.bombDmgBonus} Bomb DMG`, "bg-orange-950/75 border-orange-500/50 text-orange-200");
-        if (passives.goldFindPct > 0)   addChip(`🪙 +${passives.goldFindPct}% Gold Find`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
+        if (passives.dmgReduce > 0)     addCombat(`-${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
+        if (passives.lifesteal > 0)     addCombat(`+${passives.lifesteal} Drain/Hit`, "bg-rose-950/75 border-rose-600/50 text-rose-200");
+        if (passives.thornsDmg > 0)     addCombat(`${passives.thornsDmg} Thorns`, "bg-amber-950/75 border-amber-600/50 text-amber-200");
+        if (passives.spellDmgBonus > 0) addCombat(`+${passives.spellDmgBonus} Spell DMG`, "bg-indigo-950/75 border-indigo-500/50 text-indigo-200");
+        if (passives.spellCostReduce > 0) addCombat(`-${passives.spellCostReduce} Spell MP`, "bg-cyan-950/75 border-cyan-600/50 text-cyan-200");
+        if (passives.healBonus > 0)     addCombat(`+${passives.healBonus} Heal Power`, "bg-emerald-950/75 border-emerald-600/50 text-emerald-200");
+        if (mpRegenTotal > 0)           addCombat(`+${mpRegenTotal} MP/Turn`, "bg-sky-950/75 border-sky-500/50 text-sky-200");
+        if (passives.hpRegen > 0)       addCombat(`+${passives.hpRegen} HP/Turn`, "bg-rose-950/75 border-rose-500/50 text-rose-200");
+        if (passives.bossDmgBonus > 0)  addCombat(`+${passives.bossDmgBonus} vs Bosses`, "bg-purple-950/75 border-purple-500/50 text-purple-200");
+        if (passives.undeadDmgBonus > 0)addCombat(`+${passives.undeadDmgBonus} vs Undead`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
+        if (passives.bombDmgBonus > 0)  addCombat(`+${passives.bombDmgBonus} Bomb DMG`, "bg-orange-950/75 border-orange-500/50 text-orange-200");
+        if (passives.goldFindPct > 0)   addCombat(`+${passives.goldFindPct}% Gold Find`, "bg-amber-950/75 border-amber-500/50 text-amber-200");
 
         Object.entries(passives.skillBonuses || {}).forEach(([sk, val]) => {
-          if (val) addChip(`🎲 +${val} ${sk}`, "bg-teal-950/75 border-teal-500/50 text-teal-200", `Gear/Relic Skill Check Bonus`);
+          if (val) addSkill(`+${val} ${sk}`, "bg-teal-950/75 border-teal-500/50 text-teal-200", `Gear/Relic Skill Check Bonus`);
         });
 
         if (isHero && state.blessing) {
-          addChip(state.blessing === "ac" ? "☀️ Blessing +1 AC" : "🍀 Blessing +1 Luck", "bg-amber-950/80 border-amber-400/60 text-amber-200");
+          addCombat(state.blessing === "ac" ? "Blessing +1 AC" : "Blessing +1 Luck", "bg-amber-950/80 border-amber-400/60 text-amber-200");
         }
         if (isHero && state.innBuff) {
           const bLbl = state.innBuff.charAt(0).toUpperCase() + state.innBuff.slice(1);
-          addChip(`🛏️ Rested +1 ${bLbl}`, "bg-emerald-950/80 border-emerald-500/60 text-emerald-200");
+          addCombat(`Rested +1 ${bLbl}`, "bg-emerald-950/80 border-emerald-500/60 text-emerald-200");
         }
 
+        const checkTone = tripLeft >= 2 ? "text-emerald-300" : (tripLeft === 1 ? "text-amber-300" : "text-rose-300");
         hiddenEl.innerHTML = `
-          <div class="flex items-center justify-between gap-1.5 flex-wrap text-[10px]">
-            <span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700/80 text-stone-200 font-semibold" title="VTT Tactical Movement Speed">⚡ Speed ${speedFt}ft</span>
-            <span class="px-1.5 py-0.5 rounded border font-semibold ${critRange < 12 ? "bg-amber-950/80 border-amber-500/60 text-amber-200" : "bg-stone-900 border-stone-700/80 text-stone-300"}" title="2d6 Critical Hit Threshold">🎯 Crit ${critRange}+</span>
-            <span class="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-700/80 text-stone-200 font-semibold" title="Equipped Weapon Attack Reach / Range">⚔️ ${rangeLbl}</span>
-            <span class="px-1.5 py-0.5 rounded border font-semibold ${tripLeft >= 2 ? "bg-emerald-950/70 border-emerald-600/50 text-emerald-200" : (tripLeft === 1 ? "bg-amber-950/70 border-amber-500/50 text-amber-200" : "bg-rose-950/70 border-rose-600/50 text-rose-200")}" title="Skill Checks remaining per trip away from Oakhaven">🎲 Checks ${tripLeft}/${SKILL_CHECKS_PER_TRIP}</span>
+          <div class="oh-tactical-grid">
+            <div class="oh-tactical-tile" title="VTT Tactical Movement Speed"><img src="assets/ui/icons/sheet/boots-speed.svg" alt="" class="oh-sheet-ico--sm" /><div class="min-w-0"><div class="text-[9px] uppercase text-stone-400 leading-none">Speed</div><div class="text-xs font-bold text-stone-100 leading-tight">${speedFt} ft</div></div></div>
+            <div class="oh-tactical-tile" title="2d6 Critical Hit Threshold"><img src="assets/ui/icons/sheet/target-crit.svg" alt="" class="oh-sheet-ico--sm" /><div class="min-w-0"><div class="text-[9px] uppercase text-stone-400 leading-none">Crit</div><div class="text-xs font-bold ${critRange < 12 ? "text-amber-300" : "text-stone-100"} leading-tight">${critRange}+</div></div></div>
+            <div class="oh-tactical-tile" title="Equipped Weapon Attack Reach / Range"><img src="assets/ui/icons/sheet/bow-range.svg" alt="" class="oh-sheet-ico--sm" /><div class="min-w-0"><div class="text-[9px] uppercase text-stone-400 leading-none">Range</div><div class="text-xs font-bold text-stone-100 leading-tight truncate">${rangeLbl}</div></div></div>
+            <div class="oh-tactical-tile" title="Skill Checks remaining per trip away from Oakhaven"><img src="assets/ui/icons/sheet/dice-checks.svg" alt="" class="oh-sheet-ico--sm" /><div class="min-w-0"><div class="text-[9px] uppercase text-stone-400 leading-none">Trip Checks</div><div class="text-xs font-bold ${checkTone} leading-tight">${tripLeft}/${SKILL_CHECKS_PER_TRIP}</div></div></div>
           </div>
-          ${bonusChips.length
-            ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-stone-800/80">${bonusChips.join("")}</div>`
-            : `<div class="text-[10px] text-stone-500 italic">No active gear/trait passive bonuses yet — equip enchanted gear to stack bonuses here.</div>`
-          }
+          ${combatChips.length ? `<div class="oh-perk-group"><div class="oh-perk-label flex items-center gap-1"><img src="assets/ui/icons/sheet/ward-passives.svg" alt="" class="w-3.5 h-3.5 object-contain" /><span>Combat &amp; Gear Perks</span></div><div class="flex flex-wrap gap-1">${combatChips.join("")}</div></div>` : ""}
+          ${skillChips.length ? `<div class="oh-perk-group"><div class="oh-perk-label">Field Skill Bonuses</div><div class="flex flex-wrap gap-1">${skillChips.join("")}</div></div>` : ""}
+          ${!combatChips.length && !skillChips.length ? `<div class="text-[10px] text-stone-500 italic pt-1 border-t border-stone-800/80">No active gear/trait passive bonuses yet — equip enchanted gear to stack bonuses here.</div>` : ""}
         `;
       }
 
