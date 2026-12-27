@@ -164,12 +164,53 @@
     return { relations, pacts, lastShiftDay: 1 };
   }
 
-  function ensure(state) {
-    if (!state) return null;
-    if (state.worldEconomy && state.worldEconomy.v === 1 && state.worldEconomy.towns) {
-      return state.worldEconomy;
+  const STORAGE_PREFIX = "oak_nortaria_economy_v1:";
+  let accountKey = STORAGE_PREFIX + "guest";
+  let persistentEco = null;
+
+  function loadStored() {
+    if (typeof localStorage === "undefined") return null;
+    try {
+      const raw = localStorage.getItem(accountKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.v === 1 && parsed.towns ? parsed : null;
+    } catch (_) {
+      return null;
     }
-    const wt = state.worldTime || { day: 1, minutes: 480 };
+  }
+
+  function saveStored(eco) {
+    if (!eco || typeof localStorage === "undefined") return;
+    try {
+      localStorage.setItem(accountKey, JSON.stringify(eco));
+    } catch (_) {}
+  }
+
+  function connect(uid) {
+    const nextKey = STORAGE_PREFIX + (uid || "guest");
+    if (nextKey === accountKey && persistentEco) return;
+    accountKey = nextKey;
+    persistentEco = loadStored();
+  }
+
+  function ensure(state) {
+    if (persistentEco && persistentEco.v === 1 && persistentEco.towns) {
+      if (state) state.worldEconomy = persistentEco;
+      return persistentEco;
+    }
+    const stored = loadStored();
+    if (stored) {
+      persistentEco = stored;
+      if (state) state.worldEconomy = persistentEco;
+      return persistentEco;
+    }
+    if (state?.worldEconomy && state.worldEconomy.v === 1 && state.worldEconomy.towns) {
+      persistentEco = state.worldEconomy;
+      saveStored(persistentEco);
+      return persistentEco;
+    }
+    const wt = state?.worldTime || { day: 1, minutes: 480 };
     const absMin = Math.max(0, ((Number(wt.day) || 1) - 1) * DAY_MINUTES + Number(wt.minutes ?? 480));
     const towns = {};
     const houses = O.SocietyData?.houses || [];
@@ -202,7 +243,9 @@
       politics: buildInitialPolitics(),
       roamingUnits: []
     };
-    state.worldEconomy = eco;
+    persistentEco = eco;
+    if (state) state.worldEconomy = eco;
+    saveStored(eco);
     return eco;
   }
 
@@ -442,6 +485,7 @@
       }
     }
     eco.lastMinutes = next;
+    saveStored(eco);
     return eco;
   }
 
@@ -478,6 +522,7 @@
       const tax = Math.floor(goldAmount * town.taxRate);
       town.coffers += tax;
     }
+    saveStored(eco);
   }
 
   function getCitizensOnMap(state, mapId) {
@@ -520,6 +565,7 @@
     const day = wfEnc.day || Math.max(1, Number(state.worldTime?.day) || 1);
     if (wfEnc.unit) wfEnc.unit.greetedDay = day;
     for (const u of (wfEnc.units || [])) u.greetedDay = day;
+    if (persistentEco) saveStored(persistentEco);
   }
 
   function shiftPolitics(state, factionA, factionB, delta) {
@@ -531,9 +577,11 @@
     eco.politics.relations[factionB][factionA] = next;
     eco.politics.pacts[pairKey(factionA, factionB)] =
       next >= 25 ? "trade_pact" : next <= -45 ? "skirmish" : next <= -20 ? "embargo" : "neutral";
+    saveStored(eco);
   }
 
   O.WorldEconomy = {
+    connect,
     ensure,
     advanceMinutes,
     getItemPriceInfo,

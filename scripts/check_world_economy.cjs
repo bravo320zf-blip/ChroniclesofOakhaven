@@ -47,4 +47,10 @@ assert.ok(oakhaven.stock.health_potion.qty > 0, "Alchemist should replenish scar
 assert.notEqual(oakhaven.coffers, startCoffers, "Taxes and upkeep should update settlement coffers");
 assert.ok(Object.keys(eco.politics.pacts).length > 0, "Faction politics pacts should exist");
 
+// Verify world economy persists across hero retirement/deletion (new hero inherits same world)
+const newHero = { worldTime: { day: 1, minutes: 480 }, gold: 50, party: [] };
+const eco2 = WE.ensure(newHero);
+assert.equal(eco2.towns.oakhaven_village.coffers, oakhaven.coffers, "New hero must inherit existing town coffers");
+assert.equal(eco2.towns.oakhaven_village.stock.iron_sword.qty, oakhaven.stock.iron_sword.qty, "New hero must inherit existing market stock");
+
 console.log("OK: WorldEconomy verified across 26 settlements, 7-day simulation, pricing & politics");

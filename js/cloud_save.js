@@ -42,6 +42,7 @@
       auth.onAuthStateChanged(async (user) => {
         currentUser = user || null;
         global.OAKHAVEN?.WorldHistory?.connect(currentUser?.uid,db);
+        global.OAKHAVEN?.WorldEconomy?.connect?.(currentUser?.uid);
         if(document.getElementById("nortaria-book")?.open)document.getElementById("nortaria-book").close();
         renderCloudUi();
         if (currentUser) {
