@@ -4001,11 +4001,11 @@
         isSafe: !!isSafe,
         placeId,
         placeName,
-        hasSkill: (sk) => partyKnowsSkill(sk),
-        maxHp: () => getDerivedStats().maxHp,
-        maxMp: () => getDerivedStats().maxMp,
-        grantXp: (n) => grantXp(n),
-        persist: () => saveAll(),
+        hasSkill: partyHasSkill,
+        maxHp: () => getDerived(state).maxHp,
+        maxMp: () => getDerived(state).maxMp,
+        grantXp: gainXp,
+        persist: saveHero,
         refreshHud: () => { renderSheet(); renderPartyBar(); updateMapHud(); },
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
@@ -12761,7 +12761,9 @@
       shop.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
         if (!it) return;
-        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price * (1+(terms?.pct || 0)/100), entry.id));
+        const ecoPrice = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, entry.id);
+        const supplyMult = ecoPrice?.mult || 1;
+        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price * (1+(terms?.pct || 0)/100) * supplyMult, entry.id));
         const soldOut = entry.qty === 0;
 
         const r = document.createElement("div");
@@ -12778,6 +12780,7 @@
           if (!packPurchase(entry.id, count)) return;
           spendGoldWithVault(total);
           if (entry.qty != null) entry.qty -= count;
+          window.OAKHAVEN?.WorldEconomy?.recordPlayerTrade?.(state, settlement.id, entry.id, -count, total);
           sfx("coin");
           showItemGainedPopup(entry.id,count,{label:"Purchased"});
           toast(`Bought ${count} × ${it.name} for ${total} GP!`, "gold");
@@ -12797,20 +12800,23 @@
           const qty = getEntryQty(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
+          const sellEco = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, id);
+          const sellUnit = Math.max(1, Math.round(it.value * (sellEco?.mult || 1)));
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
           r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="text-amber-300">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
             <div class="flex items-center gap-1 shrink-0">
-              ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${it.value}g)</button>` : ""}
-              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${it.value * qty} GP</button>
+              ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${sellUnit}g)</button>` : ""}
+              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
             const sellQty = b.dataset.sell === "1" ? 1 : qty;
             if (sellQty >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - sellQty };
-            state.gold += it.value * sellQty;
+            state.gold += sellUnit * sellQty;
+            window.OAKHAVEN?.WorldEconomy?.recordPlayerTrade?.(state, settlement.id, id, sellQty, 0);
             sfx("coin");
-            toast(`Sold ${sellQty}x ${it.name} for ${it.value * sellQty} GP!`, "good");
+            toast(`Sold ${sellQty}x ${it.name} for ${sellUnit * sellQty} GP!`, "good");
             saveToSlot(activeSaveSlot,true);
             if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
               renderDungeonMerchant();
@@ -21533,20 +21539,23 @@
           const qty = getEntryQty(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
+          const sellEco = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, id);
+          const sellUnit = Math.max(1, Math.round(it.value * (sellEco?.mult || 1)));
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
           r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="text-amber-300">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
             <div class="flex items-center gap-1 shrink-0">
-              ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${it.value}g)</button>` : ""}
-              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${it.value * qty} GP</button>
+              ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${sellUnit}g)</button>` : ""}
+              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
             const sellQty = b.dataset.sell === "1" ? 1 : qty;
             if (sellQty >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - sellQty };
-            state.gold += it.value * sellQty;
+            state.gold += sellUnit * sellQty;
+            window.OAKHAVEN?.WorldEconomy?.recordPlayerTrade?.(state, settlement.id, id, sellQty, 0);
             sfx("coin");
-            toast(`Sold ${sellQty}x ${it.name} for ${it.value * sellQty} GP!`, "good");
+            toast(`Sold ${sellQty}x ${it.name} for ${sellUnit * sellQty} GP!`, "good");
             if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
               renderDungeonMerchant();
             } else {
