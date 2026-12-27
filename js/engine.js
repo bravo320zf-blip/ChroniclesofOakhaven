@@ -3993,7 +3993,7 @@
     }
 
     function triggerFellowshipStep(isSafe, placeId, placeName) {
-      if (!state || state.mode !== "town" || combat) return false;
+      if (!state || state.mode !== "town" || activeCombat) return false;
       const fs = window.OAKHAVEN?.FellowshipScenes;
       if (!fs?.maybeTriggerOnStep) return false;
       return fs.maybeTriggerOnStep({
