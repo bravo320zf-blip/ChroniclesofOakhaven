@@ -3964,9 +3964,9 @@
     },
     pirate_pressgang: {
       nortariaBiomes: ["highland_moors", "mystic_reach"],
-      propType: "shipwreck_ribs",
+      propType: "bandit_camp",
       extraProps: [
-        { propType: "treasure_dig", dx: 0.86, dy: 0.26, scale: 0.78 },
+        { propType: "bandit_loot", dx: 0.86, dy: 0.26, scale: 0.78 },
         { propType: "barrel", dx: -0.78, dy: 0.30, scale: 0.66 }
       ]
     },
@@ -4059,7 +4059,7 @@
     cultist_tax: {"mode":"clearing","props":[{"type":"cultist_circle","x":0,"y":0},{"type":"obsidian_stones","x":1.15,"y":-0.75,"biomes":["mystic_reach","ironreach","ashlands","highland_moors"]}]},
     giant_spider_drop: {"mode":"clearing","props":[{"type":"spider_web","x":0,"y":0},{"type":"hollow_log","x":-1.2,"y":-0.5}]},
     gnoll_hyena_pack: {"mode":"clearing","props":[{"type":"bandit_camp","x":0,"y":0}]},
-    pirate_pressgang: {"mode":"clearing","props":[{"type":"shipwreck_ribs","x":0,"y":0},{"type":"treasure_dig","x":1.85,"y":0.4},{"type":"barrel","x":-1.55,"y":0.75}]},
+    pirate_pressgang: {"mode":"clearing","props":[{"type":"bandit_camp","x":0,"y":0},{"type":"bandit_loot","x":1.24,"y":0.37},{"type":"barrel","x":-1.2,"y":0.5}]},
     buried_wooden_box: {"mode":"clearing","props":[{"type":"buried_box","x":0,"y":0}]},
     overturned_apothecary_cart: {"mode":"roadside","props":[{"type":"cart","x":0,"y":0},{"type":"herb_rack","x":1.24,"y":-0.4}]},
     abandoned_campfire_satchel: {"mode":"clearing","props":[{"type":"campfire","x":0,"y":0},{"type":"courier_satchel","x":0.7,"y":-0.35}]},
