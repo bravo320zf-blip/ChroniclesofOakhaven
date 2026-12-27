@@ -3646,6 +3646,77 @@
           }
         };
       }
+
+      const needCount = (pred) => (Array.isArray(comp.inventory) ? comp.inventory : []).reduce((sum, e) => {
+        const eid = getItemId(e), it = itemsDb?.[eid];
+        return it && pred(it, eid) ? sum + getItemQty(e) : sum;
+      }, 0);
+      const isHealCons = (it, id) => it.type === "consumable" && (it.heal > 0 || id === "health_potion" || id === "greater_potion");
+      const isManaCons = (it, id) => it.type === "consumable" && (it.restoreMp > 0 || id === "mana_elixir" || id === "starlight_vial");
+      const cdNow = getCompanionDerived(comp, itemsDb);
+      const isCaster = CASTER_CLASSES.has(comp.classId) || (cdNow.maxMp || 0) >= 10;
+      const eqRanged = itemsDb?.[comp.equipment?.ranged];
+
+      let supplyVe = null, takeMax = 1;
+      for (const ve of unlocked) {
+        const it = ve?.item;
+        if (!it || it.type === "material") continue;
+        if (isHealCons(it, ve.id) && needCount(isHealCons) < 2) {
+          supplyVe = ve; takeMax = Math.min(ve.qty || 1, 2 - needCount(isHealCons)); break;
+        }
+        if (isCaster && isManaCons(it, ve.id) && needCount(isManaCons) < 2) {
+          supplyVe = ve; takeMax = Math.min(ve.qty || 1, 2 - needCount(isManaCons)); break;
+        }
+        if (it.type === "consumable" && !isHealCons(it, ve.id) && !isManaCons(it, ve.id) && needCount((_, eid) => eid === ve.id) < 1) {
+          supplyVe = ve; takeMax = 1; break;
+        }
+        if ((it.type === "torch" || it.type === "camping_kit") && needCount((_, eid) => eid === ve.id) < 1) {
+          supplyVe = ve; takeMax = 1; break;
+        }
+        if (eqRanged?.ammoType && it.type === "ammo" && it.ammoType === eqRanged.ammoType && needCount((_, eid) => eid === ve.id) < 10) {
+          supplyVe = ve; takeMax = Math.min(ve.qty || 1, 10 - needCount((_, eid) => eid === ve.id)); break;
+        }
+      }
+      if (supplyVe && takeMax > 0) {
+        return {
+          kind: "vault_supply",
+          targetNpcId: "npc_steward",
+          targetLabel: "Vault Steward Gareth",
+          bubbleWalk: `Running low on ${supplyVe.item.name}—checking the unlocked Vault shelf!`,
+          bubbleWork: `Grabbing ${takeMax}x ${supplyVe.item.name} from the party shelf...`,
+          npcReply: `Marked 🔓 Party Shared—take what you need, ${firstName}!`,
+          bubbleDone: `Restocked ${supplyVe.item.name}!`,
+          execute() {
+            const taken = ctx.takeUnlockedVaultEntry(supplyVe.tabIdx, supplyVe.idx, takeMax);
+            if (!taken) return { ok: false, bubble: "Already taken or locked!" };
+            const gotQty = taken.qty || takeMax;
+            const it = itemsDb?.[taken.id] || supplyVe.item;
+            let usedNow = false;
+            let stowQty = gotQty;
+            if (isHealCons(it, taken.id) && comp.hp < cdNow.maxHp * 0.8 && stowQty >= 1) {
+              const healAmt = Math.max(10, Number(it.heal) || 20);
+              comp.hp = Math.min(cdNow.maxHp, (comp.hp || 0) + healAmt);
+              stowQty -= 1;
+              usedNow = true;
+            } else if (isManaCons(it, taken.id) && comp.mp < cdNow.maxMp * 0.6 && stowQty >= 1) {
+              const mpAmt = Math.max(6, Number(it.restoreMp) || 12);
+              comp.mp = Math.min(cdNow.maxMp, (comp.mp || 0) + mpAmt);
+              stowQty -= 1;
+              usedNow = true;
+            }
+            if (stowQty > 0) addToCompanionInventory(comp, taken.id, stowQty, itemsDb, ctx?.isStackableMaterial);
+            const actionTxt = usedNow
+              ? `Used 1x ${it.name}${stowQty > 0 ? ` & took ${stowQty}x` : ""} from unlocked Vault`
+              : `Took ${gotQty}x ${it.name} from unlocked Vault`;
+            recordCompanionActivity(comp, actionTxt);
+            ctx?.sfx?.(usedNow ? "heal" : "coin");
+            ctx?.toast?.(`🔓 ${comp.name}: ${actionTxt}!`, "good");
+            ctx?.addLog?.(`🔓 ${comp.name} ${usedNow ? "used/restocked" : "took"} ${gotQty}x ${it.name} from the unlocked Party Vault.`, "info");
+            ctx?.refreshOpenBuildingModal?.();
+            return { ok: true, bubble: usedNow ? `Used ${it.name}!` : `Grabbed ${gotQty}x ${it.name}!` };
+          }
+        };
+      }
       return null;
     }
 
