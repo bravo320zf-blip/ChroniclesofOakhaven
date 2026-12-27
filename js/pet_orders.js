@@ -393,7 +393,19 @@
     card.setAttribute("aria-label",title);
     const head=el(card,"div",null,"pet-mini-head");
     const pick=button(head,"",()=>fight?selectUnit(p):open("hero",p.uid),!owned||!ready,"pet-pick");
-    pick.title=owned?(fight?"Select "+title+" to move on the map":"Manage "+title):"Controlled by "+(p.ownerName||actor(p.ownerId)?.name||"companion");
+    pick.title=owned?(fight?"Select "+title+" to move on the map":"Manage "+title+" (Right-click/hold for quick orders)"):"Controlled by "+(p.ownerName||actor(p.ownerId)?.name||"companion")+" (Right-click/hold to inspect)";
+    let lpTimer=null, lpFired=false, startX=0, startY=0;
+    card.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();showFloatingCard(p,e.clientX,e.clientY);});
+    card.addEventListener("pointerdown",e=>{
+      if(e.button!==0&&e.pointerType==="mouse")return;
+      lpFired=false;startX=e.clientX;startY=e.clientY;
+      lpTimer=setTimeout(()=>{lpFired=true;showFloatingCard(p,startX,startY);},420);
+    });
+    card.addEventListener("pointermove",e=>{if(lpTimer&&Math.hypot(e.clientX-startX,e.clientY-startY)>10){clearTimeout(lpTimer);lpTimer=null;}});
+    const cancelLp=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}};
+    card.addEventListener("pointerup",cancelLp);
+    card.addEventListener("pointercancel",cancelLp);
+    pick.addEventListener("click",e=>{if(lpFired){lpFired=false;e.stopPropagation();e.preventDefault();}},true);
     pick.setAttribute("aria-pressed",String(active===p));
     if(p.artPath){
       const img=el(pick,"img");img.alt="";img.onerror=()=>img.remove();img.src=p.artPath;
@@ -438,6 +450,65 @@
       }
     }
   }
+  let floatCard=null, floatOutside=null;
+  function closeFloatingCard(){
+    if(floatOutside){document.removeEventListener("pointerdown",floatOutside,true);floatOutside=null;}
+    if(floatCard){floatCard.remove();floatCard=null;}
+  }
+  function showFloatingCard(p, clientX, clientY){
+    closeFloatingCard();
+    if(!p||!game?.state)return;
+    const fight=!!game.combat, ownerId=p.ownerId||"hero", owned=ownerId==="hero";
+    const ownerName=owned?"You":(p.ownerName||actor(ownerId)?.name||"Companion");
+    const fc=document.createElement("div");
+    fc.id="pet-floating-card";
+    const head=el(fc,"div",null,"pfc-head");
+    if(p.artPath){const img=el(head,"img");img.src=p.artPath;img.alt=p.name;}
+    const meta=el(head,"div");
+    el(meta,"div",p.name,"pfc-title");
+    el(meta,"div","Controlled by "+ownerName,"pfc-owner");
+    const close=button(head,"×",closeFloatingCard,false,"pfc-close");
+    close.setAttribute("aria-label","Close");
+
+    const stats=el(fc,"div",null,"pfc-stats");
+    el(stats,"span","HP "+p.hp+"/"+p.maxHp);
+    el(stats,"span","AC "+(p.ac||12));
+    el(stats,"span","ATK +"+(p.atk||0));
+    el(stats,"span",(p.rangeFt||5)+" ft");
+    if(p.expiresAt)el(stats,"span","⏱ "+M.remaining(game.state,p.expiresAt));
+
+    if(p.bond&&B?.notes){
+      const notes=B.notes(p,game.combat);
+      if(notes?.length)el(fc,"div",notes.map(n=>n.name).join(" • "),"pfc-bond");
+    }
+
+    if(owned){
+      const uid=p.persistentUid||p.uid;
+      if(!fight && game.canOverworldOrders?.()){
+        const mode=game.getPetMode?.(uid)||"follow";
+        const row=el(fc,"div",null,"pfc-orders");
+        const exp=button(row,"Explore",()=>{closeFloatingCard();game.explorePet?.(uid);},false,"");
+        exp.setAttribute("aria-pressed",String(mode==="explore"));
+        const mv=button(row,"Move",()=>{closeFloatingCard();game.movePet?.(uid);},false,"");
+        mv.setAttribute("aria-pressed",String(mode==="move_hold"));
+        button(row,"To Me",()=>{closeFloatingCard();game.recallPet?.(uid);},false,"");
+      }
+      const actRow=el(fc,"div",null,"pet-mini-actions");
+      const ready=fight?!!(O.VTT?.active&&O.VTT?.state?.turn==="hero"&&!O.VTT?.state?.moving&&!O.VTT?.state?.targetMode):living("hero");
+      actionsFor(actRow,p,ready,fight?O.VTT?.getSelectedEnemy?.():null,fight);
+    }
+
+    document.body.appendChild(fc);
+    floatCard=fc;
+    const rect=fc.getBoundingClientRect();
+    const x=Math.max(8,Math.min(window.innerWidth-rect.width-8,(clientX||200)-rect.width/2));
+    const y=Math.max(8,Math.min(window.innerHeight-rect.height-8,(clientY||200)-rect.height-14));
+    fc.style.left=Math.round(x)+"px";
+    fc.style.top=Math.round(y)+"px";
+    floatOutside=e=>{if(floatCard&&!floatCard.contains(e.target))closeFloatingCard();};
+    setTimeout(()=>document.addEventListener("pointerdown",floatOutside,true),20);
+  }
+
   function hud(){
     if(!game?.state)return;
     const v=O.VTT,dock=document.getElementById("vtt-combat-dock");

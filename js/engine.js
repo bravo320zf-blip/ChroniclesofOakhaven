@@ -4746,11 +4746,13 @@
             return;
           }
           const comp = (state.party || []).find(c => c && c.id === compId);
-          if (!comp || comp.downed || (comp.hp || 0) <= 0) return;
+          const pet = !comp ? magic().list(state).find(p => p && p.uid === compId && p.ownerId === "hero" && (p.hp || 0) > 0) : null;
+          if ((!comp || comp.downed || (comp.hp || 0) <= 0) && !pet) return;
           pendingPartyMoveCompId = compId;
           if (townCanvasEl) townCanvasEl.style.cursor = "crosshair";
           sfx("click");
-          toast(`📍 Click or tap anywhere on the map to move ${comp.name.split(" ")[0]} there.`, "info");
+          const moveLabel = comp ? comp.name.split(" ")[0] : pet.name;
+          toast(`📍 Click or tap anywhere on the map to move ${moveLabel} there.`, "info");
           renderPartyBar();
         },
         onPartyRecallAll: () => {
@@ -15186,6 +15188,11 @@
       spellCost:sp=>getSpellCastCost(sp,state),
       log:msg=>addLog(msg,"good"), warn:msg=>toast(msg,"info"),
       attack:p=>combatAllyStrike(p),
+      canOverworldOrders: () => !!(state && state.mode === "town" && !activeCombat && !window.OAKHAVEN?.VTT?.active && window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.def?.isOutskirts && !window.OAKHAVEN.Interiors.def?.isSettlement),
+      getPetMode: uid => window.OAKHAVEN?.Interiors?.getCompanionMode?.(uid) || "follow",
+      explorePet: uid => getPartyUiContext().onCompanionExplore?.(uid),
+      movePet: uid => getPartyUiContext().onCompanionMoveToggle?.(uid),
+      recallPet: uid => getPartyUiContext().onPartyRecallAll?.(),
       dismissed(){
         refreshPersistentMagic(true);
         if(activeCombat)renderCombatPanel();
