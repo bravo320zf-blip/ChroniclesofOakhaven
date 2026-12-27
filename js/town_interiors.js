@@ -1217,26 +1217,26 @@
         return { x: prefX, y: prefY };
       }
 
-      let best = null;
-      let bestScore = Infinity;
+      // Score each tile once. Stable sorting preserves the old inner-ring
+      // tie break, but we only pathfind until the first reachable slot.
+      const candidates = [];
       for (let r = 1; r <= 3; r++) {
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
-            const tx = hx + dx, ty = hy + dy;
-            const dH = Math.max(Math.abs(tx - hx), Math.abs(ty - hy));
-            if (dH < 1 || dH > 3 || (tx === hx && ty === hy)) continue;
-            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty) || !reachableFromHero(tx,ty)) continue;
-            const dPref = Math.hypot(tx - prefX, ty - prefY);
-            const dPrev = Math.hypot(tx - (f.x ?? hx), ty - (f.y ?? hy));
-            const score = dPref + dPrev * 0.14;
-            if (score < bestScore) {
-              bestScore = score;
-              best = { x: tx, y: ty };
-            }
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const x = hx + dx, y = hy + dy;
+            if ((x === prefX && y === prefY) || occupied.has(`${x},${y}`)) continue;
+            const score = Math.hypot(x - prefX, y - prefY)
+              + Math.hypot(x - (f.x ?? hx), y - (f.y ?? hy)) * 0.14;
+            candidates.push({ x, y, score });
           }
         }
       }
-      return best || { x: hx, y: hy };
+      candidates.sort((a,b) => a.score - b.score);
+      for (const {x,y} of candidates) {
+        if (this.isWalkable(x,y) && reachableFromHero(x,y)) return { x, y };
+      }
+      return { x: hx, y: hy };
     },
 
     syncPartyFollowers() {
@@ -1327,11 +1327,16 @@
           occupied.add(`${f.x},${f.y}`);
           return;
         }
+        const onTrail = this.def.isOutskirts && !this.def.isSettlement && !this.def.district;
+        if (onTrail && Math.hypot(f.x-f.rx,f.y-f.ry) > .08) {
+          occupied.add(`${f.x},${f.y}`);
+          return;
+        }
         const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
-        if(this.def.isOutskirts&&!this.def.isSettlement&&!this.def.district){
+        if (onTrail) {
           // Follow a legal route one square at a time; never interpolate a
           // straight line from one side of a river to the other.
-          if(Math.hypot(f.x-f.rx,f.y-f.ry)>.08){occupied.add(`${f.x},${f.y}`);return;}
+          if (spot.x === f.x && spot.y === f.y) { occupied.add(`${f.x},${f.y}`); return; }
           const step=this.findPath(f.x,f.y,spot.x,spot.y)[0];
           if(step){f.x+=step.dx;f.y+=step.dy;}
           occupied.add(`${f.x},${f.y}`);return;
@@ -1650,7 +1655,7 @@
         for (const [dx, dy] of dirs) {
           const nx = cx + dx, ny = cy + dy;
           const k = `${nx},${ny}`;
-          if (!this.canStep(cx,cy,nx,ny) || vis.has(k)) continue;
+          if (vis.has(k) || !this.canStep(cx,cy,nx,ny)) continue;
           const next = [...path, { dx, dy }];
           if (nx === tx && ny === ty) return next;
           vis.add(k);

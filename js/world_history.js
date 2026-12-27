@@ -30,6 +30,7 @@
   function store(w,b){
     localStorage.setItem(key,JSON.stringify({world:w,base:b}));
   }
+  let enqueue = work => work();
   function flush(){
     if(!ref||blocked)return;
     if(saving){queued=true;return;}
@@ -37,7 +38,7 @@
     saving=true;
     if(O.WorldHistory.statusLine?.isConnected)O.WorldHistory.statusLine.textContent="Syncing world…";
     status="Syncing world…";
-    db.runTransaction(async tx=>{
+    enqueue(() => db.runTransaction(async tx=>{
       const snap=await tx.get(doc);
       if(session!==owner)return;
       const text=snap.exists?snap.data()?.worldJson:null;
@@ -47,7 +48,7 @@
         return {rev:JSON.parse(copy).rev};
       }
       return {cloud};
-    }).then(result=>{
+    })).then(result=>{
       if(session!==owner||!result)return;
       if(result.cloud){
         const cloud=result.cloud;
@@ -84,7 +85,8 @@
       if(queued){queued=false;flush();}
     });
   }
-  function connect(uid,database){
+  function connect(uid,database,queue){
+    enqueue=queue || (work => work());
     owner++;saving=false;queued=false;
     key=prefix+(uid?"user:"+uid:"guest");
     db=database;

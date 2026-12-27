@@ -20,6 +20,23 @@
   let syncStatus = "offline"; // "offline" | "syncing" | "synced" | "error"
   let onSlotsUpdatedCb = null;
 
+  // Slots and world history share one Firestore document. A slot write
+  // between a transaction read and commit invalidates its updateTime.
+  let session;
+  function newSession() {
+    let tail = Promise.resolve();
+    const queue = {
+      pending: null,
+      latest: null,
+      run(work) {
+        const result = tail.then(() => session === queue ? work() : undefined);
+        tail = result.catch(() => {}); // A rejected write must not stall later saves.
+        return result;
+      }
+    };
+    return queue;
+  }
+
   function hasValidConfig() {
     const cfg = global.OAKHAVEN_FIREBASE_CONFIG;
     return !!(cfg && cfg.apiKey && cfg.projectId && cfg.authDomain);
@@ -41,7 +58,8 @@
 
       auth.onAuthStateChanged(async (user) => {
         currentUser = user || null;
-        global.OAKHAVEN?.WorldHistory?.connect(currentUser?.uid,db);
+        session = newSession();
+        global.OAKHAVEN?.WorldHistory?.connect(currentUser?.uid,db,session.run);
         global.OAKHAVEN?.WorldEconomy?.connect?.(currentUser?.uid);
         if(document.getElementById("nortaria-book")?.open)document.getElementById("nortaria-book").close();
         renderCloudUi();
@@ -181,11 +199,12 @@
     if (!db || !currentUser) return;
     syncStatus = "syncing";
     renderCloudUi();
+    const owner = session;
     try {
       const ref = db.collection("users").doc(currentUser.uid).collection("saves").doc("slots");
       const syncOwner=currentUser;
       const snap = await ref.get();
-      if(syncOwner!==currentUser)return;
+      if(owner!==session || syncOwner!==currentUser)return;
       const localSlots = readLocalSlots();
       const localVault = readLocalSharedVault();
       const snapData = snap.exists ? snap.data() : null;
@@ -284,29 +303,60 @@
       try { localStorage.setItem(HC_HEROIC_SOULS_KEY, String(mergedSouls)); } catch (_) {}
 
       if (localHadNewer) {
-        await ref.set(serializeSlotsPayload(mergedSlots, mergedVault),{merge:true});
+        const write = writeSnapshot(ref, serializeSlotsPayload(mergedSlots, mergedVault));
+        await write;
+        if (session === owner && owner.latest !== write) {
+          onSlotsUpdatedCb?.();
+          return;
+        }
+        if (session !== owner) return;
       }
 
       syncStatus = "synced";
       renderCloudUi();
       if (typeof onSlotsUpdatedCb === "function") onSlotsUpdatedCb();
     } catch (err) {
+      if (session !== owner) return;
       console.error("Cloud sync error:", err);
       syncStatus = "error";
       renderCloudUi();
     }
   }
 
+  // Each payload is a complete, already serialized snapshot. Replace only
+  // unsent snapshots, never the payload being written or a world transaction.
+  function writeSnapshot(ref, payload) {
+    const owner = session;
+    if (owner.pending) {
+      owner.pending.payload = payload;
+      return owner.pending.done;
+    }
+    const entry = {payload};
+    owner.pending = entry;
+    entry.done = owner.run(() => {
+      owner.pending = null;
+      return ref.set(entry.payload, {merge:true});
+    });
+    owner.latest = entry.done;
+    return entry.done;
+  }
+
   async function pushSlotsToCloud(slots, sharedVault) {
     if (!db || !currentUser) return;
-    syncStatus = "syncing";
-    renderCloudUi();
+    const owner = session;
+    if (syncStatus !== "syncing") {
+      syncStatus = "syncing";
+      renderCloudUi();
+    }
     try {
       const ref = db.collection("users").doc(currentUser.uid).collection("saves").doc("slots");
-      await ref.set(serializeSlotsPayload(slots, sharedVault),{merge:true});
+      const write = writeSnapshot(ref, serializeSlotsPayload(slots, sharedVault));
+      await write;
+      if (session !== owner || owner.latest !== write || syncStatus === "synced") return;
       syncStatus = "synced";
       renderCloudUi();
     } catch (err) {
+      if (session !== owner) return;
       console.error("Cloud push error:", err);
       syncStatus = "error";
       renderCloudUi();
