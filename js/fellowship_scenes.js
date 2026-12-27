@@ -588,6 +588,29 @@
     return false;
   }
 
+  function surfaceDilemmaBubble(ctx, enc, onOpen) {
+    if (!enc || isHudBusy()) return false;
+    lastCtx = ctx;
+    const placeName = ctx.placeName || "the road";
+    const bar = getHudBar();
+    bar.innerHTML = "";
+    const card = el(bar, "div", "fh-card fh-card--clickable");
+    el(card, "div", "fh-avatar", "");
+    const iconBox = card.firstChild;
+    iconBox.outerHTML = `<div class="fh-avatar" style="display:grid;place-items:center;font-size:1.15rem;background:rgba(18,12,8,0.9)">${enc.icon || "🏮"}</div>`;
+    const body = el(card, "div", "fh-body");
+    el(body, "div", "fh-name", enc.title);
+    el(body, "div", "fh-text", enc.scene.replace(/\{place\}/g, placeName).slice(0, 88) + "…");
+    el(body, "div", "fh-hint", "Click to stop & respond · fades in 12s");
+    const close = el(card, "button", "fh-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss");
+    close.onclick = e => { e.stopPropagation(); clearHudBar(); };
+    card.onclick = () => { clearHudBar(); onOpen(); };
+    hudTimer = setTimeout(clearHudBar, 12000);
+    return true;
+  }
+
   function maybeTriggerOnStep(ctx) {
     if (!ctx?.state || ctx.isBlocked?.() || document.getElementById("fellowship-scene-dialog")?.open) return false;
     lastCtx = ctx;
@@ -635,12 +658,13 @@
       return false;
     }
 
-    // 4. Cinematic crossroads dilemma encounters (spaced out so they feel special)
-    if (stepsSinceScene >= DILEMMA_COOLDOWN_STEPS && Math.random() < DILEMMA_CHANCE) {
+    // 4. Non-blocking crossroads dilemma card (player chooses whether to click & stop)
+    if (!isHudBusy() && stepsSinceScene >= DILEMMA_COOLDOWN_STEPS && Math.random() < DILEMMA_CHANCE) {
       const enc = pickEncounter(s, isSafe);
       if (enc) {
         stepsSinceScene = 0;
-        return openDilemmaScene(ctx, enc);
+        surfaceDilemmaBubble(ctx, enc, () => openDilemmaScene(ctx, enc));
+        return false;
       }
     }
     return false;
@@ -656,6 +680,7 @@
     openCompanionPrompt,
     openDilemmaScene,
     openWorldForceScene,
+    surfaceDilemmaBubble,
     notifyContext,
     getPortraitPrompt,
     pickEncounter,

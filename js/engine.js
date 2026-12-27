@@ -4012,7 +4012,11 @@
       };
       if (!isSafe && !ctx.isBlocked() && Math.random() < 0.08) {
         const wfEnc = window.OAKHAVEN?.WorldEconomy?.checkNodeEncounter?.(state, placeId);
-        if (wfEnc && fs.openWorldForceScene?.(ctx, wfEnc)) return true;
+        if (wfEnc && fs.surfaceDilemmaBubble?.(ctx, {
+          icon: wfEnc.kind === "faction_skirmish" ? "⚔️" : "🎒",
+          title: wfEnc.kind === "faction_skirmish" ? "Faction Skirmish Ahead" : "Fellow Adventurers on the Road",
+          scene: wfEnc.kind === "faction_skirmish" ? "Rival faction patrols are facing off ahead on the road." : "A travel-stained company pauses beside the trail."
+        }, () => fs.openWorldForceScene?.(ctx, wfEnc))) return false;
       }
       return fs.maybeTriggerOnStep(ctx);
     }
@@ -23637,8 +23641,7 @@
         getPartyCompanions: magicFollowers,
         getWorldCitizens: (locId) => window.OAKHAVEN?.WorldEconomy?.getCitizensOnMap?.(state, locId) || [],
         onHeroStep: (locId, x, y, def) => {
-          const isOutskirts = !!def?.isOutskirts;
-          const isSafe = !isOutskirts && !def?.isDanger;
+          const isSafe = !!(def?.city || def?.isSettlement || def?.marketLocation || def?.district || (!def?.isOutskirts && !def?.isDanger));
           const loc = def?.marketLocation;
           const placeId = loc?.id || def?.parentLocId || locId || "oakhaven_village";
           const placeName = loc?.name || def?.name || "Oakhaven";
