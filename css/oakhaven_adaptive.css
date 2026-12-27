@@ -3,21 +3,21 @@
   --oh-text-scale: 1;
   --oh-control: 34px;
   --oh-gap: 8px;
-  --oh-ink: #f3e7cf;
-  --oh-muted: #c5b79f;
-  --oh-gold: #e5bf76;
+  --oh-ink: var(--oh-ui-ink, #f3e7cf);
+  --oh-muted: var(--oh-ui-muted, #c5b79f);
+  --oh-gold: var(--oh-ui-gold, #e5bf76);
 }
 body { font-size: calc(15px * var(--oh-text-scale)); color: var(--oh-ink); }
 button, input, select, textarea { font-family: inherit; }
 button:not(:disabled), [role="button"] { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
 textarea:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid #f4ca78 !important; outline-offset: 3px;
+  outline: 2px solid var(--oh-ui-focus) !important; outline-offset: 3px;
 }
 button:disabled { cursor: not-allowed; }
 .oh-control, .oh-toolbar button, .oh-toolbar select, .oh-toolbar input {
-  min-height: var(--oh-control); padding: 6px 10px; border: 1px solid #8c653a;
-  border-radius: 6px; background: #261b13; color: var(--oh-ink);
+  min-height: var(--oh-control); padding: 6px 10px; border: 1px solid var(--oh-ui-field-border);
+  border-radius: 6px; background: var(--oh-ui-field-bg); color: var(--oh-ink);
   font-size: calc(13px * var(--oh-text-scale)); font-weight: 600;
 }
 .oh-control:hover, .oh-toolbar button:hover { background: #45301e; border-color: #dbac60; }
@@ -26,7 +26,7 @@ button:disabled { cursor: not-allowed; }
 .oh-toolbar select { max-width:100%; min-width:0; }
 .oh-toolbar label { font-size:calc(13px * var(--oh-text-scale)); color:var(--oh-muted); }
 .oh-toolbar .oh-control[aria-pressed="true"] { border-color:#e4b961; background:#694b28; color:#fff1cf; }
-.oh-label { font-family:Cinzel,serif; font-size:calc(13px * var(--oh-text-scale)); color:var(--oh-gold); font-weight:700; }
+.oh-label { font-family:var(--oh-ui-display); font-size:calc(13px * var(--oh-text-scale)); color:var(--oh-gold); font-weight:700; }
 .oh-visually-hidden { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
 .oh-filtered { display:none !important; }
 #party-hud-bar { padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px)) !important; max-height: 45dvh; overflow-y:auto; }
@@ -161,11 +161,8 @@ body.oh-reduced-motion *,body.oh-reduced-motion *::before,body.oh-reduced-motion
 #vtt-combat-dock > .oh-combat-footer { flex:0 0 auto; pointer-events:auto; padding:5px 7px; margin:0; border:1px solid #987142; border-radius:6px; background:#281b12f5; }
 #oh-combat-tools #btn-vtt-end-turn { margin-left:auto; }
 #vtt-combat-dock #combat-log-popover { flex:0 1 auto; min-height:0; max-height:28dvh; overflow-y:auto; }
-#oh-combat-tools [hidden],#oh-nav-toggle[hidden] { display:none !important; }
+#oh-combat-tools [hidden] { display:none !important; }
 body.oh-combat-active #bottom-dock.dock-grid { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; }
-body.oh-combat-active.oh-combat-nav-expanded #bottom-dock .dock-left,
-body.oh-combat-active.oh-combat-nav-expanded #bottom-dock .dock-right { display:flex; flex-wrap:wrap; }
-body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex; }
 #backpack-grid:not(.oh-grid),#shared-pouch-grid:not(.oh-grid) { display:flex; flex-direction:column; gap:6px; }
 #backpack-grid:not(.oh-grid) > *,#shared-pouch-grid:not(.oh-grid) > * { margin:0 !important; flex-wrap:wrap; }
 #shared-pouch-grid.oh-grid .oh-inventory-info { flex:1 1 100%; }
@@ -175,7 +172,7 @@ body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex
 .oh-give-controls button { flex:0 0 auto; }
 .oh-item-actions { flex-wrap:wrap; }
 #oh-quest-tracker { position:absolute; left:10px; top:max(10px,env(safe-area-inset-top,0px)); max-width:min(280px,40vw); padding:6px 10px; background:#251910f2; border:1px solid #97713f; border-radius:6px; color:#f3d9a9; text-align:left; z-index:21; }
-#oh-quest-tracker strong { display:block; font-family:Cinzel,serif; font-size:calc(12px * var(--oh-text-scale)); }
+#oh-quest-tracker strong { display:block; font-family:var(--oh-ui-display); font-size:calc(12px * var(--oh-text-scale)); }
 #oh-quest-tracker span { display:block; font-size:calc(12px * var(--oh-text-scale)); overflow-wrap:anywhere; }
 #oh-save-status { font-size:calc(11px * var(--oh-text-scale)); color:#b9d4ad; white-space:nowrap; }
 #oh-save-status.oh-save-error { color:#ffc1b9; }
@@ -230,7 +227,6 @@ body.oh-combat-active.oh-combat-nav-expanded #party-synergy-strip { display:flex
 #oh-quest-tracker.hidden { display:none !important; }
 #oh-save-status { line-height:1.15; }
 body.oh-combat-active #oh-save-status { display:none; }
-body.oh-combat-active.oh-combat-nav-expanded #oh-save-status { display:block; }
 #vtt-combat-dock .oh-combat-main #combat-category-tabs { min-width:0; }
 @media(max-width:767px) {
   #vtt-combat-dock .oh-combat-main { max-height:100%; }
@@ -314,7 +310,6 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 #vtt-combat-dock.oh-compact-combat #oh-combat-units[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-favorites[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-favorite-editor[hidden],
-#vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle[hidden],
 #vtt-combat-dock.oh-compact-combat #oh-target-cancel[hidden] { display:none !important; }
 #vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorite-editor:not([hidden]) { display:flex; }
 #vtt-combat-dock.oh-compact-combat #oh-combat-tools #oh-favorites:not([hidden]):empty { display:none; }
@@ -340,7 +335,6 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   #vtt-combat-dock.oh-compact-combat .oh-combat-utilities { gap:2px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-utilities button { padding-inline:4px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-status-scroll { gap:4px; }
-  #vtt-combat-dock.oh-compact-combat #oh-combat-unit-toggle { flex:0 0 auto; }
   #vtt-combat-dock.oh-compact-combat #btn-vtt-end-turn { min-width:88px; }
   #vtt-combat-dock.oh-compact-combat .oh-combat-popover,
   #vtt-combat-dock.oh-compact-combat #combat-log-popover { max-height:40dvh; }
@@ -623,4 +617,180 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 }
 @media(max-height:500px) and (min-width:600px) {
   #modal-heroic-tree .oh-tree-details {flex-basis:38%;}
+}
+
+/* Heroic Souls: use the painted atlas at its native square aspect ratio. */
+.oh-heroic-art {
+  display:inline-block; width:44px; height:44px; flex:0 0 auto;
+  aspect-ratio:1; vertical-align:middle;
+  background-image:var(--oh-ui-asset-heroic);
+  background-repeat:no-repeat;
+  background-size:636.1111111111111% 530.0925925925926%;
+  background-position:var(--oh-icon-x,2.849740932642487%) var(--oh-icon-y,4.198062432723358%);
+}
+.oh-heroic-art-small { width:24px;height:24px;margin-right:3px; }
+#modal-heroic-tree .oh-tree-heading .oh-heroic-art { width:44px;height:44px;flex-shrink:0; }
+#btn-open-heroic-tree .oh-heroic-art { width:36px;height:36px; }
+@media (max-width:767px), (pointer:coarse) and (max-width:1024px) {
+  #modal-heroic-tree .oh-tree-heading .oh-heroic-art { width:36px;height:36px; }
+  /* The old wrapping column flex layout could create horizontal columns.
+     Give controls are appended after render, so every direct child gets
+     its own bounded grid row, regardless of inventory display preference. */
+  #sheet-sidebar > .sheet-modal-card {
+    min-width:0 !important; max-width:100% !important;
+    overflow-x:hidden !important; overflow-y:auto !important;
+  }
+  #sheet-sidebar :is(#tab-gear,#sheet-hero-inventory-wrap,#shared-pouch-section,#sheet-npc-inventory-wrap,#backpack-grid,#shared-pouch-grid,#npc-inventory-grid,#equipment-slots) {
+    min-width:0; max-width:100%; box-sizing:border-box;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid,#npc-inventory-grid,#equipment-slots) {
+    display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+    grid-auto-rows:auto; gap:8px; align-items:start;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card {
+    display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+    grid-auto-flow:row; grid-auto-rows:auto; flex-wrap:nowrap !important;
+    align-content:start; align-items:start; justify-items:stretch;
+    width:100%; min-width:0; max-width:100%; height:auto !important;
+    min-height:0 !important; box-sizing:border-box; gap:8px;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card > * {
+    grid-column:1; width:100%; min-width:0; max-width:100%;
+    box-sizing:border-box; margin:0;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card > .oh-item-actions {
+    display:flex !important; flex-flow:row wrap !important;
+    gap:5px; justify-content:stretch; align-items:stretch;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card > .oh-item-actions > button {
+    flex:1 1 72px; min-width:44px; max-width:100%; min-height:44px;
+    height:auto; white-space:normal; overflow-wrap:anywhere;
+  }
+  #sheet-sidebar :is(#backpack-grid,#shared-pouch-grid) > .oh-item-card > .oh-give-controls {
+    display:grid !important; grid-template-columns:minmax(0,1fr) auto;
+    align-items:stretch; gap:5px; margin:0;
+  }
+  #sheet-sidebar .oh-item-card > .oh-give-controls > select {
+    width:100%; min-width:0; max-width:100%; min-height:44px;
+    text-overflow:ellipsis;
+  }
+  #sheet-sidebar .oh-item-card > .oh-give-controls > button {
+    min-width:44px; min-height:44px; max-width:100%; white-space:normal;
+  }
+}
+
+
+/* Commerce shares a scrolling body on phones and independent lists on desktop. */
+.trade-nav { display:none; }
+.trade-info { display:contents; }
+.trade-actions { display:flex; flex-direction:column; gap:5px; flex-shrink:0; }
+.trade-actions button { white-space:nowrap; }
+.trade-lists > div { min-width:0; }
+@media (max-width:767px), (pointer:coarse) and (max-height:540px) {
+  /* Use the space normally reserved for the party portraits while trading. */
+  body:has(#modal-building.pointer-events-auto .trade-nav, #modal-dungeon-merchant:not(.hidden), #modal-road-merchant) #party-hud-bar {
+    visibility:hidden;
+  }
+  body #modal-building:has(.trade-nav), body #modal-dungeon-merchant, body #modal-road-merchant {
+    inset:0 !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px) !important;
+  }
+  body.party-bar-active #modal-dungeon-merchant {
+    bottom:0 !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+  }
+  #modal-building:has(.trade-nav) > .leather-panel,
+  body #modal-dungeon-merchant > .leather-panel, #modal-road-merchant > div {
+    height:100% !important;
+    width:100% !important;
+    max-width:none !important;
+    padding:0 !important;
+    border-width:3px !important;
+    border-radius:0 !important;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden !important;
+  }
+  #modal-building:has(.trade-nav) .leather-panel > div:first-child { height:58px; }
+  #modal-building:has(.trade-nav) .leather-panel > div:first-child > .flex {
+    padding:6px 10px; align-items:center; inset:0;
+  }
+  #modal-building:has(.trade-nav) #building-modal-icon,
+  #modal-building:has(.trade-nav) #town-district-content + div { display:none; }
+  #modal-building:has(.trade-nav) #building-modal-title {
+    font-size:16px; line-height:1.2; overflow:hidden; display:-webkit-box;
+    -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  #modal-building:has(.trade-nav) #btn-exit-building-top { flex:none; font-size:12px; padding-inline:10px; }
+  #town-district-content:has(.trade-nav) {
+    padding:0 10px 16px; overflow-y:auto; overscroll-behavior:contain; overflow-anchor:none;
+  }
+  .trade-nav {
+    position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:5px;
+    padding:6px 0; margin-bottom:10px; background:#1d1510; border-bottom:1px solid #795432;
+  }
+  .trade-nav > button {
+    flex:1; padding:6px 4px; color:#e6ceaa; background:#32251c;
+    border:1px solid #735239; border-radius:7px; font-weight:600;
+  }
+  .trade-nav > button[aria-pressed="true"] {
+    background:#704219; border-color:#edb95d; color:#fff4d2;
+  }
+  .trade-nav > span { color:#f9ce7b; font-size:12px; max-width:24%; overflow-wrap:anywhere; text-align:center; }
+  .trade-nav:not([data-pane="2"]) ~ .trade-info,
+  .trade-nav[data-pane="2"] ~ .trade-lists,
+  .trade-nav[data-pane="0"] ~ .trade-lists > :nth-child(2),
+  .trade-nav[data-pane="1"] ~ .trade-lists > :first-child { display:none; }
+  .trade-lists { grid-template-columns:minmax(0,1fr); }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#stash-items-list,#stash-pack-list) {
+    max-height:none; padding-right:0; overflow:visible;
+  }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#dm-buy,#dm-sell,#stash-items-list,#stash-pack-list) > div,
+  #modal-road-merchant [data-trade-list] > div {
+    flex-wrap:wrap; gap:8px; padding:12px; font-size:14px; overflow-wrap:anywhere;
+  }
+  .trade-lists :is(#mkt-buy,#mkt-sell,#dm-buy,#dm-sell,#stash-items-list,#stash-pack-list) > div > :first-child {
+    flex:1 1 190px; min-width:0;
+  }
+  .trade-lists .shrink-0.flex, .trade-actions { flex-wrap:wrap; max-width:100%; }
+  .trade-actions { flex-direction:row; width:100%; }
+  .trade-actions button { flex:auto; }
+  .trade-lists [class*="text-[10px]"], #modal-road-merchant [class*="text-[10px]"] {
+    font-size:13px; line-height:1.45;
+  }
+  #modal-building:has(.trade-nav) button, #modal-dungeon-merchant button, #modal-road-merchant button {
+    min-height:44px; font-size:14px; line-height:1.25;
+  }
+  #modal-dungeon-merchant > .leather-panel > div:first-child { padding:6px 10px; margin:0; gap:6px; }
+  #modal-dungeon-merchant #dm-portrait, #modal-dungeon-merchant h2 + p { display:none; }
+  #modal-dungeon-merchant h2 { font-size:15px; line-height:1.2; }
+  #modal-dungeon-merchant .trade-nav { margin:0; padding:6px 10px; }
+  #modal-dungeon-merchant .trade-lists, #modal-road-merchant [data-trade-list] {
+    flex:1; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain;
+    padding:10px; display:block; overflow-anchor:none;
+  }
+}
+
+/* Stack actions share the inventory and vault row layouts. */
+.oh-split-action {
+  flex-shrink:0; padding:4px 9px; border:1px solid #916336; border-radius:5px;
+  color:#ffdf9a; background:#382314; font-size:12px; font-weight:600;
+}
+.oh-split-action:is(:hover,:focus-visible) { background:#593919; }
+#modal-split-stack {
+  position:fixed; inset:0; margin:auto; width:min(24rem,94vw);
+  max-height:92vh; max-height:92dvh; overflow:auto; padding:0;
+  background:transparent; color:#f5e8ce; border:none; border-radius:1rem;
+}
+#modal-split-stack::backdrop { background:rgba(0,0,0,.78); }
+#modal-split-stack button:disabled { opacity:.45; cursor:not-allowed; }
+#split-range { min-width:0; }
+@media (pointer:coarse), (max-width:760px) {
+  .oh-split-action, #modal-split-stack :is(input,button) { min-height:44px; }
+  #modal-split-stack button { min-width:44px; }
+  #modal-split-stack #split-num { font-size:16px; }
 }

@@ -658,7 +658,7 @@
         delivery = "arrow_volley";
         impact = "pierce_burst";
         flightMs = 220;
-        count = Math.max(count, /\b(volley|barrage|ninefold|stormheart)\b/.test(hay) ? 4 : 1);
+        count = obj?.multiStrike || Math.max(count, /\b(volley|barrage|ninefold|stormheart)\b/.test(hay) ? 4 : 1);
         shakes = 2;
       } else if (palKey === "lightning") {
         delivery = "lightning_chain";

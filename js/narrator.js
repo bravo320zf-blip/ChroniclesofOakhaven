@@ -92,7 +92,20 @@
     orin:       { gender: "male",   kokoro: "bm_daniel",   pitch: 1.03, rateMul: 0.97, hints: ["daniel", "arthur", "ryan", "oliver"] },
     temple:     { gender: "female", kokoro: "bf_isabella", pitch: 1.04, rateMul: 0.91, hints: ["libbie", "isabella", "serena", "sonia", "martha"] },
     selene:     { gender: "female", kokoro: "bf_isabella", pitch: 1.04, rateMul: 0.91, hints: ["libbie", "isabella", "serena", "sonia", "martha"] },
-    tavern_bark:{ gender: "male",   kokoro: "am_michael",  pitch: 0.96, rateMul: 1.00, hints: ["guy", "michael", "ryan", "christopher"] }
+    tavern_bark:{ gender: "male",   kokoro: "am_michael",  pitch: 0.96, rateMul: 1.00, hints: ["guy", "michael", "ryan", "christopher"] },
+    envoy_trade:{ gender: "female", kokoro: "bf_emma",     pitch: 1.04, rateMul: 1.01, hints: ["emma", "sonia", "aria"] },
+    envoy_watch:{ gender: "male",   kokoro: "bm_george",   pitch: 0.90, rateMul: 0.95, hints: ["george", "ryan", "daniel"] },
+    envoy_hand: { gender: "female", kokoro: "af_heart",    pitch: 1.02, rateMul: 1.03, hints: ["aria", "jenny", "emma"] },
+    envoy_green:{ gender: "male",   kokoro: "bm_daniel",   pitch: 0.98, rateMul: 0.96, hints: ["daniel", "arthur", "oliver"] },
+    envoy_star: { gender: "male",   kokoro: "bm_lewis",    pitch: 0.95, rateMul: 0.98, hints: ["lewis", "daniel", "guy"] },
+    envoy_ash:  { gender: "female", kokoro: "bf_isabella", pitch: 0.97, rateMul: 0.90, hints: ["isabella", "libbie", "martha"] },
+    envoy_blade:{ gender: "female", kokoro: "bf_emma",     pitch: 0.96, rateMul: 0.96, hints: ["sonia", "emma", "libbie"] },
+    scrolls:    { gender: "female", kokoro: "bf_isabella", pitch: 1.01, rateMul: 0.95, hints: ["isabella", "libbie"] },
+    outfitter:  { gender: "male",   kokoro: "bm_george",   pitch: 0.92, rateMul: 0.98, hints: ["george", "ryan"] },
+    alchemist:  { gender: "female", kokoro: "af_heart",    pitch: 1.05, rateMul: 1.02, hints: ["aria", "jenny"] },
+    materials:  { gender: "male",   kokoro: "bm_daniel",   pitch: 0.95, rateMul: 0.97, hints: ["daniel", "guy"] },
+    arcane:     { gender: "female", kokoro: "bf_isabella", pitch: 1.02, rateMul: 0.94, hints: ["isabella", "serena"] },
+    manuals:    { gender: "male",   kokoro: "bm_george",   pitch: 0.88, rateMul: 0.95, hints: ["george", "christopher"] }
   };
 
   function hashString(str) {
@@ -110,7 +123,7 @@
     if (/\b(lady|dame|sister|mistress|priestess|witch|queen|duchess|maiden|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|she|her)\b/.test(blob)) {
       return "female";
     }
-    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|wren|aria|elena|iris|vera|cora|astrid|vespera|lydia|nadya|sasha|sonya|katya|olga)\b/.test(blob)) {
+    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|wren|aria|elena|iris|vera|cora|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk|cinder|mara|berrit|lin|kes|eda|marta|aurelia|may|nell|ada)\b/.test(blob)) {
       return "female";
     }
     return "male";
@@ -127,7 +140,7 @@
 
     const h = hashString(k || name || "npc");
     const gender = inferGender(name, role);
-    const maleKokoro = ["bm_george", "bm_lewis", "bm_daniel", "am_michael"];
+    const maleKokoro = ["bm_george", "bm_lewis", "bm_daniel"];
     const femaleKokoro = ["bf_emma", "bf_isabella", "af_heart"];
     const pool = gender === "female" ? femaleKokoro : maleKokoro;
     const kokoro = pool[h % pool.length];

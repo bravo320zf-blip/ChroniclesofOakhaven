@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chronicles of Oakhaven: The Gamebook RPG</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1410'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="images/ui/crest_oakhaven_tree.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,11 +26,11 @@
         radial-gradient(circle at 12% 10%, rgba(139, 30, 36, 0.16), transparent 42%),
         radial-gradient(circle at 88% 85%, rgba(201, 154, 69, 0.13), transparent 48%);
       color: #eae0d0;
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: var(--oh-ui-body);
       min-height: 100vh;
     }
-    .font-display { font-family: 'Cinzel', Georgia, serif; }
-    .font-story { font-family: 'Crimson Text', Georgia, 'Times New Roman', serif; }
+    .font-display { font-family: var(--oh-ui-display); }
+    .font-story { font-family: var(--oh-ui-story); }
 
     .parchment-card {
       background: linear-gradient(165deg, var(--parchment-top) 0%, var(--parchment-bot) 100%);
@@ -48,7 +48,7 @@
       pointer-events: none;
     }
     .story-prose p:first-of-type::first-letter {
-      font-family: 'Cinzel', Georgia, serif;
+      font-family: var(--oh-ui-display);
       float: left;
       font-size: 3.1rem;
       line-height: 0.85;
@@ -194,10 +194,14 @@
       background: rgba(6, 78, 59, 0.78) !important;
     }
   </style>
-  <link rel="stylesheet" href="css/oakhaven_ui.css?v=6" />
-  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=5" />
+  <link rel="stylesheet" href="css/oakhaven_components.css?v=2" />
+  <link rel="stylesheet" href="css/oakhaven_ui.css?v=8" />
+  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=11" />
+  <link rel="stylesheet" href="css/pet_orders.css?v=4" />
+  <link rel="stylesheet" href="css/nortaria.css?v=2">
+  <link rel="stylesheet" href="css/fellowship_scenes.css?v=1">
 </head>
-<body class="antialiased selection:bg-amber-700 selection:text-amber-50">
+<body data-oh-ui="forge" class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
   <!-- Toast Container (responsive, never blocks controls) -->
   <div id="toast-container" class="fixed bottom-3 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
@@ -390,11 +394,18 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
             <div class="font-display text-sm font-bold text-amber-300 flex items-center gap-1.5"><img src="images/ui/icon_swords.png" alt="" class="ui-ico" /><span>Campaign Difficulty</span></div>
-            <div id="creation-difficulty-desc" class="text-[11px] text-stone-400">Balanced challenge with smart foes and fair rewards. Switchable anytime in Menu.</div>
+            <div id="creation-difficulty-desc" class="text-[11px] text-stone-400">Choose your starting difficulty. Game Plus unlocks at Standard level 20.</div>
           </div>
           <span id="creation-difficulty-pill" class="px-2.5 py-0.5 rounded-full bg-amber-950 border border-amber-500/50 text-[10px] font-bold uppercase text-amber-200">Veteran (Standard)</span>
         </div>
         <div id="creation-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
+        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
+        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
+        <div id="creation-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="creation-progression-desc" class="text-[11px] text-stone-300"></p>
       </div>
 
       <!-- Hardcore Mode Toggle + Hall of Legends -->
@@ -404,7 +415,7 @@
             <span id="hardcore-icon" class="shrink-0"><img src="images/ui/icon_skull.png" alt="" class="w-8 h-8 object-contain" /></span>
             <div class="min-w-0">
               <div id="hardcore-title" class="font-display text-sm font-bold text-stone-200">Hardcore Mode: OFF</div>
-              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard Hero — Resurrect at the Temple and spend earned Heroic Souls on the 121-Node Passive Tree. Toggle ON for Hardcore Iron-Will (+20% XP, +25% Gold, Boosted Rare Loot &amp; forge +1 Heroic Soul at Lv. 20).</div>
+              <div id="hardcore-desc" class="text-[11px] text-stone-400">Standard and Story heroes can resurrect at the Temple and use shared Heroic Souls. Enable Hardcore for permadeath, bonus XP and loot.</div>
             </div>
           </div>
           <span id="hardcore-pill" class="px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0">Standard</span>
@@ -492,10 +503,11 @@
 
             <div id="adv-roll-banner" class="hidden mb-5 p-3 rounded-xl border text-xs sm:text-sm font-medium"></div>
 
-            <div id="adv-prose" class="story-prose font-story text-lg sm:text-[1.2rem] leading-relaxed space-y-4 text-[#241910]"></div>
+            <img id="adv-merchant-portrait" hidden width="96" height="96" style="float:left;margin:0 1rem .5rem 0;border-radius:50%" alt="">
+            <div id="adv-prose" style="display:flow-root" class="story-prose font-story text-lg sm:text-[1.2rem] leading-relaxed space-y-4 text-[#241910]"></div>
 
             <!-- Mid-Dungeon Merchant Callout (Vexx) -->
-            <div id="adv-merchant-box" class="hidden mt-5 p-4 rounded-xl bg-amber-900/15 border border-amber-800/40 flex flex-wrap items-center justify-between gap-3">
+            <div id="adv-merchant-box" style="clear:both" class="hidden mt-5 p-4 rounded-xl bg-amber-900/15 border border-amber-800/40 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="font-display font-bold text-base text-[#3b210a]">Vexx's Underground Stall</h4>
                 <p class="text-xs text-[#584330]">Buy potions or steel, or sell loot from your backpack.</p>
@@ -543,7 +555,6 @@
                 <!-- Main Dock Panel -->
                 <div class="pointer-events-auto fantasy-hud-pill rounded-2xl p-2 sm:p-2.5 space-y-1.5 shadow-2xl">
                   <!-- Active Unit Switcher (only shown when summoned allies are active) -->
-                  <div id="vtt-unit-switcher" class="hidden flex flex-wrap items-center gap-1.5 pb-1 border-b border-amber-700/25"></div>
                   <!-- Header Row: Combat Initiative Turn Order Strip (d20 + DEX/5) -->
                   <div id="vtt-initiative-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar drag-scroll-x pb-1.5 border-b border-amber-700/30"></div>
                   <!-- Tactical Economy Micro-Row -->
@@ -610,7 +621,7 @@
                     <!-- Tab 1: Core Combat & Tactical Moves -->
                     <div id="combat-tab-combat" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button id="btn-c-strike" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-crimson text-[11px] sm:text-xs font-display whitespace-nowrap inline-flex items-center gap-1"><img src="images/ui/icon_swords.png" alt="" class="ui-ico" /><span>Strike</span></button>
-                      <button id="btn-c-ranged" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Ranged Attack (up to 45ft / 60ft with Bow/Crossbow)">🏹 Ranged</button>
+                      <button id="btn-c-ranged" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-500/50 text-amber-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="Fire equipped ranged weapon">🏹 Ranged</button>
                       <button id="btn-c-luck" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-gold text-[11px] sm:text-xs font-display whitespace-nowrap">🍀 Luck</button>
                       <button id="btn-vtt-dash" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-500/50 text-sky-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap" title="5e Dash (Action): Double your movement speed this turn">💨 Dash</button>
                       <button id="btn-vtt-dodge" type="button" class="shrink-0 px-2 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-200 text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1" title="5e Dodge (Action): Enemy attacks suffer Disadvantage (-3 ATK) until your next turn"><img src="images/ui/icon_shield.png" alt="" class="ui-ico" /><span>Dodge</span></button>
@@ -743,7 +754,7 @@
           <div id="sheet-heroic-tree-row" class="hidden mb-2.5">
             <button id="btn-open-heroic-tree" type="button" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-stone-950 via-red-950/55 to-amber-950/60 hover:from-red-950/70 hover:to-amber-900/60 border border-amber-500/55 flex items-center justify-between gap-2 text-xs transition shadow">
               <div class="flex items-center gap-2 min-w-0 text-left">
-                <span class="text-lg shrink-0">🌌</span>
+                <span class="oh-heroic-art" aria-hidden="true"></span>
                 <div class="min-w-0">
                   <div class="font-display font-bold text-amber-200 leading-tight">Heroic Passive Skill Tree</div>
                   <div class="text-[10px] text-stone-300/85 truncate">121-Node Constellation • Per-Hero Build</div>
@@ -760,7 +771,7 @@
           <div id="sheet-retire-banner" class="hidden mb-3 p-2.5 rounded-xl bg-gradient-to-r from-red-950/75 to-amber-950/60 border border-amber-500/60 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-display font-bold text-amber-200">👑 Level 20 Legend Ready to Retire</div>
-              <div id="sheet-retire-sub" class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends &amp; forge +1 Shared Heroic Soul without dying.</div>
+              <div id="sheet-retire-sub" class="text-[10px] text-amber-100/80">Enshrine in the Hall of Legends &amp; forge shared Heroic Souls without dying.</div>
             </div>
             <button id="btn-retire-hc-hero" type="button" class="px-2.5 py-1.5 rounded-lg btn-gold text-[11px] font-display uppercase font-bold shrink-0">👑 Retire Hero</button>
           </div>
@@ -789,6 +800,7 @@
             <select id="oh-character-select" class="oh-control" aria-label="Select party member"></select>
           </div>
 
+          <button id="pet-sheet" type="button" hidden>Pets</button>
           <!-- Sheet Tabs -->
           <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stone-950/70 border border-amber-900/40 mb-3 text-xs font-semibold">
             <button data-tab="gear" class="sheet-tab-btn is-active py-1.5 rounded-lg transition">Gear &amp; Pack</button>
@@ -799,7 +811,7 @@
           <!-- TAB 1: GEAR & BACKPACK -->
           <div id="tab-gear" class="space-y-4">
             <div>
-              <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Equipped Gear (5 Slots)</h4>
+              <h4 class="font-display text-[11px] uppercase tracking-wider text-amber-400 mb-1.5">Equipped Gear (6 Slots)</h4>
               <div id="equipment-slots" class="space-y-1.5"></div>
             </div>
             <div id="sheet-hero-inventory-wrap" class="space-y-4">
@@ -914,6 +926,7 @@
         <button id="close-menu" type="button" class="ui-close-btn" title="Close Menu"><img src="images/ui/icon_close.png" alt="Close" /></button>
       </div>
 
+      <button type="button" id="menu-nortaria" class="nortaria-link w-full">Nortaria · World, Factions &amp; Company</button>
       <!-- Quests Counter -->
       <div id="header-quests-badge" class="hidden px-3 py-2 rounded-xl bg-stone-950/90 border border-amber-700/40 flex items-center justify-between text-xs text-amber-200">
         <span>Adventures Completed</span>
@@ -923,7 +936,7 @@
       <!-- Cloud Save (Google Sign-In) -->
       <div id="menu-cloud-bar" class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40"></div>
 
-      <!-- Campaign Difficulty Switcher -->
+      <!-- Campaign Difficulty and Game Plus -->
       <div id="menu-difficulty-wrap" class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">⚔️ Campaign Difficulty</div>
@@ -931,6 +944,13 @@
         </div>
         <div id="menu-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
+        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
+        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
+        <div id="menu-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="menu-progression-desc" class="text-[11px] text-stone-300"></p>
       </div>
 
       <!-- Map Camera View Setting (moved from top HUD) -->
@@ -985,12 +1005,12 @@
       <!-- Game Actions -->
       <div class="grid grid-cols-2 gap-2">
         <button id="btn-journal-modal" class="col-span-2 py-2.5 px-3 rounded-xl bg-amber-950/85 hover:bg-amber-900/85 border border-amber-500/60 text-xs font-display uppercase tracking-wide font-bold text-amber-200 transition">📓 Hero Journal</button>
-        <button id="btn-save" class="hidden py-2.5 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition">💾 Quick Save</button>
-        <button id="btn-load" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900/80 border border-sky-600/50 text-xs font-semibold text-sky-200 transition">📂 Hero Slots (5)</button>
-        <button id="btn-io-modal" class="py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 border border-purple-500/50 text-xs font-semibold text-purple-200 transition">📋 Export / Import</button>
+        <button id="btn-save" class="hidden py-2.5 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/save.svg" alt="" aria-hidden="true"> Quick Save</button>
+        <button id="btn-load" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900/80 border border-sky-600/50 text-xs font-semibold text-sky-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/folder.svg" alt="" aria-hidden="true"> Hero Slots (5)</button>
+        <button id="btn-io-modal" class="py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 border border-purple-500/50 text-xs font-semibold text-purple-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/transfer.svg" alt="" aria-hidden="true"> Export / Import</button>
         <button id="btn-rules" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-xs font-semibold text-amber-200 transition">📖 Game Rules</button>
         <button id="btn-hall-of-legends-menu" class="col-span-2 py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-rose-500/50 text-xs font-semibold text-rose-200 transition inline-flex items-center justify-center gap-1.5"><img src="images/ui/icon_skull.png" alt="" class="ui-ico" /><span>Hardcore Hall of Legends</span></button>
-        <button id="btn-help-modal" class="col-span-2 py-2.5 px-3 rounded-xl btn-gold text-xs font-display uppercase tracking-wide">📖 Help &amp; Game Manual</button>
+        <button id="btn-help-modal" class="col-span-2 py-2.5 px-3 rounded-xl btn-gold text-xs font-display uppercase tracking-wide"><img class="oh-ui-utility-icon" src="images/ui/icon_journal.png" alt=""> Help &amp; Game Manual</button>
       </div>
     </div>
   </div>
@@ -1027,6 +1047,7 @@
           <button id="close-journal" type="button" class="ui-close-btn" title="Close Journal"><img src="images/ui/icon_close.png" alt="Close" /></button>
         </div>
       </div>
+      <button type="button" id="journal-nortaria" class="nortaria-link mb-2 shrink-0">Nortaria · World, Factions &amp; Company</button>
       <div id="journal-list" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
@@ -1098,7 +1119,7 @@
             <div class="text-xs font-semibold uppercase tracking-wider text-amber-300">Auto-Filter Item Types</div>
             <p class="text-[10px] text-stone-400">Checked types deposit here first and block non-matching items. Leave all unchecked to accept any item.</p>
           </div>
-          <button id="vault-tab-filters-clear" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300 shrink-0">Clear Filters</button>
+          <button id="vault-tab-filters-clear" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300 shrink-0"><img class="oh-ui-utility-icon" src="assets/ui/icons/filter.svg" alt="" aria-hidden="true"> Clear Filters</button>
         </div>
         <div id="vault-tab-filters-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
       </div>
@@ -1108,10 +1129,10 @@
 
       <!-- Modal Footer Actions -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-700/30">
-        <button id="btn-vault-tab-delete" type="button" class="hidden px-3 py-2 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-600/60 text-xs font-bold text-rose-200 transition">🗑️ Delete Tab</button>
+        <button id="btn-vault-tab-delete" type="button" class="hidden px-3 py-2 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-600/60 text-xs font-bold text-rose-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/trash.svg" alt="" aria-hidden="true"> Delete Tab</button>
         <div class="flex items-center gap-2 ml-auto">
           <button id="btn-vault-tab-cancel" type="button" class="px-3.5 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-200">Cancel</button>
-          <button id="btn-vault-tab-save" type="button" class="px-4 py-2 rounded-lg btn-gold font-display text-xs uppercase tracking-wider">Save Tab</button>
+          <button id="btn-vault-tab-save" type="button" class="px-4 py-2 rounded-lg btn-gold font-display text-xs uppercase tracking-wider"><img class="oh-ui-utility-icon" src="assets/ui/icons/save.svg" alt="" aria-hidden="true"> Save Tab</button>
         </div>
       </div>
     </div>
@@ -1211,7 +1232,7 @@
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-rose-500/75 pop-in space-y-3">
       <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-rose-700/35">
         <div>
-          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • +1 Heroic Soul Each</span>
+          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • 1 to 8 Heroic Souls Each</span>
           <h3 class="font-display text-lg font-bold text-amber-200 leading-tight inline-flex items-center gap-1.5"><img src="images/ui/icon_skull.png" alt="" class="ui-ico" /><span>Hardcore Hall of Legends</span></h3>
         </div>
         <button id="close-hall-of-legends" type="button" class="ui-close-btn" title="Close Hall of Legends"><img src="images/ui/icon_close.png" alt="Close" /></button>
@@ -1225,7 +1246,7 @@
     <div class="leather-panel oh-tree-shell w-full h-full flex flex-col overflow-hidden">
       <header class="oh-tree-header">
         <div class="oh-tree-heading">
-          <img src="images/ui/crest_oakhaven_tree.png" alt="" class="oakhaven-crest-sm shrink-0" />
+          <span class="oh-heroic-art" aria-hidden="true"></span>
           <div class="oh-tree-title-wrap">
             <h3 id="heroic-tree-title" class="font-display">Heroic Soul Passive Tree</h3>
             <div id="heroic-tree-hero-label">Per-Hero Build</div>
@@ -1380,16 +1401,17 @@
       <p class="text-xs text-stone-400 mb-2">Copy your save string to back up your hero across updates, or paste a saved JSON below and click Import.</p>
       <textarea id="io-textarea" rows="6" class="w-full p-2.5 rounded-xl bg-stone-950 border border-stone-700 text-xs font-mono text-amber-100 mb-3"></textarea>
       <div class="flex flex-wrap gap-2 justify-end">
-        <button id="btn-io-copy" class="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold">Copy Save</button>
-        <button id="btn-io-import" class="px-4 py-2 rounded-lg btn-gold text-xs">Import Save</button>
+        <button id="btn-io-copy" class="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold"><img class="oh-ui-utility-icon" src="assets/ui/icons/transfer.svg" alt="" aria-hidden="true"> Copy Save</button>
+        <button id="btn-io-import" class="px-4 py-2 rounded-lg btn-gold text-xs"><img class="oh-ui-utility-icon" src="assets/ui/icons/folder.svg" alt="" aria-hidden="true"> Import Save</button>
       </div>
     </div>
   </div>
 
   <div id="modal-dungeon-merchant" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="leather-panel rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5">
-      <div class="flex items-center justify-between border-b border-amber-700/30 pb-3 mb-4">
-        <div>
+      <div class="flex flex-wrap items-center gap-3 justify-between border-b border-amber-700/30 pb-3 mb-4">
+        <img id="dm-portrait" width="56" height="56" class="shrink-0 rounded-full" alt="">
+        <div class="flex-1">
           <h2 class="font-display text-lg font-bold text-amber-300">Vexx's Underground Stall</h2>
           <p class="text-xs text-stone-400">"Fresh potions and crypt-tested steel!"</p>
         </div>
@@ -1398,7 +1420,7 @@
           <button id="close-dm" class="px-3 py-1 rounded bg-stone-800 text-stone-200 text-xs">Close ✕</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="trade-lists grid grid-cols-1 md:grid-cols-2 gap-4">
         <div><h4 class="font-display text-xs text-emerald-400 uppercase mb-2">Buy</h4><div id="dm-buy" class="space-y-1.5"></div></div>
         <div><h4 class="font-display text-xs text-amber-400 uppercase mb-2">Sell from Backpack</h4><div id="dm-sell" class="space-y-1.5"></div></div>
       </div>
@@ -1430,14 +1452,20 @@
        To add an expansion, drop a new .js file into the matching
        data/ folder and add a single script tag below!
        ============================================================ -->
-  <script src="js/registry.js?v=5"></script>
+  <script src="js/registry.js?v=6"></script>
+  <script src="data/rules/game_rules.js?v=3"></script>
+  <script src="data/rules/progression.js?v=2"></script>
+  <script src="data/classes/companion_profiles.js?v=1"></script>
+  <script src="data/maps/terrain_profiles.js?v=6"></script>
+  <script src="data/maps/environment_fx.js?v=1"></script>
+  <script src="js/oakhaven_ui_assets.js?v=1"></script>
 
   <!-- Items, Shops & Vault of Magic -->
-  <script src="data/items/core_items.js?v=12"></script>
-  <script src="data/items/expansion_items.js?v=10"></script>
-  <script src="data/items/vault_of_magic.js?v=13"></script>
-  <script src="data/items/books_items.js?v=8"></script>
-  <script src="data/items/books_quest_items.js?v=8"></script>
+  <script src="data/items/core_items.js?v=13"></script>
+  <script src="data/items/expansion_items.js?v=11"></script>
+  <script src="data/items/vault_of_magic.js?v=14"></script>
+  <script src="data/items/books_items.js?v=9"></script>
+  <script src="data/items/books_quest_items.js?v=9"></script>
   <script src="data/items/item_images.js?v=13"></script>
 
   <!-- Spells (auto-registers Rare Spell Scrolls in loot table) -->
@@ -1460,11 +1488,12 @@
   <!-- Crafting Recipes -->
   <script src="data/recipes/core_recipes.js?v=2"></script>
   <script src="data/recipes/expansion_recipes.js?v=2"></script>
+  <script src="data/items/ranged.js?v=2"></script>
 
   <!-- Classes, Races & Subclasses -->
   <script src="data/classes/core_classes.js?v=5"></script>
-  <script src="data/classes/books_classes.js?v=7"></script>
-  <script src="data/classes/wild_shape_forms.js?v=2"></script>
+  <script src="data/classes/books_classes.js?v=9"></script>
+  <script src="data/classes/wild_shape_forms.js?v=3"></script>
   <script src="data/races/core_races.js?v=2"></script>
   <script src="data/races/books_races.js?v=2"></script>
   <script src="data/subclasses/core_subclasses.js?v=2"></script>
@@ -1537,41 +1566,60 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase_config.js?v=2"></script>
-  <script src="js/cloud_save.js?v=10"></script>
+  <script src="js/cloud_save.js?v=11"></script>
 
   <!-- Audio Engine, Pre-Recorded Voice Manifest, Narrator, VTT Combat & Core Game Engine -->
   <script src="js/audio.js?v=6"></script>
-  <script src="data/audio/voice_manifest.js?v=102"></script>
-  <script src="js/narrator.js?v=14"></script>
-  <script src="data/maps/battle_map_manifest.js?v=29"></script>
-  <script src="data/maps/monster_art_manifest.js?v=3"></script>
+  <script src="data/audio/voice_manifest.js?v=103"></script>
+  <script src="js/narrator.js?v=15"></script>
+  <script src="data/maps/battle_map_manifest.js?v=31"></script>
+  <script src="data/maps/monster_art_manifest.js?v=4"></script>
   <script src="data/maps/monster_sizes.js?v=1"></script>
   <script src="data/maps/summon_bestiary.js?v=2"></script>
   <script src="data/maps/nortaria_world_graph.js?v=4"></script>
   <script src="data/maps/settlements.js?v=1"></script>
   <script src="data/maps/world_expansion.js?v=1"></script>
-  <script src="data/maps/quest_entrances.js?v=8"></script>
+  <script src="data/maps/quest_entrances.js?v=9"></script>
   <script src="data/maps/quest_entrance_banter.js?v=2"></script>
   <script src="data/maps/world_map.js?v=11"></script>
-  <script src="data/maps/massive_wilderness.js?v=6"></script>
-  <script src="data/maps/outskirts_encounters.js?v=9"></script>
-  <script src="js/living_encounters.js?v=5"></script>
+  <script src="data/maps/quest_clues.js?v=1"></script>
+  <script src="data/maps/massive_wilderness.js?v=8"></script>
+  <script src="data/maps/road_stories.js?v=1"></script>
+  <script src="data/maps/outskirts_encounters.js?v=13"></script>
+  <script src="js/living_encounters.js?v=15"></script>
   <script src="data/maps/encounter_art.js?v=1"></script>
   <script src="js/theurge_vfx.js?v=1"></script>
-  <script src="js/combat_vfx.js?v=9"></script>
-  <script src="js/vtt_map_fx.js?v=2"></script>
-  <script src="js/vtt_combat.js?v=33"></script>
+  <script src="js/combat_vfx.js?v=10"></script>
+  <script src="js/map_terrain.js?v=8"></script>
+  <script src="js/vtt_map_fx.js?v=7"></script>
+  <script src="js/pet_bonds.js?v=3"></script>
+  <script src="js/persistent_magic.js?v=4"></script>
+  <script src="js/pet_orders.js?v=4"></script>
+  <script src="js/vtt_combat.js?v=50"></script>
   <script src="js/nortaria_layouts.js?v=7"></script>
   <script src="data/maps/illustrated_districts.js?v=7"></script>
-  <script src="js/living_streets.js?v=17"></script>
-  <script src="js/settlement_rooms.js?v=9"></script>
-  <script src="js/town_interiors.js?v=57"></script>
-  <script src="js/party_system.js?v=26"></script>
-  <script src="js/manual.js?v=3"></script>
+  <script src="js/living_streets.js?v=19"></script>
+  <script src="data/maps/market_layouts.js?v=2"></script>
+  <script src="js/settlement_markets.js?v=7"></script>
+  <script src="js/settlement_rooms.js?v=10"></script>
+  <script src="js/town_interiors.js?v=79"></script>
+  <script src="js/party_system.js?v=39"></script>
+  <script src="js/manual.js?v=4"></script>
   <script src="js/camp_rest.js?v=3"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
-  <script src="js/heroic_tree_ui.js?v=6"></script>
-  <script src="js/oakhaven_adaptive_ui.js?v=2"></script>
-  <script src="js/engine.js?v=187"></script>
+  <script src="js/heroic_tree_ui.js?v=9"></script>
+  <script src="js/oakhaven_adaptive_ui.js?v=6"></script>
+  <dialog id="nortaria-book" aria-label="Nortaria journal"></dialog>
+  <script src="data/maps/nortaria_society.js?v=1"></script>
+  <script src="data/eighth_bell.js?v=1"></script>
+  <script src="js/nortaria_society.js?v=2"></script>
+  <script src="data/maps/world_sagas.js?v=1"></script>
+  <script src="js/world_history.js?v=1"></script>
+  <script src="js/world_sagas.js?v=1"></script>
+  <script src="js/world_journal.js?v=1"></script>
+  <script src="js/nortaria_journal.js?v=2"></script>
+  <script src="data/maps/fellowship_encounters.js?v=1"></script>
+  <script src="js/fellowship_scenes.js?v=1"></script>
+  <script src="js/engine.js?v=218"></script>
 </body>
 </html>

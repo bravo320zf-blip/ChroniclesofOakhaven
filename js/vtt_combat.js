@@ -96,9 +96,7 @@
       for (let dx = 0; dx < sz; dx++) {
         const x = ax + dx, y = ay + dy;
         if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
-        const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "exit") return false;
-        if (blockedPos && blockedPos.has(`${x},${y}`)) return false;
+        if (!isWalkable(grid, x, y, blockedPos) || grid[y][x] === "exit") return false;
       }
     }
     return true;
@@ -118,6 +116,7 @@
               }
             }
           }
+          if(reachPen)continue;
           const sc = chebyshev(x, y, prefX, prefY) * 10 + (grid[y][x] === "water" ? 15 : 0) + reachPen;
           if (sc < bestScore) { bestScore = sc; best = { x, y, sizeTiles: sz }; }
         }
@@ -196,7 +195,7 @@
     if (/dwarf|gnome|halfling|kobold|derro/.test(race)) spd = 25;
     if (/elf|centaur|tabaxi|catfolk|satyr/.test(race)) spd = 35;
     if (/monk|barbarian|ranger/.test(cls)) spd += 5;
-    if (Array.isArray(heroState?.skills) && heroState.skills.includes("Athletics")) spd += 5;
+    if (window.OAKHAVEN.PersistentMagic.skills(heroState,heroState).includes("Athletics")) spd += 5;
     return spd;
   }
 
@@ -204,9 +203,6 @@
     const wId = heroState?.equipment?.weapon;
     const w = wId && itemsDb ? itemsDb[wId] : null;
     const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
-    if (/bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay)) {
-      return { mode: "ranged", meleeReach: 5, rangeFt: 60, name: w?.name || "Ranged Weapon" };
-    }
     if (/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay)) {
       return { mode: "reach", meleeReach: 10, rangeFt: 10, name: w?.name || "Reach Weapon" };
     }
@@ -279,7 +275,7 @@
   function isWalkable(grid, x, y, blocked) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
     const t = grid[y][x];
-    if (t === "wall" || t === "cover") return false;
+    if (t === "wall" || t === "cover" || t === "water" || t === "gap" || t === "lava") return false;
     if (blocked) {
       if (blocked instanceof Set) {
         if (blocked.has(`${x},${y}`)) return false;
@@ -291,6 +287,7 @@
   }
 
   function detectEnemyCount(activeCombat, page) {
+    if (activeCombat?.roadTokens?.length) return activeCombat.roadTokens.length;
     if (!activeCombat || activeCombat.isBoss) return 1;
     const name = (activeCombat.name || "").trim();
     const lowName = name.toLowerCase();
@@ -332,7 +329,7 @@
         const k = `${x},${y}`;
         if (used.has(k)) continue;
         const t = grid[y][x];
-        if (t === "wall" || t === "cover" || t === "exit") continue;
+        if (!isWalkable(grid, x, y) || t === "exit") continue;
         if (reachDist && !isFinite(reachDist[y]?.[x])) continue;
         const dPrim = chebyshev(x, y, primarySpawn.x, primarySpawn.y);
         const dHero = chebyshev(x, y, heroSpawn.x, heroSpawn.y);
@@ -368,7 +365,7 @@
     const mapGrids = window.OAKHAVEN?.battleMaps?.mapGrids || {};
     const mg = mapUrl ? mapGrids[mapUrl] : null;
     if (mg && Array.isArray(mg.rows) && mg.rows.length === ROWS) {
-      const charMap = { ".": "open", "W": "water", "#": "wall", "C": "cover", "D": "difficult" };
+      const charMap = { "G": "gap", "L": "lava", ".": "open", "W": "water", "#": "wall", "C": "cover", "D": "difficult" };
       const grid = mg.rows.map(row => row.split("").slice(0, COLS).map(ch => charMap[ch] || "open"));
       const hs = mg.heroSpawn || [2, 4];
       const es = mg.enemySpawn || [9, 3];
@@ -379,8 +376,7 @@
           if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
           if (hs[0] === x && hs[1] === y) return false;
           if (es[0] === x && es[1] === y) return false;
-          const t = grid[y][x];
-          if (t === "wall" || t === "cover") return false;
+          if (!isWalkable(grid, x, y)) return false;
           return isFinite(reach.dist[y]?.[x]);
         };
         const leftOrder = [3, 4, 2, 5, 1, 6, 0, 7];
@@ -396,9 +392,17 @@
           const openPerim = perim.filter(([x, y]) => grid[y][x] === "open");
           picks = openPerim.length ? openPerim : perim;
         }
-        picks.slice(0, 2).forEach(([x, y]) => {
+        // An escape square ends movement. Never strand another tile behind it.
+        let exits = 0;
+        for (const [x, y] of picks) {
+          const original = grid[y][x];
           grid[y][x] = "exit";
-        });
+          const safe = computeReachable(grid, hs[0], hs[1], 300, null, {avoidExit:true}).dist;
+          if (grid.some((row,j) => row.some((cell,i) =>
+              cell !== "exit" && isFinite(reach.dist[j][i]) && !isFinite(safe[j][i])))) {
+            grid[y][x] = original;
+          } else if (++exits === 2) break;
+        }
       }
       return { grid, heroSpawn: { x: hs[0], y: hs[1] }, enemySpawn: { x: es[0], y: es[1] }, hasRealMapGrid: true };
     }
@@ -433,9 +437,11 @@
       for (const [dx, dy] of dirs) {
         const nx = cur.x + dx, ny = cur.y + dy;
         if (!isWalkable(grid, nx, ny, blockedPos)) continue;
-        if (opts?.avoidExit && !canUnitFit(grid, nx, ny, opts.sizeTiles || 1, blockedPos)) continue;
+        const sz=opts?.sizeTiles||1;
+        if ((opts?.avoidExit||sz>1) && !canUnitFit(grid, nx, ny, sz, blockedPos)) continue;
         if (dx !== 0 && dy !== 0) {
-          if (grid[cur.y][nx] === "wall" && grid[ny][cur.x] === "wall") continue;
+          if(!isWalkable(grid,nx,cur.y,blockedPos)||!isWalkable(grid,cur.x,ny,blockedPos))continue;
+          if(sz>1&&(!canUnitFit(grid,nx,cur.y,sz,blockedPos)||!canUnitFit(grid,cur.x,ny,sz,blockedPos)))continue;
         }
         const tileType = grid[ny][nx];
         const inDiffZone = VTT.state?.zones?.some(z => z.difficult && z.tiles.has(`${nx},${ny}`));
@@ -531,6 +537,10 @@
 
     init(activeCombat, heroState, quest, page, itemsDb, callbacks) {
       this.callbacks = callbacks;
+      this.magicState=heroState;this.magicItems=itemsDb;
+      const magic=window.OAKHAVEN.PersistentMagic;
+      magic.prune(heroState);
+      const heroForm=magic.form(heroState,heroState);
       this.cameraOx = null;
       this.cameraOy = null;
       this.uiZoom = 1;
@@ -546,11 +556,11 @@
       const synInfo = partyApi?.computeCompanySynergies ? partyApi.computeCompanySynergies(heroState, itemsDb) : null;
       const campWatchInit = (activeCombat?.campWatchAlert || ((activeCombat?.isNightAmbush || activeCombat?.isCampAmbush) && synInfo?.watchfulCompany)) ? 2 : 0;
 
-      const heroSpeed = getHeroSpeedFt(heroState);
+      const heroSpeed = getHeroSpeedFt(heroState)+(heroForm?.move||0);
       const enemySpeed = activeCombat.isBoss ? 30 : 30;
       const heroDerived = callbacks?.getHeroDerived ? callbacks.getHeroDerived() : null;
       const heroDex = (heroDerived?.s?.agility ?? heroState?.baseStats?.agility) || 1;
-      const heroSkills = Array.isArray(heroState?.skills) ? heroState.skills : [];
+      const heroSkills = magic.skills(heroState,heroState);
       const heroInitBonus = (heroSkills.includes("Stealth") ? 2 : 0) + (heroSkills.includes("Perception") ? 1 : 0) + campWatchInit;
       const heroInitObj = rollInitiative(heroDex, heroInitBonus);
 
@@ -583,10 +593,11 @@
         const cFit = findNearestFit(grid, built.heroSpawn.x, built.heroSpawn.y, 1, occupiedInit, initReach);
         occupiedInit.add(`${cFit.x},${cFit.y}`);
         const cd = partyApi?.getCompanionDerived ? partyApi.getCompanionDerived(comp, itemsDb) : { s: comp.baseStats || { agility: 4 }, maxHp: comp.hp || 20, maxMp: comp.mp || 8, ac: 11, atk: 4, initMod: 0 };
+        const form=magic.form(comp,heroState);
         const wp = partyApi?.getCompanionWeaponProfile ? partyApi.getCompanionWeaponProfile(comp, itemsDb) : { mode: "melee", rangeFt: 5 };
         const tok = partyApi?.getCompanionTokenPaths ? partyApi.getCompanionTokenPaths(comp) : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
         if (tok.primarySrc) getImg(tok.primarySrc, tok.fallbackSrc);
-        const cSkills = Array.isArray(comp.skills) ? comp.skills : [];
+        const cSkills = magic.skills(comp,heroState);
         const cInitBonus = (cSkills.includes("Stealth") ? 2 : 0) + (cSkills.includes("Perception") ? 1 : 0) + campWatchInit;
         const initObj = rollInitiative(cd.s?.agility || 1, cInitBonus);
         companions.push({
@@ -607,21 +618,21 @@
           ac: cd.ac,
           atk: cd.atk,
           dex: cd.s?.agility || 1,
-          speed: cd.speed || 30,
+          speed: (cd.speed||30)+(form?.move||0),
           isCompanion: true,
-          isRanged: wp.mode === "ranged",
-          rangeFt: wp.rangeFt || 5,
+          isRanged: !form && wp.mode === "ranged",
+          rangeFt: form?5:(wp.rangeFt||5),
           stance: comp.stance || "balanced",
           initRoll: initObj.roll,
           initMod: initObj.mod,
           initTotal: initObj.total,
           usedSubclassAbilities: [],
           abilityCooldowns: {},
-          wildShapeActive: false,
-          wildShapeForm: null,
-          formTokenPath: null,
-          formIcon: null,
-          formScale: 1,
+          wildShapeActive: !!form,
+          wildShapeForm: form,
+          formTokenPath: form?.token||null,
+          formIcon: form?.icon||null,
+          formScale: form?.scale||1,
           rageActive: false,
           overchargeTurns: 0,
           nextSpellDouble: false,
@@ -668,7 +679,7 @@
           isRanged: isExtraMinion ? false : isRanged,
           isAquatic,
           icon: isExtraMinion ? "💀" : icon,
-          artPath: monsterArt.forEnemy(activeCombat, i, isExtraMinion),
+          artPath: activeCombat.roadTokens?.[i] || monsterArt.forEnemy(activeCombat, i, isExtraMinion),
           isBoss: !isExtraMinion && !!activeCombat.isBoss && i === 0,
           reactionUsed: false,
           stunned: 0,
@@ -718,9 +729,10 @@
           bonusUsed: false,
           dodging: false,
           disengaged: false,
-          skills: new Set(heroState?.skills || []),
+          skills: new Set(heroSkills),
           className: (heroState?.className || heroState?.cls || "").toLowerCase(),
-          tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null
+          tokenPath: callbacks?.getHeroTokenPath ? callbacks.getHeroTokenPath() : null,
+          formTokenPath:heroForm?.token||null,formIcon:heroForm?.icon||null,formScale:heroForm?.scale||1
         },
         companions, // autonomous AI party members
         allies: [], // player-controlled summoned creature tokens!
@@ -729,7 +741,7 @@
         selectedEnemyIdx: 0,
         selectedTarget: enemies[0] ? { kind: "enemy", id: enemies[0].id } : null,
         enemy: enemies[0],
-        weapon: getHeroWeaponProfile(heroState, itemsDb),
+        weapon: heroForm?{mode:"melee",meleeReach:5,rangeFt:5,name:heroForm.name+" Claw"}:getHeroWeaponProfile(heroState,itemsDb),
         zones: [], // persistent AoE spell hazard zones: [{ tiles: Set, hazard, label, dmg, turns, difficult, color }]
         targetMode: null, // { type: "aoe"|"teleport"|"ranged"|"melee", key, spellName, rangeFt, radiusSq, needsLos, onConfirm }
         rangePreview: null, // hover range preview on board without overriding targetMode
@@ -746,6 +758,9 @@
       this.vfxList = [];
       this.shakeUntil = 0;
       this.shakeMag = 0;
+      for(const record of magic.list(heroState))if(magic.available(heroState,record.ownerId))this.spawnAlly(record.key,{ownerId:record.ownerId},record);
+      this.refreshPetBonds();
+      window.OAKHAVEN.PetOrders?.deploy(this,activeCombat);
 
       const orderStr = turnOrder.map(t => `${t.name} ${t.total} (${t.roll}+${t.mod})`).join(" → ");
       activeCombat.log.unshift(`🎲 Initiative (d20 + DEX/5): ${orderStr}`);
@@ -767,7 +782,31 @@
       }
     },
 
+    syncPersistentAllies(){
+      if(this.state&&this.magicState)return window.OAKHAVEN.PersistentMagic.sync(this.magicState,this.state.allies);
+      return [];
+    },
+    refreshPetBonds() {
+      const O = window.OAKHAVEN, units = this.state?.allies;
+      if (!units || !this.magicState || !O.PetBonds) return;
+      for (const id of new Set(units.filter(a => a.bond && a.hp > 0).map(a => a.ownerId))) {
+        const owner = O.PersistentMagic.owner(this.magicState, id);
+        if (!owner) continue;
+        const derived = id === "hero" ? this.callbacks.getHeroDerived() : O.Party.getCompanionDerived(owner, this.magicItems);
+        O.PetBonds.refresh(units, id, owner, derived);
+      }
+    },
+    summonCapacity(key,ownerId="hero"){
+      const m=window.OAKHAVEN.PersistentMagic,s=this.magicState;
+      if(!s||!m.available(s,ownerId))return 0;
+      this.syncPersistentAllies();
+      const c=m.owner(s,ownerId);
+      const stats=ownerId==="hero"?this.callbacks?.getHeroDerived?.()?.s:window.OAKHAVEN?.Party?.getCompanionDerived?.(c,this.magicItems)?.s;
+      return m.capacity(s,ownerId,key,stats||c.baseStats||c.stats||{});
+    },
     stop() {
+      window.OAKHAVEN.PetOrders?.close();
+      this.syncPersistentAllies();this.magicState=null;
       this.active = false;
       this.state = null;
       this.hoverTile = null;
@@ -796,7 +835,7 @@
         const vp = this.lastViewport;
         if (!vp || vp.drawW <= 1 || vp.drawH <= 1) return null;
         const screenX = e.clientX - rect.left, screenY = e.clientY - rect.top;
-        if (screenY < (vp.safeTop || 0) || screenY >= (vp.safeBottom ?? rect.height)) return null;
+        if (screenX >= vp.safeRight || screenY < (vp.safeTop || 0) || screenY >= (vp.safeBottom ?? rect.height)) return null;
         const localX = screenX - vp.ox;
         const localY = screenY - vp.oy;
         if (localX < 0 || localY < 0 || localX > vp.drawW || localY > vp.drawH) return null;
@@ -1025,37 +1064,40 @@
       if (this.callbacks?.onStateChange) this.callbacks.onStateChange();
     },
 
-    spawnAlly(keyOrTpl, custom = null) {
+    spawnAlly(keyOrTpl, custom = null, restored = null) {
       const s = this.state;
       if (!s) return null;
       const bestiary = window.OAKHAVEN?.summonBestiary || {};
       const base = (typeof keyOrTpl === "string" ? bestiary[keyOrTpl] : keyOrTpl) || bestiary.wolf || {
         name: "Summoned Companion", icon: "🐾", hp: 24, ac: 13, speed: 30, atk: 5, dmgDice: "2d6", dmgBonus: 2, dmgType: "physical", rangeFt: 5
       };
-      const cfg = Object.assign({}, base, custom || {});
+      const cfg = Object.assign({}, base, custom || {},restored||{});
       const blocked = this.getBlockedSet(null);
       // Spawn beside the actual summoner, not always beside the hero.
-      const summonKey = typeof keyOrTpl === "string" ? keyOrTpl : "";
+      const summonKey = restored?.key || (typeof keyOrTpl === "string" ? keyOrTpl : "custom:"+(cfg.name||"ally"));
       const sSizeInfo = window.OAKHAVEN?.monsterSizes?.summons?.[summonKey] || { size: "Medium", tiles: 1 };
       const ownerId = cfg.ownerId ?? "hero";
+      if(!restored&&this.summonCapacity(summonKey,ownerId)<=0)return null;
       const owner = ownerId === "hero" ? s.hero : (s.companions || []).find(c => c.id === ownerId);
       if (!owner || owner.hp <= 0) return null;
-      const fit = findNearestFit(s.grid, owner.x, owner.y, sSizeInfo.tiles || 1, blocked);
-      if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)) return null;
+      const ownerReach=computeReachable(s.grid,owner.x,owner.y,300,null).dist;
+      const fit = findNearestFit(s.grid, owner.x, owner.y, restored?.sizeTiles||sSizeInfo.tiles||1, blocked,ownerReach);
+      if (!fit || !canUnitFit(s.grid, fit.x, fit.y, fit.sizeTiles, blocked)||!Number.isFinite(ownerReach[fit.y]?.[fit.x])) return null;
       const ally = {
         id: s.allies.length,
         isAlly: true,
         ownerId,
+        bond: cfg.bond || null,
         ownerName: ownerId === "hero" ? "Hero" : owner.name,
         name: cfg.name,
         icon: cfg.icon || "🐾",
         artPath: cfg.artPath || null,
         x: fit.x, y: fit.y,
         vx: fit.x, vy: fit.y,
-        sizeLabel: sSizeInfo.size || "Medium",
+        sizeLabel: restored?.sizeLabel || sSizeInfo.size || "Medium",
         sizeTiles: fit.sizeTiles || 1,
         hp: cfg.hp || 24,
-        maxHp: cfg.hp || 24,
+        maxHp: cfg.maxHp || cfg.hp || 24,
         ac: cfg.ac || 13,
         speed: cfg.speed || 30,
         moveLeft: cfg.speed || 30,
@@ -1075,11 +1117,21 @@
         desc: cfg.desc || ""
       };
       if (ally.artPath) getImg(ally.artPath);
+      if(restored){ally.persistentUid=restored.uid;ally.expiresAt=restored.expiresAt;}
+      else window.OAKHAVEN.PersistentMagic.register(this.magicState,ally,summonKey);
       s.allies.push(ally);
+      if (!restored && ally.bond) {
+        this.refreshPetBonds();
+        this.syncPersistentAllies();
+      }
       this.spawnRingFx(ally.x, ally.y, 1, "#34d399");
       this.spawnFloat(ally.x, ally.y, `${ally.icon} ${ally.name}!`, "#6ee7b7");
       this.recomputeHeroReachable();
       return ally;
+    },
+
+    canLand(x, y, blocked, size = 1) {
+      return !!this.state && canUnitFit(this.state.grid, x, y, size, blocked);
     },
 
     getBlockedSet(excludeUnit) {
@@ -1113,7 +1165,7 @@
       const u = this.getActiveUnit();
       if (!u) return;
       const opts = u.isAlly
-        ? { flies: !!u.flies, isAquatic: !!u.flies }
+        ? { flies: !!u.flies, isAquatic: !!u.flies, sizeTiles:unitSize(u), avoidExit:true }
         : { isAquatic: s.hero.skills?.has("Athletics"), ignoreDifficult: s.hero.skills?.has("Survival") };
       s.reachable = computeReachable(s.grid, u.x, u.y, u.moveLeft, this.getBlockedSet(u), opts);
     },
@@ -1357,7 +1409,8 @@
         const dx = Math.sign(isPull ? (s.hero.x - e.x) : (e.x - s.hero.x));
         const dy = Math.sign(isPull ? (s.hero.y - e.y) : (e.y - s.hero.y));
         const nx = e.x + dx, ny = e.y + dy;
-        if (!isWalkable(s.grid, nx, ny, blocked)) break;
+        if (!canUnitFit(s.grid,nx,ny,unitSize(e),blocked)||
+          (dx&&dy&&(!canUnitFit(s.grid,nx,e.y,unitSize(e),blocked)||!canUnitFit(s.grid,e.x,ny,unitSize(e),blocked))))break;
         e.x = nx; e.y = ny;
         moved += FT_PER_SQ;
       }
@@ -1415,7 +1468,7 @@
         // 5e Opportunity Attack check on THIS EXACT STEP against every living enemy
         if (!unit.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const e of this.getLivingEnemies()) {
-            if (!e.reactionUsed && tileToUnitChebyshev(prevX, prevY, e) <= 1 && tileToUnitChebyshev(step.x, step.y, e) > 1) {
+            if (!e.stunned && !e.reactionUsed && tileToUnitChebyshev(prevX, prevY, e) <= 1 && tileToUnitChebyshev(step.x, step.y, e) > 1) {
               e.reactionUsed = true;
               this.callbacks.triggerOpportunityAttack(e, unit.isAlly ? unit : null);
               if (!this.active || (unit.isAlly && unit.hp <= 0)) {
@@ -1456,7 +1509,10 @@
             this.spawnFloat(tx, ty, `OUT OF RANGE (${dFt}ft)`, "#f87171");
             return;
           }
-          if (!isWalkable(s.grid, tx, ty, this.getBlockedSet(s.hero))) return;
+          if (!this.canLand(tx, ty, this.getBlockedSet(s.hero))) {
+            this.spawnFloat(tx, ty, "No safe landing", "#fca5a5");
+            return;
+          }
           const ox = s.hero.x, oy = s.hero.y;
           s.hero.x = tx; s.hero.y = ty;
           s.hero.vx = tx; s.hero.vy = ty;
@@ -1684,6 +1740,7 @@
       s.moving = false;
       this.cameraManualPan = false;
       if (incrementRound) s.round++;
+      this.refreshPetBonds();
       s.hero.moveLeft = s.hero.speed;
       s.hero.actionUsed = false;
       s.hero.bonusUsed = false;
@@ -1691,7 +1748,8 @@
       s.hero.disengaged = false;
       for (const a of (s.allies || [])) {
         if (a.hp > 0 && this.isPlayerSummon(a)) {
-          a.moveLeft = a.speed;
+          a.moveLeft = a.speed + (a.nextMoveBonus || 0);
+          a.nextMoveBonus = 0;
           a.actionUsed = false;
         }
       }
@@ -1731,15 +1789,41 @@
         }
       }
       if (!best) return null;
+      if (best.score<10000 && window.OAKHAVEN.PetBonds?.trigger(ally,"charge",best.enemy,this.callbacks?.getActiveCombat?.())) return best.enemy;
+      if (ally.hp<=0 || !this.walkSummonPath(ally,reach,best)) return null;
+      if (best.enemy.hp>0 && canAttack(ally,best.enemy)) return best.enemy;
+      return this.getLivingEnemies().filter(e=>canAttack(ally,e)).sort((a,b)=>priority(a)-priority(b))[0]||null;
+    },
+
+    // Charge spends movement and uses the same footprint and reactions as an AI pet.
+    chargePet(ally,target) {
+      const s=this.state;
+      if (!this.active || !s || ally.actionUsed || ally.hp<=0 || target.hp<=0 ||
+          unitDistFt(ally,target)<=5 || ally.moveLeft<5) return false;
+      const reach=computeReachable(s.grid,ally.x,ally.y,Math.min(30,ally.moveLeft),this.getBlockedSet(ally),
+        {flies:!!ally.flies,sizeTiles:unitSize(ally),avoidExit:true});
+      let best=null;
+      for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+        const cost=reach.dist[y][x];
+        if(!Number.isFinite(cost) || (best && cost>=best.cost))continue;
+        if(unitDistFt({...ally,x,y},target)<=5 && !checkLineAndCover(s.grid,x,y,target.x,target.y).blocked)
+          best={x,y,cost};
+      }
+      if(!best || !this.walkSummonPath(ally,reach,best))return false;
+      this.spawnRingFx(ally.x,ally.y,1,"#fbbf24");
+      return unitDistFt(ally,target)<=5;
+    },
+
+    walkSummonPath(ally,reach,best) {
       const path=reconstructStepPath(reach,ally.x,ally.y,best.x,best.y)||[];
       for (const step of path) {
         const next={...ally,x:step.x,y:step.y};
-        if (this.callbacks?.triggerOpportunityAttack) {
+        if (!ally.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const enemy of this.getLivingEnemies()) {
-            if (!enemy.reactionUsed && unitDistFt(ally,enemy)<=5 && unitDistFt(next,enemy)>5) {
+            if (!enemy.stunned && !enemy.reactionUsed && unitDistFt(ally,enemy)<=5 && unitDistFt(next,enemy)>5) {
               enemy.reactionUsed=true;
               this.callbacks.triggerOpportunityAttack(enemy,ally);
-              if (!this.active || ally.hp<=0) return null;
+              if (!this.active || ally.hp<=0) return false;
             }
           }
         }
@@ -1747,8 +1831,7 @@
         ally.moveLeft=Math.max(0,ally.moveLeft-step.stepCost);
       }
       this.recomputeHeroReachable();
-      if (best.enemy.hp>0 && canAttack(ally,best.enemy)) return best.enemy;
-      return this.getLivingEnemies().filter(e=>canAttack(ally,e)).sort((a,b)=>priority(a)-priority(b))[0]||null;
+      return true;
     },
 
     // Move an autonomous Party Companion tactically on the grid during their initiative turn
@@ -1769,6 +1852,8 @@
       }
 
       const compRange = c.wildShapeActive ? 5 : (c.isRanged ? (c.rangeFt || 45) : (c.rangeFt >= 10 ? 10 : 5));
+      const skills=window.OAKHAVEN.PersistentMagic.skills(c.compRef,this.magicState);
+      const movementOpts={avoidExit:true,isAquatic:skills.includes("Athletics"),ignoreDifficult:skills.includes("Survival")};
       const curDist = unitDistFt(c, target);
       const los = checkLineAndCover(s.grid, c.x, c.y, target.x, target.y);
       const blocked = this.getBlockedSet(c);
@@ -1776,7 +1861,7 @@
 
       if (curDist <= compRange && !los.blocked) {
         if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y))) {
-          const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, {});
+          const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, movementOpts);
           let best = null, bestScore = Infinity;
           for (let y = 0; y < ROWS; y++) {
             for (let x = 0; x < COLS; x++) {
@@ -1797,7 +1882,7 @@
         return { targetEnemy: target, canAttack: true, isRanged: c.isRanged && curDist > 5, distFt: curDist, movedFt: 0 };
       }
 
-      const reach = computeReachable(s.grid, c.x, c.y, c.speed || 30, blocked, {});
+      const reach = computeReachable(s.grid, c.x, c.y, c.speed || 30, blocked, movementOpts);
       let best = null, bestScore = Infinity;
       const desiredD = c.isRanged ? 25 : (compRange >= 10 ? 10 : 5);
       for (let y = 0; y < ROWS; y++) {
@@ -1819,7 +1904,7 @@
         const canAtk = best.d <= compRange && !best.blocked;
         if (!canAtk) {
           const blk2 = this.getBlockedSet(c);
-          const reach2 = computeReachable(s.grid, c.x, c.y, c.speed || 30, blk2, {});
+          const reach2 = computeReachable(s.grid, c.x, c.y, c.speed || 30, blk2, movementOpts);
           let dashBest = null, dashScore = best.d;
           for (let y = 0; y < ROWS; y++) {
             for (let x = 0; x < COLS; x++) {
@@ -1851,8 +1936,7 @@
         const nx = boss.x + dx, ny = boss.y + dy;
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
         if (blocked.has(`${nx},${ny}`)) continue;
-        const t = s.grid[ny][nx];
-        if (t === "wall" || t === "cover" || t === "exit") continue;
+        if (!canUnitFit(s.grid, nx, ny, 1, blocked)) continue;
         spot = { x: nx, y: ny };
         break;
       }
@@ -1941,7 +2025,7 @@
 
       if (curDist <= enemyRange && !los.blocked) {
         if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
-          const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, !!e.isAquatic);
+          const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let best = null, bestScore = Infinity;
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
@@ -1965,7 +2049,7 @@
         return { targetUnit: chosen, canAttack: true, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
-      const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, !!e.isAquatic);
+      const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
       let best = null, bestScore = Infinity;
       for (let y = 0; y <= ROWS - sz; y++) {
         for (let x = 0; x <= COLS - sz; x++) {
@@ -1987,7 +2071,7 @@
         const canAtk = best.d <= enemyRange && !best.blocked;
         if (!canAtk) {
           const blk2 = this.getBlockedSet(e);
-          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, !!e.isAquatic);
+          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let dashBest = null, dashScore = best.d;
           for (let y = 0; y <= ROWS - sz; y++) {
             for (let x = 0; x <= COLS - sz; x++) {
@@ -2129,7 +2213,8 @@
       for (let i = 0; i < steps; i++) {
         const nx = targetUnit.x + dx;
         const ny = targetUnit.y + dy;
-        if (!isWalkable(s.grid, nx, ny, blocked) || s.grid[ny]?.[nx] === "exit") break;
+        const size=unitSize(targetUnit);
+        if(!canUnitFit(s.grid,nx,ny,size,blocked)||(dx&&dy&&(!canUnitFit(s.grid,nx,targetUnit.y,size,blocked)||!canUnitFit(s.grid,targetUnit.x,ny,size,blocked))))break;
         targetUnit.x = nx;
         targetUnit.y = ny;
         moved += FT_PER_SQ;
@@ -2169,11 +2254,11 @@
       let best = null, bestScore = Infinity;
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
-          if (!isWalkable(s.grid, x, y, blocked)) continue;
+          if (!this.canLand(x, y, blocked)) continue;
           const dTgt = tileToUnitChebyshev(x, y, targetEnemy);
           if (dTgt !== 1) continue;
           const dHero = Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) * FT_PER_SQ;
-          if (dHero < bestScore) {
+          if (dHero <= maxRangeFt && dHero < bestScore) {
             bestScore = dHero;
             best = { x, y };
           }
@@ -2193,6 +2278,11 @@
       if (!s || !targetUnit) return { ok: false };
       const hx = s.hero.x, hy = s.hero.y;
       const tx = targetUnit.x, ty = targetUnit.y;
+      const occupied = this.getBlockedSet(targetUnit);
+      occupied.delete(hx + "," + hy);
+      if (!this.canLand(hx, hy, occupied, unitSize(targetUnit)) ||
+          !this.canLand(tx, ty, occupied) ||
+          unitContainsTile({ ...targetUnit, x:hx, y:hy }, tx, ty)) return { ok:false };
       s.hero.x = tx; s.hero.y = ty; s.hero.vx = tx; s.hero.vy = ty;
       targetUnit.x = hx; targetUnit.y = hy; targetUnit.vx = hx; targetUnit.vy = hy;
       this.recomputeHeroReachable();
@@ -2251,8 +2341,8 @@
         elMove.textContent = `${prefix}: ${activeUnit.moveLeft} / ${activeUnit.speed} ft`;
       }
       if (elAct) {
-        elAct.textContent = s.hero.actionUsed ? "Action: Used" : "Action: Ready";
-        elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${s.hero.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
+        elAct.textContent = (isSummonSelected ? "Pet" : "Action") + (activeUnit.actionUsed ? ": Used" : ": Ready");
+        elAct.className = `px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border backdrop-blur-sm ${activeUnit.actionUsed ? "bg-stone-900/90 border-stone-700 text-stone-500" : "bg-emerald-950/90 border-emerald-500/70 text-emerald-200"}`;
       }
       if (elBon) {
         elBon.textContent = s.hero.bonusUsed ? "Bonus: Used" : "Bonus: Ready";
@@ -2266,28 +2356,7 @@
       }
       if (elMap) elMap.textContent = s.mapLabel;
 
-      // Update Active Unit Switcher Bar (Hero + Living Summoned Allies)
-      const sw = document.getElementById("vtt-unit-switcher");
-      if (sw) {
-        const livingAllies = this.getPlayerSummons();
-        if (livingAllies.length === 0) {
-          sw.classList.add("hidden");
-          sw.innerHTML = "";
-        } else {
-          sw.classList.remove("hidden");
-          const heroSel = s.activeAllyIdx === -1;
-          let html = `<span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">Control:</span>`;
-          html += `<button type="button" data-vtt-unit="-1" class="px-2 py-0.5 rounded text-[11px] font-bold border ${heroSel ? "bg-amber-900 border-amber-400 text-amber-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-amber-500/60"}">🛡️ Hero (${s.hero.moveLeft}ft)</button>`;
-          for (const a of livingAllies) {
-            const aSel = s.activeAllyIdx === a.id;
-            html += `<button type="button" data-vtt-unit="${a.id}" class="px-2 py-0.5 rounded text-[11px] font-bold border ${aSel ? "bg-emerald-900 border-emerald-400 text-emerald-100" : "bg-stone-900 border-stone-700 text-stone-300 hover:border-emerald-500/60"}">${a.icon} ${a.name} (${a.hp}/${a.maxHp} HP • ${a.moveLeft}ft${a.actionUsed ? " • Acted" : ""})</button>`;
-          }
-          sw.innerHTML = html;
-          sw.querySelectorAll("[data-vtt-unit]").forEach(btn => {
-            btn.onclick = () => this.selectUnit(Number(btn.dataset.vttUnit));
-          });
-        }
-      }
+      window.OAKHAVEN.PetOrders?.hud();
 
       const btnDash = document.getElementById("btn-vtt-dash");
       const btnDodge = document.getElementById("btn-vtt-dodge");
@@ -2358,7 +2427,7 @@
       this.cameraOy=drawH>usableH?Math.max(minY,Math.min(maxY,this.cameraOy)):centerY;
       const camBtn=document.getElementById("btn-vtt-cam-mode");
       if(camBtn&&!camBtn.classList.contains("hidden"))camBtn.classList.add("hidden");
-      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
+      return {ox:this.cameraOx,oy:this.cameraOy,drawW,drawH,cssW:w,safeRight:w,cssH:h,isPortrait,safeTop:topSafe,safeBottom};
     },
 
     render(now = performance.now()) {
@@ -2406,7 +2475,7 @@
       const vp = this.computeViewport(cssW, cssH);
       this.lastViewport = vp;
       // Clip camera rendering to the measured, unobstructed viewport.
-      ctx.beginPath();ctx.rect(0,vp.safeTop,cssW,Math.max(0,vp.safeBottom-vp.safeTop));ctx.clip();
+      ctx.beginPath();ctx.rect(0,vp.safeTop,vp.safeRight,Math.max(0,vp.safeBottom-vp.safeTop));ctx.clip();
 
       // Subtle gilded border framing the battlemap arena
       ctx.strokeStyle = "rgba(212, 166, 86, 0.38)";
@@ -2443,9 +2512,10 @@
       }
 
       // 1.5 Under-Token Live Map Animations (lava glow, flowing water, crystals, torches, canopy light, mist)
-      if (window.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
-        window.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, W, H, s.mapUrl, s.biome, now, s.grid);
-      }
+      const terrain=window.OAKHAVEN.MapTerrain;
+      const waterMask=hasPaintedBg?terrain.fromImage(bgImg,s.mapUrl,COLS,ROWS,{grid:s.grid,biome:s.biome}):null;
+      window.OAKHAVEN?.VttMapFX?.drawUnderTokens?.(ctx,W,H,s.mapUrl,s.biome,now,s.grid,waterMask);
+      terrain.drawWater(ctx,W,H,now,waterMask||(!hasPaintedBg?terrain.gridWater(s.grid):null));
 
       // 2. Reachable movement overlay (blue for Hero, emerald for Summon) OR Yellow Range Overlay!
       const activeUnit = this.getActiveUnit() || s.hero;
@@ -2471,7 +2541,7 @@
                 ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
               }
             } else if (dFt <= rFt) {
-              if (rMode === "teleport" && !isWalkable(s.grid, x, y, blockedUnits)) continue;
+              if (rMode === "teleport" && !this.canLand(x, y, blockedUnits)) continue;
               if ((rMode === "melee" || rMode === "ranged") && dFt === 0) continue;
               if (rMode === "ally" && !rangeOverlay.allowSelf && dFt === 0) continue;
               const losCheck = rNeedsLos ? checkLineAndCover(s.grid, s.hero.x, s.hero.y, x, y) : { blocked: false };
@@ -2535,7 +2605,7 @@
           const t = s.grid[y][x];
           const px = x * TILE, py = y * TILE;
           if (!hasPaintedBg) {
-            if (t === "wall") {
+            if (t === "wall" || t === "gap" || t === "lava") {
               ctx.fillStyle = "rgba(24, 20, 18, 0.72)";
               ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
               ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
@@ -2822,9 +2892,9 @@
         ctx.strokeRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
 
         const tType = s.grid[y][x];
-        const label = provokesOA
+        const label = tType === "gap" ? "Drop" : tType === "lava" ? "Lava" : provokesOA
           ? `⚠ OA! (${c}ft)`
-          : (canMove ? (tType === "water" ? `Swim ${c}ft` : `Move ${c}ft`) : (tType === "water" ? "Water (Half Move)" : (tType === "cover" ? "Half Cover +2 AC" : (tType === "wall" ? "Impassable" : (tType === "difficult" ? "Difficult (10ft)" : `${distFt(s.hero.x, s.hero.y, x, y)}ft`)))));
+          : (canMove ? (tType === "water" ? `Swim ${c}ft` : `Move ${c}ft`) : (tType === "water" ? "Water (Impassable)" : (tType === "cover" ? "Half Cover +2 AC" : (tType === "wall" ? "Impassable" : (tType === "difficult" ? "Difficult (10ft)" : `${distFt(s.hero.x, s.hero.y, x, y)}ft`)))));
         ctx.fillStyle = "rgba(12, 10, 9, 0.85)";
         ctx.fillRect(x * TILE + 2, Math.max(2, y * TILE - 20), TILE - 4, 18);
         ctx.fillStyle = provokesOA ? "#fca5a5" : "#fef3c7";

@@ -87,7 +87,11 @@
       const [icon,title,type] = services[kind] || ["🏠","House " + house];
       // Reuse Oakhaven's complete floor plan, staff, patrols and table seating.
       // enter() creates independent live actors for every visit.
-      const template=plans[kind] ? extraRoom(kind,id,occupied,defs.market) : defs[type];
+      let template=plans[kind] ? extraRoom(kind,id,occupied,defs.market) : defs[type];
+      const markets=window.OAKHAVEN.SettlementMarkets;
+      const loc=markets.location(node.parentLocId);
+      if(kind==="market") template=markets.room(template,loc);
+      else if(kind==="armory" || kind==="apothecary") template=markets.localRoom(template,loc);
       defs[id] = {
         ...template,id,name:node.name.split(" · ")[0]+" · "+title,icon,service:type,
         occupied,returnTile,districtId:node.id

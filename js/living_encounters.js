@@ -197,13 +197,196 @@
     ctx.beginPath();
     ctx.ellipse(px, py + h * 0.34, w * 0.42, h * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(im, px - w * 0.5, py - h * 0.5, w, h);
+    const ratio = im.naturalWidth / im.naturalHeight;
+    if(Number.isFinite(ratio) && ratio>0) {
+      const fitW=Math.min(w,h*ratio),fitH=Math.min(h,w/ratio);
+      ctx.drawImage(im, px-fitW*.5, py-fitH*.5, fitW, fitH);
+    } else ctx.drawImage(im, px-w*.5, py-h*.5, w,h);
     ctx.restore();
     return true;
   }
 
+  // The intact chassis faces right. Wreck sprites belong to stationary scenes.
+  const ROAD_CART = "images/events/traveling_merchant_cart.png";
+  const vehicles = {
+    traveling_circus: { length: 2.56, body: "circus" },
+    prison_escort: { length: 2.46, body: "cage" },
+    escaped_prison_wagon: { length: 2.46, body: "cage" },
+    passing_wake: { length: 2.38, body: "hearse" },
+    passing_hearth: { length: 1.96, body: "oven" },
+    passing_toll: { length: 1.96, body: "gate" },
+    passing_keys: { length: 2.08, body: "coffin" }
+  };
+  const merchantWagon = { length: 2.28 };
+  const animalRadii = {
+    passing_boar: .49, passing_hound: .4, passing_brood: .51, passing_stag: .54,
+    passing_crown: .33, passing_venom: .3, passing_hawk: .31, passing_croc: .56, passing_fox: .34
+  };
+  function vehicle(enc) {
+    if (enc.propType === "foot") return null;
+    return vehicles[enc.entry.id] || merchantWagon;
+  }
+
+  function hitchCart(m, enc, firstStep) {
+    const cart = vehicle(enc);
+    if (!cart) return;
+    const dx = firstStep.x - m.rx, dy = firstStep.y - m.ry;
+    const scale = (cart.length / 2 + .25) / (Math.hypot(dx, dy) || 1);
+    m.cartX = m.rx - dx * scale;
+    m.cartY = m.ry - dy * scale;
+  }
+
+  function towCart(m, enc) {
+    const cart = vehicle(enc);
+    if (!cart) return;
+    const dx = m.rx - m.cartX, dy = m.ry - m.cartY;
+    const dist = Math.hypot(dx, dy);
+    if (!dist) return;
+    const trail = cart.length / 2 + .25;
+    m.cartTravel = (m.cartTravel || 0) + Math.abs(dist - trail);
+    m.cartX = m.rx - dx * trail / dist;
+    m.cartY = m.ry - dy * trail / dist;
+  }
+
+  // Draw fittings in the wagon's own coordinates (488 x 244), including
+  // the wheels and the bunting, so nothing drifts sideways around corners.
+  function drawFittings(ctx, enc, cart, ts, angle) {
+    const box = (x,y,w,h,color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(x,y,w,h);
+    };
+    function panel(points, color, edge, width = 4) {
+      ctx.beginPath();
+      ctx.moveTo(points[0], points[1]);
+      for (let i=2;i<points.length;i+=2) ctx.lineTo(points[i],points[i+1]);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (edge) {
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+    const m = enc.merchantActor;
+    const rolling = enc.phase === "walking" && m.isMoving && !enc.merchantStopped;
+    const travel = m.cartTravel || 0;
+    const gold = "#efbf60", dark = "#352018";
+    const roof = [23,122,42,45,295,45,295,201,42,201];
+    const broken = enc.entry.id === "escaped_prison_wagon" && enc.phase !== "walking";
+    for (const side of [-1,1]) {
+      const y = 122 + side * 90;
+      // Tire highlights cycle with ground distance, never with idle time.
+      for (let i=0;i<6;i++) {
+        const x = 87 + (i*22 + 132 - (travel*188)%132)%132;
+        box(x,y-4,5,8,"rgba(207,177,129,.62)");
+      }
+      if (rolling) {
+        for (let i=0;i<3;i++) {
+          const p = (travel*1.65+i/3)%1;
+          ctx.fillStyle = "rgba(231,198,144," + .34*(1-p) + ")";
+          ctx.beginPath();
+          ctx.arc(89-p*89,y+side*p*17,6+p*15,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+    }
+    if (!cart.body) return;
+    if (cart.body === "circus") {
+      // Leave the original canvas folds visible through the dyed stripes.
+      for (let i=0;i<5;i++) {
+        const x = 51+i*51;
+        const tint = i%2 ? "rgba(4,95,101,.80)" : "rgba(166,13,40,.82)";
+        panel([x,51,x+30,51,x+19,122,x+30,193,x,193,x-12,122],tint,"#f1c66e",3);
+      }
+      for (const side of [-1,1]) {
+        const y = 122 + side*65;
+        box(42,y-3,249,6,gold);
+        for (let i=0;i<6;i++) {
+          const x = 45+i*41;
+          const sway = Math.sin(ts*.005+i+side)*6 - (rolling ? 12 : 0);
+          panel([x,y,x+38,y,x+19+sway,y+side*35],["#b71e38","#faba34","#127f80"][i%3],dark,2);
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(157,122,45,0,Math.PI*2);
+      ctx.fillStyle="#203449"; ctx.fill();
+      ctx.strokeStyle=gold; ctx.lineWidth=6; ctx.stroke();
+      panel([157,85,168,110,195,110,174,128,181,154,157,139,133,154,140,128,119,110,146,110],gold,"#af622a",3);
+    } else if (cart.body === "cage") {
+      panel(roof,"#272729","#151416",9);
+      for (let y=56;y<195;y+=23) box(46,y,241,18,"#624331");
+      if (!broken) {
+        ctx.save();
+        ctx.translate(157,122);
+        ctx.rotate(-angle);
+        drawMiniToken(ctx,0,0,61,{img:"images/tokens/human_rogue.png"},ts);
+        ctx.restore();
+      }
+      for (let x=48;x<=292;x+=40) {
+        if (broken && x>90 && x<220) continue;
+        box(x-6,48,14,148,"#19181a");
+        box(x-3,48,6,148,"#969595");
+      }
+      for (const y of [45,183]) {
+        box(39,y,263,18,"#42434a");
+        box(39,y,263,4,"#b4aba0");
+        for (let x=46;x<=290;x+=40) box(x,y+6,7,7,gold);
+      }
+    } else {
+      const hearse = cart.body === "hearse";
+      panel(roof,hearse ? "#211e2a" : "#563622",dark,7);
+      if (hearse || cart.body === "coffin") {
+        panel([48,84,212,61,270,88,270,156,212,183,48,160],hearse ? "#352c43" : "#855032",gold,6);
+        box(95,117,131,10,gold);
+        box(186,86,10,72,gold);
+      } else if (cart.body === "gate") {
+        for(let x=56;x<290;x+=35) box(x,58,28,128,"#216361");
+        for(const y of [70,155]) {
+          box(41,y,254,21,"#f1d191");
+          for(let x=45;x<280;x+=48) panel([x,y,x+24,y,x+36,y+21,x+12,y+21],"#9e3020");
+        }
+      } else if (cart.body === "oven") {
+        box(54,53,222,138,"#242328");
+        for(let y=63;y<185;y+=32) for(let x=62;x<265;x+=52) box(x,y,47,27,"#9c5030");
+        ctx.beginPath(); ctx.arc(135,122,52,0,Math.PI*2);
+        ctx.fillStyle="#191719";ctx.fill();ctx.strokeStyle="#77726c";ctx.lineWidth=10;ctx.stroke();
+        ctx.fillStyle="#ff862e";ctx.beginPath();ctx.arc(135,122,26+4*Math.sin(ts*.01),0,Math.PI*2);ctx.fill();
+        for(let i=0;i<4;i++) {
+          const p=(ts*.0006+i/4)%1;
+          ctx.fillStyle="rgba(213,206,191,"+.55*(1-p)+")";
+          ctx.beginPath();ctx.arc(135-p*148,122+Math.sin(p*6)*18,14+p*32,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawRoadCart(ctx, enc, cx, cy, mx, my, u, ts) {
+    const cart = vehicle(enc);
+    if (!cart) return;
+    const im = getSprite(ROAD_CART);
+    if (!im?._ready) return;
+    const length = u * cart.length;
+    const angle = Math.atan2(my - cy, mx - cx);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.save();
+    ctx.shadowColor = "rgba(33, 19, 7, 0.52)";
+    ctx.shadowBlur = u * 0.075;
+    ctx.shadowOffsetY = u * 0.055;
+    ctx.drawImage(im, -length / 2, -length / 4, length, length / 2);
+    ctx.restore();
+    ctx.translate(-length / 2, -length / 4);
+    ctx.scale(length/488,length/488);
+    drawFittings(ctx,enc,cart,ts,angle);
+    ctx.restore();
+  }
+
   // Preload lightweight camp & event prop sprites in browser
   if (typeof Image !== "undefined") {
+    getSprite(ROAD_CART);
+    getSprite("images/tokens/human_rogue.png");
     Object.values(CAMP_IMG).forEach(getSprite);
     Object.values(EVENT_PROP_SPRITES).forEach(getSprite);
   }
@@ -335,7 +518,7 @@
     ctx.arc(ax, ay + bob, rad, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (opts.isLeader && !opts.downed) {
+    if (opts.isLeader && !opts.downed && !opts.hideBadge) {
       ctx.font = `${Math.max(9, Math.round(rad * 0.68))}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(opts.friendly ? "🛒" : "👑", ax, ay + bob - rad - 3);
@@ -883,6 +1066,8 @@
       // chest, buried_box, cage, barrel, scarecrow, stump, hollow_tree, fallback:
       // Draw sliced painted prop if ready; otherwise soft sunlit amber shimmer + firefly motes
       if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 0.92, u * 0.92);
+      // Mundane random-scene props should look grounded, not enchanted.
+      if (o.scene && !o.hovered) { ctx.restore(); return; }
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       const g = ctx.createRadialGradient(px, py, u * 0.04, px, py, u * (0.76 + 0.12 * pulse));
@@ -984,31 +1169,127 @@
     return meta;
   }
 
-  function pickRoadPair(def, isWalkableFn, findPathFn) {
+  // TownInteriors.findPath returns relative {dx,dy} steps; road actors
+  // require absolute {x,y} positions. Normalize and validate once.
+  function roadRoute(start, end, isWalkableFn, findPathFn) {
+    const steps = findPathFn?.(start.x, start.y, end.x, end.y);
+    if (!Array.isArray(steps) || steps.length < 4) return null;
+    let x = start.x, y = start.y;
+    const path = [];
+    for (const step of steps) {
+      if (Number.isInteger(step?.dx) && Number.isInteger(step?.dy)) {
+        x += step.dx; y += step.dy;
+      } else if (Number.isInteger(step?.x) && Number.isInteger(step?.y)) {
+        x = step.x; y = step.y;
+      } else return null;
+      const previous = path.length ? path[path.length - 1] : start;
+      if (x === previous.x && y === previous.y) continue;
+      if (Math.abs(x - previous.x) + Math.abs(y - previous.y) !== 1 ||
+          !isWalkableFn(x, y)) return null;
+      path.push({ x, y });
+    }
+    if (path.length < 4 || x !== end.x || y !== end.y) return null;
+    return { start, end, path };
+  }
+
+  function pickRoadPair(def, isWalkableFn, findPathFn, hero) {
+    if (typeof isWalkableFn !== "function" || typeof findPathFn !== "function") return null;
     const zones = Array.isArray(def?.triggerZones) ? def.triggerZones.filter(z => z.walkTo) : [];
-    const usable = [];
-    for (const z of zones) {
-      const wx = z.walkTo.x, wy = z.walkTo.y;
-      if (isWalkableFn && isWalkableFn(wx, wy)) usable.push({ dir: z.dir, x: wx, y: wy });
+    const usable = zones.map(z => ({ dir: z.dir, x: z.walkTo.x, y: z.walkTo.y }))
+      .filter(p => Number.isInteger(p.x) && Number.isInteger(p.y) && isWalkableFn(p.x, p.y));
+    const routes = [];
+    for (const a of usable) for (const b of usable) {
+      if (a === b || (a.x === b.x && a.y === b.y)) continue;
+      const route = roadRoute(a, b, isWalkableFn, findPathFn);
+      if (route) routes.push(route);
     }
-    if (usable.length >= 2) {
-      const a = usable[Math.floor(Math.random() * usable.length)];
-      const others = usable.filter(u => u.dir !== a.dir);
-      const b = others[Math.floor(Math.random() * others.length)];
-      const path = findPathFn ? findPathFn(a.x, a.y, b.x, b.y) : [];
-      if (path && path.length >= 4) return { start: a, end: b, path };
-    }
-    // Fallback horizontal walk along middle walkable row
-    const pts = [];
-    for (let x = 2; x <= 15; x++) {
-      for (const y of [5, 6, 4, 7]) {
-        if (!isWalkableFn || isWalkableFn(x, y)) { pts.push({ x, y }); break; }
+    // Only announce events with a connected route between real exits.
+    const safe = routes.filter(r=>!hero || Math.hypot(r.start.x-hero.x,r.start.y-hero.y)>4);
+    return safe.length ? safe[Math.floor(Math.random() * safe.length)] : null;
+  }
+
+  function initPatrol(enc,ctx) {
+    const {def,hero,isWalkableFn,findPathFn}=ctx;
+    let route=pickRoadPair(def,isWalkableFn,findPathFn,hero);
+    if (!route) { enc.phase="done"; return; }
+    const bear=enc.id==="woodland_bear";
+    if (bear) {
+      // Join the road from a walkable forest margin, never across a river or rock.
+      const mid=route.path[Math.floor(route.path.length/2)];
+      const margins=[];
+      for(let y=1;y<11;y++) for(let x=1;x<17;x++){
+        if(!isWalkableFn(x,y) || (hero && Math.hypot(x-hero.x,y-hero.y)<5)) continue;
+        const offset=Math.min(...route.path.map(p=>Math.hypot(p.x-x,p.y-y)));
+        if(offset>=3 && (x===1 || x===16 || y===1 || y===10)) margins.push({x,y});
+      }
+      while(margins.length){
+        const start=margins.splice(Math.floor(Math.random()*margins.length),1)[0];
+        const approach=roadRoute(start,mid,isWalkableFn,findPathFn);
+        if(approach){
+          route={start,path:approach.path.concat(route.path.slice(route.path.indexOf(mid)+1))};
+          break;
+        }
       }
     }
-    if (pts.length >= 4) {
-      return { start: pts[0], end: pts[pts.length - 1], path: pts };
+    enc.roadPath=[route.start,...route.path];
+    enc.actors=enc.entry.tokens.map((img,i)=>{
+      const index=enc.entry.tokens.length-1-i, p=enc.roadPath[index];
+      return {img,isLeader:!i,rx:p.x,ry:p.y,index:index+1,isMoving:true,walkCycle:i};
+    });
+    enc.phase="walking";
+    enc.x=enc.actors[0].rx; enc.y=enc.actors[0].ry;
+    enc.alertRadius=bear?4.5:3.8;
+  }
+
+  function patrolSees(a,hero,world,radius){
+    const dx=hero.x-a.rx,dy=hero.y-a.ry;
+    if(Math.hypot(dx,dy)>radius)return false;
+    const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))*4);
+    let x=Math.round(a.rx),y=Math.round(a.ry);
+    for(let i=1;i<=steps;i++){
+      const nx=Math.round(a.rx+dx*i/steps),ny=Math.round(a.ry+dy*i/steps);
+      if(!world.isWalkable(nx,ny))return false;
+      if(world.canStep && (nx!==x || ny!==y)){
+        if((nx!==x && !world.canStep(x,y,nx,y)) || (ny!==y && !world.canStep(nx,y,nx,ny)))return false;
+      }
+      x=nx; y=ny;
     }
-    return null;
+    return true;
+  }
+
+  function updatePatrol(enc,world,ts,dt){
+    const hero=world.hero,bear=enc.id==="woodland_bear";
+    if(enc.phase==="walking" && enc.actors.some(a=>patrolSees(a,hero,world,enc.alertRadius))){
+      enc.phase="charging";
+      world.stopWalk?.();
+      for(const a of enc.actors)a.target={x:Math.round(a.rx),y:Math.round(a.ry)};
+      enc.actors[0].speech=bear?"Grrrr!":"There! Cut them off!";
+      enc.actors[0].speechUntil=ts+1600;
+      world.hooks?.toast?.(bear?"The bear charges!":"The patrol spotted you!","bad");
+    }
+    const chasing=enc.phase==="charging";
+    for(const a of enc.actors){
+      if(chasing && patrolSees(a,hero,world,1.05)){
+        world.stopWalk?.();
+        launchEncounterNow(enc,world);
+        return;
+      }
+      if(chasing && !a.target){
+        const x=Math.round(a.rx),y=Math.round(a.ry);
+        const step=world.findPath(x,y,hero.x,hero.y)?.[0];
+        if(!step){enc.phase="done";return;}
+        a.target={x:x+step.dx,y:y+step.dy};
+      }
+      const p=chasing?a.target:enc.roadPath[a.index];
+      if(!p)continue;
+      const dx=p.x-a.rx,dy=p.y-a.ry,d=Math.hypot(dx,dy);
+      const speed=chasing?(bear?6:4.5):1.4;
+      const ratio=d?Math.min(1,dt*speed/d):1;
+      a.rx+=dx*ratio; a.ry+=dy*ratio; a.walkCycle+=dt*speed*6;
+      if(ratio===1){if(chasing)a.target=null;else a.index++;}
+    }
+    enc.x=enc.actors[0].rx; enc.y=enc.actors[0].ry;
+    if(!chasing && enc.actors[0].index>=enc.roadPath.length)enc.phase="done";
   }
 
   const MERCHANT_WARES_BARKS = [
@@ -1025,9 +1306,110 @@
     "Hold your blades ready, lads."
   ];
 
+
+  // Largest visible dimension of each painted prop, in map tiles. A hero
+  // token is about 0.88 tiles in diameter. A satchel is not a wagon.
+  const PROP_SIZE = Object.freeze({"merchant_cart":1.55,"lantern_cart":1.55,"cart":1.55,"prison_wagon":1.8,"chest":0.66,"buried_box":0.48,"smuggler_crates":0.94,"cauldron":0.88,"tinker_bench":1.28,"barrel":0.58,"shrine":1.25,"pilgrim_shrine":1.25,"wayshrine":1.25,"monolith":1.44,"mushrooms":0.82,"cage":1.45,"scarecrow":0.94,"stump":0.76,"hollow_tree":1.12,"boat":1.65,"well":1.35,"fountain":1.35,"wolf_feast":1.2,"road_barricade":1.72,"bandit_loot":0.64,"snare_net":0.88,"battlefield_bonfire":0.86,"goblin_totem":1.02,"bear_trap":0.46,"wanted_signpost":0.82,"burned_wagon":1.64,"cultist_circle":1.72,"arcane_rift":1.58,"ley_crystals":0.93,"brass_astrolabe":0.72,"stone_sundial":1.15,"obsidian_stones":0.8,"wizard_satchel":0.42,"silver_mirror":0.75,"ley_brazier":0.74,"frost_chest":0.72,"spider_web":1.25,"bear_den":1.8,"bog_pit":1.46,"hollow_log":1.2,"druid_circle":1.75,"griffon_nest":1.45,"briar_sword":0.68,"witch_totem":1.05,"fairy_pool":1.4,"shipwreck_ribs":2.05,"treasure_dig":0.95,"snow_sled":1.4,"fumarole_vent":1.25,"ore_cart":1.5,"coastal_brazier":0.8,"ice_shrine":1.3,"driftwood_raft":1.6,"alpine_cairn":0.94,"bard_blanket":1.06,"herb_rack":0.9,"smith_anvil":0.72,"courier_satchel":0.38,"tarot_rug":1.1,"pilgrim_signpost":0.83,"noble_carriage":1.85,"alembic_stand":0.78,"ranger_target":0.88,"bandit_camp":1.1,"goblin_camp":1.1,"raider_camp":1.1,"campfire":0.65,"npc_campfire":1.1,"bounty_camp":1.15,"minstrel_camp":0.76,"cairn":0.8});
+  const propSize = type => PROP_SIZE[type] || 0.9;
+  const pointSegmentDistance = (x,y,a,b) => {
+    const dx=b.x-a.x,dy=b.y-a.y,k=dx*dx+dy*dy;
+    const f=k?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/k)):0;
+    return Math.hypot(x-a.x-f*dx,y-a.y-f*dy);
+  };
+  function roadDistanceFor(def,walkable) {
+    const ends=(def.encounterRoadExits || def.triggerZones || []).map(z=>z.walkTo).filter(p=>p&&walkable(p.x,p.y));
+    if(!ends.length)return ()=>3;
+    const hub=def.encounterRoadBend || {x:8.5,y:5.5};
+    if(ends.length===2 && (Math.abs(ends[0].x-ends[1].x)<1 || Math.abs(ends[0].y-ends[1].y)<1))
+      return (x,y)=>pointSegmentDistance(x,y,ends[0],ends[1]);
+    return (x,y)=>Math.min(...ends.map(p=>pointSegmentDistance(x,y,p,hub)));
+  }
+  function layoutScene(enc,ctx) {
+    const def=ctx?.def, walkable=ctx?.isWalkableFn;
+    if(!def?.grid || typeof walkable!=="function")return null;
+    const profile=enc.entry.sceneProfile || {mode:"clearing",props:[{type:enc.propType,x:0,y:0},...(enc.extraProps||[]).map(p=>({type:p.propType,x:p.dx,y:p.dy}))]};
+    const biome=def.nortariaBiome;
+    const pieces=profile.props.filter(p=>!p.biomes||!biome||p.biomes.includes(biome));
+    const cols=def.grid[0].length,rows=def.grid.length;
+    const hero=ctx.hero || {x:8,y:5};
+    const zones=[...(def.triggerZones||[]),...(def.sceneZones||[])];
+    const reserved=ctx.reserved || [];
+    const rd=roadDistanceFor(def,walkable);
+    const terrain=ctx.terrainScore || (()=>0);
+    const count=enc.livingMode==="camp_stealth"?Math.max(2,Math.min(4,enc.entry.count||3)):enc.entry.npcImg?1:0;
+    const footprint = (x,y,r) => {
+      if(x-r<.5||x+r>cols-1.5||y-r<.5||y+r>rows-1.5)return false;
+      if(zones.some(z=>Number.isFinite(z.x1)&&Number.isFinite(z.y1)&&x+r+.12>=z.x1-.5&&x-r-.12<=z.x2+.5&&y+r+.12>=z.y1-.5&&y-r-.12<=z.y2+.5))return false;
+      if(reserved.some(p=>Math.hypot(x-p.x,y-p.y)<r+1.15))return false;
+      if(Math.hypot(x-hero.x,y-hero.y)<r+1.6)return false;
+      for(const [dx,dy] of [[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]]){
+        const tx=Math.round(x+dx),ty=Math.round(y+dy);
+        if(!walkable(tx,ty)||def.grid[ty]?.[tx]==="E"||terrain(tx,ty)>=8)return false;
+      }
+      return true;
+    };
+    const candidates=[];
+    for(let y=2;y<rows-2;y++)for(let x=2;x<cols-2;x++){
+      const dist=Math.hypot(x-hero.x,y-hero.y);
+      if(dist<3.1||!footprint(x,y,.35))continue;
+      if(ctx.findPathFn && !ctx.findPathFn(Math.round(hero.x),Math.round(hero.y),x,y)?.length)continue;
+      const road=rd(x,y);
+      const target=profile.mode==="road"?.35:profile.mode==="roadside"?1.8:2.8;
+      const preference=Math.abs(road-target)*1.35+Math.abs(dist-6)*.25+terrain(x,y)*.65;
+      candidates.push({x,y,score:preference});
+    }
+    candidates.sort((a,b)=>a.score-b.score);
+    let best=null;
+    // Try rotations at each candidate. Preserve the relative composition and
+    // grow separation if a big prop would overlap a smaller one.
+    for(const anchor of candidates)for(let rot=0;rot<4;rot++){
+      const placed=[], actorSpots=[];
+      const rotate=(x,y)=>rot===0?[x,y]:rot===1?[-y,x]:rot===2?[-x,-y]:[y,-x];
+      let cost=anchor.score,valid=true;
+      const conflicts=(x,y,r)=>placed.some(p=>Math.hypot(x-p.x,y-p.y)<r+p.r+.12)||actorSpots.some(p=>Math.hypot(x-p.x,y-p.y)<r+.49);
+      for(const piece of pieces){
+        const size=propSize(piece.type),r=size*.5;
+        let [dx,dy]=rotate(piece.x,piece.y),spot=null;
+        // Small offsets preserve the intended arrangement; wider spacing is
+        // attempted only when footprints actually conflict.
+        for(const spread of [1,1.22,1.48,1.75]){
+          const x=anchor.x+dx*spread,y=anchor.y+dy*spread;
+          if(footprint(x,y,r)&&!conflicts(x,y,r)){spot={type:piece.type,x,y,size,r};break;}
+        }
+        if(!spot){valid=false;break;}
+        placed.push(spot);cost+=terrain(Math.round(spot.x),Math.round(spot.y))*.3;
+      }
+      if(!valid)continue;
+      // Camps have a tent to the upper-left of the fire: reserve that real
+      // footprint too instead of letting actors occupy the tent graphic.
+      const tentTypes=new Set(["bandit_camp","goblin_camp","raider_camp","npc_campfire","bounty_camp"]);
+      const tents=placed.filter(p=>tentTypes.has(p.type)).map(p=>({x:p.x-p.size*.67,y:p.y-p.size*.27,r:p.size*.50}));
+      if(tents.some(p=>!footprint(p.x,p.y,p.r)))continue;
+      for(let i=0;i<count;i++){
+        let spot=null;
+        for(const radius of [1.35,1.8,2.25,2.75]) {
+          for(let k=0;k<12;k++){
+            const ang=(k+i*3+rot*2)*Math.PI/6;
+            const x=anchor.x+Math.cos(ang)*radius,y=anchor.y+Math.sin(ang)*radius;
+            if(footprint(x,y,.43)&&!conflicts(x,y,.43)&&!tents.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+.55)){
+              spot={x,y};break;
+            }
+          }
+          if(spot)break;
+        }
+        if(!spot){valid=false;break;}
+        actorSpots.push(spot);
+      }
+      if(!valid)continue;
+      if(!best||cost<best.cost)best={x:anchor.x,y:anchor.y,props:placed,actorSpots,cost};
+    }
+    return best;
+  }
+
   function initEncounter(enc, ctx) {
     if (!enc || enc.liveReady) return enc;
     const entry = enc.entry || {};
+    const portrait = global.OAKHAVEN.SettlementMarkets?.specialPortrait(entry.id, "walk");
     const mode = entry.livingMode || (enc.kind === "ambush" ? "camp_stealth" : "living_discovery");
     enc.livingMode = mode;
     enc.propType = entry.propType || (mode === "camp_stealth" ? "bandit_camp" : mode === "road_merchant" || mode === "merchant_ambush" ? "merchant_cart" : "chest");
@@ -1041,13 +1423,25 @@
     enc.nextBarkTs = (ctx?.now || 0) + 2600;
     enc.extraProps = Array.isArray(entry.extraProps) ? entry.extraProps.map(ep => Object.assign({}, ep)) : [];
     enc.actors = [];
+    if (mode === "road_patrol") {
+      initPatrol(enc,ctx);
+      enc.liveReady=true;
+      return enc;
+    }
+    if (mode !== "road_merchant" && mode !== "merchant_ambush" && ctx?.def?.grid) {
+      const scene = layoutScene(enc,ctx);
+      if (!scene) { enc.phase="done"; enc.liveReady=true; return enc; }
+      enc.x=scene.x; enc.y=scene.y;
+      enc.sceneProps=scene.props; enc.sceneActorSpots=scene.actorSpots;
+      enc.extraProps=scene.props.filter(p=>p.x!==enc.x||p.y!==enc.y).map(p=>({propType:p.type,dx:p.x-enc.x,dy:p.y-enc.y,scale:p.size}));
+    }
 
     if (mode === "camp_stealth") {
       const n = Math.max(2, Math.min(4, entry.count || 3));
       for (let i = 0; i < n; i++) {
         const ang = (i * Math.PI * 2) / n + 0.4;
-        const ox = enc.x + Math.cos(ang) * 0.85;
-        const oy = enc.y + Math.sin(ang) * 0.72;
+        const ox = enc.sceneActorSpots?.[i]?.x ?? enc.x + Math.cos(ang) * 1.35;
+        const oy = enc.sceneActorSpots?.[i]?.y ?? enc.y + Math.sin(ang) * 1.35;
         enc.actors.push({
           isLeader: i === 0,
           name: i === 0 ? (entry.leaderName || "Camp Leader") : (entry.enemyName || "Raider"),
@@ -1062,7 +1456,7 @@
       }
       enc.phase = "armed";
     } else if (mode === "road_merchant") {
-      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn);
+      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn, ctx?.hero);
       if (pair) {
         enc.x = pair.start.x;
         enc.y = pair.start.y;
@@ -1074,24 +1468,24 @@
           friendly: true,
           name: entry.merchantName || "Traveling Merchant",
           icon: "🛒",
-          img: entry.merchantImg || "images/tokens/human_bard.png",
+          img: portrait || entry.merchantImg || "images/tokens/merchants/corwin_1.png",
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
-          speech: MERCHANT_WARES_BARKS[0],
+          speech: (entry.barks || MERCHANT_WARES_BARKS)[0],
           speechUntil: (ctx?.now || 0) + 3600
         };
+        hitchCart(enc.merchantActor, enc, pair.path[0]);
         enc.phase = "walking";
       } else {
-        enc.phase = "armed";
+        enc.phase = "done";
       }
     } else if (mode === "merchant_ambush") {
-      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn);
+      const pair = pickRoadPair(ctx?.def, ctx?.isWalkableFn, ctx?.findPathFn, ctx?.hero);
       if (pair) {
         const midIdx = Math.max(1, Math.min(pair.path.length - 2, Math.floor(pair.path.length * 0.5)));
-        const midPt = pair.path[midIdx];
-        enc.x = midPt.x;
-        enc.y = midPt.y;
+        enc.x = pair.start.x;
+        enc.y = pair.start.y;
         enc.roadPath = pair.path;
         enc.midIdx = midIdx;
         enc.pathIdx = 0;
@@ -1102,16 +1496,17 @@
           downed: false,
           name: entry.merchantName || (entry.propType === "prison_wagon" ? "Shackled Watch-Guard" : "Traveling Merchant"),
           icon: entry.propType === "prison_wagon" ? "🛡️" : "🛒",
-          img: entry.merchantImg || (entry.propType === "prison_wagon" ? "images/tokens/human_warrior.png" : "images/tokens/human_bard.png"),
+          img: portrait || entry.merchantImg || (entry.propType === "prison_wagon" ? "images/tokens/human_warrior.png" : "images/tokens/merchants/halric_1.png"),
           rx: pair.start.x, ry: pair.start.y,
           cartX: pair.start.x, cartY: pair.start.y,
           isMoving: true, walkCycle: 0,
-          speech: entry.propType === "prison_wagon" ? "Halt! The axle broke—watch the trees!" : "Lovely day on the road...",
+          speech: entry.propType === "prison_wagon" ? "Halt! Keep clear of the cage—watch the trees!" : "Lovely day on the road...",
           speechUntil: (ctx?.now || 0) + 2800
         };
+        hitchCart(enc.merchantActor, enc, pair.path[0]);
         enc.phase = "walking";
       } else {
-        enc.phase = "armed";
+        enc.phase = "done";
       }
     } else {
       // living_discovery
@@ -1121,9 +1516,9 @@
           isLeader: false,
           name: entry.npcName || entry.title,
           icon: entry.icon || "🧑",
-          img: entry.npcImg,
-          rx: enc.x + 0.55,
-          ry: enc.y - 0.12,
+          img: portrait || entry.npcImg,
+          rx: enc.sceneActorSpots?.[0]?.x ?? enc.x + 1.35,
+          ry: enc.sceneActorSpots?.[0]?.y ?? enc.y - 0.12,
           speech: "", speechUntil: 0
         };
       }
@@ -1197,12 +1592,31 @@
       const ang = (i * Math.PI * 2) / Math.max(1, enc.actors.length);
       a.tx = Math.max(0.8, Math.min(16.2, cx + Math.cos(ang) * (i === 0 ? 1.2 : 1.45)));
       a.ty = Math.max(0.8, Math.min(10.2, cy + Math.sin(ang) * (i === 0 ? 1.2 : 1.45)));
+      const sx=Math.round(a.rx),sy=Math.round(a.ry);
+      const candidates=[[Math.round(a.tx),Math.round(a.ty)],[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1],[cx,cy]];
+      a.chargePath=[];
+      for(const [x,y] of candidates){
+        if(!interiors.isWalkable?.(x,y))continue;
+        const path=interiors.findPath?.(sx,sy,x,y)||[];
+        if(path.length||(sx===x&&sy===y)){let px=sx,py=sy;a.chargePath=path.map(st=>({x:px+=st.dx,y:py+=st.dy}));break;}
+      }
+      const step=a.chargePath.shift();a.tx=step?.x??a.rx;a.ty=step?.y??a.ry;
       a.isMoving = true;
       if (i === 0) {
         a.speech = cryText || (playerAmbush ? "WHOA—AMBUSH! TO ARMS!" : (enc.entry?.cry || "INTRUDERS! CHARGE!"));
         a.speechUntil = ts + 2200;
       }
     });
+  }
+
+  // A toll-fire on the sole bridge is an actual roadblock, not a decoration.
+  // Successful sneaking can still earn surprise, but cannot bypass this crossing.
+  function guardBridge(enc,interiors,x,y,ts){
+    if(!enc||enc.scenePending||enc.phase!=="armed"||enc.livingMode!=="camp_stealth")return false;
+    const bridgeActor=(enc.actors||[]).some(a=>a.rx>=7.5&&a.rx<=9.5&&a.ry>=3.5&&a.ry<=7.5);
+    if(enc.entry?.id!=="goblin_tolls_bridge"&&!bridgeActor)return false;
+    if(Math.hypot(x-enc.x,y-enc.y)>3.5&&!bridgeActor)return false;
+    beginChargeHero(enc,interiors,ts,enc.stealthPassed);return true;
   }
 
   function launchEncounterNow(enc, interiors) {
@@ -1214,12 +1628,13 @@
 
   function update(enc, interiors, ts, dt) {
     if (!enc || enc.phase === "done") return;
-    if (interiors.hooks?.isBlocked?.()) return;
+    if (enc.offeringRide || interiors.hooks?.isBlocked?.()) return;
     const mode = enc.livingMode || "living_discovery";
     const hx = typeof interiors.hero.rx === "number" ? interiors.hero.rx : interiors.hero.x;
     const hy = typeof interiors.hero.ry === "number" ? interiors.hero.ry : interiors.hero.y;
     const dHero = Math.hypot(hx - enc.x, hy - enc.y);
 
+    if(mode==="road_patrol") return updatePatrol(enc,interiors,ts,dt);
     // 1. CAMP STEALTH (bandits around campfire / wolf feast / patrol / smugglers)
     if (mode === "camp_stealth") {
       if (enc.phase === "armed") {
@@ -1257,6 +1672,9 @@
       } else if (enc.phase === "charging") {
         let allArrived = true;
         for (const a of (enc.actors || [])) {
+          if(Math.hypot(a.tx-a.rx,a.ty-a.ry)<=.08&&a.chargePath?.length){
+            a.rx=a.tx;a.ry=a.ty;const next=a.chargePath.shift();a.tx=next.x;a.ty=next.y;
+          }
           const dx = a.tx - a.rx, dy = a.ty - a.ry;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
@@ -1295,26 +1713,29 @@
             m.isMoving = true;
           }
           // Handcart trails smoothly behind
-          const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
-          const cd = Math.hypot(cdx, cdy);
-          if (cd > 0.72) {
-            m.cartX += (cdx / cd) * (cd - 0.72);
-            m.cartY += (cdy / cd) * (cd - 0.72);
-          }
+          towCart(m, enc);
           enc.x = m.rx;
           enc.y = m.ry;
           if (ts >= (enc.nextBarkTs || 0)) {
             enc.nextBarkTs = ts + 4800 + Math.random() * 2500;
-            m.speech = MERCHANT_WARES_BARKS[Math.floor(Math.random() * MERCHANT_WARES_BARKS.length)];
+            const barks=enc.entry.barks || MERCHANT_WARES_BARKS;
+            m.speech = barks[Math.floor(Math.random() * barks.length)];
             m.speechUntil = ts + 2800;
           }
           if (enc.pathIdx >= enc.roadPath.length) {
             enc.phase = "done";
           }
         }
-        // Pause if hero steps right in front of the merchant
+        // A distant click asks the traveler to wait until the hero arrives.
+        if (enc.approaching && Math.hypot(interiors.hero.x-m.rx,interiors.hero.y-m.ry)<=2.1) {
+          enc.approaching=false;
+          handleClick(enc,interiors,ts);
+          return;
+        }
+        if (enc.approaching && ts < enc.waitUntil) return;
+        enc.approaching=false;
         const dM = Math.hypot(hx - m.rx, hy - m.ry);
-        if (enc.merchantStopped && dM > 2.8) {
+        if (enc.merchantStopped && (dM > 2.8 || ts >= enc.waitUntil)) {
           enc.merchantStopped = false;
           m.isMoving = true;
         }
@@ -1337,16 +1758,12 @@
             m.ry += (dy / dist) * st;
             m.walkCycle = (m.walkCycle || 0) + dt * 10;
           }
-          const cdx = m.rx - m.cartX, cdy = m.ry - m.cartY;
-          const cd = Math.hypot(cdx, cdy);
-          if (cd > 0.72) {
-            m.cartX += (cdx / cd) * (cd - 0.72);
-            m.cartY += (cdy / cd) * (cd - 0.72);
-          }
+          towCart(m, enc);
           enc.x = m.rx; enc.y = m.ry;
         }
-        if (enc.pathIdx >= (enc.midIdx || 2)) {
+        if (enc.pathIdx > (enc.midIdx ?? 2)) {
           enc.phase = "ambush_live";
+          m.img = global.OAKHAVEN.SettlementMarkets?.specialPortrait(enc.entry?.id, "alarm") || m.img;
           enc.ambushStartTs = ts;
           enc.rescueDeadlineTs = ts + 10000;
           enc.x = m.rx; enc.y = m.ry;
@@ -1455,6 +1872,9 @@
       } else if (enc.phase === "charging") {
         let allArrived = true;
         for (const a of (enc.actors || [])) {
+          if(Math.hypot(a.tx-a.rx,a.ty-a.ry)<=.08&&a.chargePath?.length){
+            a.rx=a.tx;a.ry=a.ty;const next=a.chargePath.shift();a.tx=next.x;a.ty=next.y;
+          }
           const dx = a.tx - a.rx, dy = a.ty - a.ry;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
@@ -1543,47 +1963,19 @@
       if (m) {
         const cx = (m.cartX + 0.5) * cw, cy = (m.cartY + 0.5) * ch;
         const mx = (m.rx + 0.5) * cw, my = (m.ry + 0.5) * ch;
-        const pt = enc.propType || "merchant_cart";
-        if (EVENT_PROP_SPRITES[pt]) {
-          drawLivingProp(ctx, cx, cy, u * 0.92, pt, ts, pulse, { hovered: isHov });
-        } else {
-          // Subtle swaying lantern aura + gentle footstep dust puffs beside the walking merchant token
-          drawLivingProp(ctx, mx + u * 0.14, my - u * 0.08, u * 0.78, pt, ts, pulse, { hovered: isHov });
-          if (m.isMoving) {
-            for (let i = 0; i < 2; i++) {
-              const dp = ((ts * 0.0014 + i * 0.5) % 1);
-              ctx.fillStyle = `rgba(214, 198, 173, ${((1 - dp) * 0.34).toFixed(3)})`;
-              ctx.beginPath();
-              ctx.arc(cx + (i - 0.5) * u * 0.18, cy + u * 0.24 - dp * u * 0.12, u * (0.06 + dp * 0.1), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-        drawMiniToken(ctx, mx, my, u * 0.44, m, ts);
+        drawRoadCart(ctx, enc, cx, cy, mx, my, u, ts);
+        const radius = animalRadii[enc.entry.id] || .44;
+        const hideBadge = !!enc.entry.roadRole || enc.propType === "prison_wagon";
+        drawMiniToken(ctx, mx, my, u * radius, hideBadge ? {...m, hideBadge} : m, ts);
         if (m.speech && ts < (m.speechUntil || 0)) {
-          speechQueue.push({ gx: m.rx, gy: m.ry, scale: 0.44, text: m.speech, variant: "npc" });
+          speechQueue.push({ gx: m.rx, gy: m.ry, scale: radius, text: m.speech, variant: "npc" });
         }
       }
-    } else {
-      // Multi-prop diorama rendering: sort background->foreground by dy offset
-      const diorama = [{ propType: enc.propType || "cairn", dx: 0, dy: 0, scale: 1.0, isMain: true }];
-      if (Array.isArray(enc.extraProps)) {
-        for (const ep of enc.extraProps) {
-          if (ep && ep.propType) diorama.push(ep);
-        }
-      }
-      diorama.sort((a, b) => (a.dy || 0) - (b.dy || 0));
-      for (const p of diorama) {
-        drawLivingProp(
-          ctx,
-          px + (p.dx || 0) * cw,
-          py + (p.dy || 0) * ch,
-          u * (p.scale || 0.82),
-          p.propType,
-          ts,
-          pulse,
-          { icon: p.isMain ? enc.entry?.icon : null, hovered: isHov && !!p.isMain }
-        );
+    } else if (mode !== "road_patrol") {
+      const diorama = enc.sceneProps || [{type:enc.propType||"cairn",x:enc.x,y:enc.y,size:propSize(enc.propType)},...(enc.extraProps||[]).map(p=>({type:p.propType,x:enc.x+p.dx,y:enc.y+p.dy,size:propSize(p.propType)}))];
+      for (const p of [...diorama].sort((a,b)=>a.y-b.y)) {
+        drawLivingProp(ctx,(p.x+.5)*cw,(p.y+.5)*ch,u*p.size,p.type,ts,pulse,
+          {scene:true,hovered:isHov&&Math.abs(p.x-enc.x)+Math.abs(p.y-enc.y)<.1});
       }
       if (enc.friendlyNpc) {
         const fn = enc.friendlyNpc;
@@ -1594,7 +1986,7 @@
     // 4. Render hostile actors (camps, charging bandits, fleeing bandits)
     for (const a of (enc.actors || [])) {
       const ax = (a.rx + 0.5) * cw, ay = (a.ry + 0.5) * ch;
-      drawMiniToken(ctx, ax, ay, u * (a.isLeader ? 0.44 : 0.36), a, ts);
+      drawMiniToken(ctx, ax, ay, u * (enc.id==="woodland_bear" ? .65 : a.isLeader ? .44 : .36), a, ts);
       if (a.speech && ts < (a.speechUntil || 0)) {
         speechQueue.push({ gx: a.rx, gy: a.ry, scale: a.isLeader ? 0.46 : 0.38, text: a.speech, variant: "enemy" });
       }
@@ -1619,7 +2011,9 @@
     } else if (mode === "merchant_ambush" && enc.phase === "scavenge") {
       drawLabelPill(ctx, px, py - u * 0.85, w, "📦 Abandoned Cart — Scavenge");
     } else if (mode === "road_merchant" && enc.phase === "walking") {
-      drawLabelPill(ctx, px, py - u * 0.95, w, "🛒 Traveling Merchant — Click to Trade", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
+      const cartAbove = vehicle(enc) && enc.merchantActor?.cartY < enc.y - .4;
+      const labelY = cartAbove && py + u + 14 < h ? py + u : py - u * .95;
+      drawLabelPill(ctx, px, labelY, w, enc.entry.hoverLabel || "Traveling Merchant", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
     } else if (isHov) {
       const lbl = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
       drawLabelPill(
@@ -1631,14 +2025,26 @@
   }
 
   function hitTest(enc, px, py, cw, ch) {
-    if (!enc || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
+    if (!enc || enc.scenePending || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
     const rad = Math.max(cw, ch) * 1.18;
     const pts = [{ x: (enc.x + 0.5) * cw, y: (enc.y + 0.5) * ch }];
+    if (enc.sceneProps) for(const p of enc.sceneProps) pts.push({x:(p.x+.5)*cw,y:(p.y+.5)*ch,rad:Math.min(cw,ch)*(p.size*.55+.15)});
+    if (enc.friendlyNpc) pts.push({x:(enc.friendlyNpc.rx+.5)*cw,y:(enc.friendlyNpc.ry+.5)*ch});
+    for(const a of enc.actors||[]) pts.push({x:(a.rx+.5)*cw,y:(a.ry+.5)*ch,rad:Math.min(cw,ch)*.55});
     if (enc.merchantActor) {
       pts.push({ x: (enc.merchantActor.rx + 0.5) * cw, y: (enc.merchantActor.ry + 0.5) * ch });
-      pts.push({ x: (enc.merchantActor.cartX + 0.5) * cw, y: (enc.merchantActor.cartY + 0.5) * ch });
+      const cart = vehicle(enc);
+      if (cart) {
+        const m = enc.merchantActor;
+        // Use the oriented chassis instead of a wide circle beside the road.
+        const angle = Math.atan2((m.ry-m.cartY)*ch,(m.rx-m.cartX)*cw);
+        const dx = px-(m.cartX+.5)*cw, dy = py-(m.cartY+.5)*ch;
+        const length = cart.length * Math.min(cw,ch);
+        if (Math.abs(dx*Math.cos(angle)+dy*Math.sin(angle)) < length*.54 &&
+            Math.abs(dy*Math.cos(angle)-dx*Math.sin(angle)) < length*.31) pts.push({x:px,y:py});
+      }
     }
-    if (Array.isArray(enc.extraProps)) {
+    if (!enc.sceneProps && Array.isArray(enc.extraProps)) {
       for (const ep of enc.extraProps) {
         if (ep && ep.propType) {
           pts.push({ x: (enc.x + (ep.dx || 0) + 0.5) * cw, y: (enc.y + (ep.dy || 0) + 0.5) * ch });
@@ -1646,11 +2052,11 @@
       }
     }
     for (const p of pts) {
-      if (Math.hypot(px - p.x, py - p.y) <= rad) {
+      if (Math.hypot(px - p.x, py - p.y) <= (p.rad ?? rad)) {
         const mode = enc.livingMode || "living_discovery";
         let label = enc.entry?.hoverLabel || `${enc.entry?.icon || "⛺"} ${enc.entry?.title || "Encounter"}`;
-        if (mode === "road_merchant") label = "🛒 Traveling Merchant — Click to Trade";
-        else if (mode === "merchant_ambush" && enc.phase === "ambush_live") label = "⚔️ Step In to Save the Merchant!";
+        if (mode === "road_merchant") label = enc.entry.hoverLabel || "Traveling Merchant";
+        else if (mode === "merchant_ambush" && enc.phase === "ambush_live") label = enc.entry.propType==="prison_wagon" ? "Save the guard!" : "Save the merchant!";
         else if (mode === "merchant_ambush" && enc.phase === "looting") label = "💰 Attack Bandits & Take Everything!";
         else if (mode === "merchant_ambush" && enc.phase === "scavenge") label = "📦 Scavenge Overturned Cart";
         else if (mode === "camp_stealth" && enc.stealthPassed) label = `🗡️ Ambush ${enc.entry?.title || "Camp"} (Surprise!)`;
@@ -1661,25 +2067,43 @@
   }
 
   function handleClick(enc, interiors, ts) {
-    if (!enc || enc.phase === "done") return false;
+    if (!enc || enc.scenePending || enc.phase === "done") return false;
     const mode = enc.livingMode || "living_discovery";
     const hx = interiors.hero.x, hy = interiors.hero.y;
     const dist = Math.hypot(hx - enc.x, hy - enc.y);
 
+    if (mode === "road_patrol") return false;
     if (mode === "road_merchant" && enc.phase === "walking") {
       if (dist <= 2.1) {
+        enc.waitUntil=ts+4500;
         enc.merchantStopped = true;
         if (enc.merchantActor) {
           enc.merchantActor.isMoving = false;
-          enc.merchantActor.speech = "Ho there! Browse my traveling stock!";
+          enc.merchantActor.speech = enc.entry.barks?.[0] || "Ho there! Browse my traveling stock!";
           enc.merchantActor.speechUntil = ts + 3200;
         }
         interiors.stopWalk?.();
+        if (enc.entry.roadRole==="story") {
+          launchEncounterNow(enc,interiors);
+          return true;
+        }
+        if (enc.entry.roadRole==="circus") {
+          interiors.hooks?.offerCircusRide?.(enc);
+          return true;
+        }
+        if (enc.entry.roadRole==="escort") {
+          enc.merchantActor.speech="Taking this one to trial. Watch for his friends.";
+          return true;
+        }
         interiors.hooks?.openRoadMerchantShop?.(enc, { discount: 0, title: enc.entry?.merchantName || "Traveling Road Merchant" });
         return true;
       }
       const p = interiors.findPath?.(hx, hy, Math.round(enc.x), Math.round(enc.y));
-      if (p?.length) { interiors.walkQueue = p; interiors.stepWalk?.(); return true; }
+      if (p?.length) {
+        enc.merchantStopped=true; enc.approaching=true; enc.waitUntil=ts+12000;
+        enc.merchantActor.isMoving=false;
+        interiors.stopWalk?.(); interiors.walkQueue=p; interiors.stepWalk?.(); return true;
+      }
       return false;
     }
 
@@ -1731,31 +2155,70 @@
   }
 
   // Interactive in-game Traveling Merchant Trade Modal (Buy & Sell on the Road)
+  function roadStock(items,level,rescued=false) {
+    const ids=["health_potion","mana_elixir",level>=12?"camping_kit_rare":level>=5?"camping_kit_uncommon":"camping_kit_common"];
+    const normal=[],rare=[];
+    for(const [id,it] of Object.entries(items)){
+      if(!it || it.unique || it.questItem || !(it.value>0) || ids.includes(id)) continue;
+      const gear=["weapon","armor","accessory","offhand","cloak"].includes(it.type);
+      if(gear && it.rarity==="rare") rare.push(id);
+      else if((gear || it.type==="consumable") && it.value<=Math.max(85,level*45)) normal.push(id);
+    }
+    for(let i=0;i<6 && normal.length;i++){
+      ids.push(normal.splice(Math.floor(Math.random()*normal.length),1)[0]);
+    }
+    const rows=ids.filter(id=>items[id]).map(id=>({id,item:items[id],sold:false}));
+    if(rescued && rare.length){
+      const affordable=rare.filter(id=>items[id].value<=Math.max(160,level*50));
+      const pool=affordable.length?affordable:rare;
+      const id=pool[Math.floor(Math.random()*pool.length)];
+      rows.unshift({id,item:items[id],sold:false,rescueOnly:true});
+    }
+    return rows;
+  }
+
   function openTradeModal(cfg) {
     if (typeof document === "undefined") return;
-    const { state, itemsDb, stockIds, discount = 0, title = "Traveling Road Merchant", subtitle = "Roadside Caravan Trade", onBuy, onSell, onClose } = cfg || {};
+    const { state, itemsDb, stockIds, discount = 0, title = "Traveling Road Merchant", subtitle = "Roadside Caravan Trade", onBuy, onSell, onClose, bindItemInspection, clearItemInspection } = cfg || {};
     if (!state || !itemsDb) return;
 
     const existing = document.getElementById("modal-road-merchant");
-    if (existing) existing.remove();
+    if (existing) return;
 
     const modal = document.createElement("div");
     modal.id = "modal-road-merchant";
     modal.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3";
     let tab = "buy";
+    const offsets = { buy: 0, sell: 0 };
 
-    const buyPrice = (it) => Math.max(1, Math.round((it.value || 10) * (1 - discount)));
+    const buyPrice = row => Math.max(1, Math.round((row.item.value || 10) * (1 - (row.rescueOnly ? .4 : discount))));
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
-    const stock = (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
+    const stock = cfg.stock || (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
 
+    const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(); };
+    const bindInspection = (el, id, opts) => {
+      if (!bindItemInspection || !el || !id) return;
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", "Inspect " + (itemsDb[id]?.name || "item"));
+      el.classList.add("focus-visible:outline", "focus-visible:outline-amber-400");
+      bindItemInspection(el, id, opts);
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+      });
+    };
     const render = () => {
+      const previous = modal.querySelector("[data-trade-list]");
+      if (previous) offsets[previous.dataset.tradeList] = previous.scrollTop;
+      clearItemInspection?.();
       const bp = Array.isArray(state.backpack) ? state.backpack : [];
       const rows = tab === "buy"
         ? stock.map((s, idx) => {
-            const cost = buyPrice(s.item);
+            const cost = buyPrice(s);
             const canAfford = (state.gold || 0) >= cost && !s.sold;
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-stone-700 bg-stone-900/80 px-3 py-2">
-              <div class="min-w-0">
+              <div data-inspect-buy="${idx}" class="min-w-0 flex-1">
+                ${s.rescueOnly ? '<div class="text-xs font-bold text-violet-300">Rare rescue offer &middot; 40% off &middot; One only</div>' : ""}
                 <div class="text-sm font-semibold text-amber-200 truncate">${s.item.name}</div>
                 <div class="text-[11px] text-stone-400 truncate">${(s.item.desc || s.item.type || "").slice(0, 72)}</div>
               </div>
@@ -1769,7 +2232,7 @@
             const qty = typeof entry === "object" && entry.qty ? entry.qty : 1;
             const val = sellPrice(it);
             return `<div class="flex items-center justify-between gap-2 rounded-lg border border-stone-700 bg-stone-900/80 px-3 py-2">
-              <div class="min-w-0">
+              <div data-inspect-sell="${idx}" class="min-w-0 flex-1">
                 <div class="text-sm font-semibold text-stone-100 truncate">${it.name}${qty > 1 ? ` ×${qty}` : ""}</div>
                 <div class="text-[11px] text-stone-400 truncate">${it.type || "item"} • ${it.rarity || "common"}</div>
               </div>
@@ -1778,8 +2241,9 @@
           }).join("") : `<div class="text-center text-xs text-stone-500 py-6">Your backpack is empty.</div>`);
 
       modal.innerHTML = `<div class="w-full max-w-lg rounded-2xl border border-amber-500/50 bg-stone-950 shadow-2xl overflow-hidden">
-        <div class="flex items-center justify-between border-b border-stone-800 bg-stone-900 px-4 py-3">
-          <div>
+        <div class="flex items-center justify-between gap-2 border-b border-stone-800 bg-stone-900 px-4 py-3">
+          ${cfg.portrait ? `<img src="${cfg.portrait}" alt="" width="48" height="48" class="shrink-0 rounded-full">` : ""}
+          <div class="flex-1 min-w-0">
             <div class="font-display text-lg font-bold text-amber-300">🛒 ${title}</div>
             <div class="text-xs text-stone-400">${subtitle}${discount > 0 ? ` • <span class="text-emerald-300 font-semibold">${Math.round(discount * 100)}% Rescue Discount!</span>` : ""}</div>
           </div>
@@ -1792,15 +2256,28 @@
           <button data-tab="buy" class="px-3 py-1 rounded-md text-xs font-bold border ${tab === "buy" ? "bg-amber-700 border-amber-400 text-amber-50" : "bg-stone-800 border-stone-700 text-stone-300"}">Buy Goods</button>
           <button data-tab="sell" class="px-3 py-1 rounded-md text-xs font-bold border ${tab === "sell" ? "bg-emerald-700 border-emerald-400 text-emerald-50" : "bg-stone-800 border-stone-700 text-stone-300"}">Sell from Pack</button>
         </div>
-        <div class="max-h-80 overflow-y-auto p-3 space-y-2">${rows || `<div class="text-center text-xs text-stone-500 py-6">Nothing left for sale.</div>`}</div>
+        <div data-trade-list="${tab}" class="max-h-80 overflow-y-auto p-3 space-y-2">${rows || `<div class="text-center text-xs text-stone-500 py-6">Nothing left for sale.</div>`}</div>
       </div>`;
 
-      modal.querySelector("[data-close]")?.addEventListener("click", () => { modal.remove(); if (onClose) onClose(); });
+      const list = modal.querySelector("[data-trade-list]");
+      if (list) list.scrollTop = offsets[tab];
+      modal.querySelectorAll("[data-inspect-buy]").forEach(el => {
+        const s = stock[Number(el.dataset.inspectBuy)];
+        if (s) bindInspection(el, s.id, { price: buyPrice(s), slotLabel: s.rescueOnly ? "Rescue offer" : "Merchant Stock" });
+      });
+      modal.querySelectorAll("[data-inspect-sell]").forEach(el => {
+        const entry = bp[Number(el.dataset.inspectSell)];
+        const id = typeof entry === "string" ? entry : entry?.id;
+        if (id && itemsDb[id]) bindInspection(el, id, {
+          qty: entry?.qty || 1, price: sellPrice(itemsDb[id]), priceLabel: "Merchant Offer (per item)", slotLabel: "Backpack"
+        });
+      });
+      modal.querySelector("[data-close]")?.addEventListener("click", close);
       modal.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => { tab = btn.dataset.tab; render(); }));
       modal.querySelectorAll("[data-buy]").forEach(btn => btn.addEventListener("click", () => {
         const s = stock[Number(btn.dataset.buy)];
         if (!s || s.sold) return;
-        const cost = buyPrice(s.item);
+        const cost = buyPrice(s);
         if ((state.gold || 0) < cost) return;
         if (onBuy && onBuy(s.id, cost, s.item)) { s.sold = true; render(); }
       }));
@@ -1810,7 +2287,7 @@
       }));
     };
 
-    modal.addEventListener("click", (e) => { if (e.target === modal) { modal.remove(); if (onClose) onClose(); } });
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
     document.body.appendChild(modal);
     render();
   }
@@ -1819,15 +2296,17 @@
   global.OAKHAVEN.LivingEncounters = {
     PROP_SPRITES: EVENT_PROP_SPRITES,
     PROP_BIOMES: EVENT_PROP_BIOMES,
+    PROP_SIZE, layoutScene,
     inferPropTypeForPoi,
     drawLivingProp,
     drawSceneZoneProp,
     drawMassivePoiScene,
     initEncounter,
+    guardBridge,
     update,
     render,
     hitTest,
     handleClick,
-    openTradeModal
+    roadStock, openTradeModal
   };
 })(window);

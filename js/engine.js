@@ -6,48 +6,7 @@
   "use strict";
 
 	// Global Difficulty Tuning (Adjust these multipliers anytime!)
-    const DIFFICULTY = {
-      enemyHpMult: 2.15,      // +115% Enemy HP across all encounters (encourages full party play)
-      enemyAcBonus: 3,        // +3 Enemy AC base (+1 extra every 3 hero levels)
-      enemyAtkBonus: 3,       // +3 Enemy Attack base (+1 extra every 2 hero levels)
-      enemyDmgMult: 1.80,     // +80% Enemy Damage (+1 flat floor)
-      skillDcBonus: 2,        // +2 DC on all Skill Checks (+1 every 3 hero levels)
-      hazardDmgMult: 1.60,    // +60% Trap & Failed-Check damage
-      bossEnrageThreshold: 0.5 // Bosses (base HP >= 28) enrage below 50% HP (+2 DMG, +1 ATK)
-    };
-
-    const DIFFICULTY_MODES = {
-      adventurer: {
-        id: "adventurer", label: "Adventurer", icon: "🛡️", short: "Story Pace",
-        hpMult: 0.80, acMod: -1, atkMod: -1, dmgMult: 0.80, bossCd: 4, rewardMult: 0.85,
-        desc: "Relaxed story pace. Foes have -20% HP/DMG and slower specials (85% XP & Gold)."
-      },
-      veteran: {
-        id: "veteran", label: "Veteran", icon: "⚔️", short: "Standard",
-        hpMult: 1.00, acMod: 0, atkMod: 0, dmgMult: 1.00, bossCd: 3, rewardMult: 1.00,
-        desc: "Balanced tactical challenge. Standard enemy stats and Boss specials every 3 turns (100% XP & Gold)."
-      },
-      tactician: {
-        id: "tactician", label: "Tactician", icon: "🔥", short: "Hard +30%",
-        hpMult: 1.35, acMod: 1, atkMod: 2, dmgMult: 1.25, bossCd: 2, rewardMult: 1.30,
-        desc: "Harder tactical combat! Foes gain +35% HP, +25% DMG, +2 ATK, +1 AC & faster Boss specials (+30% XP & Gold)."
-      },
-      nightmare: {
-        id: "nightmare", label: "Nightmare", icon: "💀", short: "Brutal +65%",
-        hpMult: 1.75, acMod: 2, atkMod: 3, dmgMult: 1.55, bossCd: 2, rewardMult: 1.65,
-        desc: "Brutal gauntlet! Foes gain +75% HP, +55% DMG, +3 ATK, +2 AC & lethal Boss specials (+65% XP & Gold)."
-      }
-    };
-
-    const CHALLENGE_MODIFIERS = [
-      { id: "blood_moon", name: "Blood Moon", icon: "🩸", hpMult: 1.35, dmgMult: 1.20, rewardBonus: 0.35, desc: "+35% Enemy HP & +20% DMG → +35% XP & Gold" },
-      { id: "armored_elites", name: "Armored Elites", icon: "🛡️", acMod: 2, atkMod: 1, rewardBonus: 0.25, desc: "+2 Enemy AC & +1 ATK → +25% XP & Gold" },
-      { id: "iron_will", name: "Iron Will", icon: "🚫", noPotions: true, rewardBonus: 0.30, desc: "No Healing Potions in combat → +30% XP & Gold" },
-      { id: "horde_ambush", name: "Horde Ambush", icon: "💀", extraMinions: 1, rewardBonus: 0.30, desc: "+1 Extra Minion per encounter → +30% XP & Gold" },
-      { id: "relentless_foes", name: "Relentless Foes", icon: "⚡", bossCdMod: -1, atkMod: 1, rewardBonus: 0.25, desc: "Faster Boss Specials (-1t CD) & +1 ATK → +25% XP & Gold" },
-      { id: "glass_cannon", name: "Glass Cannon", icon: "🔥", dmgMult: 1.35, heroDmgMult: 1.35, rewardBonus: 0.25, desc: "Hero & Foes both deal +35% DMG → +25% XP & Gold" },
-      { id: "titan_ward", name: "Titan's Ward", icon: "🗿", hpMult: 1.50, acMod: 1, rewardBonus: 0.30, desc: "+50% Enemy HP & +1 AC → +30% XP & Gold" }
-    ];
+    const {DIFFICULTY,DIFFICULTY_MODES,CHALLENGE_MODIFIERS}=window.OAKHAVEN.GameRules;
 
     function getDifficultyCfg(st = state) {
       const id = st?.difficulty || "veteran";
@@ -166,6 +125,7 @@
     }
 
   // Pull modular content from window.OAKHAVEN
+  const rangedGear = window.OAKHAVEN.Ranged;
   const ARCHETYPES = window.OAKHAVEN.classes;
   const RACES = window.OAKHAVEN.races;
   const SUBCLASSES = window.OAKHAVEN.subclasses;
@@ -277,14 +237,14 @@
     const SHARED_VAULT_KEY = "chronicles_of_oakhaven_shared_vault_v1";
     const MAX_SAVE_SLOTS = 5;
     let activeSaveSlot = 0;
-    const GUILD_STAT_UPGRADE_COSTS = [500, 1000, 1500];
-    const GUILD_SKILL_COST = 500;
-    const GUILD_MAX_SKILLS = 3;
-    const GUILD_SPELL_COST = 500;
-    const GUILD_MAX_SPELLS = 2;
-    const MAX_PREPARED_SPELLS = 4;
-    const GUILD_MAX_ABILITIES = 3;
-    const MAX_PREPARED_ABILITIES = 4;
+    const GUILD_STAT_UPGRADE_COSTS = window.OAKHAVEN.GameRules.GUILD_STAT_UPGRADE_COSTS;
+    const GUILD_SKILL_COST = window.OAKHAVEN.GameRules.GUILD_SKILL_COST;
+    const GUILD_MAX_SKILLS = window.OAKHAVEN.GameRules.GUILD_MAX_SKILLS;
+    const GUILD_SPELL_COST = window.OAKHAVEN.GameRules.GUILD_SPELL_COST;
+    const GUILD_MAX_SPELLS = window.OAKHAVEN.GameRules.GUILD_MAX_SPELLS;
+    const MAX_PREPARED_SPELLS = window.OAKHAVEN.GameRules.MAX_PREPARED_SPELLS;
+    const GUILD_MAX_ABILITIES = window.OAKHAVEN.GameRules.GUILD_MAX_ABILITIES;
+    const MAX_PREPARED_ABILITIES = window.OAKHAVEN.GameRules.MAX_PREPARED_ABILITIES;
 
     const defaultArchId = ARCHETYPES[0]?.id || "warrior";
     const defaultRaceId = RACES[0]?.id || "human";
@@ -299,6 +259,7 @@
       spells: [],
       abilities: [],
       difficulty: "veteran",
+      progressionMode: "standard",
       hardcore: false
     };
     let state = null;
@@ -315,7 +276,7 @@
       el.textContent = "";
       if (iconFile) {
         const im = document.createElement("img");
-        im.src = `images/ui/${iconFile}`;
+        im.src = window.OAKHAVEN?.UIForge?.asset(iconFile) || `images/ui/${iconFile}`;
         im.alt = "";
         im.className = "ui-ico";
         el.appendChild(im);
@@ -473,6 +434,8 @@
     }
 
     function getHeroTokenPaths(hero) {
+      const f=window.OAKHAVEN?.PersistentMagic?.form(hero,hero===state?state:hero);
+      if(hero===state&&f?.token)return {primarySrc:f.token,fallbackSrc:f.token};
       const raceId = hero?.raceId || "human";
       let classId = hero?.classId;
       if (!classId && hero?.className) {
@@ -657,7 +620,7 @@
     const DAY_MINUTES = 1440;
     const DAWN_RESET_MINUTES = 360; // 6:00 AM daily refresh boundary
 
-    function toast(msg, type = "gold") {
+    function toast(msg, type = "gold", duration = 3000) {
       if (type === "bad") sfx("error");
       const box = document.getElementById("toast-container");
       if (!box) return;
@@ -668,7 +631,8 @@
         bad:  "bg-red-950 border-red-500/70 text-red-200",
         info: "bg-sky-950 border-sky-500/70 text-sky-200"
       };
-      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium pop-in ${cls[type] || cls.gold}`;
+      el.className = `oh-ui-live-notice pointer-events-auto px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium pop-in ${cls[type] || cls.gold}`;
+      el.dataset.tone = type;
       el.textContent = msg;
       box.appendChild(el);
       window.OAKHAVEN?.AdaptiveUI?.recordNotice?.(msg, type);
@@ -676,7 +640,7 @@
         el.style.opacity = "0";
         el.style.transition = "opacity 0.25s ease";
         setTimeout(() => el.remove(), 260);
-      }, 3000);
+      }, duration);
     }
 
     function addLog(text, type = "normal") {
@@ -705,7 +669,8 @@
       druid_green_spirit: "druid_circle_of_the_green"
     };
 
-    const MAX_HERO_LEVEL = 20;
+    const Progression = window.OAKHAVEN.Progression;
+    const MAX_HERO_LEVEL = Progression.maxLevel;
     const HC_LEGENDS_KEY = "oakhaven_hc_hall_of_legends_v2";
     const HC_LEGENDS_LEGACY_KEY = "oakhaven_hc_hall_of_legends_v1";
     const HC_HEROIC_SOULS_KEY = "oakhaven_hc_heroic_souls_v1";
@@ -799,7 +764,7 @@
       if (!treeApi.canAllocate(state.heroicTreeNodes, nodeId, budget.available)) {
         const node = treeApi.NODE_MAP[nodeId];
         if (node && budget.available < (node.cost || 1)) {
-          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn +1 Heroic Soul.", "bad");
+          toast("No available Heroic Souls! Reach Lv. 20 on a Hardcore hero and Retire or Fall to earn 1 to 8 Heroic Souls.", "bad");
         } else {
           toast("Allocate a connected node first to reach this passive!", "info");
         }
@@ -897,19 +862,17 @@
         bossKills: hero.bossKills || 0,
         quests: Object.keys(hero.completedQuests || {}).length,
         status,
-        soulsEarned: 1,
+        soulsEarned: Progression.souls(hero),
         cause: cause || (status === "retired" ? "Retired in glory at Level 20" : ""),
         updatedAt: new Date().toLocaleDateString()
       };
       const idx = list.findIndex(e => e && e.id === key);
       const isNewLegend = idx === -1;
       const prevSouls = loadHeroicSouls();
-      if (!isNewLegend) list[idx] = entry;
-      else list.unshift(entry);
+      if (!isNewLegend) return list[idx];
+      list.unshift(entry);
       saveHardcoreLegends(list);
-      if (isNewLegend) {
-        saveHeroicSouls(Math.max(prevSouls + 1, getLegendsSoulFloor(list)));
-      }
+      saveHeroicSouls(Math.max(prevSouls + entry.soulsEarned, getLegendsSoulFloor(list)));
       return entry;
     }
 
@@ -926,14 +889,14 @@
             <span class="font-display font-bold text-amber-200">🔥 Shared Heroic Souls</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-900/75 border border-amber-400/60 text-[11px] font-bold text-amber-100">🔥 ${totalSouls} Soul${totalSouls === 1 ? "" : "s"} Earned</span>
           </div>
-          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">+1 Heroic Soul</strong>. Shared Souls power the <strong class="text-amber-200">121-Node Passive Skill Tree</strong> for <strong>all your heroes</strong> (Hardcore &amp; Standard), while each hero weaves their own build!</p>
+          <p class="text-[11px] text-stone-300 leading-snug">Every Hardcore hero who reaches <strong class="text-amber-200">Level 20</strong> and either <strong class="text-emerald-300">Retires</strong> or <strong class="text-rose-300">Falls in Battle</strong> forges <strong class="text-amber-200">1 to 8 Heroic Souls based on XP earned</strong>. Shared Souls power the <strong class="text-amber-200">121-Node Passive Skill Tree</strong> for <strong>all your heroes</strong> (Hardcore, Standard &amp; Story), while each hero weaves their own build!</p>
           <div class="flex justify-end">
             <button type="button" onclick="window.OAKHAVEN?.HeroicTreeUI?.open?.()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-800/90 to-red-900/90 hover:from-amber-700 hover:to-red-800 border border-amber-400/60 text-[11px] font-display font-bold text-amber-100 shadow transition">🌌 ${state ? "Open Heroic Passive Tree" : "Preview 121-Node Passive Tree"}</button>
           </div>
         </div>
       `;
       const entriesHtml = !list.length
-        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge <strong class="text-amber-200">🔥 +1 Heroic Soul</strong>!</div>`
+        ? `<div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-center text-xs text-stone-400">No Level 20 Hardcore legends enshrined yet. Reach <strong class="text-amber-200">Level 20</strong> on a <strong class="text-rose-300">💀 Hardcore Mode</strong> hero and <strong class="text-emerald-300">Retire</strong> or <strong class="text-rose-300">Fall</strong> at max level to forge <strong class="text-amber-200">🔥 1 to 8 Heroic Souls</strong>!</div>`
         : list.map(e => {
             const retired = e.status === "retired";
             const sEarned = Math.max(1, Math.floor(Number(e.soulsEarned) || 1));
@@ -973,7 +936,7 @@
       const ok = await window.OAKHAVEN.Dialog.confirm({
         icon: "👑",
         title: `Retire "${targetHero.name}" in Glory?`,
-        message: `They will be permanently enshrined in the Hall of Legends, forging +1 shared Heroic Soul for all your heroes (Hardcore & Standard) to spend on their Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
+        message: `They will be permanently enshrined in the Hall of Legends, forging ${Progression.soulLabel(Progression.souls(targetHero))} for all your heroes to spend on their Passive Skill Trees, and removed from Slot ${targetIdx + 1}.\n\nYour Shared Vault & recipes stay safe. This cannot be undone.`,
         confirmText: "👑 Retire Hero",
         cancelText: "Cancel",
         tone: "gold"
@@ -991,7 +954,7 @@
         }
       } catch (_) {}
       sfx("levelUp");
-      toast(`👑 ${targetHero.name} retired in glory and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+      toast(`👑 ${targetHero.name} retired in glory and forged ${Progression.soulLabel(Progression.souls(targetHero))}! (Total: ${totalSouls})`, "gold");
       if (isActive) {
         document.getElementById("sheet-sidebar")?.classList.add("hidden");
         document.getElementById("modal-slots")?.classList.add("hidden");
@@ -1225,7 +1188,7 @@
       positionSubclassTooltip(evt);
     }
 
-    function showSpellTooltip(sp, evt) {
+    function showSpellTooltip(sp, evt, preview=false) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || !sp) return;
       setCreationTooltipAccent(tip, "spell");
@@ -1244,13 +1207,13 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 border border-sky-500/60 text-sky-200 font-bold shrink-0">${sp.mp || 1} MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${sp.desc || ""}</div>${summonHtml(sp,state,{creation:preview})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
     }
 
-    function showAbilityTooltip(ab, evt) {
+    function showAbilityTooltip(ab, evt, preview=false) {
       const tip = document.getElementById("subclass-tooltip");
       if (!tip || !ab) return;
       setCreationTooltipAccent(tip, "ability");
@@ -1270,7 +1233,7 @@
           <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/60 text-orange-200 font-bold shrink-0">⏳ ${ab.cooldown || 3}t CD • 0 MP</span>
         </div>
         ${badges.length ? `<div class="flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
-        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>
+        <div class="p-2 rounded-lg bg-stone-900/90 border border-stone-800 text-[11px] text-stone-200 leading-snug">${ab.desc || ""}</div>${summonHtml(ab,state,{creation:preview})}
       `;
       tip.classList.remove("hidden");
       positionSubclassTooltip(evt);
@@ -1298,7 +1261,7 @@
                 <span class="font-bold text-amber-200">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${lvlBadgeCls(ab.level)}">Lv. ${ab.level}</span>
               </div>
-              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>
+              <div class="text-[11px] text-stone-300 leading-snug">${ab.desc}</div>${summonHtml(ab,null,{creation:true,subclassId:sc.id,classId:sc.classId})}
             </div>
           `).join("")}
         </div>
@@ -1450,7 +1413,7 @@
                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase bg-amber-950 text-amber-300 border-amber-500/60">1/Quest</span>
               </div>
             </div>
-            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>
+            <div class="text-[11px] text-stone-300 leading-snug">${sig.desc}</div>${summonHtml(sig,null,{creation:true,classId:cls.id,subclassId:cls.id===creation.archId?creation.subclassId:null})}
           </div>
         ` : ""}
         ${(gearNames.length || skillList.length || spellList.length) ? `
@@ -1490,6 +1453,8 @@
     let itemTooltipPinnedId = null;
 
     const ITEM_TYPE_META = {
+      ranged:       { label: "Ranged Weapon", icon: "↗" },
+      ammo:         { label: "Ammunition", icon: "➶" },
       weapon:       { label: "Weapon",           icon: "⚔️" },
       armor:        { label: "Armor",            icon: "🛡️" },
       offhand:      { label: "Off-Hand",         icon: "🔰" },
@@ -1508,6 +1473,11 @@
     function collectItemStatPills(item) {
       const stats = [];
       if (!item) return stats;
+      if(item.type==="ranged" || item.type==="ammo"){
+        const detail=item.type==="ranged" ? item.rangeFt+" ft · 1d"+item.die+" + "+item.power :
+          item.element+" · +"+item.accuracy+" hit · +"+item.power+" damage";
+        stats.push({lbl:detail,cls:"bg-amber-950/70 text-amber-200 border-amber-700/50"});
+      }
       if (item.type === "camping_kit" && item.maxDurability) {
         stats.push({ lbl: `⛺ ${item.maxDurability} Durability (Safe Long Rest)`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-500/50" });
       }
@@ -1568,10 +1538,10 @@
           <div class="flex items-center justify-between gap-1.5">
             <span class="font-bold text-teal-200">${ab.icon || "⚡"} ${ab.name}</span>
             <span class="px-1.5 py-0.5 rounded bg-teal-900/80 text-teal-200 text-[9px] font-bold uppercase shrink-0">
-              ${ab.charges ? `${ab.charges}/Quest` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
+              ${ab.charges ? `${ab.charges}/Day` : ""}${ab.charges && ab.mp ? " • " : ""}${ab.mp ? `${ab.mp} MP` : (!ab.charges ? "Active" : "")}
             </span>
           </div>
-          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>
+          <div class="text-[10px] text-teal-100/90 leading-snug">${ab.desc}</div>${summonHtml(ab)}
         </div>`;
     }
 
@@ -1592,7 +1562,7 @@
       return `<div class="${sizeCls} rounded-lg bg-stone-900 border border-amber-700/50 flex items-center justify-center ${iconCls} shrink-0">${meta.icon}</div>`;
     }
 
-    const EQUIP_COMPARE_SLOTS = ["weapon", "armor", "offhand", "accessory", "cloak"];
+    const EQUIP_COMPARE_SLOTS = window.OAKHAVEN.GameRules.EQUIP_COMPARE_SLOTS;
 
     function getCompareEquippedItem(it, opts = {}) {
       if (!it || !EQUIP_COMPARE_SLOTS.includes(it.type)) return null;
@@ -1653,7 +1623,7 @@
         : `<div class="w-11 h-11 rounded-lg bg-stone-900 border border-amber-700/50 flex items-center justify-center text-xl shrink-0">${meta.icon}</div>`;
 
       const priceLine = opts.price != null
-        ? `<span>Shop Price: <strong class="text-amber-300">🪙 ${opts.price} GP</strong></span>`
+        ? `<span>${opts.priceLabel || "Shop Price"}: <strong class="text-amber-300">🪙 ${opts.price} GP</strong></span>`
         : `<span>Sell Value: <strong class="text-amber-300">🪙 ${it.value || 0} GP</strong>${qty > 1 ? ` <span class="text-stone-400">(${(it.value || 0) * qty} GP stack)</span>` : ""}</span>`;
 
       const passivePills = collectItemPassivePills(it);
@@ -1688,7 +1658,7 @@
                 </div>
               </div>
               ${spTags.length ? `<div class="flex flex-wrap gap-1">${spTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}
+              ${sp.desc ? `<div class="text-[10px] text-sky-100/90 leading-snug">${sp.desc}</div>` : ""}${summonHtml(sp)}
             </div>`;
         }
       }
@@ -1715,7 +1685,7 @@
                 </div>
               </div>
               ${abTags.length ? `<div class="flex flex-wrap gap-1">${abTags.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${t.cls}">${t.txt}</span>`).join("")}</div>` : ""}
-              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}
+              ${ab.desc ? `<div class="text-[10px] text-orange-100/90 leading-snug">${ab.desc}</div>` : ""}${summonHtml(ab)}
             </div>`;
         }
       }
@@ -1899,7 +1869,7 @@
     });
 
     function hasSkill(ch, skillName) {
-      return !!(ch && Array.isArray(ch.skills) && ch.skills.includes(skillName));
+      return !!ch && window.OAKHAVEN.PersistentMagic.skills(ch,state).includes(skillName);
     }
 
     function partyHasSkill(skillName, st = state) {
@@ -1947,7 +1917,8 @@
       return partyHasSkill("Persuasion", st) ? 5 : 10;
     }
 
-    function getDerived(hero) {
+    function getDerived(hero, ignoreForm=false) {
+      const M=window.OAKHAVEN.PersistentMagic, f=ignoreForm?null:M.form(hero,state||hero);
       const s = { ...hero.baseStats };
       const subB = getSubclassPassiveTotals(hero);
       s.might += subB.might;
@@ -1956,9 +1927,10 @@
       s.spirit += subB.spirit;
       s.luck += subB.luck;
       let ac = 7 + (hero.bonusAc || 0) + subB.ac, atk = (hero.bonusAtk || 0) + subB.atk, hpB = subB.hp, mpB = subB.mp;
-      if (hasSkill(hero, "Athletics")) hpB += 4;
-      if (hasSkill(hero, "Perception")) atk += 1;
-      if (hasSkill(hero, "Tinkering")) ac += 1;
+      const learned=M.learned(hero), effective=ignoreForm?learned:M.skills(hero,state||hero);
+      if (learned.includes("Athletics")) hpB += 4;
+      if (effective.includes("Perception")) atk += 1;
+      if (effective.includes("Tinkering")) ac += 1;
       Object.values(hero.equipment || {}).forEach(id => {
         if (!id || !ITEMS_DB[id]) return;
         const it = ITEMS_DB[id];
@@ -1981,13 +1953,14 @@
       }
       if (hero.shieldTurns > 0) ac += 3;
       atk += Math.max(s.might, s.agility);
-      const lvl = hero.level || 1;
+      const lvl = Progression.statLevel(hero);
       let maxHp = 14 + s.might * 2 + (lvl - 1) * 4 + (hero.bonusHp || 0) + hpB;
       let maxMp = 4 + s.arcana * 2 + (lvl - 1) * 2 + (hero.bonusMp || 0) + mpB;
       if (subB.keystones?.ks_soul_ward) maxHp = Math.max(8, Math.round(maxHp * 0.80));
       if (subB.keystones?.ks_blood_magic) maxMp = 0;
       maxHp = Math.max(6, maxHp);
       maxMp = Math.max(0, maxMp);
+      if(f){maxHp=M.maxHp(maxHp,f);ac+=f.ac||0;}
       return { s, ac, atk, maxHp, maxMp, maxLuck: s.luck };
     }
 
@@ -1996,24 +1969,24 @@
       if (window.OAKHAVEN?.Party?.awardPartyXp) {
         window.OAKHAVEN.Party.awardPartyXp(state, amt, ITEMS_DB, { spellsDb: SPELLS_LIST, addLog, toast, sfx });
       }
-      if (state.level >= MAX_HERO_LEVEL) {
-        state.level = MAX_HERO_LEVEL;
+      if (state.level >= Progression.worldCap(state)) {
+        state.level = Progression.worldCap(state);
         state.xp = 0;
         return;
       }
       state.xp += amt;
-      let needed = state.level * 100;
-      while (state.level < MAX_HERO_LEVEL && state.xp >= needed) {
+      let needed = Progression.heroCost(state);
+      while (state.level < Progression.worldCap(state) && state.xp >= needed) {
         state.xp -= needed;
         state.level++;
         state.unspentStatPts++;
         const d = getDerived(state);
         state.hp = d.maxHp;
         state.mp = d.maxMp;
-        const maxTag = state.level >= MAX_HERO_LEVEL ? " (MAX LEVEL!)" : "";
-        toast(`⭐ LEVEL UP! Reached Level ${state.level}${maxTag}! (+4 Max HP, +2 Max MP, +1 Stat Point)`, "gold");
+        const maxTag = state.level >= Progression.worldCap(state) ? " (MAX LEVEL!)" : "";
+        toast(`⭐ LEVEL UP! Reached Level ${Progression.displayLevel(state)}${maxTag}! (+4 Max HP, +2 Max MP, +1 Stat Point)`, "gold");
         sfx("levelUp");
-        addLog(`Leveled up to Level ${state.level}${maxTag}!`, "gold");
+        addLog(`Leveled up to Level ${Progression.displayLevel(state)}${maxTag}!`, "gold");
         const sub = getHeroSubclass(state);
         if (sub && Array.isArray(sub.abilities)) {
           sub.abilities.filter(ab => ab.level === state.level).forEach(ab => {
@@ -2027,25 +2000,26 @@
             toast(`👑 HARDCORE MILESTONE: You earned the "${hcTitle}" title!`, "gold");
             addLog(`👑 Hardcore Legend Milestone (Lv.${state.level}): "${hcTitle}"!`, "gold");
           }
-          if (state.level >= MAX_HERO_LEVEL) {
+          if (state.level >= Progression.worldCap(state)) {
             toast(`👑 MAX LEVEL! You can now Retire ${state.name} into the Hall of Legends from your Character Sheet or Hero Slots!`, "gold");
-            addLog(`👑 ${state.name} reached Level ${MAX_HERO_LEVEL}! Eligible to Retire in glory to the Hall of Legends.`, "gold");
+            addLog(`👑 ${state.name} reached Level ${Progression.worldCap(state)}! Eligible to Retire in glory to the Hall of Legends.`, "gold");
           }
         }
-        if (state.level >= MAX_HERO_LEVEL) {
+        if (state.level >= Progression.worldCap(state)) {
+          if (Progression.nextDifficulty(state)) toast("Game Plus unlocked! Open the menu to begin your next run.", "gold");
           state.xp = 0;
           break;
         }
-        needed = state.level * 100;
+        needed = Progression.heroCost(state);
       }
     }
 	
-	const MAX_MAT_STACK = 20;
+	const MAX_MAT_STACK = window.OAKHAVEN.GameRules.MAX_MAT_STACK;
     let dragStackInfo = null; // { container: "backpack"|"stash", index: number }
 
     function isStackableMaterial(itemId) {
       const t = ITEMS_DB[itemId]?.type;
-      return t === "material" || t === "consumable" || t === "bomb";
+      return t === "ammo" || t === "material" || t === "consumable" || t === "bomb";
     }
 
     function getEntryId(entry) {
@@ -2065,33 +2039,58 @@
       return Math.max(1, it.maxDurability || 1);
     }
 
-    function findCampingKitInBackpack() {
-      if (!state || !Array.isArray(state.backpack)) return null;
+    // Camping supplies are company resources, but durability belongs to the
+    // original carrier. Use the most worn usable kit first; ties prefer hero,
+    // then shared pouch, then active companions in party order.
+    function findCampingKitInParty() {
+      if (!state) return null;
+      const packs = [
+        { inventory: state.backpack, ownerName: state.name || "Hero", ownerId: "hero" },
+        { inventory: state.sharedPouch, ownerName: "Shared Party Pouch", ownerId: "sharedPouch" },
+        ...(state.party || []).filter(c => c && !c.dead && !c.downed && !c.townRun && (c.hp || 0) > 0)
+          .map(c => ({ inventory: c.inventory, ownerName: c.name || "Companion", ownerId: c.id }))
+      ];
       let best = null;
-      for (let i = 0; i < state.backpack.length; i++) {
-        const entry = state.backpack[i];
-        const id = getEntryId(entry);
-        const it = ITEMS_DB[id];
-        if (!it || it.type !== "camping_kit") continue;
-        const dur = getEntryDurability(entry, id);
-        if (dur <= 0) continue;
-        if (!best || dur < best.durability) {
-          best = { idx: i, entry, id, item: it, durability: dur, maxDurability: it.maxDurability || dur };
+      for (const pack of packs) {
+        if (!Array.isArray(pack.inventory)) continue;
+        for (let i = 0; i < pack.inventory.length; i++) {
+          const entry = pack.inventory[i];
+          const id = getEntryId(entry), item = ITEMS_DB[id];
+          if (!item || item.type !== "camping_kit") continue;
+          const maxDurability = Math.max(1, item.maxDurability || 1);
+          const durability = Math.min(maxDurability, getEntryDurability(entry, id));
+          if (!Number.isFinite(durability) || durability <= 0) continue;
+          if (!best || durability < best.durability) {
+            best = { ...pack, idx:i, entry, id, item, durability, maxDurability };
+          }
         }
       }
       return best;
     }
 
     function consumeCampingKitDurability() {
-      const kit = findCampingKitInBackpack();
+      const kit = findCampingKitInParty();
       if (!kit) return null;
-      const nextDur = kit.durability - 1;
-      if (nextDur <= 0) {
-        state.backpack.splice(kit.idx, 1);
-      } else {
-        state.backpack[kit.idx] = { id: kit.id, qty: 1, durability: nextDur };
-      }
+      const nextDur = Math.max(0, kit.durability - 1);
+      const qty = getEntryQty(kit.entry);
+      // Normally kits are unstackable. Honor old saves that contain stacks
+      // without deleting the other unused kits or resetting the active kit.
+      if (nextDur <= 0 && qty <= 1) kit.inventory.splice(kit.idx, 1);
+      else kit.inventory[kit.idx] = {
+        ...(typeof kit.entry === "object" && kit.entry ? kit.entry : {}),
+        id: kit.id, qty: nextDur > 0 ? qty : qty - 1,
+        durability: nextDur > 0 ? nextDur : kit.maxDurability
+      };
       return { ...kit, remainingDurability: nextDur };
+    }
+
+    // Apply once at the loot-award boundary, after ordinary drop chances
+    // and rarity rolls. This halves the original chance at every rarity,
+    // including fixed items on random encounters and bonus loot rolls.
+    // Purchasing, crafting, transferring and loading existing kits bypass it.
+    function keepFoundLoot(itemId, rng = Math.random) {
+      const item = ITEMS_DB[itemId];
+      return !!item && (item.type !== "camping_kit" || rng() < 0.5);
     }
 
     function makeStackEntry(itemId, qty = 1, durability = null) {
@@ -2145,6 +2144,8 @@
       { id: "material",     label: "Resources / Materials", icon: "⚒️" },
       { id: "consumable",   label: "Consumables",           icon: "🧪" },
       { id: "bomb",         label: "Bombs & Throwables",    icon: "💣" },
+      { id: "ranged", label: "Ranged Weapons", icon: "↗" },
+      { id: "ammo", label: "Ammunition", icon: "➶" },
       { id: "weapon",       label: "Weapons",               icon: "⚔️" },
       { id: "armor",        label: "Armor",                 icon: "🛡️" },
       { id: "offhand",      label: "Shields & Off-Hand",    icon: "🔰" },
@@ -2154,8 +2155,7 @@
       { id: "schematic",      label: "Crafting Schematics",   icon: "📜" },
       { id: "spell_scroll",   label: "Spell Scrolls",         icon: "✨" },
       { id: "ability_manual", label: "Combat Manuals",        icon: "📕" },
-      { id: "camping_kit",    label: "Camping Kits",          icon: "⛺" },
-      { id: "ability_manual", label: "Combat Manuals",        icon: "📕" }
+      { id: "camping_kit",    label: "Camping Kits",          icon: "⛺" }
     ];
     const VAULT_VALID_TYPES = new Set(VAULT_ITEM_TYPES.map(t => t.id));
 
@@ -2184,7 +2184,10 @@
         const legacy = Array.isArray(target.stash) ? target.stash : [];
         target.stashTabs = [legacy];
       }
-      target.stashTabs = target.stashTabs.map(t => (Array.isArray(t) ? t : []));
+      // Repeated capacity lookups must not detach arrays held by tab editors.
+      for (let i = 0; i < target.stashTabs.length; i++) {
+        if (!Array.isArray(target.stashTabs[i])) target.stashTabs[i] = [];
+      }
 
       const hasValidCap = typeof target.vaultCapacity === "number" && target.vaultCapacity >= 20;
       let totalCap = hasValidCap
@@ -2310,6 +2313,7 @@
     // Resolves "backpack", "stash" (active tab), or "stash:<idx>" to its array
     function getContainerArray(containerKey) {
       if (containerKey === "backpack") return state.backpack;
+      if (containerKey === "sharedPouch") return state.sharedPouch ??= [];
       const tabs = ensureStashTabs();
       if (containerKey === "stash") return tabs[state.activeStashTab];
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
@@ -2321,6 +2325,7 @@
 
     function getContainerMaxSlots(containerKey) {
       if (containerKey === "backpack") return 12;
+      if (containerKey === "sharedPouch") return window.OAKHAVEN.GameRules.SHARED_POUCH_SLOTS;
       ensureStashTabs();
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
         const idx = parseInt(containerKey.split(":")[1], 10);
@@ -2331,6 +2336,7 @@
 
     function getContainerLabel(containerKey) {
       if (containerKey === "backpack") return "Backpack";
+      if (containerKey === "sharedPouch") return "Party pouch";
       if (typeof containerKey === "string" && containerKey.startsWith("stash:")) {
         const idx = parseInt(containerKey.split(":")[1], 10);
         return getTabMeta(idx).name;
@@ -2440,10 +2446,11 @@
       return qty - remaining;
     }
 
-    // Compacts loose material strings from older saves into stacks of up to 20 while preserving Vault shared flags
+    // Preserve intentional splits. Only merge stacks to repair over-capacity saves.
     function compactContainerStacks(arr, maxSlots) {
       if (!Array.isArray(arr)) return [];
       const out = [];
+      const merge = arr.length > maxSlots || arr.some(e => getEntryQty(e) > MAX_MAT_STACK);
       for (const entry of arr) {
         const id = getEntryId(entry);
         let rem = getEntryQty(entry);
@@ -2451,7 +2458,7 @@
         const dur = getEntryDurability(entry, id);
         if (!id || !ITEMS_DB[id]) continue;
         if (isStackableMaterial(id)) {
-          for (let i = 0; i < out.length && rem > 0; i++) {
+          for (let i = 0; merge && i < out.length && rem > 0; i++) {
             if (getEntryId(out[i]) === id && isVaultEntryShared(out[i]) === sh && getEntryQty(out[i]) < MAX_MAT_STACK) {
               const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(out[i]));
               out[i].qty += add;
@@ -2600,7 +2607,48 @@
       });
     }
 
-    // Custom Split Stack Popup Modal (no browser prompt()!)
+    function addSplitAction(row, key, index) {
+      const entry = getContainerArray(key)[index];
+      const id = getEntryId(entry);
+      if (getEntryQty(entry) <= 1 || !isStackableMaterial(id)) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "oh-split-action";
+      button.textContent = "Split";
+      button.setAttribute("aria-label", "Split " + ITEMS_DB[id].name);
+      button.onclick = ev => {
+        ev.stopPropagation();
+        openSplitStackModal(key, index);
+      };
+      const actions = row.querySelector(".oh-item-actions") || row.querySelector('[data-act="withdraw"]')?.parentElement;
+      if (actions) actions.prepend(button);
+      else row.insertBefore(button, row.lastElementChild);
+    }
+
+    function splitStack(key, index, entry, qty, take, sendToPouch) {
+      const source = getContainerArray(key);
+      const id = getEntryId(entry);
+      if (!entry || source[index] !== entry || getEntryQty(entry) !== qty || !isStackableMaterial(id))
+        return "That stack changed. Select it again.";
+      if (!Number.isInteger(take) || take < 1 || take >= qty) return "Choose an amount smaller than the stack.";
+      if (sendToPouch) {
+        if (key !== "backpack" || !window.OAKHAVEN.Party?.canPlaceInSharedPouch(id, ITEMS_DB))
+          return "This item cannot go in the party pouch.";
+        const pouch = getContainerArray("sharedPouch");
+        const before = pouch.slice();
+        // addItemToContainer replaces filled slots and appends new ones. Roll back partial transfers.
+        if (addItemToContainer("sharedPouch", id, take) !== take) {
+          pouch.splice(0, pouch.length, ...before);
+          return "Not enough pouch space. Choose fewer items or free a slot.";
+        }
+        source[index] = { ...entry, qty: qty - take };
+      } else {
+        if (source.length >= getContainerMaxSlots(key)) return "Free a slot in " + getContainerLabel(key) + " first.";
+        source.splice(index, 1, { ...entry, qty: qty - take }, { ...entry, qty: take });
+      }
+      return null;
+    }
+
     function openSplitStackModal(containerKey, index) {
       const arr = getContainerArray(containerKey);
       const entry = arr[index];
@@ -2608,20 +2656,16 @@
       const id = getEntryId(entry);
       const qty = getEntryQty(entry);
       const maxSlots = getContainerMaxSlots(containerKey);
-      if (qty <= 1) return;
-
-      if (arr.length >= maxSlots) {
-        toast(`No free slot in ${getContainerLabel(containerKey)} to hold a split stack!`, "bad");
-        return;
-      }
-
-      let modal = document.getElementById("modal-split-stack");
-      if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "modal-split-stack";
-        modal.className = "hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4";
-        document.body.appendChild(modal);
-      }
+      if (qty <= 1 || !isStackableMaterial(id) || document.getElementById("modal-split-stack")) return;
+      const canSend = containerKey === "backpack" && window.OAKHAVEN.Party?.canPlaceInSharedPouch(id, ITEMS_DB);
+      const full = arr.length >= maxSlots;
+      if (full && !canSend) return toast("Free a slot in " + getContainerLabel(containerKey) + " to split this stack.", "info");
+      const modal = document.createElement("dialog");
+      modal.id = "modal-split-stack";
+      modal.setAttribute("aria-label", "Split item stack");
+      modal.onkeydown = e => e.stopPropagation();
+      modal.onclose = () => modal.remove();
+      document.body.appendChild(modal);
 
       const item = ITEMS_DB[id];
       const maxTake = qty - 1;
@@ -2631,14 +2675,14 @@
         <div class="leather-panel rounded-2xl max-w-sm w-full p-5 border-2 border-amber-600/60 shadow-2xl pop-in">
           <div class="flex items-center justify-between border-b border-amber-700/30 pb-2.5 mb-3">
             <h3 class="font-display text-base font-bold text-amber-300">Split Item Stack</h3>
-            <button id="split-close-x" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs">✕</button>
+            <button aria-label="Close" id="split-close-x" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs">✕</button>
           </div>
           <p class="text-xs text-stone-300 mb-3">
             How many <strong class="text-amber-200">${item.name}</strong> do you want to take from this stack of <strong>${qty}</strong>?
           </p>
           <div class="flex items-center gap-3 mb-3">
-            <input id="split-range" type="range" min="1" max="${maxTake}" value="${defVal}" class="flex-1 accent-amber-500 cursor-pointer" />
-            <input id="split-num" type="number" min="1" max="${maxTake}" value="${defVal}"
+            <input autofocus aria-label="Amount to take" id="split-range" type="range" min="1" max="${maxTake}" value="${defVal}" class="flex-1 accent-amber-500 cursor-pointer" />
+            <input inputmode="numeric" aria-label="Quantity to take" id="split-num" type="number" min="1" max="${maxTake}" value="${defVal}"
               class="w-16 px-2 py-1.5 rounded-lg bg-stone-950 border border-amber-700/50 text-center text-sm font-bold text-amber-200 focus:outline-none focus:border-amber-400" />
           </div>
           <div class="flex items-center justify-between gap-1.5 mb-4 text-[11px]">
@@ -2646,45 +2690,54 @@
             <button data-q="${Math.max(1, Math.floor(qty / 2))}" class="split-quick flex-1 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">Half (${Math.max(1, Math.floor(qty / 2))})</button>
             <button data-q="${maxTake}" class="split-quick flex-1 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200">Leave 1</button>
           </div>
-          <div class="flex justify-end gap-2">
+          <p id="split-preview" aria-live="polite" class="text-sm text-amber-200 mb-3"></p>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="split-send" class="px-3 rounded-lg bg-emerald-900 text-emerald-100 text-xs">Send to pouch</button>
             <button id="split-cancel" class="px-3.5 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">Cancel</button>
-            <button id="split-confirm" class="px-4 py-2 rounded-lg btn-gold text-xs font-display uppercase">Take Stack</button>
+            <button id="split-confirm" class="px-4 py-2 rounded-lg btn-gold text-xs font-display uppercase">Split here</button>
           </div>
         </div>
       `;
 
-      const close = () => modal.classList.add("hidden");
+      const close = () => modal.close();
       const rangeEl = modal.querySelector("#split-range");
       const numEl = modal.querySelector("#split-num");
 
-      const syncVal = (v) => {
-        const clamped = Math.max(1, Math.min(maxTake, parseInt(v, 10) || 1));
-        rangeEl.value = clamped;
-        numEl.value = clamped;
+      const confirm = modal.querySelector("#split-confirm");
+      const send = modal.querySelector("#split-send");
+      const preview = modal.querySelector("#split-preview");
+      if (!canSend) send.remove();
+      const syncVal = v => {
+        const n = Number(v);
+        const valid = Number.isInteger(n) && n >= 1 && n <= maxTake;
+        if (valid) rangeEl.value = n;
+        confirm.disabled = full || !valid;
+        send.disabled = !valid;
+        preview.textContent = valid
+          ? (qty - n) + " remaining / " + n + " selected" + (full ? ". Backpack full. You can still send to the pouch." : "")
+          : "Enter a whole number from 1 to " + maxTake + ".";
       };
-      rangeEl.oninput = () => syncVal(rangeEl.value);
+      rangeEl.oninput = () => syncVal(numEl.value = rangeEl.value);
       numEl.oninput = () => syncVal(numEl.value);
-      modal.querySelectorAll(".split-quick").forEach(b => b.onclick = () => syncVal(b.dataset.q));
+      modal.querySelectorAll(".split-quick").forEach(b => b.onclick = () => syncVal(numEl.value = b.dataset.q));
       modal.querySelector("#split-close-x").onclick = close;
       modal.querySelector("#split-cancel").onclick = close;
       modal.onclick = (e) => { if (e.target === modal) close(); };
 
-      modal.querySelector("#split-confirm").onclick = () => {
-        const take = Math.max(1, Math.min(maxTake, parseInt(numEl.value, 10) || 1));
-        const isStash = String(containerKey).startsWith("stash");
-        const keepShared = isStash && isVaultEntryShared(entry);
-        arr[index] = isStash ? makeVaultEntry(id, qty - take, keepShared) : { id, qty: qty - take };
-        arr.push(isStash ? makeVaultEntry(id, take, keepShared) : { id, qty: take });
-        if (isStash) persistVaultChange();
+      const submit = toPouch => {
+        const take = Number(numEl.value);
+        const error = splitStack(containerKey, index, entry, qty, take, toPouch);
+        if (error) { preview.textContent = error; return; }
+        if (containerKey.startsWith("stash")) persistVaultChange();
         close();
-        toast(`Split ${take}x ${item.name} into a new slot.`, "gold");
-        if (buildingModalOpen && currentDistrict === "stash") renderTown();
+        if (buildingModalOpen && ["stash", "market"].includes(currentDistrict)) renderActiveBuildingContent();
         renderSheet();
+        toast(take + "x " + item.name + (toPouch ? " sent to party pouch." : " split into a new slot."), "good");
       };
-
-      modal.classList.remove("hidden");
-      numEl.focus();
-      numEl.select();
+      confirm.onclick = () => submit(false);
+      send.onclick = () => submit(true);
+      syncVal(defVal);
+      modal.showModal();
     }
 
     const itemGainPopupQueue = [];
@@ -3120,7 +3173,7 @@
             b.type = "button";
             b.className = `text-left p-2.5 rounded-xl border transition ${on ? "bg-purple-950/50 border-purple-400 text-purple-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-purple-700/60"}`;
             const abPreview = Array.isArray(sc.abilities) && sc.abilities[0] ? sc.abilities[0].desc : (sc.desc || "");
-            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>`;
+            b.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-display text-xs font-bold ${on?"text-purple-300":"text-stone-200"}">${sc.name}</span>${sc.source ? `<span class="text-[9px] text-stone-500">${sc.source}</span>` : ""}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${abPreview}</div>${(sc.abilities||[]).map(ab=>summonHtml(ab,null,{creation:true,subclassId:sc.id,classId:sc.classId,compact:true})).join("")}`;
             b.onmouseenter = (e) => { sfx("hover"); showSubclassTooltip(sc, e); };
             b.onmousemove = (e) => positionSubclassTooltip(e);
             b.onmouseleave = () => hideSubclassTooltip();
@@ -3200,8 +3253,8 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-sky-950/60 border-sky-400 text-sky-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-sky-600/60"}`;
-        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>`;
-        b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e); };
+        b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-sky-300":""}"><span>${on?"✓ ":""}${sp.icon ? `${sp.icon} ` : ""}${sp.name}</span><span class="text-[10px]">${sp.mp} MP</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${sp.desc}</div>${summonHtml(sp,null,{creation:true,compact:true})}`;
+        b.onmouseenter = (e) => { sfx("hover"); showSpellTooltip(sp, e,true); };
         b.onmousemove = (e) => positionSubclassTooltip(e);
         b.onmouseleave = () => hideSubclassTooltip();
         b.onblur = () => hideSubclassTooltip();
@@ -3225,8 +3278,8 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = `text-left p-2 rounded-xl border text-xs transition ${on ? "bg-orange-950/65 border-orange-400 text-orange-100" : "bg-stone-900 border-stone-800 text-stone-300 hover:border-orange-600/60"}`;
-          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>`;
-          b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e); };
+          b.innerHTML = `<div class="flex justify-between font-bold ${on?"text-orange-300":""}"><span>${on?"✓ ":""}${ab.icon ? `${ab.icon} ` : ""}${ab.name}</span><span class="text-[10px] text-orange-300/90">⏳ ${ab.cooldown || 3}t CD</span></div><div class="text-[10px] text-stone-400 line-clamp-2">${ab.desc}</div>${summonHtml(ab,null,{creation:true,compact:true})}`;
+          b.onmouseenter = (e) => { sfx("hover"); showAbilityTooltip(ab, e,true); };
           b.onmousemove = (e) => positionSubclassTooltip(e);
           b.onmouseleave = () => hideSubclassTooltip();
           b.onblur = () => hideSubclassTooltip();
@@ -3344,6 +3397,7 @@
         (k === "luck" ? (arch.bonusLuck || 0) : 0) +
         (race?.statBonuses?.[k] || 0);
 
+      const kit=rangedGear.starter({classId:arch.id,subclassId:sub?.id});
       const name = document.getElementById("char-name").value.trim();
       const lvl1Pool = Object.values(ADVENTURES).filter(
         adv => adv && !adv.reqQuest && (adv.recommendedLevel || 1) === 1
@@ -3361,7 +3415,8 @@
         raceName: race?.name || "",
         subclassId: sub?.id || null,
         subclassName: sub?.name || "",
-        difficulty: creation.difficulty || "veteran",
+        difficulty: !creation.hardcore && creation.difficulty === "adventurer" ? "adventurer" : "veteran",
+        progressionMode: window.OAKHAVEN.Progression.mode(creation.progressionMode).id,
         activeModifiers: [],
         hardcore: !!creation.hardcore,
         level: 1, xp: 0, unspentStatPts: 0,
@@ -3388,8 +3443,8 @@
         guildSkillsLearned: 0,
         guildSpellsLearned: 0,
         guildAbilitiesLearned: 0,
-        equipment: { ...arch.gear },
-        backpack: ["health_potion", "health_potion", "torch"],
+        equipment: { ...arch.gear, ranged:kit?.weapon||null },
+        backpack: ["health_potion", "health_potion", "torch", ...(kit?[kit.stack]:[])],
         stash: [], vaultGold: 0,
         blessing: null, templeBlessed: false, innBuff: null, innRested: false, shieldTurns: 0, evadeTurns: 0,
         discoveredQuests: startingQuests,
@@ -3517,6 +3572,7 @@
       if (bgImg && info.img) bgImg.src = info.img;
       if (bannerImg && info.img) bannerImg.src = info.img;
 
+      document.querySelector("#town-district-content .trade-nav")?.remove();
       renderActiveBuildingContent();
 
       // Smooth fade transition: fade out full-screen map, fade in location interior
@@ -3612,6 +3668,8 @@
       const tile = getMapTile(nx, ny);
       if (TILE_TO_BUILDING[tile]) {
         enterTownInterior(TILE_TO_BUILDING[tile].id);
+      } else if (triggerFellowshipStep(true, "oakhaven_village", "Oakhaven Village")) {
+        clearPendingPartyMove(true);
       }
       return true;
     }
@@ -3754,6 +3812,10 @@
       const worldMapBtn = document.getElementById("btn-outskirts-worldmap");
       const bindBtn = document.getElementById("btn-bind-settlement");
       const bindable = getCurrentBindableSettlement();
+      if (state?.mode === "town" && !activeCombat && TI?.active && bindable && !state.activeAdv) {
+        const notice = window.OAKHAVEN.Society?.visit(state, TI?.def?.marketLocation?.id || bindable.id);
+        if (notice) toast(notice, "gold");
+      }
       updateWorldClockHud();
       const shortRestBtn = document.getElementById("btn-short-rest");
       const longRestBtn = document.getElementById("btn-long-rest");
@@ -3779,10 +3841,10 @@
       if (longRestBtn) {
         longRestBtn.classList.toggle("hidden", !canWildRest);
         if (canWildRest) {
-          const kit = findCampingKitInBackpack();
+          const kit = findCampingKitInParty();
           if (kit) {
             setHudIconLabel(longRestBtn, "icon_moon.png", `Long Rest (Safe ${kit.durability}/${kit.maxDurability})`);
-            longRestBtn.title = `Long Rest using ${kit.item.name} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
+            longRestBtn.title = `Long Rest using ${kit.item.name} from ${kit.ownerName} (${kit.durability}/${kit.maxDurability} durability) — peaceful full reset until morning`;
           } else if (syn?.watchfulCompany) {
             setHudIconLabel(longRestBtn, "icon_moon.png", "Long Rest (1/8 Watch)");
             longRestBtn.title = `Long Rest without a Camping Kit — 👁️ Camp Watch (${syn.scoutName}) halves ambush risk to 1 in 8 (+2 Init & Evade if attacked)`;
@@ -3917,15 +3979,37 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
+    const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
-      if (buildingModalOpen) return true;
+      if (document.getElementById("nortaria-book")?.open) return true;
+      if (document.getElementById("fellowship-scene-dialog")?.open) return true;
+      if (buildingModalOpen || document.getElementById("wildShapePicker")) return true;
       for (const id of MAP_MODAL_IDS) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains("hidden")) return true;
       }
       return false;
+    }
+
+    function triggerFellowshipStep(isSafe, placeId, placeName) {
+      if (!state || state.mode !== "town" || combat) return false;
+      const fs = window.OAKHAVEN?.FellowshipScenes;
+      if (!fs?.maybeTriggerOnStep) return false;
+      return fs.maybeTriggerOnStep({
+        state,
+        isSafe: !!isSafe,
+        placeId,
+        placeName,
+        hasSkill: (sk) => partyKnowsSkill(sk),
+        maxHp: () => getDerivedStats().maxHp,
+        maxMp: () => getDerivedStats().maxMp,
+        grantXp: (n) => grantXp(n),
+        persist: () => saveAll(),
+        refreshHud: () => { renderSheet(); renderPartyBar(); updateMapHud(); },
+        sfx,
+        isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
+      });
     }
 
     function invalidateMapCanvasSize() {
@@ -3951,7 +4035,6 @@
       smoke: [],
       embers: [],
       leaves: [],
-      ripples: [],
       birds: [],
       nextBirdTs: 0,
       chimneys: [
@@ -3976,7 +4059,6 @@
       TOWN_AMBIENT.smoke = [];
       TOWN_AMBIENT.embers = [];
       TOWN_AMBIENT.leaves = [];
-      TOWN_AMBIENT.ripples = [];
       TOWN_AMBIENT.birds = [];
       // First bird flock arrives shortly after entering town, then every 20–40s
       TOWN_AMBIENT.nextBirdTs = ts + 5000 + Math.random() * 4000;
@@ -4026,16 +4108,6 @@
         });
       }
 
-      // Seed river shimmer ripples along the bottom-left stream
-      for (let i = 0; i < 14; i++) {
-        TOWN_AMBIENT.ripples.push({
-          t: Math.random(),
-          offset: (Math.random() - 0.5) * 0.032,
-          speed: 0.022 + Math.random() * 0.014,
-          len: 0.014 + Math.random() * 0.016,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
     }
 
     function spawnBirdFlock(ts) {
@@ -4074,28 +4146,6 @@
       const minDim = Math.min(w, h);
 
       ctx.save();
-
-      // 1. River water shimmer ripples (flowing under the wooden bridge)
-      for (const rp of TOWN_AMBIENT.ripples) {
-        rp.t += rp.speed * dt;
-        if (rp.t > 1) rp.t -= 1;
-        // Quadratic river curve from (0.0, 0.72) through (0.28, 0.88) to (0.60, 1.00)
-        const u = rp.t;
-        const inv = 1 - u;
-        const rx = inv * inv * 0.00 + 2 * inv * u * 0.27 + u * u * 0.60;
-        const ry = inv * inv * 0.72 + 2 * inv * u * 0.88 + u * u * 1.00 + rp.offset;
-        // Skip drawing over the bridge deck itself (x ~ 0.19..0.30)
-        if (rx > 0.185 && rx < 0.305) continue;
-        const alpha = Math.sin(u * Math.PI) * (0.28 + 0.18 * Math.sin(tSec * 2.4 + rp.phase));
-        if (alpha <= 0.02) continue;
-        ctx.strokeStyle = `rgba(224, 247, 255, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, minDim * 0.0022);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(rx * w, ry * h);
-        ctx.lineTo((rx + rp.len) * w, (ry + rp.len * 0.42) * h);
-        ctx.stroke();
-      }
 
       // 2. Forge hearth pulsing fire glow + rising glowing embers
       const fx = 0.535 * w;
@@ -4361,7 +4411,7 @@
     let townHeroTrail = [];
     let townPartyFollowers = [];
 
-    const SKILL_CHECKS_PER_TRIP = 2;
+    const SKILL_CHECKS_PER_TRIP = window.OAKHAVEN.GameRules.SKILL_CHECKS_PER_TRIP;
 
     function ensureTripSkillChecks(st = state) {
       if (!st || typeof st !== "object") return {};
@@ -4423,10 +4473,10 @@
         isHero: true,
         char: state,
         name: state.name || "Hero",
-        level: state.level || 1,
+        level: Progression.displayLevel(state),
         className: state.className || "Adventurer",
         derived: getDerived(state),
-        skills: Array.isArray(state.skills) ? state.skills : [],
+        skills: magic().skills(state,state),
         downed: (state.hp || 0) <= 0,
         tok: getHeroTokenPaths(state)
       }];
@@ -4438,9 +4488,7 @@
         const tok = PartyMod?.getCompanionTokenPaths
           ? PartyMod.getCompanionTokenPaths(comp)
           : { primarySrc: comp.portraitSrc, fallbackSrc: comp.fallbackSrc };
-        const compSkills = (Array.isArray(comp.skills) ? comp.skills : [])
-          .map(sk => (typeof sk === "string" ? sk : sk?.name))
-          .filter(Boolean);
+        const compSkills = magic().skills(comp,state);
         roster.push({
           key: comp.id,
           isHero: false,
@@ -4450,8 +4498,8 @@
           className: comp.className || "Companion",
           derived,
           skills: compSkills,
-          downed: !!comp.downed || (comp.hp || 0) <= 0,
-          tok: { primarySrc: comp.portraitSrc || tok.primarySrc, fallbackSrc: comp.fallbackSrc || tok.fallbackSrc }
+          downed: !!comp.downed || !!comp.townRun || (comp.hp || 0) <= 0,
+          tok: { primarySrc: magic().form(comp,state)?.token || comp.portraitSrc || tok.primarySrc, fallbackSrc: comp.fallbackSrc || tok.fallbackSrc }
         });
       });
       return roster;
@@ -4507,7 +4555,11 @@
         vttState: window.OAKHAVEN?.VTT?.state,
         onPartyPortraitClick: (actorId) => {
           const v = window.OAKHAVEN?.VTT;
-          if (!v || !v.active || !v.state || v.state.targetMode?.type !== "ally") return false;
+          if (!v?.active || !v.state) return false;
+          if (v.state.targetMode?.type !== "ally") {
+            if (actorId === "hero" && !v.state.targetMode) petOrders.selectHero();
+            return true;
+          }
           const res = v.confirmAllyTargetById?.(actorId);
           if (res?.handled) {
             if (!res.ok && res.msg) toast(res.msg, "bad");
@@ -4701,6 +4753,59 @@
       return { anyRecalled: count > 0, count };
     }
 
+
+    const magic=()=>window.OAKHAVEN.PersistentMagic;
+    const isSummoning=ab=>magic().isSummoning(ab);
+    const summonKeyFor=ab=>magic().summonKeyFor(ab);
+    function canSummon(ab,id="hero"){return !isSummoning(ab)||(window.OAKHAVEN?.VTT?.summonCapacity?.(summonKeyFor(ab),id)||0)>0;}
+    function summonCreationStats(subclassId=creation.subclassId,classId=creation.archId){
+      const arch=ARCHETYPES.find(x=>x.id===classId)||ARCHETYPES[0],race=RACES.find(x=>x.id===creation.raceId);
+      const baseStats=Object.fromEntries(["might","agility","arcana","spirit","luck"].map(k=>[k,5+(creation.bonus[k]||0)+(race?.statBonuses?.[k]||0)+(k==="luck"?(arch.bonusLuck||0):0)]));
+      return getDerived({level:1,classId:arch.id,subclassId,baseStats,equipment:{...arch.gear},skills:creation.skills},true).s;
+    }
+    function summonInfoFor(ab,actor=state,opts={}){
+      if(!isSummoning(ab))return null;
+      if(opts.creation||!actor)return magic().summonInfo(ab,null,"hero",summonCreationStats(opts.subclassId,opts.classId),true);
+      const registered=actor===state||(state?.party||[]).some(c=>c===actor);
+      if(registered&&activeCombat)window.OAKHAVEN?.VTT?.syncPersistentAllies?.();
+      const stats=actor===state?getDerived(actor).s:(window.OAKHAVEN?.Party?.getCompanionDerived?.(actor,ITEMS_DB)?.s||getDerived(actor).s);
+      return magic().summonInfo(ab,registered?state:null,actor===state?"hero":actor.id,stats,!registered);
+    }
+    function summonHtml(ab,actor=state,opts={}){return magic().summonInfoHtml(summonInfoFor(ab,actor,opts),!!opts.compact);}
+    function summonDetails(ab,actor=state){
+      const info=summonInfoFor(ab,actor);return info?" • "+info.headline+" • "+info.detail+" "+info.scaling:"";
+    }
+    function summonButtonText(ab){const v=summonInfoFor(ab);return v?" · "+v.active+"/"+v.max+" summons ("+v.remaining+" free)":"";}
+    function checkSummon(ab){if(canSummon(ab))return true;toast("Summon limit reached or no active battlemap. Dismiss a summon or wait for it to fade.","info");return false;}
+    function magicFollowers(){if(!state)return [];return [...(state.party||[]).filter(c=>c&&!c.townRun).map(c=>{const f=magic().form(c,state);return f?{...c,portraitSrc:f.token||c.portraitSrc}:c;}),...magic().followers(state)];}
+    function normalWeapon(){const w=ITEMS_DB[state.equipment?.weapon],hay=((w?.name||"")+" "+(w?.desc||"")).toLowerCase();if(/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay))return {mode:"reach",meleeReach:10,rangeFt:10,name:w?.name||"Reach Weapon"};return {mode:"melee",meleeReach:5,rangeFt:5,name:w?.name||"Melee Weapon"};}
+    function endWildShape(actor){
+      if(!actor?.wildShape)return;
+      const f=magic().byId(actor.wildShape.formId),v=window.OAKHAVEN?.VTT;
+      const normal=actor===state?getDerived(actor,true):window.OAKHAVEN.Party.getCompanionDerived(actor,ITEMS_DB,true);
+      magic().revert(actor,normal.maxHp);
+      if(v?.active&&v.state&&activeCombat){const u=actor===state?v.state.hero:v.state.companions.find(c=>c.id===actor.id);if(u){u.formTokenPath=null;u.formIcon=null;u.formScale=1;u.wildShapeActive=false;u.wildShapeForm=null;u.speed=Math.max(5,u.speed-magic().moveDelta(actor,f));if(actor!==state){u.hp=actor.hp;u.maxHp=normal.maxHp;u.ac=normal.ac;u.atk=normal.atk;}if(u.skills instanceof Set)u.skills=new Set(magic().skills(actor,state));if(Number.isFinite(u.moveLeft))u.moveLeft=Math.min(u.moveLeft,u.speed);}
+      if(actor===state){activeCombat.wildShapeActive=false;activeCombat.wildShapeForm=null;v.state.weapon=normalWeapon();v.state.hero.tokenPath=getHeroTokenPaths(state).primarySrc;v.recomputeHeroReachable();}
+      else if(u){const wp=window.OAKHAVEN.Party.getCompanionWeaponProfile(actor,ITEMS_DB);u.isRanged=wp.mode==="ranged";u.rangeFt=wp.rangeFt||5;}}
+      addLog("🐾 "+(actor.name||"Hero")+" returned to normal form.","info");
+    }
+    function refreshPersistentMagic(force=false){
+      if(!state)return;
+      const m=magic(),v=window.OAKHAVEN?.VTT;
+      let changed=force;
+      for(const c of [state,...(state.party||[])])if(c?.wildShape&&!m.form(c,state)){endWildShape(c);changed=true;}
+      const removed=[...(v?.syncPersistentAllies?.()||[]),...m.prune(state)];
+      if(removed.length){changed=true;addLog("✨ "+removed.map(a=>a.name).join(", ")+" faded away.","info");}
+      if(v?.active&&v.state){const ids=new Set(m.list(state).map(a=>a.uid));for(const a of v.state.allies||[])if(a.persistentUid&&!ids.has(a.persistentUid))a.hp=0;if(v.state.activeAllyIdx>=0&&v.state.allies[v.state.activeAllyIdx]?.hp<=0)v.selectUnit(-1);}
+      if(changed){syncTownPartyFollowers();window.OAKHAVEN?.Interiors?.syncPartyFollowers?.();window.OAKHAVEN?.Interiors?.refreshPerceptionChecks?.();renderPartyBar();}
+    }
+    // Refresh live HUD without resetting the world or reopening a screen.
+    function refreshRoadsideHud() {
+      if(!state)return;
+      renderPartyBar();
+      updateMapHud();
+    }
+
     function renderPartyBar() {
       if (window.OAKHAVEN?.Party?.renderPartyHudBar) {
         window.OAKHAVEN.Party.renderPartyHudBar(state, getPartyUiContext());
@@ -4758,7 +4863,7 @@
     }
 
     function syncTownPartyFollowers() {
-      if (!state || !Array.isArray(state.party) || state.party.length === 0) {
+      if (!state) {
         townPartyFollowers = [];
         return;
       }
@@ -4772,7 +4877,7 @@
         { ox: 0.06, oy: -0.04 },
         { ox: 0.0, oy: 0.05 }
       ];
-      const activeParty = state.party.filter(comp => comp && !comp.townRun);
+      const activeParty = magicFollowers();
       townPartyFollowers = activeParty.map((comp, idx) => {
         const prev = townPartyFollowers.find(f => f.id === comp.id);
         const slotIdx = idx % 5;
@@ -4782,7 +4887,7 @@
         occupied.add(`${spot.x},${spot.y}`);
         return {
           id: comp.id,
-          name: comp.name.split(" ")[0],
+          name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
           portraitSrc: comp.portraitSrc,
           fallbackSrc: comp.fallbackSrc,
           downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -5065,9 +5170,12 @@
 
       // If inside a walkable Town Interior map, delegate rendering to Interiors!
       if (isInterior) {
-        window.OAKHAVEN.Interiors.render(ctx, w, h, ts);
-        ctx.restore();
-        ctx.restore();
+        try {
+          window.OAKHAVEN.Interiors.render(ctx,w,h,ts);
+        } finally {
+          ctx.restore();
+          ctx.restore();
+        }
         return;
       }
 
@@ -5082,6 +5190,9 @@
           streets.weather(ctx,mapImage,ts,w,h);
           streets.villageCrowd(ctx,window.OAKHAVEN.Interiors,ts,w,h);
           streets.birds(ctx,ts,w,h);
+        } else {
+          const M=window.OAKHAVEN.MapTerrain;
+          M.drawWater(ctx,w,h,ts,M.fromImage(mapImage,mapImage.src,MAP_COLS,MAP_ROWS));
         }
       } else {
         drawFallbackTownMap(ctx, w, h);
@@ -5253,17 +5364,26 @@
     function startMapLoop() {
       if (mapAnimFrame) cancelAnimationFrame(mapAnimFrame);
       mapLastDrawTs = 0;
+      let lastDrawError=null;
       const tick = (ts) => {
         if (!state || state.mode !== "town" || document.hidden) {
           mapAnimFrame = null;
           return;
         }
         // Smooth ~30 FPS living town loop; pauses completely while any modal covers the map
-        if (!isAnyBlockingModalOpen() && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
-          mapLastDrawTs = ts;
-          renderTownMapCanvas(ts);
+        try {
+          if (!isAnyBlockingModalOpen() && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
+            mapLastDrawTs = ts;
+            renderTownMapCanvas(ts);
+            lastDrawError=null;
+          }
+        } catch(error) {
+          const key=String(error?.stack||error);
+          if(key!==lastDrawError)console.error("Town map frame failed",error);
+          lastDrawError=key;
+        } finally {
+          mapAnimFrame=state?.mode==="town"&&!document.hidden?requestAnimationFrame(tick):null;
         }
-        mapAnimFrame = requestAnimationFrame(tick);
       };
       mapAnimFrame = requestAnimationFrame(tick);
     }
@@ -5312,7 +5432,11 @@
       startMapLoop();
       window.OAKHAVEN_NARRATOR?.preloadForTown([...getActiveBoardLeads(), ...getPendingOutskirtsEncounters()]);
       if (state) state.pendingPartyUpkeep = false;
-      if (!opts?.returningToOutskirts) checkCompanionTownRuns();
+      if (!opts?.returningToOutskirts) {
+        checkCompanionTownRuns();
+        const notice=window.OAKHAVEN.Society?.visit(state,"oakhaven");
+        if(notice)toast(notice,"gold");
+      }
     }
 
     function renderTown() {
@@ -6037,12 +6161,14 @@
         state.worldTime = { day: 1, minutes: 480 };
       }
       const prevDay = Math.max(1, Math.floor(Number(state.worldTime.day || 1)));
-      const prevAbs = (prevDay - 1) * DAY_MINUTES + ((Math.floor(Number(state.worldTime.minutes || 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+      const prevAbs = (prevDay - 1) * DAY_MINUTES + ((Math.floor(Number(state.worldTime.minutes ?? 480)) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
       const nextAbs = prevAbs + Math.floor(deltaMinutes);
       const nextDay = Math.floor(nextAbs / DAY_MINUTES) + 1;
       const nextMin = nextAbs % DAY_MINUTES;
       const crossedDawn = Math.floor((nextAbs - DAWN_RESET_MINUTES) / DAY_MINUTES) > Math.floor((prevAbs - DAWN_RESET_MINUTES) / DAY_MINUTES);
       state.worldTime = { day: nextDay, minutes: nextMin };
+      window.OAKHAVEN?.WorldHistory?.advance(nextDay-prevDay);
+      refreshPersistentMagic();
       if (crossedDawn) {
         refreshDailyAbilitiesAndSkills(state, opts);
       }
@@ -6055,7 +6181,9 @@
       if (!state) return;
       const wt = getWorldTimeInfo(state);
       const targetDay = wt.minutes < DAWN_RESET_MINUTES ? wt.day : wt.day + 1;
+      window.OAKHAVEN?.WorldHistory?.advance(targetDay-wt.day);
       state.worldTime = { day: targetDay, minutes: 420 }; // 7:00 AM
+      refreshPersistentMagic();
       refreshDailyAbilitiesAndSkills(state, opts);
       checkCompanionTownRuns();
       updateWorldClockHud();
@@ -6067,6 +6195,8 @@
       const normMin = ((Math.floor(targetMinutes) % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
       const day = (nextDayIfEarlier && normMin < wt.minutes) ? wt.day + 1 : wt.day;
       state.worldTime = { day, minutes: normMin };
+      window.OAKHAVEN?.WorldHistory?.advance(day-wt.day);
+      refreshPersistentMagic();
       updateWorldClockHud();
     }
 
@@ -6091,7 +6221,9 @@
       const PartyMod = window.OAKHAVEN?.Party;
       const syn = PartyMod?.computeCompanySynergies?.(state, ITEMS_DB);
       if (mode === "short") {
-        const triageBonus = syn?.fieldTriage ? (syn.healerBonus || 0) : 0;
+        const shore=window.OAKHAVEN.WorldSagas?.law(1);
+        const triageBonus = (syn?.fieldTriage ? (syn.healerBonus || 0) : 0)+(shore===0?3:0);
+        if(shore===1)state.mp=Math.min(d.maxMp,(state.mp||0)+3);
         const healAmt = roll(6) + roll(6) + roll(6) + triageBonus; // 3d6 + Triage HP
         const prevHp = state.hp;
         state.hp = Math.min(d.maxHp, (state.hp || 0) + healAmt);
@@ -6101,10 +6233,11 @@
           const cd = PartyMod.getCompanionDerived(comp, ITEMS_DB);
           const cHeal = roll(6) + roll(6) + roll(6) + triageBonus;
           comp.hp = Math.min(cd.maxHp, (comp.hp || 0) + cHeal);
+          if(shore===1)comp.mp=Math.min(cd.maxMp,(comp.mp||0)+3);
         });
         if (!opts.timeAlreadyAdvanced) advanceWorldTime(120, { silent: false }); // +2h
         sfx("heal");
-        const triNote = triageBonus > 0 ? ` (💚 ${syn.healerName} Triage +${triageBonus})` : "";
+        const triNote = (triageBonus > 0 ? ` (+${triageBonus} recovery)` : "")+(shore===1?" · Shore singers +3 MP":"");
         addLog(`🔥 Short Rest completed: Recovered +${healAmt} HP${triNote} (${actualGain} healed).`, "good");
         toast(`🔥 Short Rest! Party recovered ${triageBonus > 0 ? `3d6+${triageBonus}` : "3d6"} HP (+${actualGain} HP).`, "good");
       } else {
@@ -6174,7 +6307,7 @@
         const shortOdds = syn?.watchfulCompany ? 0.05 : 0.10; // 1/20 with Camp Watch vs 1/10
         ambushed = Math.random() < shortOdds;
       } else {
-        const kitFound = findCampingKitInBackpack();
+        const kitFound = findCampingKitInParty();
         if (kitFound) {
           usedKit = consumeCampingKitDurability();
           ambushed = false;
@@ -6182,7 +6315,8 @@
             const leftNote = usedKit.remainingDurability > 0
               ? `${usedKit.remainingDurability}/${usedKit.maxDurability} durability left`
               : "used up";
-            addLog(`⛺ Pitched ${usedKit.item.name} (${leftNote}) for an undisturbed Long Rest.`, "info");
+            addLog(`⛺ Used ${usedKit.item.name} from ${usedKit.ownerName} (${leftNote}) for an undisturbed Long Rest.`, "info");
+            toast(`⛺ ${usedKit.ownerName}: ${usedKit.item.name} (${leftNote})`, "info");
           }
         } else {
           const longOdds = syn?.watchfulCompany ? 0.125 : 0.25; // 1/8 with Camp Watch vs 1/4
@@ -6982,13 +7116,9 @@
       let quote = "";
       if (discovered) {
         quote = `You already marked ${ql.label} on your own chart, friend. No need to ask around further.`;
-      } else if (sameSettlement) {
-        quote = `${adv.title}? Right here inside ${layered?.nearestSettlementName || "the city"}! ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
-      } else if (isNearby) {
-        quote = `Aye, folk round here whisper of ${adv.title}. ${layered?.fork || ""} ${layered?.sensory || ""}`.trim();
       } else {
-        const dirTxt = pth?.dirHint ? ` (${pth.dirHint})` : "";
-        quote = `That's well beyond our parish. Head toward ${layered?.nearestSettlementName || "the border town"} in ${layered?.biomeName || "those lands"}${dirTxt} — the locals there know the exact turnoff.`;
+        quote = [layered?.region, hintLevel >= 1 && layered?.fork,
+          hintLevel >= 2 && layered?.sensory, hintLevel >= 3 && ql.label].filter(Boolean).join(" ");
       }
 
       return {
@@ -7125,7 +7255,8 @@
       // 1. Random Ambient Tavern NPC (talkable patron on the inn floor)
       if (focusMode === "ambient") {
         const speaker = focusAct.speaker || focusedInteriorNpc?.name || "Rusty Flagon Patron";
-        const bark = getTavernAmbientBark();
+        const memory=window.OAKHAVEN.WorldSagas?.memory(getCurrentBindableSettlement()?.id);
+        const bark = memory && Math.random()<.5 ? memory.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") : getTavernAmbientBark();
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-stone-950/85 border border-amber-600/45 space-y-3 pop-in">
             <div class="flex items-center justify-between gap-2">
@@ -7243,8 +7374,10 @@
             <h3 class="font-display text-xl font-bold text-amber-300">${hidePatronGrid ? "Innkeeper Bram's Bar Counter" : "The Rusty Flagon Tavern"}</h3>
             <p class="text-xs text-stone-400">${hidePatronGrid ? "Rest for the night to restore HP/MP/Luck and welcome fresh frontier travelers to the tables." : "Hearthfire, warm beds, and frontier rumors from seasoned travelers."}</p>
           </div>
-          <button id="btn-inn-rest" ${alreadyRested ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-display uppercase shadow ${alreadyRested ? "bg-stone-800/80 border border-stone-700 text-stone-400 cursor-not-allowed" : "btn-gold"}">
-            ${alreadyRested ? `✓ Rested${buffLbl ? ` (+1 ${buffLbl})` : ""} • Quest to Rest Again` : (innCost === 0 ? "🏕️ Rest at Inn (Free • Survival)" : `🛏️ Rest at Inn (${innCost} GP)`)}
+          <button id="btn-inn-rest" class="px-4 py-2 rounded-xl text-xs font-display uppercase shadow btn-gold" title="${alreadyRested ? "Pass the night at the inn (treated like camping with a tent; Well-Rested buff does not stack)" : "Rest for the night to restore HP/MP/Luck and gain a Well-Rested stat bonus"}">
+            ${alreadyRested
+              ? (innCost === 0 ? `🌙 Pass the Night (Free • Survival)` : `🌙 Pass the Night (${innCost} GP)`)
+              : (innCost === 0 ? "🏕️ Rest at Inn (Free • Survival)" : `🛏️ Rest at Inn (${innCost} GP)`)}
           </button>
         </div>
         <div class="mb-3 p-3 rounded-xl bg-stone-950/85 border border-amber-700/40 flex flex-wrap items-center justify-between gap-2">
@@ -7299,12 +7432,17 @@
       }
 
       box.querySelector("#btn-inn-rest").onclick = () => {
-        if (state.innRested || state.innBuff) {
-          return toast("You've already rested! Go on a quest before resting at the inn again.", "info");
-        }
         const restCost = getEffectiveInnRestCost();
         if (getTownGold() < restCost) return toast(`Need ${restCost} GP for a room at the Rusty Flagon.`, "bad");
         if (restCost > 0) spendGoldWithVault(restCost);
+        if (state.innRested || state.innBuff) {
+          // Already Well-Rested: treat as camping with a tent (advances day & full restore, no buff stacking)
+          advanceToNextMorning({ silent: true, keepInnBuff: true });
+          rollTavernPatrons();
+          window.OAKHAVEN?.Interiors?.resetTavernCrowd();
+          applyWildernessRestBenefits("long", { timeAlreadyAdvanced: true });
+          return;
+        }
         const statPool = [
           ["might", "Might"],
           ["agility", "Agility"],
@@ -7936,6 +8074,7 @@
           isRandomEncounter: true,
           title: `${zone.icon} ${zone.name} — Traveling Peddler`,
           subtitle: "Roadside Bargain",
+          merchantScene: "barnaby_quill",
           difficulty: "Encounter",
           recommendedLevel: lv,
           totalPages: 4,
@@ -9128,6 +9267,7 @@
             isRandomEncounter: true,
             title: `${zone.icon} ${zone.name} — Stranded Lantern-Peddler`,
             subtitle: "Sudden Squall Rescue",
+            merchantScene: "stranded_lantern_peddler",
             difficulty: "Hazard",
             recommendedLevel: lv,
             totalPages: 4,
@@ -9676,6 +9816,7 @@
             isRandomEncounter: true,
             title: `${zone.icon} ${zone.name} — Fog-Bound Relic Peddler`,
             subtitle: "Wandering Curio Trader",
+            merchantScene: "fog_bound_relic_peddler",
             difficulty: "Social",
             recommendedLevel: lv,
             totalPages: 4,
@@ -12364,6 +12505,11 @@
       //    Return the hero right back to the EXACT same battlemap and (x, y) spot!
       if (state && state.outskirtsReturnSpot) {
         const spot = state.outskirtsReturnSpot;
+        const outcome = state.pendingLivingOutcome;
+        const won = outcome && state.activeAdv?.id === "_wilderness_encounter" &&
+          ADVENTURES._wilderness_encounter?.randomEncounterId === outcome.encounterId &&
+          state.activeAdv.defeated?.some(page => page === 2 || page === 3);
+        state.pendingLivingOutcome = null;
         state.outskirtsReturnSpot = null;
         const pendingRest = state.pendingCampRest || null;
         state.pendingCampRest = null;
@@ -12371,26 +12517,39 @@
           { icon: "🗺️", title: pendingRest ? "Surviving the Night..." : "Returning to the Trail", subtitle: "Stepping back onto the Nortaria map..." },
           () => {
             enterTown("square", false, { keepTripChecks: true, returningToOutskirts: true, preserveTownPos: true });
-            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll })) {
+            if (window.OAKHAVEN?.Interiors?.enter(spot.mapId, { spawnPos: { x: spot.x, y: spot.y }, skipRandomRoll: !!spot.skipRandomRoll, roadEventResolved: !!outcome || !!spot.roadEventResolved })) {
               updateMapHud();
               if (pendingRest) {
                 launchDeferredMorningRestScene(pendingRest);
-              } else if (state.pendingLivingOutcome) {
-                const lo = state.pendingLivingOutcome;
-                state.pendingLivingOutcome = null;
+              } else if (won) {
+                const lo = outcome;
                 if (lo.kind === "rescue") {
-                  const bonusG = lo.bonusGold || 40;
+                  if (window.OAKHAVEN.Society) {
+                    const note=window.OAKHAVEN.Society.deed(state,findNearestSettlementForNode(spot.mapId)?.id,
+                      lo.encounterId==="merchant_bandit_ambush"?"rescue":"guard");
+                    if(note)addLog(note,"gold");
+                  }
+                  const bonusG = (lo.bonusGold || 40) + (window.OAKHAVEN.WorldSagas?.law(0)===1?12:0);
                   state.gold = (state.gold || 0) + bonusG;
-                  addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g reward & a 25% roadside discount!`, "gold");
-                  toast(`🎉 Merchant Rescued! +${bonusG}g & 25% off their wares!`, "good");
+                  if (lo.encounterId !== "merchant_bandit_ambush") {
+                    toast("Guard rescued! +" + bonusG + " gold.", "good");
+                    saveToSlot(activeSaveSlot, true);
+                    refreshRoadsideHud();
+                    return;
+                  }
+                  addLog(`🛒 Rescued ${lo.merchantName || "the merchant"}! Received +${bonusG}g, 25% off wares and one rare offer at 40% off!`, "gold");
+                  toast(`🎉 Merchant Rescued! +${bonusG}g and a rare item at 40% off!`, "good");
                   saveToSlot(activeSaveSlot, true);
-                  renderHeroPanel();
+                  refreshRoadsideHud();
+                  const rescuedBy=state;
                   setTimeout(() => {
-                    const hooks = window.OAKHAVEN?.Interiors?.hooks;
-                    hooks?.openRoadMerchantShop?.({ entry: { merchantName: lo.merchantName } }, {
-                      discount: 0.25,
+                    const map=window.OAKHAVEN?.Interiors;
+                    if (state!==rescuedBy || !map?.active || map.locationId!==spot.mapId) return;
+                    const hooks = map.hooks;
+                    hooks?.openRoadMerchantShop?.({ entry: { id: lo.encounterId, merchantName: lo.merchantName } }, {
+                      rescued: true,
                       title: `${lo.merchantName || "Grateful Merchant"} (Rescued!)`,
-                      subtitle: "Thank you for saving my life!"
+                      subtitle: "I saved my best piece for you."
                     });
                   }, 320);
                 } else if (lo.kind === "take_all") {
@@ -12401,13 +12560,14 @@
                   addLog(`💰 Claimed the fallen merchant's strongbox & bandit spoils! (+${bonusG}g, 2× Healing Potion)`, "gold");
                   toast(`💰 Strongbox claimed! +${bonusG}g & supplies!`, "gold");
                   saveToSlot(activeSaveSlot, true);
-                  renderHeroPanel();
+                  refreshRoadsideHud();
                 } else {
                   toast("Back on the trail right where that encounter began.", "info");
                 }
               } else {
                 toast("Back on the trail right where that encounter began.", "info");
               }
+              if (spot.roadStory) saveToSlot(activeSaveSlot,true);
             } else if (pendingRest) {
               launchDeferredMorningRestScene(pendingRest);
             }
@@ -12457,21 +12617,102 @@
       startAdventure("_wilderness_encounter");
     }
 
+    // The building body and each desktop list scroll independently. Keep positions
+    // on the live navigation element so closing or switching vendors starts fresh.
+    function captureTradeView(root, key, ids, scroller = root) {
+      const nav = root.querySelector(".trade-nav");
+      const view = nav?.tradeView?.key === key ? nav.tradeView : { key, pane: 0, offsets: [] };
+      const same = view === nav?.tradeView;
+      if (same) view.offsets[view.pane] = scroller.scrollTop;
+      const outer = same ? root.scrollTop : 0;
+      const inner = ids.map(id => same ? root.querySelector("#" + id)?.scrollTop || 0 : 0);
+      return function restore(labels, summary) {
+        const bar = document.createElement("div");
+        bar.className = "trade-nav";
+        bar.tradeView = view;
+        nav?.remove();
+        root.insertBefore(bar, root.querySelector(".trade-info, .trade-lists"));
+        const buttons = labels.map((label, pane) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.onclick = () => {
+            view.offsets[view.pane] = scroller.scrollTop;
+            view.pane = pane;
+            display();
+          };
+          bar.appendChild(button);
+          return button;
+        });
+        if (summary) {
+          const balance = document.createElement("span");
+          balance.textContent = summary;
+          bar.appendChild(balance);
+        }
+        function display() {
+          bar.dataset.pane = String(view.pane);
+          buttons.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view.pane)));
+          scroller.scrollTop = view.offsets[view.pane] || 0;
+        }
+        display();
+        if (root !== scroller) root.scrollTop = outer;
+        ids.forEach((id,i) => {
+          const list = root.querySelector("#" + id);
+          if (list) list.scrollTop = inner[i];
+        });
+      };
+    }
+
+    function purchaseActions(entry, price, funds) {
+      if (entry.qty === 0) return '<button disabled class="text-stone-500">Sold out</button>';
+      const bulk = entry.qty == null ? 10 : entry.qty;
+      const button = (n,label) => {
+        const cost = price * n;
+        const ok = funds >= cost;
+        return `<button type="button" data-buy-count="${n}" class="px-2 py-1 rounded-lg font-bold ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${label} · ${cost} GP</button>`;
+      };
+      const extra = isStackableMaterial(entry.id) && bulk > 1
+        ? button(bulk, entry.qty == null ? "Buy 10" : "Buy All (" + bulk + ")") : "";
+      return '<div class="trade-actions">' + button(1,"Buy 1") + extra + '</div>';
+    }
+
+    // addItemToContainer can fit only part of a stack. A purchase is all or nothing.
+    function packPurchase(id, count) {
+      if (!Number.isSafeInteger(count) || count < 1) return false;
+      const before = state.backpack.slice();
+      if (addItemToContainer("backpack", id, count, 12) === count) return true;
+      state.backpack.splice(0, state.backpack.length, ...before);
+      toast("Not enough backpack space for that quantity.", "bad");
+      return false;
+    }
+
     function renderDistrictMarket(box) {
-      const shop = SHOPS[currentShop];
-      const shopGreeting = getShopkeeperGreeting(currentShop, shop);
-      const isSingleStall = !!(focusedInteriorNpc && focusedInteriorNpc.action?.type === "market");
+      hideItemTooltip(true);
+      const markets = window.OAKHAVEN.SettlementMarkets;
+      const settlement = markets.location((window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id) || getCurrentBindableSettlement()?.id);
+      const availableShops = markets.roster(settlement);
+      if (!availableShops.includes(currentShop)) currentShop = availableShops[0];
+      const shop = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day);
+      const terms = window.OAKHAVEN.Society?.market(state,settlement.id);
+      const shopGreeting = settlement.id === "oakhaven_village" ? getShopkeeperGreeting(currentShop, shop) : shop.quote;
+      const modalTitle = document.getElementById("building-modal-title");
+      if (modalTitle) modalTitle.textContent = shop.npc + " — " + shop.name;
+      const restore = captureTradeView(box, "shop:"+settlement.id+":"+currentShop, ["mkt-buy","mkt-sell"]);
       box.innerHTML = `
+        <div class="trade-info">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-display text-xl font-bold text-amber-300">${isSingleStall ? shop.name : "Market District"}</h3>
-          ${isSingleStall ? "" : `<div class="flex gap-1.5">
-            ${["armory","apothecary","curios"].map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${SHOPS[k].name.split(" ")[0]}</button>`).join("")}
-          </div>`}
+          <div><h3 class="font-display text-xl font-bold text-amber-300">${settlement.name} Market</h3><div class="text-xs text-amber-200">${terms?.note || ""}</div><div class="text-[11px] text-stone-400">${availableShops.length} merchants · Next delivery: Day ${shop.restockDay}</div></div>
+          <div class="flex flex-wrap gap-1.5 w-full">
+            ${availableShops.map(k => `<button data-shop="${k}" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-semibold border ${currentShop===k?"bg-amber-900/50 border-amber-400 text-amber-200":"bg-stone-950 border-stone-800 text-stone-400"}">${markets.vendor(settlement,k).name}</button>`).join("")}
+          </div>
         </div>
         <div class="p-3 rounded-xl bg-stone-950/70 border border-amber-700/30 mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex-1 min-w-[200px]">
-            <div class="font-display text-sm font-bold text-amber-200">${shop.name} — <span class="text-stone-400 font-normal">${shop.npc}</span></div>
-            <div class="text-xs text-stone-300 italic">${shopGreeting}</div>
+          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+            <img src="images/tokens/${shop.token}" alt="" width="56" height="56" class="shrink-0 rounded-full">
+            <div class="min-w-0">
+              <div class="font-display text-sm font-bold text-amber-200">${shop.name} - <span class="text-stone-400 font-normal">${shop.npc}</span></div>
+              <div class="text-xs text-stone-300 italic">${shopGreeting}</div>
+            </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-speak-shopkeeper" type="button" class="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition" title="Hear ${shop.npc} speak">🔊</button>
@@ -12480,7 +12721,8 @@
           </div>
         </div>
         ${renderAskAroundCardHtml("the merchant")}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+        <div class="trade-lists grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><h4 class="font-display text-xs uppercase text-emerald-400 mb-2">Buy Gear &amp; Supplies</h4><div id="mkt-buy" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
           <div><h4 class="font-display text-xs uppercase text-amber-400 mb-2">Sell From Backpack</h4><div id="mkt-sell" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div></div>
         </div>
@@ -12491,13 +12733,13 @@
       if (speakShopBtn) {
         speakShopBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name });
       }
-      const shopVisitKey = `market:${currentShop}`;
+      const shopVisitKey = `market:${settlement.id}:${currentShop}`;
       if (lastTownAutoSpokenKey !== shopVisitKey) {
         lastTownAutoSpokenKey = shopVisitKey;
         window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name, autoOnly: true });
       }
 
-      box.querySelectorAll(".shop-tab").forEach(b => b.onclick = () => { currentShop = b.dataset.shop; renderDistrictMarket(box); });
+      box.querySelectorAll(".shop-tab").forEach(b => b.onclick = () => { currentShop = b.dataset.shop; box.querySelector(".trade-nav")?.remove(); renderDistrictMarket(box); });
       const rumorBtn = box.querySelector("#btn-shop-rumor");
       if (rumorBtn) {
         rumorBtn.onclick = () => {
@@ -12508,22 +12750,33 @@
       }
 
       const buyEl = box.querySelector("#mkt-buy");
+      if (!shop.stock.length) buyEl.innerHTML = `<p class="p-3 text-xs text-stone-400">No stock suitable for your current experience. Check again after gaining levels and the next delivery.</p>`;
       shop.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
-        const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
-        const ok = getTownGold() >= effPrice && state.backpack.length < 12;
+        if (!it) return;
+        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price * (1+(terms?.pct || 0)/100), entry.id));
+        const soldOut = entry.qty === 0;
+
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
-        r.innerHTML = `<div><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
-        r.querySelector("button").onclick = () => {
-          if (getTownGold() < effPrice) return toast("Not enough gold!", "bad");
-          if (!addToPack(entry.id)) return;
-          spendGoldWithVault(effPrice);
+        r.innerHTML = `<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400 break-words">${it.desc || ""}</div><div class="text-[10px] ${soldOut?"text-stone-500":"text-emerald-300"}">${entry.qty===null?"Regular supply":soldOut?"Sold out until delivery":`${entry.qty} in stock`}</div></div>
+          ${purchaseActions(entry, effPrice, getTownGold())}`;
+        r.querySelectorAll("[data-buy-count]").forEach(button => button.onclick = () => {
+          const count = Number(button.dataset.buyCount);
+          const live = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day).stock.find(e=>e.id===entry.id);
+          if (live !== entry || (live.qty != null && count > live.qty)) return renderDistrictMarket(box);
+          const total = effPrice * count;
+          if (getTownGold() < total) return toast("Not enough gold!", "bad");
+          if (terms && terms.pct !== window.OAKHAVEN.Society.market(state,settlement.id).pct) return renderDistrictMarket(box);
+          if (!packPurchase(entry.id, count)) return;
+          spendGoldWithVault(total);
+          if (entry.qty != null) entry.qty -= count;
           sfx("coin");
-          toast(`Bought ${it.name}!`, "gold");
+          showItemGainedPopup(entry.id,count,{label:"Purchased"});
+          toast(`Bought ${count} × ${it.name} for ${total} GP!`, "gold");
+          saveToSlot(activeSaveSlot,true);
           renderDistrictMarket(box); renderSheet();
-        };
+        });
         bindItemTooltip(r.querySelector("[data-item-name]"), entry.id, { price: effPrice });
         buyEl.appendChild(r);
       });
@@ -12551,6 +12804,7 @@
             state.gold += it.value * sellQty;
             sfx("coin");
             toast(`Sold ${sellQty}x ${it.name} for ${it.value * sellQty} GP!`, "good");
+            saveToSlot(activeSaveSlot,true);
             if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
               renderDungeonMerchant();
             } else {
@@ -12562,6 +12816,7 @@
           sellEl.appendChild(r);
         });
       }
+      restore(["Buy","Sell","Merchants"], getTownGold()+" GP");
     }
 
     function renderDistrictGuild(box) {
@@ -12692,7 +12947,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-sky-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-sky-300">${sp.icon || "✨"} ${sp.name} (${sp.mp} MP)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${sp.desc}</div>${summonHtml(sp)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showSpellTooltip(sp, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -12736,7 +12991,7 @@
               : "";
             const r = document.createElement("div");
             r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 hover:border-orange-600/50 text-xs transition";
-            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div></div>
+            r.innerHTML = `<div class="min-w-0"><div class="font-bold text-orange-300">${ab.icon || "💥"} ${ab.name} (⏳ ${ab.cooldown || 3}t CD)</div>${badgesHtml}<div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonHtml(ab)}</div>
               <button class="px-2.5 py-1 rounded font-bold shrink-0 ${ok?"btn-gold":"bg-stone-800 text-stone-500"}" ${ok?"":"disabled"}>${effSpellCost} GP</button>`;
             r.onmouseenter = (e) => showAbilityTooltip(ab, e);
             r.onmousemove = (e) => positionSubclassTooltip(e);
@@ -12915,6 +13170,7 @@
 
       const FORGE_CATEGORIES = [
         { id: "all",        label: "All",               match: () => true },
+        { id: "ammo", label: "Ammunition", match: t => t === "ammo" },
         { id: "weapon",     label: "⚔️ Weapons",        match: t => t === "weapon" },
         { id: "armor",      label: "🛡️ Armor",          match: t => t === "armor" },
         { id: "offhand",    label: "🔰 Off-Hand",       match: t => t === "offhand" },
@@ -12930,7 +13186,7 @@
       };
 
       const activeCat = FORGE_CATEGORIES.find(c => c.id === currentForgeTab) || FORGE_CATEGORIES[0];
-      const FORGE_RARITY_RANK = { common: 1, uncommon: 2, rare: 3, very_rare: 4, legendary: 5, fabled: 6 };
+      const FORGE_RARITY_RANK = Object.fromEntries(Object.entries(RARITY_META).map(([key,meta])=>[key,meta.rank]));
       const getForgeRarityRank = (item) => {
         const r = (item?.rarity || "").toLowerCase();
         if (FORGE_RARITY_RANK[r]) return FORGE_RARITY_RANK[r];
@@ -13157,6 +13413,66 @@
       });
     }
 
+    // Stage edits/deletion on a copy. Never discard a stack or reset its lock
+    // or kit durability if a filter change leaves no room for its contents.
+    function planVaultTabEdit(target, editIdx, nextMeta, remove = false) {
+      ensureStashTabs(target);
+      if (!Number.isInteger(editIdx) || editIdx <= 0 || editIdx >= target.stashTabs.length) return null;
+      const draft = {vaultCapacity: target.vaultCapacity, stashTabs: cloneVaultTabs(target.stashTabs),
+        stashTabMeta: cloneVaultTabMeta(target.stashTabMeta), activeStashTab: editIdx};
+      let displaced;
+      if (remove) {
+        displaced = draft.stashTabs.splice(editIdx, 1)[0];
+        draft.stashTabMeta.splice(editIdx, 1);
+        draft.activeStashTab = 0;
+      } else {
+        const filters = sanitizeVaultTabFilters(nextMeta.filters), kept = [];
+        displaced = [];
+        for (const entry of draft.stashTabs[editIdx]) {
+          const item = ITEMS_DB[getEntryId(entry)];
+          (!filters.length || (item && filters.includes(item.type || "valuable")) ? kept : displaced).push(entry);
+        }
+        if (nextMeta.slots < kept.length) return null;
+        draft.stashTabs[editIdx] = kept;
+        draft.stashTabMeta[editIdx] = {...nextMeta, filters, isGeneral:false};
+      }
+      ensureStashTabs(draft);
+      if (draft.vaultCapacity !== target.vaultCapacity) return null;
+      for (const entry of displaced) {
+        const id = getEntryId(entry);
+        const order = remove ? [0] : getSmartDepositOrder(id,draft).filter(i=>i!==editIdx);
+        let placed = false;
+        for (const i of order) {
+          if (draft.stashTabs[i].length < getTabSlotCapacity(i,draft)) {
+            draft.stashTabs[i].push(entry); placed=true; break;
+          }
+        }
+        if (placed) continue;
+        if (!isStackableMaterial(id)) return null;
+        let remaining=getEntryQty(entry);
+        for (const i of order) {
+          const arr=draft.stashTabs[i];
+          for (let j=0;j<arr.length&&remaining>0;j++) {
+            const other=arr[j];
+            if(getEntryId(other)!==id||isVaultEntryShared(other)!==isVaultEntryShared(entry))continue;
+            const add=Math.min(remaining,Math.max(0,MAX_MAT_STACK-getEntryQty(other)));
+            if(!add)continue;
+            arr[j]={...(typeof other==="object"?other:{}),id,qty:getEntryQty(other)+add};
+            remaining-=add;
+          }
+          if(!remaining)break;
+        }
+        if(remaining)return null;
+      }
+      return {draft,moved:displaced.length};
+    }
+    function applyVaultTabEdit(target,plan) {
+      target.stashTabs=plan.draft.stashTabs;
+      target.stashTabMeta=plan.draft.stashTabMeta;
+      target.activeStashTab=plan.draft.activeStashTab;
+      ensureStashTabs(target);
+    }
+
     let vaultTabModalState = { editIdx: null, box: null, color: "amber", slots: 10, filters: [] };
 
     function closeVaultTabModal() {
@@ -13323,16 +13639,9 @@
           const delArr = curTabs[editIdx] || [];
           const delName = curMeta[editIdx]?.name || `Tab ${editIdx + 1}`;
           const returnedSlots = curMeta[editIdx]?.slots || 0;
-          // Free the custom tab's slots back into General before moving its items into General (guaranteed to fit)
-          curMeta.splice(editIdx, 1);
-          curTabs.splice(editIdx, 1);
-          ensureStashTabs(state);
-          delArr.forEach(entry => {
-            const id = getEntryId(entry);
-            const qty = getEntryQty(entry);
-            if (id && qty > 0) addItemToContainer("stash:0", id, qty, getTabSlotCapacity(0));
-          });
-          state.activeStashTab = 0;
+          const plan=planVaultTabEdit(state,editIdx,null,true);
+          if(!plan)return toast("Cannot delete tab: not enough room to move its items safely.","bad");
+          applyVaultTabEdit(state,plan);
           persistVaultChange();
           closeVaultTabModal();
           toast(`🗑️ Deleted "${delName}" — ${delArr.length ? `moved ${delArr.length} stack(s) & ` : ""}returned ${returnedSlots} slots to ${getTabMeta(0).name}!`, "info");
@@ -13362,6 +13671,9 @@
 
           const nextFilters = sanitizeVaultTabFilters(vaultTabModalState.filters);
           const liveGeneralFree = getGeneralFreeSlots();
+          if(isEdit&&(!curTabs[editIdx]||!state.stashTabMeta[editIdx])) {
+            closeVaultTabModal();return toast("This tab no longer exists. Reopen the vault.","bad");
+          }
           const liveMinSlots = isEdit ? Math.max(1, curTabs[editIdx].length) : 1;
           const liveMaxSlots = isEdit ? (state.stashTabMeta[editIdx].slots + liveGeneralFree) : liveGeneralFree;
           if (!isEdit && liveGeneralFree < 1) {
@@ -13370,76 +13682,12 @@
           const nextSlots = Math.max(liveMinSlots, Math.min(liveMaxSlots, Math.floor(Number(slotsInput?.value || vaultTabModalState.slots) || liveMinSlots)));
 
           if (isEdit) {
-            // Check if any existing items inside this tab no longer match nextFilters
-            const tabArr = curTabs[editIdx];
-            const mismatched = [];
-            const kept = [];
-            tabArr.forEach(entry => {
-              const id = getEntryId(entry);
-              const it = ITEMS_DB[id];
-              const ok = !nextFilters.length || (it && nextFilters.includes(it.type || "valuable"));
-              if (ok) kept.push(entry);
-              else mismatched.push(entry);
-            });
-
-            if (mismatched.length > 0) {
-              // Tentatively check whether General / other matching tabs can absorb mismatched items after slot adjustment
-              const newGenCap = Math.max(0, state.stashTabMeta[0].slots + state.stashTabMeta[editIdx].slots - nextSlots);
-              const genFreeAfter = Math.max(0, newGenCap - curTabs[0].length);
-              if (mismatched.length > genFreeAfter) {
-                // Might still fit via stacking or other matching tabs, let's simulate!
-                const simArr = curTabs[0].map(e => (e && typeof e === "object" ? { ...e } : e));
-                let simFail = false;
-                for (const entry of mismatched) {
-                  const id = getEntryId(entry);
-                  let rem = getEntryQty(entry);
-                  if (isStackableMaterial(id)) {
-                    for (let k = 0; k < simArr.length && rem > 0; k++) {
-                      if (getEntryId(simArr[k]) === id && getEntryQty(simArr[k]) < MAX_MAT_STACK) {
-                        const add = Math.min(rem, MAX_MAT_STACK - getEntryQty(simArr[k]));
-                        simArr[k] = { id, qty: getEntryQty(simArr[k]) + add };
-                        rem -= add;
-                      }
-                    }
-                    while (rem > 0 && simArr.length < newGenCap) {
-                      const add = Math.min(rem, MAX_MAT_STACK);
-                      simArr.push({ id, qty: add });
-                      rem -= add;
-                    }
-                  } else {
-                    while (rem > 0 && simArr.length < newGenCap) {
-                      simArr.push(id);
-                      rem--;
-                    }
-                  }
-                  if (rem > 0) { simFail = true; break; }
-                }
-                if (simFail) {
-                  return toast(`Cannot filter out ${mismatched.length} existing item(s) — not enough space in ${getTabMeta(0).name}!`, "bad");
-                }
-              }
-            }
-
-            state.stashTabMeta[editIdx].name = nextName;
-            state.stashTabMeta[editIdx].color = nextColor;
-            state.stashTabMeta[editIdx].slots = nextSlots;
-            state.stashTabMeta[editIdx].filters = nextFilters;
-            curTabs[editIdx] = kept;
-            ensureStashTabs(state);
-
-            // Re-route mismatched items into matching filtered tabs or General
-            if (mismatched.length > 0) {
-              mismatched.forEach(entry => {
-                const id = getEntryId(entry);
-                const qty = getEntryQty(entry);
-                if (id && qty > 0) addItemToVaultSmart(id, qty);
-              });
-              toast(`✅ Updated "${nextName}" & moved ${mismatched.length} non-matching stack(s) to General!`, "good");
-            } else {
-              toast(`✅ Updated "${nextName}" (${nextSlots} slots)!`, "good");
-            }
+            const plan=planVaultTabEdit(state,editIdx,{name:nextName,slots:nextSlots,filters:nextFilters,color:nextColor});
+            if(!plan)return toast("Cannot update tab: not enough room to move its items safely.","bad");
+            applyVaultTabEdit(state,plan);
+            toast(`✅ Updated "${nextName}" (${nextSlots} slots)${plan.moved ? ` & moved ${plan.moved} non-matching stack(s)` : ""}!`,"good");
           } else {
-            curTabs.push([]);
+            state.stashTabs.push([]);
             state.stashTabMeta.push({
               name: nextName,
               slots: nextSlots,
@@ -13447,7 +13695,7 @@
               color: nextColor,
               isGeneral: false
             });
-            state.activeStashTab = curTabs.length - 1;
+            state.activeStashTab = state.stashTabs.length - 1;
             ensureStashTabs(state);
             toast(`✨ Created tab "${nextName}" with ${nextSlots} slots!`, "gold");
           }
@@ -13515,7 +13763,9 @@
           }).length
         : 0;
 
+      const restore = captureTradeView(box, "vault:"+activeIdx, ["stash-items-list","stash-pack-list"]);
       box.innerHTML = `
+        <div class="trade-info">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h3 class="font-display text-xl font-bold ${state.hardcore ? "text-rose-300" : "text-amber-300"}">${state.hardcore ? "💀 Hardcore Personal Vault" : "Shared Account Vault"}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -13558,7 +13808,7 @@
                 ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
                 : "bg-stone-900 border-stone-700 text-stone-500 cursor-not-allowed"
             }" ${generalFree > 0 ? "" : "disabled"} title="${generalFree > 0 ? `Allocate slots from your ${generalFree} free General slots into a new custom tab` : "No free General slots left to allocate — Expand Vault (+20 Slots) first"}">
-              ➕ New Tab ${generalFree > 0 ? `(${generalFree} free to allocate)` : "(0 free)"}
+              <img class="oh-ui-utility-icon" src="assets/ui/icons/add.svg" alt="" aria-hidden="true"> New Tab ${generalFree > 0 ? `(${generalFree} free to allocate)` : "(0 free)"}
             </button>
             <button id="btn-unlock-stash-tab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
               canBuySlots ? "btn-gold shadow" : "bg-stone-900 border border-stone-700 text-stone-500 cursor-not-allowed"
@@ -13572,7 +13822,8 @@
         <div class="mb-3 px-3 py-2 rounded-lg bg-stone-950/75 border border-stone-800 text-[11px] text-stone-300 flex flex-wrap items-center justify-between gap-2">
           <span>🔒 Vault items are locked to your <strong>Hero Only</strong> by default. Click <strong>🔒 Hero</strong> on any item (or unlock a tab) to let companions craft, study scrolls, or equip upgrades from it.</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+        <div class="trade-lists grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3 rounded-xl bg-stone-950/55 border ${activeColor.panelBorder}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <h4 class="font-display text-xs uppercase text-amber-300 font-bold">${activeMeta.name} (${activeTabArr.length} / ${activeCap})</h4>
@@ -13583,7 +13834,7 @@
                     anyLocked
                       ? "bg-emerald-950/90 hover:bg-emerald-900 border-emerald-500/60 text-emerald-200"
                       : "bg-stone-900 hover:bg-stone-800 border-stone-600 text-stone-200"
-                  }" title="${anyLocked ? "Allow party companions to use all items in this tab" : "Lock all items in this tab to your Hero only"}">${anyLocked ? "🔓 Unlock Tab" : "🔒 Lock Tab"}</button>`;
+                  }" title="${anyLocked ? "Allow party companions to use all items in this tab" : "Lock all items in this tab to your Hero only"}">${anyLocked ? `<img class="oh-ui-utility-icon" src="assets/ui/icons/unlock.svg" alt="" aria-hidden="true"> Unlock Tab` : `<img class="oh-ui-utility-icon" src="assets/ui/icons/lock.svg" alt="" aria-hidden="true"> Lock Tab`}</button>`;
                 })() : ""}
                 ${matchingBackpackCount > 0 ? `<button id="btn-deposit-matching" type="button" class="px-2 py-0.5 rounded bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-500/60 text-[10px] font-bold text-emerald-100">📥 Deposit Matching (${matchingBackpackCount})</button>` : ""}
                 <button id="btn-edit-active-tab" type="button" class="px-2 py-0.5 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[10px] font-semibold text-stone-300">⚙️ Edit Tab</button>
@@ -13620,6 +13871,7 @@
         const targetTabIdx = parseInt(btn.dataset.stashTab, 10);
         btn.onclick = () => {
           state.activeStashTab = targetTabIdx;
+          box.querySelector(".trade-nav")?.remove();
           renderDistrictStash(box);
         };
         btn.addEventListener("dragover", (e) => {
@@ -13651,7 +13903,7 @@
           if (!doesTabAcceptItem(targetTabIdx, id)) {
             return toast(`⛔ "${targetMeta.name}" only accepts: ${formatVaultFilterNames(targetTabIdx)}!`, "bad");
           }
-          const added = addItemToContainer(dstKey, id, qty, targetCap, container.startsWith("stash") ? isVaultEntryShared(srcEntry) : false);
+          const added = addItemToContainer(dstKey, id, qty, targetCap, container.startsWith("stash") ? isVaultEntryShared(srcEntry) : false, getEntryDurability(srcEntry,id));
           if (added <= 0) return toast(`"${targetMeta.name}" is full (${tabs[targetTabIdx].length}/${targetCap})!`, "bad");
           if (added >= qty) srcArr.splice(srcIdx, 1);
           else srcArr[srcIdx] = container.startsWith("stash") ? makeVaultEntry(id, qty - added, isVaultEntryShared(srcEntry)) : { id, qty: qty - added };
@@ -13776,6 +14028,7 @@
             persistVaultChange();
             renderDistrictStash(box); renderSheet();
           };
+          addSplitAction(r, activeContainerKey, i);
           sList.appendChild(r);
         });
       }
@@ -13807,9 +14060,11 @@
             toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "good");
             renderDistrictStash(box); renderSheet();
           };
+          addSplitAction(r, "backpack", i);
           pList.appendChild(r);
         });
       }
+      restore(["Withdraw","Deposit","Manage"], state.backpack.length+"/12");
     }
     function renderDistrictTemple(box) {
       const hasStJude = state.discoveredQuests.includes("st_jude");
@@ -14020,6 +14275,7 @@
       document.getElementById("town-hub-view").classList.add("hidden");
       document.getElementById("adventure-view").classList.remove("hidden");
       clearPendingPartyMove(true);
+      if (adv.roadStory) state.activeAdv.roadStory = {id:adv.randomEncounterId,level:adv.recommendedLevel,zone:adv.pages[1].zone};
       addLog(`Embarked on ${adv.title}!`, "gold");
       goToAdvPage(1);
     }
@@ -14058,7 +14314,9 @@
         const hcGoldMult = (state.hardcore ? 1.25 : 1) + lockGoldMult + treeGoldMult;
         const hcXpMult = (state.hardcore ? 1.20 : 1) + loreXpMult + treeXpMult;
         const endGold = Math.round((page.ending.gold || 0) * endScale * hcGoldMult);
-        const endXp = Math.round((page.ending.xp || 0) * endScale * hcXpMult);
+        const endXp = Progression.award(Math.round((page.ending.xp || 0) * endScale * hcXpMult),adv,"completion");
+        state.activeAdv.endingXpAward = endXp;
+        state.activeAdv.endingGoldAward = endGold;
         if (endGold > 0) {
           if (window.OAKHAVEN?.Party?.splitPartyGold) {
             window.OAKHAVEN.Party.splitPartyGold(state, endGold, getPartyUiContext());
@@ -14088,6 +14346,10 @@
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
         bonusMatIds.forEach(mid => state.activeAdv.lootItems.push(mid));
         if (!adv.isRandomEncounter) {
+          if (!Object.hasOwn(state.completedQuests,adv.id) && window.OAKHAVEN.Society) {
+            const note = window.OAKHAVEN.Society.deed(state,getQuestNearestSettlement(adv)?.id,"quest",adv);
+            if (note) addLog(note,"gold");
+          }
           state.completedQuests[adv.id] = page.ending.trophy;
           if (state.activeQuestId === adv.id) {
             state.activeQuestId = null;
@@ -14101,7 +14363,7 @@
               subtitle: cleanQuestSubtitle(adv.subtitle),
               endingTitle: page.ending.title || "Victory",
               trophy: page.ending.trophy || "",
-              xp: (state.activeAdv.lootXp || 0) + (page.ending.xp || 0),
+              xp: (state.activeAdv.lootXp || 0) + endXp,
               gold: (state.activeAdv.lootGold || 0) + (page.ending.gold || 0),
               items: [...(state.activeAdv.lootItems || [])],
               completedAt: new Date().toISOString()
@@ -14122,7 +14384,7 @@
         state.activeAdv.endingBonusMats = bonusMatIds;
         const matNamesStr = bonusMatIds.length ? ` • Resources: ${bonusMatIds.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
         sfx("victory");
-        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${page.ending.xp} XP, +${page.ending.gold} GP${matNamesStr})`, "gold");
+        addLog(`Completed ${adv.title}: ${page.ending.title}! (+${endXp} XP, +${endGold} GP${matNamesStr})`, "gold");
         advanceWorldTime(60);
       }
 
@@ -14132,7 +14394,7 @@
     }
 
     function handlePartyLootDrops(itemIds, opts = {}) {
-      const ids = (itemIds || []).filter(id => id && ITEMS_DB[id]);
+      const ids = (itemIds || []).filter(id => id && ITEMS_DB[id] && (opts.foundLootChecked || keepFoundLoot(id)));
       if (!ids.length) return { heroNames: [], randomShares: [], rollIds: [], allDropped: [] };
       const PartyMod = window.OAKHAVEN?.Party;
       const living = Array.isArray(state?.party)
@@ -14154,7 +14416,7 @@
         const it = ITEMS_DB[id];
         if (!it) return;
         const t = it.type || "valuable";
-        if (t === "material" || t === "consumable" || t === "bomb") {
+        if (t === "ammo" || t === "material" || t === "consumable" || t === "bomb") {
           const share = PartyMod.distributeRandomPartyItem(id, state, ITEMS_DB, pCtx);
           if (share) {
             randomShares.push(`${it.name} → ${share.winnerName}`);
@@ -14186,9 +14448,10 @@
         }
         if (state.activeAdv) state.activeAdv.lootGold = (state.activeAdv.lootGold || 0) + eff.gold;
       }
-      if (eff.xp) {
-        gainXp(eff.xp);
-        if (state.activeAdv) state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + eff.xp;
+      const effectXp=Progression.award(eff.xp,ADVENTURES[state.activeAdv?.id],"skill");
+      if (effectXp) {
+        gainXp(effectXp);
+        if (state.activeAdv) state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + effectXp;
       }
       const gainedIds = [];
       if (eff.item) gainedIds.push(eff.item);
@@ -14207,7 +14470,20 @@
       if (eff.healHp) state.hp = Math.min(d.maxHp, state.hp + eff.healHp);
       if (eff.healMp) state.mp = Math.min(d.maxMp, state.mp + eff.healMp);
       if (eff.dmg) state.hp = Math.max(0, state.hp - eff.dmg);
-      if (eff.msg) { toast(eff.msg, eff.dmg ? "bad" : "good"); addLog(eff.msg, eff.dmg ? "bad" : "good"); }
+      // Minor mishaps can never kill a traveler or take gold from the vault.
+      for (const [field,cost,label,min] of [["hp",eff.bruise,"HP",1],["mp",eff.drainMp,"MP",0],["gold",eff.loseGold,"gold",0]]) {
+        if (!cost) continue;
+        const loss=Math.min(cost,Math.max(0,(state[field] || 0)-min));
+        if (!loss) continue;
+        state[field]-=loss;
+        toast("-"+loss+" "+label,"bad");
+        addLog("Roadside mishap cost "+loss+" "+label+".","bad");
+      }
+      if (eff.msg) {
+        const msg=effectXp!==eff.xp&&eff.xp?eff.msg.replace(/(\+?)(\d+)\s*XP\b/gi,(match,sign,amount)=>Number(amount)===Number(eff.xp)?sign+effectXp+" XP":match):eff.msg;
+        toast(msg,eff.dmg?"bad":"good");addLog(msg,eff.dmg?"bad":"good");
+      }
+      if(effectXp&&!eff.msg) {toast("+"+effectXp+" XP","good");addLog("+"+effectXp+" XP","good");}
     }
 
     function openSkillCheckPicker(ch, mode = "check") {
@@ -14237,16 +14513,18 @@
           const disabled = actor.downed || (remaining <= 0 && anyStandingWithChecks);
           const fatigued = !actor.downed && remaining <= 0 && !anyStandingWithChecks;
           const fatiguePenalty = fatigued ? -2 : 0;
-          const totalMod = statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
-          const passPct = calc2d6PassPct(totalMod, scaledDc);
-          return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct };
+          const rule=magic().skillRule(actor.char,state,c.skill);
+          const formBonus=magic().checkMod(actor.char,state,c.skill,statVal+skBonus+itemSkBonus)-(statVal+skBonus+itemSkBonus);
+          const totalMod = statVal + skBonus + itemSkBonus + formBonus + torchBonus + fatiguePenalty;
+          const passPct = rule.auto?100:calc2d6PassPct(totalMod, scaledDc);
+          return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct, rule, formBonus };
         });
 
         let bestKey = null;
         let bestScore = -9999;
         evaluated.forEach(ev => {
           if (ev.disabled) return;
-          const score = ev.totalMod * 100 + ev.remaining * 5 + (ev.actor.isHero ? 1 : 0);
+          const score = (ev.rule.auto?100000:ev.totalMod * 100) + ev.remaining * 5 + (ev.actor.isHero ? 1 : 0);
           if (score > bestScore) {
             bestScore = score;
             bestKey = ev.actor.key;
@@ -14272,7 +14550,7 @@
 
         const listEl = body.querySelector("#skill-picker-list");
         evaluated.forEach(ev => {
-          const { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct } = ev;
+          const { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct,rule,formBonus } = ev;
           const isBest = !disabled && actor.key === bestKey;
           const chkBadgeCls = remaining >= 2
             ? "bg-emerald-950 border-emerald-500/60 text-emerald-200"
@@ -14302,13 +14580,13 @@
                 </div>
                 <div class="text-[11px] text-stone-400 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                   <span>Lv.${actor.level} ${actor.className}</span>
-                  <span>• ${c.stat.toUpperCase()} +${statVal}${skBonus ? ` +2` : ""}${itemSkBonus ? ` +${itemSkBonus}` : ""}${torchBonus ? ` +${torchBonus}🔥` : ""}${fatiguePenalty ? ` ${fatiguePenalty}` : ""} = <strong class="text-stone-200">${totalMod >= 0 ? "+" : ""}${totalMod}</strong></span>
+                  <span>• ${c.stat.toUpperCase()} +${statVal}${skBonus ? ` +2` : ""}${itemSkBonus ? ` +${itemSkBonus}` : ""}${formBonus ? ` ${formBonus>=0?"+":""}${formBonus} (Form)` : ""}${torchBonus ? ` +${torchBonus}🔥` : ""}${fatiguePenalty ? ` ${fatiguePenalty}` : ""} = <strong class="text-stone-200">${totalMod >= 0 ? "+" : ""}${totalMod}</strong></span>
                 </div>
               </div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
               <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${chkBadgeCls}">${remaining}/${SKILL_CHECKS_PER_TRIP} Left</span>
-              <span class="text-xs font-bold ${pctCls}">${disabled ? (actor.downed ? "Unavailable" : "Out of Checks") : `${passPct}% Pass`}</span>
+              <span class="text-xs font-bold ${pctCls}">${disabled ? (actor.downed ? "Unavailable" : "Out of Checks") : rule.auto ? "Auto-Pass (Form)" : `${passPct}% Pass`}</span>
             </div>
           `;
           setImgWithFallback(btn.querySelector("img"), actor.tok.primarySrc, actor.tok.fallbackSrc);
@@ -14427,7 +14705,9 @@
       if (ch.check) {
         sfx("dice");
         const c = ch.check;
-        const actor = actorCtx?.actor || getSkillCheckPartyRoster()[0];
+        const roster=getSkillCheckPartyRoster();
+        const actor=roster.find(a=>a.key===actorCtx?.actor?.key)||roster[0];
+        if(!actor||actor.downed)return toast("This party member cannot attempt the check.","info");
         const fatiguePenalty = actorCtx?.fatiguePenalty || 0;
         const remAfter = consumeActorTripCheck(actor.key);
         const statVal = actor.derived?.s?.[c.stat] || 0;
@@ -14436,10 +14716,12 @@
         const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
         const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
         const r = roll2d6();
-        const tot = r.total + statVal + skBonus + itemSkBonus + torchBonus + fatiguePenalty;
-        const ok = tot >= scaledDc;
+        const rule=magic().skillRule(actor.char,state,c.skill);
+        const formBonus=magic().checkMod(actor.char,state,c.skill,statVal+skBonus+itemSkBonus)-(statVal+skBonus+itemSkBonus);
+        const tot = r.total + statVal + skBonus + itemSkBonus + formBonus + torchBonus + fatiguePenalty;
+        const ok = rule.auto || tot >= scaledDc;
         const actorShort = (actor.name || "Hero").split(" ")[0];
-        const desc = `🎲 ${actorShort} • ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${fatiguePenalty?`${fatiguePenalty}(Fatigued)`:""}=${tot} vs DC ${scaledDc} (${remAfter}/${SKILL_CHECKS_PER_TRIP} left) — ${ok?"SUCCESS!":"FAILED!"}`;
+        const desc = rule.auto ? `🐾 ${actorShort} • ${c.skill} automatically succeeds in ${magic().form(actor.char,state)?.name} form (${remAfter}/${SKILL_CHECKS_PER_TRIP} checks left).` : `🎲 ${actorShort} • ${c.stat.toUpperCase()} Check: [${r.d1}+${r.d2}]+${statVal}${skBonus?`+${skBonus}(${c.skill})`:""}${itemSkBonus?`+${itemSkBonus}(Relic)`:""}${formBonus?`${formBonus>=0?"+":""}${formBonus}(Form)`:""}${torchBonus?`+${torchBonus}(🔥Torch)`:""}${fatiguePenalty?`${fatiguePenalty}(Fatigued)`:""}=${tot} vs DC ${scaledDc} (${remAfter}/${SKILL_CHECKS_PER_TRIP} left) — ${ok?"SUCCESS!":"FAILED!"}`;
         addLog(desc, ok ? "good" : "bad");
         renderPartyBar();
         if (ok) {
@@ -14601,7 +14883,7 @@
       if (state) state.outskirtsExpedition = null;
       sfx("death");
       bgm("adventure");
-      state.hp = 0;
+      state.hp = 0;delete state.wildShape;state.persistentSummons=magic().list(state).filter(a=>a.ownerId!=="hero");
       state.activeAdv.dead = true;
       if (state.hardcore) {
         const causeStr = lastNote || `Slain in ${ADVENTURES[state.activeAdv.id]?.title || "battle"}`;
@@ -14620,10 +14902,10 @@
         } catch (_) {}
         if (enshrined) {
           addLog(
-            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged +1 Heroic Soul (Total: ${totalSouls})!`,
+            `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level} in ${ADVENTURES[state.activeAdv.id].title}, entered the Hall of Legends & forged ${Progression.soulLabel(enshrined.soulsEarned)} (Total: ${totalSouls})!`,
             "gold"
           );
-          toast(`🔥 ${state.name} fell at Level ${state.level} and forged +1 Heroic Soul! (Total: ${totalSouls})`, "gold");
+          toast(`🔥 ${state.name} fell at Level ${state.level} and forged ${Progression.soulLabel(enshrined.soulsEarned)}! (Total: ${totalSouls})`, "gold");
         } else {
           addLog(
             `💀 HARDCORE PERMADEATH: ${state.name} perished at Level ${state.level || 1} in ${ADVENTURES[state.activeAdv.id].title} (Reach Lv. ${MAX_HERO_LEVEL} to forge a Heroic Soul).`,
@@ -14665,7 +14947,7 @@
       // CRITICAL DEATH PENALTY: Lose all carried gold, all equipped items, all backpack items!
       state.deaths++;
       state.gold = 0;
-      state.equipment = { weapon: "novice_cudgel", armor: null, offhand: null, accessory: null, cloak: null };
+      state.equipment = { weapon: "novice_cudgel", ranged:null, armor: null, offhand: null, accessory: null, cloak: null };
       state.backpack = [];
       state.blessing = null;
       state.templeBlessed = false;
@@ -14691,6 +14973,29 @@
        ------------------------------------------------------------ */
     let activeCombatSessionId = 0;
 
+    const petOrders=window.OAKHAVEN.PetOrders;
+    petOrders?.init({
+      get state(){return state;}, get combat(){return activeCombat;},
+      get spells(){return SPELLS_LIST;},
+      abilities:a=>getUnlockedSubclassAbilities(a),
+      stats:a=>a===state?getDerived(a):window.OAKHAVEN.Party.getCompanionDerived(a,ITEMS_DB),
+      passives:a=>a===state?getSubclassPassiveTotals(a):window.OAKHAVEN.Party.getCompanionPassiveTotals(a,ITEMS_DB),
+      spellCost:sp=>getSpellCastCost(sp,state),
+      log:msg=>addLog(msg,"good"), warn:msg=>toast(msg,"info"),
+      attack:p=>combatAllyStrike(p),
+      dismissed(){
+        refreshPersistentMagic(true);
+        if(activeCombat)renderCombatPanel();
+        else if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();
+        renderSheet();saveHero();
+      },
+      update(){
+        if(activeCombat)renderCombatPanel();
+        else saveHero();
+        renderSheet();
+      }
+    });
+
     function initCombat(tpl, pageNum) {
       activeCombatSessionId++;
       const mySessionId = activeCombatSessionId;
@@ -14698,6 +15003,8 @@
         window.OAKHAVEN.Party.ensurePartyState(state, ITEMS_DB);
         window.OAKHAVEN.Party.autoUpgradeFromSharedPouch(state, ITEMS_DB, addLog);
       }
+      petOrders?.close();
+      petOrders?.autoPrepare();
       const heroLvl = Math.max(1, state.level || 1);
       const isBoss = !!tpl.isBoss || (tpl.hp || 15) >= 28;
       const scaling = getCombatScaling(state);
@@ -14773,7 +15080,8 @@
         rageActive: false,
         nextSpellDouble: false,
         overchargeTurns: 0,
-        wildShapeActive: false,
+        wildShapeActive: !!magic().form(state,state),
+        wildShapeForm: magic().form(state,state),
         huntersMark: false,
         grandHex: false,
         armorShred: null,
@@ -14813,7 +15121,7 @@
             if (v.state.hero.actionUsed) return toast("Action already used! Move, use a Bonus Action, control a Summon, or click End Turn.", "info");
             const dist = v.getDistFt();
             const wp = v.state.weapon;
-            if (wp?.mode === "ranged" || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft) {
+            if (dist > (wp?.meleeReach || 5) && (rangedGear.profile(state)?.remaining || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft)) {
               combatRangedStrike(v.getSelectedEnemy());
             } else {
               combatStrike(false);
@@ -15157,7 +15465,8 @@
 
       const dist = v.getUnitDistFt ? v.getUnitDistFt(ally, target) : Math.max(Math.abs(ally.x - target.x), Math.abs(ally.y - target.y)) * 5;
       const maxRange = ally.rangeFt || 5;
-      if (dist > maxRange) {
+      if (dist > maxRange && !window.OAKHAVEN.PetBonds.trigger(ally,"charge",target,activeCombat)) {
+        if (ally.hp<=0) return;
         if (!npcOwner) toast(`${ally.name} is ${dist}ft away (range ${maxRange}ft) — click a blue tile to move ${ally.name} closer first!`, "bad");
         return;
       }
@@ -15165,8 +15474,9 @@
       ally.actionUsed = true;
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const r = roll2d6();
-      const tot = r.total + (ally.atk || 5);
-      const isCrit = r.total === 12;
+      const trained = ally.training && window.OAKHAVEN.PetBonds.attack(ally, r.total, target, activeCombat);
+      const tot = trained ? trained.total : r.total + (ally.atk || 5);
+      const isCrit = trained ? trained.crit : r.total === 12;
       const fxRes = v.playAbilityVfx({
         kind: "subclass",
         obj: { name: ally.name, dmgType: ally.dmgType || "physical" },
@@ -15176,12 +15486,23 @@
       });
 
       if (tot >= effEnemyAc || isCrit) {
-        const dr = rollDiceSpec(ally.dmgDice || "2d6");
-        let dmg = dr.total + (ally.dmgBonus || 2);
-        if (ally.undeadDouble && activeCombat.undead) dmg *= 2;
-        if (isCrit) dmg = Math.round(dmg * 1.5);
+        let dmg;
+        if (trained) {
+          dmg = window.OAKHAVEN.PetBonds.damage(ally, roll(6), trained);
+        } else {
+          const dr = rollDiceSpec(ally.dmgDice || "2d6");
+          dmg = dr.total + (ally.dmgBonus || 2);
+          if (ally.undeadDouble && activeCombat.undead) dmg *= 2;
+          if (isCrit) dmg = Math.round(dmg * 1.5);
+        }
         sfx(isCrit ? "crit" : "sword");
+        const before = { injured:target.hp<target.maxHp, wasWounded:target.hp<=target.maxHp/2 };
         applyCombatDamage(dmg, [target]);
+        if (trained) {
+          const killed = target.hp<=0;
+          window.OAKHAVEN.PetBonds.trigger(ally,"hit",target,activeCombat,before);
+          if (killed) window.OAKHAVEN.PetBonds.trigger(ally,"kill",target,activeCombat);
+        }
         v.spawnFloatDelayed(target.x, target.y, `${ally.icon} -${dmg}`, "#6ee7b7", fxRes.impactMs);
         const extras = [];
         if (ally.stunChance && Math.random() < ally.stunChance) {
@@ -15216,22 +15537,28 @@
       renderSheet();
     }
 
+    function petIncomingDamage(ally, dmg, source, foe) {
+      return window.OAKHAVEN.PetBonds.receive(ally,dmg,source,foe,activeCombat);
+    }
+
     function triggerOpportunityAttack(attacker = null, allyVictim = null) {
       if (!activeCombat || activeCombat.stunned > 0) return;
       const v = window.OAKHAVEN?.VTT;
       const foe = attacker || v?.getSelectedEnemy?.() || { name: activeCombat.name, dmg: activeCombat.dmg, x: v?.state?.enemy?.x || 0, y: v?.state?.enemy?.y || 0 };
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
-      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
+      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
       const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
-      const tot = er.total + atk;
+      const tot = er.total + atk - (foe.petBlind || 0);
+      foe.petBlind = 0;
       if (tot >= targetAc || er.total === 12) {
         let hitDmg = Math.max(1, (foe.dmg || activeCombat.dmg) - (allyVictim ? 0 : (subP.dmgReduce || 0)));
         if (!allyVictim && activeCombat.rageActive) hitDmg *= 2;
         sfx("enemyHit");
         if (allyVictim) {
-          allyVictim.hp = Math.max(0, allyVictim.hp - hitDmg);
+          hitDmg = petIncomingDamage(allyVictim, hitDmg, "opportunity", foe);
+          if (activeCombat.hp<=0) return resolveCombatVictory();
           activeCombat.log.unshift(`⚠️ OPPORTUNITY ATTACK! ${foe.name} strikes ${allyVictim.name} (${tot} vs AC ${targetAc}) for ${hitDmg} dmg!`);
           if (v?.state) {
             v.spawnAttackFx(foe.x, foe.y, allyVictim.x, allyVictim.y, "#ef4444", false);
@@ -15265,17 +15592,23 @@
     }
 
     function combatRangedStrike(directTarget = null) {
+      if(magic().form(state,state))return toast("Animal forms use natural melee attacks.","info");
       if (!activeCombat || activeCombat.victoryPending) return;
       if (!checkVttActionReady()) return;
       const v = window.OAKHAVEN?.VTT;
-      const maxRange = v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.rangeFt || 60) : 45;
+      const shot=rangedGear.profile(state);
+      if(!shot)return toast("Equip a ranged weapon first.","info");
+      if(!shot.remaining)return toast(shot.capacity?"Charge this weapon outside combat.":shot.feed+" in your backpack.","info");
+      const maxRange=shot.rangeFt;
       const executeRanged = (target, dist, los) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (!checkVttActionReady()) return;
+        if(dist>maxRange||los?.blocked||target?.hp<=0)return;
+        if(!rangedGear.spend(state,shot))return toast("Loadout changed. Choose a shot again.","info");
         consumeVttAction();
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
-        const effAtk = d.atk + Math.floor((d.s.agility || 0) / 2)
+        const effAtk = d.atk + shot.accuracy + Math.floor((d.s[shot.stat] || 0) / 2)
           + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
           + (activeCombat.huntersMark ? 3 : 0);
         const hasPerception = (state.skills || []).includes("Perception");
@@ -15288,13 +15621,13 @@
         const critThreshold = activeCombat.huntersMark ? Math.min(subP.critRange || 12, 10) : (subP.critRange || 12);
         const isCrit = ks.ks_resolute_technique ? false : (!!(nam?.guaranteedCrit) || r.total >= critThreshold);
 
-        const wItem = state.equipment?.weapon ? ITEMS_DB[state.equipment.weapon] : null;
+        const wItem = shot;
         const fxRes = v?.state
-          ? v.playAbilityVfx({ kind: "ranged", obj: { name: v.state.weapon?.name || "Ranged Shot", dmgType: "piercing", guaranteedCrit: isCrit }, toUnit: target, ctx: { weapon: v.state.weapon, item: wItem }, targeting: { mode: "ranged", rangeFt: maxRange } })
+          ? v.playAbilityVfx({ kind: "ranged", obj: { name: shot.name, dmgType: shot.element, guaranteedCrit: isCrit }, toUnit: target, ctx: { weapon: shot, item: wItem }, targeting: { mode: "ranged", rangeFt: maxRange } })
           : { impactMs: 0 };
 
         if (tot >= effEnemyAc || isCrit || ks.ks_resolute_technique) {
-          let dmg = roll(6) + Math.max(1, Math.floor((d.s.agility || 1) / 2) + Math.floor(effAtk / 4));
+          let dmg = roll(shot.die) + shot.power + Math.max(1, Math.floor((d.s[shot.stat] || 1) / 2) + Math.floor(effAtk / 4));
           if (activeCombat.huntersMark) dmg += 4;
           if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
           if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
@@ -15308,7 +15641,9 @@
             dmg += 4;
             activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
           }
-          let rExtra = "";
+          const elemental=applyElementalMod(dmg,shot.element,activeCombat);
+          dmg=elemental.dmg;
+          let rExtra = elemental.note;
           const cfR = applyCrossfireBonus(dmg, target, true);
           dmg = cfR.dmg;
           if (cfR.note) rExtra += ` [${cfR.note}]`;
@@ -15340,13 +15675,13 @@
             state.currentLuck = Math.min(d.maxLuck, state.currentLuck + 1);
             rExtra += ` (+1 Luck!)`;
           }
-          activeCombat.log.unshift(`🏹 ${nam?.label ? `[${nam.label}] ` : ""}${isCrit ? "CRIT! " : ""}Ranged Shot at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${rExtra}`);
+          activeCombat.log.unshift(`🏹 ${nam?.label ? `[${nam.label}] ` : ""}${isCrit ? "CRIT! " : ""}${shot.name} at ${selE?.name || activeCombat.name} (${dist}ft${coverBonus ? ", Half Cover" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc} for ${dmg} dmg!${rExtra}`);
         } else {
           if (nam) activeCombat.nextAttackMods = null;
           sfx("miss");
           const selE = target || v?.state?.enemy;
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
-          activeCombat.log.unshift(`🏹 Ranged Shot missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
+          activeCombat.log.unshift(`🏹 ${shot.name} missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
         }
         combatAfterPlayer(fxRes.impactMs);
       };
@@ -15360,7 +15695,7 @@
         return;
       }
 
-      beginAbilityTargeting("ranged", { name: v?.state?.weapon?.mode === "ranged" ? (v.state.weapon.name || "Ranged Attack") : "Ranged Attack" }, { key: "core:ranged", weapon: v?.state?.weapon }, ({ target, distFt: tgtDist, los }) => {
+      beginAbilityTargeting("ranged", { name: shot.name }, { key: "core:ranged", weapon: shot }, ({ target, distFt: tgtDist, los }) => {
         executeRanged(target, tgtDist ?? 20, los || { blocked: false, halfCover: false });
       });
     }
@@ -15377,10 +15712,7 @@
       if (v?.active && v.state) {
         if (v.state.moving) return;
         const wp = v.state.weapon;
-        if (wp?.mode === "ranged") {
-          combatRangedStrike(v.getSelectedEnemy());
-          return;
-        } else {
+        {
           const reach = wp?.meleeReach || 5;
           const approach = v.tryAutoApproach(reach);
           if (!approach.ok) {
@@ -15431,7 +15763,7 @@
       if (tot >= effEnemyAc || bonus > 0 || isCrit || ks.ks_resolute_technique) {
         let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus;
         if (activeCombat.huntersMark) dmg += 4;
-        if (activeCombat.wildShapeActive) dmg += (activeCombat.wildShapeForm?.dmg ?? 4);
+        if (activeCombat.wildShapeActive) dmg = Math.max(1,dmg+(activeCombat.wildShapeForm?.dmg||0));
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
         if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
         if (nam) {
@@ -15487,12 +15819,14 @@
 
     function combatSpell(name) {
       if (!activeCombat || activeCombat.victoryPending) return;
+      if(magic().form(state,state))return toast("Return to normal form before casting spells.","info");
       ensureHeroProgressionState(state);
       if (!state.preparedSpells.includes(name)) {
         return toast(`${name} is not prepared! Prepare spells in Oakhaven.`, "bad");
       }
       const sp = SPELLS_LIST.find(s => s.name === name);
       if (!sp) return toast(`Unknown spell: ${name}`, "bad");
+      if(!checkSummon(sp))return;
       const castCost = getSpellCastCost(sp, state);
       if (castCost.resource === "hp") {
         if (state.hp <= castCost.amount) return toast(`Need more than ${castCost.amount} HP for Blood Magic!`, "bad");
@@ -15516,10 +15850,7 @@
 
         // Summoning Spells
         if (sp.summonKey && v?.active && v.state) {
-          consumeVttSlot(slot);
-          if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
-          else state.mp -= freshCost;
-          sfx("summon");
+          if(!checkSummon(sp))return;
           const sumSubP = getSubclassPassiveTotals(state);
           const bestiary = window.OAKHAVEN?.summonBestiary || {};
           const tpl = bestiary[sp.summonKey] || {};
@@ -15527,7 +15858,12 @@
             hp: (tpl.hp || 24) + (sumSubP.summonHpBonus || 0),
             dmgBonus: (tpl.dmgBonus || 2) + (sumSubP.summonDmgBonus || 0)
           });
+          if(!ally)return toast("No space for a summon.","info");
           if (ally) {
+            consumeVttSlot(slot);
+            if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
+            else state.mp -= freshCost;
+            sfx("summon");
             v.playAbilityVfx({ kind: "spell", obj: sp, toUnit: ally, targeting: tInfo.tgt });
             activeCombat.log.unshift(`${ally.icon} [${sp.name}] Summoned ${ally.name} (${ally.hp} HP, AC ${ally.ac}, ${ally.speed}ft) onto the battlemap — click its token to move & attack!`);
             toast(`${ally.icon} Summoned ${ally.name}! Click its token on the map to control it.`, "good");
@@ -16471,8 +16807,15 @@
       renderSheet();
     }
 
+    // Conjured bolts each roll the listed damage. There is no extra hit after the volley.
+    function volleyHit(ab, stats) {
+      const raw = rollDiceSpec(ab.dmgDice).total + (stats[ab.dmgStat] || 0);
+      return applyElementalMod(raw, ab.dmgType, activeCombat).dmg;
+    }
+
     function combatSubclassAbility(ab, opts = {}) {
       if (!activeCombat || activeCombat.victoryPending || !ab) return;
+      if(!checkSummon(ab))return;
       if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) {
         return toast(`${ab.name} can only be used once per combat!`, "info");
       }
@@ -16488,6 +16831,7 @@
       beginAbilityTargeting(abKind, ab, abCtx, (tInfo) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name)) return;
+        if(!checkSummon(ab))return;
         if (state.mp < cost) return toast(`Need ${cost} MP!`, "bad");
         if (!checkVttSlotReady(slot)) return;
         if (ab.craftItem && !ab.dmgDice && !ab.healDice && !ab.multiStrike) {
@@ -16591,7 +16935,7 @@
           for (let k = 0; k < ab.multiStrike; k++) {
             const r = roll2d6();
             if (r.total + effAtk >= effEnemyAc || r.total >= (subP.critRange || 12)) {
-              let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3));
+              let sd = ab.damagePerStrike ? volleyHit(ab, d.s) : roll(6) + Math.max(1, Math.floor(effAtk / 3));
               if (r.total >= (subP.critRange || 12)) sd = Math.round(sd * 1.5);
               if (isExecuteTarget) sd *= 2;
               if (activeCombat.rageActive) sd *= 2;
@@ -16618,7 +16962,7 @@
           activeCombat.log.unshift(`${icon} [${ab.name}] CRITICAL STRIKE for ${dmg} dmg${isExecuteTarget ? " [💀 EXECUTE 2x!]" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
         }
 
-        if (ab.dmgDice || ab.dmgBase) {
+        if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase)) {
           const statKey = ab.dmgStat || "might";
           const statVal = d.s[statKey] || 0;
           const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0);
@@ -16786,6 +17130,7 @@
                 dmgType: "physical",
                 rangeFt: 5
               };
+              sCfg.bond = window.OAKHAVEN.PetBonds?.create(state, ab, abKind, sCfg);
               const ally = v.spawnAlly(tpl ? ab.summonKey : null, sCfg);
               if (ally) {
                 spawnedCount++;
@@ -16842,9 +17187,27 @@
       });
     }
 
-    function openWildShapePicker(onPick) {
+    function canShiftOverworld(actor){
+      return !!state&&!activeCombat&&actor&&(actor===state||(state.party||[]).includes(actor))&&!actor.dead&&!actor.downed&&!actor.townRun&&actor.hp>0&&getHeroClassAbility(actor)?.id==="wild_shape"&&!actor.dailyClassAbilityUsed&&!(actor===state&&state.activeAdv?.classAbilityUsed)&&!magic().form(actor,state);
+    }
+    function shiftOverworld(actor){
+      if(!canShiftOverworld(actor))return toast("Wild Shape is unavailable until its daily use refreshes.","info");
+      const originalState=state;
+      openWildShapePicker(form=>{
+        if(state!==originalState||!canShiftOverworld(actor)||!form)return;
+        const d=actor===state?getDerived(actor,true):window.OAKHAVEN.Party.getCompanionDerived(actor,ITEMS_DB,true);
+        magic().shape(actor,state,form,d.maxHp);
+        actor.dailyClassAbilityUsed=true;
+        if(actor===state&&state.activeAdv)state.activeAdv.classAbilityUsed=true;
+        addLog(actor.name+" assumed "+form.name+" form. "+form.desc,"good");
+        toast(form.icon+" "+actor.name+": "+form.name,"good");
+        refreshPersistentMagic(true);renderSheet();if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();
+        saveToSlot(activeSaveSlot,true);
+      },actor);
+    }
+    function openWildShapePicker(onPick,actor=state) {
       const forms = window.OAKHAVEN?.WILD_SHAPE_FORMS || [];
-      if (!forms.length) { onPick({ id: "bear", name: "Brown Bear", icon: "\u{1F43B}", size: "Large", scale: 1.2, hpPct: 0.4, ac: 3, dmg: 4, move: 10, token: "" }); return; }
+      if (!forms.length) return toast("No Wild Shape forms loaded.","bad");
       const old = document.getElementById("wildShapePicker");
       if (old) old.remove();
       const ov = document.createElement("div");
@@ -16858,7 +17221,7 @@
         </button>`).join("");
       ov.innerHTML = `<div style="background:#0c0a09;border:2px solid #d97706;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:14px;">
         <div style="font:700 17px Inter,sans-serif;color:#fbbf24;margin-bottom:4px;">\u{1F43E} Wild Shape \u2014 choose your form</div>
-        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Bigger beasts are tougher and hit harder; smaller beasts are faster. Lasts for this combat.</div>
+        <div style="font:400 12px Inter,sans-serif;color:#a8a29e;margin-bottom:10px;">Choose a specialist. HP changes proportionally, with no free healing. Animal forms cannot cast spells or use ranged weapons; Lockpicking, Tinkering, Alchemy and Persuasion lose training and take −4 on checks. Lasts ${magic().formDays(actor.level||1)} in-game day(s), or until canceled.</div>
         <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));">${cards}</div>
         <button data-cancel="1" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;background:#292524;color:#d6d3d1;border:1px solid #57534e;cursor:pointer;">Cancel</button>
       </div>`;
@@ -16872,6 +17235,7 @@
 
     function combatClassAbility(ab) {
       if (!activeCombat || activeCombat.victoryPending || !ab || !state.activeAdv) return;
+      if(ab.id==="wild_shape"&&magic().form(state,state)){if(window.OAKHAVEN?.VTT?.state?.turn!=="hero")return;endWildShape(state);renderCombatPanel();renderSheet();renderPartyBar();return;}
       if (state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) {
         return toast(`${ab.name} can only be used once per day — rest until morning or take a Long Rest!`, "info");
       }
@@ -16953,19 +17317,19 @@
             if (!form || !activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
             if (v?.active && v.state && v.state.hero.bonusUsed) return toast("Wild Shape requires your Bonus Action!", "info");
             markDailyClassUsed();
+            magic().shape(state,state,form,getDerived(state,true).maxHp);
             activeCombat.wildShapeForm = form;
-            const hpGain = Math.max(8, Math.ceil(d.maxHp * form.hpPct));
-            state.hp = Math.min(d.maxHp, state.hp + hpGain);
+            const shaped=getDerived(state);
             activeCombat.wildShapeActive = true;
             sfx("heal");
             if (v?.state) {
-              v.state.hero.bonusUsed = true; v.state.hero.moveLeft += form.move; v.recomputeHeroReachable();
+              v.state.hero.bonusUsed = true;v.state.hero.speed=Math.max(5,v.state.hero.speed+magic().moveDelta(state,form));v.state.hero.moveLeft=Math.max(0,v.state.hero.moveLeft+magic().moveDelta(state,form)); v.state.hero.skills=new Set(magic().skills(state,state));v.state.weapon={mode:"melee",meleeReach:5,rangeFt:5,name:form.name+" Claw"};v.recomputeHeroReachable();
               v.state.hero.formTokenPath = form.token; v.state.hero.formIcon = form.icon; v.state.hero.formScale = form.scale;
               v.playAbilityVfx({ kind: "class", obj: ab, targeting: tInfo.tgt });
-              v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} +${hpGain} HP`, "#34d399", 80);
+              v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `${form.icon} ${state.hp}/${shaped.maxHp} HP`, "#34d399", 80);
             }
-            activeCombat.log.unshift(`${form.icon} [WILD SHAPE! \u2022 Bonus Action] ${form.name} form (${form.size}): +${hpGain} HP, +${form.ac} AC, +${form.dmg} Strike DMG${form.move ? `, +${form.move}ft Move` : ""}!`);
-            toast(`${form.icon} Wild Shape: ${form.name}! +${hpGain} HP, +${form.ac} AC`, "good");
+            activeCombat.log.unshift(`${form.icon} Wild Shape: ${form.name}. ${form.desc} HP ${state.hp}/${shaped.maxHp}.`);
+            toast(`${form.icon} Wild Shape: ${form.name}! ${state.hp}/${shaped.maxHp} HP`, "good");
             renderCombatPanel();
             renderSheet();
           });
@@ -17018,7 +17382,7 @@
             const blk = v.getBlockedSet(v.state.hero);
             for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
               const nx = tgt.x + dx, ny = tgt.y + dy;
-              if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+              if (v.canLand(nx, ny, blk)) {
                 v.state.hero.x = nx; v.state.hero.y = ny;
                 v.state.hero.vx = nx; v.state.hero.vy = ny;
                 v.recomputeHeroReachable();
@@ -17190,13 +17554,14 @@
     function combatFlee() {
       if (!activeCombat || !activeCombat.flee) return toast("No escape from this battle!", "bad");
       const dest = activeCombat.flee;
-      if (!state.skills.includes("Stealth")) {
+      if (!hasSkill(state,"Stealth")) {
         const dmg = Math.max(1, activeCombat.dmg - 1);
         applyHeroCombatDamage(dmg);
         if (state.hp <= 0) return triggerDeath("Struck down while fleeing!");
       }
       activeCombat = null;
       window.OAKHAVEN?.VTT?.stop();
+      refreshPersistentMagic(true);
       sfx("miss");
       bgm("adventure");
       goToAdvPage(dest, { type:"info", text:"You disengaged and fell back." });
@@ -17217,7 +17582,7 @@
       const baseGold = Math.round((c.gold || 0) * rMult * hcGoldMult);
       const goldAward = subP.goldFindPct > 0 ? Math.round(baseGold * (1 + subP.goldFindPct / 100)) : baseGold;
       const baseXp = Math.round((c.xp || 25) * rMult * hcXpMult);
-      const xpAward = subP.xpFindPct > 0 ? Math.round(baseXp * (1 + subP.xpFindPct / 100)) : baseXp;
+      const xpAward = Progression.award(subP.xpFindPct > 0 ? Math.round(baseXp * (1 + subP.xpFindPct / 100)) : baseXp,ADVENTURES[state.activeAdv?.id],c.isBoss?"boss":"combat");
       const goldSplit = (goldAward > 0 && window.OAKHAVEN?.Party?.splitPartyGold)
         ? window.OAKHAVEN.Party.splitPartyGold(state, goldAward, getPartyUiContext())
         : { heroGold: goldAward, compShare: 0, shares: 1 };
@@ -17228,20 +17593,20 @@
         state.activeAdv.lootXp = (state.activeAdv.lootXp || 0) + xpAward;
         if (!Array.isArray(state.activeAdv.lootItems)) state.activeAdv.lootItems = [];
       }
-      const rawLootIds = [...(c.items || [])];
+      const rawLootIds = (c.items || []).filter(id => keepFoundLoot(id));
       if (typeof rollEncounterVaultDrop === "function") {
         const bonusDrop = rollEncounterVaultDrop(c);
-        if (bonusDrop) rawLootIds.push(bonusDrop);
+        if (bonusDrop && keepFoundLoot(bonusDrop)) rawLootIds.push(bonusDrop);
         if (state.hardcore && (c.isBoss || Math.random() < 0.5)) {
           const hcDrop = rollEncounterVaultDrop(c);
-          if (hcDrop) {
+          if (hcDrop && keepFoundLoot(hcDrop)) {
             rawLootIds.push(hcDrop);
             addLog(`💀 Hardcore Fortune uncovered extra loot: ${ITEMS_DB[hcDrop]?.name || hcDrop}!`, "gold");
           }
         }
         if (partyHasSkill("Lockpicking") && Math.random() < 0.15) {
           const lockDrop = rollEncounterVaultDrop(c);
-          if (lockDrop) {
+          if (lockDrop && keepFoundLoot(lockDrop)) {
             rawLootIds.push(lockDrop);
             addLog(`🗝️ Lockpicking pried open a hidden cache: ${ITEMS_DB[lockDrop]?.name || lockDrop}!`, "gold");
           }
@@ -17251,9 +17616,9 @@
         const curAdv = state.activeAdv ? ADVENTURES[state.activeAdv.id] : null;
         const advCtx = curAdv ? `${curAdv.title || ""} ${curAdv.subtitle || ""}` : "";
         const matDrops = window.OAKHAVEN.rollEncounterMaterialDrops(c, advCtx);
-        matDrops.forEach(mid => { if (mid) rawLootIds.push(mid); });
+        matDrops.forEach(mid => { if (mid && keepFoundLoot(mid)) rawLootIds.push(mid); });
       }
-      const lootRes = handlePartyLootDrops(rawLootIds, { delayMs: 260 });
+      const lootRes = handlePartyLootDrops(rawLootIds, { delayMs: 260, foundLootChecked: true });
       lootRes.allDropped.forEach(id => {
         if (state.activeAdv) state.activeAdv.lootItems.push(id);
       });
@@ -17295,6 +17660,7 @@
         });
         addLog(`🏕️ Survival Recovery: Party restored +${hGain} HP & +${mGain} MP after battle.`, "good");
       }
+      window.OAKHAVEN.Society?.victory(state,c=>window.OAKHAVEN.Party?.getCompanionDerived(c,ITEMS_DB));
       const goldTxt = goldSplit.shares > 1
         ? `+${goldSplit.heroGold} GP hero / +${goldSplit.compShare} GP allies`
         : `+${goldAward} GP`;
@@ -17306,6 +17672,7 @@
       addLog(msg, "good"); toast(msg, "good");
       advanceWorldTime(30);
       activeCombat = null;
+      refreshPersistentMagic(true);
       renderAdvPage({ type:"good", text:msg });
       renderSheet();
     }
@@ -17666,8 +18033,8 @@
         for (const ally of (v.state.allies || [])) {
           if (ally.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, ally) <= radFt)) {
             anyHit = true;
-            ally.hp = Math.max(0, ally.hp - splashDmg);
-            v.spawnFloat(ally.x, ally.y, `-${splashDmg}`, fxCol);
+            const taken = petIncomingDamage(ally, splashDmg, "area", foe);
+            v.spawnFloat(ally.x, ally.y, `-${taken}`, fxCol);
             if (isSlam && ally.hp > 0 && v.pushUnitAwayFrom) v.pushUnitAwayFrom(ally, foe, 1);
           }
         }
@@ -17716,7 +18083,7 @@
 
     function pickCompanionWildShapeForm(compRef, activeCombat) {
       const forms = window.OAKHAVEN?.WILD_SHAPE_FORMS || [];
-      if (!forms.length) return { id: "bear", name: "Brown Bear", icon: "🐻", size: "Large", scale: 1.2, hpPct: 0.4, ac: 3, dmg: 4, move: 10, token: "" };
+      if (!forms.length) return null;
       const byId = (id) => forms.find(f => f.id === id);
       const lvl = Math.max(1, compRef?.level || 1);
       const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(compRef, ITEMS_DB) || { maxHp: 30 };
@@ -17725,7 +18092,7 @@
       if (compRef.buildId === "grove_keeper" || compRef.stance === "guard" || lowHp) {
         poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["bear", "crocodile", "dire_wolf", "boar"] : ["boar", "badger", "wolf"];
       } else if (compRef.buildId === "storm_warden" || compRef.stance === "aggressive") {
-        poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["giant_eagle", "lion", "dire_wolf", "panther"] : ["panther", "hawk", "wolf"];
+        poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["giant_eagle", "lion", "dire_wolf", "panther"] : ["panther", "boar", "wolf"];
       } else {
         poolIds = (lvl >= 3 || activeCombat?.isBoss) ? ["bear", "dire_wolf", "lion", "panther"] : ["wolf", "panther", "boar", "badger"];
       }
@@ -17750,6 +18117,7 @@
 
       if (phase === "bonus") {
         if (id === "wild_shape") {
+          if(magic().form(compRef,state))return {used:false,spentAction:false};
           const shouldShift = compRef.hp <= Math.ceil(cd.maxHp * 0.75)
             || compRef.mp <= 3
             || compRef.stance === "aggressive"
@@ -17759,24 +18127,25 @@
             || round >= 2;
           if (!shouldShift) return { used: false, spentAction: false };
           const form = pickCompanionWildShapeForm(compRef, activeCombat);
+          if(!form)return {used:false,spentAction:false};
           compRef.dailyClassAbilityUsed = true;
-          const hpGain = Math.max(8, Math.ceil(cd.maxHp * form.hpPct));
-          compRef.hp = Math.min(cd.maxHp, compRef.hp + hpGain);
-          compUnit.hp = compRef.hp;
+          magic().shape(compRef,state,form,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB,true).maxHp);
+          Object.assign(cd,window.OAKHAVEN.Party.getCompanionDerived(compRef,ITEMS_DB));
+          compUnit.hp = compRef.hp;compUnit.maxHp=cd.maxHp;compUnit.ac=cd.ac;compUnit.atk=cd.atk;
           compUnit.wildShapeActive = true;
           compUnit.wildShapeForm = form;
           compUnit.formTokenPath = form.token || null;
           compUnit.formIcon = form.icon || "🐾";
           compUnit.formScale = form.scale || 1;
-          compUnit.speed = (compUnit.speed || 30) + (form.move || 0);
+          compUnit.speed = Math.max(5,(compUnit.speed||30)+magic().moveDelta(compRef,form));
           compUnit.isRanged = false;
           compUnit.rangeFt = 5;
           sfx("heal");
           if (v?.state) {
             v.playAbilityVfx({ kind: "class", obj: ab, fromUnit: compUnit, targeting: { mode: "self", rangeFt: 0 } });
-            v.spawnFloatDelayed(compUnit.x, compUnit.y, `${form.icon} WILD SHAPE! +${hpGain}`, "#34d399", 80);
+            v.spawnFloatDelayed(compUnit.x, compUnit.y, `${form.icon} WILD SHAPE! ${compRef.hp}/${cd.maxHp} HP`, "#34d399", 80);
           }
-          activeCombat.log.unshift(`${form.icon} [${compRef.name} • WILD SHAPE!] Shifts into ${form.name} (${form.size}): +${hpGain} HP, +${form.ac} AC, +${form.dmg} Strike DMG${form.move ? `, +${form.move}ft Move` : ""}!`);
+          activeCombat.log.unshift(`${form.icon} [${compRef.name} • WILD SHAPE!] ${form.name}. ${form.desc}`);
           return { used: true, spentAction: false };
         }
         if (id === "rage") {
@@ -17868,7 +18237,7 @@
           const blk = v.getBlockedSet(compUnit);
           for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
             const nx = target.x + dx, ny = target.y + dy;
-            if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+            if (v.canLand(nx, ny, blk)) {
               compUnit.x = nx; compUnit.y = ny; compUnit.vx = nx; compUnit.vy = ny;
               break;
             }
@@ -18008,6 +18377,7 @@
 
     function executeCompanionAbility(compRef, compUnit, ab, ctx = {}) {
       const { cd, cSubP, target, v, kind = "subclass", itemId = null, item = null, woundTarget = null } = ctx;
+      if(!canSummon(ab,compRef.id))return;
       const Party = window.OAKHAVEN?.Party;
       const heroD = getDerived(state);
       const cost = Math.max(0, ab.mp || 0);
@@ -18030,7 +18400,7 @@
         const blk = v.getBlockedSet(compUnit);
         for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]) {
           const nx = target.x + dx, ny = target.y + dy;
-          if (nx >= 0 && nx < 12 && ny >= 0 && ny < 8 && !blk.has(`${nx},${ny}`) && v.state.grid[ny][nx] !== "wall" && v.state.grid[ny][nx] !== "cover") {
+          if (v.canLand(nx, ny, blk)) {
             compUnit.x = nx; compUnit.y = ny; compUnit.vx = nx; compUnit.vy = ny;
             break;
           }
@@ -18080,7 +18450,7 @@
         for (let k = 0; k < ab.multiStrike; k++) {
           const r = roll2d6();
           if (r.total + effAtk >= effEnemyAc || r.total >= critMin) {
-            let sd = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + (compUnit.wildShapeActive ? (compUnit.wildShapeForm?.dmg || 0) : 0);
+            let sd = ab.damagePerStrike ? volleyHit(ab, cd.s) : roll(6) + Math.max(1, Math.floor(effAtk / 3)) + (compUnit.wildShapeActive ? (compUnit.wildShapeForm?.dmg || 0) : 0);
             if (r.total >= critMin) sd = Math.round(sd * 1.5);
             if (isExecute) sd *= 2;
             if (compUnit.rageActive) sd *= 2;
@@ -18106,7 +18476,7 @@
         activeCombat.log.unshift(`${icon} [${compRef.name} • ${ab.name}] CRITICAL STRIKE for ${cDmg} dmg!`);
       }
 
-      if ((ab.dmgDice || ab.dmgBase) && abTargets.length) {
+      if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase) && abTargets.length) {
         const statVal = cd.s[ab.dmgStat || "might"] || 0;
         const dr = ab.dmgDice ? rollDiceSpec(ab.dmgDice) : { total: 0 };
         let dmg = dr.total + (ab.dmgBonus || 0) + (ab.dmgBase || 0) + statVal;
@@ -18236,6 +18606,7 @@
             dmgBonus: Math.max(1, Math.floor((ab.summon.dmg || 6) / 2)) + (cSubP.summonDmgBonus || 0),
             dmgType: "physical", rangeFt: 5
           };
+          sCfg.bond = window.OAKHAVEN.PetBonds?.create(compRef, ab, kind, sCfg);
           const ally = v.spawnAlly(tpl ? ab.summonKey : null, { ...sCfg, ownerId: compUnit.id });
           if (ally) { spawned++; sfx("summon"); }
         }
@@ -18260,9 +18631,9 @@
 
       const cSubP = Party?.getCompanionPassiveTotals ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : { critRange: 12, skillBonuses: {} };
       const cd = Party.getCompanionDerived(compRef, ITEMS_DB);
-      const wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
+      let wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
-      const cSkills = Array.isArray(compRef.skills) ? compRef.skills : [];
+      const cSkills = magic().skills(compRef,state);
       const herbBonus = cSkills.includes("Herbalism") ? 2 : 0;
       let ownedSummonsActed = false;
       const finishTurn = (delay = 480) => {
@@ -18275,8 +18646,10 @@
           const owned = v.getLivingAllies().filter(a => !v.isPlayerSummon(a) && a.ownerId === compUnit.id);
           for (const ally of owned) {
             if (!activeCombat || !v.active || activeCombat.hp <= 0 || activeCombat.victoryPending) break;
-            ally.moveLeft = ally.speed;
+            ally.moveLeft = ally.speed + (ally.nextMoveBonus || 0);
+            ally.nextMoveBonus = 0;
             ally.actionUsed = false;
+            petOrders?.npcTurn(ally);
             const beforeMove = ally.moveLeft;
             const target = v.moveOwnedSummonAI(ally, compUnit);
             if (!activeCombat || !v.active) break;
@@ -18340,8 +18713,8 @@
       // 2. Gather unlocked Subclass Active Abilities & Equipped Item Active Abilities
       const subActiveAbs = getUnlockedSubclassAbilities(compRef).filter(ab => ab && ab.type === "active" && ab.name);
       const itemActiveAbs = getEquippedItemAbilities(compRef).map(e => ({ ...e, maxCh: e.ab.charges || 0, usedCh: (compRef.dailyItemCharges?.[e.itemId] || 0) }))
-        .filter(e => e.maxCh <= 0 || e.usedCh < e.maxCh);
-      const isSubReady = (ab) => (ab.mp || 0) <= compRef.mp && !(ab.oncePerCombat && (compUnit.usedSubclassAbilities || []).includes(ab.name));
+        .filter(e => (e.maxCh <= 0 || e.usedCh < e.maxCh)&&canSummon(e.ab,compRef.id));
+      const isSubReady = (ab) => canSummon(ab,compRef.id)&&(ab.mp || 0) <= compRef.mp && !(ab.oncePerCombat && (compUnit.usedSubclassAbilities || []).includes(ab.name));
 
       // 3. Bonus-Action Phase BEFORE moving (Wild Shape shifts & gains move, Rage boosts speed, Arcane Surge, etc.)
       let bonusUsed = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: false, distFt: 99 }, v, "bonus").used;
@@ -18419,6 +18792,9 @@
       }
 
       // 5. Move tactically (respects Wild Shape melee shift & bonusSpeedFt!)
+      wp=compUnit.wildShapeActive?{mode:"melee",rangeFt:5}:Party.getCompanionWeaponProfile(compRef,ITEMS_DB);
+      compUnit.isRanged=wp.mode==="ranged";
+      compUnit.rangeFt=wp.rangeFt;
       const ai = v.moveCompanionAI(compUnit, activeCombat);
       const target = ai.targetEnemy || v.getSelectedEnemy();
       if (ai.movedFt > 0 && target) {
@@ -18437,7 +18813,8 @@
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
           .filter(sp => {
-            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase) || mpCostFor(sp) > compRef.mp) return false;
+            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase || sp.summonKey) || mpCostFor(sp) > compRef.mp || !canSummon(sp,compRef.id)) return false;
+            if(sp.summonKey)return true;
             if (!cVfx?.getTargeting) return true;
             const st = cVfx.getTargeting("spell", sp);
             return ai.distFt <= (st.rangeFt || 45);
@@ -18456,20 +18833,22 @@
 
         const preferSpell = !compUnit.wildShapeActive && atkSpells.length > 0 && (compUnit.overchargeTurns > 0 || compUnit.nextSpellDouble || compUnit.empowerNextSpell || Party.CASTER_CLASSES?.has(compRef.classId) || ai.distFt > 10 || Math.random() < 0.55);
         const doWeaponStrike = (isBonusFollowup = false) => {
+          const shot=wp.mode==="ranged"&&!compUnit.wildShapeActive?rangedGear.profile(compRef):null;
+          if(wp.mode==="ranged"&&(!shot||!rangedGear.spend(compRef,shot)))return;
           const r = roll2d6();
           const stealthBonus = (compUnit.roundsTaken === 1 && cSkills.includes("Stealth")) ? 2 : 0;
           const hmBonus = compUnit.huntersMark ? 3 : 0;
           const buffBonus = compUnit.atkBuffTurns > 0 ? (compUnit.atkBuff || 0) : 0;
-          const tot = r.total + cd.atk + buffBonus + stealthBonus + hmBonus;
+          const tot = r.total + cd.atk + buffBonus + stealthBonus + hmBonus + (shot?.accuracy||0);
           const critMin = compUnit.huntersMark ? Math.min(cSubP.critRange || 12, 10) : (cSubP.critRange || 12);
           const isCrit = r.total >= critMin;
-          const wItem = compRef.equipment?.weapon ? ITEMS_DB[compRef.equipment.weapon] : null;
+          const wItem = shot || ITEMS_DB[compRef.equipment?.weapon];
           const strikeLabel = compUnit.wildShapeActive
             ? `${compUnit.wildShapeForm?.icon || "🐾"} ${compUnit.wildShapeForm?.name || "Beast"} Claw`
             : (wItem?.name || (wp.mode === "ranged" ? "Bow Shot" : "Melee Strike"));
           const fx = v.playAbilityVfx({
             kind: (!compUnit.wildShapeActive && wp.mode === "ranged") ? "ranged" : "strike",
-            obj: { name: strikeLabel, dmgType: "physical", guaranteedCrit: isCrit },
+            obj: { name: strikeLabel, dmgType: shot?.element||"physical", guaranteedCrit: isCrit },
             fromUnit: compUnit,
             toUnit: target,
             ctx: { weapon: wp, item: compUnit.wildShapeActive ? null : wItem }
@@ -18477,14 +18856,14 @@
           if (tot >= effEnemyAc || isCrit) {
             const wAtk = compUnit.wildShapeActive ? 0 : (wItem?.atk || 1);
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
-            let dmg = roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
-            if (compUnit.wildShapeActive) dmg += (compUnit.wildShapeForm?.dmg ?? 4);
+            let dmg = shot ? roll(shot.die)+shot.power+Math.max(1,Math.floor((cd.s[shot.stat]||0)/2)) : roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
+            if (compUnit.wildShapeActive) dmg = Math.max(1,dmg+(compUnit.wildShapeForm?.dmg||0));
             if (compUnit.huntersMark) dmg += 4;
             if (activeCombat.undead && cSubP.undeadDmgBonus) dmg += cSubP.undeadDmgBonus;
             if (activeCombat.isBoss && cSubP.bossDmgBonus) dmg += cSubP.bossDmgBonus;
             if (isCrit) dmg = Math.round(dmg * 1.5);
             if (compUnit.rageActive) dmg *= 2;
-            const elem = applyElementalMod(dmg, "physical", activeCombat);
+            const elem = applyElementalMod(dmg, shot?.element||"physical", activeCombat);
             dmg = elem.dmg;
             sfx(isCrit ? "crit" : "sword");
             applyCombatDamage(dmg, [target]);
@@ -18512,6 +18891,7 @@
           executeCompanionAbility(compRef, compUnit, pick.ab, { cd, cSubP, target, v, kind: "item", itemId: pick.itemId, item: ITEMS_DB[pick.itemId] });
         } else if (preferSpell) {
           const sp = atkSpells[Math.floor(Math.random() * atkSpells.length)];
+          if(sp.summonKey){const tpl=window.OAKHAVEN.summonBestiary[sp.summonKey]||{};const ally=v.spawnAlly(sp.summonKey,{ownerId:compRef.id,hp:(tpl.hp||24)+(cSubP.summonHpBonus||0),dmgBonus:(tpl.dmgBonus||2)+(cSubP.summonDmgBonus||0)});if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.dmgStat || sp.stat || "arcana"] || 0;
@@ -18632,7 +19012,8 @@
         const er = roll2d6();
         const flankers = (!ai.isRanged && tgt.unit && v?.countAdjacentEnemies) ? v.countAdjacentEnemies(tgt.unit, foe) : 0;
         const flankBonus = flankers > 0 ? 2 : 0;
-        const atk = activeCombat.atk + flankBonus - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        const atk = activeCombat.atk + flankBonus - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        foe.petBlind = 0;
         const coverBonus = ai.hasHalfCover ? 2 : 0;
         const enemyCrit = er.total === 12;
 
@@ -18641,7 +19022,7 @@
           const compRef = (state.party || []).find(p => p.id === cu.id);
           const cSubP = (compRef && Party?.getCompanionPassiveTotals) ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : {};
           const cd = compRef && Party ? Party.getCompanionDerived(compRef, ITEMS_DB) : { ac: cu.ac || 12 };
-          const targetAc = cd.ac + (cu.wildShapeActive ? (cu.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+          const targetAc = cd.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
           const tot = er.total + atk;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, cu.x, cu.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
@@ -18689,9 +19070,8 @@
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, au.x, au.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
             const baseFoeDmg = foe.dmg || activeCombat.dmg;
-            const hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-            sfx("enemyHit");
-            au.hp = Math.max(0, au.hp - hitDmg);
+            const hitDmg = petIncomingDamage(au, enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg, "direct", foe);
+            sfx(hitDmg ? "enemyHit" : "miss");
             if (v?.state) v.spawnFloat(au.x, au.y, `-${hitDmg}`, "#f87171");
             activeCombat.log.unshift(`💥 ${foe.name} hits ${au.name} (${tot} vs AC ${targetAc}${flankBonus ? " +Flank" : ""}) for ${hitDmg} dmg!`);
           } else {
@@ -18703,7 +19083,7 @@
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
           const enemySyn = Party?.computeCompanySynergies?.(state, ITEMS_DB);
           const ironLineAc = (enemySyn?.ironLine && v?.isAllyWithinFt?.(10)) ? 1 : 0;
-          const heroAc = d.ac + (activeCombat.wildShapeActive ? (activeCombat.wildShapeForm?.ac ?? 3) : 0) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
+          const heroAc = d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
           const tot = er.total + atk - dodgePen;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= heroAc || enemyCrit) {
@@ -18865,6 +19245,12 @@
       } else bEl.classList.add("hidden");
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
+      const merchantScene = page.merchant ? "vexx" : adv.merchantScene || adv.randomEncounterId;
+      const portrait = adv.roadPortrait || (merchantScene === "merchant_bandit_ambush" && state.pendingLivingOutcome?.kind === "take_all"
+        ? "" : window.OAKHAVEN.SettlementMarkets.specialPortrait(merchantScene, state.activeAdv.page));
+      const portraitEl = document.getElementById("adv-merchant-portrait");
+      portraitEl.hidden = !portrait;
+      if (portrait) portraitEl.src = portrait;
       document.getElementById("adv-prose").innerHTML = paras.map(p => `<p>${p}</p>`).join("");
       const dead = state.activeAdv.dead;
       const narrKey = `${adv.id}:${state.activeAdv.page}:${page.title || ""}:${nearestSettle?.id || "oakhaven"}`;
@@ -18938,7 +19324,7 @@
         const upkeepDue = (!adv.isRandomEncounter && !retMap && Array.isArray(state.party) && state.party.length > 0)
           ? ` • 🍺 Inn Upkeep on Return: ${state.party.length * 50} GP`
           : "";
-        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${page.ending.xp} XP, +${page.ending.gold} GP${trophyPart}${matsPart}${upkeepDue}`;
+        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}${upkeepDue}`;
         if (primaryBtn) {
           if (retMap) {
             primaryBtn.textContent = alreadyAtNearest
@@ -18984,11 +19370,11 @@
         const roster = getSkillCheckPartyRoster();
         (page.choices || []).forEach(ch => {
           if (ch.reqSkill && !roster.some(a => !a.downed && a.skills.includes(ch.reqSkill))) return;
-          if (ch.reqSpell && !state.preparedSpells.includes(ch.reqSpell)) return;
+          if (ch.reqSpell && (!state.preparedSpells.includes(ch.reqSpell)||magic().form(state,state))) return;
           if (ch.reqCw && !state.activeAdv.codewords.includes(ch.reqCw)) return;
           const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge);
           let badgeText = ch.badge || "";
-          if (ch.reqSkill && !state.skills.includes(ch.reqSkill)) {
+          if (ch.reqSkill && !hasSkill(state,ch.reqSkill)) {
             const trainedNames = roster
               .filter(a => !a.downed && !a.isHero && a.skills.includes(ch.reqSkill))
               .map(a => a.name.split(" ")[0]);
@@ -19100,6 +19486,12 @@
           if (activeCombat.armorShred && activeCombat.armorShred.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-950/90 border border-orange-400/70 text-[10px] text-orange-200 font-semibold" title="Armor Shredded (-${activeCombat.armorShred.ac} AC)">🔨 -${activeCombat.armorShred.ac} AC (${activeCombat.armorShred.turns}t)</span>`);
           if (activeCombat.markVuln && activeCombat.markVuln.turns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-950/90 border border-rose-400/70 text-[10px] text-rose-200 font-semibold" title="Exposed (+${Math.round(activeCombat.markVuln.pct * 100)}% damage taken)">🎯 +${Math.round(activeCombat.markVuln.pct * 100)}% Dmg (${activeCombat.markVuln.turns}t)</span>`);
           if (activeCombat.tauntTurns > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-400/70 text-[10px] text-amber-200 font-semibold" title="Taunted onto Hero">🧲 Taunted (${activeCombat.tauntTurns}t)</span>`);
+        } else if (hudTarget.kind === "ally" && u.training) {
+          const t = u.training;
+          const bondTag = label => tags.push(`<span class="px-1.5 py-0.5 rounded border border-emerald-500/60 bg-emerald-950 text-emerald-100 text-[10px]">${label}</span>`);
+          bondTag(`Bond Lv ${t.level} · AC ${u.ac} · ATK +${u.atk}`);
+          bondTag(`${+(100*t.dodge).toFixed(1)}% dodge · +${+(100*t.crit).toFixed(1)}% crit`);
+          window.OAKHAVEN.PetBonds.labels(u).forEach(bondTag);
         } else if (hudTarget.kind === "hero" || hudTarget.kind === "companion") {
           const compObj = hudTarget.kind === "companion" ? (state.party || []).find(c => c.id === hudTarget.id) : null;
           const effs = window.OAKHAVEN?.Party?.collectActorEffects?.(
@@ -19228,7 +19620,8 @@
 
       // Bind static combat buttons once for right-click / long-press inspection + hover yellow range previews
       const strikeTgt = getTgt("strike", null);
-      const rangedTgt = getTgt("ranged", null);
+      const rangedProfile=rangedGear.profile(state);
+      const rangedTgt = getTgt("ranged", null,{weapon:rangedProfile});
       const bombTgt = getTgt("bomb", null);
       const torchTgt = getTgt("torch", null);
       const btnStrikeEl = document.getElementById("btn-c-strike");
@@ -19236,7 +19629,11 @@
       const btnLuckEl = document.getElementById("btn-c-luck");
       const btnBombEl = document.getElementById("btn-c-bomb");
       bindRangeHover(btnStrikeEl, strikeTgt, "core:strike");
-      bindRangeHover(btnRangedEl, rangedTgt, "core:ranged");
+      bindRangeHover(btnRangedEl, rangedProfile?rangedTgt:null, "core:ranged");
+      if(btnRangedEl){
+        btnRangedEl.textContent="Ranged"+(rangedProfile?" ("+rangedProfile.remaining+")":"");
+        btnRangedEl.title=rangedProfile?rangedProfile.name+" · "+rangedProfile.feed:"Equip a ranged weapon";
+      }
       bindRangeHover(btnLuckEl, strikeTgt, "core:luck");
       bindRangeHover(btnBombEl, bombTgt, "item:bomb");
       bindRangeHover(torchBtn, torchTgt, "item:torch");
@@ -19251,7 +19648,7 @@
         title: "🏹 Ranged Attack",
         source: "Core Combat Action",
         badges: ["Action", rangedTgt.badge, "Line of Sight"],
-        desc: "Highlight your weapon's yellow range on the board and click any enemy in range and Line of Sight. Half Cover grants the target +2 AC."
+        desc: (rangedProfile?rangedProfile.feed+". ":"Equip a ranged weapon. ")+"Highlight your weapon's yellow range on the board and click any enemy in range and Line of Sight. Half Cover grants the target +2 AC."
       });
       bindAbilityInspect(btnLuckEl, {
         title: "🍀 Test Your Luck Strike",
@@ -19350,7 +19747,8 @@
         const classAb = getHeroClassAbility(state);
         if (classAb) {
           classAbCount++;
-          const used = !!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
+          const shaped=classAb.id==="wild_shape"&&!!magic().form(state,state);
+          const used = !shaped&&!!(state.dailyClassAbilityUsed || state.activeAdv?.classAbilityUsed);
           const clsTgt = getTgt("class", classAb);
           const meleeOut = !used && isMeleeOut(clsTgt);
           const clsKey = `class:${classAb.id}`;
@@ -19359,14 +19757,14 @@
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border shadow-sm ${!used ? "bg-amber-950 hover:bg-amber-900 border-amber-400/80 text-amber-200" : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = used;
           b.title = `[${clsTgt.badge}] ${classAb.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-          b.textContent = `${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Day"})`;
+          b.textContent = shaped?"Return to normal form":`${classAb.icon} ${classAb.name} (${used ? "Used" : "1/Day"})`;
           b.onclick = () => combatClassAbility(classAb);
           bindRangeHover(b, clsTgt, clsKey);
           bindAbilityInspect(b, {
             title: `${classAb.icon} ${classAb.name}`,
             source: "🌟 Class Signature Ability",
             badges: [used ? "Used Today" : "Ready (1/Day)", clsTgt.badge, state.className || "Class"],
-            desc: classAb.desc
+            desc: (classAb.desc||"")+summonDetails(classAb)
           });
           abRow.appendChild(b);
         }
@@ -19377,7 +19775,7 @@
           const used = ab.oncePerCombat && activeCombat.usedAbilities.includes(ab.name);
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
-          const ok = !used && !slotSpent && state.mp >= cost;
+          const ok = !used && !slotSpent && state.mp >= cost && canSummon(ab);
           const subTgt = getTgt("subclass", ab);
           const meleeOut = ok && isMeleeOut(subTgt);
           const subKey = `sub:${ab.name}`;
@@ -19388,21 +19786,21 @@
             : "bg-purple-950 hover:bg-purple-900 border-purple-500/60 text-purple-200";
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-          const tag = used ? "Used" : (cost > 0 ? `${cost} MP` : "1/Combat");
+          b.title = `[${isBonus ? "Bonus Action" : "Action"} • ${subTgt.badge}] ${ab.desc}${summonDetails(ab)}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+          const tag = !canSummon(ab)?"Summon limit":used?"Used":(cost>0?`${cost} MP`:"1/Combat");
           const label = `${ab.icon || "🌟"} ${ab.name} (${isBonus ? "⚡ " : ""}${tag})`;
-          b.textContent = label;
+          b.textContent = label+summonButtonText(ab);
           b.onclick = () => combatSubclassAbility(ab);
           bindRangeHover(b, subTgt, subKey);
           const subInspect = {
             title: `${ab.icon || "🌟"} ${ab.name}`,
             source: `🌟 Subclass Ability (${state.subclassName || "Subclass"})`,
             badges: [isBonus ? "⚡ Bonus Action" : "Action", subTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ab.oncePerCombat ? (used ? "Used (1/Combat)" : "1/Combat") : "Reusable"],
-            desc: ab.desc
+            desc: (ab.desc||"")+summonDetails(ab)
           };
           bindAbilityInspect(b, subInspect);
           abRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect, subTgt, subKey);
+          if (isBonus) addToBonusTray(label+summonButtonText(ab), b.title, ok, () => combatSubclassAbility(ab), undefined, subInspect, subTgt, subKey);
         });
         if (classAbCount === 0) {
           abRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No active class skills unlocked yet.</span>`;
@@ -19423,7 +19821,7 @@
           const hasCharge = maxCh <= 0 || leftCh > 0;
           const isBonus = isBonusAbility(ab);
           const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
-          const ok = hasCharge && !slotSpent && state.mp >= cost;
+          const ok = hasCharge && !slotSpent && state.mp >= cost && canSummon(ab);
           const itemTgt = getTgt("item", ab, { item: ITEMS_DB[itemId] || null });
           const meleeOut = ok && isMeleeOut(itemTgt);
           const itemKey = `item:${itemId}`;
@@ -19434,24 +19832,24 @@
             : "bg-teal-950 hover:bg-teal-900 border-teal-400/70 text-teal-200";
           b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
           b.disabled = !ok;
-          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"} • ${itemTgt.badge}] ${ab.desc}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
+          b.title = `[${itemName} • ${isBonus ? "Bonus Action" : "Action"} • ${itemTgt.badge}] ${ab.desc}${summonDetails(ab)}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
           const parts = [];
           if (isBonus) parts.push("⚡");
           if (maxCh > 0) parts.push(`${leftCh}/${maxCh}`);
           if (cost > 0) parts.push(`${cost} MP`);
           const label = `${ab.icon || "⚡"} ${ab.name}${parts.length ? ` (${parts.join(" ")})` : ""}`;
-          b.textContent = label;
+          b.textContent = label+summonButtonText(ab);
           b.onclick = () => useEquippedItemAbility(itemId, ab, false);
           bindRangeHover(b, itemTgt, itemKey);
           const gearInspect = {
             title: `${ab.icon || "⚡"} ${ab.name}`,
             source: `🏺 Granted by: ${itemName}`,
-            badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} Charges`] : [])],
-            desc: ab.desc || "Activated ability granted by your equipped item."
+            badges: [isBonus ? "⚡ Bonus Action" : "Action", itemTgt.badge, cost > 0 ? `${cost} MP` : "0 MP", ...(maxCh > 0 ? [`${leftCh}/${maxCh} uses left today`] : [])],
+            desc: (ab.desc || "Activated ability granted by your equipped item.")+summonDetails(ab)
           };
           bindAbilityInspect(b, gearInspect);
           gearRow.appendChild(b);
-          if (isBonus) addToBonusTray(label, b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect, itemTgt, itemKey);
+          if (isBonus) addToBonusTray(label+summonButtonText(ab), b.title, ok, () => useEquippedItemAbility(itemId, ab, false), undefined, gearInspect, itemTgt, itemKey);
         });
       }
 
@@ -19475,7 +19873,7 @@
         const isBonus = isBonusSpell(sp);
         const slotSpent = vttS ? (isBonus ? vttS.hero.bonusUsed : vttS.hero.actionUsed) : false;
         const canPay = isHpCost ? (state.hp > mpCost) : (state.mp >= mpCost);
-        const ok = !slotSpent && canPay;
+        const ok = !slotSpent && canPay && canSummon(sp) && !magic().form(state,state);
         const spTgt = getTgt("spell", sp);
         const spSum = cVfx?.getSpellSummary ? cVfx.getSpellSummary(sp, { weapon: wpNow }) : null;
         const meleeOut = ok && isMeleeOut(spTgt);
@@ -19488,9 +19886,10 @@
         b.className = `shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border ${ok ? colorCls : "bg-stone-900 border-stone-800 text-stone-500"} ${meleeOut ? "opacity-65" : ""}`;
         b.disabled = !ok;
         b.title = `[${spSum ? `${spSum.targetLabel} • ${spSum.rangeLabel} • ${spSum.actionLabel}` : `${isBonus ? "Bonus Action" : "Action"} • ${spTgt.badge}`}] ${sp.desc || ""}${meleeOut ? " (Move adjacent to enemy!)" : ""}`;
-        const costTag = isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
+        b.title += summonDetails(sp);
+        const costTag = magic().form(state,state) ? "Animal form" : !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${costTag})`;
-        b.textContent = label;
+        b.textContent = label+summonButtonText(sp);
         b.onclick = () => combatSpell(sp.name);
         bindRangeHover(b, spTgt, spKey);
         const spBadges = spSum
@@ -19500,11 +19899,11 @@
           title: `${sp.icon || "✨"} ${sp.name}`,
           source: `✨ Prepared Spell${spSum?.schoolLabel ? ` • ${spSum.schoolLabel}` : (sp.school ? ` • ${sp.school}` : "")}`,
           badges: spBadges,
-          desc: sp.desc || "Arcane spell."
+          desc: (sp.desc || "Arcane spell.")+summonDetails(sp)
         };
         bindAbilityInspect(b, spInspect);
         spRow.appendChild(b);
-        if (isBonus) addToBonusTray(label, b.title, ok, () => combatSpell(sp.name), undefined, spInspect, spTgt, spKey);
+        if (isBonus) addToBonusTray(label+summonButtonText(sp), b.title, ok, () => combatSpell(sp.name), undefined, spInspect, spTgt, spKey);
       });
       if (combatSpells.length === 0) {
         spRow.innerHTML = `<span class="shrink-0 whitespace-nowrap text-[11px] text-stone-400/80 italic">No combat spells prepared (swap spells in Oakhaven).</span>`;
@@ -19557,7 +19956,7 @@
             title: `${ab.icon || "💥"} ${ab.name}`,
             source: `💥 Martial Ability • ${ab.archetype || "Combat Technique"}`,
             badges: abBadges,
-            desc: ab.desc || "Cooldown-based martial ability."
+            desc: (ab.desc || "Cooldown-based martial ability.")+summonDetails(ab)
           };
           bindAbilityInspect(b, abInspect);
           mabRow.appendChild(b);
@@ -19641,16 +20040,16 @@
         const subP = getSubclassPassiveTotals(ch);
         spd += (subP.bonusSpeedFt || 0);
       }
-      return spd;
+      return Math.max(5,spd+(magic().form(ch,state)?.move||0));
     }
 
     function getCharWeaponRangeLabel(ch) {
+      if(magic().form(ch,state))return "Natural melee • 5 ft";
       const wId = ch?.equipment?.weapon;
       const w = wId ? ITEMS_DB[wId] : null;
       const hay = `${w?.name || ""} ${w?.desc || ""}`.toLowerCase();
-      if ((w?.rangeFt || 0) >= 25 || /bow|crossbow|sling|pistol|musket|rifle|blowgun|dart/.test(hay)) {
-        return `${w?.rangeFt || 60} ft Ranged`;
-      }
+      const shot=rangedGear.profile(ch);
+      if(shot)return shot.rangeFt+" ft Ranged";
       if (/spear|halberd|pike|glaive|whip|trident|lance|polearm|staff/.test(hay)) {
         return "10 ft Reach";
       }
@@ -19678,6 +20077,7 @@
       const isHero = sheetView.mode === "hero";
       const isRecruit = sheetView.mode === "recruit";
       const isCompanion = sheetView.mode === "companion";
+      petOrders?.sheet(activeChar,isRecruit);
       const switcher = document.getElementById("oh-character-select");
       if (switcher) {
         const wrap = document.getElementById("oh-character-switcher");
@@ -19709,8 +20109,8 @@
         if (state.currentLuck > d.maxLuck) state.currentLuck = d.maxLuck;
       }
 
-      if (isHero && state.level > MAX_HERO_LEVEL) { state.level = MAX_HERO_LEVEL; state.xp = 0; }
-      const curLevel = activeChar.level || 1;
+      const curLevel = isHero ? Progression.displayLevel(state) : activeChar.level || 1;
+      const levelLimit = isHero ? Progression.cap(state) : Progression.worldCap(state);
       document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
       fitSheetName();
@@ -19729,6 +20129,7 @@
         if (subLabel) {
           pills.push(`<span class="px-2 py-0.5 rounded-md bg-purple-950/85 border border-purple-500/55 text-purple-200 font-semibold">✨ ${subLabel}</span>`);
         }
+        if (isHero && state.plusCycles) pills.push(`<span class="px-2 py-1 text-amber-200">Game Plus ${state.plusCycles} &middot; World Lv. ${state.level}</span>`);
         if (isHero && state.hardcore) {
           pills.push(`<span class="px-2 py-0.5 rounded-md bg-rose-950/85 border border-rose-500/55 text-rose-200 font-semibold">💀 ${getHardcoreTitle(curLevel, state.bossKills || 0)}</span>`);
         }
@@ -19796,11 +20197,11 @@
       document.getElementById("sheet-hp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curHp/d.maxHp)*100)))}%`;
       document.getElementById("sheet-mp-text").textContent = `${curMp} / ${d.maxMp}`;
       document.getElementById("sheet-mp-bar").style.width = `${Math.max(0, Math.min(100, Math.round((curMp/d.maxMp)*100)))}%`;
-      if (curLevel >= MAX_HERO_LEVEL) {
+      if (curLevel >= levelLimit) {
         document.getElementById("sheet-xp-text").textContent = "MAX LEVEL";
         document.getElementById("sheet-xp-bar").style.width = "100%";
       } else {
-        const xpNeed = curLevel * 100;
+        const xpNeed = Progression.required(curLevel,state.progressionMode,levelLimit);
         const curXp = activeChar.xp || 0;
         document.getElementById("sheet-xp-text").textContent = `${curXp} / ${xpNeed}`;
         document.getElementById("sheet-xp-bar").style.width = `${Math.min(100, Math.round((curXp/xpNeed)*100))}%`;
@@ -19847,7 +20248,7 @@
         if (canRetire) {
           const retireSub = document.getElementById("sheet-retire-sub");
           if (retireSub) {
-            retireSub.textContent = "Enshrine in the Hall of Legends & forge +1 Shared Heroic Soul without dying.";
+            retireSub.textContent = "Retire to forge " + Progression.soulLabel(Progression.souls(state)) + " for all heroes.";
           }
         }
       }
@@ -19951,7 +20352,7 @@
       // Equipment 5 slots (Identical for Hero, Companion, and Recruit)
       const eqEl = document.getElementById("equipment-slots");
       eqEl.innerHTML = "";
-      const slotFallbackIcons = { weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
+      const slotFallbackIcons = { ranged: "↗", weapon: "⚔️", armor: "🛡️", offhand: "🔰", accessory: "💍", cloak: "🧥" };
       const slotFrameImgs = {
         weapon: "images/ui/slot_weapon.png",
         armor: "images/ui/slot_armor.png",
@@ -19959,12 +20360,12 @@
         accessory: "images/ui/slot_ring.png",
         cloak: "images/ui/slot_cloak.png"
       };
-      [["weapon","Weapon"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
+      [["weapon","Weapon"],["ranged","Ranged"],["armor","Armor"],["offhand","Off-Hand"],["accessory","Ring/Amulet"],["cloak","Cloak/Boots"]].forEach(([k,lbl]) => {
         const itemId = activeChar.equipment?.[k];
         const it = itemId ? ITEMS_DB[itemId] : null;
         const imgSrc = (itemId && window.OAKHAVEN_ITEM_IMAGES && window.OAKHAVEN_ITEM_IMAGES[itemId]) || "";
         const fallbackIcon = (it && it.icon) || slotFallbackIcons[k] || "🎒";
-        const frameImg = slotFrameImgs[k] || "images/ui/slot_weapon.png";
+        const frameImg = window.OAKHAVEN?.UIForge?.slot(k) || slotFrameImgs[k] || "images/ui/slot_weapon.png";
         const pills = it && typeof collectItemStatPills === "function" ? collectItemStatPills(it) : [];
         const rarityHtml = it && typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(it.rarity || "common") : "";
         const statHtml = pills.length
@@ -20017,6 +20418,10 @@
         const inspectEl = r.querySelector("[data-inspect-slot]");
         if (it && inspectEl) bindItemTooltip(inspectEl, itemId, { slotLabel: `Equipped (${lbl})` });
         eqEl.appendChild(r);
+        if(k==="ranged" && !isRecruit)rangedGear.controls(eqEl,activeChar,()=>!!activeCombat,()=>{
+          renderSheet();
+          if(activeCombat)renderCombatPanel();
+        });
       });
 
       const invWrap = document.getElementById("sheet-hero-inventory-wrap");
@@ -20047,10 +20452,13 @@
                 if (!cit) return;
                 const rBadge = typeof getRarityBadgeHtml === "function" ? getRarityBadgeHtml(cit.rarity) : "";
                 const qBadge = cqty > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-900/80 border border-amber-500/60 text-[10px] font-bold text-amber-200">x${cqty}</span>` : "";
-                const cPills = ["weapon", "armor", "offhand", "accessory", "cloak"].includes(cit.type) && typeof collectItemStatPills === "function"
+                const cPills = EQUIP_COMPARE_SLOTS.includes(cit.type) && typeof collectItemStatPills === "function"
                   ? collectItemStatPills(cit)
                   : [];
-                const subHtml = cPills.length
+                const cDur = getEntryDurability(entry, cid);
+                const subHtml = cDur !== null
+                  ? `<div class="text-[10px] text-indigo-200">⛺ ${cDur}/${cit.maxDurability || 1} safe nights remaining</div>`
+                  : cPills.length
                   ? `<div class="flex flex-wrap gap-1 mt-0.5">${cPills.map(p => `<span class="text-[9px] px-1.5 py-0.5 rounded border ${p.cls}">${p.lbl}</span>`).join("")}</div>`
                   : `<div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>`;
                 const row = document.createElement("div");
@@ -20075,6 +20483,7 @@
         sheetTownRunBtn.classList.toggle("hidden", !showTrBtn);
       }
       const bpEl = document.getElementById("backpack-grid");
+      const backpackScroll = bpEl.scrollTop;
       bpEl.innerHTML = "";
       if (!state.backpack.length) bpEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Backpack empty.</div>`;
       else state.backpack.forEach((entry, i) => {
@@ -20082,7 +20491,7 @@
         const qty = getEntryQty(entry);
         const it = ITEMS_DB[id];
         if (!it) return;
-        const equippable = ["weapon","armor","offhand","accessory","cloak"].includes(it.type);
+        const equippable = EQUIP_COMPARE_SLOTS.includes(it.type);
         const usable = it.type === "consumable";
         const isSchematic = it.type === "schematic";
         const isSpellScroll = it.type === "spell_scroll";
@@ -20248,8 +20657,10 @@
           }
           renderSheet();
         });
+        addSplitAction(r, "backpack", i);
         bpEl.appendChild(r);
       });
+      bpEl.scrollTop = backpackScroll;
 
       // Shared Party Pouch (5 Slots)
       const PartyMod = window.OAKHAVEN?.Party;
@@ -20259,6 +20670,7 @@
       const pouchEl = document.getElementById("shared-pouch-grid");
       if (pouchCnt) pouchCnt.textContent = `${pouchArr.length} / ${PartyMod?.SHARED_POUCH_SLOTS || 5} Slots`;
       if (pouchEl) {
+        const pouchScroll = pouchEl.scrollTop;
         pouchEl.innerHTML = "";
         if (!pouchArr.length) {
           pouchEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Shared Party Pouch empty (5 slots).</div>`;
@@ -20312,18 +20724,22 @@
             PartyMod?.bindLongPressDrag?.(pr, { container: "sharedPouch", index: pIdx, itemId: pid, itemName: pit.name, icon: "", ctx: getPartyUiContext() });
             pr.querySelectorAll("button").forEach(b => b.onclick = () => {
               if (b.dataset.act === "to_bag") {
-                if (!addToPack(pid, pqty)) return;
-                state.sharedPouch.splice(pIdx, 1);
+                const added = addItemToContainer("backpack", pid, pqty);
+                if (!added) return toast("Backpack full!", "bad");
+                if (added === pqty) state.sharedPouch.splice(pIdx, 1);
+                else state.sharedPouch[pIdx] = { ...entry, qty: pqty - added };
                 sfx("click");
-                toast(`Moved ${pqty}x ${pit.name} → Backpack`, "info");
+                toast(`Moved ${added}x ${pit.name} → Backpack`, "info");
               } else if (b.dataset.act === "drop_pouch") {
                 state.sharedPouch.splice(pIdx, 1);
               }
               renderSheet();
             });
+            addSplitAction(pr, "sharedPouch", pIdx);
             pouchEl.appendChild(pr);
           });
         }
+        pouchEl.scrollTop = pouchScroll;
       }
 
       }
@@ -20349,7 +20765,19 @@
               <span class="font-bold ${usedToday ? "text-stone-400" : "text-amber-300"}">${classAb.icon || "⭐"} ${classAb.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${usedToday ? "bg-stone-800 text-stone-400" : "bg-amber-900/80 text-amber-200"}">${statusLbl}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${classAb.desc}</div>${summonHtml(classAb,activeChar)}`;
+          if(classAb.id==="wild_shape"&&!isRecruit){
+            const f=magic().form(activeChar,state);
+            if(f){
+              const note=document.createElement("div");note.className="text-emerald-200 mt-2";note.textContent=f.name+" • "+magic().remaining(state,activeChar.wildShape.expiresAt)+" left. "+f.desc;sigCard.append(note);
+            }
+            const b=document.createElement("button");b.type="button";b.className="oh-ui-button mt-2 w-full";b.textContent=f?"Return to normal form":"Choose Wild Shape";
+            b.disabled=!!activeCombat||(!f&&!canShiftOverworld(activeChar));b.onclick=()=>{
+              if(activeCombat)return;
+              if(magic().form(activeChar,state)){endWildShape(activeChar);refreshPersistentMagic(true);renderSheet();if(state.mode==="adventure"&&state.activeAdv)renderAdvPage();saveToSlot(activeSaveSlot,true);}
+              else shiftOverworld(activeChar);
+            };sigCard.append(b);
+          }
           classAbEl.appendChild(sigCard);
         }
         if (isSpellcasterClass(activeChar)) {
@@ -20429,7 +20857,7 @@
         } else {
           sub.abilities.forEach(ab => {
             const unlocked = (activeChar.level || 1) >= ab.level;
-            const canUseOoc = isHero && unlocked && ab.ooc && !activeCombat;
+            const canUseOoc = unlocked && !activeCombat && ((isHero && ab.ooc) || (!isRecruit && ab.summonKey));
             const card = document.createElement("div");
             card.className = `p-2 rounded-lg border text-xs ${unlocked ? "bg-purple-950/35 border-purple-500/50" : "bg-stone-950 border-stone-800 opacity-60"}`;
             card.innerHTML = `
@@ -20440,9 +20868,9 @@
                   ${canUseOoc ? `<button class="px-2 py-0.5 rounded bg-purple-800 hover:bg-purple-700 text-purple-100 text-[10px] font-bold">Use${ab.mp ? ` (${ab.mp} MP)` : ""}</button>` : ""}
                 </div>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>`;
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc}</div>${summonHtml(ab,activeChar)}`;
             const useBtn = card.querySelector("button");
-            if (useBtn) useBtn.onclick = () => useOocSubclassAbility(ab);
+            if (useBtn) useBtn.onclick = () => ab.summonKey ? petOrders.cast(isHero?"hero":activeChar.id,ab) : useOocSubclassAbility(ab);
             subAbEl.appendChild(card);
           });
         }
@@ -20466,7 +20894,7 @@
           const metaParts = [];
           metaParts.push(isBonus ? "⚡ Bonus" : "Action");
           if (ab.mp) metaParts.push(`${ab.mp} MP`);
-          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} Charges`);
+          if (maxCh > 0) metaParts.push(`${leftCh}/${maxCh} uses left today`);
           const card = document.createElement("div");
           card.className = "p-2 rounded-lg border text-xs bg-teal-950/35 border-teal-500/50";
           card.innerHTML = `
@@ -20478,7 +20906,7 @@
               </div>
             </div>
             <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${itemName}</div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonHtml(ab,activeChar)}`;
           const useBtn = card.querySelector("button");
           if (useBtn) useBtn.onclick = () => useEquippedItemAbility(itemId, ab, true);
           itemAbEl.appendChild(card);
@@ -20505,13 +20933,13 @@
       }
 
       // 5. Trained Skills & Item Skill Bonuses & Spells
-      const skillNames = (activeChar.skills || [])
-        .map(sk => (typeof sk === "string" ? sk : sk?.name))
-        .filter(Boolean);
+      const skillNames = magic().skills(activeChar,state);
       const gearSkEntries = Object.entries(passives.skillBonuses || {}).filter(([sk, v]) => v && !skillNames.includes(sk));
       const trainedCards = skillNames.map(n => {
         const s = SKILLS_LIST.find(x => x.name === n);
         const gearBonus = passives.skillBonuses?.[n] || 0;
+        const rule=magic().skillRule(activeChar,state,n),granted=!magic().learned(activeChar).includes(n);
+        const formPill=(rule.auto||rule.mult!==1||rule.penalty||granted)?`<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-200 text-[9px]">${granted?"Form skill ":""}${rule.auto?"Auto-pass":rule.mult!==1?"×"+rule.mult+" check mod":""}${rule.penalty?" "+rule.penalty:""}</span>`:"";
         const gearPill = gearBonus ? `<span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-500/50 text-[9px] font-bold text-teal-200">+${gearBonus} Gear</span>` : "";
         const perksHtml = Array.isArray(s?.perks) && s.perks.length
           ? `<div class="mt-1 space-y-0.5">${s.perks.map(p => `<div class="text-[10px] text-stone-300 leading-snug"><span class="text-teal-300 font-semibold">[${p.tag}]</span> ${p.text}</div>`).join("")}</div>`
@@ -20521,7 +20949,7 @@
             <span class="font-bold text-amber-300">${s?.icon ? `${s.icon} ` : ""}${s ? s.name : n}</span>
             <div class="flex items-center gap-1 shrink-0">
               <span class="px-1.5 py-0.5 rounded bg-amber-950/70 border border-amber-700/40 text-[9px] font-semibold text-amber-200">+2 Trained</span>
-              ${gearPill}
+              ${gearPill}${formPill}
             </div>
           </div>
           ${perksHtml}
@@ -20703,7 +21131,7 @@
                     ${cdNow > 0 ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 text-[9px] font-bold uppercase">On CD (${cdNow}t)</span>` : (isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`)}
                   </div>
                   ${renderAbilityBadgeRow(ab)}
-                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>
+                  <div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>${summonHtml(ab,activeChar)}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   ${inTownAb ? `<button data-act="prep_ab" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
@@ -20741,7 +21169,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 text-[9px] font-bold uppercase">Known</span>
                 </div>
                 ${ab ? renderAbilityBadgeRow(ab) : ""}
-                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}`;
+                ${ab?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${ab.desc}</div>` : ""}${summonHtml(ab,activeChar)}`;
               shAbEl.appendChild(r);
             });
           }
@@ -20771,11 +21199,11 @@
                 ${isPrepared ? `<span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Prepared</span>` : `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 text-[9px] uppercase">Unprepared</span>`}
               </div>
               ${renderSpellBadgeRow(sp)}
-              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>
+              <div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>${summonHtml(sp,activeChar)}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${inTownNow ? `<button data-act="prep" class="px-2 py-1 rounded text-[10px] font-bold ${isPrepared ? "bg-stone-800 hover:bg-stone-700 text-stone-300" : "bg-amber-900/70 hover:bg-amber-800 text-amber-100"}">${isPrepared ? "Unprepare" : "Prepare"}</button>` : ""}
-              ${sp.ooc && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
+              ${(sp.ooc || sp.summonKey) && !activeCombat && isPrepared ? `<button data-act="cast" class="px-2 py-1 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[10px] font-bold">Cast</button>` : ""}
             </div>`;
 
           const pb = r.querySelector('[data-act="prep"]');
@@ -20796,6 +21224,7 @@
 
           const cb = r.querySelector('[data-act="cast"]');
           if (cb) cb.onclick = () => {
+            if (sp.summonKey) return petOrders.cast("hero",sp);
             if (!state.preparedSpells.includes(n)) return toast(`${sp.name} must be prepared to cast!`, "bad");
             if (state.mp < sp.mp) return toast(`Need ${sp.mp} MP!`, "bad");
             const sum = window.OAKHAVEN?.CombatVFX?.getSpellSummary?.(sp);
@@ -20822,7 +21251,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-sky-900/80 text-sky-200 text-[9px] font-bold uppercase">Known</span>
               </div>
               ${sp ? renderSpellBadgeRow(sp) : ""}
-              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}`;
+              ${sp?.desc ? `<div class="text-[10px] text-stone-400 mt-1">${sp.desc}</div>` : ""}${summonHtml(sp,activeChar)}`;
             spEl.appendChild(r);
           });
         }
@@ -21051,11 +21480,15 @@
        11. MID-DUNGEON MERCHANT MODAL (VEXX'S STALL)
        ------------------------------------------------------------ */
     function openDungeonMerchant() {
+      document.querySelector("#modal-dungeon-merchant .trade-nav")?.remove();
       document.getElementById("modal-dungeon-merchant").classList.remove("hidden");
       renderDungeonMerchant();
     }
 
     function renderDungeonMerchant() {
+      const panel = document.querySelector("#modal-dungeon-merchant > .leather-panel");
+      const restore = captureTradeView(panel,"dungeon",["dm-buy","dm-sell"],panel.querySelector(".trade-lists"));
+      document.getElementById("dm-portrait").src = window.OAKHAVEN.SettlementMarkets.specialPortrait("vexx","trade");
       document.getElementById("dm-gold").textContent = state.gold;
 
       const buyEl = document.getElementById("dm-buy");
@@ -21063,20 +21496,23 @@
       SHOPS.vexx_dungeon.stock.forEach(entry => {
         const it = ITEMS_DB[entry.id];
         const effPrice = getEffectiveShopBuyPrice(entry.price, entry.id);
-        const ok = state.gold >= effPrice && state.backpack.length < 12;
+
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div><div class="font-bold text-amber-200">${it.name}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
-          <button class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${effPrice} GP${effPrice < entry.price ? " 🗣️" : ""}</button>`;
-        r.querySelector("button").onclick = () => {
-          if (!addToPack(entry.id)) return;
-          state.gold -= effPrice;
+          ${purchaseActions(entry, effPrice, state.gold)}`;
+        r.querySelectorAll("[data-buy-count]").forEach(button => button.onclick = () => {
+          const count = Number(button.dataset.buyCount);
+          const total = count * effPrice;
+          if (state.gold < total || !packPurchase(entry.id, count)) return;
+          state.gold -= total;
           sfx("coin");
-          toast(`Bought ${it.name} from Vexx!`, "gold");
-          addLog(`Bought ${it.name} from Vexx (-${effPrice} GP).`, "gold");
+          showItemGainedPopup(entry.id,count,{label:"Purchased"});
+          toast(`Bought ${count} × ${it.name} from Vexx!`, "gold");
+          addLog(`Bought ${count} × ${it.name} from Vexx (-${total} GP).`, "gold");
           renderDungeonMerchant();
           renderSheet();
-        };
+        });
         buyEl.appendChild(r);
       });
 
@@ -21115,6 +21551,7 @@
           sellEl.appendChild(r);
         });
       }
+      restore(["Buy","Sell"]);
     }
 
     /* ------------------------------------------------------------
@@ -21419,6 +21856,7 @@
       if (!state) return;
       const idx = Math.max(0, Math.min(MAX_SAVE_SLOTS - 1, slotIdx));
       try {
+        window.OAKHAVEN?.VTT?.syncPersistentAllies?.();magic().prune(state);
         const vaultObj = syncSharedVaultFromState(state);
         const slots = getSaveSlots();
         activeSaveSlot = idx;
@@ -21495,7 +21933,7 @@
                 ${isCurrent ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50">Active</span>` : ""}
               </div>
               <div class="font-display text-sm font-bold text-amber-100 truncate mt-0.5">${slotData.name}</div>
-              <div class="text-[10px] text-stone-400 truncate">Lv.${slotData.level || 1} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests${posLabel}</div>
+              <div class="text-[10px] text-stone-400 truncate">Lv.${Progression.displayLevel(slotData)} ${slotData.plusCycles ? "NG+"+slotData.plusCycles : ""} ${racePart}${slotData.className || ""}${subPart} • ${doneCount} Quests${posLabel}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -21561,6 +21999,7 @@
       if (!loaded || !loaded.name || !loaded.baseStats) {
         throw new Error("Invalid save data format.");
       }
+      rangedGear.migrate(loaded);
       if (!loaded.townPos) loaded.townPos = { x: 11, y: 11 };
       if (!Array.isArray(loaded.discoveredQuests)) {
         const lvl1Pool = Object.values(ADVENTURES).filter(
@@ -21575,11 +22014,20 @@
         const mSub = SUBCLASSES.find(sc => sc && sc.id === loaded.subclassId);
         if (mSub) loaded.subclassName = mSub.name;
       }
+      window.OAKHAVEN?.VTT?.stop();
+      state=loaded;activeCombat=null;
+      for(const c of [state,...(state.party||[])])if(c?.wildShape){
+        const d=c===state?getDerived(c,true):window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB,true);
+        magic().migrate(c,state,d.maxHp);
+      }
       ensureHeroProgressionState(loaded);
       window.OAKHAVEN?.Party?.ensurePartyState?.(loaded, ITEMS_DB);
-      state = loaded;
-      activeCombat = null;
+      magic().prune(state);
       showMainScreen();
+      if (state.activeAdv?.id === "_wilderness_encounter" && state.activeAdv.roadStory) {
+        const {id,level,zone}=state.activeAdv.roadStory;
+        ADVENTURES._wilderness_encounter=window.OAKHAVEN.OutskirtsEncounters.restoreRoadStory(id,level,zone);
+      }
       if (state.mode === "adventure" && state.activeAdv && ADVENTURES[state.activeAdv.id]) {
         closeBuildingModal();
         document.getElementById("town-hub-view").classList.add("hidden");
@@ -21648,13 +22096,42 @@
         else renderCreationValidation(missing);
       }
     });
+    function renderProgressionPicker(scope) {
+      const grid=document.getElementById(scope+"-progression-grid"),desc=document.getElementById(scope+"-progression-desc");
+      if(!grid)return;
+      const target=scope==="menu"&&state?state:creation,selected=Progression.mode(target.progressionMode);
+      const limit=Progression.cap(target);
+      if(desc) desc.textContent=selected.desc+" "+Progression.totalTo(limit,selected.id).toLocaleString()+" total XP to level "+limit+"."+
+        (target.hardcore ? (target.level>=limit ? " Earned at retirement or death: "+Progression.soulLabel(Progression.souls(target))+"." :
+          " At level 20, retirement or death awards one Soul per 31,350 XP earned, minimum one. Switching speed keeps credit for past XP.") : "");
+      grid.innerHTML="";
+      for(const mode of Object.values(Progression.modes)){
+        const btn=document.createElement("button");btn.type="button";
+        btn.className="oh-ui-button oh-ui-button--small whitespace-normal min-w-0 text-center "+(mode.id===selected.id?"border-amber-400 bg-amber-950 text-amber-100":"oh-ui-button--secondary");
+        btn.setAttribute("aria-pressed",String(mode.id===selected.id));
+        btn.textContent=mode.label+" ("+mode.multiplier+"× XP required)";
+        btn.onclick=()=>{
+          if(target===state){
+            Progression.setMode(state,mode.id);
+            saveToSlot(activeSaveSlot,true);
+            renderSheet();renderPartyBar();
+            toast("Progression: "+mode.label+" • current levels retained.","info");
+          }else creation.progressionMode=mode.id;
+          sfx("click");renderProgressionPicker(scope);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
     function renderCreationDifficulty() {
+      if (creation.hardcore) creation.difficulty = "veteran";
+      renderProgressionPicker("creation");
       const grid = document.getElementById("creation-difficulty-grid");
       const desc = document.getElementById("creation-difficulty-desc");
       const pill = document.getElementById("creation-difficulty-pill");
       if (!grid) return;
       const cur = DIFFICULTY_MODES[creation.difficulty] || DIFFICULTY_MODES.veteran;
-      if (desc) desc.textContent = cur.desc;
+      if (desc) desc.textContent = creation.hardcore ? "Hardcore uses Standard difficulty with permadeath and no Game Plus." : cur.desc + " Difficulty is permanent.";
       if (pill) pill.textContent = `${cur.icon} ${cur.label} (${cur.short})`;
       grid.innerHTML = "";
       Object.values(DIFFICULTY_MODES).forEach(m => {
@@ -21670,7 +22147,13 @@
           <div class="font-display text-xs font-bold">${m.icon} ${m.label}</div>
           <div class="text-[10px] ${active ? "text-amber-300" : "text-stone-400"}">${m.short}</div>
         `;
+        if (m.id === "tactician" || m.id === "nightmare" || (creation.hardcore && m.id === "adventurer")) {
+          btn.disabled = true;
+          btn.className += " opacity-60 cursor-not-allowed";
+          btn.lastElementChild.textContent = m.id === "tactician" ? "Game Plus 1" : m.id === "nightmare" ? "Game Plus 2+" : "Story only";
+        }
         btn.onclick = () => {
+          if (btn.disabled) return;
           creation.difficulty = m.id;
           sfx("click");
           renderCreationDifficulty();
@@ -21679,40 +22162,58 @@
       });
     }
 
-    function renderMenuDifficulty() {
-      const grid = document.getElementById("menu-difficulty-grid");
-      const desc = document.getElementById("menu-difficulty-desc");
-      const badge = document.getElementById("menu-difficulty-badge");
-      if (!grid) return;
-      const curId = state ? (state.difficulty || "veteran") : (creation.difficulty || "veteran");
-      const cur = DIFFICULTY_MODES[curId] || DIFFICULTY_MODES.veteran;
-      if (desc) desc.textContent = cur.desc;
-      if (badge) badge.textContent = `${cur.icon} ${cur.label}`;
-      grid.innerHTML = "";
-      Object.values(DIFFICULTY_MODES).forEach(m => {
-        const active = m.id === cur.id;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `px-2 py-2 rounded-lg border text-center transition ${
-          active
-            ? "bg-amber-950/90 border-amber-400 text-amber-100 font-bold shadow"
-            : "bg-stone-900 hover:bg-stone-800 border-stone-700 text-stone-300"
-        }`;
-        btn.innerHTML = `<div class="text-xs leading-tight">${m.icon} ${m.label}</div><div class="text-[9px] opacity-80">${m.short}</div>`;
-        btn.onclick = () => {
-          if (state) state.difficulty = m.id;
-          else creation.difficulty = m.id;
-          sfx("click");
-          renderMenuDifficulty();
-          renderCreationDifficulty();
-          if (state && currentDistrict === "square" && buildingModalOpen) {
-            const box = document.getElementById("town-district-content");
-            if (box) renderDistrictSquare(box);
-          }
-          toast(`${m.icon} Campaign Difficulty set to ${m.label}!`, "info");
-        };
-        grid.appendChild(btn);
+    async function beginGamePlus() {
+      const hero = state, slot = activeSaveSlot;
+      const next = Progression.nextDifficulty(hero);
+      if (!next || Progression.displayLevel(hero) !== MAX_HERO_LEVEL || activeCombat) return;
+      const tier = DIFFICULTY_MODES[next].label;
+      const ok = await window.OAKHAVEN.Dialog.confirm({
+        title: "Begin Game Plus " + (Progression.cycles(hero)+1) + "?",
+        message: "Return to level 1 on " + tier + " with the world at level " + (hero.level+1) +
+          ". Keep your stats, abilities, belongings, party and quest progress. Your XP bar resets. This updates your current save and cannot be undone.",
+        confirmText: "Begin Game Plus", cancelText: "Stay at level 20", tone: "gold"
       });
+      if (!ok || state !== hero || slot !== activeSaveSlot || activeCombat) return;
+      const before = {level:hero.level, xp:hero.xp, difficulty:hero.difficulty, plusCycles:hero.plusCycles};
+      if (!Progression.startPlus(hero)) return;
+      saveToSlot(slot,true);
+      const saved = getSaveSlots()[slot];
+      if (saved?.plusCycles !== hero.plusCycles || saved.level !== hero.level || saved.name !== hero.name) {
+        Object.assign(hero,before);
+        toast("Game Plus could not be saved. Your run is unchanged.", "bad");
+        return;
+      }
+      renderMenuDifficulty();
+      renderSheet();
+      renderPartyBar();
+      toast("Game Plus " + hero.plusCycles + " started on " + tier + ". World level " + hero.level + ".", "gold");
+    }
+
+    function renderMenuDifficulty() {
+      renderProgressionPicker("menu");
+      const grid = document.getElementById("menu-difficulty-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const hero = state || creation;
+      const cur = getDifficultyCfg(hero);
+      const next = Progression.nextDifficulty(hero);
+      const ready = state && next && Progression.displayLevel(hero) === MAX_HERO_LEVEL;
+      document.getElementById("menu-difficulty-badge").textContent = cur.label +
+        (hero.plusCycles ? " / Game Plus " + hero.plusCycles : "");
+      const note = hero.hardcore ? "At level 20, retire or fall to forge shared Heroic Souls." :
+        Progression.story(hero) ? "Story mode scales with you through level 99." :
+        "World level " + (hero.level || 1) + ". " + (ready ? "You can begin Game Plus." :
+          "Reach level 20 for Game Plus on " + DIFFICULTY_MODES[next].label + ".");
+      document.getElementById("menu-difficulty-desc").textContent = note + " Difficulty is locked.";
+      if (!ready) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "oh-ui-button col-span-full w-full";
+      btn.disabled = !!activeCombat;
+      btn.textContent = activeCombat ? "Finish combat to begin Game Plus" :
+        "Begin Game Plus " + (Progression.cycles(hero)+1) + " / " + DIFFICULTY_MODES[next].label;
+      btn.onclick = beginGamePlus;
+      grid.appendChild(btn);
     }
 
     function renderHardcoreToggle() {
@@ -21724,12 +22225,12 @@
       if (creation.hardcore) {
         btn.className = "w-full p-3.5 rounded-xl bg-red-950/85 hover:bg-red-950 border-2 border-red-500/80 text-left flex items-center justify-between gap-3 transition shadow-lg";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: ON (Iron-Will Fortune & Permadeath)"; titleEl.className = "font-display text-sm font-bold text-rose-200"; }
-        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & +1 Heroic Soul at Lv. 20 on Retire or Fall for all heroes' 121-Node Passive Trees! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
+        if (descEl) { descEl.textContent = "Rewards: +20% XP, +25% Gold, Boosted Rare/Boss Drops, & 1 to 8 Heroic Souls at Lv. 20 on Retire or Fall for all heroes' 121-Node Passive Trees! Risk: Permadeath."; descEl.className = "text-[11px] text-amber-200/90"; }
         if (pillEl) { pillEl.textContent = "💀 Hardcore"; pillEl.className = "px-2.5 py-1 rounded-full bg-red-900 border border-red-400 text-[10px] font-bold uppercase text-rose-100 shrink-0"; }
       } else {
         btn.className = "w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition";
         if (titleEl) { titleEl.textContent = "Hardcore Mode: OFF"; titleEl.className = "font-display text-sm font-bold text-stone-200"; }
-        if (descEl) { descEl.textContent = "Standard Hero — Resurrect at the Temple and spend earned Heroic Souls on the 121-Node Passive Tree. Toggle ON for Hardcore (+20% XP, +25% Gold, Boosted Rare Loot & forge +1 Heroic Soul at Lv. 20)."; descEl.className = "text-[11px] text-stone-400"; }
+        if (descEl) { descEl.textContent = "Standard and Story heroes can resurrect at the Temple and use shared Heroic Souls. Enable Hardcore for permadeath, bonus XP and loot."; descEl.className = "text-[11px] text-stone-400"; }
         if (pillEl) { pillEl.textContent = "Standard"; pillEl.className = "px-2.5 py-1 rounded-full bg-stone-800 border border-stone-600 text-[10px] font-bold uppercase text-stone-300 shrink-0"; }
       }
     }
@@ -21993,6 +22494,7 @@
           const layered = window.OAKHAVEN?.QUEST_LOCATIONS?.getLayeredClue?.(adv.id, ADVENTURES) || qLoc?.layeredClue || null;
           const isActive = state.activeQuestId === adv.id;
           const hLvl = getQuestHintLevel(adv.id, state);
+          const knownHere = state.discoveredWorldTiles?.includes(qLoc?.nodeId);
           const hintBadgeHtml = hLvl >= 3
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-900/90 border border-yellow-400/70 text-yellow-200">⭐ Exact Location</span>`
             : hLvl === 2
@@ -22002,9 +22504,10 @@
                 : "";
           const clueBlockHtml = layered
             ? `<div class="rounded-lg bg-stone-900/75 border border-amber-800/35 px-2.5 py-2 space-y-1 text-[11px] text-stone-300">
-                 <div><span class="text-amber-300 font-semibold">🗺️ Region:</span> ${layered.region}</div>
-                 <div><span class="text-emerald-300 font-semibold">🪧 Fork Tell:</span> ${layered.fork}</div>
-                 <div><span class="text-sky-300 font-semibold">🌬️ Sign:</span> ${layered.sensory}</div>
+                 <div>🗺️ ${layered.region}</div>
+                 ${hLvl >= 1 ? `<div class="text-emerald-300">🪧 ${layered.fork}</div>` : ""}
+                 ${hLvl >= 2 ? `<div class="text-sky-300">🔎 ${layered.sensory}</div>` : ""}
+                 ${hLvl >= 3 || knownHere ? `<div class="text-yellow-200">⭐ ${qLoc.label}</div>` : ""}
                </div>`
             : `<div class="text-[11px] text-stone-300 italic pt-0.5">
                  🧭 ${qLoc?.clue ? `<strong class="text-emerald-300">Location Clue:</strong> ${qLoc.clue}` : `<strong class="text-amber-200/90">${biome.dirHint}</strong> — travel down Outskirts trails to uncover this quest.`}
@@ -22030,6 +22533,21 @@
             <p class="text-xs text-stone-300 leading-relaxed">${adv.summary}</p>
             ${clueBlockHtml}
           `;
+          const trailNotes = window.OAKHAVEN.QuestClues?.notes(state, adv.id) || [];
+          if (trailNotes.length) {
+            const details = document.createElement("details");
+            details.className = "text-xs text-stone-300 space-y-1";
+            const summary = document.createElement("summary");
+            summary.className = "cursor-pointer text-amber-200 py-1";
+            summary.textContent = `🐾 Trail clues (${trailNotes.length})`;
+            details.appendChild(summary);
+            for (const note of trailNotes) {
+              const line = document.createElement("p");
+              line.textContent = note;
+              details.appendChild(line);
+            }
+            card.appendChild(details);
+          }
           card.querySelector("[data-set-active-quest]")?.addEventListener("click", () => {
             const nextId = (state.activeQuestId === adv.id) ? null : adv.id;
             state.activeQuestId = nextId;
@@ -22162,6 +22680,28 @@
       sfx("click");
       startWildernessRest("long");
     });
+    function openNortaria(tab="World",house) {
+      if (!state || state.mode!=="town" || activeCombat || state.activeAdv) {
+        toast("Open Nortaria while exploring or in town.","info");
+        return;
+      }
+      const owner=state;
+      const valid=()=>state===owner && state.mode==="town" && !activeCombat && !state.activeAdv;
+      const place=()=>window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id ||
+        getCurrentBindableSettlement()?.id;
+      window.OAKHAVEN.NortariaJournal.open({
+        state, valid, place, skill:partyHasSkill, quests:ADVENTURES, discover:discoverAdventure,
+        persist(){
+          if(!valid())return;
+          refreshRoadsideHud();
+          if(!journalModal?.classList.contains("hidden"))renderJournalModal();
+          saveToSlot(activeSaveSlot,true);
+        }
+      },tab,house);
+    }
+    for (const id of ["journal-nortaria","menu-nortaria"]) {
+      document.getElementById(id)?.addEventListener("click",()=>openNortaria());
+    }
     document.getElementById("btn-hud-journal")?.addEventListener("click", () => {
       sfx("click");
       renderJournalModal();
@@ -22272,6 +22812,7 @@
           if (buildingModalOpen) renderTown();
         },
         onInspectCompanion: (compId) => {
+          if(magic().list(state).some(a=>a.uid===compId)){petOrders.focusCard(compId);return;}
           if (compId) openUnifiedNpcSheet("companion", compId);
         },
         onExit: () => {
@@ -22309,6 +22850,11 @@
           }
           return residents[homeId];
         },
+        isMassiveExitAccessible: (curId,tz) => {
+          const MW=window.OAKHAVEN?.MASSIVE_WILDERNESS;
+          const q=MW?.QUADRANTS_BY_ID?.[curId],binding=state?.massiveDetours?.clusters?.[q?.clusterId];
+          return !binding||!!MW.externalDestination(binding,curId,tz.dir,tz.externalRole);
+        },
         resolveMassiveTransition: (curId, nextId, tz) => {
           const MW = window.OAKHAVEN?.MASSIVE_WILDERNESS;
           if (!MW || !state) return null;
@@ -22316,64 +22862,51 @@
           det.edges ||= {};
           det.clusters ||= {};
 
-          // Case A: Exiting a 2x2 Massive Wilderness Cluster via an external exit
           if (tz?.isMassiveExternalExit) {
-            const curQ = MW.QUADRANTS_BY_ID?.[curId];
-            const binding = curQ ? det.clusters[curQ.clusterId] : null;
-            if (!binding) return { targetId: "outskirts", spawnDir: "north" };
-            if (tz.externalRole === "entryA") {
-              return { targetId: binding.nodeA, spawnDir: binding.returnDirToA || "south" };
-            }
-            return { targetId: binding.nodeB, spawnDir: binding.returnDirToB || "north" };
+            const curQ=MW.QUADRANTS_BY_ID?.[curId],binding=det.clusters[curQ?.clusterId];
+            if(!binding)return {targetId:"outskirts",spawnDir:"north"};
+            return MW.externalDestination(binding,curId,tz.dir,tz.externalRole);
           }
-
-          // Case B: Internal crossing inside a Massive Wilderness Cluster -> let town_interiors pan normally
           if (MW.QUADRANTS_BY_ID?.[curId] || MW.QUADRANTS_BY_ID?.[nextId]) return null;
-
-          // Case C: Walking between two regular trail nodes -> trip-locked random detour insertion
           if (!curId || !nextId || tz?.isQuestEntranceSpur) return null;
           const wm = window.OAKHAVEN?.worldMap;
-          const curNode = wm?.BY_ID?.[curId];
-          const nxtNode = wm?.BY_ID?.[nextId];
-          const isNormalTrail = (n) => n && n.nodeType === "trail" && !n.approach && !n.isSettlement && !n.isQuestEntrance && !n.isQuestSpurTrail && n.id !== "outskirts";
-          if (!isNormalTrail(curNode) || !isNormalTrail(nxtNode) || curNode.biome !== nxtNode.biome) return null;
-          const biomeClusters = MW.CLUSTERS_BY_BIOME?.[curNode.biome];
-          if (!Array.isArray(biomeClusters) || !biomeClusters.length) return null;
-
-          const edgeKey = [curId, nextId].sort().join("|");
-          if (Object.prototype.hasOwnProperty.call(det.edges, edgeKey)) {
-            const locked = det.edges[edgeKey];
-            if (!locked || locked === "none") return null;
-            const c = MW.CLUSTERS.find(cl => cl.id === locked.clusterId);
-            if (!c) return null;
-            const enteringFromA = curId === locked.nodeA;
-            const dest = enteringFromA ? c.entryA : c.exitB;
-            return { targetId: dest.quadId, spawnDir: dest.dir };
+          const curNode = wm?.BY_ID?.[curId],nxtNode=wm?.BY_ID?.[nextId];
+          const isNormalTrail=n=>n&&n.nodeType==="trail"&&!n.approach&&!n.isSettlement&&!n.isQuestEntrance&&!n.isQuestSpurTrail&&n.id!=="outskirts";
+          if (!isNormalTrail(curNode)||!isNormalTrail(nxtNode)||curNode.biome!==nxtNode.biome)return null;
+          const dir=tz?.dir,opposite=MW.OPPOSITE[dir];
+          if(!opposite||(tz?.spawnDir&&tz.spawnDir!==opposite))return null;
+          const biomeClusters=MW.CLUSTERS_BY_BIOME?.[curNode.biome];
+          if(!biomeClusters?.length)return null;
+          const edgeKey=[curId,nextId].sort().join("|");
+          if(Object.hasOwn(det.edges,edgeKey)){
+            const locked=det.edges[edgeKey];
+            if(!locked||locked==="none")return null;
+            const c=MW.CLUSTERS.find(cl=>cl.id===locked.clusterId);
+            if(!c)return null;
+            const enteringFromA=curId===locked.nodeA;
+            if(!enteringFromA&&curId!==locked.nodeB)return null;
+            let binding=det.clusters[c.id];
+            if(!binding?.portalA||!binding?.portalB){
+              const aDir=enteringFromA?dir:opposite,bDir=MW.OPPOSITE[aDir];
+              binding=MW.bindDirection(c,locked.nodeA,locked.nodeB,aDir,bDir);
+              if(!binding){det.edges[edgeKey]="none";return null;}
+              det.clusters[c.id]=binding;
+            }
+            const dest=enteringFromA?binding.portalA:binding.portalB;
+            return dest?.dir===opposite?{targetId:dest.quadId,spawnDir:dest.dir}:null;
           }
-
-          const avail = biomeClusters.filter(cl => !det.clusters[cl.id]);
-          if (!avail.length) {
-            det.edges[edgeKey] = "none";
-            return null;
-          }
-          det.stepsSinceCluster = (det.stepsSinceCluster || 0) + 1;
-          const trigger = det.stepsSinceCluster >= 4 || (det.stepsSinceCluster >= 2 && Math.random() < 0.28);
-          if (!trigger) {
-            det.edges[edgeKey] = "none";
-            return null;
-          }
-
-          const chosen = avail[Math.floor(Math.random() * avail.length)];
-          det.edges[edgeKey] = { clusterId: chosen.id, nodeA: curId, nodeB: nextId };
-          det.clusters[chosen.id] = {
-            nodeA: curId,
-            nodeB: nextId,
-            returnDirToA: tz?.dir || "south",
-            returnDirToB: tz?.spawnDir || "north"
-          };
-          det.stepsSinceCluster = 0;
-          toast(`🗺️ Entered ${chosen.name} — explore all 4 connected wilderness maps!`, "gold");
-          return { targetId: chosen.entryA.quadId, spawnDir: chosen.entryA.dir };
+          const avail=biomeClusters.filter(cl=>!det.clusters[cl.id]&&MW.directionalPair(cl,dir,opposite));
+          if(!avail.length){det.edges[edgeKey]="none";return null;}
+          det.stepsSinceCluster=(det.stepsSinceCluster||0)+1;
+          const trigger=det.stepsSinceCluster>=4||(det.stepsSinceCluster>=2&&Math.random()<0.28);
+          if(!trigger){det.edges[edgeKey]="none";return null;}
+          const chosen=avail[Math.floor(Math.random()*avail.length)];
+          const binding=MW.bindDirection(chosen,curId,nextId,dir,opposite);
+          det.edges[edgeKey]={clusterId:chosen.id,nodeA:curId,nodeB:nextId};
+          det.clusters[chosen.id]=binding;
+          det.stepsSinceCluster=0;
+          toast(`🗺️ Entered ${chosen.name} — explore all 4 connected wilderness maps!`,"gold");
+          return {targetId:binding.portalA.quadId,spawnDir:binding.portalA.dir};
         },
         onPathTransition: (nextDef, tz) => {
           sfx("step");
@@ -22387,6 +22920,12 @@
             return;
           }
           if (nextDef?.id) {
+            const origin = window.OAKHAVEN.worldMap?.BY_ID[tz?.fromMapId] ? tz.fromMapId : state.currentOutskirtsNodeId;
+            const clue = window.OAKHAVEN.QuestClues?.advance(state, ADVENTURES, origin, nextDef.id);
+            if (clue) {
+              toast("🐾 " + clue, "gold", 6000);
+              addLog("🐾 " + ADVENTURES[state.activeQuestId].title + " — " + clue, "gold");
+            }
             state.currentOutskirtsNodeId = nextDef.id;
             ensureWorldTileDiscovered(nextDef.id);
           }
@@ -22439,7 +22978,7 @@
             toast(nextDef.name, "gold");
             return;
           }
-          advanceWorldTime(45);
+          advanceWorldTime(window.OAKHAVEN.WorldSagas?.law(0)===0?35:45);
           // Outskirts Wilderness Skill Perks when traversing roads (Herbalism forage, Tracking trails, Survival campcraft)
           const trailLogs = [];
           const trailNotices = [];
@@ -22545,6 +23084,7 @@
           if (!ql) return spots;
           const ent = ql.ENTRANCES_BY_NODE?.[mapId];
           if (ent) {
+            const [portalX,portalY] = window.OAKHAVEN.MapTerrain?.profile(ent.imgPath)?.portal || [9,3];
             // Collect uncompleted root OR unlocked sequel quests hosted at this entrance
             const hosted = Object.values(ADVENTURES).filter(adv => {
               if (!adv || adv.isRandomEncounter || state.completedQuests?.[adv.id]) return false;
@@ -22562,8 +23102,8 @@
                 allQuestIds: unlocked.map(a => a.id),
                 zoneName: ent.landmarkName,
                 label: unlocked.length > 1 ? `⚔️ Enter: ${ent.landmarkName} (${unlocked.length} Quests)` : `⚔️ Begin: ${primary.title}`,
-                x: 9,
-                y: 3
+                x: portalX,
+                y: portalY
               });
             } else if (hosted.length > 0) {
               spots.push({
@@ -22572,8 +23112,8 @@
                 questId: hosted[0].id,
                 zoneName: ent.landmarkName,
                 label: `🔒 ${ent.landmarkName} (Need Quest Lead)`,
-                x: 9,
-                y: 3
+                x: portalX,
+                y: portalY
               });
             }
           }
@@ -22714,7 +23254,7 @@
         getActiveQuestExitHint: (currentMapId) => {
           if (!state || !state.activeQuestId || state.completedQuests?.[state.activeQuestId]) return null;
           const ql = window.OAKHAVEN?.QUEST_LOCATIONS?.getLocationForQuest?.(state.activeQuestId, ADVENTURES);
-          if (!ql || ql.kind !== "entrance" || currentMapId === ql.nodeId) return null;
+          if (!ql || ql.kind !== "entrance" || currentMapId === ql.nodeId || getQuestHintLevel(state.activeQuestId) < 2) return null;
           const wm = window.OAKHAVEN?.worldMap;
           const pth = wm?.getShortestPath?.(currentMapId, ql.nodeId);
           if (!pth || !pth.nextDir || pth.steps < 1 || pth.steps > 4) return null;
@@ -22756,21 +23296,21 @@
           ];
           const candidates = [];
           const d = getDerived(state);
-          const heroSkills = Array.isArray(state.skills) ? state.skills : [];
+          const heroSkills = magic().skills(state,state);
           skillDefs.forEach(sd => {
             if (!heroSkills.includes(sd.name)) return;
             const val = d?.s?.[sd.statKey] ?? state.stats?.[sd.statKey] ?? 0;
             const penalty = state._lastScoutBarkActorId === "hero" ? -2 : 0;
-            candidates.push({ id: "hero", skill: sd.name, score: val + sd.affinity() + penalty });
+            candidates.push({ id: "hero", skill: sd.name, score: magic().checkMod(state,state,sd.name,val) + sd.affinity() + penalty });
           });
           (state.party || []).forEach(c => {
             if (!c || c.downed || c.townRun || (c.hp || 0) <= 0 || !Array.isArray(c.skills)) return;
             const cd = window.OAKHAVEN?.Party?.getCompanionDerived?.(c, ITEMS_DB);
             const penalty = state._lastScoutBarkActorId === c.id ? -2 : 0;
             skillDefs.forEach(sd => {
-              if (!c.skills.includes(sd.name)) return;
+              if (!hasSkill(c,sd.name)) return;
               const val = cd?.s?.[sd.statKey] ?? c.stats?.[sd.statKey] ?? c[sd.statKey] ?? 0;
-              candidates.push({ id: c.id, skill: sd.name, score: val + sd.affinity() + penalty });
+              candidates.push({ id: c.id, skill: sd.name, score: magic().checkMod(c,state,sd.name,val) + sd.affinity() + penalty });
             });
           });
           if (candidates.length === 0) return null;
@@ -22778,102 +23318,87 @@
           const scout = candidates[0];
           state._lastScoutBarkActorId = scout.id;
 
-          const prevSteps = state.lastActiveQuestSteps;
-          state.lastActiveQuestSteps = pth.steps;
-          const dWord = pth.nextDir ? pth.nextDir.toUpperCase() : pth.dirHint;
-          const distPhrase = pth.steps <= 2 ? "just ahead" : (pth.steps <= 6 ? "not far off" : (pth.steps <= 12 ? "some leagues off" : "far across the border"));
-          const stateKey = pth.steps === 0 ? "here"
-            : (pth.steps === 1 ? "next"
-            : (typeof prevSteps === "number" && pth.steps < prevSteps ? "closer"
-            : (typeof prevSteps === "number" && pth.steps > prevSteps ? "farther" : "bearing")));
-
-          const lines = {
-            Perception: {
-              here: `👁️ Hold—every sign for ${adv.title} points right here.`,
-              next: `👁️ Look ${dWord}—I spot the faint turnoff ahead.`,
-              closer: `👁️ We're getting warmer—signs thicken ${dWord}.`,
-              farther: `👁️ Wait, we're drifting away—bear ${dWord}.`,
-              bearing: `👁️ My eyes say ${adv.title} lies ${distPhrase}—head ${dWord}.`
-            },
-            Survival: {
-              here: `🐾 Fresh tracks and disturbed brush—we've arrived.`,
-              next: `🐾 The ground slopes off ${dWord}—footprints lead right in.`,
-              closer: `🐾 Trail's fresher now—keep pushing ${dWord}.`,
-              farther: `🐾 We lost the track—double back ${dWord}.`,
-              bearing: `🐾 Wind and game trails run ${dWord}; it's ${distPhrase}.`
-            },
-            Arcana: {
-              here: `🔮 Feel that resonance? The warded threshold is right here.`,
-              next: `🔮 Faint ley-static pulls straight ${dWord}.`,
-              closer: `🔮 The ambient hum is stronger—follow it ${dWord}.`,
-              farther: `🔮 The arcane thread grows dim—turn back ${dWord}.`,
-              bearing: `🔮 I sense a residual tremor ${distPhrase} to the ${pth.dirHint}; go ${dWord}.`
-            },
-            Stealth: {
-              here: `🗡️ Keep low—we're standing right on the approach.`,
-              next: `🗡️ Someone hid a path to the ${dWord}—foliage is parted.`,
-              closer: `🗡️ Fewer boot-scuffs ahead; stay quiet and edge ${dWord}.`,
-              farther: `🗡️ This road's too well-traveled—cut back ${dWord}.`,
-              bearing: `🗡️ Smuggler's instinct says slip ${dWord}; it's ${distPhrase}.`
-            }
-          };
-          const text = lines[scout.skill]?.[stateKey] || lines.Perception[stateKey];
+          const lastSign = state.questTrails?.[adv.id]?.entries?.filter(entry => entry.sign != null).at(-1);
+          const lastNote = window.OAKHAVEN.QuestClues?.evidence[adv.id]?.[lastSign?.sign];
+          if (!wm.BY_ID[currentMapId] || !ql) return null;
+          const text = pth.steps === 0 ? `We've reached ${ql.label}.`
+            : pth.steps === 1 && getQuestHintLevel(adv.id) >= 2 ? ql.layeredClue.sensory
+            : lastNote ? "Remember what we found? " + lastNote + "." : ql.clue;
           return { actorId: scout.id, skill: scout.skill, text };
         },
         hasPerceptionSkill: () => {
           if (!state) return false;
-          if (Array.isArray(state.skills) && state.skills.includes("Perception")) return true;
-          return (state.party || []).some(c => c && !c.downed && !c.townRun && (c.hp || 0) > 0 && Array.isArray(c.skills) && c.skills.includes("Perception"));
+          return partyHasSkill("Perception");
         },
         companionHasPerception: (compId) => {
           const comp = (state?.party || []).find(c => c && c.id === compId);
-          return !!(comp && !comp.downed && (comp.hp || 0) > 0 && Array.isArray(comp.skills) && comp.skills.includes("Perception"));
+          return !!(comp && !comp.downed && !comp.townRun && (comp.hp || 0) > 0 && hasSkill(comp,"Perception"));
+        },
+        perceptionBonus: () => Math.max(0,...[state,...(state?.party||[])].filter(c=>c&&c.hp>0&&!c.downed&&!c.townRun&&hasSkill(c,"Perception")).map(c=>magic().checkMod(c,state,"Perception",2))),
+        perceptionRange: id => {
+          const c=id==="hero"?state:(state?.party||[]).find(x=>x.id===id);
+          return c&&hasSkill(c,"Perception")?magic().vision(c,state):0;
         },
         toast: (msg, kind) => toast(msg, kind || "info"),
         sfx: (name) => sfx(name),
         rollPartySurvivalCheck: (dc = 12) => {
           if (!state) return { passed: true, dc, rolls: [], firstFailed: null };
           const rollActor = (id, name, spirit, skills, isHero) => {
+            const actor=isHero?state:(state.party||[]).find(c=>c.id===id);
             const d20 = 1 + Math.floor(Math.random() * 20);
             const hasSurv = Array.isArray(skills) && skills.includes("Survival");
-            const bonus = Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0);
+            const bonus = magic().checkMod(actor,state,"Survival",Math.floor((Number(spirit) || 3) / 2) + (hasSurv ? 4 : 0));
             const total = d20 + bonus;
-            return { id, name, isHero, roll: d20, bonus, total, passed: total >= dc };
+            // This particular Survival roll is for sneaking past an enemy camp.
+            // An owl automatically passes its own hiding roll, not the whole company's.
+            const auto=magic().skillRule(actor,state,"Stealth").auto;
+            return { id, name, isHero, roll: d20, bonus, total, auto, passed: auto || total >= dc };
           };
           const rolls = [];
-          rolls.push(rollActor("hero", state.name || "Hero", state.stats?.spirit || 3, state.skills || [], true));
+          rolls.push(rollActor("hero", state.name || "Hero", getDerived(state).s.spirit, magic().skills(state,state), true));
           for (const c of (state.party || [])) {
             if (!c || c.dead || c.downed || c.townRun || (c.hp || 0) <= 0) continue;
-            rolls.push(rollActor(c.id, c.name || "Companion", c.baseStats?.spirit || 3, c.skills || [], false));
+            rolls.push(rollActor(c.id, c.name || "Companion", window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB).s.spirit, magic().skills(c,state), false));
           }
           const firstFailed = rolls.find(r => !r.passed) || null;
-          const summary = rolls.map(r => `${r.name}: ${r.total}${r.passed ? "✓" : "✗"}`).join(", ");
+          const summary = rolls.map(r => `${r.name}: ${r.auto?"Auto-pass (Form)":r.total}${r.passed ? "✓" : "✗"}`).join(", ");
           addLog(`🌲 Party Survival Check (DC ${dc}): ${summary}${firstFailed ? " — SPOTTED!" : " — Hidden!"}`, firstFailed ? "bad" : "good");
           sfx(firstFailed ? "hit" : "click");
           return { passed: !firstFailed, dc, rolls, firstFailed };
         },
+        offerCircusRide: async enc => {
+          const map = window.OAKHAVEN.Interiors, hero=state;
+          if (!hero || !map.active || map.activeRandomEncounter!==enc || enc.offeringRide) return;
+          const dest=findNearestSettlementForNode(map.locationId,{discoveredOnly:false});
+          enc.offeringRide=true;
+          try {
+            const accept=await window.OAKHAVEN.Dialog.confirm({
+              title:"The Copper Bell Circus",
+              message:"Pip pats the back of the wagon. We play "+dest.name+" tonight! Want a free ride there? You'll leave this road immediately.",
+              confirmText:"Ride to "+dest.name,cancelText:"Stay on the road",tone:"gold"
+            });
+            if (!accept || state!==hero || !map.active || map.activeRandomEncounter!==enc) return;
+            enc.phase="done";
+            travelToSettlement(dest);
+            addLog("Rode with the Copper Bell Circus to "+dest.name+".","gold");
+            saveToSlot(activeSaveSlot,true);
+          } finally { enc.offeringRide=false; }
+        },
         openRoadMerchantShop: (enc, opts = {}) => {
           if (!state || !window.OAKHAVEN?.LivingEncounters?.openTradeModal) return;
           const lv = Math.max(1, state.level || 1);
-          const stockIds = ["health_potion", "mana_elixir"];
-          const kitId = lv >= 12 ? "camping_kit_rare" : (lv >= 5 ? "camping_kit_uncommon" : "camping_kit_common");
-          if (ITEMS_DB[kitId]) stockIds.push(kitId);
-          // Add up to 6 level-appropriate bombs/potions/gear items
-          const pool = Object.entries(ITEMS_DB)
-            .filter(([id, it]) => it && !it.unique && it.value > 0 && it.value <= Math.max(85, lv * 45) && ["consumable", "weapon", "armor", "accessory"].includes(it.type) && !stockIds.includes(id))
-            .map(([id]) => id);
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-          }
-          stockIds.push(...pool.slice(0, 6));
+          const rescued=opts.rescued===true && enc.entry?.id==="merchant_bandit_ambush";
+          enc.shopStock ||= window.OAKHAVEN.LivingEncounters.roadStock(ITEMS_DB,lv,rescued);
           window.OAKHAVEN.LivingEncounters.openTradeModal({
             state,
             itemsDb: ITEMS_DB,
-            stockIds,
-            discount: opts.discount || 0,
+            stock: enc.shopStock,
+            discount: rescued ? .25 : 0,
             title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
+            portrait: window.OAKHAVEN.SettlementMarkets.specialPortrait(enc?.entry?.id, "trade"),
             subtitle: opts.subtitle || "Roadside Caravan Trade",
+            bindItemInspection: bindItemTooltip,
+            clearItemInspection: () => hideItemTooltip(true),
             onBuy: (itemId, cost, item) => {
               if ((state.gold || 0) < cost) { toast("Not enough gold!", "bad"); return false; }
               state.gold -= cost;
@@ -22883,7 +23408,7 @@
               showItemGainedPopup(itemId, 1, { label: "🛒 Purchased" });
               addLog(`🛒 Bought ${item.name} from traveling merchant for ${cost}g.`, "gold");
               saveToSlot(activeSaveSlot, true);
-              renderHeroPanel();
+              refreshRoadsideHud();
               return true;
             },
             onSell: (bpIdx) => {
@@ -22900,7 +23425,7 @@
               sfx("coin");
               addLog(`🪙 Sold ${it.name} to traveling merchant for ${val}g.`, "gold");
               saveToSlot(activeSaveSlot, true);
-              renderHeroPanel();
+              refreshRoadsideHud();
               return true;
             }
           });
@@ -22910,15 +23435,17 @@
           const g = payload.gold || 0, xp = payload.xp || 0;
           if (g) state.gold = (state.gold || 0) + g;
           if (xp) gainXp(xp);
-          if (payload.item && ITEMS_DB[payload.item]) {
-            addToPack(payload.item, 1, { label: payload.title ? `📦 ${payload.title}` : "📦 Roadside Find" });
+          const foundItem = payload.item && keepFoundLoot(payload.item) ? payload.item : null;
+          if (foundItem) {
+            addToPack(foundItem, 1, { label: payload.title ? `📦 ${payload.title}` : "📦 Roadside Find" });
           }
           sfx("coin");
-          addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${payload.item ? `, +${ITEMS_DB[payload.item]?.name || payload.item}` : ""}!`, "gold");
+          addLog(`📦 ${payload.title || "Roadside Find"}: +${g}g, +${xp} XP${foundItem ? `, +${ITEMS_DB[foundItem]?.name || foundItem}` : ""}!`, "gold");
           toast(`📦 ${payload.title || "Found!"} (+${g}g, +${xp} XP)`, "good");
           saveToSlot(activeSaveSlot, true);
-          renderHeroPanel();
+          refreshRoadsideHud();
         },
+        getMetTravelers: () => state?.metRoadTravelers || [],
         getSeenOutskirtsEncounters: () => (state && Array.isArray(state.seenOutskirtsEncounters) ? state.seenOutskirtsEncounters : []),
         onRandomMapEncounter: (enc, mapId, heroX, heroY) => {
           if (!state || !enc) return;
@@ -22944,20 +23471,23 @@
             const lv = Math.max(1, state.level || 1);
             state.pendingLivingOutcome = {
               kind: enc.outcome,
+              encounterId: enc.entry?.id,
               merchantName: enc.entry?.merchantName || "Merchant Halric",
               bonusGold: enc.outcome === "rescue" ? Math.round(30 + lv * 10) : Math.round(65 + lv * 18)
             };
           } else {
             state.pendingLivingOutcome = null;
           }
+          if (adv.roadStory) window.OAKHAVEN.RoadStories.remember(state,enc.id);
           if (!Array.isArray(state.seenOutskirtsEncounters)) state.seenOutskirtsEncounters = [];
-          if (!state.seenOutskirtsEncounters.includes(enc.id)) {
+          if (!adv.roadStory && !state.seenOutskirtsEncounters.includes(enc.id)) {
             state.seenOutskirtsEncounters.push(enc.id);
           }
           if (state.seenOutskirtsEncounters.length >= (window.OAKHAVEN?.OutskirtsEncounters?.LIST?.length || 52)) {
             state.seenOutskirtsEncounters = [enc.id];
           }
-          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
+          state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true,
+            roadStory: !!adv.roadStory, roadEventResolved: !!enc.entry?.dynamicRoad || !!enc.isDynamicRoad };
           ADVENTURES._wilderness_encounter = adv;
           sfx(enc.kind === "ambush" ? "sword" : "scroll");
           addLog(`Outskirts encounter: ${enc.entry?.title || adv.title}!`, "gold");
@@ -22997,8 +23527,14 @@
             }
           );
         },
+        marketReport: id => {
+          if(!state||!id)return;
+          const e=window.OAKHAVEN.Society?.news(state).find(x=>x.loc.id===id);
+          return e && (!e.decision?e.title+"! Ask at the square.":e.decision==="exploit"?"They’ve put prices up again.":e.after);
+        },
         onInteract: (npc) => {
           const act = npc.action || {};
+          if (act.type === "envoy") return openNortaria("Factions",act.house);
           if (act.type === "resident") {
             const candidate = state.houseResidents?.[act.house];
             if (candidate) openUnifiedNpcSheet("recruit", candidate.id);
@@ -23071,7 +23607,15 @@
             bark: t.bark
           }));
         },
-        getPartyCompanions: () => (state?.party || []).filter(c => c && !c.townRun),
+        getPartyCompanions: magicFollowers,
+        onHeroStep: (locId, x, y, def) => {
+          const isOutskirts = !!def?.isOutskirts;
+          const isSafe = !isOutskirts && !def?.isDanger;
+          const loc = def?.marketLocation;
+          const placeId = loc?.id || def?.parentLocId || locId || "oakhaven_village";
+          const placeName = loc?.name || def?.name || "Oakhaven";
+          return triggerFellowshipStep(isSafe, placeId, placeName);
+        },
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       });

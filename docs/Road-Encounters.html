@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On the roads of Nortaria | Chronicles of Oakhaven</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1220px;padding:5vw 4vw;color:#f8ebd3;background:#151916;font:16px/1.5 system-ui}
+header{border-bottom:1px solid #76613b;padding-bottom:1rem}
+small,summary{font:bold .8rem system-ui;color:#dfba75;letter-spacing:.08em}
+h1,h2,blockquote{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(2rem,6vw,4.5rem);line-height:1.1;margin:.7rem 0}
+h2{font-size:1.5rem;line-height:1.2;margin:.4rem 0}
+p{max-width:74ch;color:#d4d1c5;margin:.65rem 0}
+nav{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1.6rem 0}
+input,select{background:#252c24;color:inherit;border:1px solid #84704d;border-radius:6px;padding:.65rem;font:inherit;min-width:0}
+input{flex:1 1 220px}
+output{color:#ddc699;padding:.4rem}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,405px),1fr));gap:1rem;align-items:start}
+article{background:#20251f;border:1px solid #464b3a;border-radius:12px;padding:1.25rem}
+section{display:flex;gap:1rem;align-items:center}
+img{width:82px;height:82px;object-fit:contain}
+blockquote{margin:1rem 0 .5rem;color:#f2c87e;font-size:1.15rem;font-style:italic}
+summary{padding-top:.9rem;cursor:pointer;border-top:1px solid #494a3b}
+details div{padding-top:1rem}
+details p{font-size:.95rem;margin:.3rem 0}
+em{color:#a9d8c4;font-style:normal;font-size:.9rem}
+@media(max-width:480px){img{width:62px;height:62px}h2{font-size:1.25rem}article{padding:1rem}}
+</style>
+<header>
+<small>CHRONICLES OF OAKHAVEN &nbsp; / &nbsp; FIELD GUIDE</small>
+<h1>On the roads of Nortaria</h1>
+<p>Fifty strangers, 107 choices and eight possible fights. Click a passing traveler to hear their story. You can always let them pass.</p>
+<p>Open a card's outcomes to see rewards and risks. Gold and XP scale with your world level. Minor mishaps leave you at least 1 HP. Combat follows the usual rules.</p>
+</header>
+<nav>
+<input id="query" type="search" placeholder="Find a story, traveler or skill" aria-label="Search encounters">
+<select id="filter" aria-label="Filter encounters">
+<option value="">All encounters</option><option>Favors</option><option>Skill checks</option>
+<option>Wagers</option><option>Puzzles</option><option>Wild encounters</option>
+<option>Possible combat</option><option>Luck tests</option><option>Magic</option>
+</select>
+<output aria-live="polite"></output>
+</nav>
+<main></main>
+<script src="../data/maps/road_stories.js"></script>
+<script>
+const main=document.querySelector("main"),query=document.querySelector("#query"),filter=document.querySelector("#filter");
+const groups=["Favors","Skill checks","Wagers","Puzzles","Wild encounters"];
+const labels={xp:"XP",gold:"gold",healMp:"MP restored",healHp:"HP restored",drainMp:"MP lost",bruise:"HP lost",loseGold:"gold lost"};
+function describe(branch){
+  if(branch.faces)return "Combat with "+branch.name;
+  const costs=Object.entries(branch.effect).map(([key,value])=>{
+    if(key==="items"||key==="item")return [value].flat().join(", ").replaceAll("_"," ");
+    if(key==="xp"||key==="gold")return Math.round(value*100)+"% of base "+labels[key];
+    return value+" "+labels[key];
+  });
+  return branch.text+(costs.length?" ("+costs.join(", ")+")":"");
+}
+function add(parent,tag,text){
+  const el=document.createElement(tag);el.textContent=text||"";parent.append(el);return el;
+}
+function render(){
+  main.replaceChildren();
+  window.OAKHAVEN.RoadStories.list.forEach((s,i)=>{
+    const group=groups[Math.floor(i/10)],tags=[group];
+    if(s.options.some(o=>o.skill))tags.push("Skill checks");
+    if(s.options.some(o=>o.skill==="Luck"))tags.push("Luck tests");
+    if(s.options.some(o=>o.mp))tags.push("Magic");
+    if(s.options.some(o=>o.success.faces||o.failure?.faces))tags.push("Possible combat");
+    if(filter.value&&!tags.includes(filter.value))return;
+    const words=[s.title,s.call,s.scene,...s.options.map(o=>o.skill)].join(" ").toLowerCase();
+    if(!words.includes(query.value.trim().toLowerCase()))return;
+    const card=add(main,"article"),row=add(card,"section"),image=add(row,"img");
+    image.src="../"+s.img;image.alt="";image.loading="lazy";
+    const title=add(row,"div");
+    add(title,"small",String(i+1).padStart(2,"0")+"  /  "+group.toUpperCase());
+    add(title,"h2",s.title);
+    add(card,"blockquote",s.call);
+    add(card,"p",s.scene);
+    const details=add(card,"details");
+    add(details,"summary","Reveal choices and outcomes");
+    for(const o of s.options){
+      const block=add(details,"div");
+      add(block,"strong",o.label);
+      if(o.skill||o.mp)add(block,"em","  ·  "+(o.skill==="Luck"?"Luck −1":o.skill||o.mp+" MP"));
+      add(block,"p",(o.failure?"Success — ":"")+describe(o.success));
+      if(o.failure)add(block,"p","Failure — "+describe(o.failure));
+    }
+  });
+  document.querySelector("output").textContent=main.childElementCount+" of 50";
+}
+query.oninput=filter.onchange=render;render();
+</script>
+</html>

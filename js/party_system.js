@@ -9,124 +9,16 @@
 (function (global) {
   "use strict";
 
-  const MAX_COMPANIONS = 5;
-  const SHARED_POUCH_SLOTS = 5;
-  const COMPANION_INV_SLOTS = 20;
-  const UPKEEP_PER_COMPANION = 50;
-  const EQUIP_SLOT_SET = new Set(["weapon", "armor", "offhand", "accessory", "cloak"]);
-  const BRAM_TIP_COST = 10;
+  const MAX_COMPANIONS = global.OAKHAVEN.GameRules.MAX_COMPANIONS;
+  const SHARED_POUCH_SLOTS = global.OAKHAVEN.GameRules.SHARED_POUCH_SLOTS;
+  const COMPANION_INV_SLOTS = global.OAKHAVEN.GameRules.COMPANION_INV_SLOTS;
+  const UPKEEP_PER_COMPANION = global.OAKHAVEN.GameRules.UPKEEP_PER_COMPANION;
+  const EQUIP_SLOT_SET = new Set(global.OAKHAVEN.GameRules.EQUIP_COMPARE_SLOTS);
+  const BRAM_TIP_COST = global.OAKHAVEN.GameRules.BRAM_TIP_COST;
   const RECRUIT_GEAR_TIER_VERSION = 2;
-  const SKILL_CHECKS_PER_TRIP = 2;
+  const SKILL_CHECKS_PER_TRIP = global.OAKHAVEN.GameRules.SKILL_CHECKS_PER_TRIP;
 
-  const CLASS_STAT_PROFILE = {
-    warrior:   { base: { might: 6, agility: 4, arcana: 2, spirit: 3, luck: 3 }, order: ["might", "agility", "spirit", "luck", "arcana"], role: "Vanguard" },
-    barbarian: { base: { might: 7, agility: 4, arcana: 1, spirit: 3, luck: 3 }, order: ["might", "agility", "luck", "spirit", "arcana"], role: "Berserker" },
-    paladin:   { base: { might: 5, agility: 3, arcana: 2, spirit: 5, luck: 3 }, order: ["might", "spirit", "agility", "luck", "arcana"], role: "Templar" },
-    monk:      { base: { might: 4, agility: 6, arcana: 2, spirit: 4, luck: 2 }, order: ["agility", "spirit", "might", "luck", "arcana"], role: "Brawler" },
-    rogue:     { base: { might: 3, agility: 6, arcana: 2, spirit: 2, luck: 5 }, order: ["agility", "luck", "might", "spirit", "arcana"], role: "Skirmisher" },
-    ranger:    { base: { might: 4, agility: 6, arcana: 2, spirit: 3, luck: 3 }, order: ["agility", "might", "spirit", "luck", "arcana"], role: "Marksman" },
-    arcanist:  { base: { might: 2, agility: 3, arcana: 7, spirit: 4, luck: 2 }, order: ["arcana", "spirit", "agility", "luck", "might"], role: "Evoker" },
-    sorcerer:  { base: { might: 2, agility: 4, arcana: 6, spirit: 3, luck: 3 }, order: ["arcana", "agility", "spirit", "luck", "might"], role: "Spellweaver" },
-    warlock:   { base: { might: 2, agility: 4, arcana: 6, spirit: 4, luck: 2 }, order: ["arcana", "agility", "spirit", "luck", "might"], role: "Hexblade" },
-    witch:     { base: { might: 2, agility: 3, arcana: 6, spirit: 4, luck: 3 }, order: ["arcana", "spirit", "luck", "agility", "might"], role: "Hexer" },
-    cleric:    { base: { might: 4, agility: 2, arcana: 3, spirit: 6, luck: 3 }, order: ["spirit", "might", "arcana", "luck", "agility"], role: "Healer" },
-    druid:     { base: { might: 3, agility: 3, arcana: 4, spirit: 6, luck: 2 }, order: ["spirit", "arcana", "might", "agility", "luck"], role: "Warden" },
-    bard:      { base: { might: 2, agility: 5, arcana: 3, spirit: 5, luck: 3 }, order: ["spirit", "agility", "arcana", "luck", "might"], role: "Minstrel" },
-    theurge:   { base: { might: 2, agility: 3, arcana: 5, spirit: 6, luck: 2 }, order: ["spirit", "arcana", "agility", "luck", "might"], role: "Mystic" }
-  };
-
-  const CASTER_CLASSES = new Set(["arcanist", "sorcerer", "warlock", "witch", "cleric", "druid", "bard", "theurge"]);
-  const RANGED_CLASSES = new Set(["arcanist", "sorcerer", "warlock", "witch", "ranger", "bard", "theurge"]);
-  const HEALER_CLASSES = new Set(["cleric", "druid", "paladin", "bard", "theurge"]);
-
-  const FIRST_NAMES = [
-    "Torvald", "Astrid", "Garrick", "Isolde", "Veyra", "Corvin", "Bramwell", "Seraphina",
-    "Dorian", "Kaelen", "Freya", "Theron", "Maren", "Soren", "Lyanna", "Rurik",
-    "Vesper", "Aldric", "Nyx", "Caelum", "Yara", "Fenris", "Elara", "Draven",
-    "Sigrid", "Gideon", "Tamsin", "Orin", "Sabine", "Halvor", "Brielle", "Leoric"
-  ];
-  const EPITHETS = [
-    "Stonehand", "Ashwind", "Ironbrow", "Dawnstrider", "Duskblade", "Briarborn",
-    "Frostveil", "Crowwatch", "Emberheart", "Galewalker", "Blackthorn", "Silverpike",
-    "Mosscloak", "Oakhaven", "Redwater", "Starfall", "Hearthsteel", "Grimward"
-  ];
-
-  const GENERIC_BARKS = [
-    "Ale's warmer than the Crossroads tonight, friend. Pull up a stool if you're resting.",
-    "Seen plenty of strange banners along the Margreve road this week. Keep your blade oiled.",
-    "I'm only here for a hot meal and dry boots before sunrise.",
-    "They say old towers out past the Saltfang Cliffs still hum when the moon rises.",
-    "Bram waters the stout less than most innkeepers, I'll give him that much."
-  ];
-  const RECRUIT_BARKS = [
-    "I'm between contracts right now and tired of drinking alone. Looking to fill out a proper company?",
-    "Word is you're heading past the town walls. My steel and pack are ready if you've coin for my share.",
-    "A lone traveler feeds the wolves. Say the word and inspect my gear — I'll march at your flank.",
-    "My last company disbanded at Zobeck. Pay my modest sign-on fee at the inn, and my blade is yours for the road."
-  ];
-
-  const PERSONALITY_TRAITS = [
-    "Boisterous", "Stoic", "Scholarly", "Witty", "Devout", "Mercenary", "Kindhearted", "Restless"
-  ];
-
-  const COMPANION_BUILDS = {
-    warrior: [
-      { id: "bulwark_tank", name: "Iron Bulwark", icon: "🛡️", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(sword|axe|mace|hammer|flail|spear|halberd)/, preferShield: true, preferArmor: "heavy", preferSpells: /(shield|ward|aegis|mend)/, stance: "guard", blurb: "Anchors the front line with heavy plate, shield, and steadfast defense." },
-      { id: "greatsword_slayer", name: "Vanguard Cleaver", icon: "⚔️", statOrder: ["might", "agility", "luck", "spirit", "arcana"], preferredWeapons: /(greatsword|greataxe|maul|halberd|blade|sword)/, preferShield: false, preferArmor: "heavy", preferSpells: /(strike|cleave|smite)/, stance: "aggressive", blurb: "Hunts high-impact blades and raw Might to break enemy lines fast." }
-    ],
-    barbarian: [
-      { id: "blood_reaver", name: "Storm Reaver", icon: "🪓", statOrder: ["might", "agility", "luck", "spirit", "arcana"], preferredWeapons: /(axe|greataxe|maul|hammer|cleaver|sword)/, preferShield: false, preferArmor: "light", preferSpells: /(fury|rage)/, stance: "aggressive", blurb: "Stacks Might and brutal two-handed steel to smash foes first." },
-      { id: "warden_fury", name: "Ironhide Brawler", icon: "🐺", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(axe|hammer|spear|club|mace)/, preferShield: true, preferArmor: "heavy", preferSpells: /(mend|ward)/, stance: "balanced", blurb: "Balances fierce strikes with toughness and survivability." }
-    ],
-    paladin: [
-      { id: "dawn_bastion", name: "Dawn Bastion", icon: "☀️", statOrder: ["might", "spirit", "agility", "luck", "arcana"], preferredWeapons: /(sword|mace|hammer|flail|lance)/, preferShield: true, preferArmor: "heavy", preferSpells: /(heal|mend|radiant|sun|smite|holy|bless|shield)/, stance: "guard", blurb: "Guards the Hero with radiant blessings, plate, and shield." },
-      { id: "oath_crusader", name: "Radiant Crusader", icon: "⚖️", statOrder: ["might", "spirit", "luck", "agility", "arcana"], preferredWeapons: /(greatsword|hammer|halberd|sword|mace)/, preferShield: false, preferArmor: "heavy", preferSpells: /(smite|sun|holy|flame|light)/, stance: "aggressive", blurb: "Channels Spirit and Might into sacred martial smites." }
-    ],
-    monk: [
-      { id: "wind_striker", name: "Gale Striker", icon: "💨", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(staff|quarterstaff|knuckle|cestus|dagger|spear|club)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|dash|mend|shield)/, stance: "aggressive", blurb: "Relies on high Agility dodge and swift relentless strikes." },
-      { id: "lotus_ascetic", name: "Lotus Ascetic", icon: "🪷", statOrder: ["spirit", "agility", "might", "luck", "arcana"], preferredWeapons: /(staff|quarterstaff|spear|mace|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(heal|mend|ward|light|serene)/, stance: "balanced", blurb: "Blends inner Spirit discipline with agile evasion." }
-    ],
-    rogue: [
-      { id: "shadow_assassin", name: "Shadow Assassin", icon: "🗡️", statOrder: ["agility", "luck", "might", "spirit", "arcana"], preferredWeapons: /(dagger|shortsword|rapier|dirk|stiletto|blade)/, preferShield: false, preferArmor: "light", preferSpells: /(shadow|veil|poison|step)/, stance: "aggressive", blurb: "Chases critical hits, daggers, and blinding initiative speed." },
-      { id: "treasure_duelist", name: "Lucky Duelist", icon: "🎲", statOrder: ["agility", "luck", "spirit", "might", "arcana"], preferredWeapons: /(rapier|shortsword|dagger|crossbow|bow)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|veil|fortune)/, stance: "balanced", blurb: "Stacks Luck and Agility for dodges, crits, and field checks." }
-    ],
-    ranger: [
-      { id: "hawkeye_sniper", name: "Hawkeye Marksman", icon: "🏹", statOrder: ["agility", "might", "luck", "spirit", "arcana"], preferredWeapons: /(bow|longbow|crossbow|shortbow|sling)/, preferShield: false, preferArmor: "light", preferSpells: /(mark|thorn|wind|arrow)/, stance: "ranged", blurb: "Holds the backline with precision bows and high Agility." },
-      { id: "thornwood_stalker", name: "Wilds Stalker", icon: "🌲", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(bow|crossbow|spear|shortsword|dagger)/, preferShield: false, preferArmor: "light", preferSpells: /(mend|vine|thorn|nature)/, stance: "balanced", blurb: "Self-reliant frontier tracker balancing ranged and survival craft." }
-    ],
-    arcanist: [
-      { id: "pyro_evoker", name: "Pyromancer Evoker", icon: "🔥", statOrder: ["arcana", "spirit", "agility", "luck", "might"], preferredWeapons: /(staff|wand|rod|orb|grimoire|tome|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(fire|flame|ember|pyro|meteor|bolt|blast|arc)/, stance: "ranged", blurb: "Pours everything into Arcana, MP reserves, and destructive spells." },
-      { id: "void_scholar", name: "Aether Tactician", icon: "🔮", statOrder: ["arcana", "agility", "spirit", "luck", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(arcane|frost|lightning|shield|ward|bolt)/, stance: "ranged", blurb: "Combines spell power with arcane shields and crisp control." }
-    ],
-    sorcerer: [
-      { id: "storm_blood", name: "Stormborn Weaver", icon: "⚡", statOrder: ["arcana", "agility", "luck", "spirit", "might"], preferredWeapons: /(staff|wand|rod|orb|dagger)/, preferShield: false, preferArmor: "robe", preferSpells: /(lightning|storm|shock|arc|fire|frost|bolt)/, stance: "ranged", blurb: "Channels raw innate Arcana and crit luck into elemental bursts." },
-      { id: "starfire_mage", name: "Starfire Channeler", icon: "✨", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(star|radiant|fire|arcane|shield)/, stance: "ranged", blurb: "Prioritizes high max MP and sustained spellcasting." }
-    ],
-    warlock: [
-      { id: "crimson_hexblade", name: "Crimson Hexblade", icon: "🩸", statOrder: ["arcana", "might", "agility", "spirit", "luck"], preferredWeapons: /(blade|sword|dagger|staff|rod|glaive)/, preferShield: false, preferArmor: "light", preferSpells: /(hex|curse|shadow|drain|soul|flame|eldritch)/, stance: "balanced", blurb: "Weaves dark pact curses alongside lethal runed blades." },
-      { id: "pact_binder", name: "Abyssal Binder", icon: "🕯️", statOrder: ["arcana", "spirit", "agility", "luck", "might"], preferredWeapons: /(rod|staff|wand|orb|grimoire)/, preferShield: false, preferArmor: "robe", preferSpells: /(shadow|hex|curse|eldritch|bolt|fear)/, stance: "ranged", blurb: "Focuses on debilitating curses and distant eldritch bolts." }
-    ],
-    witch: [
-      { id: "briar_hexer", name: "Briar Hexer", icon: "🌿", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|wand|rod|dagger|orb)/, preferShield: false, preferArmor: "robe", preferSpells: /(hex|curse|poison|thorn|mend|frost)/, stance: "ranged", blurb: "Brews potent potions while weaving hexes and restorative salves." },
-      { id: "moon_seer", name: "Moonlight Seer", icon: "🌙", statOrder: ["spirit", "arcana", "luck", "agility", "might"], preferredWeapons: /(staff|wand|orb|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(moon|light|heal|ward|hex|frost)/, stance: "support", blurb: "Wards allies under silver starlight while chilling enemies." }
-    ],
-    cleric: [
-      { id: "dawnlight_healer", name: "Dawnlight Healer", icon: "🕊️", statOrder: ["spirit", "arcana", "might", "luck", "agility"], preferredWeapons: /(mace|staff|rod|hammer|tome)/, preferShield: true, preferArmor: "heavy", preferSpells: /(heal|mend|radiant|sun|bless|ward|holy|light)/, stance: "support", blurb: "Keeps the whole party standing with Spirit-boosted heals and wards." },
-      { id: "battle_templar", name: "Warpriest Templar", icon: "🔨", statOrder: ["spirit", "might", "agility", "arcana", "luck"], preferredWeapons: /(mace|hammer|flail|morningstar|spear)/, preferShield: true, preferArmor: "heavy", preferSpells: /(smite|sun|holy|mend|shield|radiant)/, stance: "guard", blurb: "Steps beside tanks in heavy mail with mace, shield, and prayers." }
-    ],
-    druid: [
-      { id: "grove_keeper", name: "Grove Keeper", icon: "🍃", statOrder: ["spirit", "arcana", "might", "agility", "luck"], preferredWeapons: /(staff|spear|club|scimitar|sickle|rod)/, preferShield: true, preferArmor: "light", preferSpells: /(heal|mend|thorn|vine|earth|storm|nature)/, stance: "support", blurb: "Nurtures allies with living magic and Thornwood remedies." },
-      { id: "storm_warden", name: "Tempest Warden", icon: "🌩️", statOrder: ["arcana", "spirit", "agility", "might", "luck"], preferredWeapons: /(staff|spear|scimitar|bow|rod)/, preferShield: false, preferArmor: "light", preferSpells: /(lightning|storm|frost|thorn|wind|vine)/, stance: "ranged", blurb: "Calls down wild lightning and frost from behind the vanguard." }
-    ],
-    bard: [
-      { id: "silver_minstrel", name: "Silver Minstrel", icon: "🎶", statOrder: ["spirit", "agility", "luck", "arcana", "might"], preferredWeapons: /(rapier|sword|dagger|bow|lute|harp|flute|staff)/, preferShield: false, preferArmor: "light", preferSpells: /(song|inspire|mend|heal|charm|light|wind)/, stance: "support", blurb: "Lifts party spirits with inspiring hymns, agility, and lucky strikes." },
-      { id: "blade_skald", name: "Dashing Skald", icon: "🎭", statOrder: ["agility", "spirit", "might", "luck", "arcana"], preferredWeapons: /(rapier|shortsword|sword|dagger|spear)/, preferShield: false, preferArmor: "light", preferSpells: /(wind|ward|flame|inspire|strike)/, stance: "balanced", blurb: "Dances through combat with steel and spirited battle verses." }
-    ],
-    theurge: [
-      { id: "celestial_mystic", name: "Celestial Mystic", icon: "🌟", statOrder: ["spirit", "arcana", "agility", "luck", "might"], preferredWeapons: /(staff|wand|orb|rod|tome)/, preferShield: false, preferArmor: "robe", preferSpells: /(heal|mend|sun|light|arcane|ward|star)/, stance: "support", blurb: "Harmonizes Spirit miracles with deep Arcana reserves." },
-      { id: "twilight_sage", name: "Twilight Sage", icon: "🌗", statOrder: ["arcana", "spirit", "luck", "agility", "might"], preferredWeapons: /(staff|orb|wand|tome|rod)/, preferShield: false, preferArmor: "robe", preferSpells: /(bolt|arcane|frost|radiant|shadow|mend)/, stance: "ranged", blurb: "Balances versatile offensive spells with backup healing." }
-    ]
-  };
+  const {CLASS_STAT_PROFILE,CASTER_CLASSES,RANGED_CLASSES,HEALER_CLASSES,FIRST_NAMES,EPITHETS,GENERIC_BARKS,RECRUIT_BARKS,PERSONALITY_TRAITS,COMPANION_BUILDS}=global.OAKHAVEN.CompanionProfiles;
 
   function getBuildsForClass(classId) {
     return COMPANION_BUILDS[(classId || "warrior").toLowerCase()] || COMPANION_BUILDS.warrior;
@@ -360,7 +252,8 @@
     return totals;
   }
 
-  function getCompanionDerived(comp, itemsDb) {
+  function getCompanionDerived(comp, itemsDb, ignoreForm=false) {
+    const M=global.OAKHAVEN?.PersistentMagic,f=ignoreForm?null:M?.form(comp);
     const base = comp?.baseStats || { might: 4, agility: 4, arcana: 3, spirit: 3, luck: 3 };
     const p = getCompanionPassiveTotals(comp, itemsDb);
     const s = {
@@ -389,15 +282,17 @@
       if (it.maxHp) hpB += it.maxHp;
       if (it.maxMp) mpB += it.maxMp;
     });
-    const skills = Array.isArray(comp?.skills) ? comp.skills : [];
-    if (skills.includes("Athletics")) hpB += 4;
+    const learned=M?.learned(comp)||comp?.skills||[], skills=ignoreForm?learned:(M?.skills(comp)||learned);
+    if (learned.includes("Athletics")) hpB += 4;
     if (skills.includes("Perception")) atk += 1;
     if (skills.includes("Tinkering")) ac += 1;
     ac += Math.floor(s.agility / 2);
     if ((comp?.shieldTurns || 0) > 0) ac += 3;
     if ((comp?.evadeTurns || 0) > 0) ac += 2;
     atk += Math.max(s.might, s.agility);
-    const maxHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
+    const normalHp = Math.max(10, 14 + s.might * 2 + (lvl - 1) * 4 + hpB);
+    const maxHp=f?M.maxHp(normalHp,f):normalHp;
+    if(f)ac+=f.ac||0;
     const maxMp = Math.max(2, 4 + s.arcana * 2 + (lvl - 1) * 2 + mpB);
     const initMod = Math.floor((s.agility || 0) / 5) + (skills.includes("Stealth") ? 2 : 0) + (skills.includes("Perception") ? 1 : 0);
     const speed = Math.max(20, 30 + (p.bonusSpeedFt || 0) + (skills.includes("Athletics") ? 5 : 0));
@@ -408,13 +303,9 @@
     const wId = comp?.equipment?.weapon;
     const w = wId && itemsDb ? itemsDb[wId] : null;
     const wName = (w?.name || "").toLowerCase();
-    const cls = (comp?.classId || "").toLowerCase();
-    const isRangedWeapon = w?.rangeFt >= 25 || /(bow|crossbow|sling|javelin|blowgun|dart|staff|wand|rod|orb|grimoire|tome)/.test(wName);
+    const shot=global.OAKHAVEN.Ranged?.profile(comp);
+    if(shot?.remaining)return shot;
     const isReachWeapon = /(spear|halberd|pike|glaive|lance|whip|polearm|quarterstaff)/.test(wName);
-    const isRangedClass = RANGED_CLASSES.has(cls) || comp?.stance === "ranged" || comp?.stance === "support";
-    if (isRangedWeapon || (isRangedClass && !/(sword|axe|mace|hammer|dagger|flail|club|cudgel)/.test(wName))) {
-      return { mode: "ranged", rangeFt: w?.rangeFt || 45, meleeReach: 5, name: w?.name || "Arcane Bolt", atkBonus: w?.atk || 0 };
-    }
     if (isReachWeapon) {
       return { mode: "reach", rangeFt: 10, meleeReach: 10, name: w?.name || "Reach Weapon", atkBonus: w?.atk || 0 };
     }
@@ -424,6 +315,12 @@
   function doesEquipmentFitCompanionBuild(comp, itemId, itemsDb) {
     const it = itemsDb?.[itemId];
     if (!comp || !it || !EQUIP_SLOT_SET.has(it.type)) return false;
+    if(it.type==="ranged"){
+      // Automated upgrades should never replace a loaded weapon with an unusable one.
+      const ranged=global.OAKHAVEN.Ranged;
+      if(ranged?.profile(comp)?.remaining &&
+          !ranged.profile({...comp,equipment:{...comp.equipment,ranged:itemId}})?.remaining)return false;
+    }
     const cls = (comp?.classId || "warrior").toLowerCase();
     const build = resolveCompanionBuild(comp);
     const order = build?.statOrder || (CLASS_STAT_PROFILE[cls] || CLASS_STAT_PROFILE.warrior).order;
@@ -527,6 +424,7 @@
     score += (it.luck || 0) * statWeight("luck");
 
     const nm = (it.name || "").toLowerCase();
+    if(it.type==="ranged")score+=it.power+it.die/2+(global.OAKHAVEN.Ranged?.trained(comp,it.family)?3:0);
     if (it.type === "weapon") {
       if (build.preferredWeapons && build.preferredWeapons.test(nm)) score += 4.5;
       else if (CASTER_CLASSES.has(cls) && /(greataxe|maul|greatsword|halberd|warhammer)/.test(nm)) score -= 2.5;
@@ -567,7 +465,7 @@
     raw.raceName = raw.raceName || "Human";
     raw.classId = classId;
     raw.className = raw.className || "Warrior";
-    raw.level = clamp(parseInt(raw.level, 10) || 1, 1, 20);
+    raw.level = Math.max(1, parseInt(raw.level, 10) || 1);
     raw.xp = Math.max(0, parseInt(raw.xp, 10) || 0);
     raw.baseStats = {
       might: Math.max(1, raw.baseStats?.might || 4),
@@ -582,6 +480,7 @@
     raw.bonusAtk = raw.bonusAtk || 0;
     raw.equipment = {
       weapon: raw.equipment?.weapon || null,
+      ranged: raw.equipment?.ranged || null,
       armor: raw.equipment?.armor || null,
       offhand: raw.equipment?.offhand || null,
       accessory: raw.equipment?.accessory || null,
@@ -636,6 +535,7 @@
           return eid && (!itemsDb || itemsDb[eid]);
         }).slice(0, COMPANION_INV_SLOTS)
       : [];
+    global.OAKHAVEN.Ranged?.migrate(raw);
     raw.recentActivity = Array.isArray(raw.recentActivity) ? raw.recentActivity.filter(Boolean).slice(0, 6) : [];
     raw.guildStatDrills = Math.max(0, parseInt(raw.guildStatDrills, 10) || 0);
     raw.stance = STANCE_OPTIONS.some(s => s.id === raw.stance)
@@ -721,8 +621,8 @@
   }
 
   function pickLevelGearForClass(cls, level, itemsDb) {
-    const starter = Object.assign({ weapon: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
-    const equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+    const starter = Object.assign({ weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null }, cls?.gear || {});
+    const equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     if (!itemsDb) return Object.assign(equipment, starter);
 
     const lvl = clamp(parseInt(level, 10) || 1, 1, 20);
@@ -830,7 +730,7 @@
     }
     usedNames.add(name);
 
-    const lvl = clamp(targetLevel, 1, 20);
+    const lvl = Math.max(1, targetLevel);
     const stats = { ...profile.base };
     if (race.statBonuses) {
       Object.entries(race.statBonuses).forEach(([k, v]) => {
@@ -858,6 +758,8 @@
       : (Array.isArray(global.OAKHAVEN?.subclasses) ? global.OAKHAVEN.subclasses : []);
     const availSubs = allSubclasses.filter(sc => sc && sc.classId === cls.id);
     const pickedSub = pickRandom(availSubs) || null;
+    const kit=global.OAKHAVEN.Ranged?.starter({classId:cls.id,subclassId:pickedSub?.id});
+    if(kit)equipment.ranged=kit.weapon;
 
     const spells = Array.isArray(cls.spells) ? cls.spells.slice() : [];
     const spellEntries = Object.values(spellsDb || {});
@@ -902,6 +804,7 @@
       bonusHp: (cls.bonusHp || 0) + (race.bonusHp || 0),
       bonusMp: (cls.bonusMp || 0) + (race.bonusMp || 0),
       bonusAc: race.bonusAc || 0,
+      inventory: kit ? [kit.stack] : [],
       equipment,
       skills,
       spells,
@@ -925,7 +828,7 @@
     for (let i = 0; i < count; i++) {
       const recruitable = Math.random() < 0.20; // exact 1-in-5 chance per tavern traveler
       const offset = randInt(-1, 1);
-      const lvl = clamp(heroLv + offset, 1, 20);
+      const lvl = clamp(heroLv + offset, 1, global.OAKHAVEN.Progression.worldCap(st));
       next.push(buildRandomAdventurer(lvl, recruitable, usedNames, ctx));
     }
     st.tavernAdventurers = next;
@@ -934,6 +837,7 @@
   }
 
   function awardPartyXp(st, amt, itemsDb, callbacks) {
+    const P=global.OAKHAVEN.Progression;
     if (!st || !amt || !Array.isArray(st.party) || st.party.length === 0) return;
     const spellsDb = callbacks?.spellsDb || global.OAKHAVEN?.spells || {};
     const addLog = callbacks?.addLog || (() => {});
@@ -941,13 +845,13 @@
     const sfx = callbacks?.sfx || (() => {});
 
     for (const comp of st.party) {
-      if (!comp || comp.level >= 20) continue;
+      if (!comp || comp.level >= P.worldCap(st)) continue;
       comp.xp = (comp.xp || 0) + amt;
-      let needed = comp.level * 100;
+      let needed = P.required(comp.level,st.progressionMode,P.worldCap(st));
       let leveled = false;
       const build = resolveCompanionBuild(comp);
       const statOrder = build?.statOrder || (CLASS_STAT_PROFILE[comp.classId] || CLASS_STAT_PROFILE.warrior).order;
-      while (comp.level < 20 && comp.xp >= needed) {
+      while (comp.level < P.worldCap(st) && comp.xp >= needed) {
         comp.xp -= needed;
         comp.level++;
         leveled = true;
@@ -981,10 +885,10 @@
         recordCompanionActivity(comp, `Reached Lv.${comp.level} (+1 ${statName})`);
         toast(`⭐ ${comp.name} reached Lv.${comp.level}! (+1 ${statName}, full HP/MP)`, "gold");
         addLog(`⭐ Companion ${comp.name} leveled up to Lv.${comp.level} (+1 ${statName} toward ${build.name})!`, "gold");
-        needed = comp.level * 100;
+        needed = P.required(comp.level,st.progressionMode,P.worldCap(st));
       }
       if (leveled) sfx("levelUp");
-      if (comp.level >= 20) comp.xp = 0;
+      if (comp.level >= P.worldCap(st)) comp.xp = 0;
     }
   }
 
@@ -995,7 +899,7 @@
     if (!it) return 0;
     const stackable = typeof isStackableFn === "function"
       ? isStackableFn(itemId)
-      : (it.type === "material" || it.type === "consumable" || it.type === "bomb");
+      : (it.type === "ammo" || it.type === "material" || it.type === "consumable" || it.type === "bomb");
     let remaining = qty;
     if (stackable) {
       for (let i = 0; i < comp.inventory.length && remaining > 0; i++) {
@@ -1059,7 +963,7 @@
     if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
 
     if (!comp.equipment || typeof comp.equipment !== "object") {
-      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+      comp.equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     }
     const prevId = comp.equipment[it.type] || null;
     comp.equipment[it.type] = itemId;
@@ -1356,7 +1260,7 @@
   function canPlaceInSharedPouch(itemId, itemsDb) {
     const it = itemsDb?.[itemId];
     if (!it) return false;
-    return ["consumable", "bomb", "weapon", "armor", "offhand", "cloak", "accessory", "material", "spell_scroll"].includes(it.type);
+    return ["consumable", "bomb", "ammo", "ranged", "weapon", "armor", "offhand", "cloak", "accessory", "material", "spell_scroll"].includes(it.type);
   }
 
   function addToSharedPouch(st, itemId, qty, itemsDb, isStackableFn, maxStack = 20) {
@@ -1429,7 +1333,7 @@
     if (!ev.fitsBuild || !ev.isUpgrade) return { equipped: false, ev };
 
     if (!comp.equipment || typeof comp.equipment !== "object") {
-      comp.equipment = { weapon: null, armor: null, offhand: null, accessory: null, cloak: null };
+      comp.equipment = { weapon: null, ranged: null, armor: null, offhand: null, accessory: null, cloak: null };
     }
     const prevId = comp.equipment[it.type] || null;
     comp.equipment[it.type] = itemId;
@@ -1751,8 +1655,15 @@
       return { ok: true, msg: `${comp.name} instantly used ${it.name}! (${comp.hp}/${d.maxHp} HP)` };
     }
 
+    if(it.type==="ammo" && comp){
+      const added=addToCompanionInventory(comp,id,qty,itemsDb,ctx?.isStackableMaterial);
+      if(!added)return {ok:false,msg:"Companion pack full."};
+      if(added===qty)srcArr.splice(srcIdx,1);
+      else srcArr[srcIdx]={id,qty:qty-added};
+      return {ok:true,msg:comp.name+" received "+added+" × "+it.name};
+    }
     // 2. Equippable Gear: swap onto Hero or Companion!
-    if (["weapon", "armor", "offhand", "accessory", "cloak"].includes(it.type)) {
+    if (["weapon", "ranged", "armor", "offhand", "accessory", "cloak"].includes(it.type)) {
       const targetEquip = isHero ? st.equipment : comp.equipment;
       const prevId = targetEquip[it.type] || null;
       targetEquip[it.type] = id;
@@ -2008,15 +1919,15 @@
     if (id === "hero") {
       if ((st.shieldTurns || 0) > 0) add("🛡️", `${st.shieldTurns}t`, `Arcane Ward (+3 AC) — ${st.shieldTurns} turns left`, BUFF_SKY);
       if ((st.evadeTurns || 0) > 0) add("🌑", `${st.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${st.evadeTurns} turns left`, BUFF_PURPLE);
-      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing: +1 AC (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
-      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Blessing: +1 Max Luck (Active until quest ends)", BUFF_EMERALD, "images/ui/icon_leaf.png");
+      if (st.blessing === "ac") add("☀️", "Q", "Dawn Blessing: +1 AC (Active until quest ends)", BUFF_EMERALD, global.OAKHAVEN?.UIForge?.asset("icon_leaf.png") || "images/ui/icon_leaf.png");
+      else if (st.blessing === "luck") add("🍀", "Q", "Dawn Blessing: +1 Max Luck (Active until quest ends)", BUFF_EMERALD, global.OAKHAVEN?.UIForge?.asset("icon_leaf.png") || "images/ui/icon_leaf.png");
       if (st.innBuff) {
         const bLbl = st.innBuff.charAt(0).toUpperCase() + st.innBuff.slice(1);
-        add("🛏️", "Q", `Well-Rested: +1 ${bLbl} (Active until quest ends)`, BUFF_PURPLE, "images/ui/icon_crystal.png");
+        add("🛏️", "Q", `Well-Rested: +1 ${bLbl} (Active until quest ends)`, BUFF_PURPLE, global.OAKHAVEN?.UIForge?.asset("icon_crystal.png") || "images/ui/icon_crystal.png");
       }
       if (activeCombat) {
         if (activeCombat.rageActive) add("🔥", "∞", "Rage Active (2× Damage Dealt / 2× Taken)", DEBUFF_ROSE);
-        if (activeCombat.wildShapeActive) add("🐻", "∞", `Wild Shape: ${activeCombat.wildShapeForm?.name || "Dire Bear"} (+${activeCombat.wildShapeForm?.ac ?? 3} AC, +${activeCombat.wildShapeForm?.dmg ?? 4} Strike DMG)`, BUFF_EMERALD);
+        // Persistent Wild Shape is displayed outside this combat-only block.
         if (activeCombat.nextSpellDouble) add("🔮", "1×", "Arcane Surge (Next Spell deals 2× DMG)", BUFF_SKY);
         if ((activeCombat.overchargeTurns || 0) > 0) add("☄️", `${activeCombat.overchargeTurns}t`, `Metamagic Overcharge (0 MP & +50% Spell DMG, ${activeCombat.overchargeTurns}t)`, BUFF_PURPLE);
         if ((activeCombat.heroAtkBuffTurns || 0) > 0) add(`⚔️+${activeCombat.heroAtkBuff || 2}`, `${activeCombat.heroAtkBuffTurns}t`, `+${activeCombat.heroAtkBuff || 2} Attack Bonus (${activeCombat.heroAtkBuffTurns}t)`, BUFF_AMBER);
@@ -2043,6 +1954,8 @@
         add("💀", "Down", `${comp.name} is fallen — resurrect at the Temple of the Dawn`, DEBUFF_ROSE);
       }
     }
+    const actor=id==="hero"?st:comp,m=global.OAKHAVEN?.PersistentMagic,shape=m?.form(actor,st);
+    if(shape)add(shape.icon,m.remaining(st,actor.wildShape.expiresAt),"Wild Shape: "+shape.name+" • "+shape.desc,BUFF_EMERALD,shape.token);
     return effects;
   }
 
@@ -2098,6 +2011,7 @@
     const hasLivingCompanions = (st.party || []).some(c => isCompanionAvailable(c));
     if (document.body) document.body.classList.toggle("party-actions-visible", visible && canOverworld && hasLivingCompanions);
 
+    const partyScroll = slotsWrap.scrollLeft;
     slotsWrap.innerHTML = "";
     const synInfo = computeCompanySynergies(st, itemsDb);
     if (synInfo.badges.length > 0) {
@@ -2159,8 +2073,8 @@
         : isAllyTargetable
           ? `Click to target ${name} with ${allyTargetMode.spellName}!`
           : (isHero
-            ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}Tap or Hold to open Character Sheet • Drop items to equip/use`
-            : `${comp.name} (Lv.${comp.level} ${comp.className}) • Hold portrait (or right-click) to inspect Equipment & Stance • Drop items to equip/use`);
+            ? `${isHardcoreHero ? "💀 Hardcore Iron-Will Hero • " : "Hero • "}${activeCombat ? "Tap to control • " : ""}Use the person icon to open the character sheet • Drop items to equip/use`
+            : `${comp.name} (Lv.${comp.level} ${comp.className}) • Use the person icon to inspect Equipment & Stance • Drop items to equip/use`);
 
       const buffsHtml = awayRun
         ? `<span class="party-buff-badge px-1 py-[1px] rounded border border-sky-500/50 bg-sky-950/90 text-[8.5px] font-bold leading-none shrink-0 whitespace-nowrap text-sky-200 inline-flex items-center gap-0.5" data-buff-icon="🏃" data-buff-title="${comp.name} is on a Town Run to ${awayRun.destName} (returns Day ${awayRun.returnDay})">🏃 ${awayRun.destName} (Day ${awayRun.returnDay})</span>`
@@ -2203,7 +2117,7 @@
       const inspectButton = document.createElement("button");
       inspectButton.type = "button";
       inspectButton.className = "oh-portrait-inspect";
-      inspectButton.textContent = "ⓘ";
+      inspectButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="margin:auto"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2a9 7 0 0 1 18 0v2Z"/></svg>';
       inspectButton.title = "Inspect " + name;
       inspectButton.setAttribute("aria-label", "Inspect " + name);
       inspectButton.addEventListener("pointerdown", e => e.stopPropagation());
@@ -2283,7 +2197,7 @@
       let px0 = 0, py0 = 0;
 
       card.addEventListener("pointerdown", (e) => {
-        if (e.button === 2) return;
+        if (e.button === 2 || activeCombat) return;
         triggeredLong = false;
         px0 = e.clientX;
         py0 = e.clientY;
@@ -2318,9 +2232,7 @@
           ctx?.toast?.(`🏃 ${comp.name} is on a Town Run to ${awayRun.destName} — returns Day ${awayRun.returnDay} (~${awayDaysLeft}d left).`, "info");
           return;
         }
-        if (ctx?.onPartyPortraitClick && ctx.onPartyPortraitClick(id)) return;
-        if (isHero) ctx?.openHeroSheet?.();
-        else ctx?.toast?.(`${comp.name} (${comp.className} Lv.${comp.level}) — Hold portrait to inspect Equipment & Stance`, "info");
+        ctx?.onPartyPortraitClick?.(id);
       });
 
       // Native HTML5 Drag-and-Drop target (supports Backpack AND Shared Party Pouch rows!)
@@ -2433,7 +2345,7 @@
     row.appendChild(buildPortraitCard({
       id: "hero",
       name: st.name || "Hero",
-      level: st.level || 1,
+      level: global.OAKHAVEN.Progression.displayLevel(st),
       hp: Math.max(0, st.hp || 0),
       maxHp: hd.maxHp || 20,
       mp: Math.max(0, st.mp || 0),
@@ -2445,6 +2357,8 @@
       initTotal: heroInitEntry ? heroInitEntry.total : null,
       isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "hero")
     }));
+
+    global.OAKHAVEN?.PetOrders?.mount(row);
 
     // Slots 1..5: Party Companions
     st.party.forEach(comp => {
@@ -2462,7 +2376,7 @@
         maxHp: cd.maxHp,
         mp: Math.max(0, curMp || 0),
         maxMp: cd.maxMp,
-        primarySrc: comp.portraitSrc || tok.primarySrc,
+        primarySrc: global.OAKHAVEN?.PersistentMagic?.form(comp,st)?.token || comp.portraitSrc || tok.primarySrc,
         fallbackSrc: comp.fallbackSrc || tok.fallbackSrc,
         isHero: false,
         downed: comp.downed || (curHp || 0) <= 0,
@@ -2473,6 +2387,7 @@
       }));
     });
 
+    slotsWrap.scrollLeft = partyScroll;
     syncPartyBarHeightVar();
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(syncPartyBarHeightVar);
@@ -2491,6 +2406,14 @@
   };
 
   function renderAdventurerSheetModal(modal, body, char, mode, st, ctx, activeTab = "gear") {
+    const summonHtmlFor=ab=>{
+      const M=global.OAKHAVEN.PersistentMagic;
+      if(!M.isSummoning(ab))return "";
+      const registered=(st?.party||[]).some(c=>c.id===char.id);
+      if(registered&&global.OAKHAVEN?.VTT?.active)global.OAKHAVEN.VTT.syncPersistentAllies?.();
+      const stats=getCompanionDerived(char,itemsDb).s;
+      return M.summonInfoHtml(M.summonInfo(ab,registered?st:null,char.id,stats,!registered));
+    };
     if (!modal || !body || !char || !st) return;
     const isRecruit = mode === "recruit";
     const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
@@ -2510,8 +2433,8 @@
     const tok = getCompanionTokenPaths(char);
     const hpPct = d.maxHp > 0 ? clamp(Math.round(((char.hp ?? d.maxHp) / d.maxHp) * 100), 0, 100) : 0;
     const mpPct = d.maxMp > 0 ? clamp(Math.round(((char.mp ?? d.maxMp) / d.maxMp) * 100), 0, 100) : 0;
-    const neededXp = char.level >= 20 ? 1 : char.level * 100;
-    const xpPct = char.level >= 20 ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
+    const neededXp = char.level >= global.OAKHAVEN.Progression.worldCap(st) ? 1 : global.OAKHAVEN.Progression.required(char.level,st.progressionMode,global.OAKHAVEN.Progression.worldCap(st));
+    const xpPct = char.level >= global.OAKHAVEN.Progression.worldCap(st) ? 100 : clamp(Math.round(((char.xp || 0) / neededXp) * 100), 0, 100);
     const townGold = ctx?.getTownGold ? ctx.getTownGold() : (st.gold || 0);
     const effHireCost = ctx?.getEffectiveHireCost ? ctx.getEffectiveHireCost(char.hireCost) : char.hireCost;
     const partyFull = (st.party || []).length >= MAX_COMPANIONS;
@@ -2559,7 +2482,7 @@
           <div class="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:${mpPct}%"></div></div>
         </div>
         <div>
-          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= 20 ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
+          <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">XP ${isRecruit ? "(For Hire)" : "(Auto-Levels Stats)"}</span><span class="text-stone-300">${char.level >= global.OAKHAVEN.Progression.worldCap(st) ? "MAX" : `${char.xp || 0} / ${neededXp}`}</span></div>
           <div class="w-full h-1.5 rounded-full bg-stone-950 overflow-hidden border border-stone-800"><div class="h-full bg-amber-400 transition-all" style="width:${xpPct}%"></div></div>
         </div>
       </div>
@@ -2765,7 +2688,7 @@
     // Populate 5 Hero-Style Equipment Slots (Icon artwork + Rarity + Compact Stat Chips — NO lore wall of text!)
     const eqWrap = body.querySelector("#npc-equip-list");
     const itemArtMap = global.OAKHAVEN_ITEM_IMAGES || {};
-    [["weapon", "Weapon"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
+    [["weapon", "Weapon"], ["ranged", "Ranged"], ["armor", "Armor"], ["offhand", "Off-Hand"], ["accessory", "Ring/Amulet"], ["cloak", "Cloak/Boots"]].forEach(([slot, label]) => {
       const itemId = char.equipment?.[slot];
       const it = itemId ? itemsDb[itemId] : null;
       const artUrl = itemId ? itemArtMap[itemId] : null;
@@ -2822,6 +2745,11 @@
         }
       }
       eqWrap.appendChild(row);
+      if(slot==="ranged" && !isRecruit)global.OAKHAVEN.Ranged?.controls(eqWrap,char,
+        ()=>!!ctx?.getActiveCombat?.()||!!global.OAKHAVEN.VTT?.active,()=>{
+          ctx?.onPartyChanged?.();
+          renderAdventurerSheetModal(modal,body,char,mode,st,ctx,curTab);
+        });
     });
 
     const modalInvWrap = body.querySelector("#npc-modal-inventory-list");
@@ -2853,7 +2781,7 @@
                   <span class="text-stone-100 font-semibold truncate">${cit.name}</span>
                   ${qBadge}${rBadge}
                 </div>
-                <div class="text-[10px] text-stone-400 truncate">${cit.desc || ""}</div>
+                <div class="text-[10px] text-stone-400">${cit.type === "camping_kit" ? `⛺ ${Math.max(0, typeof entry === "object" && Number.isFinite(entry.durability) ? Math.min(entry.durability, cit.maxDurability || 1) : (cit.maxDurability || 1))}/${cit.maxDurability || 1} safe nights remaining` : (cit.desc || "")}</div>
               </div>
             </div>
             <span class="text-amber-400/80 text-[10px] shrink-0">${(cit.value || 0) * cqty} GP</span>
@@ -2877,7 +2805,7 @@
               <span class="font-bold text-amber-200">${sig.icon || "⭐"} ${sig.name}</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-amber-900/80 text-amber-200">${sig.passive ? "Passive" : "Signature"}</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>
+            <div class="text-[10px] text-stone-300 mt-0.5">${sig.desc || clsObj.desc || ""}</div>${summonHtmlFor(sig)}
           </div>
         `);
       }
@@ -2941,7 +2869,7 @@
                 <span class="font-bold ${unlocked ? "text-purple-200" : "text-stone-400"}">${ab.icon || "✨"} ${ab.name}</span>
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${unlocked ? "bg-emerald-900/80 text-emerald-200" : "bg-stone-800 text-stone-400"}">${unlocked ? `Lv.${ab.level}` : `🔒 Lv.${ab.level}`}</span>
               </div>
-              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${ab.desc || ""}</div>${summonHtmlFor(ab)}
             </div>
           `;
         }).join("");
@@ -2968,7 +2896,7 @@
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-900/90 border border-teal-600/40 text-teal-300">${metaParts.join(" • ")}</span>
               </div>
               <div class="text-[10px] text-amber-300/90 font-semibold mt-0.5">🏺 Granted by: ${it.name}</div>
-              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>
+              <div class="text-[10px] text-stone-300 mt-0.5">${ab.desc || "Activated gear ability."}</div>${summonHtmlFor(ab)}
             </div>
           `);
         } else if (it.special || it.passive || it.onHit) {
@@ -3027,7 +2955,7 @@
                 <span class="font-bold text-sky-300">${sp?.icon || "✨"} ${spName}${sp?.mp != null ? ` (${sp.mp} MP)` : ""}</span>
                 ${sp?.school ? `<span class="text-[10px] text-stone-400">${sp.school}</span>` : ""}
               </div>
-              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}
+              ${sp?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${sp.desc}</div>` : ""}${summonHtmlFor(sp)}
             </div>
           `;
         }).join("");
@@ -3049,7 +2977,7 @@
                 <span class="font-bold text-rose-200">${ab?.icon || "💥"} ${abName}${ab?.cooldown != null ? ` (${ab.cooldown}t CD)` : ""}</span>
                 ${ab?.archetype ? `<span class="text-[10px] text-amber-300">${ab.archetype}</span>` : ""}
               </div>
-              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}
+              ${ab?.desc ? `<div class="text-[10px] text-stone-300 mt-0.5">${ab.desc}</div>` : ""}${summonHtmlFor(ab)}
             </div>
           `;
         }).join("");
@@ -3147,10 +3075,10 @@
     { shopId: "apothecary", npcId: "npc_miri", npcName: "Herbalist Miri" },
     { shopId: "curios", npcId: "npc_orin", npcName: "Arcanist Orin" }
   ];
-  const GUILD_SPELL_COST_COMP = 90;
-  const GUILD_SKILL_COST_COMP = 85;
-  const GUILD_STAT_COST_COMP = 160;
-  const TEMPLE_HEAL_COST_COMP = 20;
+  const GUILD_SPELL_COST_COMP = global.OAKHAVEN.GameRules.GUILD_SPELL_COST_COMP;
+  const GUILD_SKILL_COST_COMP = global.OAKHAVEN.GameRules.GUILD_SKILL_COST_COMP;
+  const GUILD_STAT_COST_COMP = global.OAKHAVEN.GameRules.GUILD_STAT_COST_COMP;
+  const TEMPLE_HEAL_COST_COMP = global.OAKHAVEN.GameRules.TEMPLE_HEAL_COST_COMP;
 
   function evaluateEquipmentUpgrade(comp, itemId, itemsDb) {
     const it = itemsDb?.[itemId];
@@ -3256,7 +3184,7 @@
         const qty = getItemQty(entry);
         const it = itemsDb?.[eid];
         if (!it) return;
-        if (it.type === "material") return; // saved for Vault Party deposit!
+        if (it.type === "ammo" || it.type === "material") return; // Keep ammunition and crafting supplies.
         if (it.type === "consumable" && (it.healHp || it.healMp)) {
           if (keptPotions < 2) { keptPotions++; return; }
         }

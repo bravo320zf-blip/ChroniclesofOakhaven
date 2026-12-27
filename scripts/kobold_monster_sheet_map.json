@@ -1,0 +1,3072 @@
+{
+  "totalMonsters": 252,
+  "totalSheets": 28,
+  "grid": "3x3",
+  "incomingDir": "images/monsters/incoming_sheets",
+  "sheets": [
+    {
+      "sheetId": "sheet_01",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "book_agnibarra.jpg",
+          "targetPath": "images/monsters/source/book_agnibarra.jpg",
+          "examples": [
+            "Fire Cultists & Agnibarras"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "book_serpopard.jpg",
+          "targetPath": "images/monsters/source/book_serpopard.jpg",
+          "examples": [
+            "Island Serpopard"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_alchemical.jpg",
+          "targetPath": "images/monsters/source/cc_alchemical.jpg",
+          "examples": [
+            "Vaelor's Crystal Homunculi",
+            "Alchemical Oozes & Homunculi",
+            "Caustic Ooze"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_angels.jpg",
+          "targetPath": "images/monsters/source/cc_angels.jpg",
+          "examples": [
+            "Mummified Angel of Pestilence",
+            "Celestial Avatar"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_blood.jpg",
+          "targetPath": "images/monsters/source/cc_blood.jpg",
+          "examples": [
+            "Sanguine Blood Pudding",
+            "Sister Alkava",
+            "Cursed Multitude Vanguard"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_blood_mage.jpg",
+          "targetPath": "images/monsters/source/cc_blood_mage.jpg",
+          "examples": [
+            "The Nightreaver"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_bloody_bones.jpg",
+          "targetPath": "images/monsters/source/cc_bloody_bones.jpg",
+          "examples": [
+            "Bloody Bones Stalkers"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_bone.jpg",
+          "targetPath": "images/monsters/source/cc_bone.jpg",
+          "examples": [
+            "The Masked Warden of Gonderif",
+            "Marrow-Mine Scavengers",
+            "Fossilized Marrow-Hulk"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_bronze.jpg",
+          "targetPath": "images/monsters/source/cc_bronze.jpg",
+          "examples": [
+            "Pallon's Vault Sentinel"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_02",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_cave.jpg",
+          "targetPath": "images/monsters/source/cc_cave.jpg",
+          "examples": [
+            "Sea-Cave Bat Swarm",
+            "Sunseeker Cave Giants",
+            "Cave-Touched Dwarves"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_celestial.jpg",
+          "targetPath": "images/monsters/source/cc_celestial.jpg",
+          "examples": [
+            "Mesannaki's Golden Construct"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_clockwork.jpg",
+          "targetPath": "images/monsters/source/cc_clockwork.jpg",
+          "examples": [
+            "Clockwork Vault Hounds",
+            "The Iron Night-Thing",
+            "Haywire Clockwork Watchdogs"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_cueyatl.jpg",
+          "targetPath": "images/monsters/source/cc_cueyatl.jpg",
+          "examples": [
+            "Swamp Cueyatl Raiders",
+            "Graydion & Cueyatl Champion"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_dark_voice.jpg",
+          "targetPath": "images/monsters/source/cc_dark_voice.jpg",
+          "examples": [
+            "Calviana, Voice of the Dark"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_demons.jpg",
+          "targetPath": "images/monsters/source/cc_demons.jpg",
+          "examples": [
+            "Rathsys, Rattok Demon",
+            "Malakbel of Certain Decay"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_devils.jpg",
+          "targetPath": "images/monsters/source/cc_devils.jpg",
+          "examples": [
+            "Glittering Crystal Devil & Alchemist",
+            "Infernal River Cultists",
+            "Xazagra, The Infernal Ripper"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_doom.jpg",
+          "targetPath": "images/monsters/source/cc_doom.jpg",
+          "examples": [
+            "Dib, Captain of the Wagon of Doom",
+            "Bleakspire Doom-Guards",
+            "Rustspike Doom-Champions"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_dragonborn_edjet.jpg",
+          "targetPath": "images/monsters/source/cc_dragonborn_edjet.jpg",
+          "examples": [
+            "Dragonborn Edjet Captain"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_03",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_dragons.jpg",
+          "targetPath": "images/monsters/source/cc_dragons.jpg",
+          "examples": [
+            "Mharoti Dragon-Sworn Host",
+            "Dragon Cult & Glacier Orcs",
+            "Ignaroth the Elder Wyrm"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_drakes.jpg",
+          "targetPath": "images/monsters/source/cc_drakes.jpg",
+          "examples": [
+            "Everstrife's Rift-Drake Warden",
+            "High Priestess Sevarra & Flame Drakes",
+            "Lesser Ruins-Drakes"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_echo.jpg",
+          "targetPath": "images/monsters/source/cc_echo.jpg",
+          "examples": [
+            "Schism Echo Wardens",
+            "Vaelen's Echo (Unstable)",
+            "Astral Archmage's Echo"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_fiendish.jpg",
+          "targetPath": "images/monsters/source/cc_fiendish.jpg",
+          "examples": [
+            "Cartways Barghest Pack",
+            "Lesser Infernal Tutor",
+            "Red Lenny & Kishi"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_freezing_shadow.jpg",
+          "targetPath": "images/monsters/source/cc_freezing_shadow.jpg",
+          "examples": [
+            "The Detached Shadow"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_glass.jpg",
+          "targetPath": "images/monsters/source/cc_glass.jpg",
+          "examples": [
+            "Mirror Shades & Blackwood Dead",
+            "The Glass Mirror-Warden"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_goblin_shadow.jpg",
+          "targetPath": "images/monsters/source/cc_goblin_shadow.jpg",
+          "examples": [
+            "Shadow Goblin Raiders"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_herald.jpg",
+          "targetPath": "images/monsters/source/cc_herald.jpg",
+          "examples": [
+            "Herald of Vh'al Zhubbuth"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_incinis.jpg",
+          "targetPath": "images/monsters/source/cc_incinis.jpg",
+          "examples": [
+            "Incinis, Warden of the Firefalls"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_04",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_lich_hierophant.jpg",
+          "targetPath": "images/monsters/source/cc_lich_hierophant.jpg",
+          "examples": [
+            "Decoy Hierophant Lich"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_lich_pact.jpg",
+          "targetPath": "images/monsters/source/cc_lich_pact.jpg",
+          "examples": [
+            "Pact Lich Augrimm (Disrupted)",
+            "Pact Lich Augrimm"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_light.jpg",
+          "targetPath": "images/monsters/source/cc_light.jpg",
+          "examples": [
+            "Lords of Light Trial-Keeper",
+            "Ghost-Light Mire Fiends"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_lotus.jpg",
+          "targetPath": "images/monsters/source/cc_lotus.jpg",
+          "examples": [
+            "The Damned Mountain Lotus Fiend"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_mercenary.jpg",
+          "targetPath": "images/monsters/source/cc_mercenary.jpg",
+          "examples": [
+            "Mharoti Relic-Hunters",
+            "Karakin Aram & Mercenaries",
+            "Utratch's Mercenary Guard"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_moon.jpg",
+          "targetPath": "images/monsters/source/cc_moon.jpg",
+          "examples": [
+            "Howling Moon Cultists",
+            "The Chaos-Moon Maw",
+            "Broken, Terror of the Labyrinth"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_necromancer.jpg",
+          "targetPath": "images/monsters/source/cc_necromancer.jpg",
+          "examples": [
+            "Malakor, Barrow Necromancer"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_pact.jpg",
+          "targetPath": "images/monsters/source/cc_pact.jpg",
+          "examples": [
+            "Undead Helari Kinsmen"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_phantom.jpg",
+          "targetPath": "images/monsters/source/cc_phantom.jpg",
+          "examples": [
+            "Aganatha's Spectral Honor Guard",
+            "Rime Sea-Spirits",
+            "Mirror Phantom"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_05",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_ratfolk.jpg",
+          "targetPath": "images/monsters/source/cc_ratfolk.jpg",
+          "examples": [
+            "Cultists of Chittr'k'k",
+            "Darjenta's Ratfolk Brothers",
+            "The Feaster & Darjenta"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_servant.jpg",
+          "targetPath": "images/monsters/source/cc_servant.jpg",
+          "examples": [
+            "Noctiny Crypt-Servants",
+            "Serpent Wraith & Yig Servant",
+            "Plague Cultists"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_shadow_fey.jpg",
+          "targetPath": "images/monsters/source/cc_shadow_fey.jpg",
+          "examples": [
+            "Shadow Fey Mirror-Duelists",
+            "Shadow Fey Outriders",
+            "Shadow Fey Huntress & Hound"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_shaman.jpg",
+          "targetPath": "images/monsters/source/cc_shaman.jpg",
+          "examples": [
+            "Mossback Trollkin Shaman",
+            "Karbekul Four-Fingers & Shamans",
+            "Graknir, Derro Shaman"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_soldier.jpg",
+          "targetPath": "images/monsters/source/cc_soldier.jpg",
+          "examples": [
+            "Mirror-Sworn Vanguard",
+            "Ledge Darakhul Bombers"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_three_headed.jpg",
+          "targetPath": "images/monsters/source/cc_three_headed.jpg",
+          "examples": [
+            "The Vengeful Three-Headed Zmey"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_trollkin.jpg",
+          "targetPath": "images/monsters/source/cc_trollkin.jpg",
+          "examples": [
+            "Svetvik & Execlactas",
+            "Mossback Night Reavers",
+            "Barracks Trollkin Warband"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_unhatched.jpg",
+          "targetPath": "images/monsters/source/cc_unhatched.jpg",
+          "examples": [
+            "Utratch & The Unhatched"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_ursa_polaris.jpg",
+          "targetPath": "images/monsters/source/cc_ursa_polaris.jpg",
+          "examples": [
+            "Mother Rime & Ursa Polari"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_06",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_venom_maw_hydra.jpg",
+          "targetPath": "images/monsters/source/cc_venom_maw_hydra.jpg",
+          "examples": [
+            "Venom Maw Hydra"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_void.jpg",
+          "targetPath": "images/monsters/source/cc_void.jpg",
+          "examples": [
+            "Void Citadel Star-Minions",
+            "Nargoth Void-Cult Scouts",
+            "Nargoth Cult Captain & Zealots",
+            "Eldritch Servitor"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "cc_war_chaplain.jpg",
+          "targetPath": "images/monsters/source/cc_war_chaplain.jpg",
+          "examples": [
+            "King Qalqat & War Chaplain Brustival"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "cc_war_machine.jpg",
+          "targetPath": "images/monsters/source/cc_war_machine.jpg",
+          "examples": [
+            "Steel Horde Escort Troopers"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "cc_war_priest.jpg",
+          "targetPath": "images/monsters/source/cc_war_priest.jpg",
+          "examples": [
+            "Satarre War-Priests & Pincer-Spawn"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "cc_wasteland.jpg",
+          "targetPath": "images/monsters/source/cc_wasteland.jpg",
+          "examples": [
+            "God-King Disciples & Constructs",
+            "Tumultuous Dark Cultists",
+            "Tangleside Raiders & Mine-Hound"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "cc_wind.jpg",
+          "targetPath": "images/monsters/source/cc_wind.jpg",
+          "examples": [
+            "Beldestan Sky-Stalkers",
+            "Amra Zabbas, Head Librarian"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "cc_wind_s_harp.jpg",
+          "targetPath": "images/monsters/source/cc_wind_s_harp.jpg",
+          "examples": [
+            "Wind's Harp Devil"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "cc_wood.jpg",
+          "targetPath": "images/monsters/source/cc_wood.jpg",
+          "examples": [
+            "The Weeper in Shadow",
+            "Storm-Wood Web Stalkers"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_07",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "cc_wyrmling.jpg",
+          "targetPath": "images/monsters/source/cc_wyrmling.jpg",
+          "examples": [
+            "Igbalneum, Flame Wyrmling",
+            "Breach Void Wyrmling",
+            "Xepothus & Void Wyrmlings"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "cc_wyvern_knight.jpg",
+          "targetPath": "images/monsters/source/cc_wyvern_knight.jpg",
+          "examples": [
+            "Red Dragonborn Wyvern Knights"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_angatra.jpg",
+          "targetPath": "images/monsters/source/tob1_angatra.jpg",
+          "examples": [
+            "Quolo & The Bound Angatra"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_arbeyach.jpg",
+          "targetPath": "images/monsters/source/tob1_arbeyach.jpg",
+          "examples": [
+            "Three Spawn of Arbeyach"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_azza_gremlin.jpg",
+          "targetPath": "images/monsters/source/tob1_azza_gremlin.jpg",
+          "examples": [
+            "Azza Lightning Gremlins"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_bagiennik.jpg",
+          "targetPath": "images/monsters/source/tob1_bagiennik.jpg",
+          "examples": [
+            "Ingyf, Marsh Bagiennik"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_bone_collective.jpg",
+          "targetPath": "images/monsters/source/tob1_bone_collective.jpg",
+          "examples": [
+            "The Rebel Bone Collective"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_bone_crab.jpg",
+          "targetPath": "images/monsters/source/tob1_bone_crab.jpg",
+          "examples": [
+            "Swarm of Bone Crabs"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_bone_swarm.jpg",
+          "targetPath": "images/monsters/source/tob1_bone_swarm.jpg",
+          "examples": [
+            "Gizzard Bone Swarms",
+            "Conjured Swarm"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_08",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_bucca.jpg",
+          "targetPath": "images/monsters/source/tob1_bucca.jpg",
+          "examples": [
+            "Marsh Bucca Tricksters"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_cikavak.jpg",
+          "targetPath": "images/monsters/source/tob1_cikavak.jpg",
+          "examples": [
+            "Jerome Bell & Brood Cikavak"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_clockwork_hound.jpg",
+          "targetPath": "images/monsters/source/tob1_clockwork_hound.jpg",
+          "examples": [
+            "Clockwork Hounds"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_clockwork_myrmidon.jpg",
+          "targetPath": "images/monsters/source/tob1_clockwork_myrmidon.jpg",
+          "examples": [
+            "Black Table Myrmidon Squad"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_corpse_mound.jpg",
+          "targetPath": "images/monsters/source/tob1_corpse_mound.jpg",
+          "examples": [
+            "Citadel Corpse Mound"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_deep_ones.jpg",
+          "targetPath": "images/monsters/source/tob1_deep_ones.jpg",
+          "examples": [
+            "Deep Ones & Coral Drake",
+            "Deep One Abyssal Priests",
+            "Deep-One Marauders"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_demon_lords.jpg",
+          "targetPath": "images/monsters/source/tob1_demon_lords.jpg",
+          "examples": [
+            "Jeeb Kraatuhl & Fleabit"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_devil_automata.jpg",
+          "targetPath": "images/monsters/source/tob1_devil_automata.jpg",
+          "examples": [
+            "Automata Devils"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_devil_gilded.jpg",
+          "targetPath": "images/monsters/source/tob1_devil_gilded.jpg",
+          "examples": [
+            "Gilded Devil of Ghatazi"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_09",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_dogmole.jpg",
+          "targetPath": "images/monsters/source/tob1_dogmole.jpg",
+          "examples": [
+            "Enraged Giant Dogmoles",
+            "Alpha Dogmole & Alchemist's Bruisers"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_doppelrat.jpg",
+          "targetPath": "images/monsters/source/tob1_doppelrat.jpg",
+          "examples": [
+            "Matimer the Doppelrat"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_dragon_cave.jpg",
+          "targetPath": "images/monsters/source/tob1_dragon_cave.jpg",
+          "examples": [
+            "Gondecap, Underworld Cave Dragon",
+            "Ashkreigel, Adult Cave Dragon",
+            "Ashkreigel the Undying Tyrant"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_dragon_flame.jpg",
+          "targetPath": "images/monsters/source/tob1_dragon_flame.jpg",
+          "examples": [
+            "Mharoti Flame-Dragon"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_drake_deep.jpg",
+          "targetPath": "images/monsters/source/tob1_drake_deep.jpg",
+          "examples": [
+            "Hada's Deep Drake"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_drake_elder_shadow.jpg",
+          "targetPath": "images/monsters/source/tob1_drake_elder_shadow.jpg",
+          "examples": [
+            "Twin Elder Shadow Drakes"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_duelist.jpg",
+          "targetPath": "images/monsters/source/tob1_duelist.jpg",
+          "examples": [
+            "Masked Rose-Court Duelists",
+            "Weft of Shadow Sentinels",
+            "Willow-Heart Champion"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_enchantress.jpg",
+          "targetPath": "images/monsters/source/tob1_enchantress.jpg",
+          "examples": [
+            "Shrine Harpy-Enchantress"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_fellforged.jpg",
+          "targetPath": "images/monsters/source/tob1_fellforged.jpg",
+          "examples": [
+            "Wraith-Bound Fellforged Commander"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_10",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_fext.jpg",
+          "targetPath": "images/monsters/source/tob1_fext.jpg",
+          "examples": [
+            "King in Silver & Fext Princes",
+            "Fext Captain of the Black Ship"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_firegeist.jpg",
+          "targetPath": "images/monsters/source/tob1_firegeist.jpg",
+          "examples": [
+            "Binalric Firegeist & Frost-Warden"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_fraughashar.jpg",
+          "targetPath": "images/monsters/source/tob1_fraughashar.jpg",
+          "examples": [
+            "Fraughashar & Prowling Snowcats"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_ghoul_beggar.jpg",
+          "targetPath": "images/monsters/source/tob1_ghoul_beggar.jpg",
+          "examples": [
+            "Exiled Beggar Ghouls"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_ghoul_imperial.jpg",
+          "targetPath": "images/monsters/source/tob1_ghoul_imperial.jpg",
+          "examples": [
+            "Dinnas Grym & Imperial Ghouls",
+            "Imperial Ghoul Supervisors"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_ghoul_iron.jpg",
+          "targetPath": "images/monsters/source/tob1_ghoul_iron.jpg",
+          "examples": [
+            "Imperial Iron Ghoul Squad",
+            "Iron Ghoul Captain Thoulous",
+            "Commander Pryor Ellsmark"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_giant_thursir.jpg",
+          "targetPath": "images/monsters/source/tob1_giant_thursir.jpg",
+          "examples": [
+            "Thursir Giant & Horn Wardens",
+            "Twin Thursir Forge-Giants",
+            "Rune-Forged Thursir Giants"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_goblin_dust.jpg",
+          "targetPath": "images/monsters/source/tob1_goblin_dust.jpg",
+          "examples": [
+            "Shaman Sisskuss & Dust Goblins",
+            "Karbekul's Dust Goblin Vanguard",
+            "Nichenevin Scrap-Guards"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_golem_eye.jpg",
+          "targetPath": "images/monsters/source/tob1_golem_eye.jpg",
+          "examples": [
+            "Ancient Eye Golem & Shadow Beasts"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_11",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_gray_thirster.jpg",
+          "targetPath": "images/monsters/source/tob1_gray_thirster.jpg",
+          "examples": [
+            "Lake Gray Thirsters"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_gremlin_rum.jpg",
+          "targetPath": "images/monsters/source/tob1_gremlin_rum.jpg",
+          "examples": [
+            "Rum Gremlin Raiders",
+            "Rum Gremlin Lord Flix"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_guardian.jpg",
+          "targetPath": "images/monsters/source/tob1_guardian.jpg",
+          "examples": [
+            "Ethereal Brood Hunters",
+            "Fractured Maze Constructs",
+            "Guild Clockwork Guardians"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_hag_blood.jpg",
+          "targetPath": "images/monsters/source/tob1_hag_blood.jpg",
+          "examples": [
+            "Mother Congeala, Blood Hag"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_hag_red.jpg",
+          "targetPath": "images/monsters/source/tob1_hag_red.jpg",
+          "examples": [
+            "Liori & Ijith, Red Hag Sisters"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_harpy_owl.jpg",
+          "targetPath": "images/monsters/source/tob1_harpy_owl.jpg",
+          "examples": [
+            "Roof-Garden Owl Harpies"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_herald_of_darkness.jpg",
+          "targetPath": "images/monsters/source/tob1_herald_of_darkness.jpg",
+          "examples": [
+            "Herald of Darkness & Priests"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_idolic_deity.jpg",
+          "targetPath": "images/monsters/source/tob1_idolic_deity.jpg",
+          "examples": [
+            "Idolic Deity of Shar-Ngolyeth"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_lindwurm.jpg",
+          "targetPath": "images/monsters/source/tob1_lindwurm.jpg",
+          "examples": [
+            "Yggdrasil Ice Lindwurm"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_12",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_mammon.jpg",
+          "targetPath": "images/monsters/source/tob1_mammon.jpg",
+          "examples": [
+            "Nebmontu & Mammon Fanatics"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_mamura.jpg",
+          "targetPath": "images/monsters/source/tob1_mamura.jpg",
+          "examples": [
+            "Mamura in Keeper's Armor"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_mi_go.jpg",
+          "targetPath": "images/monsters/source/tob1_mi_go.jpg",
+          "examples": [
+            "Mi-Go Star-Hive Overseers"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_mirager.jpg",
+          "targetPath": "images/monsters/source/tob1_mirager.jpg",
+          "examples": [
+            "Naydleh's Sand-Miragers"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_moonlit_king.jpg",
+          "targetPath": "images/monsters/source/tob1_moonlit_king.jpg",
+          "examples": [
+            "The Moonlit King & Court Devils"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_myconid_deathcap.jpg",
+          "targetPath": "images/monsters/source/tob1_myconid_deathcap.jpg",
+          "examples": [
+            "Deathcap Myconid Colony"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_oculo_swarm.jpg",
+          "targetPath": "images/monsters/source/tob1_oculo_swarm.jpg",
+          "examples": [
+            "Sanvi's Oculo Swarm"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_ooze_corrupting.jpg",
+          "targetPath": "images/monsters/source/tob1_ooze_corrupting.jpg",
+          "examples": [
+            "Corrupting Ooze & Fungi"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_possessed_pillar.jpg",
+          "targetPath": "images/monsters/source/tob1_possessed_pillar.jpg",
+          "examples": [
+            "Possessed Elven Pillar"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_13",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_rat_king.jpg",
+          "targetPath": "images/monsters/source/tob1_rat_king.jpg",
+          "examples": [
+            "Abyssal Rat King"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_ravenfolk.jpg",
+          "targetPath": "images/monsters/source/tob1_ravenfolk.jpg",
+          "examples": [
+            "Greengloss Ravenfolk Scouts",
+            "Greengloss Jailor",
+            "Greengloss Cutthroats"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_rime_worm.jpg",
+          "targetPath": "images/monsters/source/tob1_rime_worm.jpg",
+          "examples": [
+            "Rime Worm & Fraughashar Raiders"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_river_king.jpg",
+          "targetPath": "images/monsters/source/tob1_river_king.jpg",
+          "examples": [
+            "River King's Eel Hounds",
+            "River King's Raid Recruiter",
+            "River Court Lancers"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_roachling.jpg",
+          "targetPath": "images/monsters/source/tob1_roachling.jpg",
+          "examples": [
+            "Lord Vermin's Umbers",
+            "Umber Crypt-Warden"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_rusalka.jpg",
+          "targetPath": "images/monsters/source/tob1_rusalka.jpg",
+          "examples": [
+            "Zaeriez, Lake Rusalka"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_sap_demon.jpg",
+          "targetPath": "images/monsters/source/tob1_sap_demon.jpg",
+          "examples": [
+            "Cruor Druids & Sap Demons"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_scorpion.jpg",
+          "targetPath": "images/monsters/source/tob1_scorpion.jpg",
+          "examples": [
+            "Temple Night Scorpions",
+            "The Scorpion Prince",
+            "Tomb Guardians & Giant Scorpions"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob1_shadhavar.jpg",
+          "targetPath": "images/monsters/source/tob1_shadhavar.jpg",
+          "examples": [
+            "Hurkl & Loyal Shadhavar"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_14",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob1_shadow_beast.jpg",
+          "targetPath": "images/monsters/source/tob1_shadow_beast.jpg",
+          "examples": [
+            "Tenebrous Shadow Beasts"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob1_skeleton_vine_troll.jpg",
+          "targetPath": "images/monsters/source/tob1_skeleton_vine_troll.jpg",
+          "examples": [
+            "Awakened Vine Troll Skeleton"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob1_spark.jpg",
+          "targetPath": "images/monsters/source/tob1_spark.jpg",
+          "examples": [
+            "Spire Spark-Drones",
+            "Cursed Yeast-Oozes & Oven Sparks",
+            "Baron's Storm-Smugglers"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob1_titanoboa.jpg",
+          "targetPath": "images/monsters/source/tob1_titanoboa.jpg",
+          "examples": [
+            "Thont-Aisk the Titanoboa"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob1_troll_lake.jpg",
+          "targetPath": "images/monsters/source/tob1_troll_lake.jpg",
+          "examples": [
+            "Zaeriez's Lake Troll"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob1_vampire_umbral.jpg",
+          "targetPath": "images/monsters/source/tob1_vampire_umbral.jpg",
+          "examples": [
+            "The Umbral Vampire Triangle",
+            "Mazar's Umbral Vampire"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob1_wharfling.jpg",
+          "targetPath": "images/monsters/source/tob1_wharfling.jpg",
+          "examples": [
+            "Wharflings & Dock Rats"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob1_zmey.jpg",
+          "targetPath": "images/monsters/source/tob1_zmey.jpg",
+          "examples": [
+            "Zmey Brood & Flame Cultists"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob2_beetles.jpg",
+          "targetPath": "images/monsters/source/tob2_beetles.jpg",
+          "examples": [
+            "Waterway Sporeborn & Beetles",
+            "Crystal Salt-Beetles"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_15",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob2_cherufe.jpg",
+          "targetPath": "images/monsters/source/tob2_cherufe.jpg",
+          "examples": [
+            "Cherufe of Olov Yurak"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob2_crystalline_monolith.jpg",
+          "targetPath": "images/monsters/source/tob2_crystalline_monolith.jpg",
+          "examples": [
+            "Guardian of the Crystalline Monolith"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob2_deathweaver.jpg",
+          "targetPath": "images/monsters/source/tob2_deathweaver.jpg",
+          "examples": [
+            "Nafresi, Undead Deathweaver"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob2_derendian_moth_abomination.jpg",
+          "targetPath": "images/monsters/source/tob2_derendian_moth_abomination.jpg",
+          "examples": [
+            "Derendian Moth Abomination"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob2_derro_explorer.jpg",
+          "targetPath": "images/monsters/source/tob2_derro_explorer.jpg",
+          "examples": [
+            "Derro Explorer & Pack-Beasts"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob2_ghul.jpg",
+          "targetPath": "images/monsters/source/tob2_ghul.jpg",
+          "examples": [
+            "Siwal Necropolis Ghuls",
+            "The Ancient Ghul King"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob2_giant_thin.jpg",
+          "targetPath": "images/monsters/source/tob2_giant_thin.jpg",
+          "examples": [
+            "Thargoz & Valgor, Thin Giants"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob2_giant_water_scorpion.jpg",
+          "targetPath": "images/monsters/source/tob2_giant_water_scorpion.jpg",
+          "examples": [
+            "Mated Giant Water Scorpions"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob2_golem_vine.jpg",
+          "targetPath": "images/monsters/source/tob2_golem_vine.jpg",
+          "examples": [
+            "Enraged Vine Golem",
+            "Briar Stormboars & Vine Golem"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_16",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob2_greed_swarm.jpg",
+          "targetPath": "images/monsters/source/tob2_greed_swarm.jpg",
+          "examples": [
+            "Valkruung & Greed Swarm"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob2_hongaek.jpg",
+          "targetPath": "images/monsters/source/tob2_hongaek.jpg",
+          "examples": [
+            "Sgavaldyr's Hongaek"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob2_husks.jpg",
+          "targetPath": "images/monsters/source/tob2_husks.jpg",
+          "examples": [
+            "Briar Husks & Living Roots",
+            "Star-Touched Cult Husks",
+            "Oubliette Shadow-Husks"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob2_infernal_centaur.jpg",
+          "targetPath": "images/monsters/source/tob2_infernal_centaur.jpg",
+          "examples": [
+            "Crazed Infernal Centaur"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob2_kezai.jpg",
+          "targetPath": "images/monsters/source/tob2_kezai.jpg",
+          "examples": [
+            "Matriarch Oasis Kezai"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob2_kobold_spellclerk.jpg",
+          "targetPath": "images/monsters/source/tob2_kobold_spellclerk.jpg",
+          "examples": [
+            "Mharoti Kobold Spellclerk"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob2_mystic.jpg",
+          "targetPath": "images/monsters/source/tob2_mystic.jpg",
+          "examples": [
+            "Amniox, Mystic of Arakiel"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob2_overshadow.jpg",
+          "targetPath": "images/monsters/source/tob2_overshadow.jpg",
+          "examples": [
+            "The Thyrdun Overshadow"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob2_veteran_swordbreaker_skeleton.jpg",
+          "targetPath": "images/monsters/source/tob2_veteran_swordbreaker_skeleton.jpg",
+          "examples": [
+            "Veteran Swordbreaker Skeleton"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_17",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob3_apostle.jpg",
+          "targetPath": "images/monsters/source/tob3_apostle.jpg",
+          "examples": [
+            "The Eclipsed Apostle"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob3_beach_weird.jpg",
+          "targetPath": "images/monsters/source/tob3_beach_weird.jpg",
+          "examples": [
+            "Beach Weird & Guardian Archaeopteryx"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob3_catamount.jpg",
+          "targetPath": "images/monsters/source/tob3_catamount.jpg",
+          "examples": [
+            "The Great Catamount"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob3_cave_sovereign.jpg",
+          "targetPath": "images/monsters/source/tob3_cave_sovereign.jpg",
+          "examples": [
+            "The Deep King, Cave Sovereign"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob3_clockwork_armadillo.jpg",
+          "targetPath": "images/monsters/source/tob3_clockwork_armadillo.jpg",
+          "examples": [
+            "Clockwork Armadillo & Harvest Horse"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob3_clockwork_conductor.jpg",
+          "targetPath": "images/monsters/source/tob3_clockwork_conductor.jpg",
+          "examples": [
+            "The Clockwork Conductor"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob3_clockwork_pugilist.jpg",
+          "targetPath": "images/monsters/source/tob3_clockwork_pugilist.jpg",
+          "examples": [
+            "Clockwork Pugilist & Bandit Chief"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob3_cloudhoof_assassin.jpg",
+          "targetPath": "images/monsters/source/tob3_cloudhoof_assassin.jpg",
+          "examples": [
+            "Cloudhoof Assassins & Alpine Creepers"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob3_crab_razorback.jpg",
+          "targetPath": "images/monsters/source/tob3_crab_razorback.jpg",
+          "examples": [
+            "Escaped Outlaws & Razorback Crab"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_18",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob3_cultist_psychophant.jpg",
+          "targetPath": "images/monsters/source/tob3_cultist_psychophant.jpg",
+          "examples": [
+            "Psychophant Cultists & Leashed Lesions"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob3_desert_slime.jpg",
+          "targetPath": "images/monsters/source/tob3_desert_slime.jpg",
+          "examples": [
+            "Wastes Gnolls & Desert Slimes",
+            "Caustic Desert Slimes"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob3_dire_owlbear.jpg",
+          "targetPath": "images/monsters/source/tob3_dire_owlbear.jpg",
+          "examples": [
+            "Dire Owlbear & Razorfeather Raptors"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob3_drake_bakery.jpg",
+          "targetPath": "images/monsters/source/tob3_drake_bakery.jpg",
+          "examples": [
+            "Envious Confectioner Saboteur"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob3_ettin_kobold.jpg",
+          "targetPath": "images/monsters/source/tob3_ettin_kobold.jpg",
+          "examples": [
+            "Daeodon & Kobold Ettin"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob3_fixer.jpg",
+          "targetPath": "images/monsters/source/tob3_fixer.jpg",
+          "examples": [
+            "Aldous-Donner Chief Fixer"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob3_golem_ice.jpg",
+          "targetPath": "images/monsters/source/tob3_golem_ice.jpg",
+          "examples": [
+            "Arboretum Ice Golem"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob3_golem_origami.jpg",
+          "targetPath": "images/monsters/source/tob3_golem_origami.jpg",
+          "examples": [
+            "Animated Quartet & Origami Golems"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob3_gremlin_bilge.jpg",
+          "targetPath": "images/monsters/source/tob3_gremlin_bilge.jpg",
+          "examples": [
+            "Bilge Gremlin Bosun & Gullkin"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_19",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob3_grolar_bear.jpg",
+          "targetPath": "images/monsters/source/tob3_grolar_bear.jpg",
+          "examples": [
+            "Grolar Bear Alpha & Margrave Millard"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob3_hag_brine.jpg",
+          "targetPath": "images/monsters/source/tob3_hag_brine.jpg",
+          "examples": [
+            "Mother Celeste, Brine Hag & Wrackwraith"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob3_herd_skulker.jpg",
+          "targetPath": "images/monsters/source/tob3_herd_skulker.jpg",
+          "examples": [
+            "The Herd Skulker"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob3_ibexian.jpg",
+          "targetPath": "images/monsters/source/tob3_ibexian.jpg",
+          "examples": [
+            "Rampaging Planar Ibexians"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob3_ice_willow.jpg",
+          "targetPath": "images/monsters/source/tob3_ice_willow.jpg",
+          "examples": [
+            "Ice Willow & Alpine Creepers"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob3_infiltrator.jpg",
+          "targetPath": "images/monsters/source/tob3_infiltrator.jpg",
+          "examples": [
+            "Nizana, Darakhul Infiltrator"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob3_monkey_s_bane_vine.jpg",
+          "targetPath": "images/monsters/source/tob3_monkey_s_bane_vine.jpg",
+          "examples": [
+            "Leavesrot Ooze & Monkey's Bane Vine"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob3_moppet.jpg",
+          "targetPath": "images/monsters/source/tob3_moppet.jpg",
+          "examples": [
+            "The Maestro"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob3_muraenid.jpg",
+          "targetPath": "images/monsters/source/tob3_muraenid.jpg",
+          "examples": [
+            "Wrackwater Muraenid"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_20",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob3_obsidian.jpg",
+          "targetPath": "images/monsters/source/tob3_obsidian.jpg",
+          "examples": [
+            "The Obsidian Ophidian"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tob3_ogre_rainforest.jpg",
+          "targetPath": "images/monsters/source/tob3_ogre_rainforest.jpg",
+          "examples": [
+            "Rainforest Ogre"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tob3_p_ca.jpg",
+          "targetPath": "images/monsters/source/tob3_p_ca.jpg",
+          "examples": [
+            "The Silver-Chained Púca"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tob3_pescavitus.jpg",
+          "targetPath": "images/monsters/source/tob3_pescavitus.jpg",
+          "examples": [
+            "Cove Pescavitus"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tob3_stained_glass_moth.jpg",
+          "targetPath": "images/monsters/source/tob3_stained_glass_moth.jpg",
+          "examples": [
+            "Stained Glass Moths & Gearmass"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tob3_tatzelwurm.jpg",
+          "targetPath": "images/monsters/source/tob3_tatzelwurm.jpg",
+          "examples": [
+            "Ancient Tatzelwurm"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tob3_tripwire_patch.jpg",
+          "targetPath": "images/monsters/source/tob3_tripwire_patch.jpg",
+          "examples": [
+            "Harvest Cultists & Tripwire Patches"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tob3_troll_breakwater.jpg",
+          "targetPath": "images/monsters/source/tob3_troll_breakwater.jpg",
+          "examples": [
+            "Breakwater Troll & Dire Lionfish"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tob3_trollkin_desert.jpg",
+          "targetPath": "images/monsters/source/tob3_trollkin_desert.jpg",
+          "examples": [
+            "Desert Trollkin Enforcer"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_21",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tob3_veritigibbet.jpg",
+          "targetPath": "images/monsters/source/tob3_veritigibbet.jpg",
+          "examples": [
+            "Doppelixirs & Veritigibbet"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_aboleth.jpg",
+          "targetPath": "images/monsters/source/tov_aboleth.jpg",
+          "examples": [
+            "Nihileth, Undead Aboleth"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_badger.jpg",
+          "targetPath": "images/monsters/source/tov_badger.jpg",
+          "examples": [
+            "Urgenef & Dire Badgers"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_black_pudding.jpg",
+          "targetPath": "images/monsters/source/tov_black_pudding.jpg",
+          "examples": [
+            "Tunnel Black Puddings"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_cockatrice.jpg",
+          "targetPath": "images/monsters/source/tov_cockatrice.jpg",
+          "examples": [
+            "Enraged Henhouse Cockatrices",
+            "Derro Keeper & Cockatrices"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_death_dog.jpg",
+          "targetPath": "images/monsters/source/tov_death_dog.jpg",
+          "examples": [
+            "Caged Death Dog & Cikavaks"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_death_knight.jpg",
+          "targetPath": "images/monsters/source/tov_death_knight.jpg",
+          "examples": [
+            "Regent Vaelor (Unbound)",
+            "Death-Knight Regent Vaelor"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_derro.jpg",
+          "targetPath": "images/monsters/source/tov_derro.jpg",
+          "examples": [
+            "Derro Cellar Guards",
+            "Derro Gatehouse Guards"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_devil_barbed.jpg",
+          "targetPath": "images/monsters/source/tov_devil_barbed.jpg",
+          "examples": [
+            "Gellert's Diabolist & Barbed Devil",
+            "Conjured Barbed Fiend"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_22",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_devil_bearded.jpg",
+          "targetPath": "images/monsters/source/tov_devil_bearded.jpg",
+          "examples": [
+            "Spined & Bearded Devil Guard"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_devil_chain.jpg",
+          "targetPath": "images/monsters/source/tov_devil_chain.jpg",
+          "examples": [
+            "Infernal Chain Devil"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_doppelganger.jpg",
+          "targetPath": "images/monsters/source/tov_doppelganger.jpg",
+          "examples": [
+            "Doppelganger Staff & Cloaker"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_dragon_blue.jpg",
+          "targetPath": "images/monsters/source/tov_dragon_blue.jpg",
+          "examples": [
+            "Zahiil, Half-Blue Dragon Mage"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_dragon_void.jpg",
+          "targetPath": "images/monsters/source/tov_dragon_void.jpg",
+          "examples": [
+            "Yrsinestra the Void Dragon",
+            "Ixaranum, Young Void Dragon"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_dragon_white.jpg",
+          "targetPath": "images/monsters/source/tov_dragon_white.jpg",
+          "examples": [
+            "Glazhael, Adult White Dragon",
+            "Oithois & White Dragon Halicix"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_druid.jpg",
+          "targetPath": "images/monsters/source/tov_druid.jpg",
+          "examples": [
+            "The Harvest Hierophant",
+            "Briar Acolyte",
+            "Mirgan Grimfeather & Horror"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_elemental_fire.jpg",
+          "targetPath": "images/monsters/source/tov_elemental_fire.jpg",
+          "examples": [
+            "Alchemical Fire Elementals"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_ettercap.jpg",
+          "targetPath": "images/monsters/source/tov_ettercap.jpg",
+          "examples": [
+            "Ettercap Web-Weavers"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_23",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_fey_guardian.jpg",
+          "targetPath": "images/monsters/source/tov_fey_guardian.jpg",
+          "examples": [
+            "Witchwillow Briar-Wardens"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_fungi.jpg",
+          "targetPath": "images/monsters/source/tov_fungi.jpg",
+          "examples": [
+            "Spore-Bound Drones & Fungi",
+            "Drowned Marines & Gas Spores"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_gargoyle.jpg",
+          "targetPath": "images/monsters/source/tov_gargoyle.jpg",
+          "examples": [
+            "Stone Gargoyle"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_ghost.jpg",
+          "targetPath": "images/monsters/source/tov_ghost.jpg",
+          "examples": [
+            "Noctiny Mate & Ghost-Ship Cultists",
+            "Ghost of the Strangled Jailer",
+            "Daughters of Vengeance",
+            "Spectral Wraith"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_ghoul.jpg",
+          "targetPath": "images/monsters/source/tov_ghoul.jpg",
+          "examples": [
+            "The Iron Marshal",
+            "Officer Naragal & Ghouls",
+            "Glacial Cairn Ghouls",
+            "Risen Ghoul"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_giant_fire.jpg",
+          "targetPath": "images/monsters/source/tov_giant_fire.jpg",
+          "examples": [
+            "Fire-Giant Artillerist & Sappers"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_giant_frost.jpg",
+          "targetPath": "images/monsters/source/tov_giant_frost.jpg",
+          "examples": [
+            "Jarl Skaldor (Weakened)",
+            "Jarl Skaldor",
+            "Conjured Frost Giant"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_gladiator.jpg",
+          "targetPath": "images/monsters/source/tov_gladiator.jpg",
+          "examples": [
+            "Deskorma & Corpse Tearer Champions"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_gnoll.jpg",
+          "targetPath": "images/monsters/source/tov_gnoll.jpg",
+          "examples": [
+            "Odjanbago's Gnoll Archthieves",
+            "Odjanbago, Gnoll Archthief Matriarch",
+            "Abdul-Haqq & Imp Sharbit"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_24",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_goat.jpg",
+          "targetPath": "images/monsters/source/tov_goat.jpg",
+          "examples": [
+            "Black Goat Cultists"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_goblins.jpg",
+          "targetPath": "images/monsters/source/tov_goblins.jpg",
+          "examples": [
+            "Gragmir's Goblinoid Raiders",
+            "Skorg, Goblin Witchdoctor",
+            "Dib's Wagon Lackeys"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_golem.jpg",
+          "targetPath": "images/monsters/source/tov_golem.jpg",
+          "examples": [
+            "Azadin's Prototype War-Golems",
+            "Wizard Azadin & Crucible Golem",
+            "Dread Colossus Golems"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_golem_flesh.jpg",
+          "targetPath": "images/monsters/source/tov_golem_flesh.jpg",
+          "examples": [
+            "Konrad's Wights & Flesh Golem",
+            "Popin Porphyr & Flesh Golems"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_griffon.jpg",
+          "targetPath": "images/monsters/source/tov_griffon.jpg",
+          "examples": [
+            "Still Tower Bugbears"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_hag_green.jpg",
+          "targetPath": "images/monsters/source/tov_hag_green.jpg",
+          "examples": [
+            "Amabel Merryweather, Green Hag"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_hag_night.jpg",
+          "targetPath": "images/monsters/source/tov_hag_night.jpg",
+          "examples": [
+            "Night Hag Coven of The Blot"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_hell_hound.jpg",
+          "targetPath": "images/monsters/source/tov_hell_hound.jpg",
+          "examples": [
+            "Hellshot Hell Hounds",
+            "Radka's Hell Hounds",
+            "Shadow Mastiff"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_hyena.jpg",
+          "targetPath": "images/monsters/source/tov_hyena.jpg",
+          "examples": [
+            "Gnoll Enforcer & Hyena",
+            "Crocotta & Hyena Pack",
+            "Pass Stalkers & Cliff Hyenas"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_25",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_knight.jpg",
+          "targetPath": "images/monsters/source/tov_knight.jpg",
+          "examples": [
+            "The Lunar Knight",
+            "Vandekhul Hunger-Knights",
+            "Ghost Knights of Doresh"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_kobolds.jpg",
+          "targetPath": "images/monsters/source/tov_kobolds.jpg",
+          "examples": [
+            "Ornfisk & Kobold Scouts",
+            "Moregoth & Kobold Guards",
+            "Mharoti Occupation Patrol"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_lamia.jpg",
+          "targetPath": "images/monsters/source/tov_lamia.jpg",
+          "examples": [
+            "Meziwah, Matriarch Lamia"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_lich.jpg",
+          "targetPath": "images/monsters/source/tov_lich.jpg",
+          "examples": [
+            "Lich King of Bleakspire",
+            "Lich-King Malakor",
+            "Malakor's Dread-Guard"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_lich_virtuoso.jpg",
+          "targetPath": "images/monsters/source/tov_lich_virtuoso.jpg",
+          "examples": [
+            "Salamondre, Virtuoso Lich"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_lycanthropes.jpg",
+          "targetPath": "images/monsters/source/tov_lycanthropes.jpg",
+          "examples": [
+            "Howling Sun Werewolves"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_mage.jpg",
+          "targetPath": "images/monsters/source/tov_mage.jpg",
+          "examples": [
+            "Festival Curse-Weaver",
+            "Master of Silent Rites",
+            "Svatobor's Chaos-Warped Guard"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_manticore.jpg",
+          "targetPath": "images/monsters/source/tov_manticore.jpg",
+          "examples": [
+            "Shadow-Touched Manticore"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_mephits.jpg",
+          "targetPath": "images/monsters/source/tov_mephits.jpg",
+          "examples": [
+            "Bound Desert Mephits",
+            "Void-Touched Ice Mephits",
+            "Magma Mephit"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_26",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_minotaur.jpg",
+          "targetPath": "images/monsters/source/tov_minotaur.jpg",
+          "examples": [
+            "Maddened Labyrinth Shades"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_mummy.jpg",
+          "targetPath": "images/monsters/source/tov_mummy.jpg",
+          "examples": [
+            "Airless Tomb Mummies"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_mycolids.jpg",
+          "targetPath": "images/monsters/source/tov_mycolids.jpg",
+          "examples": [
+            "Enok, Corrupted Spore Lord"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_nagas.jpg",
+          "targetPath": "images/monsters/source/tov_nagas.jpg",
+          "examples": [
+            "Lurinax, Oracular Spirit Naga"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_nightmare.jpg",
+          "targetPath": "images/monsters/source/tov_nightmare.jpg",
+          "examples": [
+            "Velvet Nightmare Shades",
+            "Conjured Nightmare"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_noble.jpg",
+          "targetPath": "images/monsters/source/tov_noble.jpg",
+          "examples": [
+            "Konrad, Lord of Failing Flesh",
+            "Lord of the Poisoned Rose",
+            "The Twin Dream-Thieves"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_ogre.jpg",
+          "targetPath": "images/monsters/source/tov_ogre.jpg",
+          "examples": [
+            "Gragmir the Clever Ogre",
+            "Coalkell the Red-Armored Ogre",
+            "Haltopar & Bridge Ogres"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_otyugh.jpg",
+          "targetPath": "images/monsters/source/tov_otyugh.jpg",
+          "examples": [
+            "Carrion Otyugh"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_phase_spider.jpg",
+          "targetPath": "images/monsters/source/tov_phase_spider.jpg",
+          "examples": [
+            "Grimspire Phase Spiders",
+            "Phase Spider Matriarch"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_27",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_priest.jpg",
+          "targetPath": "images/monsters/source/tov_priest.jpg",
+          "examples": [
+            "The Gilded Apostate",
+            "Stormcaller Temple Guards",
+            "Captain Jarzon of the Inheritor"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_rakshasa.jpg",
+          "targetPath": "images/monsters/source/tov_rakshasa.jpg",
+          "examples": [
+            "Rakshasa Myrmidon & Servitors",
+            "Rakshasa Slayer & Pustakam"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_sahuagins.jpg",
+          "targetPath": "images/monsters/source/tov_sahuagins.jpg",
+          "examples": [
+            "Nihileth Sahuagin Guard",
+            "Sahuagin Raiders"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_skeletons.jpg",
+          "targetPath": "images/monsters/source/tov_skeletons.jpg",
+          "examples": [
+            "Pallon's Drowned Crew",
+            "Skeleton Sentinel",
+            "Heathen Horror & Glacier Skeletons",
+            "Skeletal Warrior"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_spider.jpg",
+          "targetPath": "images/monsters/source/tov_spider.jpg",
+          "examples": [
+            "Doldrum's Wererats & Scrap Spiders",
+            "Giant Cave Spider",
+            "Drow Trapdoor Spiders"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_sporeborn.jpg",
+          "targetPath": "images/monsters/source/tov_sporeborn.jpg",
+          "examples": [
+            "Hulgig Sporeborn"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_thug.jpg",
+          "targetPath": "images/monsters/source/tov_thug.jpg",
+          "examples": [
+            "Friendly Men Cutthroats",
+            "Kassir's Hired Cutthroats"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_treant.jpg",
+          "targetPath": "images/monsters/source/tov_treant.jpg",
+          "examples": [
+            "Arch-Treant Malgroot (Purged)",
+            "Arch-Treant Malgroot",
+            "Forest Defender"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_troll.jpg",
+          "targetPath": "images/monsters/source/tov_troll.jpg",
+          "examples": [
+            "Mutated Chaos Troll"
+          ]
+        }
+      ]
+    },
+    {
+      "sheetId": "sheet_28",
+      "slots": [
+        {
+          "cell": 1,
+          "row": 1,
+          "col": 1,
+          "position": "Top-Left",
+          "file": "tov_urban.jpg",
+          "targetPath": "images/monsters/source/tov_urban.jpg",
+          "examples": [
+            "Remmee's Hired Killers"
+          ]
+        },
+        {
+          "cell": 2,
+          "row": 1,
+          "col": 2,
+          "position": "Top-Center",
+          "file": "tov_vampires.jpg",
+          "targetPath": "images/monsters/source/tov_vampires.jpg",
+          "examples": [
+            "Bloodstone Vampire Spawn",
+            "Krakovar Undead Patrol",
+            "Progeny of Acirenzia"
+          ]
+        },
+        {
+          "cell": 3,
+          "row": 1,
+          "col": 3,
+          "position": "Top-Right",
+          "file": "tov_voidling.jpg",
+          "targetPath": "images/monsters/source/tov_voidling.jpg",
+          "examples": [
+            "Vampire Warlock Valeed & Voidlings"
+          ]
+        },
+        {
+          "cell": 4,
+          "row": 2,
+          "col": 1,
+          "position": "Middle-Left",
+          "file": "tov_wight.jpg",
+          "targetPath": "images/monsters/source/tov_wight.jpg",
+          "examples": [
+            "Guardian Wight of Thorn",
+            "Cellar Rebel Wights",
+            "Barge Wight-Captain"
+          ]
+        },
+        {
+          "cell": 5,
+          "row": 2,
+          "col": 2,
+          "position": "Center",
+          "file": "tov_will_o_wisp.jpg",
+          "targetPath": "images/monsters/source/tov_will_o_wisp.jpg",
+          "examples": [
+            "Swarm of Will-o'-Wisps"
+          ]
+        },
+        {
+          "cell": 6,
+          "row": 2,
+          "col": 3,
+          "position": "Middle-Right",
+          "file": "tov_worg.jpg",
+          "targetPath": "images/monsters/source/tov_worg.jpg",
+          "examples": [
+            "Goblin Outrider & Draft-Worg"
+          ]
+        },
+        {
+          "cell": 7,
+          "row": 3,
+          "col": 1,
+          "position": "Bottom-Left",
+          "file": "tov_wraith.jpg",
+          "targetPath": "images/monsters/source/tov_wraith.jpg",
+          "examples": [
+            "Cinder-Wraith Invaders",
+            "Crimson Blood-Wraith",
+            "Queen Aganatha, Shadow-Wraith"
+          ]
+        },
+        {
+          "cell": 8,
+          "row": 3,
+          "col": 2,
+          "position": "Bottom-Center",
+          "file": "tov_wyvern.jpg",
+          "targetPath": "images/monsters/source/tov_wyvern.jpg",
+          "examples": [
+            "Red Cliff Raiders & Wyvern",
+            "Magma Wyvern"
+          ]
+        },
+        {
+          "cell": 9,
+          "row": 3,
+          "col": 3,
+          "position": "Bottom-Right",
+          "file": "tov_zombies.jpg",
+          "targetPath": "images/monsters/source/tov_zombies.jpg",
+          "examples": [
+            "Alkava's Blood Zombies"
+          ]
+        }
+      ]
+    }
+  ]
+}

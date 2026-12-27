@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-global.window = {};
+global.window = {OAKHAVEN:{shops:{},items:{}}};
 global.Image = class {};
 require("../data/maps/nortaria_world_graph.js");
 require("../data/maps/settlements.js");
@@ -13,6 +13,10 @@ require("../data/maps/outskirts_encounters.js");
 require("../js/nortaria_layouts.js");
 require("../data/maps/illustrated_districts.js");
 require("../js/living_streets.js");
+require("../data/maps/terrain_profiles.js");
+require("../js/map_terrain.js");
+require("../data/maps/market_layouts.js");
+require("../js/settlement_markets.js");
 require("../js/settlement_rooms.js");
 require("../js/town_interiors.js");
 const { Interiors: map, worldMap: world } = window.OAKHAVEN;
@@ -44,7 +48,13 @@ for(const id of ["tavern","market","stash","temple","guild","forge"]){
 function checkInterior(kind) {
   const room=map.def;
   const source=originals.get(kind);
-  if(source){
+  if(room.marketLocation){
+    const market=window.OAKHAVEN.SettlementMarkets;
+    const expected=market.visit(room,1);
+    assert.deepEqual(room.grid,expected.grid);
+    assert.equal(room.customBgImg,expected.customBgImg);
+    assert.equal(room.npcs.length,market.roster(room.marketLocation).length);
+  } else if(source){
     for(const key of ["customBgImg","grid","spawn","npcs","wanderers","tableSeats"])
       assert.deepEqual(room[key],source[key],room.id+" "+key);
     checkCrowd(source.wanderers.length);
@@ -207,7 +217,7 @@ for (const node of world.TILES) {
       rooms.add(map.def.id);
       if(map.def.customBgImg.endsWith(".webp")) paintings.add(map.def.customBgImg);
       else assert(fs.existsSync(path.join(__dirname,"..",map.def.customBgImg)));
-      assert(map.findPath(map.hero.x,map.hero.y,8,11).length);
+      assert(map.findPath(map.hero.x,map.hero.y,map.def.marketLocation?map.def.grid[11].indexOf('E'):8,11).length);
       if (map.def.occupied) {
         assert.equal(map.npcs[0].action.type,"resident");
         occupied++;
@@ -231,9 +241,9 @@ for (const node of world.TILES) {
     assert.equal(back.toDir || opposite[zone.spawnDir], zone.dir);
     const start = def.spawnsByDir[zone.dir];
     assert(map.isWalkable(start.x,start.y), node.id);
-    if (!node.district && node.img.endsWith(".webp")) {
+    if (!node.district && node.img.endsWith(".webp")) for(const kind of ["discovery","ambush"]) {
       const event = window.OAKHAVEN.OutskirtsEncounters.rollForMap(
-        node.id, def, start, (x, y) => map.isWalkable(x, y), [], { force: true });
+        node.id, def, start, (x, y) => map.isWalkable(x, y), [], { force: true, kind });
       assert(event && map.findPath(start.x, start.y, event.x, event.y).length, node.id);
     }
     for (const { walkTo: end } of [...zones, ...def.sceneZones]) {

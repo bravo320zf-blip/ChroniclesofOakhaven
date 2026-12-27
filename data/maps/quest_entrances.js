@@ -3861,6 +3861,11 @@
   }
 
   function getLocationForQuest(questId, adventures) {
+    const location = getBaseLocation(questId, adventures);
+    return window.OAKHAVEN.QuestClues?.describe(location) || location;
+  }
+
+  function getBaseLocation(questId, adventures) {
     const rootId = resolveRootQuestId(questId, adventures);
     const ent = ENTRANCES_BY_QUEST[questId] || ENTRANCES_BY_QUEST[rootId];
     if (ent) {

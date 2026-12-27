@@ -41,6 +41,8 @@
 
       auth.onAuthStateChanged(async (user) => {
         currentUser = user || null;
+        global.OAKHAVEN?.WorldHistory?.connect(currentUser?.uid,db);
+        if(document.getElementById("nortaria-book")?.open)document.getElementById("nortaria-book").close();
         renderCloudUi();
         if (currentUser) {
           await syncSlotsFromCloud();
@@ -180,7 +182,9 @@
     renderCloudUi();
     try {
       const ref = db.collection("users").doc(currentUser.uid).collection("saves").doc("slots");
+      const syncOwner=currentUser;
       const snap = await ref.get();
+      if(syncOwner!==currentUser)return;
       const localSlots = readLocalSlots();
       const localVault = readLocalSharedVault();
       const snapData = snap.exists ? snap.data() : null;
@@ -279,7 +283,7 @@
       try { localStorage.setItem(HC_HEROIC_SOULS_KEY, String(mergedSouls)); } catch (_) {}
 
       if (localHadNewer) {
-        await ref.set(serializeSlotsPayload(mergedSlots, mergedVault));
+        await ref.set(serializeSlotsPayload(mergedSlots, mergedVault),{merge:true});
       }
 
       syncStatus = "synced";
@@ -298,7 +302,7 @@
     renderCloudUi();
     try {
       const ref = db.collection("users").doc(currentUser.uid).collection("saves").doc("slots");
-      await ref.set(serializeSlotsPayload(slots, sharedVault));
+      await ref.set(serializeSlotsPayload(slots, sharedVault),{merge:true});
       syncStatus = "synced";
       renderCloudUi();
     } catch (err) {

@@ -54,6 +54,19 @@ NAMED_TOWN_VOICES = {
     "temple": ("bf_isabella", 0.91),
     "selene": ("bf_isabella", 0.91),
     "tavern_bark": ("am_michael", 1.00),
+    "envoy_trade": ("bf_emma", 1.01),
+    "envoy_watch": ("bm_george", 0.95),
+    "envoy_hand": ("af_heart", 1.03),
+    "envoy_green": ("bm_daniel", 0.96),
+    "envoy_star": ("bm_lewis", 0.98),
+    "envoy_ash": ("bf_isabella", 0.90),
+    "envoy_blade": ("bf_emma", 0.96),
+    "scrolls": ("bf_isabella", 0.95),
+    "outfitter": ("bm_george", 0.98),
+    "alchemist": ("af_heart", 1.02),
+    "materials": ("bm_daniel", 0.97),
+    "arcane": ("bf_isabella", 0.94),
+    "manuals": ("bm_george", 0.95),
 }
 
 QUEST_NARRATOR_VOICE = "bm_lewis"
@@ -101,7 +114,7 @@ def infer_gender(name: str = "", role: str = "") -> str:
     ):
         return "female"
     if re.search(
-        r"\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|wren|aria|elena|iris|vera|cora|vespera|lydia|nadya|sasha|sonya|katya|olga)\b",
+        r"\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|wren|aria|elena|iris|vera|cora|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk|cinder|mara|berrit|lin|kes|eda|marta|aurelia|may|nell|ada)\b",
         blob,
     ):
         return "female"
@@ -117,7 +130,7 @@ def get_town_voice(char_key: str, name: str = "", role: str = ""):
     pool = (
         ["bf_emma", "bf_isabella", "af_heart"]
         if gender == "female"
-        else ["bm_george", "bm_lewis", "bm_daniel", "am_michael"]
+        else ["bm_george", "bm_lewis", "bm_daniel"]
     )
     voice = pool[h % len(pool)]
     rate_steps = [0.93, 0.97, 1.01, 1.05]
@@ -476,9 +489,106 @@ console.log(JSON.stringify(fn(ITEMS, () => [])));
     return jobs
 
 
+def collect_new_character_jobs():
+    """Extract newly added character/townsfolk/companion/road voicelines."""
+    node_code = r"""
+const fs = require('fs'), vm = require('vm');
+const sb = { window: {} };
+sb.window = sb;
+sb.OAKHAVEN = {
+  NORTARIA_WORLD_GRAPH: { locations: [] },
+  registerItems() {}, registerShops() {}, registerRecipes() {}
+};
+sb.OAKHAVEN_ITEM_IMAGES = {};
+for (const f of [
+  'data/classes/companion_profiles.js',
+  'data/maps/nortaria_society.js',
+  'data/maps/road_stories.js'
+]) {
+  vm.runInNewContext(fs.readFileSync(f, 'utf8'), sb);
+}
+const ls = fs.readFileSync('js/living_streets.js', 'utf8');
+const lm = ls.match(/const lines = (\{[\s\S]*?\n  \});/);
+const streetLines = lm ? vm.runInNewContext('(' + lm[1] + ')', {}) : {};
+const sm = fs.readFileSync('js/settlement_markets.js', 'utf8');
+const nm = sm.match(/const names = (\{[\s\S]*?\n  \});/);
+const marketNames = nm ? vm.runInNewContext('(' + nm[1] + ')', {}) : {};
+const out = {
+  houses: sb.OAKHAVEN.SocietyData?.houses || [],
+  traits: sb.OAKHAVEN.SocietyData?.traits || {},
+  genericBarks: sb.OAKHAVEN.CompanionProfiles?.GENERIC_BARKS || [],
+  recruitBarks: sb.OAKHAVEN.CompanionProfiles?.RECRUIT_BARKS || [],
+  streetLines,
+  marketNames,
+  roadStories: sb.OAKHAVEN.RoadStories?.LIST || []
+};
+console.log(JSON.stringify(out));
+"""
+    raw = subprocess.check_output(["node", "-e", node_code], cwd=str(ROOT), text=True, encoding="utf-8")
+    d = json.loads(raw)
+    jobs = []
+    male_voices = [("bm_george", 0.96), ("bm_lewis", 0.98), ("bm_daniel", 0.97)]
+    female_voices = [("bf_emma", 1.02), ("bf_isabella", 0.94), ("af_heart", 1.01)]
+    all_six = male_voices + female_voices
+
+    def add_voice(slug, raw_text, voice, speed):
+        txt = clean_text(raw_text)
+        if not txt:
+            return
+        h = fnv1a_32(txt)
+        key = f"{voice}|{h}"
+        rel = f"audio/voices/town/{slug}_{voice}_{h}.mp3"
+        jobs.append((key, rel, txt, voice, speed))
+
+    # 1. Nortaria Society 7 Envoys
+    for h in d.get("houses", []):
+        ck = f"envoy_{h['id']}"
+        voice, speed = get_town_voice(ck, h.get("leader", ""), h.get("name", ""))
+        add_voice(f"{ck}_motto", h.get("motto", ""), voice, speed)
+        add_voice(f"{ck}_pitch", h.get("pitch", ""), voice, speed)
+
+    # 2. Companion personality questions & endings (3 male + 3 female voices)
+    for tname, t in d.get("traits", {}).items():
+        slug = re.sub(r"[^a-z0-9_]+", "_", tname.lower())
+        for v, sp in all_six:
+            add_voice(f"trait_{slug}_q", t.get("question", ""), v, sp)
+            add_voice(f"trait_{slug}_end", t.get("ending", ""), v, sp)
+
+    # 3. Companion generic & recruit barks (3 male + 3 female voices)
+    for i, b in enumerate(d.get("genericBarks", [])):
+        for v, sp in all_six:
+            add_voice(f"comp_gen_{i+1}", b, v, sp)
+    for i, b in enumerate(d.get("recruitBarks", [])):
+        for v, sp in all_six:
+            add_voice(f"comp_rec_{i+1}", b, v, sp)
+
+    # 4. Living streets crowd barks (3 male + 3 female voices)
+    for cat, arr in d.get("streetLines", {}).items():
+        for i, line in enumerate(arr):
+            for v, sp in all_six:
+                add_voice(f"street_{cat}_{i+1}", line, v, sp)
+
+    # 5. Settlement market shopkeeper descriptions
+    for sk, info in d.get("marketNames", {}).items():
+        if isinstance(info, list) and len(info) >= 2:
+            voice, speed = get_town_voice(sk, info[0], info[0])
+            add_voice(f"market_{sk}", info[1], voice, speed)
+
+    # 6. Road Stories (passing travelers matched by character gender)
+    for rs in d.get("roadStories", []):
+        sid = re.sub(r"[^a-z0-9_]+", "_", rs.get("id", "road").lower())
+        blob = f"{rs.get('title', '')} {rs.get('scene', '')}"
+        voice, speed = get_town_voice(sid, blob, blob)
+        add_voice(f"{sid}_call", rs.get("call", ""), voice, speed)
+        add_voice(f"{sid}_scene", rs.get("scene", ""), QUEST_NARRATOR_VOICE, QUEST_NARRATOR_SPEED)
+
+    return jobs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--town", action="store_true", help="Generate all Oakhaven town NPC & tavern voices")
+    ap.add_argument("--new-content", action="store_true", help="Generate newly added townsfolk, envoy, companion & road voicelines (3M/3F)")
     ap.add_argument("--outskirts", action="store_true", help="Generate all Outskirts random encounter voices across all zones")
     ap.add_argument("--enriched", action="store_true", help="Generate all core + enriched quests")
     ap.add_argument("--all-quests", action="store_true", help="Generate all 325 quests in data/quests/*.js")
@@ -487,7 +597,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="Optional cap on newly generated clips this run")
     args = ap.parse_args()
 
-    if not args.town and not args.outskirts and not args.enriched and not args.all_quests and not args.quests:
+    if not args.town and not args.new_content and not args.outskirts and not args.enriched and not args.all_quests and not args.quests:
         ap.print_help()
         return
 
@@ -498,6 +608,8 @@ def main():
     jobs = []
     if args.town:
         jobs.extend(collect_town_jobs(data))
+    if args.new_content:
+        jobs.extend(collect_new_character_jobs())
     if args.outskirts:
         jobs.extend(collect_outskirts_jobs())
 

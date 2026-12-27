@@ -23,7 +23,7 @@
       im.onerror = () => {
         if (fallbackSrc && im.src.indexOf(fallbackSrc) === -1) {
           im.src = fallbackSrc;
-        }
+        } else im._failed=true;
       };
       im.src = src + (src.includes("interiors/rooms/") ? "?overhead=2" : /interiors\/(settlements\/poi_|streets\/)/.test(src) ? "?living=8" : "");
       imgCache[key] = im;
@@ -31,52 +31,55 @@
     return imgCache[key];
   }
 
-  // Pool of painted hero portrait tokens for dynamic Quest-Giver Patrons (hashed by patron ID)
-  const PATRON_TOKEN_POOL = [
-    "images/tokens/elf_ranger.png",
-    "images/tokens/dwarf_cleric.png",
-    "images/tokens/catfolk_rogue.png",
-    "images/tokens/ravenfolk_warlock.png",
-    "images/tokens/bearfolk_barbarian.png",
-    "images/tokens/shadow_fey_arcanist.png",
-    "images/tokens/human_paladin.png",
-    "images/tokens/half_orc_warrior.png",
-    "images/tokens/halfling_rogue.png",
-    "images/tokens/midgard_elf_sorcerer.png",
-    "images/tokens/dhampir_warlock.png",
-    "images/tokens/alseid_druid.png",
-    "images/tokens/gearforged_warrior.png",
-    "images/tokens/minotaur_barbarian.png",
-    "images/tokens/ratfolk_rogue.png",
-    "images/tokens/drow_witch.png"
-  ];
+  // Sample the actual painted map (including horizontal flips/crops) once.
+  // This is a conservative visual suitability hint, not a new movement mask.
+  const sceneTerrainCache = new Map();
+  function sceneTerrain(def) {
+    const im=getImg(def.customBgImg||def.bgImg,def.bgImg);
+    if(!im?._ready)return null;
+    const key=[im.src,!!def.frame?.flipX,JSON.stringify(def.bgCrop||null)].join("|");
+    if(sceneTerrainCache.has(key))return sceneTerrainCache.get(key);
+    let score=()=>0;
+    try {
+      const canvas=document.createElement("canvas");canvas.width=COLS*8;canvas.height=ROWS*8;
+      const cx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+      if(def.frame&&def.customBgImg&&im.src.includes(def.customBgImg))global.OAKHAVEN.NortariaLayouts.draw(cx,im,def.frame,w,h);
+      else if(def.bgCrop){const c=def.bgCrop;cx.drawImage(im,im.naturalWidth*c.sx,im.naturalHeight*c.sy,im.naturalWidth*c.sw,im.naturalHeight*c.sh,0,0,w,h);}
+      else cx.drawImage(im,0,0,w,h);
+      const pixels=cx.getImageData(0,0,w,h).data, values=[];
+      for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+        let wet=0,dark=0,edges=0;
+        for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++){
+          const i=((y*8+dy)*w+x*8+dx)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2],lum=.299*r+.587*g+.114*b;
+          if((b>r+20&&g>r+8&&lum<165)||(g>r+14&&b>r+10&&lum<100))wet++;
+          if(lum<45)dark++;
+          if(dx&&Math.abs(lum-(.299*pixels[i-4]+.587*pixels[i-3]+.114*pixels[i-2]))>45)edges++;
+        }
+        values.push(wet>=52||dark>=56?8:(wet/64)*3+(dark/64)*3+(edges/64)*1.5);
+      }
+      score=(x,y)=>values[y*COLS+x]??8;
+    }catch(_){/* Canvas unavailable or cross-origin art: use grid/road geometry. */}
+    if(sceneTerrainCache.size>=64)sceneTerrainCache.delete(sceneTerrainCache.keys().next().value);
+    sceneTerrainCache.set(key,score);return score;
+  }
 
   // 14 distinct rotating Inn Visitors (Innkeeper Bram, Minstrel Lyra, and Tavern Server stay consistent!)
   const INN_VISITOR_POOL = [
-    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", tokenImg: "images/tokens/human_warrior.png",         color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
-    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", tokenImg: "images/tokens/alseid_druid.png",          color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
-    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", tokenImg: "images/tokens/half_orc_rogue.png",        color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
-    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", tokenImg: "images/tokens/midgard_elf_arcanist.png",  color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
-    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", tokenImg: "images/tokens/elf_ranger.png",            color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
-    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", tokenImg: "images/tokens/human_paladin.png",         color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
-    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", tokenImg: "images/tokens/gearforged_arcanist.png",   color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
-    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", tokenImg: "images/tokens/halfling_ranger.png",       color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
-    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", tokenImg: "images/tokens/dhampir_cleric.png",        color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
-    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", tokenImg: "images/tokens/bearfolk_warrior.png",      color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
-    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", tokenImg: "images/tokens/human_theurge.png",         color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
-    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", tokenImg: "images/tokens/midgard_dwarf_warrior.png", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
-    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", tokenImg: "images/tokens/shadow_fey_witch.png",      color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
-    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", tokenImg: "images/tokens/catfolk_rogue.png",         color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
+    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
+    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
+    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
+    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
+    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
+    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
+    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
+    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
+    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
+    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
+    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
+    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
+    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
+    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
   ];
-
-  function hashStr(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return Math.abs(h);
-  }
 
   function shuffleArray(arr) {
     const a = arr.slice();
@@ -160,7 +163,7 @@
       ],
       // Consistent Waitress strolling between bar and tables
       wanderers: [
-        { name: "Tavern Waitress", icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
+        { name: "Tavern Waitress", fixedPortrait: true, icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
       ]
     },
 
@@ -290,7 +293,7 @@
         }
       ],
       wanderers: [
-        { name: "Forge Apprentice", icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
+        { name: "Forge Apprentice", fixedPortrait: true, icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
       ]
     },
 
@@ -360,7 +363,7 @@
         }
       ],
       wanderers: [
-        { name: "Guild Squire", icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Guild Squire", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -407,7 +410,7 @@
         }
       ],
       wanderers: [
-        { name: "Vault Guard", icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
+        { name: "Vault Guard", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
       ]
     },
 
@@ -451,7 +454,7 @@
         }
       ],
       wanderers: [
-        { name: "Dawn Acolyte", icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
+        { name: "Dawn Acolyte", fixedPortrait: true, icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
       ]
     },
 
@@ -508,7 +511,7 @@
       ],
       wanderers: [
         { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 13, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
-        { name: "Watchman", icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
+        { name: "Watchman", fixedPortrait: true, icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
       ]
     },
 
@@ -723,6 +726,7 @@
         props: [],
         npcs: [],
         wanderers: [],
+        encounterRoadBend: art.bend || null,
         triggerZones: buildNortariaTriggerZones(node),
         sceneZones: Array.isArray(node.sceneZones) ? node.sceneZones : []
       };
@@ -752,6 +756,7 @@
         };
         const tzs = buildNortariaTriggerZones(pseudoNode).map((tz) => {
           const exDef = exits[tz.dir];
+          tz.landing = !!q.exitSpots?.[tz.dir]?.landing;
           if (exDef?.external) {
             tz.isMassiveExternalExit = true;
             tz.externalRole = exDef.role || "exitB";
@@ -795,6 +800,7 @@
     return count;
   }
   registerNortariaGraphInteriors();
+  INTERIOR_DEFS.market = global.OAKHAVEN.SettlementMarkets.room(INTERIOR_DEFS.market,global.OAKHAVEN.SettlementMarkets.location("oakhaven_village"));
 
   const Interiors = {
     COLS,
@@ -963,7 +969,7 @@
 
     // Spawns live Quest-Giver Patron(s) + 2 Inn Visitors.
     // Keeps the exact same visitors & table seats until forceRotate=true (Inn Rest or Quest Completion)!
-    refreshTavernPatrons(forceRotate = false) {
+    refreshTavernPatrons(forceRotate = false, entering = false) {
       if (!this.active || !this.isInn() || !this.def) return;
       // Keep consistent house staff: Innkeeper Bram, Waitress Mira & Minstrel Lyra
       this.npcs = this.npcs.filter(n => !String(n.id).startsWith("patron_") && !String(n.id).startsWith("vis_") && !String(n.id).startsWith("trav_"));
@@ -991,14 +997,11 @@
       patrons.forEach(p => {
         if (seatIdx >= seats.length) return;
         const pos = seats[seatIdx++];
-        const tokImg = PATRON_TOKEN_POOL[hashStr(String(p.id || p.name)) % PATRON_TOKEN_POOL.length];
-        getImg(tokImg);
         this.npcs.push({
           id: `patron_${p.id}`,
           name: p.name,
           role: p.role || "Frontier Traveler",
           icon: p.icon || "🍺",
-          tokenImg: tokImg,
           color: "#64748b",
           accent: "#cbd5e1",
           x: pos.x,
@@ -1023,7 +1026,6 @@
       pickedVisitors.forEach((v) => {
         if (seatIdx >= seats.length) return;
         const pos = seats[seatIdx++];
-        if (v.tokenImg) getImg(v.tokenImg);
         this.npcs.push({
           ...v,
           x: pos.x,
@@ -1066,6 +1068,42 @@
           hasLead: false,
           action: { type: "tavern", mode: "traveler", travelerId: tr.id }
         });
+      });
+      if (!entering) this.refreshCrowdPortraits();
+    },
+
+    refreshCrowdPortraits() {
+      const streets = global.OAKHAVEN.Streets;
+      if (!streets?.crowdPortraits) return;
+      const crowd = [];
+      const reserved = [this.hooks?.getHeroToken?.()?.src, ...this.partyFollowers.map(f => f.portraitSrc)];
+      // A staff member or traveler can share a class portrait with the player.
+      // Keep the original on the actor so it returns when the conflict clears.
+      const reserve = actor => {
+        if (!actor.tokenImg) return;
+        actor.originalTokenImg ??= actor.tokenImg;
+        actor.tokenImg = actor.originalTokenImg;
+        if (actor.tokenImg.startsWith("images/tokens/") &&
+            reserved.some(src => src?.split(/[?#]/)[0].endsWith(actor.tokenImg))) {
+          crowd.push(actor);
+        } else reserved.push(actor.tokenImg);
+      };
+      for (const actor of this.wanderers) {
+        if (actor.fixedPortrait) reserve(actor);
+        else crowd.push(actor);
+      }
+      for (const npc of this.npcs) {
+        if (/^(vis_|patron_)/.test(npc.id)) crowd.push(npc);
+        else reserve(npc);
+      }
+      if (!crowd.length) return;
+      const day = global.OAKHAVEN.getWorldTime?.()?.day || 1;
+      const ids = this.currentInnLayout?.visitorIds;
+      const scene = this.locationId + (this.isInn() && ids ? "/" + ids.join("/") : "");
+      const faces = streets.crowdPortraits(scene, day, crowd.length, reserved);
+      crowd.forEach((actor, i) => {
+        actor.tokenImg = faces[i];
+        getImg(actor.tokenImg);
       });
     },
 
@@ -1170,8 +1208,9 @@
       const slot = slots[(f.slotIdx || 0) % slots.length];
       const prefX = hx - dirX * slot.back + sideX * slot.side;
       const prefY = hy - dirY * slot.back + sideY * slot.side;
+      const reachableFromHero=(x,y)=>!this.def?.isOutskirts||this.def.isSettlement||this.def.district||this.findPath(hx,hy,x,y).length>0;
 
-      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY)) {
+      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY) && reachableFromHero(prefX,prefY)) {
         return { x: prefX, y: prefY };
       }
 
@@ -1183,7 +1222,7 @@
             const tx = hx + dx, ty = hy + dy;
             const dH = Math.max(Math.abs(tx - hx), Math.abs(ty - hy));
             if (dH < 1 || dH > 3 || (tx === hx && ty === hy)) continue;
-            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty)) continue;
+            if (occupied.has(`${tx},${ty}`) || !this.isWalkable(tx, ty) || !reachableFromHero(tx,ty)) continue;
             const dPref = Math.hypot(tx - prefX, ty - prefY);
             const dPrev = Math.hypot(tx - (f.x ?? hx), ty - (f.y ?? hy));
             const score = dPref + dPrev * 0.14;
@@ -1227,7 +1266,7 @@
         occupied.add(`${spot.x},${spot.y}`);
         if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
         if (prev && isLiving) {
-          prev.name = comp.name.split(" ")[0];
+          prev.name = comp.isSummon?comp.name:comp.name.split(" ")[0];prev.isSummon=!!comp.isSummon;
           prev.portraitSrc = comp.portraitSrc;
           prev.fallbackSrc = comp.fallbackSrc;
           prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
@@ -1236,7 +1275,7 @@
         } else {
           next.push({
             id: comp.id,
-            name: comp.name.split(" ")[0],
+            name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
             portraitSrc: comp.portraitSrc,
             fallbackSrc: comp.fallbackSrc,
             downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -1247,7 +1286,7 @@
             ry: prev ? prev.ry : spot.y,
             destX: spot.x,
             destY: spot.y,
-            mode: isLiving ? "idle" : (!this.def?.isSettlement && this.exploringCompIds.has(comp.id) && !comp.downed && (comp.hp || 0) > 0 ? "explore" : "follow"),
+            mode: isLiving&&!comp.isSummon ? "idle" : (!this.def?.isSettlement && this.exploringCompIds.has(comp.id) && !comp.downed && (comp.hp || 0) > 0 ? "explore" : "follow"),
             path: [],
             moveAcc: 0,
             speed: isLiving ? (2.3 + (idx % 3) * 0.25) : 4.4,
@@ -1270,20 +1309,30 @@
         }
       });
       this.partyFollowers = next;
+      this.refreshCrowdPortraits();
     },
 
     updatePartyFollowers() {
       if (!this.active || !this.partyFollowers.length) return;
       const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
-      if (isLiving) return; // In living town buildings, companions act & walk independently!
+      // Only ordinary companions use autonomous town routines.
       const { dirX, dirY } = this.getHeroHeading();
       const occupied = new Set([`${this.hero.x},${this.hero.y}`]);
       this.partyFollowers.forEach((f) => {
+        if(isLiving&&!f.isSummon){occupied.add(`${f.x},${f.y}`);return;}
         if (f.mode === "explore" || f.mode === "move_hold") {
           occupied.add(`${f.x},${f.y}`);
           return;
         }
         const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
+        if(this.def.isOutskirts&&!this.def.isSettlement&&!this.def.district){
+          // Follow a legal route one square at a time; never interpolate a
+          // straight line from one side of a river to the other.
+          if(Math.hypot(f.x-f.rx,f.y-f.ry)>.08){occupied.add(`${f.x},${f.y}`);return;}
+          const step=this.findPath(f.x,f.y,spot.x,spot.y)[0];
+          if(step){f.x+=step.dx;f.y+=step.dy;}
+          occupied.add(`${f.x},${f.y}`);return;
+        }
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;
@@ -1296,8 +1345,13 @@
       if (!INTERIOR_DEFS[targetLoc] && String(targetLoc || "").startsWith("outskirts_")) {
         targetLoc = "outskirts";
       }
-      const def = INTERIOR_DEFS[targetLoc];
+      let def = INTERIOR_DEFS[targetLoc];
       if (!def) return false;
+      if(def.marketLocation){
+        def=global.OAKHAVEN.SettlementMarkets.visit(def,global.OAKHAVEN.getWorldTime?.()?.day||1);
+        global.OAKHAVEN.Society?.envoy(def);
+        this.nextMarketChat=0;
+      }
       this.stopWalk();
       this.active = true;
       // Keep the street population in place during visits to shops and adjacent districts.
@@ -1320,6 +1374,7 @@
       }
       const prevMapSrc = (this.def && this.def.id !== def.id) ? (this.def.customBgImg || this.def.bgImg || null) : null;
       this.def = def;
+      this._terrainKey=null;this._terrainMask=null;this._appliedTerrain=null;
       const trailOpts = { ...opts, prevMapSrc };
       const appliedDynamic = this.applyDynamicTrailLayout(def, trailOpts);
       if (!appliedDynamic && def.frames?.length) {
@@ -1333,7 +1388,7 @@
       let sp = (opts && opts.spawnPos && typeof opts.spawnPos.x === "number")
         ? opts.spawnPos
         : ((opts && opts.spawnDir && def.spawnsByDir && def.spawnsByDir[opts.spawnDir]) || def.spawn);
-      if (def.isOutskirts && def.grid[sp.y]?.[sp.x] !== ".") {
+      if ((def.isOutskirts || def.marketLocation) && def.grid[sp.y]?.[sp.x] !== ".") {
         sp = def.spawn;
       }
       this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y, walkCycle: 0, isMoving: false };
@@ -1351,7 +1406,8 @@
       this.exploreRecalled = false;
       this.activeRandomEncounter = null;
       this.nextDynamicRoadCheckTs = enterNow + 12000;
-      this.dynamicRoadSpawnedThisVisit = false;
+      // Combat returns rebuild the map but continue the same road visit.
+      this.dynamicRoadSpawnedThisVisit = !!opts.roadEventResolved;
       this.targetQuestSpot = null;
       this.cancelDialogueSequence();
       if (!def.isOutskirts || def.isSettlement || def.district || targetLoc === "oakhaven") {
@@ -1377,7 +1433,7 @@
           ...n,
           x: start.x,
           y: start.y,
-          wpIdx: 0,
+          wpIdx: def.marketLocation ? 1 : 0,
           speed: n.speed != null ? n.speed : 1.35,
           isMoving: false,
           pauseUntil: now + 1200 + i * 700,
@@ -1388,7 +1444,7 @@
       });
 
       if (this.isInn()) {
-        this.refreshTavernPatrons(false);
+        this.refreshTavernPatrons(false, true);
       }
 
       if (global.OAKHAVEN_AUDIO?.setAmbience && global.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
@@ -1397,7 +1453,6 @@
 
       this.heroTrail = [];
       this.partyFollowers = [];
-      this.syncPartyFollowers();
 
       this.sceneSpotChecks = {};
       if (Array.isArray(def.sceneZones) && def.sceneZones.length) {
@@ -1415,19 +1470,24 @@
           this.hero,
           (x, y) => this.isWalkable(x, y),
           seenIds,
-          { skipRandomRoll: !!opts.skipRandomRoll, isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
+          { skipRandomRoll: !!opts.skipRandomRoll, metTravelers: this.hooks?.getMetTravelers?.(), isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
         );
         if (rolled) {
           rolled.perceptionCheck = this.rollSilentPerception(rolled.spotDc || 12);
-          if (global.OAKHAVEN?.LivingEncounters?.initEncounter) {
-            global.OAKHAVEN.LivingEncounters.initEncounter(rolled, {
-              def,
-              now,
-              isWalkableFn: (x, y) => this.isWalkable(x, y),
-              findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
-            });
+          const le=global.OAKHAVEN?.LivingEncounters;
+          const isRoad=rolled.isDynamicRoad || rolled.entry?.dynamicRoad;
+          if(le?.initEncounter && (!isRoad||this.terrainPending())){
+            // Wait briefly for map art before selecting a stable composition.
+            rolled.scenePending=true; rolled.sceneDeadline=now+1800;
+          }else if(le?.initEncounter){
+            le.initEncounter(rolled,{def,now,hero:this.hero,
+              isWalkableFn:(x,y)=>this.isWalkable(x,y),
+              findPathFn:(x1,y1,x2,y2)=>this.findPath(x1,y1,x2,y2)});
           }
-          this.activeRandomEncounter = rolled;
+          if (rolled.phase !== "done") {
+            this.activeRandomEncounter = rolled;
+            if (isRoad) this.dynamicRoadSpawnedThisVisit = true;
+          }
           if (rolled.entry?.leaderImg) getImg(rolled.entry.leaderImg);
           if (rolled.entry?.minionImg) getImg(rolled.entry.minionImg);
           if (rolled.entry?.merchantImg) getImg(rolled.entry.merchantImg);
@@ -1436,13 +1496,14 @@
       }
 
       this.wanderers = this.cityCrowds.get(targetLoc) || (def.wanderers || []).map((w, i) => {
-        if (w.tokenImg) getImg(w.tokenImg);
-        const start = w.stops[w.pedestrian ? 0 : i % w.stops.length] || { x: 8, y: 7 };
+        if (w.fixedPortrait) getImg(w.tokenImg);
+        const first=w.pedestrian || def.marketLocation ? 0 : i % w.stops.length;
+        const start = w.stops[first] || { x: 8, y: 7 };
         return {
           ...w,
           x: start.x,
           y: start.y,
-          stopIdx: w.pedestrian ? 1 : i % w.stops.length,
+          stopIdx: w.pedestrian ? 1 : first,
           speed: 1.55 + (i % 3) * 0.2,
           isMoving: false,
           pauseUntil: def.city ? now + (i * 347 % 1850) : now + 900 + i * 650,
@@ -1451,6 +1512,7 @@
         };
       });
       if (def.city) this.cityCrowds.set(targetLoc,this.wanderers);
+      this.syncPartyFollowers();
 
       this.refreshActiveQuestHint();
       if (this.activeQuestHint && this.lastHintAudioMapId !== targetLoc) {
@@ -1490,11 +1552,42 @@
       if (this.hooks?.onExit) this.hooks.onExit(prevId);
     },
 
+    terrainMask() {
+      const def=this.def;
+      if(!def?.isOutskirts||def.isSettlement||def.district)return null;
+      const src=def.customBgImg||def.bgImg,im=getImg(src,def.bgImg);
+      const custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
+      const M=global.OAKHAVEN.MapTerrain;
+      const key=[src,im?.src,!!im?._ready,!!def.frame?.flipX,JSON.stringify(def.bgCrop||null)].join("|");
+      if(this._terrainKey!==key){this._terrainKey=key;this._terrainMask=M.fromImage(im,custom?src:(def.bgImg||src),COLS,ROWS,{flip:custom&&!!def.frame?.flipX,crop:!custom?def.bgCrop:null,biome:def.fxTheme||def.zoneId});}
+      return this._terrainMask;
+    },
+    terrainPending() {
+      if(!this.def?.isOutskirts||this.def.isSettlement||this.def.district)return false;
+      const im=getImg(this.def.customBgImg||this.def.bgImg,this.def.bgImg);
+      return !!im&&!im._ready&&!im._failed;
+    },
+    reconcileTerrain() {
+      const mask=this.terrainMask();
+      if(!mask||this._appliedTerrain===mask)return;
+      this._appliedTerrain=mask;
+      if(!this.isWalkable(this.hero.x,this.hero.y)){
+        const safe=this.snapWalkableTile(this.hero.x,this.hero.y);
+        this.hero.x=this.hero.rx=safe.x;this.hero.y=this.hero.ry=safe.y;this.stopWalk();
+      }
+      if((this.partyFollowers||[]).some(f=>!this.isWalkable(Math.round(f.x),Math.round(f.y)))){
+        this.partyFollowers=[];this.syncPartyFollowers();
+      }
+    },
     isWalkable(x, y) {
       if (!this.def || x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
       const row = this.def.grid[y];
       if (!row || x >= row.length) return false;
-      return row[x] !== "#";
+      if(row[x]==="#")return false;
+      if(!this.def.isOutskirts||this.def.isSettlement||this.def.district)return true;
+      const M=global.OAKHAVEN.MapTerrain,src=this.def.customBgImg||this.def.bgImg;
+      const a=M.bridgeTile(src,x,y,COLS,ROWS,!!this.def.frame?.flipX)||M.authored(src,(x+.5)/COLS,(y+.5)/ROWS,!!this.def.frame?.flipX)||this.terrainMask()?.cells[y]?.[x];
+      return a!=="wall"&&a!=="water";
     },
 
     isExit(x, y) {
@@ -1511,6 +1604,15 @@
       }
     },
 
+    canStep(sx,sy,tx,ty) {
+      if(!this.isWalkable(tx,ty))return false;
+      if(!this.def?.isOutskirts||this.def.isSettlement||this.def.district)return true;
+      const def=this.def,src=def.customBgImg||def.bgImg,M=global.OAKHAVEN.MapTerrain;
+      const im=getImg(src,def.bgImg),custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
+      if(M.stepBlocked(custom?src:(im?._ready?def.bgImg||src:src),sx,sy,tx,ty,COLS,ROWS,custom?!!def.frame?.flipX:(!im?._ready&&!!def.frame?.flipX),custom||!im?._ready?null:def.bgCrop))return false;
+      return true;
+    },
+
     findPath(sx, sy, tx, ty) {
       if (!this.isWalkable(tx, ty)) return [];
       if (sx === tx && sy === ty) return [];
@@ -1522,7 +1624,7 @@
         for (const [dx, dy] of dirs) {
           const nx = cx + dx, ny = cy + dy;
           const k = `${nx},${ny}`;
-          if (!this.isWalkable(nx, ny) || vis.has(k)) continue;
+          if (!this.canStep(cx,cy,nx,ny) || vis.has(k)) continue;
           const next = [...path, { dx, dy }];
           if (nx === tx && ny === ty) return next;
           vis.add(k);
@@ -1580,6 +1682,7 @@
 
     isTriggerZoneAccessible(tz) {
       if (!tz) return false;
+      if(tz.isMassiveExternalExit&&this.hooks?.isMassiveExitAccessible&&!this.hooks.isMassiveExitAccessible(this.locationId,tz))return false;
       if (tz.isQuestEntranceSpur && this.hooks?.isSpurExitVisible) {
         return !!this.hooks.isSpurExitVisible(tz, this.locationId);
       }
@@ -1616,6 +1719,8 @@
       def.customBgImg = resolved.src;
       const effNode = { ...def.graphNode, exits: visibleExits, exitSpots: resolved.exitSpots };
       def.grid = makeNortariaOutskirtsGrid(effNode);
+      def.encounterRoadBend = resolved.bend || null;
+      def.encounterRoadExits = Object.entries(resolved.exitSpots||{}).filter(([dir])=>visibleExits[dir]).map(([,p])=>p);
       def.spawnsByDir = {
         south: nortariaExitSpot(effNode, "south").spawn,
         north: nortariaExitSpot(effNode, "north").spawn,
@@ -1647,25 +1752,37 @@
     },
 
     rollSilentPerception(spotDc = 12) {
-      const hasPerc = !!(this.hooks?.hasPerceptionSkill && this.hooks.hasPerceptionSkill());
-      if (!hasPerc) {
-        return { hasPerception: false, roll: 0, total: 0, dc: spotDc, passed: false };
-      }
-      const roll = Math.floor(Math.random() * 20) + 1;
-      const total = roll + 2;
-      return { hasPerception: true, roll, total, dc: spotDc, passed: total >= spotDc };
+      // Store the original roll even when the party lacks Perception.
+      // Shifting changes the bonus and range, never grants repeated rerolls.
+      return this.evaluateSilentPerception({roll:Math.floor(Math.random()*20)+1,dc:spotDc});
+    },
+
+    evaluateSilentPerception(chk) {
+      const hasPerception=!!this.hooks?.hasPerceptionSkill?.();
+      const roll=chk.roll>0?chk.roll:Math.floor(Math.random()*20)+1;
+      const total=roll+(hasPerception?(this.hooks?.perceptionBonus?.()??2):0);
+      return {hasPerception,roll,total,dc:chk.dc,passed:hasPerception&&total>=chk.dc};
+    },
+
+    refreshPerceptionChecks(){
+      if(!this.active)return;
+      for(const [id,chk] of Object.entries(this.sceneSpotChecks||{}))this.sceneSpotChecks[id]=this.evaluateSilentPerception(chk);
+      const enc=this.activeRandomEncounter;
+      if(enc?.perceptionCheck)enc.perceptionCheck=this.evaluateSilentPerception(enc.perceptionCheck);
     },
 
     isSpotWithinPerceptionRange(gx, gy) {
       const hx = typeof this.hero.rx === "number" ? this.hero.rx : this.hero.x;
       const hy = typeof this.hero.ry === "number" ? this.hero.ry : this.hero.y;
-      if (Math.hypot(hx - gx, hy - gy) <= 4.05) return true;
+      const hr=this.hooks?.perceptionRange?.("hero")??4;
+      if (hr>0&&Math.hypot(hx - gx, hy - gy) <= hr+.05) return true;
       for (const f of (this.partyFollowers || [])) {
         if (!f || f.downed) continue;
         if (this.hooks?.companionHasPerception && !this.hooks.companionHasPerception(f.id)) continue;
         const fx = typeof f.rx === "number" ? f.rx : f.x;
         const fy = typeof f.ry === "number" ? f.ry : f.y;
-        if (Math.hypot(fx - gx, fy - gy) <= 4.05) return true;
+        const r=this.hooks?.perceptionRange?.(f.id)??4;
+        if (r>0&&Math.hypot(fx - gx, fy - gy) <= r+.05) return true;
       }
       return false;
     },
@@ -1703,19 +1820,21 @@
     },
 
     triggerPathZone(tz) {
-      if (!tz || !this.active) return;
+      if (!tz || !this.active || !this.isTriggerZoneAccessible(tz)) return;
       this.stopWalk();
       if (!nortariaInteriorsRegistered) registerNortariaGraphInteriors();
       const dir = tz.dir || (tz.id === "tr_north" ? "north" : (tz.id === "tr_south" ? "south" : (tz.id === "tr_west" ? "west" : (tz.id === "tr_east" ? "east" : null))));
       const wm = window.OAKHAVEN?.worldMap;
       const nb = (dir && wm?.getNeighbor) ? wm.getNeighbor(this.locationId, dir) : null;
       let nextId = tz.targetId || (nb ? nb.id : null);
-      let nextSpawnDir = tz.spawnDir || "south";
+      const opposite={north:"south",south:"north",west:"east",east:"west"};
+      let nextSpawnDir = (this.def.isMassiveWilderness&&!tz.isMassiveExternalExit?opposite[dir]:tz.spawnDir) || opposite[dir] || "south";
       const detour = this.hooks?.resolveMassiveTransition?.(this.locationId, nextId, tz);
       if (detour && detour.targetId && INTERIOR_DEFS[detour.targetId]) {
         nextId = detour.targetId;
         if (detour.spawnDir) nextSpawnDir = detour.spawnDir;
       }
+      if(tz.isMassiveExternalExit&&!detour)return;
       if (nextId === "oakhaven") {
         this.exit();
         return;
@@ -1726,17 +1845,18 @@
       const sameMultiMap = (this.def.city && this.def.city.id === nextDef.city?.id) ||
         (this.def.massiveClusterId && this.def.massiveClusterId === nextDef.massiveClusterId);
       if(sameMultiMap && typeof document!=="undefined"
-          && !global.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+          && !global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
         const frame=document.createElement("canvas");
         frame.width=1536;
         frame.height=1024;
         this.paint(frame.getContext("2d"),frame.width,frame.height,performance.now());
         pan={frame,dir,start:performance.now()};
       }
+      const fromMapId = this.locationId;
       this.enter(nextId, { spawnDir: nextSpawnDir, skipRandomRoll: !!nextDef.isMassiveWilderness });
       this.pan=pan;
       if (this.hooks?.onPathTransition) {
-        this.hooks.onPathTransition(nextDef, { ...tz, spawnDir: nextSpawnDir });
+        this.hooks.onPathTransition(nextDef, { ...tz, fromMapId, spawnDir: nextSpawnDir });
       }
     },
 
@@ -1860,6 +1980,7 @@
       }
 
       const clickedComp = this.findCompanionAtPixel(px, py, rect.width, rect.height);
+      if(clickedComp?.isSummon){this.hooks?.onInspectCompanion?.(clickedComp.id);return;}
       if (clickedComp && Math.hypot(this.hero.x - clickedComp.x, this.hero.y - clickedComp.y) <= 2.5) {
         clickedComp.speech = clickedComp.speech && performance.now() < clickedComp.speechUntil
           ? clickedComp.speech
@@ -1987,19 +2108,20 @@
 
     moveHero(dx, dy, fromAutoWalk = false) {
       if (!this.active || (this.hooks?.isBlocked && this.hooks.isBlocked())) return false;
-      if (this.activeRandomEncounter?.phase === "animating") return false;
+      if (["animating","charging"].includes(this.activeRandomEncounter?.phase)||this.terrainPending()) return false;
+      this.reconcileTerrain();
       if (global.OAKHAVEN?.CampRest?.isActive?.()) return false;
       const nx = this.hero.x + dx;
       const ny = this.hero.y + dy;
 
       const bumpedNpc = this.npcs.find(n => !n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 0.85);
-      if (bumpedNpc && (!fromAutoWalk || this.targetNpcId === bumpedNpc.id)) {
+      if (bumpedNpc && ((!fromAutoWalk && !this.def.marketLocation) || this.targetNpcId === bumpedNpc.id)) {
         this.stopWalk();
         this.triggerNpc(bumpedNpc);
         return false;
       }
 
-      if (!this.isWalkable(nx, ny)) {
+      if (!this.canStep(this.hero.x,this.hero.y,nx,ny)||(dx&&dy&&(!this.canStep(this.hero.x,this.hero.y,this.hero.x+dx,this.hero.y)||!this.canStep(this.hero.x,this.hero.y,this.hero.x,this.hero.y+dy)||!this.canStep(this.hero.x+dx,this.hero.y,nx,ny)||!this.canStep(this.hero.x,this.hero.y+dy,nx,ny)))) {
         if (!fromAutoWalk) {
           const counterNpc = this.npcs.find(n => n.behindCounter && Math.hypot(nx - n.x, ny - n.y) <= 1.85);
           if (counterNpc) {
@@ -2009,6 +2131,9 @@
         return false;
       }
 
+      if(global.OAKHAVEN.MapTerrain.profile(this.def.customBgImg||this.def.bgImg)?.bridge
+        && (nx===8||nx===9) && ny>=4&&ny<=7
+        && global.OAKHAVEN?.LivingEncounters?.guardBridge?.(this.activeRandomEncounter,this,nx,ny,performance.now()))return false;
       this.heroTrail.unshift({ x: this.hero.x, y: this.hero.y });
       if (this.heroTrail.length > 14) this.heroTrail.length = 14;
       this.hero.x = nx;
@@ -2051,7 +2176,7 @@
         return true;
       }
 
-      if (!fromAutoWalk) {
+      if (!fromAutoWalk && !this.def.marketLocation) {
         const nearNpc = this.npcs.find(n => {
           if (n.id === this.lastInteractedNpcId) return false;
           const triggerDist = n.behindCounter ? 2.15 : 1.15;
@@ -2059,7 +2184,11 @@
         });
         if (nearNpc) {
           this.triggerNpc(nearNpc);
+          return true;
         }
+      }
+      if (!this.targetNpcId && this.hooks?.onHeroStep?.(this.locationId, nx, ny, this.def)) {
+        this.stopWalk();
       }
       return true;
     },
@@ -2098,7 +2227,7 @@
       if (global.OAKHAVEN?.CampRest?.isActive?.()) return;
       if (!LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId)) return;
       for (const f of (this.partyFollowers || [])) {
-        if (!f || f.downed) continue;
+        if (!f || f.downed || f.isSummon) continue;
         if (f.mode === "explore" || f.mode === "move_hold" || (f.mode === "follow" && ts < (f.recallUntil || 0))) {
           continue;
         }
@@ -2125,7 +2254,7 @@
           while (f.moveAcc >= 1 && f.path && f.path.length) {
             f.moveAcc -= 1;
             const step = f.path.shift();
-            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+            if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
               f.x += step.dx;
               f.y += step.dy;
             }
@@ -2427,7 +2556,7 @@
             while (f.moveAcc >= 1 && f.path.length) {
               f.moveAcc -= 1;
               const step = f.path.shift();
-              if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+              if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
                 f.x += step.dx;
                 f.y += step.dy;
               }
@@ -2449,7 +2578,7 @@
           while (f.moveAcc >= 1 && f.path.length) {
             f.moveAcc -= 1;
             const step = f.path.shift();
-            if (step && this.isWalkable(f.x + step.dx, f.y + step.dy)) {
+            if (step && this.canStep(f.x,f.y,f.x+step.dx,f.y+step.dy)) {
               f.x += step.dx;
               f.y += step.dy;
             }
@@ -2568,9 +2697,18 @@
     updateRandomEncounter(ts, dt) {
       const enc = this.activeRandomEncounter;
       const le = global.OAKHAVEN?.LivingEncounters;
+      if(enc?.scenePending){
+        const terrainScore=sceneTerrain(this.def);
+        if(this.terrainPending()||(!terrainScore&&ts<enc.sceneDeadline))return;
+        enc.scenePending=false;
+        le?.initEncounter(enc,{def:this.def,now:ts,hero:this.hero,terrainScore,
+          reserved:this.getActiveQuestSpots().map(p=>({x:p.x,y:p.y})),
+          isWalkableFn:(x,y)=>this.isWalkable(x,y),
+          findPathFn:(x1,y1,x2,y2)=>this.findPath(x1,y1,x2,y2)});
+        return;
+      }
 
-      // Dynamic road event spawner: while exploring/standing on a wilderness path with no active event,
-      // a live Traveling Merchant or timed Bandit-vs-Merchant ambush can walk down the road!
+      // At most one passing group per road visit.
       if (!enc || enc.phase === "done") {
         if (
           this.def?.isOutskirts && !this.def?.isSettlement && this.locationId !== "outskirts" &&
@@ -2585,23 +2723,21 @@
               this.hero,
               (x, y) => this.isWalkable(x, y),
               this.hooks?.getSeenOutskirtsEncounters ? this.hooks.getSeenOutskirtsEncounters() : [],
-              { isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
+              { metTravelers: this.hooks?.getMetTravelers?.(), isNight: !!global.OAKHAVEN?.getWorldTime?.()?.isNight }
             );
             if (dyn && le?.initEncounter) {
               le.initEncounter(dyn, {
+                hero: this.hero,
                 def: this.def,
                 now: ts,
                 isWalkableFn: (x, y) => this.isWalkable(x, y),
                 findPathFn: (x1, y1, x2, y2) => this.findPath(x1, y1, x2, y2)
               });
+              // Announce only a successfully initialized, visible road actor.
+              if (dyn.phase !== "walking" || !(dyn.merchantActor || dyn.actors.length) || !dyn.roadPath?.length) return;
               this.activeRandomEncounter = dyn;
               this.dynamicRoadSpawnedThisVisit = true;
-              this.hooks?.toast?.(
-                dyn.livingMode === "road_merchant"
-                  ? "🛒 A traveling merchant is heading down the road!"
-                  : "⚠️ Movement down the road ahead!",
-                "info"
-              );
+              this.hooks?.toast?.(dyn.entry.discoverLine || "Movement down the road ahead!", "info");
             }
           }
         }
@@ -2678,10 +2814,15 @@
     updateActors(ts) {
       const dt = Math.min(0.1, Math.max(0.001, (ts - (this.lastTickTs || ts)) / 1000));
       this.lastTickTs = ts;
+      if(this.terrainPending())return;
+      this.reconcileTerrain();
 
       this.updateDialogueSequence(ts);
       this.updateLivingCompanions(ts, dt);
       this.updateOutskirtsExplorers(ts, dt);
+      if(this.def.isOutskirts&&!this.def.isSettlement&&!this.def.district&&ts>(this._nextTerrainFollow||0)){
+        this._nextTerrainFollow=ts+160;this.updatePartyFollowers();
+      }
       this.updateRandomEncounter(ts, dt);
 
       const hdx = this.hero.x - this.hero.rx;
@@ -2729,7 +2870,9 @@
           npc.isMoving = false;
           continue;
         }
-        if (Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8) || this.hoverNpcId === npc.id) {
+        const pauseForHero=this.def.marketLocation ? this.targetNpcId===npc.id :
+          Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= (npc.behindCounter ? 2.4 : 1.8);
+        if (pauseForHero || this.hoverNpcId === npc.id) {
           npc.isMoving = false;
           continue;
         }
@@ -2746,7 +2889,7 @@
           npc.y = target.y;
           npc.isMoving = false;
           npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
-          npc.pauseUntil = ts + 1800 + Math.random() * 2600;
+          npc.pauseUntil = ts + (this.def.marketLocation ? 850+Math.random()*1700 : 1800+Math.random()*2600);
           if (npc.barks && npc.barks.length && Math.random() < 0.35 && ts > npc.speechUntil) {
             npc.speech = npc.barks[Math.floor(Math.random() * npc.barks.length)];
             npc.speechUntil = ts + 2800;
@@ -2776,7 +2919,7 @@
         // Preserve Oakhaven's stops, pauses and conversations, taking the aisles
         // between them instead of cutting diagonally through furniture.
         let next=target;
-        if (this.def.districtId) {
+        if (this.def.districtId || this.def.marketLocation) {
           if (!w.route) {
             let x=Math.round(w.x), y=Math.round(w.y);
             w.route=this.findPath(x,y,target.x,target.y).map(step=>{
@@ -2798,7 +2941,9 @@
           w.isMoving = false;
           w.stopIdx = (w.stopIdx + 1) % w.stops.length;
           w.pauseUntil = ts + 2400 + Math.random() * 3200;
-          if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
+          if(this.def.marketLocation){
+            global.OAKHAVEN.SettlementMarkets.browse(this,w,target,ts);
+          } else if (w.barks && w.barks.length && Math.random() < 0.45 && ts > w.speechUntil) {
             w.speech = w.barks[Math.floor(Math.random() * w.barks.length)];
             w.speechUntil = ts + 2600;
             const nearMerch = this.npcs.find(n => Math.hypot(n.x - w.x, n.y - w.y) <= 2.6);
@@ -2871,9 +3016,16 @@
         ctx.fillRect(0, 0, w, h);
       }
 
+      // Water is a property of painted art, independent of navigation and
+      // settlement flags. Sample the exact same crop/flip as the background.
+      const M=global.OAKHAVEN.MapTerrain;
+      const fxBiome=this.def.nortariaBiome||this.def.fxTheme||this.def.zoneId||"";
+      const waterMask=bgIm?._ready?M.fromImage(bgIm,usingCustom?this.def.customBgImg:this.def.bgImg,COLS,ROWS,{flip:usingCustom&&!!this.def.frame?.flipX,crop:!usingCustom?this.def.bgCrop:null,biome:fxBiome}):null;
+      if(waterMask)M.drawWater(ctx,w,h,ts,waterMask);
+
       if (this.def.illustrated) {
         const streets=global.OAKHAVEN.Streets;
-        if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h);
+        if (bgIm?._ready && this.def.illustratedWeather) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
         for(const door of this.npcs) {
           if(this.hoverNpcId===door.id || this.targetNpcId===door.id) {
             streets.highlight(ctx,door.lot,cw,ch,`${door.icon} ${door.name}`);
@@ -2882,7 +3034,7 @@
         streets.birds(ctx,ts,w,h);
       } else if (this.def.street) {
         const streets = global.OAKHAVEN.Streets;
-        if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h);
+        if (bgIm?._ready && !this.def.city) streets.weather(ctx,bgIm,ts,w,h,{skipWater:true});
         const tree=this.def.tree;
         if(this.def.city) streets.frontage(ctx,this.def.city,getImg(streets.root+"frontages.webp"),cw,ch);
         if(!this.def.city && !this.def.paintedCenter) streets.sprite(ctx,getImg(tree.src),tree.bounds,cw,ch,false);
@@ -2896,8 +3048,8 @@
       }
       // 1.5 Live Map Environmental Animation Under-Layer (Wilderness Trails & Quest Entrances)
       if (this.def.isOutskirts && (this.def.isQuestEntrance || !this.def.isSettlement) && global.OAKHAVEN?.VttMapFX?.drawUnderTokens) {
-        const fxBiome = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
-        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, fxBiome, ts, null);
+        const theme = this.def.fxTheme || (this.def.zoneId === "thornwood" ? "forest" : this.def.zoneId) || "forest";
+        global.OAKHAVEN.VttMapFX.drawUnderTokens(ctx, w, h, this.def.customBgImg || this.def.bgImg, theme, ts, null, waterMask);
       }
 
       // 2. Gather Exit Door Tiles (no yellow squares, door icon, or text — hover/long-press sunlight only)
@@ -2914,6 +3066,7 @@
       }
       const hasTownExitDoor = eMaxX >= eMinX;
 
+      if(this.def.marketLocation)global.OAKHAVEN.SettlementMarkets.ambience(ctx,w,h,ts,this.def.marketLocation);
       // 4. Townsfolk and customers
       const speechQueue = [];
       for (const wr of this.wanderers) {
@@ -2923,7 +3076,7 @@
           tokenImg: wr.tokenImg,
           color: wr.color,
           accent: "#e7e5e4",
-          scale: this.def.city ? .34 : .40,
+          scale: this.def.city || this.def.marketLocation ? .34 : .40,
           label: wr.pedestrian ? "" : wr.name,
           isWanderer: true,
           isMoving: !!wr.isMoving,
@@ -2948,6 +3101,28 @@
 
         exitList.forEach((ex) => {
           const isLit = revealAll || this.hoverTriggerId === ex.id;
+          // Some trails end at a landing inside the painting. Mark the actual
+          // travel tile instead of illuminating an unreachable edge.
+          if (ex.landing) {
+            ctx.save();
+            ctx.translate((ex.walkTo.x + .5) * cw, (ex.walkTo.y + .5) * ch);
+            ctx.rotate({north:0,east:Math.PI/2,south:Math.PI,west:-Math.PI/2}[ex.dir]);
+            ctx.fillStyle = "rgba(30,21,12,.78)";
+            ctx.strokeStyle = isLit ? "#fff3bc" : "#dfbc76";
+            ctx.lineWidth = Math.max(1,unit*.025);
+            ctx.beginPath();
+            ctx.arc(0,0,unit*.28,0,Math.PI*2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.lineWidth = unit*.055;
+            ctx.beginPath();
+            ctx.moveTo(-unit*.14,unit*.06);
+            ctx.lineTo(0,-unit*.09);
+            ctx.lineTo(unit*.14,unit*.06);
+            ctx.stroke();
+            ctx.restore();
+            return;
+          }
           const prevA = this._exitGlowAlpha[ex.id] || 0;
           const nextA = isLit
             ? Math.max(prevA + (1 - prevA) * 0.34, 0.48)
@@ -3168,7 +3343,7 @@
         if (npc.lot) continue;
         const isHover = this.hoverNpcId === npc.id || this.targetNpcId === npc.id;
         const sc = isHover ? 0.52 : 0.46;
-        const sp = ts < npc.speechUntil ? npc.speech : "";
+        const sp = ts < npc.speechUntil && !(ts<npc.replyAt) ? npc.speech : "";
         this.drawToken(ctx, npc.x, npc.y, cw, ch, {
           icon: npc.icon,
           tokenImg: npc.tokenImg,
@@ -3176,7 +3351,7 @@
           color: npc.color,
           accent: npc.accent,
           scale: sc,
-          label: npc.name,
+          label: this.def.marketLocation && !isHover ? npc.role : npc.name,
           sublabel: npc.role,
           highlight: isHover,
           hasLead: npc.hasLead,
@@ -3313,7 +3488,7 @@
           ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.strokeStyle = f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399")));
+        ctx.strokeStyle = f.isSummon?"#c4a5fa":f.downed ? "#ef4444" : (f.mode === "move_hold" ? "#f59e0b" : (f.mode === "errand_walk" || f.mode === "errand_act" ? "#fbbf24" : (f.mode === "explore" ? "#38bdf8" : "#34d399")));
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(fx, fy + fbob, frad, 0, Math.PI * 2);
@@ -3484,7 +3659,7 @@
 
     drawRandomEncounterLayer(ctx, w, h, cw, ch, ts, pulse, speechQueue) {
       const enc = this.activeRandomEncounter;
-      if (!enc) return;
+      if (!enc || enc.scenePending) return;
 
       const le = global.OAKHAVEN?.LivingEncounters;
       if (le?.render && enc.liveReady) {
@@ -3940,11 +4115,13 @@
         ctx.font = `700 ${Math.max(9, Math.round(ch * 0.19))}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const tw = ctx.measureText(opts.label).width + 12;
+        const limit=this.def.marketLocation && !opts.highlight ? cw*.96 : Infinity;
+        const tw = Math.min(ctx.measureText(opts.label).width + 12,limit);
         ctx.fillStyle = "rgba(12, 10, 9, 0.88)";
         ctx.fillRect(px - tw * 0.5, py + r + 3, tw, 16);
         ctx.fillStyle = opts.highlight ? "#fde047" : "#fef3c7";
-        ctx.fillText(opts.label, px, py + r + 11);
+        if(Number.isFinite(limit))ctx.fillText(opts.label, px, py + r + 11,Math.max(1,limit-5));
+        else ctx.fillText(opts.label, px, py + r + 11);
       }
 
       if (opts.speech) {

@@ -1,0 +1,104 @@
+# GEMINI.md — Master Scope & Technical Architecture
+**Project:** *Chronicles of Oakhaven: The Gamebook RPG*  
+**Studio:** Deathforge Games  
+**Target Platform:** Steam (Windows, macOS, Linux, Steam Deck `1280x800`) + Free Web Act I Demo Funnel  
+
+---
+
+## 1. Core Vision & Commercial Mandate
+*Chronicles of Oakhaven* is a dark-fantasy gamebook RPG that blends choose-your-own-adventure narrative exploration with tactical Virtual Tabletop (VTT) combat, party management, and high-stakes Hardcore multiplayer.
+
+### Monetization & Balance Rules (Strict Constraints)
+* **Business Model:** Buy-to-Play base game ($9.99–$14.99) + native **Steam Store DLCs** checked via Steamworks `BIsDlcInstalled()`.
+* **Zero-Tolerance Exclusions:** No ads, no cosmetic skins/transmogs, no in-game microtransaction storefront, and no Pay-to-Win stat advantages.
+* **DLC Philosophy:** Post-1.0 DLCs add new adventure modules, VTT raids, and **horizontally balanced** classes/gear within the base game's stat budget.
+* **Matchmaking Protection:** Any Hardcore player can join a DLC Raid lobby if the **party leader owns the DLC** so multiplayer queues are never fragmented.
+
+---
+
+## 2. Technical Stack & Hybrid Backend Architecture
+
+### Desktop Packaging & Client Architecture
+* **Wrapper:** **Tauri** (Rust backend + native OS WebView) paired with `steamworks-rs` for Steam ID authentication, Steam Overlay friend invites, Steam Cloud saves, and DLC ownership checks.
+* **Data-Driven Modularity:** Refactor the single-file HTML/CSS/JS prototype into modular ES modules (`src/`) and externalized JSON data files (`data/quests/`, `data/items/`, `data/monsters/`, `data/raids/`). Never hardcode story nodes, item stats, or encounter tables inside engine logic.
+* **UI & Viewport Standard:** Responsive layout designed around **`1280x800`** (Steam Deck native) supporting mouse, keyboard shortcuts, and controller/D-pad navigation.
+
+### Persistence & Authority Split
+| System / Mode | Storage & Authority | Sync / Security Mechanism |
+| :--- | :--- | :--- |
+| **Story Mode** | 100% Local Client | Encrypted local save + **Steam Cloud** sync (`\$0` server cost). |
+| **Hardcore Mode** | Server-Authoritative Cloud | Cloud database + server functions (Firebase Firestore/Functions or Supabase). Client is presentation-only; server validates all combat rolls, deaths, gold, and item mutations. |
+| **Multiplayer Modes** | Server-Authoritative Cloud | Steamworks Lobby/Overlay for matchmaking & invites; cloud backend manages Arena escrow, Raid loot drops, Guild rosters, and War Mode territory state. |
+
+---
+
+## 3. Core Gameplay, Party & Economy Rules
+
+### Party Composition
+* **Player Squad:** 1 player-controlled **Main Character** + up to **5 AI/self-controlled NPC companions** (maximum 6 active units).
+
+### Inventory, Crafting & Stash Systems
+* **Crafting Material Sourcing:** Crafting pulls ingredients seamlessly from both the active character's inventory and their stash/vault.
+* **Item Stacking & UI:** Consumables (potions, scrolls, rations) stack; the crafting interface uses category tabs sorted by item type.
+* **Stash Expansion Economy:** Stash begins with **1 tab (20 slots)**. Additional tabs unlock with gold starting at **500 gold** and doubling per subsequent tab (`500g → 1,000g → 2,000g → 4,000g`, etc.).
+
+### Game Mode Isolation (Critical Balance Boundary)
+1. **Story Mode (Casual / Solo-Only):**
+   * Single-player only; cannot enter Arena, Raid, or War Mode.
+   * Characters resurrect upon death.
+   * **Shared Economy:** All Story Mode characters on the account share stash/vault tabs and unlocked crafting recipes.
+2. **Hardcore Mode (Default & Multiplayer Gate):**
+   * **Permadeath:** Dying in solo PvE, Raids, or War Mode permanently deletes the character.
+   * **Isolated Economy:** Every Hardcore character has its own separate stash/vault and crafting recipes—zero sharing between Hardcore characters or from Story Mode.
+   * **Multiplayer Requirement:** Only Hardcore characters can participate in Multiplayer modes.
+
+---
+
+## 4. Multiplayer Modes Specification
+
+### Mode 1: Arena Mode (1v1 up to 3v3 PvP)
+* **Format:** Instanced tactical VTT matches across **4 distinct battle maps**, fielding each player's Main Character + up to 5 NPC companions (up to 18v18 units in 3v3).
+* **Stakes & Escrow:** Players wager gold prior to match start (held in server escrow). The winning team claims the wagered gold plus **1 random equipped item** from the defeated opponent's Main Character.
+* **Death Rule Exception:** Arena defeats trigger **knockout + loss of wagered gold + loss of 1 equipped item** rather than permanent character deletion, keeping PvP queues active while preserving high stakes.
+
+### Mode 2: Raid Mode (6-Player & 20-Player Co-op VTT)
+* **Format:** Custom tactical VTT dungeon crawls (distinct from solo CYOA gamebook nodes).
+* **Squad Restriction:** Players bring **only their Main Character** (no NPC companions). Standard raids support up to **6 players**; endgame raids scale to **20 players**.
+* **Turn Pacing & Loot:** Uses standard solo turn order and loot distribution rules. For 20-player raids, implement a **simultaneous action declaration phase** (30-second turn timer) that resolves locked-in actions in initiative order.
+
+### Mode 3: War Mode (Post-1.0 Persistent PvP World)
+* **Format:** Non-instanced persistent PvP overworld paired with instanced tactical VTT battles.
+* **Guilds & Factions:**
+  * **Guild Cap:** Up to **20 players** per guild.
+  * **Faction Cap:** Each guild may form up to **2 alliances** (3 guilds total = **60 players** per faction).
+  * **Max Army Scale:** `60 players × 6 units = 360 units` per faction.
+* **2-Layer Performance Architecture:**
+  * **Strategic Overworld:** Represent each player + their 5 NPC companions as a single **Commander Squad token** (reducing active map entities by 6x) for movement, resource gathering, territory capture, and base building.
+  * **Tactical VTT Instances:** When opposing Commander Squads clash or siege a player-built base, transition the involved squads into a dedicated VTT combat instance.
+
+---
+
+## 5. Phased Development Roadmap
+
+* **Phase 1 — Pre-1.0 (Solo Foundation & Modular Refactor):**
+  * Split single-file prototype into modular `src/` ES modules and `data/` JSON schemas.
+  * Complete solo gamebook campaign, 6-unit party AI, tabbed crafting, gold-scaling stash tabs, and local Story vs. Hardcore data schemas.
+* **Phase 2 — 1.0 Steam Launch (Tauri + Core Multiplayer):**
+  * Package client with Tauri + `steamworks-rs` (`BIsDlcInstalled()`, Steam Overlay, Steam Cloud).
+  * Deploy server-authoritative Hardcore backend.
+  * Launch **Arena Mode (1v1–3v3)** and **6-Player Raids** alongside full Solo Campaign.
+  * Publish free **Act I Prologue** web demo on GitHub Pages funneling to Steam Wishlist.
+* **Phase 3 — Post-1.0 Major Update (Guilds & War Mode):**
+  * Add **20-Player Raids** with simultaneous turn declaration timers.
+  * Launch **Guilds (20-player cap)**, **3-Guild Factions**, and **Persistent War Mode** (Commander Squad overworld, territory control, resource nodes, base building).
+* **Phase 4 — Post-1.0 DLC Expansion Pipeline:**
+  * Release modular JSON quest packs, new 6- and 20-player VTT raids, and horizontal origin/class packs via Steam Store DLCs.
+
+---
+
+## 6. Antigravity Coding Guardrails
+1. **Strict Schema Separation:** Keep `StoryCharacter` (local JSON) and `HardcoreCharacter` (server-validated DTO) strictly separated in code; never allow local save loaders to hydrate a Hardcore session.
+2. **Data Over Code:** When adding quests, items, recipes, or monsters, define them in `data/*.json` schemas rather than hardcoding arrays inside game logic.
+3. **Zero Client Trust for Hardcore:** Never calculate Hardcore loot rolls, Arena item transfers, or permadeath state transitions exclusively on the client.
+4. **Secret Hygiene:** Never commit Firebase Admin credentials, API keys, or Steamworks publisher secrets into the repository.
+5. **Plan Before Refactoring:** Before splitting existing prototype files or introducing new state managers, generate an implementation plan detailing file boundaries and JSON schema contracts.

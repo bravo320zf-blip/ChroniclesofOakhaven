@@ -8,25 +8,7 @@
   const COLS = 12;
   const ROWS = 8;
 
-  const BIOME_FALLBACK_FX = {
-    volcano:  { effects: ["lava", "embers", "torches"], tint: "#f97316" },
-    forest:   { effects: ["canopy", "birds", "leaves", "fireflies"], tint: "#84cc16" },
-    plains:   { effects: ["canopy", "birds", "leaves", "dust"], tint: "#a3e635" },
-    fey:      { effects: ["canopy", "fireflies", "leaves", "crystals"], tint: "#a78bfa" },
-    coast:    { effects: ["water", "birds"], tint: "#38bdf8" },
-    harbor:   { effects: ["water", "birds", "torches"], tint: "#38bdf8" },
-    swamp:    { effects: ["water", "fireflies", "mist", "spores"], tint: "#4ade80" },
-    cavern:   { effects: ["crystals", "spores", "mist"], tint: "#c084fc" },
-    arctic:   { effects: ["snow", "aurora", "crystals"], tint: "#7dd3fc" },
-    desert:   { effects: ["sand", "dust", "torches"], tint: "#fbbf24" },
-    crypt:    { effects: ["mist", "torches", "dust"], tint: "#94a3b8" },
-    dungeon:  { effects: ["torches", "mist", "dust"], tint: "#fb923c" },
-    ruins:    { effects: ["birds", "leaves", "dust"], tint: "#fcd34d" },
-    tower:    { effects: ["arcane", "crystals", "torches", "dust"], tint: "#818cf8" },
-    city:     { effects: ["birds", "dust", "torches"], tint: "#fde047" },
-    rooftops: { effects: ["birds", "mist", "embers"], tint: "#f59e0b" },
-    tavern:   { effects: ["torches", "embers", "dust"], tint: "#fb923c" }
-  };
+  const {BIOME_FALLBACK_FX}=window.OAKHAVEN.EnvironmentFX;
 
   function hashStr(str) {
     let h = 2166136261 >>> 0;
@@ -70,15 +52,6 @@
   function buildPool(key, profile, grid) {
     const rng = makeRng(hashStr(key));
     const effects = new Set(profile?.effects || []);
-    const waterPts = (profile?.waterPts || []).slice();
-    if (Array.isArray(grid) && waterPts.length === 0) {
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-          if (grid[y]?.[x] === "W") waterPts.push([(x + 0.5) / COLS, (y + 0.5) / ROWS]);
-        }
-      }
-    }
-
     const lavaPts = (profile?.lavaPts || []).slice();
     if (effects.has("lava") && Array.isArray(grid) && lavaPts.length === 0) {
       for (let y = 0; y < ROWS; y++) {
@@ -151,7 +124,7 @@
       }
     }
 
-    return { rng, waterPts, lavaPts, particles, birds, mists, fireflies };
+    return { rng, lavaPts, particles, birds, mists, fireflies };
   }
 
   function getPool(mapUrl, biome, profile, grid) {
@@ -202,56 +175,6 @@
         ctx.fillStyle = `rgba(255, 247, 173, ${(0.35 - cyc) * 0.9})`;
         ctx.beginPath();
         ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawWater(ctx, W, H, pool, t, rgb) {
-    const pts = pool.waterPts;
-    if (!pts || !pts.length) return;
-    ctx.save();
-    ctx.lineCap = "round";
-    const cw = W / COLS, ch = H / ROWS;
-    const step = pts.length > 20 ? 2 : 1;
-    for (let i = 0; i < pts.length; i += step) {
-      const [nx, ny] = pts[i];
-      const cx = nx * W, cy = ny * H;
-      const drift = Math.sin(t * 1.4 + i * 0.9) * 8;
-      const shift = Math.cos(t * 1.1 + i * 1.3) * 4;
-      const alpha = 0.14 + 0.10 * Math.sin(t * 2.1 + i * 1.7);
-
-      // Gentle scrolling caustic crest
-      ctx.strokeStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      const x0 = cx - cw * 0.30 + drift;
-      const y0 = cy + shift;
-      ctx.moveTo(x0, y0);
-      ctx.quadraticCurveTo(x0 + cw * 0.15, y0 - 4, x0 + cw * 0.30, y0);
-      ctx.quadraticCurveTo(x0 + cw * 0.45, y0 + 4, x0 + cw * 0.60, y0);
-      ctx.stroke();
-
-      // Specular surface glint twinkle
-      const glint = Math.max(0, Math.sin(t * 2.8 + i * 2.31));
-      if (glint > 0.72) {
-        const ga = (glint - 0.72) * 1.6;
-        const gx = cx + Math.sin(i * 5.7) * (cw * 0.22);
-        const gy = cy + Math.cos(i * 3.9) * (ch * 0.22);
-        ctx.fillStyle = `rgba(224, 242, 254, ${Math.min(0.55, ga).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    if (rgb) {
-      ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.03)`;
-      for (let i = 0; i < Math.min(pts.length, 8); i++) {
-        const [nx, ny] = pts[i];
-        const r = cw * (0.45 + 0.12 * Math.sin(t * 1.5 + i));
-        ctx.beginPath();
-        ctx.arc(nx * W, ny * H, r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -592,7 +515,7 @@
   }
 
   window.OAKHAVEN.VttMapFX = {
-    drawUnderTokens(ctx, W, H, mapUrl, biome, now, grid) {
+    drawUnderTokens(ctx, W, H, mapUrl, biome, now, grid, waterMask=null) {
       if (!ctx || !W || !H) return;
       const profile = getProfile(mapUrl, biome);
       const effects = profile.effects || [];
@@ -601,7 +524,7 @@
       const t = (now || 0) * 0.001;
 
       if (effects.includes("lava"))     drawLava(ctx, W, H, pool, t);
-      if (effects.includes("water"))    drawWater(ctx, W, H, pool, t, rgb);
+      // Water is drawn once by the map renderer, not by the biome FX layer.
       if (effects.includes("aurora"))   drawAurora(ctx, W, H, t, rgb);
       if (effects.includes("crystals")) drawCrystals(ctx, W, H, profile.crystalPts, t, rgb);
       if (effects.includes("torches"))  drawTorches(ctx, W, H, profile.lightPts, t, rgb);
@@ -722,25 +645,7 @@
           ctx.restore();
         }
 
-        // B. Coastal / River / Loch Water Shimmer Glints
-        if (isCoastal) {
-          ctx.save();
-          ctx.globalCompositeOperation = "screen";
-          for (let g = 0; g < 12; g++) {
-            const gx = (0.05 + rng() * 0.90) * W;
-            const gy = (g % 2 === 0 ? (0.04 + rng() * 0.18) : (0.78 + rng() * 0.18)) * H;
-            const wave = Math.sin(t * 2.2 + g * 1.4);
-            const alpha = Math.max(0, wave) * (isNight ? 0.16 : 0.30);
-            if (alpha <= 0.02) continue;
-            ctx.strokeStyle = `rgba(224, 242, 254, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(gx - 8, gy);
-            ctx.quadraticCurveTo(gx, gy - 2, gx + 8, gy);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
+        // Water is rendered by MapTerrain from the actual background, not random screen coordinates.
 
         // C. Rising Chimney Smoke Plumes
         ctx.save();

@@ -444,11 +444,13 @@
       group: "Difficulty, Saves & Audio",
       icon: "💾",
       title: "Difficulty Modes, 5 Save Slots, Cloud Save & Audio Mixer",
-      keywords: "difficulty story adventurer veteran nightmare save slot cloud google json import export audio music ambience voice narrator",
-      summary: "Switching difficulties anytime, backing up heroes, and tuning music/ambience/voice.",
+      keywords: "difficulty story adventurer veteran standard tactician nightmare game plus heroic souls save slot cloud google json import export audio music ambience voice narrator",
+      summary: "Choose a campaign, begin Game Plus and back up your heroes.",
       html: `
         <ul class="space-y-1.5 text-xs text-stone-300 list-disc list-inside">
-          <li><strong>4 Campaign Difficulties:</strong> Switch anytime inside <strong>☰ Menu</strong> between <em>Story</em> (relaxed), <em>Adventurer</em>, <em>Veteran</em> (balanced), and <em>Nightmare</em> (high HP/DC/ATK enemies with richest rewards!).</li>
+          <li><strong>Adventure (Story)</strong> scales with you to level 99. Standard and Hardcore cap at level 20. Difficulty locks at creation.</li>
+          <li><strong>Game Plus</strong> is optional in the menu at Standard level 20. Keep your stats, gear, party, skills and quest history. Restart at level 1 on Tactician against a level 21 world. The next run begins on Nightmare at world level 41. Further runs stay on Nightmare as the world keeps leveling.</li>
+          <li><strong>Hardcore</strong> ends in retirement or permadeath. At level 20, Fast, Standard, Epic and Legendary runs grant 1, 2, 4 and 8 shared Heroic Souls respectively. Mixed speeds count the XP actually earned. Every hero gets an independent build.</li>
           <li><strong>5 Save Slots &amp; Cloud Sync:</strong> Keep up to 5 separate Heroes, sync automatically with Google Cloud Save, or use <strong>📋 Export / Import</strong> JSON to back up saves across browsers.</li>
           <li><strong>Audio &amp; Voice Studio:</strong> Inside <strong>☰ Menu</strong>, adjust Master Volume, toggle Background Music or Biome/Building Ambient Soundscapes, and enable Auto-Voice for Lewis's pre-recorded MP3 quest narration.</li>
         </ul>
