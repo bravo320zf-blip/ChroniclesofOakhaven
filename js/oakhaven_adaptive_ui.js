@@ -34,8 +34,9 @@
     for(const id of ["backpack-grid","shared-pouch-grid","npc-inventory-grid"]) $(id)?.classList.toggle("oh-grid",!!prefs.grid);
   }
   function setupSettings() {
-    const menu=$("modal-menu")?.firstElementChild;
-    if(!menu)return;
+    const anchor=$("menu-difficulty-wrap");
+    const menu=anchor?.parentElement || $("menu-settings-view") || $("modal-menu")?.firstElementChild;
+    if(!menu || $("oh-interface-settings"))return;
     const panel=make("section","space-y-2");panel.id="oh-interface-settings";
     panel.append(make("h3","oh-label","Interface & accessibility"));
     const tools=make("div","oh-toolbar");
@@ -50,7 +51,7 @@
       tools.append(button("Full screen",()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}));
     }
     panel.append(tools,make("p","text-xs text-stone-300","Interface preferences are stored on this device only. Game saves and rules are unchanged."));
-    menu.insertBefore(panel,$("menu-difficulty-wrap")||null);
+    menu.insertBefore(panel,anchor);
   }
   let compactButton, cancelButton, mapCenter, top, main, favoriteRow, picker, pinButton, editor;
   const trayIds=["combat-tab-combat","combat-spells","combat-martial-abilities","combat-abilities","combat-tab-items","combat-tab-bonus"];
@@ -286,7 +287,7 @@
     search.addEventListener("input",refresh);new MutationObserver(refresh).observe(list,{childList:true});
   }
   function setupHelp() {
-    const help=$("modal-menu")?.firstElementChild;
+    const help=$("menu-settings-view") || $("modal-menu")?.firstElementChild;
     if(!help)return;
     const details=make("details","oh-interface-help");
     const summary=make("summary","oh-label","Quick controls guide");
@@ -297,7 +298,7 @@
   let noticeList=null;
   let lastSave=null;
   function drawNotices(){
-    if(!noticeList)return;
+    if(!noticeList?.parentElement?.open)return;
     noticeList.replaceChildren();
     if(!notices.length){noticeList.append(make("p","","No notifications this session."));return;}
     notices.forEach(n=>{
@@ -315,13 +316,14 @@
     el.classList.toggle("oh-save-error",!ok);
   }
   function setupNotices(){
-    const menu=$("modal-menu")?.firstElementChild;
+    const menu=$("menu-settings-view") || $("modal-menu")?.firstElementChild;
     if(!menu)return;
     const details=make("details","oh-interface-help");
     details.append(make("summary","oh-label","Recent notifications"));
     noticeList=make("div");noticeList.id="oh-notifications";
     details.append(noticeList,button("Clear notifications",()=>{notices.length=0;drawNotices();}));
-    menu.append(details);drawNotices();
+    details.addEventListener("toggle",drawNotices);
+    menu.append(details);
     if(lastSave)showSaveStatus(lastSave.ok);
   }
   window.OAKHAVEN=window.OAKHAVEN||{};
