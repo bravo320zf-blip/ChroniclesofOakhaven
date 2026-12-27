@@ -315,9 +315,9 @@
 #fellowship-hud-bar {
   position: fixed;
   left: 50%;
-  bottom: 94px;
+  bottom: 196px;
   transform: translateX(-50%);
-  z-index: 65;
+  z-index: 66;
   width: min(34rem, 92vw);
   pointer-events: none;
   display: flex;

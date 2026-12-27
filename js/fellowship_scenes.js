@@ -436,6 +436,13 @@
       bar.id = "fellowship-hud-bar";
       document.body.appendChild(bar);
     }
+    const hud = document.getElementById("party-hud-bar");
+    if (hud && !hud.classList.contains("hidden")) {
+      const h = hud.getBoundingClientRect().height;
+      if (h > 0) bar.style.bottom = Math.round(h + 10) + "px";
+    } else {
+      bar.style.bottom = "24px";
+    }
     return bar;
   }
 
