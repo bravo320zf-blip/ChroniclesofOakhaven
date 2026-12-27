@@ -5370,9 +5370,15 @@
           mapAnimFrame = null;
           return;
         }
-        // Smooth ~30 FPS living town loop; pauses completely while any modal covers the map
+        // Smooth ~30 FPS living town loop; keep safe-town companions/NPCs active during vault, merchant & NPC dialogs
         try {
-          if (!isAnyBlockingModalOpen() && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
+          const TI = window.OAKHAVEN?.Interiors;
+          const allowLivingNpcTick = !!(TI?.active && !TI.def?.isOutskirts && (
+            buildingModalOpen ||
+            document.getElementById("nortaria-book")?.open ||
+            !document.getElementById("modal-road-merchant")?.classList.contains("hidden")
+          ));
+          if ((!isAnyBlockingModalOpen() || allowLivingNpcTick) && (ts - mapLastDrawTs >= 33 || mapLastDrawTs === 0)) {
             mapLastDrawTs = ts;
             renderTownMapCanvas(ts);
             lastDrawError=null;
