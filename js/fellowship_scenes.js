@@ -321,6 +321,85 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
+  function openWorldForceScene(ctx, wfEnc) {
+    const WE = O.WorldEconomy, S = O.Society;
+    if (!WE || !S || !wfEnc) return false;
+    WE.markEncountered(ctx.state, wfEnc);
+
+    if (wfEnc.kind === "faction_skirmish" && wfEnc.units?.length >= 2) {
+      const [uA, uB] = wfEnc.units;
+      const hA = S.house(uA.factionId), hB = S.house(uB.factionId);
+      const nameA = hA?.name || uA.factionId, nameB = hB?.name || uB.factionId;
+      return openDilemmaScene(ctx, {
+        id: "wf_skirmish_" + uA.id,
+        title: nameA + " vs. " + nameB,
+        setting: "wilderness",
+        icon: "⚔️",
+        scene: "Steel rings along the road near {place}! Patrols flying the banners of " + nameA + " and " + nameB + " have crossed paths and are locked in a heated standoff.",
+        choices: [
+          {
+            label: "Stand with " + nameA,
+            value: "valor",
+            outcome: nameB + "'s patrol pulls back under your company's pressure. " + nameA + " salutes your timely aid.",
+            effect: { xp: 18, gold: 10 }
+          },
+          {
+            label: "Stand with " + nameB,
+            value: "duty",
+            outcome: nameA + "'s scouts yield the road. " + nameB + " thanks you for keeping order on the highway.",
+            effect: { xp: 18, gold: 10 }
+          },
+          {
+            label: "Step between them and broker a truce",
+            value: "care",
+            reqSkill: "Persuasion",
+            outcome: "Both captains lower their blades and agree to a ceasefire along this stretch of road.",
+            effect: { xp: 24, healMp: 6 }
+          },
+          {
+            label: "Slip past while both sides are distracted",
+            value: "freedom",
+            outcome: "You skirt the ridge quietly, leaving the rival banners to settle their own quarrel.",
+            effect: { xp: 8 }
+          }
+        ]
+      });
+    }
+
+    if (wfEnc.kind === "adventurer_party" && wfEnc.unit) {
+      const u = wfEnc.unit;
+      const homeName = S.town(u.homeTownId)?.name || "a nearby town";
+      return openDilemmaScene(ctx, {
+        id: "wf_adv_" + u.id,
+        title: "Fellow Adventurers on the Road",
+        setting: "wilderness",
+        icon: "🎒",
+        scene: "A travel-stained company out of " + homeName + " pauses beside the trail near {place}, checking their packs and tending a scraped shoulder.",
+        choices: [
+          {
+            label: "Share a healing salve and spare rations to assist them",
+            value: "care",
+            outcome: "They thank you warmly and insist on sharing a pouch of salvage coin from their delve.",
+            effect: { gold: 12, xp: 16, placeDelta: 3 }
+          },
+          {
+            label: "Trade road maps and monster sightings",
+            value: "lore",
+            outcome: "Comparing notes reveals safe campsites and patrol routes ahead.",
+            effect: { xp: 18 }
+          },
+          {
+            label: "Raise a salute and wish them good hunting",
+            value: "valor",
+            outcome: "Two companies pass in mutual respect, steel ready for the miles ahead.",
+            effect: { healMp: 4, xp: 10 }
+          }
+        ]
+      });
+    }
+    return false;
+  }
+
   function maybeTriggerOnStep(ctx) {
     if (!ctx?.state || ctx.isBlocked?.() || document.getElementById("fellowship-scene-dialog")?.open) return false;
     const s = ctx.state;
@@ -369,6 +448,7 @@
     maybeTriggerOnStep,
     openCompanionScene,
     openDilemmaScene,
+    openWorldForceScene,
     pickEncounter,
     resetCooldown
   };

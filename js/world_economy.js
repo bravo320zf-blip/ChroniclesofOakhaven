@@ -498,18 +498,39 @@
   function checkNodeEncounter(state, nodeId) {
     const eco = ensure(state);
     if (!eco || !nodeId) return null;
-    const here = eco.roamingUnits.filter(u => u.currentNodeId === nodeId);
+    const day = Math.max(1, Number(state.worldTime?.day) || 1);
+    const here = eco.roamingUnits.filter(u =>
+      u.greetedDay !== day && (u.currentNodeId === nodeId || u.destNodeId === nodeId)
+    );
     if (!here.length) return null;
     const patrols = here.filter(u => u.kind === "military_patrol");
     if (patrols.length >= 2) {
       const a = patrols[0], b = patrols.find(p => p.factionId !== a.factionId);
       if (b && eco.politics.pacts[pairKey(a.factionId, b.factionId)] === "skirmish") {
-        return { kind: "faction_skirmish", units: [a, b] };
+        return { kind: "faction_skirmish", units: [a, b], day };
       }
     }
     const adv = here.find(u => u.kind === "adventurer_party");
-    if (adv) return { kind: "adventurer_party", unit: adv };
+    if (adv) return { kind: "adventurer_party", unit: adv, day };
     return null;
+  }
+
+  function markEncountered(state, wfEnc) {
+    if (!wfEnc) return;
+    const day = wfEnc.day || Math.max(1, Number(state.worldTime?.day) || 1);
+    if (wfEnc.unit) wfEnc.unit.greetedDay = day;
+    for (const u of (wfEnc.units || [])) u.greetedDay = day;
+  }
+
+  function shiftPolitics(state, factionA, factionB, delta) {
+    const eco = ensure(state);
+    if (!eco || !factionA || !factionB || factionA === factionB) return;
+    const cur = eco.politics.relations[factionA]?.[factionB] || 0;
+    const next = Math.max(-100, Math.min(100, cur + delta));
+    eco.politics.relations[factionA][factionB] = next;
+    eco.politics.relations[factionB][factionA] = next;
+    eco.politics.pacts[pairKey(factionA, factionB)] =
+      next >= 25 ? "trade_pact" : next <= -45 ? "skirmish" : next <= -20 ? "embargo" : "neutral";
   }
 
   O.WorldEconomy = {
@@ -519,6 +540,8 @@
     recordPlayerTrade,
     getCitizensOnMap,
     checkNodeEncounter,
+    markEncountered,
+    shiftPolitics,
     pairKey
   };
 })(window.OAKHAVEN ||= {});

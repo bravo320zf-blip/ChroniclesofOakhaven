@@ -3996,7 +3996,7 @@
       if (!state || state.mode !== "town" || activeCombat) return false;
       const fs = window.OAKHAVEN?.FellowshipScenes;
       if (!fs?.maybeTriggerOnStep) return false;
-      return fs.maybeTriggerOnStep({
+      const ctx = {
         state,
         isSafe: !!isSafe,
         placeId,
@@ -4009,7 +4009,12 @@
         refreshHud: () => { renderSheet(); renderPartyBar(); updateMapHud(); },
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
-      });
+      };
+      if (!isSafe && !ctx.isBlocked() && Math.random() < 0.08) {
+        const wfEnc = window.OAKHAVEN?.WorldEconomy?.checkNodeEncounter?.(state, placeId);
+        if (wfEnc && fs.openWorldForceScene?.(ctx, wfEnc)) return true;
+      }
+      return fs.maybeTriggerOnStep(ctx);
     }
 
     function invalidateMapCanvasSize() {
@@ -23624,6 +23629,7 @@
           }));
         },
         getPartyCompanions: magicFollowers,
+        getWorldCitizens: (locId) => window.OAKHAVEN?.WorldEconomy?.getCitizensOnMap?.(state, locId) || [],
         onHeroStep: (locId, x, y, def) => {
           const isOutskirts = !!def?.isOutskirts;
           const isSafe = !isOutskirts && !def?.isDanger;

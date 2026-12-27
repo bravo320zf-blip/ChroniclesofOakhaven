@@ -918,9 +918,12 @@
       const gy = Math.max(1, Math.min(ROWS - 2, Math.round(y)));
       if (this.isWalkable(gx, gy)) return { x: gx, y: gy };
       let best = null, bestD = Infinity;
-      for (let r = 1; r <= 4; r++) {
+      // Old saves and quest markers may now lie well beyond the edge of a cliff.
+      const radius = this.def?.isOutskirts ? Math.max(COLS, ROWS) : 4;
+      for (let r = 1; r <= radius && r <= bestD; r++) {
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
             const cx = gx + dx, cy = gy + dy;
             if (cx >= 1 && cx <= COLS - 2 && cy >= 1 && cy <= ROWS - 2 && this.isWalkable(cx, cy)) {
               const d = Math.hypot(dx, dy);
@@ -1512,6 +1515,27 @@
         };
       });
       if (def.city) this.cityCrowds.set(targetLoc,this.wanderers);
+      if (!def.isOutskirts && !def.isDanger && this.hooks?.getWorldCitizens) {
+        const citizens = this.hooks.getWorldCitizens(targetLoc) || [];
+        const goalBarks = {
+          buying_dinner: "Off to pick up supper before dusk.",
+          forging: "Keeping the anvil hot today.",
+          delivering: "Carrying fresh stock over to the market.",
+          evening_rest: "Nothing beats a warm hearth after work.",
+          returning_home: "Just back from the road—time to sell our haul.",
+          working: "Busy day keeping the stall stocked."
+        };
+        for (let i = 0; i < this.wanderers.length && i < citizens.length; i++) {
+          const cit = citizens[i], w = this.wanderers[i];
+          w.name = cit.name;
+          w.role = cit.role;
+          w.tokenImg = cit.portrait;
+          w.fixedPortrait = true;
+          getImg(w.tokenImg);
+          const gb = goalBarks[cit.goal] || (cit.goal?.startsWith("delivering_") ? "Delivering a fresh forge order to the market." : null);
+          if (gb) w.barks = [gb, ...(w.barks || [])];
+        }
+      }
       this.syncPartyFollowers();
 
       this.refreshActiveQuestHint();
@@ -1568,7 +1592,9 @@
       return !!im&&!im._ready&&!im._failed;
     },
     reconcileTerrain() {
-      const mask=this.terrainMask();
+      // Authored tiles work even when local file access prevents canvas sampling.
+      const mask=this.terrainMask() || (this.def?.isOutskirts && !this.def.isSettlement && !this.def.district &&
+        global.OAKHAVEN.MapTerrain.profile(this.def.customBgImg||this.def.bgImg));
       if(!mask||this._appliedTerrain===mask)return;
       this._appliedTerrain=mask;
       if(!this.isWalkable(this.hero.x,this.hero.y)){
