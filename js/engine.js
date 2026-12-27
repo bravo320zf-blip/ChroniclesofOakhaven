@@ -5464,6 +5464,7 @@
         }
       }
 
+      window.OAKHAVEN?.FellowshipScenes?.drawBanter?.(ctx, townPartyFollowers, cw, ch, ts, MAP_COLS);
       ctx.restore();
       ctx.restore();
     }

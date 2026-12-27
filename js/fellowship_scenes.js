@@ -520,23 +520,50 @@
       const cA = living.find(c => c.personality === match.a) || living[0];
       const cB = living.find(c => c.id !== cA.id && c.personality === match.b) || living.find(c => c.id !== cA.id);
       if (!cA || !cB) return false;
-      pairs = match.lines.map((line, i) => ({ name: (i % 2 === 0 ? cA : cB).name.split(" ")[0], text: line }));
+      pairs = match.lines.map((line, i) => ({ speakerId: (i % 2 === 0 ? cA : cB).id, text: line }));
     }
 
-    const bar = getHudBar();
-    bar.innerHTML = "";
-    const card = el(bar, "div", "fh-card");
-    const body = el(card, "div", "fh-body");
-    for (const l of pairs) {
-      const row = el(body, "div", "fh-banter-line");
-      el(row, "span", "fh-banter-speaker", l.name + ": ");
-      el(row, "span", null, "“" + l.text + "”");
-    }
-    const close = el(card, "button", "fh-close", "×");
-    close.type = "button";
-    close.onclick = clearHudBar;
-    hudTimer = setTimeout(clearHudBar, 9000);
+    const map = O.Interiors?.active ? O.Interiors : null;
+    if (map?.dialogueQueue || O.CampRest?.isActive?.()) return false;
+    const now = performance.now();
+    if (banter && now < banter.until && banter.location === map?.def) return false;
+    let cursor = now;
+    const lines = pairs.map(({speakerId, text}) => {
+      const start = cursor;
+      const end = start + Math.max(3000, Math.min(5200, 1900 + text.length * 42));
+      cursor = end + 340;
+      return {speakerId, text, start, end};
+    });
+    banter = {lines, location: map?.def, until: cursor, delay: 0};
     return true;
+  }
+
+  // Keep incidental conversation separate from clue, errand and story speech.
+  // Resolve each speaker against the current moving tokens on every draw.
+  let banter = null;
+  function drawBanter(ctx, followers, cw, ch, ts, cols) {
+    if (!banter) return;
+    const map = O.Interiors?.active ? O.Interiors : null;
+    if (ts >= banter.until || map?.def !== banter.location || map?.dialogueQueue ||
+        map?.activeRandomEncounter?.phase === "animating" || O.CampRest?.isActive?.()) {
+      banter = null;
+      return;
+    }
+    const time = ts - banter.delay;
+    const line = banter.lines.find(l => time >= l.start && time < l.end);
+    if (!line) return;
+    const f = followers.find(a => a.id === line.speakerId && !a.downed && !a.isSummon);
+    if (!f) return;
+    // Let an existing clue or exploration bubble finish before this line.
+    if (f.speech && ts < f.speechUntil) {
+      const wait = Math.min(6000 - banter.delay, f.speechUntil - ts + 180);
+      banter.delay += wait;
+      banter.until += wait;
+      return;
+    }
+    const x = (map ? f.rx : f.vx) + (f.curOffX || 0);
+    const y = (map ? f.ry : f.vy) + (f.curOffY || 0);
+    O.Interiors.drawSpeechBubble(ctx, x, y, cw, ch, map ? 0.42 : 0.46, line.text, "party", cols);
   }
 
   function showInteractiveReaction(ctx) {
@@ -583,7 +610,7 @@
       if (ready) return surfaceCompanionBubble(ctx, ready, true);
     }
     if (kind === "near_death" && payload.comp) {
-      return showAmbientBanter(ctx, [{ name: payload.comp.name.split(" ")[0], text: "I thought that was the end of me..." }]);
+      return showAmbientBanter(ctx, [{ speakerId: payload.comp.id, text: "I thought that was the end of me..." }]);
     }
     return false;
   }
@@ -672,9 +699,11 @@
 
   function resetCooldown() {
     stepsSinceScene = 0;
+    banter = null;
   }
 
   O.FellowshipScenes = {
+    drawBanter,
     maybeTriggerOnStep,
     openCompanionScene,
     openCompanionPrompt,

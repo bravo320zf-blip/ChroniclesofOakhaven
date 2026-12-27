@@ -3662,6 +3662,8 @@
         this.drawSpeechBubble(ctx, b.gx, b.gy, cw, ch, b.scale, b.text, b.variant);
       }
 
+      global.OAKHAVEN?.FellowshipScenes?.drawBanter?.(ctx, this.partyFollowers, cw, ch, ts, COLS);
+
       // 8. On-Battlemap Tent Canopies, Ash Smoke, Night Ambush Monsters, & Fade-to-Black
       global.OAKHAVEN?.CampRest?.drawOverTokens?.(ctx, w, h, cw, ch, ts, pulse);
     },
@@ -3936,7 +3938,7 @@
       }
     },
 
-    drawSpeechBubble(ctx, gx, gy, cw, ch, scale, text, variant) {
+    drawSpeechBubble(ctx, gx, gy, cw, ch, scale, text, variant, cols = COLS) {
       if (!text) return;
       ctx.save();
       const px = (gx + 0.5) * cw;
@@ -3974,7 +3976,7 @@
       const bw = Math.min(maxBw, Math.max(38, maxLineW + 18));
       const lineH = isEnemy ? 15 : 13.5;
       const bh = lines.length === 1 ? (isEnemy ? 23 : 20) : Math.round(lines.length * lineH + 9);
-      const bx = Math.max(bw * 0.5 + 6, Math.min(cw * COLS - bw * 0.5 - 6, px));
+      const bx = Math.max(bw * 0.5 + 6, Math.min(cw * cols - bw * 0.5 - 6, px));
       const by = Math.max(bh * 0.5 + 8, py - r - bh * 0.5 - 10);
 
       ctx.fillStyle = isEnemy
