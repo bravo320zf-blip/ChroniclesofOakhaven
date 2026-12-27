@@ -259,7 +259,7 @@
       spells: [],
       abilities: [],
       difficulty: "veteran",
-      progressionMode: "standard",
+      progressionMode: "legendary",
       hardcore: false
     };
     let state = null;
@@ -3535,11 +3535,40 @@
     }
 
     let focusedInteriorNpc = null;
+    let activeTownsfolk = null;
+
+    function openTownsfolkModal(wr, conv, venue) {
+      if (!conv) return;
+      activeTownsfolk = {
+        id: conv.id,
+        name: wr?.name || conv.name,
+        role: conv.role,
+        voiceName: conv.name,
+        voiceRole: conv.role,
+        icon: conv.icon || wr?.icon || "💬",
+        tokenImg: wr?.tokenImg || "",
+        venue: venue || conv.venue || "street",
+        greeting: conv.greeting,
+        options: conv.options || [],
+        text: conv.greeting
+      };
+      openBuildingModal("townsfolk", {
+        focusNpc: {
+          id: conv.id,
+          name: activeTownsfolk.name,
+          role: conv.role,
+          icon: activeTownsfolk.icon
+        }
+      });
+    }
 
     function openBuildingModal(districtId, opts = {}) {
-      const info = Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q;
+      const info = districtId === "townsfolk"
+        ? { id: "townsfolk", name: "Townsfolk Conversation", icon: activeTownsfolk?.icon || "💬", img: "images/interiors/town_square.jpg" }
+        : (Object.values(TILE_TO_BUILDING).find(b => b.id === districtId) || TILE_TO_BUILDING.Q);
       currentDistrict = info.id;
       focusedInteriorNpc = opts.focusNpc || null;
+      if (districtId !== "townsfolk") activeTownsfolk = null;
       if (opts.patronId) {
         const pNpc = TAVERN_NPCS.find(n => n.id === opts.patronId);
         activeNpcDialogue = pNpc ? { npcId: pNpc.id, text: pNpc.greeting } : null;
@@ -3594,6 +3623,7 @@
       window.OAKHAVEN_NARRATOR?.stop(true);
       lastTownAutoSpokenKey = "";
       focusedInteriorNpc = null;
+      activeTownsfolk = null;
       const wasOpen = buildingModalOpen;
       buildingModalOpen = false;
       const modal = document.getElementById("modal-building");
@@ -3634,6 +3664,72 @@
       else if (currentDistrict === "forge") renderDistrictForge(box);
       else if (currentDistrict === "stash") renderDistrictStash(box);
       else if (currentDistrict === "temple") renderDistrictTemple(box);
+      else if (currentDistrict === "townsfolk") renderDistrictTownsfolk(box);
+    }
+
+    function renderDistrictTownsfolk(box) {
+      const tf = activeTownsfolk;
+      if (!tf) return closeBuildingModal();
+      const settlement = getCurrentBindableSettlement();
+      const venueLabels = {
+        street: "🏘️ Streets",
+        market: "⚖️ Market",
+        tavern: "🍺 Tavern",
+        temple: "☀️ Temple",
+        forge: "⚒️ Forge",
+        guild: "⚔️ Guildhall",
+        docks: "⚓ Docks",
+        gates: "⛩️ Gates"
+      };
+      const venueBadge = venueLabels[tf.venue] || "🏘️ Settlement";
+      box.innerHTML = `
+        <div class="p-4 rounded-xl bg-stone-950/90 border border-amber-600/50 space-y-3 pop-in">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${tf.tokenImg ? `<img src="${tf.tokenImg}" alt="${tf.name}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500/70 shrink-0">` : `<div class="w-12 h-12 rounded-full bg-stone-900 border border-amber-600/50 flex items-center justify-center text-xl shrink-0">${tf.icon}</div>`}
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display text-lg font-bold text-amber-300 truncate">${tf.name}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-stone-900 border border-amber-700/40 text-[10px] font-semibold text-amber-200">${venueBadge}</span>
+                </div>
+                <div class="text-xs text-stone-400">${tf.role}${settlement ? ` • ${settlement.name}` : ""}</div>
+              </div>
+            </div>
+            <button id="btn-speak-townsfolk" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition shrink-0">🔊 Speak</button>
+          </div>
+          <p class="font-story text-base text-amber-100/95 leading-relaxed">“${tf.text}”</p>
+          <div id="townsfolk-options" class="flex flex-wrap gap-2 pt-1"></div>
+          ${renderAskAroundCardHtml("this local")}
+          <div class="pt-1">
+            <button id="btn-done-townsfolk" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs text-stone-300 transition">Step Back</button>
+          </div>
+        </div>
+      `;
+      wireAskAroundCard(box, () => renderDistrictTownsfolk(box));
+      const speakBtn = box.querySelector("#btn-speak-townsfolk");
+      if (speakBtn) {
+        speakBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole });
+      }
+      box.querySelector("#btn-done-townsfolk").onclick = () => closeBuildingModal();
+      const optWrap = box.querySelector("#townsfolk-options");
+      (tf.options || []).forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "px-3.5 py-2 rounded-lg bg-stone-900 hover:bg-amber-950/70 border border-amber-700/50 text-xs text-amber-200 font-semibold transition";
+        b.textContent = opt.label;
+        b.onclick = () => {
+          tf.text = opt.reply;
+          lastTownAutoSpokenKey = `townsfolk:${tf.id}:${opt.label}`;
+          window.OAKHAVEN_NARRATOR?.speakAs(tf.id, opt.reply, { name: tf.voiceName, role: tf.voiceRole, autoOnly: true });
+          renderDistrictTownsfolk(box);
+        };
+        optWrap.appendChild(b);
+      });
+      const visitKey = `townsfolk:${tf.id}:${tf.text === tf.greeting ? "greet" : tf.text.slice(0, 24)}`;
+      if (lastTownAutoSpokenKey !== visitKey) {
+        lastTownAutoSpokenKey = visitKey;
+        window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole, autoOnly: true });
+      }
     }
 
     function stopAutoWalk() {
@@ -6964,6 +7060,26 @@
 
     let lastTavernBarkKey = "";
     let lastTavernBarkText = "";
+    let lastTavernBarkVoice = { key: "tavern_bark", name: "Rusty Flagon Patron", role: "" };
+
+    const NEW_SETTLEMENT_TAVERN_BARKS = [
+      { id: "tbark_1", speaker: "Baker Anya", role: "Town Baker", text: `Baker Anya dusts flour from her apron by the hearth: "Briarwatch wagons brought fresh rye before noon—even the gate watch got warm honey-rolls!"` },
+      { id: "tbark_2", speaker: "Harbormaster Kip", role: "Wharf Tallyman", text: `Harbormaster Kip shakes salt-spray from his cap: "Greyhaven's quays were packed three deep with wool barges before the tide turned at dusk."` },
+      { id: "tbark_3", speaker: "Dockmistress Ingrid", role: "Sailmaker & Rigger", text: `Dockmistress Ingrid mends a brass grommet over cider: "Northport's icebreaker hulls creak like thunder, yet they still keep the sea-lanes open!"` },
+      { id: "tbark_4", speaker: "Watchwoman Tamsin", role: "Palisade Sentinel", text: `Watchwoman Tamsin warms gauntleted hands near the grate: "Keep your lantern shuttered till you clear the ditch—pine-pitch fires draw wolf eyes at night."` },
+      { id: "tbark_5", speaker: "Smelter Durn", role: "Ore Smelter", text: `Smelter Durn sets an iron-stained tankard on the bench: "Ironhammer's magma-forges never go cold—you can feel the stone floors hum through your boots!"` },
+      { id: "tbark_6", speaker: "Runecarver Astrid", role: "Forge Etcher", text: `Runecarver Astrid polishes a moonstone loupe: "A clean rune etched in frost-steel saves a ranger's life faster than a clumsy broadsword."` },
+      { id: "tbark_7", speaker: "Sister Etta", role: "Dawn Acolyte", text: `Sister Etta warms spiced milk beside the embers: "Pilgrims walking from Blackwater swear the Temple's morning bells carry half a mile down the marsh road."` },
+      { id: "tbark_8", speaker: "Archivist Maren", role: "Guild Chronicler", text: `Archivist Maren blots a fresh field ledger: "Aetheris' scholars say the crystal spire bazaars glow violet whenever a star-squall rolls off the cliffs."` },
+      { id: "tbark_9", speaker: "Ferryman Reed", role: "River Ferryman", text: `Ferryman Reed wrings river water from his cuff: "Riverwood's timber-bridge groaned all morning under Crown Reach grain carts—spring currents run stout this week."` },
+      { id: "tbark_10", speaker: "Weaver Jori", role: "Linen & Wool Merchant", text: `Weaver Jori folds a bolt of Sylvan-dyed wool: "Moonbow Market in Sylvanor smells of cedar and silver-leaf—not a single damp awning in the boughs!"` },
+      { id: "tbark_11", speaker: "Watchman Soren", role: "Gate Watchman", text: `Watchman Soren taps his pike-butt against the hearthstone: "Stonebridge's toll-gates checked twelve honest caravans today and turned back three smugglers with glowing turnip sacks."` },
+      { id: "tbark_12", speaker: "Barmaid Bess", role: "Tavern Barmaid", text: `Barmaid Bess sets down a tray of roasted leeks: "Emberton's drovers always leave the muddiest boots by the door, yet they tip honest silver every trip."` },
+      { id: "tbark_13", speaker: "Toll-Clerk Alden", role: "Gatehouse Clerk", text: `Toll-Clerk Alden rubs ink from his thumb: "Between the Merchants' Consortium and the King's Wardens, Crown Reach's South Gate never shuts an eye till midnight."` },
+      { id: "tbark_14", speaker: "Fisherwoman Nora", role: "Net-Mender", text: `Fisherwoman Nora laughs into her spiced cider: "Trout at Loch Caledon grow fat as boots—provided you keep your nets clear of the mossy shore-stones!"` },
+      { id: "tbark_15", speaker: "Quartermaster Vance", role: "Guild Quartermaster", text: `Quartermaster Vance checks a wax-sealed muster sheet: "Bramblewood's patrols reported clean trails this morning—good time to escort a supply cart east."` },
+      { id: "tbark_16", speaker: "Gate-Warden Helga", role: "Mountain Gate Captain", text: `Gate-Warden Helga unclasps a frost-rimed cloak: "Up at Frostfall's Frozen Barbican, we measure winter gales by how fast ale freezes in a tin cup!"` }
+    ];
 
     function getTavernAmbientBark() {
       const done = state.completedQuests || {};
@@ -7055,9 +7171,13 @@
       } else if (doneCount >= 1) {
         pool.push(`Old Bram wipes a mug and nods your way: "Word travels fast down the frontier road, traveler. Good to see a proven blade back by the fire."`);
       }
+      const combinedPool = pool.map(t => ({ key: "tavern_bark", name: "Rusty Flagon Patron", role: "", text: t }))
+        .concat(NEW_SETTLEMENT_TAVERN_BARKS.map(b => ({ key: b.id, name: b.speaker, role: b.role, text: b.text })));
 
       lastTavernBarkKey = key;
-      lastTavernBarkText = pool[Math.floor(Math.random() * pool.length)];
+      const chosen = combinedPool[Math.floor(Math.random() * combinedPool.length)];
+      lastTavernBarkText = chosen.text;
+      lastTavernBarkVoice = { key: chosen.key, name: chosen.name, role: chosen.role };
       return lastTavernBarkText;
     }
 
@@ -7274,11 +7394,63 @@
       const focusAct = focusedInteriorNpc?.action?.type === "tavern" ? focusedInteriorNpc.action : null;
       const focusMode = focusAct?.mode || null;
 
-      // 1. Random Ambient Tavern NPC (talkable patron on the inn floor)
+      // 1. Random Ambient Tavern NPC or Rotating Inn Visitor / House Bard with dialogue tree
       if (focusMode === "ambient") {
+        const visitorPool = window.OAKHAVEN?.TownsfolkData?.INN_VISITOR_POOL || [];
+        const npcId = focusedInteriorNpc?.id || "";
+        const visitorDef = visitorPool.find(v => v.id === npcId)
+          || (npcId === "npc_tavern_bard" ? window.OAKHAVEN?.Interiors?.def?.npcs?.find(n => n.id === "npc_tavern_bard") : null);
+        if (visitorDef && visitorDef.greeting && Array.isArray(visitorDef.options) && visitorDef.options.length) {
+          const speaker = visitorDef.name || focusAct.speaker || "Rusty Flagon Patron";
+          const role = visitorDef.role || focusedInteriorNpc?.role || "Tavern Patron";
+          if (!activeNpcDialogue || activeNpcDialogue.npcId !== npcId) {
+            activeNpcDialogue = { npcId, text: visitorDef.greeting };
+          }
+          box.innerHTML = `
+            <div class="p-4 rounded-xl bg-stone-950/90 border border-amber-600/50 space-y-3 pop-in">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-display text-base font-bold text-amber-300">${focusedInteriorNpc?.icon || visitorDef.icon || "🍺"} ${speaker}</div>
+                  <div class="text-xs text-stone-400">${role}</div>
+                </div>
+                <button id="btn-speak-tavern-bark" type="button" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-950/80 border border-amber-700/40 text-xs text-amber-200 transition">🔊 Speak</button>
+              </div>
+              <p class="font-story text-base text-amber-100/95 italic leading-relaxed">“${activeNpcDialogue.text}”</p>
+              <div id="visitor-options" class="flex flex-wrap gap-2 pt-0.5"></div>
+              ${renderAskAroundCardHtml("this patron")}
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btn-done-tavern-chat" type="button" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs text-stone-300 transition">Step Back to the Inn Floor</button>
+              </div>
+            </div>
+          `;
+          const optWrap = box.querySelector("#visitor-options");
+          visitorDef.options.forEach(opt => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-amber-950/70 border border-amber-700/45 text-xs text-amber-200 font-semibold transition";
+            b.textContent = opt.label;
+            b.onclick = () => {
+              activeNpcDialogue = { npcId, text: opt.reply };
+              window.OAKHAVEN_NARRATOR?.speakAs(npcId, opt.reply, { name: speaker, role, autoOnly: true });
+              renderDistrictTavern(box);
+            };
+            optWrap.appendChild(b);
+          });
+          wireAskAroundCard(box, () => renderDistrictTavern(box));
+          box.querySelector("#btn-speak-tavern-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(npcId, activeNpcDialogue.text, { name: speaker, role });
+          box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
+          const visKey = `tavern:${npcId}:${activeNpcDialogue.text === visitorDef.greeting ? "greet" : activeNpcDialogue.text.slice(0, 24)}`;
+          if (lastTownAutoSpokenKey !== visKey) {
+            lastTownAutoSpokenKey = visKey;
+            window.OAKHAVEN_NARRATOR?.speakAs(npcId, activeNpcDialogue.text, { name: speaker, role, autoOnly: true });
+          }
+          return;
+        }
         const speaker = focusAct.speaker || focusedInteriorNpc?.name || "Rusty Flagon Patron";
         const memory=window.OAKHAVEN.WorldSagas?.memory(getCurrentBindableSettlement()?.id);
-        const bark = memory && Math.random()<.5 ? memory.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") : getTavernAmbientBark();
+        const useMemory = !!(memory && Math.random() < 0.5);
+        const bark = useMemory ? memory.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") : getTavernAmbientBark();
+        const barkVoice = useMemory ? { key: "tavern_bark", name: speaker, role: "" } : lastTavernBarkVoice;
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-stone-950/85 border border-amber-600/45 space-y-3 pop-in">
             <div class="flex items-center justify-between gap-2">
@@ -7294,10 +7466,10 @@
           </div>
         `;
         wireAskAroundCard(box, () => renderDistrictTavern(box));
-        box.querySelector("#btn-speak-tavern-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", bark, { name: speaker });
-        box.querySelector("#btn-next-tavern-rumor").onclick = () => renderDistrictTavern(box);
+        box.querySelector("#btn-speak-tavern-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(barkVoice.key, bark, { name: barkVoice.name, role: barkVoice.role });
+        box.querySelector("#btn-next-tavern-rumor").onclick = () => { lastTavernBarkKey = ""; renderDistrictTavern(box); };
         box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
-        window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", bark, { name: speaker, autoOnly: true });
+        window.OAKHAVEN_NARRATOR?.speakAs(barkVoice.key, bark, { name: barkVoice.name, role: barkVoice.role, autoOnly: true });
         return;
       }
 
@@ -7429,7 +7601,7 @@
 
       const barkBtn = box.querySelector("#btn-speak-tavern-bark");
       if (barkBtn) {
-        barkBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", tavernBark, { name: "Rusty Flagon Patron" });
+        barkBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(lastTavernBarkVoice.key, tavernBark, { name: lastTavernBarkVoice.name, role: lastTavernBarkVoice.role });
       }
       const speakBramBtn = box.querySelector("#btn-speak-bram-tip");
       if (speakBramBtn && state.bramLastTip?.spoken) {
@@ -12751,14 +12923,17 @@
       `;
       wireAskAroundCard(box, () => renderDistrictMarket(box));
 
+      const shopVoiceKey = (settlement.id === "oakhaven_village" && (currentShop === "armory" || currentShop === "apothecary" || currentShop === "curios"))
+        ? currentShop
+        : `${settlement.id}_${currentShop}`;
       const speakShopBtn = box.querySelector("#btn-speak-shopkeeper");
       if (speakShopBtn) {
-        speakShopBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name });
+        speakShopBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(shopVoiceKey, shopGreeting, { name: shop.npc, role: shop.name });
       }
       const shopVisitKey = `market:${settlement.id}:${currentShop}`;
       if (lastTownAutoSpokenKey !== shopVisitKey) {
         lastTownAutoSpokenKey = shopVisitKey;
-        window.OAKHAVEN_NARRATOR?.speakAs(currentShop, shopGreeting, { name: shop.npc, role: shop.name, autoOnly: true });
+        window.OAKHAVEN_NARRATOR?.speakAs(shopVoiceKey, shopGreeting, { name: shop.npc, role: shop.name, autoOnly: true });
       }
 
       box.querySelectorAll(".shop-tab").forEach(b => b.onclick = () => { currentShop = b.dataset.shop; box.querySelector(".trade-nav")?.remove(); renderDistrictMarket(box); });
@@ -22646,8 +22821,19 @@
       });
     }
 
+    function showMenuView(view = "home") {
+      document.getElementById("menu-home-view")?.classList.toggle("hidden", view !== "home");
+      document.getElementById("menu-settings-view")?.classList.toggle("hidden", view !== "settings");
+      document.getElementById("menu-audio-view")?.classList.toggle("hidden", view !== "audio");
+    }
+    document.getElementById("btn-menu-sub-settings")?.addEventListener("click", () => showMenuView("settings"));
+    document.getElementById("btn-menu-sub-audio")?.addEventListener("click", () => showMenuView("audio"));
+    document.getElementById("btn-menu-back-settings")?.addEventListener("click", () => showMenuView("home"));
+    document.getElementById("btn-menu-back-audio")?.addEventListener("click", () => showMenuView("home"));
+
     document.getElementById("btn-open-menu")?.addEventListener("click", () => {
       renderMenuDifficulty();
+      showMenuView("home");
       menuModal.classList.toggle("hidden");
     });
     document.getElementById("close-menu")?.addEventListener("click", closeMenu);
@@ -23563,6 +23749,7 @@
           const e=window.OAKHAVEN.Society?.news(state).find(x=>x.loc.id===id);
           return e && (!e.decision?e.title+"! Ask at the square.":e.decision==="exploit"?"They’ve put prices up again.":e.after);
         },
+        onInteractWanderer: (wr, conv, venue) => openTownsfolkModal(wr, conv, venue),
         onInteract: (npc) => {
           const act = npc.action || {};
           if (act.type === "envoy") return openNortaria("Factions",act.house);

@@ -401,13 +401,6 @@
         <div id="creation-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
-      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
-        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
-        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
-        <div id="creation-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <p id="creation-progression-desc" class="text-[11px] text-stone-300"></p>
-      </div>
-
       <!-- Hardcore Mode Toggle + Hall of Legends -->
       <div class="mb-4 space-y-1.5">
         <button id="btn-toggle-hardcore" type="button" class="w-full p-3.5 rounded-xl bg-stone-950/80 hover:bg-stone-900 border border-stone-700/80 text-left flex items-center justify-between gap-3 transition">
@@ -915,102 +908,101 @@
     </div>
   </div>
 
-  <!-- GAME MENU MODAL (All former top-bar controls + Help — Mobile Scrollable) -->
+  <!-- GAME MENU MODAL (Sub-panel navigation — no scrolling needed) -->
   <div id="modal-menu" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="leather-panel rounded-2xl max-w-md w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-4">
-      <div class="flex items-start justify-between gap-2 border-b border-amber-700/30 pb-3">
+    <div class="leather-panel rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-3">
+      <div class="flex items-start justify-between gap-2 border-b border-amber-700/30 pb-2.5">
         <div>
           <h2 class="font-display text-xl font-bold text-amber-300">Chronicles of Oakhaven</h2>
-          <p id="header-subtitle" class="text-[11px] text-amber-200/70">Solo Fantasy Gamebook RPG</p>
+          <p id="header-subtitle" class="text-[11px] text-amber-200/70">Solo Fantasy Gamebook RPG · Legendary Journey</p>
         </div>
         <button id="close-menu" type="button" class="ui-close-btn" title="Close Menu"><img src="images/ui/icon_close.png" alt="Close" /></button>
       </div>
 
-      <button type="button" id="menu-nortaria" class="nortaria-link w-full">Nortaria · World, Factions &amp; Company</button>
-      <!-- Quests Counter -->
-      <div id="header-quests-badge" class="hidden px-3 py-2 rounded-xl bg-stone-950/90 border border-amber-700/40 flex items-center justify-between text-xs text-amber-200">
-        <span>Adventures Completed</span>
-        <span><strong id="hdr-completed-count" class="text-amber-400 text-sm">0</strong></span>
-      </div>
-
-      <!-- Cloud Save (Google Sign-In) -->
-      <div id="menu-cloud-bar" class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/40"></div>
-
-      <!-- Campaign Difficulty and Game Plus -->
-      <div id="menu-difficulty-wrap" class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">⚔️ Campaign Difficulty</div>
-          <span id="menu-difficulty-badge" class="px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-600/50 text-[10px] font-bold text-amber-200">Veteran</span>
+      <!-- MAIN MENU HOME VIEW -->
+      <div id="menu-home-view" class="space-y-3">
+        <div id="header-quests-badge" class="hidden px-3 py-1.5 rounded-xl bg-stone-950/90 border border-amber-700/40 flex items-center justify-between text-xs text-amber-200">
+          <span>Adventures Completed</span>
+          <span><strong id="hdr-completed-count" class="text-amber-400 text-sm">0</strong></span>
         </div>
-        <div id="menu-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
-        <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
-      </div>
 
-      <div class="p-3 rounded-xl bg-stone-950/90 border border-amber-700/35 space-y-2 mb-2">
-        <div class="font-display text-sm font-bold text-amber-300">Progression Speed</div>
-        <p class="text-[11px] text-stone-400">Independent of combat difficulty. Random events and loot stay unchanged. Quest XP is enhanced.</p>
-        <div id="menu-progression-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <p id="menu-progression-desc" class="text-[11px] text-stone-300"></p>
-      </div>
+        <div id="menu-cloud-bar" class="p-2.5 rounded-xl bg-stone-950/90 border border-amber-700/40"></div>
 
-      <!-- Map Camera View Setting (moved from top HUD) -->
-      <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Map Camera View</div>
-          <div class="text-[11px] text-stone-400">Toggle between Follow Hero Camera and Fit Whole Map.</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-journal-modal" class="py-2.5 px-3 rounded-xl bg-amber-950/85 hover:bg-amber-900/85 border border-amber-500/60 text-xs font-display uppercase tracking-wide font-bold text-amber-200 transition">📓 Hero Journal</button>
+          <button type="button" id="menu-nortaria" class="nortaria-link text-xs py-2.5 px-3">🌍 Nortaria</button>
+          <button id="btn-menu-sub-settings" type="button" class="py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-700/45 text-xs font-semibold text-amber-200 transition">⚔️ Difficulty &amp; Camera</button>
+          <button id="btn-menu-sub-audio" type="button" class="py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 border border-amber-700/45 text-xs font-semibold text-amber-200 transition">🔊 Audio &amp; Voices</button>
+          <button id="btn-save" class="hidden py-2.5 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/save.svg" alt="" aria-hidden="true"> Quick Save</button>
+          <button id="btn-load" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900/80 border border-sky-600/50 text-xs font-semibold text-sky-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/folder.svg" alt="" aria-hidden="true"> Hero Slots (5)</button>
+          <button id="btn-io-modal" class="py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 border border-purple-500/50 text-xs font-semibold text-purple-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/transfer.svg" alt="" aria-hidden="true"> Export / Import</button>
+          <button id="btn-rules" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-xs font-semibold text-amber-200 transition">📖 Game Rules</button>
+          <button id="btn-hall-of-legends-menu" class="py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-rose-500/50 text-xs font-semibold text-rose-200 transition inline-flex items-center justify-center gap-1.5"><img src="images/ui/icon_skull.png" alt="" class="ui-ico" /><span>Hall of Legends</span></button>
+          <button id="btn-help-modal" class="col-span-2 py-2.5 px-3 rounded-xl btn-gold text-xs font-display uppercase tracking-wide"><img class="oh-ui-utility-icon" src="images/ui/icon_journal.png" alt=""> Help &amp; Game Manual</button>
         </div>
-        <button id="btn-mobile-cam-mode" type="button" class="hud-pill-stone text-[11px] text-amber-100 font-semibold shrink-0 whitespace-nowrap" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
-          <img src="images/ui/icon_compass.png" alt="" class="ui-ico" /><span>Fit Whole Map</span>
-        </button>
       </div>
 
-      <!-- Audio & Voice Narrator Controls -->
-      <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2.5">
-        <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Audio, Music &amp; Town/Quest Voices</div>
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button id="btn-audio-mute" type="button" class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-sm transition inline-flex items-center justify-center" title="Mute All Audio"><img src="images/ui/icon_audio.png" alt="Audio" class="ui-ico" /></button>
-            <button id="btn-audio-music" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-amber-300 transition" title="Toggle Background Music">🎵 On</button>
-            <button id="btn-audio-ambience" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-emerald-300 transition" title="Toggle Ambient Soundscapes">🌿 On</button>
+      <!-- SUB-PANEL: DIFFICULTY & CAMERA -->
+      <div id="menu-settings-view" class="hidden space-y-3">
+        <button id="btn-menu-back-settings" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-amber-700/40 text-xs font-semibold text-amber-200 transition">← Back to Menu</button>
+        <div id="menu-difficulty-wrap" class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">⚔️ Campaign Difficulty</div>
+            <span id="menu-difficulty-badge" class="px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-600/50 text-[10px] font-bold text-amber-200">Veteran</span>
           </div>
-          <div class="flex items-center gap-2 flex-1 justify-end">
-            <span class="text-[10px] text-stone-400">Vol</span>
-            <input id="audio-vol-slider" type="range" min="0" max="100" value="50" class="w-28 accent-amber-400 cursor-pointer h-1.5" title="Master Volume" />
-          </div>
+          <div id="menu-difficulty-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+          <div id="menu-difficulty-desc" class="text-[11px] text-stone-400">Standard tactical balance.</div>
         </div>
-        <div class="pt-2 border-t border-stone-800/80 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button id="menu-narrator-auto" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition" title="Automatically speak town NPCs and quest pages">🎙️ Auto-Voice: ON</button>
-            <select id="menu-narrator-engine" aria-label="Narrator Voice Engine" class="hidden">
-              <option value="kokoro" selected>✨ Studio AI (Lewis)</option>
-            </select>
-            <button id="btn-menu-narrator-test" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-950/90 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition" title="Test Lewis narrator voice">🔊 Test</button>
+        <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Map Camera View</div>
+            <div class="text-[11px] text-stone-400">Toggle between Follow Hero Camera and Fit Whole Map.</div>
           </div>
-          <div class="grid grid-cols-1 gap-2">
-            <select id="menu-narrator-lang" class="hidden"><option value="en-GB" selected>English (UK)</option></select>
-            <div>
-              <label for="menu-narrator-voice" class="block text-[10px] uppercase tracking-wider text-stone-400 mb-0.5">Narrator Voice</label>
-              <select id="menu-narrator-voice" class="w-full px-2 py-1.5 rounded-lg bg-stone-900 border border-stone-700 text-amber-200 text-xs font-semibold focus:outline-none">
-                <option value="bm_lewis">⚡ Lewis — British Narrator (Instant MP3)</option>
-              </select>
+          <button id="btn-mobile-cam-mode" type="button" class="hud-pill-stone text-[11px] text-amber-100 font-semibold shrink-0 whitespace-nowrap" title="Switch between Follow Camera (drag to pan) and Fit Whole Map">
+            <img src="images/ui/icon_compass.png" alt="" class="ui-ico" /><span>Fit Whole Map</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL: AUDIO & VOICES -->
+      <div id="menu-audio-view" class="hidden space-y-3">
+        <button id="btn-menu-back-audio" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-amber-700/40 text-xs font-semibold text-amber-200 transition">← Back to Menu</button>
+        <div class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">Audio, Music &amp; Town/Quest Voices</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="btn-audio-mute" type="button" class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-sm transition inline-flex items-center justify-center" title="Mute All Audio"><img src="images/ui/icon_audio.png" alt="Audio" class="ui-ico" /></button>
+              <button id="btn-audio-music" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-amber-300 transition" title="Toggle Background Music">🎵 On</button>
+              <button id="btn-audio-ambience" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-emerald-300 transition" title="Toggle Ambient Soundscapes">🌿 On</button>
+            </div>
+            <div class="flex items-center gap-2 flex-1 justify-end">
+              <span class="text-[10px] text-stone-400">Vol</span>
+              <input id="audio-vol-slider" type="range" min="0" max="100" value="50" class="w-28 accent-amber-400 cursor-pointer h-1.5" title="Master Volume" />
             </div>
           </div>
-          <div id="menu-narrator-status" class="text-[11px] font-medium text-stone-300">Ready</div>
-          <div id="menu-narrator-progress-wrap" class="hidden w-full h-2 rounded-full bg-stone-900 overflow-hidden border border-amber-700/40">
-            <div id="menu-narrator-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 4%"></div>
+          <div class="pt-2 border-t border-stone-800/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="menu-narrator-auto" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition" title="Automatically speak town NPCs and quest pages">🎙️ Auto-Voice: ON</button>
+              <select id="menu-narrator-engine" aria-label="Narrator Voice Engine" class="hidden">
+                <option value="kokoro" selected>✨ Studio AI (Lewis)</option>
+              </select>
+              <button id="btn-menu-narrator-test" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-950/90 hover:bg-amber-900 border border-amber-600/50 text-xs font-semibold text-amber-200 transition" title="Test Lewis narrator voice">🔊 Test</button>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              <select id="menu-narrator-lang" class="hidden"><option value="en-GB" selected>English (UK)</option></select>
+              <div>
+                <label for="menu-narrator-voice" class="block text-[10px] uppercase tracking-wider text-stone-400 mb-0.5">Narrator Voice</label>
+                <select id="menu-narrator-voice" class="w-full px-2 py-1.5 rounded-lg bg-stone-900 border border-stone-700 text-amber-200 text-xs font-semibold focus:outline-none">
+                  <option value="bm_lewis">⚡ Lewis — British Narrator (Instant MP3)</option>
+                </select>
+              </div>
+            </div>
+            <div id="menu-narrator-status" class="text-[11px] font-medium text-stone-300">Ready</div>
+            <div id="menu-narrator-progress-wrap" class="hidden w-full h-2 rounded-full bg-stone-900 overflow-hidden border border-amber-700/40">
+              <div id="menu-narrator-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 4%"></div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- Game Actions -->
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btn-journal-modal" class="col-span-2 py-2.5 px-3 rounded-xl bg-amber-950/85 hover:bg-amber-900/85 border border-amber-500/60 text-xs font-display uppercase tracking-wide font-bold text-amber-200 transition">📓 Hero Journal</button>
-        <button id="btn-save" class="hidden py-2.5 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-600/50 text-xs font-semibold text-emerald-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/save.svg" alt="" aria-hidden="true"> Quick Save</button>
-        <button id="btn-load" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900/80 border border-sky-600/50 text-xs font-semibold text-sky-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/folder.svg" alt="" aria-hidden="true"> Hero Slots (5)</button>
-        <button id="btn-io-modal" class="py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-900/80 border border-purple-500/50 text-xs font-semibold text-purple-200 transition"><img class="oh-ui-utility-icon" src="assets/ui/icons/transfer.svg" alt="" aria-hidden="true"> Export / Import</button>
-        <button id="btn-rules" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-600/40 text-xs font-semibold text-amber-200 transition">📖 Game Rules</button>
-        <button id="btn-hall-of-legends-menu" class="col-span-2 py-2.5 px-3 rounded-xl bg-red-950/75 hover:bg-red-900/80 border border-rose-500/50 text-xs font-semibold text-rose-200 transition inline-flex items-center justify-center gap-1.5"><img src="images/ui/icon_skull.png" alt="" class="ui-ico" /><span>Hardcore Hall of Legends</span></button>
-        <button id="btn-help-modal" class="col-span-2 py-2.5 px-3 rounded-xl btn-gold text-xs font-display uppercase tracking-wide"><img class="oh-ui-utility-icon" src="images/ui/icon_journal.png" alt=""> Help &amp; Game Manual</button>
       </div>
     </div>
   </div>
@@ -1232,7 +1224,7 @@
     <div class="leather-panel rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto overscroll-contain p-4 sm:p-5 shadow-2xl border-2 border-rose-500/75 pop-in space-y-3">
       <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-rose-700/35">
         <div>
-          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • 1 to 8 Heroic Souls Each</span>
+          <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold block">Lv. 20 Hardcore Fallen &amp; Retired • 1 Heroic Soul Each</span>
           <h3 class="font-display text-lg font-bold text-amber-200 leading-tight inline-flex items-center gap-1.5"><img src="images/ui/icon_skull.png" alt="" class="ui-ico" /><span>Hardcore Hall of Legends</span></h3>
         </div>
         <button id="close-hall-of-legends" type="button" class="ui-close-btn" title="Close Hall of Legends"><img src="images/ui/icon_close.png" alt="Close" /></button>
@@ -1454,7 +1446,7 @@
        ============================================================ -->
   <script src="js/registry.js?v=6"></script>
   <script src="data/rules/game_rules.js?v=3"></script>
-  <script src="data/rules/progression.js?v=2"></script>
+  <script src="data/rules/progression.js?v=3"></script>
   <script src="data/classes/companion_profiles.js?v=1"></script>
   <script src="data/maps/terrain_profiles.js?v=8"></script>
   <script src="data/maps/environment_fx.js?v=1"></script>
@@ -1621,6 +1613,6 @@
   <script src="js/nortaria_journal.js?v=2"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
   <script src="js/fellowship_scenes.js?v=5"></script>
-  <script src="js/engine.js?v=226"></script>
+  <script src="js/engine.js?v=227"></script>
 </body>
 </html>

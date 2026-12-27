@@ -10,7 +10,7 @@
   legendary:{id:"legendary",label:"Legendary Journey",multiplier:4,desc:"For extensive exploration and long campaigns."}
  };
  const rewards={random:1,questCombat:1.5,questSkill:1.5,questCompletion:2,questBoss:2};
- const mode=id=>Object.hasOwn(modes,id)?modes[id]:modes.standard;
+ const mode=()=>modes.legendary;
  // Keep level cumulative for combat, encounters, skill checks and unlocks.
  // Entering a cycle advances the world once without awarding a free stat level.
  const cycles=h=>Number.isSafeInteger(h?.plusCycles)&&h.plusCycles>0?h.plusCycles:0;
@@ -42,7 +42,7 @@
  // A speed switch rescales the current XP bar. Preserve the actual XP earned
  // across the switch, including partial levels and legacy saves.
  const credited=h=>totalTo(h.level,h.progressionMode)+(h.level>=maxLevel?0:(h.xp||0))+(h.soulXpOffset||0);
- const souls=h=>Math.max(1,Math.min(8,Math.floor(credited(h)/soulUnit)));
+ const souls=()=>1;
  const soulLabel=n=>n+" Heroic Soul"+(n===1?"":"s");
  function isQuest(adv){return !!(adv?.id&&!adv.id.startsWith("_")&&!adv.isRandomEncounter&&!adv.isQuestDiscoveryFinale);}
  function multiplier(adv,kind){
@@ -52,21 +52,9 @@
  function award(amount,adv,kind){return Math.max(0,Math.round((Number(amount)||0)*multiplier(adv,kind)));}
  // Switching speed changes the remaining journey, not levels or percentage
  // already earned. Legacy saves without a setting use Standard from now on.
- function setMode(state,id){
+ function setMode(state){
   if(!state)return;
-  const before=mode(state.progressionMode).id,after=mode(id).id;
-  if(before!==after){
-   const earned=state.hardcore?credited(state):0;
-   for(const actor of [state,...(Array.isArray(state.party)?state.party:[]),...(Array.isArray(state.tavernAdventurers)?state.tavernAdventurers:[])]){
-    if(!actor||actor.level>=worldCap(state))continue;
-    const lv=actor===state?displayLevel(state):actor.level;
-    const limit=actor===state?cap(state):worldCap(state);
-    const prev=required(lv,before,limit),next=required(lv,after,limit);
-    actor.xp=Math.max(0,Math.min(next-1,Math.round((Number(actor.xp)||0)*next/prev)));
-   }
-   if(state.hardcore)state.soulXpOffset=earned-totalTo(state.level,after)-(state.level>=maxLevel?0:state.xp);
-  }
-  state.progressionMode=after;
+  state.progressionMode="legendary";
  }
  O.Progression={maxLevel,base,growth,modes,rewards,mode,required,totalTo,isQuest,multiplier,award,setMode,
   cycles,story,cap,worldCap,displayLevel,statLevel,nextDifficulty,startPlus,heroCost,souls,soulLabel};

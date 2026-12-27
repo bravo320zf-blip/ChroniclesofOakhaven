@@ -3,8 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const window={};for(const p of ["data/rules/game_rules.js","data/rules/progression.js"])vm.runInNewContext(read(p),{window});
 const P=window.OAKHAVEN.Progression;
-assert.equal(P.maxLevel,20);assert.equal(P.required(1,"standard"),150);assert.equal(P.required(19,"standard"),7980);assert.equal(P.totalTo(20,"standard"),62700);
-assert.equal(P.totalTo(20,"epic"),125400);assert.equal(P.totalTo(20,"legendary"),250800);assert.equal(P.totalTo(20,"fast"),31350);
+assert.equal(P.maxLevel,20);assert.equal(P.required(1,"legendary"),600);assert.equal(P.required(19,"legendary"),31920);assert.equal(P.totalTo(20,"legendary"),250800);
 for(const id of Object.keys(P.modes)){
  for(let lv=1;lv<19;lv++)assert.ok(P.required(lv+1,id)>P.required(lv,id));
  assert.equal(P.required(20,id),0);
@@ -16,10 +15,9 @@ for(const kind of ["combat","skill","completion","boss"]){
 }
 assert.equal(P.award(100,quest,"combat"),150);assert.equal(P.award(100,quest,"skill"),150);
 assert.equal(P.award(100,quest,"boss"),200);assert.equal(P.award(100,quest,"completion"),200);
-const st={level:5,xp:525,party:[{level:2,xp:165},{level:20,xp:0}],tavernAdventurers:[{level:3,xp:270}]};
-P.setMode(st,"epic");assert.equal(st.level,5);assert.equal(st.xp,1050);assert.equal(st.party[0].xp,330);assert.equal(st.party[1].level,20);
-P.setMode(st,"standard");assert.equal(st.xp,525);assert.equal(st.party[0].xp,165);
-assert.equal(P.mode(undefined).id,"standard");
+const st={level:5,xp:2100,party:[{level:2,xp:660},{level:20,xp:0}],tavernAdventurers:[{level:3,xp:1080}]};
+P.setMode(st,"epic");assert.equal(st.progressionMode,"legendary");assert.equal(st.level,5);assert.equal(st.xp,2100);
+assert.equal(P.mode(undefined).id,"legendary");
 const e=read("js/engine.js"),p=read("js/party_system.js"),h=read("chronicles_of_oakhaven_the_gamebook_rpg.html");
 assert.ok(!e.includes("state.level * 100")&&!e.includes("curLevel * 100"));assert.ok(!p.includes("comp.level * 100")&&!p.includes("char.level * 100"));
 assert.ok(e.includes('Progression.award(Math.round((page.ending.xp || 0) * endScale * hcXpMult),adv,"completion")'));
@@ -54,7 +52,7 @@ const hero=()=>({name:"Pat",level:1,difficulty:"veteran",xp:0,unspentStatPts:0,
 game.state=hero();
 assert.equal(P.startPlus(game.state),false);
 for(const [run,tier] of ["tactician","nightmare","nightmare"].entries()){
- game.gainXp(62700);
+ game.gainXp(250800);
  const a=game.state;
  assert.equal(P.displayLevel(a),20);
  const stats=game.getDerived(a);
@@ -63,7 +61,7 @@ for(const [run,tier] of ["tactician","nightmare","nightmare"].entries()){
  assert.equal(a.level,21+20*run);
  assert.equal(a.difficulty,tier);
  assert.equal(P.displayLevel(a),1);
- assert.equal(P.heroCost(a),150);
+ assert.equal(P.heroCost(a),600);
  assert.deepEqual(game.getDerived(a),stats);
  assert.deepEqual(a,{...old,level:old.level+1,xp:0,difficulty:tier,plusCycles:run+1});
  game.state=JSON.parse(JSON.stringify(a));
@@ -71,28 +69,17 @@ for(const [run,tier] of ["tactician","nightmare","nightmare"].entries()){
 }
 const party=window.OAKHAVEN.Party;
 game.state={...hero(),difficulty:"adventurer",party:[party.normalizeCompanion({level:20},{})]};
-game.gainXp(P.totalTo(99,"standard")+50);
+game.gainXp(P.totalTo(99,"legendary")+50);
 assert.equal(game.state.level,99);
 assert.equal(game.state.xp,0);
 assert.equal(P.heroCost(game.state),0);
 assert.equal(party.normalizeCompanion(game.state.party[0],{}).level,99);
 assert(!P.startPlus(game.state));
-for(const [id,count] of Object.entries({fast:1,standard:2,epic:4,legendary:8})){
- game.state={...hero(),hardcore:true,progressionMode:id,hcLegendId:id};
- game.gainXp(P.totalTo(20,id));
- assert(!P.startPlus(game.state));
- P.setMode(game.state,"legendary");
- const record=game.recordHardcoreLegend(game.state,count>2?"fallen":"retired");
- assert.equal(record.soulsEarned,count);
- game.recordHardcoreLegend(game.state,"fallen");
-}
-assert.equal(game.loadHeroicSouls(),15);
-for(const difficulty of ["veteran","adventurer"])
- assert.equal(game.getHeroicTreeBudget({...hero(),difficulty}).available,14);
-game.state={...hero(),hardcore:true,progressionMode:"fast"};
-game.gainXp(31349);
-P.setMode(game.state,"legendary");
-game.gainXp(8);
+game.state={...hero(),hardcore:true,progressionMode:"legendary",hcLegendId:"leg_1"};
+game.gainXp(P.totalTo(20,"legendary"));
+assert(!P.startPlus(game.state));
+const record=game.recordHardcoreLegend(game.state,"retired");
+assert.equal(record.soulsEarned,1);
 assert.equal(P.souls(game.state),1);
 console.log("Game Plus cycles, retained stats, Story level 99, companions, mixed XP and shared Souls passed.");
 
