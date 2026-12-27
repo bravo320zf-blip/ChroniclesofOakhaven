@@ -6271,6 +6271,12 @@
         const wt = getWorldTimeInfo(state);
         addLog(`🌅 Long Rest completed (Day ${wt.day} • 7:00 AM): Full HP/MP/Luck, daily abilities, and spells restored!`, "good");
         toast(`🌅 Morning of Day ${wt.day}! Full HP/MP & all daily abilities refreshed!`, "good");
+        window.OAKHAVEN?.FellowshipScenes?.notifyContext?.({
+          state, isSafe: true, placeId: "oakhaven_village", placeName: "Camp",
+          hasSkill: partyHasSkill, maxHp: () => getDerived(state).maxHp, maxMp: () => getDerived(state).maxMp,
+          grantXp: gainXp, persist: saveHero, refreshHud: () => { renderSheet(); renderPartyBar(); updateMapHud(); }, sfx,
+          isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
+        }, "rest");
       }
       renderTown();
       renderSheet();
@@ -7320,7 +7326,7 @@
             </div>
           `;
           setImgWithFallback(box.querySelector("#tavern-trav-portrait"), trav.portraitSrc, trav.fallbackSrc);
-          box.querySelector("#btn-speak-trav-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", line, { name: trav.name });
+          box.querySelector("#btn-speak-trav-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "" });
           box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
           const btnInsp = box.querySelector("#btn-inspect-recruit");
           if (btnInsp) {
@@ -7328,7 +7334,7 @@
               window.OAKHAVEN.Party.openRecruitInspectModal(trav.id, state, getPartyUiContext());
             };
           }
-          window.OAKHAVEN_NARRATOR?.speakAs("tavern_bark", line, { name: trav.name, autoOnly: true });
+          window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "", autoOnly: true });
           return;
         }
       }

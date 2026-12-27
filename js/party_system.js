@@ -2128,6 +2128,23 @@
         else openCompanionSheet(id, st, ctx);
       });
       card.appendChild(inspectButton);
+      const speechPrompt = !isHero && comp && !downed && !awayRun
+        ? window.OAKHAVEN?.FellowshipScenes?.getPortraitPrompt?.(st, comp)
+        : null;
+      if (speechPrompt) {
+        const sb = document.createElement("button");
+        sb.type = "button";
+        sb.className = "oh-portrait-speech" + (speechPrompt.kind === "finale" ? " oh-portrait-speech--gold" : "");
+        sb.textContent = speechPrompt.icon;
+        sb.title = name + " — " + speechPrompt.label;
+        sb.setAttribute("aria-label", name + " — " + speechPrompt.label);
+        sb.addEventListener("pointerdown", e => e.stopPropagation());
+        sb.addEventListener("click", e => {
+          e.stopPropagation();
+          window.OAKHAVEN?.FellowshipScenes?.openCompanionPrompt?.(id);
+        });
+        card.appendChild(sb);
+      }
       card.tabIndex = 0;
       card.setAttribute("aria-label", name + ", HP " + hp + " of " + maxHp);
       card.addEventListener("keydown", e => {

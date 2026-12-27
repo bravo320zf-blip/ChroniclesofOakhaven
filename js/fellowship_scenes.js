@@ -2,10 +2,33 @@
 (function (O) {
   "use strict";
 
-  const SAFE_COOLDOWN_STEPS = 14;
-  const WILD_COOLDOWN_STEPS = 22;
-  const QUESTION_CHANCE = 0.24;
-  const DILEMMA_CHANCE = 0.14;
+  const BANTER_MIN_MS = 2 * 60 * 1000;
+  const BANTER_MAX_MS = 4 * 60 * 1000;
+  const REACTION_MIN_MS = 8 * 60 * 1000;
+  const REACTION_MAX_MS = 15 * 60 * 1000;
+  const DILEMMA_COOLDOWN_STEPS = 48;
+  const DILEMMA_CHANCE = 0.09;
+
+  const AMBIENT_BANTER = [
+    { a: "Mercenary", b: "Kindhearted", lines: ["That's the third time you've checked your purse.", "And the third time I've found your hand near it.", "Just checking your reflexes."] },
+    { a: "Boisterous", b: "Stoic", lines: ["You're awfully quiet today. Saving your breath?", "My breath is for the next climb.", "Suit yourself—I'll sing for both of us."] },
+    { a: "Scholarly", b: "Restless", lines: ["According to my notes, we're half a league off the old survey.", "Good. The old road looked dull anyway."] },
+    { a: "Devout", b: "Witty", lines: ["Try not to mock the local magistrate this time.", "No promises, unless he's wearing a terrible hat."] },
+    { friend: true, lines: ["Still holding up back there?", "As long as you keep the pace, friend."] },
+    { rival: true, lines: ["Watch where you're swinging that pack.", "Watch where you're standing and we're even."] }
+  ];
+
+  const REACTION_PROMPTS = [
+    { text: "We ought to leave a little extra coin at the next shrine or kitchen.", agree: "care", disagree: "profit" },
+    { text: "If a patrol stops us, let me do the talking—by the book.", agree: "duty", disagree: "freedom" },
+    { text: "Next trouble we meet, we strike first and ask questions later.", agree: "valor", disagree: "care" },
+    { text: "Keep your eyes peeled for old inscriptions—half the real treasure is knowledge.", agree: "lore", disagree: "profit" }
+  ];
+
+  let lastCtx = null;
+  let nextBanterAt = Date.now() + BANTER_MIN_MS;
+  let nextReactionAt = Date.now() + REACTION_MIN_MS;
+  let hudTimer = null;
 
   const TOWN_VIGNETTES = [
     "Lanterns sway gently above the cobbles of {place} as {name} slows their pace beside you.",
@@ -400,8 +423,167 @@
     return false;
   }
 
+  function clearHudBar() {
+    if (hudTimer) { clearTimeout(hudTimer); hudTimer = null; }
+    const bar = document.getElementById("fellowship-hud-bar");
+    if (bar) bar.innerHTML = "";
+  }
+
+  function getHudBar() {
+    let bar = document.getElementById("fellowship-hud-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "fellowship-hud-bar";
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function isHudBusy() {
+    const bar = document.getElementById("fellowship-hud-bar");
+    return !!(bar && bar.children.length > 0);
+  }
+
+  function getPortraitPrompt(state, comp) {
+    const S = O.Society;
+    if (!S || !state || !comp || !S.living(state).includes(comp)) return null;
+    const b = S.bond(comp), t = S.trait(comp);
+    if (b.talked && !b.done && b.progress >= t.count) return { kind: "finale", icon: "✨", label: "Story ready" };
+    if (b.pendingPrompt === "question" && !b.talked) return { kind: "question", icon: "💬", label: "Wants to talk" };
+    return null;
+  }
+
+  function openCompanionPrompt(compId) {
+    if (!lastCtx?.state) return false;
+    const comp = (lastCtx.state.party || []).find(c => c && c.id === compId);
+    if (!comp) return false;
+    const S = O.Society, b = S.bond(comp), t = S.trait(comp);
+    const isFinale = !!(b.talked && !b.done && b.progress >= t.count);
+    clearHudBar();
+    return openCompanionScene(lastCtx, comp, isFinale);
+  }
+
+  function surfaceCompanionBubble(ctx, comp, isFinale) {
+    const S = O.Society;
+    if (!S || !comp || isHudBusy()) return false;
+    lastCtx = ctx;
+    const b = S.bond(comp), t = S.trait(comp);
+    const day = S.day(ctx.state);
+    if (!isFinale && b.lastPromptDay === day) return false;
+    b.lastPromptDay = day;
+    b.pendingPrompt = isFinale ? "finale" : "question";
+
+    const bar = getHudBar();
+    bar.innerHTML = "";
+    const card = el(bar, "div", "fh-card fh-card--clickable" + (isFinale ? " fh-card--gold" : ""));
+    const img = el(card, "img", "fh-avatar");
+    img.src = comp.portraitSrc || "images/tokens/human_warrior.png";
+    img.alt = comp.name;
+    const body = el(card, "div", "fh-body");
+    el(body, "div", "fh-name", (isFinale ? "✨ " : "💬 ") + comp.name);
+    el(body, "div", "fh-text", isFinale ? "“There's something I need to tell you about my past…”" : "“" + t.question.slice(0, 72) + (t.question.length > 72 ? "…”" : "”"));
+    el(body, "div", "fh-hint", "Click to talk · fades to portrait icon in 10s");
+    const close = el(card, "button", "fh-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss");
+    close.onclick = e => { e.stopPropagation(); clearHudBar(); ctx.refreshHud?.(); };
+    card.onclick = () => { clearHudBar(); openCompanionScene(ctx, comp, isFinale); };
+
+    ctx.refreshHud?.();
+    hudTimer = setTimeout(() => { clearHudBar(); ctx.refreshHud?.(); }, 10000);
+    return true;
+  }
+
+  function showAmbientBanter(ctx, customLines) {
+    const S = O.Society;
+    if (!S || isHudBusy()) return false;
+    const living = S.living(ctx.state);
+    if (living.length < 2 && !customLines) return false;
+
+    let pairs = [];
+    if (customLines) {
+      pairs = customLines;
+    } else {
+      const r = S.record(ctx.state);
+      const match = AMBIENT_BANTER.find(b => {
+        if (b.friend) return S.pairs(ctx.state).some(p => (r.pairs[p.key] || 0) >= 10);
+        if (b.rival) return S.pairs(ctx.state).some(p => (r.pairs[p.key] || 0) <= -5);
+        return living.some(c => c.personality === b.a) && living.some(c => c.personality === b.b);
+      }) || AMBIENT_BANTER[Math.floor(Math.random() * 4)];
+      const cA = living.find(c => c.personality === match.a) || living[0];
+      const cB = living.find(c => c.id !== cA.id && c.personality === match.b) || living.find(c => c.id !== cA.id);
+      if (!cA || !cB) return false;
+      pairs = match.lines.map((line, i) => ({ name: (i % 2 === 0 ? cA : cB).name.split(" ")[0], text: line }));
+    }
+
+    const bar = getHudBar();
+    bar.innerHTML = "";
+    const card = el(bar, "div", "fh-card");
+    const body = el(card, "div", "fh-body");
+    for (const l of pairs) {
+      const row = el(body, "div", "fh-banter-line");
+      el(row, "span", "fh-banter-speaker", l.name + ": ");
+      el(row, "span", null, "“" + l.text + "”");
+    }
+    const close = el(card, "button", "fh-close", "×");
+    close.type = "button";
+    close.onclick = clearHudBar;
+    hudTimer = setTimeout(clearHudBar, 9000);
+    return true;
+  }
+
+  function showInteractiveReaction(ctx) {
+    const S = O.Society;
+    if (!S || isHudBusy()) return false;
+    const living = S.living(ctx.state);
+    if (!living.length) return false;
+    const speaker = living[Math.floor(Math.random() * living.length)];
+    const prompt = REACTION_PROMPTS[Math.floor(Math.random() * REACTION_PROMPTS.length)];
+
+    const bar = getHudBar();
+    bar.innerHTML = "";
+    const card = el(bar, "div", "fh-card");
+    const img = el(card, "img", "fh-avatar");
+    img.src = speaker.portraitSrc || "images/tokens/human_warrior.png";
+    img.alt = speaker.name;
+    const body = el(card, "div", "fh-body");
+    el(body, "div", "fh-name", speaker.name);
+    el(body, "div", "fh-text", "“" + prompt.text + "”");
+    const acts = el(body, "div", "fh-actions");
+    const pick = (label, val) => {
+      const b = el(acts, "button", "fh-btn", label);
+      b.type = "button";
+      b.onclick = () => {
+        if (val) { S.react(ctx.state, val); ctx.persist?.(); ctx.refreshHud?.(); }
+        clearHudBar();
+      };
+    };
+    pick("Agree", prompt.agree);
+    pick("Disagree", prompt.disagree);
+    pick("Stay silent", null);
+    hudTimer = setTimeout(clearHudBar, 12000);
+    return true;
+  }
+
+  function notifyContext(ctx, kind, payload = {}) {
+    if (!ctx?.state || ctx.isBlocked?.() || isHudBusy()) return false;
+    lastCtx = ctx;
+    const S = O.Society;
+    const living = S?.living(ctx.state) || [];
+    if (!living.length) return false;
+    if (kind === "rest" || kind === "quest_complete") {
+      const ready = living.find(c => { const b = S.bond(c), t = S.trait(c); return b.talked && !b.done && b.progress >= t.count; });
+      if (ready) return surfaceCompanionBubble(ctx, ready, true);
+    }
+    if (kind === "near_death" && payload.comp) {
+      return showAmbientBanter(ctx, [{ name: payload.comp.name.split(" ")[0], text: "I thought that was the end of me..." }]);
+    }
+    return false;
+  }
+
   function maybeTriggerOnStep(ctx) {
     if (!ctx?.state || ctx.isBlocked?.() || document.getElementById("fellowship-scene-dialog")?.open) return false;
+    lastCtx = ctx;
     const s = ctx.state;
     const S = O.Society;
     if (!S) return false;
@@ -409,28 +591,45 @@
     stepsSinceScene++;
     const isSafe = !!ctx.isSafe;
     const living = S.living(s);
+    const now = Date.now();
+    const day = S.day(s);
 
-    // 1. In Cities, Towns, and Villages: companions naturally ask their question or share their finale
-    if (isSafe && living.length && stepsSinceScene >= SAFE_COOLDOWN_STEPS) {
+    // 1. Non-blocking portrait/HUD prompt for companion question/finale (max 1 per companion per game day)
+    if (isSafe && living.length && !isHudBusy() && stepsSinceScene >= 12) {
       const finale = living.find(c => {
         const b = S.bond(c), t = S.trait(c);
-        return b.talked && !b.done && b.progress >= t.count;
+        return b.talked && !b.done && b.progress >= t.count && b.lastPromptDay !== day;
       });
-      if (finale && Math.random() < QUESTION_CHANCE) {
+      if (finale && Math.random() < 0.15) {
         stepsSinceScene = 0;
-        return openCompanionScene(ctx, finale, true);
+        surfaceCompanionBubble(ctx, finale, true);
+        return false;
       }
-      const unasked = living.filter(c => !S.bond(c).talked);
-      if (unasked.length && Math.random() < QUESTION_CHANCE) {
+      const unasked = living.filter(c => !S.bond(c).talked && !S.bond(c).pendingPrompt && S.bond(c).lastPromptDay !== day);
+      if (unasked.length && Math.random() < 0.12) {
         stepsSinceScene = 0;
         const pick = unasked[Math.floor(Math.random() * unasked.length)];
-        return openCompanionScene(ctx, pick, false);
+        surfaceCompanionBubble(ctx, pick, false);
+        return false;
       }
     }
 
-    // 2. Random moral/party dilemma encounters (safe-only in towns, road/any in wilderness)
-    const minSteps = isSafe ? WILD_COOLDOWN_STEPS : WILD_COOLDOWN_STEPS + 6;
-    if (stepsSinceScene >= minSteps && Math.random() < DILEMMA_CHANCE) {
+    // 2. Non-blocking interactive reaction every 8-15 minutes
+    if (living.length && !isHudBusy() && now >= nextReactionAt) {
+      nextReactionAt = now + REACTION_MIN_MS + Math.random() * (REACTION_MAX_MS - REACTION_MIN_MS);
+      showInteractiveReaction(ctx);
+      return false;
+    }
+
+    // 3. Non-blocking ambient banter every 2-4 minutes
+    if (living.length >= 2 && !isHudBusy() && now >= nextBanterAt) {
+      nextBanterAt = now + BANTER_MIN_MS + Math.random() * (BANTER_MAX_MS - BANTER_MIN_MS);
+      showAmbientBanter(ctx);
+      return false;
+    }
+
+    // 4. Cinematic crossroads dilemma encounters (spaced out so they feel special)
+    if (stepsSinceScene >= DILEMMA_COOLDOWN_STEPS && Math.random() < DILEMMA_CHANCE) {
       const enc = pickEncounter(s, isSafe);
       if (enc) {
         stepsSinceScene = 0;
@@ -447,8 +646,11 @@
   O.FellowshipScenes = {
     maybeTriggerOnStep,
     openCompanionScene,
+    openCompanionPrompt,
     openDilemmaScene,
     openWorldForceScene,
+    notifyContext,
+    getPortraitPrompt,
     pickEncounter,
     resetCooldown
   };

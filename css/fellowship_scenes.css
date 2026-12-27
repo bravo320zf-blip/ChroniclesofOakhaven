@@ -310,3 +310,135 @@
   #fellowship-scene-dialog[open] { animation: none; }
   .fs-choice { transition: none; }
 }
+
+/* Non-blocking Living Party HUD Bubbles & Ambient Banter */
+#fellowship-hud-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 94px;
+  transform: translateX(-50%);
+  z-index: 65;
+  width: min(34rem, 92vw);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.fh-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(38, 27, 19, 0.96), rgba(20, 15, 11, 0.96));
+  border: 1px solid rgba(201, 157, 90, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  color: #f4ebd8;
+  font: 13.5px/1.42 var(--oh-ui-body, system-ui, sans-serif);
+  animation: oh-fellowship-in 200ms ease-out;
+}
+.fh-card--clickable {
+  cursor: pointer;
+}
+.fh-card--clickable:hover {
+  border-color: #ffe09e;
+}
+.fh-card--gold {
+  border-color: #f5c96b;
+  box-shadow: 0 12px 34px rgba(245, 201, 107, 0.2), 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+.fh-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #c99d5a;
+  flex-shrink: 0;
+}
+.fh-body {
+  min-width: 0;
+  flex: 1;
+}
+.fh-name {
+  font: 700 0.82rem/1.2 var(--oh-ui-display, Georgia, serif);
+  color: #ffe3a3;
+}
+.fh-text {
+  margin-top: 0.15rem;
+  color: #f0e4cd;
+  font-style: italic;
+}
+.fh-hint {
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: #9edec7;
+  font-weight: 600;
+}
+.fh-banter-line + .fh-banter-line {
+  margin-top: 0.25rem;
+}
+.fh-banter-speaker {
+  font-weight: 700;
+  color: #ffe09e;
+}
+.fh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.fh-btn {
+  background: rgba(45, 34, 25, 0.95);
+  border: 1px solid rgba(173, 130, 74, 0.55);
+  color: #ffe4ab;
+  border-radius: 7px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fh-btn:hover {
+  background: #245049;
+  border-color: #7bc1ab;
+  color: #edfff4;
+}
+.fh-close {
+  background: transparent;
+  border: none;
+  color: #b7a383;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+.fh-close:hover { color: #ffe3a3; }
+
+/* Portrait Speech Indicator */
+.oh-portrait-speech {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  z-index: 6;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+  background: #1d2d29;
+  border: 1.5px solid #7bc1ab;
+  color: #e6fff6;
+  box-shadow: 0 0 10px rgba(123, 193, 171, 0.65);
+  cursor: pointer;
+}
+.oh-portrait-speech--gold {
+  background: #3d280d;
+  border-color: #f5c96b;
+  color: #fff2c4;
+  box-shadow: 0 0 12px rgba(245, 201, 107, 0.8);
+}
+@media (max-width: 640px) {
+  #fellowship-hud-bar { bottom: 112px; }
+}
