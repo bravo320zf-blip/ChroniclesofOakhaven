@@ -6174,6 +6174,7 @@
       const crossedDawn = Math.floor((nextAbs - DAWN_RESET_MINUTES) / DAY_MINUTES) > Math.floor((prevAbs - DAWN_RESET_MINUTES) / DAY_MINUTES);
       state.worldTime = { day: nextDay, minutes: nextMin };
       window.OAKHAVEN?.WorldHistory?.advance(nextDay-prevDay);
+      window.OAKHAVEN?.WorldEconomy?.advanceMinutes?.(state, deltaMinutes);
       refreshPersistentMagic();
       if (crossedDawn) {
         refreshDailyAbilitiesAndSkills(state, opts);
