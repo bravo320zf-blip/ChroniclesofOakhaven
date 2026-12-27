@@ -819,34 +819,36 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 .oh-sheet-combat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-auto-rows: 1fr;
+  gap: 0.65rem;
+  flex: 1;
 }
 .oh-combat-tile {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 10px;
-  background: rgba(12, 9, 7, 0.9);
-  border: 1px solid rgba(120, 96, 66, 0.38);
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(12, 9, 7, 0.92);
+  border: 1px solid rgba(173, 130, 74, 0.42);
   min-width: 0;
 }
 .oh-sheet-ico {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   flex-shrink: 0;
 }
 .oh-sheet-ico--sm {
-  width: 17px;
-  height: 17px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
 .oh-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 @media (min-width: 520px) {
   .oh-stats-grid {
@@ -856,7 +858,7 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 .oh-tactical-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 @media (min-width: 560px) {
   .oh-tactical-grid {
@@ -866,22 +868,23 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
 .oh-tactical-tile {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: 9px;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
   background: rgba(20, 15, 11, 0.92);
-  border: 1px solid rgba(120, 96, 66, 0.32);
+  border: 1px solid rgba(120, 96, 66, 0.36);
   min-width: 0;
 }
 .oh-perk-group {
-  padding-top: 0.5rem;
+  padding-top: 0.55rem;
   border-top: 1px solid rgba(120, 96, 66, 0.24);
 }
 .oh-perk-label {
-  font-size: 9.5px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #cbb288;
+  letter-spacing: 0.09em;
+  color: #e6c687;
   font-weight: 700;
-  margin-bottom: 0.3rem;
+  text-align: center;
+  margin-bottom: 0.4rem;
 }

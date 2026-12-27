@@ -196,7 +196,7 @@
   </style>
   <link rel="stylesheet" href="css/oakhaven_components.css?v=2" />
   <link rel="stylesheet" href="css/oakhaven_ui.css?v=8" />
-  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=12" />
+  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=13" />
   <link rel="stylesheet" href="css/pet_orders.css?v=4" />
   <link rel="stylesheet" href="css/nortaria.css?v=2">
   <link rel="stylesheet" href="css/fellowship_scenes.css?v=3">
@@ -707,7 +707,7 @@
                   <span id="sheet-level" title="Hero Level" class="absolute -bottom-1.5 -left-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-stone-950 text-[11px] font-display font-bold text-stone-950 flex items-center justify-center shadow-md leading-none">1</span>
                 </div>
                 <div class="min-w-0 flex-1 overflow-hidden">
-                  <h2 id="sheet-name" class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-tight truncate">Rowan Ashblade</h2>
+                  <h2 id="sheet-name" class="font-display text-xl sm:text-2xl font-bold text-amber-200 leading-tight truncate">Rowan Ashblade</h2>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -730,18 +730,18 @@
           <!-- Dossier Grid: Left = Vitals & Heroic Tree | Right = Combat Readiness -->
           <div class="oh-sheet-dossier">
             <div class="oh-sheet-panel flex flex-col justify-between gap-3">
-              <div class="space-y-2.5">
+              <div class="space-y-3">
                 <div>
-                  <div class="flex justify-between text-xs mb-0.5"><span class="text-rose-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_heart.png" alt="" class="ui-ico" /><span>Health</span></span><span id="sheet-hp-text" class="font-bold">24 / 24</span></div>
-                  <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
+                  <div class="flex justify-between text-sm mb-1"><span class="text-rose-300 font-semibold inline-flex items-center gap-1.5"><img src="images/ui/icon_heart.png" alt="" class="w-5 h-5 object-contain" /><span>Health</span></span><span id="sheet-hp-text" class="font-bold">24 / 24</span></div>
+                  <div class="w-full h-3.5 overflow-hidden oakhaven-bar-track"><div id="sheet-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all" style="width:100%"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between text-xs mb-0.5"><span class="text-sky-300 font-semibold inline-flex items-center gap-1"><img src="images/ui/icon_mana.png" alt="" class="ui-ico" /><span>Mana</span></span><span id="sheet-mp-text" class="font-bold">12 / 12</span></div>
-                  <div class="w-full h-3 overflow-hidden oakhaven-bar-track"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
+                  <div class="flex justify-between text-sm mb-1"><span class="text-sky-300 font-semibold inline-flex items-center gap-1.5"><img src="images/ui/icon_mana.png" alt="" class="w-5 h-5 object-contain" /><span>Mana</span></span><span id="sheet-mp-text" class="font-bold">12 / 12</span></div>
+                  <div class="w-full h-3.5 overflow-hidden oakhaven-bar-track"><div id="sheet-mp-bar" class="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all" style="width:100%"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between text-[11px] mb-0.5"><span class="text-amber-300 font-semibold">Experience</span><span id="sheet-xp-text" class="text-stone-300">0 / 100</span></div>
-                  <div class="w-full h-2 overflow-hidden oakhaven-bar-track"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-amber-300 font-semibold">Experience</span><span id="sheet-xp-text" class="text-stone-200 font-semibold">0 / 100</span></div>
+                  <div class="w-full h-2.5 overflow-hidden oakhaven-bar-track"><div id="sheet-xp-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div></div>
                 </div>
               </div>
 
@@ -763,13 +763,13 @@
               </div>
             </div>
 
-            <div class="oh-sheet-panel flex flex-col justify-between gap-2.5">
-              <div class="text-[10px] uppercase tracking-wider font-display text-amber-400/90 font-bold">Combat Readiness</div>
+            <div class="oh-sheet-panel flex flex-col gap-3">
+              <div class="text-xs sm:text-sm uppercase tracking-wider font-display text-amber-300 font-bold text-center">Combat Readiness</div>
               <div class="oh-sheet-combat-grid">
-                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/shield-ac.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Armor (AC)</div><div id="sheet-ac" class="font-display text-lg font-bold text-amber-300 leading-tight">11</div></div></div>
-                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/sword-atk.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Attack</div><div id="sheet-atk" class="font-display text-lg font-bold text-emerald-400 leading-tight">+4</div></div></div>
-                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/bolt-init.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Initiative</div><div id="sheet-init" class="font-display text-lg font-bold text-sky-300 leading-tight">+0</div></div></div>
-                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/clover-luck.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[10px] uppercase text-stone-400 leading-none">Fate / Luck</div><div id="sheet-luck" class="font-display text-lg font-bold text-purple-300 leading-tight">5/5</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/shield-ac.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[11px] uppercase text-stone-300 font-semibold leading-none">Armor (AC)</div><div id="sheet-ac" class="font-display text-2xl font-bold text-amber-300 leading-tight mt-0.5">11</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/sword-atk.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[11px] uppercase text-stone-300 font-semibold leading-none">Attack</div><div id="sheet-atk" class="font-display text-2xl font-bold text-emerald-400 leading-tight mt-0.5">+4</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/bolt-init.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[11px] uppercase text-stone-300 font-semibold leading-none">Initiative</div><div id="sheet-init" class="font-display text-2xl font-bold text-sky-300 leading-tight mt-0.5">+0</div></div></div>
+                <div class="oh-combat-tile"><img src="assets/ui/icons/sheet/clover-luck.svg" alt="" class="oh-sheet-ico" /><div class="min-w-0"><div class="text-[11px] uppercase text-stone-300 font-semibold leading-none">Fate / Luck</div><div id="sheet-luck" class="font-display text-2xl font-bold text-purple-300 leading-tight mt-0.5">5/5</div></div></div>
               </div>
             </div>
           </div>
@@ -793,11 +793,6 @@
 
           <!-- Tactical Mobility & Grouped Passives -->
           <div id="sheet-hidden-stats" class="mb-3 oh-sheet-panel space-y-2.5"></div>
-
-          <div id="oh-character-switcher" class="oh-toolbar">
-            <label for="oh-character-select" class="oh-label">Party member</label>
-            <select id="oh-character-select" class="oh-control" aria-label="Select party member"></select>
-          </div>
 
           <button id="pet-sheet" type="button" hidden>Pets</button>
           <!-- Sheet Tabs -->
@@ -1600,7 +1595,7 @@
   <script src="data/maps/market_layouts.js?v=2"></script>
   <script src="js/settlement_markets.js?v=7"></script>
   <script src="js/settlement_rooms.js?v=10"></script>
-  <script src="js/town_interiors.js?v=82"></script>
+  <script src="js/town_interiors.js?v=83"></script>
   <script src="js/party_system.js?v=41"></script>
   <script src="js/manual.js?v=4"></script>
   <script src="js/camp_rest.js?v=4"></script>
@@ -1619,6 +1614,6 @@
   <script src="js/nortaria_journal.js?v=2"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
   <script src="js/fellowship_scenes.js?v=5"></script>
-  <script src="js/engine.js?v=229"></script>
+  <script src="js/engine.js?v=230"></script>
 </body>
 </html>
