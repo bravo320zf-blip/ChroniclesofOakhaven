@@ -976,7 +976,9 @@
       ctx.arc(px, py, u * 0.78, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    } else if (pt === "fairy_pool" || pt === "shipwreck_ribs" || pt === "driftwood_raft") {
+    } else if (pt === "shipwreck_ribs" || pt === "driftwood_raft") {
+      if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.94);
+    } else if (pt === "fairy_pool") {
       if (customSrc) drawSpriteWithShadow(ctx, customSrc, px, py, u * 1.02, u * 0.94);
       for (let i = 0; i < 2; i++) {
         const rp = ((ts * 0.00044 + i * 0.5) % 1);

@@ -3972,8 +3972,8 @@
     },
     washed_up_sea_barrel: {
       nortariaBiomes: ["highland_moors", "mystic_reach"],
-      propType: "driftwood_raft",
-      extraProps: [{ propType: "barrel", dx: 0.76, dy: 0.26, scale: 0.72 }]
+      propType: "barrel",
+      extraProps: [{ propType: "crate", dx: 0.76, dy: 0.26, scale: 0.72 }]
     },
     wounded_guild_courier: {
       propType: "courier_satchel",
@@ -4073,7 +4073,7 @@
     crumbling_wishing_well: {"mode":"roadside","props":[{"type":"well","x":0,"y":0}]},
     hollow_oak_stash: {"mode":"clearing","props":[{"type":"hollow_log","x":0,"y":0}]},
     whispering_scarecrow: {"mode":"clearing","props":[{"type":"scarecrow","x":0,"y":0}]},
-    washed_up_sea_barrel: {"mode":"clearing","props":[{"type":"barrel","x":0,"y":0},{"type":"driftwood_raft","x":-1.3,"y":-0.6}]},
+    washed_up_sea_barrel: {"mode":"clearing","props":[{"type":"barrel","x":0,"y":0},{"type":"crate","x":1.05,"y":0.35}]},
     runic_ley_monolith: {"mode":"clearing","props":[{"type":"monolith","x":0,"y":0},{"type":"ley_crystals","x":1.21,"y":0.34}]},
     goblin_gambling_stump: {"mode":"clearing","props":[{"type":"stump","x":0,"y":0},{"type":"bandit_loot","x":0.9,"y":0.4}]},
     night_shadow_stalkers: {"mode":"clearing","props":[]},
