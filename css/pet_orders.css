@@ -51,14 +51,17 @@
   #pet-active-label .pet-mini-actions button {padding-inline:4px;min-width:43px;min-height:40px;}
   #pet-active-label .pet-mini-actions .pet-support {white-space:normal;max-width:78px;}
 }
-#party-hud-row .pet-rail {display:contents;}
+#party-hud-row {align-items:flex-start;}
+.oh-hud-member-col {display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-shrink:0;}
+#party-hud-row .pet-rail {display:flex;flex-direction:column;gap:4px;}
+#party-hud-row .pet-rail:empty {display:none;}
 .pet-rail .pet-mini {
-  box-sizing:border-box; flex:none; width:212px; padding:4px; border-radius:10px;
+  box-sizing:border-box; flex:none; width:100%; min-width:176px; max-width:240px; padding:4px; border-radius:10px;
   border:1px solid #b38146; color:#f8eddb; font:12px/1.15 system-ui,sans-serif;
   background:linear-gradient(120deg,#382317f7,#160f0afc); box-shadow:inset 0 0 0 2px #130b06;
 }
-.pet-mini:has(.pet-mini-actions button:nth-child(4)) {width:258px;}
-.pet-mini:has(.pet-mini-actions button:nth-child(5)) {width:min(344px,92vw);}
+.pet-mini:has(.pet-mini-actions button:nth-child(4)) {max-width:258px;}
+.pet-mini:has(.pet-mini-actions button:nth-child(5)) {max-width:min(344px,92vw);}
 .pet-rail .pet-current {border-color:#80e4bd;background:linear-gradient(120deg,#153934fa,#131a15fc);box-shadow:inset 3px 0 #67dbb2;}
 .pet-rail button {cursor:pointer; color:inherit; background:none; border:none; padding:0; font:inherit; min-width:0;}
 .pet-rail :is(button,summary):focus-visible { outline:2px solid #ffda86; outline-offset:-2px; }

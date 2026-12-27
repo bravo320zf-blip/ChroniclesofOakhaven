@@ -2351,10 +2351,26 @@
 
         wrap.appendChild(strip);
         wrap.appendChild(card);
-        return wrap;
+        const col = document.createElement("div");
+        col.className = "oh-hud-member-col";
+        col.dataset.ownerCol = id;
+        col.appendChild(wrap);
+        const petSlot = document.createElement("div");
+        petSlot.className = "pet-rail";
+        petSlot.dataset.petOwner = id;
+        col.appendChild(petSlot);
+        return col;
       }
 
-      return card;
+      const col = document.createElement("div");
+      col.className = "oh-hud-member-col";
+      col.dataset.ownerCol = id;
+      col.appendChild(card);
+      const petSlot = document.createElement("div");
+      petSlot.className = "pet-rail";
+      petSlot.dataset.petOwner = id;
+      col.appendChild(petSlot);
+      return col;
     };
 
     // Slot 0: Player Hero
@@ -2374,8 +2390,6 @@
       initTotal: heroInitEntry ? heroInitEntry.total : null,
       isActiveTurn: !!(activeTurnActor && activeTurnActor.kind === "hero")
     }));
-
-    global.OAKHAVEN?.PetOrders?.mount(row);
 
     // Slots 1..5: Party Companions
     st.party.forEach(comp => {
@@ -2403,6 +2417,8 @@
         comp
       }));
     });
+
+    global.OAKHAVEN?.PetOrders?.mount(row);
 
     slotsWrap.scrollLeft = partyScroll;
     syncPartyBarHeightVar();

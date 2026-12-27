@@ -308,7 +308,7 @@
     if(!b.hidden){b.textContent="Pets · "+roster(id).length+" active   /   Summon & manage";b.onclick=()=>open(id);}
   }
   // The party bar owns the scroll area. Reuse the group when party portraits rebuild.
-  let rail, lastActive;
+  let rail, hudRow, lastActive;
   function showCard(card){
     if(!card?.isConnected)return;
     const slots=document.getElementById("party-hud-slots");
@@ -319,7 +319,8 @@
   }
   function selectHero(){return selectUnit(null);}
   function focusCard(uid){
-    const card=Array.from(rail?.children||[]).find(c=>c.dataset.unit===uid);
+    const root=hudRow||rail;
+    const card=root?.querySelector?.('.pet-mini[data-unit="'+uid+'"]');
     if(card){showCard(card);card.querySelector(".pet-pick")?.focus({preventScroll:true});}
   }
   function dismiss(uid){
@@ -361,7 +362,14 @@
   }
   function mount(row){
     if(!game?.state)return;
-    if(!rail){
+    hudRow=row;
+    const heroRail=row?.querySelector?.('.pet-rail[data-pet-owner="hero"]');
+    if(heroRail){
+      rail=heroRail;
+      rail.id="vtt-unit-switcher";
+      rail.setAttribute("aria-label","Pet commands");
+      rail.setAttribute("role","group");
+    }else if(!rail){
       rail=el(row,"div",null,"pet-rail");
       rail.id="vtt-unit-switcher";
       rail.setAttribute("aria-label","Pet commands");
@@ -377,7 +385,9 @@
   }
   function cardFor(p,i,active,ready,fight){
     const owned=O.VTT.isPlayerSummon(p);
-    const card=el(rail,"article",null,"pet-mini"+(active===p?" pet-current":""));
+    const ownerId=p.ownerId||"hero";
+    const targetRail=hudRow?.querySelector?.('.pet-rail[data-pet-owner="'+ownerId+'"]')||rail;
+    const card=el(targetRail,"article",null,"pet-mini"+(active===p?" pet-current":""));
     card.dataset.unit=p.persistentUid||p.uid||String(p.id);
     const title=(i+1)+". "+p.name;
     card.setAttribute("aria-label",title);
@@ -449,7 +459,7 @@
       el(label,"span",active.name+(target?" → "+target.name:""));
       actionsFor(el(label,"div",null,"pet-mini-actions"),active,ready,target,true);
     }
-    if(!rail)return;
+    if(!rail && !hudRow)return;
     const pets=fight?(active?v.getLivingAllies():[]):companions().flatMap(a=>{
       const id=idOf(a);
       return id==="hero"||living(id)?preview(id):[];
@@ -457,12 +467,14 @@
     const slots=document.getElementById("party-hud-slots");
     const left=slots.scrollLeft;
     const focus=document.activeElement;
-    const index=rail.contains(focus)?[...rail.querySelectorAll("button")].indexOf(focus):-1;
-    rail.replaceChildren();
+    const scope=hudRow||rail;
+    const index=scope.contains(focus)?[...scope.querySelectorAll(".pet-mini button")].indexOf(focus):-1;
+    if(hudRow)hudRow.querySelectorAll(".pet-rail").forEach(r=>r.replaceChildren());
+    else rail?.replaceChildren();
     const cards=pets.map((p,i)=>cardFor(p,i,active,ready,!!fight));
     slots.scrollLeft=left;
     if(active!==lastActive && driving)showCard(cards[pets.indexOf(active)]);
-    if(index>=0)rail.querySelectorAll("button")[index]?.focus({preventScroll:true});
+    if(index>=0)scope.querySelectorAll(".pet-mini button")[index]?.focus({preventScroll:true});
     lastActive=active;
   }
   O.PetOrders={init:x=>{game=x;},open,close,cast,command,autoPrepare,npcTurn,deploy,hud,selectHero,focusCard,dismiss,mount,sheet,sources,quote,summon,preview};
