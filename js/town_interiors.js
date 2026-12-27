@@ -1198,8 +1198,8 @@
       };
     },
 
-    pickOrganicFollowerTile(f, dirX, dirY, occupied) {
-      const hx = this.hero.x, hy = this.hero.y;
+    pickOrganicFollowerTile(f, dirX, dirY, occupied, anchor = this.hero) {
+      const hx = anchor.x, hy = anchor.y;
       const sideX = -dirY, sideY = dirX;
       const slots = [
         { back: 1, side: -1 },
@@ -1262,14 +1262,18 @@
         const prev = this.partyFollowers.find(f => f.id === comp.id);
         const slotIdx = idx % 5;
         const micro = baseMicro[slotIdx];
-        const seedF = prev ? { ...prev, slotIdx } : { x: this.hero.x, y: this.hero.y, slotIdx };
+        const ownerAnchor = (comp.isSummon && comp.ownerId && comp.ownerId !== "hero")
+          ? (next.find(p => p.id === comp.ownerId) || this.hero)
+          : this.hero;
+        const seedF = prev ? { ...prev, slotIdx } : { x: ownerAnchor.x, y: ownerAnchor.y, slotIdx };
         const spot = (prev && isLiving && this.isWalkable(Math.round(prev.x), Math.round(prev.y)))
           ? { x: Math.round(prev.x), y: Math.round(prev.y) }
-          : this.pickOrganicFollowerTile(seedF, dirX, dirY, occupied);
+          : this.pickOrganicFollowerTile(seedF, dirX, dirY, occupied, ownerAnchor);
         occupied.add(`${spot.x},${spot.y}`);
         if (comp.portraitSrc) getImg(comp.portraitSrc, comp.fallbackSrc);
         if (prev && isLiving) {
           prev.name = comp.isSummon?comp.name:comp.name.split(" ")[0];prev.isSummon=!!comp.isSummon;
+          prev.ownerId = comp.ownerId || "hero";
           prev.portraitSrc = comp.portraitSrc;
           prev.fallbackSrc = comp.fallbackSrc;
           prev.downed = !!comp.downed || (comp.hp || 0) <= 0;
@@ -1279,6 +1283,7 @@
           next.push({
             id: comp.id,
             name: comp.isSummon?comp.name:comp.name.split(" ")[0],isSummon:!!comp.isSummon,
+            ownerId: comp.ownerId || "hero",
             portraitSrc: comp.portraitSrc,
             fallbackSrc: comp.fallbackSrc,
             downed: !!comp.downed || (comp.hp || 0) <= 0,
@@ -1332,7 +1337,10 @@
           occupied.add(`${f.x},${f.y}`);
           return;
         }
-        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
+        const ownerAnchor = (f.isSummon && f.ownerId && f.ownerId !== "hero")
+          ? (this.partyFollowers.find(p => p.id === f.ownerId) || this.hero)
+          : this.hero;
+        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied, ownerAnchor);
         if (onTrail) {
           // Follow a legal route one square at a time; never interpolate a
           // straight line from one side of a river to the other.
@@ -2544,7 +2552,10 @@
         f.moveAcc = 0;
         f.announceArrive = false;
         f.recallUntil = isLiving ? (now + 8000) : 0;
-        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied);
+        const ownerAnchor = (f.isSummon && f.ownerId && f.ownerId !== "hero")
+          ? (this.partyFollowers.find(p => p.id === f.ownerId) || this.hero)
+          : this.hero;
+        const spot = this.pickOrganicFollowerTile(f, dirX, dirY, occupied, ownerAnchor);
         occupied.add(`${spot.x},${spot.y}`);
         f.x = spot.x;
         f.y = spot.y;

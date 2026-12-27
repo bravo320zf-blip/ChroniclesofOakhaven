@@ -61,7 +61,7 @@ function summonInfoHtml(info,compact=false){
 const fields=["bond","name","icon","artPath","maxHp","hp","ac","speed","atk","dmgDice","dmgBonus","dmgType","rangeFt","flies","stunChance","chillTurns","rootTurns","pushFt","undeadDouble","dot","desc","sizeTiles","sizeLabel"];
 function register(s,a,k){s.summonSerial=Math.max(0,Number(s.summonSerial)||0)+1;const r={uid:"summon_"+s.summonSerial,ownerId:a.ownerId,key:k,expiresAt:now(s)+rule(k)[1]*DAY};for(const f of fields)r[f]=a[f];list(s).push(r);a.persistentUid=r.uid;a.expiresAt=r.expiresAt;return r;}
 function sync(s,allies){if(!s)return;for(const a of allies||[]){const r=list(s).find(x=>x.uid===a.persistentUid);if(r){if(a.training)r.maxHp=a.maxHp;r.hp=Math.min(r.maxHp,Math.max(0,a.hp));}}return prune(s);}
-function followers(s){prune(s);return list(s).filter(a=>available(s,a.ownerId)).map(a=>({id:a.uid,name:a.name,hp:a.hp,portraitSrc:a.artPath,fallbackSrc:a.artPath,isSummon:true}));}
+function followers(s){prune(s);return list(s).filter(a=>available(s,a.ownerId)).map(a=>({id:a.uid,name:a.name,hp:a.hp,portraitSrc:a.artPath,fallbackSrc:a.artPath,isSummon:true,ownerId:a.ownerId}));}
 function remaining(s,expires){const n=Math.max(0,Math.ceil(expires-now(s))),d=Math.floor(n/DAY),h=Math.floor(n%DAY/60);return d?d+"d "+h+"h":h?h+"h "+n%60+"m":n+"m";}
 O.PersistentMagic={rules,rule,now,owner,available,formDays,form,shape,list,prune,capFor,capacity,summonStatus,summonInfo,summonInfoHtml,isSummoning,summonKeyFor,register,sync,followers,remaining,byId,learned,skills,maxHp,revert,migrate,skillRule,checkMod,moveDelta,vision};
 })(window);
