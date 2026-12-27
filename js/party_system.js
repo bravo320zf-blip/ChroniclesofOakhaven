@@ -2051,7 +2051,7 @@
       const isHardcoreHero = !!(isHero && st?.hardcore);
       const card = document.createElement("div");
       card.setAttribute("data-party-drop", id);
-      card.className = `party-portrait-slot relative flex items-center gap-2 px-2 py-1 rounded-xl border transition select-none cursor-pointer min-w-[132px] sm:min-w-[154px] max-w-[178px] shrink-0 ${
+      card.className = `party-portrait-slot relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition select-none cursor-pointer w-full shrink-0 ${
         isAllyTargetable
           ? "bg-emerald-950/90 border-emerald-400 ring-2 ring-emerald-400/90 animate-pulse shadow-lg"
           : isActiveTurn

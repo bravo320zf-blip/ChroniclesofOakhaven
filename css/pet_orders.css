@@ -52,22 +52,26 @@
   #pet-active-label .pet-mini-actions .pet-support {white-space:normal;max-width:78px;}
 }
 #party-hud-row {align-items:flex-start;}
-.oh-hud-member-col {display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-shrink:0;}
-#party-hud-row .pet-rail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;}
+.oh-hud-member-col {display:flex;flex-direction:column;align-items:stretch;gap:4px;flex-shrink:0;width:174px;}
+@media(min-width:640px){.oh-hud-member-col{width:210px;}}
+.oh-hud-member-col .party-portrait-slot {width:100%;min-width:0;max-width:none;}
+#party-hud-row .pet-rail {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;}
 #party-hud-row .pet-rail:empty {display:none;}
 .pet-rail .pet-mini {
-  box-sizing:border-box; flex:none; width:auto; min-width:82px; max-width:116px; padding:3px 4px; border-radius:8px;
-  border:1px solid #b38146; color:#f8eddb; font:11px/1.1 system-ui,sans-serif;
+  box-sizing:border-box; flex:none; width:100%; min-width:0; max-width:none; padding:3px; border-radius:7px;
+  border:1px solid #b38146; color:#f8eddb; font:10px/1.1 system-ui,sans-serif;
   background:linear-gradient(120deg,#382317f7,#160f0afc); box-shadow:inset 0 0 0 1px #130b06;
 }
 .pet-rail .pet-mini .pet-mini-actions,
 .pet-rail .pet-mini .pet-owner,
+.pet-rail .pet-mini .pet-numbers,
 .pet-rail .pet-mini .pet-name strong {display:none;}
-.pet-rail .pet-pick {min-height:30px;padding:0;gap:4px;}
-.pet-rail .pet-pick img {width:26px;height:26px;}
+.pet-rail .pet-pick {flex-direction:column;align-items:center;justify-content:center;min-height:36px;padding:1px;gap:2px;}
+.pet-rail .pet-pick img {width:22px;height:22px;}
+.pet-rail .pet-summary {width:100%;}
 .pet-rail .pet-name {justify-content:center;}
-.pet-rail .pet-name b {font-size:10px;}
-.pet-rail .pet-life {margin:2px 0 0;height:4px;}
+.pet-rail .pet-name b {font-size:9px;letter-spacing:-0.02em;}
+.pet-rail .pet-life {margin:1px 0 0;height:3px;}
 .pet-rail .pet-current {border-color:#80e4bd;background:linear-gradient(120deg,#153934fa,#131a15fc);box-shadow:inset 3px 0 #67dbb2;}
 .pet-rail button {cursor:pointer; color:inherit; background:none; border:none; padding:0; font:inherit; min-width:0;}
 .pet-rail :is(button,summary):focus-visible { outline:2px solid #ffda86; outline-offset:-2px; }
