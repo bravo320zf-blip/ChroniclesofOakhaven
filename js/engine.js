@@ -21196,7 +21196,9 @@
         state.mp -= sp.mp;
         let tgtName = state.name;
         const comp = targetId !== "hero" ? (state.party || []).find(c => c.id === targetId && !c.downed && (c.hp || 0) > 0) : null;
+        const pet = (!comp && targetId !== "hero") ? magic().list(state).find(p => p && p.uid === targetId && (p.hp || 0) > 0) : null;
         if (comp) tgtName = comp.name;
+        else if (pet) tgtName = pet.name;
 
         if (sp.healDice || sp.healBase) {
           const statVal = curD.s[sp.healStat || sp.stat || "spirit"] || 0;
@@ -21209,6 +21211,11 @@
             comp.hp = Math.min(cMax, (comp.hp || 0) + h);
             toast(`💚 ${sp.name} heals ${comp.name} ${dr.label} (+${h} HP → ${comp.hp}/${cMax})!`, "good");
             addLog(`${sp.name}: Healed ${comp.name} for +${h} HP (${comp.hp}/${cMax}).`, "info");
+          } else if (pet) {
+            const pMax = pet.maxHp || 20;
+            pet.hp = Math.min(pMax, (pet.hp || 0) + h);
+            toast(`💚 ${sp.name} heals ${pet.name} ${dr.label} (+${h} HP → ${pet.hp}/${pMax})!`, "good");
+            addLog(`${sp.name}: Healed ${pet.name} for +${h} HP (${pet.hp}/${pMax}).`, "info");
           } else {
             state.hp = Math.min(curD.maxHp, state.hp + h);
             toast(`💚 ${sp.name} ${dr.label} (+${h} HP)!`, "good");
@@ -21219,6 +21226,9 @@
           if (comp) {
             comp.shieldTurns = Math.max(comp.shieldTurns || 0, sp.shieldTurns);
             toast(`🛡️ ${sp.name} shields ${comp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
+          } else if (pet) {
+            pet.shieldTurns = Math.max(pet.shieldTurns || 0, sp.shieldTurns);
+            toast(`🛡️ ${sp.name} shields ${pet.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
           } else {
             state.shieldTurns = Math.max(state.shieldTurns, sp.shieldTurns);
             toast(`🛡️ ${sp.name} (+3 AC for ${sp.shieldTurns} turns)!`, "info");
@@ -21229,6 +21239,9 @@
           if (comp) {
             comp.evadeTurns = Math.max(comp.evadeTurns || 0, sp.evadeTurns);
             toast(`🌑 ${sp.name} wards ${comp.name} (+2 AC for ${sp.evadeTurns} turns)!`, "info");
+          } else if (pet) {
+            pet.evadeTurns = Math.max(pet.evadeTurns || 0, sp.evadeTurns);
+            toast(`🌑 ${sp.name} wards ${pet.name} (+2 AC for ${sp.evadeTurns} turns)!`, "info");
           } else {
             state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
             toast(`🌑 ${sp.name} (+2 AC for ${sp.evadeTurns} turns)!`, "info");
@@ -21251,15 +21264,16 @@
         const curD = getDerived(state);
         const PartyMod = window.OAKHAVEN?.Party;
         const livingComps = (state.party || []).filter(c => c && !c.downed && !c.townRun && (c.hp || 0) > 0);
-        if (!allowSelf && livingComps.length === 0) {
-          return toast(`🤝 ${sp.name} targets an Ally Only — no living companions in party!`, "bad");
+        const livingPets = magic().list(state).filter(p => p && (p.hp || 0) > 0 && magic().available(state, p.ownerId));
+        if (!allowSelf && livingComps.length === 0 && livingPets.length === 0) {
+          return toast(`🤝 ${sp.name} targets an Ally Only — no living companions or pets in party!`, "bad");
         }
-        if (allowSelf && livingComps.length === 0) {
+        if (allowSelf && livingComps.length === 0 && livingPets.length === 0) {
           return applyOocSpellOnTarget(sp, "hero");
         }
 
         if (titleEl) titleEl.textContent = `${sp.icon || "✨"} Cast ${sp.name} (${sp.mp} MP)`;
-        if (subEl) subEl.textContent = allowSelf ? "Choose Yourself or a Party Companion to target:" : "Choose a Party Companion to target (Ally Only):";
+        if (subEl) subEl.textContent = allowSelf ? "Choose Yourself, a Companion, or a Pet to target:" : "Choose a Companion or Pet to target (Ally Only):";
         listEl.innerHTML = "";
 
         const addRow = (id, label, hpTxt, badge) => {
@@ -21280,6 +21294,11 @@
         livingComps.forEach(comp => {
           const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(comp, ITEMS_DB) : { maxHp: comp.maxHp || 30, ac: 12 };
           addRow(comp.id, `🤝 ${comp.name} (${comp.className})`, `HP ${comp.hp}/${cd.maxHp} • AC ${cd.ac}`, "Ally");
+        });
+        livingPets.forEach(pet => {
+          const owner = magic().owner(state, pet.ownerId);
+          const ownerLbl = pet.ownerId === "hero" ? "Your Pet" : `${(owner?.name || "Party").split(" ")[0]}'s Pet`;
+          addRow(pet.uid, `${pet.icon || "🐾"} ${pet.name} (${ownerLbl})`, `HP ${pet.hp}/${pet.maxHp || 20} • AC ${pet.ac || 12}`, "Pet");
         });
 
         if (closeBtn) closeBtn.onclick = () => modal.classList.add("hidden");
