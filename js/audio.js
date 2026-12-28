@@ -443,7 +443,7 @@
     if (name==='levelup') name='levelUp';
     const t=c.currentTime+.006;
     // Movement updates can arrive in bursts. Drop excess steps without queuing them.
-    const spacing = name === 'step' ? .38 : name === 'hover' ? .09 : .028;
+    const spacing = name === 'step' ? .28 : name === 'hover' ? .09 : .028;
     if (t - (lastEffect.get(name) ?? -1) < spacing) return;
     lastEffect.set(name,t);
     const rate=.94+Math.random()*.12;
