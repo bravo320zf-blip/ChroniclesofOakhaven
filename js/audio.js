@@ -442,7 +442,9 @@
     if (!c || c.state!=='running') return;
     if (name==='levelup') name='levelUp';
     const t=c.currentTime+.006;
-    if (t-(lastEffect.get(name)??-1)<(name==='hover'? .09:.028)) return;
+    // Movement updates can arrive in bursts. Drop excess steps without queuing them.
+    const spacing = name === 'step' ? .38 : name === 'hover' ? .09 : .028;
+    if (t - (lastEffect.get(name) ?? -1) < spacing) return;
     lastEffect.set(name,t);
     const rate=.94+Math.random()*.12;
     const hit=(type,f,d,v,delay=0)=>strike(type,t+delay,f*rate,d,v);
@@ -460,7 +462,12 @@
     }
     switch(name) {
       case 'hover': air(1450,.075,.043); break;
-      case 'step': air(680,.22,.17,0,240); hit('hide',116,.19,.094); air(2100,.15,.064,.065); break;
+      case 'step': {
+        const weight = .8 + Math.random() * .2;
+        air(460,.26,.068 * weight,0,215);
+        air(1240,.18,.026 * weight,.048,710);
+        break;
+      }
       case 'door': hit('steel',430,.23,.054); air(380,.63,.19,.055,155,3); hit('wood',112,.54,.19,.28); thud(.31,.13); break;
       case 'page': air(1700,.27,.14,0,4100); air(3200,.25,.1,.12,800); break;
       case 'scroll': air(740,.56,.16,0,3300); air(2600,.29,.11,.23,550); hit('wood',310,.15,.062,.34); break;
