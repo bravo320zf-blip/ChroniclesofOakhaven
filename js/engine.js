@@ -194,7 +194,7 @@
       TAVERN_NPCS.push({
         id: `inn_rumor_${adv.id}`,
         name: patronName,
-        role: `Tavern Rumor • ${adv.difficulty || "Adventure"} (${lvlTag})`,
+        role: `Tavern Rumor • ${questRisk(adv).label} (${lvlTag})`,
         discoverQuest: adv.id,
         greeting: `"You look handy with steel and spell, friend. Have you heard the talk about ${adv.title}? ${adv.summary}"`,
         options: [
@@ -965,6 +965,11 @@
         renderSlotsModal();
         openHallOfLegendsModal();
       }
+    }
+
+    function holdsLine() {
+      const shield = ITEMS_DB[state?.equipment?.offhand];
+      return state?.classId === "warrior" && /shield|buckler|aegis|pavise/i.test(shield?.name || "");
     }
 
     function getEffectiveEnemyAc(c = activeCombat, coverBonus = 0) {
@@ -2131,6 +2136,8 @@
       if (!entry) return null;
       const id = getEntryId(entry);
       const qty = getEntryQty(entry);
+      if (state.activeAdv?.stats && !state.activeAdv.results && containerKey==="backpack" && /potion|elixir|draught/i.test(ITEMS_DB[id]?.name||""))
+        state.activeAdv.stats.potions++;
       if (qty <= 1) arr.splice(index, 1);
       else arr[index] = { id, qty: qty - 1 };
       return id;
@@ -3104,6 +3111,7 @@
     const playOptions = window.OAKHAVEN.playOptions = {};
     const settingsBox = document.getElementById("play-options");
     for (const [key, label, values] of [
+      ["preview","Action previews",["Attacks and moves","Attacks only","Off"]],
       ["speed","Enemy speed",["Normal","Fast","Very fast"]],
       ["finish","End turn when spent",["Automatic","Manual"]],
       ["effects","Companion animations",["Full","Reduced"]],
@@ -3136,17 +3144,84 @@
       settingsBox?.append(row);
     }
 
-    function starterRumors() {
-      const pool = Object.values(ADVENTURES).filter(a => a && !a.reqQuest &&
-        !a.id.startsWith("_") && !a.isRandomEncounter && (a.recommendedLevel || 1) === 1);
-      const groups = [[],[],[]];
-      for (const a of pool) {
-        const foe = Object.values(a.pages).find(p => p.enemy)?.enemy;
-        const tier = foe && (!foe.flee || foe.hp >= 20) ? 2 :
-          a.difficulty === "Easy" && foe?.flee && foe.hp <= 16 ? 0 : 1;
-        groups[tier].push(a);
+    // Keep the lesson addressable on reload, outside every random quest pool.
+    const lessonId = "_road_lesson";
+    const leaveLesson = {t:"Skip training and enter Oakhaven",finishLesson:"square"};
+    Object.defineProperty(ADVENTURES,lessonId,{value:{
+      id:lessonId,title:"The Road to Oakhaven",subtitle:"Practice with the watch",isRandomEncounter:true,
+      recommendedLevel:1,totalPages:5,pages:{
+        1:{zone:"Coach road",title:"Bootprints in the mud",
+          text:"Rain has erased the road signs. A watchwoman points to two trails. ‘Which one leads to the gate?’ Choose a check, then pick who rolls. Two dice plus your bonuses must meet the difficulty. A failed roll is safe here.",
+          choices:[{t:"Follow the wagon ruts",check:{stat:"spirit",skill:"Perception",dc:8,pass:2,fail:2,
+            passMsg:"You spot the gatehouse lantern.",failMsg:"The watchwoman whistles you back from a dead end."}},leaveLesson]},
+        2:{zone:"Gatehouse",title:"A friendly challenge",
+          text:["‘Show me your footwork.’ Tap a reachable square to inspect the route. Moving away from a foe can invite a free attack.",
+            "If a foe is too far away, Dash to close the gap, then End Turn. Select a foe and Strike to approach and swing. With a bow, choose Ranged and tap the target. Keep some distance for a better shot.",
+            "Try a potion as a bonus action while hurt, then attack and End Turn. You cannot die here. Your starting supplies are restored when you leave."],
+          choices:[{t:"Enter the practice ring",to:3},leaveLesson]},
+        3:{zone:"Practice ring",title:"The watchwoman’s drill",
+          text:"Strike or shoot, then End Turn. Use a potion before you fall low. Flee to leave the ring.",
+          enemy:{name:"Gatehouse Sparring Partner",desc:"A watchwoman with a padded staff",hp:8,atk:1,ac:8,dmg:1,flee:4},
+          choices:[{t:"Collect your supplies",to:4}]},
+        4:{zone:"Supply cart",title:"A light for the road",
+          text:"‘Take a torch for your first expedition.’ Find it in your backpack under Gear. A lit torch gives +2 to adventure checks. Stars protect items from sale.",
+          choices:[{t:"Pack the torch and rest",onChoose:{item:"torch",healHp:1000,healMp:1000},to:5}]},
+        5:{zone:"Oakhaven",title:"A seat by the fire",
+          text:"The Rusty Flagon offers beds and traveling companions. Inspect a recruit’s personality, sign-on fee and upkeep before hiring. Open your Journal to track the rumor you chose, then leave through the outskirts.",
+          choices:[{t:"Meet the tavern patrons",finishLesson:"tavern"},{t:"Explore the town square",finishLesson:"square"}]}
       }
-      return groups.map(group => group[Math.floor(Math.random()*group.length)]);
+    }});
+    function finishLesson(district) {
+      const kit=state.trainingKit;
+      if (kit) {
+        Object.assign(state,kit);
+        delete state.trainingKit;
+      }
+      enterTown(district,district==="tavern");
+      saveHero();
+    }
+
+    // Shortest successful routes count each fight once. The upper bound includes optional rooms.
+    function questRisk(adv, hero=null) {
+      const rooms=Object.values(adv.pages), foes=rooms.map(p=>p.enemy).filter(Boolean);
+      const boss=foes.some(f=>f.isBoss || f.hp>=28), locked=foes.filter(f=>!f.flee).length;
+      const heals=rooms.filter(p=>p.onEnter?.healHp || p.choices?.some(c=>c.onChoose?.healHp)).length;
+      const routes=new Map(), pending=[[1,0,0]];
+      let fights=Infinity,checks=Infinity;
+      while(pending.length){
+        const [id,b,c]=pending.pop(),p=adv.pages[id];
+        if(!p) continue;
+        const old=routes.get(String(id));
+        if(old && old.b<=b && old.c<=c)continue;
+        routes.set(String(id),{b:Math.min(b,old?.b??Infinity),c:Math.min(c,old?.c??Infinity)});
+        const next=b+Number(!!p.enemy);
+        if(p.ending){fights=Math.min(fights,next);checks=Math.min(checks,c);continue}
+        for(const choice of p.choices||[]){
+          const test=choice.check||choice.luck;
+          if(test)pending.push([test.pass,next,c+1],[test.fail,next,c+1]);
+          else if(choice.to)pending.push([choice.to,next,c]);
+        }
+      }
+      if(!Number.isFinite(fights)){fights=foes.length;checks=0}
+      const peak=Math.max(0,...foes.map(f=>(f.hp||15)+2*(f.dmg||4)+(f.ac||10)-10));
+      const base=peak/10+(foes.some(f=>!f.flee && f.hp>=23 && !f.isBoss)?1.6:0)+fights*.65+Math.min(foes.length,6)*.22+Number(boss)+
+        Math.min(locked,3)*.45+Math.min(checks,4)*.3-Math.min(heals,2)*.4;
+      const party=hero?window.OAKHAVEN.Society.living(hero):[];
+      const risk=base+(hero?((adv.recommendedLevel||1)-hero.level)*.55+
+        (hero.hp<getDerived(hero).maxHp/2?1:0)-party.reduce((n,c)=>n+Math.min(1,(c.level||1)/hero.level),0):0);
+      const label=risk<5?"Moderate":risk<5.8?"Challenging":"Dangerous";
+      const count=fights===foes.length?fights:fights+"–"+foes.length;
+      const size=base<5?1:base<5.8?2:base<8?3:4;
+      return {risk,boss,checks,locked,fights,label,summary:label+" • "+count+" possible fights • "+
+        (boss?"Boss • ":"")+(locked?"Limited escape • ":"")+"Suggested party of "+size};
+    }
+
+    function starterRumors() {
+      const pool=Object.values(ADVENTURES).filter(a=>a && !a.reqQuest && !a.id.startsWith("_") &&
+        !a.isRandomEncounter && (a.recommendedLevel||1)===1).map(a=>({a,...questRisk(a)})).sort((a,b)=>a.risk-b.risk);
+      const size=Math.ceil(pool.length/3);
+      return [pool.slice(0,size),pool.slice(size,2*size),pool.slice(2*size)].map(group=>
+        group[Math.floor(Math.random()*group.length)]?.a);
     }
 
     function offerRumors() {
@@ -3157,8 +3232,8 @@
         const option = document.createElement("option");
         option.value = adv.id;
         option.textContent = ["Local Trouble","Dangerous Work","A Risky Proposition"][i]+" — "+adv.title;
-        option.dataset.detail = [ "Gentler foes with an escape route.", "Standard challenge.",
-          "Tougher foes or no escape. Earn 20% extra completion gold." ][i]+" "+(adv.summary || adv.subtitle || "");
+        option.dataset.detail = questRisk(adv).summary + (i===2?" • +20% completion gold":"") +
+          " — "+(adv.summary || adv.subtitle || "");
         option.dataset.risky = String(i===2);
         rumor.append(option);
       });
@@ -3552,6 +3627,14 @@
       saveToSlot(activeSaveSlot, true);
       showMainScreen();
       enterTown("square");
+      if (document.getElementById("road-lesson")?.checked === true) {
+        const kit={};
+        for (const key of ["hp","mp","currentLuck","backpack","equipment","dailyItemCharges","dailyClassAbilityUsed",
+          "rangedCharges","shieldTurns","evadeTurns","persistentSummons","wildShape","worldTime"])
+          kit[key] = state[key] == null ? null : JSON.parse(JSON.stringify(state[key]));
+        state.trainingKit=kit;
+        startAdventure(lessonId);
+      }
     }
 
     function showMainScreen() {
@@ -14624,6 +14707,31 @@
     /* ------------------------------------------------------------
        8. ADVENTURE ENGINE, SKILL CHECKS, COMBAT & DEATH
        ------------------------------------------------------------ */
+    function beginTripStats() {
+      return {start:getWorldAbsMinutes(),foes:0,potions:0,trust:Object.fromEntries(
+        (state.party||[]).map(c=>[c.id,window.OAKHAVEN.Society.bond(c).trust||0]))};
+    }
+
+    function tripResults(trip) {
+      const stats=trip.stats;
+      if(!stats)return null; // A legacy adventure lacks a baseline.
+      const change=(state.party||[]).reduce((sum,c)=>sum+(typeof stats.trust[c.id]==="number"?
+        window.OAKHAVEN.Society.bond(c).trust-stats.trust[c.id]:0),0);
+      return {foes:stats.foes,potions:stats.potions,trust:change,minutes:Math.max(0,getWorldAbsMinutes()-stats.start),
+        discoveries:new Set(trip.codewords).size,xp:(trip.lootXp||0)+(trip.endingXpAward||0),
+        gold:(trip.lootGold||0)+(trip.endingGoldAward||0)};
+    }
+
+    function resultsHtml(r,full=true){
+      if(!r)return "";
+      const minutes=Number(r.minutes);
+      const values=[["Foes defeated",Number(r.foes)],["Potions used",Number(r.potions)],
+        ["Discoveries",Number(r.discoveries)],["Party trust",(r.trust>0?"+":"")+Number(r.trust)],
+        ["Elapsed",Math.floor(minutes/1440)+"d "+Math.floor(minutes%1440/60)+"h "+minutes%60+"m"]];
+      if(full)values.unshift(["Total XP",Number(r.xp)],["Party gold",Number(r.gold)]);
+      return '<div class="trip-results">'+values.map(([k,n])=>"<div><strong>"+n+"</strong>"+k+"</div>").join("")+"</div>";
+    }
+
     function startAdventure(advId) {
       const adv = ADVENTURES[advId];
       if (!adv) return;
@@ -14665,7 +14773,7 @@
         state.innRested = false;
         state.templeBlessed = false;
       }
-      state.activeAdv = { id: advId, page: 1, codewords: [], entered: [], defeated: [], dead: false, classAbilityUsed: !!state.dailyClassAbilityUsed, torchLit: false, itemCharges: { ...(state.dailyItemCharges || {}) }, lootItems: [], lootGold: 0, lootXp: 0 };
+      state.activeAdv = { id: advId, stats:beginTripStats(), page: 1, codewords: [], entered: [], defeated: [], dead: false, classAbilityUsed: !!state.dailyClassAbilityUsed, torchLit: false, itemCharges: { ...(state.dailyItemCharges || {}) }, lootItems: [], lootGold: 0, lootXp: 0 };
       activeCombat = null;
       sfx("quest");
       bgm("adventure");
@@ -14698,6 +14806,7 @@
       state.activeAdv.page = pageNum;
       if (pageNum > 1) sfx("page");
 
+      if (page.safeRetreat && !page.enemy) companionMoment("camp");
       if (page.onEnter && !state.activeAdv.entered.includes(pageNum)) {
         state.activeAdv.entered.push(pageNum);
         applyAdvEffect(page.onEnter);
@@ -14801,6 +14910,12 @@
         sfx("victory");
         addLog(`Completed ${adv.title}: ${page.ending.title}! (+${endXp} XP, +${endGold} GP${matNamesStr})`, "gold");
         advanceWorldTime(60);
+        if (!adv.isRandomEncounter && state.activeAdv.stats) {
+          const results=tripResults(state.activeAdv);
+          state.activeAdv.results=results;
+          const entry=state.questJournal.find(q=>q.id===adv.id);
+          if(entry)entry.results=results;
+        }
       }
 
       renderAdvPage(banner);
@@ -14849,6 +14964,54 @@
         }, opts.delayMs || 180);
       }
       return { heroNames, randomShares, rollIds, allDropped: ids };
+    }
+
+    // A companion can take one initiative per trip. Keep the result in the log, without pausing.
+    function companionMoment(kind) {
+      const trip=state.activeAdv, society=window.OAKHAVEN.Society;
+      if(!trip || trip.id===lessonId || !society || !state.party?.length)return;
+      const used=trip.companionActions ||= {};
+      const members=society.living(state).filter(c=>!used[c.id]);
+      const eligible=members.filter(c=>{
+        const trust=society.bond(c).trust;
+        if(kind==="rescue")return trust>=50;
+        if(trust<0)return false;
+        if(kind==="camp")return ["Kindhearted","Devout"].includes(c.personality) || c.classId==="cleric";
+        if(kind==="loot")return ["Mercenary","Witty"].includes(c.personality) || c.classId==="rogue";
+        if(kind==="scout")return ["Stoic","Scholarly"].includes(c.personality) || c.classId==="ranger";
+        return kind==="challenge" && (["Boisterous","Restless"].includes(c.personality)||c.classId==="barbarian");
+      });
+      const actor=eligible.sort((a,b)=>society.bond(b).trust-society.bond(a).trust)[0];
+      if(!actor)return;
+      let note;
+      if(kind==="rescue"){
+        if(state.hp<=0 || state.hp>getDerived(state).maxHp*.25)return;
+        const amount=Math.ceil(getDerived(state).maxHp*.12);
+        state.hp+=amount;
+        note="pulls you to safety and restores "+amount+" HP.";
+      } else if(kind==="camp"){
+        const heal=Math.min(5,getDerived(state).maxHp-state.hp);
+        if(heal<=0)return;
+        state.hp+=heal; note="binds your wounds for "+heal+" HP.";
+      } else if(kind==="loot"){
+        actor.gold=(actor.gold||0)+2;
+        state.gold+=3;trip.lootGold+=3;
+        note="spots five coins under the fallen foe, keeps two and hands you three.";
+      } else if(kind==="scout"){
+        if(activeCombat.rattledTurns>0)return;
+        activeCombat.rattledTurns=1;
+        note="calls out an opening. Enemy attacks suffer −1 this round.";
+      } else {
+        if(!activeCombat.isBoss)return;
+        activeCombat.heroAtkBuff=Math.max(activeCombat.heroAtkBuff||0,2);
+        activeCombat.heroAtkBuffTurns=Math.max(2,activeCombat.heroAtkBuffTurns||0);
+        note="challenges the champion. You gain +2 attack for two rounds.";
+      }
+      used[actor.id]=kind;
+      const line=actor.name+" "+note;
+      if(activeCombat)activeCombat.log.unshift(line);
+      addLog(line,"good");
+      return actor;
     }
 
     function applyAdvEffect(eff) {
@@ -15129,6 +15292,7 @@
     }
 
     function executeAdvChoice(ch, actorCtx = null) {
+      if (state.activeAdv?.id===lessonId && ch.finishLesson) return finishLesson(ch.finishLesson);
       if (ch.mp) {
         if (state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
         state.mp -= ch.mp;
@@ -15323,7 +15487,7 @@
           activeCombat.log.unshift(`🧠 Mind Over Matter absorbs ${mpAbsorbed} dmg with MP!`);
         }
       }
-      state.hp = Math.max(0, state.hp - hpDmg);
+      state.hp = Math.max(state.activeAdv?.id===lessonId ? 1 : 0, state.hp - hpDmg);
       let unbrokenSaved = false;
       if (state.hp <= 0 && activeCombat && ks.ks_unbroken_vow && !activeCombat.unbrokenVowTriggered) {
         activeCombat.unbrokenVowTriggered = true;
@@ -15343,6 +15507,10 @@
     }
 
     function triggerDeath(lastNote = "") {
+      if (state?.activeAdv?.id===lessonId) {
+        window.OAKHAVEN.VTT?.stop();
+        return finishLesson("square");
+      }
       window.OAKHAVEN_NARRATOR?.stop(true);
       activeCombat = null;
       if (state) state.outskirtsExpedition = null;
@@ -15485,6 +15653,7 @@
       let dmg = Math.max(2, Math.round(((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult + 1) * scaling.dmgMult));
 
       const notes = [];
+      if (holdsLine()) notes.push("Hold the Line • Block 1 extra weapon damage, brace against the first slam and gain Shield after a kill.");
       if (state.trailWard) {
         state.shieldTurns = Math.max(2,state.shieldTurns||0);
         state.trailWard = false;
@@ -15571,6 +15740,7 @@
         usedAbilities: [],
         log: [`⚔ [${scaling.mode.label.toUpperCase()}] Battle begins against ${tpl.name}!`, ...notes]
       };
+      companionMoment("challenge") || companionMoment("scout");
       if (getSubclassPassiveTotals(state).keystones?.ks_ghost_dance) {
         state.evadeTurns = Math.max(state.evadeTurns || 0, 2);
         activeCombat.log.unshift(`🌒 Ghost Dance shrouds you in Evade (2t)!`);
@@ -15595,12 +15765,14 @@
             if (v.state.hero.actionUsed) return toast("Action already used! Move, use a Bonus Action, control a Summon, or click End Turn.", "info");
             const dist = v.getDistFt();
             const wp = v.state.weapon;
-            if (dist > (wp?.meleeReach || 5) && (rangedGear.profile(state)?.remaining || dist > (wp?.meleeReach || 5) + v.state.hero.moveLeft)) {
+            if (dist > (wp?.meleeReach || 5) && rangedGear.profile(state)?.remaining && !activeCombat.wildShapeActive) {
               combatRangedStrike(v.getSelectedEnemy());
             } else {
               combatStrike(false);
             }
           },
+          previewMove: (path,walk) => playOptions.preview==="Attacks and moves"
+            ? previewAction("Move","",path,walk) : walk(),
           confirmExit: confirmCombatExit,
           onStepExit: () => combatFlee(),
           grantStealthEvade: () => { state.evadeTurns = Math.max(state.evadeTurns, 1); },
@@ -15710,10 +15882,15 @@
         ? Math.max(1, Math.round(afterVuln * activeCombat.heroDmgMult))
         : afterVuln;
       if (v && v.active && v.state) {
+        const before = isHeroActive && holdsLine() ? v.getLivingEnemies().length : 0;
         if (Array.isArray(targetEnemies)) {
           for (const e of targetEnemies) v.applyDamageToEnemy(e, finalDmg, activeCombat);
         } else {
           v.applyDamageToSelected(finalDmg, activeCombat);
+        }
+        if (before && activeCombat.hp > 0 && v.getLivingEnemies().length < before) {
+          state.shieldTurns = Math.max(state.shieldTurns || 0,2);
+          activeCombat.log.unshift("Hold the Line • +3 AC for two rounds.");
         }
       } else {
         activeCombat.hp = Math.max(0, activeCombat.hp - finalDmg);
@@ -16028,7 +16205,7 @@
       const tot = er.total + atk - (foe.petBlind || 0);
       foe.petBlind = 0;
       if (tot >= targetAc || er.total === 12) {
-        let hitDmg = Math.max(1, (foe.dmg || activeCombat.dmg) - (allyVictim ? 0 : (subP.dmgReduce || 0)));
+        let hitDmg = Math.max(1, (foe.dmg || activeCombat.dmg) - (allyVictim ? 0 : (subP.dmgReduce || 0) + Number(holdsLine())));
         if (!allyVictim && activeCombat.rageActive) hitDmg *= 2;
         sfx("enemyHit");
         if (allyVictim) {
@@ -16066,6 +16243,79 @@
       renderSheet();
     }
 
+    function rangedDefense(target, los) {
+      const v = window.OAKHAVEN.VTT;
+      const engaged = !activeCombat.stunned && v.getLivingEnemies().some(e => !e.stunned && v.getUnitDistFt(e,v.state.hero)<=5);
+      const guarded = !activeCombat.stunned && target && v.getLivingEnemies().some(e => e!==target && !e.stunned &&
+        /guard|shield|knight|sentinel|warden/i.test(e.name) && v.getUnitDistFt(e,target)<=5);
+      const cover = los?.halfCover ? (hasSkill(state,"Perception") ? 1 : 2) : 0;
+      const suppressed = activeCombat.suppressedRound != null && activeCombat.suppressedRound === v.state?.round;
+      return {engaged,ac:cover + (guarded?2:0) + (engaged?3:0) + (suppressed?2:0),
+        reasons:[cover && "Cover +"+cover,guarded && "Shield guard +2",engaged && "In melee +3, no aim bonus",suppressed && "Suppression +2"].filter(Boolean).join(", ")};
+    }
+
+    function strikeAttack(d,shot,defense) {
+      const aim = shot ? shot.accuracy + (defense.engaged ? 0 : Math.floor((d.s[shot.stat] || 0)/2)) : 0;
+      return d.atk + aim + (activeCombat.heroAtkBuffTurns>0 ? activeCombat.heroAtkBuff : 0) +
+        (activeCombat.huntersMark?3:0);
+    }
+
+    function strikePreview(target,shot,los,lucky=false) {
+      const d=getDerived(state), sub=getSubclassPassiveTotals(state), ks=sub.keystones||{};
+      const defense=shot?rangedDefense(target,los):{ac:0,reasons:""};
+      const atk=strikeAttack(d,shot,defense), ac=getEffectiveEnemyAc(activeCombat,defense.ac);
+      const mod=activeCombat.nextAttackMods;
+      const threshold=activeCombat.huntersMark?Math.min(sub.critRange||12,10):sub.critRange||12;
+      let hits=0,crits=0;
+      for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
+        const critical=!ks.ks_resolute_technique && (mod?.guaranteedCrit || a+b>=threshold);
+        if(critical)crits++;
+        if(critical || ks.ks_resolute_technique || a+b+atk>=ac)hits++;
+      }
+      let luckyRolls=0;
+      if(lucky)for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b<=state.currentLuck)luckyRolls++;
+      const luck=luckyRolls/36;
+      const damage=die=>{
+        let n=die+(shot ? shot.power+Math.max(1,Math.floor((d.s[shot.stat]||1)/2)+Math.floor(atk/4)) :
+          Math.max(1,Math.floor(atk/3)));
+        if(activeCombat.huntersMark)n+=4;
+        if(!shot && activeCombat.wildShapeActive)n=Math.max(1,n+(activeCombat.wildShapeForm?.dmg||0));
+        if(activeCombat.undead)n+=sub.undeadDmgBonus||0;
+        if(activeCombat.isBoss)n+=sub.bossDmgBonus||0;
+        n+=mod?.dmgBonus||0;
+        if(mod?.dmgMult)n=Math.round(n*mod.dmgMult);
+        if(!shot && activeCombat.rageActive)n*=2;
+        if(ks.ks_ancestral_bond)n=Math.max(1,Math.round(n*.65));
+        if(ks.ks_avatar_of_fire)n+=4;
+        if(shot)n=applyElementalMod(n,shot.element,activeCombat).dmg;
+        if(activeCombat.bossBulwarkActive&&!mod?.armorShred)n=Math.max(1,Math.round(n*.65));
+        return n;
+      };
+      const name=shot?.name||activeCombat.wildShapeForm?.name||ITEMS_DB[state.equipment.weapon]?.name||"Strike";
+      return [name+" → "+target.name,Math.round(100*(hits+(36-hits)*luck)/36)+"% hit",
+        Math.round(100*crits/36)+"% critical",damage(1)+"–"+damage(shot?.die||6)+" base damage",
+        lucky?"Spend 1 Luck for a chance at +4":"",defense.reasons].filter(Boolean).join(" • ");
+    }
+
+    async function previewAction(title,message,path,commit) {
+      const v=window.OAKHAVEN.VTT, s=v.state, battle=activeCombat, round=s.round;
+      const unit=v.getActiveUnit();
+      const route=path?.length?v.routeReport(path,unit,title==="Strike"):"";
+      s.previewPath=path;
+      const modal=document.getElementById("modal-game-dialog");
+      modal.classList.add("route-preview");
+      let accepted;
+      try {
+        accepted=await window.OAKHAVEN.Dialog.confirm({title,message:[message,route].filter(Boolean).join(" • "),
+          confirmText:title,cancelText:"Cancel"});
+      } finally {
+        modal.classList.remove("route-preview");
+        s.previewPath=null;
+      }
+      if(accepted && v.active && v.state===s && activeCombat===battle && s.round===round &&
+          s.turn==="hero" && !s.moving && v.getActiveUnit()===unit)commit();
+    }
+
     function combatRangedStrike(directTarget = null) {
       if(magic().form(state,state))return toast("Animal forms use natural melee attacks.","info");
       if (!activeCombat || activeCombat.victoryPending) return;
@@ -16075,19 +16325,20 @@
       if(!shot)return toast("Equip a ranged weapon first.","info");
       if(!shot.remaining)return toast(shot.capacity?"Charge this weapon outside combat.":shot.feed+" in your backpack.","info");
       const maxRange=shot.rangeFt;
-      const executeRanged = (target, dist, los) => {
+      const executeRanged = (target, dist, los, confirmed=false) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (!checkVttActionReady()) return;
         if(dist>maxRange||los?.blocked||target?.hp<=0)return;
+        if (!confirmed && target && v?.active && playOptions.preview!=="Off")
+          return previewAction("Shoot",strikePreview(target,shot,los),[],()=>executeRanged(target,dist,los,true));
         if(!rangedGear.spend(state,shot))return toast("Loadout changed. Choose a shot again.","info");
         consumeVttAction();
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
-        const effAtk = d.atk + shot.accuracy + Math.floor((d.s[shot.stat] || 0) / 2)
-          + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
-          + (activeCombat.huntersMark ? 3 : 0);
-        const hasPerception = (state.skills || []).includes("Perception");
-        const coverBonus = los?.halfCover ? (hasPerception ? 1 : 2) : 0;
+        const defense = rangedDefense(target,los);
+        const effAtk = strikeAttack(d,shot,defense);
+        if (dist > 5) activeCombat.underFire = true;
+        const coverBonus = defense.ac;
         const effEnemyAc = getEffectiveEnemyAc(activeCombat, coverBonus);
         const r = roll2d6();
         const tot = r.total + effAtk;
@@ -16156,7 +16407,7 @@
           sfx("miss");
           const selE = target || v?.state?.enemy;
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, "MISS", "#94a3b8", fxRes.impactMs);
-          activeCombat.log.unshift(`🏹 ${shot.name} missed (${dist}ft${coverBonus ? ", Half Cover +2 AC" : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
+          activeCombat.log.unshift(`🏹 ${shot.name} missed (${dist}ft${coverBonus ? ", "+defense.reasons : ""}) [${r.d1}+${r.d2}]+${effAtk}=${tot} vs AC ${effEnemyAc}!`);
         }
         combatAfterPlayer(fxRes.impactMs);
       };
@@ -16175,7 +16426,7 @@
       });
     }
 
-    function combatStrike(lucky = false) {
+    function combatStrike(lucky = false,confirmed=false) {
       if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
       // If controlling a Summoned Ally, Strike commands that Summoned Ally!
@@ -16194,6 +16445,9 @@
             v.flashMeleeRange(reach);
             return toast(`Out of melee reach (${approach.distFt}ft away, ${approach.moveLeft}ft move left). Move closer, Dash, or use 🏹 Ranged!`, "bad");
           }
+          if (!confirmed && playOptions.preview!=="Off" && v.getSelectedEnemy())
+            return previewAction("Strike",strikePreview(v.getSelectedEnemy(),null,null,lucky),approach.path,
+              ()=>combatStrike(lucky,true));
           if (approach.path && approach.path.length > 0) {
             activeCombat.log.unshift(`🥾 Advancing ${approach.moved} ft step-by-step into melee reach!`);
             v.walkHeroPath(approach.path, () => {
@@ -16213,9 +16467,7 @@
       consumeVttAction();
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
-      const effAtk = d.atk
-        + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0)
-        + (activeCombat.huntersMark ? 3 : 0);
+      const effAtk = strikeAttack(d);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const r = roll2d6();
       let bonus = 0;
@@ -18029,6 +18281,7 @@
     async function confirmCombatExit(threatened = false) {
       const fight = activeCombat;
       if (!fight?.flee) return false;
+      if (state.activeAdv?.id===lessonId) return true;
       const raw = hasSkill(state,"Stealth") ? 0 : Math.max(1, fight.dmg-1);
       const ks = getSubclassPassiveTotals(state).keystones || {};
       const mana = raw && ks.ks_mind_over_matter ? Math.min(state.mp,Math.max(1,Math.round(raw*.3))) : 0;
@@ -18047,6 +18300,10 @@
     function combatFlee() {
       if (!activeCombat || !activeCombat.flee) return toast("No escape from this battle!", "bad");
       const dest = activeCombat.flee;
+      if(state.activeAdv?.id===lessonId) {
+        window.OAKHAVEN.VTT.stop();
+        return goToAdvPage(4);
+      }
       if (!hasSkill(state,"Stealth")) {
         const dmg = Math.max(1, activeCombat.dmg - 1);
         applyHeroCombatDamage(dmg);
@@ -18062,8 +18319,14 @@
 
     function resolveCombatVictory() {
       const c = activeCombat;
+      if(state.activeAdv?.stats)state.activeAdv.stats.foes+=Math.max(1,
+        window.OAKHAVEN.VTT?.state?.enemies?.filter(enemy=>enemy.hp<=0).length||0);
       const subP = getSubclassPassiveTotals(state);
       window.OAKHAVEN?.VTT?.stop();
+      if (state.activeAdv.id===lessonId) {
+        activeCombat=null;
+        return goToAdvPage(4,{type:"good",text:"The watchwoman salutes. Training complete!"});
+      }
       state.activeAdv.defeated.push(c.pageNum);
       state.kills++;
       if (c.isBoss) state.bossKills = (state.bossKills || 0) + 1;
@@ -18154,10 +18417,12 @@
         addLog(`🏕️ Survival Recovery: Party restored +${hGain} HP & +${mGain} MP after battle.`, "good");
       }
       window.OAKHAVEN.Society?.victory(state,c=>window.OAKHAVEN.Party?.getCompanionDerived(c,ITEMS_DB));
+      const finder=companionMoment("loot");
       const goldTxt = goldSplit.shares > 1
         ? `+${goldSplit.heroGold} GP hero / +${goldSplit.compShare} GP allies`
         : `+${goldAward} GP`;
       const lootTags = [...lootRes.heroNames, ...lootRes.randomShares];
+      if(finder)lootTags.push(finder.name+" found +3 GP for you");
       if (lootRes.rollIds.length > 0) lootTags.push(`🎲 ${lootRes.rollIds.length} Roll Item${lootRes.rollIds.length === 1 ? "" : "s"}`);
       const msg = `🏆 Defeated ${c.name}! +${xpAward} XP, ${goldTxt}${lootTags.length ? ` • ${lootTags.join(", ")}` : ""}.`;
       sfx("victory");
@@ -18519,7 +18784,11 @@
         if (hasVtt) {
           const fx = v.playAbilityVfx({ kind: "spell", obj: { name: specialName, dmgType: aoeDmgType, aoe: { selfCentered: true, radiusSq: radSq } }, fromUnit: foe, toUnit: heroUnit, targeting: { mode: (isBreath || isNova || isSlam) ? "pbaoe" : "melee", rangeFt: radFt, radiusSq: radSq } });
           v.spawnFloatDelayed(heroUnit.x, heroUnit.y, isNova ? `✨ -${finalDmg}!` : (isBreath ? `🔥 -${finalDmg}!` : (isSlam ? `💥 -${finalDmg}!` : `⚔️ CLEAVE -${finalDmg}!`)), fxCol, fx.impactMs);
-          if (isSlam && state.hp > 0 && v.pushUnitAwayFrom) {
+          if (isSlam && state.hp > 0 && holdsLine() && !activeCombat.braced) {
+            activeCombat.braced = true;
+            v.spawnFloat(heroUnit.x,heroUnit.y,"BRACED","#fde68a");
+            activeCombat.log.unshift("Hold the Line • Resisted the first knockback.");
+          } else if (isSlam && state.hp > 0 && v.pushUnitAwayFrom) {
             const pushed = v.pushUnitAwayFrom(heroUnit, foe, 1);
             if (pushed > 0) v.spawnFloatDelayed(heroUnit.x, heroUnit.y, `💨 KNOCKBACK ${pushed}ft`, "#fbbf24", fx.impactMs + 90);
           }
@@ -19588,6 +19857,10 @@
           }
         } else {
           const d = getDerived(state);
+          if (ai.isRanged && v?.state && activeCombat.underFire) {
+            activeCombat.suppressedRound = v.state.round + Number(v.state.turnOrder.findIndex(t=>t.kind==="hero") < v.state.turnIdx);
+            activeCombat.log.unshift(foe.name+" lays down suppressing fire • +2 defense against shots.");
+          }
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
           const enemySyn = Party?.computeCompanySynergies?.(state, ITEMS_DB);
           const ironLineAc = (enemySyn?.ironLine && v?.isAllyWithinFt?.(10)) ? 1 : 0;
@@ -19597,7 +19870,7 @@
           if (tot >= heroAc || enemyCrit) {
             const baseFoeDmg = foe.dmg || activeCombat.dmg;
             let hitDmg = enemyCrit ? Math.round(baseFoeDmg * 1.5) : baseFoeDmg;
-            const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0);
+            const flatBlock = (subP.dmgReduce || 0) + (activeCombat.dmgReduceTurns?.amt || 0) + Number(holdsLine());
             if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
             if (activeCombat.rageActive) hitDmg *= 2;
             let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
@@ -19613,6 +19886,7 @@
             }
             sfx("enemyHit");
             applyHeroCombatDamage(hitDmg);
+            companionMoment("rescue");
             if (v?.state) v.spawnFloat(v.state.hero.x, v.state.hero.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
             if (flankBonus) extra += " [🐺 Flanked!]";
             if (activeCombat.undead && state.mp > 0 && roll(6) >= 4) {
@@ -19835,7 +20109,8 @@
         const upkeepDue = (!adv.isRandomEncounter && !retMap && Array.isArray(state.party) && state.party.length > 0)
           ? ` • 🍺 Inn Upkeep on Return: ${state.party.length * 50} GP`
           : "";
-        document.getElementById("ending-rewards-text").textContent = `Rewards Earned: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}${upkeepDue}`;
+        document.getElementById("trip-results").innerHTML=resultsHtml(state.activeAdv.results);
+        document.getElementById("ending-rewards-text").textContent = `Completion reward: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}${upkeepDue}`;
         if (primaryBtn) {
           if (retMap) {
             primaryBtn.textContent = alreadyAtNearest
@@ -22128,6 +22403,7 @@
       creation.hardcore = false;
       renderHardcoreToggle();
       renderCreationDifficulty();
+      document.getElementById("road-lesson").checked=false;
       offerRumors();
       initCreation();
     }
@@ -22858,7 +23134,9 @@
     document.getElementById("btn-c-bomb").addEventListener("click", () => combatItem("bomb"));
     const btnCTorch = document.getElementById("btn-c-torch");
     if (btnCTorch) btnCTorch.addEventListener("click", () => combatItem("torch"));
-    document.getElementById("btn-c-flee").addEventListener("click", combatFlee);
+    document.getElementById("btn-c-flee").addEventListener("click", async () => {
+      if (await confirmCombatExit()) combatFlee();
+    });
 
     // D&D 5e VTT Tactical Controls
     const btnCRanged = document.getElementById("btn-c-ranged");
@@ -23052,7 +23330,7 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h5 class="font-display text-sm font-bold text-amber-200 leading-snug">${isActive ? "⭐ " : ""}${adv.title}</h5>
-                <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${adv.difficulty} (Lv. ${adv.recommendedLevel}+)</div>
+                <div class="text-[11px] text-amber-400/80">${cleanSub ? `${cleanSub} &bull; ` : ""}${questRisk(adv,state).summary} (Lv. ${adv.recommendedLevel}+)</div>
               </div>
               <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                 ${hintBadgeHtml}
@@ -23140,6 +23418,7 @@
             <span class="px-2.5 py-0.5 rounded-full bg-amber-950/70 border border-amber-600/40 text-amber-300 font-semibold">🪙 +${entry.gold || 0} GP</span>
             ${dateStr ? `<span class="text-[10px] text-stone-500 ml-auto">${dateStr}</span>` : ""}
           </div>
+          ${resultsHtml(entry.results,false)}
           ${itemBadges ? `<div class="pt-1 border-t border-stone-800/80"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold mb-1">Loot &amp; Relics Earned</div><div class="flex flex-wrap gap-1.5">${itemBadges}</div></div>` : ""}
         `;
         card.querySelectorAll("[data-journal-item]").forEach(el => {

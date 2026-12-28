@@ -1663,7 +1663,28 @@
       const unit = this.getActiveUnit();
       const path = reconstructStepPath(s.reachable, unit.x, unit.y, tx, ty);
       if (!path || !path.length) return;
-      this.walkHeroPath(path);
+      const walk=()=>this.walkHeroPath(path);
+      if(this.callbacks?.previewMove)this.callbacks.previewMove(path,walk);
+      else walk();
+    },
+
+    routeReport(path,unit,attacking=false) {
+      const foes=this.getLivingEnemies(), threats=new Set();
+      let cost=0,prev=unit;
+      for(const step of path){
+        cost+=step.stepCost;
+        for(const e of foes)if(!unit.disengaged && !e.stunned && !e.reactionUsed &&
+          tileToUnitChebyshev(prev.x,prev.y,e)<=1 && tileToUnitChebyshev(step.x,step.y,e)>1)threats.add(e);
+        prev=step;
+      }
+      const protectedFrom=foes.filter(e=>{
+        const sight=checkLineAndCover(this.state.grid,e.x,e.y,prev.x,prev.y);
+        return sight.blocked||sight.halfCover;
+      }).length;
+      return ["Tile "+(prev.x+1)+", "+(prev.y+1),cost+" ft • "+(unit.moveLeft-cost)+" ft left",
+        attacking?"Strike spends your action":unit.actionUsed?"Action spent":"Action available after moving",
+        "Cover from "+protectedFrom+"/"+foes.length+" foes",
+        threats.size?"Opportunity attacks from "+[...threats].map(e=>e.name).join(", "):"No opportunity attacks"].join(" • ");
     },
 
     // Auto-step hero into melee reach of selected enemy (returns path or immediate ok)
@@ -2063,7 +2084,10 @@
         return { targetUnit: chosen, canAttack: true, isRanged: e.isRanged && curDist > 5, movedFt: 0, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
-      const reach = computeReachable(s.grid, e.x, e.y, e.speed, blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
+      // A melee foe can close once after the hero fires at range. Same collision rules as walking.
+      const charge = !e.isRanged && !e.charged && chosen.kind === "hero" &&
+        activeCombat.underFire && curDist > e.speed && curDist <= e.speed + 15 && !los.blocked;
+      const reach = computeReachable(s.grid, e.x, e.y, e.speed + (charge ? 10 : 0), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
       let best = null, bestScore = Infinity;
       for (let y = 0; y <= ROWS - sz; y++) {
         for (let x = 0; x <= COLS - sz; x++) {
@@ -2072,7 +2096,11 @@
           const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
           const targetD = e.isRanged ? 25 : 5;
           const hazPen = isHazard(x, y) ? 45 : 0;
-          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen;
+          const flank = d <= 5 && !e.isRanged && s.enemies.some(other =>
+            other !== e && other.hp>0 && unitDistFt(other,tgt)<=5 &&
+            (other.x-tgt.x)*(x-tgt.x)+(other.y-tgt.y)*(y-tgt.y)<0);
+          const conceal = activeCombat.underFire && l2.halfCover && d>5 ? 4 : 0;
+          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen - conceal - (flank ? 3 : 0);
           if (score < bestScore) {
             bestScore = score;
             best = { x, y, c: reach.dist[y][x], d, blocked: l2.blocked, halfCover: l2.halfCover };
@@ -2081,6 +2109,11 @@
       }
 
       if (best && (best.x !== e.x || best.y !== e.y)) {
+        if (charge && best.c > e.speed) {
+          e.charged = true;
+          activeCombat.log.unshift(e.name+" charges through the opening!");
+          this.spawnFloat(best.x,best.y,"CHARGE","#fbbf24");
+        }
         e.x = best.x; e.y = best.y;
         const canAtk = best.d <= enemyRange && !best.blocked;
         if (!canAtk) {
@@ -2782,6 +2815,17 @@
           ctx.fillText(warnTxt, bx + tw / 2, by + 7.5);
           ctx.restore();
         }
+      }
+
+      if(s.previewPath?.length) {
+        ctx.save();
+        ctx.strokeStyle="#ffda81";
+        ctx.lineWidth=3;
+        for(const step of s.previewPath)ctx.strokeRect(step.x*TILE+6,step.y*TILE+6,TILE-12,TILE-12);
+        const end=s.previewPath[s.previewPath.length-1];
+        ctx.fillStyle="rgba(250,205,105,.45)";
+        ctx.fillRect(end.x*TILE,end.y*TILE,TILE,TILE);
+        ctx.restore();
       }
 
       // 4.6 Interactive Targeting Preview (Yellow Range Reticles, AoE Footprint & Top Banner)
