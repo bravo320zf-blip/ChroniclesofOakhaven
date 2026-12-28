@@ -3149,7 +3149,7 @@
     const leaveLesson = {t:"Skip training and enter Oakhaven",finishLesson:"square"};
     Object.defineProperty(ADVENTURES,lessonId,{value:{
       id:lessonId,title:"The Road to Oakhaven",subtitle:"Practice with the watch",isRandomEncounter:true,
-      recommendedLevel:1,totalPages:5,pages:{
+      recommendedLevel:1,totalPages:9,pages:{
         1:{zone:"Coach road",title:"Bootprints in the mud",
           text:"Rain has erased the road signs. A watchwoman points to two trails. ‘Which one leads to the gate?’ Choose a check, then pick who rolls. Two dice plus your bonuses must meet the difficulty. A failed roll is safe here.",
           choices:[{t:"Follow the wagon ruts",check:{stat:"spirit",skill:"Perception",dc:8,pass:2,fail:2,
@@ -3163,14 +3163,57 @@
           text:"Strike or shoot, then End Turn. Use a potion before you fall low. Flee to leave the ring.",
           enemy:{name:"Gatehouse Sparring Partner",desc:"A watchwoman with a padded staff",hp:8,atk:1,ac:8,dmg:1,flee:4},
           choices:[{t:"Collect your supplies",to:4}]},
-        4:{zone:"Supply cart",title:"A light for the road",
-          text:"‘Take a torch for your first expedition.’ Find it in your backpack under Gear. A lit torch gives +2 to adventure checks. Stars protect items from sale.",
-          choices:[{t:"Pack the torch and rest",onChoose:{item:"torch",healHp:1000,healMp:1000},to:5}]},
-        5:{zone:"Oakhaven",title:"A seat by the fire",
+        4:{zone:"Supply cart",title:"The apprentice’s bench",
+          text:"A smith lends you supplies and eight practice coins. At the Forge, check the recipe, materials and fee before crafting. Which pair makes a Greater Potion? These exercises use borrowed supplies, separate from your backpack.",
+          choices:[{t:"Grind Glowcap Spores with Bone Dust",lesson:"brew"},{t:"Mix Iron Ore with Bone Dust",lesson:"ore"},leaveLesson]},
+        5:{zone:"Gatehouse camp",title:"Two hours until the bell",
+          text:"The next patrol leaves in two hours. A short rest costs two hours and restores 3d6 HP. A long rest restores health, mana and daily abilities by morning. A potion takes no travel time. Try a recovery plan.",
+          choices:[{t:"Take a short rest",lesson:"short"},{t:"Sleep until dawn",lesson:"long"},{t:"Drink the practice potion",lesson:"drink"},leaveLesson]},
+        6:{zone:"Recruiting post",title:"A second pair of hands",
+          text:"A clerk offers two practice contracts. Set aside 50 GP per companion for quest upkeep as well as the hiring fee. Pick a recruit to inspect the budget. No actual hire or payment is made.",
+          choices:[{t:"Inspect Bryn • Stoic Warrior • 30 GP",lesson:"bryn"},{t:"Inspect Mira • Kindhearted Cleric • 45 GP",lesson:"mira"},leaveLesson]},
+        7:{zone:"Recruiting post",title:"Where will they stand?",
+          text:"Frontliners engage the enemy. Support companions work best with room to cast. Choose a position for your recruit or review the other contract.",
+          choices:[{t:"Hold the front",lesson:"front"},{t:"Support from the rear",lesson:"rear"},{t:"Review contracts",to:6},leaveLesson]},
+        8:{zone:"Recruiting post",title:"A place in the company",
+          text:"In town, inspect a recruit before signing. Check their gear and personality in the party sheet. A trusted companion may intervene when your health is low.",
+          choices:[{t:"Try the other contract",to:6},{t:"Finish the drill",to:9},leaveLesson]},
+        9:{zone:"Oakhaven",title:"A seat by the fire",
           text:"The Rusty Flagon offers beds and traveling companions. Inspect a recruit’s personality, sign-on fee and upkeep before hiring. Open your Journal to track the rumor you chose, then leave through the outskirts.",
           choices:[{t:"Meet the tavern patrons",finishLesson:"tavern"},{t:"Explore the town square",finishLesson:"square"}]}
       }
     }});
+    function trainingChoice(action) {
+      const trip=state.activeAdv;
+      const pad=trip.practice ||= {hp:8,mp:3,hour:18,purse:100,potions:0};
+      const show=(page,text,type="good")=>goToAdvPage(page,{text,type});
+      if (trip.page===4) {
+        const recipe=CRAFT_RECIPES.find(r=>r.result==="greater_potion");
+        if(action!=="brew")return show(4,"Ore is for metalwork. Try the spores and bone dust.","info");
+        pad.potions=1;
+        return show(5,"Crafted "+ITEMS_DB[recipe.result].name+" • "+recipe.gold+" GP paid by the smith.");
+      }
+      if (trip.page===5) {
+        const old=pad.hp;
+        if(action==="drink"){pad.potions--;pad.hp=Math.min(32,pad.hp+ITEMS_DB.greater_potion.healHp);}
+        if(action==="short"){pad.hour+=2;pad.hp=Math.min(32,pad.hp+roll(6)+roll(6)+roll(6));}
+        if(action==="long"){pad.hour=7;pad.hp=32;pad.mp=12;}
+        return show(6,(action==="long"?"Dawn • You missed the patrol. ":"Ready for patrol. ")+
+          "Recovered "+(pad.hp-old)+" HP • "+pad.hour+":00 • "+pad.hp+"/32 HP • "+pad.mp+"/12 MP • "+pad.potions+" potion(s) left.");
+      }
+      if (trip.page===6) {
+        pad.guard=action==="bryn";
+        const fee=pad.guard?30:45, upkeep=window.OAKHAVEN.Party.UPKEEP_PER_COMPANION||50;
+        return show(7,(pad.guard?"Bryn • Warrior":"Mira • Cleric")+" • 100 GP − "+fee+" sign-on − "+upkeep+
+          " upkeep leaves "+(pad.purse-fee-upkeep)+" GP.");
+      }
+      if (trip.page===7) {
+        const good=pad.guard===(action==="front");
+        return show(8,pad.guard?(good?"Bryn holds the line and draws the raiders away.":"Bryn must spend movement to reach the raiders."):
+          (good?"Mira can heal from behind cover.":"Mira risks an opportunity attack when she moves away."),good?"good":"info");
+      }
+    }
+
     function finishLesson(district) {
       const kit=state.trainingKit;
       if (kit) {
@@ -14817,6 +14860,11 @@
         return;
       }
 
+      if(trip.id==="malakor"){
+        if(Number(pageNum)===37) earnHonor("niche");
+        if(trip.codewords.includes("GOBLIN_ALLY")) earnHonor("friend");
+      }
+      if(adv.title==="The Three Sluices" && Number(pageNum)===2) earnHonor("mill");
       if (page.enemy && !state.activeAdv.defeated.includes(pageNum)) {
         initCombat(page.enemy, pageNum);
       }
@@ -15292,6 +15340,7 @@
     }
 
     function executeAdvChoice(ch, actorCtx = null) {
+      if (state.activeAdv?.id===lessonId && ch.lesson) return trainingChoice(ch.lesson);
       if (state.activeAdv?.id===lessonId && ch.finishLesson) return finishLesson(ch.finishLesson);
       if (ch.mp) {
         if (state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
@@ -15487,6 +15536,7 @@
           activeCombat.log.unshift(`🧠 Mind Over Matter absorbs ${mpAbsorbed} dmg with MP!`);
         }
       }
+      if (activeCombat?.tally) activeCombat.tally.taken+=Math.min(state.hp,hpDmg);
       state.hp = Math.max(state.activeAdv?.id===lessonId ? 1 : 0, state.hp - hpDmg);
       let unbrokenSaved = false;
       if (state.hp <= 0 && activeCombat && ks.ks_unbroken_vow && !activeCombat.unbrokenVowTriggered) {
@@ -15512,6 +15562,7 @@
         return finishLesson("square");
       }
       window.OAKHAVEN_NARRATOR?.stop(true);
+      recordBattle("Defeat");
       activeCombat = null;
       if (state) state.outskirtsExpedition = null;
       sfx("death");
@@ -15634,6 +15685,7 @@
     });
 
     function initCombat(tpl, pageNum) {
+      if (state.activeAdv) state.activeAdv.canRecover=false;
       activeCombatSessionId++;
       const mySessionId = activeCombatSessionId;
       if (window.OAKHAVEN?.Party) {
@@ -15737,6 +15789,7 @@
         markVuln: null,
         tauntTurns: 0,
         unbrokenVowTriggered: false,
+        tally:{startHp:state.hp,taken:0,spent:0,enemyHealing:0},
         usedAbilities: [],
         log: [`⚔ [${scaling.mode.label.toUpperCase()}] Battle begins against ${tpl.name}!`, ...notes]
       };
@@ -16588,7 +16641,7 @@
           if(!ally)return toast("No space for a summon.","info");
           if (ally) {
             consumeVttSlot(slot);
-            if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
+            if (freshCastCost.resource === "hp") spendCombatHealth(freshCastCost.amount);
             else state.mp -= freshCost;
             sfx("summon");
             v.playAbilityVfx({ kind: "spell", obj: sp, toUnit: ally, targeting: tInfo.tgt });
@@ -16611,7 +16664,7 @@
             return;
           }
           consumeVttSlot(slot);
-          if (freshCastCost.resource === "hp") state.hp = Math.max(1, state.hp - freshCastCost.amount);
+          if (freshCastCost.resource === "hp") spendCombatHealth(freshCastCost.amount);
           else state.mp -= freshCost;
           sfxSpell(sp.dmgType, false, true);
           if (sp.evadeTurns) state.evadeTurns = Math.max(state.evadeTurns, sp.evadeTurns);
@@ -16654,7 +16707,7 @@
       const v = window.OAKHAVEN?.VTT;
       consumeVttSlot(slot);
       const costObj = (mpCost && typeof mpCost === "object") ? mpCost : { resource: "mp", amount: mpCost || 0 };
-      if (costObj.resource === "hp") state.hp = Math.max(1, state.hp - costObj.amount);
+      if (costObj.resource === "hp") spendCombatHealth(costObj.amount);
       else state.mp -= costObj.amount;
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
@@ -18204,7 +18257,7 @@
           activeCombat.log.unshift(`⚡ [DIVINE SMITE!] Radiant blow deals ${dmg} dmg${doubled ? " (2x vs Undead/Boss!)" : ""} and heals you for +${heal} HP!`);
         } else if (id === "eldritch_pact") {
           const hpCost = Math.min(Math.max(0, state.hp - 1), Math.max(2, Math.floor(state.hp * 0.2)));
-          state.hp = Math.max(1, state.hp - hpCost);
+          spendCombatHealth(hpCost);
           state.mp = d.maxMp;
           const dr = rollDiceSpec("3d6");
           const dmg = dr.total + (d.s.arcana || 0) + (d.s.spirit || 0);
@@ -18297,6 +18350,22 @@
       return ok && activeCombat === fight;
     }
 
+    function spendCombatHealth(amount) {
+      const paid=Math.min(Math.max(0,state.hp-1),amount);
+      if(activeCombat?.tally) activeCombat.tally.spent+=paid;
+      state.hp-=paid;
+    }
+
+    function recordBattle(outcome) {
+      const c=activeCombat,t=c?.tally;
+      if(!t || t.recorded || state.activeAdv?.id===lessonId) return;
+      t.recorded=true;
+      const entry={name:c.name,outcome,quest:ADVENTURES[state.activeAdv?.id]?.title,
+        dealt:Math.max(0,c.maxHp-Math.max(0,c.hp)+t.enemyHealing),
+        taken:t.taken, healed:Math.max(0,state.hp-t.startHp+t.taken+t.spent)};
+      state.encounterHistory=[entry,...(state.encounterHistory||[])].slice(0,20);
+    }
+
     function combatFlee() {
       if (!activeCombat || !activeCombat.flee) return toast("No escape from this battle!", "bad");
       const dest = activeCombat.flee;
@@ -18309,6 +18378,7 @@
         applyHeroCombatDamage(dmg);
         if (state.hp <= 0) return triggerDeath("Struck down while fleeing!");
       }
+      recordBattle("Retreat");
       activeCombat = null;
       window.OAKHAVEN?.VTT?.stop();
       refreshPersistentMagic(true);
@@ -18317,7 +18387,29 @@
       goToAdvPage(dest, { type:"info", text:"You disengaged and fell back." });
     }
 
+    // One recovery opportunity per victory. The next battle replaces an unused opportunity.
+    function recoveryAmount() {
+      if (activeCombat || !state.activeAdv?.canRecover || state.classId!=="arcanist" ||
+          state.hp<=0 || state.mp<4 || state.activeAdv.results) return 0;
+      const max=getDerived(state).maxHp;
+      return Math.max(0,Math.min(max-state.hp,Math.ceil(max*.15)));
+    }
+
+    function arcaneRecovery() {
+      const gain=recoveryAmount();
+      if (!gain) return;
+      state.activeAdv.canRecover=false;
+      state.mp-=4;
+      state.hp+=gain;
+      const text="Arcane Recovery • Restored "+gain+" HP for 4 MP.";
+      addLog(text,"good");
+      renderAdvPage({type:"good",text});
+      renderSheet();
+      saveHero();
+    }
+
     function resolveCombatVictory() {
+      recordBattle("Victory");
       const c = activeCombat;
       if(state.activeAdv?.stats)state.activeAdv.stats.foes+=Math.max(1,
         window.OAKHAVEN.VTT?.state?.enemies?.filter(enemy=>enemy.hp<=0).length||0);
@@ -18327,6 +18419,7 @@
         activeCombat=null;
         return goToAdvPage(4,{type:"good",text:"The watchwoman salutes. Training complete!"});
       }
+      state.activeAdv.canRecover=state.classId==="arcanist";
       state.activeAdv.defeated.push(c.pageNum);
       state.kills++;
       if (c.isBoss) state.bossKills = (state.bossKills || 0) + 1;
@@ -18750,6 +18843,7 @@
         const foeBefore = foe.hp;
         foe.hp = Math.min(maxBossHp, foe.hp + healAmt);
         const actualHeal = Math.max(0, foe.hp - foeBefore);
+        if(activeCombat?.tally) activeCombat.tally.enemyHealing+=actualHeal;
         activeCombat.hp = Math.min(activeCombat.maxHp, activeCombat.hp + actualHeal);
         sfx("enemyHit");
         if (hasVtt) {
@@ -20027,6 +20121,8 @@
       } else bEl.classList.add("hidden");
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
+      if (adv.id===lessonId && state.activeAdv.page===5) paras.unshift("Practice camp • 18:00 • 8/32 HP • 3/12 MP • 1 Greater Potion");
+      if (adv.id===lessonId && state.activeAdv.page===7) paras.unshift(state.activeAdv.practice?.guard?"Bryn • Warrior":"Mira • Cleric");
       const recap = state.activeAdv.epilogue;
       if (recap?.end === state.activeAdv.page)
         paras.unshift(...recap.path.flatMap(n => adv.pages[n]?.text || []).map(loc));
@@ -20154,6 +20250,13 @@
         list.innerHTML = "";
         ensureHeroProgressionState(state);
         const roster = getSkillCheckPartyRoster();
+        if (!dead && recoveryAmount()) {
+          const recover=document.createElement("button");
+          recover.className="choice-btn w-full p-3 rounded-xl text-sky-200";
+          recover.textContent="Arcane Recovery • +"+recoveryAmount()+" HP for 4 MP • Once before the next battle";
+          recover.onclick=arcaneRecovery;
+          list.append(recover);
+        }
         if (page.safeRetreat && !activeCombat && !dead && isSpellcasterClass(state) && state.mp < getDerived(state).maxMp) {
           const meditate = document.createElement("button");
           meditate.className = "choice-btn w-full p-3 rounded-xl text-sky-200";
@@ -23222,6 +23325,48 @@
     const journalModal = document.getElementById("modal-journal");
     const closeMenu = () => menuModal && menuModal.classList.add("hidden");
 
+    const explorationHonors={
+      niche:["Behind the Shelves","Find the hidden study in Malakor’s library."],
+      friend:["An Unlikely Friend","Free a captive in the Flooded Cistern."],
+      mill:["Millwright","Restore the abandoned mill on the road."],
+      trail:["Trailblazer","Discover a wilderness landmark."]
+    };
+
+    function earnHonor(id) {
+      state.explorationHonors ||= {};
+      if(state.explorationHonors[id]) return;
+      state.explorationHonors[id]=true;
+      const msg="Exploration honor • "+explorationHonors[id][0];
+      addLog(msg,"gold");
+      toast(msg,"good");
+    }
+
+    function appendJournalRecords(list) {
+      const earned=state.explorationHonors||{};
+      const honors=Object.entries(explorationHonors);
+      const history=state.encounterHistory||[];
+      function section(title,rows) {
+        const box=document.createElement("details"),head=document.createElement("summary");
+        box.className="mb-3 p-3 border border-amber-900 rounded bg-black/30";
+        head.className="cursor-pointer text-amber-200 font-bold";
+        head.textContent=title;
+        box.appendChild(head);
+        for(const text of rows){
+          const row=document.createElement("p");
+          row.className="mt-2 text-sm text-stone-200";
+          row.textContent=text;
+          box.appendChild(row);
+        }
+        list.appendChild(box);
+      }
+      section("Exploration honors • "+honors.filter(([id])=>earned[id]).length+"/"+honors.length,
+        honors.map(([id,[title,hint]])=>(earned[id]?"★ Earned • ":"☆ ")+title+" — "+hint));
+      section("Recent battles • "+history.length,history.length?history.map(r=>
+        r.outcome+" • "+r.name+" ("+(r.quest||"On the road")+") — Party dealt "+r.dealt+
+        " damage. Hero took "+r.taken+" damage and recovered "+r.healed+" HP."):
+        ["Your last 20 battles will appear here."]);
+    }
+
     function renderJournalModal() {
       const listEl = document.getElementById("journal-list");
       const badgeEl = document.getElementById("journal-count-badge");
@@ -23261,6 +23406,8 @@
       if (badgeEl) badgeEl.textContent = `${activeLeads.length} Active • ${recorded.length} Completed`;
 
       listEl.innerHTML = "";
+
+      appendJournalRecords(listEl);
 
       // Section 1: Active Rumors & Unsolved Leads (Exploration-driven — no teleport button!)
       const entranceFilter = state.questEntranceFilter === "journal" ? "journal" : "active";
@@ -23978,6 +24125,7 @@
             if (!adv) return;
             state.completedMassivePois ||= {};
             state.completedMassivePois[spot.poi.id] = true;
+            earnHonor("trail");
             state.outskirtsReturnSpot = { mapId, x: heroX, y: heroY, skipRandomRoll: true };
             ADVENTURES._wilderness_encounter = adv;
             sfx("scroll");

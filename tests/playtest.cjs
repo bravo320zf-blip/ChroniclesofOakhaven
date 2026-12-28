@@ -15,6 +15,7 @@ for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   vm.runInThisContext(s,{filename:path});
 }
 global.OAKHAVEN_NARRATOR=null;
+global.stress=process.env.STRESS==='1';
 global.trials=Number(process.env.TRIALS||10);
 play(function(){
  const v=OAKHAVEN.VTT;
@@ -47,11 +48,78 @@ play(function(){
        if(style==='ranger')combatRangedStrike(target);
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatStrike();
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatRangedStrike(target);
+       // Close the gap when the selected shooter can outrange the equipped bow.
+       if(style==="ranger"&&activeCombat&&!s.moving&&!s.hero.actionUsed&&s.hero.moveLeft>=5){
+         let best=v.getUnitDistFt(s.hero,target),tile;
+         s.reachable.dist.forEach((row,y)=>row.forEach((cost,x)=>{
+           if(cost>0&&cost<=s.hero.moveLeft){
+             const d=v.getUnitDistFt({...s.hero,x,y},target);
+             if(d<best){tile={x,y};best=d}
+           }
+         }));
+         if(tile){
+           v.handleTileClick(tile.x,tile.y);
+           if(queue.length||s.moving)continue;
+         }
+       }
        if(s.moving)continue;
      }
      if(activeCombat&&!activeCombat.victoryPending)endHeroTurn();
    }
    assert.ok(!activeCombat,'battle stalled');
+ }
+ if(global.stress){
+   // Isolate level scaling and enemy density without giving the hero endgame gear.
+   for(const [name,level,page,count] of [
+     ["patrol",5,2,4],["patrol",5,2,6],["volley",5,2,4],["bk_pt_05_grimspire",5,7,0],
+     ["bk_bol_18_aboleths_grotto",10,3,0],["bk_bol_24_void_citadel",15,3,0],
+     ["attrition",1,2,1],["potions",1,2,1],["recovery",1,2,1]
+   ]){
+     const mage=level===1,style=mage?"arcanist":"ranger";
+     const clear=[0,0,0],hp=[0,0,0],mp=[0,0,0];
+     for(let n=0;n<trials;n++){
+       let seed=40571+n*137;
+       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+       hero(style);
+       state.level=level;state.baseStats.agility+=level-1;
+       if(!mage){
+         state.equipment.ranged="bow_"+level;
+         state.backpack.find(i=>i.id==="ammo_bow_1").qty=30;
+         assert.ok(rangedGear.profile(state)?.remaining);
+       }
+       const d=getDerived(state);state.hp=d.maxHp;state.mp=d.maxMp;
+       if(count){
+         const enemy={name:mage?"Road Cutthroat":name==="volley"?"Road Archers":"Road Raiders",hp:mage?16:26,dmg:mage?4:5,ac:11,atk:3,
+           roadTokens:Array(count).fill(null),xp:1,gold:0};
+         ADVENTURES._test={id:"_test",isRandomEncounter:true,title:"Practice",pages:{
+           1:{title:"Approach",text:"Approach",choices:[]},
+           ...Object.fromEntries([2,3,4].map(i=>[i,{title:"Patrol",text:"Patrol",enemy,choices:[]}]))}};
+       }
+       startAdventure(count?"_test":name);
+       for(let k=0;k<(mage?3:1);k++){
+         goToAdvPage(page+k);
+         if(count)assert.equal(v.state.enemies.length,count);
+         if(count>=3){
+           assert.equal(v.state.formation,name==="volley"?"Staggered volley":"Pincer");
+           assert.equal(new Set(v.state.enemies.map(e=>e.x+","+e.y)).size,count);
+         }
+         battle(style,name!=="attrition");
+         const last=state.encounterHistory[0];
+         assert.equal(last.outcome,state.hp<=0?"Defeat":"Victory");
+         assert.ok([last.taken,last.dealt,last.healed].every(Number.isFinite));
+         if(state.hp<=0)break;
+         if (name==="recovery" && k<2 && recoveryAmount()) {
+           const before=state.mp;
+           arcaneRecovery();arcaneRecovery();
+           assert.equal(state.mp,before-4);
+         }
+         clear[k]++;hp[k]+=state.hp;mp[k]+=state.mp;
+       }
+     }
+     console.log(name,level,count,"survivors",clear,"mean HP/MP among survivors",
+       clear.map((w,i)=>w?[Math.round(hp[i]/w),Math.round(mp[i]/w)]:null));
+   }
+   return;
  }
  for(const id of ['bk_b17_tob3_proudheart','bk_pt_01_marblehead']){
    for(const style of ['warrior','arcanist','ranger']){
@@ -92,7 +160,19 @@ play(function(){
  assert.equal(state.hp,1);
  state.hp=40;
  const choose=()=>executeAdvChoice(ADVENTURES[lessonId].pages[state.activeAdv.page].choices[0]);
- choose();choose();battle("warrior",true);assert.equal(state.activeAdv.page,4);choose();assert.equal(state.activeAdv.page,5);executeAdvChoice(ADVENTURES[lessonId].pages[5].choices[1]);assert.equal(state.mode,"town");assert.equal(state.xp,0);
+ choose();choose();battle("warrior",true);assert.equal(state.activeAdv.page,4);const initial=JSON.stringify([state.gold,state.backpack,state.worldTime]);
+ trainingChoice("ore");assert.equal(state.activeAdv.page,4);
+ choose();assert.equal(state.activeAdv.page,5);
+ const saved=JSON.stringify(state.activeAdv);
+ for(const rest of ["short","long","drink"]){
+   state.activeAdv=JSON.parse(saved);trainingChoice(rest);
+   assert.ok(state.activeAdv.practice.hp>8);
+   trainingChoice("bryn");trainingChoice("front");assert.equal(state.activeAdv.page,8);
+   choose();trainingChoice("mira");trainingChoice("rear");
+   executeAdvChoice(ADVENTURES[lessonId].pages[8].choices[1]);assert.equal(state.activeAdv.page,9);
+ }
+ assert.equal(initial,JSON.stringify([state.gold,state.backpack,state.worldTime]));
+ executeAdvChoice(ADVENTURES[lessonId].pages[9].choices[1]);assert.equal(state.mode,"town");assert.equal(state.xp,0);
 
  hero();startAdventure("malakor");
  const ally={id:"helper",name:"Mae",personality:"Kindhearted",hp:14,classId:"cleric"};
@@ -124,7 +204,21 @@ play(function(){
  assert.equal(rangedDefense(foe,{}).ac,7);
  const escape=v.routeReport([{x:s.hero.x-1,y:s.hero.y,stepCost:5}],s.hero);
  assert.ok(escape.includes("Opportunity attacks from"),escape);
+ const beforeHit=state.hp;
+ applyHeroCombatDamage(5);
+ const taken=beforeHit-state.hp;
+ spendCombatHealth(1);
+ state.hp+=2;
+ recordBattle("Retreat");recordBattle("Retreat");
+ assert.equal(state.encounterHistory.length,1);
+ assert.equal(state.encounterHistory[0].taken,taken);
+ assert.equal(state.encounterHistory[0].healed,2);
  v.stop();activeCombat=null;
+ hero("ranger");startAdventure("malakor");goToAdvPage(37);goToAdvPage(37);
+ assert.deepEqual(state.explorationHonors,{niche:true});
+ applyAdvEffect({cw:"GOBLIN_ALLY"});goToAdvPage(15);
+ assert.ok(state.explorationHonors.friend);
+ renderJournalModal();
  assert.equal(resultsHtml(null),"");
  console.log("Training, companions, forecasts and scorecards passed");
 });

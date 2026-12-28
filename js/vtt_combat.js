@@ -338,6 +338,22 @@
         cands.push({ x, y, score: dPrim * 4 + Math.abs(dHero - 5) + waterPen });
       }
     }
+    // Anchor the formation at the authored spawn. Place wings perpendicular to the approach.
+    if (count >= 3) {
+      const dx=heroSpawn.x-primarySpawn.x,dy=heroSpawn.y-primarySpawn.y;
+      const horizontal=Math.abs(dx)>=Math.abs(dy);
+      for(let i=1;i<count && cands.length;i++){
+        const wing=(i%2 ? 1 : -1)*Math.ceil(i/2);
+        const depth=Math.min(2,Math.abs(wing));
+        const x=primarySpawn.x+(horizontal ? Math.sign(dx)*depth : wing);
+        const y=primarySpawn.y+(horizontal ? wing : Math.sign(dy)*depth);
+        const rank=c=>c.score+10*chebyshev(c.x,c.y,x,y);
+        cands.sort((a,b)=>rank(a)-rank(b));
+        const best=cands.shift();
+        spawns.push({x:best.x,y:best.y});
+      }
+      return spawns;
+    }
     cands.sort((a, b) => a.score - b.score);
     for (const c of cands) {
       if (spawns.length >= count) break;
@@ -647,6 +663,10 @@
         });
       }
 
+      const formation = spawns.length<3?null:isRanged?"Staggered volley":"Pincer";
+      if(formation)activeCombat.log.unshift(formation+" • "+(isRanged?
+        "Shooters spread out and focus on a marked target. Break line of sight.":
+        "Wings approach from opposite sides. A narrow passage can stop the flank."));
       const enemies = spawns.map((sp, i) => {
         const isExtraMinion = i >= baseEnemyCount;
         const desiredTiles = isExtraMinion ? 1 : (sizeInfo.tiles || 1);
@@ -663,6 +683,7 @@
         const eInit = rollInitiative(eDex);
         return {
           id: i,
+          wing: formation && i ? (i%2?1:-1):0,
           name: isExtraMinion ? `${activeCombat.name.split(" ")[0]} Minion #${i - baseEnemyCount + 1}` : makeSingularLabel(activeCombat.name, i, baseEnemyCount),
           x: fit.x, y: fit.y,
           vx: fit.x, vy: fit.y,
@@ -715,6 +736,7 @@
         grid,
         round: 1,
         turn: firstActor.kind,
+        formation,
         turnOrder,
         turnIdx: 0,
         moving: false,
@@ -2042,7 +2064,16 @@
           return da - db;
         });
       }
-      const chosen = candidates[0];
+      // The first mobile member calls a target each round. Never ignore taunts or
+      // disengage from an adjacent defender solely to pursue a distant mark.
+      let chosen=candidates[0];
+      if(s.formation && this.getLivingEnemies().length>=2 && !(activeCombat.tauntTurns>0)){
+        const mark=s.formationMark;
+        const other=mark?.round===s.round && candidates.find(c=>c.unit===mark.unit);
+        if(other && unitDistFt(e,chosen.unit)>5 && unitDistFt(e,other.unit)<=unitDistFt(e,chosen.unit)+10 &&
+          !checkLineAndCover(s.grid,e.x,e.y,other.x,other.y).blocked) chosen=other;
+        if(!other)s.formationMark={round:s.round,unit:chosen.unit};
+      }
       const tgt = chosen.unit;
 
       const sz = unitSize(e);
@@ -2059,7 +2090,8 @@
       }
 
       if (curDist <= enemyRange && !los.blocked) {
-        if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y))) {
+        const crowded=e.wing && s.enemies.some(o=>o!==e && o.hp>0 && unitDistFt(e,o)<=5);
+        if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y) || crowded)) {
           const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let best = null, bestScore = Infinity;
           for (let y = 0; y <= ROWS - sz; y++) {
@@ -2068,7 +2100,8 @@
                 const d = anchorDistTgt(x, y);
                 const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
                 if (!l2.blocked && d >= 15 && d <= 35) {
-                  const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
+                  const clustered=crowded && s.enemies.some(o=>o!==e && o.hp>0 && tileToUnitChebyshev(x,y,o)<2);
+                  const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0) + (clustered?15:0);
                   if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
                 }
               }
@@ -2087,6 +2120,7 @@
       // A melee foe can close once after the hero fires at range. Same collision rules as walking.
       const charge = !e.isRanged && !e.charged && chosen.kind === "hero" &&
         activeCombat.underFire && curDist > e.speed && curDist <= e.speed + 15 && !los.blocked;
+      const organized=e.wing && this.getLivingEnemies().length>=2;
       const reach = computeReachable(s.grid, e.x, e.y, e.speed + (charge ? 10 : 0), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
       let best = null, bestScore = Infinity;
       for (let y = 0; y <= ROWS - sz; y++) {
@@ -2100,7 +2134,13 @@
             other !== e && other.hp>0 && unitDistFt(other,tgt)<=5 &&
             (other.x-tgt.x)*(x-tgt.x)+(other.y-tgt.y)*(y-tgt.y)<0);
           const conceal = activeCombat.underFire && l2.halfCover && d>5 ? 4 : 0;
-          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen - conceal - (flank ? 3 : 0);
+          let formationCost=0;
+          if(organized){
+            const side=Math.abs(e.x-tgt.x)>=Math.abs(e.y-tgt.y)?y-tgt.y:x-tgt.x;
+            if(Math.sign(side)!==e.wing)formationCost+=2;
+            if(e.isRanged && s.enemies.some(o=>o!==e && o.hp>0 && tileToUnitChebyshev(x,y,o)<2))formationCost+=3;
+          }
+          const score = Math.abs(d - targetD) + (l2.blocked ? 100 : 0) + hazPen - conceal - (flank ? 4 : 0) + formationCost;
           if (score < bestScore) {
             bestScore = score;
             best = { x, y, c: reach.dist[y][x], d, blocked: l2.blocked, halfCover: l2.halfCover };
