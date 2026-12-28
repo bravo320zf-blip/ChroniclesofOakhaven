@@ -1474,6 +1474,8 @@
         this.refreshTavernPatrons(false, true);
       }
 
+      const audio = global.OAKHAVEN_AUDIO;
+      if (audio?.interiorMusic) audio.setMusic(audio.interiorMusic(def,locationId));
       if (global.OAKHAVEN_AUDIO?.setAmbience && global.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
         global.OAKHAVEN_AUDIO.setAmbience(global.OAKHAVEN_AUDIO.resolveAmbienceForContext(def.service || locationId, def.zoneId, def.name));
       }

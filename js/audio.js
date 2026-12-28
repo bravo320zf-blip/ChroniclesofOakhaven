@@ -1,10 +1,4 @@
-/* ============================================================
-   CHRONICLES OF OAKHAVEN — FANTASY MUSIC & TACTILE SFX ENGINE
-   Hybrid Web Audio API procedural medieval synthesizer + foley
-   SFX engine with automatic optional local MP3 override support
-   (audio/music/town.mp3, tavern.mp3, adventure.mp3, combat.mp3).
-   Works 100% offline over file:// with zero dependencies!
-   ============================================================ */
+// Chronicles of Oakhaven — offline orchestral scores, foley and ambience.
 (function (global) {
   "use strict";
 
@@ -47,16 +41,6 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch (_) {}
   }
 
-  // Note frequency helper (A4 = 440Hz)
-  const NOTE_MAP = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
-  function noteFreq(noteStr) {
-    if (!noteStr) return 0;
-    const m = String(noteStr).match(/^([A-G][#b]?)(\d)$/);
-    if (!m) return 0;
-    const midi = (parseInt(m[2], 10) + 1) * 12 + NOTE_MAP[m[1]];
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
   function ensureContext() {
     if (!ctx) {
       const AC = global.AudioContext || global.webkitAudioContext;
@@ -94,7 +78,18 @@
       ambienceGain.connect(masterGain);
       ambienceGain.connect(ambienceWetGain);
       ambienceWetGain.connect(reverbNode);
-      masterGain.connect(ctx.destination);
+      const room=ctx.createGain();
+    room.gain.value=.19;
+    sfxGain.connect(room);
+    room.connect(reverbNode);
+    const limiter=ctx.createDynamicsCompressor();
+    limiter.threshold.value=-9;
+    limiter.knee.value=9;
+    limiter.ratio.value=8;
+    limiter.attack.value=.004;
+    limiter.release.value=.23;
+    masterGain.connect(limiter);
+    limiter.connect(ctx.destination);
 
       // Shared white-noise buffer for foley SFX (parchment, footsteps, fire, bombs)
       const nLen = ctx.sampleRate * 1.5;
@@ -159,9 +154,6 @@
     if (ambienceGain) {
       ambienceGain.gain.setTargetAtTime(prefs.ambienceEnabled ? prefs.ambienceVol : 0, t, 0.12);
     }
-    if (activeHtmlAudio) {
-      activeHtmlAudio.volume = (prefs.muted || !prefs.musicEnabled) ? 0 : Math.min(1, prefs.musicVol);
-    }
   }
 
   /* ------------------------------------------------------------
@@ -187,510 +179,328 @@
     }
   }
 
-  function playHarp(freq, startTime, dur = 0.75, vol = 0.16) {
-    if (!ctx || !freq || freq <= 0) return;
-    const safeDur = Math.max(0.08, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const atkEnd = t0 + Math.min(0.014, safeDur * 0.25);
-    const endT = t0 + safeDur;
-
-    const osc = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    const g2 = ctx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, t0);
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, t0);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(3200, Math.max(320, freq * 6)), t0);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(260, freq * 1.4), endT);
-
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
-    g.gain.exponentialRampToValueAtTime(0.0005, endT);
-    g2.gain.value = 0.25;
-
-    osc.connect(filter);
-    osc2.connect(g2);
-    g2.connect(filter);
-    filter.connect(g);
-    g.connect(musicGain);
-
-    const done = trackVoice([osc, osc2], [osc, osc2, g2, filter, g]);
-    osc.onended = done;
-    osc.start(t0);
-    osc2.start(t0);
-    osc.stop(endT + 0.04);
-    osc2.stop(endT + 0.04);
-  }
-
-  function playFlute(freq, startTime, dur = 0.6, vol = 0.11) {
-    if (!ctx || !freq || freq <= 0) return;
-    const safeDur = Math.max(0.08, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const atkEnd = t0 + Math.min(0.08, safeDur * 0.25);
-    const holdEnd = Math.max(atkEnd + 0.01, t0 + safeDur * 0.70);
-    const endT = Math.max(holdEnd + 0.02, t0 + safeDur);
-
-    const osc = ctx.createOscillator();
-    const vib = ctx.createOscillator();
-    const vibG = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, t0);
-    vib.type = "sine";
-    vib.frequency.setValueAtTime(5.2, t0);
-    vibG.gain.setValueAtTime(freq * 0.007, t0);
-    vib.connect(vibG);
-    vibG.connect(osc.frequency);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2200, t0);
-
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
-    g.gain.setValueAtTime(safeVol * 0.85, holdEnd);
-    g.gain.exponentialRampToValueAtTime(0.0005, endT);
-
-    osc.connect(filter);
-    filter.connect(g);
-    g.connect(musicGain);
-
-    const done = trackVoice([osc, vib], [osc, vib, vibG, filter, g]);
-    osc.onended = done;
-    osc.start(t0);
-    vib.start(t0);
-    osc.stop(endT + 0.04);
-    vib.stop(endT + 0.04);
-  }
-
-  function playPad(freq, startTime, dur = 1.6, vol = 0.05) {
-    if (!ctx || !freq || freq <= 0) return;
-    const safeDur = Math.max(0.25, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const atkEnd = t0 + Math.min(0.32, safeDur * 0.30);
-    const holdEnd = Math.max(atkEnd + 0.02, t0 + safeDur * 0.70);
-    const endT = Math.max(holdEnd + 0.04, t0 + safeDur);
-
-    const o1 = ctx.createOscillator();
-    const o2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-
-    o1.type = "triangle";
-    o2.type = "sine";
-    o1.frequency.setValueAtTime(freq, t0);
-    o2.frequency.setValueAtTime(freq * 2, t0);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(360, t0);
-
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
-    g.gain.linearRampToValueAtTime(Math.max(0.001, safeVol * 0.65), holdEnd);
-    g.gain.exponentialRampToValueAtTime(0.0001, endT);
-
-    o1.connect(filter);
-    o2.connect(filter);
-    filter.connect(g);
-    g.connect(musicGain);
-
-    const done = trackVoice([o1, o2], [o1, o2, filter, g]);
-    o1.onended = done;
-    o1.start(t0);
-    o2.start(t0);
-    o1.stop(endT + 0.04);
-    o2.stop(endT + 0.04);
-  }
-
-  function playDrum(startTime, accent = false) {
-    if (!ctx) return;
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(accent ? 135 : 105, t0);
-    osc.frequency.exponentialRampToValueAtTime(44, t0 + 0.16);
-    g.gain.setValueAtTime(accent ? 0.24 : 0.14, t0);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.20);
-    osc.connect(g);
-    g.connect(musicGain);
-    const done = trackVoice([osc], [osc, g]);
-    osc.onended = done;
-    osc.start(t0);
-    osc.stop(t0 + 0.22);
-  }
-
-  function playBrass(freq, startTime, dur = 0.35, vol = 0.12) {
-    if (!ctx || !freq || freq <= 0) return;
-    const safeDur = Math.max(0.08, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const atkEnd = t0 + Math.min(0.03, safeDur * 0.25);
-    const endT = t0 + safeDur;
-
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(freq, t0);
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1100, t0);
-    filter.frequency.exponentialRampToValueAtTime(480, endT);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
-    g.gain.exponentialRampToValueAtTime(0.001, endT);
-    osc.connect(filter);
-    filter.connect(g);
-    g.connect(musicGain);
-    const done = trackVoice([osc], [osc, filter, g]);
-    osc.onended = done;
-    osc.start(t0);
-    osc.stop(endT + 0.04);
-  }
-
-  /* ------------------------------------------------------------
-     4 DYNAMIC FANTASY MUSIC THEMES (Procedural Sequencer)
-     ------------------------------------------------------------ */
-  const THEMES = {
-    town: {
-      stepMs: 360,
-      harp:  ["D3","A3","F4","A3", "C3","G3","E4","G3", "Bb2","F3","D4","F3", "A2","E3","C4","E3"],
-      flute: ["A4",null,"B4","A4", "G4",null,"E4",null, "F4",null,"G4","F4", "E4",null,"D4",null],
-      pad:   ["D2",null,null,null, "C2",null,null,null, "Bb1",null,null,null, "A1",null,null,null],
-      drums: null
-    },
-    tavern: {
-      stepMs: 250,
-      harp:  ["G3","B3","D4","G3","B3","D4", "C3","E3","G3","C3","E3","G3", "D3","F#3","A3","D3","F#3","A3", "G3","B3","D4","D3","F#3","A3"],
-      flute: ["D5","B4","G4","A4","B4","D5", "E5","C5","G4","E5",null,"D5", "F#5","D5","A4","C5","B4","A4", "G4",null,"B4","A4",null,null],
-      pad:   ["G2",null,null,null,null,null, "C2",null,null,null,null,null, "D2",null,null,null,null,null, "G2",null,null,null,null,null],
-      drums: [1,0,0,2,0,0, 1,0,0,2,0,0, 1,0,0,2,0,0, 1,0,2,1,0,0]
-    },
-    adventure: {
-      stepMs: 460,
-      harp:  ["E3","B3",null,"G3", "C3","G3",null,"E3", "A2","E3",null,"C3", "B2","F#3",null,"D#3"],
-      flute: ["E4",null,null,"G4", "F#4",null,null,null, "E4",null,"D4",null, "B3",null,null,null],
-      pad:   ["E2",null,null,null, "C2",null,null,null, "A1",null,null,null, "B1",null,null,null],
-      drums: null
-    },
-    combat: {
-      stepMs: 185,
-      harp:  ["D3","D3","F3","D3", "A3","G3","F3","E3", "D3","D3","F3","D3", "C3","E3","G3","A3"],
-      brass: ["D4",null,null,"F4", "A4",null,"G4","F4", "E4",null,"C4",null, "D4",null,null,null],
-      pad:   ["D2",null,null,null, "Bb1",null,null,null, "C2",null,null,null, "A1",null,null,null],
-      drums: [1,0,2,0, 1,2,0,2, 1,0,2,0, 1,0,2,1]
-    }
+  // Original modal scores. Tonic, mode, tempo, meter, soloist, answer,
+  // two eight-bar harmonic paths, two melodic subjects, percussion intensity.
+  const scores = {
+    hearth:     [52,'major',72,3,'harp','bow','0314052341503240','4573210432542130',0],
+    town:       [50,'major',78,4,'reed','horn','0435014305214360','0243542175423102',1],
+    square:     [55,'major',92,3,'horn','flute','0340541302543104','0423574624564310',1],
+    guild:      [48,'dorian',90,4,'horn','bow','0630254365304260','0476542431202467',2],
+    forge:      [45,'minor',98,4,'bow','horn','0056304602365404','0204502475624210',3],
+    temple:     [53,'major',58,3,'choir','flute','0530134052340360','7542345702454312',0],
+    stash:      [47,'minor',64,4,'harp','reed','0260534216503624','4201620453124574',0],
+    market:     [50,'dorian',104,3,'reed','harp','0360436015306340','2304214357453102',1],
+    tavern:     [55,'dorian',112,3,'bow','reed','0304630423604360','0245431276453210',2],
+    outskirts:  [48,'minor',76,4,'flute','bow','0560234653260450','4276542035421024',1],
+    armory:     [46,'dorian',96,4,'horn','bow','0603436053064320','0047243506423420',2],
+    apothecary: [53,'major',71,3,'flute','harp','0315043015235040','2543175420132453',0],
+    curios:     [49,'minor',83,3,'harp','flute','0526031425361040','6420314576324152',0],
+    scrolls:    [52,'dorian',62,4,'reed','choir','0236042603524310','3421052436715420',0],
+    outfitter:  [50,'major',100,4,'bow','flute','0413503450321040','4275432453120245',1],
+    alchemist:  [48,'minor',87,3,'reed','harp','0165024652036140','1024351647321042',1],
+    materials:  [45,'dorian',84,4,'harp','bow','0365203413064230','2031420453574210',1],
+    arcane:     [51,'minor',66,4,'choir','harp','0523061546325040','7452310465423574',0],
+    manuals:    [48,'major',74,3,'bow','reed','0150342523401540','3124502427543210',0],
+    roadTrader: [50,'minor',88,3,'flute','reed','0635042613045360','3052410264573420',1],
+    depths:     [45,'minor',60,4,'reed','bow','0210653056120360','2104603241532102',0],
+    adventure:  [50,'minor',75,4,'horn','flute','0536204315362540','0247654263542310',1],
+    expedition: [47,'dorian',86,4,'bow','horn','0360254304623560','4023754267531420',2],
+    combat:     [45,'minor',126,4,'horn','bow','0065304620654314','0402765243075642',3]
   };
+  const modes = {major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10]};
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+  // Spectral envelopes, attack and release. Section players have separate
+  // positions, intonation and vibrato; cache band-limited waves across notes.
+  const timbres = {
+    bow:   [[1,.68,.51,.24,.32,.19,.09,.13,.05,.06,.03],.13,.34],
+    horn:  [[1,.85,.52,.32,.14,.065,.04,.02],.10,.31],
+    flute: [[1,.15,.06,.028,.01],.07,.16],
+    reed:  [[1,.18,.55,.11,.23,.065,.09,.03],.085,.19],
+    choir: [[.6,1,.42,.13,.08,.16,.11,.04],.42,.76],
+    harp:  [[1,.48,.14,.21,.06,.034,.05],.009,.55],
+    skin:  [[1,.22,.08],.004,.14]
+  };
+  const waves = new Map();
+  function player(kind, midi, t, length, level, pan, bus, cents = 0) {
+    const [partials, attack, release] = timbres[kind];
+    if (!waves.has(kind)) {
+      const spectrum = Float32Array.from([0,...partials]);
+      waves.set(kind,ctx.createPeriodicWave(new Float32Array(spectrum.length),spectrum));
+    }
+    const o = ctx.createOscillator(), g = ctx.createGain(), pos = createPanner(pan);
+    o.setPeriodicWave(waves.get(kind));
+    const pitch = hz(midi), dry = kind === 'harp' || kind === 'skin';
+    const peak = t + Math.min(attack,length*.42), end = t + length + release;
+    o.frequency.setValueAtTime(kind === 'skin' ? pitch*1.68 : pitch,t);
+    if (kind === 'skin') o.frequency.exponentialRampToValueAtTime(pitch,t+.073);
+    o.detune.setValueAtTime(cents-5,t);
+    o.detune.linearRampToValueAtTime(cents,peak);
+    if (!dry) {
+      const period = .09 + .002*cents;
+      for (let i=1; peak+i*period<end; i++)
+        o.detune.linearRampToValueAtTime(cents+(i%2?1:-1)*Math.min(i,5),peak+i*period);
+    }
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(level,peak);
+    g.gain.exponentialRampToValueAtTime(level*(dry? .035:.74),t+length);
+    g.gain.exponentialRampToValueAtTime(.00001,end);
+    // A softer onset for winds and strings, a bright transient for a pluck.
+    const body = ctx.createBiquadFilter();
+    body.type = 'lowpass';
+    body.Q.value = .45;
+    const color = kind==='horn' ? 4 : kind==='choir' ? 3 : 6;
+    const bright = Math.min(6200, 460 + pitch*color*(.75+level*4));
+    body.frequency.setValueAtTime(bright*(dry ? 1 : .47),t);
+    body.frequency.exponentialRampToValueAtTime(bright,peak);
+    body.frequency.exponentialRampToValueAtTime(bright*(dry ? .27 : .68),t+length);
+    o.connect(body); body.connect(g); g.connect(pos); pos.connect(bus);
+    o.onended = trackVoice([o],[o,body,g,pos]);
+    o.start(t); o.stop(end+.01);
+  }
 
-  let currentTheme = null;
-  let seqTimer = null;
-  let seqStep = 0;
-  let activeHtmlAudio = null;
-
+  let currentTheme = null, seqTimer = null, scoreBus = null;
   function stopMusicLoop() {
-    if (seqTimer) { clearInterval(seqTimer); seqTimer = null; }
-    stopAllTrackedVoices();
-    if (activeHtmlAudio) {
-      try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (_) {}
-      activeHtmlAudio = null;
+    clearInterval(seqTimer);
+    seqTimer = null;
+    if (!scoreBus) return;
+    const old = scoreBus;
+    old.gain.setTargetAtTime(0,ctx.currentTime,.12);
+    setTimeout(()=>safeDisconnect(old),850);
+    scoreBus = null;
+  }
+
+  // Eight eight-bar phrases: statement, response, bridge, development,
+  // quiet solo, crescendo, full recapitulation and a turnaround.
+  function scoreBeat(theme, step, t, bus) {
+    const [tonic,mode,bpm,meter,lead,reply,changes,subject,drums] = scores[theme];
+    const beat = 60/bpm, bar = Math.floor(step/meter)%64, b = step%meter;
+    const section = bar >> 3, phrase = bar%8;
+    const root = Number(changes[phrase + [0,8,8,0,8,0,8,0][section]]);
+    const scale = modes[mode];
+    const note = d => tonic + 12*Math.floor(d/7) + scale[(d%7+7)%7];
+    const power = [.68,.81,.72,.92,.55,.85,1,.74][section];
+    function line(kind,d,len,v,p,delay=0) {
+      const start = t+delay*beat, width = kind==='bow'||kind==='choir';
+      player(kind,note(d),start,len*beat,v*power*(width? .66:1),p,bus,width?-5:0);
+      if (width) player(kind,note(d),start+.016,len*beat,v*power*.61,p+.32,bus,5);
+    }
+    if (!b) {
+      line('bow',root-7,meter-.12,.088,-.18);
+      if (section!==4) {
+        line('bow',root+2,meter-.23,.042,-.46);
+        line(section===6||lead==='choir'?'choir':'bow',root+4,meter-.18,.039,.08);
+      }
+      if ([3,5,6].includes(section)) line('horn',root,meter*.68,.063,.23);
+    }
+    const idx = (phrase*2 + (b>=2?1:0) + [0,8,4,0,8,2,0,6][section])%16;
+    const degree = Number(subject[idx]) + [0,2,0,0,0,2,0,0][section];
+    const solo = [1,2,4,7].includes(section) ? reply : lead;
+    const cadence = phrase===7;
+    if (cadence ? b===0 : b===0 || (b===2 && phrase%3!==1)) {
+      // Anchor strong beats to the closest chord tone, keep passing notes free.
+      const target = degree+7;
+      const chord = [0,2,4,7,9,11,14].map(interval=>root+interval);
+      const d = cadence ? root+4 : b ? target :
+        chord.reduce((x,y)=>Math.abs(x-target)<=Math.abs(y-target)?x:y);
+      const span = cadence || phrase%3===1 ? meter : b===0 ? 2 : meter-2;
+      const pickup = !cadence && span>=2 && (phrase+section+tonic)%3===0;
+      const rest = !b && !cadence && (phrase+section)%5===3 ? .5 : 0;
+      line(solo,d,span-rest-(pickup ? .61 : .19),.096,-.08,rest);
+      if (pickup) line(solo,d+(phrase%2 ? -1 : 1),.42,.072,-.08,span-.5);
+    }
+    if (b===1 && (phrase%3===1 || section===6))
+      line(reply,root+7,meter-1.25,.054,.38);
+    if (section!==4 && (!cadence || b===0)) {
+      const broken = [[0,4,7,9],[2,7,4,9],[0,7,9,4]][(phrase+section)%3];
+      if (drums>=2 || b%2===0 || section===5)
+        line('harp',root+broken[b],1.25,.064,-.35,.035);
+      if (section===5 || drums===3) line(drums===3?'bow':'harp',root+(b%2?4:0),.36,.061,.15,.5);
+    }
+    if (drums && (section!==4 || drums===3) && (!b || (drums>=2 && b===2) || (drums===3 && b===3))) {
+      player('skin',!b?35:42,t,.44,(!b? .155:.085)*power,0,bus);
+      wash(t,.22,280,.115,bus);
     }
   }
 
-  function startProceduralTheme(themeName) {
-    const th = THEMES[themeName] || THEMES.town;
-    seqStep = 0;
-    const len = th.harp.length;
-
-    const tick = () => {
-      if (document.hidden || !ctx || ctx.state !== "running" || prefs.muted || !prefs.musicEnabled) return;
-      const now = ctx.currentTime + 0.03;
-      const i = seqStep % len;
-
-      const hNote = th.harp[i];
-      if (hNote) playHarp(noteFreq(hNote), now, th.stepMs / 1000 * 2.2, themeName === "combat" ? 0.14 : 0.15);
-
-      if (th.flute && th.flute[i]) {
-        playFlute(noteFreq(th.flute[i]), now, th.stepMs / 1000 * 1.9, 0.10);
+  function startProceduralTheme(theme) {
+    const beat = 60/scores[theme][2];
+    const bus = scoreBus = ctx.createGain();
+    bus.connect(musicGain);
+    bus.gain.setValueAtTime(0,ctx.currentTime);
+    bus.gain.linearRampToValueAtTime(1,ctx.currentTime+.42);
+    let next = ctx.currentTime+.04, step = 0;
+    function tick() {
+      if (document.hidden || ctx.state!=='running' || prefs.muted || !prefs.musicEnabled) return;
+      if (next<ctx.currentTime) next=ctx.currentTime+.03;
+      while (next<ctx.currentTime+.22) {
+        scoreBeat(theme,step++,next,bus);
+        next+=beat;
       }
-      if (th.brass && th.brass[i]) {
-        playBrass(noteFreq(th.brass[i]), now, th.stepMs / 1000 * 1.8, 0.11);
-      }
-      if (th.pad && th.pad[i]) {
-        playPad(noteFreq(th.pad[i]), now, (th.stepMs / 1000) * 4.2, themeName === "adventure" ? 0.08 : 0.06);
-      }
-      if (th.drums && th.drums[i]) {
-        playDrum(now, th.drums[i] === 1);
-      }
-      seqStep++;
-    };
-
+    }
     tick();
-    seqTimer = setInterval(tick, th.stepMs);
+    seqTimer=setInterval(tick,85);
   }
 
-  function setMusic(themeName) {
-    if (!themeName) return;
-    if (currentTheme === themeName && (seqTimer || activeHtmlAudio)) return;
-    currentTheme = themeName;
-    stopMusicLoop();
-    if (!ctx) return; // Will start automatically on first user gesture
-    startProceduralTheme(themeName);
-  }
-
-  /* ------------------------------------------------------------
-     25+ TACTILE FOLEY SOUND EFFECTS
-     ------------------------------------------------------------ */
-  function noiseBurst(startTime, dur, filterType, freq, q = 1, vol = 0.2) {
-    if (!ctx || !noiseBuffer) return;
-    const safeDur = Math.max(0.02, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer;
-    const f = ctx.createBiquadFilter();
-    f.type = filterType;
-    f.frequency.setValueAtTime(Math.max(40, freq), t0);
-    f.Q.value = Math.min(4.0, Math.max(0.2, q));
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(safeVol, t0);
-    g.gain.exponentialRampToValueAtTime(0.0008, t0 + safeDur);
-    src.connect(f);
-    f.connect(g);
-    g.connect(sfxGain);
-    const done = trackVoice([src], [src, f, g]);
-    src.onended = done;
-    src.start(t0, Math.random() * 0.4, safeDur + 0.02);
-  }
-
-  function tone(type, freq1, freq2, startTime, dur, vol = 0.2) {
-    if (!ctx || !freq1 || freq1 <= 0) return;
-    const safeDur = Math.max(0.02, dur);
-    const t0 = Math.max(ctx.currentTime, startTime);
-    const safeVol = Math.max(0.001, vol);
-    const atkEnd = t0 + Math.min(0.008, safeDur * 0.3);
-    const endT = Math.max(atkEnd + 0.005, t0 + safeDur);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq1, t0);
-    if (freq2 && freq2 !== freq1) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), endT);
+  // Regional variations retain the shop's instrumentation but change the
+  // opening phrase, tonal center and tempo for each settlement or house.
+  function localScore(kind, place) {
+    if (!place || place===kind || place==='oakhaven_village' || !Object.hasOwn(scores,kind)) return kind;
+    const key=kind+':'+place;
+    if (!Object.hasOwn(scores,key)) {
+      let seed=0;
+      for (const ch of String(place)) seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+      const variant=scores[kind].slice();
+      variant[0]+=seed%5-2;
+      variant[2]+=Math.floor(seed/5)%9-4;
+      for (const i of [6,7]) {
+        const offset=(seed >>> (i===6 ? 7 : 13))%15+1;
+        variant[i]=variant[i].slice(offset)+variant[i].slice(0,offset);
+      }
+      scores[key]=variant;
     }
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(safeVol, atkEnd);
-    g.gain.exponentialRampToValueAtTime(0.0008, endT);
-    osc.connect(g);
-    g.connect(sfxGain);
-    const done = trackVoice([osc], [osc, g]);
-    osc.onended = done;
-    osc.start(t0);
-    osc.stop(endT + 0.03);
+    return key;
+  }
+  function interiorMusic(def,id) {
+    if (def?.service && Object.hasOwn(scores,def.service)) return localScore(def.service,id);
+    if (Object.hasOwn(scores,id)) return id;
+    if (def?.occupied || /house|home|residence/.test(id)) return localScore('hearth',id);
+    return def?.isSettlement ? 'town' : 'expedition';
+  }
+  let baseTheme = 'town';
+  function setMusic(theme) {
+    if (!theme) return;
+    baseTheme = Object.hasOwn(scores,theme) ? theme : 'adventure';
+    refreshScore();
+  }
+  function refreshScore() {
+    const visible = id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    };
+    const theme = baseTheme==='combat' ? 'combat' :
+      visible('modal-dungeon-merchant') ? 'depths' :
+      visible('modal-road-merchant') ? 'roadTrader' : baseTheme;
+    if (theme===currentTheme && seqTimer) return;
+    currentTheme=theme;
+    stopMusicLoop();
+    if (ctx) startProceduralTheme(theme);
   }
 
-  let lastHoverAt = 0;
+  function watchTraders() {
+    const dungeon=document.getElementById('modal-dungeon-merchant');
+    if (dungeon) new MutationObserver(refreshScore).observe(dungeon,{attributes:true,attributeFilter:['class']});
+    // Road traders are mounted directly on body and removed on close.
+    new MutationObserver(records=>{
+      if (records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.id==='modal-road-merchant'))) refreshScore();
+    }).observe(document.body,{childList:true});
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',watchTraders);
+  else watchTraders();
 
+  // A filtered air or surface layer plus damped resonances of the material.
+  function wash(t, duration, center, volume, bus=sfxGain, end=center, q=.84) {
+    const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    src.buffer=noiseBuffer;
+    src.loop=true;
+    f.type='bandpass';
+    f.Q.value=q;
+    f.frequency.setValueAtTime(center,t);
+    f.frequency.exponentialRampToValueAtTime(end,t+duration);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(volume,t+Math.min(.018,duration*.1));
+    g.gain.exponentialRampToValueAtTime(.00001,t+duration);
+    src.connect(f); f.connect(g); g.connect(bus);
+    src.onended=trackVoice([src],[src,f,g]);
+    src.start(t,Math.random()); src.stop(t+duration+.01);
+  }
+  const materials = {
+    wood:[1,1.55,2.82], steel:[1,1.48,2.41,3.72],
+    glass:[1,2.32,3.87], hide:[1,1.61,2.14], stone:[1,1.34,1.82]
+  };
+  function strike(type,t,f,d,v,bus=sfxGain) {
+    materials[type].forEach((ratio,i)=>{
+      const src=ctx.createOscillator(), g=ctx.createGain();
+      src.frequency.value=f*ratio;
+      const end=t+d/(1+i*.37);
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(v/(1+i),t+.003);
+      g.gain.exponentialRampToValueAtTime(.00001,end);
+      src.connect(g); g.connect(bus);
+      src.onended=trackVoice([src],[src,g]);
+      src.start(t); src.stop(end+.01);
+    });
+  }
+  const flourishes = {
+    levelUp:[50,57,64,66,69], victory:[43,50,59,62,67],
+    quest:[50,57,64], death:[45,52,48,40], heal:[55,62,71,74],
+    spellRadiant:[50,62,69,76], spellArcane:[47,54,62,69]
+  };
+  const lastEffect = new Map();
   function playSfx(name) {
     if (prefs.muted || !prefs.sfxEnabled) return;
-    const c = ensureContext();
-    if (!c) return;
-    if (c.state !== "running") {
-      try { c.resume().catch(() => {}); } catch (_) {}
+    const c=ensureContext();
+    if (!c || c.state!=='running') return;
+    if (name==='levelup') name='levelUp';
+    const t=c.currentTime+.006;
+    if (t-(lastEffect.get(name)??-1)<(name==='hover'? .09:.028)) return;
+    lastEffect.set(name,t);
+    const rate=.94+Math.random()*.12;
+    const hit=(type,f,d,v,delay=0)=>strike(type,t+delay,f*rate,d,v);
+    const air=(f,d,v,delay=0,end=f,q)=>wash(t+delay,d,f*rate,v,sfxGain,end*rate,q);
+    const thud=(delay=0,v=.22)=>{hit('hide',84,.46,v,delay);air(320,.28,v,delay,95);};
+    const swish=()=>air(900,.34,.22,0,3300);
+    if (Object.hasOwn(flourishes,name)) {
+      const grand=['levelUp','victory','death'].includes(name);
+      air(620,.95,.079,0,2600);
+      flourishes[name].forEach((pitch,i)=>{
+        player(grand?'horn':'harp',pitch,t+i*(grand? .19:.103),grand?1.12:.89,.105,-.32+i*.16,sfxGain);
+        if (grand) player('bow',pitch-12,t+i*.19,1.2,.052,.16,sfxGain);
+      });
       return;
     }
-    const t = c.currentTime + 0.005;
-
-    switch (name) {
-      case "click":
-        tone("triangle", 540, 260, t, 0.045, 0.14);
-        noiseBurst(t, 0.025, "highpass", 1800, 1, 0.06);
+    switch(name) {
+      case 'hover': air(1450,.075,.043); break;
+      case 'step': air(680,.22,.17,0,240); hit('hide',116,.19,.094); air(2100,.15,.064,.065); break;
+      case 'door': hit('steel',430,.23,.054); air(380,.63,.19,.055,155,3); hit('wood',112,.54,.19,.28); thud(.31,.13); break;
+      case 'page': air(1700,.27,.14,0,4100); air(3200,.25,.1,.12,800); break;
+      case 'scroll': air(740,.56,.16,0,3300); air(2600,.29,.11,.23,550); hit('wood',310,.15,.062,.34); break;
+      case 'dice':
+        [0,.043,.115,.17,.254,.30,.33].forEach((dt,i)=>{
+          hit('wood',440+Math.random()*360,.088,.107-i*.01,dt); air(2600,.063,.074,dt);
+        }); break;
+      case 'sword': case 'crit':
+        swish(); hit('steel',785,.74,.108,.096); air(3100,.24,.21,.09); thud(.105);
+        if (name==='crit') {hit('steel',472,1.3,.092,.15); thud(.19,.31);}
         break;
-
-      case "hover":
-        if (performance.now() - lastHoverAt < 55) return;
-        lastHoverAt = performance.now();
-        tone("sine", 780, 620, t, 0.025, 0.035);
+      case 'miss': swish(); air(520,.27,.22,.09,164); break;
+      case 'enemyHit': thud(); air(1520,.18,.17); hit('wood',180,.23,.12,.035); break;
+      case 'shield': hit('steel',320,.91,.14); hit('wood',122,.42,.19); air(1900,.26,.21); break;
+      case 'spellFire': case 'bomb':
+        air(230,1.21,.57,0,65); air(1400,.93,.28,.038,220); thud(.03,.31);
+        if (name==='bomb') {air(3200,.27,.35); thud(.126,.27);}
+        for(let i=0;i<9;i++) air(2400,.086,.11,.11+Math.random()*.65);
         break;
-
-      case "step": {
-        const pitch = 140 + Math.random() * 55;
-        noiseBurst(t, 0.055, "bandpass", 650 + Math.random() * 250, 1.4, 0.13);
-        tone("sine", pitch, 55, t, 0.055, 0.10);
+      case 'spellFrost':
+        air(3800,1.25,.17,0,1340);
+        for(let i=0;i<7;i++) hit('glass',1170+Math.random()*1260,.62,.043,i*.049);
         break;
-      }
-
-      case "door":
-        tone("sawtooth", 190, 125, t, 0.14, 0.08);
-        tone("triangle", 320, 180, t + 0.10, 0.08, 0.14);
-        noiseBurst(t, 0.12, "bandpass", 500, 2, 0.08);
-        break;
-
-      case "page":
-        noiseBurst(t, 0.16, "bandpass", 1600, 0.9, 0.18);
-        noiseBurst(t + 0.06, 0.12, "highpass", 2400, 0.7, 0.10);
-        break;
-
-      case "dice":
-        for (let i = 0; i < 4; i++) {
-          const dt = i * 0.055 + Math.random() * 0.015;
-          tone("triangle", 700 + Math.random() * 450, 320, t + dt, 0.035, 0.12);
-          noiseBurst(t + dt, 0.03, "bandpass", 1900, 2.5, 0.10);
-        }
-        break;
-
-      case "sword":
-        noiseBurst(t, 0.10, "bandpass", 2800, 1.5, 0.22);
-        tone("sawtooth", 920, 220, t, 0.11, 0.16);
-        tone("sine", 150, 45, t + 0.04, 0.12, 0.25);
-        break;
-
-      case "crit":
-        noiseBurst(t, 0.14, "highpass", 2200, 1, 0.26);
-        tone("sawtooth", 1200, 340, t, 0.14, 0.20);
-        tone("triangle", 587.33, 587.33, t + 0.04, 0.28, 0.20);
-        tone("triangle", 880, 880, t + 0.09, 0.34, 0.22);
-        tone("sine", 130, 40, t + 0.03, 0.18, 0.28);
-        break;
-
-      case "miss":
-        noiseBurst(t, 0.14, "bandpass", 950, 2.0, 0.16);
-        tone("sine", 340, 150, t, 0.12, 0.08);
-        break;
-
-      case "enemyHit":
-        tone("sawtooth", 140, 42, t, 0.18, 0.26);
-        noiseBurst(t, 0.12, "lowpass", 650, 1, 0.24);
-        break;
-
-      case "shield":
-        tone("triangle", 640, 820, t, 0.12, 0.18);
-        tone("sine", 1280, 960, t + 0.02, 0.18, 0.14);
-        break;
-
-      case "spellFire":
-        noiseBurst(t, 0.36, "lowpass", 900, 1.2, 0.28);
-        tone("sawtooth", 240, 75, t, 0.30, 0.16);
-        tone("triangle", 460, 190, t + 0.04, 0.22, 0.12);
-        break;
-
-      case "spellFrost":
-        noiseBurst(t, 0.22, "highpass", 3200, 1.5, 0.20);
-        [1318, 1568, 2093, 1760].forEach((f, i) => tone("sine", f, f * 1.04, t + i * 0.045, 0.24, 0.12));
-        break;
-
-      case "spellLightning":
-        noiseBurst(t, 0.26, "bandpass", 1800, 0.8, 0.30);
-        tone("sawtooth", 1400, 95, t, 0.18, 0.18);
-        tone("sine", 95, 36, t + 0.08, 0.30, 0.26);
-        break;
-
-      case "spellRadiant":
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone("triangle", f, f, t + i * 0.045, 0.38, 0.15));
-        break;
-
-      case "spellShadow":
-        tone("sawtooth", 310, 78, t, 0.36, 0.16);
-        tone("sine", 220, 65, t + 0.05, 0.34, 0.16);
-        noiseBurst(t, 0.28, "bandpass", 420, 2.5, 0.14);
-        break;
-
-      case "spellPoison":
-        noiseBurst(t, 0.28, "bandpass", 1400, 3.0, 0.18);
-        [320, 410, 290, 480].forEach((f, i) => tone("sine", f, f * 1.25, t + i * 0.05, 0.08, 0.12));
-        break;
-
-      case "spellArcane":
-        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => tone("triangle", f, f * 1.02, t + i * 0.04, 0.26, 0.13));
-        break;
-
-      case "heal":
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone("sine", f, f, t + i * 0.06, 0.35, 0.15));
-        break;
-
-      case "potion":
-        tone("sine", 360, 720, t, 0.06, 0.16);
-        tone("sine", 420, 620, t + 0.09, 0.07, 0.14);
-        tone("sine", 520, 760, t + 0.17, 0.08, 0.14);
-        break;
-
-      case "bomb":
-        noiseBurst(t, 0.10, "highpass", 3500, 1, 0.14);
-        noiseBurst(t + 0.09, 0.45, "lowpass", 420, 0.8, 0.36);
-        tone("sine", 130, 28, t + 0.09, 0.42, 0.34);
-        break;
-
-      case "coin":
-        tone("sine", 2093, 2093, t, 0.16, 0.14);
-        tone("sine", 2637, 2637, t + 0.065, 0.22, 0.16);
-        break;
-
-      case "equip":
-        tone("triangle", 340, 520, t, 0.07, 0.16);
-        tone("sine", 880, 660, t + 0.04, 0.09, 0.12);
-        noiseBurst(t, 0.05, "bandpass", 1200, 2, 0.10);
-        break;
-
-      case "forge":
-        tone("square", 1180, 980, t, 0.26, 0.14);
-        tone("sine", 2360, 2100, t, 0.32, 0.14);
-        noiseBurst(t, 0.08, "highpass", 2400, 1, 0.20);
-        break;
-
-      case "scroll":
-        noiseBurst(t, 0.15, "bandpass", 1700, 1.2, 0.14);
-        [587.33, 739.99, 880, 1174.66].forEach((f, i) => tone("triangle", f, f, t + 0.06 + i * 0.055, 0.34, 0.15));
-        break;
-
-      case "summon":
-        tone("sine", 220, 660, t, 0.30, 0.16);
-        tone("triangle", 440, 880, t + 0.08, 0.30, 0.14);
-        break;
-
-      case "stun":
-        tone("sawtooth", 260, 85, t, 0.25, 0.20);
-        tone("sine", 620, 220, t, 0.22, 0.16);
-        break;
-
-      case "levelUp":
-        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
-          tone("triangle", f, f, t + i * 0.085, 0.42, 0.20);
-          tone("sawtooth", f * 0.5, f * 0.5, t + i * 0.085, 0.36, 0.08);
-        });
-        break;
-
-      case "victory":
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          tone("triangle", f, f, t + i * 0.10, i === 3 ? 0.65 : 0.25, 0.20);
-        });
-        break;
-
-      case "death":
-        tone("sine", 196, 185, t, 1.1, 0.24);
-        tone("triangle", 146.83, 138, t + 0.15, 1.0, 0.18);
-        tone("sine", 98, 92, t + 0.3, 1.2, 0.22);
-        break;
-
-      case "quest":
-        noiseBurst(t, 0.14, "bandpass", 1500, 1, 0.14);
-        [293.66, 440, 587.33].forEach((f, i) => tone("triangle", f, f, t + 0.06 + i * 0.09, 0.38, 0.16));
-        break;
-
-      case "error":
-        tone("sawtooth", 180, 120, t, 0.09, 0.14);
-        tone("sawtooth", 140, 95, t + 0.09, 0.12, 0.14);
-        break;
-
-      default:
-        tone("triangle", 520, 320, t, 0.05, 0.12);
+      case 'spellLightning':
+        [0,.04,.12].forEach(dt=>air(4200,.16,.32,dt,290));
+        air(177,1.45,.58,.09,62); thud(.10,.29); break;
+      case 'spellShadow': case 'summon':
+        air(148,1.7,.39,0,710,2);
+        [38,45,53].forEach((n,i)=>player('choir',n+(name==='summon'?7:0),t+.12*i,1.32,.11,.24*i-.29,sfxGain));
+        thud(.51); break;
+      case 'spellPoison': case 'potion':
+        air(2300,.61,.089,0,460);
+        for(let i=0;i<5;i++) air(310+Math.random()*350,.13,.26,i*.074,1250,9);
+        if(name==='potion') hit('glass',938,.53,.064); break;
+      case 'coin': hit('steel',1730,.39,.064); hit('steel',1320,.48,.058,.061); air(4500,.09,.086); break;
+      case 'equip': air(940,.37,.14); hit('steel',682,.28,.069,.091); hit('steel',915,.39,.055,.155); break;
+      case 'forge': hit('steel',607,1.18,.14); hit('steel',932,.59,.068,.022); air(2900,.32,.2); thud(); break;
+      case 'stun': thud(); hit('steel',468,1.24,.083); air(920,.75,.14,0,213); break;
+      case 'error': hit('wood',143,.21,.12); hit('wood',98,.25,.14,.103); break;
+      case 'click': default: hit('wood',395,.12,.077); air(1700,.084,.076);
     }
   }
 
@@ -991,7 +801,7 @@
       const f = 680 + Math.random() * 140;
       for (let i = 0; i < 2; i++) {
         const dt = i * 0.24;
-        ambTone("sawtooth", f, f * 0.72, t + dt, 0.16, 0.032, pan);
+        ambTone("triangle", f, f * 0.72, t + dt, 0.16, 0.032, pan);
         ambNoiseBurst(t + dt, 0.15, "bandpass", f * 1.4, 3.8, 0.045, pan, true);
       }
     } else if (variant === "gull") {
@@ -1048,14 +858,12 @@
     const pan = (Math.random() - 0.5) * 1.0;
     if (style === "anvil") {
       const base = 1040 + Math.random() * 240;
-      ambTone("triangle", base, base * 0.985, t, 0.42, 0.055, pan);
-      ambTone("sine", base * 1.68, base * 1.66, t, 0.34, 0.04, pan);
+      strike('steel',t,base*.61,.86,.067,ambienceGain);
       ambNoiseBurst(t, 0.045, "highpass", 2400, 1.2, 0.055, pan, false);
     } else if (style === "coin") {
-      ambTone("sine", 2150, 2150, t, 0.11, 0.035, pan);
-      ambTone("sine", 2790, 2790, t + 0.055, 0.13, 0.035, pan);
+      strike('steel',t,1540,.34,.045,ambienceGain);
     } else if (style === "spar") {
-      ambTone("triangle", 820, 560, t, 0.09, 0.045, pan);
+      strike('steel',t,740,.44,.048,ambienceGain);
       ambNoiseBurst(t, 0.055, "bandpass", 2200, 2.5, 0.05, pan, false);
       ambTone("sine", 140, 75, t + 0.14, 0.08, 0.05, pan);
     } else if (style === "bow") {
@@ -1067,7 +875,7 @@
         ambTone("sine", 2400 + i * 320, 2100, t + i * 0.08, 0.07, 0.02, pan);
       }
     } else if (style === "lock") {
-      ambTone("square", 420, 260, t, 0.04, 0.035, pan);
+      strike('wood',t,315,.12,.044,ambienceGain);
       ambNoiseBurst(t + 0.05, 0.04, "bandpass", 1100, 3.0, 0.045, pan, false);
     }
   }
@@ -1080,7 +888,7 @@
       // Haunting ghostly moan in ruins
       const f = 138 + Math.random() * 34;
       const fEnd = f * (0.74 + Math.random() * 0.1);
-      ambTone("sawtooth", f, fEnd, t, 1.9, 0.026, pan);
+      ambTone("triangle", f, fEnd, t, 1.9, 0.026, pan);
       ambTone("sine", f * 1.51, fEnd * 1.48, t + 0.08, 1.8, 0.035, pan);
       ambNoiseBurst(t, 1.85, "bandpass", 340, 6.5, 0.055, pan, true);
     } else if (style === "weird_wind") {
@@ -1100,7 +908,7 @@
       ambNoiseBurst(t + 0.14, 0.04, "bandpass", 1500, 3.0, 0.06, pan, false);
     } else if (style === "frog") {
       for (let i = 0; i < 2; i++) {
-        ambTone("sawtooth", 125 + i * 8, 88, t + i * 0.24, 0.14, 0.038, pan);
+        ambTone("triangle", 125 + i * 8, 88, t + i * 0.24, 0.14, 0.038, pan);
       }
     } else if (style === "bat") {
       for (let i = 0; i < 4; i++) {
@@ -1439,7 +1247,7 @@
   // Unlock AudioContext on first user interaction & begin queued music + ambience
   function unlockAudio() {
     ensureContext();
-    if (currentTheme && !seqTimer && !activeHtmlAudio) {
+    if (currentTheme && !seqTimer) {
       startProceduralTheme(currentTheme);
     }
     if (currentAmbienceId && !activeAmbienceCtrl) {
@@ -1559,7 +1367,7 @@
   global.OAKHAVEN_AUDIO = {
     playSfx,
     playSpellByType,
-    setMusic,
+    setMusic, interiorMusic, localScore,
     setAmbience,
     stopAmbience,
     resolveAmbienceForContext,
@@ -1569,3 +1377,4 @@
     getPrefs: () => ({ ...prefs })
   };
 })(window);
+

@@ -3521,7 +3521,6 @@
       townCameraOy = null;
       townCameraManualPan = false;
       sfx("door");
-      if (info.id === "tavern") bgm("tavern");
       if (window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
         amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(info.id));
       }
@@ -3584,7 +3583,7 @@
       stopAutoWalk();
       if (window.OAKHAVEN?.Interiors?.active) window.OAKHAVEN.Interiors.stopWalk();
       sfx("door");
-      if (info.id === "tavern") bgm("tavern");
+      if (info.id !== "market") bgm(info.id);
       if (window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
         amb(window.OAKHAVEN_AUDIO.resolveAmbienceForContext(info.id));
       }
@@ -3639,7 +3638,10 @@
         sfx("door");
         const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.isInn();
         if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
-        if (state && state.mode === "town" && !inTavernInterior) bgm("town");
+        if (state && state.mode === "town") {
+          const inside = window.OAKHAVEN?.Interiors;
+          bgm(inside?.active ? window.OAKHAVEN_AUDIO?.interiorMusic?.(inside.def, inside.locationId) || "town" : "town");
+        }
         if (state && state.mode === "town") {
           const TI = window.OAKHAVEN?.Interiors;
           if (TI?.active && window.OAKHAVEN_AUDIO?.resolveAmbienceForContext) {
@@ -12893,6 +12895,7 @@
       const settlement = markets.location((window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id) || getCurrentBindableSettlement()?.id);
       const availableShops = markets.roster(settlement);
       if (!availableShops.includes(currentShop)) currentShop = availableShops[0];
+      bgm(window.OAKHAVEN_AUDIO?.localScore?.(currentShop, settlement.id) || currentShop);
       const shop = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day);
       const terms = window.OAKHAVEN.Society?.market(state,settlement.id);
       const shopGreeting = settlement.id === "oakhaven_village" ? getShopkeeperGreeting(currentShop, shop) : shop.quote;
@@ -22288,7 +22291,7 @@
               bgm("expedition");
               amb(window.OAKHAVEN_AUDIO?.resolveAmbienceForContext?.(defNow.id, state.outskirtsExpedition?.zoneId || "", defNow.nortariaBiome || "") || "pack_forest");
             } else {
-              bgm("town");
+              bgm(window.OAKHAVEN_AUDIO?.interiorMusic?.(defNow, sp.locationId) || "town");
               amb("village");
             }
             updateMapHud();
