@@ -1211,14 +1211,19 @@
       const slot = slots[(f.slotIdx || 0) % slots.length];
       const prefX = hx - dirX * slot.back + sideX * slot.side;
       const prefY = hy - dirY * slot.back + sideY * slot.side;
-      const reachableFromHero=(x,y)=>!this.def?.isOutskirts||this.def.isSettlement||this.def.district||this.findPath(hx,hy,x,y).length>0;
+      const directPathTo = (x, y) => {
+        const path = this.findPath(hx, hy, x, y);
+        if (!path.length) return 0;
+        const direct = Math.abs(x - hx) + Math.abs(y - hy);
+        return path.length <= direct + 2 ? 2 : 1;
+      };
 
-      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY) && reachableFromHero(prefX,prefY)) {
+      if (!(prefX === hx && prefY === hy) && !occupied.has(`${prefX},${prefY}`) && this.isWalkable(prefX, prefY) && directPathTo(prefX, prefY) === 2) {
         return { x: prefX, y: prefY };
       }
 
       // Score each tile once. Stable sorting preserves the old inner-ring
-      // tie break, but we only pathfind until the first reachable slot.
+      // tie break, preferring tiles on the same side of any fence/wall/river.
       const candidates = [];
       for (let r = 1; r <= 3; r++) {
         for (let dy = -r; dy <= r; dy++) {
@@ -1233,10 +1238,14 @@
         }
       }
       candidates.sort((a,b) => a.score - b.score);
+      let detourPick = null;
       for (const {x,y} of candidates) {
-        if (this.isWalkable(x,y) && reachableFromHero(x,y)) return { x, y };
+        if (!this.isWalkable(x,y)) continue;
+        const reach = directPathTo(x,y);
+        if (reach === 2) return { x, y };
+        if (reach === 1 && !detourPick) detourPick = { x, y };
       }
-      return { x: hx, y: hy };
+      return detourPick || { x: hx, y: hy };
     },
 
     syncPartyFollowers() {
@@ -1616,8 +1625,22 @@
         const safe=this.snapWalkableTile(this.hero.x,this.hero.y);
         this.hero.x=this.hero.rx=safe.x;this.hero.y=this.hero.ry=safe.y;this.stopWalk();
       }
-      if((this.partyFollowers||[]).some(f=>!this.isWalkable(Math.round(f.x),Math.round(f.y)))){
-        this.partyFollowers=[];this.syncPartyFollowers();
+      const isLiving = LIVING_TOWN_INTERIORS.has(this.def?.service || this.locationId);
+      const needsResync = (this.partyFollowers || []).some(f => {
+        const fx = Math.round(f.x), fy = Math.round(f.y);
+        if (!this.isWalkable(fx, fy)) return true;
+        if (isLiving || f.mode === "explore" || f.mode === "move_hold") return false;
+        const anchor = (f.isSummon && f.ownerId && f.ownerId !== "hero")
+          ? ((this.partyFollowers || []).find(p => p.id === f.ownerId) || this.hero)
+          : this.hero;
+        const ax = Math.round(anchor.x), ay = Math.round(anchor.y);
+        if (fx === ax && fy === ay) return false;
+        const path = this.findPath(ax, ay, fx, fy);
+        return !path.length || path.length > Math.abs(fx - ax) + Math.abs(fy - ay) + 2;
+      });
+      if (needsResync) {
+        this.partyFollowers = [];
+        this.syncPartyFollowers();
       }
     },
     isWalkable(x, y) {
@@ -1650,7 +1673,7 @@
       if(!this.def?.isOutskirts||this.def.isSettlement||this.def.district)return true;
       const def=this.def,src=def.customBgImg||def.bgImg,M=global.OAKHAVEN.MapTerrain;
       const im=getImg(src,def.bgImg),custom=!!(im?._ready&&def.customBgImg&&im.src.includes(def.customBgImg));
-      if(M.stepBlocked(custom?src:(im?._ready?def.bgImg||src:src),sx,sy,tx,ty,COLS,ROWS,custom?!!def.frame?.flipX:(!im?._ready&&!!def.frame?.flipX),custom||!im?._ready?null:def.bgCrop))return false;
+      if(M.stepBlocked(custom?src:(im?._ready?def.bgImg||src:src),sx,sy,tx,ty,COLS,ROWS,custom?!!def.frame?.flipX:(!im?._ready&&!!def.frame?.flipX),custom?null:def.bgCrop))return false;
       return true;
     },
 
