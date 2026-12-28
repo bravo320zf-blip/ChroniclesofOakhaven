@@ -3495,7 +3495,6 @@
       document.getElementById("creation-screen").classList.add("hidden");
       document.getElementById("main-screen").classList.remove("hidden");
       document.getElementById("btn-save")?.classList.remove("hidden");
-      document.getElementById("header-quests-badge")?.classList.remove("hidden");
       document.getElementById("btn-toggle-sheet")?.classList.remove("hidden");
     }
 
@@ -3916,6 +3915,7 @@
       const shortRestBtn = document.getElementById("btn-short-rest");
       const longRestBtn = document.getElementById("btn-long-rest");
       const hudJournalBtn = document.getElementById("btn-hud-journal");
+      const hudNortariaBtn = document.getElementById("btn-hud-nortaria");
       const syn = window.OAKHAVEN?.Party?.computeCompanySynergies?.(state, ITEMS_DB);
       const canWildRest = !!(state && state.mode === "town" && !activeCombat && !bindable);
       if (hudJournalBtn) {
@@ -3925,6 +3925,10 @@
           const leadCount = getActiveBoardLeads().length;
           setHudIconLabel(hudJournalBtn, "icon_journal.png", leadCount > 0 ? `Journal (${leadCount})` : "Journal");
         }
+      }
+      if (hudNortariaBtn) {
+        const showNortaria = !!(state && state.mode === "town" && !activeCombat);
+        hudNortariaBtn.classList.toggle("hidden", !showNortaria);
       }
       if (shortRestBtn) {
         shortRestBtn.classList.toggle("hidden", !canWildRest);
@@ -4075,7 +4079,7 @@
     let mapCanvasCachedW = 0;
     let mapCanvasCachedH = 0;
     let mapLastDrawTs = 0;
-    const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-rules", "modal-help", "modal-io", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
+    const MAP_MODAL_IDS = ["modal-road-merchant", "modal-menu", "modal-journal", "modal-worldmap", "modal-slots", "modal-help", "inventory-full-modal", "modal-vault-tab", "modal-companion-sheet", "modal-recruit-inspect", "modal-party-upkeep", "modal-town-run", "modal-skill-check-picker", "modal-sheet-help", "modal-hall-of-legends"];
 
     function isAnyBlockingModalOpen() {
       if (document.getElementById("nortaria-book")?.open) return true;
@@ -7453,7 +7457,7 @@
         const memory=window.OAKHAVEN.WorldSagas?.memory(getCurrentBindableSettlement()?.id);
         const useMemory = !!(memory && Math.random() < 0.5);
         const bark = useMemory ? memory.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") : getTavernAmbientBark();
-        const barkVoice = useMemory ? { key: "tavern_bark", name: speaker, role: "" } : lastTavernBarkVoice;
+        const barkVoice = useMemory ? { key: npcId || "tavern_bark", name: speaker, role: focusedInteriorNpc?.role || "" } : lastTavernBarkVoice;
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-stone-950/85 border border-amber-600/45 space-y-3 pop-in">
             <div class="flex items-center justify-between gap-2">
@@ -15136,7 +15140,6 @@
       document.getElementById("creation-screen")?.classList.add("hidden");
       document.getElementById("launch-screen")?.classList.remove("hidden");
       document.getElementById("btn-save")?.classList.add("hidden");
-      document.getElementById("header-quests-badge")?.classList.add("hidden");
       document.getElementById("btn-toggle-sheet")?.classList.add("hidden");
       document.getElementById("sheet-sidebar")?.classList.add("hidden");
       renderPartyBar();
@@ -20322,7 +20325,6 @@
 
       const curLevel = isHero ? Progression.displayLevel(state) : activeChar.level || 1;
       const levelLimit = isHero ? Progression.cap(state) : Progression.worldCap(state);
-      document.getElementById("hdr-completed-count").textContent = Object.keys(state.completedQuests).length;
       document.getElementById("sheet-name").textContent = activeChar.name;
       fitSheetName();
       requestAnimationFrame(fitSheetName);
@@ -21800,7 +21802,6 @@
       document.getElementById("main-screen").classList.add("hidden");
       document.getElementById("creation-screen").classList.remove("hidden");
       document.getElementById("btn-save")?.classList.add("hidden");
-      document.getElementById("header-quests-badge")?.classList.add("hidden");
       document.getElementById("btn-toggle-sheet")?.classList.add("hidden");
       creation.hardcore = false;
       renderHardcoreToggle();
@@ -22492,46 +22493,20 @@
       if (e.target.id === "modal-hall-of-legends") document.getElementById("modal-hall-of-legends").classList.add("hidden");
     });
     document.getElementById("btn-begin-game").addEventListener("click", startNewHero);
-    document.getElementById("btn-save").addEventListener("click", saveGame);
-    document.getElementById("btn-load").addEventListener("click", loadGame);
-
-    // Rules Modal
-    document.getElementById("btn-rules").addEventListener("click", () => {
-      document.getElementById("modal-rules").classList.remove("hidden");
+    document.getElementById("btn-save")?.addEventListener("click", saveGame);
+    document.getElementById("btn-quit-game")?.addEventListener("click", () => {
+      sfx("click");
+      if (state && typeof saveToSlot === "function") saveToSlot(activeSaveSlot, true);
+      returnToLaunchScreen();
     });
-    document.getElementById("close-rules").addEventListener("click", () => {
-      document.getElementById("modal-rules").classList.add("hidden");
-    });
-
-    // Export / Import Modal
-    document.getElementById("btn-io-modal").addEventListener("click", () => {
-      document.getElementById("io-textarea").value = state ? JSON.stringify(state) : "";
-      document.getElementById("modal-io").classList.remove("hidden");
-    });
-    document.getElementById("close-io").addEventListener("click", () => {
-      document.getElementById("modal-io").classList.add("hidden");
-    });
-    document.getElementById("btn-io-copy").addEventListener("click", () => {
-      const ta = document.getElementById("io-textarea");
-      if (!ta.value.trim()) return toast("No active hero save to copy.", "info");
-      ta.select();
-      try {
-        document.execCommand("copy");
-        toast("Save JSON copied to clipboard!", "good");
-      } catch (err) {
-        toast("Select the text and press Ctrl+C to copy.", "info");
-      }
-    });
-    document.getElementById("btn-io-import").addEventListener("click", () => {
-      const raw = document.getElementById("io-textarea").value.trim();
-      if (!raw) return toast("Paste a saved JSON string first.", "bad");
-      try {
-        applyLoadedState(JSON.parse(raw));
-        document.getElementById("modal-io").classList.add("hidden");
-        toast(`Imported ${state.name}!`, "good");
-      } catch (err) {
-        toast("Invalid JSON save string.", "bad");
-      }
+    document.getElementById("btn-quit-desktop")?.addEventListener("click", () => {
+      sfx("click");
+      if (state && typeof saveToSlot === "function") saveToSlot(activeSaveSlot, true);
+      if (window.electronAPI?.quit) return window.electronAPI.quit();
+      if (window.__TAURI__?.process?.exit) return window.__TAURI__.process.exit(0);
+      if (window.Capacitor?.Plugins?.App?.exitApp) return window.Capacitor.Plugins.App.exitApp();
+      window.close();
+      toast("Close this browser tab to exit, or use the desktop app.", "info");
     });
 
     // Dungeon Merchant Modal
@@ -22868,11 +22843,6 @@
     document.getElementById("close-menu")?.addEventListener("click", closeMenu);
     menuModal?.addEventListener("click", (e) => { if (e.target.id === "modal-menu") closeMenu(); });
 
-    document.getElementById("btn-journal-modal")?.addEventListener("click", () => {
-      closeMenu();
-      renderJournalModal();
-      journalModal?.classList.remove("hidden");
-    });
     document.getElementById("close-journal")?.addEventListener("click", () => journalModal?.classList.add("hidden"));
     journalModal?.addEventListener("click", (e) => { if (e.target.id === "modal-journal") journalModal.classList.add("hidden"); });
 
@@ -22887,7 +22857,7 @@
     document.getElementById("close-help")?.addEventListener("click", () => helpModal?.classList.add("hidden"));
     helpModal?.addEventListener("click", (e) => { if (e.target.id === "modal-help") helpModal.classList.add("hidden"); });
 
-    ["btn-save", "btn-load", "btn-io-modal", "btn-rules"].forEach(id => {
+    ["btn-save", "btn-quit-game", "btn-quit-desktop"].forEach(id => {
       document.getElementById(id)?.addEventListener("click", closeMenu);
     });
 
@@ -22945,7 +22915,7 @@
         }
       },tab,house);
     }
-    for (const id of ["journal-nortaria","menu-nortaria"]) {
+    for (const id of ["journal-nortaria","btn-hud-nortaria"]) {
       document.getElementById(id)?.addEventListener("click",()=>openNortaria());
     }
     document.getElementById("btn-hud-journal")?.addEventListener("click", () => {
@@ -24082,7 +24052,7 @@
       }
 
       if (!state || state.mode !== "town" || buildingModalOpen) return;
-      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-worldmap", "modal-rules", "modal-io", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "modal-town-run", "sheet-sidebar"].some(
+      const anyModalOpen = ["modal-hall-of-legends", "modal-sheet-help", "modal-skill-check-picker", "modal-worldmap", "modal-confirm-reset", "modal-menu", "modal-help", "modal-journal", "modal-town-run", "sheet-sidebar"].some(
         id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }
       );
       if (anyModalOpen) return;
@@ -24175,10 +24145,6 @@
       const firstEmpty = slots.findIndex(s => !s);
       activeSaveSlot = firstEmpty >= 0 ? firstEmpty : 0;
       showCreationScreen();
-    });
-    document.getElementById("btn-launch-import")?.addEventListener("click", () => {
-      document.getElementById("io-textarea").value = "";
-      document.getElementById("modal-io").classList.remove("hidden");
     });
     const slotsModal = document.getElementById("modal-slots");
     document.getElementById("close-slots")?.addEventListener("click", () => slotsModal?.classList.add("hidden"));
