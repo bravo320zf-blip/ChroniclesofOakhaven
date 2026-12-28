@@ -22915,9 +22915,7 @@
         }
       },tab,house);
     }
-    for (const id of ["journal-nortaria","btn-hud-nortaria"]) {
-      document.getElementById(id)?.addEventListener("click",()=>openNortaria());
-    }
+    document.getElementById("btn-hud-nortaria")?.addEventListener("click",()=>openNortaria());
     document.getElementById("btn-hud-journal")?.addEventListener("click", () => {
       sfx("click");
       renderJournalModal();
