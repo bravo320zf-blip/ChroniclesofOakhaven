@@ -2,12 +2,17 @@
 (function (O) {
   "use strict";
 
-  const BANTER_MIN_MS = 2 * 60 * 1000;
-  const BANTER_MAX_MS = 4 * 60 * 1000;
-  const REACTION_MIN_MS = 8 * 60 * 1000;
-  const REACTION_MAX_MS = 15 * 60 * 1000;
-  const DILEMMA_COOLDOWN_STEPS = 48;
-  const DILEMMA_CHANCE = 0.09;
+  function resetTimer(s) {
+    O.Society.record(s).conversationMs = (20 + Math.random()*10)*60000;
+  }
+  function tick(s,ms) {
+    const r=O.Society.record(s);
+    if (!Number.isFinite(r.conversationMs)) resetTimer(s);
+    r.conversationMs=Math.max(0,r.conversationMs-ms);
+  }
+  function ready(s) {
+    return O.Society.record(s).conversationMs===0;
+  }
 
   const AMBIENT_BANTER = [
     { a: "Mercenary", b: "Kindhearted", lines: ["That's the third time you've checked your purse.", "And the third time I've found your hand near it.", "Just checking your reflexes."] },
@@ -26,8 +31,6 @@
   ];
 
   let lastCtx = null;
-  let nextBanterAt = Date.now() + BANTER_MIN_MS;
-  let nextReactionAt = Date.now() + REACTION_MIN_MS;
   let hudTimer = null;
 
   const TOWN_VIGNETTES = [
@@ -53,7 +56,6 @@
     freedom: "smirks slightly, favoring the unbound path"
   };
 
-  let stepsSinceScene = 0;
 
   function trustTier(n) {
     if (n >= 75) return "Sworn";
@@ -472,11 +474,12 @@
 
   function surfaceCompanionBubble(ctx, comp, isFinale) {
     const S = O.Society;
-    if (!S || !comp || isHudBusy()) return false;
+    if (!S || !comp || !ready(ctx.state) || isHudBusy()) return false;
     lastCtx = ctx;
     const b = S.bond(comp), t = S.trait(comp);
     const day = S.day(ctx.state);
     if (!isFinale && b.lastPromptDay === day) return false;
+    resetTimer(ctx.state);
     b.lastPromptDay = day;
     b.pendingPrompt = isFinale ? "finale" : "question";
 
@@ -600,7 +603,7 @@
   }
 
   function notifyContext(ctx, kind, payload = {}) {
-    if (!ctx?.state || ctx.isBlocked?.() || isHudBusy()) return false;
+    if (!ctx?.state || !ready(ctx.state) || ctx.isBlocked?.() || isHudBusy()) return false;
     lastCtx = ctx;
     const S = O.Society;
     const living = S?.living(ctx.state) || [];
@@ -609,14 +612,13 @@
       const ready = living.find(c => { const b = S.bond(c), t = S.trait(c); return b.talked && !b.done && b.progress >= t.count; });
       if (ready) return surfaceCompanionBubble(ctx, ready, true);
     }
-    if (kind === "near_death" && payload.comp) {
-      return showAmbientBanter(ctx, [{ speakerId: payload.comp.id, text: "I thought that was the end of me..." }]);
-    }
+
     return false;
   }
 
   function surfaceDilemmaBubble(ctx, enc, onOpen) {
-    if (!enc || isHudBusy()) return false;
+    if (!enc || !ready(ctx.state) || isHudBusy()) return false;
+    resetTimer(ctx.state);
     lastCtx = ctx;
     const placeName = ctx.placeName || "the road";
     const bar = getHudBar();
@@ -643,67 +645,32 @@
     lastCtx = ctx;
     const s = ctx.state;
     const S = O.Society;
-    if (!S) return false;
+    if (!S || !ready(s)) return false;
 
-    stepsSinceScene++;
-    const isSafe = !!ctx.isSafe;
+    if (isHudBusy()) return false;
     const living = S.living(s);
-    const now = Date.now();
-    const day = S.day(s);
-
-    // 1. Non-blocking portrait/HUD prompt for companion question/finale (max 1 per companion per game day)
-    if (isSafe && living.length && !isHudBusy() && stepsSinceScene >= 12) {
+    if (ctx.isSafe) {
       const finale = living.find(c => {
-        const b = S.bond(c), t = S.trait(c);
-        return b.talked && !b.done && b.progress >= t.count && b.lastPromptDay !== day;
+        const b = S.bond(c);
+        return b.talked && !b.done && b.progress >= S.trait(c).count && b.lastPromptDay !== S.day(s);
       });
-      if (finale && Math.random() < 0.15) {
-        stepsSinceScene = 0;
-        surfaceCompanionBubble(ctx, finale, true);
-        return false;
-      }
-      const unasked = living.filter(c => !S.bond(c).talked && !S.bond(c).pendingPrompt && S.bond(c).lastPromptDay !== day);
-      if (unasked.length && Math.random() < 0.12) {
-        stepsSinceScene = 0;
-        const pick = unasked[Math.floor(Math.random() * unasked.length)];
-        surfaceCompanionBubble(ctx, pick, false);
-        return false;
-      }
+      const next = finale || living.find(c => !S.bond(c).talked && S.bond(c).lastPromptDay !== S.day(s));
+      if (next && surfaceCompanionBubble(ctx,next,!!finale)) return false;
     }
-
-    // 2. Non-blocking interactive reaction every 8-15 minutes
-    if (living.length && !isHudBusy() && now >= nextReactionAt) {
-      nextReactionAt = now + REACTION_MIN_MS + Math.random() * (REACTION_MAX_MS - REACTION_MIN_MS);
-      showInteractiveReaction(ctx);
-      return false;
+    if (!living.length || Math.random()<0.4) {
+      const enc=pickEncounter(s,ctx.isSafe);
+      if (enc && surfaceDilemmaBubble(ctx,enc,()=>openDilemmaScene(ctx,enc))) return false;
     }
-
-    // 3. Non-blocking ambient banter every 2-4 minutes
-    if (living.length >= 2 && !isHudBusy() && now >= nextBanterAt) {
-      nextBanterAt = now + BANTER_MIN_MS + Math.random() * (BANTER_MAX_MS - BANTER_MIN_MS);
-      showAmbientBanter(ctx);
-      return false;
-    }
-
-    // 4. Non-blocking crossroads dilemma card (player chooses whether to click & stop)
-    if (!isHudBusy() && stepsSinceScene >= DILEMMA_COOLDOWN_STEPS && Math.random() < DILEMMA_CHANCE) {
-      const enc = pickEncounter(s, isSafe);
-      if (enc) {
-        stepsSinceScene = 0;
-        surfaceDilemmaBubble(ctx, enc, () => openDilemmaScene(ctx, enc));
-        return false;
-      }
-    }
+    if (living.length && ((living.length>1 && Math.random()<0.3 && showAmbientBanter(ctx)) || showInteractiveReaction(ctx))) resetTimer(s);
     return false;
   }
 
   function resetCooldown() {
-    stepsSinceScene = 0;
     banter = null;
   }
 
   O.FellowshipScenes = {
-    drawBanter,
+    ready, tick, resetTimer, drawBanter,
     maybeTriggerOnStep,
     openCompanionScene,
     openCompanionPrompt,

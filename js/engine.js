@@ -4092,6 +4092,66 @@
       return false;
     }
 
+    // Keep the countdown in the hero save. Only foreground play counts.
+    let lastPartyInput = performance.now(), lastPartyTick = lastPartyInput;
+    for (const event of ["pointerdown","keydown","wheel","touchstart"]) {
+      window.addEventListener(event, () => { lastPartyInput = performance.now(); }, {passive:true});
+    }
+    document.addEventListener("visibilitychange", () => { lastPartyTick = performance.now(); });
+    setInterval(() => {
+      const now = performance.now(), elapsed = Math.min(1500,now-lastPartyTick);
+      lastPartyTick = now;
+      if (!state || document.hidden || !["town","adventure","combat"].includes(state.mode)) return;
+      const O = window.OAKHAVEN;
+      if (now-lastPartyInput < 60000 && !isAnyBlockingModalOpen()) O.FellowshipScenes.tick(state,elapsed);
+      if (state.mode !== "town" || activeCombat || outskirtsTransitioning || state.activeAdv) return;
+      const ti = O.Interiors;
+      const place = ti?.active && ti.def?.marketLocation?.id || getCurrentBindableSettlement()?.id;
+      const id = place === "oakhaven" ? "oakhaven_village" : place || null;
+      const r = O.Society.record(state);
+      if (r.currentSettlement===id || (id && isAnyBlockingModalOpen())) return;
+      const leaving = O.Society.arrival(state,id);
+      if (leaving.length) {
+        const followers = ti?.active ? ti.partyFollowers : townPartyFollowers;
+        leaving.forEach((c,i) => {
+          const line = "I think it’s time we went our separate ways. Farewell, captain.";
+          addLog(c.name+" left the party. “"+line+"”","bad");
+          farewell(c,followers?.find(f=>f.id===c.id),!!ti?.active,line,i);
+        });
+        state.party = state.party.filter(c=>!leaving.includes(c));
+        getPartyUiContext().onPartyChanged();
+      } else if (id && O.Society.living(state).some(c=>O.Society.bond(c).trust<=-25)) saveHero();
+    },500);
+
+    function farewell(c,f,inside,line,index) {
+      const rect = document.getElementById("town-map-canvas").getBoundingClientRect();
+      const vp = lastTownViewport || computeTownViewport(rect.width,rect.height,inside);
+      const size = Math.max(32,Math.min(64,vp.drawW/(inside?18:MAP_COLS)));
+      const x = rect.left+vp.ox+vp.drawW*(f ? (f.vx+0.5)/(inside?18:MAP_COLS) : 0.5)-size/2;
+      const y = rect.top+vp.oy+vp.drawH*(f ? (f.vy+0.5)/(inside?12:MAP_ROWS) : 0.5)-size/2;
+      const token = document.createElement("div");
+      token.style.cssText = `position:fixed;z-index:99998;pointer-events:none;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;background:#302016;border:2px solid #cdab70;color:white;text-align:center`;
+      const img = document.createElement("img");
+      img.src = c.portraitSrc || f?.portraitSrc || "images/tokens/human_warrior.png";
+      img.alt = c.name;
+      img.style.cssText="width:100%;height:100%;object-fit:cover";
+      token.append(img);
+      const speech = document.createElement("div");
+      speech.textContent = c.name+" — “"+line+"”";
+      speech.style.cssText="position:fixed;z-index:99999;pointer-events:none;left:50%;transform:translateX(-50%);top:12%;width:min(90vw,420px);padding:14px;background:#211810;color:#ffe4b3;border:1px solid #b48b50;border-radius:10px;font:17px/1.4 Georgia,serif";
+      document.body.append(token);
+      setTimeout(()=>{
+        document.body.append(speech);
+        setTimeout(()=>{
+          speech.remove();
+          const dx=x<innerWidth/2 ? -x-size : innerWidth-x+size;
+          const frames=Array.from({length:17},(_,i)=>({transform:`translate(${dx*i/16}px,${i%2?-5:0}px)`}));
+          if (!token.animate) return token.remove();
+          token.animate(frames,{duration:2300,fill:"forwards"}).onfinish=()=>token.remove();
+        },3500);
+      },index*4200);
+    }
+
     function triggerFellowshipStep(isSafe, placeId, placeName) {
       if (!state || state.mode !== "town" || activeCombat) return false;
       const fs = window.OAKHAVEN?.FellowshipScenes;
@@ -4110,7 +4170,7 @@
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       };
-      if (!isSafe && !ctx.isBlocked() && Math.random() < 0.08) {
+      if (!isSafe && fs.ready(state) && !ctx.isBlocked() && Math.random() < 0.08) {
         const wfEnc = window.OAKHAVEN?.WorldEconomy?.checkNodeEncounter?.(state, placeId);
         if (wfEnc && fs.surfaceDilemmaBubble?.(ctx, {
           icon: wfEnc.kind === "faction_skirmish" ? "⚔️" : "🎒",
@@ -5040,7 +5100,7 @@
       });
     }
 
-    let nextTownPartyChatTs = 0;
+
     let lastTownFollowersTs = 0;
     let townHeroRender = { rx: null, ry: null, walkCycle: 0, lastTs: 0 };
 
@@ -5133,24 +5193,6 @@
       lastTownFollowersTs = ts;
       const isTownIdleNow = state?.mode === "town" && !buildingModalOpen && !window.OAKHAVEN?.Interiors?.active;
       if (isTownIdleNow) updateTownExplorerCommands(ts, dt);
-      if (isTownIdleNow && ts > nextTownPartyChatTs) {
-        nextTownPartyChatTs = ts + 7500 + Math.random() * 6500;
-        const speaker = townPartyFollowers[Math.floor(Math.random() * townPartyFollowers.length)];
-        const comp = speaker ? (state.party || []).find(c => c.id === speaker.id) : null;
-        if (speaker && comp) {
-          const buildName = comp.buildGoal?.name || comp.className;
-          const lines = [
-            "Checking Borin's racks next?",
-            "Got coin burning a hole in my pouch!",
-            `Honing my ${buildName} kit!`,
-            "Let's swing by the Rusty Flagon soon.",
-            "Unlocked Vault mats at the Forge next?",
-            "Ready whenever you lead out, captain!"
-          ];
-          speaker.speech = lines[Math.floor(Math.random() * lines.length)];
-          speaker.speechUntil = ts + 3200;
-        }
-      }
       for (const f of townPartyFollowers) {
         if (f.mode === "move_hold" && f.path && f.path.length && typeof f.destX === "number") {
           const wx = (f.destX + 0.5) * cw;
@@ -14443,6 +14485,7 @@
       closeBuildingModal();
       stopAutoWalk();
       state.mode = "adventure";
+      if (!adv.isRandomEncounter) window.OAKHAVEN.Society.arrival(state,null);
       if (!adv.isRandomEncounter && !adv.isQuestDiscoveryFinale) {
         if (!state.questReturnMap) {
           if (state.outskirtsReturnSpot?.mapId) {
@@ -14903,6 +14946,10 @@
         if (state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
         state.mp -= ch.mp;
       }
+      const run = state.activeAdv;
+      const page = ADVENTURES[run?.id]?.pages?.[run?.page];
+      const reaction = window.OAKHAVEN.Society.questDecision(state,ch,page);
+      if (reaction) addLog(reaction,"info");
       // Spellcaster passive: regenerate +1 MP per adventure choice made
       if (isSpellcasterClass(state)) {
         const curD = getDerived(state);
@@ -21526,6 +21573,7 @@
             : "Ready for adventure";
           const recentLog = Array.isArray(activeChar.recentActivity) ? activeChar.recentActivity : [];
           npcTab3Wrap.innerHTML = `
+            ${window.OAKHAVEN.Society.profile(activeChar,isRecruit)}
             <div class="p-2.5 rounded-xl bg-stone-950 border border-amber-700/40 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-display text-[11px] uppercase tracking-wider text-amber-400 font-bold">${buildInfo.icon || "⚔️"} ${buildInfo.name}</span>
@@ -21613,6 +21661,7 @@
           const specLabel = subLabel || activeChar.archetype || activeChar.className;
           const effHireCost = getEffectiveHireCost(activeChar.hireCost);
           npcTab3Wrap.innerHTML = `
+            ${window.OAKHAVEN.Society.profile(activeChar,isRecruit)}
             <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
               <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${effHireCost} GP${effHireCost < activeChar.hireCost ? ` <span class="text-[10px] text-emerald-300">(Persuasion -15%)</span>` : ""}</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${upkeepCost} GP / quest</strong></div>
@@ -23248,7 +23297,7 @@
             toast(hasLead
               ? `${nextDef.icon || "🏛️"} Discovered ${nextDef.name}! Approach the glowing portal to begin "${adv?.title || "the quest"}".`
               : `${nextDef.icon || "🏛️"} Found ${nextDef.name} — record a lead in your Quest Journal to enter.`, hasLead ? "gold" : "info");
-            if (hasLead) {
+            if (hasLead && window.OAKHAVEN.FellowshipScenes.ready(state)) {
               const entObj = window.OAKHAVEN?.QUEST_LOCATIONS?.ENTRANCES?.[qId] || nextDef;
               const banterLines = window.OAKHAVEN?.QuestEntranceBanter?.buildConversation?.(
                 qId,
@@ -23258,6 +23307,7 @@
                 state.party || []
               );
               if (Array.isArray(banterLines) && banterLines.length) {
+                window.OAKHAVEN.FellowshipScenes.resetTimer(state);
                 window.OAKHAVEN?.Interiors?.playDialogueSequence?.(banterLines, { initialDelayMs: 650 });
               }
             }

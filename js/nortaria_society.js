@@ -23,19 +23,81 @@
     return c.fellowship ||= {trust:0,progress:0,visits:[]};
   }
   const trait=c=>traits[c.personality]||traits.Stoic||{};
+  // These memories lead into the existing personal quests and their final lines.
+  const backgrounds={
+    Boisterous:"I sang marching songs for the company that held the pass. I still sing their names before a fight, and I’ll stand beside anyone brave enough to take the first watch.",
+    Stoic:"I once left my post to carry a wounded boy home. I weigh my words carefully because his family still takes every promise I make to heart.",
+    Scholarly:"My tutor drew blank spaces where whole villages stood. I travel with a pencil tucked behind my ear, determined to put those people back on the map.",
+    Witty:"One joke cost me my place at court. I still send new verses to the kitchen staff, who taught me that even a duke can be laughed at.",
+    Devout:"I used to tend the road shrine at dusk. I keep a candle for travelers who died far from home and say their names when no one else remembers.",
+    Mercenary:"My last captain called our wages a gift. I count every coin twice because the crew back home still depends on my share.",
+    Kindhearted:"I grew up in a house where an extra bowl was always set for a stranger. I remember every face we pass and will ask you to stop when someone needs us.",
+    Restless:"My mother stitched a tiny door into each of my boots. I send her a sketch from every new town, and I’m usually packed before sunrise."
+  };
+  const values={care:"compassion",profit:"profit",duty:"duty",freedom:"independence",valor:"bravery",lore:"knowledge"};
+  function profile(c,recruit){
+    const t=trait(c), b=bond(c);
+    const risk=leaveChance(b.trust);
+    return `<section class="p-3 rounded-lg bg-stone-950 border border-stone-700 text-xs leading-relaxed text-stone-300">
+      <strong class="text-amber-300">Background &amp; Bonds · ${Object.hasOwn(backgrounds,c.personality)?c.personality:"Stoic"}</strong>
+      <p class="my-2">${backgrounds[c.personality]||backgrounds.Stoic}</p>
+      <p>Values ${values[t.like]} · Wary of ${values[t.dislike]}</p>
+      <p>Bond · ${t.goal}${recruit?"":" · Trust "+signed(b.trust)}</p>
+      ${!recruit&&risk?`<strong class="text-red-400">May leave at the next settlement (${Math.round(100*risk)}%).</strong>`:""}
+    </section>`;
+  }
+  function leaveChance(n){
+    return n<=-25?Math.min(.85,.25+(-25-n)*.01):0;
+  }
+  function arrival(s,id){
+    const r=record(s);
+    if(r.currentSettlement===id)return [];
+    r.currentSettlement=id;
+    if(!id)return [];
+    return living(s).filter(c=>{
+      const risk=leaveChance(bond(c).trust);
+      return risk>0 && Math.random()<risk;
+    });
+  }
+
+  // Authors can specify trustValue to override the default reading of a choice.
+  function questValue(ch){
+    if(Object.hasOwn(values,ch.trustValue))return ch.trustValue;
+    const words=[ch.t,ch.reqSkill,ch.check?.skill,ch.reqSpell].join(" ");
+    for(const [value,pattern] of [
+      ["profit",/\b(steal|loot|rob|bribe|sell|demand|bargain|pocket|extort|plunder|betray|keep the|take the gold)\b/i],
+      ["care",/\b(spare|rescue|help|heal|save|mercy|protect|share|comfort|donate|aid|give|persuasion|negotiate)\b/i],
+      ["freedom",/\b(free|release|escape|flee|sneak|hide|stealth|deception|slip|ignore|refuse|abandon|retreat|leave)\b/i],
+      ["lore",/\b(read|study|inspect|investigate|search|examine|ask|listen|lore|arcana|perception|decipher|explore)\b/i],
+      ["valor",/\b(fight|attack|strike|charge|slay|kill|challenge|confront|smash|athletics|force|ambush|intimidation)\b/i]
+    ])if(pattern.test(words))return value;
+    return "duty";
+  }
+  function questDecision(s,ch,page){
+    const adv=s.activeAdv;
+    if(!adv||!page?.choices?.includes(ch)||!living(s).length)return;
+    if(page.choices.length===1&&!ch.trustValue&&!ch.check&&!ch.reqSkill&&!ch.onChoose&&!ch.luck)return;
+    // Returning through a page must not farm trust.
+    const seen=adv.trustChoices||={};
+    const key=adv.page+"/"+page.choices.indexOf(ch);
+    if(seen[key])return;
+    seen[key]=true;
+    const value=questValue(ch);
+    return log(s,"Quest · "+ch.t+" ("+values[value]+") · Trust"+react(s,value,true));
+  }
   function pairs(s){
     const list=living(s);
     return list.flatMap((a,i)=>list.slice(i+1).map(b=>({a,b,key:JSON.stringify([a.id,b.id].sort())})));
   }
-  function react(s,value){
+  function react(s,value,quest=false){
     const responses=new Map(), messages=[];
     for(const c of living(s)){
-      const {like,dislike}=trait(c),delta=value===like?6:value===dislike?-4:0;
+      const {like,dislike}=trait(c),delta=value===like?6:value===dislike?-4:quest?1:0;
       responses.set(c,delta);
       if(!delta)continue;
       const b=bond(c);
       b.trust=clamp(b.trust+delta);
-      messages.push(c.name+" "+signed(delta));
+      messages.push(c.name+" "+signed(delta)+(leaveChance(b.trust)?" (may leave)":""));
     }
     const links=record(s).pairs;
     for(const {a,b,key} of pairs(s)){
@@ -120,7 +182,7 @@
     add(r.standing,e.house,bad?-12:12);
     if(bad)add(r.standing,house(e.house).rival,5);
     else progress(s,"aid");
-    return log(s,loc.name+" · "+e[choice]+" · "+signed(money)+" GP · "+signed(bad?-20:15)+" local"+react(s,bad?"profit":"care"));
+    return log(s,loc.name+" · "+e[choice]+" · "+signed(money)+" GP · "+signed(bad?-20:15)+" local"+react(s,bad?"profit":"care",true));
   }
   function market(s,id){
     const loc=town(id);
@@ -168,7 +230,7 @@
     add(r.standing,h.rival,-10);
     add(r.places,h.home,12);
     s.gold+=35;
-    return log(s,h.options[action][0]+" · 35 GP · "+h.name+" +30 · "+house(h.rival).name+" −10"+react(s,h.options[action][1]));
+    return log(s,h.options[action][0]+" · 35 GP · "+h.name+" +30 · "+house(h.rival).name+" −10"+react(s,h.options[action][1],true));
   }
   function visit(s,id){
     const loc=town(id);
@@ -241,5 +303,5 @@
       break;
     }
   }
-  O.Society={audience,reliefCost,react,destination,service,relay,towns,town,house,day,living,record,rank,signed,bond,trait,pairs,progress,talk,victory,news,resolve,market,deed,commission,visit,envoy};
+  O.Society={profile,arrival,questDecision,audience,reliefCost,react,destination,service,relay,towns,town,house,day,living,record,rank,signed,bond,trait,pairs,progress,talk,victory,news,resolve,market,deed,commission,visit,envoy};
 })(window.OAKHAVEN);

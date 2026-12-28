@@ -153,7 +153,7 @@
     const pay=side?18:40;
     s.gold=(s.gold||0)+pay;
     S.progress(s,"quest");
-    return label+" · "+pay+" GP · "+S.house(patron).name+" +"+(side?4:10)+S.react(s,pick?"duty":"care");
+    return label+" · "+pay+" GP · "+S.house(patron).name+" +"+(side?4:10)+S.react(s,pick?"duty":"care",true);
   }
   const charters=[
     ["Free passage · ordinary trail legs take 35 instead of 45 minutes.","Road trust · successful guard and merchant rescues earn 12 extra GP."],
