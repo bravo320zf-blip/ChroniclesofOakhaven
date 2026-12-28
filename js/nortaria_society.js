@@ -1,6 +1,6 @@
 (function(O){
   "use strict";
-  const {houses,events,traits}=O.SocietyData;
+  const {houses=[],events=[],traits={}}=O.SocietyData||{};
   const towns=O.NORTARIA_WORLD_GRAPH.locations.filter(l=>/^(starter_village|village|town|city|capital_city)$/.test(l.type));
   const town=id=>towns.find(l=>l.id===(id==="oakhaven"?"oakhaven_village":id));
   const house=id=>houses.find(h=>h.id===id);
@@ -22,7 +22,7 @@
   function bond(c){
     return c.fellowship ||= {trust:0,progress:0,visits:[]};
   }
-  const trait=c=>traits[c.personality]||traits.Stoic;
+  const trait=c=>traits[c.personality]||traits.Stoic||{};
   function pairs(s){
     const list=living(s);
     return list.flatMap((a,i)=>list.slice(i+1).map(b=>({a,b,key:JSON.stringify([a.id,b.id].sort())})));

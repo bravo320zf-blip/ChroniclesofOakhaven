@@ -1,6 +1,6 @@
 (function(O){
   "use strict";
-  const S=O.Society,{houses}=O.SocietyData;
+  const S=O.Society,{houses=[]}=O.SocietyData||{};
   function open(ctx,initial="News",envoy){
     const s=ctx.state,r=S.record(s);
     const dialog=document.getElementById("nortaria-book");
