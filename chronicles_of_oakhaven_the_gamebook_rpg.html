@@ -200,6 +200,17 @@
   <link rel="stylesheet" href="css/pet_orders.css?v=8" />
   <link rel="stylesheet" href="css/nortaria.css?v=2">
   <link rel="stylesheet" href="css/fellowship_scenes.css?v=3">
+  <style>
+    @media (max-width: 767px), (pointer: coarse) {
+      /* Let the sheet button reserve its own width beside the health and mana bars. */
+      #party-hud-row .party-portrait-slot { padding-right: 3px; }
+      #party-hud-row .party-portrait-slot > .oh-portrait-inspect {
+        position: static;
+        flex: none;
+        align-self: flex-start;
+      }
+    }
+  </style>
 </head>
 <body data-oh-ui="forge" class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
