@@ -1450,8 +1450,9 @@
       }
       s.moving = true;
       let idx = 0;
-      const stepNext = () => {
-        if (!this.active || !this.state || (unit.isAlly && unit.hp <= 0)) {
+      const stepNext = async () => {
+        if (this.state !== s) return;
+        if (!this.active || (unit.isAlly && unit.hp <= 0)) {
           if (this.state) this.state.moving = false;
           return;
         }
@@ -1465,6 +1466,19 @@
         const prevX = unit.x, prevY = unit.y;
         const step = path[idx++];
 
+        if (!unit.isAlly && s.grid[step.y][step.x] === "exit" && this.callbacks?.confirmExit) {
+          const threatened = !unit.disengaged && this.getLivingEnemies().some(e =>
+            !e.stunned && !e.reactionUsed && tileToUnitChebyshev(prevX,prevY,e)<=1 &&
+            tileToUnitChebyshev(step.x,step.y,e)>1);
+          const accepted = await this.callbacks.confirmExit(threatened);
+          if (!this.active || this.state !== s) return;
+          if (!accepted) {
+            s.moving = false;
+            this.recomputeHeroReachable();
+            this.callbacks.onStateChange?.();
+            return;
+          }
+        }
         // 5e Opportunity Attack check on THIS EXACT STEP against every living enemy
         if (!unit.disengaged && this.callbacks?.triggerOpportunityAttack) {
           for (const e of this.getLivingEnemies()) {
@@ -2098,18 +2112,22 @@
 
     // Visual FX helpers
     spawnFloat(gx, gy, text, color = "#fef08a") {
+      if (window.OAKHAVEN.playOptions?.notices==="Essential" && /^(?:-\d+ft|🛡️ HERO|.* READY|DASH!|🏹 KITE!)$/.test(text)) return;
       this.fx.push({ type: "float", x: (gx + 0.5) * TILE, y: (gy + 0.25) * TILE, text, color, born: performance.now(), dur: 1050 });
     },
     spawnFloatDelayed(gx, gy, text, color = "#fef08a", delayMs = 0) {
+      if (window.OAKHAVEN.playOptions?.notices==="Essential" && /^(?:-\d+ft|🛡️ HERO|.* READY|DASH!|🏹 KITE!)$/.test(text)) return;
       this.fx.push({ type: "float", x: (gx + 0.5) * TILE, y: (gy + 0.25) * TILE, text, color, born: performance.now() + Math.max(0, delayMs || 0), dur: 1100 });
     },
     playAbilityVfx(opts) {
+      if (this.state?.turn==="companion" && window.OAKHAVEN.playOptions?.effects==="Reduced") return {impactMs:0};
       if (window.OAKHAVEN?.CombatVFX?.play) {
         return window.OAKHAVEN.CombatVFX.play(this, opts);
       }
       return { impactMs: 0 };
     },
     spawnAttackFx(fromX, fromY, toX, toY, color = "#f87171", isRanged = false) {
+      if (this.state?.turn==="companion" && window.OAKHAVEN.playOptions?.effects==="Reduced") return;
       this.fx.push({
         type: isRanged ? "beam" : "slash",
         x1: (fromX + 0.5) * TILE, y1: (fromY + 0.5) * TILE,
@@ -2418,7 +2436,7 @@
       const centerX=(w-drawW)*.5,centerY=topSafe+(usableH-drawH)*.5;
       const minX=Math.min(centerX,w-drawW),maxX=Math.max(centerX,0);
       const minY=Math.min(centerY,safeBottom-drawH),maxY=Math.max(centerY,topSafe);
-      const focus=(this.state?.turn==="enemy"&&this.getSelectedEnemy())||this.getActiveUnit()||this.state?.hero;
+      const focus=(window.OAKHAVEN.playOptions?.focus==="Hero only" && this.state?.hero)||(this.state?.turn==="enemy"&&this.getSelectedEnemy())||this.getActiveUnit()||this.state?.hero;
       const tx=drawW>w?Math.max(minX,Math.min(maxX,w*.5-((focus?.vx??focus?.x??2)+.5)/COLS*drawW)):centerX;
       const ty=drawH>usableH?Math.max(minY,Math.min(maxY,topSafe+usableH*.5-((focus?.vy??focus?.y??2)+.5)/ROWS*drawH)):centerY;
       if(!this.cameraManualPan||!Number.isFinite(this.cameraOx))this.cameraOx=tx;

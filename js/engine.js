@@ -1379,7 +1379,7 @@
       if (cls.bonusMp) pills.push({ lbl: `🔷 +${cls.bonusMp} Max MP`, cls: "bg-indigo-950/80 text-indigo-200 border-indigo-600/50" });
       if (cls.bonusAtk) pills.push({ lbl: `⚔️ +${cls.bonusAtk} Attack`, cls: "bg-rose-950/80 text-rose-200 border-rose-600/50" });
       if (cls.bonusLuck) pills.push({ lbl: `🍀 +${cls.bonusLuck} Luck`, cls: "bg-purple-950/80 text-purple-200 border-purple-600/50" });
-      if (cls.mpRegen) pills.push({ lbl: `🔷 +1 MP/turn & +1 MP/choice`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
+      if (cls.mpRegen) pills.push({ lbl: `🔷 +1 MP/turn & +1 MP/new room`, cls: "bg-sky-950/80 text-sky-200 border-sky-600/50" });
       if (/monk|barbarian|ranger/i.test(`${cls.id || ""} ${cls.name || ""}`)) {
         pills.push({ lbl: `🦶 +5ft Speed`, cls: "bg-emerald-950/80 text-emerald-200 border-emerald-600/50" });
       }
@@ -2443,6 +2443,8 @@
           remaining--;
         }
       }
+      if (containerKey === "backpack" && remaining < qty)
+        state.recentItems = [itemId,...(state.recentItems||[]).filter(id=>id!==itemId)].slice(0,6);
       return qty - remaining;
     }
 
@@ -3099,6 +3101,71 @@
     /* ------------------------------------------------------------
        6. CHARACTER CREATION
        ------------------------------------------------------------ */
+    const playOptions = window.OAKHAVEN.playOptions = {};
+    const settingsBox = document.getElementById("play-options");
+    for (const [key, label, values] of [
+      ["speed","Enemy speed",["Normal","Fast","Very fast"]],
+      ["finish","End turn when spent",["Automatic","Manual"]],
+      ["effects","Companion animations",["Full","Reduced"]],
+      ["focus","Combat camera",["Follow everyone","Hero only"]],
+      ["notices","Floating combat text",["Detailed","Essential"]],
+      ["talk","Party invitations",["Normal","Frequent","Occasional","Camp and tavern only"]]
+    ]) {
+      const row = document.createElement("label");
+      row.className = "flex items-center justify-between gap-2 flex-wrap";
+      row.textContent = label;
+      const select = document.createElement("select");
+      select.className = "rounded-lg p-2 bg-stone-950 text-amber-100";
+      for (const value of values) {
+        const option = document.createElement("option");
+        option.value = option.textContent = value;
+        select.append(option);
+      }
+      let saved;
+      try { saved = localStorage.getItem("oh.play."+key); } catch {}
+      select.value = playOptions[key] = values.includes(saved) ? saved : values[0];
+      select.onchange = () => {
+        playOptions[key] = select.value;
+        try { localStorage.setItem("oh.play."+key,select.value); } catch {}
+        if (key === "talk" && state) {
+          window.OAKHAVEN.FellowshipScenes.restartPartyClock(state);
+          saveToSlot(activeSaveSlot,true);
+        }
+      };
+      row.append(select);
+      settingsBox?.append(row);
+    }
+
+    function starterRumors() {
+      const pool = Object.values(ADVENTURES).filter(a => a && !a.reqQuest &&
+        !a.id.startsWith("_") && !a.isRandomEncounter && (a.recommendedLevel || 1) === 1);
+      const groups = [[],[],[]];
+      for (const a of pool) {
+        const foe = Object.values(a.pages).find(p => p.enemy)?.enemy;
+        const tier = foe && (!foe.flee || foe.hp >= 20) ? 2 :
+          a.difficulty === "Easy" && foe?.flee && foe.hp <= 16 ? 0 : 1;
+        groups[tier].push(a);
+      }
+      return groups.map(group => group[Math.floor(Math.random()*group.length)]);
+    }
+
+    function offerRumors() {
+      const rumor = document.getElementById("first-rumor");
+      rumor.replaceChildren();
+      starterRumors().forEach((adv,i) => {
+        if (!adv) return;
+        const option = document.createElement("option");
+        option.value = adv.id;
+        option.textContent = ["Local Trouble","Dangerous Work","A Risky Proposition"][i]+" — "+adv.title;
+        option.dataset.detail = [ "Gentler foes with an escape route.", "Standard challenge.",
+          "Tougher foes or no escape. Earn 20% extra completion gold." ][i]+" "+(adv.summary || adv.subtitle || "");
+        option.dataset.risky = String(i===2);
+        rumor.append(option);
+      });
+      rumor.onchange = () => document.getElementById("rumor-detail").textContent = rumor.selectedOptions[0]?.dataset.detail || "";
+      rumor.onchange();
+    }
+
     function initCreation() {
       // Races
       const raceGrid = document.getElementById("race-grid");
@@ -3136,7 +3203,7 @@
         const sig = a.signatureAbility;
         b.className = `text-left p-2 rounded-xl border transition flex items-center gap-2.5 ${on ? "bg-amber-900/40 border-amber-400 text-amber-100" : "bg-stone-950/70 border-stone-800 text-stone-300 hover:border-amber-700/60"}`;
         b.innerHTML = `<img src="images/tokens/${selRaceId}_${a.id}.png" onerror="this.onerror=null;this.src='images/tokens/classes/${a.id}.png'" alt="${a.name}" class="w-10 h-10 rounded-full object-cover shrink-0 shadow" />
-          <div class="min-w-0"><div class="font-display text-xs font-bold truncate ${on?"text-amber-300":"text-stone-200"}">${a.name}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${a.desc}</div>${sig ? `<div class="text-[10px] text-amber-300/90 mt-0.5 truncate font-semibold">${sig.icon} ${sig.name} (1/Quest)</div>` : ""}${a.mpRegen ? `<div class="text-[9px] text-sky-300/90 truncate">🔷 Passive: +1 MP/turn &amp; +1 MP/choice</div>` : ""}</div>`;
+          <div class="min-w-0"><div class="font-display text-xs font-bold truncate ${on?"text-amber-300":"text-stone-200"}">${a.name}</div><div class="text-[10px] text-stone-400 mt-0.5 line-clamp-2">${a.desc}</div>${sig ? `<div class="text-[10px] text-amber-300/90 mt-0.5 truncate font-semibold">${sig.icon} ${sig.name} (1/Quest)</div>` : ""}${a.mpRegen ? `<div class="text-[9px] text-sky-300/90 truncate">🔷 Passive: +1 MP/turn &amp; +1 MP/new room</div>` : ""}</div>`;
         b.onmouseenter = (e) => { sfx("hover"); showClassTooltip(a, e); };
         b.onmousemove = (e) => positionSubclassTooltip(e);
         b.onmouseleave = () => hideSubclassTooltip();
@@ -3399,12 +3466,8 @@
 
       const kit=rangedGear.starter({classId:arch.id,subclassId:sub?.id});
       const name = document.getElementById("char-name").value.trim();
-      const lvl1Pool = Object.values(ADVENTURES).filter(
-        adv => adv && !adv.reqQuest && (adv.recommendedLevel || 1) === 1
-      );
-      const starterQuest = lvl1Pool.length
-        ? lvl1Pool[Math.floor(Math.random() * lvl1Pool.length)].id
-        : "malakor";
+      const rumor = document.getElementById("first-rumor");
+      const starterQuest = ADVENTURES[rumor.value] ? rumor.value : starterRumors().find(Boolean)?.id || "malakor";
       const startingQuests = [starterQuest];
 
       state = {
@@ -3448,6 +3511,7 @@
         stash: [], vaultGold: 0,
         blessing: null, templeBlessed: false, innBuff: null, innRested: false, shieldTurns: 0, evadeTurns: 0,
         discoveredQuests: startingQuests,
+        riskyRumor: rumor.selectedOptions?.[0]?.dataset.risky === "true" ? starterQuest : null,
         completedQuests: {},
         questEntranceFilter: "active",
         questRumorRings: {},
@@ -3637,6 +3701,8 @@
       if (wasOpen) {
         sfx("door");
         const inTavernInterior = window.OAKHAVEN?.Interiors?.active && window.OAKHAVEN.Interiors.isInn();
+        if ((currentDistrict === "tavern" || inTavernInterior) && playOptions.talk === "Camp and tavern only")
+          triggerFellowshipStep(true,"tavern","Tavern");
         if (inTavernInterior) window.OAKHAVEN.Interiors.refreshTavernPatrons(false);
         if (state && state.mode === "town") {
           const inside = window.OAKHAVEN?.Interiors;
@@ -6001,6 +6067,7 @@
         body.querySelectorAll("[data-bp-act]").forEach(btn => {
           btn.onclick = () => {
             const [idxStr, act] = btn.dataset.bpAct.split(":");
+            if (act==="sell" && isFavorite(getEntryId(state.backpack[Number(idxStr)]))) return toast("Unstar before selling.","info");
             heroActions[parseInt(idxStr, 10)] = act;
             renderModal();
           };
@@ -6011,7 +6078,7 @@
             const it = ITEMS_DB[id];
             if (!it) return;
             const res = fn(it, id);
-            if (res) heroActions[idx] = res;
+            if (res && !(res==="sell" && isFavorite(id))) heroActions[idx] = res;
           });
           renderModal();
         };
@@ -6412,6 +6479,7 @@
       renderSheet();
       renderPartyBar();
       saveToSlot(activeSaveSlot, true);
+      if (playOptions.talk === "Camp and tavern only") triggerFellowshipStep(true,"camp","Camp");
     }
 
     function launchDeferredMorningRestScene(pending, afterCb) {
@@ -7899,6 +7967,48 @@
       }
       const pool = avail.length > 0 ? avail : Array.from({ length: totalCount }, (_, i) => i);
       return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function trailDiscoveries(zone,mat,alt,dc,xp,gold) {
+      // Append builders to keep the indices in existing expeditions stable.
+      const finds = [
+        ["The Last Ember","A dry bedroll lies beside a banked fire. The kettle is still warm.",
+          "Rest by the fire","spirit","Survival","A folded blanket hides a parcel of herbs.",{healHp:14,healMp:6,item:mat},
+          "Warm your hands and shoulders before moving on.",{healHp:7,healMp:3}],
+        ["The Root Door","A thread of cold air stirs the moss under a knotted root.",
+          "Search for a latch","luck","Perception","A narrow stair opens onto a forgotten toll keeper’s cache.",{gold,item:alt},
+          "A fox slips through a gap too small for a hand. You gather roots instead.",{item:mat}],
+        ["The Last Verse","A fiddler pauses halfway through an old marching song. Your companions hum the refrain.",
+          "Sing the lost verse","spirit","Lore","The fiddler plays until everyone is singing. Each companion gains 2 Trust.",{morale:2,healMp:5},
+          "You listen to the rest of the tune and leave with a lighter step.",{healMp:3}],
+        ["The Rain Shrine","Rain pools in the hands of a weathered stone pilgrim.",
+          "Trace the blessing on the pilgrim’s palms","arcana","Arcana","A blue ward settles on your shoulders for the next battle.",{ward:true,healMp:5},
+          "The spring below the statue is still sweet.",{healHp:5}],
+        ["A Snare in the Ferns","A young doe shivers in a poacher’s wire. A fawn watches from the bracken.",
+          "Ease the wire loose","agility","Survival","The doe bounds to her fawn. Their tracks lead you to wild herbs.",{items:[mat,alt],morale:1},
+          "You cut the anchor rope. The doe shakes off the loose wire and disappears.",{healHp:2}],
+        ["The Surveyor’s Map","A charcoal sketch marks a buried purse three paces from the only stone that casts no shadow at noon.",
+          "Search beneath the overhang","luck","Perception","A waxed pouch holds a surveyor’s last wages.",{gold:gold*2},
+          "Rain has washed away the trail. You salvage a dry torch.",{item:"torch"}]
+      ];
+      const scene = (title,text,choices,success,effect,fallback,small) => ({
+        id:"_wilderness_encounter",isRandomEncounter:true,title,subtitle:zone.name,
+        difficulty:"Peaceful",recommendedLevel:state.level,totalPages:3,
+        pages:{
+          1:{title,text,zone:zone.name,choices},
+          2:{title,zone:zone.name,text:success,onEnter:effect,ending:{title,type:"true",xp,gold:0,trophy:""},choices:[]},
+          3:{title,zone:zone.name,text:fallback,onEnter:small,ending:{title,type:"true",xp:Math.round(xp/2),gold:0,trophy:""},choices:[]}
+        }
+      });
+      const builders = finds.map(([title,text,t,stat,skill,success,effect,fallback,small]) =>
+        () => scene(title,text,[{t,badge:skill,check:{stat,skill,dc,pass:2,fail:3}},
+          {t:"Take the simpler path",to:3}],success,effect,fallback,small));
+      builders.push(() => scene("The Three Sluices",
+        "Three gates feed a dry mill. The carved warning reads ‘Open the river before the wheel. Open the spillway last.’",
+        ["Wheel, river, spillway","River, wheel, spillway","River, spillway, wheel"].map((t,i)=>({t,to:i===1?2:3})),
+        "The wheel turns. A copper strongbox rises on a chain.",{gold,item:alt},
+        "The water drains away. A few herbs cling to the wet stones.",{item:mat}));
+      return builders;
     }
 
     function buildWildernessEncounter(zone, opts = {}) {
@@ -12525,6 +12635,8 @@
         }
       ];
 
+      encounterBuilders.push(...trailDiscoveries(zone,matId,altMatId,dc,baseXp,baseGold));
+
       // return encounterBuilders[ (marker for scripts/generate_voices.py)
       const pickedIdx = pickOutskirtsBuilderIndex(encounterBuilders.length, opts.usedIndices);
       const pickedEnc = encounterBuilders[pickedIdx]();
@@ -12904,10 +13016,52 @@
     function packPurchase(id, count) {
       if (!Number.isSafeInteger(count) || count < 1) return false;
       const before = state.backpack.slice();
+      const recent = state.recentItems;
       if (addItemToContainer("backpack", id, count, 12) === count) return true;
+      state.recentItems = recent;
       state.backpack.splice(0, state.backpack.length, ...before);
       toast("Not enough backpack space for that quantity.", "bad");
       return false;
+    }
+
+    function isFavorite(id) { return !!state.favorites?.includes(id); }
+
+    function saleQuote(id,location) {
+      const mult = location && window.OAKHAVEN.WorldEconomy?.getItemPriceInfo?.(state,location,id)?.mult;
+      return Math.max(1,Math.round((ITEMS_DB[id].value||1)*(mult||1)));
+    }
+
+    function junkQuote(location) {
+      const entries = [];
+      state.backpack.forEach((entry,i)=>{
+        const id=getEntryId(entry), it=ITEMS_DB[id], qty=getEntryQty(entry);
+        if (!it || isFavorite(id) || !(it.type==="valuable" ||
+          (it.type==="schematic" && state.unlockedRecipes?.includes(it.unlocksRecipe)))) return;
+        entries.push({i,id,qty,value:saleQuote(id,location)*qty});
+      });
+      return entries;
+    }
+
+    function renderSaleTools(list,location,refresh) {
+      const quote=junkQuote(location);
+      if (!quote.length) return;
+      const total=quote.reduce((sum,e)=>sum+e.value,0);
+      const btn=document.createElement("button");
+      btn.className="oh-ui-button w-full mb-2";
+      btn.textContent="Sell all junk • "+total+" GP";
+      btn.onclick=async()=>{
+        const hero=state;
+        const ok=await window.OAKHAVEN.Dialog.confirm({title:"Sell junk for "+total+" GP?",
+          message:quote.map(e=>e.qty+" × "+ITEMS_DB[e.id].name).join(", "),confirmText:"Sell all"});
+        if (!ok || hero!==state || !btn.isConnected || JSON.stringify(quote)!==JSON.stringify(junkQuote(location))) return;
+        for (const e of quote.reverse()) {
+          state.backpack.splice(e.i,1);
+          state.gold+=e.value;
+          if(location) window.OAKHAVEN.WorldEconomy?.recordPlayerTrade?.(state,location,e.id,e.qty,0);
+        }
+        sfx("coin"); saveHero(); refresh(); renderSheet();
+      };
+      list.append(btn);
     }
 
     function renderDistrictMarket(box) {
@@ -13013,6 +13167,7 @@
       });
 
       const sellEl = box.querySelector("#mkt-sell");
+      renderSaleTools(sellEl,settlement.id, () => renderDistrictMarket(box));
       if (state.backpack.length === 0) {
         sellEl.innerHTML = `<div class="text-xs text-stone-500 italic p-3 text-center">Backpack empty.</div>`;
       } else {
@@ -13021,8 +13176,7 @@
           const qty = getEntryQty(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
-          const sellEco = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, id);
-          const sellUnit = Math.max(1, Math.round(it.value * (sellEco?.mult || 1)));
+          const sellUnit = saleQuote(id,settlement.id);
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
           r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="text-amber-300">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
@@ -13030,7 +13184,11 @@
               ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${sellUnit}g)</button>` : ""}
               <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
+          if (isFavorite(id)) {
+            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="★ Kept";});
+          }
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
+            if (isFavorite(id) || state.backpack[i] !== entry) return;
             const sellQty = b.dataset.sell === "1" ? 1 : qty;
             if (sellQty >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - sellQty };
@@ -13039,14 +13197,24 @@
             sfx("coin");
             toast(`Sold ${sellQty}x ${it.name} for ${sellUnit * sellQty} GP!`, "good");
             saveToSlot(activeSaveSlot,true);
-            if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
-              renderDungeonMerchant();
-            } else {
-              renderDistrictMarket(box);
-            }
+            renderDistrictMarket(box);
             renderSheet();
           });
           bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty });
+          const vault=document.createElement("button");
+          vault.className="oh-ui-button";
+          vault.textContent="Vault";
+          vault.onclick=()=>{
+            if (state.backpack[i] !== entry || !isHeroInSettlement()) return toast("Visit a settlement to deposit.","info");
+            const {added}=addItemToVaultSmart(id,qty,false,getEntryDurability(entry,id));
+            if (!added) return toast("Vault full.","info");
+            if (added===qty) state.backpack.splice(i,1);
+            else state.backpack[i]=makeStackEntry(id,qty-added);
+            persistVaultChange(); renderDistrictMarket(box); renderSheet();
+            toast("Deposited "+added+" × "+it.name,"good");
+          };
+          r.lastElementChild.append(vault);
+          r.lastElementChild.classList.add("flex-wrap");
           sellEl.appendChild(r);
         });
       }
@@ -14520,6 +14688,13 @@
       if (!page) return toast(`Error: Page ${pageNum} missing!`, "bad");
 
       activeCombat = null;
+      const trip = state.activeAdv;
+      const visited = trip.visitedRooms ||= [...trip.entered, trip.page].map(String);
+      if (!visited.includes(String(pageNum))) {
+        visited.push(String(pageNum));
+        if (Number(pageNum) !== 1 && !page.ending && isSpellcasterClass(state))
+          state.mp = Math.min(getDerived(state).maxMp, state.mp + 1);
+      }
       state.activeAdv.page = pageNum;
       if (pageNum > 1) sfx("page");
 
@@ -14547,8 +14722,14 @@
         const treeXpMult = (endSubP.xpFindPct || 0) / 100;
         const hcGoldMult = (state.hardcore ? 1.25 : 1) + lockGoldMult + treeGoldMult;
         const hcXpMult = (state.hardcore ? 1.20 : 1) + loreXpMult + treeXpMult;
-        const endGold = Math.round((page.ending.gold || 0) * endScale * hcGoldMult);
-        const endXp = Progression.award(Math.round((page.ending.xp || 0) * endScale * hcXpMult),adv,"completion");
+        // Short, single-fight quests keep combat and item rewards intact.
+        const rooms = Object.values(adv.pages);
+        const brief = !adv.isRandomEncounter && !adv.id.startsWith("_") && rooms.length <= 6 &&
+          rooms.filter(p => p.enemy).length === 1 && !rooms.some(p => p.enemy?.isBoss);
+        const completionScale = endScale * (brief ? 0.8 : 1);
+        const riskPremium = state.riskyRumor === adv.id ? 1.2 : 1;
+        const endGold = Math.round((page.ending.gold || 0) * completionScale * hcGoldMult * riskPremium);
+        const endXp = Progression.award(Math.round((page.ending.xp || 0) * completionScale * hcXpMult),adv,"completion");
         state.activeAdv.endingXpAward = endXp;
         state.activeAdv.endingGoldAward = endGold;
         if (endGold > 0) {
@@ -14598,7 +14779,7 @@
               endingTitle: page.ending.title || "Victory",
               trophy: page.ending.trophy || "",
               xp: (state.activeAdv.lootXp || 0) + endXp,
-              gold: (state.activeAdv.lootGold || 0) + (page.ending.gold || 0),
+              gold: (state.activeAdv.lootGold || 0) + endGold,
               items: [...(state.activeAdv.lootItems || [])],
               completedAt: new Date().toISOString()
             });
@@ -14701,6 +14882,11 @@
         toast(gainMsg, "good");
         addLog(gainMsg, "good");
       }
+      if (eff.ward) state.trailWard = true;
+      if (eff.morale) for (const c of window.OAKHAVEN.Society.living(state)) {
+        const bond = window.OAKHAVEN.Society.bond(c);
+        bond.trust = Math.min(100, bond.trust + eff.morale);
+      }
       if (eff.healHp) state.hp = Math.min(d.maxHp, state.hp + eff.healHp);
       if (eff.healMp) state.mp = Math.min(d.maxMp, state.mp + eff.healMp);
       if (eff.dmg) state.hp = Math.max(0, state.hp - eff.dmg);
@@ -14720,25 +14906,16 @@
       if(effectXp&&!eff.msg) {toast("+"+effectXp+" XP","good");addLog("+"+effectXp+" XP","good");}
     }
 
-    function openSkillCheckPicker(ch, mode = "check") {
-      const modal = document.getElementById("modal-skill-check-picker");
-      const body = document.getElementById("skill-check-picker-body");
-      if (!modal || !body || !state) {
-        return executeAdvChoice(ch, null);
-      }
+    function checkDifficulty(c) {
+      return c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
+    }
 
-      const closePicker = () => modal.classList.add("hidden");
-      const roster = getSkillCheckPartyRoster();
-      const isCheckMode = mode === "check" && !!ch.check;
-      const c = ch.check || {};
-      const reqSkillName = ch.reqSkill || c.skill || null;
-
-      if (isCheckMode) {
-        const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
+    function checkOdds(c, roster) {
+        const scaledDc = checkDifficulty(c);
         const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
         const anyStandingWithChecks = roster.some(a => !a.downed && getActorTripChecksRemaining(a.key) > 0);
 
-        const evaluated = roster.map(actor => {
+        return roster.map(actor => {
           const remaining = getActorTripChecksRemaining(actor.key);
           const statVal = actor.derived?.s?.[c.stat] || 0;
           const trained = !!(c.skill && actor.skills.includes(c.skill));
@@ -14753,6 +14930,35 @@
           const passPct = rule.auto?100:calc2d6PassPct(totalMod, scaledDc);
           return { actor, remaining, statVal, trained, skBonus, itemSkBonus, disabled, fatigued, fatiguePenalty, totalMod, passPct, rule, formBonus };
         });
+
+    }
+
+    function choiceBadge(ch,roster) {
+      if (!ch.check) return ch.badge || "";
+      const label = (ch.badge || ch.check.skill || ch.check.stat).replace(/DC\s*\d+/gi,"").trim();
+      const odds = checkOdds(ch.check,roster).filter(e => !e.disabled);
+      const chance = odds.length ? Math.max(...odds.map(e => e.passPct))+"%" : "Unavailable";
+      return label+" • DC "+checkDifficulty(ch.check)+" • "+(odds.length>1?"Best ":"")+chance;
+    }
+
+    function openSkillCheckPicker(ch, mode = "check") {
+      const modal = document.getElementById("modal-skill-check-picker");
+      const body = document.getElementById("skill-check-picker-body");
+      if (!modal || !body || !state) {
+        return executeAdvChoice(ch, null);
+      }
+
+      const closePicker = () => modal.classList.add("hidden");
+      const roster = getSkillCheckPartyRoster();
+      const isCheckMode = mode === "check" && !!ch.check;
+      const c = ch.check || {};
+      const reqSkillName = ch.reqSkill || c.skill || null;
+
+      if (isCheckMode) {
+        const scaledDc = checkDifficulty(c);
+        const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
+        const evaluated = checkOdds(c,roster);
+        const anyStandingWithChecks = evaluated.some(e=>!e.actor.downed && e.remaining>0);
 
         let bestKey = null;
         let bestScore = -9999;
@@ -14927,11 +15133,6 @@
         if (state.mp < ch.mp) return toast(`Need ${ch.mp} MP!`, "bad");
         state.mp -= ch.mp;
       }
-      // Spellcaster passive: regenerate +1 MP per adventure choice made
-      if (isSpellcasterClass(state)) {
-        const curD = getDerived(state);
-        if (state.mp < curD.maxMp) state.mp = Math.min(curD.maxMp, state.mp + 1);
-      }
       if (ch.onChoose) {
         applyAdvEffect(ch.onChoose);
         if (state.hp <= 0) return triggerDeath();
@@ -14948,7 +15149,7 @@
         const skBonus = (c.skill && actor.skills.includes(c.skill)) ? 2 : 0;
         const itemSkBonus = (actor.isHero && c.skill) ? (getSubclassPassiveTotals(state).skillBonuses?.[c.skill] || 0) : 0;
         const torchBonus = state.activeAdv?.torchLit ? 2 : 0;
-        const scaledDc = c.dc + DIFFICULTY.skillDcBonus + Math.floor(Math.max(0, (state.level || 1) - 1) / 3);
+        const scaledDc = checkDifficulty(c);
         const r = roll2d6();
         const rule=magic().skillRule(actor.char,state,c.skill);
         const formBonus=magic().checkMod(actor.char,state,c.skill,statVal+skBonus+itemSkBonus)-(statVal+skBonus+itemSkBonus);
@@ -15073,7 +15274,37 @@
         enterTown("outskirts", false);
         return;
       }
-      goToAdvPage(ch.to);
+      goToAdvPage(epilogueDestination(ch.to));
+    }
+
+    // Fold only linear epilogues. Keep branches, checks, shops and hazards interactive.
+    function epilogueDestination(first) {
+      const trip = state.activeAdv, adv = ADVENTURES[trip.id];
+      if (adv.isRandomEncounter || adv.id.startsWith("_")) return first;
+      let n = first;
+      const path = [];
+      while (path.length < 10) {
+        const p = adv.pages[n];
+        if (!p || path.includes(n)) return first;
+        if (p.ending) {
+          if (path.length < 2) return first;
+          trip.epilogue = {end:n, path};
+          for (const k of path) {
+            const effect = adv.pages[k].onEnter;
+            if (effect && !trip.entered.includes(k)) {
+              trip.entered.push(k);
+              applyAdvEffect(effect);
+            }
+          }
+          return n;
+        }
+        if (Object.keys(p).some(k=>!["zone","title","text","onEnter","choices"].includes(k)) ||
+            Object.keys(p.onEnter||{}).some(k=>!["healHp","healMp","msg"].includes(k)) ||
+            p.choices?.length !== 1 || Object.keys(p.choices[0]).some(k=>!["t","to"].includes(k))) return first;
+        path.push(n);
+        n = p.choices[0].to;
+      }
+      return first;
     }
 
     function applyHeroCombatDamage(rawDmg, opts = {}) {
@@ -15254,6 +15485,11 @@
       let dmg = Math.max(2, Math.round(((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult + 1) * scaling.dmgMult));
 
       const notes = [];
+      if (state.trailWard) {
+        state.shieldTurns = Math.max(2,state.shieldTurns||0);
+        state.trailWard = false;
+        notes.push("Rain Shrine • Shield for two turns");
+      }
       if (tpl.weakCw) {
         let hits = 0;
         tpl.weakCw.forEach(cw => { if (state.activeAdv.codewords.includes(cw)) hits++; });
@@ -15365,12 +15601,13 @@
               combatStrike(false);
             }
           },
+          confirmExit: confirmCombatExit,
           onStepExit: () => combatFlee(),
           grantStealthEvade: () => { state.evadeTurns = Math.max(state.evadeTurns, 1); },
           triggerOpportunityAttack: (attacker, allyVictim) => triggerOpportunityAttack(attacker, allyVictim),
           onInitiativeReady: () => stepInitiativeTurn(mySessionId),
           runEnemyTurn: () => endHeroTurn(),
-          onStateChange: () => { renderCombatPanel(); renderSheet(); }
+          onStateChange: () => { renderCombatPanel(); renderSheet(); scheduleSpentTurn(); }
         });
       }
       clearPendingPartyMove(true);
@@ -17789,6 +18026,24 @@
       }
     }
 
+    async function confirmCombatExit(threatened = false) {
+      const fight = activeCombat;
+      if (!fight?.flee) return false;
+      const raw = hasSkill(state,"Stealth") ? 0 : Math.max(1, fight.dmg-1);
+      const ks = getSubclassPassiveTotals(state).keystones || {};
+      const mana = raw && ks.ks_mind_over_matter ? Math.min(state.mp,Math.max(1,Math.round(raw*.3))) : 0;
+      const loss = raw - mana;
+      const saved = state.hp <= loss && ks.ks_unbroken_vow && !fight.unbrokenVowTriggered;
+      const remaining = saved ? Math.max(6,Math.round(getDerived(state).maxHp*.2)) : Math.max(0,state.hp-loss);
+      const message = !raw ? "Stealth prevents the escape penalty." :
+        "Escape costs "+loss+" HP"+(mana?" and "+mana+" MP":"")+". "+
+        (saved?"Unbroken Vow will trigger. ":"")+(remaining?"You will have "+remaining+" HP left.":"You will die.");
+      const ok = await window.OAKHAVEN.Dialog.confirm({title:"Attempt escape?",
+        message:threatened ? "Leaving melee may trigger an extra attack before escape. Without that attack, "+message : message,
+        tone:remaining?"gold":"danger",confirmText:remaining?"Escape":"Escape and die",cancelText:"Stay"});
+      return ok && activeCombat === fight;
+    }
+
     function combatFlee() {
       if (!activeCombat || !activeCombat.flee) return toast("No escape from this battle!", "bad");
       const dest = activeCombat.flee;
@@ -17915,6 +18170,19 @@
       renderSheet();
     }
 
+    function scheduleSpentTurn(fxDelayMs = 0) {
+        const v = window.OAKHAVEN.VTT;
+        if (!v?.active || !v.state || !activeCombat || activeCombat.victoryPending) return;
+        const turn = v.state, round = turn.round, fight = activeCombat;
+        const spent = () => playOptions.finish === "Automatic" && activeCombat === fight &&
+          turn.round === round && v.state === turn && turn.turn === "hero" && !turn.moving &&
+          turn.hero.actionUsed && turn.hero.moveLeft <= 0 && turn.hero.bonusUsed &&
+          !v.getPlayerSummons().some(a => !a.actionUsed || a.moveLeft >= 5);
+        if (spent()) {
+          setTimeout(() => { if (spent() && v.active && !fight.victoryPending) endHeroTurn(); }, Math.max(450, Math.min(650, fxDelayMs + 120)));
+        }
+    }
+
     function combatAfterPlayer(fxDelayMs = 0) {
       if (!activeCombat) return;
       const v = window.OAKHAVEN?.VTT;
@@ -17937,9 +18205,7 @@
       if (v && v.active && v.state) {
         renderCombatPanel();
         renderSheet();
-        if (v.state.hero.moveLeft <= 0 && v.state.hero.bonusUsed) {
-          setTimeout(() => { if (activeCombat && !activeCombat.victoryPending && v.active && v.state?.turn === "hero") endHeroTurn(); }, Math.max(450, Math.min(650, fxDelayMs + 120)));
-        }
+        scheduleSpentTurn(fxDelayMs);
         return;
       }
       endHeroTurn();
@@ -18905,7 +19171,7 @@
           if (!activeCombat || sessionId !== activeCombatSessionId) return;
           if (v?.state) v.state.turnIdx++;
           stepInitiativeTurn(sessionId);
-        }, delay);
+        }, playOptions.effects === "Reduced" ? Math.min(delay,150) : delay);
       };
 
       // 0. Start-of-turn timers, passive regen & Spellcaster MP flow
@@ -19201,6 +19467,10 @@
       return finishTurn();
     }
 
+    function enemyDelay(ms) {
+      return Math.round(ms * ({"Fast":.65,"Very fast":.35}[playOptions.speed] || 1));
+    }
+
     function runSingleEnemyCombatTurn(foe, sessionId) {
       if (!activeCombat || sessionId !== activeCombatSessionId) return;
       const v = window.OAKHAVEN?.VTT;
@@ -19233,7 +19503,7 @@
           if (!activeCombat || sessionId !== activeCombatSessionId) return;
           if (v?.state) v.state.turnIdx++;
           stepInitiativeTurn(sessionId);
-        }, 320);
+        }, enemyDelay(320));
         return;
       }
 
@@ -19393,7 +19663,7 @@
         if (!activeCombat || sessionId !== activeCombatSessionId) return;
         if (v?.state) v.state.turnIdx++;
         stepInitiativeTurn(sessionId);
-      }, 380);
+      }, enemyDelay(380));
     }
 
     function stepInitiativeTurn(sessionId) {
@@ -19483,6 +19753,9 @@
       } else bEl.classList.add("hidden");
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
+      const recap = state.activeAdv.epilogue;
+      if (recap?.end === state.activeAdv.page)
+        paras.unshift(...recap.path.flatMap(n => adv.pages[n]?.text || []).map(loc));
       const merchantScene = page.merchant ? "vexx" : adv.merchantScene || adv.randomEncounterId;
       const portrait = adv.roadPortrait || (merchantScene === "merchant_bandit_ambush" && state.pendingLivingOutcome?.kind === "take_all"
         ? "" : window.OAKHAVEN.SettlementMarkets.specialPortrait(merchantScene, state.activeAdv.page));
@@ -19606,12 +19879,26 @@
         list.innerHTML = "";
         ensureHeroProgressionState(state);
         const roster = getSkillCheckPartyRoster();
+        if (page.safeRetreat && !activeCombat && !dead && isSpellcasterClass(state) && state.mp < getDerived(state).maxMp) {
+          const meditate = document.createElement("button");
+          meditate.className = "choice-btn w-full p-3 rounded-xl text-sky-200";
+          meditate.textContent = "Meditate • +3 MP • 30 minutes";
+          meditate.onclick = () => {
+            if (activeCombat || state.mp >= getDerived(state).maxMp) return;
+            advanceWorldTime(30);
+            state.mp = Math.min(getDerived(state).maxMp,state.mp+3);
+            renderSheet();
+            renderAdvPage();
+            saveToSlot(activeSaveSlot,true);
+          };
+          list.append(meditate);
+        }
         (page.choices || []).forEach(ch => {
           if (ch.reqSkill && !roster.some(a => !a.downed && a.skills.includes(ch.reqSkill))) return;
           if (ch.reqSpell && (!state.preparedSpells.includes(ch.reqSpell)||magic().form(state,state))) return;
           if (ch.reqCw && !state.activeAdv.codewords.includes(ch.reqCw)) return;
-          const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge);
-          let badgeText = ch.badge || "";
+          const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge || ch.check);
+          let badgeText = choiceBadge(ch,roster);
           if (ch.reqSkill && !hasSkill(state,ch.reqSkill)) {
             const trainedNames = roster
               .filter(a => !a.downed && !a.isHero && a.skills.includes(ch.reqSkill))
@@ -20748,6 +21035,8 @@
         r.dataset.ohRarity = String(it.rarity || "common").toLowerCase();
         r.dataset.ohValue = String((it.value || 0) * qty);
         r.dataset.ohType = it.type || "";
+        r.dataset.recent = String((state.recentItems||[]).includes(id));
+        r.dataset.starred = String(isFavorite(id));
         r.innerHTML = `<div class="oh-inventory-info min-w-0">
             ${renderItemThumbHtml(it, "w-11 h-11", "text-xl")}
             <div class="min-w-0">
@@ -20762,6 +21051,7 @@
           </div>
           </div>
           <div class="oh-item-actions flex items-center gap-1 shrink-0">
+            <button data-act="favorite" class="oh-ui-button" aria-label="Favorite all copies of ${it.name}" aria-pressed="${isFavorite(id)}">${isFavorite(id)?"★":"☆"}</button>
             ${equippable?`<button data-act="eq" class="px-1.5 py-0.5 rounded bg-amber-900/70 hover:bg-amber-800 text-[10px] text-amber-100">Equip</button>`:""}
             ${usable?`<button data-act="use" class="px-1.5 py-0.5 rounded bg-emerald-900/70 hover:bg-emerald-800 text-[10px] text-emerald-100">Use</button>`:""}
             ${isSchematic?`<button data-act="learn" class="px-1.5 py-0.5 rounded bg-purple-900/80 hover:bg-purple-800 text-[10px] text-purple-100 font-bold">📜 Learn</button>`:""}
@@ -20772,13 +21062,21 @@
             <button data-act="drop" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-red-900 text-[10px] text-stone-400" title="Drop item" aria-label="Drop item">Drop</button>
           </div>`;
 
+        if (equippable) {
+          const delta = buildStatDeltaStripHtml(it,getCompareEquippedItem(it));
+          if (delta) r.querySelector(".oh-inventory-info > div:last-child").insertAdjacentHTML("beforeend",delta);
+        }
         attachStackInteractions(r, "backpack", i);
         bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty, slotLabel: "Backpack" });
         window.OAKHAVEN?.Party?.bindLongPressDrag?.(r, { container: "backpack", index: i, itemId: id, itemName: it.name, icon: "", ctx: getPartyUiContext() });
 
         r.querySelectorAll("button").forEach(b => b.onclick = () => {
           const act = b.dataset.act;
-          if (act === "eq") {
+          if (act === "favorite") {
+            state.favorites = isFavorite(id) ? state.favorites.filter(x => x !== id) : [...(state.favorites||[]),id];
+            saveHero();
+            if (buildingModalOpen && currentDistrict === "market") renderTown();
+          } else if (act === "eq") {
             const prev = state.equipment[it.type];
             state.equipment[it.type] = id;
             state.backpack.splice(i, 1);
@@ -20892,6 +21190,7 @@
             toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "info");
             if (currentDistrict === "stash") renderTown();
           } else if (act === "drop") {
+            if (isFavorite(id)) return toast("Unstar this item before dropping it.","info");
             state.backpack.splice(i, 1);
           }
           renderSheet();
@@ -21027,7 +21326,7 @@
               <span class="font-bold text-sky-300">🔷 Arcane Flow (Spellcaster Passive)</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 bg-sky-900/80 text-sky-200">Passive</span>
             </div>
-            <div class="text-[10px] text-stone-300 mt-0.5">Regenerate +1 MP every turn in combat and +1 MP for every choice made during an adventure.</div>`;
+            <div class="text-[10px] text-stone-300 mt-0.5">Regenerate +1 MP every turn in combat and +1 MP on first entering a new room. Meditate in safe rooms for 30 minutes to regain 3 MP.</div>`;
           classAbEl.appendChild(regenCard);
         }
         if (!classAbEl.children.length) {
@@ -21776,6 +22075,7 @@
 
       const sellEl = document.getElementById("dm-sell");
       sellEl.innerHTML = "";
+      renderSaleTools(sellEl,null, renderDungeonMerchant);
       if (!state.backpack.length) {
         sellEl.innerHTML = `<div class="text-xs text-stone-500 italic p-3 text-center">Backpack empty.</div>`;
       } else {
@@ -21784,8 +22084,7 @@
           const qty = getEntryQty(entry);
           const it = ITEMS_DB[id];
           if (!it) return;
-          const sellEco = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, id);
-          const sellUnit = Math.max(1, Math.round(it.value * (sellEco?.mult || 1)));
+          const sellUnit = saleQuote(id,null);
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
           r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="text-amber-300">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
@@ -21793,19 +22092,18 @@
               ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${sellUnit}g)</button>` : ""}
               <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
+          if (isFavorite(id)) {
+            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="★ Kept";});
+          }
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
+            if (isFavorite(id) || state.backpack[i] !== entry) return;
             const sellQty = b.dataset.sell === "1" ? 1 : qty;
             if (sellQty >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - sellQty };
             state.gold += sellUnit * sellQty;
-            window.OAKHAVEN?.WorldEconomy?.recordPlayerTrade?.(state, settlement.id, id, sellQty, 0);
             sfx("coin");
             toast(`Sold ${sellQty}x ${it.name} for ${sellUnit * sellQty} GP!`, "good");
-            if (typeof renderDungeonMerchant === "function" && !document.getElementById("modal-dungeon-merchant").classList.contains("hidden")) {
-              renderDungeonMerchant();
-            } else {
-              renderDistrictMarket(box);
-            }
+            saveHero(); renderDungeonMerchant();
             renderSheet();
           });
           bindItemTooltip(r.querySelector("[data-item-name]"), id, { qty });
@@ -21830,6 +22128,7 @@
       creation.hardcore = false;
       renderHardcoreToggle();
       renderCreationDifficulty();
+      offerRumors();
       initCreation();
     }
 
@@ -23657,6 +23956,7 @@
               const id = typeof entry === "string" ? entry : entry?.id;
               const it = ITEMS_DB[id];
               if (!it) return false;
+              if (isFavorite(id)) { toast("Unstar before selling.","info"); return false; }
               const val = Math.max(1, Math.floor((it.value || 6) * 0.55));
               if (typeof entry === "object" && entry.qty > 1) entry.qty--;
               else bp.splice(bpIdx, 1);

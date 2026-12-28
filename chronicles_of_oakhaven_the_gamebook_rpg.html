@@ -412,6 +412,10 @@
       </div>
 
       <!-- Inline Character Creation Validation Banner -->
+      <label class="block mb-4 text-sm text-amber-200">First rumor
+        <select id="first-rumor" class="block w-full p-2 rounded-lg bg-stone-950 text-amber-100"></select>
+        <span id="rumor-detail" class="block mt-1 text-xs text-stone-300"></span>
+      </label>
       <div id="creation-validation-msg" class="hidden mb-5 p-3.5 rounded-xl bg-red-950/90 border border-red-500/70 text-xs sm:text-sm text-rose-100 space-y-1 pop-in"></div>
 
       <!-- Difficulty Mode Selector -->
@@ -936,7 +940,7 @@
 
   <!-- GAME MENU MODAL (Sub-panel navigation — no scrolling needed) -->
   <div id="modal-menu" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="leather-panel rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-3">
+    <div style="max-height:90vh;overflow-y:auto" class="leather-panel rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl border-2 border-amber-600/60 pop-in space-y-3">
       <div class="flex items-center justify-end">
         <button id="close-menu" type="button" class="ui-close-btn" title="Close Menu"><img src="images/ui/icon_close.png" alt="Close" /></button>
       </div>
@@ -957,6 +961,9 @@
       <!-- SUB-PANEL: DIFFICULTY & CAMERA -->
       <div id="menu-settings-view" class="hidden space-y-3">
         <button id="btn-menu-back-settings" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-amber-700/40 text-xs font-semibold text-amber-200 transition">← Back to Menu</button>
+        <fieldset id="play-options" class="space-y-2 text-sm text-amber-100">
+          <legend class="font-display">Combat and travel</legend>
+        </fieldset>
         <div id="menu-difficulty-wrap" class="p-3 rounded-xl bg-stone-950/90 border border-stone-800 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] uppercase tracking-wider font-display text-amber-400 font-bold">⚔️ Campaign Difficulty</div>
@@ -1570,7 +1577,7 @@
   <script src="js/pet_bonds.js?v=3"></script>
   <script src="js/persistent_magic.js?v=5"></script>
   <script src="js/pet_orders.js?v=6"></script>
-  <script src="js/vtt_combat.js?v=50"></script>
+  <script src="js/vtt_combat.js?v=51"></script>
   <script src="js/nortaria_layouts.js?v=7"></script>
   <script src="data/maps/illustrated_districts.js?v=7"></script>
   <script src="js/living_streets.js?v=19"></script>
@@ -1583,7 +1590,7 @@
   <script src="js/camp_rest.js?v=4"></script>
   <script src="data/heroic_passive_tree.js?v=1"></script>
   <script src="js/heroic_tree_ui.js?v=9"></script>
-  <script src="js/oakhaven_adaptive_ui.js?v=7"></script>
+  <script src="js/oakhaven_adaptive_ui.js?v=8"></script>
   <dialog id="nortaria-book" aria-label="Nortaria journal"></dialog>
   <script src="data/maps/nortaria_society.js?v=2"></script>
   <script src="data/eighth_bell.js?v=1"></script>
@@ -1595,7 +1602,7 @@
   <script src="js/world_journal.js?v=1"></script>
   <script src="js/nortaria_journal.js?v=3"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
-  <script src="js/fellowship_scenes.js?v=8"></script>
-  <script src="js/engine.js?v=238"></script>
+  <script src="js/fellowship_scenes.js?v=9"></script>
+  <script src="js/engine.js?v=239"></script>
 </body>
 </html>

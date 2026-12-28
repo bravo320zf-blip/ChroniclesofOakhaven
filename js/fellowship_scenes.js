@@ -51,7 +51,8 @@
 
   // One countdown per hero, saved as remaining play time, never a wall-clock date.
   function restartPartyClock(s, speaker = null) {
-    s.partyPromptMs = Math.floor((20 + Math.random() * 10) * 60000);
+    const [min,span] = {Frequent:[10,5],Occasional:[40,20]}[O.playOptions?.talk] || [20,10];
+    s.partyPromptMs = Math.floor((min + Math.random() * span) * 60000);
     s.partyPromptSpeaker = speaker;
   }
 
@@ -621,6 +622,7 @@
     const S = O.Society;
     const living = S?.living(ctx.state) || [];
     if (!living.length) return false;
+    if (O.playOptions?.talk === "Camp and tavern only" && kind !== "rest") return false;
     if (kind === "rest" || kind === "quest_complete") {
       const ready = living.find(c => { const b = S.bond(c), t = S.trait(c); return b.talked && !b.done && b.progress >= t.count; });
       if (ready) return surfaceCompanionBubble(ctx, ready, true);
@@ -664,6 +666,7 @@
 
     const living = S.living(s);
     if (!living.length || isHudBusy()) return false;
+    if (O.playOptions?.talk === "Camp and tavern only" && !["camp","tavern"].includes(ctx.placeId)) return false;
     if (partyReady(s)) {
       // At most one automatic invitation, including after travel or a long pause.
       if (ctx.isSafe) {

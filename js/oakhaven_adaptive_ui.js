@@ -241,14 +241,14 @@
     const bag=$("backpack-grid");if(!bag)return;
     const wrapper=make("div","oh-toolbar");wrapper.id="oh-inventory-tools";
     const search=make("input","oh-control");search.type="search";search.placeholder="Find an item…";search.setAttribute("aria-label","Search backpack");
-    const sort=select("Sort backpack",[["original","Default"],["name","Name"],["rarity","Rarity"],["value","Value"],["type","Type"]]);
+    const sort=select("Sort backpack",[["original","Default"],["recent","Recently acquired"],["starred","Favorites"],["name","Name"],["rarity","Rarity"],["value","Value"],["type","Type"]]);
     const view=button(prefs.grid?"List view":"Grid view",()=>{prefs.grid=!prefs.grid;view.textContent=prefs.grid?"List view":"Grid view";applyPrefs();persist();});
     wrapper.append(search,sort,view);bag.parentElement.insertBefore(wrapper,bag);
     const rarityRank={common:0,uncommon:1,rare:2,epic:3,"very rare":3,legendary:4,artifact:5};
     const refresh=()=>{
       const rows=[...bag.children].filter(el=>el.querySelector("[data-item-name]"));
       const q=search.value.toLowerCase().trim();
-      rows.forEach((row,i)=>{row.classList.toggle("oh-filtered",!!q&&!row.textContent.toLowerCase().includes(q));row.style.order=String(i);});
+      rows.forEach((row,i)=>{row.classList.toggle("oh-filtered",(!!q&&!row.textContent.toLowerCase().includes(q)) || (["recent","starred"].includes(sort.value)&&row.dataset[sort.value]!=="true"));row.style.order=String(i);});
       const compare=(a,b)=>{
         const da=a.dataset,db=b.dataset;
         switch(sort.value){
@@ -281,7 +281,7 @@
       const q=search.value.toLowerCase().trim();
       [...list.children].forEach(row=>{
         const card=!!row.querySelector("h5")||row.classList.contains("rounded-xl");
-        row.classList.toggle("oh-filtered",card&&!!q&&!row.textContent.toLowerCase().includes(q));
+        row.classList.toggle("oh-filtered",card&&(!!q&&!row.textContent.toLowerCase().includes(q)) || (["recent","starred"].includes(sort.value)&&row.dataset[sort.value]!=="true"));
       });
     };
     search.addEventListener("input",refresh);new MutationObserver(refresh).observe(list,{childList:true});
