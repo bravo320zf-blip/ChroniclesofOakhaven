@@ -18,7 +18,7 @@
   const RECRUIT_GEAR_TIER_VERSION = 2;
   const SKILL_CHECKS_PER_TRIP = global.OAKHAVEN.GameRules.SKILL_CHECKS_PER_TRIP;
 
-  const {CLASS_STAT_PROFILE,CASTER_CLASSES,RANGED_CLASSES,HEALER_CLASSES,FIRST_NAMES,EPITHETS,GENERIC_BARKS,RECRUIT_BARKS,PERSONALITY_TRAITS,COMPANION_BUILDS}=global.OAKHAVEN.CompanionProfiles;
+  const {CLASS_STAT_PROFILE,CASTER_CLASSES,RANGED_CLASSES,HEALER_CLASSES,FIRST_NAMES,MALE_FIRST_NAMES,FEMALE_FIRST_NAMES,portraitGender,EPITHETS,GENERIC_BARKS,RECRUIT_BARKS,PERSONALITY_TRAITS,COMPANION_BUILDS}=global.OAKHAVEN.CompanionProfiles;
 
   function getBuildsForClass(classId) {
     return COMPANION_BUILDS[(classId || "warrior").toLowerCase()] || COMPANION_BUILDS.warrior;
@@ -571,6 +571,9 @@
     const tok = getCompanionTokenPaths(raw);
     raw.portraitSrc = raw.portraitSrc || tok.primarySrc;
     raw.fallbackSrc = raw.fallbackSrc || tok.fallbackSrc;
+    if (!raw.gender && typeof portraitGender === "function") {
+      raw.gender = portraitGender(raw.portraitSrc) || portraitGender(raw.raceId, raw.classId) || "male";
+    }
     const d = getCompanionDerived(raw, itemsDb);
     raw.hp = raw.hp != null ? clamp(raw.hp, 0, d.maxHp) : d.maxHp;
     raw.mp = raw.mp != null ? clamp(raw.mp, 0, d.maxMp) : d.maxMp;
@@ -719,10 +722,12 @@
     const pickedBuild = pickRandom(getBuildsForClass(cls.id)) || resolveCompanionBuild({ classId: cls.id });
     const personality = pickRandom(PERSONALITY_TRAITS) || "Stoic";
 
-    // Pick unique full name
-    let name = "Kaelen Ashwind";
+    // Pick unique full name matching the portrait's visual gender
+    const gender = (typeof portraitGender === "function" ? portraitGender(race.id, cls.id) : null) || "male";
+    const namePool = gender === "female" ? FEMALE_FIRST_NAMES : MALE_FIRST_NAMES;
+    let name = gender === "female" ? "Astrid Ashwind" : "Kaelen Ashwind";
     for (let attempt = 0; attempt < 25; attempt++) {
-      const candidate = `${pickRandom(FIRST_NAMES)} ${pickRandom(EPITHETS)}`;
+      const candidate = `${pickRandom(namePool)} ${pickRandom(EPITHETS)}`;
       if (!usedNames.has(candidate)) {
         name = candidate;
         break;
@@ -788,6 +793,7 @@
     const comp = normalizeCompanion({
       id: `adv_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
       name,
+      gender,
       raceId: race.id,
       raceName: race.name,
       classId: cls.id,

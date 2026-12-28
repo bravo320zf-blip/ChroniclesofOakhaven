@@ -98,12 +98,29 @@
     envoy_star: { gender: "male",   kokoro: "bm_lewis",    pitch: 0.95, rateMul: 0.98, hints: ["lewis", "daniel", "guy"] },
     envoy_ash:  { gender: "female", kokoro: "bf_isabella", pitch: 0.97, rateMul: 0.90, hints: ["isabella", "libbie", "martha"] },
     envoy_blade:{ gender: "female", kokoro: "bf_emma",     pitch: 0.96, rateMul: 0.96, hints: ["sonia", "emma", "libbie"] },
-    scrolls:    { gender: "female", kokoro: "bf_isabella", pitch: 1.01, rateMul: 0.95, hints: ["isabella", "libbie"] },
-    outfitter:  { gender: "male",   kokoro: "bm_george",   pitch: 0.92, rateMul: 0.98, hints: ["george", "ryan"] },
-    alchemist:  { gender: "female", kokoro: "af_heart",    pitch: 1.05, rateMul: 1.02, hints: ["aria", "jenny"] },
-    materials:  { gender: "male",   kokoro: "bm_daniel",   pitch: 0.95, rateMul: 0.97, hints: ["daniel", "guy"] },
-    arcane:     { gender: "female", kokoro: "bf_isabella", pitch: 1.02, rateMul: 0.94, hints: ["isabella", "serena"] },
-    manuals:    { gender: "male",   kokoro: "bm_george",   pitch: 0.88, rateMul: 0.95, hints: ["george", "christopher"] }
+    passing_hearth:    { gender: "male",   kokoro: "bm_lewis",    pitch: 0.91, rateMul: 1.01, hints: ["ryan", "george", "daniel"] },
+    passing_liars:     { gender: "male",   kokoro: "bm_daniel",   pitch: 1.03, rateMul: 1.05, hints: ["daniel", "arthur", "oliver"] },
+    passing_poem:      { gender: "male",   kokoro: "bm_daniel",   pitch: 0.91, rateMul: 0.93, hints: ["daniel", "arthur", "oliver"] },
+    passing_bread:     { gender: "female", kokoro: "bf_isabella", pitch: 1.03, rateMul: 0.97, hints: ["isabella", "libbie", "martha"] },
+    passing_names:     { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 0.93, hints: ["emma", "sonia", "aria"] },
+    passing_sleep:     { gender: "female", kokoro: "bf_emma",     pitch: 0.98, rateMul: 1.05, hints: ["emma", "sonia", "aria"] },
+    passing_thread:    { gender: "female", kokoro: "af_heart",    pitch: 1.11, rateMul: 0.93, hints: ["aria", "jenny", "emma"] },
+    passing_toll:      { gender: "female", kokoro: "bf_isabella", pitch: 0.98, rateMul: 0.97, hints: ["isabella", "libbie", "martha"] },
+    passing_salve:     { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
+    passing_bees:      { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
+    passing_bridge:    { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 1.05, hints: ["emma", "sonia", "aria"] },
+    passing_ink:       { gender: "female", kokoro: "af_heart",    pitch: 0.98, rateMul: 1.05, hints: ["aria", "jenny", "emma"] },
+    passing_shoes:     { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
+    passing_umbrellas: { gender: "female", kokoro: "af_heart",    pitch: 1.11, rateMul: 0.97, hints: ["aria", "jenny", "emma"] },
+    passing_cheese:    { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
+    passing_stairs:    { gender: "female", kokoro: "af_heart",    pitch: 1.07, rateMul: 0.93, hints: ["aria", "jenny", "emma"] },
+    passing_mail:      { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
+    passing_moth:      { gender: "female", kokoro: "af_heart",    pitch: 1.03, rateMul: 0.93, hints: ["aria", "jenny", "emma"] },
+    passing_snow:      { gender: "female", kokoro: "bf_emma",     pitch: 1.03, rateMul: 0.93, hints: ["emma", "sonia", "aria"] },
+    passing_lanterns:  { gender: "female", kokoro: "bf_isabella", pitch: 1.11, rateMul: 1.05, hints: ["isabella", "libbie", "martha"] },
+    passing_weights:   { gender: "female", kokoro: "bf_emma",     pitch: 0.98, rateMul: 1.01, hints: ["emma", "sonia", "aria"] },
+    passing_clock:     { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 1.05, hints: ["emma", "sonia", "aria"] },
+    passing_boat:      { gender: "female", kokoro: "bf_emma",     pitch: 0.98, rateMul: 0.97, hints: ["emma", "sonia", "aria"] }
   };
 
   function hashString(str) {
@@ -118,10 +135,14 @@
 
   function inferGender(name = "", role = "") {
     const blob = `${name} ${role}`.toLowerCase();
-    if (/\b(lady|dame|sister|mistress|priestess|witch|queen|duchess|maiden|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|she|her)\b/.test(blob)) {
+    if (/\b(lady|dame|sister|mistress|dockmistress|saintmistress|priestess|witch|queen|princess|duchess|maiden|milkmaid|midwife|seamstress|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|watchwoman|fisherwoman|barmaid|waitress|woman|girl|bride|wife|she|her)\b/.test(blob)) {
       return "female";
     }
-    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|wren|aria|elena|iris|vera|cora|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk|cinder|mara|berrit|lin|kes|eda|marta|aurelia|may|nell|ada)\b/.test(blob)) {
+    const firstWord = String(name || "").trim().toLowerCase().split(/\s+/)[0] || "";
+    if (firstWord === "wren" || firstWord === "may") {
+      return "female";
+    }
+    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|aria|elena|iris|vera|cora|vesper|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk-of-salt|mara|lin|kes|eda|marta|aurelia|nell|ada|mireille|kaelis|ingrid|bess|daria|etta|fern|greta|hanna|helga|jori|kora|lena|ilyra|neris|vessa|liora|sela|polla|jenny|treniece|spinel|galena|karima|sara|pritha|urshaka|vivi|terelsa|tallenya|dinah|grutilda|brildwyn|solly|lesharrkk)\b/.test(blob)) {
       return "female";
     }
     return "male";
@@ -132,12 +153,16 @@
     return /(female|sonia|libbie|aria|jenny|emma|isabella|serena|martha|samantha|victoria|karen|moira|tessa|hazel|susan|zira|eva|clara|ava|michelle|natasha|neerja|clara)/.test(n);
   }
 
-  function getCharacterVoiceProfile(characterKey, name = "", role = "") {
+  function getCharacterVoiceProfile(characterKey, name = "", role = "", opts = {}) {
     const k = String(characterKey || "").toLowerCase();
     if (NAMED_TOWN_VOICES[k]) return NAMED_TOWN_VOICES[k];
 
     const h = hashString(k || name || "npc");
-    const gender = inferGender(name, role);
+    const explicitGender = (opts?.gender === "female" || opts?.gender === "male") ? opts.gender : null;
+    const portraitGender = (!explicitGender && opts?.portrait)
+      ? global.OAKHAVEN?.CompanionProfiles?.portraitGender?.(opts.portrait)
+      : null;
+    const gender = explicitGender || portraitGender || inferGender(name, role);
     const maleKokoro = ["bm_george", "bm_lewis", "bm_daniel"];
     const femaleKokoro = ["bf_emma", "bf_isabella", "af_heart"];
     const pool = gender === "female" ? femaleKokoro : maleKokoro;
@@ -778,7 +803,7 @@
     if (!cleaned) return;
     stop(true);
     const myToken = ++runToken;
-    const profile = getCharacterVoiceProfile(characterKey, opts.name || "", opts.role || "");
+    const profile = getCharacterVoiceProfile(characterKey, opts.name || "", opts.role || "", opts);
     const launch = () => {
       if (myToken !== runToken) return;
       if (prefs.engine === "kokoro") {

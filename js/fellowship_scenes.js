@@ -209,7 +209,7 @@
 
     ctx.sfx?.("scroll");
     dlg.showModal();
-    window.OAKHAVEN_NARRATOR?.speakAs(comp.id, isFinale ? t.ending : t.question, { name: comp.name, role: comp.personality, autoOnly: true });
+    window.OAKHAVEN_NARRATOR?.speakAs(comp.id, isFinale ? t.ending : t.question, { name: comp.name, role: comp.personality, gender: comp.gender, portrait: comp.portraitSrc, autoOnly: true });
     return true;
   }
 

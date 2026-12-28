@@ -21,12 +21,49 @@
   const RANGED_CLASSES = new Set(["arcanist", "sorcerer", "warlock", "witch", "ranger", "bard", "theurge"]);
   const HEALER_CLASSES = new Set(["cleric", "druid", "paladin", "bard", "theurge"]);
 
-  const FIRST_NAMES = [
-    "Torvald", "Astrid", "Garrick", "Isolde", "Veyra", "Corvin", "Bramwell", "Seraphina",
-    "Dorian", "Kaelen", "Freya", "Theron", "Maren", "Soren", "Lyanna", "Rurik",
-    "Vesper", "Aldric", "Nyx", "Caelum", "Yara", "Fenris", "Elara", "Draven",
-    "Sigrid", "Gideon", "Tamsin", "Orin", "Sabine", "Halvor", "Brielle", "Leoric"
+  const MALE_FIRST_NAMES = [
+    "Torvald", "Garrick", "Corvin", "Bramwell", "Dorian", "Kaelen", "Theron",
+    "Soren", "Rurik", "Aldric", "Caelum", "Fenris", "Draven", "Gideon",
+    "Orin", "Halvor", "Leoric"
   ];
+  const FEMALE_FIRST_NAMES = [
+    "Astrid", "Isolde", "Veyra", "Seraphina", "Freya", "Maren", "Lyanna",
+    "Vesper", "Nyx", "Yara", "Elara", "Sigrid", "Tamsin", "Sabine", "Brielle"
+  ];
+  const FIRST_NAMES = [...MALE_FIRST_NAMES, ...FEMALE_FIRST_NAMES];
+  const FEMALE_PORTRAIT_KEYS = new Set([
+    "alseid_druid", "alseid_witch", "centaur_witch", "darakhul_witch",
+    "derro_cleric", "derro_druid", "derro_witch", "dhampir_witch",
+    "drow_arcanist", "drow_druid", "drow_ranger", "drow_witch",
+    "elf_druid", "elf_ranger", "elf_witch",
+    "elfmarked_human_cleric", "elfmarked_human_witch", "erina_witch",
+    "forest_gnome_cleric", "forest_gnome_druid", "forest_gnome_sorcerer",
+    "forest_gnome_warlock", "forest_gnome_witch", "gearfarged_witch",
+    "half_orc_witch", "halfling_witch", "human_witch",
+    "kariv_human_cleric", "kariv_human_druid", "kariv_human_monk",
+    "kariv_human_rogue", "kariv_human_sorcerer", "kariv_human_warlock", "kariv_human_witch",
+    "midgard_elf_ranger", "midgard_elf_witch",
+    "midgard_gnome_bard", "midgard_gnome_cleric", "midgard_gnome_druid", "midgard_gnome_monk",
+    "midgard_gnome_ranger", "midgard_gnome_rogue", "midgard_gnome_sorcerer",
+    "midgard_gnome_warlock", "midgard_gnome_witch",
+    "midgard_halfling_druid", "midgard_halfling_witch", "midgard_kobold_witch",
+    "satarre_witch", "shade_witch", "shadow_fey_witch",
+    "southlands_elf_cleric", "southlands_elf_druid", "southlands_elf_witch",
+    "trollkin_witch",
+    "winterfolk_halfling_druid", "winterfolk_halfling_sorcerer",
+    "winterfolk_halfling_warlock", "winterfolk_halfling_witch"
+  ]);
+  function portraitGender(portraitOrRace, classId) {
+    let key = "";
+    if (classId) {
+      key = `${portraitOrRace || "human"}_${classId}`;
+    } else {
+      const m = String(portraitOrRace || "").match(/images\/tokens\/([^/.?]+)\.png/i);
+      if (m) key = m[1];
+    }
+    if (!key) return null;
+    return FEMALE_PORTRAIT_KEYS.has(key.toLowerCase()) ? "female" : "male";
+  }
   const EPITHETS = [
     "Stonehand", "Ashwind", "Ironbrow", "Dawnstrider", "Duskblade", "Briarborn",
     "Frostveil", "Crowwatch", "Emberheart", "Galewalker", "Blackthorn", "Silverpike",
@@ -111,5 +148,5 @@
   };
 
 
-O.CompanionProfiles={CLASS_STAT_PROFILE,CASTER_CLASSES,RANGED_CLASSES,HEALER_CLASSES,FIRST_NAMES,EPITHETS,GENERIC_BARKS,RECRUIT_BARKS,PERSONALITY_TRAITS,COMPANION_BUILDS};
+O.CompanionProfiles={CLASS_STAT_PROFILE,CASTER_CLASSES,RANGED_CLASSES,HEALER_CLASSES,FIRST_NAMES,MALE_FIRST_NAMES,FEMALE_FIRST_NAMES,FEMALE_PORTRAIT_KEYS,portraitGender,EPITHETS,GENERIC_BARKS,RECRUIT_BARKS,PERSONALITY_TRAITS,COMPANION_BUILDS};
 })(window);

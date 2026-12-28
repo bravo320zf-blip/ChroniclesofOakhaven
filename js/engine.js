@@ -7509,7 +7509,7 @@
             </div>
           `;
           setImgWithFallback(box.querySelector("#tavern-trav-portrait"), trav.portraitSrc, trav.fallbackSrc);
-          box.querySelector("#btn-speak-trav-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "" });
+          box.querySelector("#btn-speak-trav-bark").onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "", gender: trav.gender, portrait: trav.portraitSrc });
           box.querySelector("#btn-done-tavern-chat").onclick = () => closeBuildingModal();
           const btnInsp = box.querySelector("#btn-inspect-recruit");
           if (btnInsp) {
@@ -7517,7 +7517,7 @@
               window.OAKHAVEN.Party.openRecruitInspectModal(trav.id, state, getPartyUiContext());
             };
           }
-          window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "", autoOnly: true });
+          window.OAKHAVEN_NARRATOR?.speakAs(trav.id, line, { name: trav.name, role: trav.personality || "", gender: trav.gender, portrait: trav.portraitSrc, autoOnly: true });
           return;
         }
       }
