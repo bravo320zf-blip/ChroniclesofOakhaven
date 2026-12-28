@@ -4,10 +4,6 @@
 
   const BANTER_MIN_MS = 2 * 60 * 1000;
   const BANTER_MAX_MS = 4 * 60 * 1000;
-  const REACTION_MIN_MS = 8 * 60 * 1000;
-  const REACTION_MAX_MS = 15 * 60 * 1000;
-  const DILEMMA_COOLDOWN_STEPS = 48;
-  const DILEMMA_CHANCE = 0.09;
 
   const AMBIENT_BANTER = [
     { a: "Mercenary", b: "Kindhearted", lines: ["That's the third time you've checked your purse.", "And the third time I've found your hand near it.", "Just checking your reflexes."] },
@@ -27,7 +23,6 @@
 
   let lastCtx = null;
   let nextBanterAt = Date.now() + BANTER_MIN_MS;
-  let nextReactionAt = Date.now() + REACTION_MIN_MS;
   let hudTimer = null;
 
   const TOWN_VIGNETTES = [
@@ -53,7 +48,24 @@
     freedom: "smirks slightly, favoring the unbound path"
   };
 
-  let stepsSinceScene = 0;
+
+  // One countdown per hero, saved as remaining play time, never a wall-clock date.
+  function restartPartyClock(s, speaker = null) {
+    s.partyPromptMs = Math.floor((20 + Math.random() * 10) * 60000);
+    s.partyPromptSpeaker = speaker;
+  }
+
+  function advancePartyClock(s, elapsed) {
+    if (!s || !s.party?.length || elapsed <= 0) return;
+    if (!Number.isFinite(s.partyPromptMs)) restartPartyClock(s);
+    s.partyPromptMs = Math.max(0, s.partyPromptMs - elapsed);
+  }
+
+  function partyReady(s) {
+    return s.partyPromptMs === 0 && !document.hidden &&
+      !document.getElementById("fellowship-scene-dialog")?.open;
+  }
+
 
   function trustTier(n) {
     if (n >= 75) return "Sworn";
@@ -311,6 +323,7 @@
         const allNotes = [...effNotes, ...pairNotes];
         if (allNotes.length) el(out, "div", "fs-effects", allNotes.join(" · "));
 
+        restartPartyClock(s);
         ctx.persist?.();
         const footer = el(body, "div", "fs-footer");
         const doneBtn = el(footer, "button", "fs-btn-primary", "Continue");
@@ -455,6 +468,7 @@
     const S = O.Society;
     if (!S || !state || !comp || !S.living(state).includes(comp)) return null;
     const b = S.bond(comp), t = S.trait(comp);
+    if (!state.partyPromptSpeaker || state.partyPromptSpeaker !== comp.id || !b.pendingPrompt) return null;
     if (b.talked && !b.done && b.progress >= t.count) return { kind: "finale", icon: "✨", label: "Story ready" };
     if (b.pendingPrompt === "question" && !b.talked) return { kind: "question", icon: "💬", label: "Wants to talk" };
     return null;
@@ -463,7 +477,7 @@
   function openCompanionPrompt(compId) {
     if (!lastCtx?.state) return false;
     const comp = (lastCtx.state.party || []).find(c => c && c.id === compId);
-    if (!comp) return false;
+    if (!comp || !getPortraitPrompt(lastCtx.state, comp)) return false;
     const S = O.Society, b = S.bond(comp), t = S.trait(comp);
     const isFinale = !!(b.talked && !b.done && b.progress >= t.count);
     clearHudBar();
@@ -472,13 +486,12 @@
 
   function surfaceCompanionBubble(ctx, comp, isFinale) {
     const S = O.Society;
-    if (!S || !comp || isHudBusy()) return false;
+    if (!partyReady(ctx.state)) return false;
     lastCtx = ctx;
     const b = S.bond(comp), t = S.trait(comp);
-    const day = S.day(ctx.state);
-    if (!isFinale && b.lastPromptDay === day) return false;
-    b.lastPromptDay = day;
     b.pendingPrompt = isFinale ? "finale" : "question";
+    restartPartyClock(ctx.state, comp.id);
+    ctx.persist?.();
 
     const bar = getHudBar();
     bar.innerHTML = "";
@@ -588,7 +601,10 @@
       const b = el(acts, "button", "fh-btn", label);
       b.type = "button";
       b.onclick = () => {
-        if (val) { S.react(ctx.state, val); ctx.persist?.(); ctx.refreshHud?.(); }
+        restartPartyClock(ctx.state);
+        if (val) S.react(ctx.state, val);
+        ctx.persist?.();
+        ctx.refreshHud?.();
         clearHudBar();
       };
     };
@@ -645,64 +661,53 @@
     const S = O.Society;
     if (!S) return false;
 
-    stepsSinceScene++;
-    const isSafe = !!ctx.isSafe;
+
     const living = S.living(s);
-    const now = Date.now();
-    const day = S.day(s);
-
-    // 1. Non-blocking portrait/HUD prompt for companion question/finale (max 1 per companion per game day)
-    if (isSafe && living.length && !isHudBusy() && stepsSinceScene >= 12) {
-      const finale = living.find(c => {
-        const b = S.bond(c), t = S.trait(c);
-        return b.talked && !b.done && b.progress >= t.count && b.lastPromptDay !== day;
-      });
-      if (finale && Math.random() < 0.15) {
-        stepsSinceScene = 0;
-        surfaceCompanionBubble(ctx, finale, true);
-        return false;
+    if (!living.length || isHudBusy()) return false;
+    if (partyReady(s)) {
+      // At most one automatic invitation, including after travel or a long pause.
+      if (ctx.isSafe) {
+        const finale = living.find(c => {
+          const b = S.bond(c);
+          return b.talked && !b.done && b.progress >= S.trait(c).count;
+        });
+        if (finale) { surfaceCompanionBubble(ctx, finale, true); return false; }
+        const unasked = living.filter(c => !S.bond(c).talked);
+        if (unasked.length) {
+          const pick = unasked[Math.floor(Math.random() * unasked.length)];
+          surfaceCompanionBubble(ctx, pick, false);
+          return false;
+        }
       }
-      const unasked = living.filter(c => !S.bond(c).talked && !S.bond(c).pendingPrompt && S.bond(c).lastPromptDay !== day);
-      if (unasked.length && Math.random() < 0.12) {
-        stepsSinceScene = 0;
-        const pick = unasked[Math.floor(Math.random() * unasked.length)];
-        surfaceCompanionBubble(ctx, pick, false);
-        return false;
+      const enc = Math.random() < .5 && pickEncounter(s, !!ctx.isSafe);
+      const shown = enc
+        ? surfaceDilemmaBubble(ctx, enc, () => openDilemmaScene(ctx, enc))
+        : showInteractiveReaction(ctx);
+      if (shown) {
+        restartPartyClock(s);
+        ctx.persist?.();
+        ctx.refreshHud?.();
       }
-    }
-
-    // 2. Non-blocking interactive reaction every 8-15 minutes
-    if (living.length && !isHudBusy() && now >= nextReactionAt) {
-      nextReactionAt = now + REACTION_MIN_MS + Math.random() * (REACTION_MAX_MS - REACTION_MIN_MS);
-      showInteractiveReaction(ctx);
       return false;
     }
 
-    // 3. Non-blocking ambient banter every 2-4 minutes
+    // Passive map chatter never asks for a response.
+    const now = Date.now();
     if (living.length >= 2 && !isHudBusy() && now >= nextBanterAt) {
       nextBanterAt = now + BANTER_MIN_MS + Math.random() * (BANTER_MAX_MS - BANTER_MIN_MS);
       showAmbientBanter(ctx);
       return false;
     }
-
-    // 4. Non-blocking crossroads dilemma card (player chooses whether to click & stop)
-    if (!isHudBusy() && stepsSinceScene >= DILEMMA_COOLDOWN_STEPS && Math.random() < DILEMMA_CHANCE) {
-      const enc = pickEncounter(s, isSafe);
-      if (enc) {
-        stepsSinceScene = 0;
-        surfaceDilemmaBubble(ctx, enc, () => openDilemmaScene(ctx, enc));
-        return false;
-      }
-    }
     return false;
   }
 
   function resetCooldown() {
-    stepsSinceScene = 0;
     banter = null;
   }
 
   O.FellowshipScenes = {
+    restartPartyClock,
+    advancePartyClock,
     drawBanter,
     maybeTriggerOnStep,
     openCompanionScene,
@@ -713,6 +718,8 @@
     notifyContext,
     getPortraitPrompt,
     pickEncounter,
+    bindHero(ctx) { clearHudBar(); resetCooldown(); lastCtx = ctx; },
     resetCooldown
   };
 })(window.OAKHAVEN ||= {});
+

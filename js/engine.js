@@ -4094,11 +4094,25 @@
       return false;
     }
 
-    function triggerFellowshipStep(isSafe, placeId, placeName) {
-      if (!state || state.mode !== "town" || activeCombat) return false;
-      const fs = window.OAKHAVEN?.FellowshipScenes;
-      if (!fs?.maybeTriggerOnStep) return false;
-      const ctx = {
+    // Count active play across maps and battles. Ignore idle, hidden and suspended time.
+    let lastPartyInput = performance.now();
+    let lastPartyTick = lastPartyInput;
+    function markPartyActivity() { lastPartyInput = performance.now(); }
+    for (const event of ["pointerdown", "keydown", "wheel", "touchmove"]) {
+      document.addEventListener(event, markPartyActivity, { passive: true, capture: true });
+    }
+    document.addEventListener("visibilitychange", () => { lastPartyTick = performance.now(); });
+    setInterval(() => {
+      const now = performance.now();
+      const elapsed = now - lastPartyTick;
+      lastPartyTick = now;
+      if (!state || document.hidden || elapsed > 2500 || now - lastPartyInput > 90000) return;
+      if (document.getElementById("fellowship-scene-dialog")?.open) return;
+      window.OAKHAVEN?.FellowshipScenes?.advancePartyClock(state, elapsed);
+    }, 1000);
+
+    function fellowshipContext(isSafe, placeId, placeName) {
+      return {
         state,
         isSafe: !!isSafe,
         placeId,
@@ -4112,6 +4126,13 @@
         sfx,
         isBlocked: () => outskirtsTransitioning || isAnyBlockingModalOpen()
       };
+    }
+
+    function triggerFellowshipStep(isSafe, placeId, placeName) {
+      if (!state || state.mode !== "town" || activeCombat) return false;
+      const fs = window.OAKHAVEN?.FellowshipScenes;
+      if (!fs?.maybeTriggerOnStep) return false;
+      const ctx = fellowshipContext(isSafe, placeId, placeName);
       if (!isSafe && !ctx.isBlocked() && Math.random() < 0.08) {
         const wfEnc = window.OAKHAVEN?.WorldEconomy?.checkNodeEncounter?.(state, placeId);
         if (wfEnc && fs.surfaceDilemmaBubble?.(ctx, {
@@ -22255,6 +22276,7 @@
       }
       window.OAKHAVEN?.VTT?.stop();
       state=loaded;activeCombat=null;
+      window.OAKHAVEN?.FellowshipScenes?.bindHero?.(fellowshipContext(false, null, "the road"));
       for(const c of [state,...(state.party||[])])if(c?.wildShape){
         const d=c===state?getDerived(c,true):window.OAKHAVEN.Party.getCompanionDerived(c,ITEMS_DB,true);
         magic().migrate(c,state,d.maxHp);

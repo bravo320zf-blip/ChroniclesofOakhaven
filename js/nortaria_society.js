@@ -59,12 +59,14 @@
     if(!living(s).includes(c))return;
     const b=bond(c),t=trait(c);
     if(!b.talked&&(index===0||index===1)){
+      O.FellowshipScenes?.restartPartyClock(s);
       b.talked=true;
       b.answer=index;
       b.trust=clamp(b.trust+(index===0?10:-3));
       return log(s,c.name+" · "+t.replies[index]+" ("+(index===0?"+10":"−3")+" trust)");
     }
     if(index===2&&!b.done&&b.progress>=t.count){
+      O.FellowshipScenes?.restartPartyClock(s);
       b.done=true;
       b.trust=clamp(b.trust+20);
       return log(s,c.name+" · "+t.ending+" (+20 trust)");
