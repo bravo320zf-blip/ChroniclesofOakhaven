@@ -56,6 +56,27 @@
     loc.mapPos = percent(landmarks[loc.id]);
     anchors[loc.id === "oakhaven_village" ? "oakhaven" : "poi_"+loc.id] = landmarks[loc.id];
   }
+  // Bends in proof coordinates, keyed in the same lexical order as the chain walk.
+  // Follow the inland road around the bay while keeping existing travel nodes and saves.
+  const roadBends = {
+    "poi_cragside:poi_greyhaven_port": [[170,472],[186,460],[187,444],[156,431],[141,439],[123,430],[117,417]],
+    "poi_cragside:poi_standing_stones_of_elen": [[174,476],[204,465]]
+  };
+  function roadPosition(start, end, bends) {
+    const points = [start, ...(bends || []), end];
+    const distances = [0];
+    for (let i = 1; i < points.length; i++) {
+      const [x,y] = points[i], [px,py] = points[i-1];
+      distances.push(distances[i-1] + Math.hypot(x-px, y-py));
+    }
+    // Measure progress by distance so a short bend doesn't bunch up the pins.
+    return t => {
+      const distance = t * distances.at(-1);
+      const i = distances.findIndex((d,j) => j > 0 && d >= distance);
+      const fraction = (distance - distances[i-1]) / (distances[i] - distances[i-1] || 1);
+      return percent(points[i-1].map((v,j) => v + (points[i][j]-v)*fraction));
+    };
+  }
   // Redistribute intervening trail markers along each unbranched stretch.
   for (const [id, start] of Object.entries(anchors)) {
     const origin = BY_ID[id];
@@ -71,6 +92,7 @@
         [prev,next] = [next,edges.find(e => e.targetId !== prev)?.targetId];
       }
       if (!anchors[next] || id >= next) continue;
+      const positionAt = roadPosition(start, anchors[next], roadBends[id + ":" + next]);
       // Cluster new districts near the city pin, leaving room for the approach roads.
       const first = chain.findIndex(key => !BY_ID[key].district);
       const last = chain.findLastIndex(key => !BY_ID[key].district);
@@ -83,7 +105,7 @@
           else if (i > last) t = 1-right*(chain.length-i)/(chain.length-last-1);
           else t = left + (1-left-right)*(i-first+1)/(last-first+2);
         }
-        BY_ID[key].mapPos = percent(start.map((v,j) => v+(anchors[next][j]-v)*t));
+        BY_ID[key].mapPos = positionAt(t);
       });
     }
   }
