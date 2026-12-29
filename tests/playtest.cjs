@@ -91,6 +91,26 @@ play(function(){
    console.log({quests,xp,gold,levels,capCost:Progression.totalTo(20)});
    return;
  }
+ hero();
+ {
+   const map=OAKHAVEN.Interiors,prior={active:map.active,def:map.def};
+   map.active=true;
+   const setLocation=type=>{
+     const location=Object.values(OAKHAVEN.worldMap.BY_ID).find(n=>n.landmark?.type===type);
+     map.def={id:location.id,isOutskirts:true};
+   };
+   setLocation("camp");
+   state.hp=1;state.outskirtsExpedition={};
+   useOutskirtsLandmark();
+   const healed=state.hp;assert.ok(healed>1);
+   useOutskirtsLandmark();assert.equal(state.hp,healed);
+   setLocation("waystone");
+   state.gold=35;const vault=state.vaultGold||0;
+   useOutskirtsLandmark();
+   assert.equal(state.gold,0);assert.equal(state.vaultGold,vault+35);
+   Object.assign(map,prior);
+   console.log("Camp and waystone passed");
+ }
  // Road companions shop once after the hero closes the trader.
  let shopSeed=17831;
  Math.random=()=>((shopSeed=Math.imul(1664525,shopSeed)+1013904223>>>0)/4294967296);
@@ -355,4 +375,34 @@ play(function(){
  assert.equal(OAKHAVEN.MapTerrain.authored("shadowfen_straight_ew_v4.jpg",.25,.25),null);
  roads.def=old;
  console.log("Shadowfen crossings passed");
+}
+
+// A rescued trader waits during the shop, then takes the original road offscreen.
+{
+ const le=OAKHAVEN.LivingEncounters,dom=global.document;
+ for(const dir of ["east","west","north","south"]){
+   const ends={east:[17,5],west:[0,5],north:[9,0],south:[9,11]};
+   const map=Object.create(OAKHAVEN.Interiors);
+   map.hero={x:7,y:5};map.hooks={};
+   map.def={grid:Array(12).fill(".".repeat(18)),triggerZones:Object.entries(ends).map(([dir,[x,y]])=>({dir,walkTo:{x,y}}))};
+   const enc=le.restoreMerchant(map,{encounterId:"merchant_bandit_ambush",merchantName:"Halric",
+     caravan:{x:9,y:5,exit:{dir}}});
+   assert.equal(map.activeRandomEncounter,enc);
+   assert.ok(map.dynamicRoadSpawnedThisVisit);
+   const m=enc.merchantActor;
+   le.update(enc,map,10000,.1);
+   assert.equal(m.rx,9);assert.equal(m.ry,5);
+   let close;
+   const modal={addEventListener(){},remove(){},querySelectorAll:()=>[],
+     querySelector:q=>q==="[data-close]"?{addEventListener:(k,f)=>close=f}:null};
+   global.document={getElementById:()=>null,createElement:()=>modal,body:{appendChild(){}}};
+   le.openTradeModal({state:{backpack:[]},itemsDb:{},stock:[],rescuedMerchant:enc});
+   close();global.document=dom;
+   assert.equal(enc.phase,"walking");
+   assert.equal(le.handleClick(enc,map,0),false);
+   for(let i=0;i<200;i++)le.update(enc,map,i*100,.1);
+   assert.equal(enc.phase,"done");
+   assert.ok(({east:m.cartX>18,west:m.cartX< -1,north:m.cartY< -1,south:m.cartY>12})[dir]);
+ }
+ console.log("Merchant departures passed");
 }

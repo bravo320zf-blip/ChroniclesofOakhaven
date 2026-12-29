@@ -4054,11 +4054,11 @@
           toast("🔥 You have already rested at this campfire on this expedition.", "info");
           return;
         }
-        const maxHp = getEffectiveMaxHp();
-        const maxMp = getEffectiveMaxMp();
+        const {maxHp,maxMp}=getDerived(state);
         const herbRestBonus = partyHasSkill("Herbalism") ? 3 : 0;
-        const healHp = Math.max(1, Math.round(maxHp * 0.35)) + herbRestBonus;
-        const healMp = Math.max(1, Math.round(maxMp * 0.35));
+        const healHp = Math.min(maxHp-state.hp,Math.max(1, Math.round(maxHp * 0.35)) + herbRestBonus);
+        const healMp = Math.min(maxMp-state.mp,Math.max(1, Math.round(maxMp * 0.35)));
+        if(!healHp && !healMp) return toast("HP and MP are already full.","info");
         state.hp = Math.min(maxHp, (state.hp || 0) + healHp);
         state.mp = Math.min(maxMp, (state.mp || 0) + healMp);
         if (exp) {
@@ -4066,6 +4066,7 @@
           exp.campRestedAt[tile.city ? "poi_" + tile.parentLocId : tile.id] = true;
         }
         sfx("heal");
+        saveHero();
         renderSheet();
         updateMapHud();
         addLog(`Rested at ${lm.name}: recovered +${healHp} HP and +${healMp} MP.`, "good");
@@ -4079,6 +4080,7 @@
         state.gold = 0;
         state.vaultGold = (state.vaultGold || 0) + carried;
         sfx("coin");
+        saveHero();
         renderSheet();
         updateMapHud();
         addLog(`Channeled ${carried} GP through the ${lm.name} into your Oakhaven Vault.`, "gold");
@@ -4187,7 +4189,7 @@
         if (landmarkBtn) {
           const tile = window.OAKHAVEN?.worldMap?.BY_ID?.[TI.def.id];
           const lm = tile?.landmark;
-          if (lm && isOutskirtsMap) {
+          if (isOutskirtsMap && (lm?.type==="camp" || lm?.type==="waystone")) {
             landmarkBtn.classList.remove("hidden");
             if (lm.type === "camp") {
               const used = !!(exp && exp.campRestedAt?.[tile.city ? "poi_" + tile.parentLocId : tile.id]);
@@ -13094,7 +13096,8 @@
                     const map=window.OAKHAVEN?.Interiors;
                     if (state!==rescuedBy || !map?.active || map.locationId!==spot.mapId) return;
                     const hooks = map.hooks;
-                    hooks?.openRoadMerchantShop?.({ entry: { id: lo.encounterId, merchantName: lo.merchantName } }, {
+                    const merchant=window.OAKHAVEN.LivingEncounters.restoreMerchant(map,lo);
+                    hooks?.openRoadMerchantShop?.(merchant, {
                       rescued: true,
                       title: `${lo.merchantName || "Grateful Merchant"} (Rescued!)`,
                       subtitle: "I saved my best piece for you."
@@ -24487,6 +24490,7 @@
             state,
             itemsDb: ITEMS_DB,
             stock: enc.shopStock,
+            rescuedMerchant: rescued ? enc : null,
             onClose: priceOf => {
               const purchases=window.OAKHAVEN.Party.shopRoadStock(state,enc,priceOf,getPartyUiContext());
               if(!purchases.length)return;
@@ -24575,6 +24579,11 @@
             state.pendingLivingOutcome = {
               kind: enc.outcome,
               encounterId: enc.entry?.id,
+              caravan: enc.entry?.id==="merchant_bandit_ambush" && enc.outcome==="rescue" ? {
+                x: Math.round(enc.merchantActor?.rx ?? enc.x),
+                y: Math.round(enc.merchantActor?.ry ?? enc.y),
+                exit: enc.exitTarget
+              } : null,
               merchantName: enc.entry?.merchantName || "Merchant Halric",
               bonusGold: enc.outcome === "rescue" ? Math.round(30 + lv * 10) : Math.round(65 + lv * 18)
             };

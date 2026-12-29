@@ -1194,6 +1194,42 @@
     return { start, end, path };
   }
 
+  // Combat rebuilds the interior. Reconnect the saved caravan to a real exit
+  // on the current terrain, including older saves without a recorded destination.
+  function restoreMerchant(map,outcome){
+    const entry={id:outcome.encounterId,merchantName:outcome.merchantName};
+    const enc={entry,propType:"merchant_cart",livingMode:"road_merchant",liveReady:true,
+      phase:"trading",departing:true,pathIdx:0,nextBarkTs:Infinity};
+    const saved=outcome.caravan;
+    const start=map.snapWalkableTile(saved?.x ?? map.hero.x,saved?.y ?? map.hero.y);
+    const exits=(map.def.triggerZones||[]).filter(z=>z.walkTo && map.isWalkable(z.walkTo.x,z.walkTo.y));
+    const preferred=exits.find(z=>z.dir===saved?.exit?.dir);
+    const distance=z=>Math.abs(z.walkTo.x-start.x)+Math.abs(z.walkTo.y-start.y);
+    exits.sort((a,b)=>distance(b)-distance(a));
+    if(preferred)exits.unshift(preferred);
+    for(const zone of exits){
+      const end=zone.walkTo;
+      let {x,y}=start;
+      const path=map.findPath(x,y,end.x,end.y).map(step=>({x:x+=step.dx,y:y+=step.dy}));
+      if(!path.length || x!==end.x || y!==end.y)continue;
+      // Let the rear of the wagon clear the map before retiring the actor.
+      const dx=Math.sign(x-8.5),dy=Math.sign(y-5.5);
+      if(x===0||x===17)path.push({x:x+4*dx,y});
+      else if(y===0||y===11)path.push({x,y:y+4*dy});
+      enc.roadPath=path;
+      Object.assign(enc,start);
+      enc.merchantActor={isLeader:true,friendly:true,name:entry.merchantName,icon:"🛒",
+        img:global.OAKHAVEN.SettlementMarkets?.specialPortrait(entry.id,"trade") || "images/tokens/merchants/halric_1.png",
+        rx:start.x,ry:start.y,isMoving:false,walkCycle:0};
+      hitchCart(enc.merchantActor,enc,path[0]);
+      map.dynamicRoadSpawnedThisVisit=true;
+      map.activeRandomEncounter=enc;
+      break;
+    }
+    if(!enc.merchantActor)enc.phase="done";
+    return enc;
+  }
+
   function pickRoadPair(def, isWalkableFn, findPathFn, hero) {
     if (typeof isWalkableFn !== "function" || typeof findPathFn !== "function") return null;
     const zones = Array.isArray(def?.triggerZones) ? def.triggerZones.filter(z => z.walkTo) : [];
@@ -2012,7 +2048,7 @@
       drawLabelPill(ctx, px, py - u * 1.15, w, `💰 Attack Bandits! ${rem.toFixed(1)}s`, "#fbbf24", "#fef08a", "rgba(69,26,3,0.92)");
     } else if (mode === "merchant_ambush" && enc.phase === "scavenge") {
       drawLabelPill(ctx, px, py - u * 0.85, w, "📦 Abandoned Cart — Scavenge");
-    } else if (mode === "road_merchant" && enc.phase === "walking") {
+    } else if (mode === "road_merchant" && enc.phase === "walking" && !enc.departing) {
       const cartAbove = vehicle(enc) && enc.merchantActor?.cartY < enc.y - .4;
       const labelY = cartAbove && py + u + 14 < h ? py + u : py - u * .95;
       drawLabelPill(ctx, px, labelY, w, enc.entry.hoverLabel || "Traveling Merchant", "#38bdf8", "#e0f2fe", "rgba(12,74,110,0.9)");
@@ -2027,7 +2063,7 @@
   }
 
   function hitTest(enc, px, py, cw, ch) {
-    if (!enc || enc.scenePending || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
+    if (!enc || enc.departing || enc.scenePending || enc.phase === "done" || enc.phase === "charging" || enc.phase === "fleeing") return null;
     const rad = Math.max(cw, ch) * 1.18;
     const pts = [{ x: (enc.x + 0.5) * cw, y: (enc.y + 0.5) * ch }];
     if (enc.sceneProps) for(const p of enc.sceneProps) pts.push({x:(p.x+.5)*cw,y:(p.y+.5)*ch,rad:Math.min(cw,ch)*(p.size*.55+.15)});
@@ -2069,7 +2105,7 @@
   }
 
   function handleClick(enc, interiors, ts) {
-    if (!enc || enc.scenePending || enc.phase === "done") return false;
+    if (!enc || enc.departing || enc.scenePending || enc.phase === "done") return false;
     const mode = enc.livingMode || "living_discovery";
     const hx = interiors.hero.x, hy = interiors.hero.y;
     const dist = Math.hypot(hx - enc.x, hy - enc.y);
@@ -2197,7 +2233,19 @@
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
     const stock = cfg.stock || (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
 
-    const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(buyPrice); };
+    const close = () => {
+      clearItemInspection?.();
+      modal.remove();
+      const caravan=cfg.rescuedMerchant;
+      if(caravan?.phase==="trading"){
+        caravan.phase="walking";
+        const m=caravan.merchantActor;
+        m.isMoving=true;
+        m.speech="Thanks for saving my hide! Safe travels!";
+        m.speechUntil=performance.now()+2800;
+      }
+      onClose?.(buyPrice);
+    };
     const bindInspection = (el, id, opts) => {
       if (!bindItemInspection || !el || !id) return;
       el.setAttribute("role", "button");
@@ -2309,6 +2357,6 @@
     render,
     hitTest,
     handleClick,
-    roadStock, openTradeModal
+    restoreMerchant, roadStock, openTradeModal
   };
 })(window);
