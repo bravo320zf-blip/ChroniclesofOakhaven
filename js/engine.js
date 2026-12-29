@@ -14864,6 +14864,8 @@
         if(Number(pageNum)===37) earnHonor("niche");
         if(trip.codewords.includes("GOBLIN_ALLY")) earnHonor("friend");
       }
+      if(trip.id==="bk_b17_tob3_proudheart" && trip.codewords.includes("SKULKER_SPOTTED")) earnHonor("tracker");
+      if(trip.id==="bk_pt_01_marblehead" && trip.codewords.includes("KEEPER_LOG") && Number(pageNum)===5) earnHonor("keeper");
       if(adv.title==="The Three Sluices" && Number(pageNum)===2) earnHonor("mill");
       if (page.enemy && !state.activeAdv.defeated.includes(pageNum)) {
         initCombat(page.enemy, pageNum);
@@ -19834,6 +19836,26 @@
       return Math.round(ms * ({"Fast":.65,"Very fast":.35}[playOptions.speed] || 1));
     }
 
+    function commanderBonus(foe,v) {
+      return v?.active && v.getLivingEnemies().some(c=>c.role==="Commander" && !c.stunned &&
+        v.supportInReach(c,foe,10)) ? 1 : 0;
+    }
+
+    function fieldAid(foe,v) {
+      if(foe.role!=="Medic" || foe.aidUsed || !v?.active) return false;
+      const ally=v.getLivingEnemies().filter(a=>a.hp<=a.maxHp/2 && v.supportInReach(foe,a,15))
+        .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      if(!ally) return false;
+      const gain=Math.min(ally.maxHp-ally.hp,Math.ceil(ally.maxHp/4));
+      ally.hp+=gain;
+      activeCombat.hp+=gain;
+      if(activeCombat.tally) activeCombat.tally.enemyHealing+=gain;
+      foe.aidUsed=true;
+      v.spawnFloat(ally.x,ally.y,"+"+gain+" HP","#86efac");
+      activeCombat.log.unshift(foe.name+" spends an action bandaging "+ally.name+" for "+gain+" HP.");
+      return true;
+    }
+
     function runSingleEnemyCombatTurn(foe, sessionId) {
       if (!activeCombat || sessionId !== activeCombatSessionId) return;
       const v = window.OAKHAVEN?.VTT;
@@ -19877,13 +19899,13 @@
         activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : "moves"} ${ai.movedFt} ft!`);
       }
 
-      const usedBossSpecial = executeBossSpecialOnFoe(foe, ai);
+      const usedBossSpecial = (!ai.dashed && fieldAid(foe,v)) || executeBossSpecialOnFoe(foe, ai);
       if (!usedBossSpecial && ai.canAttack) {
         const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
         const er = roll2d6();
         const flankers = (!ai.isRanged && tgt.unit && v?.countAdjacentEnemies) ? v.countAdjacentEnemies(tgt.unit, foe) : 0;
         const flankBonus = flankers > 0 ? 2 : 0;
-        const atk = activeCombat.atk + flankBonus - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        const atk = activeCombat.atk + flankBonus + commanderBonus(foe,v) - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
         foe.petBlind = 0;
         const coverBonus = ai.hasHalfCover ? 2 : 0;
         const enemyCrit = er.total === 12;
@@ -20367,7 +20389,16 @@
 
         const tags = [];
         if (isEnemy) {
-          // Only buffs & debuffs currently affecting the targeted enemy
+          if(vttApi?.active && vttApi.state.activeAllyIdx<0){
+            const feet=vttApi.getUnitDistFt(vttApi.state.hero,u);
+            const shot=rangedGear.profile(state);
+            const sight=vttApi.getLineOfSightHeroToEnemy();
+            const reach=shot?.remaining?shot.rangeFt:vttApi.state.weapon?.meleeReach||5;
+            const warning=sight.blocked?"Blocked":feet>reach?"Out of range":sight.halfCover?"Half cover":"Clear";
+            tags.push('<span class="text-xs px-1 rounded bg-stone-950 '+(sight.blocked||feet>reach?'text-amber-200':'text-sky-200')+'">'+
+              (shot?.remaining?"Shot ":"Melee ")+feet+"/"+reach+" ft • "+warning+'</span>');
+            if(commanderBonus(u,vttApi))tags.push('<span class="text-xs text-amber-200">Command +1</span>');
+          }
           if (activeCombat.enraged) tags.push(`<span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500/75 text-[10px] text-red-200 font-bold" title="Enemy Enraged (+DMG)">🔥 Enraged</span>`);
           if (activeCombat.telegraphedSpecial && (u?.id == null || activeCombat.telegraphedSpecial.foeId == null || activeCombat.telegraphedSpecial.foeId === u.id)) {
             const teleAlive = !vttApi?.state?.enemies || vttApi.state.enemies.some(e => e.id === activeCombat.telegraphedSpecial.foeId && e.hp > 0);
@@ -21014,7 +21045,8 @@
 
       const curLevel = isHero ? Progression.displayLevel(state) : activeChar.level || 1;
       const levelLimit = isHero ? Progression.cap(state) : Progression.worldCap(state);
-      document.getElementById("sheet-name").textContent = activeChar.name;
+      const title=isHero && state.explorationHonors?.[state.honorTitle] && explorationTitles[state.honorTitle];
+      document.getElementById("sheet-name").textContent = activeChar.name+(title?" "+title:"");
       fitSheetName();
       requestAnimationFrame(fitSheetName);
       const clsObj = (ARCHETYPES || []).find(a => a && (a.id === activeChar.classId || a.name === activeChar.className));
@@ -23325,7 +23357,11 @@
     const journalModal = document.getElementById("modal-journal");
     const closeMenu = () => menuModal && menuModal.classList.add("hidden");
 
+    const explorationTitles={niche:"the Scribe",friend:"the Liberator",mill:"the Millwright",trail:"the Trailblazer",
+      tracker:"the Tracker",keeper:"Keeper of the Light"};
     const explorationHonors={
+      tracker:["Wolf in Wool","Spot the impostor in Proudheart’s flock."],
+      keeper:["Keeper’s Record","Find the keeper’s log and reach Marblehead’s cellar."],
       niche:["Behind the Shelves","Find the hidden study in Malakor’s library."],
       friend:["An Unlikely Friend","Free a captive in the Flooded Cistern."],
       mill:["Millwright","Restore the abandoned mill on the road."],
@@ -23358,9 +23394,27 @@
           box.appendChild(row);
         }
         list.appendChild(box);
+        return box;
       }
-      section("Exploration honors • "+honors.filter(([id])=>earned[id]).length+"/"+honors.length,
+      const awards=section("Exploration honors • "+honors.filter(([id])=>earned[id]).length+"/"+honors.length,
         honors.map(([id,[title,hint]])=>(earned[id]?"★ Earned • ":"☆ ")+title+" — "+hint));
+      const unlocked=honors.filter(([id])=>earned[id]);
+      if(unlocked.length){
+        const label=document.createElement("label"),select=document.createElement("select");
+        label.textContent="Character sheet title ";
+        label.className="block mt-3 text-sm text-amber-200";
+        select.className="bg-stone-900 p-2 rounded";
+        select.add(new Option("No title",""));
+        for(const [id] of unlocked) select.add(new Option(explorationTitles[id],id));
+        select.value=state.honorTitle||"";
+        select.onchange=()=>{
+          state.honorTitle=select.value;
+          renderSheet();
+          saveHero();
+        };
+        label.appendChild(select);
+        awards.appendChild(label);
+      }
       section("Recent battles • "+history.length,history.length?history.map(r=>
         r.outcome+" • "+r.name+" ("+(r.quest||"On the road")+") — Party dealt "+r.dealt+
         " damage. Hero took "+r.taken+" damage and recovered "+r.healed+" HP."):

@@ -293,6 +293,8 @@
     const lowName = name.toLowerCase();
     const text = `${name} ${activeCombat.desc || ""} ${(page?.text || "").slice(0, 260)}`.toLowerCase();
 
+    // Keep four-person bands intact when the encounter explicitly names the group.
+    if(/\b(?:four|4) (?:bandits|brigands|raiders|archers|soldiers|mercenaries|pirates|cultists|guards)\b/.test(lowName))return 4;
     // Explicit pair/group keywords
     if (/\b(four|4)\s+[a-z-]+/.test(text) && !/\b(four|4)\s+(feet|ft|hours|days|turns|gp|gold|hp|mp|pages|pillars|torches|doors)\b/.test(text)) {
       if (/[a-z]+s\b/.test(lowName) && !/(ss|us|is|os)$/.test(lowName)) return 3;
@@ -707,6 +709,15 @@
           rooted: 0
         };
       });
+      // Specialize existing members of organized bands without adding extra turns.
+      if(!activeCombat.isBoss && baseEnemyCount>=4 &&
+          /bandit|brigand|raider|archer|soldier|mercenar|pirate|cultist|guard/i.test(activeCombat.name)){
+        ["Commander","Guard","Medic"].forEach((role,i)=>{
+          enemies[i].role=role;
+          enemies[i].name+=" · "+role;
+        });
+        activeCombat.log.unshift("Commander grants +1 attack within 10 ft. Guard shields adjacent allies from shots. Medic can heal one ally once.");
+      }
       if (extraMinions > 0) {
         const sumHp = enemies.reduce((a, b) => a + b.hp, 0);
         activeCombat.hp = sumHp;
@@ -2380,6 +2391,11 @@
       return { ok: true, fromX: hx, fromY: hy, toX: tx, toY: ty };
     },
 
+    supportInReach(a,b,range) {
+      return a!==b && a.hp>0 && b.hp>0 && unitDistFt(a,b)<=range &&
+        !checkLineAndCover(this.state.grid,a.x,a.y,b.x,b.y).blocked;
+    },
+
     getLineOfSightHeroToEnemy() {
       if (!this.state) return { blocked: false, halfCover: false };
       return checkLineAndCover(this.state.grid, this.state.hero.x, this.state.hero.y, this.state.enemy.x, this.state.enemy.y);
@@ -2442,7 +2458,7 @@
       if (elDist) {
         let covStr = "";
         if (los.blocked) covStr = " • Full Cover";
-        else if (los.halfCover) covStr = " • Half Cover (+2 AC)";
+        else if (los.halfCover) covStr = " • Half Cover";
         elDist.textContent = `Range: ${dist} ft${covStr}`;
       }
       if (elMap) elMap.textContent = s.mapLabel;
