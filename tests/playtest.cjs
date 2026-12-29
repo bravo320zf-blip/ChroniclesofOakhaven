@@ -20,7 +20,11 @@ global.stress=process.env.STRESS==='1';
 global.trials=Number(process.env.TRIALS||10);
 play(function(){
  const v=OAKHAVEN.VTT;
- playOptions.preview="Off";
+ const confirm=OAKHAVEN.Dialog.confirm;
+ OAKHAVEN.Dialog.confirm=function(opts){
+   assert.ok(!["Strike","Shoot","Move"].includes(opts.title),"Unexpected combat prompt");
+   return confirm.call(this,opts);
+ };
  let queue=[];
  window.setTimeout=(f,t)=>queue.push(f);
  function hero(archId='warrior'){
@@ -34,9 +38,6 @@ play(function(){
    for(let i=0;i<600&&activeCombat&&state.hp>0;i++){
      const s=v.state;
      if(s?.turn==="hero" && !s.moving && v.getSelectedEnemy()){
-       const target=v.getSelectedEnemy(), shot=rangedGear.profile(state);
-       const preview=strikePreview(target,shot,v.getLineOfSightHeroToEnemy());
-       assert.ok(preview.includes("% hit")&&!preview.includes("NaN"),preview);
        const path=v.tryAutoApproach(5).path;
        if(path?.length)assert.ok(!v.routeReport(path,s.hero).includes("NaN"));
      }
@@ -345,7 +346,7 @@ play(function(){
  assert.equal(state.hp,savedHero.hp);
  assert.deepEqual(state.activeAdv.codewords,savedHero.activeAdv.codewords);
  assert.equal(resultsHtml(null),"");
- console.log("Training, companions, forecasts and scorecards passed");
+ console.log("Training, companions, immediate attacks and scorecards passed");
 });
 
 // Exercise the actual trail movement checks without image pixels or canvas access.

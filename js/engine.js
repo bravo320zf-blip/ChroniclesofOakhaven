@@ -3111,7 +3111,6 @@
     const playOptions = window.OAKHAVEN.playOptions = {};
     const settingsBox = document.getElementById("play-options");
     for (const [key, label, values] of [
-      ["preview","Action previews",["Attacks only","Off"]],
       ["speed","Enemy speed",["Normal","Fast","Very fast"]],
       ["finish","End turn when spent",["Automatic","Manual"]],
       ["effects","Companion animations",["Full","Reduced"]],
@@ -16402,62 +16401,6 @@
         (activeCombat.huntersMark?3:0);
     }
 
-    function strikePreview(target,shot,los,lucky=false) {
-      const d=getDerived(state), sub=getSubclassPassiveTotals(state), ks=sub.keystones||{};
-      const defense=shot?rangedDefense(target,los):{ac:0,reasons:""};
-      const atk=strikeAttack(d,shot,defense), ac=getEffectiveEnemyAc(activeCombat,defense.ac);
-      const mod=activeCombat.nextAttackMods;
-      const threshold=activeCombat.huntersMark?Math.min(sub.critRange||12,10):sub.critRange||12;
-      let hits=0,crits=0;
-      for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
-        const critical=!ks.ks_resolute_technique && (mod?.guaranteedCrit || a+b>=threshold);
-        if(critical)crits++;
-        if(critical || ks.ks_resolute_technique || a+b+atk>=ac)hits++;
-      }
-      let luckyRolls=0;
-      if(lucky)for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b<=state.currentLuck)luckyRolls++;
-      const luck=luckyRolls/36;
-      const damage=die=>{
-        let n=die+(shot ? shot.power+Math.max(1,Math.floor((d.s[shot.stat]||1)/2)+Math.floor(atk/4)) :
-          Math.max(1,Math.floor(atk/3)));
-        if(activeCombat.huntersMark)n+=4;
-        if(!shot && activeCombat.wildShapeActive)n=Math.max(1,n+(activeCombat.wildShapeForm?.dmg||0));
-        if(activeCombat.undead)n+=sub.undeadDmgBonus||0;
-        if(activeCombat.isBoss)n+=sub.bossDmgBonus||0;
-        n+=mod?.dmgBonus||0;
-        if(mod?.dmgMult)n=Math.round(n*mod.dmgMult);
-        if(!shot && activeCombat.rageActive)n*=2;
-        if(ks.ks_ancestral_bond)n=Math.max(1,Math.round(n*.65));
-        if(ks.ks_avatar_of_fire)n+=4;
-        if(shot)n=applyElementalMod(n,shot.element,activeCombat).dmg;
-        if(activeCombat.bossBulwarkActive&&!mod?.armorShred)n=Math.max(1,Math.round(n*.65));
-        return n;
-      };
-      const name=shot?.name||activeCombat.wildShapeForm?.name||ITEMS_DB[state.equipment.weapon]?.name||"Strike";
-      return [name+" → "+target.name,Math.round(100*(hits+(36-hits)*luck)/36)+"% hit",
-        Math.round(100*crits/36)+"% critical",damage(1)+"–"+damage(shot?.die||6)+" base damage",
-        lucky?"Spend 1 Luck for a chance at +4":"",defense.reasons].filter(Boolean).join(" • ");
-    }
-
-    async function previewAction(title,message,path,commit) {
-      const v=window.OAKHAVEN.VTT, s=v.state, battle=activeCombat, round=s.round;
-      const unit=v.getActiveUnit();
-      const route=path?.length?v.routeReport(path,unit,title==="Strike"):"";
-      s.previewPath=path;
-      const modal=document.getElementById("modal-game-dialog");
-      modal.classList.add("route-preview");
-      let accepted;
-      try {
-        accepted=await window.OAKHAVEN.Dialog.confirm({title,message:[message,route].filter(Boolean).join(" • "),
-          confirmText:title,cancelText:"Cancel"});
-      } finally {
-        modal.classList.remove("route-preview");
-        s.previewPath=null;
-      }
-      if(accepted && v.active && v.state===s && activeCombat===battle && s.round===round &&
-          s.turn==="hero" && !s.moving && v.getActiveUnit()===unit)commit();
-    }
-
     function combatRangedStrike(directTarget = null) {
       if(magic().form(state,state))return toast("Animal forms use natural melee attacks.","info");
       if (!activeCombat || activeCombat.victoryPending) return;
@@ -16467,12 +16410,10 @@
       if(!shot)return toast("Equip a ranged weapon first.","info");
       if(!shot.remaining)return toast(shot.capacity?"Charge this weapon outside combat.":shot.feed+" in your backpack.","info");
       const maxRange=shot.rangeFt;
-      const executeRanged = (target, dist, los, confirmed=false) => {
+      const executeRanged = (target, dist, los) => {
         if (!activeCombat || activeCombat.victoryPending) return;
         if (!checkVttActionReady()) return;
         if(dist>maxRange||los?.blocked||target?.hp<=0)return;
-        if (!confirmed && target && v?.active && playOptions.preview!=="Off")
-          return previewAction("Shoot",strikePreview(target,shot,los),[],()=>executeRanged(target,dist,los,true));
         if(!rangedGear.spend(state,shot))return toast("Loadout changed. Choose a shot again.","info");
         consumeVttAction();
         const d = getDerived(state);
@@ -16568,7 +16509,7 @@
       });
     }
 
-    function combatStrike(lucky = false,confirmed=false) {
+    function combatStrike(lucky = false) {
       if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
       // If controlling a Summoned Ally, Strike commands that Summoned Ally!
@@ -16587,9 +16528,6 @@
             v.flashMeleeRange(reach);
             return toast(`Out of melee reach (${approach.distFt}ft away, ${approach.moveLeft}ft move left). Move closer, Dash, or use 🏹 Ranged!`, "bad");
           }
-          if (!confirmed && playOptions.preview!=="Off" && v.getSelectedEnemy())
-            return previewAction("Strike",strikePreview(v.getSelectedEnemy(),null,null,lucky),approach.path,
-              ()=>combatStrike(lucky,true));
           if (approach.path && approach.path.length > 0) {
             activeCombat.log.unshift(`🥾 Advancing ${approach.moved} ft step-by-step into melee reach!`);
             v.walkHeroPath(approach.path, () => {
