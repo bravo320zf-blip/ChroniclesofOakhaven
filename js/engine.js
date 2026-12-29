@@ -22299,11 +22299,6 @@
                 ? recentLog.map(line => `<div class="text-[11px] text-stone-300">• ${line}</div>`).join("")
                 : `<div class="text-[11px] text-stone-500 italic">No purchases, crafts, or drills recorded yet. Visit the Market, Forge, Guildhall, or unlock Vault items!</div>`}
             </div>
-            <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
-              <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-300">${upkeepCost} GP / quest</strong></div>
-              <div class="flex justify-between"><span class="text-stone-400">Town Behavior:</span><strong class="text-emerald-300">Shops, Crafts &amp; Chats on own</strong></div>
-              <div class="flex justify-between"><span class="text-stone-400">Battle Gear:</span><strong class="text-sky-300">Auto-uses Shared Pouch &amp; Drops</strong></div>
-            </div>
             <button id="btn-dismiss-companion" type="button" class="w-full py-2 rounded-lg bg-stone-900 hover:bg-red-950/60 border border-red-900/50 text-xs text-red-300 transition">
               Dismiss Companion
             </button>
