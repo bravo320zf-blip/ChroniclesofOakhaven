@@ -6193,7 +6193,7 @@
         body.querySelectorAll("[data-bp-act]").forEach(btn => {
           btn.onclick = () => {
             const [idxStr, act] = btn.dataset.bpAct.split(":");
-            if (act==="sell" && isFavorite(getEntryId(state.backpack[Number(idxStr)]))) return toast("Unstar before selling.","info");
+            if (act==="sell" && isFavorite(getEntryId(state.backpack[Number(idxStr)]))) return toast("Remove from Backpack Favorites before selling.","info");
             heroActions[parseInt(idxStr, 10)] = act;
             renderModal();
           };
@@ -13389,7 +13389,7 @@
               <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
           if (isFavorite(id)) {
-            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="★ Kept";});
+            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="Protected";});
           }
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
             if (isFavorite(id) || state.backpack[i] !== entry) return;
@@ -21495,6 +21495,24 @@
         sheetTownRunBtn.classList.toggle("hidden", !showTrBtn);
       }
       const bpEl = document.getElementById("backpack-grid");
+      const favorites=document.getElementById("bag-favorites");
+      if(favorites){
+        const ids=[...new Set([...state.backpack.map(entry=>getEntryId(entry)),...(state.favorites||[])])].filter(id=>ITEMS_DB[id]);
+        favorites.replaceChildren(new Option("Favorites",""));
+        for(const id of ids){
+          const action=isFavorite(id)?"Remove":"Add";
+          favorites.add(new Option(action+" — "+ITEMS_DB[id].name,id));
+        }
+        favorites.disabled=!ids.length;
+        favorites.onchange=()=>{
+          const id=favorites.value;
+          if(!id || !ids.includes(id)) return;
+          state.favorites=isFavorite(id)?state.favorites.filter(x=>x!==id):[...(state.favorites||[]),id];
+          saveHero();
+          if(buildingModalOpen && currentDistrict==="market") renderTown();
+          renderSheet();
+        };
+      }
       const backpackScroll = bpEl.scrollTop;
       bpEl.innerHTML = "";
       if (!state.backpack.length) bpEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Backpack empty.</div>`;
@@ -21537,7 +21555,6 @@
           </div>
           </div>
           <div class="oh-item-actions flex items-center gap-1 shrink-0">
-            <button data-act="favorite" class="oh-ui-button" aria-label="Favorite all copies of ${it.name}" aria-pressed="${isFavorite(id)}">${isFavorite(id)?"★":"☆"}</button>
             ${equippable?`<button data-act="eq" class="px-1.5 py-0.5 rounded bg-amber-900/70 hover:bg-amber-800 text-[10px] text-amber-100">Equip</button>`:""}
             ${usable?`<button data-act="use" class="px-1.5 py-0.5 rounded bg-emerald-900/70 hover:bg-emerald-800 text-[10px] text-emerald-100">Use</button>`:""}
             ${isSchematic?`<button data-act="learn" class="px-1.5 py-0.5 rounded bg-purple-900/80 hover:bg-purple-800 text-[10px] text-purple-100 font-bold">📜 Learn</button>`:""}
@@ -21558,11 +21575,7 @@
 
         r.querySelectorAll("button").forEach(b => b.onclick = () => {
           const act = b.dataset.act;
-          if (act === "favorite") {
-            state.favorites = isFavorite(id) ? state.favorites.filter(x => x !== id) : [...(state.favorites||[]),id];
-            saveHero();
-            if (buildingModalOpen && currentDistrict === "market") renderTown();
-          } else if (act === "eq") {
+          if (act === "eq") {
             const prev = state.equipment[it.type];
             state.equipment[it.type] = id;
             state.backpack.splice(i, 1);
@@ -21676,7 +21689,7 @@
             toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "info");
             if (currentDistrict === "stash") renderTown();
           } else if (act === "drop") {
-            if (isFavorite(id)) return toast("Unstar this item before dropping it.","info");
+            if (isFavorite(id)) return toast("Remove from Backpack Favorites before dropping.","info");
             state.backpack.splice(i, 1);
           }
           renderSheet();
@@ -22574,7 +22587,7 @@
               <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
             </div>`;
           if (isFavorite(id)) {
-            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="★ Kept";});
+            r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="Protected";});
           }
           r.querySelectorAll("button").forEach(b => b.onclick = () => {
             if (isFavorite(id) || state.backpack[i] !== entry) return;
@@ -24508,7 +24521,7 @@
               const id = typeof entry === "string" ? entry : entry?.id;
               const it = ITEMS_DB[id];
               if (!it) return false;
-              if (isFavorite(id)) { toast("Unstar before selling.","info"); return false; }
+              if (isFavorite(id)) { toast("Remove from Backpack Favorites before selling.","info"); return false; }
               const val = Math.max(1, Math.floor((it.value || 6) * 0.55));
               if (typeof entry === "object" && entry.qty > 1) entry.qty--;
               else bp.splice(bpIdx, 1);
