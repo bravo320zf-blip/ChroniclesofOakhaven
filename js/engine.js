@@ -6789,11 +6789,62 @@
 
       const currentNodeId = wm.BY_ID[getCurrentWorldNodeId()]?.id || "oakhaven";
       const chartedPoiCount = allLocs.filter(l => l.id === "oakhaven_village" || discoveredSet.has(l.id) || discoveredSet.has(`poi_${l.id}`)).length;
-      if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount} Locations`;
+      if (countBadgeEl) countBadgeEl.textContent = `🗺️ Charted: ${chartedPoiCount} / ${allLocs.length}`;
 
       const curLocId = wm.BY_ID?.[currentNodeId]?.parentLocId || "oakhaven_village";
       let selectedLocId = curLocId;
       let mapCtrl = null;
+
+      const atlas=canvasEl.id==="modal-worldmap-canvas";
+      const places=atlas && document.getElementById("atlas-place");
+      const guide=atlas && document.getElementById("atlas-directions");
+      const known=loc=>loc.id==="oakhaven_village" || discoveredSet.has(loc.id) || discoveredSet.has("poi_"+loc.id);
+      if(places){
+        document.getElementById("atlas-origin").textContent="From "+wm.BY_ID[currentNodeId].name;
+        places.replaceChildren(new Option("Choose a destination",""));
+        for(const loc of [...allLocs].sort((a,b)=>a.name.localeCompare(b.name))){
+          places.add(new Option(loc.name+(known(loc)?"":" · Unvisited"),loc.id));
+        }
+        places.onchange=()=>{
+          const loc=wm.LOCATIONS_BY_ID[places.value];
+          if(loc) chooseLocation(loc,known(loc),true);
+          else {
+            selectedLocId=null;
+            mapCtrl.setSelected(null,[]);
+            guide.replaceChildren();
+            inspectorEl.textContent="Select a pin or choose a destination for directions.";
+          }
+        };
+        guide.replaceChildren();
+      }
+
+      function showDirections(route){
+        guide.replaceChildren();
+        if(!route?.steps){
+          guide.textContent=route?"You are here.":"No connected route found.";
+          return;
+        }
+        const info=document.createElement("strong"),step=document.createElement("div");
+        const buttons=document.createElement("div");
+        buttons.className="atlas-buttons";
+        let index=0;
+        const button=(label,action)=>{
+          const b=document.createElement("button");
+          b.type="button";b.textContent=label;b.onclick=action;buttons.append(b);return b;
+        };
+        const back=button("Previous",()=>show(index-1));
+        const next=button("Next",()=>show(index+1));
+        button("Fit route",()=>mapCtrl.fitRoute());
+        function show(i){
+          index=i;
+          const node=wm.BY_ID[route.path[i]],to=wm.BY_ID[route.path[i+1]];
+          const dir=Object.keys(node.exits).find(d=>node.exits[d].targetId===to.id);
+          info.textContent="Step "+(i+1)+" of "+route.steps+"  •  "+(dir||"Travel").toUpperCase();
+          step.textContent=node.name+" → "+to.name;
+          back.disabled=i===0;next.disabled=i===route.steps-1;
+        }
+        guide.append(info,step,buttons);show(0);
+      }
 
       const updateInspector = (loc, isDiscovered, districtId) => {
         if (!inspectorEl || !loc) return;
@@ -6814,6 +6865,11 @@
           routeHtml = `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-950/65 border border-amber-600/45 text-[11px] text-amber-200">🧭 <strong>Distance from ${curName}:</strong> ${pathInfo.steps} ${mapWord} (${pathInfo.dirHint}${pathInfo.nextDir ? ` • Next exit: <strong>${dirWord}</strong>` : ""})</div>`;
         }
 
+        if(places){
+          places.value=loc.id;
+          showDirections(pathInfo);
+          routeHtml="";
+        }
         const isSettle = !!nodeObj?.district;
         const typeLabel = (loc.type || "location").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 
@@ -6830,7 +6886,7 @@
             ${lm ? `<div class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-600/45 text-[11px] text-emerald-200"><strong>${lm.icon} ${lm.name}:</strong> ${lm.desc}</div>` : ""}
             ${isSettle ? `<div class="mt-1.5 text-[10px] text-stone-400 italic">Tap a painted emblem to enter. ${nodeObj.city ? "Lit cottages have residents available to hire." : ""}</div>` : ""}
           `;
-          if (nodeObj.city) {
+          if (nodeObj?.city) {
             const picker = document.createElement("select");
             picker.setAttribute("aria-label", "Route to city district");
             picker.style.cssText = "width:100%;padding:6px;background:#211a14;color:#fde68a;border:1px solid #856132;border-radius:6px;margin-top:5px";
@@ -6840,6 +6896,7 @@
             picker.onchange = () => {
               const route = updateInspector(loc, true, picker.value);
               mapCtrl.setSelected(loc.id, route);
+              if(atlas) mapCtrl.fitRoute();
             };
             inspectorEl.append(picker);
           }
@@ -6972,9 +7029,13 @@
         const hit = mapCtrl.hitTest(ev.clientX, ev.clientY);
         if (!hit || !hit.loc) return;
         sfx("click");
-        selectedLocId = hit.loc.id;
-        const pth = updateInspector(hit.loc, hit.isDiscovered);
+        chooseLocation(hit.loc,hit.isDiscovered,false);
+      }
+      function chooseLocation(loc,visited,fit){
+        selectedLocId=loc.id;
+        const pth=updateInspector(loc,visited);
         mapCtrl.setSelected(selectedLocId, pth);
+        if(fit) mapCtrl.fitRoute();
       }
     }
 
@@ -6984,8 +7045,25 @@
       const inspectorEl = document.getElementById("modal-worldmap-inspector");
       const countBadgeEl = document.getElementById("modal-worldmap-count");
       if (!modal || !canvasEl) return;
-      renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl);
       modal.classList.remove("hidden");
+      renderInteractiveNortariaMap(canvasEl, inspectorEl, countBadgeEl);
+      const stage=canvasEl.parentElement,tools=stage.querySelector("[data-map-tools]");
+      if(!tools)return;
+      // Size the actual hit area, so pointer coordinates match the painting.
+      if(!stage.atlasObserver){
+        const fit=()=>{
+          if(!stage.clientWidth)return;
+          const width=window.matchMedia("(min-width:768px)").matches
+            ? Math.min(stage.clientWidth,Math.floor((stage.clientHeight-tools.offsetHeight)*16/9))
+            : stage.clientWidth;
+          canvasEl.style.width=Math.max(1,width)+"px";
+          canvasEl._mapDraw?.();
+        };
+        stage.atlasObserver=new ResizeObserver(fit);
+        stage.atlasObserver.observe(stage);
+        stage.atlasObserver.observe(tools);
+        fit();
+      }
     }
 
     function renderDistrictSquare(box) {

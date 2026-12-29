@@ -196,7 +196,7 @@
   </style>
   <link rel="stylesheet" href="css/oakhaven_components.css?v=2" />
   <link rel="stylesheet" href="css/oakhaven_ui.css?v=8" />
-  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=14" />
+  <link rel="stylesheet" href="css/oakhaven_adaptive.css?v=15" />
   <link rel="stylesheet" href="css/pet_orders.css?v=8" />
   <link rel="stylesheet" href="css/nortaria.css?v=2">
   <link rel="stylesheet" href="css/fellowship_scenes.css?v=3">
@@ -1087,17 +1087,23 @@
       <div class="flex flex-wrap items-start justify-between gap-2 border-b border-amber-700/30 pb-2.5 shrink-0">
         <div>
           <h2 class="font-display text-lg sm:text-xl font-bold text-amber-300">🗺️ World Map of Nortaria</h2>
-          <p class="text-xs text-stone-400">Drag to explore, pinch or scroll to zoom, and tap a pin for directions.</p>
+          <p class="text-xs text-stone-400">Drag to explore, scroll or pinch to zoom, and select a pin or destination for directions.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="modal-worldmap-count" class="px-2.5 py-1 rounded-full bg-stone-950 border border-emerald-700/50 text-xs text-emerald-200 font-semibold">Charted: 1/44</span>
           <button id="close-worldmap" type="button" class="ui-close-btn" title="Close World Map"><img src="images/ui/icon_close.png" alt="Close" /></button>
         </div>
       </div>
-      <div class="rounded-xl overflow-hidden border border-amber-800/60 bg-stone-950 flex justify-center shrink-0">
-        <canvas id="modal-worldmap-canvas" class="block w-full h-auto touch-none"></canvas>
+      <div class="atlas-stage rounded-xl overflow-hidden border border-amber-800/60 bg-stone-950 flex justify-center shrink-0">
+        <canvas id="modal-worldmap-canvas" class="block w-full h-auto touch-none" aria-label="Nortaria map"></canvas>
       </div>
-      <div id="modal-worldmap-inspector" class="p-3 rounded-xl bg-stone-900/90 border border-stone-800 text-xs text-stone-300"></div>
+      <aside class="atlas-guide rounded-xl bg-stone-900/90 border border-stone-800 text-xs text-stone-300">
+        <div id="atlas-origin"></div>
+        <label for="atlas-place">Destination</label>
+        <select id="atlas-place"></select>
+        <div id="atlas-directions" aria-live="polite"></div>
+        <div id="modal-worldmap-inspector"></div>
+      </aside>
     </div>
   </div>
 
@@ -1582,7 +1588,7 @@
   <script src="data/maps/world_expansion.js?v=1"></script>
   <script src="data/maps/quest_entrances.js?v=9"></script>
   <script src="data/maps/quest_entrance_banter.js?v=2"></script>
-  <script src="data/maps/world_map.js?v=11"></script>
+  <script src="data/maps/world_map.js?v=12"></script>
   <script src="data/maps/quest_clues.js?v=1"></script>
   <script src="data/maps/massive_wilderness.js?v=10"></script>
   <script src="data/maps/road_stories.js?v=1"></script>
@@ -1622,6 +1628,6 @@
   <script src="js/nortaria_journal.js?v=3"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
   <script src="js/fellowship_scenes.js?v=9"></script>
-  <script src="js/engine.js?v=244"></script>
+  <script src="js/engine.js?v=245"></script>
 </body>
 </html>

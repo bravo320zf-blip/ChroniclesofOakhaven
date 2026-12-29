@@ -719,6 +719,13 @@
 
     return {
       redraw: draw,
+      fitRoute() {
+        const points=[hero,LOCATIONS_BY_ID[selectedId]?.mapPos,...highlightPath.map(id=>BY_ID[id]?.mapPos)].filter(Boolean);
+        const xs=points.map(p=>p.xPct/100),ys=points.map(p=>p.yPct/100);
+        const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+        const z=clamp(.8/Math.max(w,h,.01),1,4);
+        move(z,W*(.5-z*(x+w/2)),H*(.5-z*(y+h/2)));
+      },
       setSelected(id, path = []) {
         highlightPath = path;
         selectedId = id;

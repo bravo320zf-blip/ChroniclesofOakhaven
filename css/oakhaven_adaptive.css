@@ -904,3 +904,40 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   overscroll-behavior:contain;
 }
 body:has(#modal-road-merchant) #party-hud-bar { visibility:hidden; }
+
+/* Nortaria travel guide */
+#modal-worldmap .atlas-guide {padding:14px;line-height:1.45;overflow-wrap:anywhere}
+#atlas-origin {color:#a7f3d0;font-weight:bold;margin-bottom:10px}
+#modal-worldmap .atlas-guide select {width:100%;background:#211910;color:#fde68a;padding:7px;border:1px solid #886338;border-radius:6px}
+#atlas-directions:not(:empty) {margin:12px 0;padding:10px 0;border-block:1px solid #76552d;color:#f5e6c9}
+#atlas-directions strong {display:block;color:#fcd783;margin-bottom:5px}
+.atlas-buttons {display:flex;gap:5px;margin-top:8px}
+.atlas-buttons button {flex:1;background:#382719;color:#ffe5b3;border:1px solid #805b38;border-radius:6px;padding:5px 2px}
+.atlas-buttons button:disabled {opacity:.45}
+.atlas-buttons button:hover:not(:disabled) {background:#65432b}
+#modal-worldmap-inspector {margin-top:10px}
+@media(min-width:768px){
+  body #modal-worldmap,body.party-bar-active #modal-worldmap {
+    z-index:69;top:0;bottom:0!important;height:100vh!important;height:100dvh!important;
+    max-height:100vh!important;max-height:100dvh!important;padding:10px!important;
+  }
+  body #modal-worldmap > .leather-panel {
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,330px);
+    grid-template-rows:auto minmax(0,1fr);gap:12px;height:100%;max-height:950px!important;
+    max-width:1700px!important;overflow:hidden!important;padding:16px!important;
+  }
+  #modal-worldmap > .leather-panel > :first-child {grid-column:1/-1}
+  #modal-worldmap .atlas-stage,#modal-worldmap .atlas-guide {margin:0!important;min-height:0;min-width:0}
+  #modal-worldmap .atlas-stage {align-items:center;justify-content:center;background:#100e0b}
+  #modal-worldmap .atlas-stage > * {flex:none}
+  #modal-worldmap [data-map-tools] {width:100%}
+  #modal-worldmap .atlas-guide {overflow:auto;scrollbar-width:none}
+  #modal-worldmap .atlas-guide::-webkit-scrollbar {display:none}
+}
+@media(min-width:768px) and (max-height:640px){
+  #modal-worldmap h2+p,#modal-worldmap-inspector p,#modal-worldmap-inspector .italic {display:none}
+  #modal-worldmap .atlas-guide {padding:8px}
+  #atlas-directions:not(:empty) {margin:5px 0;padding:5px 0}
+  #atlas-origin {margin-bottom:4px}
+  #modal-worldmap [data-map-tools] {gap:3px!important;padding:2px!important}
+}
