@@ -339,3 +339,51 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+// Keep each control's existing data and change handlers. Present the options
+// in one accessible choice window instead of opening the browser dropdown.
+(function(){
+  if(typeof HTMLDialogElement==="undefined" || !HTMLDialogElement.prototype.showModal)return;
+  function choose(e){
+    const field=e.target;
+    if(field.tagName!=="SELECT" || field.disabled || field.multiple || field.size>1)return;
+    if(e.type==="keydown" && !["Enter"," ","ArrowDown","ArrowUp","F4"].includes(e.key))return;
+    if(e.button>0)return;
+    e.preventDefault();e.stopPropagation();
+    if(document.querySelector(".oak-choice[open]"))return;
+    const dlg=document.createElement("dialog");
+    dlg.className="oak-choice";
+    dlg.innerHTML='<header><strong></strong><button type="button" aria-label="Close">×</button></header><section></section>';
+    const title=field.getAttribute("aria-label")||field.labels?.[0]?.firstChild?.textContent?.trim()||"Choose an option";
+    dlg.querySelector("strong").textContent=title;
+    dlg.setAttribute("aria-label",title);
+    dlg.querySelector("header button").onclick=()=>dlg.close();
+    dlg.onclose=()=>dlg.remove();
+    dlg.onkeydown=ev=>ev.stopPropagation();
+    const list=dlg.querySelector("section");
+    if(field.options.length>10){
+      const search=document.createElement("input");
+      search.placeholder="Find an option…";search.type="search";
+      search.setAttribute("aria-label","Search options");
+      search.oninput=()=>{for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(search.value.trim().toLowerCase());};
+      list.before(search);
+    }
+    for(const opt of field.options){
+      if(opt.hidden)continue;
+      const b=document.createElement("button");
+      b.type="button";b.textContent=opt.label;b.disabled=opt.disabled||opt.parentElement.disabled;
+      b.setAttribute("aria-pressed",String(opt.selected));
+      b.onclick=()=>{
+        dlg.close();
+        if(!field.isConnected||field.disabled||field.options[opt.index]!==opt||opt.selected)return;
+        field.selectedIndex=opt.index;
+        for(const name of ["input","change"])field.dispatchEvent(new Event(name,{bubbles:true}));
+      };
+      list.append(b);
+    }
+    field.focus({preventScroll:true});
+    document.body.append(dlg);dlg.showModal();
+    const selected=list.querySelector('[aria-pressed="true"]');
+    if(selected)list.scrollTop=Math.max(0,selected.offsetTop-list.clientHeight/2);
+  }
+  for(const type of ["mousedown","click","keydown"])document.addEventListener(type,choose,true);
+})();

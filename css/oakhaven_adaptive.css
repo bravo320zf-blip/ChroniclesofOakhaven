@@ -941,3 +941,46 @@ body:has(#modal-road-merchant) #party-hud-bar { visibility:hidden; }
   #atlas-origin {margin-bottom:4px}
   #modal-worldmap [data-map-tools] {gap:3px!important;padding:2px!important}
 }
+
+/* Reserve the top corner for the two independent card actions. */
+body #sheet-sidebar .oh-item-card {position:relative;padding-right:78px!important;min-height:52px}
+body #sheet-sidebar .oh-item-card > .oak-item-tools {
+  position:absolute;right:5px;top:5px;display:flex;gap:3px;width:auto!important;grid-column:auto;
+}
+#sheet-sidebar .oh-item-card .oak-item-tools button {
+  display:grid;place-items:center;width:31px!important;height:32px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;background:#241a10!important;border:1px solid #795a34!important;border-radius:7px;
+  font-size:18px!important;color:#d7c2a1;cursor:pointer;
+}
+#sheet-sidebar .oak-item-tools button[aria-pressed=true] {color:#ffce52}
+#sheet-sidebar .oak-item-tools button:hover {outline:1px solid #dbb069}
+#sheet-sidebar #backpack-grid.oh-grid > .oh-item-card,#sheet-sidebar #shared-pouch-grid.oh-grid > .oh-item-card {padding-right:10px!important}
+#sheet-sidebar .oh-grid .oh-item-card > .oh-inventory-info {padding-right:67px;min-height:38px}
+@media(max-width:767px){
+  body #sheet-sidebar .oh-item-card {padding-right:10px!important}
+  body #sheet-sidebar .oh-item-card > .oh-inventory-info {padding-right:72px;min-height:40px}
+}
+body select:not([multiple]) {appearance:none;cursor:pointer}
+dialog.oak-choice {
+  position:fixed;inset:0;margin:auto;width:min(410px,94vw);max-height:85vh;max-height:85dvh;
+  border:2px solid #986a3a;border-radius:14px;background:linear-gradient(#342319,#160f0b);
+  box-shadow:0 14px 65px #000;color:#f7e7c7;padding:16px;box-sizing:border-box;
+}
+dialog.oak-choice[open] {display:flex;flex-direction:column;gap:10px}
+dialog.oak-choice::backdrop {background:rgba(0,0,0,.76)}
+.oak-choice header,.oak-choice footer {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oak-choice strong {font: bold 18px Georgia,serif;color:#ffd78a;overflow-wrap:anywhere}
+.oak-choice p {font-size:13px;color:#dfceaf}
+.oak-choice [role=alert]:empty,.oak-choice button[hidden] {display:none}
+.oak-choice section {overflow-y:auto;overscroll-behavior:contain;min-height:0;position:relative}
+.oak-choice button,.oak-choice input {
+  font-size:15px;min-height:42px;padding:7px 12px;border:1px solid #74502e;
+  background:#271c14;color:#fae8c5;border-radius:8px;cursor:pointer;
+}
+.oak-choice section button {display:flex;width:100%;gap:12px;align-items:center;text-align:left;margin:4px 0}
+.oak-choice button[aria-pressed=true],.oak-choice button:enabled:hover {border-color:#edbf65;background:#54391b}
+.oak-choice button[aria-pressed=true]::after {content:"✓";margin-left:auto;color:#ffd77a}
+.oak-choice button:disabled {opacity:.55;cursor:default}
+.oak-choice img {width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #ac8853}
+.oak-choice header button {font-size:22px;min-width:42px}
+.oak-choice footer button {width:100%;background:#80511f;font-weight:bold}

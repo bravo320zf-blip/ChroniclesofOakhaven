@@ -1762,38 +1762,85 @@
     if (ghost) ghost.classList.add("hidden");
   }
 
+  function openGift(cfg) {
+    const ctx=cfg.ctx,st=ctx.getState(),src=st[cfg.container];
+    const original=src?.[cfg.index];
+    if(getItemId(original)!==cfg.itemId)return;
+    const dialog=document.createElement("dialog");
+    dialog.className="oak-choice";
+    dialog.setAttribute("aria-label","Give item");
+    dialog.innerHTML='<header><strong></strong><button type="button" aria-label="Cancel gift">×</button></header><p>Choose who receives one copy in their pack.</p><section></section><p role="alert"></p><footer><button type="button" disabled>OK</button></footer>';
+    dialog.querySelector("strong").textContent="Give "+cfg.itemName;
+    const list=dialog.querySelector("section"),ok=dialog.querySelector("footer button");
+    const error=dialog.querySelector("[role=alert]");
+    let target=null;
+    const people=[st,...(st.party||[])];
+    for(const person of people){
+      const hero=person===st;
+      const reason=hero&&cfg.container==="backpack"?"Owner":person.townRun?"Away":person.dead?"Fallen":"";
+      const row=document.createElement("button"),img=document.createElement("img");
+      row.type="button";
+      row.disabled=!!reason;
+      row.setAttribute("aria-pressed","false");
+      const paths=hero?ctx.getHeroTokenPaths(st):getCompanionTokenPaths(person);
+      ctx.setImgWithFallback(img,person.portraitSrc||paths.primarySrc,person.fallbackSrc||paths.fallbackSrc);
+      img.alt="";
+      row.append(img,person.name+(reason?" · "+reason:""));
+      row.onclick=()=>{
+        for(const b of list.children)b.setAttribute("aria-pressed",String(b===row));
+        target=person;ok.disabled=false;error.textContent="";
+      };
+      list.append(row);
+    }
+    dialog.querySelector("header button").onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    dialog.onkeydown=e=>e.stopPropagation();
+    ok.onclick=()=>{
+      if(!target||!dialog.open)return;
+      if(ctx.getState()!==st||st[cfg.container]!==src||src[cfg.index]!==original||
+         getItemId(original)!==cfg.itemId||target.dead||target.townRun||
+         (target!==st&&!st.party.includes(target))){
+        error.textContent="The item or party changed. Reopen the gift window.";return;
+      }
+      const id=cfg.itemId;
+      let added;
+      if(target===st){
+        added=cfg.container==="sharedPouch" && ctx.putInHeroPack(id,original);
+      }else{
+        added=addToCompanionInventory(target,id,1,ctx.itemsDb,ctx.isStackableMaterial);
+        if(added && typeof original==="object" && !ctx.isStackableMaterial(id))
+          target.inventory[target.inventory.length-1]={...original,qty:1};
+      }
+      if(!added){error.textContent=target.name+" has no room for this item.";return;}
+      consumeOneFromArray(src,cfg.index);
+      dialog.close();
+      const msg=target.name+" received "+cfg.itemName+".";
+      ctx.addLog?.(msg,"info");ctx.toast?.(msg,"gold");ctx.onPartyChanged();
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
   function bindLongPressDrag(rowEl, cfg) {
     if (!rowEl || rowEl._partyDragBound) return;
     rowEl._partyDragBound = true;
-    // Explicit touch-friendly alternative to the same validated drag transfer.
+    // Attach after the card's ordinary inventory actions have been wired.
     queueMicrotask(() => {
-      if (!rowEl.isConnected || !cfg.ctx?.getState || rowEl.querySelector(".oh-give-controls")) return;
-      const stateNow = cfg.ctx.getState();
-      const party = (stateNow?.party || []).filter(c => c && !c.townRun);
-      if (!party.length) return;
-      const controls = document.createElement("div");
-      controls.className = "oh-give-controls oh-toolbar";
-      const picker = document.createElement("select");
-      picker.setAttribute("aria-label", "Give " + cfg.itemName + " to");
-      const placeholder = document.createElement("option");
-      placeholder.value = ""; placeholder.textContent = "Give to…"; picker.appendChild(placeholder);
-      party.forEach(c => {
-        const opt = document.createElement("option"); opt.value = c.id; opt.textContent = c.name;
-        picker.appendChild(opt);
-      });
-      const give = document.createElement("button");
-      give.type = "button"; give.className = "oh-control"; give.textContent = "Give"; give.disabled = true;
-      picker.addEventListener("change", () => { give.disabled = !picker.value; });
-      controls.addEventListener("pointerdown", e => e.stopPropagation());
-      controls.addEventListener("click", e => e.stopPropagation());
-      give.addEventListener("click", e => {
-        e.stopPropagation();
-        if (!picker.value || !rowEl.isConnected) return;
-        const res = giveItemToCompanion(cfg.ctx.getState(), cfg.container, cfg.index, picker.value, cfg.ctx);
-        cfg.ctx.toast?.(res.msg, res.ok ? "gold" : "bad");
-        if (res.ok) { cfg.ctx.addLog?.(res.msg, "info"); cfg.ctx.onPartyChanged?.(); }
-      });
-      controls.append(picker, give); rowEl.appendChild(controls);
+      if(!rowEl.isConnected || !cfg.ctx?.getState)return;
+      const tools=document.createElement("div");
+      tools.className="oak-item-tools";
+      tools.onpointerdown=tools.onclick=e=>e.stopPropagation();
+      const icon=(symbol,label,action)=>{
+        const b=document.createElement("button");
+        b.type="button";b.textContent=symbol;b.title=label;b.setAttribute("aria-label",label);
+        b.onclick=action;tools.append(b);return b;
+      };
+      if(cfg.ctx.getState()?.party?.length || cfg.container==="sharedPouch")
+        icon("🎁","Give "+cfg.itemName+" to a party member",()=>openGift(cfg));
+      const kept=cfg.ctx.isFavorite(cfg.itemId);
+      const star=icon(kept?"★":"☆",kept?"Remove favorite protection":"Favorite all copies to prevent selling or dropping",()=>cfg.ctx.toggleFavorite(cfg.itemId));
+      star.setAttribute("aria-pressed",String(kept));
+      rowEl.append(tools);
     });
     let holdTimer = null;
     let startX = 0;

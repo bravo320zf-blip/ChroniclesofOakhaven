@@ -4831,6 +4831,14 @@
 
     function getPartyUiContext() {
       return {
+        isFavorite,
+        toggleFavorite(id){
+          state.favorites=isFavorite(id)?state.favorites.filter(x=>x!==id):[...(state.favorites||[]),id];
+          saveHero();
+          if(buildingModalOpen && currentDistrict==="market") renderTown();
+          renderSheet();
+        },
+        putInHeroPack:(id,entry)=>addItemToContainer("backpack",id,1,null,false,getEntryDurability(entry,id)),
         itemsDb: ITEMS_DB,
         shops: SHOPS,
         recipes: CRAFT_RECIPES,
@@ -6193,7 +6201,7 @@
         body.querySelectorAll("[data-bp-act]").forEach(btn => {
           btn.onclick = () => {
             const [idxStr, act] = btn.dataset.bpAct.split(":");
-            if (act==="sell" && isFavorite(getEntryId(state.backpack[Number(idxStr)]))) return toast("Remove from Backpack Favorites before selling.","info");
+            if (act==="sell" && isFavorite(getEntryId(state.backpack[Number(idxStr)]))) return toast("Tap the star to remove favorite protection before selling.","info");
             heroActions[parseInt(idxStr, 10)] = act;
             renderModal();
           };
@@ -21495,24 +21503,6 @@
         sheetTownRunBtn.classList.toggle("hidden", !showTrBtn);
       }
       const bpEl = document.getElementById("backpack-grid");
-      const favorites=document.getElementById("bag-favorites");
-      if(favorites){
-        const ids=[...new Set([...state.backpack.map(entry=>getEntryId(entry)),...(state.favorites||[])])].filter(id=>ITEMS_DB[id]);
-        favorites.replaceChildren(new Option("Favorites",""));
-        for(const id of ids){
-          const action=isFavorite(id)?"Remove":"Add";
-          favorites.add(new Option(action+" — "+ITEMS_DB[id].name,id));
-        }
-        favorites.disabled=!ids.length;
-        favorites.onchange=()=>{
-          const id=favorites.value;
-          if(!id || !ids.includes(id)) return;
-          state.favorites=isFavorite(id)?state.favorites.filter(x=>x!==id):[...(state.favorites||[]),id];
-          saveHero();
-          if(buildingModalOpen && currentDistrict==="market") renderTown();
-          renderSheet();
-        };
-      }
       const backpackScroll = bpEl.scrollTop;
       bpEl.innerHTML = "";
       if (!state.backpack.length) bpEl.innerHTML = `<div class="text-xs text-stone-500 italic p-2 text-center">Backpack empty.</div>`;
@@ -21689,7 +21679,7 @@
             toast(`Stored ${res.added}x ${it.name} → ${destNames}`, "info");
             if (currentDistrict === "stash") renderTown();
           } else if (act === "drop") {
-            if (isFavorite(id)) return toast("Remove from Backpack Favorites before dropping.","info");
+            if (isFavorite(id)) return toast("Tap the star to remove favorite protection before dropping.","info");
             state.backpack.splice(i, 1);
           }
           renderSheet();
@@ -21768,6 +21758,7 @@
                 sfx("click");
                 toast(`Moved ${added}x ${pit.name} → Backpack`, "info");
               } else if (b.dataset.act === "drop_pouch") {
+                if(isFavorite(pid)) return toast("Tap the star to remove favorite protection before dropping.","info");
                 state.sharedPouch.splice(pIdx, 1);
               }
               renderSheet();
@@ -24529,7 +24520,7 @@
               const id = typeof entry === "string" ? entry : entry?.id;
               const it = ITEMS_DB[id];
               if (!it) return false;
-              if (isFavorite(id)) { toast("Remove from Backpack Favorites before selling.","info"); return false; }
+              if (isFavorite(id)) { toast("Tap the star to remove favorite protection before selling.","info"); return false; }
               const val = Math.max(1, Math.floor((it.value || 6) * 0.55));
               if (typeof entry === "object" && entry.qty > 1) entry.qty--;
               else bp.splice(bpIdx, 1);
