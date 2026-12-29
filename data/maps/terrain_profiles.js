@@ -1181,6 +1181,28 @@ function band(path,r){
  }
  return polygons;
 }
+// Shadowfen trail artwork. Keep both central lanes connected even before the
+// image loads. Only raised crossings have hard edges. Dirt banks stay explorable.
+{
+ const box=(x,y,u,v)=>[[x,y],[u,y],[u,v],[x,v]];
+ const ew=box(0,340,1200,460),ns=box(535,0,665,800);
+ const north=box(535,0,665,410),east=box(600,340,1200,460);
+ const crossing=(name,...open)=>{profiles["shadowfen_"+name]={open,offPath:true};};
+ crossing("straight_ew_v1.jpg",ew);
+ crossing("straight_ew_v2.jpg",ew);
+ crossing("straight_ew_v3.jpg",ew,box(590,130,725,400));
+ crossing("straight_ns_v2.jpg",ns);
+ crossing("straight_ns_v4.jpg",ns);
+ crossing("straight_ns_v5.jpg",ns,box(265,335,610,455));
+ crossing("fork_e_v1.webp",ns,east);
+ crossing("fork_t_v1.jpg",ew,north);
+ crossing("fork_t_v2.jpg",ew,north);
+ // The trunk occupies the center of the fork. Cross on its north rim.
+ crossing("fork_t_v3.jpg",box(0,295,535,465),box(665,295,1200,465),
+   box(465,265,735,330),box(535,0,665,310));
+ crossing("crossroads_4way_v1.jpg",ew,ns,box(460,275,740,525));
+ crossing("crossroads_4way_v4.jpg",ew,ns,box(470,300,730,500));
+}
 function routes(name,width,paths,restrict=false){
  const open=paths.flatMap(path=>band(path,width));
  profiles[name+".webp"]={open,offPath:restrict};

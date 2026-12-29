@@ -279,3 +279,32 @@ play(function(){
  assert.equal(resultsHtml(null),"");
  console.log("Training, companions, forecasts and scorecards passed");
 });
+
+// Exercise the actual trail movement checks without image pixels or canvas access.
+{
+ const roads=OAKHAVEN.Interiors,old=roads.def;
+ const west=[0,5],east=[17,5],north=[9,0],south=[9,11];
+ const check=(file,ends,flipX=false)=>{
+   const customBgImg="images/interiors/nortaria/trails/shadowfen_"+file;
+   roads.def={isOutskirts:true,customBgImg,frame:{flipX},grid:Array(12).fill(".".repeat(18))};
+   for(const end of ends.slice(1))assert.ok(roads.findPath(...ends[0],...end).length,file);
+   assert.equal(roads.isWalkable(3,2),false,file);
+ };
+ for(const i of [1,2,3]){
+   check("straight_ew_v"+i+".jpg",[west,east]);
+   if(i===1){
+     for(let x=0;x<18;x++)for(let y=0;y<12;y++)
+       assert.equal(roads.isWalkable(x,y),y===5||y===6);
+     assert.equal(roads.findPath(7,5,7,3).length,0);
+     assert.ok([5,6].includes(roads.snapWalkableTile(7,3).y));
+   }
+   check("fork_t_v"+i+".jpg",[west,east,north]);
+ }
+ for(const i of [2,4,5])check("straight_ns_v"+i+".jpg",[north,south]);
+ for(const i of [1,4])check("crossroads_4way_v"+i+".jpg",[west,east,north,south]);
+ check("fork_e_v1.webp",[north,south,east]);
+ check("fork_e_v1.webp",[north,south,west],true);
+ assert.equal(OAKHAVEN.MapTerrain.authored("shadowfen_straight_ew_v4.jpg",.25,.25),null);
+ roads.def=old;
+ console.log("Shadowfen crossings passed");
+}

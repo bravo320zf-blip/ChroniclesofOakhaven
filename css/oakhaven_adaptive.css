@@ -888,3 +888,19 @@ body.party-bar-active #vtt-combat-dock.oh-compact-combat { bottom:calc(var(--par
   text-align: center;
   margin-bottom: 0.4rem;
 }
+
+/* Road trade sits above the party bar (65), below item inspection dialogs.
+   Keep the stock list scrollable even on short windows and older WebViews. */
+#modal-road-merchant { z-index:66; top:0; right:0; bottom:0; left:0; }
+#modal-road-merchant > div {
+  display:flex;
+  flex-direction:column;
+  max-height:100%;
+}
+#modal-road-merchant > div > :not([data-trade-list]) { flex-shrink:0; }
+#modal-road-merchant [data-trade-list] {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+body:has(#modal-road-merchant) #party-hud-bar { visibility:hidden; }
