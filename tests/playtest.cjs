@@ -91,6 +91,54 @@ play(function(){
    console.log({quests,xp,gold,levels,capCost:Progression.totalTo(20)});
    return;
  }
+ // Road companions shop once after the hero closes the trader.
+ let shopSeed=17831;
+ Math.random=()=>((shopSeed=Math.imul(1664525,shopSeed)+1013904223>>>0)/4294967296);
+ hero();
+ {
+   const P=OAKHAVEN.Party,ctx=getPartyUiContext(),names=new Set();
+   const make=()=>P.buildRandomAdventurer(1,true,names,{...ctx,classes:OAKHAVEN.classes.filter(c=>c.id==="warrior")});
+   const first=make(),second=make();
+   first.gold=second.gold=10000;
+   state.party=[first,second];state.sharedPouch=[];
+   const originalGold=state.gold;
+   const row=id=>({id,item:ITEMS_DB[id],sold:false});
+   const upgrade=Object.keys(ITEMS_DB).find(id=>{
+     const it=ITEMS_DB[id],ev=P.evaluateEquipmentUpgrade(first,id,ITEMS_DB);
+     return it.value>0&&it.value<10000&&ev.curId&&ev.isUpgrade&&ev.gain>=3.5;
+   });
+   assert.ok(upgrade);
+   const gear=row(upgrade),slot=gear.item.type,old=first.equipment[slot];
+   const potion=row("health_potion");
+   const enc={shopStock:[{...gear,rescueOnly:true},{...gear,sold:true},gear,potion]};
+   const dom=global.document;
+   let close;
+   const modal={addEventListener(){},remove(){},querySelectorAll:()=>[],
+     querySelector:q=>q==="[data-close]"?{addEventListener:(k,fn)=>close=fn}:null};
+   global.document={getElementById:()=>null,createElement:()=>modal,body:{appendChild(){}}};
+   OAKHAVEN.LivingEncounters.openTradeModal({state,itemsDb:ITEMS_DB,stock:enc.shopStock,discount:.25,
+     onClose:price=>P.shopRoadStock(state,enc,price,ctx)});
+   global.document=dom;
+   assert.equal(first.gold,10000);
+   close();close();
+   assert.equal(first.equipment[slot],upgrade);
+   assert.ok(first.inventory.includes(old));
+   assert.equal(first.gold,10000-Math.max(1,Math.round(gear.item.value*.75)));
+   assert.equal(second.gold,10000-Math.round(potion.item.value*.75));
+   assert.equal(state.gold,originalGold);
+   assert.deepEqual(enc.shopStock.map(r=>r.sold),[false,true,true,true]);
+   assert.equal(getEntryId(state.sharedPouch[0]),"health_potion");
+   assert.ok(first.recentActivity[0].includes(gear.item.name));
+   const skip=stock=>assert.equal(P.shopRoadStock(state,{shopStock:stock},r=>r.item.value,ctx).length,0);
+   state.party=[first];first.equipment[slot]=old;
+   first.inventory=Array(P.COMPANION_INV_SLOTS).fill(old);
+   skip([row(upgrade)]);
+   state.sharedPouch=[{id:"health_potion",qty:2}];skip([row("health_potion")]);
+   state.sharedPouch=[];first.townRun={};skip([row("health_potion")]);
+   first.townRun=null;first.downed=true;skip([row("health_potion")]);
+   first.downed=false;first.gold=0;skip([row("health_potion")]);
+   console.log("Road merchant purchases passed");
+ }
  if(global.stress){
    // Isolate level scaling and enemy density without giving the hero endgame gear.
    for(const [name,level,page,count] of [

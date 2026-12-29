@@ -2197,7 +2197,7 @@
     const sellPrice = (it) => Math.max(1, Math.floor((it.value || 6) * 0.55));
     const stock = cfg.stock || (stockIds || []).map(id => ({ id, item: itemsDb[id], sold: false })).filter(x => x.item);
 
-    const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(); };
+    const close = () => { clearItemInspection?.(); modal.remove(); if (onClose) onClose(buyPrice); };
     const bindInspection = (el, id, opts) => {
       if (!bindItemInspection || !el || !id) return;
       el.setAttribute("role", "button");

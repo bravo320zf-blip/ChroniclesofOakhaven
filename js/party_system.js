@@ -3204,6 +3204,30 @@
     return "Gear tuned for build — ready to delve!";
   }
 
+  // The hero shops first. Resolve each companion against the remaining finite stock.
+  function shopRoadStock(st,enc,priceOf,ctx) {
+    if(!enc?.shopStock || enc.partyShopped) return [];
+    enc.partyShopped=true;
+    const purchases=[];
+    for(const comp of st.party||[]){
+      if(!isCompanionAvailable(comp))continue;
+      const stock=enc.shopStock.filter(row=>!row.sold&&!row.rescueOnly)
+        .map(row=>({id:row.id,price:priceOf(row),row}));
+      const plan=planCompanionBuildingErrand(comp,"market",st,{
+        ...ctx,roadTrade:true,shops:{armory:{stock},apothecary:{stock}},
+        toast:null,addLog:null,sfx:null
+      });
+      const entry=plan?.purchase;
+      if(!entry || entry.row.sold || !plan.execute().ok)continue;
+      entry.row.sold=true;
+      const action=plan.kind==="market_buy"?"equipped":"stocked the shared pouch with";
+      const line=comp.name+" "+action+" "+entry.row.item.name+" ("+entry.price+" GP)";
+      purchases.push(line);
+      ctx.addLog?.("Traveling merchant • "+line,"gold");
+    }
+    return purchases;
+  }
+
   function planCompanionBuildingErrand(comp, locationId, st, ctx) {
     if (!comp || !st || comp.downed || comp.hp <= 0) return null;
     const itemsDb = ctx?.itemsDb || global.OAKHAVEN?.items || {};
@@ -3242,7 +3266,7 @@
           sellables.push({ idx, id: eid, qty, item: it });
         }
       });
-      if (sellables.length > 0) {
+      if (!ctx?.roadTrade && sellables.length > 0) {
         const hasGear = sellables.some(s => EQUIP_SLOT_SET.has(s.item.type));
         const npcId = hasGear ? "npc_borin" : "npc_orin";
         const npcLabel = hasGear ? "Master Smith Borin" : "Arcanist Orin";
@@ -3292,6 +3316,7 @@
           const it = itemsDb?.[entry?.id];
           if (!it || !EQUIP_SLOT_SET.has(it.type) || (comp.gold || 0) < (entry.price || 0)) continue;
           const ev = evaluateEquipmentUpgrade(comp, entry.id, itemsDb);
+          if (ctx?.roadTrade && (!ev.isUpgrade || (ev.curId && inv.length>=COMPANION_INV_SLOTS))) continue;
           if (ev.gain >= 3.5 && (!bestGear || ev.gain > bestGear.gain)) {
             bestGear = { ...sInfo, entry, item: it, ...ev };
           }
@@ -3299,7 +3324,7 @@
       }
       if (bestGear) {
         return {
-          kind: "market_buy",
+          kind: "market_buy", purchase: bestGear.entry,
           targetNpcId: bestGear.npcId,
           targetLabel: bestGear.npcName,
           bubbleWalk: `Heading over to check ${bestGear.item.name}!`,
@@ -3363,7 +3388,8 @@
       }
 
       const apoth = shops?.apothecary;
-      const pouchHeals = (st.sharedPouch || []).filter(e => (itemsDb?.[getItemId(e)]?.healHp || 0) > 0).length;
+      const healingSlots = (st.sharedPouch || []).filter(e => (itemsDb?.[getItemId(e)]?.healHp || 0) > 0);
+      const pouchHeals = ctx?.roadTrade ? healingSlots.reduce((n,e)=>n+getItemQty(e),0) : healingSlots.length;
       if (apoth && Array.isArray(apoth.stock) && pouchHeals < 2 && (st.sharedPouch || []).length < SHARED_POUCH_SLOTS) {
         const potEntry = apoth.stock.find(entry => {
           const it = itemsDb?.[entry?.id];
@@ -3372,7 +3398,7 @@
         if (potEntry) {
           const pItem = itemsDb[potEntry.id];
           return {
-            kind: "market_potion",
+            kind: "market_potion", purchase: potEntry,
             targetNpcId: "npc_miri",
             targetLabel: "Herbalist Miri",
             bubbleWalk: "Better pick up a healing draught for the pouch!",
@@ -4393,6 +4419,7 @@
     openPartyUpkeepModal,
     getCompanionWishlistSummary,
     planCompanionBuildingErrand,
+    shopRoadStock,
     pickCompanionChatExchange,
     decideCompanionLootRoll,
     resolveNeedGreedRoll,

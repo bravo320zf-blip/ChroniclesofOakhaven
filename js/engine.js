@@ -24496,6 +24496,14 @@
             state,
             itemsDb: ITEMS_DB,
             stock: enc.shopStock,
+            onClose: priceOf => {
+              const purchases=window.OAKHAVEN.Party.shopRoadStock(state,enc,priceOf,getPartyUiContext());
+              if(!purchases.length)return;
+              sfx("coin");
+              saveToSlot(activeSaveSlot,true);
+              refreshRoadsideHud();
+              toast(purchases.join(" • "),"gold");
+            },
             discount: rescued ? .25 : 0,
             title: opts.title || enc?.entry?.merchantName || "Traveling Road Merchant",
             portrait: window.OAKHAVEN.SettlementMarkets.specialPortrait(enc?.entry?.id, "trade"),
