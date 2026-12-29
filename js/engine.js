@@ -3111,7 +3111,7 @@
     const playOptions = window.OAKHAVEN.playOptions = {};
     const settingsBox = document.getElementById("play-options");
     for (const [key, label, values] of [
-      ["preview","Action previews",["Attacks and moves","Attacks only","Off"]],
+      ["preview","Action previews",["Attacks only","Off"]],
       ["speed","Enemy speed",["Normal","Fast","Very fast"]],
       ["finish","End turn when spent",["Automatic","Manual"]],
       ["effects","Companion animations",["Full","Reduced"]],
@@ -15904,8 +15904,6 @@
               combatStrike(false);
             }
           },
-          previewMove: (path,walk) => playOptions.preview==="Attacks and moves"
-            ? previewAction("Move","",path,walk) : walk(),
           confirmExit: confirmCombatExit,
           onStepExit: () => combatFlee(),
           grantStealthEvade: () => { state.evadeTurns = Math.max(state.evadeTurns, 1); },

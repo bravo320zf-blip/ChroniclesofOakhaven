@@ -1696,9 +1696,7 @@
       const unit = this.getActiveUnit();
       const path = reconstructStepPath(s.reachable, unit.x, unit.y, tx, ty);
       if (!path || !path.length) return;
-      const walk=()=>this.walkHeroPath(path);
-      if(this.callbacks?.previewMove)this.callbacks.previewMove(path,walk);
-      else walk();
+      this.walkHeroPath(path);
     },
 
     routeReport(path,unit,attacking=false) {
