@@ -4069,7 +4069,7 @@
         renderSheet();
         updateMapHud();
         addLog(`Rested at ${lm.name}: recovered +${healHp} HP and +${healMp} MP.`, "good");
-        toast(`🔥 Short Rest at ${lm.name}: +${healHp} HP & +${healMp} MP!`, "good");
+        toast(`🔥 Campfire at ${lm.name}: +${healHp} HP & +${healMp} MP!`, "good");
       } else if (lm.type === "waystone") {
         const carried = Math.max(0, Math.floor(state.gold || 0));
         if (carried <= 0) {
@@ -4191,8 +4191,8 @@
             landmarkBtn.classList.remove("hidden");
             if (lm.type === "camp") {
               const used = !!(exp && exp.campRestedAt?.[tile.city ? "poi_" + tile.parentLocId : tile.id]);
-              setHudIconLabel(landmarkBtn, "icon_campfire.png", used ? "Camp Rested" : "Short Rest (+35%)");
-              landmarkBtn.title = lm.desc;
+              setHudIconLabel(landmarkBtn, "icon_campfire.png", used ? "Campfire Used" : "Use Campfire (+35%)");
+              landmarkBtn.title = used ? "Already used this expedition." : lm.name + " • Restore 35% of max HP and MP" + (partyHasSkill("Herbalism") ? " and 3 extra HP" : "") + (exp ? " • Once per expedition" : "");
             } else if (lm.type === "waystone") {
               setHudIconLabel(landmarkBtn, "icon_coins.png", `Bank Gold (${state.gold || 0} GP)`);
               landmarkBtn.title = lm.desc;
