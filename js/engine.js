@@ -967,9 +967,27 @@
       }
     }
 
+    const hasType = window.OAKHAVEN.hasEquipmentType;
+    function equipmentBadge(item, actor, details = false) {
+      if (!item?.subtype) return "";
+      const labels = item.subtypes.filter(tag => tag !== "tome" || item.subtype !== "holy_tome")
+        .map(tag => tag.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
+      const bonuses = [];
+      if (actor && item.type === "ranged" && rangedGear.trained(actor, item.family))
+        bonuses.push("Trained (+1 hit, +1 damage)");
+      if (actor === state && state) {
+        if (state.classId === "warrior" && item.type === "offhand" && hasType(item, "shield"))
+          bonuses.push("Hold the Line + Shield Advance");
+        if (state.subclassId === "monk_way_of_the_unerring_arrow" && item.type === "ranged" && hasType(item, "bow"))
+          bonuses.push("Steady Draw");
+      }
+      const hint = details && bonuses.length ? `<span class="text-emerald-300">✓ ${bonuses.join(" · ")}</span>` : "";
+      return `<span class="text-[10px] font-semibold ${bonuses.length ? "text-emerald-300" : "text-sky-200"}">${labels.join(" · ")}</span> ${hint}`;
+    }
+
     function holdsLine() {
       const shield = ITEMS_DB[state?.equipment?.offhand];
-      return state?.classId === "warrior" && /shield|buckler|aegis|pavise/i.test(shield?.name || "");
+      return state?.classId === "warrior" && shield?.type === "offhand" && hasType(shield, "shield");
     }
 
     // One shield reaction per hero turn, even against a volley.
@@ -1753,7 +1771,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5 mt-1">
               <span class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold">${meta.label}</span>
-              ${rarityHtml}
+              ${rarityHtml} ${equipmentBadge(it, state, true)}
               ${it.unique ? `<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-500/60 text-[9px] font-bold uppercase text-amber-300">Unique</span>` : ""}
             </div>
           </div>
@@ -21391,6 +21409,18 @@
         const addCombat = (lbl, cls, tip = "") => combatChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-2.5 py-1 rounded-md border text-xs font-semibold ${cls}">${lbl}</span>`);
         const addSkill = (lbl, cls, tip = "") => skillChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-2.5 py-1 rounded-md border text-xs font-semibold ${cls}">${lbl}</span>`);
 
+        function requirement(name, met, need) {
+          addCombat(name + (met ? " · Active" : " · Needs " + need),
+            met ? "text-emerald-300 border-emerald-700" : "text-amber-200 border-amber-800");
+        }
+        if (isHero && state.classId === "warrior")
+          requirement("Hold the Line / Shield Advance", holdsLine(), "off-hand shield");
+        if (isHero && state.subclassId === "monk_way_of_the_unerring_arrow")
+          requirement("Steady Draw", rangedGear.profile(state)?.family === "bow", "ranged bow");
+        const rangedItem = ITEMS_DB[activeChar.equipment?.ranged];
+        if (rangedItem?.type === "ranged")
+          requirement("Ranged training", rangedGear.trained(activeChar, rangedItem.family), "a trained weapon");
+
         if (passives.dmgReduce > 0)     addCombat(`-${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
         if (passives.lifesteal > 0) {
           const drain=rangedDrain(activeChar,passives);
@@ -21476,7 +21506,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[9px] uppercase tracking-wider text-stone-500 font-bold">${lbl}</span>
-                ${rarityHtml}
+                ${rarityHtml} ${equipmentBadge(it, activeChar)}
               </div>
               <div class="${it ? "text-amber-200 font-semibold" : "text-stone-600 italic"} truncate leading-tight">${it ? it.name : "Empty"}</div>
               ${it ? statHtml : ""}
@@ -21611,7 +21641,7 @@
               ${qtyBadge}
               ${durBadge}
               <span class="text-amber-400/80 text-[10px]">(${it.value * qty}g)</span>
-              ${rarityBadge}
+              ${rarityBadge} ${equipmentBadge(it, activeChar)}
             </div>
             <div class="text-[10px] text-stone-400 truncate">${it.desc}</div>
           </div>
@@ -21792,11 +21822,11 @@
             pr.innerHTML = `<div class="oh-inventory-info min-w-0">
                 ${renderItemThumbHtml(pit, "w-11 h-11", "text-xl")}
                 <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span data-item-name class="text-emerald-100 font-semibold truncate">${pit.name}</span>
                   ${pqBadge}
                   <span class="text-amber-400/80 text-[10px]">(${pit.value * pqty}g)</span>
-                  ${prBadge}
+                  ${prBadge} ${equipmentBadge(pit, activeChar)}
                 </div>
                 <div class="text-[10px] text-stone-400 truncate">${pit.desc}</div>
               </div>

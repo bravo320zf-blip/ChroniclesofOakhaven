@@ -489,6 +489,33 @@ play(function(){
  assert.ok(questRisk(ADVENTURES.bk_pt_01_marblehead).boss);
  assert.equal(questRisk(ADVENTURES.bk_pt_01_marblehead).label,"Dangerous");
  assert.ok(holdsLine());
+ const originalShield = state.equipment.offhand;
+ const gear = Object.values(ITEMS_DB).filter(it => ["weapon","offhand","ranged","armor","cloak","accessory"].includes(it.type));
+ const actors = ["warrior","arcanist","ranger"].map(classId => ({classId,equipment:{}}));
+ for (const it of gear) {
+   assert.ok(it.subtype && it.subtypes.includes(it.subtype), it.id);
+   assert.ok(equipmentBadge(it, state), it.id);
+   if (it.type === "ranged") assert.equal(it.subtype,it.family);
+   for (const actor of actors) {
+     const ev=OAKHAVEN.Party.evaluateEquipmentUpgrade(actor,it.id,ITEMS_DB);
+     assert.ok(Number.isFinite(ev.newScore),it.id);
+   }
+   if (it.type === "offhand") {
+     state.equipment.offhand = it.id;
+     assert.equal(holdsLine(),it.subtypes.includes("shield"),it.id);
+   }
+ }
+ for (const id of ["wooden_shield","quartz_bulwark","vom_brazen_bulwark","vom_tarian_ddraig","bq_obsidian_grove_mirror","vom_verses_vengeance"]) {
+   state.equipment.offhand = id;
+   assert.ok(holdsLine(),id);
+   assert.match(buildItemTooltipHtml(ITEMS_DB[id]),/Hold the Line/);
+ }
+ assert.match(equipmentBadge(ITEMS_DB.vom_verses_vengeance,state),/Holy Tome · Shield/);
+ assert.equal(hasType({...ITEMS_DB.vom_ashwood_wand,name:"Shield Wand"},"shield"),false);
+ state.equipment.offhand="vom_ashwood_wand";
+ assert.ok(!holdsLine());
+ assert.match(equipmentBadge(ITEMS_DB.vom_ashwood_wand,state),/Wand/);
+ state.equipment.offhand=originalShield;
  const reactionTest={parryReady:true};
  assert.equal(shieldAdvance(reactionTest,false,10),0);
  assert.equal(shieldAdvance(reactionTest,true,10),3);

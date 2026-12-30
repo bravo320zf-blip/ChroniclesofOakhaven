@@ -338,15 +338,15 @@
       return false;
     }
 
-    const nm = (it.name || "").toLowerCase();
+    const types = (it.subtypes || []).join(" ");
     if (it.type === "weapon") {
-      const isCasterWeapon = /(wand|orb|grimoire|tome|scepter|focus)/.test(nm)
-        || (/(staff|rod)/.test(nm) && (it.arcana || 0) > (it.might || 0) && (it.arcana || 0) > (it.agility || 0));
-      const isBow = /(bow|longbow|shortbow|crossbow|sling|blowgun|dart|arbalest)/.test(nm)
-        || ((it.rangeFt || 0) >= 25 && !isCasterWeapon && !/(staff|rod)/.test(nm));
-      const isHeavyMartial = /(greataxe|greatsword|maul|halberd|warhammer|lance|claymore|zweihander|battleaxe|waraxe|cleaver|flail|morningstar|pike|glaive)/.test(nm);
-      const isMeleeMartial = isHeavyMartial || /(sword|axe|mace|hammer|spear|blade|club|cudgel)/.test(nm);
-      const matchesPref = !!(build.preferredWeapons && build.preferredWeapons.test(nm));
+      const isCasterWeapon = /(wand|orb|grimoire|tome|scepter|focus)/.test(types)
+        || (/(staff|rod)/.test(types) && (it.arcana || 0) > (it.might || 0) && (it.arcana || 0) > (it.agility || 0));
+      const isBow = /(bow|longbow|shortbow|crossbow|sling|blowgun|dart|arbalest)/.test(types)
+        || ((it.rangeFt || 0) >= 25 && !isCasterWeapon && !/(staff|rod)/.test(types));
+      const isHeavyMartial = /(greataxe|greatsword|maul|halberd|warhammer|lance|claymore|zweihander|battleaxe|waraxe|cleaver|flail|morningstar|pike|glaive)/.test(types);
+      const isMeleeMartial = isHeavyMartial || /(sword|axe|mace|hammer|spear|blade|club|cudgel)/.test(types);
+      const matchesPref = !!(build.preferredWeapons && build.preferredWeapons.test(types));
 
       if (isCasterWeapon && !isCasterOrHealer && !matchesPref) return false;
       if (isBow && !matchesPref && cls !== "ranger") return false;
@@ -358,10 +358,10 @@
     }
 
     if (it.type === "armor") {
-      const isHeavy = /(plate|hauberk|cuirass|breastplate|splint|lamellar|brigandine|pauldron|full\s*plate|half\s*plate|scale\s*plate|dread-plate)/.test(nm)
+      const isHeavy = /(plate|hauberk|cuirass|breastplate|splint|lamellar|brigandine|pauldron|full\s*plate|half\s*plate|scale\s*plate|dread-plate)/.test(types)
         && !(it.arcana > 0 && isPureCaster)
         && !(it.agility >= 2 && build.preferArmor === "light");
-      const isRobe = /(robe|vestment|cassock|silk|raiment|gown|habit)/.test(nm)
+      const isRobe = /(robe|vestment|cassock|silk|raiment|gown|habit)/.test(types)
         && !(it.might > 0 && build.preferArmor === "heavy");
 
       if (build.preferArmor === "heavy") {
@@ -381,9 +381,9 @@
     }
 
     if (it.type === "offhand") {
-      const isShield = /(shield|buckler|aegis|bulwark|pavise|targe)/.test(nm);
-      const isFocus = /(tome|orb|focus|grimoire|codex|lantern|candle|chalice|phylactery|censer|censor|mirror|crystal|idol|relic|talisman)/.test(nm);
-      if (isShield) {
+      const isShield = global.OAKHAVEN.hasEquipmentType(it, "shield");
+      const isFocus = global.OAKHAVEN.hasEquipmentType(it, "focus");
+      if (isShield && !(isFocus && isCasterOrHealer && !build.preferShield)) {
         if (build.preferShield) return true;
         if (isPureCaster) return false;
         return !["greatsword_slayer", "blood_reaver", "oath_crusader", "hawkeye_sniper", "shadow_assassin"].includes(build.id);
@@ -423,20 +423,20 @@
     score += (it.spirit || 0) * statWeight("spirit");
     score += (it.luck || 0) * statWeight("luck");
 
-    const nm = (it.name || "").toLowerCase();
+    const types = (it.subtypes || []).join(" ");
     if(it.type==="ranged")score+=it.power+it.die/2+(global.OAKHAVEN.Ranged?.trained(comp,it.family)?3:0);
     if (it.type === "weapon") {
-      if (build.preferredWeapons && build.preferredWeapons.test(nm)) score += 4.5;
-      else if (CASTER_CLASSES.has(cls) && /(greataxe|maul|greatsword|halberd|warhammer)/.test(nm)) score -= 2.5;
-      else if (!CASTER_CLASSES.has(cls) && /(wand|orb|grimoire|tome)/.test(nm)) score -= 2.5;
+      if (build.preferredWeapons && build.preferredWeapons.test(types)) score += 4.5;
+      else if (CASTER_CLASSES.has(cls) && /(greataxe|maul|greatsword|halberd|warhammer)/.test(types)) score -= 2.5;
+      else if (!CASTER_CLASSES.has(cls) && /(wand|orb|grimoire|tome)/.test(types)) score -= 2.5;
     } else if (it.type === "offhand") {
-      const isShield = /(shield|buckler|aegis|bulwark|pavise)/.test(nm);
+      const isShield = global.OAKHAVEN.hasEquipmentType(it, "shield");
       if (build.preferShield && isShield) score += 3.5;
-      else if (!build.preferShield && CASTER_CLASSES.has(cls) && /(tome|orb|focus|grimoire|codex|lantern)/.test(nm)) score += 3.5;
+      else if (!build.preferShield && CASTER_CLASSES.has(cls) && global.OAKHAVEN.hasEquipmentType(it, "focus")) score += 3.5;
       else if (!build.preferShield && isShield && !CASTER_CLASSES.has(cls)) score += 1.0;
     } else if (it.type === "armor") {
-      const isHeavy = /(plate|mail|hauberk|cuirass|breastplate|scale|brigandine)/.test(nm);
-      const isRobe = /(robe|vestment|shroud|mantle|cassock|silk|weave)/.test(nm);
+      const isHeavy = /(plate|mail|hauberk|cuirass|breastplate|scale|brigandine)/.test(types);
+      const isRobe = /(robe|vestment|shroud|mantle|cassock|silk|weave)/.test(types);
       if (build.preferArmor === "heavy" && isHeavy) score += 2.5;
       else if (build.preferArmor === "robe" && isRobe) score += 2.5;
       else if (build.preferArmor === "light" && !isHeavy) score += 1.8;
