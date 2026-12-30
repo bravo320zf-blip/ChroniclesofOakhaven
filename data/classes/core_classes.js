@@ -58,7 +58,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "cleric",
     name: "Cleric",
-    desc: "+2 HP, +2 MP & Arcane Flow. Radiant healer & scourge of the undead. Starts with Blessed Mace & Buckler.",
+    desc: "+2 HP, +2 MP & Arcane Flow. Devotion adds 1 damage per 5 Spirit to basic melee weapon strikes (maximum +3). Starts with Blessed Mace & Buckler.",
     bonusHp: 2,
     bonusMp: 2,
     mpRegen: true,

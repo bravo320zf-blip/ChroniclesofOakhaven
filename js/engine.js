@@ -16428,6 +16428,17 @@
         reasons:[cover && "Cover +"+cover,guarded && "Shield guard +2",engaged && "In melee +3, no aim bonus",suppressed && "Suppression +2"].filter(Boolean).join(", ")};
     }
 
+    function devotionDamage(actor, stats) {
+      if(actor.classId!=="cleric" || !actor.equipment?.weapon)return 0;
+      return Math.max(0,Math.min(3,Math.floor((stats.spirit||0)/5)));
+    }
+
+    function shotDamageBonus(d,shot,effAtk,baseAttack) {
+      // Aim already improves hit rate. Keep it out of physical projectile damage.
+      const attack=shot.capacity ? effAtk : baseAttack;
+      return Math.max(1,Math.floor((d.s[shot.stat]||1)/2)+Math.floor(attack/4));
+    }
+
     function strikeAttack(d,shot,defense) {
       const aim = shot ? shot.accuracy + (defense.engaged ? 0 : Math.floor((d.s[shot.stat] || 0)/2)) : 0;
       return d.atk + aim + (activeCombat.heroAtkBuffTurns>0 ? activeCombat.heroAtkBuff : 0) +
@@ -16469,7 +16480,7 @@
           : { impactMs: 0 };
 
         if (tot >= effEnemyAc || isCrit || ks.ks_resolute_technique) {
-          let dmg = roll(shot.die) + shot.power + Math.max(1, Math.floor((d.s[shot.stat] || 1) / 2) + Math.floor(effAtk / 4));
+          let dmg = roll(shot.die) + shot.power + shotDamageBonus(d,shot,effAtk,strikeAttack(d));
           if (activeCombat.huntersMark) dmg += 4;
           if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
           if (activeCombat.isBoss && subP.bossDmgBonus) dmg += subP.bossDmgBonus;
@@ -16602,7 +16613,8 @@
         ? v.playAbilityVfx({ kind: "strike", obj: { name: v.state.weapon?.name || "Melee Strike", dmgType: "physical", guaranteedCrit: isCrit }, toUnit: selE, ctx: { weapon: v.state.weapon, item: wItem } })
         : { impactMs: 0 };
       if (tot >= effEnemyAc || bonus > 0 || isCrit || ks.ks_resolute_technique) {
-        let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus;
+        const devotion = activeCombat.wildShapeActive ? 0 : devotionDamage(state,d.s);
+        let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus + devotion;
         if (activeCombat.huntersMark) dmg += 4;
         if (activeCombat.wildShapeActive) dmg = Math.max(1,dmg+(activeCombat.wildShapeForm?.dmg||0));
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
@@ -16618,7 +16630,7 @@
           dmg += 4;
           activeCombat.dot = { dmg: Math.max(activeCombat.dot?.dmg || 0, 3), turns: Math.max(activeCombat.dot?.turns || 0, 2), label: "Avatar Flame" };
         }
-        let extra = "";
+        let extra = devotion ? ` [Devotion +${devotion}]` : "";
         if (activeCombat.bossBulwarkActive) {
           if (nam?.armorShred) {
             dmg = shatterBossBulwark(dmg, nam.label || "Armor Shred");
@@ -19796,6 +19808,7 @@
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
             let dmg = shot ? roll(shot.die)+shot.power+Math.max(1,Math.floor((cd.s[shot.stat]||0)/2)) : roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
             if (compUnit.wildShapeActive) dmg = Math.max(1,dmg+(compUnit.wildShapeForm?.dmg||0));
+            if (!shot && !compUnit.wildShapeActive) dmg+=devotionDamage(compRef,cd.s);
             if (compUnit.huntersMark) dmg += 4;
             if (activeCombat.undead && cSubP.undeadDmgBonus) dmg += cSubP.undeadDmgBonus;
             if (activeCombat.isBoss && cSubP.bossDmgBonus) dmg += cSubP.bossDmgBonus;
@@ -20647,10 +20660,11 @@
       bindRangeHover(btnBombEl, bombTgt, "item:bomb");
       bindRangeHover(torchBtn, torchTgt, "item:torch");
 
+      const devotionBonus = activeCombat.wildShapeActive ? 0 : devotionDamage(state,hd.s);
       bindAbilityInspect(btnStrikeEl, {
         title: "⚔️ Melee Strike",
         source: "Core Combat Action",
-        badges: ["Action", strikeTgt.badge, "Auto-Approach"],
+        badges: ["Action", strikeTgt.badge, "Auto-Approach", ...(devotionBonus ? ["Devotion +"+devotionBonus] : [])],
         desc: "Attack the selected enemy with your equipped melee weapon. If you have movement left, your hero automatically steps into melee reach before striking."
       });
       bindAbilityInspect(btnRangedEl, {

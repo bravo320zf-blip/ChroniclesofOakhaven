@@ -48,7 +48,7 @@ play(function(){
      if(!s.hero.actionUsed){
        if(potions&&state.hp<=20&&!s.hero.bonusUsed&&state.backpack.some(e=>getEntryId(e)==='health_potion'))combatItem('potion');
        const target=v.getSelectedEnemy();
-       if(opening){
+       if(opening && !(process.env.GAUNTLET && (opening.healDice || opening.partyBuff?.healBase) && state.hp>getDerived(state).maxHp*0.7)){
          const ab=opening;opening=null;
          if(ab.craftItem==='alchemist_bomb'&&!ab.dmgDice)combatItem('bomb');
          else combatSubclassAbility(ab,{onCommit:()=>{used=true}});
@@ -73,7 +73,7 @@ play(function(){
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatStrike();
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatRangedStrike(target);
        // Close the gap when the selected shooter can outrange the equipped bow.
-       if((style==="ranger"||process.env.MATRIX)&&activeCombat&&!s.moving&&!s.hero.actionUsed&&s.hero.moveLeft>=5){
+       if((style==="ranger"||process.env.MATRIX||process.env.GAUNTLET)&&activeCombat&&!s.moving&&!s.hero.actionUsed&&s.hero.moveLeft>=5){
          let best=v.getUnitDistFt(s.hero,target),tile;
          s.reachable.dist.forEach((row,y)=>row.forEach((cost,x)=>{
            if(cost>0&&cost<=s.hero.moveLeft){
@@ -91,6 +91,47 @@ play(function(){
      if(activeCombat&&!activeCombat.victoryPending)endHeroTurn();
    }
    assert.ok(!activeCombat,'battle stalled');
+ }
+ if(process.env.GAUNTLET){
+   const noop=()=>{};
+   rollTavernPatrons=toast=renderSheet=renderPartyBar=saveToSlot=enterTown=addLog=renderAdvPage=renderCombatPanel=noop;
+   const level=5;
+   const pages={1:{title:"Road",text:"Approach",choices:[]}};
+   for(let i=2;i<=4;i++)pages[i]={title:"Pass",text:"Fight",choices:[],
+     enemy:{name:i===3?"Road Archer":"Road Raider",hp:21,dmg:4,atk:3,ac:11,xp:1,gold:0}};
+   ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
+   for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion"]){
+     const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
+     const priest=cls.id==="cleric",bow=cls.id==="ranger";
+     const clears=[0,0,0];
+     for(let i=0;i<trials;i++){
+       let seed=51679+i*139;
+       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+       Object.assign(creation,{archId:cls.id,subclassId:id,raceId:RACES[i%RACES.length].id,pts:0,
+         skills:cls.skills.slice(0,2),spells:cls.spells.slice(0,2),abilities:[],
+         bonus:{might:priest?0:3,agility:3,arcana:0,luck:0,spirit:priest?3:0}});
+       startNewHero();queue=[];
+       while(state.level<level)gainXp(Progression.heroCost(state)-state.xp);
+       state.baseStats[priest?"spirit":bow?"agility":"might"]+=4;
+       state.unspentStatPts=0;
+       state.hp=getDerived(state).maxHp;state.mp=getDerived(state).maxMp;
+       if(global.team)state.party=[OAKHAVEN.Party.buildRandomAdventurer(level,true,new Set(),{
+         classes:ARCHETYPES.filter(c=>c.id==="warrior"),itemsDb:ITEMS_DB,spells:SPELLS_LIST})];
+       startAdventure("_road");
+       for(let j=0;j<3;j++){
+         goToAdvPage(2+j);
+         // Keep sight lines open so random obstacles do not decide class comparisons.
+         for(const row of v.state.grid)row.fill("open");
+         v.recomputeHeroReachable();
+         used=false;opening=sc.abilities.find(a=>a.level===5&&a.type==="active");
+         battle(bow?"ranger":"warrior",true);
+         if(state.hp<=0)break;
+         clears[j]++;
+       }
+     }
+     console.log(id,clears,trials);
+   }
+   return;
  }
  // MATRIX=1, 5 or 10 runs every subclass/race pairing with a shared seed per race.
  // Skip rendering and writes, keep character creation, targeting, damage and enemy turns.
@@ -143,6 +184,16 @@ play(function(){
    assert.equal(tested.size,SUBCLASSES.length*RACES.length);
    return;
  }
+ // Physical shots use aim for accuracy only. Charged weapons keep their scaling.
+ const shot={stat:"agility"}, stats={s:{agility:12}};
+ assert.equal(shotDamageBonus(stats,shot,20,12),9);
+ assert.equal(shotDamageBonus(stats,shot,20,16),10);
+ assert.equal(shotDamageBonus(stats,{...shot,capacity:4},20,12),11);
+ const priest={classId:"cleric",equipment:{weapon:"blessed_mace"}};
+ assert.equal(devotionDamage(priest,{spirit:12}),2);
+ assert.equal(devotionDamage(priest,{spirit:30}),3);
+ assert.equal(devotionDamage({...priest,equipment:{}},{spirit:15}),0);
+ assert.equal(devotionDamage({...priest,classId:"warrior"},{spirit:15}),0);
  // Specialty weapons, scoped drain and powder effects must not change shared items.
  {
    const gear=(classId,subclassId)=>rangedGear.starter({classId,subclassId});
