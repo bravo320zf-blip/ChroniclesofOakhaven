@@ -2070,8 +2070,8 @@
         break;
       }
       if (!spot) return null;
-      const minionHp = Math.max(8, Math.round((boss.maxHp || 24) * 0.25));
-      const minionDmg = Math.max(2, Math.round((boss.dmg || 5) * 0.6));
+      const minionHp = Math.max(8, Math.round((boss.maxHp || 24) * (reserve ? 0.45 : 0.25)));
+      const minionDmg = Math.max(2, Math.round((boss.dmg || 5) * (reserve ? 0.7 : 0.6)));
       const mDex = Math.max(5, Math.min(18, (activeCombat.atk || 3) * 2));
       const mInit = rollInitiative(mDex);
       const minion = {

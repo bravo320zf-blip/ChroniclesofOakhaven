@@ -16056,9 +16056,9 @@
         ["tactician", "nightmare"].includes(scaling.mode.id) && ({
           "bk_pt_10_stormcallers_tower:9": {name:"Storm Acolyte", isRanged:true},
           "bk_bol_24_void_citadel:3": {name:"Citadel Sentinel", role:"Guard"},
-          "bk_b15_worm_king:3": {name:"Nexus Thrall"}
+          "bk_b15_worm_king:3": {name:"Nexus Thrall", threshold:0.6}
         })[bossRoom];
-      if (reserve) notes.push(reserve.name+" arrives at half boss health. Block nearby tiles to deny entry.");
+      if (reserve) notes.push(reserve.name+" arrives at "+Math.round((reserve.threshold || 0.5)*100)+"% boss health. Block nearby tiles to deny entry.");
       if (stormcaller) {
         tactics.abilities = ["nova", "shield_wall", "seismic_slam"];
         notes.push("Tempest Nova • Step beyond 10 ft when lightning gathers.");
@@ -19025,7 +19025,7 @@
       // Encounter HP includes minions. Only the leader can call the reserve.
       if (activeCombat.reserve && v?.state) {
         const boss = v.state.enemies.find(e=>e.isBoss && e.hp>0);
-        if (boss && boss.hp <= boss.maxHp/2) {
+        if (boss && boss.hp <= boss.maxHp*(activeCombat.reserve.threshold || 0.5)) {
           const reserve = activeCombat.reserve;
           activeCombat.reserve = null;
           const arrival = v.spawnReinforcement(boss, activeCombat, reserve);

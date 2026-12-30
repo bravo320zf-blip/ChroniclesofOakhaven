@@ -781,11 +781,15 @@ play(function(){
            if(staged && process.env.PHASES){
              const boss=v.state.enemies.find(e=>e.isBoss);
              const name=activeCombat.reserve.name,n=v.state.enemies.length;
-             boss.hp=Math.floor(boss.maxHp/2);
+             const trigger=Math.floor(boss.maxHp*(level===20 ? 0.6 : 0.5));
+             boss.hp=trigger+1;finishCombatRound();
+             assert.equal(v.state.enemies.length,n);
+             boss.hp=trigger;
              finishCombatRound();
              assert.equal(activeCombat.reserve,null);
              assert.equal(v.state.enemies.length,n+1);
              assert.equal(v.state.enemies[n].name,name);
+             assert.equal(v.state.enemies[n].maxHp,Math.max(8,Math.round(boss.maxHp*.45)));
              assert.equal(v.state.turnOrder.filter(t=>t.kind==="enemy"&&t.id===v.state.enemies[n].id).length,1);
              finishCombatRound();
              assert.equal(v.state.enemies.length,n+1);
