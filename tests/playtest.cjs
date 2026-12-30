@@ -187,6 +187,13 @@ play(function(){
    assert.ok(moveEnemyForTurn(v,e,fight).rooted);
    assert.equal(e.rooted,0);
    assert.ok(moveEnemyForTurn(v,e,fight).movedFt>0);
+   const shooter={x:5,y:4,hp:22,isRanged:true,rangeFt:45,speed:30,compRef:{skills:[]}};
+   Object.assign(e,{x:7,y:4});
+   Object.assign(v.state,{grid,
+     enemies:[e],companions:[shooter],bossTelegraph:{foeId:e.id,kind:"nova"}});
+   const retreat=v.moveCompanionAI(shooter,fight);
+   assert.ok(retreat.canAttack && retreat.movedFt>0 && retreat.movedFt<=shooter.speed);
+   assert.ok(v.getUnitDistFt(shooter,e)>10);
    v.active=wasActive;
    v.state=saved;v.spawnFloat=float;
    console.log("Cover, detours, flanking and root expiry passed");
@@ -620,6 +627,7 @@ play(function(){
      ["bk_bol_18_aboleths_grotto",10,3,0],["bk_bol_24_void_citadel",15,3,0],
      ["attrition",1,2,1],["potions",1,2,1],["recovery",1,2,1]
    ]){
+     if(process.env.BOSSES && ![["bk_pt_10_stormcallers_tower",9],["bk_bol_24_void_citadel",3],["bk_b15_worm_king",3]].some(([id,p])=>id===name && p===page))continue;
      if(process.env.ONLY_GRIM && name!=="bk_pt_05_grimspire")continue;
      const mage=level===1,style=mage?"arcanist":"ranger";
      const clear=[0,0,0],hp=[0,0,0],mp=[0,0,0];
@@ -641,8 +649,17 @@ play(function(){
          // Consume the same random draws even when retaining starter armor and weapons.
          const equipment=build("ranger").equipment;
          if(!process.env.STARTER)Object.assign(state.equipment,equipment);
-         state.party=["warrior","cleric"].map(build);
-         assert.deepEqual(state.party.map(c=>c.classId),["warrior","cleric"]);
+         // Synthetic upper bound, independent of when these quest rewards become obtainable.
+         if(process.env.SPURS)state.equipment.accessory="bq_lunar_knight_spurs";
+         if(process.env.LEGENDARY){
+           for(const id of ["bq_lunar_knight_spurs","bq_god_king_khopesh","bq_cherufe_magma_mantle","bq_colossus_heart_plate","bq_rhydaas_adamantium_aegis"]){
+             state.equipment[ITEMS_DB[id].type]=id;
+           }
+           assert.ok(getSubclassPassiveTotals(state).bossDmgBonus>=24);
+         }
+         const lineup=(process.env.LINEUP||"warrior,cleric").split(",");
+         state.party=lineup.map(build);
+         assert.deepEqual(state.party.map(c=>c.classId),lineup);
          if(!global.team)state.party=[];
        }
        if(!mage){
@@ -659,10 +676,20 @@ play(function(){
            ...Object.fromEntries([2,3,4].map(i=>[i,{title:"Patrol",text:"Patrol",enemy,choices:[]}]))}};
        }
        startAdventure(count?"_test":name);
-       if(process.env.PREPARED && name==="bk_pt_05_grimspire")state.activeAdv.codewords.push("SPIDER_LORE","ANCHOR_TUNED");
+       if(process.env.PREPARED && !count)state.activeAdv.codewords.push(...(ADVENTURES[name].pages[page].enemy.weakCw||[]));
        for(let k=0;k<(mage?3:1);k++){
          goToAdvPage(page+k);
          assert.equal(activeCombat.difficultyId,state.difficulty);
+         if(process.env.BOSSES){
+           assert.ok(activeCombat.isBoss);
+           const ready=!!process.env.PREPARED;
+           if(level===10){
+             assert.equal(activeCombat.grounded,ready);
+             assert.equal(activeCombat.abilities.includes("shield_wall"),!ready);
+           }
+           if(level===15)assert.equal(activeCombat.voidWard,ready);
+           if(level===20)assert.equal(activeCombat.severed,ready);
+         }
          if(name==="bk_pt_05_grimspire"){
            const guarded=global.team && state.difficulty!=="adventurer" && !(process.env.PREPARED && ["tactician","nightmare"].includes(state.difficulty));
            assert.equal(v.state.enemies.some(e=>e.role==="Guard"),guarded);
@@ -672,10 +699,11 @@ play(function(){
          if(count>=3){
            assert.deepEqual(v.state.enemies.slice(0,3).map(e=>e.role),["Commander","Guard","Medic"]);
            assert.equal(new Set(v.state.enemies.map(e=>e.isRanged)).size,state.difficulty==="adventurer"?1:2);
+           if(name==="patrol" && state.difficulty!=="adventurer")assert.deepEqual(activeCombat.abilities,["cleave"]);
            assert.equal(v.state.formation,name==="volley"?"Staggered volley":"Pincer");
            assert.equal(new Set(v.state.enemies.map(e=>e.x+","+e.y)).size,count);
          }
-         if(global.team&&!count)assert.equal(v.state.companions.length,2);
+         if(global.team&&!count)assert.equal(v.state.companions.length,state.party.length);
          battle(style,name!=="attrition");
          const last=state.encounterHistory[0];
          assert.equal(last.outcome,state.hp<=0?"Defeat":"Victory");
@@ -796,6 +824,21 @@ play(function(){
      }
    }
    console.log("Forge and shops passed",CRAFT_RECIPES.length,checked,peak);
+ }
+ {
+   const small={healDice:"1d6",mp:1}, medium={healBase:16,mp:3}, large={healDice:{count:5,sides:8},mp:6};
+   assert.equal(chooseHeal([small,medium,large],10,50,{spirit:3},0),medium);
+   assert.equal(chooseHeal([small,medium,large],1,90,{spirit:3},0),large);
+   assert.equal(chooseHeal([small,medium],20,50,{spirit:3},0),small);
+   assert.equal(chooseHeal([],10,50,{},0),undefined);
+   for(const id of ["bq_lunar_knight_spurs","bq_rotten_king_mask","bq_incot_vengeance_blade","bq_lonely_cove_spyglass","bq_bastet_ribbon_charm","bq_uvalius_optic_lens","bq_fluttering_bridge_spear","bq_god_king_khopesh"]){
+     const it=ITEMS_DB[id], actor={level:5,equipment:{[it.type]:id}};
+     const threshold=it.rarity==="legendary"?10:11;
+     assert.equal(getSubclassPassiveTotals(actor).critRange,threshold,id);
+     assert.equal(OAKHAVEN.Party.getCompanionPassiveTotals(actor,ITEMS_DB).critRange,threshold,id);
+     assert.ok(it.desc.includes("Crit "+threshold+"+"));
+   }
+   for(const it of Object.values(ITEMS_DB))if(it.passives?.critRange)assert.ok(it.passives.critRange<=12,it.id);
  }
  const originalShield = state.equipment.offhand;
  const gear = Object.values(ITEMS_DB).filter(it => ["weapon","offhand","ranged","armor","cloak","accessory"].includes(it.type));

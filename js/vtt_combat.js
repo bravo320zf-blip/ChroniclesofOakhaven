@@ -730,6 +730,16 @@
         // A melee screen for archers, a back-line shooter for melee bands.
         if (mixedBand) {
           for (const member of enemies.slice(0,baseEnemyCount)) member.mixedBand = true;
+          // Leave authored tactics intact. Only the current leader charges a pack special.
+          if (!activeCombat.abilities?.length && heroState.level >= 5) {
+            if (/cultist/i.test(activeCombat.name)) {
+              activeCombat.abilities = ["soul_drain"];
+              activeCombat.log.unshift("Cultist rite • Break sight with the leader to stop Soul Siphon.");
+            } else if (!isRanged && /raider|brigand|pirate/i.test(activeCombat.name)) {
+              activeCombat.abilities = ["cleave"];
+              activeCombat.log.unshift("Raider sweep • Leave the leader’s reach when Cleave charges.");
+            }
+          }
           activeCombat.log.unshift("Crossfire • Take cover or leave melee to deny shooters +1 accuracy. Exposed casters draw fire.");
           const specialist = enemies[isRanged ? 1 : baseEnemyCount-1];
           specialist.isRanged = !isRanged;
@@ -1948,8 +1958,13 @@
       const blocked = this.getBlockedSet(c);
       const isHazard = (tx, ty) => !!(s.zones && s.zones.some(z => z.hazardDmg > 0 && z.tiles.has(`${tx},${ty}`)));
 
+      const warning = s.bossTelegraph;
+      const source = warning && livingEnemies.find(e=>e.id===warning.foeId);
+      const radius = ({cleave:5, nova:10, breath:10, seismic_slam:10})[warning?.kind];
+      const threatened = (x,y) => source && radius && tileToUnitChebyshev(x,y,source)*FT_PER_SQ <= radius;
+      const cover = (x,y) => checkLineAndCover(s.grid,target.x,target.y,x,y).halfCover;
       if (curDist <= compRange && !los.blocked) {
-        if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y))) {
+        if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y) || threatened(c.x,c.y))) {
           const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, movementOpts);
           let best = null, bestScore = Infinity;
           for (let y = 0; y < ROWS; y++) {
@@ -1957,8 +1972,8 @@
               if (!isFinite(reach.dist[y][x]) || reach.dist[y][x] <= 0 || blocked.has(`${x},${y}`)) continue;
               const d = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
               const l2 = checkLineAndCover(s.grid, x, y, target.x, target.y);
-              if (!l2.blocked && d >= 15 && d <= Math.min(35, compRange)) {
-                const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0);
+              if (!l2.blocked && !isHazard(x,y) && !threatened(x,y) && d >= 15 && d <= Math.min(35, compRange)) {
+                const sc = Math.abs(d - 25) + (l2.halfCover ? 4 : 0) - (cover(x,y) ? 6 : 0);
                 if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
               }
             }
@@ -1979,8 +1994,8 @@
           if (!isFinite(reach.dist[y][x]) || blocked.has(`${x},${y}`)) continue;
           const d = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
           const l2 = checkLineAndCover(s.grid, x, y, target.x, target.y);
-          const hazPen = isHazard(x, y) ? 45 : 0;
-          const score = Math.abs(d - desiredD) + (l2.blocked ? 100 : 0) + hazPen;
+          const hazPen = isHazard(x,y) || (c.isRanged && threatened(x,y)) ? 45 : 0;
+          const score = Math.abs(d - desiredD) + (l2.blocked ? 100 : 0) + hazPen - (c.isRanged && d <= compRange && cover(x,y) ? 4 : 0);
           if (score < bestScore) {
             bestScore = score;
             best = { x, y, c: reach.dist[y][x], d, blocked: l2.blocked };

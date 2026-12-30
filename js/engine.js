@@ -15996,6 +15996,23 @@
         state.trailWard = false;
         notes.push("Rain Shrine • Shield for two turns");
       }
+      const bossRoom = isBoss ? quest?.id + ":" + pageNum : "";
+      const prepared = key => state.activeAdv?.codewords?.includes(key);
+      const stormcaller = bossRoom === "bk_pt_10_stormcallers_tower:9";
+      const grounded = stormcaller && prepared("STORM_GROUNDED");
+      const voidWard = bossRoom === "bk_bol_24_void_citadel:3" && prepared("VOID_WARDED");
+      const severed = bossRoom === "bk_b15_worm_king:3" && prepared("LEY_NEXUS_TAP");
+      if (stormcaller) {
+        tactics.abilities = ["nova", "shield_wall", "seismic_slam"];
+        notes.push("Tempest Nova • Step beyond 10 ft when lightning gathers.");
+        if (grounded) notes.push("The anchor-chain halves Tempest Nova damage.");
+        if (prepared("COILS_DRAINED")) {
+          tactics.abilities.splice(1,1);
+          notes.push("Drained coils disable the Stormcaller’s bulwark.");
+        }
+      }
+      if (voidWard) notes.push("Void ward • The party takes half damage from Arcane Nova.");
+      if (severed) notes.push("Ley nexus tapped • Soul Siphon cannot heal the Worm King or steal mana.");
       if (tpl.weakCw) {
         let hits = 0;
         tpl.weakCw.forEach(cw => { if (state.activeAdv.codewords.includes(cw)) hits++; });
@@ -16040,6 +16057,7 @@
         resist: tactics.resist,
         vuln: tactics.vuln,
         abilities: tactics.abilities,
+        stormcaller, grounded, voidWard, severed,
         bossCd: scaling.bossCd,
         bossSpecialCounter: 0,
         bossAbilityIdx: 0,
@@ -16677,6 +16695,21 @@
           c.hp <= window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB).maxHp * .7);
       }
       return !(ab.healDice || ab.healBase) || caster.hp <= derived.maxHp * .7;
+    }
+
+    // Spells arrive in ascending MP cost. Spend more only to get a critical ally out of danger.
+    function chooseHeal(spells, hp, maxHp, stats, bonus) {
+      if (hp > maxHp * .35) return spells[0];
+      let best, highest = -1;
+      for (const sp of spells) {
+        const dice = sp.healDice;
+        const match = typeof dice === "string" && dice.match(/^(\d+)d(\d+)$/i);
+        const mean = dice ? (match ? +match[1] : dice.count || 1) * (1 + (match ? +match[2] : dice.sides || 6)) / 2 : 0;
+        const amount = Math.max(4, mean + (sp.healBase||0) + (sp.healBonus||0) + bonus + (stats[sp.healStat || sp.stat || "spirit"]||0));
+        if (hp + amount >= maxHp * .55) return sp;
+        if (amount > highest) { best = sp; highest = amount; }
+      }
+      return best;
     }
 
     function canDirectHeal(kind, spell, caster, unit, board) {
@@ -19016,7 +19049,7 @@
             soul_drain: "Soul Siphon (35ft, break sight)",
             seismic_slam: "Seismic Slam (10ft)",
             breath: "Elemental Surge (10ft)",
-            nova: "Arcane Nova (10ft)",
+            nova: activeCombat.stormcaller ? "Tempest Nova (10ft)" : "Arcane Nova (10ft)",
             cleave: "Sweeping Cleave (5ft)"
           };
           const teleLabel = teleLabels[nextAb] || (isBossActor ? "Boss Special" : "Tactical Special");
@@ -19115,11 +19148,11 @@
         const rawDrain = Math.max(3, Math.round(baseDmg * coverMult) - (subP.dmgReduce || 0));
         applyHeroCombatDamage(rawDrain);
         let mpDrained = 0;
-        if ((state.mp || 0) > 0 && !heroLos.halfCover) {
+        if (!activeCombat.severed && (state.mp || 0) > 0 && !heroLos.halfCover) {
           state.mp = Math.max(0, state.mp - 1);
           mpDrained = 1;
         }
-        const healAmt = Math.max(2, Math.round(rawDrain * 0.5));
+        const healAmt = activeCombat.severed ? 0 : Math.max(2, Math.round(rawDrain * 0.5));
         const maxBossHp = foe.maxHp || activeCombat.maxHp;
         const foeBefore = foe.hp;
         foe.hp = Math.min(maxBossHp, foe.hp + healAmt);
@@ -19145,10 +19178,12 @@
       const mult = (isBreath || isNova) ? 1.25 : 1.15;
       const nearbyVan = (hasVtt && v.findNearbyVanguard) ? v.findNearbyVanguard(foe, 10) : null;
       const vanHoldMult = nearbyVan ? 0.75 : 1.0;
-      const finalDmg = Math.max((isBreath || isNova) ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
-      const specialName = isNova ? "Arcane Nova" : (isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave"));
+      const blast = Math.max((isBreath || isNova) ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
+      const finalDmg = isNova && (activeCombat.grounded || activeCombat.voidWard) ? Math.ceil(blast/2) : blast;
+      const tempest = isNova && activeCombat.stormcaller;
+      const specialName = tempest ? "Tempest Nova" : isNova ? "Arcane Nova" : (isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave"));
       const fxCol = isNova ? "#a855f7" : (isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444"));
-      const aoeDmgType = isNova ? "force" : (isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"));
+      const aoeDmgType = tempest ? "lightning" : isNova ? "force" : (isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"));
 
       const heroInAoe = !hasVtt || (heroDistFt <= radFt);
       let anyHit = false;
@@ -19217,7 +19252,7 @@
       sfx((isBreath || isNova || isSlam) ? "bomb" : (anyHit ? "enemyHit" : "miss"));
       if (heroInAoe) {
         activeCombat.log.unshift(isNova
-          ? `✨ ${specTag} ${foe.name} detonates ${specialName} (${radFt}ft) for ${finalDmg} force dmg!`
+          ? `✨ ${specTag} ${foe.name} detonates ${specialName} (${radFt}ft) for ${finalDmg} ${aoeDmgType} dmg!`
           : (isBreath
             ? `🔥 ${specTag} ${foe.name} unleashes ${specialName} (${radFt}ft) for ${finalDmg} dmg!`
             : (isSlam
@@ -19885,14 +19920,17 @@
       }
       // An unreachable ally must not prevent treating the next wounded party member.
       for (const woundedTarget of candidates.sort((a,b) => a.ratio - b.ratio)) {
-        const sp = healSpells.find(sp => canDirectHeal("spell", sp, compUnit, woundedTarget.unit, v));
+        const patient = woundedTarget.comp || state;
+        const cap = (woundedTarget.derived || heroD).maxHp;
+        const reachable = healSpells.filter(sp => canDirectHeal("spell", sp, compUnit, woundedTarget.unit, v));
+        const sp = chooseHeal(reachable, patient.hp, cap, cd.s, (cSubP.healBonus || 0) + herbBonus);
         if (sp) {
           signalCast(compUnit, sp, true);
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.healStat || sp.stat || "spirit"] || 0;
           const hr = sp.healDice ? rollDiceSpec(sp.healDice) : { total: 0 };
-          const healAmt = Math.max(4, hr.total + (sp.healBonus || 0) + (sp.healBase || 0) + (cSubP.healBonus || 0) + herbBonus + statVal);
+          const healAmt = Math.min(cap - patient.hp, Math.max(4, hr.total + (sp.healBonus || 0) + (sp.healBase || 0) + (cSubP.healBonus || 0) + herbBonus + statVal));
           sfx("heal");
           if (woundedTarget.kind === "hero") {
             state.hp = Math.min(heroD.maxHp, state.hp + healAmt);

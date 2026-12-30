@@ -180,9 +180,9 @@ window.OAKHAVEN.registerItems({
     ac: 3,
     agility: 2,
     spirit: 2,
-    passives: { critRange: 18, bossDmgBonus: 5, dmgReduce: 2, skillBonus: { Stealth: 3, Athletics: 3 } },
+    passives: { critRange: 10, bossDmgBonus: 5, dmgReduce: 2, skillBonus: { Stealth: 3, Athletics: 3 } },
     activeAbility: { name: "Moonlit Shadow-Gallop", icon: "🌙", charges: 2, mp: 3, dmgDice: "4d8", dmgStat: "agility", dmgType: "radiant", multiStrike: 2, evadeTurns: 2, desc: "2/Day (3 MP): Spur through moonlit shadow for a double-strike of 4d8 + Agility radiant dmg (x2) and Evade (2t)!" },
-    desc: "+3 AC, +2 Agility, +2 Spirit, Crit 18-20, +5 Boss Dmg, -2 Dmg Taken, +3 Stealth & Athletics. Moonlit shadow-fey spurs from the Ivory Tower with Moonlit Shadow-Gallop."
+    desc: "+3 AC, +2 Agility, +2 Spirit, Crit 10+, +5 Boss Dmg, -2 Dmg Taken, +3 Stealth & Athletics. Moonlit shadow-fey spurs from the Ivory Tower with Moonlit Shadow-Gallop."
   },
   "bq_coalkell_maul": {
     id: "bq_coalkell_maul",
@@ -284,9 +284,9 @@ window.OAKHAVEN.registerItems({
     source: "Book of Lairs",
     agility: 1,
     luck: 2,
-    passives: { critRange: 19, goldFindPct: 15, skillBonus: { Stealth: 2, Persuasion: 2 } },
+    passives: { critRange: 11, goldFindPct: 15, skillBonus: { Stealth: 2, Persuasion: 2 } },
     activeAbility: { name: "Rotten Court Feint", icon: "🎭", charges: 2, evadeTurns: 2, selfBuffAtk: { atk: 3, turns: 2 }, desc: "2/Day: Slip behind a dazzling silver-thread flourish — Evade (2t) and +3 Attack (2t)!" },
-    desc: "+1 Agility, +2 Luck, Crit 19-20, +15% Gold, +2 Stealth & Persuasion. Feathered silver-thread mask from the Den of the Rotten Kings with Rotten Court Feint."
+    desc: "+1 Agility, +2 Luck, Crit 11+, +15% Gold, +2 Stealth & Persuasion. Feathered silver-thread mask from the Den of the Rotten Kings with Rotten Court Feint."
   },
   "bq_clockwork_chime": {
     id: "bq_clockwork_chime",
@@ -2077,9 +2077,9 @@ window.OAKHAVEN.registerItems({
     value: 150,
     atk: 4,
     might: 1,
-    passives: { undeadDmgBonus: 4, critRange: 19, bossDmgBonus: 2 },
+    passives: { undeadDmgBonus: 4, critRange: 11, bossDmgBonus: 2 },
     activeAbility: { name: "Purged Steel Cleave", icon: "⚔️", charges: 2, dmgDice: "3d6", dmgStat: "might", dmgType: "radiant", undeadDouble: true, desc: "2/Day: Swing the cleansed greatsword in a shining arc for 3d6 + Might radiant dmg (2x vs Undead)!" },
-    desc: "+4 Attack, +1 Might, +4 vs Undead, Crit 19-20, +2 Boss Dmg. Steel greatsword purged of Eagehrt's dark blood-marks with Purged Steel Cleave."
+    desc: "+4 Attack, +1 Might, +4 vs Undead, Crit 11+, +2 Boss Dmg. Steel greatsword purged of Eagehrt's dark blood-marks with Purged Steel Cleave."
   },
   "bq_crimson_hood_cloak": {
     id: "bq_crimson_hood_cloak",
@@ -2257,9 +2257,9 @@ window.OAKHAVEN.registerItems({
     agility: 1,
     spirit: 1,
     luck: 1,
-    passives: { critRange: 19, goldFindPct: 10, skillBonus: { Perception: 2, Survival: 2 } },
+    passives: { critRange: 11, goldFindPct: 10, skillBonus: { Perception: 2, Survival: 2 } },
     activeAbility: { name: "Horizon Sighting", icon: "🔭", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 1, desc: "1/Day: Scan the storm-line through the brass lens to restore +2 Luck and Evade (1t)!" },
-    desc: "+1 Agility, +1 Spirit, +1 Luck, Crit 19-20, +10% Gold, +2 Perception & Survival. Storm-salvaged captain's glass from Lonely Cove with Horizon Sighting."
+    desc: "+1 Agility, +1 Spirit, +1 Luck, Crit 11+, +10% Gold, +2 Perception & Survival. Storm-salvaged captain's glass from Lonely Cove with Horizon Sighting."
   },
   "bq_clockwork_pugilist_knuckles": {
     id: "bq_clockwork_pugilist_knuckles",
@@ -2917,9 +2917,9 @@ window.OAKHAVEN.registerItems({
     value: 115,
     agility: 1,
     luck: 2,
-    passives: { goldFindPct: 12, critRange: 19, skillBonus: { Persuasion: 2 } },
+    passives: { goldFindPct: 12, critRange: 11, skillBonus: { Persuasion: 2 } },
     activeAbility: { name: "Festival Fortune", icon: "🎀", charges: 1, ooc: true, restoreLuck: 2, evadeTurns: 2, desc: "1/Day: Invoke Per-Bastet's festival luck — restore 2 Luck and Evade attacks (2t)!" },
-    desc: "+1 Agility, +2 Luck, Crit 19-20, +12% Gold, +2 Persuasion. Silk festival charm gifted by Omar-bac-Maheem that grants Festival Fortune."
+    desc: "+1 Agility, +2 Luck, Crit 11+, +12% Gold, +2 Persuasion. Silk festival charm gifted by Omar-bac-Maheem that grants Festival Fortune."
   },
   "bq_nefertari_date_pouch": {
     id: "bq_nefertari_date_pouch",
@@ -3212,9 +3212,9 @@ window.OAKHAVEN.registerItems({
     value: 125,
     arcana: 2,
     luck: 1,
-    passives: { spellDmgBonus: 2, critRange: 19, skillBonus: { Perception: 2, Lockpicking: 1 } },
+    passives: { spellDmgBonus: 2, critRange: 11, skillBonus: { Perception: 2, Lockpicking: 1 } },
     activeAbility: { name: "Refracted Beam", icon: "🔍", charges: 2, mp: 1, dmgDice: "2d6", dmgStat: "arcana", dmgType: "radiant", desc: "2/Day (1 MP): Focus planar light into a piercing beam for 2d6 + Arcana radiant dmg!" },
-    desc: "+2 Arcana, +1 Luck, +2 Spell Dmg, Crit 19-20, +2 Perception, +1 Lockpicking. Brass clockwork monocle from Broomskill Alley with Refracted Beam."
+    desc: "+2 Arcana, +1 Luck, +2 Spell Dmg, Crit 11+, +2 Perception, +1 Lockpicking. Brass clockwork monocle from Broomskill Alley with Refracted Beam."
   },
   "bq_beacon_lens_buckler": {
     id: "bq_beacon_lens_buckler",
@@ -3301,9 +3301,9 @@ window.OAKHAVEN.registerItems({
     atk: 4,
     agility: 2,
     arcana: 1,
-    passives: { critRange: 19, bossDmgBonus: 3 },
+    passives: { critRange: 11, bossDmgBonus: 3 },
     activeAbility: { name: "Tempest Lunge", icon: "🌩️", charges: 2, mp: 2, dmgDice: "2d8", dmgStat: "agility", dmgType: "lightning", evadeTurns: 1, desc: "2/Day (2 MP): Ride a canyon gust for 2d8 + Agility lightning dmg and Evade (1t)!" },
-    desc: "+4 Attack, +2 Agility, +1 Arcana, Crit 19-20, +3 Boss Dmg. Moth-wing crested bronze spear from the Fluttering Bridge with Tempest Lunge."
+    desc: "+4 Attack, +2 Agility, +1 Arcana, Crit 11+, +3 Boss Dmg. Moth-wing crested bronze spear from the Fluttering Bridge with Tempest Lunge."
   },
   "bq_troutscales_trident": {
     id: "bq_troutscales_trident",
@@ -3472,8 +3472,8 @@ window.OAKHAVEN.registerItems({
     atk: 6,
     might: 3,
     spirit: 3,
-    passives: { critRange: 18, undeadDmgBonus: 8, bossDmgBonus: 6, lifesteal: 4 },
+    passives: { critRange: 10, undeadDmgBonus: 8, bossDmgBonus: 6, lifesteal: 4 },
     activeAbility: { name: "Imperial Sun-Cleave", icon: "☀️", charges: 3, mp: 3, dmgDice: "4d8", dmgStat: "might", dmgType: "radiant", undeadDouble: true, guaranteedCrit: true, desc: "3/Day (3 MP). Land a guaranteed critical strike. Add 4d8 + Might radiant damage once. The bonus damage doubles against undead." },
-    desc: "+6 Attack, +3 Might, +3 Spirit, Crit 18-20, +8 vs Undead, +6 Boss Dmg, Lifesteal 4. Legendary sun-gold khopesh of a buried empire with Imperial Sun-Cleave."
+    desc: "+6 Attack, +3 Might, +3 Spirit, Crit 10+, +8 vs Undead, +6 Boss Dmg, Lifesteal 4. Legendary sun-gold khopesh of a buried empire with Imperial Sun-Cleave."
   }
 });
