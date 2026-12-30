@@ -125,13 +125,13 @@
   function finish(s,place,side,pick,rev){
     const loc=S.town(place);
     if(![0,1].includes(pick)||!loc)return;
-    let label,patron;
+    let label,patron,title;
     const ok=H.commit(w=>{
       const task=w[side?"job":"active"];
       if(w.rev!==rev||!task?.ready||loc.id!==task.place)return false;
       const i=w.choices.length,c=side?task:chapters[i];
       label=side?task.options[pick]:c.paths[pick][0];
-      patron=c.patron;
+      patron=c.patron;title=c.title;
       if(!side){
         w.choices.push({hero:name(s),day:w.day,pick,initiator:task.initiator,contributors:task.contributors});
         w.active=null;
@@ -153,7 +153,15 @@
     const pay=side?18:40;
     s.gold=(s.gold||0)+pay;
     S.progress(s,"quest");
-    return label+" · "+pay+" GP · "+S.house(patron).name+" +"+(side?4:10)+S.react(s,pick?"duty":"care");
+    const changes=S.react(s,pick?"duty":"care");
+    const result=label+" · "+pay+" GP · "+S.house(patron).name+" +"+(side?4:10)+changes;
+    if(side)return result;
+    const comments=S.living(s).map(c=>O.SagaStreets.response(c,pick)).filter(Boolean);
+    if(comments.length){
+      r.history.unshift({day:S.day(s),text:[title,label,...comments].join(" • ")});
+      r.history.length=Math.min(r.history.length,36);
+    }
+    return [result,...comments].join("\n");
   }
   const charters=[
     ["Free passage · ordinary trail legs take 35 instead of 45 minutes.","Road trust · successful guard and merchant rescues earn 12 extra GP."],

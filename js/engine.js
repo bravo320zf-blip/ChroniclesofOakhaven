@@ -5547,6 +5547,8 @@
       };
       const stop=()=>{stopAutoWalk();if(inside)ti.stopWalk();};
       scenes.update({owner,place,ts,map:def,hero,cols,rows,free,path,width,height,valid,
+        view:vp,manual:townCameraManualPan||townCameraMode!=="follow",
+        reduced:!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
         host:document.getElementById("town-hub-view"),
         point:t=>({x:vp.ox+(t.x+.5)*vp.drawW/cols,y:vp.oy+(t.y+.5)*vp.drawH/rows}),
         near:t=>Math.hypot(hero.x-t.x,hero.y-t.y)<=1.5,
@@ -13968,6 +13970,71 @@
       return { fromCarry, fromVault };
     }
 
+    // Point to existing drops. The hero still has to find the entrance and win.
+    const relicTrails = {
+      "Front line":[
+        ["bk_b25_dread_colossus","bq_colossus_heart_plate","Damage reduction and retaliation"],
+        ["bk_b15_doomed_patrol","bq_ssileficus_carapace_plate","Regeneration and retaliation"],
+        ["bk_b19_seal_rhydaas","bq_rhydaas_adamantium_aegis","Block damage and punish bosses"]
+      ],
+      "Spellcraft":[
+        ["bk_b21_shadows_envy","bq_blot_soul_lantern","Cheaper spells and life steal"],
+        ["bk_b25_bleakspire","bq_bleakspire_scepter","Spell damage and mana recovery"],
+        ["bk_b9_prep_11_obsidian_pass","bq_obsidian_grove_mirror","Cast from behind a thorn ward"]
+      ],
+      "Recovery":[
+        ["bk_b16_derende_3","bq_heart_of_derende_amulet","Healing and mana recovery"],
+        ["bk_b12_zob_flesh_fails","bq_konrad_soul_signet","Healing against undead foes"],
+        ["bk_b18_tob3_deep_king","bq_deep_king_sovereign_crown","Mana recovery and life steal"]
+      ],
+      "Hunters":[
+        ["bk_b18_tob3_twisted_sanctuary","bq_twisted_claw_stiletto","Critical strikes and life steal"],
+        ["bk_b25_vault_god_king","bq_god_king_khopesh","Slay undead and drain life"],
+        ["bk_pt_12_lunar_knight","bq_lunar_knight_spurs","Critical strikes and boss damage"],
+        ["bk_b10_tob2_13_fire_fury","bq_cherufe_magma_mantle","Thorns and boss damage"]
+      ]
+    };
+    function relicStatus(id){
+      const q=ADVENTURES[id];
+      if(!q||q.reqQuest&&!state.completedQuests?.[q.reqQuest])return "Prerequisite required";
+      if(state.completedQuests?.[id])return "Quest completed";
+      if(state.discoveredQuests.includes(id))return "In journal";
+      if(state.level<q.recommendedLevel-1)return "Ask at level "+(q.recommendedLevel-1);
+      return "";
+    }
+    function forgeTrails(box){
+      const shelf=box.querySelector(".relic-rumors");
+      if(!shelf)return;
+      const owner=state;
+      for(const [role,entries] of Object.entries(relicTrails)){
+        const group=document.createElement("details");
+        const title=document.createElement("summary");
+        title.textContent=role;group.append(title);shelf.append(group);
+        for(const [id,item,benefit] of entries){
+          const q=ADVENTURES[id],it=ITEMS_DB[item];
+          if(!q||!it)continue;
+          const row=document.createElement("div");
+          row.innerHTML=renderItemThumbHtml(it);
+          const info=document.createElement("span"),name=document.createElement("strong");
+          name.textContent=it.name+" · "+it.type;
+          info.append(name,benefit);
+          const source=document.createElement("small");
+          source.textContent=q.title+" · Lv "+q.recommendedLevel+" · "+q.difficulty;
+          info.append(source);
+          const add=document.createElement("button");
+          add.type="button";
+          const refresh=()=>{const status=relicStatus(id);add.disabled=!!status;add.textContent=status||"Ask for lead";};
+          refresh();
+          add.onclick=()=>{
+            if(state!==owner||relicStatus(id)||activeCombat||state.activeAdv)return;
+            discoverAdventure(id,"Forge · "+it.name);
+            refresh();saveToSlot(activeSaveSlot,true);
+          };
+          row.append(info,add);group.append(row);
+        }
+      }
+    }
+
     function renderDistrictForge(box) {
       if (!Array.isArray(state.unlockedRecipes)) state.unlockedRecipes = [];
       const tabs = ensureStashTabs();
@@ -14089,9 +14156,14 @@
           </div>
         </div>
 
+        <details class="relic-rumors">
+          <summary>✦ Legendary leads · Ask the smith</summary>
+          <p>These relics are carried by enemies. Ask one level before the recommended level, then follow the lead in your Journal. The hunt is yours.</p>
+        </details>
         <div id="craft-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[52vh] overflow-y-auto pr-1"></div>
       `;
 
+      forgeTrails(box);
       box.querySelectorAll(".forge-tab-btn").forEach(btn => {
         btn.onclick = () => {
           currentForgeTab = btn.dataset.forgeTab;

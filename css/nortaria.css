@@ -114,3 +114,46 @@
 #nortaria-book .saga-conversation details{border-block-start:1px solid #745034;margin-top:.7rem;padding-top:.6rem}
 #nortaria-book .saga-conversation summary{color:#ffd78f;cursor:pointer;padding:.35rem 0}
 #nortaria-book .saga-conversation details p{font:1.1rem/1.5 Georgia,serif;color:#f2dfc6;white-space:pre-line}
+
+/* The map stays interactive throughout the arrival. */
+#nortaria-book aside{white-space:pre-line}
+.saga-action,.saga-street{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.saga-action{--light:#ffb552;animation:street-fade 6.8s both;background:radial-gradient(ellipse,transparent 44%,#190e204d)}
+.saga-action.region-1{--light:#7de0ce}
+.saga-action.region-2{--light:#b9cfff}
+.street-prop,.street-sign{position:absolute;transform:translate(-50%,-50%);width:clamp(48px,5vw,70px);aspect-ratio:1}
+.street-prop{margin-top:-62px;filter:drop-shadow(0 0 9px var(--light))}
+.street-prop svg,.town-crest svg{width:100%;height:100%;border-radius:50%;background:#271e27}
+.street-prop svg{animation:street-glow 2s ease-in-out infinite alternate}
+.street-wind i{position:absolute;width:4px;height:5px;top:80%;background:var(--light);box-shadow:0 0 7px var(--light);animation:street-wind 4s linear infinite}
+.region-1 .street-wind i{width:15px;height:2px}
+.region-2 .street-wind i{border-radius:50%;animation-direction:reverse}
+.saga-action[data-prop="letters"] i,.saga-action[data-prop="pages"] i{width:13px;height:8px;background:#efdabb;border:1px solid #b58452}
+.saga-action[data-prop="drum"] .street-prop:after,.saga-action[data-prop="buoy"] .street-prop:after{content:"";position:absolute;inset:0;border:2px solid var(--light);border-radius:50%;animation:street-ring 1.5s infinite}
+.street-sign{pointer-events:auto;cursor:pointer;background:transparent;border:0;filter:drop-shadow(0 2px 3px #100909);padding:0}
+.street-sign>svg{display:block;width:100%;height:100%}
+.town-crest{position:absolute;width:44%;aspect-ratio:1;top:31%;left:28%;border-radius:50%;border:1px solid #efbb70;overflow:hidden}
+.charter .town-crest{top:19%}
+.street-sign:hover,.street-sign:focus-visible{outline:2px solid #ffdf96}
+.town-local{position:absolute;margin:-12px 0 0 -23px;width:clamp(14px,1.6vw,22px);filter:drop-shadow(0 2px 2px #000);animation:street-work 4s ease-in-out infinite alternate;transform-origin:center bottom}
+.town-local svg{fill:#215747;stroke:#ffe2ac;stroke-width:1.4}
+.charter+.town-local svg{fill:#294875}
+.charter+.town-local{animation-direction:alternate-reverse}
+.street-bubble{position:absolute;pointer-events:auto;cursor:pointer;width:min(410px,90%);top:12%;left:50%;transform:translateX(-50%);background:#1d1511f5;color:#f9e5c0;border:1px solid #bc9866;border-radius:9px;padding:12px 16px;font:16px/1.4 Georgia,serif;text-align:left;box-shadow:0 4px 22px #0009}
+.street-bubble strong{display:block;color:#b8e2cb;margin-bottom:4px}
+@keyframes street-work{0%,35%{transform:rotate(-4deg)}80%,100%{transform:translateX(-6px) rotate(9deg)}}
+@keyframes street-fade{0%,100%{opacity:0}12%,80%{opacity:1}}
+@keyframes street-glow{to{transform:translateY(-9px)}}
+@keyframes street-ring{to{opacity:0;transform:scale(3.5)}}
+@keyframes street-wind{from{opacity:0}25%,65%{opacity:.85}to{transform:translate(55px,-70vh) rotate(260deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.saga-action,.saga-action *,.saga-street *{animation:none!important}}
+.relic-rumors{margin:.6rem 0;background:#191410;border:1px solid #806035;border-radius:8px;padding:.5rem .8rem;color:#e5d5b9;font:14px/1.4 system-ui}
+.relic-rumors summary{cursor:pointer;padding:.3rem 0;font:600 16px Georgia,serif;color:#f3cf87}
+.relic-rumors details{margin-top:.4rem;border-top:1px solid #60482f}
+.relic-rumors details>div{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;flex-wrap:wrap}
+.relic-rumors details>div>span{flex:1 1 150px}
+.relic-rumors strong,.relic-rumors small{display:block}
+.relic-rumors strong{color:#ffdc99}
+.relic-rumors small{color:#9fddcf}
+.relic-rumors button{border:1px solid #947450;padding:.45rem .65rem;border-radius:5px}
+.relic-rumors button:disabled{opacity:.7}

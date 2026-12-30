@@ -42,8 +42,8 @@ play(function(){
    const mem=new Map();
    global.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
    class Node {
-     children=[];style={};tags={};
-     append(...nodes){this.children.push(...nodes);for(const n of nodes)n.parent=this;}
+     children=[];style={};tags={};dataset={};
+     append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n instanceof Node)n.parent=this;}
      appendChild(n){this.append(n);return n;}
      prepend(n){n.remove();this.children.unshift(n);n.parent=this;}
      remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}
@@ -64,6 +64,20 @@ play(function(){
    const board={owner:state,place:SS.current().c.place,hero:{x:2,y:3},cols:18,rows:12,host,ts:0,
      free:()=>true,path:()=>[1,2,3],point:t=>t,valid:()=>true,near:()=>near,moving:()=>false,
      walk:steps=>walked=steps.length,talk:()=>talks++};
+   const streets=O.SagaStreets;
+   const view={ox:-140,oy:-120,drawW:1000,drawH:800};
+   const movie={...board,view,width:600,height:400,point:t=>({x:view.ox+t.x*50,y:view.oy+t.y*50})};
+   SS.update(movie);
+   const startX=host.children[0].style.left;
+   for(let i=1;i<=33;i++)SS.update({...movie,ts:i*100});
+   assert.notEqual(startX,host.children[0].style.left);
+   assert.ok(view.ox>-140 && view.ox<=0);
+   SS.close();assert.equal(host.children.length,0);
+   const route=streets.route({...board,free:(x,y)=>x!==6},{x:5,y:3});
+   assert.ok(route.length>=2&&route.every(p=>p.x<6));
+   assert.deepEqual(streets.walk(route,1),{x:5,y:3});
+   SS.update({...movie,reduced:true});
+   assert.equal(host.children.length,2);SS.close();
    SS.update(board);
    assert.equal(host.children.length,2);
    host.children[0].onclick();
@@ -99,11 +113,45 @@ play(function(){
      }else for(let j=0;j<(k==="battle"?Number(id):1);j++)W.signal(state,k,k==="aid"?c.place:id);
      assert.ok(SS.current().task.ready,c.title);
      const choices=render(c.place).actions.filter(a=>a.label.startsWith("Seal "));
-     choices[i%2].fn();choices[1-i%2].fn();
+     const pick=(i+Number(!!process.env.REVERSE))%2;
+     state.party=["Mercenary","Kindhearted","Stoic","Witty"].map((personality,id)=>({personality,id,name:personality,hp:12}));
+     const result=choices[pick].fn();
+     assert.match(result,pick?/Stoic/:/Kindhearted/);
+     assert.match(O.Society.record(state).history[0].text,pick?/Witty/:/Mercenary/);
+     choices[1-pick].fn();
+     assert.equal(O.Society.bond(state.party[pick?2:1]).trust,6);
+     assert.equal(O.Society.bond(state.party[pick?3:0]).trust,-4);
+     H.connect(null);
+     SS.update({...board,place:c.place});
+     const root=host.children.find(n=>n.className==="saga-street");
+     const sign=root.children.find(n=>n.title===c.paths[pick][0]);
+     sign.onclick();
+     assert.equal(root.children.at(-1).children[1].textContent,"“"+streets.echoes[i][pick]+"”");
+     SS.close();state.party=[];
      assert.equal(H.view().world.choices.length,i+1);
-     assert.equal(render(c.place,s).first.textContent,c.paths[i%2][0]);
+     assert.equal(render(c.place,s).first.textContent,c.paths[pick][0]);
    }
    assert.equal(SS.current(),null);assert.equal(O.WorldJournal.library(H.view().world).length,100);
+   const shelf=new Node();
+   state.level=1;
+   for(const [id,item] of Object.values(relicTrails).flat()){
+     assert.equal(ITEMS_DB[item].rarity,"legendary");
+     assert.ok(Object.values(ADVENTURES[id].pages).some(p=>p.enemy?.items?.includes(item)),id);
+     assert.match(relicStatus(id),/^Ask at level/);
+   }
+   state.level=20;
+   const save=saveToSlot,notify=toast,log=addLog;
+   let saves=0;
+   saveToSlot=()=>saves++;toast=addLog=()=>{};
+   forgeTrails({querySelector:()=>shelf});
+   const add=shelf.children[0].children[1].children.at(-1);
+   const gear=JSON.stringify([state.equipment,state.backpack]);
+   add.onclick();add.onclick();
+   assert.equal(saves,1);
+   assert.equal(relicStatus("bk_b25_dread_colossus"),"In journal");
+   assert.equal(JSON.stringify([state.equipment,state.backpack]),gear);
+   saveToSlot=save;toast=notify;addLog=log;
+   console.log("Street scenes, both trust directions, stored town outcomes and 13 legendary leads passed");
    const db={robe:{type:"armor",passives:{healBonus:4}},plain:{type:"armor"}};
    const delta=classId=>{const comp={classId,equipment:{}};return O.Party.scoreEquipmentItem("robe",comp,db)-O.Party.scoreEquipmentItem("plain",comp,db);};
    assert.ok(delta("cleric")>delta("warrior"));

@@ -139,10 +139,15 @@
   const seen=new Set();
   let live=null;
   function close(){
+    O.SagaStreets.clear();
+    removeWitness();
+  }
+  function removeWitness(){
     if(!live)return;
-    live.marker.remove();live.strip?.remove();live=null;
+    live.action?.remove();live.marker.remove();live.strip?.remove();live=null;
   }
   function dismiss(entry){
+    entry.action?.remove();entry.action=null;
     entry.strip?.remove();entry.strip=null;
     if(entry.seen)return;
     entry.seen=true;
@@ -177,12 +182,16 @@
       const skip=document.createElement("button");
       skip.type="button";skip.textContent="Skip";skip.onclick=()=>dismiss(entry);
       strip.append(stage(s),skip);board.host.append(strip);entry.strip=strip;
+      O.SagaStreets.arrival(entry,board,s);
     }
   }
   function update(board){
     if(!board)return close();
-    const s=current();
-    if(!s||s.c.place!==board.place)return close();
+    const history=O.WorldHistory.view(),s=current(history);
+    if(!s||s.c.place!==board.place){
+      removeWitness();
+      return O.SagaStreets.street(board,history,null);
+    }
     if(live && (live.owner!==board.owner||live.map!==board.map||live.flag!=="oak_saga_arrival_v1:"+s.key))close();
     if(!live)attach(board,s);
     const e=live;e.board=board;
@@ -190,7 +199,9 @@
     if(e.strip&&(s.task||e.elapsed>=12000))dismiss(e);
     const label=s.task?.ready?"Return · "+s.who:s.who;
     if(e.label!==label){e.marker.querySelector("span").textContent=label;e.label=label;}
-    const pt=e.spot?board.point(e.spot):{x:board.width/2,y:board.height*.55};
+    const position=O.SagaStreets.frame(e,board);
+    O.SagaStreets.street(board,history,e.spot);
+    const pt=position?board.point(position):{x:board.width/2,y:board.height*.55};
     e.marker.style.left=pt.x+"px";e.marker.style.top=pt.y+"px";
     if(e.pending && !board.moving()){
       e.pending=false;
