@@ -143,6 +143,21 @@ play(function(){
    v.active=true;
    e.x=6;e.y=3;e.speed=20;
    for(const row of grid)row.fill("open");
+   e.id=17;
+   fight.telegraphedSpecial={kind:"seismic_slam",foeId:e.id};
+   assert.equal(moveEnemyForTurn(v,e,fight).movedFt,0);
+   assert.equal(e.x,6);
+   delete fight.telegraphedSpecial;
+   e.isRanged=true;
+   grid[3][4]="wall";
+   v.state.companions=[{x:11,y:0,hp:30}];
+   e.rooted=1;
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"companion");
+   assert.equal(v.moveSingleEnemyAI(e,{...fight,tauntTurns:1}).targetUnit.kind,"hero");
+   e.rooted=0;
+   e.isRanged=false;
+   v.state.companions=[];
+   grid[3][4]="open";
    rootTargets([e],2);
    rootTargets([e],1);
    assert.equal(e.rooted,2);
@@ -705,6 +720,38 @@ play(function(){
    assert.ok(companion.hp>1 && companion.hp<=cd.maxHp);
    assert.equal(state.hp,baseline.maxHp);
    hero();
+ }
+ {
+   let checked=0, peak=-Infinity;
+   for(const r of CRAFT_RECIPES){
+     const item=ITEMS_DB[r.result], fee=forgeQuote(r);
+     assert.ok(Number.isFinite(fee) && fee>0,r.result);
+     assert.ok(!r.mats[r.result]);
+     if(!EQUIP_COMPARE_SLOTS.includes(item.type)){
+       assert.equal(fee,getEffectiveForgeGold(r.gold));
+       continue;
+     }
+     const inputs=Object.entries(r.mats).reduce((sum,[id,n])=>sum+n*ITEMS_DB[id].value,0);
+     const profit=item.value-inputs-fee;
+     assert.ok(profit<=20,r.result);
+     const skilled=forgeQuote(r,{skills:["Tinkering","Intimidation"]});
+     assert.ok(skilled<=fee && item.value-inputs-skilled<=30,r.result);
+     peak=Math.max(peak,profit);
+     checked++;
+   }
+   for(const {stock} of Object.values(SHOPS))for(const {id,price} of stock){
+     assert.ok(getEffectiveShopBuyPrice(price*0.5,id)>ITEMS_DB[id].value,id);
+     for(const qty of [1,2,4,6,10,20]){
+       const count=Math.min(qty,8);
+       const paid=tradeTotal(id,{qty,target:3},count,price*0.5);
+       const sold=tradeTotal(id,{qty:qty-count,target:3},count);
+       let single=0;
+       for(let i=0;i<count;i++)single+=tradeTotal(id,{qty:qty-i,target:3},1,price*0.5);
+       assert.equal(paid,single);
+       assert.ok(paid>=sold+count,id);
+     }
+   }
+   console.log("Forge and shops passed",CRAFT_RECIPES.length,checked,peak);
  }
  const originalShield = state.equipment.offhand;
  const gear = Object.values(ITEMS_DB).filter(it => ["weapon","offhand","ranged","armor","cloak","accessory"].includes(it.type));

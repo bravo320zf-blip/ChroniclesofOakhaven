@@ -496,6 +496,10 @@
     const entry = town.stock[itemId];
     const qty = entry ? entry.qty : 0;
     const target = entry ? Math.max(1, entry.target) : 3;
+    return stockPriceInfo(qty, target);
+  }
+
+  function stockPriceInfo(qty, target) {
     const ratio = qty / target;
     let mult = 1;
     let tag = "";
@@ -585,6 +589,7 @@
     ensure,
     advanceMinutes,
     getItemPriceInfo,
+    stockPriceInfo,
     recordPlayerTrade,
     getCitizensOnMap,
     checkNodeEncounter,

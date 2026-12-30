@@ -2071,6 +2071,14 @@
       if ((activeCombat?.tauntTurns || 0) > 0) {
         // Taunt compels enemy toward the Hero!
       } else {
+        // Prefer an available shot to chasing an obscured target. Respect melee engagement.
+        const center = Math.floor(unitSize(e) / 2);
+        const clearShot = c => unitDistFt(e, c.unit) <= 45 &&
+          !checkLineAndCover(s.grid, e.x + center, e.y + center, c.x, c.y).blocked;
+        if (e.isRanged && !candidates.some(c => unitDistFt(e,c.unit) <= 5)) {
+          const shots = candidates.filter(clearShot);
+          if (shots.length) candidates.splice(0, candidates.length, ...shots);
+        }
         candidates.sort((a, b) => {
           const da = unitDistFt(e, a);
           const db = unitDistFt(e, b);

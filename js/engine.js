@@ -95,7 +95,9 @@
       for (const r of resist) { if (vuln.has(r)) vuln.delete(r); }
 
       if (isBoss && abilities.length === 0) {
-        if (/(vampire|lich|wraith|necromancer|warlock|witch|specter|banshee|sorcerer)/.test(txt)) {
+        if (/the worm king\b/.test(txt)) {
+          abilities.push("seismic_slam", "soul_drain", "shield_wall");
+        } else if (/(vampire|lich|wraith|necromancer|warlock|witch|specter|banshee|sorcerer)/.test(txt)) {
           abilities.push("soul_drain", "summon_minion");
         } else if (/(dragon|drake|wyrm|demon|pyro|frost|ice|elemental|mage)/.test(txt)) {
           abilities.push("breath", "shield_wall");
@@ -1916,10 +1918,9 @@
 
     function getEffectiveShopBuyPrice(basePrice, itemId, st = state) {
       const raw = Math.max(1, Math.round(Number(basePrice) || 1));
-      if (!partyHasSkill("Persuasion", st)) return raw;
-      const discounted = Math.max(1, Math.round(raw * 0.90));
+      const discounted = partyHasSkill("Persuasion", st) ? Math.round(raw * 0.90) : raw;
       const sellVal = ITEMS_DB[itemId]?.value || 0;
-      return sellVal > 0 ? Math.max(sellVal + 1, discounted) : discounted;
+      return Math.max(sellVal + 1, discounted);
     }
 
     function getEffectiveForgeGold(baseGold, st = state) {
@@ -1927,6 +1928,16 @@
       if (!raw) return 0;
       const pct = Math.min(0.25, (partyHasSkill("Tinkering", st) ? 0.15 : 0) + (partyHasSkill("Intimidation", st) ? 0.10 : 0));
       return pct > 0 ? Math.max(1, Math.round(raw * (1 - pct))) : raw;
+    }
+
+    function forgeQuote(rec, st = state) {
+      const fee = getEffectiveForgeGold(rec.gold, st);
+      const item = ITEMS_DB[rec.result];
+      if (!item || !EQUIP_COMPARE_SLOTS.includes(item.type)) return fee;
+      // Limit resale gains at base prices. Skilled crafters keep up to 10 GP extra.
+      const inputs = Object.entries(rec.mats).reduce((sum,[id,n]) => sum + n * (ITEMS_DB[id]?.value || 0), 0);
+      const margin = Math.min(20, Math.ceil(item.value * 0.10)) + Math.min(10, Math.max(0, rec.gold - fee));
+      return Math.max(fee, item.value - inputs - margin);
     }
 
     function getEffectiveGuildCost(baseCost, kind = "stat", st = state) {
@@ -13256,7 +13267,7 @@
       if (entry.qty === 0) return '<button disabled class="text-stone-500">Sold out</button>';
       const bulk = entry.qty == null ? 10 : entry.qty;
       const button = (n,label) => {
-        const cost = price * n;
+        const cost = typeof price === "function" ? price(n) : price * n;
         const ok = funds >= cost;
         return `<button type="button" data-buy-count="${n}" class="px-2 py-1 rounded-lg font-bold ${ok ? "btn-gold" : "bg-stone-800 text-stone-500"}" ${ok ? "" : "disabled"}>${label} · ${cost} GP</button>`;
       };
@@ -13279,18 +13290,39 @@
 
     function isFavorite(id) { return !!state.favorites?.includes(id); }
 
-    function saleQuote(id,location) {
-      const mult = location && window.OAKHAVEN.WorldEconomy?.getItemPriceInfo?.(state,location,id)?.mult;
-      return Math.max(1,Math.round((ITEMS_DB[id].value||1)*(mult||1)));
+    // Match the buy floor to the resale price AFTER each unit leaves the shop.
+    // Bulk trades cross the same demand thresholds as individual trades.
+    function tradeTotal(id, stock, count, buyBase = null, offset = 0) {
+      const value = ITEMS_DB[id].value || 1;
+      const buying = buyBase !== null;
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        const qty = Math.max(0, (stock?.qty || 0) + (buying ? -i-1 : offset+i));
+        const mult = stock ? window.OAKHAVEN.WorldEconomy.stockPriceInfo(qty,stock.target).mult : 1;
+        const resale = Math.max(1,Math.round(value * mult));
+        if (buying) {
+          const current = stock ? window.OAKHAVEN.WorldEconomy.stockPriceInfo(Math.max(0,stock.qty-i),stock.target).mult : 1;
+          total += Math.max(resale+1, getEffectiveShopBuyPrice(buyBase*current,id));
+        } else total += resale;
+      }
+      return total;
+    }
+
+    function saleQuote(id,location,count=1,offset=0) {
+      const stock = location && window.OAKHAVEN.WorldEconomy?.getItemPriceInfo?.(state,location,id);
+      return tradeTotal(id,stock,count,null,offset);
     }
 
     function junkQuote(location) {
       const entries = [];
+      const sold = new Map();
       state.backpack.forEach((entry,i)=>{
         const id=getEntryId(entry), it=ITEMS_DB[id], qty=getEntryQty(entry);
         if (!it || isFavorite(id) || !(it.type==="valuable" ||
           (it.type==="schematic" && state.unlockedRecipes?.includes(it.unlocksRecipe)))) return;
-        entries.push({i,id,qty,value:saleQuote(id,location)*qty});
+        const offset = sold.get(id) || 0;
+        entries.push({i,id,qty,value:saleQuote(id,location,qty,offset)});
+        sold.set(id,offset+qty);
       });
       return entries;
     }
@@ -13390,19 +13422,19 @@
         const it = ITEMS_DB[entry.id];
         if (!it) return;
         const ecoPrice = window.OAKHAVEN?.WorldEconomy?.getItemPriceInfo?.(state, settlement.id, entry.id);
-        const supplyMult = ecoPrice?.mult || 1;
-        const effPrice = Math.max(it.value + 1, getEffectiveShopBuyPrice(entry.price * (1+(terms?.pct || 0)/100) * supplyMult, entry.id));
+        const buyCost = n => tradeTotal(entry.id, ecoPrice, n, entry.price * (1+(terms?.pct || 0)/100));
+        const effPrice = buyCost(1);
         const soldOut = entry.qty === 0;
 
         const r = document.createElement("div");
         r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
         r.innerHTML = `<div class="min-w-0"><div data-item-name class="font-bold text-amber-200 inline-block">${it.name}</div><div class="text-[10px] text-stone-400 break-words">${it.desc || ""}</div><div class="text-[10px] ${soldOut?"text-stone-500":"text-emerald-300"}">${entry.qty===null?"Regular supply":soldOut?"Sold out until delivery":`${entry.qty} in stock`}</div></div>
-          ${purchaseActions(entry, effPrice, getTownGold())}`;
+          ${purchaseActions(entry, buyCost, getTownGold())}`;
         r.querySelectorAll("[data-buy-count]").forEach(button => button.onclick = () => {
           const count = Number(button.dataset.buyCount);
           const live = markets.shop(state, settlement, currentShop, getWorldTimeInfo(state).day).stock.find(e=>e.id===entry.id);
           if (live !== entry || (live.qty != null && count > live.qty)) return renderDistrictMarket(box);
-          const total = effPrice * count;
+          const total = buyCost(count);
           if (getTownGold() < total) return toast("Not enough gold!", "bad");
           if (terms && terms.pct !== window.OAKHAVEN.Society.market(state,settlement.id).pct) return renderDistrictMarket(box);
           if (!packPurchase(entry.id, count)) return;
@@ -13430,12 +13462,13 @@
           const it = ITEMS_DB[id];
           if (!it) return;
           const sellUnit = saleQuote(id,settlement.id);
+          const sellStack = saleQuote(id,settlement.id,qty);
           const r = document.createElement("div");
           r.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-950 border border-stone-800 text-xs";
           r.innerHTML = `<div><div data-item-name class="font-bold text-stone-200 inline-block">${it.name}${qty > 1 ? ` <span class="text-amber-300">x${qty}</span>` : ""}</div><div class="text-[10px] text-stone-400">${it.desc}</div></div>
             <div class="flex items-center gap-1 shrink-0">
               ${qty > 1 ? `<button data-sell="1" class="px-2 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-bold">Sell 1 (+${sellUnit}g)</button>` : ""}
-              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellUnit * qty} GP</button>
+              <button data-sell="all" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 font-bold">+${sellStack} GP</button>
             </div>`;
           if (isFavorite(id)) {
             r.querySelectorAll("button").forEach(b=>{b.disabled=true;b.textContent="Protected";});
@@ -13445,10 +13478,11 @@
             const sellQty = b.dataset.sell === "1" ? 1 : qty;
             if (sellQty >= qty) state.backpack.splice(i, 1);
             else state.backpack[i] = { id, qty: qty - sellQty };
-            state.gold += sellUnit * sellQty;
+            const proceeds = sellQty === 1 ? sellUnit : sellStack;
+            state.gold += proceeds;
             window.OAKHAVEN?.WorldEconomy?.recordPlayerTrade?.(state, settlement.id, id, sellQty, 0);
             sfx("coin");
-            toast(`Sold ${sellQty}x ${it.name} for ${sellUnit * sellQty} GP!`, "good");
+            toast(`Sold ${sellQty}x ${it.name} for ${proceeds} GP!`, "good");
             saveToSlot(activeSaveSlot,true);
             renderDistrictMarket(box);
             renderSheet();
@@ -13835,8 +13869,8 @@
       ];
 
       const canAffordRecipe = (rec) => {
-        const hasSpace = state.backpack.length < 12 || tabs.some(t => t.length < 20);
-        if (!hasSpace || totalGold < getEffectiveForgeGold(rec.gold)) return false;
+        const hasSpace = canFitItemInBackpack(rec.result) || tabs.some((_,i) => canTabAcceptMore(i, rec.result));
+        if (!hasSpace || totalGold < forgeQuote(rec)) return false;
         return Object.entries(rec.mats).every(([mid, need]) => countMaterial(mid) >= need);
       };
 
@@ -13972,8 +14006,8 @@
         const resItem = ITEMS_DB[rec.result];
         if (!resItem) return;
 
-        const forgeGold = getEffectiveForgeGold(rec.gold);
-        const hasSpace = state.backpack.length < 12 || tabs.some(t => t.length < 20);
+        const forgeGold = forgeQuote(rec);
+        const hasSpace = canFitItemInBackpack(rec.result) || tabs.some((_,i) => canTabAcceptMore(i, rec.result));
         let canCraft = totalGold >= forgeGold && hasSpace;
 
         const matBadges = Object.entries(rec.mats).map(([mid, need]) => {
@@ -14003,20 +14037,19 @@
             <div class="flex flex-wrap gap-1">${matBadges}</div>
           </div>
           <button class="w-full py-2 rounded-lg text-xs font-bold ${canCraft ? "btn-gold" : "bg-stone-800 text-stone-500 cursor-not-allowed"}" ${canCraft ? "" : "disabled"}>
-            ⚒️ Craft (${forgeGold} GP${forgeGold < rec.gold ? ` • Saved ${rec.gold - forgeGold}` : ""})
+            ⚒️ Craft (${forgeGold} GP${forgeGold > rec.gold ? " • Includes smithing premium" : forgeGold < rec.gold ? ` • Saved ${rec.gold - forgeGold}` : ""})
           </button>
         `;
 
         c.querySelector("button").onclick = () => {
           const curTotalGold = (state.gold || 0) + (state.vaultGold || 0);
-          const craftGold = getEffectiveForgeGold(rec.gold);
+          const craftGold = forgeQuote(rec);
           if (curTotalGold < craftGold) return toast("Not enough Gold (carried + Vault)!", "bad");
           for (const [mid, need] of Object.entries(rec.mats)) {
             if (countMaterial(mid) < need) return toast(`Not enough ${ITEMS_DB[mid]?.name || mid}!`, "bad");
           }
 
-          Object.entries(rec.mats).forEach(([mid, need]) => consumeMaterial(mid, need));
-
+          // Reserve the output before spending materials. Vault filters can reject a deposit.
           let sentToVault = false;
           if (addItemToContainer("backpack", rec.result, 1, 12) <= 0) {
             if (addItemToAnyStashTab(rec.result, 1) <= 0) {
@@ -14025,6 +14058,7 @@
             sentToVault = true;
           }
 
+          Object.entries(rec.mats).forEach(([mid, need]) => consumeMaterial(mid, need));
           const { fromVault } = spendGoldWithVault(craftGold);
           if (sentToVault) persistVaultChange();
           const notes = [];
@@ -18884,8 +18918,8 @@
           const teleLabels = {
             shield_wall: "Iron Bulwark (+4 AC, Breaks to Magic/Shred)",
             summon_minion: "Summon Thrall",
-            poison_spit: "Venomous Miasma (Party Toxin — Healer Purges)",
-            soul_drain: "Soul Siphon (LoS)",
+            poison_spit: "Venomous Miasma (45ft, take cover)",
+            soul_drain: "Soul Siphon (35ft, break sight)",
             seismic_slam: "Seismic Slam (10ft)",
             breath: "Elemental Surge (10ft)",
             nova: "Arcane Nova (10ft)",
@@ -18897,7 +18931,13 @@
             v.state.bossTelegraph = { kind: nextAb, label: teleLabel, foeId: foe.id };
             v.spawnFloat(foe.x, foe.y, `⚠️ CHARGING ${teleLabel.toUpperCase()}`, "#fbbf24");
           }
-          activeCombat.log.unshift(`⚠️ [TELEGRAPH] ${foe.name} prepares ${teleLabel} for next turn — Stun, take cover, or step clear!`);
+          const cue = {
+            soul_drain: "Break sight or move beyond 35 ft",
+            poison_spit: "Take cover to avoid the toxin",
+            shield_wall: "Break the guard with magic or armor shred",
+            summon_minion: "Stun to stop reinforcements"
+          }[nextAb] || "Step outside the marked tiles";
+          activeCombat.log.unshift(`⚠️ [TELEGRAPH] ${foe.name} prepares ${teleLabel} for next turn — ${cue}!`);
         }
         return false;
       }
@@ -20002,7 +20042,15 @@
     }
 
     function moveEnemyForTurn(board,foe,fight) {
-      const move=board.moveSingleEnemyAI(foe,fight);
+      // Resolve a charged attack from the advertised position, even if the target escaped.
+      const warning = fight.telegraphedSpecial;
+      const charging = warning && warning.foeId === foe.id &&
+        ["seismic_slam","breath","nova","cleave","soul_drain","poison_spit"].includes(warning.kind);
+      if (charging) {
+        board.state.turn = "enemy";
+        foe.reactionUsed = false;
+      }
+      const move = charging ? {canAttack:false, movedFt:0} : board.moveSingleEnemyAI(foe,fight);
       // Count the affected foe's own turns regardless of initiative.
       if (foe.rooted>0) foe.rooted--;
       return move;
@@ -20052,7 +20100,7 @@
         activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : ai.disengaged ? "disengages and moves" : "moves"} ${ai.movedFt} ft!`);
       }
 
-      const usedBossSpecial = !ai.dashed && !ai.disengaged && (fieldAid(foe,v) || executeBossSpecialOnFoe(foe, ai));
+      const usedBossSpecial = !ai.dashed && !ai.disengaged && ((activeCombat.telegraphedSpecial?.foeId !== foe.id && fieldAid(foe,v)) || executeBossSpecialOnFoe(foe, ai));
       if (!usedBossSpecial && ai.canAttack) {
         const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
         const er = roll2d6();
