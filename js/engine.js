@@ -19981,15 +19981,14 @@
         ? v.moveSingleEnemyAI(foe, activeCombat)
         : { canAttack: true, isRanged: false, movedFt: 0, hasHalfCover: false, targetUnit: { kind: "hero", unit: { x: 0, y: 0 } } };
       if (ai.movedFt > 0) {
-        activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : "moves"} ${ai.movedFt} ft!`);
+        activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : ai.disengaged ? "disengages and moves" : "moves"} ${ai.movedFt} ft!`);
       }
 
-      const usedBossSpecial = (!ai.dashed && fieldAid(foe,v)) || executeBossSpecialOnFoe(foe, ai);
+      const usedBossSpecial = !ai.dashed && !ai.disengaged && (fieldAid(foe,v) || executeBossSpecialOnFoe(foe, ai));
       if (!usedBossSpecial && ai.canAttack) {
         const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
         const er = roll2d6();
-        const flankers = (!ai.isRanged && tgt.unit && v?.countAdjacentEnemies) ? v.countAdjacentEnemies(tgt.unit, foe) : 0;
-        const flankBonus = flankers > 0 ? 2 : 0;
+        const flankBonus = !ai.isRanged && v?.hasFlank(foe,tgt.unit) ? 2 : 0;
         const atk = activeCombat.atk + flankBonus + commanderBonus(foe,v) - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
         foe.petBlind = 0;
         const coverBonus = ai.hasHalfCover ? 2 : 0;

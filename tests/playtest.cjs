@@ -92,13 +92,58 @@ play(function(){
    }
    assert.ok(!activeCombat,'battle stalled');
  }
+ // Deterministic positioning checks independent of map art and spawn order.
+ {
+   const saved=v.state, float=v.spawnFloat;
+   v.spawnFloat=()=>{};
+   const hero={x:1,y:3,hp:30};
+   const e={name:"Scout",x:7,y:3,hp:15,isRanged:true,speed:30};
+   const grid=Array.from({length:8},()=>Array(12).fill("open"));
+   const fight={underFire:true,log:[]};
+   v.state={hero,enemies:[e],companions:[],allies:[],grid,zones:[]};
+   grid[3][2]="cover";
+   assert.ok(v.checkUnitLos(e,hero).halfCover);
+   const shift=v.moveSingleEnemyAI(e,fight);
+   assert.ok(shift.canAttack && shift.movedFt>0 && shift.movedFt<=20 && !shift.hasHalfCover);
+   assert.equal(v.moveSingleEnemyAI(e,fight).movedFt,0);
+   grid[3][2]="open";
+   Object.assign(e,{x:2,y:3,rooted:1});
+   v.state.round=1;
+   assert.equal(v.moveSingleEnemyAI(e,fight).movedFt,0);
+   e.rooted=0;
+   const withdrawal=v.moveSingleEnemyAI(e,fight);
+   assert.ok(withdrawal.disengaged && !withdrawal.canAttack);
+   v.state.round++;
+   Object.assign(e,{x:2,y:3});
+   const stand=v.moveSingleEnemyAI(e,fight);
+   assert.ok(stand.canAttack && !stand.movedFt && !stand.isRanged);
+   Object.assign(e,{x:5,y:3,isRanged:false,speed:10});
+   for(let y=0;y<6;y++)grid[y][4]="wall";
+   const detour=v.moveSingleEnemyAI(e,fight);
+   assert.ok(detour.dashed && !detour.canAttack && detour.movedFt<=20);
+   assert.ok(e.y>=6);
+   for(let i=0;i<4 && v.getUnitDistFt(e,hero)>5;i++)v.moveSingleEnemyAI(e,fight);
+   assert.equal(v.getUnitDistFt(e,hero),5);
+   Object.assign(e,{x:2,y:3});
+   const other={x:2,y:2,hp:12};
+   v.state.enemies.push(other);
+   assert.ok(!v.hasFlank(e,hero));
+   other.x=0;
+   assert.ok(v.hasFlank(e,hero));
+   other.stunned=1;
+   assert.ok(!v.hasFlank(e,hero));
+   v.state=saved;v.spawnFloat=float;
+   console.log("Cover, detours and flanking passed");
+ }
  if(process.env.GAUNTLET){
    const noop=()=>{};
    rollTavernPatrons=toast=renderSheet=renderPartyBar=saveToSlot=enterTown=addLog=renderAdvPage=renderCombatPanel=noop;
+   const crossfire=process.env.GAUNTLET==="crossfire";
    const level=5;
    const pages={1:{title:"Road",text:"Approach",choices:[]}};
    for(let i=2;i<=4;i++)pages[i]={title:"Pass",text:"Fight",choices:[],
-     enemy:{name:i===3?"Road Archer":"Road Raider",hp:21,dmg:4,atk:3,ac:11,xp:1,gold:0}};
+     enemy:{name:(crossfire?i!==3:i===3)?"Road Archer":"Road Raider",xp:1,gold:0,
+       ...(crossfire?{hp:26,dmg:6,atk:5,ac:14}:{hp:21,dmg:4,atk:3,ac:11})}};
    ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
    for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion"]){
      const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
@@ -120,8 +165,12 @@ play(function(){
        startAdventure("_road");
        for(let j=0;j<3;j++){
          goToAdvPage(2+j);
-         // Keep sight lines open so random obstacles do not decide class comparisons.
+         // Use repeatable terrain and keep all starting squares clear.
          for(const row of v.state.grid)row.fill("open");
+         if(crossfire){
+           const center=Math.floor(v.state.grid[0].length/2),occupied=v.getBlockedSet(null);
+           for(const y of [1,3,5])if(!occupied.has(center+","+y))v.state.grid[y][center]="cover";
+         }
          v.recomputeHeroReachable();
          used=false;opening=sc.abilities.find(a=>a.level===5&&a.type==="active");
          battle(bow?"ranger":"warrior",true);

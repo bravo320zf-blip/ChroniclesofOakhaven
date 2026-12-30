@@ -2044,6 +2044,15 @@
       return minion;
     },
 
+    // Score the same geometry for movement and the actual attack roll.
+    hasFlank(attacker, target, at=attacker) {
+      if (!this.state || !target || unitDistFt(at,target)>5) return false;
+      const center=(u,k)=>u[k]+(unitSize(u)-1)/2;
+      const side=(u,k)=>center(u,k)-center(target,k);
+      return this.state.enemies.some(other=>other!==attacker && other.hp>0 && !other.stunned &&
+        unitDistFt(other,target)<=5 && side(other,"x")*side(at,"x")+side(other,"y")*side(at,"y")<0);
+    },
+
     // Move a SINGLE enemy tactically toward nearest living Hero, Companion, or Summon
     moveSingleEnemyAI(e, activeCombat) {
       const s = this.state;
@@ -2098,9 +2107,19 @@
         return { targetUnit: chosen, canAttack: curDist <= enemyRange && !los.blocked, isRanged: e.isRanged && curDist > 5, movedFt: 0, rooted: true, hasHalfCover: curDist > 5 && los.halfCover };
       }
 
+      // Cover is directional. Prefer a protected firing position with a clear shot back.
+      const tradingShots = activeCombat.underFire && chosen.kind==="hero";
+      const protectedAt = (x,y) => tradingShots && checkLineAndCover(s.grid,tgt.x,tgt.y,x,y).halfCover;
+      const angle = (x,y,outgoing) => (protectedAt(x,y)?1:0) - (outgoing.halfCover?1:0);
       if (curDist <= enemyRange && !los.blocked) {
         const crowded=e.wing && s.enemies.some(o=>o!==e && o.hp>0 && unitDistFt(e,o)<=5);
-        if (e.isRanged && (curDist <= 10 || isHazard(e.x, e.y) || crowded)) {
+        const retreat = curDist <= 10 || isHazard(e.x,e.y) || crowded;
+        const currentAngle = angle(e.x,e.y,los);
+        // A melee character who catches an archer earns a turn of pressure.
+        // Allow a safe disengage, then hold ground on the next turn.
+        const pinned = curDist<=5;
+        const recovering = e.disengagedRound === s.round-1;
+        if (e.isRanged && (!recovering || isHazard(e.x,e.y)) && (retreat || (tradingShots && currentAngle<1))) {
           const reach = computeReachable(s.grid, e.x, e.y, Math.min(20, e.speed), blocked, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
           let best = null, bestScore = Infinity;
           for (let y = 0; y <= ROWS - sz; y++) {
@@ -2110,7 +2129,9 @@
                 const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
                 if (!l2.blocked && d >= 15 && d <= 35) {
                   const clustered=crowded && s.enemies.some(o=>o!==e && o.hp>0 && tileToUnitChebyshev(x,y,o)<2);
-                  const sc = Math.abs(d - 25) + (isHazard(x, y) ? 60 : 0) + (clustered?15:0);
+                  const quality = angle(x,y,l2);
+                  if (isHazard(x,y) || (!retreat && quality<=currentAngle)) continue;
+                  const sc = Math.abs(d-25) + (clustered?15:0) - quality*12 + reach.dist[y][x]*0.1;
                   if (sc < bestScore) { bestScore = sc; best = { x, y, c: reach.dist[y][x] }; }
                 }
               }
@@ -2119,7 +2140,12 @@
           if (best) {
             e.x = best.x; e.y = best.y;
             const l3 = checkLineAndCover(s.grid, e.x + Math.floor(sz / 2), e.y + Math.floor(sz / 2), tgt.x, tgt.y);
-            this.spawnFloat(e.x, e.y, "🏹 KITE!", "#c084fc");
+            if (pinned) {
+              e.disengagedRound=s.round;
+              this.spawnFloat(e.x,e.y,"DISENGAGE","#c084fc");
+              return {targetUnit:chosen,canAttack:false,isRanged:true,movedFt:best.c,disengaged:true,hasHalfCover:l3.halfCover};
+            }
+            this.spawnFloat(e.x, e.y, retreat ? "🏹 KITE!" : "REPOSITION", "#c084fc");
             return { targetUnit: chosen, canAttack: true, isRanged: true, movedFt: best.c, hasHalfCover: l3.halfCover };
           }
         }
@@ -2139,10 +2165,8 @@
           const l2 = checkLineAndCover(s.grid, x + Math.floor(sz / 2), y + Math.floor(sz / 2), tgt.x, tgt.y);
           const targetD = e.isRanged ? 25 : 5;
           const hazPen = isHazard(x, y) ? 45 : 0;
-          const flank = d <= 5 && !e.isRanged && s.enemies.some(other =>
-            other !== e && other.hp>0 && unitDistFt(other,tgt)<=5 &&
-            (other.x-tgt.x)*(x-tgt.x)+(other.y-tgt.y)*(y-tgt.y)<0);
-          const conceal = activeCombat.underFire && l2.halfCover && d>5 ? 4 : 0;
+          const flank = d<=5 && !e.isRanged && this.hasFlank(e,tgt,{x,y,sizeTiles:sz});
+          const conceal = d>5 && tradingShots ? (e.isRanged ? angle(x,y,l2)*6 : protectedAt(x,y)?4:0) : 0;
           let formationCost=0;
           if(organized){
             const side=Math.abs(e.x-tgt.x)>=Math.abs(e.y-tgt.y)?y-tgt.y:x-tgt.x;
@@ -2157,30 +2181,47 @@
         }
       }
 
+      // A direct approach can stall at a wall. Plan to a reachable attack square,
+      // then follow only the part of that route the enemy can afford this turn.
+      if (best && (best.blocked || best.d>enemyRange)) {
+        const route = computeReachable(s.grid,e.x,e.y,Infinity,blocked,
+          {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
+        let end=null, cost=Infinity;
+        for(let y=0;y<=ROWS-sz;y++)for(let x=0;x<=COLS-sz;x++){
+          const distance=route.dist[y][x];
+          if(distance>=cost || anchorDistTgt(x,y)>enemyRange || isHazard(x,y))continue;
+          const view=checkLineAndCover(s.grid,x+Math.floor(sz/2),y+Math.floor(sz/2),tgt.x,tgt.y);
+          if(!view.blocked){end={x,y,view};cost=distance;}
+        }
+        if(end){
+          const budget=e.speed+(charge && cost<=e.speed+10 ? 10 : 0);
+          const steps=reconstructStepPath(route,e.x,e.y,end.x,end.y);
+          let spent=0;
+          for(const step of steps){
+            if(spent+step.stepCost>budget)break;
+            spent+=step.stepCost;
+          }
+          const dash=cost>budget;
+          for(const step of steps){
+            const c=route.dist[step.y][step.x];
+            if(c>spent+(dash?e.speed:0))break;
+            if(!isHazard(step.x,step.y))best={x:step.x,y:step.y,c,d:anchorDistTgt(step.x,step.y),
+              blocked:c<cost,halfCover:end.view.halfCover,dashed:c>spent};
+          }
+        }
+      }
+
       if (best && (best.x !== e.x || best.y !== e.y)) {
-        if (charge && best.c > e.speed) {
+        if (charge && !best.dashed && best.c > e.speed) {
           e.charged = true;
           activeCombat.log.unshift(e.name+" charges through the opening!");
           this.spawnFloat(best.x,best.y,"CHARGE","#fbbf24");
         }
         e.x = best.x; e.y = best.y;
         const canAtk = best.d <= enemyRange && !best.blocked;
-        if (!canAtk) {
-          const blk2 = this.getBlockedSet(e);
-          const reach2 = computeReachable(s.grid, e.x, e.y, e.speed, blk2, {isAquatic:!!e.isAquatic,sizeTiles:sz,avoidExit:true});
-          let dashBest = null, dashScore = best.d;
-          for (let y = 0; y <= ROWS - sz; y++) {
-            for (let x = 0; x <= COLS - sz; x++) {
-              if (!isFinite(reach2.dist[y][x]) || !canUnitFit(s.grid, x, y, sz, blk2)) continue;
-              const d2 = anchorDistTgt(x, y);
-              if (d2 < dashScore) { dashScore = d2; dashBest = { x, y, c: reach2.dist[y][x] }; }
-            }
-          }
-          if (dashBest) {
-            e.x = dashBest.x; e.y = dashBest.y;
-            this.spawnFloat(e.x, e.y, "DASH!", "#f87171");
-            return { targetUnit: chosen, canAttack: false, isRanged: false, movedFt: best.c + dashBest.c, dashed: true, hasHalfCover: false };
-          }
+        if (best.dashed) {
+          this.spawnFloat(e.x,e.y,"DASH!","#f87171");
+          return {targetUnit:chosen,canAttack:false,isRanged:false,movedFt:best.c,dashed:true,hasHalfCover:false};
         }
         return { targetUnit: chosen, canAttack: canAtk, isRanged: e.isRanged && best.d > 5, movedFt: best.c, hasHalfCover: best.d > 5 && best.halfCover };
       }
