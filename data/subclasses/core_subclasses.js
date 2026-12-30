@@ -14,7 +14,7 @@ window.OAKHAVEN.registerSubclasses([
       {
         level: 1, name: "Improved Critical", type: "passive", icon: "⚔️",
         critRange: 11, bonusAtk: 1,
-        desc: "Passive: Weapon strikes land Critical Hits on 11+ (2d6) and gain +1 Attack."
+        desc: "Passive: Weapon strikes land Critical Hits on 11+ (2d6) and gain +1 Attack. Land a basic melee strike to parry up to 2 damage from the next melee hit before your turn."
       },
       {
         level: 5, name: "Relentless Surge", type: "active", castingTime: "bonus", icon: "⚡",
@@ -312,7 +312,7 @@ window.OAKHAVEN.registerSubclasses([
         mp: 3, aoe: { radiusSq: 2, hazard: "web", duration: 3, dmgPerTurn: 4, label: "Razor Briars" },
         dmgDice: "2d6", dmgStat: "spirit", dmgType: "nature", rootTurns: 2, dot: { dmg: 4, turns: 3, label: "Bleeding" },
         epicVfx: "epic_nature",
-        desc: "Active (3 MP): Grow Razor Briars AoE (2d6 + Spirit dmg), ROOT target (2t), & inflict Bleed (4/t, 3t)."
+        desc: "Active (3 MP): Grow Razor Briars AoE (2d6 + Spirit dmg), root foes in the field for 2 turns & inflict Bleed (4/t, 3t)."
       },
       {
         level: 10, name: "Awaken Ironwood Treant", type: "active", icon: "🌳",

@@ -7,7 +7,7 @@ window.OAKHAVEN.registerClasses([
   {
     id: "warrior",
     name: "Warrior",
-    desc: "+4 Max HP. Frontline Steel & Action Surge champion. Starts with Iron Longsword & Wooden Buckler.",
+    desc: "+4 Max HP. Shield Advance blocks up to 3 extra damage from the first ranged hit between turns and grants +10 ft next turn. Starts with Iron Longsword & Wooden Buckler.",
     bonusHp: 4,
     bonusMp: 0,
     gear: { weapon: "iron_sword", armor: "leather_armor", offhand: "wooden_shield", accessory: null, cloak: "travel_cloak" },

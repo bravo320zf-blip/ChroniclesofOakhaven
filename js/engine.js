@@ -972,6 +972,19 @@
       return state?.classId === "warrior" && /shield|buckler|aegis|pavise/i.test(shield?.name || "");
     }
 
+    // One shield reaction per hero turn, even against a volley.
+    function shieldAdvance(fight, ranged, damage) {
+      if (!ranged || fight.advanceReady || !holdsLine() || fight.wildShapeActive) return 0;
+      fight.advanceReady = true;
+      return Math.min(3, Math.max(0,damage-1));
+    }
+
+    function consumeParry(unit,ranged,damage) {
+      if (ranged || !unit.parryReady) return 0;
+      unit.parryReady=false;
+      return Math.max(0,Math.min(2,damage-1));
+    }
+
     function getEffectiveEnemyAc(c = activeCombat, coverBonus = 0) {
       if (!c) return 10;
       let ac = c.ac || 10;
@@ -15821,7 +15834,7 @@
         if (dragon) ac=Math.max(10,ac-3);
         dmg=Math.max(2,Math.round(dmg*(dragon ? .70 : .85)));
       }
-      if (holdsLine()) notes.push("Hold the Line • Block 1 extra weapon damage, brace against the first slam and gain Shield after a kill.");
+      if (holdsLine()) notes.push("Hold the Line • Block 1 extra damage, brace against the first slam and gain Shield after a kill. Shield Advance blocks up to 3 extra damage from the first ranged hit between turns and grants +10 ft next turn.");
       if (state.trailWard) {
         state.shieldTurns = Math.max(2,state.shieldTurns||0);
         state.trailWard = false;
@@ -16061,6 +16074,16 @@
         }
       } else {
         activeCombat.hp = Math.max(0, activeCombat.hp - finalDmg);
+      }
+    }
+
+    function rootTargets(targets, turns) {
+      if (!window.OAKHAVEN.VTT?.active) {
+        activeCombat.rooted=Math.max(activeCombat.rooted||0,turns);
+        return;
+      }
+      for (const foe of targets||[]) {
+        if (foe?.hp>0) foe.rooted=Math.max(foe.rooted||0,turns);
       }
     }
 
@@ -16333,7 +16356,7 @@
           extras.push(`Chilled (${ally.chillTurns}t)`);
         }
         if (ally.rootTurns) {
-          activeCombat.rooted = Math.max(activeCombat.rooted || 0, ally.rootTurns);
+          rootTargets([target],ally.rootTurns);
           extras.push(`ROOTED (${ally.rootTurns}t)`);
         }
         if (ally.pushFt) {
@@ -16426,6 +16449,10 @@
       const suppressed = activeCombat.suppressedRound != null && activeCombat.suppressedRound === v.state?.round;
       return {engaged,ac:cover + (guarded?2:0) + (engaged?3:0) + (suppressed?2:0),
         reasons:[cover && "Cover +"+cover,guarded && "Shield guard +2",engaged && "In melee +3, no aim bonus",suppressed && "Suppression +2"].filter(Boolean).join(", ")};
+    }
+
+    function meleePower(stats) {
+      return Math.max(0,Math.min(3,Math.floor(((stats.might||0)-6)/4)));
     }
 
     function devotionDamage(actor, stats) {
@@ -16613,8 +16640,9 @@
         ? v.playAbilityVfx({ kind: "strike", obj: { name: v.state.weapon?.name || "Melee Strike", dmgType: "physical", guaranteedCrit: isCrit }, toUnit: selE, ctx: { weapon: v.state.weapon, item: wItem } })
         : { impactMs: 0 };
       if (tot >= effEnemyAc || bonus > 0 || isCrit || ks.ks_resolute_technique) {
+        if (state.subclassId==="champion" && !activeCombat.wildShapeActive) activeCombat.parryReady=true;
         const devotion = activeCombat.wildShapeActive ? 0 : devotionDamage(state,d.s);
-        let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus + devotion;
+        let dmg = roll(6) + Math.max(1, Math.floor(effAtk / 3)) + bonus + devotion + (activeCombat.wildShapeActive ? 0 : meleePower(d.s));
         if (activeCombat.huntersMark) dmg += 4;
         if (activeCombat.wildShapeActive) dmg = Math.max(1,dmg+(activeCombat.wildShapeForm?.dmg||0));
         if (activeCombat.undead && subP.undeadDmgBonus) dmg += subP.undeadDmgBonus;
@@ -16944,7 +16972,7 @@
         activeCombat.log.unshift(`❄️ ${activeCombat.name} is chilled (-2 Enemy Atk for ${sp.chillTurns} turns)!`);
       }
       if (sp.rootTurns && hitEnemy) {
-        activeCombat.rooted = Math.max(activeCombat.rooted || 0, sp.rootTurns);
+        rootTargets(hitEnemies?.length ? hitEnemies : [primaryTarget],sp.rootTurns);
         activeCombat.log.unshift(`🧊 ${activeCombat.name} is ROOTED in place (0 ft movement for ${sp.rootTurns}t)!`);
       }
       if (sp.dot && hitEnemy) {
@@ -17582,7 +17610,7 @@
             extras.push(`Chill (-2 ATK, ${totalChill}t)`);
           }
           if (it.rootTurns) {
-            activeCombat.rooted = Math.max(activeCombat.rooted || 0, it.rootTurns);
+            rootTargets([tgt],it.rootTurns);
             extras.push(`Rooted (${it.rootTurns}t)`);
           }
           if (it.armorShred) {
@@ -17740,7 +17768,7 @@
         }
 
         const primaryTarget = allyTarget?.unit || tInfo.target || v?.getSelectedEnemy?.();
-        const targetList = (Array.isArray(tInfo.hitEnemies) && tInfo.hitEnemies.length > 0)
+        const targetList = (Array.isArray(tInfo.hitEnemies) && (tInfo.hitEnemies.length > 0 || tInfo.tgt?.mode==="aoe"))
           ? tInfo.hitEnemies
           : ((tInfo.target || v?.getSelectedEnemy?.()) ? [tInfo.target || v?.getSelectedEnemy?.()] : null);
         const aoeCenter = (tInfo.x !== undefined && (tInfo.tgt?.mode === "aoe" || tInfo.tgt?.mode === "pbaoe" || ab.teleportFt))
@@ -17823,7 +17851,7 @@
           activeCombat.log.unshift(`${icon} [${ab.name}] CRITICAL STRIKE for ${dmg} dmg${isExecuteTarget ? " [💀 EXECUTE 2x!]" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
         }
 
-        if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase)) {
+        if (!ab.damagePerStrike && (ab.dmgDice || ab.dmgBase) && targetList?.length!==0) {
           const statKey = ab.dmgStat || "might";
           const statVal = d.s[statKey] || 0;
           const bonus = (ab.dmgBonus || 0) + (ab.dmgBase || 0);
@@ -17938,7 +17966,7 @@
           if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.restoreLuck} LUCK`, "#fde047", 80);
           activeCombat.log.unshift(`🍀 [${ab.name}] restored +${ab.restoreLuck} Current Luck!`);
         }
-        if (ab.dot) {
+        if (ab.dot && targetList?.length!==0) {
           activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || "Afflicted" };
           activeCombat.log.unshift(`☠️ ${activeCombat.name} is ${activeCombat.dot.label} (${ab.dot.dmg} dmg/turn for ${ab.dot.turns}t)!`);
         }
@@ -17952,9 +17980,8 @@
           if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `🪩 REFLECT (${ab.reflectTurns}t)`, "#facc15", 90);
           activeCombat.log.unshift(`🪩 [${ab.name}] Reflective Barrier bounces 50% incoming dmg back for ${ab.reflectTurns} turns!`);
         }
-        if (ab.rootTurns) {
-          activeCombat.rooted = Math.max(activeCombat.rooted || 0, ab.rootTurns);
-          if (targetList) targetList.forEach(te => { if (te) te.rooted = Math.max(te.rooted || 0, ab.rootTurns); });
+        if (ab.rootTurns && (!ab.aoe || targetList?.length || !v?.active)) {
+          rootTargets(targetList,ab.rootTurns);
           if (v?.state && primaryTarget) v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, `🧊 ROOTED (${ab.rootTurns}t)`, "#38bdf8", impMs + 70);
           activeCombat.log.unshift(`🧊 [${ab.name}] ${activeCombat.name} is ROOTED (0ft movement, ${ab.rootTurns}t)!`);
         }
@@ -19502,7 +19529,7 @@
       if (ab.reflectTurns) compUnit.reflectTurns = Math.max(compUnit.reflectTurns || 0, ab.reflectTurns);
       if (ab.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, ab.stunTurns);
       if (ab.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, ab.chillTurns);
-      if (ab.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0, ab.rootTurns);
+      if (ab.rootTurns) rootTargets(abTargets,ab.rootTurns);
       if (ab.dot) activeCombat.dot = { dmg: ab.dot.dmg || 3, turns: ab.dot.turns || 3, label: ab.dot.label || "Afflicted" };
       if (ab.armorShred) activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 3 };
       if ((ab.pushFt || ab.pullFt) && abTargets.length && v?.active && v.displaceEnemy) {
@@ -19581,6 +19608,7 @@
 
       const cSubP = Party?.getCompanionPassiveTotals ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : { critRange: 12, skillBonuses: {} };
       const cd = Party.getCompanionDerived(compRef, ITEMS_DB);
+      compUnit.parryReady=false;
       let wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const cSkills = magic().skills(compRef,state);
@@ -19808,7 +19836,10 @@
             const statDmg = Math.max(cd.s.might || 0, cd.s.agility || 0);
             let dmg = shot ? roll(shot.die)+shot.power+Math.max(1,Math.floor((cd.s[shot.stat]||0)/2)) : roll(6) + Math.max(2, Math.floor((statDmg + wAtk) * 0.75));
             if (compUnit.wildShapeActive) dmg = Math.max(1,dmg+(compUnit.wildShapeForm?.dmg||0));
-            if (!shot && !compUnit.wildShapeActive) dmg+=devotionDamage(compRef,cd.s);
+            if (!shot && !compUnit.wildShapeActive) {
+              if(compRef.subclassId==="champion")compUnit.parryReady=true;
+              dmg+=devotionDamage(compRef,cd.s);
+            }
             if (compUnit.huntersMark) dmg += 4;
             if (activeCombat.undead && cSubP.undeadDmgBonus) dmg += cSubP.undeadDmgBonus;
             if (activeCombat.isBoss && cSubP.bossDmgBonus) dmg += cSubP.bossDmgBonus;
@@ -19875,7 +19906,7 @@
           applyCombatDamage(dmg, spTargets);
           spTargets.forEach(f => v.spawnFloatDelayed(f.x, f.y, `-${dmg}`, "#7dd3fc", fx.impactMs));
           if (sp.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, sp.chillTurns);
-          if (sp.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0, sp.rootTurns);
+          if (sp.rootTurns) rootTargets(spTargets,sp.rootTurns);
           if (sp.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, sp.stunTurns);
           if (sp.dot) activeCombat.dot = { dmg: sp.dot.dmg || 3, turns: sp.dot.turns || 3, label: sp.dot.label || sp.name };
           activeCombat.log.unshift(`✨ ${compRef.name} casts ${sp.name} on ${spTargets.length > 1 ? `${spTargets.length} foes` : target.name} for ${dmg}${sp.dmgType ? ` ${sp.dmgType}` : ""} dmg!`);
@@ -19896,7 +19927,7 @@
           const fx = v.playAbilityVfx({ kind: "bomb", obj: { ...bomb, name: bomb?.name || "Bomb" }, fromUnit: compUnit, toUnit: target, targeting: { mode: "ranged", rangeFt: 30 } });
           applyCombatDamage(bDmg, foes);
           if (bomb?.chillTurns || cSubP.bombChillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, bomb?.chillTurns || cSubP.bombChillTurns);
-          if (bomb?.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0,bomb.rootTurns);
+          if (bomb?.rootTurns) rootTargets(foes,bomb.rootTurns);
           if (bomb?.armorShred) activeCombat.armorShred = {...bomb.armorShred};
           if (bomb?.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, bomb.stunTurns);
           if (bomb?.dot) activeCombat.dot = { dmg: bomb.dot.dmg || 3, turns: bomb.dot.turns || 2, label: bomb.dot.label || "Alchemical Burn" };
@@ -19941,6 +19972,13 @@
       return true;
     }
 
+    function moveEnemyForTurn(board,foe,fight) {
+      const move=board.moveSingleEnemyAI(foe,fight);
+      // Count the affected foe's own turns regardless of initiative.
+      if (foe.rooted>0) foe.rooted--;
+      return move;
+    }
+
     function runSingleEnemyCombatTurn(foe, sessionId) {
       if (!activeCombat || sessionId !== activeCombatSessionId) return;
       const v = window.OAKHAVEN?.VTT;
@@ -19952,6 +19990,7 @@
         return stepInitiativeTurn(sessionId);
       }
       if (activeCombat.stunned > 0 || (foe.stunned || 0) > 0) {
+        if (foe.rooted > 0) foe.rooted--;
         if ((foe.stunned || 0) > 0) foe.stunned--;
         const interruptedSpecial = (activeCombat.telegraphedSpecial && (activeCombat.telegraphedSpecial.foeId == null || activeCombat.telegraphedSpecial.foeId === foe.id))
           ? activeCombat.telegraphedSpecial
@@ -19978,7 +20017,7 @@
       }
 
       const ai = (v && v.active && v.state)
-        ? v.moveSingleEnemyAI(foe, activeCombat)
+        ? moveEnemyForTurn(v,foe,activeCombat)
         : { canAttack: true, isRanged: false, movedFt: 0, hasHalfCover: false, targetUnit: { kind: "hero", unit: { x: 0, y: 0 } } };
       if (ai.movedFt > 0) {
         activeCombat.log.unshift(`👣 ${foe.name} ${ai.dashed ? "DASHES" : ai.disengaged ? "disengages and moves" : "moves"} ${ai.movedFt} ft!`);
@@ -20010,6 +20049,9 @@
             if (cu.rageActive) hitDmg *= 2;
             let cExtra = cu.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
             sfx("enemyHit");
+            const parry=consumeParry(cu,ai.isRanged,hitDmg);
+            hitDmg-=parry;
+            if(parry)cExtra+=" [Parried "+parry+"]";
             cu.hp = Math.max(0, cu.hp - hitDmg);
             if (compRef) compRef.hp = cu.hp;
             if (v?.state) v.spawnFloat(cu.x, cu.y, enemyCrit ? `CRIT -${hitDmg}!` : `-${hitDmg}`, "#f87171");
@@ -20074,6 +20116,14 @@
             if (flatBlock > 0) hitDmg = Math.max(1, hitDmg - flatBlock);
             if (activeCombat.rageActive) hitDmg *= 2;
             let extra = activeCombat.rageActive ? " [🔥 RAGE 2x Taken!]" : "";
+            const parry=consumeParry(activeCombat,ai.isRanged,hitDmg);
+            hitDmg-=parry;
+            if(parry)extra+=" [Parried "+parry+"]";
+            const blocked=shieldAdvance(activeCombat,ai.isRanged,hitDmg);
+            if (blocked) {
+              hitDmg-=blocked;
+              extra+=" [Shield Advance blocked "+blocked+"]";
+            }
             if (enemySyn?.ironLine && !activeCombat.ironLineInterceptUsed && hitDmg >= Math.max(5, Math.round(d.maxHp * 0.22))) {
               const vanguard = v?.findNearbyVanguard?.(v?.state?.hero, 15);
               if (vanguard) {
@@ -20160,6 +20210,16 @@
 
         if (cur.kind === "hero") {
           v.beginHeroTurn(activeCombat, false);
+          activeCombat.parryReady=false;
+          if (activeCombat.advanceReady) {
+            activeCombat.advanceReady=false;
+            if (holdsLine() && !activeCombat.wildShapeActive) {
+              vs.hero.moveLeft+=10;
+              v.recomputeHeroReachable();
+              v.spawnFloat(vs.hero.x,vs.hero.y,"+10 ft Advance","#93c5fd");
+              v.updateHud(activeCombat);
+            }
+          }
           renderCombatPanel();
           renderSheet();
           return;
@@ -20659,11 +20719,12 @@
       bindRangeHover(btnBombEl, bombTgt, "item:bomb");
       bindRangeHover(torchBtn, torchTgt, "item:torch");
 
+      const powerBonus = activeCombat.wildShapeActive ? 0 : meleePower(hd.s);
       const devotionBonus = activeCombat.wildShapeActive ? 0 : devotionDamage(state,hd.s);
       bindAbilityInspect(btnStrikeEl, {
         title: "⚔️ Melee Strike",
         source: "Core Combat Action",
-        badges: ["Action", strikeTgt.badge, "Auto-Approach", ...(devotionBonus ? ["Devotion +"+devotionBonus] : [])],
+        badges: ["Action", strikeTgt.badge, "Auto-Approach", ...(powerBonus ? ["Might +"+powerBonus] : []), ...(devotionBonus ? ["Devotion +"+devotionBonus] : [])],
         desc: "Attack the selected enemy with your equipped melee weapon. If you have movement left, your hero automatically steps into melee reach before striking."
       });
       bindAbilityInspect(btnRangedEl, {
@@ -21284,7 +21345,7 @@
       const sRow = document.getElementById("sheet-stats-row");
       sRow.innerHTML = "";
       [
-        ["might",   "Might",   "text-rose-300",    "Boosts Max HP (+2/pt), Melee Attack, and Might/Athletics checks"],
+        ["might",   "Might",   "text-rose-300",    "+2 HP per point. Basic melee strikes gain +1 damage at 10, 14 and 18 Might. Also improves Attack and Athletics."],
         ["agility", "Agility", "text-emerald-300", "Boosts AC (+1 per 2), Initiative (+1 per 5), Ranged/Finesse Attack, and Agility/Stealth/Lockpicking checks"],
         ["arcana",  "Arcana",  "text-sky-300",     "Boosts Max MP (+2/pt), arcane Spell DMG, and Arcana/Lore checks"],
         ["spirit",  "Spirit",  "text-amber-300",   "Boosts Healing/Divine magic and Spirit/Perception/Persuasion/Survival/Herbalism checks"],

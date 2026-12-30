@@ -94,7 +94,7 @@ play(function(){
  }
  // Deterministic positioning checks independent of map art and spawn order.
  {
-   const saved=v.state, float=v.spawnFloat;
+   const saved=v.state, float=v.spawnFloat, wasActive=v.active;
    v.spawnFloat=()=>{};
    const hero={x:1,y:3,hp:30};
    const e={name:"Scout",x:7,y:3,hp:15,isRanged:true,speed:30};
@@ -132,8 +132,20 @@ play(function(){
    assert.ok(v.hasFlank(e,hero));
    other.stunned=1;
    assert.ok(!v.hasFlank(e,hero));
+   v.active=true;
+   e.x=6;e.y=3;e.speed=20;
+   for(const row of grid)row.fill("open");
+   rootTargets([e],2);
+   rootTargets([e],1);
+   assert.equal(e.rooted,2);
+   assert.ok(!other.rooted && !fight.rooted);
+   assert.ok(moveEnemyForTurn(v,e,fight).rooted);
+   assert.ok(moveEnemyForTurn(v,e,fight).rooted);
+   assert.equal(e.rooted,0);
+   assert.ok(moveEnemyForTurn(v,e,fight).movedFt>0);
+   v.active=wasActive;
    v.state=saved;v.spawnFloat=float;
-   console.log("Cover, detours and flanking passed");
+   console.log("Cover, detours, flanking and root expiry passed");
  }
  if(process.env.GAUNTLET){
    const noop=()=>{};
@@ -145,7 +157,7 @@ play(function(){
      enemy:{name:(crossfire?i!==3:i===3)?"Road Archer":"Road Raider",xp:1,gold:0,
        ...(crossfire?{hp:26,dmg:6,atk:5,ac:14}:{hp:21,dmg:4,atk:3,ac:11})}};
    ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
-   for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion"]){
+   for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion","vanguard","warrior_pugilist"]){
      const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
      const priest=cls.id==="cleric",bow=cls.id==="ranger";
      const clears=[0,0,0];
@@ -477,7 +489,17 @@ play(function(){
  assert.ok(questRisk(ADVENTURES.bk_pt_01_marblehead).boss);
  assert.equal(questRisk(ADVENTURES.bk_pt_01_marblehead).label,"Dangerous");
  assert.ok(holdsLine());
+ const reactionTest={parryReady:true};
+ assert.equal(shieldAdvance(reactionTest,false,10),0);
+ assert.equal(shieldAdvance(reactionTest,true,10),3);
+ assert.equal(shieldAdvance(reactionTest,true,10),0);
+ assert.equal(shieldAdvance({},true,2),1);
+ assert.equal(consumeParry(reactionTest,true,10),0);
+ assert.equal(consumeParry(reactionTest,false,10),2);
+ assert.equal(consumeParry(reactionTest,false,10),0);
+ assert.deepEqual([9,10,13,14,18,30].map(might=>meleePower({might})),[0,1,1,2,3,3]);
  state.equipment.offhand=null;assert.ok(!holdsLine());
+ assert.equal(shieldAdvance({},true,10),0);
  hero();
  startAdventure(lessonId);
  state.hardcore=true;
