@@ -469,7 +469,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Approach the quieted Astral Heart.", to:18 }
           ]},
           18: { zone:"Spire Apex", title:"The Astral Heart", text:"The Echo bows one last time and dissolves into falling starlight. At the dome's center hovers the Crimson Focus—a jewel pulsing with Vaelen's centuries of study.", choices:[
-            { t:"Stabilize the Spire and gift Vaelen's notes to Scholar Aldous! (True Ending)", to:21 },
+            { t:"Stabilize the Spire and gift Vaelen's notes to Scholar Aldous! (True Ending)", to:20 },
             { t:"Shatter the Focus to claim its priceless arcane shards.", to:19 }
           ]},
           19: { zone:"Spire Apex", title:"The Cascading Collapse", text:"As you wrench free the shards, the floating granite stairs begin to drift apart! You leap down the spiraling platforms toward the hillside below.", choices:[
@@ -648,6 +648,7 @@ window.OAKHAVEN.registerQuests({
           13: { zone:"Apothecary Sanctum", title:"The Blight Apothecary", text:"Standing behind a wall of crackling glass coils, Master Malgrath—the Blight Apothecary—adjusts his gilded plague-mask. 'You are too late! By midnight, Oakhaven's wells shall drink my masterpiece!'", choices:[
             { t:"Throw the Counter-Tonic into his main retort!", reqCw:"CURE_KNOWN", badge:"CURE_KNOWN", to:15 },
             { t:"Shatter his glass coils with Firebolt!", reqSpell:"Firebolt", mp:3, badge:"Firebolt (3 MP)", to:15, onChoose:{ cw:"COILS_BROKEN", msg:"Exploding glass weakens Malgrath!" } },
+            { t:"Search the side cabinet for a healing potion.", to:14 },
             { t:"Charge across the laboratory with steel raised!", to:16 }
           ]},
           14: { zone:"Apothecary Sanctum", title:"The Side Cabinet", text:"You snatch a spare Health Potion before facing the master.", onEnter:{ items:["health_potion"] }, choices:[
@@ -660,11 +661,11 @@ window.OAKHAVEN.registerQuests({
             { t:"Cleanse the sanctum.", to:17 }
           ]},
           17: { zone:"Apothecary Sanctum", title:"The Sanctum Cleansed", text:"With Malgrath defeated, the dark lanterns gutter out. On his oak desk sits a leather coffer of gold and St. Jude's stolen Silver Chalice.", choices:[
-            { t:"Return St. Jude's Chalice to High Priestess Selene! (True Ending)", to:21 },
+            { t:"Return St. Jude's Chalice to High Priestess Selene! (True Ending)", to:19 },
             { t:"Keep the Apothecary's gold and alchemical stock.", to:18 }
           ]},
           18: { zone:"Abbey Courtyard", title:"Dawn Over St. Jude", text:"Fresh morning breeze clears the last green wisps from the abbey courtyard as you pack your rewards.", choices:[
-            { t:"Return to Oakhaven.", to:22 }
+            { t:"Return to Oakhaven.", to:20 }
           ]},
           19: { zone:"Abbey Courtyard", title:"Quiet Bells", text:"The bronze bells stand silent above the cleansed abbey.", choices:[{ t:"Head home.", to:21 }] },
           20: { zone:"Abbey Courtyard", title:"The Road Back", text:"Oakhaven's rooftops appear over the hillside.", choices:[{ t:"Enter Oakhaven.", to:22 }] },

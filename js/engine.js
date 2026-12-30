@@ -3169,7 +3169,7 @@
           text:"The next patrol leaves in two hours. A short rest costs two hours and restores 3d6 HP. A long rest restores health, mana and daily abilities by morning. A potion takes no travel time. Try a recovery plan.",
           choices:[{t:"Take a short rest",lesson:"short"},{t:"Sleep until dawn",lesson:"long"},{t:"Drink the practice potion",lesson:"drink"},leaveLesson]},
         6:{zone:"Recruiting post",title:"A second pair of hands",
-          text:"A clerk offers two practice contracts. Set aside 50 GP per companion for quest upkeep as well as the hiring fee. Pick a recruit to inspect the budget. No actual hire or payment is made.",
+          text:"A clerk offers two practice contracts. Pay the hiring fee once. Companions receive a share of loot and buy their own supplies. Pick a recruit to inspect the budget. No actual hire or payment is made.",
           choices:[{t:"Inspect Bryn • Stoic Warrior • 30 GP",lesson:"bryn"},{t:"Inspect Mira • Kindhearted Cleric • 45 GP",lesson:"mira"},leaveLesson]},
         7:{zone:"Recruiting post",title:"Where will they stand?",
           text:"Frontliners engage the enemy. Support companions work best with room to cast. Choose a position for your recruit or review the other contract.",
@@ -3178,7 +3178,7 @@
           text:"In town, inspect a recruit before signing. Check their gear and personality in the party sheet. A trusted companion may intervene when your health is low.",
           choices:[{t:"Try the other contract",to:6},{t:"Finish the drill",to:9},leaveLesson]},
         9:{zone:"Oakhaven",title:"A seat by the fire",
-          text:"The Rusty Flagon offers beds and traveling companions. Inspect a recruit’s personality, sign-on fee and upkeep before hiring. Open your Journal to track the rumor you chose, then leave through the outskirts.",
+          text:"The Rusty Flagon offers beds and traveling companions. Inspect a recruit’s personality and sign-on fee before hiring. Open your Journal to track the rumor you chose, then leave through the outskirts.",
           choices:[{t:"Meet the tavern patrons",finishLesson:"tavern"},{t:"Explore the town square",finishLesson:"square"}]}
       }
     }});
@@ -3202,9 +3202,9 @@
       }
       if (trip.page===6) {
         pad.guard=action==="bryn";
-        const fee=pad.guard?30:45, upkeep=window.OAKHAVEN.Party.UPKEEP_PER_COMPANION||50;
-        return show(7,(pad.guard?"Bryn • Warrior":"Mira • Cleric")+" • 100 GP − "+fee+" sign-on − "+upkeep+
-          " upkeep leaves "+(pad.purse-fee-upkeep)+" GP.");
+        const fee=pad.guard?30:45;
+        return show(7,(pad.guard?"Bryn • Warrior":"Mira • Cleric")+" • 100 GP − "+fee+
+          " sign-on leaves "+(pad.purse-fee)+" GP.");
       }
       if (trip.page===7) {
         const good=pad.guard===(action==="front");
@@ -15152,6 +15152,24 @@
       return actor;
     }
 
+    // Alternative ways to claim the same cache share a lock for this adventure.
+    const cacheRooms = new Set(["malakor:20","malakor:26","bk_bol_21_the_cistern:8",
+      "bk_b7_nargoth_2:10","bk_b11_sc_3_barracks:3","bk_b11_sc_3_barracks:4",
+      "bk_b17_tob3_farmyard:9"]);
+    function applyChoiceEffect(eff) {
+      const trip=state.activeAdv;
+      const room=trip.id+":"+trip.page;
+      if(cacheRooms.has(room) && (eff.gold>0 || eff.item || eff.items?.length)) {
+        const claimed=trip.claimedCaches ||= [];
+        if(claimed.includes(room)) {
+          addLog("You already collected the treasure here.","info");
+          return;
+        }
+        claimed.push(room);
+      }
+      applyAdvEffect(eff);
+    }
+
     function applyAdvEffect(eff) {
       if (!eff) return;
       const d = getDerived(state);
@@ -15437,7 +15455,7 @@
         state.mp -= ch.mp;
       }
       if (ch.onChoose) {
-        applyAdvEffect(ch.onChoose);
+        applyChoiceEffect(ch.onChoose);
         if (state.hp <= 0) return triggerDeath();
       }
       if (ch.check) {
@@ -15463,7 +15481,7 @@
         addLog(desc, ok ? "good" : "bad");
         renderPartyBar();
         if (ok) {
-          if (ch.onPass) applyAdvEffect(ch.onPass);
+          if (ch.onPass) applyChoiceEffect(ch.onPass);
           renderSheet();
           goToAdvPage(c.pass, { type:"good", text:`${desc} ${c.passMsg||""}` });
         } else {
@@ -15494,7 +15512,7 @@
         const desc = `🍀 Test Your Luck: [${r.d1}+${r.d2}]=${r.total} vs Luck ${cur} — ${ok?"LUCKY!":"UNLUCKY!"} (Luck -1)`;
         addLog(desc, ok ? "good" : "bad");
         if (ok) {
-          if (l.onPass) applyAdvEffect(l.onPass);
+          if (l.onPass) applyChoiceEffect(l.onPass);
           goToAdvPage(l.pass, { type:"good", text:`${desc} ${l.passMsg||""}` });
         } else {
           if (l.failDmg) {
@@ -15795,6 +15813,14 @@
       let dmg = Math.max(2, Math.round(((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult + 1) * scaling.dmgMult));
 
       const notes = [];
+      // Scale only the two solo difficulty spikes on Adventure and Standard.
+      if (isBoss && !scaling.partyCount && ["veteran","adventurer"].includes(scaling.mode.id) &&
+          ["bk_pt_05_grimspire:7","bk_bol_24_void_citadel:3"].includes(state.activeAdv?.id+":"+state.activeAdv?.page)) {
+        const dragon=state.activeAdv.id==="bk_bol_24_void_citadel";
+        hp=Math.round(hp*(dragon ? .56 : .75));
+        if (dragon) ac=Math.max(10,ac-3);
+        dmg=Math.max(2,Math.round(dmg*(dragon ? .70 : .85)));
+      }
       if (holdsLine()) notes.push("Hold the Line • Block 1 extra weapon damage, brace against the first slam and gain Shield after a kill.");
       if (state.trailWard) {
         state.shieldTurns = Math.max(2,state.shieldTurns||0);
@@ -20249,11 +20275,8 @@
         const trophyPart = page.ending.trophy ? `, Trophy: ${page.ending.trophy}` : "";
         const bonusMats = Array.isArray(state.activeAdv?.endingBonusMats) ? state.activeAdv.endingBonusMats : [];
         const matsPart = bonusMats.length ? ` • ⚒️ ${bonusMats.map(id => ITEMS_DB[id]?.name || id).join(", ")}` : "";
-        const upkeepDue = (!adv.isRandomEncounter && !retMap && Array.isArray(state.party) && state.party.length > 0)
-          ? ` • 🍺 Inn Upkeep on Return: ${state.party.length * 50} GP`
-          : "";
         document.getElementById("trip-results").innerHTML=resultsHtml(state.activeAdv.results);
-        document.getElementById("ending-rewards-text").textContent = `Completion reward: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}${upkeepDue}`;
+        document.getElementById("ending-rewards-text").textContent = `Completion reward: +${state.activeAdv.endingXpAward ?? page.ending.xp ?? 0} XP, +${state.activeAdv.endingGoldAward ?? page.ending.gold ?? 0} GP${trophyPart}${matsPart}`;
         if (primaryBtn) {
           if (retMap) {
             primaryBtn.textContent = alreadyAtNearest
@@ -20299,8 +20322,9 @@
         const roster = getSkillCheckPartyRoster();
         if (!dead && recoveryAmount()) {
           const recover=document.createElement("button");
-          recover.className="choice-btn w-full p-3 rounded-xl text-sky-200";
-          recover.textContent="Arcane Recovery • +"+recoveryAmount()+" HP for 4 MP • Once before the next battle";
+          const urgent=state.hp <= getDerived(state).maxHp/2;
+          recover.className="choice-btn w-full p-3 rounded-xl text-sky-200"+(urgent?" ring-2 ring-sky-400 font-bold":"");
+          recover.textContent=(urgent?"Low health • ":"")+"Arcane Recovery • +"+recoveryAmount()+" HP for 4 MP • Once before the next battle";
           recover.onclick=arcaneRecovery;
           list.append(recover);
         }
@@ -20324,6 +20348,11 @@
           if (ch.reqCw && !state.activeAdv.codewords.includes(ch.reqCw)) return;
           const sp = !!(ch.reqSkill || ch.reqSpell || ch.reqCw || ch.badge || ch.check);
           let badgeText = choiceBadge(ch,roster);
+          const trip=state.activeAdv;
+          if(trip.claimedCaches?.includes(trip.id+":"+trip.page) &&
+             [ch.onChoose,ch.onPass,ch.luck?.onPass].some(e=>e && (e.gold>0 || e.item || e.items?.length))) {
+            badgeText = [badgeText,"Already looted"].filter(Boolean).join(" • ");
+          }
           if (ch.reqSkill && !hasSkill(state,ch.reqSkill)) {
             const trainedNames = roster
               .filter(a => !a.downed && !a.isHero && a.skills.includes(ch.reqSkill))
@@ -22269,7 +22298,6 @@
         document.getElementById("sheet-kills").textContent = state.kills;
         document.getElementById("sheet-deaths").textContent = state.deaths;
       } else if (npcTab3Wrap) {
-        const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
         const stanceOpts = _partyMod?.STANCE_OPTIONS || [];
         if (isCompanion) {
           const buildInfo = _partyMod?.resolveCompanionBuild
@@ -22364,7 +22392,6 @@
           npcTab3Wrap.innerHTML = `
             <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
               <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${effHireCost} GP${effHireCost < activeChar.hireCost ? ` <span class="text-[10px] text-emerald-300">(Persuasion -15%)</span>` : ""}</strong></div>
-              <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${upkeepCost} GP / quest</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
               <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${specLabel}</strong></div>
             </div>
@@ -22393,10 +22420,9 @@
           const maxComps = _partyMod?.MAX_COMPANIONS || 5;
           const partyFull = (state.party || []).length >= maxComps;
           const canAfford = townGold >= effHireCost;
-          const upkeepCost = _partyMod?.UPKEEP_PER_COMPANION || 50;
           npcFooter.innerHTML = `
             <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2">
-              <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong> + <strong class="text-amber-200">${upkeepCost} GP/quest</strong></span>
+              <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong></span>
               <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
             </div>
             <div class="flex items-center justify-end gap-2">

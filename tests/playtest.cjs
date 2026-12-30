@@ -15,6 +15,7 @@ for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   vm.runInThisContext(s,{filename:path});
 }
 global.OAKHAVEN_NARRATOR=null;
+global.gearedSolo=process.env.GEARED_SOLO==="1";
 global.team=process.env.TEAM==='1';
 global.stress=process.env.STRESS==='1';
 global.trials=Number(process.env.TRIALS||10);
@@ -160,6 +161,35 @@ play(function(){
    first.downed=false;first.gold=0;skip([row("health_potion")]);
    console.log("Road merchant purchases passed");
  }
+ // Revisit real treasure rooms through the normal choice handler.
+ for(const [id,page,route,gold] of [
+   ["malakor",21,[0,0,1,1],50],
+   ["bk_b11_sc_3_barracks",4,[1,1,0,0],35],
+   ["bk_b17_tob3_farmyard",7,[1,0],35]
+ ]){
+   hero();state.discoveredQuests=[id];startAdventure(id);
+   if(page===7)state.activeAdv.codewords.push("DRAGONETTE_TRUCE");
+   goToAdvPage(page);
+   const before=state.gold;
+   const loop=()=>{for(const i of route)handleAdvChoice(ADVENTURES[id].pages[state.activeAdv.page].choices[i])};
+   loop();
+   assert.equal(state.gold,before+gold);
+   const items=JSON.stringify(state.backpack);
+   state.activeAdv=JSON.parse(JSON.stringify(state.activeAdv));
+   loop();
+   assert.equal(state.gold,before+gold);
+   assert.equal(JSON.stringify(state.backpack),items);
+   assert.equal(state.activeAdv.page,page);
+ }
+ for(const id of ["st_jude","crimson_spire"]){
+   const pages=ADVENTURES[id].pages,seen=new Set(["1"]);
+   for(const key of seen)for(const ch of pages[key].choices||[]){
+     const check=ch.check||ch.luck;
+     for(const dest of check?[check.pass,check.fail]:[ch.to])if(dest)seen.add(String(dest));
+   }
+   for(const key of Object.keys(pages))assert.ok(seen.has(key),id+" missing page "+key);
+ }
+ console.log("Treasure revisits and restored quest routes passed");
  if(global.stress){
    // Isolate level scaling and enemy density without giving the hero endgame gear.
    for(const [name,level,page,count] of [
@@ -175,13 +205,14 @@ play(function(){
        hero(style);
        while(state.level<level) gainXp(Progression.heroCost(state)-state.xp);
        state.baseStats.agility+=level-1;state.unspentStatPts=0;
-       if(global.team&&!count){
+       if((global.team||global.gearedSolo)&&!count){
          const names=new Set();
          const build=id=>OAKHAVEN.Party.buildRandomAdventurer(level,true,names,{
            classes:OAKHAVEN.classes.filter(cls=>cls.id===id),itemsDb:ITEMS_DB,spells:SPELLS_LIST});
          Object.assign(state.equipment,build("ranger").equipment);
          state.party=["warrior","cleric"].map(build);
          assert.deepEqual(state.party.map(c=>c.classId),["warrior","cleric"]);
+         if(!global.team)state.party=[];
        }
        if(!mage){
          state.equipment.ranged="bow_"+level;

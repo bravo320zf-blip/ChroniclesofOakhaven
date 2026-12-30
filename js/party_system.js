@@ -4,7 +4,7 @@
    bottom Baldur's Gate / Icewind Dale party portrait bar,
    5-slot Shared Party Pouch, long-press drag-to-portrait equip/use,
    long-press companion equipment sheet, autonomous XP leveling,
-   and 50 GP/companion end-of-quest upkeep settlement.
+   and companion shopping.
    ============================================================ */
 (function (global) {
   "use strict";
@@ -2545,7 +2545,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="px-2.5 py-1 rounded-lg bg-amber-950/80 border border-amber-500/40 text-xs font-bold text-amber-300 whitespace-nowrap">
-              🪙 ${isRecruit ? `${effHireCost} GP` : `${UPKEEP_PER_COMPANION} GP/q`}
+              🪙 ${isRecruit ? `${effHireCost} GP` : `${char.gold || 0} GP`}
             </div>
             <button id="btn-close-npc-sheet" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold">✕</button>
           </div>
@@ -2676,7 +2676,6 @@
             </div>
           </div>
           <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
-            <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-300">${UPKEEP_PER_COMPANION} GP / quest</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Progression:</span><strong class="text-emerald-300">Auto-levels stats on level up</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Tactics:</span><strong class="text-sky-300">AI Controlled + Shared Pouch</strong></div>
           </div>
@@ -2686,7 +2685,6 @@
         ` : `
           <div class="p-2.5 rounded-lg bg-stone-950 border border-stone-800 space-y-1">
             <div class="flex justify-between"><span class="text-stone-400">Sign-On Contract:</span><strong class="text-amber-300">${effHireCost} GP${effHireCost < char.hireCost ? ` <span class="text-[10px] text-emerald-300">(Persuasion -15%)</span>` : ""}</strong></div>
-            <div class="flex justify-between"><span class="text-stone-400">Quest Upkeep:</span><strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP / quest</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Control Mode:</span><strong class="text-emerald-300">Autonomous Party Ally</strong></div>
             <div class="flex justify-between"><span class="text-stone-400">Specialty:</span><strong class="text-sky-300">${char.archetype || char.className}</strong></div>
           </div>
@@ -2705,7 +2703,7 @@
       <!-- Footer -->
       ${isRecruit ? `
         <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-600/45 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2 mt-3">
-          <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong> + <strong class="text-amber-200">${UPKEEP_PER_COMPANION} GP/quest</strong></span>
+          <span>Sign-on: <strong class="text-amber-300">${effHireCost} GP</strong></span>
           <span class="text-[11px] text-stone-300">Your Gold: <strong class="text-amber-300">${townGold} GP</strong></span>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 mt-2 border-t border-amber-700/30">
