@@ -54,6 +54,14 @@ play(function(){
          else combatSubclassAbility(ab,{onCommit:()=>{used=true}});
          if(s.targetMode?.type==='teleport'){
            const h=s.hero;
+           if(process.env.TACTICAL){
+             for(const [dx,dy] of [[1,0],[-1,0],[0,-1],[0,1]]){
+               if(!s.targetMode)break;
+               const x=target.x+dx,y=target.y+dy;
+               if(x>=0 && y>=0 && x<s.grid[0].length && y<s.grid.length && v.getUnitDistFt(h,{x,y})<=ab.teleportFt)
+                 v.handleTileClick(x,y);
+             }
+           }
            for(const [x,y] of [[1,0],[-1,0],[0,-1],[0,1]]){
              if(!s.targetMode)break;
              v.handleTileClick(h.x+x,h.y+y);
@@ -314,6 +322,7 @@ play(function(){
        assert.equal(activeCombat.armorShred?.ac,ab.armorShred.ac,ab.name);
        assert.equal(activeCombat.armorShred?.turns,ab.armorShred.turns,ab.name);
      }
+     if(ab.name==="Sunlit Charge")assert.equal(state.shieldTurns,2);
      if(ab.partyBuff){
        const pb=ab.partyBuff;
        assert.equal(auraBonus("ac"),pb.ac||0,ab.name);
@@ -367,7 +376,9 @@ play(function(){
      2:{title:"Road",text:"Raid",choices:[],enemy:{name:"Road Cutthroat",hp:level===1?23:31,dmg:4,atk:3,ac:11,xp:1,gold:0}}
    }};
    const tested=new Set();
-   for(const sc of SUBCLASSES){
+   const builds=SUBCLASSES.filter(sc=>!process.env.BUILD || sc.id===process.env.BUILD);
+   assert.ok(builds.length);
+   for(const sc of builds){
      const cls=ARCHETYPES.find(a=>a.id===sc.classId);
      for(const [i,race] of RACES.entries()){
        let seed=32482+i*179;
@@ -403,7 +414,7 @@ play(function(){
        console.log(cls.id,sc.id,race.id,state.hp,state.encounterHistory[0].dealt);
      }
    }
-   assert.equal(tested.size,SUBCLASSES.length*RACES.length);
+   assert.equal(tested.size,builds.length*RACES.length);
    return;
  }
  // Physical shots use aim for accuracy only. Charged weapons keep their scaling.
@@ -554,8 +565,14 @@ play(function(){
  }
  console.log("Treasure revisits and restored quest routes passed");
  if(global.stress){
+   const noop=()=>{};
+   if(process.env.QUESTS)rollTavernPatrons=toast=renderSheet=renderPartyBar=saveToSlot=enterTown=addLog=renderAdvPage=renderCombatPanel=noop;
    // Isolate level scaling and enemy density without giving the hero endgame gear.
-   for(const [name,level,page,count] of [
+   for(const [name,level,page,count] of process.env.QUESTS ? [
+     ["bk_pt_05_grimspire",5,7,0],["bk_pt_10_stormcallers_tower",10,2,0],["bk_pt_10_stormcallers_tower",10,9,0],
+     ["bk_bol_24_void_citadel",15,2,0],["bk_bol_24_void_citadel",15,3,0],
+     ["bk_b15_worm_king",20,2,0],["bk_b15_worm_king",20,3,0]
+   ] : [
      ["patrol",5,2,4],["patrol",5,2,6],["volley",5,2,4],["bk_pt_05_grimspire",5,7,0],
      ["bk_bol_18_aboleths_grotto",10,3,0],["bk_bol_24_void_citadel",15,3,0],
      ["attrition",1,2,1],["potions",1,2,1],["recovery",1,2,1]
@@ -578,7 +595,7 @@ play(function(){
          if(!global.team)state.party=[];
        }
        if(!mage){
-         state.equipment.ranged="bow_"+level;
+         state.equipment.ranged="bow_"+Math.min(18,level);
          state.backpack.find(i=>i.id==="ammo_bow_1").qty=30;
          assert.ok(rangedGear.profile(state)?.remaining);
        }
@@ -613,13 +630,18 @@ play(function(){
          clear[k]++;hp[k]+=state.hp;mp[k]+=state.mp;
        }
      }
-     console.log(name,level,count,"survivors",clear,"mean HP/MP among survivors",
+     console.log(name,level,page,"survivors",clear,"mean HP/MP among survivors",
        clear.map((w,i)=>w?[Math.round(hp[i]/w),Math.round(mp[i]/w)]:null));
    }
    return;
  }
+ if(process.env.MARBLEHEAD){
+   const noop=()=>{};
+   rollTavernPatrons=toast=renderSheet=renderPartyBar=saveToSlot=enterTown=addLog=renderAdvPage=renderCombatPanel=noop;
+ }
  for(const id of ['bk_b17_tob3_proudheart','bk_pt_01_marblehead']){
    for(const style of ['warrior','arcanist','ranger']){
+     if(process.env.MARBLEHEAD && (style!=="arcanist" || !id.includes("marblehead")))continue;
      let wins=0;
      for(let n=0;n<trials;n++){
        let seed=98231+n*293;
@@ -629,7 +651,7 @@ play(function(){
          const pg=state.activeAdv.page,p=ADVENTURES[id].pages[pg];
          executeAdvChoice(p.choices[(id.includes('proudheart')?pg===1:[2,5].includes(pg))?1:0]);
          battle(style,id.includes('marblehead'));
-         if(global.team&&state.hp>0&&recoveryAmount())arcaneRecovery();
+         if((global.team||process.env.RECOVERY)&&state.hp>0&&recoveryAmount())arcaneRecovery();
        }
        if(state.hp>0){
          assert.ok(state.completedQuests[id]);
@@ -644,12 +666,46 @@ play(function(){
      console.log(id,style,wins+'/'+trials);
    }
  }
+ if(process.env.MARBLEHEAD)return;
  hero();
  for(const a of Object.values(ADVENTURES)) assert.ok(Number.isFinite(questRisk(a,state).risk),a.id);
  assert.equal(new Set(starterRumors()).size,3);
  assert.ok(questRisk(ADVENTURES.bk_pt_01_marblehead).boss);
  assert.equal(questRisk(ADVENTURES.bk_pt_01_marblehead).label,"Dangerous");
  assert.ok(holdsLine());
+ {
+   const tower=ADVENTURES.bk_pt_10_stormcallers_tower;
+   assert.ok(!questBoss(tower,tower.pages[2].enemy));
+   assert.ok(questBoss(tower,tower.pages[9].enemy));
+   assert.ok(questBoss(tower,{isBoss:true,hp:22,flee:1}));
+   assert.ok(!questBoss(tower,{isBoss:false,hp:180}));
+   const baseline=getDerived(state), passives=getSubclassPassiveTotals(state);
+   const abilities=getEquippedItemAbilities(state);
+   state.equipment.legacy="vom_verses_vengeance";
+   state.equipment.duplicate=state.equipment.weapon;
+   assert.deepEqual(getDerived(state),baseline);
+   assert.deepEqual(getSubclassPassiveTotals(state),passives);
+   assert.deepEqual(getEquippedItemAbilities(state),abilities);
+   delete state.equipment.legacy;delete state.equipment.duplicate;
+   const sanctuary=SUBCLASSES.find(sc=>sc.id==="dawnbringer").abilities.find(a=>a.level===5);
+   const companion=OAKHAVEN.Party.buildRandomAdventurer(5,true,new Set(),{
+     classes:ARCHETYPES.filter(c=>c.id==="cleric"),itemsDb:ITEMS_DB,spells:SPELLS_LIST});
+   const cd=OAKHAVEN.Party.getCompanionDerived(companion,ITEMS_DB);
+   state.party=[companion];companion.hp=cd.maxHp;state.hp=baseline.maxHp;
+   assert.ok(!usefulBonusHeal(sanctuary,companion,cd));
+   companion.hp=1;
+   assert.ok(usefulBonusHeal(sanctuary,companion,cd));
+   const before=state.mp;
+   const pet={uid:"test",key:"swarm",hp:2,maxHp:18,ownerId:"hero",expiresAt:magic().now(state)+60};
+   state.persistentSummons=[pet,{...pet,uid:"expired",expiresAt:0}];
+   useOocSubclassAbility(sanctuary);
+   assert.ok(pet.hp>2 && pet.hp<=pet.maxHp);
+   assert.equal(state.persistentSummons.length,1);
+   assert.equal(state.mp,before-sanctuary.mp);
+   assert.ok(companion.hp>1 && companion.hp<=cd.maxHp);
+   assert.equal(state.hp,baseline.maxHp);
+   hero();
+ }
  const originalShield = state.equipment.offhand;
  const gear = Object.values(ITEMS_DB).filter(it => ["weapon","offhand","ranged","armor","cloak","accessory"].includes(it.type));
  const actors = ["warrior","arcanist","ranger"].map(classId => ({classId,equipment:{}}));

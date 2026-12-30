@@ -224,7 +224,7 @@ window.OAKHAVEN.registerSubclasses([
         level: 5, name: "Sanctuary of Dawn", type: "active", ooc: true, icon: "💚",
         mp: 4, partyBuff: { ac: 3, healBase: 10, turns: 3 }, healDice: "2d6", healStat: "spirit",
         epicVfx: "epic_party_rally",
-        desc: "Active (4 MP, anytime): Heal 2d6 + Spirit HP & bathe all companions and summoned allies in +10 HP & +3 AC (3t)."
+        desc: "Heal yourself for 2d6 + Spirit and restore 10 HP to companions and summons. In battle, you also receive the group heal and everyone gains +3 AC for 3 turns. Costs 4 MP."
       },
       {
         level: 10, name: "Cathedral of Radiance", type: "active", icon: "🌟",

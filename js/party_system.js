@@ -245,7 +245,7 @@
       });
     }
     const db = itemsDb || global.OAKHAVEN?.items;
-    Object.values(comp?.equipment || {}).forEach(id => {
+    global.OAKHAVEN.equippedIds(comp, db).forEach(id => {
       const it = id && db ? db[id] : null;
       if (it && it.passives) applyModBlock(it.passives);
     });
@@ -269,7 +269,7 @@
     let mpB = (comp?.bonusMp || 0) + p.mp;
     const lvl = Math.max(1, comp?.level || 1);
     const db = itemsDb || global.OAKHAVEN?.items;
-    Object.values(comp?.equipment || {}).forEach(id => {
+    global.OAKHAVEN.equippedIds(comp, db).forEach(id => {
       const it = id && db ? db[id] : null;
       if (!it) return;
       if (it.ac) ac += it.ac;

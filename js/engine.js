@@ -1080,7 +1080,7 @@
       unlocked.forEach(applyModBlock);
       // Merge passive effects from all equipped items
       if (hero && hero.equipment) {
-        Object.values(hero.equipment).forEach(itemId => {
+        window.OAKHAVEN.equippedIds(hero, ITEMS_DB).forEach(itemId => {
           const it = itemId ? ITEMS_DB[itemId] : null;
           if (it && it.passives) applyModBlock(it.passives);
         });
@@ -1126,7 +1126,7 @@
     function getEquippedItemAbilities(hero = state) {
       if (!hero || !hero.equipment) return [];
       const list = [];
-      Object.values(hero.equipment).forEach(itemId => {
+      window.OAKHAVEN.equippedIds(hero, ITEMS_DB).forEach(itemId => {
         const it = itemId ? ITEMS_DB[itemId] : null;
         if (it && it.activeAbility) {
           list.push({ itemId, itemName: it.name, ab: it.activeAbility });
@@ -1967,7 +1967,7 @@
       if (learned.includes("Athletics")) hpB += 4;
       if (effective.includes("Perception")) atk += 1;
       if (effective.includes("Tinkering")) ac += 1;
-      Object.values(hero.equipment || {}).forEach(id => {
+      window.OAKHAVEN.equippedIds(hero, ITEMS_DB).forEach(id => {
         if (!id || !ITEMS_DB[id]) return;
         const it = ITEMS_DB[id];
         if (it.ac) ac += it.ac;
@@ -3254,10 +3254,18 @@
       saveHero();
     }
 
+    // High-level quests already price HP for their level. A retreat route marks
+    // a regular encounter unless the quest explicitly declares a boss.
+    function questBoss(adv, foe) {
+      if (typeof foe.isBoss === "boolean") return foe.isBoss;
+      if (adv?.recommendedLevel >= 10 && window.OAKHAVEN.Progression.isQuest(adv) && foe.flee != null) return false;
+      return foe.hp >= 28;
+    }
+
     // Shortest successful routes count each fight once. The upper bound includes optional rooms.
     function questRisk(adv, hero=null) {
       const rooms=Object.values(adv.pages), foes=rooms.map(p=>p.enemy).filter(Boolean);
-      const boss=foes.some(f=>f.isBoss || f.hp>=28), locked=foes.filter(f=>!f.flee).length;
+      const boss=foes.some(f=>questBoss(adv,f)), locked=foes.filter(f=>!f.flee).length;
       const heals=rooms.filter(p=>p.onEnter?.healHp || p.choices?.some(c=>c.onChoose?.healHp)).length;
       const routes=new Map(), pending=[[1,0,0]];
       let fights=Infinity,checks=Infinity;
@@ -15834,7 +15842,8 @@
       petOrders?.close();
       petOrders?.autoPrepare();
       const heroLvl = Math.max(1, state.level || 1);
-      const isBoss = !!tpl.isBoss || (tpl.hp || 15) >= 28;
+      const quest = ADVENTURES[state.activeAdv?.id];
+      const isBoss = questBoss(quest,tpl);
       const scaling = getCombatScaling(state);
       const tactics = inferEnemyTactics(tpl, isBoss);
 
@@ -15844,13 +15853,25 @@
       let dmg = Math.max(2, Math.round(((tpl.dmg || 4) * DIFFICULTY.enemyDmgMult + 1) * scaling.dmgMult));
 
       const notes = [];
-      // Scale only the two solo difficulty spikes on Adventure and Standard.
-      if (isBoss && !scaling.partyCount && ["veteran","adventurer"].includes(scaling.mode.id) &&
-          ["bk_pt_05_grimspire:7","bk_bol_24_void_citadel:3"].includes(state.activeAdv?.id+":"+state.activeAdv?.page)) {
-        const dragon=state.activeAdv.id==="bk_bol_24_void_citadel";
-        hp=Math.round(hp*(dragon ? .50 : .75));
-        if (dragon) ac=Math.max(10,ac-3);
-        dmg=Math.max(2,Math.round(dmg*(dragon ? .65 : .85)));
+      if (!scaling.partyCount && ["veteran","adventurer"].includes(scaling.mode.id)) {
+        const fight = state.activeAdv?.id + ":" + pageNum;
+        if (fight === "bk_pt_05_grimspire:7" && isBoss) {
+          hp = Math.round(hp * .68);
+          dmg = Math.max(2, Math.round(dmg * .80));
+          ac = Math.max(10, ac - 1);
+        } else if (fight === "bk_bol_24_void_citadel:3" && isBoss) {
+          hp = Math.round(hp * .50);
+          ac = Math.max(10, ac - 3);
+          dmg = Math.max(2, Math.round(dmg * .65));
+        } else if (quest?.recommendedLevel >= 10 && Progression.isQuest(quest)) {
+          // Ease the second layer of scaling on authored encounters. Preserve
+          // extra threat above the quest level and cap relief at level 20.
+          const tier = Math.min(20, heroLvl, quest.recommendedLevel);
+          const relief = Math.min(1, tier / 10);
+          hp = Math.round(hp * (1 - relief * (isBoss ? .42 : .30)));
+          dmg = Math.max(2, Math.round(dmg * (1 - relief * (isBoss ? .30 : .25))));
+          ac = Math.max(10, ac - Math.floor(tier / 5));
+        }
       }
       if (holdsLine()) notes.push("Hold the Line • Block 1 extra damage, brace against the first slam and gain Shield after a kill. Shield Advance blocks up to 3 extra damage from the first ranged hit between turns and grants +10 ft next turn.");
       if (state.trailWard) {
@@ -16521,6 +16542,15 @@
       const stats = [ac && '+'+ac+' AC', atk && '+'+atk+' ATK'].filter(Boolean).join(', ');
       const effects = [stats && stats+' for '+turns+' turns', healBase && 'heal up to '+(healBase+healing)+' HP'].filter(Boolean);
       fight.log.unshift('📣 '+ab.name+' • Party gains '+effects.join(', '));
+    }
+
+    function usefulBonusHeal(ab, caster, derived) {
+      if (ab.partyBuff?.healBase) {
+        if (state.hp <= getDerived(state).maxHp * .7 || caster.hp <= derived.maxHp * .7) return true;
+        return state.party.some(c => c && !c.dead && !c.downed && !c.townRun && c.hp > 0 &&
+          c.hp <= window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB).maxHp * .7);
+      }
+      return !(ab.healDice || ab.healBase) || caster.hp <= derived.maxHp * .7;
     }
 
     function canDirectHeal(kind, spell, caster, unit, board) {
@@ -17715,11 +17745,25 @@
       state.mp -= cost;
       if (ab.healDice || ab.healBase) {
         const statVal = d.s[ab.healStat || "spirit"] || 0;
-        const bonus = (ab.healBonus || 0) + (ab.healBase || 0);
+        const healing = getSubclassPassiveTotals(state).healBonus;
+        const bonus = (ab.healBonus || 0) + (ab.healBase || 0) + healing;
         const hr = ab.healDice ? rollDiceSpec(ab.healDice) : { total: 0, label: "" };
-        const heal = hr.total + bonus + statVal;
-        state.hp = Math.min(d.maxHp, state.hp + heal);
-        toast(`${ab.icon || "💚"} ${ab.name} ${hr.label}: +${heal} HP!`, "good");
+        const heal = Math.max(0, Math.min(d.maxHp - state.hp, hr.total + bonus + statVal));
+        state.hp += heal;
+        if (ab.partyBuff?.healBase) {
+          for (const ally of state.party || []) {
+            if (!ally || ally.dead || ally.downed || ally.townRun || ally.hp <= 0) continue;
+            const cap = window.OAKHAVEN.Party.getCompanionDerived(ally, ITEMS_DB).maxHp;
+            ally.hp = Math.min(cap, ally.hp + ab.partyBuff.healBase + healing);
+          }
+          magic().prune(state);
+          for (const pet of magic().list(state)) {
+            if (pet.hp > 0 && pet.maxHp && magic().available(state, pet.ownerId))
+              pet.hp = Math.min(pet.maxHp, pet.hp + ab.partyBuff.healBase + healing);
+          }
+          renderPartyBar();
+        }
+        toast(`${ab.icon || "💚"} ${ab.name} • +${heal} HP`, "good");
       }
       if (ab.restoreLuck) {
         state.currentLuck = Math.min(d.maxLuck, state.currentLuck + ab.restoreLuck);
@@ -18497,7 +18541,7 @@
       if (activeCombat || !state.activeAdv?.canRecover || state.classId!=="arcanist" ||
           state.hp<=0 || state.mp<4 || state.activeAdv.results) return 0;
       const max=getDerived(state).maxHp;
-      return Math.max(0,Math.min(max-state.hp,Math.ceil(max*.15)));
+      return Math.max(0,Math.min(max-state.hp,Math.ceil(max*.15) + (state.level <= 4 ? 3 : 0)));
     }
 
     function arcaneRecovery() {
@@ -19666,12 +19710,12 @@
       // 3. Bonus-Action Phase BEFORE moving (Wild Shape shifts & gains move, Rage boosts speed, Arcane Surge, etc.)
       let bonusUsed = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: false, distFt: 99 }, v, "bonus").used;
       if (!bonusUsed) {
-        const bonusSub = subActiveAbs.find(ab => isBonusAbility(ab) && isSubReady(ab) && !ab.dmgDice && !ab.multiStrike);
+        const bonusSub = subActiveAbs.find(ab => isBonusAbility(ab) && isSubReady(ab) && usefulBonusHeal(ab,compRef,cd) && !ab.dmgDice && !ab.multiStrike);
         if (bonusSub) {
           executeCompanionAbility(compRef, compUnit, bonusSub, { cd, cSubP, target: v.getSelectedEnemy(), v, kind: "subclass" });
           bonusUsed = true;
         } else {
-          const bonusItem = itemActiveAbs.find(e => isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && !e.ab.dmgDice && !e.ab.multiStrike);
+          const bonusItem = itemActiveAbs.find(e => isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && usefulBonusHeal(e.ab,compRef,cd) && !e.ab.dmgDice && !e.ab.multiStrike);
           if (bonusItem) {
             executeCompanionAbility(compRef, compUnit, bonusItem.ab, { cd, cSubP, target: v.getSelectedEnemy(), v, kind: "item", itemId: bonusItem.itemId, item: ITEMS_DB[bonusItem.itemId] });
             bonusUsed = true;
@@ -19696,6 +19740,13 @@
         const derived = Party.getCompanionDerived(ally, ITEMS_DB);
         const ratio = ally.hp / derived.maxHp;
         if (ratio <= 0.50) candidates.push({ kind: "comp", comp: ally, unit, derived, ratio });
+      }
+      // Prefer a party heal when multiple people need it, or the healer is in danger.
+      const rally = subActiveAbs.find(ab => ab.partyBuff?.healBase && !isBonusAbility(ab) &&
+        isSubReady(ab) && !ab.dmgDice && !ab.dmgBase && !ab.multiStrike);
+      if (rally && (candidates.length >= 2 || candidates.some(c => c.comp === compRef && c.ratio <= .35))) {
+        executeCompanionAbility(compRef, compUnit, rally, {cd,cSubP,v,kind:"subclass"});
+        return finishTurn();
       }
       // An unreachable ally must not prevent treating the next wounded party member.
       for (const woundedTarget of candidates.sort((a,b) => a.ratio - b.ratio)) {
@@ -19762,7 +19813,7 @@
           const meta = cVfx.getTargeting(kind, ab);
           return ["self","summon","ally"].includes(meta.mode) || v.getUnitDistFt(compUnit, target) <= meta.rangeFt;
         };
-        const readySubActions = subActiveAbs.filter(ab => inRange("subclass",ab) && !isBonusAbility(ab) && isSubReady(ab) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.summonKey || ab.summon || ab.partyBuff || ab.stunTurns || ab.rootTurns || ab.chillTurns || ab.shieldTurns || ab.evadeTurns) && (ai.canAttack || ab.summonKey || ab.summon || ab.partyBuff || ab.teleportFt || ab.aoe));
+        const readySubActions = subActiveAbs.filter(ab => (!ab.partyBuff?.healBase || candidates.length || ab.dmgDice || ab.dmgBase) && inRange("subclass",ab) && !isBonusAbility(ab) && isSubReady(ab) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.summonKey || ab.summon || ab.partyBuff || ab.stunTurns || ab.rootTurns || ab.chillTurns || ab.shieldTurns || ab.evadeTurns) && (ai.canAttack || ab.summonKey || ab.summon || ab.partyBuff || ab.teleportFt || ab.aoe));
         const readyItemActions = itemActiveAbs.filter(e => inRange("item",e.ab) && !isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && (ai.canAttack || e.ab.summon || e.ab.summonKey || e.ab.healDice || e.ab.healBase));
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
@@ -20396,6 +20447,7 @@
           const urgent=state.hp <= getDerived(state).maxHp/2;
           recover.className="choice-btn w-full p-3 rounded-xl text-sky-200"+(urgent?" ring-2 ring-sky-400 font-bold":"");
           recover.textContent=(urgent?"Low health • ":"")+"Arcane Recovery • +"+recoveryAmount()+" HP for 4 MP • Once before the next battle";
+          if (state.level <= 4) recover.title="Includes 3 extra HP through level 4.";
           recover.onclick=arcaneRecovery;
           list.append(recover);
         }
@@ -20952,7 +21004,10 @@
         b.title += summonDetails(sp);
         const costTag = magic().form(state,state) ? "Animal form" : !canSummon(sp) ? "Summon limit" : isHpCost ? `🩸${mpCost} HP` : `${mpCost} MP`;
         const label = `${sp.icon || "✨"} ${sp.name} (${isBonus ? "⚡ " : ""}${costTag})`;
-        b.textContent = label+summonButtonText(sp);
+        const lowHealth = state.hp <= hd.maxHp / 2;
+        const canHealSelf = ok && lowHealth && !isHpCost && spTgt.allowSelf && (sp.healBase || sp.healDice);
+        b.textContent = (canHealSelf ? "Heal now • " : "") + label + summonButtonText(sp);
+        if (canHealSelf) b.classList.add("ring-2", "ring-emerald-400");
         b.onclick = () => combatSpell(sp.name);
         bindRangeHover(b, spTgt, spKey);
         const spBadges = spSum

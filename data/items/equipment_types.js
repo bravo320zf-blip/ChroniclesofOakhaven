@@ -305,5 +305,9 @@
   for (const item of Object.values(O.items)) {
     if (item.type === 'ranged') classify(item, item.family);
   }
+  // Ignore stale or mismatched slots without deleting anything from a saved inventory.
+  O.equippedIds = (actor, db = O.items) => Object.entries(actor?.equipment || {})
+    .filter(([slot, id]) => id && db?.[id]?.type === slot && db[id].subtype)
+    .map(([, id]) => id);
   O.hasEquipmentType = (item, type) => item?.subtypes?.includes(type) ?? false;
 })(window.OAKHAVEN);

@@ -1764,7 +1764,8 @@ window.OAKHAVEN.registerSubclasses([
         "dmgType": "radiant",
         "undeadDouble": true,
         "teleportFt": 20,
-        "desc": "Active (3 MP): 2d6 + Might radiant damage, double damage to undead, blink 20 ft and strike around landing."
+        "shieldTurns": 2,
+        "desc": "Blink up to 20 ft. Deal 2d6 + Might radiant damage to adjacent foes (double against undead) and gain +3 AC for 2 turns. Costs 3 MP."
       },
       {
         "level": 10,
