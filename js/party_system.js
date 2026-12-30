@@ -245,10 +245,12 @@
       });
     }
     const db = itemsDb || global.OAKHAVEN?.items;
+    const baseBossBonus = totals.bossDmgBonus;
     global.OAKHAVEN.equippedIds(comp, db).forEach(id => {
       const it = id && db ? db[id] : null;
       if (it && it.passives) applyModBlock(it.passives);
     });
+    totals.bossDmgBonus = baseBossBonus + global.OAKHAVEN.bossGearBonus(totals.bossDmgBonus - baseBossBonus);
     return totals;
   }
 

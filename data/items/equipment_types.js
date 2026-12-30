@@ -309,5 +309,7 @@
   O.equippedIds = (actor, db = O.items) => Object.entries(actor?.equipment || {})
     .filter(([slot, id]) => id && db?.[id]?.type === slot && db[id].subtype)
     .map(([, id]) => id);
+  // Only equipment stacks diminish. Race, subclass and heroic bonuses stay additive.
+  O.bossGearBonus = raw => Math.min(raw,12) + Math.ceil(Math.max(0,raw-12)/2);
   O.hasEquipmentType = (item, type) => item?.subtypes?.includes(type) ?? false;
 })(window.OAKHAVEN);

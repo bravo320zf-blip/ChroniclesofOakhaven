@@ -1961,8 +1961,25 @@
       const warning = s.bossTelegraph;
       const source = warning && livingEnemies.find(e=>e.id===warning.foeId);
       const radius = ({cleave:5, nova:10, breath:10, seismic_slam:10})[warning?.kind];
-      const threatened = (x,y) => source && radius && tileToUnitChebyshev(x,y,source)*FT_PER_SQ <= radius;
+      const threatened = (x,y) => source && radius && tileToUnitChebyshev(x,y,source)*FT_PER_SQ <= radius &&
+        this.blastExposure(source,{x,y},warning.kind)>0;
       const cover = (x,y) => checkLineAndCover(s.grid,target.x,target.y,x,y).halfCover;
+      // Wounded frontliners yield the danger zone. Healthy guards stay to protect allies.
+      if (!c.isRanged && c.hp <= c.maxHp * 0.4 && threatened(c.x,c.y)) {
+        const reach = computeReachable(s.grid,c.x,c.y,c.speed || 30,blocked,movementOpts);
+        let escape;
+        reach.dist.forEach((row,y)=>row.forEach((cost,x)=>{
+          if (!Number.isFinite(cost) || !cost || blocked.has(x+","+y) || isHazard(x,y) || threatened(x,y)) return;
+          const d = tileToUnitChebyshev(x,y,target)*FT_PER_SQ;
+          const score = cost + d;
+          if (!escape || score < escape.score) escape = {x,y,cost,d,score};
+        }));
+        if (escape) {
+          c.x=escape.x; c.y=escape.y;
+          const canAttack = escape.d<=compRange && !this.checkUnitLos(c,target).blocked;
+          return {targetEnemy:target,canAttack,isRanged:false,distFt:escape.d,movedFt:escape.cost,evaded:true};
+        }
+      }
       if (curDist <= compRange && !los.blocked) {
         if (c.isRanged && (curDist <= 10 || isHazard(c.x, c.y) || threatened(c.x,c.y))) {
           const reach = computeReachable(s.grid, c.x, c.y, Math.min(20, c.speed || 30), blocked, movementOpts);
@@ -2014,6 +2031,7 @@
             for (let x = 0; x < COLS; x++) {
               if (!isFinite(reach2.dist[y][x]) || blk2.has(`${x},${y}`)) continue;
               const d2 = tileToUnitChebyshev(x, y, target) * FT_PER_SQ;
+              if (isHazard(x,y) || threatened(x,y)) continue;
               if (d2 < dashScore) { dashScore = d2; dashBest = { x, y, c: reach2.dist[y][x] }; }
             }
           }
@@ -2396,6 +2414,12 @@
         }
       }
       return tiles;
+    },
+    // Use the same cover rule for warnings, movement and damage.
+    blastExposure(source, unit, kind) {
+      if (kind !== "nova" && kind !== "breath") return 1;
+      const line = this.checkUnitLos(source,unit);
+      return line.blocked ? 0 : line.halfCover ? 0.5 : 1;
     },
     checkUnitLos(fromUnit, toUnit) {
       const s = this.state;
@@ -2920,9 +2944,11 @@
                   ? `rgba(251, 191, 36, ${(0.58 + 0.32 * pulse).toFixed(2)})`
                   : `rgba(251, 146, 60, ${(0.60 + 0.35 * pulse).toFixed(2)})`;
             for (const wt of warnTiles) {
-              ctx.fillStyle = fillCol;
+              const exposure = this.blastExposure(tFoe,wt,kind);
+              if (!exposure) continue;
+              ctx.fillStyle = exposure < 1 ? "rgba(245, 181, 45, 0.3)" : fillCol;
               ctx.fillRect(wt.x * TILE + 2, wt.y * TILE + 2, TILE - 4, TILE - 4);
-              ctx.strokeStyle = strokeCol;
+              ctx.strokeStyle = exposure < 1 ? "#fbbf24" : strokeCol;
               ctx.lineWidth = 1.5;
               ctx.setLineDash([5, 4]);
               ctx.strokeRect(wt.x * TILE + 3, wt.y * TILE + 3, TILE - 6, TILE - 6);

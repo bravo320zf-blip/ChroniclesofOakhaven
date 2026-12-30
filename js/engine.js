@@ -1082,10 +1082,12 @@
       unlocked.forEach(applyModBlock);
       // Merge passive effects from all equipped items
       if (hero && hero.equipment) {
+        const baseBossBonus = totals.bossDmgBonus;
         window.OAKHAVEN.equippedIds(hero, ITEMS_DB).forEach(itemId => {
           const it = itemId ? ITEMS_DB[itemId] : null;
           if (it && it.passives) applyModBlock(it.passives);
         });
+        totals.bossDmgBonus = baseBossBonus + window.OAKHAVEN.bossGearBonus(totals.bossDmgBonus - baseBossBonus);
       }
       // Merge Heroic Passive Skill Tree nodes & Keystones (per-hero build using shared Heroic Souls)
       const treeApi = window.OAKHAVEN?.HeroicTree;
@@ -1556,7 +1558,7 @@
       if (p.spellCostReduce) passivePills.push(`🔷 -${p.spellCostReduce} Spell MP Cost`);
       if (p.healBonus) passivePills.push(`💚 +${p.healBonus} Healing Bonus`);
       if (p.undeadDmgBonus) passivePills.push(`☀️ +${p.undeadDmgBonus} DMG vs Undead`);
-      if (p.bossDmgBonus) passivePills.push(`💀 +${p.bossDmgBonus} DMG vs Bosses`);
+      if (p.bossDmgBonus) passivePills.push(`💀 +${p.bossDmgBonus} vs bosses • Gear bonuses above +12 count at half strength`);
       if (p.goldFindPct) passivePills.push(`🪙 +${p.goldFindPct}% Gold Find`);
       if (p.bombDmgBonus) passivePills.push(`💣 +${p.bombDmgBonus} Bomb/Torch DMG`);
       if (p.dmgReduce) passivePills.push(`🛡️ -${p.dmgReduce} Damage Taken`);
@@ -19059,6 +19061,8 @@
             v.spawnFloat(foe.x, foe.y, `⚠️ CHARGING ${teleLabel.toUpperCase()}`, "#fbbf24");
           }
           const cue = {
+            nova: "Step clear. Amber tiles halve damage and walls block it",
+            breath: "Step clear. Amber tiles halve damage and walls block it",
             soul_drain: "Break sight or move beyond 35 ft",
             poison_spit: "Take cover to avoid the toxin",
             shield_wall: "Break the guard with magic or armor shred",
@@ -19178,14 +19182,21 @@
       const mult = (isBreath || isNova) ? 1.25 : 1.15;
       const nearbyVan = (hasVtt && v.findNearbyVanguard) ? v.findNearbyVanguard(foe, 10) : null;
       const vanHoldMult = nearbyVan ? 0.75 : 1.0;
-      const blast = Math.max((isBreath || isNova) ? 4 : 3, Math.round(baseDmg * mult * vanHoldMult) - (subP.dmgReduce || 0));
-      const finalDmg = isNova && (activeCombat.grounded || activeCombat.voidWard) ? Math.ceil(blast/2) : blast;
+      // Resolve armor and cover for each victim, before applying the party ward.
+      const impact = Math.round(baseDmg * mult * vanHoldMult);
+      const damageAt = (unit, armor) => {
+        const cover = hasVtt ? v.blastExposure(foe,unit,ab) : 1;
+        const hit = Math.max((isBreath || isNova) ? 4 : 3, impact - armor);
+        const ward = isNova && (activeCombat.grounded || activeCombat.voidWard) ? 0.5 : 1;
+        return Math.ceil(hit * ward * cover);
+      };
+      const finalDmg = damageAt(heroUnit,subP.dmgReduce || 0);
       const tempest = isNova && activeCombat.stormcaller;
       const specialName = tempest ? "Tempest Nova" : isNova ? "Arcane Nova" : (isBreath ? "Elemental Surge" : (isSlam ? "Seismic Slam" : "Sweeping Cleave"));
       const fxCol = isNova ? "#a855f7" : (isBreath ? "#f97316" : (isSlam ? "#f59e0b" : "#ef4444"));
       const aoeDmgType = tempest ? "lightning" : isNova ? "force" : (isBreath ? "fire" : (isSlam ? "bludgeoning" : "slashing"));
 
-      const heroInAoe = !hasVtt || (heroDistFt <= radFt);
+      const heroInAoe = !hasVtt || (heroDistFt <= radFt && finalDmg > 0);
       let anyHit = false;
 
       if (heroInAoe) {
@@ -19208,13 +19219,15 @@
         v.spawnFloat(heroUnit.x, heroUnit.y, `💨 EVADED!`, "#67e8f9");
       }
 
-      const splashDmg = Math.max(1, Math.round(finalDmg * ((isBreath || isNova) ? 0.7 : 0.75)));
+      const splashAt = (unit, armor=0) => Math.round(damageAt(unit,armor) * ((isBreath || isNova) ? 0.7 : 0.75));
       if (nearbyVan) {
         activeCombat.log.unshift(`🛡️ [Vanguard Hold] ${nearbyVan.name} checks ${foe.name}'s ${specialName}, blunting AoE splash by 25%!`);
       }
       if (hasVtt) {
         for (const ally of (v.state.allies || [])) {
           if (ally.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, ally) <= radFt)) {
+            const splashDmg = splashAt(ally);
+            if (!splashDmg) continue;
             anyHit = true;
             const taken = petIncomingDamage(ally, splashDmg, "area", foe);
             v.spawnFloat(ally.x, ally.y, `-${taken}`, fxCol);
@@ -19223,10 +19236,13 @@
         }
         for (const cu of (v.state.companions || [])) {
           if (cu.hp > 0 && (!v.getUnitDistFt || v.getUnitDistFt(foe, cu) <= radFt)) {
+            const ref = (state.party || []).find(p => p.id === cu.id);
+            const armor = ref ? window.OAKHAVEN.Party.getCompanionPassiveTotals(ref,ITEMS_DB).dmgReduce : 0;
+            const splashDmg = splashAt(cu,armor);
+            if (!splashDmg) continue;
             anyHit = true;
             cu.hp = Math.max(0, cu.hp - splashDmg);
             v.spawnFloat(cu.x, cu.y, `-${splashDmg}`, fxCol);
-            const ref = (state.party || []).find(p => p.id === cu.id);
             if (ref) {
               ref.hp = cu.hp;
               if (ref.hp <= 0) {
@@ -19258,6 +19274,8 @@
             : (isSlam
               ? `💥 ${specTag} ${foe.name} triggers ${specialName} (${radFt}ft) for ${finalDmg} dmg, shattering the ground!`
               : `⚔️ ${specTag} ${foe.name} executes a sweeping ${specialName} for ${finalDmg} dmg!`)));
+      } else if (!finalDmg && heroDistFt <= radFt) {
+        activeCombat.log.unshift(`🛡️ A wall blocks ${specialName}!`);
       } else {
         activeCombat.log.unshift(`💨 [DODGED!] You sidestepped ${foe.name}'s ${specialName} (${radFt}ft zone)!`);
       }
@@ -19972,7 +19990,9 @@
       const ai = v.moveCompanionAI(compUnit, activeCombat);
       compUnit.speed = baseSpeed;
       const target = ai.targetEnemy || v.getSelectedEnemy();
-      if (ai.movedFt > 0 && target) {
+      if (ai.evaded) {
+        activeCombat.log.unshift(`👣 ${compRef.name} moves ${ai.movedFt} ft clear of the incoming attack.`);
+      } else if (ai.movedFt > 0 && target) {
         activeCombat.log.unshift(`👣 ${compRef.name} ${ai.dashed ? "dashes" : "moves"} ${ai.movedFt} ft toward ${target.name}.`);
       }
 

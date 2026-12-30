@@ -194,6 +194,19 @@ play(function(){
    const retreat=v.moveCompanionAI(shooter,fight);
    assert.ok(retreat.canAttack && retreat.movedFt>0 && retreat.movedFt<=shooter.speed);
    assert.ok(v.getUnitDistFt(shooter,e)>10);
+   const tile={x:5,y:4};
+   grid[4][6]="cover";
+   assert.equal(v.blastExposure(e,tile,"breath"),.5);
+   assert.equal(v.blastExposure(e,tile,"nova"),.5);
+   grid[4][6]="wall";
+   assert.equal(v.blastExposure(e,tile,"nova"),0);
+   assert.equal(v.blastExposure(e,tile,"seismic_slam"),1);
+   grid[4][6]="open";
+   Object.assign(shooter,{x:6,y:4,isRanged:false,rangeFt:5,maxHp:40,hp:40});
+   assert.equal(v.moveCompanionAI(shooter,fight).movedFt,0);
+   shooter.hp=10;
+   assert.ok(v.moveCompanionAI(shooter,fight).evaded);
+   assert.ok(v.getUnitDistFt(shooter,e)>10);
    v.active=wasActive;
    v.state=saved;v.spawnFloat=float;
    console.log("Cover, detours, flanking and root expiry passed");
@@ -269,6 +282,7 @@ play(function(){
        state.completedQuests,d.maxHp,d.maxMp,d.ac,d.atk,d.s,getSubclassPassiveTotals(state)]));
    }
    for(const [slot,style] of ["warrior","ranger","arcanist"].entries()){
+     seed=19; // Keep one build’s rolls independent of the previous campaign.
      activeSaveSlot=slot;
      hero(style);
      state.party=[OAKHAVEN.Party.buildRandomAdventurer(1,true,new Set(),{
@@ -285,18 +299,23 @@ play(function(){
        assert.deepEqual(getDerived(loaded),stats);
      }
      state.equipment=starter;
-     const quests=["bk_b17_tob3_proudheart","bk_pt_01_marblehead"];
+     const quests=["bk_b17_tob3_proudheart","bk_pt_01_marblehead","whispering_mines"];
      state.discoveredQuests=quests.slice();
      for(const id of quests){
        startAdventure(id);
        for(let n=0;n<12&&!state.completedQuests[id];n++){
          const pg=state.activeAdv.page,p=ADVENTURES[id].pages[pg];
-         executeAdvChoice(p.choices[(id.includes("proudheart")?pg===1:[2,5].includes(pg))?1:0]);
+         executeAdvChoice(p.choices[id==="whispering_mines"?0:(id.includes("proudheart")?pg===1:[2,5].includes(pg))?1:0]);
          battle(style,true);
-         assert.ok(state.hp>0,style);
+         assert.ok(state.hp>0,[style,id,pg].join(" "));
+         if(recoveryAmount() && state.hp < getDerived(state).maxHp*.75)arcaneRecovery();
        }
        assert.ok(state.completedQuests[id]);
-       applyWildernessRestBenefits("long");
+       const checkpoint=snapshot();
+       saveToSlot(slot,true);state=null;loadFromSlot(slot);
+       assert.deepEqual(snapshot(),checkpoint);
+       queue=[];
+       if(!process.env.NO_REST)applyWildernessRestBenefits("long");
      }
      for(let i=0;i<40;i++){
        if(state.level<20)gainXp(Progression.heroCost(state)-state.xp);
@@ -309,7 +328,7 @@ play(function(){
        queue=[];
      }
      assert.equal(state.level,20);
-     console.log(style,"two quests and 40 save cycles passed");
+     console.log(style,"three quests and 43 save cycles passed");
    }
    console.log(tested.size,"equipment IDs tested across three builds");
    return;
@@ -655,7 +674,7 @@ play(function(){
            for(const id of ["bq_lunar_knight_spurs","bq_god_king_khopesh","bq_cherufe_magma_mantle","bq_colossus_heart_plate","bq_rhydaas_adamantium_aegis"]){
              state.equipment[ITEMS_DB[id].type]=id;
            }
-           assert.ok(getSubclassPassiveTotals(state).bossDmgBonus>=24);
+           assert.ok(getSubclassPassiveTotals(state).bossDmgBonus>=18);
          }
          const lineup=(process.env.LINEUP||"warrior,cleric").split(",");
          state.party=lineup.map(build);
@@ -839,6 +858,13 @@ play(function(){
      assert.ok(it.desc.includes("Crit "+threshold+"+"));
    }
    for(const it of Object.values(ITEMS_DB))if(it.passives?.critRange)assert.ok(it.passives.critRange<=12,it.id);
+ }
+ {
+   assert.deepEqual([0,6,12,13,14,24].map(OAKHAVEN.bossGearBonus),[0,6,12,13,13,18]);
+   const actor={level:10,equipment:{}};
+   for(const id of ["bq_lunar_knight_spurs","bq_god_king_khopesh","bq_cherufe_magma_mantle","bq_colossus_heart_plate","bq_rhydaas_adamantium_aegis"])actor.equipment[ITEMS_DB[id].type]=id;
+   assert.equal(getSubclassPassiveTotals(actor).bossDmgBonus,18);
+   assert.equal(OAKHAVEN.Party.getCompanionPassiveTotals(actor,ITEMS_DB).bossDmgBonus,18);
  }
  const originalShield = state.equipment.offhand;
  const gear = Object.values(ITEMS_DB).filter(it => ["weapon","offhand","ranged","armor","cloak","accessory"].includes(it.type));
