@@ -15980,8 +15980,12 @@
         }
       }
       // Give a party a second threat without increasing single-target burst.
-      const broodGuard = isBoss && quest?.id === "bk_pt_05_grimspire" && Number(pageNum) === 7
+      const broodFight = isBoss && quest?.id === "bk_pt_05_grimspire" && Number(pageNum) === 7
         && scaling.partyCount >= 1 && scaling.mode.id !== "adventurer";
+      const sealBrood = broodFight && ["tactician","nightmare"].includes(scaling.mode.id)
+        && ["SPIDER_LORE","ANCHOR_TUNED"].every(key => state.activeAdv.codewords.includes(key));
+      if (sealBrood) notes.push("Spider lore and the tuned anchor keep the brood guard out of phase.");
+      const broodGuard = broodFight && !sealBrood;
       if (broodGuard) {
         scaling.bossCd = 2;
         notes.push("A brood guard protects the Matriarch. Separate them to deny her cover against ranged attacks.");
@@ -16629,6 +16633,14 @@
 
     // Keep temporary modifiers on the encounter. Recasting refreshes that source
     // and the strongest live bonus wins independently for each stat.
+    // Only committed casts reveal a threat. Keep the marker on the temporary board unit.
+    function signalCast(unit, ability, spell = false) {
+      const board = window.OAKHAVEN.VTT?.state;
+      if (!board || !unit) return;
+      const heal = ability.healDice || ability.healBase || ability.partyBuff?.healBase;
+      if (heal || (spell && (ability.dmgDice || ability.dmgBase))) unit.castRound = board.round;
+    }
+
     function rallyParty(ab, healing) {
       const { ac = 0, atk = 0, healBase = 0, turns = 3 } = ab.partyBuff;
       const fight = activeCombat, board = window.OAKHAVEN.VTT?.state;
@@ -17046,6 +17058,7 @@
       const costObj = (mpCost && typeof mpCost === "object") ? mpCost : { resource: "mp", amount: mpCost || 0 };
       if (costObj.resource === "hp") spendCombatHealth(costObj.amount);
       else state.mp -= costObj.amount;
+      signalCast(v?.state?.hero, sp, true);
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
       const ks = subP.keystones || {};
@@ -17922,6 +17935,7 @@
         }
         consumeVttSlot(slot);
         state.mp -= cost;
+        if (!opts.item) signalCast(v?.state?.hero, ab);
         if (ab.oncePerCombat) activeCombat.usedAbilities.push(ab.name);
         if (opts.onCommit) opts.onCommit();
 
@@ -19511,6 +19525,7 @@
     function executeCompanionAbility(compRef, compUnit, ab, ctx = {}) {
       const { cd, cSubP, target, v, kind = "subclass", itemId = null, item = null, woundTarget = null } = ctx;
       if(!canSummon(ab,compRef.id))return;
+      if (!itemId) signalCast(compUnit, ab);
       const Party = window.OAKHAVEN?.Party;
       const heroD = getDerived(state);
       const cost = Math.max(0, ab.mp || 0);
@@ -19872,6 +19887,7 @@
       for (const woundedTarget of candidates.sort((a,b) => a.ratio - b.ratio)) {
         const sp = healSpells.find(sp => canDirectHeal("spell", sp, compUnit, woundedTarget.unit, v));
         if (sp) {
+          signalCast(compUnit, sp, true);
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.healStat || sp.stat || "spirit"] || 0;
@@ -20022,6 +20038,7 @@
         } else if (preferSpell) {
           const sp = atkSpells[Math.floor(Math.random() * atkSpells.length)];
           if(sp.summonKey){const tpl=window.OAKHAVEN.summonBestiary[sp.summonKey]||{};const ally=v.spawnAlly(sp.summonKey,{ownerId:compRef.id,hp:(tpl.hp||24)+(cSubP.summonHpBonus||0),dmgBonus:(tpl.dmgBonus||2)+(cSubP.summonDmgBonus||0)});if(ally){compRef.mp=Math.max(0,compRef.mp-mpCostFor(sp));compUnit.mp=compRef.mp;sfx("summon");activeCombat.log.unshift(compRef.name+" summoned "+ally.name+"!");}else if(ai.canAttack)doWeaponStrike(false);return finishTurn();}
+          signalCast(compUnit, sp, true);
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.dmgStat || sp.stat || "arcana"] || 0;
@@ -20185,7 +20202,10 @@
         const tgt = ai.targetUnit || { kind: "hero", unit: v?.state?.hero };
         const er = roll2d6();
         const flankBonus = !ai.isRanged && v?.hasFlank(foe,tgt.unit) ? 2 : 0;
-        const atk = activeCombat.atk + flankBonus + commanderBonus(foe,v) - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
+        const crossfire = !!foe.mixedBand && ai.isRanged && !ai.hasHalfCover &&
+          v.getLivingEnemies().some(ally => !ally.isRanged && !ally.stunned && v.supportInReach(ally,tgt.unit,5));
+        if (crossfire) activeCombat.log.unshift(foe.name+" gains +1 accuracy against an exposed target in melee.");
+        const atk = activeCombat.atk + Number(crossfire) + flankBonus + commanderBonus(foe,v) - (foe.petBlind || 0) - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
         foe.petBlind = 0;
         const coverBonus = ai.hasHalfCover ? 2 : 0;
         const enemyCrit = er.total === 12;
@@ -20444,6 +20464,11 @@
       } else bEl.classList.add("hidden");
 
       const paras = (Array.isArray(page.text) ? page.text : [page.text]).map(loc);
+      if (adv.id === "bk_pt_05_grimspire" && Number(state.activeAdv.page) === 6 &&
+          ["tactician","nightmare"].includes(getDifficultyCfg().id) &&
+          state.activeAdv.codewords.includes("SPIDER_LORE") && getCombatScaling().partyCount) {
+        paras.push("You recognize the silver strands from the webbing above. Tune the anchor and the Matriarch’s brood guard will be trapped on the other side of the rift.");
+      }
       if (adv.id===lessonId && state.activeAdv.page===5) paras.unshift("Practice camp • 18:00 • 8/32 HP • 3/12 MP • 1 Greater Potion");
       if (adv.id===lessonId && state.activeAdv.page===7) paras.unshift(state.activeAdv.practice?.guard?"Bryn • Warrior":"Mira • Cleric");
       const recap = state.activeAdv.epilogue;

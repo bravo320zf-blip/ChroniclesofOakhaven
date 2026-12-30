@@ -35,7 +35,7 @@ play(function(){
     bonus:{might:mage?0:3,agility:3,arcana:mage?3:0,luck:0,spirit:0}});
    startNewHero();queue=[];
  }
- let opening,used;
+ let opening,used,repeatHeal;
  function battle(style,potions){
    for(let i=0;i<600&&activeCombat&&state.hp>0;i++){
      const s=v.state;
@@ -46,7 +46,9 @@ play(function(){
      if(queue.length){queue.shift()();continue}
      assert.equal(s.turn,'hero');
      if(!s.hero.actionUsed){
-       if(potions&&state.hp<=20&&!s.hero.bonusUsed&&state.backpack.some(e=>getEntryId(e)==='health_potion'))combatItem('potion');
+       const healReady=repeatHeal && state.mp>=repeatHeal.mp && !s.hero.bonusUsed && state.hp<=getDerived(state).maxHp*0.7;
+       if(healReady)opening=repeatHeal;
+       if(!healReady&&potions&&state.hp<=20&&!s.hero.bonusUsed&&state.backpack.some(e=>getEntryId(e)==='health_potion'))combatItem('potion');
        const target=v.getSelectedEnemy();
        if(opening && !(process.env.GAUNTLET && (opening.healDice || opening.partyBuff?.healBase) && state.hp>getDerived(state).maxHp*0.7)){
          const ab=opening;opening=null;
@@ -154,6 +156,25 @@ play(function(){
    e.rooted=1;
    assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"companion");
    assert.equal(v.moveSingleEnemyAI(e,{...fight,tauntTurns:1}).targetUnit.kind,"hero");
+   grid[3][4]="open";
+   e.mixedBand=true;
+   const caster=v.state.companions[0];
+   caster.x=11;caster.y=3;
+   hero.x=2;
+   signalCast(caster,{partyBuff:{healBase:7}});
+   assert.equal(v.moveSingleEnemyAI(e,{...fight,tauntTurns:1}).targetUnit.kind,"hero");
+   grid[3][10]="cover";
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"hero");
+   grid[3][10]="open";
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"companion");
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"hero");
+   v.state.round+=2;
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"hero");
+   signalCast(caster,{dmgDice:"2d6"},true);
+   hero.x=5;
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"hero");
+   hero.x=1;
+   assert.equal(v.moveSingleEnemyAI(e,fight).targetUnit.kind,"companion");
    e.rooted=0;
    e.isRanged=false;
    v.state.companions=[];
@@ -182,6 +203,7 @@ play(function(){
        ...(crossfire?{hp:26,dmg:6,atk:5,ac:14}:{hp:21,dmg:4,atk:3,ac:11})}};
    ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
    for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion","vanguard","warrior_pugilist"]){
+     if(process.env.HEAL_FIRST && id!=="cleric_travel_domain")continue;
      const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
      const priest=cls.id==="cleric",bow=cls.id==="ranger";
      const clears=Array(length).fill(0), hp=clears.slice(), mp=clears.slice(), doses=clears.slice();
@@ -211,6 +233,7 @@ play(function(){
          }
          v.recomputeHeroReachable();
          used=false;opening=sc.abilities.find(a=>a.level===5&&a.type==="active");
+         repeatHeal=process.env.HEAL_FIRST && opening?.castingTime==="bonus" && opening.partyBuff?.healBase ? opening : null;
          battle(bow?"ranger":"warrior",true);
          if(state.hp<=0)break;
          clears[j]++;
@@ -604,6 +627,10 @@ play(function(){
        let seed=40571+n*137;
        Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
        hero(style);
+       if(process.env.MODE){
+         assert.ok(Object.hasOwn(DIFFICULTY_MODES,process.env.MODE));
+         state.difficulty=process.env.MODE;
+       }
        if(process.env.STORY_PACE)state.difficulty="adventurer";
        while(state.level<level) gainXp(Progression.heroCost(state)-state.xp);
        state.baseStats.agility+=level-1;state.unspentStatPts=0;
@@ -611,7 +638,9 @@ play(function(){
          const names=new Set();
          const build=id=>OAKHAVEN.Party.buildRandomAdventurer(level,true,names,{
            classes:OAKHAVEN.classes.filter(cls=>cls.id===id),itemsDb:ITEMS_DB,spells:SPELLS_LIST});
-         Object.assign(state.equipment,build("ranger").equipment);
+         // Consume the same random draws even when retaining starter armor and weapons.
+         const equipment=build("ranger").equipment;
+         if(!process.env.STARTER)Object.assign(state.equipment,equipment);
          state.party=["warrior","cleric"].map(build);
          assert.deepEqual(state.party.map(c=>c.classId),["warrior","cleric"]);
          if(!global.team)state.party=[];
@@ -630,10 +659,12 @@ play(function(){
            ...Object.fromEntries([2,3,4].map(i=>[i,{title:"Patrol",text:"Patrol",enemy,choices:[]}]))}};
        }
        startAdventure(count?"_test":name);
+       if(process.env.PREPARED && name==="bk_pt_05_grimspire")state.activeAdv.codewords.push("SPIDER_LORE","ANCHOR_TUNED");
        for(let k=0;k<(mage?3:1);k++){
          goToAdvPage(page+k);
+         assert.equal(activeCombat.difficultyId,state.difficulty);
          if(name==="bk_pt_05_grimspire"){
-           const guarded=global.team && state.difficulty!=="adventurer";
+           const guarded=global.team && state.difficulty!=="adventurer" && !(process.env.PREPARED && ["tactician","nightmare"].includes(state.difficulty));
            assert.equal(v.state.enemies.some(e=>e.role==="Guard"),guarded);
            if(guarded)assert.equal(activeCombat.bossCd,2);
          }

@@ -729,6 +729,8 @@
         }
         // A melee screen for archers, a back-line shooter for melee bands.
         if (mixedBand) {
+          for (const member of enemies.slice(0,baseEnemyCount)) member.mixedBand = true;
+          activeCombat.log.unshift("Crossfire • Take cover or leave melee to deny shooters +1 accuracy. Exposed casters draw fire.");
           const specialist = enemies[isRanged ? 1 : baseEnemyCount-1];
           specialist.isRanged = !isRanged;
           if (!specialist.role) {
@@ -2120,6 +2122,23 @@
         if(other && unitDistFt(e,chosen.unit)>5 && unitDistFt(e,other.unit)<=unitDistFt(e,chosen.unit)+10 &&
           !checkLineAndCover(s.grid,e.x,e.y,other.x,other.y).blocked) chosen=other;
         if(!other)s.formationMark={round:s.round,unit:chosen.unit};
+      }
+      // One shooter can break formation each round to pressure a recent caster.
+      // Picking after the formation mark avoids redirecting the entire pack.
+      if (e.mixedBand && e.isRanged && !(activeCombat.tauntTurns > 0) && s.castResponseRound !== s.round &&
+          !candidates.some(c => unitDistFt(e,c.unit) <= 5)) {
+        const center = Math.floor(unitSize(e)/2);
+        const limit = Math.min(45, unitDistFt(e,chosen.unit)+10);
+        const caster = candidates.find(c => {
+          if (c.unit.castRound == null || s.round - c.unit.castRound > 1 || unitDistFt(e,c.unit)>limit) return false;
+          const line = checkLineAndCover(s.grid,e.x+center,e.y+center,c.x,c.y);
+          return !line.blocked && !line.halfCover;
+        });
+        if (caster && caster.unit !== chosen.unit) {
+          chosen = caster;
+          s.castResponseRound = s.round;
+          activeCombat.log.unshift(e.name+" turns toward "+(caster.unit.name || "the hero")+" after a cast.");
+        }
       }
       const tgt = chosen.unit;
 

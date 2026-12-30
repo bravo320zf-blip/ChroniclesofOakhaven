@@ -3827,14 +3827,14 @@ window.OAKHAVEN.registerSubclasses([
         "name": "Pilgrim's Road",
         "type": "active",
         "icon": "🛡️",
-        "mp": 3,
+        "mp": 5,
         "castingTime": "bonus",
         "grantMoveFt": 15,
         "partyBuff": {
           "turns": 3,
           "healBase": 7
         },
-        "desc": "Bonus action (3 MP): gain 15 ft movement this turn, heal party for 7 HP."
+        "desc": "Bonus action (5 MP): gain 15 ft movement this turn, heal party for 7 HP."
       },
       {
         "level": 10,
