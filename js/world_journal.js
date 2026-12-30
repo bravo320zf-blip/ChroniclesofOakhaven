@@ -12,9 +12,23 @@
     return list;
   }
   function render(ui){
-    const {history,ctx,card,p,button,act,go,el,show,refresh}=ui;
+    const {history,ctx,card,p,button,act,go,el,show,refresh,body}=ui;
     const w=history.world,s=ctx.state,loc=S.town(ctx.place()),index=w.choices.length;
     const session=history.key,valid=()=>ctx.valid()&&H.view().key===session&&H.view().world.rev===w.rev;
+    // A street conversation stays on the witness and the outcome just chosen.
+    if(ui.visit){
+      if(ctx.witness.index===index)caseCard(false);
+      else{
+        const end=W.summary(w,index-1);
+        const epilogue=card(end.ending[0],ctx.witness.title);
+        p(epilogue,end.ending[1]);
+        p(epilogue,end.ending[2]);
+        const next=O.SagaScenes.current(history);
+        el(epilogue,"b",next?.lead||"The three chronicles are complete.");
+        button(epilogue,"Read the chronicle",()=>go("Story"));
+      }
+      return;
+    }
     const header=card("The world you inherit","World day "+w.day+" · "+index+"/30 chapters · "+w.serial+" petitions settled");
     const stateLine=el(header,"small",history.status);
     stateLine.setAttribute("role","status");
@@ -40,9 +54,28 @@
       if(!c)return;
       const here=c.place===loc?.id,target=S.town(c.place),h=S.house(c.patron);
       const line=side?"Petition "+(w.serial+1)+" · "+W.chapters[c.source].title:volume(index)+" · "+(index%10+1)+" of 10";
-      const box=card(c.title,line,h.art);
+      const scene=side?null:O.SagaScenes.current(history);
+      const box=card(c.title,line,side?h.art:null);
+      if(scene && (here||task))box.className="saga-conversation";
+      if(scene){
+        body.prepend(box);
+        if(here || task)box.prepend(O.SagaScenes.stage(scene));
+        if(!here && !task){
+          el(box,"b",scene.lead);
+          p(box,"Look for a gold lantern on the streets. This is a shared story. Each chapter opens after the previous one is settled.");
+          if(previous)p(box,"Last time • "+previous.ending[1]);
+          return;
+        }
+        if(index===0&&!task)el(box,"small","First of three sagas. Read The Eighth Bell under Story for the events that brought us here.");
+      }
       el(box,"b",target.name+" · "+h.name);
-      p(box,side?c.request:c.scene);
+      if(side)p(box,c.request);
+      else{
+        const story=el(box,"details");
+        story.open=!!ui.visit&&!task;
+        el(story,"summary","Hear "+scene.who+"’s account");
+        for(const paragraph of c.scene.split("\n\n"))p(story,paragraph);
+      }
       if(side&&c.echo)el(box,"small",c.echo);
       if(!side&&task){
         const paper=el(box,"blockquote");
@@ -56,7 +89,7 @@
       const goal=W.goalText(c.goal,ctx.quests);
       if(!task){
         p(box,"Begin in "+target.name+". "+goal);
-        act(box,here?"Take up the case":"Travel to "+target.name,()=>{
+        act(box,here?(side?"Take up the case":"Help "+scene.who+" · Begin chapter"):"Travel to "+target.name,()=>{
           if(!valid()||!W.start(s,ctx.place(),side,w.rev))return "Could not open the case. Check World for updates.";
           if(quest&&!Object.hasOwn(s.completedQuests||{},arg))ctx.discover(arg,h.leader);
           return "Opened by "+s.name+". Any hero can carry on.";
@@ -76,10 +109,11 @@
             });
           }else el(box,"small","Select "+quest.title+" in the Hero Journal to follow its clues.");
         }
-        if(type==="aid")button(box,"View local needs",()=>go("News"));
+        if(type==="aid")button(box,"View local needs in News",()=>go("News"));
         return;
       }
       if(!here){p(box,"Ready to decide. Return to "+target.name+" with any hero.");return;}
+      if(!side)el(box,"p",scene.who+" waits for your answer.","saga-reply");
       const n=side?1:2,final=!side&&(index+1)%10===0;
       p(box,"Choose the outcome for every hero. Review before sealing. "+(side?18:40)+" GP and standing go to the deciding hero.");
       const options=side?c.options:c.paths.map(x=>x[0]);

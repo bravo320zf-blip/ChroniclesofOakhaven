@@ -27,9 +27,10 @@
       if(!result)return;
       message=result;
       ctx.persist();
-      render(true);
+      render(tab!=="World");
     }
     function go(name,id){
+      ctx.witness=null;
       tab=name;focus=id;message="";
       render();
     }
@@ -39,11 +40,14 @@
       const previous=keep?dialog.querySelector("main")?.scrollTop:0;
       dialog.replaceChildren();
       const head=el(dialog,"header");
-      el(head,"strong","Nortaria");
+      const visit=ctx.witness && tab==="World" && ctx.witness.c.place===loc?.id &&
+        ctx.witness.key===history.key+":"+ctx.witness.index && [0,1].includes(w.choices.length-ctx.witness.index);
+      el(head,"strong",visit?ctx.witness.who:"Nortaria");
       el(head,"small","Day "+d+" · "+(loc?.name||"On the road")+" · "+s.gold+" GP");
       button(head,"Close",()=>dialog.close());
       const nav=el(dialog,"nav");
-      for(const name of ["World","News","Factions","Company","History","Story"]){
+      if(visit)button(nav,"Open world journal",()=>go("World"));
+      else for(const name of ["World","News","Factions","Company","History","Story"]){
         const b=button(nav,name,()=>go(name));
         if(name===tab)b.setAttribute("aria-current","page");
       }
@@ -66,7 +70,7 @@
         if(loc===to)act(a,"Deliver dispatch",()=>S.relay(s,ctx.place()));
       }
       if(tab==="World"){
-        O.WorldJournal.render({ctx,history,body,card,el,p,button,act,go,refresh:()=>render(true),show:(m)=>{message=m;render(true);}});
+        O.WorldJournal.render({ctx,history,body,visit,card,el,p,button,act,go,refresh:()=>render(true),show:(m)=>{message=m;render(true);}});
       }
       if(tab==="News"){
         const list=S.news(s).sort((a,b)=>Number(b.loc===loc)-Number(a.loc===loc));

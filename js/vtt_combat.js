@@ -1945,7 +1945,13 @@
       if (c.stance === "aggressive") {
         target = [...livingEnemies].sort((a, b) => (a.hp - b.hp) || (unitDistFt(c, a) - unitDistFt(c, b)))[0];
       } else if (c.stance === "guard") {
-        target = [...livingEnemies].sort((a, b) => (unitDistFt(s.hero, a) - unitDistFt(s.hero, b)) || (unitDistFt(c, a) - unitDistFt(c, b)))[0];
+        // Peel for a wounded companion when already in reach, without abandoning the hero.
+        const danger = livingEnemies.some(e=>unitDistFt(s.hero,e)<=5);
+        const rescue = !danger && (s.companions||[]).filter(a=>a!==c && a.hp>0 && a.hp<=a.maxHp*.35)
+          .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)
+          .map(a=>livingEnemies.filter(e=>unitDistFt(a,e)<=5 && unitDistFt(c,e)<=5 &&
+            !checkLineAndCover(s.grid,c.x,c.y,e.x,e.y).blocked).sort((a,b)=>a.hp-b.hp)[0]).find(Boolean);
+        target = rescue || [...livingEnemies].sort((a, b) => (unitDistFt(s.hero, a) - unitDistFt(s.hero, b)) || (unitDistFt(c, a) - unitDistFt(c, b)))[0];
       } else {
         target = [...livingEnemies].sort((a, b) => unitDistFt(c, a) - unitDistFt(c, b))[0];
       }
@@ -2048,7 +2054,7 @@
     },
 
     // Boss Special: Spawn a tactical reinforcement minion onto an open adjacent tile
-    spawnReinforcement(boss, activeCombat) {
+    spawnReinforcement(boss, activeCombat, reserve=null) {
       const s = this.state;
       if (!s || !boss || s.enemies.filter(e => e.hp > 0).length >= 8) return null;
       const blocked = this.getBlockedSet(null);
@@ -2059,6 +2065,7 @@
         if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
         if (blocked.has(`${nx},${ny}`)) continue;
         if (!canUnitFit(s.grid, nx, ny, 1, blocked)) continue;
+        if (checkLineAndCover(s.grid,boss.x,boss.y,nx,ny).blocked) continue;
         spot = { x: nx, y: ny };
         break;
       }
@@ -2069,7 +2076,8 @@
       const mInit = rollInitiative(mDex);
       const minion = {
         id: s.enemies.length,
-        name: activeCombat.undead ? "Risen Thrall" : "Reinforcing Minion",
+        name: reserve?.name || (activeCombat.undead ? "Risen Thrall" : "Reinforcing Minion"),
+        role: reserve?.role,
         x: spot.x, y: spot.y,
         vx: spot.x, vy: spot.y,
         hp: minionHp,
@@ -2080,7 +2088,7 @@
         initRoll: mInit.roll,
         initMod: mInit.mod,
         initTotal: mInit.total,
-        isRanged: false,
+        isRanged: !!reserve?.isRanged,
         isAquatic: !!boss.isAquatic,
         icon: activeCombat.undead ? "💀" : "⚔️",
         artPath: window.OAKHAVEN.monsterArt.forEnemy(activeCombat, 1, true),

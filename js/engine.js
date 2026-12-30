@@ -4156,7 +4156,7 @@
       const bindBtn = document.getElementById("btn-bind-settlement");
       const bindable = getCurrentBindableSettlement();
       if (state?.mode === "town" && !activeCombat && TI?.active && bindable && !state.activeAdv) {
-        const notice = window.OAKHAVEN.Society?.visit(state, TI?.def?.marketLocation?.id || bindable.id);
+        const notice = window.OAKHAVEN.Society?.visit(state, sagaPlace());
         if (notice) toast(notice, "gold");
       }
       updateWorldClockHud();
@@ -5515,6 +5515,52 @@
       }
     }
 
+    // Resolve the same settlement for the witness, evidence and journal actions.
+    function sagaPlace() {
+      const ti=window.OAKHAVEN.Interiors;
+      return ti?.active && (ti.def?.marketLocation?.id || (ti.def?.isSettlement && ti.def.parentLocId)) ||
+        getCurrentBindableSettlement()?.id;
+    }
+
+    function drawSagaArrival(ts, vp, width, height) {
+      const O=window.OAKHAVEN, scenes=O.SagaScenes, ti=O.Interiors;
+      const inside=!!ti?.active, def=inside?ti.def:null;
+      if(!scenes)return;
+      if(state.activeAdv || activeCombat || outskirtsTransitioning || O.CampRest?.isActive?.() ||
+        (inside && (!def || ti.pan || !(def.isSettlement || def.city || def.marketLocation)))) return scenes.close();
+      if(isAnyBlockingModalOpen())return;
+      const place=O.Society.town(sagaPlace())?.id;
+      if(!place)return scenes.close();
+      const owner=state, hero=inside?ti.hero:state.townPos;
+      if(!hero)return scenes.close();
+      const cols=inside?ti.COLS||18:MAP_COLS, rows=inside?ti.ROWS||12:MAP_ROWS;
+      const valid=()=>state===owner && state.mode==="town" && !activeCombat && !state.activeAdv &&
+        !isAnyBlockingModalOpen() && !outskirtsTransitioning && (inside?ti.active && ti.def===def:!ti?.active);
+      const free=(x,y)=>inside ? ti.isWalkable(x,y) && !ti.isExit(x,y) &&
+        !ti.findTriggerZoneAtTile(x,y) && !ti.findSceneZoneAtTile(x,y) &&
+        !ti.npcs.some(n=>Math.hypot(x-n.x,y-n.y)<1) : getMapTile(x,y)==="#";
+      const path=(x,y)=>{
+        const from=inside?ti.hero:state.townPos;
+        const steps=inside?ti.findPath(from.x,from.y,x,y):findPathBFS(from.x,from.y,x,y);
+        let tx=from.x,ty=from.y;
+        return steps?.every(d=>free(tx+=d.dx,ty+=d.dy))?steps:[];
+      };
+      const stop=()=>{stopAutoWalk();if(inside)ti.stopWalk();};
+      scenes.update({owner,place,ts,map:def,hero,cols,rows,free,path,width,height,valid,
+        host:document.getElementById("town-hub-view"),
+        point:t=>({x:vp.ox+(t.x+.5)*vp.drawW/cols,y:vp.oy+(t.y+.5)*vp.drawH/rows}),
+        near:t=>Math.hypot(hero.x-t.x,hero.y-t.y)<=1.5,
+        moving:()=>inside?!!(ti.walkQueue.length||ti.walkTimer):!!(walkQueue.length||walkTimer),
+        walk:steps=>{
+          stop();
+          if(inside){ti.targetQuestSpot=null;ti.walkQueue=steps;ti.stepWalk();}
+          else {walkQueue=steps;stepWalkQueue();}
+        },
+        talk:()=>{stop();openNortaria("World",null,scenes.current());},
+        unreachable:()=>toast("Move closer to the gold lantern or open Journal → World Saga.","info")
+      });
+    }
+
     function renderTownMapCanvas(ts = 0) {
       const canvas = document.getElementById("town-map-canvas");
       if (!canvas || !state || state.mode !== "town" || document.hidden) return;
@@ -5546,6 +5592,7 @@
       const isInterior = !!window.OAKHAVEN?.Interiors?.active;
       const vp = computeTownViewport(canvasW, canvasH, isInterior);
       lastTownViewport = vp;
+      drawSagaArrival(ts,vp,canvasW,canvasH);
 
       ctx.save();
       ctx.translate(vp.ox, vp.oy);
@@ -16004,6 +16051,14 @@
       const grounded = stormcaller && prepared("STORM_GROUNDED");
       const voidWard = bossRoom === "bk_bol_24_void_citadel:3" && prepared("VOID_WARDED");
       const severed = bossRoom === "bk_b15_worm_king:3" && prepared("LEY_NEXUS_TAP");
+      // Hold one existing large-party minion back until the leader is wounded.
+      const reserve = scaling.partyCount >= 3 && scaling.extraMinions >= 2 &&
+        ["tactician", "nightmare"].includes(scaling.mode.id) && ({
+          "bk_pt_10_stormcallers_tower:9": {name:"Storm Acolyte", isRanged:true},
+          "bk_bol_24_void_citadel:3": {name:"Citadel Sentinel", role:"Guard"},
+          "bk_b15_worm_king:3": {name:"Nexus Thrall"}
+        })[bossRoom];
+      if (reserve) notes.push(reserve.name+" arrives at half boss health. Block nearby tiles to deny entry.");
       if (stormcaller) {
         tactics.abilities = ["nova", "shield_wall", "seismic_slam"];
         notes.push("Tempest Nova • Step beyond 10 ft when lightning gathers.");
@@ -16052,7 +16107,8 @@
         difficultyId: scaling.mode.id,
         difficultyLabel: scaling.mode.label,
         rewardMult: scaling.rewardMult,
-        extraMinions: scaling.extraMinions + Number(broodGuard),
+        extraMinions: scaling.extraMinions + Number(broodGuard) - Number(!!reserve),
+        reserve,
         broodGuard,
         noPotions: scaling.noPotions,
         heroDmgMult: scaling.heroDmgMult || 1,
@@ -18966,6 +19022,17 @@
       if (state.shieldTurns > 0) state.shieldTurns--;
       if (state.evadeTurns > 0) state.evadeTurns--;
 
+      // Encounter HP includes minions. Only the leader can call the reserve.
+      if (activeCombat.reserve && v?.state) {
+        const boss = v.state.enemies.find(e=>e.isBoss && e.hp>0);
+        if (boss && boss.hp <= boss.maxHp/2) {
+          const reserve = activeCombat.reserve;
+          activeCombat.reserve = null;
+          const arrival = v.spawnReinforcement(boss, activeCombat, reserve);
+          activeCombat.log.unshift(arrival ? reserve.name+" enters the battle!" : reserve.name+" cannot break through!");
+        }
+      }
+
       // Boss Enrage check at <= 50% HP
       if (activeCombat.isBoss && !activeCombat.enraged && activeCombat.hp <= Math.floor(activeCombat.maxHp * DIFFICULTY.bossEnrageThreshold)) {
         activeCombat.enraged = true;
@@ -19108,6 +19175,8 @@
           activeCombat.log.unshift(`💀 ${specTag} ${foe.name} summons ${spawned.name} (${spawned.hp} HP) onto the battlefield!`);
           return true;
         }
+        activeCombat.log.unshift(foe.name+" finds no space to summon a minion.");
+        return true;
       }
       if (ab === "poison_spit") {
         if (hasVtt && (heroLos.blocked || heroDistFt > 45)) {
@@ -23865,6 +23934,12 @@
 
       listEl.innerHTML = "";
 
+      if(state.mode==="town" && !activeCombat && !state.activeAdv){
+        window.OAKHAVEN.SagaScenes?.journal(listEl,ADVENTURES,()=>{
+          journalModal.classList.add("hidden");
+          openNortaria("World");
+        });
+      }
       appendJournalRecords(listEl);
 
       // Section 1: Active Rumors & Unsolved Leads (Exploration-driven — no teleport button!)
@@ -24104,17 +24179,16 @@
       sfx("click");
       startWildernessRest("long");
     });
-    function openNortaria(tab="World",house) {
+    function openNortaria(tab="World",house,witness) {
       if (!state || state.mode!=="town" || activeCombat || state.activeAdv) {
         toast("Open Nortaria while exploring or in town.","info");
         return;
       }
       const owner=state;
       const valid=()=>state===owner && state.mode==="town" && !activeCombat && !state.activeAdv;
-      const place=()=>window.OAKHAVEN.Interiors?.active && window.OAKHAVEN.Interiors.def?.marketLocation?.id ||
-        getCurrentBindableSettlement()?.id;
+      const place=sagaPlace;
       window.OAKHAVEN.NortariaJournal.open({
-        state, valid, place, skill:partyHasSkill, quests:ADVENTURES, discover:discoverAdventure,
+        state, valid, place, witness, skill:partyHasSkill, quests:ADVENTURES, discover:discoverAdventure,
         persist(){
           if(!valid())return;
           refreshRoadsideHud();

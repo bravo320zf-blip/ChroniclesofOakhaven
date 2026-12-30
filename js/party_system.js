@@ -425,6 +425,20 @@
     score += (it.spirit || 0) * statWeight("spirit");
     score += (it.luck || 0) * statWeight("luck");
 
+    // Credit the effects this build can use, excluding the slot being replaced.
+    const p=it.passives;
+    if(p){
+      const O=global.OAKHAVEN;
+      const existing=O.equippedIds(comp,itemsDb).reduce((n,id)=>{
+        const gear=itemsDb[id];
+        return n+(gear?.type===it.type?0:gear?.passives?.bossDmgBonus||0);
+      },0);
+      const boss=O.bossGearBonus(existing+(p.bossDmgBonus||0))-O.bossGearBonus(existing);
+      const defense=(p.dmgReduce||0)*2+(p.thornsDmg||0)*.5;
+      const casting=CASTER_CLASSES.has(cls)?(p.spellDmgBonus||0)+(p.mpRegen||0)*2:0;
+      const healing=["cleric","paladin","druid","bard"].includes(cls)?(p.healBonus||0)*1.5:0;
+      score+=Math.min(9,defense*(build.preferArmor==="heavy"?1.5:1)+casting+healing+boss*.65);
+    }
     const types = (it.subtypes || []).join(" ");
     if(it.type==="ranged")score+=it.power+it.die/2+(global.OAKHAVEN.Ranged?.trained(comp,it.family)?3:0);
     if (it.type === "weapon") {

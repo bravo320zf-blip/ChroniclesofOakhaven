@@ -36,6 +36,80 @@ play(function(){
    startNewHero();queue=[];
  }
  let opening,used,repeatHeal;
+ if(process.env.SAGAS){
+   const O=OAKHAVEN,H=O.WorldHistory,W=O.WorldSagas,SS=O.SagaScenes;
+   hero();
+   const mem=new Map();
+   global.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+   class Node {
+     children=[];style={};tags={};
+     append(...nodes){this.children.push(...nodes);for(const n of nodes)n.parent=this;}
+     appendChild(n){this.append(n);return n;}
+     prepend(n){n.remove();this.children.unshift(n);n.parent=this;}
+     remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}
+     querySelector(k){return this.tags[k]??=new Node();}
+     setAttribute(k,v){this[k]=v;}
+   }
+   const host=new Node();
+   global.document={createElement:()=>new Node(),getElementById:()=>host,querySelector:()=>null,querySelectorAll:()=>[]};
+   const rev=()=>H.view().world.rev;
+   document.getElementById=id=>id==="town-hub-view"?host:null;
+   state.mode="town";
+   drawSagaArrival(1,{ox:0,oy:0,drawW:960,drawH:720},960,720);
+   assert.equal(host.children.length,2);
+   assert.match(host.children[0]["aria-label"],/Lin/);
+   assert.notEqual(host.children[0].style.left,"480px");
+   SS.close();
+   let talks=0,walked=0,near=false;
+   const board={owner:state,place:SS.current().c.place,hero:{x:2,y:3},cols:18,rows:12,host,ts:0,
+     free:()=>true,path:()=>[1,2,3],point:t=>t,valid:()=>true,near:()=>near,moving:()=>false,
+     walk:steps=>walked=steps.length,talk:()=>talks++};
+   SS.update(board);
+   assert.equal(host.children.length,2);
+   host.children[0].onclick();
+   assert.equal(walked,2);
+   near=true;SS.update(board);SS.update(board);
+   assert.equal(talks,1);assert.equal(SS.current().task,null);
+   SS.close();SS.update(board);assert.equal(host.children.length,1);SS.close();
+   assert.equal(SS.spotFor({...board,free:()=>false}),undefined);
+   function render(place,witness){
+     const body=new Node(),actions=[];
+     const el=(parent,tag,text)=>{const n=new Node();n.textContent=text;return parent.appendChild(n);};
+     const act=(parent,label,fn,disabled)=>{if(!disabled)actions.push({label,fn});};
+     O.WorldJournal.render({body,visit:!!witness,history:H.view(),ctx:{state,witness,place:()=>place,valid:()=>true,quests:ADVENTURES,discover:()=>{}},
+       el,card:t=>el(body,"section",t),p:el,button:act,act});
+     return {actions,first:body.children[0]};
+   }
+   for(let i=0;i<30;i++){
+     const s=SS.current(),c=s.c;
+     assert.equal(s.index,i);assert.ok(O.Society.town(c.place));
+     assert.ok(!SS.picture(i).includes("undefined"));
+     assert.ok(!W.start(state,"bad",false,rev()));
+     render(c.place);
+     const local=render(c.place,s);
+     assert.equal(local.first.textContent,c.title);
+     const start=local.actions.find(a=>a.label.startsWith("Help "));
+     assert.ok(start);start.fn();assert.ok(SS.current().task);
+     assert.ok(!W.finish(state,c.place,false,i%2,rev()));
+     const [k,id]=c.goal.split(":");
+     if(k==="quest")assert.ok(ADVENTURES[id]);
+     render(c.place);
+     if(i===0){
+       state.gold=20;O.Society.service(state,"oakhaven");assert.equal(state.gold,8);
+     }else for(let j=0;j<(k==="battle"?Number(id):1);j++)W.signal(state,k,k==="aid"?c.place:id);
+     assert.ok(SS.current().task.ready,c.title);
+     const choices=render(c.place).actions.filter(a=>a.label.startsWith("Seal "));
+     choices[i%2].fn();choices[1-i%2].fn();
+     assert.equal(H.view().world.choices.length,i+1);
+     assert.equal(render(c.place,s).first.textContent,c.paths[i%2][0]);
+   }
+   assert.equal(SS.current(),null);assert.equal(O.WorldJournal.library(H.view().world).length,100);
+   const db={robe:{type:"armor",passives:{healBonus:4}},plain:{type:"armor"}};
+   const delta=classId=>{const comp={classId,equipment:{}};return O.Party.scoreEquipmentItem("robe",comp,db)-O.Party.scoreEquipmentItem("plain",comp,db);};
+   assert.ok(delta("cleric")>delta("warrior"));
+   console.log("Witness approach, replay, 30 saga decisions, 100 library entries and equipment preferences passed");
+   return;
+ }
  function battle(style,potions){
    for(let i=0;i<600&&activeCombat&&state.hp>0;i++){
      const s=v.state;
@@ -702,6 +776,20 @@ play(function(){
          if(process.env.BOSSES){
            assert.ok(activeCombat.isBoss);
            const ready=!!process.env.PREPARED;
+           const staged=state.party.length>=3 && ["nightmare","tactician"].includes(state.difficulty);
+           assert.equal(!!activeCombat.reserve,staged);
+           if(staged && process.env.PHASES){
+             const boss=v.state.enemies.find(e=>e.isBoss);
+             const name=activeCombat.reserve.name,n=v.state.enemies.length;
+             boss.hp=Math.floor(boss.maxHp/2);
+             finishCombatRound();
+             assert.equal(activeCombat.reserve,null);
+             assert.equal(v.state.enemies.length,n+1);
+             assert.equal(v.state.enemies[n].name,name);
+             assert.equal(v.state.turnOrder.filter(t=>t.kind==="enemy"&&t.id===v.state.enemies[n].id).length,1);
+             finishCombatRound();
+             assert.equal(v.state.enemies.length,n+1);
+           }
            if(level===10){
              assert.equal(activeCombat.grounded,ready);
              assert.equal(activeCombat.abilities.includes("shield_wall"),!ready);
