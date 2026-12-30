@@ -3782,6 +3782,7 @@
         role: conv.role,
         voiceName: conv.name,
         voiceRole: conv.role,
+        voiceGender: conv.gender || null,
         icon: conv.icon || wr?.icon || "💬",
         tokenImg: wr?.tokenImg || "",
         venue: venue || conv.venue || "street",
@@ -3950,7 +3951,7 @@
       wireAskAroundCard(box, () => renderDistrictTownsfolk(box));
       const speakBtn = box.querySelector("#btn-speak-townsfolk");
       if (speakBtn) {
-        speakBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole });
+        speakBtn.onclick = () => window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole, gender: tf.voiceGender });
       }
       box.querySelector("#btn-done-townsfolk").onclick = () => closeBuildingModal();
       const optWrap = box.querySelector("#townsfolk-options");
@@ -3962,7 +3963,7 @@
         b.onclick = () => {
           tf.text = opt.reply;
           lastTownAutoSpokenKey = `townsfolk:${tf.id}:${opt.label}`;
-          window.OAKHAVEN_NARRATOR?.speakAs(tf.id, opt.reply, { name: tf.voiceName, role: tf.voiceRole, autoOnly: true });
+          window.OAKHAVEN_NARRATOR?.speakAs(tf.id, opt.reply, { name: tf.voiceName, role: tf.voiceRole, gender: tf.voiceGender, autoOnly: true });
           renderDistrictTownsfolk(box);
         };
         optWrap.appendChild(b);
@@ -3970,7 +3971,7 @@
       const visitKey = `townsfolk:${tf.id}:${tf.text === tf.greeting ? "greet" : tf.text.slice(0, 24)}`;
       if (lastTownAutoSpokenKey !== visitKey) {
         lastTownAutoSpokenKey = visitKey;
-        window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole, autoOnly: true });
+        window.OAKHAVEN_NARRATOR?.speakAs(tf.id, tf.text, { name: tf.voiceName, role: tf.voiceRole, gender: tf.voiceGender, autoOnly: true });
       }
     }
 
@@ -7439,7 +7440,39 @@
       { id: "tbark_13", speaker: "Toll-Clerk Alden", role: "Gatehouse Clerk", text: `Toll-Clerk Alden rubs ink from his thumb: "Between the Merchants' Consortium and the King's Wardens, Crown Reach's South Gate never shuts an eye till midnight."` },
       { id: "tbark_14", speaker: "Fisherwoman Nora", role: "Net-Mender", text: `Fisherwoman Nora laughs into her spiced cider: "Trout at Loch Caledon grow fat as boots—provided you keep your nets clear of the mossy shore-stones!"` },
       { id: "tbark_15", speaker: "Quartermaster Vance", role: "Guild Quartermaster", text: `Quartermaster Vance checks a wax-sealed muster sheet: "Bramblewood's patrols reported clean trails this morning—good time to escort a supply cart east."` },
-      { id: "tbark_16", speaker: "Gate-Warden Helga", role: "Mountain Gate Captain", text: `Gate-Warden Helga unclasps a frost-rimed cloak: "Up at Frostfall's Frozen Barbican, we measure winter gales by how fast ale freezes in a tin cup!"` }
+      { id: "tbark_16", speaker: "Gate-Warden Helga", role: "Mountain Gate Captain", text: `Gate-Warden Helga unclasps a frost-rimed cloak: "Up at Frostfall's Frozen Barbican, we measure winter gales by how fast ale freezes in a tin cup!"` },
+      { id: "tbark_17", speaker: "Miller Hanna", role: "Watermill Baker", text: `Miller Hanna shakes wheat-chaff from her sleeves: "Miller's Crossing kept both mill-wheels turning past midnight—fresh flour carts roll out for Oakhaven at dawn."` },
+      { id: "tbark_18", speaker: "Trapper Willem", role: "Marshland Guide", text: `Trapper Willem scrapes peat-mud from his boots: "Bogsend's boardwalks hold steady enough, provided you keep your torch lit when the marsh mist thickens."` },
+      { id: "tbark_19", speaker: "Shepherdess Clara", role: "Highland Grazier", text: `Shepherdess Clara warms her wool shawl near the hearth: "Even up on Cragside's cliff ledges, you can hear the harbor bells of Greyhaven when the west wind turns."` },
+      { id: "tbark_20", speaker: "Miner Keld", role: "Ore Prospector", text: `Miner Keld clinks an iron tankard onto the trestle: "Ironvein's deep shafts yielded clean blue-tempered ore this week—Haldor's anvil will sing when the carts arrive."` },
+      { id: "tbark_21", speaker: "Lantern-Keeper Fern", role: "Canopy Watchwoman", text: `Lantern-Keeper Fern trims a copper wick: "Duskwood's hollow square hangs amber glass in the elder boughs so no courier loses the path after twilight."` },
+      { id: "tbark_22", speaker: "Bridge-Warden Perrin", role: "Fey-Bridge Guard", text: `Bridge-Warden Perrin taps a silver-bound stave: "Eldergrove's fey bridge hums softly whenever a spellcaster crosses—never drop loose iron over the parapet."` },
+      { id: "tbark_23", speaker: "Furrier Sigrid", role: "Winter Outfitter", text: `Furrier Sigrid stitches a wolf-lined collar by candlelight: "Out at Icewind Vale, good waxed leather and dry wool keep more travelers alive than sharpened steel."` },
+      { id: "tbark_24", speaker: "Rigger Otis", role: "Corsair Shipwright", text: `Rigger Otis coils tarred hemp rope beside his bench: "Pirate Bay's shipwrights patch anything with oak ribs—just count your coin twice before hiring a crew."` },
+      { id: "tbark_25", speaker: "Milkmaid Tess", role: "Village Milkmaid", text: `Milkmaid Tess rests her ash yoke beside the hearth: "Briarwatch cream-carts beat the frost into Oakhaven by sunrise—not a single churn soured on the cobbles!"` },
+      { id: "tbark_26", speaker: "Wheelwright Henrik", role: "Cart & Axle Merchant", text: `Wheelwright Henrik knocks mud off his leather apron: "Half the Crown Reach grain-wagons rolling south owe their iron tires to honest ash-spokes and dry axle grease."` },
+      { id: "tbark_27", speaker: "Pilot Kira", role: "Reef Navigator", text: `Pilot Kira traces a chalk reef-line across the bench: "Calm glass water over Varad Loch hides granite teeth just six inches down—never sail there without a steady pole."` },
+      { id: "tbark_28", speaker: "Glassblower Emrys", role: "Lantern-Glass Maker", text: `Glassblower Emrys sets an amber storm-globe beside his cider: "Thick annealed glass holds a candle steady even when sleet slams off Northport's harbor wall."` },
+      { id: "tbark_29", speaker: "Canoness Isolde", role: "Dawn Choir Mistress", text: `Canoness Isolde folds a dawn-embroidered stole: "When mist thickens over Blackwater's stilted chapels, even Mother Cinder's pilgrims join our evening hymns."` },
+      { id: "tbark_30", speaker: "Shipwright Ewan", role: "Oak-Hull Carpenter", text: `Shipwright Ewan wipes pine-pitch from his knuckles: "Greyhaven's dry-docks rang with caulking mallets all afternoon—three merchant sloops are bound for Pirate Bay by dawn."` },
+      { id: "tbark_31", speaker: "Bowyer Liora", role: "Sylvanor Fletch-Mistress", text: `Bowyer Liora inspects a silver-tipped shaft by the firelight: "Moonbow Market hangs fresh cedar lanterns along the canopy boughs—not even dusk slows the bowyers of Sylvanor."` },
+      { id: "tbark_32", speaker: "Hammerhand Brammar", role: "Forge Striker", text: `Hammerhand Brammar flexes soot-darkened shoulders near the grate: "Ironhammer's deep bellows sing till midnight whenever a new shipment of blue ore rolls in from Ironvein."` },
+      { id: "tbark_33", speaker: "Seamstress Lila", role: "Cloak Mender", text: `Seamstress Lila knots a length of waxed linen thread: "Three Thornwood scouts brought me wolf-torn cloaks before noon—good Highland wool turns tooth and briar alike."` },
+      { id: "tbark_34", speaker: "Collier Edric", role: "Charcoal Burner", text: `Collier Edric sets a soot-dusted mug on the oak table: "Twelve dry sacks of white-oak charcoal kept Haldor's anvil ringing straight through yesterday's downpour."` },
+      { id: "tbark_35", speaker: "Warden Brielle", role: "Caravan Seal Inspector", text: `Warden Brielle taps a brass transit stamp beside her plate: "Marshal Voss's Wardens caught two smuggled powder-kegs hidden under Riverwood hay-bales at dawn."` },
+      { id: "tbark_36", speaker: "Sexton Oswin", role: "Shrine Keeper", text: `Sexton Oswin warms cold fingers over a spiced mug: "Every lantern along Oakhaven's shrine wall burned steady through the storm—a clean beacon for weary travelers."` },
+      { id: "tbark_37", speaker: "Apothecary Linnea", role: "Herb & Draught Brewer", text: `Apothecary Linnea sets a stoppered blue vial beside her soup: "Boiled feverfew and sea-kelp from Greyhaven clear ash-cough faster than plain honey-tea."` },
+      { id: "tbark_38", speaker: "Ferrywoman Imogen", role: "River Skiff Pilot", text: `Ferrywoman Imogen hangs her oilskin cape by the hearth: "Spring melt has Stonebridge's eddies swirling hard—keep your pack buckled before stepping onto any river skiff!"` },
+      { id: "tbark_39", speaker: "Outrider Yara", role: "Highland Outrider", text: `Outrider Yara shakes heather-blossoms from her hood: "Brahrwatch shepherds lit extra cairn-lamps on the upper ridge after spotting wolf-packs prowling the mist."` },
+      { id: "tbark_40", speaker: "Scribe Mirabel", role: "Chronicle & Chart Clerk", text: `Scribe Mirabel blots fresh red ink on a folded map: "Every sunken ruin you clear beyond Oakhaven sends three fresh rumor-seekers knocking at the Guildhall door."` },
+      { id: "tbark_41", speaker: "Baker Matilda", role: "Heartland Rye Baker", text: `Baker Matilda dusts oat-flour off her wool sleeves: "Miller's Crossing sent down sacks of sweet winter wheat—tomorrow's tavern loaves will smell like honey!"` },
+      { id: "tbark_42", speaker: "Watchwoman Evelyn", role: "Gatehouse Sentinel", text: `Watchwoman Evelyn unstraps a rain-slick quiver beside the bench: "Two horn-blasts mean riders inbound; hold the cobbled lane clear when the post-horses gallop through."` },
+      { id: "tbark_43", speaker: "Tanner Oswald", role: "Waxed-Hide Merchant", text: `Tanner Oswald rubs beeswax across his knuckle-guard: "Untreated leather cracks in three days along Shadowfen boardwalks—oil your boots before you march south!"` },
+      { id: "tbark_44", speaker: "Prospector Borak", role: "Ironvein Ore-Hauler", text: `Prospector Borak clinks a heavy pewter mug onto the oak: "Fresh blue-seam iron rolled down from Ironvein before dusk—Borin and Haldor won't sleep till midnight!"` },
+      { id: "tbark_45", speaker: "Bell-Founder Ambrose", role: "Bronze & Brass Caster", text: `Bell-Founder Ambrose wipes bronze filings from his apron: "Cast a new sanctuary chime for Emberton's shrine this week—clear enough to guide lost drovers through fog."` },
+      { id: "tbark_46", speaker: "Forester Aldwin", role: "Sylvan Trail-Warden", text: `Forester Aldwin warms pine-sap boots beside the grate: "Eldergrove's fey bridges shimmer pale emerald at dusk—leave iron scraps at home if you respect the canopy."` },
+      { id: "tbark_47", speaker: "Sailor Callum", role: "Greyhaven Deckhand", text: `Sailor Callum grins over a spiced cider: "Three sloops dropped anchor off Greyhaven with Aetheris glass-beads and dried herring—harbor taverns are singing till dawn!"` },
+      { id: "tbark_48", speaker: "Ostler Bertram", role: "Caravan Mule-Keeper", text: `Ostler Bertram brushes dry straw off his coat: "Good pack-mules sniff out bog-holes before a torch ever catches the water—always trust a mule's ears in Bogsend!"` }
     ];
 
     function getTavernAmbientBark() {
@@ -7483,7 +7516,17 @@
         `A dusty ranger warms her boots by the grate: "If you're hauling heavy gold out past the Whispering Waystones, touch the humming rune-ring—sends your coin straight to Oakhaven's Vault."`,
         `A salt-streaked deckhand laughs into his ale: "Saw an iron-plated war-boar they call Grimjaw smash a supply wagon clean in half out past the ridge—good bounty on his tusks!"`,
         `An autumn-cloaked herbalist sets a glowing mushroom cap on the table: "Golden Amber Hollow's got a sheltered campfire where a weary traveler can catch a breath without paying inn-silver."`,
-        `A grizzled scout taps his leather journal: "Don't wait for quests to walk up to you—read the rumors in your Hero Journal and follow the matching trails through the wilds!"`
+        `A grizzled scout taps his leather journal: "Don't wait for quests to walk up to you—read the rumors in your Hero Journal and follow the matching trails through the wilds!"`,
+        `Hearth-Cook Rowena ladles steaming venison broth into a stoneware bowl: "Eat hot before you march—cold rations keep you breathing, yet warm stew puts spring back in your shield-arm!"`,
+        `Cheesemonger Vera slices a sliver from a wax-sealed wheel: "Cave-aged cheddar from Cragside lasts three weeks in a saddlebag without spoiling—better company than dry biscuits!"`,
+        `Healer Helena wraps clean linen around a courier's wrist: "Half the bruises we tend at the Temple come from travelers rushing dark stairs without lighting a proper beeswax taper."`,
+        `Tactician Nadia traces chalk arrows across a tavern slate: "Hold narrow stone doorways with heavy shields while your archers punish the flanks—never fight giants on their terms!"`,
+        `Watchwoman Sigrid shakes rain from her hooded cloak: "Two short blasts on the gatehouse horn mean riders approaching; stay off the ditch-verge when wagons roll fast."`,
+        `Chimney-Sweep Brennan taps soot from his cap beside the chimney: "Cleared jackdaw nests out of the Guildhall flue this morning—could see merchant sails clear down to Riverwood from the ridge!"`,
+        `Cellarman Tobias thumps a fresh oak keg onto the bar-stand: "Barley from the Heartland and cold well-water—Bram's autumn ale pours clearer than city gold!"`,
+        `Trapper Rodrik greases a steel wolf-snare beside his boots: "Saw fresh tusker tracks along the Thornwood verge—keep your torch dry if you're foraging after noon."`,
+        `Lore-Keeper Orian shuts a brass-clasped primer with a sigh: "Save your strongest spells for armored champions and clustered packs—nobody wins a long delve on an empty mana well."`,
+        `Groom Rolf wipes stable-straw from his wool vest: "Watered six Briarwatch pack-mules at the gate trough before noon—every driver swears the east road's busier than last spring."`
       ];
       if (state.hardcore) {
         pool.push(`A scarred sellsword raises a pewter mug in your direction: "Hardcore blood, eh? One slip beyond the palisade and it's curtains — drink deep while you still draw breath!"`);
@@ -7532,8 +7575,37 @@
       } else if (doneCount >= 1) {
         pool.push(`Old Bram wipes a mug and nods your way: "Word travels fast down the frontier road, traveler. Good to see a proven blade back by the fire."`);
       }
-      const combinedPool = pool.map(t => ({ key: "tavern_bark", name: "Rusty Flagon Patron", role: "", text: t }))
-        .concat(NEW_SETTLEMENT_TAVERN_BARKS.map(b => ({ key: b.id, name: b.speaker, role: b.role, text: b.text })));
+      const BARK_VOICE_CASTS = [
+        ["Old Bram slides a foaming tankard", { key: "bram", name: "Innkeeper Bram", role: "Owner of the Rusty Flagon" }],
+        ["Old Bram wipes a mug", { key: "bram", name: "Innkeeper Bram", role: "Owner of the Rusty Flagon" }],
+        ["Grave-Watcher Corvus clinks", { key: "vaelor_scout", name: "Grave-Watcher Corvus", role: "Paladin Emissary" }],
+        ["Elven Ranger Lyra smiles", { key: "lyra", name: "Elven Ranger Lyra", role: "Thornwood Scout" }],
+        ["Herb-Wife Marta grins", { key: "marta", name: "Herb-Wife Marta", role: "Oakhaven Forager" }],
+        ["Ser Garrick lifts", { key: "garrick", name: "Ser Garrick", role: "Wounded Bannerman" }],
+        ["Foreman Durn laughs", { key: "foreman_durn", name: "Foreman Durn", role: "Salt-Mine Survivor" }],
+        ["An apothecary's runner shakes", { key: "tbark_f_runner", name: "Apothecary's Runner", role: "Tavern Patron (woman)" }],
+        ["A hooded traveler sets", { key: "tbark_f_traveler", name: "Hooded Traveler", role: "Tavern Patron (woman)" }],
+        ["A silver-haired jeweler clinks", { key: "tbark_f_jeweler", name: "Silver-Haired Jeweler", role: "Tavern Patron (woman)" }],
+        ["A hooded pilgrim warms", { key: "tbark_f_pilgrim", name: "Hooded Pilgrim", role: "Tavern Patron (woman)" }],
+        ["Waitress Mira sets down", { key: "tavern_waitress_mira", name: "Waitress Mira", role: "Tavern Waitress" }],
+        ["Minstrel Lyra strums", { key: "npc_tavern_bard", name: "Minstrel Lyra", role: "House Bard" }],
+        ["The hearthside bard tunes a silver string", { key: "npc_tavern_bard", name: "Minstrel Lyra", role: "House Bard" }],
+        ["A dusty ranger warms", { key: "tbark_f_ranger", name: "Dusty Ranger", role: "Tavern Patron (woman)" }],
+        ["Hearth-Cook Rowena ladles", { key: "tbark_hearth_rowena", name: "Hearth-Cook Rowena", role: "Tavern Stew-Mistress" }],
+        ["Cheesemonger Vera slices", { key: "tbark_hearth_vera", name: "Cheesemonger Vera", role: "Aged Wheel & Curd Seller" }],
+        ["Healer Helena wraps", { key: "tbark_hearth_helena", name: "Healer Helena", role: "Sanctuary Midwife & Nurse" }],
+        ["Tactician Nadia traces", { key: "tbark_hearth_nadia", name: "Tactician Nadia", role: "War-Table Strategist" }],
+        ["Watchwoman Sigrid shakes", { key: "tbark_hearth_sigrid", name: "Watchwoman Sigrid", role: "Gatehouse Archer" }],
+        ["Chimney-Sweep Brennan taps", { key: "tbark_hearth_brennan", name: "Chimney-Sweep Brennan", role: "Town Sweep & Hearth-Hand" }],
+        ["Cellarman Tobias thumps", { key: "tbark_hearth_tobias", name: "Cellarman Tobias", role: "Ale & Cider Tapster" }],
+        ["Trapper Rodrik greases", { key: "tbark_hearth_rodrik", name: "Trapper Rodrik", role: "Thornwood Pelt-Hunter" }],
+        ["Lore-Keeper Orian shuts", { key: "tbark_hearth_orian", name: "Lore-Keeper Orian", role: "Arcane Rune Tutor" }],
+        ["Groom Rolf wipes", { key: "tbark_hearth_rolf", name: "Groom Rolf", role: "Gate-Post Ostler" }]
+      ];
+      const combinedPool = pool.map(t => {
+        const cast = BARK_VOICE_CASTS.find(([prefix]) => t.startsWith(prefix));
+        return cast ? { ...cast[1], text: t } : { key: "tavern_bark", name: "Rusty Flagon Patron", role: "", text: t };
+      }).concat(NEW_SETTLEMENT_TAVERN_BARKS.map(b => ({ key: b.id, name: b.speaker, role: b.role, text: b.text })));
 
       lastTavernBarkKey = key;
       const chosen = combinedPool[Math.floor(Math.random() * combinedPool.length)];

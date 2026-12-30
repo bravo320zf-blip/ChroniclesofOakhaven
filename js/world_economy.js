@@ -537,7 +537,7 @@
       for (const c of town.citizens) {
         if (c.currentMapId === mapId) {
           // Never expose private gold/tax/inventory on street citizens
-          out.push({ id: c.id, name: c.name, role: c.role, portrait: c.portrait, goal: c.goal });
+          out.push({ id: c.id, name: c.name, gender: c.gender, role: c.role, portrait: c.portrait, goal: c.goal });
         }
       }
     }

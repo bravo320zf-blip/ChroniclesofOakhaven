@@ -1,20 +1,23 @@
 // Positions use the same 18 x 12 space as pathfinding. Building art and input share a transform.
 (() => {
   const root = "images/interiors/streets/";
-  const people = ["Tomas","Anya","Kit","Flint","Orsen","Jori","May","Reed","Nell","Soren","Vale","Pip","Ada","Rowan"];
+  const people = ["Tomas","Anya","Clara","Flint","Orsen","Jori","May","Reed","Nell","Soren","Maren","Alden","Ada","Garrick","Bess","Cora","Greta","Hanna","Nora","Kip","Lorn","Milo","Otis","Perrin"];
+  const femalePeople = new Set(["Anya","Clara","Jori","May","Nell","Maren","Ada","Bess","Cora","Greta","Hanna","Nora"]);
   const villagers=Array.from({length:90},(_,i)=>
     "images/tokens/villagers/villager_"+String(i+1).padStart(2,"0")+".png");
   const adventurers=["human_bard","elf_cleric","human_rogue","dwarf_warrior","human_theurge",
     "elf_ranger","human_witch","dwarf_bard","human_druid","elf_arcanist","dwarf_cleric",
     "human_ranger","elf_sorcerer","human_paladin"].map(id=>"images/tokens/"+id+".png");
   const lines = {
-    market:["How much for the lot?", "I'll take two.", "Fresh today?"],
-    forge:["Is my order ready?", "Mind the sparks!", "A hinge for the gate, please."],
-    temple:["Light one for the lost.", "Peace to you.", "Quiet, please."],
-    stash:["Count it twice.", "Keep the receipt.", "A deposit, please."],
-    guild:["Any work by the river?", "Who's leading the patrol?", "Just signed on."],
-    tavern:["One more round?", "Smells like stew!", "A seat by the fire."],
-    street:["Bread, still warm!", "Apples for the inn.", "Post for the guild!", "Back before sundown.", "Safe travels.", "Market's open!", "Flowers for the shrine.", "Which way to the inn?"]
+    market:["How much for the lot?", "I'll take two.", "Fresh today?", "Are those Thornwood herbs?", "Fair weight on the scales!", "Save a loaf for me!", "Try the spiced apple-curd!", "Any Ironvein salt left?", "Waxed cloaks before the rain!", "Half a silver for the bundle!", "Smoked Loch Caledon trout, still warm!", "Rosewater balm for weathered hands!", "Honest brass weights on every scale!", "Fresh Cragside cheddar under wax!"],
+    forge:["Is my order ready?", "Mind the sparks!", "A hinge for the gate, please.", "Keep the bellows steady!", "Fine temper on that blade.", "Need two iron cleats.", "Wait till the oil-quench cools!", "Got a nicked buckler to mend.", "Pure charcoal burns cleanest.", "Set those iron ingots by the hearth.", "Draw that wire smooth and even!", "Bronze bells ring truer than tin!", "Pump till the coals glow white!", "Fit that shield boss tight!"],
+    temple:["Light one for the lost.", "Peace to you.", "Quiet, please.", "May the Dawn shield your road.", "Fresh tapers for the altar.", "Blessings on your company.", "Rest your boots by the porch.", "Dawn chimes carry far in fog.", "A prayer for safe crossings.", "Keep hope lit in dark hollows.", "Warm loaves for travelers by the steps.", "Wash road-grit at the stone basin.", "Evening vespers begin at dusk.", "Light a candle for sailors at sea."],
+    stash:["Count it twice.", "Keep the receipt.", "A deposit, please.", "Every lock checked at dawn.", "Safe behind iron doors.", "Gold travels lighter in the ledger.", "Seal the strongbox before marching.", "Gareth's tumblers never jam.", "Spare gear waits right where you left it.", "Better in the vault than lost in a bog.", "Heavy iron keys never leave the desk.", "Stamp the wax before locking the coffer.", "Travel light; leave your relics safe.", "Not a single copper unaccounted for."],
+    guild:["Any work by the river?", "Who's leading the patrol?", "Just signed on.", "Check the bounty slate!", "Training starts at sunrise.", "Need a scout for the east road.", "Keep your shield-arm high!", "Fresh ink on the war-map!", "Spare arrows in the supply bin.", "Read the rumors before marching.", "Check your rope and bedroll at muster.", "Study the quarry-hound tracks!", "Hold the doorway, flank the flanks!", "Two antidotes in every field-kit!"],
+    tavern:["One more round?", "Smells like stew!", "A seat by the fire.", "Any news from Crown Reach?", "Warm cider after the rain!", "Save a crust for the road.", "Bram's cellar never runs dry!", "Who's tuning the fiddle tonight?", "Pull up a bench, traveler!", "Heard tales from Wyrm Ridge?", "Silver-pear wine from Sylvanor!", "Pass the mutton pie, friend!", "Sing us a Frostfall ballad!", "Pull your boots close to the bricks!"],
+    docks:["Tide's turning fast!", "Check the mooring lines!", "Fresh catch off the quay!", "Unload the salt-barrels!", "Fair winds to the harbor!", "Coil that hemp line dry!", "Beacon's burning amber tonight!", "Watch the slick pier-planks!", "Silver trout off the early boat!", "Hoist the herring casks aboard!", "Fog-horn's blowing off the point!", "Patch that bilge-bucket tight!", "Icebreakers cleared the north channel!"],
+    gates:["Papers ready at the arch!", "Keep your lantern lit past dusk.", "Wagons single-file!", "Watch reports clear roads.", "All tolls tallied before sunset.", "Check the portcullis chains!", "Two blasts on the horn for riders!", "Step aside for the post-courier!", "Stay on the cobbled verge after dark.", "Fresh water for the pack-mules!", "Swap that rotted bridge plank today.", "Hold your hood back at the gate-lamp!", "Post-rider coming through from Crown Reach!"],
+    street:["Bread, still warm!", "Apples for the inn.", "Post for the guild!", "Back before sundown.", "Safe travels.", "Market's open!", "Flowers for the shrine.", "Which way to the inn?", "Mind the puddles by the well.", "Fresh horses at the south gate!", "Caravan's in from Briarwatch!", "Keep your cloak dry tonight.", "Bell-ringing at dusk!", "Fine weather for the road.", "Lanterns lit along the lane!", "Chimney-smoke smells like cedar!", "Heard the town crier this morning?", "Check your boots before the ford!", "Fresh bundles of river-reeds for the roof!", "Lye-soap and lavender boiling in the yard!", "Blue slate tiles off the Cragside cart!", "New notices nailed to the square post!"]
   };
   function seed(id) {
     let n = 17;
@@ -41,10 +44,11 @@
   function crowd(id, service, count, stops) {
     return Array.from({length:count}, (_,i) => {
       const actor = (seed(id) + i * 3) % people.length;
+      const name = people[actor];
       const chatter = lines[service] || lines.street;
-      return {name:people[actor], pedestrian:true,
+      return {name, gender:femalePeople.has(name)?"female":"male", pedestrian:true,
         stops:stops.map((_,j)=>stops[(i+(i%2 ? -j : j)+stops.length)%stops.length]),
-        barks:service === "street" ? [chatter[actor%chatter.length]] : chatter};
+        barks:service === "street" ? [chatter[actor%chatter.length], chatter[(actor+5)%chatter.length]] : chatter};
     });
   }
   // Five interchangeable street plans. Each triple gives center, southern edge
@@ -479,6 +483,7 @@
     const plaza=/Plaza|Square|Market|Bazaar|Courtyard/.test(title);
     const cargo=/Harbor|Docks|Quays|Sailmakers|Forge/.test(title);
     const garden=/Sanctuary|Conservatory|Bough/.test(title);
+    const gate=/Gate|Barbican|Watch|Approach/.test(title);
     street.city={
       frontages:frontages[node.parentLocId][node.district-1],
       id:node.parentLocId, architecture:architecture[node.parentLocId], exits:Object.keys(node.exits), plaza,
@@ -500,8 +505,9 @@
       if(grid[y][x]==="." && !stops.some(p=>p.x===x&&p.y===y))stops.push({x,y});
     }
     street.wanderers=crowd(node.id,"street",14,stops);
+    const cityPool = cargo ? lines.docks : plaza ? lines.market : garden ? lines.temple : gate ? lines.gates : lines.street;
     for(const [i,w] of street.wanderers.entries()){
-      if(i%3===0)w.barks=[cargo?"The next shipment's due at dusk.":plaza?"Last call for fresh bread!":"Make way for the watch!"];
+      if(i%3===0)w.barks=[cityPool[i%cityPool.length], cargo?"The next shipment's due at dusk.":plaza?"Last call for fresh bread!":garden?"Quiet steps through the sanctuary.":gate?"Keep your pass handy at the gate!":"Make way for the watch!"];
     }
   }
   function fixtures(ctx,def,img,cw,ch) {

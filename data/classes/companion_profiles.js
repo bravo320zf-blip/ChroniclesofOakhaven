@@ -32,33 +32,34 @@
   ];
   const FIRST_NAMES = [...MALE_FIRST_NAMES, ...FEMALE_FIRST_NAMES];
   const FEMALE_PORTRAIT_KEYS = new Set([
-    "alseid_druid", "alseid_witch", "centaur_witch", "darakhul_witch",
-    "derro_cleric", "derro_druid", "derro_witch", "dhampir_witch",
-    "drow_arcanist", "drow_druid", "drow_ranger", "drow_witch",
-    "elf_druid", "elf_ranger", "elf_witch",
-    "elfmarked_human_cleric", "elfmarked_human_witch", "erina_witch",
+    "alseid_druid", "alseid_witch", "bearfolk_witch", "catfolk_witch", "centaur_witch", "darakhul_witch",
+    "derro_witch", "dhampir_witch",
+    "drow_ranger", "drow_witch",
+    "elf_witch",
+    "elfmarked_human_cleric", "elfmarked_human_ranger", "elfmarked_human_witch", "erina_witch",
     "forest_gnome_cleric", "forest_gnome_druid", "forest_gnome_sorcerer",
-    "forest_gnome_warlock", "forest_gnome_witch", "gearfarged_witch",
+    "forest_gnome_warlock", "forest_gnome_witch", "gearforged_witch", "gnoll_witch",
     "half_orc_witch", "halfling_witch", "human_witch",
-    "kariv_human_cleric", "kariv_human_druid", "kariv_human_monk",
-    "kariv_human_rogue", "kariv_human_sorcerer", "kariv_human_warlock", "kariv_human_witch",
-    "midgard_elf_ranger", "midgard_elf_witch",
-    "midgard_gnome_bard", "midgard_gnome_cleric", "midgard_gnome_druid", "midgard_gnome_monk",
-    "midgard_gnome_ranger", "midgard_gnome_rogue", "midgard_gnome_sorcerer",
+    "kariv_human_cleric", "kariv_human_druid",
+    "kariv_human_sorcerer", "kariv_human_warlock", "kariv_human_witch",
+    "midgard_elf_witch",
+    "midgard_gnome_barbarian", "midgard_gnome_cleric", "midgard_gnome_druid",
+    "midgard_gnome_monk", "midgard_gnome_ranger", "midgard_gnome_rogue", "midgard_gnome_sorcerer",
     "midgard_gnome_warlock", "midgard_gnome_witch",
-    "midgard_halfling_druid", "midgard_halfling_witch", "midgard_kobold_witch",
+    "midgard_halfling_barbarian", "midgard_halfling_druid", "midgard_halfling_monk", "midgard_halfling_rogue", "midgard_halfling_theurge", "midgard_halfling_witch", "midgard_kobold_witch",
+    "mushroomfolk_witch", "piney_witch", "ratfolk_witch", "ravenfolk_witch",
     "satarre_witch", "shade_witch", "shadow_fey_witch",
-    "southlands_elf_cleric", "southlands_elf_druid", "southlands_elf_witch",
+    "southlands_elf_cleric", "southlands_elf_druid", "southlands_elf_ranger", "southlands_elf_rogue", "southlands_elf_witch",
     "trollkin_witch",
-    "winterfolk_halfling_druid", "winterfolk_halfling_sorcerer",
-    "winterfolk_halfling_warlock", "winterfolk_halfling_witch"
+    "winterfolk_halfling_barbarian", "winterfolk_halfling_druid", "winterfolk_halfling_rogue",
+    "winterfolk_halfling_sorcerer", "winterfolk_halfling_warlock", "winterfolk_halfling_witch"
   ]);
   function portraitGender(portraitOrRace, classId) {
     let key = "";
     if (classId) {
       key = `${portraitOrRace || "human"}_${classId}`;
     } else {
-      const m = String(portraitOrRace || "").match(/images\/tokens\/([^/.?]+)\.png/i);
+      const m = String(portraitOrRace || "").match(/images\/tokens\/([^/.?]+)\.(?:png|jpe?g|webp)/i);
       if (m) key = m[1];
     }
     if (!key) return null;

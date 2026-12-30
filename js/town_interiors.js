@@ -65,21 +65,1305 @@
 
   // 14 distinct rotating Inn Visitors (Innkeeper Bram, Minstrel Lyra, and Tavern Server stay consistent!)
   const INN_VISITOR_POOL = [
-    { id: "vis_doran",   name: "Caravan Master Doran",  role: "Merchant Captain",    icon: "🧭", color: "#b45309", accent: "#fde68a", barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"] },
-    { id: "vis_sela",    name: "Herbalist Sela",        role: "Thornwood Forager",   icon: "🌿", color: "#15803d", accent: "#86efac", barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"] },
-    { id: "vis_vane",    name: "One-Eyed Corsair Vane", role: "Saltfang Sailor",     icon: "⚓", color: "#0369a1", accent: "#7dd3fc", barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"] },
-    { id: "vis_tovin",   name: "Runescribe Tovin",      role: "Wandering Scholar",   icon: "📜", color: "#4f46e5", accent: "#c7d2fe", barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."] },
-    { id: "vis_brynn",   name: "Tracker Brynn",         role: "Borderland Scout",    icon: "🏹", color: "#166534", accent: "#bbf7d0", barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."] },
-    { id: "vis_aldric",  name: "Ser Aldric the Gray",   role: "Retired Knight",      icon: "🛡️", color: "#475569", accent: "#e2e8f0", barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"] },
-    { id: "vis_pipwick", name: "Tinkerer Pipwick",      role: "Clockwork Peddler",   icon: "⚙️", color: "#0f766e", accent: "#99f6e4", barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"] },
-    { id: "vis_mara",    name: "Fisherwoman Mara",      role: "Coastline Angler",    icon: "🐟", color: "#0284c7", accent: "#bae6fd", barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"] },
-    { id: "vis_hal",     name: "Moor-Keeper Hal",       role: "Lantern Tender",      icon: "🕯️", color: "#6b21a8", accent: "#e9d5ff", barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."] },
-    { id: "vis_tor",     name: "Highland Mercenary Tor",role: "Sellsword",           icon: "🪓", color: "#991b1b", accent: "#fca5a5", barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"] },
-    { id: "vis_cedric",  name: "Friar Cedric",          role: "Traveling Pilgrim",   icon: "☀️", color: "#ca8a04", accent: "#fef08a", barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."] },
-    { id: "vis_krag",    name: "Prospector Krag",       role: "Deep-Delver",         icon: "⛏️", color: "#9a3412", accent: "#fed7aa", barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"] },
-    { id: "vis_vespera", name: "Fortune-Teller Vespera",role: "Fey-Touched Mystic",  icon: "🔮", color: "#7e22ce", accent: "#f0abfc", barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."] },
-    { id: "vis_nibs",    name: "Courier Nibs",          role: "Guild Runner",        icon: "✉️", color: "#047857", accent: "#a7f3d0", barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"] }
+    {
+      id: "vis_doran", name: "Caravan Master Doran", role: "Merchant Captain", gender: "male", icon: "🧭", color: "#b45309", accent: "#fde68a",
+      barks: ["Roads north are thick with fog!", "Good wagons are hard to find.", "Oakhaven's ale beats the capital's!"],
+      greeting: "Pull up a bench if your boots aren't dripping too much bog-water. My axles barely survived the haul past Miller's Crossing, and the northern tolls are climbing faster than the river.",
+      options: [
+        { label: "Ask about trade routes in Nortaria.", reply: "Crown Reach grain still pays the bills, but Greyhaven's harbor tariffs have every captain grumbling. If you're heading toward Ironvein, pack spare iron shoes for your pack-beasts." },
+        { label: "Ask what cargo sells best.", reply: "Salt-cured rations, dry wool from Highland Moors, and anything forged with real dwarven temper. Folks on the frontier pay silver for gear that doesn't snap in the rain." }
+      ]
+    },
+    {
+      id: "vis_sela", name: "Herbalist Sela", role: "Thornwood Forager", gender: "female", icon: "🌿", color: "#15803d", accent: "#86efac",
+      barks: ["Moon-petals bloomed by the brook.", "Watch out for thorn-wolves!", "Care for a sprig of mint?"],
+      greeting: "Careful where you set your elbow—I've got fresh moon-petal bundles drying beside my mug. The Thornwood roots are stirring early this season, and not all of them grow cleanly.",
+      options: [
+        { label: "Ask about Thornwood's herbs.", reply: "Glowcap spores still cluster beneath the mossy stones near Bramblewood, but the deeper thickets smell sour when the blight winds blow. Keep comfrey and antidotes close." },
+        { label: "Ask about the Verdant Circle.", reply: "Orris Reed's druids in Sylvanor listen to the canopy long before the cities catch wind of trouble. When a marsh or forest sickens, they send word here first." }
+      ]
+    },
+    {
+      id: "vis_vane", name: "One-Eyed Corsair Vane", role: "Saltfang Sailor", gender: "male", icon: "⚓", color: "#0369a1", accent: "#7dd3fc",
+      barks: ["Tide's bringing strange driftwood.", "Never trust a calm reef at dusk.", "Pour another rum, Bram!"],
+      greeting: "Aye, keep your coin-purse buttoned and your ears open, land-walker. The tide off Greyhaven dragged in splintered hull-planks stamped with seals no living shipwright admits to carving.",
+      options: [
+        { label: "Ask about Pirate Bay and Saltfang.", reply: "Eastward past the Elderwood cliffs, Pirate Bay plays honest harbor by daylight and hides smuggling skiffs after midnight. As for Saltfang Cove—dead captains don't share their anchorage kindly." },
+        { label: "Ask about sea-beasts on the coast.", reply: "Armored reef-stalkers snap anchor chains clean in half when the fog settles low over Loch Caledon. Bring shock or fire if you're wading into tide-caves." }
+      ]
+    },
+    {
+      id: "vis_tovin", name: "Runescribe Tovin", role: "Wandering Scholar", gender: "male", icon: "📜", color: "#4f46e5", accent: "#c7d2fe",
+      barks: ["Old ley-lines hum beneath these hills.", "Found a fragment of an ancient cipher!", "Fascinating stonework in this town."],
+      greeting: "Excuse the ink on my cuffs—I've been copying threshold glyphs from three different ruins between here and Aetheris. Even Oakhaven's old well-stones carry faint geometric markings beneath the moss.",
+      options: [
+        { label: "Ask about Aetheris and the Collegium.", reply: "Iven Nine and the Arcane Collegium keep the star-towers aligned above Mystic Reach, yet lately even their brass astrolabes twitch whenever someone unseals a buried spire." },
+        { label: "Ask about deciphering dungeon wards.", reply: "Never pry a rune-plate with bare iron! Trace the outermost ring first—most ancient builders left a warning verse for anyone patient enough to read before kicking the door." }
+      ]
+    },
+    {
+      id: "vis_brynn", name: "Tracker Brynn", role: "Borderland Scout", gender: "female", icon: "🏹", color: "#166534", accent: "#bbf7d0",
+      barks: ["Fresh tracks past the old abbey.", "Keep your bowstring dry out there.", "Spotted lantern-lights in the pines."],
+      greeting: "Don't let the warm hearth fool you—five miles beyond Briarwatch, the pine ridges belong to wolves and worse. I hung my quiver by the chimney just long enough to thaw my bowstring.",
+      options: [
+        { label: "Ask what you spotted on patrol.", reply: "Goblin scouts have been stripping copper nails off the old abbey watchposts, and someone's been marking hollow trees with charcoal moons toward Duskwood." },
+        { label: "Ask for trailcraft advice.", reply: "Walk the high ridge when fog fills the ditches, and never camp directly beside a crossroads sign. Highwaymen read cold ashes better than scholars read books." }
+      ]
+    },
+    {
+      id: "vis_aldric", name: "Ser Aldric the Gray", role: "Retired Knight", gender: "male", icon: "🛡️", color: "#475569", accent: "#e2e8f0",
+      barks: ["My knees ache when trouble's near.", "Honor first, gold second, young hero.", "Back in my day we fought dragons uphill!"],
+      greeting: "Stand straight when you address an old shield-arm! These knees have marched from Crown Reach to Frostfall Citadel and back again—and they still ache whenever dark steel wakes in the hills.",
+      options: [
+        { label: "Ask about the King's Wardens.", reply: "Marshal Elian Voss holds the road charters together with grit and ink. Folks complain about gate inspections, yet without the Wardens, every bridge would belong to bandits." },
+        { label: "Ask for combat wisdom.", reply: "Keep your footing, guard your flanks, and never chase a retreating brigand past a blind corner. Half the graves at St. Jude belong to heroes who forgot to look left." }
+      ]
+    },
+    {
+      id: "vis_pipwick", name: "Tinkerer Pipwick", role: "Clockwork Peddler", gender: "male", icon: "⚙️", color: "#0f766e", accent: "#99f6e4",
+      barks: ["Need a brass spring oiled?", "My pocket-compass keeps spinning east!", "Careful—that gear's wound tight!"],
+      greeting: "Mind the mainspring on that bench! I've got three pocket-compasses in my satchel and every last needle is pointing somewhere different between Brasshaven and Ironhammer Citadel.",
+      options: [
+        { label: "Ask about Brasshaven's clockwork.", reply: "Fine brass gears, delicate escapements, and terrible tempers when a foundry golem decides it doesn't care for maintenance schedules. Keep lightning charms handy around rogue brass." },
+        { label: "Ask what gizmos you carry.", reply: "Door-wedges, oiled lock-picks, spring-loaded lanterns, and a kettle that whistles in three keys! A tidy pack saves more lives than bragging does." }
+      ]
+    },
+    {
+      id: "vis_mara", name: "Fisherwoman Mara", role: "Coastline Angler", gender: "female", icon: "🐟", color: "#0284c7", accent: "#bae6fd",
+      barks: ["Something big snapped my nets today!", "Saltfang crabs are getting bolder.", "Best hearthfire on the coast!"],
+      greeting: "Smell that brine? Came straight up from the Riverwood delta with half a creel of silver perch and a net torn wide open by something with far too many claws.",
+      options: [
+        { label: "Ask about the coastal settlements.", reply: "Loch Caledon's fishers haul clean trout in calm weather, while Northport's icebreakers bring in cod fat enough to oil winter boots. Just stay clear of sunken reefs at low tide." },
+        { label: "Ask about river travel.", reply: "When spring rains swell the fords at Miller's Crossing and Stonebridge, watch the pilings before crossing—swift water hides snags sharper than spears." }
+      ]
+    },
+    {
+      id: "vis_hal", name: "Moor-Keeper Hal", role: "Lantern Tender", gender: "male", icon: "🕯️", color: "#6b21a8", accent: "#e9d5ff",
+      barks: ["Keep the cairn-lamps lit after sundown.", "The old barrows were restless last night.", "A warm mug chases the moor-chill."],
+      greeting: "Keep a spare wick in your coat if you're bound for the Highland Moors. Out near Brahrwatch and the Standing Stones of Elen, the mist swallows a candle flame in ten paces.",
+      options: [
+        { label: "Ask about the moorland cairns.", reply: "Shepherds stack three flat stones at every safe sheep-fold. If you find a cairn knocked sideways with ash scattered beside it, turn your collar up and draw steel." },
+        { label: "Ask about Blackwater and Bogsend.", reply: "Down in Shadowfen, folks build on cypress stilts and hang green glass lanterns to mark solid boards. Follow the amber lamps—never the pale green ones." }
+      ]
+    },
+    {
+      id: "vis_tor", name: "Highland Mercenary Tor", role: "Sellsword", gender: "male", icon: "🪓", color: "#991b1b", accent: "#fca5a5",
+      barks: ["Looking for work that pays in gold!", "Never turn your back on a goblin.", "Cheers to surviving another week!"],
+      greeting: "Ha! Look at the nicks on your scabbard—you've actually swung that steel instead of wearing it for tavern ornament. Sit down and tell me the Free Blades still pay on time.",
+      options: [
+        { label: "Ask about the Free Blades.", reply: "Hedd Flint runs a tight muster out of Ironhammer Citadel. No pretty speeches, no fancy cloaks—just honest hazard pay, sharp axes, and a fair share for the scouts." },
+        { label: "Ask about Frostbound Marches.", reply: "Up in Frostfall and Icewind Vale, the wind cuts straight through cheap mail. Bring fire-charms, thick fur, and dry boots if you're hunting frost giants." }
+      ]
+    },
+    {
+      id: "vis_cedric", name: "Friar Cedric", role: "Traveling Pilgrim", gender: "male", icon: "☀️", color: "#ca8a04", accent: "#fef08a",
+      barks: ["Dawn's grace upon your travels.", "The Temple's bells sounded sweet tonight.", "Share bread with strangers, friend."],
+      greeting: "Dawn's quiet grace upon your road, traveler. I've walked the pilgrimage stones from Emberton to Oakhaven's Temple, and every village hearth feels warmer when folks look after one another.",
+      options: [
+        { label: "Ask about the Temple of the Dawn.", reply: "High Cleric Aurelia and High Priestess Selene keep the altar tapers burning day and night. Even seasoned sellswords step in for a blessing before crossing the border." },
+        { label: "Ask about the Ashen Covenant.", reply: "Mother Cinder's order in Blackwater tends the forgotten graves with quiet dignity. They say a sealed tomb deserves the same peace as a warm home." }
+      ]
+    },
+    {
+      id: "vis_krag", name: "Prospector Krag", role: "Deep-Delver", gender: "male", icon: "⛏️", color: "#9a3412", accent: "#fed7aa",
+      barks: ["Struck a vein of iron ore yesterday!", "Dwarven steel never lets you down.", "One more tankard of stout!"],
+      greeting: "Bah, my beard's still full of granite dust from the Ironreach switchbacks! Nothing beats Bram's stout after hauling ore crates past Highpass Keep in a sleet-storm.",
+      options: [
+        { label: "Ask about Ironhammer and Ironvein.", reply: "Ironvein digs the raw seam out of the mountain ribs, and Ironhammer Citadel's magma-forges turn it into armor that laughs at wyrm-claws. Bring iron ore to Haldor whenever you find it." },
+        { label: "Ask about the Whispering Salt-Mines.", reply: "If you ever hear rock walls humming a tune like a glass harp, plug your ears and keep your wits about you. Stone shouldn't sing back at a pickaxe." }
+      ]
+    },
+    {
+      id: "vis_vespera", name: "Fortune-Teller Vespera", role: "Fey-Touched Mystic", gender: "female", icon: "🔮", color: "#7e22ce", accent: "#f0abfc",
+      barks: ["Your stars shine bright tonight...", "I see hidden doors in the Outskirts.", "Beware silver smiles in dark halls."],
+      greeting: "Ah... step into the candlelight, traveler. The brass pendulum in my sleeve swayed before you even pushed the tavern door open. You carry the dust of many crossroads.",
+      options: [
+        { label: "Ask what you see in the cards.", reply: "A locked vault, a lantern swinging over dark water, and a choice between quick gold and long gratitude. Keep your Spirit steady when strangers offer easy bargains." },
+        { label: "Ask about Eldergrove and Mystic Reach.", reply: "The fey bridges at Eldergrove remember every oath spoken upon them, and Starfall's cliff towers still catch echoes from falling stars." }
+      ]
+    },
+    {
+      id: "vis_nibs", name: "Courier Nibs", role: "Guild Runner", gender: "male", icon: "✉️", color: "#047857", accent: "#a7f3d0",
+      barks: ["Just ran twelve miles from the border!", "Fresh bounties went up on the Square!", "My paws are killing me!"],
+      greeting: "Whew! Twelve miles from Stonebridge before supper and my boots are smoking! Got three wax-sealed dispatches for the Guildhall and a pouch of spice-biscuits for myself.",
+      options: [
+        { label: "Ask what news you carried.", reply: "Briarwatch wants extra torches for the palisade, Riverwood's mill-wheel is turning double shifts, and Crown Reach clerks posted fresh patrol tallies on the Square!" },
+        { label: "Ask how you outrun bandits.", reply: "Light pack, greased straps, and knowing every goat-track behind the hedgerows! Never carry loose copper that jingles when you're slipping past a toll-camp." }
+      ]
+    },
+    {
+      id: "vis_neris", name: "Sky-Surveyor Neris", role: "Aetheris Astrolabe-Mender", gender: "female", icon: "🔭", color: "#0891b2", accent: "#a5f3fc",
+      barks: ["Wait till you see Starfall's sky-bridges!", "My brass sextant hums near runes.", "Ley-gusts are shifting westward."],
+      greeting: "Mind the brass tripod beside my stool—the lenses came straight off Aetheris's upper terrace. Whenever an astral storm brushes Mystic Reach, half the coastal compasses spin backward.",
+      options: [
+        { label: "Ask about Aetheris and Starfall.", reply: "White marble towers suspended above blue-lit chasms, connected by stone arches where apprentices chalk star-tables into the flagging every dawn." },
+        { label: "Ask what your sextant reads tonight.", reply: "A faint pull toward old sunken spires and buried vaults—never ignore a humming instrument when you step into unfamiliar ruins." }
+      ]
+    },
+    {
+      id: "vis_liora", name: "Bowyer Liora", role: "Sylvanor Fletch-Mistress", gender: "female", icon: "🏹", color: "#15803d", accent: "#bbf7d0",
+      barks: ["Seasoned yew bends true.", "Watch the wind over the canopy.", "Moon-fletched shafts fly straightest."],
+      greeting: "Test the draw-weight of a proper Sylvanor stave someday and you'll never go back to green pine! I brought three bundles of goose-fletched arrows down from the high boughs.",
+      options: [
+        { label: "Ask about Sylvanor's canopy ways.", reply: "Up in Sylvanor, walkways weave between giant silver-barked trunks while Moonbow Market hangs lanterns from living branches far above the forest floor." },
+        { label: "Ask for archery advice.", reply: "Keep your bowstring waxed against Shadowfen mist, and loose at the crest of your breath—never rush an arrow when a wolf is lunging." }
+      ]
+    },
+    {
+      id: "vis_vessa", name: "Grave-Sister Vessa", role: "Ashen Covenant Pilgrim", gender: "female", icon: "🕯️", color: "#581c87", accent: "#e9d5ff",
+      barks: ["Every lost name deserves a candle.", "Respect silent thresholds.", "Shadowfen remembers its dead."],
+      greeting: "Peace to your house, traveler. Do not mistake our grey mantles for gloom—Mother Cinder teaches that tending forgotten cairns keeps dark things from stirring beneath the mud.",
+      options: [
+        { label: "Ask about Blackwater and Shadowfen.", reply: "Our chapels stand on cypress pilings above dark water, lit by amber oil lamps so boats can find solid planks when marsh-fog settles thick." },
+        { label: "Ask about fighting the restless dead.", reply: "Speak no rash boasts inside old tombs, carry silver or radiant charms, and lay every disturbed spirit cleanly before taking its relics." }
+      ]
+    },
+    {
+      id: "vis_sasha", name: "Sled-Driver Sasha", role: "Frostfall Courier", gender: "female", icon: "❄️", color: "#0284c7", accent: "#e0f2fe",
+      barks: ["Keep frostbite salve in your boot!", "Northport winds cut like knives.", "My lead hound spots blizzards early."],
+      greeting: "By the hearth, my toes are finally thawing! Brought sealed dispatches from Frostfall Citadel down through Icewind Vale before a whiteout shut the mountain switchbacks.",
+      options: [
+        { label: "Ask about Frostfall Citadel.", reply: "Thick granite bastions carved right into the glacier wall, lit by whale-oil braziers that burn even through three-day gales." },
+        { label: "Ask how travelers survive the Marches.", reply: "Layer oiled wool beneath fur, never sleep directly on bare ice without a bedroll, and pack fire-scrolls if you hunt frost-beasts." }
+      ]
+    },
+    {
+      id: "vis_ulric", name: "Brewmaster Ulric", role: "Ironhammer Cellar-Guest", gender: "male", icon: "🍺", color: "#b45309", accent: "#fde68a",
+      barks: ["Roasted barley beats swamp-water!", "Wait till you taste stone-aged stout!", "Bram knows a good keg when he taps one."],
+      greeting: "Ha! Innkeeper Bram and I trade hops for dwarven malt every autumn—keeps his cellar rich and my wagon full of Heartland apples for the mountain road home!",
+      options: [
+        { label: "Ask about Ironhammer Citadel.", reply: "Deep halls ringing with hammer-choirs, magma vents warming every stone street, and Hedd Flint's Free Blades drinking at the lower terrace." },
+        { label: "Ask about dwarven hospitality.", reply: "Share a fair round and keep your word—that earns you a warm bunk and honest directions faster than flashing gold." }
+      ]
+    },
+    {
+      id: "vis_cassian", name: "Chart-Maker Cassian", role: "Pirate Bay Navigator", gender: "male", icon: "🧭", color: "#0f766e", accent: "#99f6e4",
+      barks: ["Reefs shift after every winter storm.", "Two ports called Pirate Bay—know your coast!", "Watch the horizon for signal flares."],
+      greeting: "Mind my ink-horn! Folks confuse Elderwood Coast's Pirate Bay with Northwater Cove up in the frost—yet one smells of pine-resin and smugglers' rum, and the other smells of ice-cod and whale oil!",
+      options: [
+        { label: "Ask about coastal sea routes.", reply: "Sailing south from Greyhaven takes patience and a sharp lead-line; reefs around Varad Loch chew up impatient captains before dawn." },
+        { label: "Ask about treasure rumors.", reply: "Half the old sea-charts sold in taverns are tavern-napkin fakes—trust guild-stamped leads and what you uncover with your own boots." }
+      ]
+    }
   ];
+
+  // 48 lore-friendly interactive townsfolk across all 8 settlement venues (3M + 3F per venue)
+  const TOWNSFOLK_CONVERSATIONS = [
+    // --- STREETS (street) ---
+    {
+      id: "tf_street_lamplighter_maren", name: "Lamplighter Maren", role: "Street Lighter", gender: "female", venue: "street", icon: "🏮",
+      barks: ["Wicks trimmed for dusk.", "Keep to the lit stones!", "Lantern oil's worth its weight in winter."],
+      greeting: "Evening creeps in fast under the eaves. I trim every iron lantern from the square to the south gate before dusk so nobody steps into a puddle—or an ambush.",
+      options: [
+        { label: "Ask about night watches in town.", reply: "Once the dusk bell tolls, the Watch patrols double along the market lane. Folks traveling late always carry a pitch torch or stay near the tavern lamps." },
+        { label: "Ask where lantern oil comes from.", reply: "Riverwood barges haul tallow and pine-oil down from the north when the fords are clear. When storms hit the moors, we guard every barrel like silver." }
+      ]
+    },
+    {
+      id: "tf_street_cooper_tomas", name: "Cooper Tomas", role: "Barrel Maker", gender: "male", venue: "street", icon: "🛢️",
+      barks: ["Oak staves seasoned two winters!", "Tight hoops keep ale sweet.", "Mind the rolling cask!"],
+      greeting: "Mind your boots around those iron hoops! I've got twelve oak ale-casks bound for Bram's cellar and four salted herring barrels promised to a Briarwatch wagon.",
+      options: [
+        { label: "Ask about local timber.", reply: "Good white oak from the Emerald Heartland holds ale sweet for years. Bramblewood cutters swear by winter-felled timber—less sap, tighter grain." },
+        { label: "Ask how trade's holding up.", reply: "Busy whenever the roads stay clear of brigands! Every time an adventurer clears a stretch of frontier, my mallet works twice as hard." }
+      ]
+    },
+    {
+      id: "tf_street_baker_clara", name: "Baker Clara", role: "Hearth Baker", gender: "female", venue: "street", icon: "🥖",
+      barks: ["Rye loaves still warm!", "Fresh honey-buns!", "Smell that hearth-crust!"],
+      greeting: "Step clear of the oven heat or you'll smell like toasted rye all week! Fresh barley loaves just came off the bricks, and the Guildhall apprentices already claimed half the tray.",
+      options: [
+        { label: "Ask about Miller's Crossing flour.", reply: "Their twin waterwheels grind the finest wheat in the Heartland. When the river swells, folks bake oat-cakes till the ford wagons roll again." },
+        { label: "Ask who stops by earliest.", reply: "The Watchman coming off dawn patrol, usually followed by High Cleric Aurelia's acolytes fetching bread for travelers resting at the Temple." }
+      ]
+    },
+    {
+      id: "tf_street_mason_flint", name: "Stonemason Flint", role: "Road & Wall Mason", gender: "male", venue: "street", icon: "🧱",
+      barks: ["Mortar sets clean in dry sun.", "Solid flagstones under your boots.", "Check the bridge pilings!"],
+      greeting: "Give those cobbles a solid stamp—laid every flagstone along this lane myself! Good drainage keeps mud off the market carts even during three days of Highland rain.",
+      options: [
+        { label: "Ask about Nortaria's stonework.", reply: "Crown Reach favors pale dressed limestone, while Ironhammer dwarves fit basalt blocks so tight you couldn't slide a dagger-tip between the joints." },
+        { label: "Ask about the ancient ruins.", reply: "Old abbeys and sunken vaults out in the wilds were built with lime-ash mortar that outlasted kingdoms. Shame half of them now shelter skeletons and ghouls." }
+      ]
+    },
+    {
+      id: "tf_street_messenger_ada", name: "Runner Ada", role: "Post Courier", gender: "female", venue: "street", icon: "✉️",
+      barks: ["Post from Stonebridge!", "Out of the way, urgent letter!", "Worn through two pairs of soles!"],
+      greeting: "Don't mind me catching my breath by the well! Just sprinted three leagues with sealed guild dispatches tucked inside my oilskin satchel.",
+      options: [
+        { label: "Ask what letters you carry.", reply: "Merchant tallies from Crown Reach, timber orders for Emberton, and a stack of family letters bound for folks settled out in Blackwater." },
+        { label: "Ask about road hazards.", reply: "Foggy crossroads between towns are the trickiest—you never know whether you're about to meet a stranded peddler or a highwayman behind a fallen cart." }
+      ]
+    },
+    {
+      id: "tf_street_carter_orsen", name: "Carter Orsen", role: "Wagon Teamster", gender: "male", venue: "street", icon: "🛞",
+      barks: ["Grease the axles before dawn.", "Steady, old mule.", "Long haul to Emberton!"],
+      greeting: "Whoa there—mind the harness! My pack-mule's got a stubborn streak whenever he smells roasted turnips from the tavern kitchen.",
+      options: [
+        { label: "Ask where you're hauling next.", reply: "Emberton first with salted pork and iron nails, then north if the King's Wardens say the bridge approaches are quiet." },
+        { label: "Ask how you guard your freight.", reply: "Never travel past twilight without a lantern, and always stash spare coin in Oakhaven's Vault before rolling down a strange road." }
+      ]
+    },
+
+    // --- MARKETS (market) ---
+    {
+      id: "tf_market_spice_nell", name: "Peddler Nell", role: "Spice & Tea Seller", gender: "female", venue: "market", icon: "🫖",
+      barks: ["Cloves and dried ginger!", "Sweet mint for road-tea!", "Fresh jars off the wagon!"],
+      greeting: "Care for a whiff of dried pine-mint or crushed star-anise? A pinch in hot camp-water takes the chill right out of a damp bedroll.",
+      options: [
+        { label: "Ask where your spices travel from.", reply: "Pepper and saffron come up through Greyhaven's harbor quays, while wild mint and juniper berries are gathered right along the Thornwood eaves." },
+        { label: "Ask for camp-cooking tips.", reply: "Boil river water twice in Shadowfen, toss in a sprig of sage, and never let your salt pouch get wet!" }
+      ]
+    },
+    {
+      id: "tf_market_tanner_reed", name: "Tanner Reed", role: "Hide & Leather Merchant", gender: "male", venue: "market", icon: "🥾",
+      barks: ["Waxed boots for bog-roads!", "Stout hide belts!", "Tanned in oak-bark!"],
+      greeting: "Don't skimp on boot-leather if you're marching past Oakhaven! Wet feet spoil a march faster than dull steel—trust a man who's oiled ten thousand soles.",
+      options: [
+        { label: "Ask about treating leather armor.", reply: "Rub beeswax into every shoulder seam before walking into Gloomfen or Saltfang surf. Salt-crust cracks untreated hide in a single week." },
+        { label: "Ask what hides are rarest.", reply: "Tusked boar-hide from the Thornwood ridges makes fine shields, though Ironhammer smiths swear nothing beats steel over thick wool." }
+      ]
+    },
+    {
+      id: "tf_market_weaver_jori", name: "Weaver Jori", role: "Linen & Cloak Merchant", gender: "female", venue: "market", icon: "🧶",
+      barks: ["Warm highland wool!", "Waterproof travel cloaks!", "Dyed with moor-heather!"],
+      greeting: "Feel the weave on this heather-dyed cloak—light enough for a sprint, thick enough to turn aside drizzle on the Highland Moors.",
+      options: [
+        { label: "Ask about Sylvanor silks and linens.", reply: "Moonbow Market weaves silver-leaf linen that shimmers like frost under lantern-light. Expensive, yes, but light as a feather in a pack." },
+        { label: "Ask about cold-weather gear.", reply: "Anyone bound for Northport or Frostfall needs layered wool beneath oiled canvas. Fancy velvet freezes stiff as pine-board up north." }
+      ]
+    },
+    {
+      id: "tf_market_chandler_alden", name: "Chandler Alden", role: "Tallow & Wax Maker", gender: "male", venue: "market", icon: "🕯️",
+      barks: ["Smokeless beeswax tapers!", "Pitch torches, three copper!", "Never delve in the dark!"],
+      greeting: "Never step down a dungeon stair with only one stub of candle! Beeswax burns clean in tight stone passages where cheap tallow smokes your eyes blind.",
+      options: [
+        { label: "Ask who buys the most candles.", reply: "Temple acolytes take fifty tapers a week, and scholars from the Guildhall burn through ink-desk candles till past midnight." },
+        { label: "Ask about pitch torches.", reply: "Wrap birch-bark tight around dry pine and dip it in resin—holds a flame even in coastal wind off Saltfang Cliffs." }
+      ]
+    },
+    {
+      id: "tf_market_herbalist_may", name: "Herbalist May", role: "Wildflower & Mint Seller", gender: "female", venue: "market", icon: "🌼",
+      barks: ["Fresh chamomile & yarrow!", "Sweet bundles for your pack!", "Picked at first dew!"],
+      greeting: "Morning dew's barely dried on these yarrow bundles! Folks come here for Miri's strong potions, then grab chamomile from me so they can actually sleep after a battle.",
+      options: [
+        { label: "Ask which herbs grow near Oakhaven.", reply: "Yarrow along the sunny verges, silver-mint by the brook, and glowcap spores in shaded hollows where old oaks drop their leaves." },
+        { label: "Ask about foraging safely.", reply: "Never pick purple-gilled mushrooms in dark caves unless you've studied Herbalism—some spores cloud the wits before you reach the road." }
+      ]
+    },
+    {
+      id: "tf_market_tinker_gideon", name: "Tinker Gideon", role: "Kettle & Lock Peddler", gender: "male", venue: "market", icon: "🔑",
+      barks: ["Copper pots mended while you wait!", "Stout padlocks & hinges!", "Need a spare belt-buckle?"],
+      greeting: "Dented helmet? Loose pack-buckle? Set it on my crate! Folks underestimate a good brass rivet until their scabbard drops off mid-sprint.",
+      options: [
+        { label: "Ask about the Merchants' Consortium.", reply: "Talla Brassweight keeps honest scales in every market under her charter. Try shaving a silver weight in Crown Reach and the guild takes your stall by noon." },
+        { label: "Ask what adventurers buy most.", reply: "Sturdy camp-kettles, chalk for marking dungeon turns, and spare hinges for caravan strongboxes." }
+      ]
+    },
+
+    // --- TAVERNS (tavern) ---
+    {
+      id: "tf_tavern_barmaid_bess", name: "Barmaid Bess", role: "Tavern Server", gender: "female", venue: "tavern", icon: "🍻",
+      barks: ["Hot ale coming through!", "Watch your elbows—stew's boiling!", "Fresh cider from the cellar!"],
+      greeting: "Careful with that tray—it's hot mutton stew and spiced cider straight off the grate! Half the frontier's bargains get struck right at these oak tables.",
+      options: [
+        { label: "Ask who's been drinking here tonight.", reply: "Dwarven prospectors arguing over Ironvein seams, two quiet scouts drying their cloaks, and travelers swapping rumors about hidden ruins." },
+        { label: "Ask about Innkeeper Bram.", reply: "Bram acts gruff when folks track mud across his boards, yet he's slipped half the town's orphans hot soup without asking a copper." }
+      ]
+    },
+    {
+      id: "tf_tavern_brewer_bramwell", name: "Brewer Bramwell", role: "Malt & Ale Cellarman", gender: "male", venue: "tavern", icon: "🍺",
+      barks: ["Barley roasted to amber!", "Keep the cellar cool!", "Best stout west of Crown Reach!"],
+      greeting: "Hops from the Heartland and spring water from the hill-well—that's the whole secret of a proper pint. Don't let any city brewer tell you otherwise.",
+      options: [
+        { label: "Ask about regional drinks.", reply: "Dwarves at Ironhammer brew dark mushroom-stout strong enough to strip rust, while Sylvanor elves press silver-pear wine under starlight." },
+        { label: "Ask about cellar deliveries.", reply: "Had to bar the back cellar hatch twice last month when rats big as boots tried chewing through the malt sacks." }
+      ]
+    },
+    {
+      id: "tf_tavern_fiddler_cora", name: "Fiddler Cora", role: "Fireside Musician", gender: "female", venue: "tavern", icon: "🎻",
+      barks: ["A lively reel before last call!", "Rosining the bow...", "Who knows the second verse?"],
+      greeting: "Give me two fingers of warm cider to limber my knuckles and I'll play the Ballad of Stonebridge's Ninth Arch—or a sea-shanty if sailors are buying!",
+      options: [
+        { label: "Ask which songs travelers request.", reply: "Veterans ask for old marching tunes from Ashen Keep, while merchants always clap loudest for songs about safe harbors and full purses." },
+        { label: "Ask about Minstrel Lyra.", reply: "Lyra knows twice as many frontier verses as I do. Whenever an adventurer returns from a big delve, she stitches their deeds into a fresh chorus by dawn." }
+      ]
+    },
+    {
+      id: "tf_tavern_drover_garrett", name: "Drover Garrett", role: "Cattle & Cart Driver", gender: "male", venue: "tavern", icon: "🐂",
+      barks: ["Long walk from Briarwatch.", "Stew's worth every copper.", "Mud up to the hubs!"],
+      greeting: "Boots off, mug full, fire warm—that's all a drover asks after herding oxen three days along a rutted trail.",
+      options: [
+        { label: "Ask about the Briarwatch pastures.", reply: "Briarwatch meadows are thick with clover this season, though watchmen keep sharp eyes on the hedgerows in case Thornwood wolves stray out." },
+        { label: "Ask what you've seen on the road.", reply: "Passing peddlers with rattling lantern-carts, and once a troupe of masked travelers heading east toward Eldergrove without speaking a word." }
+      ]
+    },
+    {
+      id: "tf_tavern_widow_etta", name: "Widow Etta", role: "Hearth Regular", gender: "female", venue: "tavern", icon: "🧶",
+      barks: ["Warmest corner in town.", "Mind your manners by the fire.", "Children need boots before frost."],
+      greeting: "Sit beside the hearth a moment, dear. I mend wool stockings for the watchmen here because the tavern lamp saves my eyes better than tallow at home.",
+      options: [
+        { label: "Ask about old Oakhaven stories.", reply: "This oak-beamed hall stood long before half the frontier trails were paved. My father helped raise the palisade timbers when wolves ran right down the square." },
+        { label: "Ask about the town's spirits.", reply: "Folks breathe easier when brave hands walk out the gates and come back whole. Keep your wits sharp and bring yourself back safe." }
+      ]
+    },
+    {
+      id: "tf_tavern_dice_milo", name: "Gambler Milo", role: "Off-Duty Caravan Guard", gender: "male", venue: "tavern", icon: "🎲",
+      barks: ["Bone dice never lie!", "One copper a roll!", "Luck's fickle tonight."],
+      greeting: "Don't look at me like a cutpurse—these bone dice are carved square by my own knife! Off-duty guards have to pass the rain somehow between caravan contracts.",
+      options: [
+        { label: "Ask about caravan escort work.", reply: "Shadowfen runs pay best because nobody likes wading boardwalks in the dark, though Ashlands escorts earn double hazard coin." },
+        { label: "Ask about Lucky Charms.", reply: "Half the lads swear by silver coins from Starweaver's Curios; the other half trust a heavy shield and watching the treeline." }
+      ]
+    },
+
+    // --- TEMPLES (temple) ---
+    {
+      id: "tf_temple_sister_lydia", name: "Sister Lydia", role: "Dawn Healer", gender: "female", venue: "temple", icon: "🕊️",
+      barks: ["Clean linen and warm salve.", "Rest your wounds in peace.", "Dawn's mercy shines steady."],
+      greeting: "Step softly near the inner font, traveler. Whether your wounds came from goblin arrows or long mountain frost, there is always clean linen and quiet care here.",
+      options: [
+        { label: "Ask about the Temple's healing.", reply: "High Cleric Aurelia tends the Dawn font at sunrise, while High Priestess Selene keeps vigil bells ready should a fallen soul need calling home." },
+        { label: "Ask about herbs vs prayers.", reply: "Prayers mend the spirit and close deep cuts, yet we still keep Miri's fever-tonics beside every cot. Good healers never refuse honest craft." }
+      ]
+    },
+    {
+      id: "tf_temple_brother_anselm", name: "Friar Anselm", role: "Temple Scribe", gender: "male", venue: "temple", icon: "📖",
+      barks: ["Copying the Dawn litanies.", "Every soul recorded cleanly.", "Silence mends weary minds."],
+      greeting: "Peace to you, traveler. I keep the parchment rolls of travelers blessed at this altar—both those who set forth into Nortaria and those who return safely to give thanks.",
+      options: [
+        { label: "Ask about the Temple archives.", reply: "Our oldest ledgers reach back to the founding of Oakhaven's stone well. Even scholars from Aetheris occasionally write asking for burial dates." },
+        { label: "Ask about St. Jude and Blackwater.", reply: "Dark rumors still cling to old catacombs in the marshes. Never enter hallowed ruins without radiant wards or blessed steel." }
+      ]
+    },
+    {
+      id: "tf_temple_acolyte_hanna", name: "Acolyte Hanna", role: "Taper Keeper", gender: "female", venue: "temple", icon: "🕯️",
+      barks: ["Lighting the morning tapers.", "Gold wax for the Dawn!", "Keep hope lit in dark places."],
+      greeting: "Mind the fresh beeswax along the stone rail—I light sixty-four tapers every morning before the bells ring so the sanctuary greets travelers with golden light.",
+      options: [
+        { label: "Ask why travelers light candles.", reply: "Some light a taper for kin sailing out of Greyhaven Port; others pray for steady hands before stepping into a deep dungeon." },
+        { label: "Ask about Sylvanor's sanctuaries.", reply: "Pilgrims say the Elder Tree Sanctuary in Sylvanor hangs glass sun-catchers among living branches instead of stone vaults." }
+      ]
+    },
+    {
+      id: "tf_temple_bellman_perrin", name: "Bell-Keeper Perrin", role: "Shrine Caretaker", gender: "male", venue: "temple", icon: "🔔",
+      barks: ["Check the bronze bell-rope.", "Dawn chimes at sixth hour.", "A clear ring carries miles."],
+      greeting: "Hear how clean that bronze note carries across the square? A well-tuned sanctuary bell keeps fog-bound travelers pointed straight toward Oakhaven's gates.",
+      options: [
+        { label: "Ask about the bell's history.", reply: "Cast in Ironhammer generations ago and hauled south on six-ox sledges. Never cracked once, even through the hardest frosts." },
+        { label: "Ask about eerie bells in the wilds.", reply: "If you hear a dull, flat iron bell chiming out in Shadowfen with no tower in sight—turn back or ready Turn Undead at once." }
+      ]
+    },
+    {
+      id: "tf_temple_priestess_solenne", name: "Priestess Solenne", role: "Vigil Cleric", gender: "female", venue: "temple", icon: "☀️",
+      barks: ["May radiant light guard you.", "Purify your spirit before battle.", "Stand firm against shadow."],
+      greeting: "Welcome beneath the sunlit arches. Many heroes think steel alone wins battles, yet an unbroken spirit turns aside curses that shatter plate armor.",
+      options: [
+        { label: "Ask about Dawn Blessings.", reply: "Receiving a Dawn Blessing before leaving town fortifies body and resolve alike—especially against the chill touch of undead." },
+        { label: "Ask about the Ashen Covenant.", reply: "Though their black robes look austere beside ours, Mother Cinder's faithful share our hatred of grave-robbers and dark necromancers." }
+      ]
+    },
+    {
+      id: "tf_temple_warden_theron", name: "Templar Theron", role: "Sanctuary Guard", gender: "male", venue: "temple", icon: "🛡️",
+      barks: ["Sanctuary doors open to the honest.", "Leave quarrels outside.", "Peace within these walls."],
+      greeting: "Peace to you, friend. My mace stays belted here, yet I keep watch by the pillars so pilgrims and wounded heroes can rest without fear.",
+      options: [
+        { label: "Ask about defending the frontier.", reply: "Between the King's Wardens on the roads and templars tending the shrines, even small hamlets like Bogsend hold out against the dark." },
+        { label: "Ask about holy weapons.", reply: "A blessed mace or sun-forged blade burns undead twice as fiercely as plain iron. Ask Haldor or Borin if you've gathered runed shards." }
+      ]
+    },
+
+    // --- FORGES (forge) ---
+    {
+      id: "tf_forge_smith_greta", name: "Armorer Greta", role: "Mistress of Mail", gender: "female", venue: "forge", icon: "🛡️",
+      barks: ["Rivet every ring twice!", "Steel beats bragging.", "Try flexing that pauldron!"],
+      greeting: "Mind the quenching trough—steam's scalding hot! I'm riveting double-linked mail for a Crown Reach courier, and every ring gets tested with a cold chisel.",
+      options: [
+        { label: "Ask about armor craftsmanship.", reply: "Chainmail turns slashing claws clean aside, while solid plate shrugs off heavy hammers—provided you keep the leather straps oiled." },
+        { label: "Ask about Master Haldor.", reply: "Haldor can coax a song out of stubborn dwarven iron faster than any smith south of Ironhammer Citadel." }
+      ]
+    },
+    {
+      id: "tf_forge_smelter_keld", name: "Smelter Keld", role: "Bellows & Ore Hand", gender: "male", venue: "forge", icon: "🔥",
+      barks: ["Keep the coals glowing white!", "Crushing fresh Ironvein ore!", "Sweat buys sharp steel!"],
+      greeting: "Phew! Stand back from the flue if you don't want soot in your eyebrows! We've got three crucibles of Ironvein ore melting clean down to pure bar-iron.",
+      options: [
+        { label: "Ask about exotic ores.", reply: "Regular iron ore keeps town steel flowing, but bring Haldor moonstone shards, frost essence, or obsidian dust and watch what sparks fly." },
+        { label: "Ask about the magma-forges.", reply: "My cousin works Ironhammer's magma terraces—says they don't even burn coal up there, just tap volcanic vents beneath the mountain floor!" }
+      ]
+    },
+    {
+      id: "tf_forge_etcher_astrid", name: "Runecarver Astrid", role: "Mistress Rune-Etcher", gender: "female", venue: "forge", icon: "✨",
+      barks: ["Steady chisel, glowing sigil.", "Never rush an arcane inlay!", "Silver wire binds the spell."],
+      greeting: "Hush a breath while I seat this silver filament! One slip of the graver on a runed blade wastes three hours of Elara's arcane preparation.",
+      options: [
+        { label: "Ask how runes are bound to steel.", reply: "You cut a hairline channel along the fuller, hammer pure silver or runed shard dust inside, then quench it while chanting the binding." },
+        { label: "Ask about Runesmith Elara.", reply: "Elara's arcane workbench turns raw herbs, bone dust, and monster essences into charms that save heroes when ordinary steel falls short." }
+      ]
+    },
+    {
+      id: "tf_forge_apprentice_willem", name: "Apprentice Willem", role: "Forge Striker", gender: "male", venue: "forge", icon: "🔨",
+      barks: ["Hauling charcoal sacks!", "Pump the bellows steady!", "Watch the flying sparks!"],
+      greeting: "Oof—mind the tongs! Master Haldor says if I keep an even hammer-rhythm all season without scorching a single billet, he'll let me temper my own dagger.",
+      options: [
+        { label: "Ask what recipes sell best.", reply: "Folks always need sturdy blades, healing draughts, and fire-charms—though lately veterans keep asking about moonstone and dragonscale gear." },
+        { label: "Ask how you endure the heat.", reply: "Wool apron, cold well-water, and remembering that a forge is the warmest place in Oakhaven come winter!" }
+      ]
+    },
+    {
+      id: "tf_forge_tinker_tamsin", name: "Locksmith Tamsin", role: "Mistress Keymaker", gender: "female", venue: "forge", icon: "🔐",
+      barks: ["Precision wards take patience.", "Filing brass tumblers!", "Not a pick can slip this bolt."],
+      greeting: "Light needs to hit the brass wards just right—one crooked tooth on a vault key and Steward Gareth won't even let it near the strongroom door!",
+      options: [
+        { label: "Ask about Oakhaven's Vault locks.", reply: "Triple-tumbler dwarven brass with spring-loaded side-bolts. Even the Black Hand's nimblest fingers think twice before testing Gareth's doors." },
+        { label: "Ask about dungeon locks.", reply: "Ancient chests corrode unevenly; a skilled Rogue with oiled picks can feel a rusty spring give before a brute snaps the keyhole." }
+      ]
+    },
+    {
+      id: "tf_forge_farrier_lorn", name: "Farrier Lorn", role: "Horseshoe & Hinge Smith", gender: "male", venue: "forge", icon: "⚒️",
+      barks: ["Iron hinges for the gatehouse!", "Fresh shoes for caravan mules!", "Ring out, anvil!"],
+      greeting: "Not every smith shapes dragon-slaying greatswords—somebody's got to forge wagon-tires, gate-hinges, and iron pitons so heroes actually reach the mountains!",
+      options: [
+        { label: "Ask about caravan repairs.", reply: "Orsen's teamsters drop off bent wheel-rims every week. Good wrought iron bends before it snaps, which saves wagons on rocky trails." },
+        { label: "Ask about climbing gear.", reply: "Always pack pitons and stout rope if you're heading toward Wyrm Ridge or Highpass Keep—crag-trails don't forgive careless boots." }
+      ]
+    },
+
+    // --- GUILDHALLS (guild) ---
+    {
+      id: "tf_guild_chronicler_elena", name: "Chronicler Elena", role: "Guild Archivist", gender: "female", venue: "guild", icon: "📚",
+      barks: ["Logging expedition reports.", "Every ruin mapped, every lesson kept.", "Check the war table!"],
+      greeting: "Watch where you rest your gauntlets—this ledger tracks every monster lair cleared between Thornwood and the Ashlands! History keeps future companies alive.",
+      options: [
+        { label: "Ask about the Guildhall archives.", reply: "Archivist Seraphina curates our combat spell-scrolls, while I keep field reports from scouts returning out of Karak-Zul and Malakor's marshes." },
+        { label: "Ask what separates survivors from fools.", reply: "Preparation. Train your core attributes with Varek, sharpen field skills with Thorne, and read your Hero Journal clues before marching blind." }
+      ]
+    },
+    {
+      id: "tf_guild_veteran_vance", name: "Quartermaster Vance", role: "Guild Supply Master", gender: "male", venue: "guild", icon: "🎒",
+      barks: ["Check your rations before marching!", "Dry rope and spare torches!", "Sign the muster roll!"],
+      greeting: "Before you boast about slaying wyrms, check your belt: got healing draughts, spare torches, and camping supplies? Empty stomachs lose more expeditions than monsters do.",
+      options: [
+        { label: "Ask about Guild training.", reply: "Even seasoned captains drop by Varek's training yard after a tough level-up. One point of Agility or Spirit turns a close ambush into a clean victory." },
+        { label: "Ask about companions.", reply: "A lone blade strikes hard, yet a balanced party—scout, healer, and frontline shield—survives traps no single hero can weather alone." }
+      ]
+    },
+    {
+      id: "tf_guild_scout_sabine", name: "Outrider Sabine", role: "Frontier Path-Scout", gender: "female", venue: "guild", icon: "🏹",
+      barks: ["Fresh trail marks east!", "Watch the treeline.", "Keep your eyes on the brush."],
+      greeting: "Just pinned new ink-marks onto the Guild map—three crossroads past Riverwood had fresh bandit boot-prints pressed right into the mud.",
+      options: [
+        { label: "Ask about Perception in the wilds.", reply: "Keen eyes spot concealed snares and hidden caches long before a boot steps on a trip-wire. Never march into unfamiliar trails without a sharp look-out." },
+        { label: "Ask about Ranger-Captain Thorne.", reply: "Thorne can spot a wolf-track on bare granite. Take his survival and trap-craft drills seriously if you're heading toward Shadowfen." }
+      ]
+    },
+    {
+      id: "tf_guild_squire_nolan", name: "Squire Nolan", role: "Guild Initiate", gender: "male", venue: "guild", icon: "🛡️",
+      barks: ["Polishing the practice shields!", "Drill starts at sunrise!", "Hoping to earn my crest!"],
+      greeting: "Oof—hello! Just stacking wooden sparring-blades back against the rack before Master Varek checks the yard. Have you actually fought past the outskirts yet?",
+      options: [
+        { label: "Ask about training with Varek.", reply: "Master Varek makes us hold a shield wall till our shoulders burn, then drills footwork till nobody trips on loose gravel." },
+        { label: "Ask what quest inspires recruits most.", reply: "Everyone talks about the day someone finally broke the Red Baron's hold on Ashen Keep. Makes even squires dream of earning a banner!" }
+      ]
+    },
+    {
+      id: "tf_guild_cartographer_iris", name: "Cartographer Iris", role: "Guild Mapmaker", gender: "female", venue: "guild", icon: "🗺️",
+      barks: ["Ink drying on fresh charts!", "Measured every road league!", "Compare your map with mine!"],
+      greeting: "Hold that lantern steady a second! I'm stitching together survey notes from Crown Reach, Sylvanor, and the coastal trails into one clean frontier folio.",
+      options: [
+        { label: "Ask about Nortaria's regions.", reply: "Eight distinct lands radiate out from Oakhaven's heartland—from misty Highland Moors and Ironreach peaks to the blazing Ashlands beyond." },
+        { label: "Ask how rumors help chart quests.", reply: "When you ask around in towns and taverns, every clue narrows the search ring on your World Map till the exact landmark stands clear." }
+      ]
+    },
+    {
+      id: "tf_guild_instructor_rurik", name: "Drillmaster Rurik", role: "Sparring Instructor", gender: "male", venue: "guild", icon: "⚔️",
+      barks: ["Keep your guard up!", "Step into the swing!", "Balance wins battles!"],
+      greeting: "Watch your stance—weight centered, shield angled, eyes on your foe's shoulders instead of their blade tip! Half of swordplay is refusing to flinch.",
+      options: [
+        { label: "Ask about combat manuals.", reply: "Experienced warriors trade written techniques—Shockwave, Riposte Stance, Sunder Armor—across settlement markets when they can afford the parchment." },
+        { label: "Ask about fighting larger foes.", reply: "Never trade blows toe-to-toe with an ogre or frost giant in a narrow doorway. Use ranged strikes, terrain, and flanks to wear them down." }
+      ]
+    },
+
+    // --- DOCKS (docks) ---
+    {
+      id: "tf_docks_riggers_ingrid", name: "Dockmistress Ingrid", role: "Sailmaker & Rigger", gender: "female", venue: "docks", icon: "⛵",
+      barks: ["Check those halyards!", "Tar the seams before dusk!", "Steady tide along the quay!"],
+      greeting: "Step clear of that wet hemp coil! With three merchant sloops unloading before evening tide, every sailmaker on the quay has needles flying.",
+      options: [
+        { label: "Ask about Greyhaven and Northport shipping.", reply: "Greyhaven handles deep-water trade out to Pirate Bay, while Northport's iron-prowed hulls cut straight through pack-ice to keep Frostfall supplied." },
+        { label: "Ask about harbor storms.", reply: "When purple thunderheads stack over the horizon, tie everything twice—even heavy anchor chains can drag when a gale funnels down the cliffs." }
+      ]
+    },
+    {
+      id: "tf_docks_harbormaster_kip", name: "Harbormaster Kip", role: "Wharf Tallyman", gender: "male", venue: "docks", icon: "⚓",
+      barks: ["Manifests stamped and sealed!", "Keep the gangplank clear!", "Next barge docks at high water!"],
+      greeting: "State your vessel or your business, friend—though if you're carrying honest coin instead of smuggled salt-kegs, you're welcome on my wharf anytime.",
+      options: [
+        { label: "Ask about the Black Hand on the docks.", reply: "Silk-of-Salt's runners know every blind alley behind Sailmakers Row. Keep your manifests honest and your locks stout." },
+        { label: "Ask what cargo comes in.", reply: "Lumber from Riverwood, pickled herring from Loch Caledon, and crates of sea-salt bound straight for Oakhaven's apothecaries." }
+      ]
+    },
+    {
+      id: "tf_docks_angler_nora", name: "Fisherwoman Nora", role: "Harbor Net-Mender", gender: "female", venue: "docks", icon: "🐟",
+      barks: ["Mending twine till sunset!", "Trout ran silver this morning!", "Mind the crab-pots!"],
+      greeting: "Watch your shins on the crab-traps! I've been knotting hemp net since first light, and the gulls already stole half my breakfast herring.",
+      options: [
+        { label: "Ask about the Sunken Lighthouse.", reply: "Every sailor breathes easier when Dreadmoor's beacon burns clean amber instead of eerie green witchfire. No reef takes a boat on a clear beam." },
+        { label: "Ask about river monsters.", reply: "Marsh-dwellers near Blackwater swear eel-things big as oars lurk beneath rotted pilings—best not dangle a boot over the edge after dark." }
+      ]
+    },
+    {
+      id: "tf_docks_ferryman_otis", name: "Ferryman Otis", role: "River Skiff Pilot", gender: "male", venue: "docks", icon: "🚣",
+      barks: ["Two copper across the current!", "Mind the wet planks!", "Fog lifts by midday!"],
+      greeting: "Keep your weight low if you step near the skiff! Current runs swift under the pilings today, and my oar's already bruised one careless passenger's ribs.",
+      options: [
+        { label: "Ask about river crossings.", reply: "Stonebridge and Riverwood span the broad channels cleanly, yet out in Shadowfen you're grateful for flat-bottomed punts and sturdy poles." },
+        { label: "Ask about strange cargo.", reply: "Ferried a hooded scholar carrying humming blue crystals once—paid double in gold just so I wouldn't look inside his box." }
+      ]
+    },
+    {
+      id: "tf_docks_salvager_daria", name: "Diver Daria", role: "Salvage Seamstress", gender: "female", venue: "docks", icon: "🐚",
+      barks: ["Sea-glass and brass fittings!", "Cold water builds strong lungs!", "Check the low-tide sandbar!"],
+      greeting: "Just wrung out my woolen dive-coat! Low tide uncovered a splintered merchant rudder jammed between the rocks—plenty of good bronze spikes left to salvage.",
+      options: [
+        { label: "Ask what washes ashore.", reply: "Mostly kelp, driftwood, and broken cask staves—though every spring storm tosses up an old silver coin or sealed glass bottle from wrecked galleons." },
+        { label: "Ask about coastal caves.", reply: "Never wade into a sea-cave on a rising tide! Mark your entrance height with chalk so the surf doesn't trap you behind." }
+      ]
+    },
+    {
+      id: "tf_docks_stevedore_tarin", name: "Stevedore Tarin", role: "Cargo Hauler", gender: "male", venue: "docks", icon: "📦",
+      barks: ["Heave on three!", "Iron crates to the left!", "Back's aching already!"],
+      greeting: "Careful—that crate's stamped with Ironhammer seals and weighs twice as much as an ox! Half our crew threw their shoulders out hauling anvil castings off the barge.",
+      options: [
+        { label: "Ask about harbor wages.", reply: "Hard work, honest silver, and a mug of dark ale waiting at the end of the shift. Beats dodging bandits on the lonely highland passes." },
+        { label: "Ask about Skycliff Harbor.", reply: "Sailors back from Aetheris claim ships dock right beside white marble cliffs glittering with blue ley-crystals. Sounds dizzying to me!" }
+      ]
+    },
+
+    // --- GATES (gates) ---
+    {
+      id: "tf_gates_sentinel_freya", name: "Watchwoman Freya", role: "Palisade Captain", gender: "female", venue: "gates", icon: "🛡️",
+      barks: ["Eyes on the treeline!", "Lanterns lit along the wall!", "Keep the gate-lane clear!"],
+      greeting: "Hail, traveler! Keep your weapon peace-bound inside the palisade, and let us know if you spotted bandits or wolf-packs gathering beyond the ditch.",
+      options: [
+        { label: "Ask about border security.", reply: "Between Oakhaven's militia and Briarwatch's palisade watch, honest caravans travel safe by day. Night belongs to fools or seasoned heroes." },
+        { label: "Ask about signal horns.", reply: "Two short blasts mean approaching riders; one long horn calls every watchman to the timbers. Thankfully we've heard only merchant bells this week." }
+      ]
+    },
+    {
+      id: "tf_gates_sergeant_soren", name: "Watchman Soren", role: "Gate Sergeant", gender: "male", venue: "gates", icon: "⚔️",
+      barks: ["State your business at the gate!", "Keep your steel sharp.", "All clear along the ditch."],
+      greeting: "Good day to you! Stand easy—I know a frontier regular by the dust on their cloak. Just keeping wagons moving smoothly past the timber archway.",
+      options: [
+        { label: "Ask about nearby dangers.", reply: "Crag-hounds and highwaymen test the crossroads whenever fog lingers past noon. Stay alert whenever you leave paved stone behind." },
+        { label: "Ask about Crown Reach's gates.", reply: "Crown Reach's South Gate inspects every axle and saddlebag—takes half an hour just to roll a turnip cart past Marshal Voss's clerks." }
+      ]
+    },
+    {
+      id: "tf_gates_clerk_helga", name: "Toll-Mistress Helga", role: "Customs & Charter Clerk", gender: "female", venue: "gates", icon: "📋",
+      barks: ["Sign the gate ledger!", "Merchant charters stamped here!", "No untaxed kegs through the arch!"],
+      greeting: "Ink's dry and the ledger's open! Adventurers walk toll-free under town charter, though merchants hauling bulk ore still sign the gate roll.",
+      options: [
+        { label: "Ask what passes through the gate.", reply: "Carts of Briarwatch rye, wool bales from Highland Moors, and travelers chasing leads from every corner of Nortaria." },
+        { label: "Ask about Frostfall's Frozen Barbican.", reply: "I served two winters on the Frozen Barbican wall—had to keep my inkpot perched over a coal brazier so my quill wouldn't freeze solid!" }
+      ]
+    },
+    {
+      id: "tf_gates_outpost_halvor", name: "Gate-Warden Halvor", role: "Barbican Watchman", gender: "male", venue: "gates", icon: "🏔️",
+      barks: ["Cold wind off the pass!", "Check the iron portcullis!", "Stay warm on watch!"],
+      greeting: "Tighten your cloak-clasp before stepping past these timbers! Even on a clear morning, the wind whistling off the high ridges carries a bite.",
+      options: [
+        { label: "Ask about mountain passes.", reply: "Highpass Keep and Ironvein watch the granite switchbacks. Never march through a narrow pass without torches and a solid shield." },
+        { label: "Ask about gatehouse rations.", reply: "Salted pork, hot barley broth, and thick wool gloves—keep a sentry's fingers warm and they'll spot trouble half a mile sooner." }
+      ]
+    },
+    {
+      id: "tf_gates_lantern_kora", name: "Watchwoman Kora", role: "Night-Gate Lantern Keeper", gender: "female", venue: "gates", icon: "🔦",
+      barks: ["Shutters open at dusk!", "Watch the shadow-line!", "Keep your torch handy!"],
+      greeting: "See that copper shutter? I angle the gate-lanterns outward along the road verge so approaching travelers never stumble off the bridge in fog.",
+      options: [
+        { label: "Ask about night-time travel.", reply: "Out on the trails after sundown, wolves and undead grow bolder. If night catches you far from town, pitch camp by a clear stone or keep a lantern lit." },
+        { label: "Ask about signaling patrols.", reply: "Three blinks of amber glass tell returning scouts the gate's unbarred and hot soup's still waiting inside." }
+      ]
+    },
+    {
+      id: "tf_gates_scout_corvin", name: "Gate-Runner Corvin", role: "Road Toll Scout", gender: "male", venue: "gates", icon: "🥾",
+      barks: ["Just checked the mile-markers!", "Bridge planks look solid!", "Clear road two leagues out!"],
+      greeting: "Just jogged back from the two-mile milestone! Planks over the brook held through last night's rain, though someone nailed a fresh bounty poster to the signpost.",
+      options: [
+        { label: "Ask about approaching settlements.", reply: "Every border road between biomes has its own watch-stretch. You'll know you're nearing a town when the cobbles thicken and lantern-posts appear." },
+        { label: "Ask about hidden trail spurs.", reply: "Sometimes an overgrown path only opens up once you've learned of a quest rumor—keep your eyes peeled for fresh boot-tracks!" }
+      ]
+    },
+
+    // --- EXPANDED TOWNSFOLK ACROSS ALL 8 SETTLEMENT VENUES (2F + 2M PER VENUE) ---
+    // Streets (street)
+    {
+      id: "tf_street_milkmaid_tess", name: "Milkmaid Tess", role: "Dairy & Cream Carrier", gender: "female", venue: "street", icon: "🥛",
+      barks: ["Fresh morning cream!", "Mind the stone pails!", "Briarwatch pastures are green today!"],
+      greeting: "Careful not to bump the yoke-pole—I've got two full pails of sweet cream bound for Clara's bakehouse before the noon sun warms the cobbles!",
+      options: [
+        { label: "Ask about morning deliveries.", reply: "I walk the lane from the meadow pastures at dawn, trading butter-crocks at the tavern before the watch changes shift." },
+        { label: "Ask what you've heard along the fences.", reply: "Herdsmen spotted boar tracks near the thorn-hedges yesterday—Folks ought to keep torches handy if straying past the gate." }
+      ]
+    },
+    {
+      id: "tf_street_seamstress_lila", name: "Seamstress Lila", role: "Cloak Mender & Seamstress", gender: "female", venue: "street", icon: "🪡",
+      barks: ["Cloaks patched while you wait!", "Stout thread holds through brambles!", "Need a torn hem mended?"],
+      greeting: "Hold up your sleeve a moment—got a briar-snag from Thornwood, haven't you? Give me five minutes with waxed linen thread and that cloak'll turn rain again!",
+      options: [
+        { label: "Ask about travel fabrics.", reply: "Heavy Highland wool sheds sleet, while waxed canvas from the docks stops marsh-damp from soaking into your bedroll." },
+        { label: "Ask who brings the worst tears.", reply: "Frontier scouts and Tavern patrons! Half the cloaks I mend come back smelling of chimney smoke and goblin pitch." }
+      ]
+    },
+    {
+      id: "tf_street_sweeper_brennan", name: "Chimney-Sweep Brennan", role: "Town Sweep & Hearth-Hand", gender: "male", venue: "street", icon: "🧹",
+      barks: ["Clear flues burn bright!", "Jackdaws nested in the inn chimney!", "Soot's good luck on your boot!"],
+      greeting: "Don't mind the charcoal smudge on my nose! Just cleared three winter's worth of pine-pitch soot out of the Guildhall flue before sparks could catch the rafters.",
+      options: [
+        { label: "Ask about rooftops and landmarks.", reply: "Up on the slate ridges you can see clear down the east road—spot merchant wagons a full mile before they reach the gatehouse!" },
+        { label: "Ask about town gossip.", reply: "Folks talk loudest beside warm grates, and every chimney carries whispers straight up to the roof-tiles." }
+      ]
+    },
+    {
+      id: "tf_street_grinder_calder", name: "Knife-Grinder Calder", role: "Traveling Blade-Sharpener", gender: "male", venue: "street", icon: "⚙️",
+      barks: ["Cleavers and hatchets honed!", "Mind the spinning whetstone!", "Sharp steel saves knuckles!"],
+      greeting: "Hear that wet stone sing? Bakers bring me dull bread-knives, woodsmen bring notched hatchets, and every now and then an adventurer begs me to smooth a gouged dagger-edge.",
+      options: [
+        { label: "Ask about caring for field blades.", reply: "Wipe marsh-mud and blood off your steel before sheathing it, or rust will pit an expensive edge faster than stone." },
+        { label: "Ask which roads you travel.", reply: "Oakhaven to Riverwood, then across Stonebridge when the weather holds. Every village needs sharp shears and dry firewood." }
+      ]
+    },
+
+    // Markets (market)
+    {
+      id: "tf_market_florist_fiona", name: "Florist Fiona", role: "Herb & Garland Seller", gender: "female", venue: "market", icon: "🌸",
+      barks: ["Sun-daisies and sweet cedar!", "Fresh garlands for the shrine!", "Keep moths from your cloak!"],
+      greeting: "Care for a sprig of dried cedar or sun-daisy? Tuck one inside your pack and even after three days in a bog your spare tunic won't smell of swamp-peat!",
+      options: [
+        { label: "Ask about Duskwood and Sylvanor blooms.", reply: "Travelers bring silver-fern clippings down from Sylvanor—they keep their sheen for months if pressed between parchment leaves." },
+        { label: "Ask who buys your wreaths.", reply: "Temple acolytes braid morning garlands for the Dawn altar, and sailors buy rosemary bundles for good luck before weighing anchor." }
+      ]
+    },
+    {
+      id: "tf_market_cheese_vera", name: "Cheesemonger Vera", role: "Aged Wheel & Curd Seller", gender: "female", venue: "market", icon: "🧀",
+      barks: ["Wax-sealed wheels for the road!", "Sharp cheddar from Cragside!", "Try a sliver before you march!"],
+      greeting: "Pack a wax-dipped cheese wheel in your rucksack before you leave the courtyard! Hard rations keep you moving, sure, yet real Cragside cheddar keeps a company cheerful.",
+      options: [
+        { label: "Ask how trail rations keep.", reply: "Beeswax rind seals out damp air for weeks—even couriers riding up to Frostfall carry two wedges beside their jerky." },
+        { label: "Ask about highland herds.", reply: "Cragside goat-herds graze steep limestone ledges where wolves rarely dare climb; makes for rich milk and sharp cheese." }
+      ]
+    },
+    {
+      id: "tf_market_wheelwright_henrik", name: "Wheelwright Henrik", role: "Cart & Axle Merchant", gender: "male", venue: "market", icon: "🛞",
+      barks: ["Ash-wood spokes, iron-bound!", "No wobble on my axles!", "Check your linchpins before rolling!"],
+      greeting: "Give that wheel-rim a kick—seasoned ash spokes wedged in forged iron tires! Survives every pothole between Oakhaven and Crown Reach without splitting.",
+      options: [
+        { label: "Ask about merchant caravans.", reply: "When the Merchants' Consortium sends double convoys, I spend sunup to dusk tightening hub-bands and greasing wooden bearings." },
+        { label: "Ask about rough frontier trails.", reply: "Shadowfen boardwalks rattle axles loose, while Ironreach switchbacks grind iron rims thin if a driver forgets the drag-shoe." }
+      ]
+    },
+    {
+      id: "tf_market_glass_emrys", name: "Glassblower Emrys", role: "Vial & Lantern-Glass Maker", gender: "male", venue: "market", icon: "🧪",
+      barks: ["Thick potion vials, corked tight!", "Amber glass for storm-lamps!", "Careful—fresh annealed flasks!"],
+      greeting: "Mind your elbows near that straw-lined crate! Those thick green-glass flasks are blown double-walled so a tumble down a dungeon stair won't spill your last healing draught.",
+      options: [
+        { label: "Ask who buys your glassware.", reply: "Apothecaries take most of my potion vials, while gate-keepers order thick amber panes that turn wind and sleet without cracking." },
+        { label: "Ask about Aetheris star-glass.", reply: "Scholars from Aetheris occasionally trade pale blue sand-shards that glow faintly when powdered into molten glass—precious stuff!" }
+      ]
+    },
+
+    // Taverns (tavern)
+    {
+      id: "tf_tavern_cook_rowena", name: "Hearth-Cook Rowena", role: "Tavern Stew-Mistress", gender: "female", venue: "tavern", icon: "🍲",
+      barks: ["Leek and venison stew's hot!", "Don't drop ash in my broth!", "Fresh meat-pies cooling on the sill!"],
+      greeting: "Pull a stool near the kettle if you're half-frozen! Simmered turnips, barley, and Briarwatch venison since sunrise—one bowl puts marrow back in tired knees.",
+      options: [
+        { label: "Ask what travels best from the kitchen.", reply: "Spiced oat-cakes and salted mutton pies wrapped in greased parchment—tuck two in your satchel before setting out on a long trek." },
+        { label: "Ask who eats the most at the Flagon.", reply: "Dwarven prospectors down from Ironvein! Two bowls of stew, half a loaf of rye, and they still ask if there's pudding." }
+      ]
+    },
+    {
+      id: "tf_tavern_storyteller_maeve", name: "Storyteller Maeve", role: "Traveling Balladeer", gender: "female", venue: "tavern", icon: "🎶",
+      barks: ["Gather round for an old moorland lay!", "Every scar hides a story!", "Buy the singer cider and hear a tale!"],
+      greeting: "Ah, a traveler with road-dust on their boots! Trade me one true tale from beyond the palisade and I'll match it with three ballads from the Highland Moors.",
+      options: [
+        { label: "Ask about tales from Brahrwatch.", reply: "Shepherds at Brahrwatch still sing of mist-lanterns guiding lost riders home across the peat—and warn against answering voices in empty fog." },
+        { label: "Ask how songs travel Nortaria.", reply: "Sailors carry tavern choruses from Greyhaven to Pirate Bay faster than royal couriers ride horse-post!" }
+      ]
+    },
+    {
+      id: "tf_tavern_tapster_tobias", name: "Cellarman Tobias", role: "Ale & Cider Tapster", gender: "male", venue: "tavern", icon: "🍺",
+      barks: ["Tapping a fresh autumn cask!", "Ice-cold cellar steps!", "Mind the bung-mallet!"],
+      greeting: "Just hauled a fresh oak firkin up from the deep cellar—cool as spring stone! Bram keeps the finest casks tucked behind the salt-pork shelves.",
+      options: [
+        { label: "Ask what's pouring tonight.", reply: "Amber Heartland ale, spiced Emberton cider, and two precious bottles of silver-pear wine saved for celebrating big victories." },
+        { label: "Ask about merchant shipments.", reply: "Whenever Northport icebreakers dock early, caravan drivers haul packed snow-blocks down to keep summer cellars brisk." }
+      ]
+    },
+    {
+      id: "tf_tavern_trapper_rodrik", name: "Trapper Rodrik", role: "Thornwood Pelt-Hunter", gender: "male", venue: "tavern", icon: "🐺",
+      barks: ["Dry your cloak by the bricks!", "Watch for tuskers in the brush!", "Wolf-packs run bold in fog."],
+      greeting: "Keep your boots clear of my trap-satchel—springs are unlatched, mind you, just greased with bear-tallow so the rust stays off till morning.",
+      options: [
+        { label: "Ask about Thornwood's wildlife.", reply: "Thick-hided boars root near the southern clearings, while dire wolves prowl deeper where the Heart-Tree's shadow stretches long." },
+        { label: "Ask about respecting the Verdant Circle.", reply: "Orris Reed's druids don't mind honest hunters culling sick beasts, so long as nobody sets blind snares across deer-paths." }
+      ]
+    },
+
+    // Temples (temple)
+    {
+      id: "tf_temple_nurse_helena", name: "Healer Helena", role: "Sanctuary Midwife & Nurse", gender: "female", venue: "temple", icon: "🩹",
+      barks: ["Warm broth and clean linen.", "Keep wounds wrapped dry.", "Rest till your fever breaks."],
+      greeting: "Sit on the bench and let me look at that scrape—no sense marching out with marsh-grit still tucked under your gauntlet!",
+      options: [
+        { label: "Ask about tending travelers.", reply: "Caravan guards arrive with sprained ankles, miners cough up granite dust, and heroes limp in after dungeon skirmishes—we mend them all alike." },
+        { label: "Ask about herbal poultices.", reply: "Boiled yarrow stops bleeding cleanly, while Miri's mint-salve cools burns from alchemist fire or wyrm-sparks." }
+      ]
+    },
+    {
+      id: "tf_temple_canoness_isolde", name: "Canoness Isolde", role: "Dawn Choir Mistress", gender: "female", venue: "temple", icon: "✨",
+      barks: ["Sing clear at vespers.", "Dawn's peace steadies trembling hands.", "Light answers light."],
+      greeting: "Welcome into the quiet vaulting, traveler. Even hardened veterans pause beneath these arches to listen when the evening Dawn chorus rises.",
+      options: [
+        { label: "Ask about the Dawn hymns.", reply: "Our oldest chants date back to Crown Reach's first stone chapel—folks say a steady hymn keeps panic at bay when darkness closes in." },
+        { label: "Ask about pilgrims on the road.", reply: "Pilgrims walk between Oakhaven, Emberton, and Sylvanor bearing small brass sun-charms to mark safe waystations." }
+      ]
+    },
+    {
+      id: "tf_temple_cantor_malvin", name: "Cantor Malvin", role: "Sanctuary Choir Leader", gender: "male", venue: "temple", icon: "📜",
+      barks: ["Clear notes carry to the square.", "Practice the morning response!", "Steady breath, calm heart."],
+      greeting: "Mind the slate step—we've been rehearsing the solstice litany so every acolyte holds true pitch even when winter wind rattles the shutters.",
+      options: [
+        { label: "Ask about sacred acoustics.", reply: "High stone ribs carry a whispered prayer clear across the nave, yet muffle street noise so wounded folk can sleep undisturbed." },
+        { label: "Ask about honored heroes.", reply: "Whenever a company returns from shattering a dark vault or clearing a cursed barrow, we sing a verse of thanksgiving at dawn." }
+      ]
+    },
+    {
+      id: "tf_temple_sexton_oswin", name: "Sexton Oswin", role: "Shrine & Yard Keeper", gender: "male", venue: "temple", icon: "🏮",
+      barks: ["Trimming the courtyard lamps.", "Sweep the fallen leaves clean.", "Keep respectful quiet near the stones."],
+      greeting: "Evening, traveler. Just clearing windblown oak leaves off the flagstone path and topping up oil in the porch lanterns before vespers.",
+      options: [
+        { label: "Ask about the shrine grounds.", reply: "Every stone around the yard bears initials of old Oakhaven founders—watchmen, bakers, and rangers who stood guard before our time." },
+        { label: "Ask about Shadowfen burials.", reply: "Mother Cinder's folk out in Blackwater keep similar watch over sunken graves—different robes, same quiet duty." }
+      ]
+    },
+
+    // Forges (forge)
+    {
+      id: "tf_forge_brass_katya", name: "Brass-Smith Katya", role: "Mistress Lamp & Buckle Maker", gender: "female", venue: "forge", icon: "🔦",
+      barks: ["Polishing storm-lantern frames!", "Brass won't rust in sea-spray!", "Careful—fresh soldered hinges!"],
+      greeting: "Step lightly near the cooling tray—those brass lantern cages are bound for Greyhaven sailors! Iron rusts in salt fog, whereas good heavy brass laughs at spray.",
+      options: [
+        { label: "Ask about Brasshaven salvage.", reply: "Whenever tinkerers bring gears back from Brasshaven's old foundry, the alloy is twice as tough as common kettle-brass." },
+        { label: "Ask about armor buckles.", reply: "A snapped strap loses a shield faster than a sword-blow! Always test your brass buckles before stepping into battle." }
+      ]
+    },
+    {
+      id: "tf_forge_bowyer_gwen", name: "Bowyer Gwen", role: "Arrow-Smith & Bodkin Maker", gender: "female", venue: "forge", icon: "🏹",
+      barks: ["Forging steel bodkin tips!", "Straight shafts fly true!", "Need heavy bolts for armor?"],
+      greeting: "See these square-section bodkin points? Broadheads drop wolves fast, yet a heavy needle-bodkin punches clean through goblin mail and rusted breastplates!",
+      options: [
+        { label: "Ask about ranged ammunition.", reply: "Keep dry fletching and spare quiver bundles before leaving town—nothing stings worse than running dry mid-ambush." },
+        { label: "Ask about timber for shafts.", reply: "Straight-grained ash from Riverwood or elder-shoots traded out of Bramblewood make shafts that rarely warp in damp air." }
+      ]
+    },
+    {
+      id: "tf_forge_striker_brammar", name: "Hammerhand Brammar", role: "Forge Striker", gender: "male", venue: "forge", icon: "🔨",
+      barks: ["Strike while the bar glows!", "Two-handed sledge keeps rhythm!", "Oil quench for tough blades!"],
+      greeting: "Watch your ears when Master Haldor calls for the big sledge! We're drawing out a heavy longsword billet from pure Ironvein bloomery iron.",
+      options: [
+        { label: "Ask about tempering steel.", reply: "Too hot and brittle, too cool and soft—you watch the cherry glow shift to straw-gold before plunging the edge." },
+        { label: "Ask about dwarven smiths.", reply: "Ironhammer smiths teach patience first: fold out every slag-pocket, and your great-grandchild will still swing the same axe." }
+      ]
+    },
+    {
+      id: "tf_forge_collier_edric", name: "Collier Edric", role: "Kiln & Charcoal Burner", gender: "male", venue: "forge", icon: "🪵",
+      barks: ["Dry hardwood charcoal!", "Stacking sacks by the flue!", "No green wood in a forge!"],
+      greeting: "Excuse the black dust on my apron—just unloaded twelve sacks of oak charcoal from the hill kilns so Haldor's hearth never dips below white heat.",
+      options: [
+        { label: "Ask why smiths prefer charcoal.", reply: "Raw logs smoke and spit; slow-burned oak charcoal burns clean and fiercely hot enough to weld steel without sulfur pitting." },
+        { label: "Ask about working the timber clearings.", reply: "Keep a sharp hatchet and watch the brush—wild tuskers love rooting through warm ash-heaps once a kiln cools." }
+      ]
+    },
+
+    // Guildhalls (guild)
+    {
+      id: "tf_guild_tactician_nadia", name: "Tactician Nadia", role: "War-Table Strategist", gender: "female", venue: "guild", icon: "♟️",
+      barks: ["Control the choke points!", "Watch enemy flanking lanes!", "Study the battlemap before charging."],
+      greeting: "Lean over the map-slate a moment—we're reviewing last week's skirmish at Ravencrest's approaches. Good positioning wins fights before a single arrow leaves the string.",
+      options: [
+        { label: "Ask for battlemap tactics.", reply: "Hold narrow stone doorways with heavy shields while casters and archers punish foes across open ground—never let giant beasts surround your healer." },
+        { label: "Ask about Free Blades drills.", reply: "Hedd Flint's veterans drill retreat-and-reform maneuvers every dusk; knowing when to step back saves entire companies." }
+      ]
+    },
+    {
+      id: "tf_guild_envoy_sylvia", name: "Envoy Sylvia", role: "Guild Charter Clerk", gender: "female", venue: "guild", icon: "⚖️",
+      barks: ["Recording settlement charters!", "Every faction watches who aids the frontier.", "Keep your good name clear."],
+      greeting: "Step carefully past the ink-stands—we keep tallies of which heroes aid settlements when harvests fail, bridges crack, or caravans go missing.",
+      options: [
+        { label: "Ask about Nortaria's factions.", reply: "Seven great houses share Nortaria's roads—from Talla Brassweight's merchants to Marshal Voss's Wardens—and word of your choices reaches every hall." },
+        { label: "Ask how charters protect travelers.", reply: "A signed Guild pass earns honest shelter in distant towns and stops overzealous gate-clerks from impounding honest salvage." }
+      ]
+    },
+    {
+      id: "tf_guild_armorer_bastian", name: "Drill-Quartermaster Bastian", role: "Sparring Armorer", gender: "male", venue: "guild", icon: "🛡️",
+      barks: ["Strap those greaves tight!", "Blunted blades only in the yard!", "Check every rivet after drills!"],
+      greeting: "Pick up a practice buckler if you've got a free hour! Half the bruises recruits take in the yard come from loose leather straps rather than enemy swings.",
+      options: [
+        { label: "Ask about training with Master Varek.", reply: "Varek pushes Might and Endurance till your arms shake, yet the first time you shrug off an ogre's club, you'll thank him." },
+        { label: "Ask about maintaining gear.", reply: "Oil your shield boss, tighten helmet chin-straps, and replace frayed bowstrings before stepping onto the Outskirts road." }
+      ]
+    },
+    {
+      id: "tf_guild_tutor_orian", name: "Lore-Keeper Orian", role: "Arcane Rune Tutor", gender: "male", venue: "guild", icon: "🔮",
+      barks: ["Control your mana reserves!", "Read scroll-sigils carefully!", "Mind the backlash on hasty spells."],
+      greeting: "Steady your breathing before weaving a spell—Archivist Seraphina fails any apprentice who drains their last drop of mana in the first round of combat!",
+      options: [
+        { label: "Ask about spellcasting conservation.", reply: "Save high-tier incantations for armored champions or clustered packs, and keep a mana elixir tucked beside your focus." },
+        { label: "Ask about dungeon scrolls.", reply: "Found scrolls let even non-mages loose a timely Firebolt or Turn Undead—never leave a spare scroll sitting forgotten in your vault." }
+      ]
+    },
+
+    // Docks (docks)
+    {
+      id: "tf_docks_chandler_sonya", name: "Ship-Chandler Sonya", role: "Rope & Provision Mistress", gender: "female", venue: "docks", icon: "🪢",
+      barks: ["Tarred hawsers and storm-oil!", "Hardtack barrels loaded fresh!", "No ship sails without dry twine!"],
+      greeting: "Watch your boots on the pitch-buckets! Every sloop clearing Greyhaven or Pirate Bay needs dry canvas, spare hemp, and tight salt-beef casks before the tide turns.",
+      options: [
+        { label: "Ask what ships carry inland.", reply: "Dried cod, sea-salt for Oakhaven's apothecaries, lamp oil, and occasionally crates of strange coral trinkets from distant reefs." },
+        { label: "Ask about coastal weather.", reply: "When gulls tuck under the eaves and refuse to ride the wind, anchor tight—a squall off the headland isn't far behind." }
+      ]
+    },
+    {
+      id: "tf_docks_pilot_kira", name: "Pilot Kira", role: "Reef & Tide Navigator", gender: "female", venue: "docks", icon: "🧭",
+      barks: ["Read the shoals by water-color!", "Lighthouses save hulls!", "Low tide shows old wrecks."],
+      greeting: "See how pale green water curls over that sandbar? A careless captain sees calm surf and runs straight onto granite fangs—that's why harbors pay pilots well.",
+      options: [
+        { label: "Ask about Varad Loch and Loch Caledon.", reply: "Twin highland lochs fed by cold snowmelt—clear trout water by noon, yet sudden valley squalls can swamp an overloaded ferry in minutes." },
+        { label: "Ask about Northport's winter channel.", reply: "Icebreakers ram a lane clear every morning while shore-lanterns flash amber to guide returning fishing sloops home." }
+      ]
+    },
+    {
+      id: "tf_docks_shipwright_ewan", name: "Shipwright Ewan", role: "Oak-Hull Carpenter", gender: "male", venue: "docks", icon: "🪚",
+      barks: ["Oakum and hot pine-pitch!", "Shape those ribs true!", "No leak gets past my mallet!"],
+      greeting: "Mind the wood-shavings on the slipway! We're scarfing a fresh oak strake into a river-barge that kissed a submerged snag near Riverwood.",
+      options: [
+        { label: "Ask about boatbuilding timber.", reply: "Curved white oak knees from the Heartland hold iron spikes best, while tall Highland pines make springy masts that bend instead of snapping." },
+        { label: "Ask about Pirate Bay shipyards.", reply: "Corsairs down at Elderwood Coast build fast shallow-draft hulls that slip right over sandbars where heavy king's cutters run aground." }
+      ]
+    },
+    {
+      id: "tf_docks_salt_davin", name: "Salt-Master Davin", role: "Brine & Herring Curer", gender: "male", venue: "docks", icon: "🧂",
+      barks: ["Coarse sea-salt, dried clean!", "Pack the herring tight!", "Salt keeps frontier winter fed!"],
+      greeting: "Smell the brine-pans steaming? Boil clear seawater down in flat iron trays, scrape the white crystals, and pack every silver catch before sundown!",
+      options: [
+        { label: "Ask why sea-salt matters inland.", reply: "Without salt, caravan meat spoils before Stonebridge, hides rot on the tanning rack, and apothecaries run short of cleansing draughts." },
+        { label: "Ask about the Whispering Salt-Mines.", reply: "Inland rock-salt tastes sharp enough, yet miners say deep veins sometimes hum like glass bells—I'll stick to honest ocean brine!" }
+      ]
+    },
+
+    // Gates (gates)
+    {
+      id: "tf_gates_archer_sigrid", name: "Watchwoman Sigrid", role: "Gatehouse Archer", gender: "female", venue: "gates", icon: "🏹",
+      barks: ["Keep the parapet torches lit!", "Clear sightlines down the road!", "Eyes peeled at dusk!"],
+      greeting: "Keep your hood back till you pass the arch so the wall sentries see your face! Good folks never mind a polite hail when twilight settles.",
+      options: [
+        { label: "Ask what you watch for from the tower.", reply: "Smoke plumes over distant pastures, riders galloping without lanterns, and stray wolves testing the outer ditch." },
+        { label: "Ask about frontier watch-signals.", reply: "A green flare calls for healers at the gate; red means bar the timbers and rouse every blade in the square." }
+      ]
+    },
+    {
+      id: "tf_gates_warden_brielle", name: "Warden Brielle", role: "Caravan Seal Inspector", gender: "female", venue: "gates", icon: "📋",
+      barks: ["Show your transit seal!", "Check beneath the hay-bales!", "Honest cargo rolls right through."],
+      greeting: "Morning, traveler! Just checking wax stamps on incoming freight—Marshal Voss's Wardens keep sharp eyes out for stolen relics and unmarked powder-kegs.",
+      options: [
+        { label: "Ask about smugglers on the roads.", reply: "Black Hand runners tuck contraband inside hollow axle-trees or false flour sacks—takes patience and a tapped iron rod to spot them." },
+        { label: "Ask how adventurers pass.", reply: "Guild tokens and open packs pass in two breaths! Gate rules exist to protect honest townsfolk, not slow down frontier heroes." }
+      ]
+    },
+    {
+      id: "tf_gates_watchman_garrin", name: "Watchman Garrin", role: "Gatehouse Halberdier", gender: "male", venue: "gates", icon: "⚔️",
+      barks: ["Stand clear of the oak beams!", "Brazier coals burning hot!", "Safe return, traveler!"],
+      greeting: "Keep your cloak tucked tight out there—storm-clouds are banking behind the ridge and night settles quick once the sun dips past the oaks.",
+      options: [
+        { label: "Ask about night-gate shifts.", reply: "Four-hour watches beside an iron brazier, trading hot barley soup with the relief guard and listening for courier horns." },
+        { label: "Ask about dangerous crossroads.", reply: "If you find an overturned cart blocking a quiet trail with nobody around—ready steel before walking past the bushes." }
+      ]
+    },
+    {
+      id: "tf_gates_ostler_rolf", name: "Groom Rolf", role: "Gate-Post Ostler", gender: "male", venue: "gates", icon: "🐴",
+      barks: ["Fresh water at the trough!", "Check those saddle-girths!", "Easy now, old mare."],
+      greeting: "Bring your mount or pack-mule by the trough anytime! Fresh spring water, dry straw, and a quick look at your hooves before you tackle rocky passes.",
+      options: [
+        { label: "Ask what riders tell you at the gate.", reply: "Couriers from Emberton say bridges are clear, while riders down from Cragside swear mountain winds nearly blew their saddles off!" },
+        { label: "Ask about pack-beasts on the frontier.", reply: "Stout mules beat fancy horses on muddy trails—they know when a bog-plank is rotten before a rider ever notices." }
+      ]
+    },
+
+    // --- SECOND EXPANDED TOWNSFOLK BATCH ACROSS ALL 8 SETTLEMENT VENUES (2F + 2M PER VENUE) ---
+    // Streets (street)
+    {
+      id: "tf_street_herald_katrine", name: "Herald Katrine", role: "Town Crier's Clerk", gender: "female", venue: "street", icon: "📜",
+      barks: ["New notices nailed to the square post!", "Read the road proclamations!", "Hear ye—market closes at dusk!"],
+      greeting: "Mind the wet paste on my brush! I post every frontier weather notice, caravan arrival, and missing-pack bulletin before the morning bell finishes ringing.",
+      options: [
+        { label: "Ask what notices went up today.", reply: "Crown Reach's grain convoy cleared Stonebridge before noon, and Briarwatch posted extra lanterns along the wolf-hedges." },
+        { label: "Ask about Town Crier Aldous.", reply: "Aldous shouts the big headlines across the square, while I pin the smaller notices where merchants and scouts actually stop to read them." }
+      ]
+    },
+    {
+      id: "tf_street_laundress_bridget", name: "Laundress Bridget", role: "Washerwoman & Soap-Boil", gender: "female", venue: "street", icon: "🧼",
+      barks: ["Lye-soap and lavender boiling in the yard!", "Scrubbed the marsh-mud clean out!", "Dry cloaks on the sunny line!"],
+      greeting: "Step clear of the copper tub—water's steaming hot with beech-ash lye and crushed lavender! Even Shadowfen peat-stains surrender if you boil them twice.",
+      options: [
+        { label: "Ask who brings the muddiest cloaks.", reply: "Scouts limping back from Bogsend and Blackwater! Half their hems come in stiff with dried marsh-slime and swamp reeds." },
+        { label: "Ask how you scent the soap.", reply: "Dried Thornwood mint and cedar shavings from the carpenter's yard—keeps moths out of winter wool all season." }
+      ]
+    },
+    {
+      id: "tf_street_thatcher_hugh", name: "Thatcher Hugh", role: "Roof & Gable Thatcher", gender: "male", venue: "street", icon: "🌾",
+      barks: ["Fresh bundles of river-reeds for the roof!", "Tight thatch turns winter sleet!", "Mind the ladder by the eaves!"],
+      greeting: "Keep your head clear of the ladder—just lacing fresh Riverwood reeds along the gable ridge so autumn gales don't pry loose a single shingle!",
+      options: [
+        { label: "Ask where you gather roofing reeds.", reply: "Tall golden stalks cut along the slow bends near Miller's Crossing—when the river runs calm, boatmen pole whole stacks straight to town." },
+        { label: "Ask about roofs in other settlements.", reply: "Ironhammer favors heavy slate slabs against mountain snow, while Sylvanor weaves living moss and cedar shakes high in the boughs." }
+      ]
+    },
+    {
+      id: "tf_street_quarryman_matthias", name: "Quarryman Matthias", role: "Slate & Cobble Cutter", gender: "male", venue: "street", icon: "🪨",
+      barks: ["Blue slate tiles off the Cragside cart!", "Wedging granite curbing stones!", "Dusty boots mean honest work!"],
+      greeting: "Watch your toes near that stacked slate! Just hauled three wagon-loads down from the foothills—splits clean as parchment if you strike the grain true.",
+      options: [
+        { label: "Ask about the northern quarries.", reply: "Old quarry lifts north of Oakhaven still have iron winches rusting over deep pits—watch for shale-drakes if you explore near the cliffs." },
+        { label: "Ask how cobbles stand up to winter.", reply: "Good highland granite shrugs off frost-heaves for fifty years, whereas soft sandstone crumbles the first time a heavy ore cart rolls past." }
+      ]
+    },
+
+    // Markets (market)
+    {
+      id: "tf_market_perfumer_elodie", name: "Perfumer Elodie", role: "Rosewater & Balm Seller", gender: "female", venue: "market", icon: "🌹",
+      barks: ["Rosewater balm for weathered hands!", "Pine-resin salve for chapped lips!", "Sweet oils from Mystic Reach!"],
+      greeting: "A drop of rosewater and pine-resin balm works wonders after a week of frostwind or ash-smoke! Even hardened sellswords pocket a tin before marching north.",
+      options: [
+        { label: "Ask where your flower oils come from.", reply: "Silver-blossoms pressed near Aetheris and wild heather distilled on the Highland Moors—clean scent lasts through three days of rain." },
+        { label: "Ask if scents help on the trail.", reply: "A dab of camphor beneath the nose keeps your stomach steady when wading foul marsh-water in Gloomfen or sunken vaults." }
+      ]
+    },
+    {
+      id: "tf_market_fishwife_maud", name: "Fishwife Maud", role: "Smoked Trout & Herring Vendor", gender: "female", venue: "market", icon: "🐟",
+      barks: ["Smoked Loch Caledon trout, still warm!", "Pickled cod from Northport!", "Mind the greedy harbor gulls!"],
+      greeting: "Smell that alder-wood smoke? Fresh split trout cured over glowing chips till the flesh flakes gold—tuck two wrapped fillets in your pack for camp supper!",
+      options: [
+        { label: "Ask which waters yield the best catch.", reply: "Loch Caledon for sweet speckled trout, and Northport's cold sound for fat winter cod—though Saltfang's reefs hold crabs big as shields." },
+        { label: "Ask how smoked fish keeps on a march.", reply: "Wrapped tight in oiled cloth and kept dry, alder-smoked trout stays savory for ten days without turning." }
+      ]
+    },
+    {
+      id: "tf_market_cutler_roland", name: "Cutler Roland", role: "Shears & Dagger Merchant", gender: "male", venue: "market", icon: "🔪",
+      barks: ["Honest pocket-blades and camp shears!", "Fine Ironvein whetstones!", "Never skin a boar with a dull knife!"],
+      greeting: "Step up and balance one of these camp-knives across your palm! Folks fuss over two-handed greatswords, yet a sharp utility blade earns its keep ten times a day.",
+      options: [
+        { label: "Ask what makes a good camp blade.", reply: "High-carbon Ironvein steel with an ash-wood grip that won't slip when your hands are slick with rain or pitch." },
+        { label: "Ask about whetstones on the road.", reply: "A palm-sized river slate kept in a leather pouch keeps daggers, hatchets, and arrowheads keen between visits to the forge." }
+      ]
+    },
+    {
+      id: "tf_market_glover_silas", name: "Glover Silas", role: "Archery & Falcon Glove Maker", gender: "male", venue: "market", icon: "🧤",
+      barks: ["Supple deer-hide shooting tabs!", "Wool-lined winter gauntlets!", "Protect your bow-fingers!"],
+      greeting: "Try the flex on this stitched buckskin gauntlet! A sore bow-finger ruins an archer's aim faster than crosswind—and thin leather blisters after twenty volleys.",
+      options: [
+        { label: "Ask who buys your finest gloves.", reply: "Sylvanor rangers order triple-stitched shooting tabs, while Frostfall sled-drivers ask for beaver-lined mitts that turn sleet." },
+        { label: "Ask about caring for leather gloves.", reply: "Warm them gently by the hearth—never roast wet hide over open flames or it'll shrink stiff as horn." }
+      ]
+    },
+
+    // Taverns (tavern)
+    {
+      id: "tf_tavern_skald_birgit", name: "Skald Birgit", role: "Northern Saga Singer", gender: "female", venue: "tavern", icon: "🎵",
+      barks: ["Sing us a Frostfall ballad!", "Raise your horns to Icewind Vale!", "Winter songs warm cold hearths!"],
+      greeting: "Pour a cup of spiced cider and listen close—in the Frostbound Marches we sing loud enough to drown out the glacier wind howling past the barbican!",
+      options: [
+        { label: "Ask about tales from the Frostbound Marches.", reply: "We sing of Icewind Vale's lantern-sleds racing whiteouts and the granite walls of Frostfall Citadel holding back frost giants." },
+        { label: "Ask how southern taverns compare.", reply: "Oakhaven's Rusty Flagon smells of sweet applewood instead of whale oil—though Bram's stout holds its own against any northern brew!" }
+      ]
+    },
+    {
+      id: "tf_tavern_vintner_celeste", name: "Vintner Celeste", role: "Orchard Cider & Pear-Wine Seller", gender: "female", venue: "tavern", icon: "🍷",
+      barks: ["Silver-pear wine from Sylvanor!", "Pressed autumn apple-cider!", "Save a bottle for victory!"],
+      greeting: "Care to taste a thimble of pressed silver-pear vintage? Traded two casks of Heartland cider to Sylvanor merchants for a single crate of their moon-aged bottles.",
+      options: [
+        { label: "Ask about Emberton's orchards.", reply: "Emberton sits amid golden-barked apple groves where the air smells like sweet crush every harvest—half Bram's cider kegs roll in from there." },
+        { label: "Ask who buys rare wine.", reply: "Captains celebrating a cleared dungeon, Guild scholars marking a promotion, and couriers carrying gifts to Crown Reach." }
+      ]
+    },
+    {
+      id: "tf_tavern_chronicler_barnaby", name: "Chronicler Barnaby", role: "Wandering Almanack Writer", gender: "male", venue: "tavern", icon: "📓",
+      barks: ["Collecting proverbs and road tales!", "Every innkeeper holds a secret!", "Jotting down tonight's rumors!"],
+      greeting: "Hold that thought—let me dip my quill! I've filled three pocket-books with frontier weather signs, safe camp spots, and Innkeeper Bram's strangest tavern proverbs.",
+      options: [
+        { label: "Ask for the strangest proverb you've heard.", reply: "Bram swears you should never accept directions from a skeleton pointing with two different hands—surprisingly practical advice in Shadowfen!" },
+        { label: "Ask where you'll publish your almanack.", reply: "First printing goes to Crown Reach's scribes, though every Guildhall scout asks for a copy of the safe-ford tables." }
+      ]
+    },
+    {
+      id: "tf_tavern_veteran_duncan", name: "Veteran Duncan", role: "Retired Pike-Sergeant", gender: "male", venue: "tavern", icon: "🛡️",
+      barks: ["Hold the doorway, flank the flanks!", "Respect an honest shield-wall!", "Ale tastes sweeter after survival!"],
+      greeting: "Pull up a bench, youngster—mind the bad knee on my left side, earned it bracing an ash-pike against an armored ogre outside Ravencrest!",
+      options: [
+        { label: "Ask about surviving tough sieges.", reply: "Never scatter into dark rooms alone. Set sturdy steel in the threshold, keep your healer behind cover, and watch for archers on the ledges." },
+        { label: "Ask about Ashen Keep.", reply: "Every veteran in Nortaria raised a mug the night the Red Baron's black banners finally came down off those charred battlements." }
+      ]
+    },
+
+    // Temples (temple)
+    {
+      id: "tf_temple_herbalist_beatrice", name: "Sister Beatrice", role: "Cloister Physic & Midwife", gender: "female", venue: "temple", icon: "🌿",
+      barks: ["Warm feverfew tea in the cloister.", "Wash road-grit at the stone basin.", "Clean linen heals clean wounds."],
+      greeting: "Come into the sunlit garden if your chest feels tight from bog-mist or ash-dust! A mug of steeped feverfew and clean water mends what hasty marches fray.",
+      options: [
+        { label: "Ask about remedies for distant biomes.", reply: "Silver-mint cools Ashland burns, warm ginger paste revives frost-nipped toes from Northport, and boiled willow bark eases marsh aches." },
+        { label: "Ask about working beside High Cleric Aurelia.", reply: "Aurelia tends the altar blessings while I keep the herb-dryers stacked—grace and steady hands walk best together." }
+      ]
+    },
+    {
+      id: "tf_temple_keeper_judith", name: "Vesper-Keeper Judith", role: "Dawn Lamp & Relic Keeper", gender: "female", venue: "temple", icon: "🕯️",
+      barks: ["Evening vespers begin at dusk.", "Light a candle for sailors at sea.", "Sun-brass shines brightest clean."],
+      greeting: "Mind the polished brass censer beside the step. Every evening before twilight I trim the seven Dawn lamps so no traveler spots a dark sanctuary from the square.",
+      options: [
+        { label: "Ask about the seven Dawn lamps.", reply: "One for the Heartland, six for the far marches—and travelers often drop a copper beside whichever lamp watches over their kin." },
+        { label: "Ask about St. Jude's old catacombs.", reply: "Older priests still pray for the lost souls beneath St. Jude; Mother Cinder's Ashen Covenant guards those stones with solemn respect." }
+      ]
+    },
+    {
+      id: "tf_temple_almoner_giles", name: "Brother Giles", role: "Temple Almoner & Bread-Giver", gender: "male", venue: "temple", icon: "🍞",
+      barks: ["Warm loaves for travelers by the steps.", "Spare wool for winter pilgrims.", "Nobody leaves hungry at dusk."],
+      greeting: "Help yourself to a warm barley roll and a cup of clear spring water! Stranded drovers and penniless recruits always find an honest meal by the Temple porch.",
+      options: [
+        { label: "Ask who supports the Temple alms.", reply: "Bakers send spare loaves, Briarwatch farmers donate winter turnips, and victorious adventurers often drop spare coin in the wooden chest." },
+        { label: "Ask about Bogsend and Emberton shrines.", reply: "Every hamlet keeps at least a stone lantern and a dry bench for wayfarers caught out after dark." }
+      ]
+    },
+    {
+      id: "tf_temple_carver_cyrus", name: "Shrine-Carver Cyrus", role: "Stone Pillar & Sundial Restorer", gender: "male", venue: "temple", icon: "🪨",
+      barks: ["Chiseling fresh sun-dial marks!", "Moss creeps fast in damp springs.", "Clean stone outlasts memory."],
+      greeting: "Excuse the marble dust on my cuffs! I'm re-cutting the weathered solstice lines on the courtyard sundial so priests can time Dawn bells to the minute.",
+      options: [
+        { label: "Ask about ancient standing stones.", reply: "The weathered circles out near Miller's Crossing and Brahrwatch carry sun-and-star spirals older than Crown Reach's first kings." },
+        { label: "Ask about temple architecture.", reply: "Oakhaven favors sunlit limestone, whereas Aetheris builds soaring marble terraces where crystal prisms split starlight across the floor." }
+      ]
+    },
+
+    // Forges (forge)
+    {
+      id: "tf_forge_pewterer_martha", name: "Pewterer Martha", role: "Tankard & Plate Caster", gender: "female", venue: "forge", icon: "🏺",
+      barks: ["Casting heavy pewter tankards!", "Tin and copper make honest metal!", "Molds cooling by the bench!"],
+      greeting: "Don't lean against those iron flasks—fresh tin-pewter pours cooler than iron, yet it'll still blister an ungloved palm! Bram ordered twenty new mugs after last harvest.",
+      options: [
+        { label: "Ask where you source tin and copper.", reply: "Ore barges bring dark tin up from Ironreach seams while Brasshaven salvagers trade spare copper scrap whenever caravans cross." },
+        { label: "Ask what else you cast.", reply: "Travelers' belt-flasks, temple candle-holders, and heavy ink-pots that won't tip when a guild clerk slams a fist on the table." }
+      ]
+    },
+    {
+      id: "tf_forge_wirewright_claire", name: "Wire-Drawer Claire", role: "Mail-Link & Spring Maker", gender: "female", venue: "forge", icon: "⚙️",
+      barks: ["Draw that wire smooth and even!", "Spring-steel snaps back true!", "Even mail-rings start as wire!"],
+      greeting: "See this draw-plate? Pull heated steel rod through finer and finer holes till it gleams bright as silver—then coil it for Greta's chainmail or crossbow triggers!",
+      options: [
+        { label: "Ask about crossbow and trap springs.", reply: "Poorly tempered wire loses its snap in winter cold; good spring-steel stays lively whether you're in Frostfall or the Ashlands." },
+        { label: "Ask about Brasshaven's workshops.", reply: "Pip Cogsworth's apprentices draw brass wire finer than horsehair for their ticking clockwork compasses." }
+      ]
+    },
+    {
+      id: "tf_forge_founder_jasper", name: "Foundryman Jasper", role: "Bronze Bell & Brazier Caster", gender: "male", venue: "forge", icon: "🔔",
+      barks: ["Bronze bells ring truer than tin!", "Watch the molten crucible!", "Heavy iron grates for gatehouses!"],
+      greeting: "Stand clear of the sand-pit! We're banking coals to pour a crack-free bronze signal bell for Briarwatch's palisade tower before sunset.",
+      options: [
+        { label: "Ask how a bell gets a clear tone.", reply: "Exact four-to-one copper and tin, slow cooling under dry foundry sand, and not a single trapped air-bubble in the rim." },
+        { label: "Ask what else the foundry pours.", reply: "Storm-braziers for mountain gates, heavy cauldron-legs for taverns, and iron anchor-rings for Riverwood ferries." }
+      ]
+    },
+    {
+      id: "tf_forge_tongsman_torvald", name: "Tongsman Torvald", role: "Heavy Axe & Shield-Boss Smith", gender: "male", venue: "forge", icon: "🪓",
+      barks: ["Fit that shield boss tight!", "Broad iron axes for mountain trails!", "Dwarven temper takes patience!"],
+      greeting: "Hear that ringing thud? Nothing tests a smith's wrist like dishing a thick steel shield boss so incoming spears glance clean off the dome!",
+      options: [
+        { label: "Ask about Ironhammer dwarven craft.", reply: "My grandfather apprenticed beneath Ironhammer Citadel—he taught me to fold ash-charcoal steel twice and never hurry the quench." },
+        { label: "Ask about dragonscale and exotic smithing.", reply: "Bring Haldor drake scales from Wyrm Ridge or frost essence from the Marches; rare ingredients demand steady tongs and hotter coals." }
+      ]
+    },
+
+    // Guildhalls (guild)
+    {
+      id: "tf_guild_spotter_rosalind", name: "Spotter Rosalind", role: "Bounty Slate & Signal Clerk", gender: "female", venue: "guild", icon: "📌",
+      barks: ["Fresh bounties pinned to the slate!", "Watch for Blood Moon patrols!", "Mark every monster lair cleared!"],
+      greeting: "Step up to the slate if you've got room in your contract pouch! Scouts brought word of pack-ambushes along the eastern border and bold beasts near the ridges.",
+      options: [
+        { label: "Ask how bounty contracts work.", reply: "Higher-risk modifiers like Blood Moon or Horde Ambush swell the danger on the field—yet pay handsome silver to companies bold enough to survive them." },
+        { label: "Ask what scouts report most often.", reply: "Thornwood goblins stealing iron tools, Shadowfen mire-hounds circling crossroads, and crag-hounds testing lone travelers." }
+      ]
+    },
+    {
+      id: "tf_guild_alchemist_beatrix", name: "Instructor Beatrix", role: "Field Poison & Antidote Tutor", gender: "female", venue: "guild", icon: "⚗️",
+      barks: ["Two antidotes in every field-kit!", "Learn to spot bog-venom early!", "Clean bandages save limbs!"],
+      greeting: "Never walk past Bramblewood into Shadowfen without checking your belt-pouches! A single viper bite or spider sting drops careless heroes twice as fast as steel.",
+      options: [
+        { label: "Ask about handling poison in combat.", reply: "Carry clean antidotes, focus venomous skitterers before they surround your backline, and keep a healer's cleansing skill ready." },
+        { label: "Ask about camp alchemy.", reply: "With Herbalism or Runesmith Elara's recipes, gathered glowcap spores and herbs stretch your survival coin ten times further." }
+      ]
+    },
+    {
+      id: "tf_guild_muster_alistair", name: "Marshal-Clerk Alistair", role: "Expedition Muster Officer", gender: "male", venue: "guild", icon: "📋",
+      barks: ["Check your rope and bedroll at muster!", "Sign the company roll before departing!", "No reckless solo marches!"],
+      greeting: "Hold a breath and let's inspect your kit: dry torches, camping supplies, spare healing draughts, and your companions' gear checked? Good—then you're ready for the frontier!",
+      options: [
+        { label: "Ask about building a balanced company.", reply: "Pair sturdy frontline steel with ranged or arcane fire, and bring someone who spots traps or patches wounds so every mile doesn't drain your pack." },
+        { label: "Ask about camping in the wilds.", reply: "A good tent or warm hearth-clearing lets your whole company catch its breath and tend scrapes without retreating all the way to town." }
+      ]
+    },
+    {
+      id: "tf_guild_tracker_corbin", name: "Tracker Corbin", role: "Monster Lore & Weak-Point Scout", gender: "male", venue: "guild", icon: "🐾",
+      barks: ["Study the quarry-hound tracks!", "Know what steel pierces shell!", "Watch the sky over Wyrm Ridge!"],
+      greeting: "Compare these plaster casts: cloven war-boar tracks from the ridge, three-toed marsh-stalker prints, and scorched claw-gouges from a young cinder-drake!",
+      options: [
+        { label: "Ask about exploiting enemy weaknesses.", reply: "Undead fear radiant light and bludgeoning iron, frost-beasts hate fire, and clockwork constructs from Brasshaven shudder under sharp lightning." },
+        { label: "Ask about Ranger-Captain Thorne's lessons.", reply: "Thorne insists every scout learn terrain and ambush signs—knowing what lurks ahead lets you strike first." }
+      ]
+    },
+
+    // Docks (docks)
+    {
+      id: "tf_docks_lookout_sybil", name: "Beacon-Keeper Sybil", role: "Harbor Signal & Fog-Horn Watchwoman", gender: "female", venue: "docks", icon: "🔔",
+      barks: ["Fog-horn's blowing off the point!", "Keep the cliff-beacon trimmed bright!", "Listen for harbor bells in mist!"],
+      greeting: "Wind's swinging off the headland—hear how low the surf booms under the pilings? Tonight's a two-lantern watch so fishing skiffs find the harbor mouth clean.",
+      options: [
+        { label: "Ask about the Sunken Lighthouse.", reply: "Every sailor along the coast knows Dreadmoor's shoals; when that ancient tower's amber flame burns steady, captains sleep easy at last." },
+        { label: "Ask about fog signals.", reply: "Two horn-blasts mean shoals to port; three rapid bells warn every boat on the water that a squall line is rolling in fast." }
+      ]
+    },
+    {
+      id: "tf_docks_cooper_agnes", name: "Wharf-Cooper Agnes", role: "Brine-Cask & Bilge-Bucket Maker", gender: "female", venue: "docks", icon: "🪣",
+      barks: ["Patch that bilge-bucket tight!", "Hoist the herring casks aboard!", "Tarred oak holds sea-brine!"],
+      greeting: "Step clear of the hooping-iron! Dock barrels take twice the beating of tavern casks—salt-water swells cheap staves till the hoops pop unless they're seasoned right.",
+      options: [
+        { label: "Ask what ships stow in your casks.", reply: "Fresh drinking water for long voyages, salted cod from Northport, and whale-oil bound for winter lighthouses." },
+        { label: "Ask about Riverwood barges.", reply: "Riverwood flatboats haul cider kegs downstream and return stacked with dried kelp and harbor salt." }
+      ]
+    },
+    {
+      id: "tf_docks_bargeman_wade", name: "Bargeman Wade", role: "Grain & Timber Flatboat Pilot", gender: "male", venue: "docks", icon: "🛶",
+      barks: ["Pole steady past the river sandbar!", "Timber barges bound for Greyhaven!", "Watch the current at Stonebridge!"],
+      greeting: "Keep your boots dry on the plank! My flatboat draws barely two feet of water, which means I can haul flour sacks straight past shoals where tall sloops ground fast.",
+      options: [
+        { label: "Ask about inland river trade.", reply: "From Miller's Crossing down through Riverwood to Greyhaven's quays, a good pole-barge moves twenty wagons' worth of grain with half the mud." },
+        { label: "Ask about marsh waterways.", reply: "South toward Blackwater, cypress roots snag rudders if you drift off the lantern-marked channel." }
+      ]
+    },
+    {
+      id: "tf_docks_seafarer_magnus", name: "Seafarer Magnus", role: "Icebreaker Deckhand & Reef-Scout", gender: "male", venue: "docks", icon: "❄️",
+      barks: ["Icebreakers cleared the north channel!", "Watch for jagged drift-floes!", "Northport grog warms frostbitten toes!"],
+      greeting: "Ha! Folks down here shiver at an autumn drizzle, yet up in Northport we chip two inches of glaze off the bowsprit before breakfast just to unhook the anchor!",
+      options: [
+        { label: "Ask about Northport and Pirate Bay.", reply: "Up in the Frostbound bays, tough crews hunt cod and haul timber to Frostfall—never confuse northern Northwater Cove with the smugglers' Pirate Bay down south!" },
+        { label: "Ask about coastal monsters.", reply: "Armored reef-stalkers snap oak oars like matchsticks if boats drift too close to sea-caves at low tide." }
+      ]
+    },
+
+    // Gates (gates)
+    {
+      id: "tf_gates_keeper_edith", name: "Gatekeeper Edith", role: "Night-Post Watchwoman", gender: "female", venue: "gates", icon: "🏮",
+      barks: ["Hold your hood back at the gate-lamp!", "Signing late arrivals into the roll!", "Lanterns stay lit till sunrise!"],
+      greeting: "Step into the gatehouse light a moment so we can log your company safe inside the wall! Always good seeing seasoned blades return before the midnight bell.",
+      options: [
+        { label: "Ask who arrives late at the gates.", reply: "Breathless couriers from Emberton, apothecary runners chasing moon-petals, and battered adventurers hauling dungeon salvage home." },
+        { label: "Ask about town security after dusk.", reply: "Barred timbers, lit braziers, and two pairs of sharp eyes on every parapet—wolves and highwaymen keep respectful distance." }
+      ]
+    },
+    {
+      id: "tf_gates_courier_phoebe", name: "Dispatch-Rider Phoebe", role: "Border Post Horse-Courier", gender: "female", venue: "gates", icon: "🐎",
+      barks: ["Post-rider coming through from Crown Reach!", "Fresh mare saddled at the arch!", "Mud-slides past the east ridge!"],
+      greeting: "Whoa, steady girl! Just swapped lathered horses at the gate trough—rode non-stop from Crown Reach's South Gate with sealed charters for the Guildhall!",
+      options: [
+        { label: "Ask about road conditions across Nortaria.", reply: "Heartland cobbles are dry and fast, Highland Moor switchbacks are slick with mist, and Shadowfen causeways require careful footing after rain." },
+        { label: "Ask how you dodge road ambushes.", reply: "Never gallop blind around boulders, watch for crows scattering ahead of the trees, and trust a good mare's ears when she twitches at hedges." }
+      ]
+    },
+    {
+      id: "tf_gates_halberdier_conrad", name: "Halberdier Conrad", role: "Bridge-Gate Sentinel", gender: "male", venue: "gates", icon: "⚔️",
+      barks: ["Stand clear of the approach bridge!", "Keep wagons moving smoothly!", "Eyes on the milestone bend!"],
+      greeting: "Fair crossing to you! Keep the bridge deck clear of lingering carts so returning patrols and healers always have an open lane straight into town.",
+      options: [
+        { label: "Ask about defending bridge approaches.", reply: "A narrow timber bridge lets two steady halberdiers hold back ten bandits—provided nobody forgets to watch the riverbank below." },
+        { label: "Ask about Stonebridge's famous arches.", reply: "Nine old stone arches spanning roaring rapids—King's Wardens watch every wagon crossing both ends." }
+      ]
+    },
+    {
+      id: "tf_gates_carpenter_walter", name: "Gatewright Walter", role: "Palisade & Drawbridge Carpenter", gender: "male", venue: "gates", icon: "🪚",
+      barks: ["Swap that rotted bridge plank today!", "Tar the gate-posts before rain!", "Test the iron winch-pawl!"],
+      greeting: "Mind the fresh sawdust under the arch! Just wedged two seasoned oak beams beneath the drawbridge sill so heavy Ironvein ore wagons roll across without groaning.",
+      options: [
+        { label: "Ask how gates hold against winter storms.", reply: "Pine-tar on the timber butts, mutton-tallow on the portcullis chains, and daily checks after every heavy freeze." },
+        { label: "Ask about Briars and frontier palisades.", reply: "Briarwatch weaves sharpened thorn-logs straight along their ditch-bank—even dire wolves think twice before leaping that wall!" }
+      ]
+    }
+  ];
+
+  function inferTownsfolkVenue(def, wr) {
+    if (!def) return "street";
+    if (wr && /watchman|gate|barbican|palisade|vault guard/i.test(`${wr.name || ""} ${wr.role || ""}`)) return "gates";
+    const svc = def.service || def.id || "";
+    if (svc === "tavern") return "tavern";
+    if (svc === "forge") return "forge";
+    if (svc === "temple") return "temple";
+    if (svc === "guild") return "guild";
+    if (svc === "market" || def.marketLocation || /apothecary|armory/.test(svc)) return "market";
+    const label = `${def.name || ""} ${def.desc || ""} ${def.graphNode?.desc || ""}`;
+    if (/harbor|docks|quays|sailmakers|cove|riverfront|sea-haven/i.test(label)) return "docks";
+    if (/gate|barbican|palisade|watch|approach/i.test(label)) return "gates";
+    if (/market|bazaar|plaza|square|traders/i.test(label)) return "market";
+    if (/temple|sanctuary|conservatory|shrine/i.test(label)) return "temple";
+    if (/forge|anvil|smithy|foundry/i.test(label)) return "forge";
+    if (/guild|courtyard|citadel|keep/i.test(label)) return "guild";
+    if (/tavern|inn|flagon/i.test(label)) return "tavern";
+    return "street";
+  }
+
+  function inferWandererGender(wr) {
+    if (!wr) return null;
+    if (wr.gender === "female" || wr.gender === "male") return wr.gender;
+    const blob = `${wr.name || ""} ${wr.role || ""}`.toLowerCase();
+    if (/\b(lady|dame|sister|mistress|dockmistress|saintmistress|priestess|witch|queen|princess|duchess|maiden|milkmaid|midwife|seamstress|washerwoman|fishwife|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|augur|watchwoman|fisherwoman|barmaid|waitress|woman|girl|bride|wife)\b/.test(blob)) {
+      return "female";
+    }
+    if (/\b(anya|clara|jori|may|nell|maren|ada|lyra|mira|miri|sera|selene|elara|lydia|tamsin|bess|cora|daria|etta|fern|greta|hanna|helga|iris|kora|lena|nora|wren|sabine|ingrid|freya|astrid|sigrid|vespera|sela|mara|brynn|elena|tess|lila|fiona|vera|rowena|maeve|helena|isolde|katya|gwen|nadia|sylvia|sonya|kira|brielle|neris|liora|vessa|sasha|solenne|katrine|bridget|elodie|maud|birgit|celeste|beatrice|judith|martha|claire|rosalind|beatrix|sybil|agnes|edith|phoebe|linnea|imogen|mirabel|matilda|yara|evelyn)\b/.test(blob)) {
+      return "female";
+    }
+    if (/\b(tomas|flint|orsen|reed|soren|alden|garrick|bram|bramwell|durn|hal|joren|kip|lorn|milo|nolan|otis|perrin|quin|rowan|rurik|tarin|vance|willem|brennan|calder|henrik|emrys|tobias|rodrik|malvin|oswin|brammar|edric|bastian|orian|ewan|davin|garrin|rolf|ulric|cassian|keld|corvin|gideon|garrett|anselm|theron|hugh|matthias|roland|silas|barnaby|duncan|giles|cyrus|jasper|torvald|alistair|corbin|wade|magnus|conrad|walter|oswald|borak|ambrose|aldwin|callum|bertram|watchman|apprentice|squire)\b/.test(blob)) {
+      return "male";
+    }
+    return null;
+  }
+
+  function pickTownsfolkConversation(def, wr, idx = 0) {
+    if (wr?._conv) return wr._conv;
+    const venue = inferTownsfolkVenue(def, wr);
+    const desiredGender = inferWandererGender(wr);
+    let pool = TOWNSFOLK_CONVERSATIONS.filter(c => c.venue === venue);
+    if (!pool.length) pool = TOWNSFOLK_CONVERSATIONS.filter(c => c.venue === "street");
+    if (desiredGender) {
+      const gendered = pool.filter(c => c.gender === desiredGender);
+      if (gendered.length) pool = gendered;
+    }
+    const seedStr = `${def?.id || "town"}:${wr?.name || ""}:${idx}`;
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const picked = pool[(h >>> 0) % pool.length];
+    if (wr) wr._conv = picked;
+    return picked;
+  }
 
   function shuffleArray(arr) {
     const a = arr.slice();
@@ -146,6 +1430,11 @@
           accent: "#e9d5ff",
           waypoints: [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 4 }],
           barks: ["♪ A ballad of Oakhaven... ♪", "Care for a frontier tale?", "♪ Raise your flagons high! ♪"],
+          greeting: "Mind the lute-pegs while I tune this silver string! Half my best verses come from listening to weary travelers brag beside Bram's chimney.",
+          options: [
+            { label: "Ask for a ballad of the frontier.", reply: "Folks still hum the Lay of the Whispering Barrows when autumn mist settles over Thornwood—and every tavern in Crown Reach knows the chorus of Saltfang Cove!" },
+            { label: "Ask who brings the best stories.", reply: "Runescribe Tovin brings cipher-riddles, Fisherwoman Mara spins tales of reef-beasts, and even silent watchmen loosen their tongues after one warm cider." }
+          ],
           action: { type: "tavern", mode: "ambient", speaker: "Minstrel Lyra" }
         }
       ],
@@ -163,7 +1452,7 @@
       ],
       // Consistent Waitress strolling between bar and tables
       wanderers: [
-        { name: "Tavern Waitress", fixedPortrait: true, icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
+        { name: "Tavern Waitress", gender: "female", fixedPortrait: true, icon: "🍻", tokenImg: "images/tokens/halfling_bard.png", color: "#b45309", stops: [{ x: 5, y: 5 }, { x: 8, y: 5 }, { x: 12, y: 6 }, { x: 11, y: 8 }, { x: 4, y: 8 }], barks: ["Hot ale coming through!", "Another round?", "Fresh from the keg!"] }
       ]
     },
 
@@ -233,10 +1522,10 @@
         }
       ],
       wanderers: [
-        { name: "Town Baker", icon: "🥖", tokenImg: "images/tokens/human_bard.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 11, y: 5 }, { x: 8, y: 8 }, { x: 10, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
-        { name: "Caravan Guard", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 8, y: 5 }, { x: 10, y: 6 }, { x: 9, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
-        { name: "Village Herbalist", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 11, y: 5 }, { x: 10, y: 8 }, { x: 7, y: 6 }, { x: 7, y: 9 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
-        { name: "Young Scribe", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 6 }, { x: 8, y: 3 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
+        { name: "Town Baker", gender: "female", icon: "🥖", tokenImg: "images/tokens/villagers/villager_01.png", color: "#a16207", stops: [{ x: 3, y: 5 }, { x: 11, y: 5 }, { x: 8, y: 8 }, { x: 10, y: 7 }], barks: ["Two health draughts, please!", "Fine blade there, Borin!", "What a lively morning!"] },
+        { name: "Caravan Guard", gender: "male", icon: "🛡️", tokenImg: "images/tokens/half_orc_warrior.png", color: "#475569", stops: [{ x: 8, y: 5 }, { x: 10, y: 6 }, { x: 9, y: 9 }, { x: 2, y: 7 }], barks: ["Need a tougher shield.", "Heard wolves on the trail.", "Got any alchemist bombs?"] },
+        { name: "Village Herbalist", gender: "female", icon: "🌿", tokenImg: "images/tokens/piney_druid.png", color: "#15803d", stops: [{ x: 11, y: 5 }, { x: 10, y: 8 }, { x: 7, y: 6 }, { x: 7, y: 9 }], barks: ["Lovely glowcap spores!", "Any moonstone trinkets?", "Good day, Miri!"] },
+        { name: "Young Scribe", gender: "female", icon: "📜", tokenImg: "images/tokens/erina_arcanist.png", color: "#1d4ed8", stops: [{ x: 11, y: 7 }, { x: 4, y: 6 }, { x: 8, y: 3 }, { x: 6, y: 9 }], barks: ["Fascinating rune-work!", "Are those from the Spire?", "Just browsing today!"] }
       ]
     },
 
@@ -293,7 +1582,7 @@
         }
       ],
       wanderers: [
-        { name: "Forge Apprentice", fixedPortrait: true, icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
+        { name: "Forge Apprentice", gender: "male", fixedPortrait: true, icon: "🔥", tokenImg: "images/tokens/dwarf_barbarian.png", color: "#9a3412", stops: [{ x: 7, y: 6 }, { x: 9, y: 4 }, { x: 10, y: 7 }, { x: 8, y: 9 }], barks: ["Hauling fresh iron ore!", "Pumping the bellows!", "Watch the sparks!"] }
       ]
     },
 
@@ -363,7 +1652,7 @@
         }
       ],
       wanderers: [
-        { name: "Guild Squire", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
+        { name: "Guild Squire", gender: "male", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/human_monk.png", color: "#64748b", stops: [{ x: 5, y: 8 }, { x: 8, y: 8 }, { x: 12, y: 8 }, { x: 8, y: 6 }], barks: ["Polishing the shields!", "Hoping to earn my crest!", "Guildmaster is watching!"] }
       ]
     },
 
@@ -410,7 +1699,7 @@
         }
       ],
       wanderers: [
-        { name: "Vault Guard", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
+        { name: "Vault Guard", gender: "male", fixedPortrait: true, icon: "🛡️", tokenImg: "images/tokens/gearforged_paladin.png", color: "#334155", stops: [{ x: 5, y: 6 }, { x: 5, y: 9 }, { x: 12, y: 9 }, { x: 12, y: 6 }], barks: ["All seals intact.", "Move along, citizen.", "Ironclad security."] }
       ]
     },
 
@@ -454,7 +1743,7 @@
         }
       ],
       wanderers: [
-        { name: "Dawn Acolyte", fixedPortrait: true, icon: "🕯️", tokenImg: "images/tokens/elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
+        { name: "Dawn Acolyte", gender: "female", fixedPortrait: true, icon: "🕯️", tokenImg: "images/tokens/southlands_elf_cleric.png", color: "#ca8a04", stops: [{ x: 5, y: 3 }, { x: 5, y: 8 }, { x: 12, y: 8 }, { x: 12, y: 3 }], barks: ["Lighting the morning tapers.", "Dawn's light guides us.", "Blessings on your journey."] }
       ]
     },
 
@@ -510,8 +1799,8 @@
         }
       ],
       wanderers: [
-        { name: "Townsfolk", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 13, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
-        { name: "Watchman", fixedPortrait: true, icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
+        { name: "Townsfolk", gender: "male", icon: "🧑", tokenImg: "images/tokens/human_rogue.png", color: "#57534e", stops: [{ x: 4, y: 3 }, { x: 13, y: 3 }, { x: 13, y: 8 }, { x: 5, y: 8 }], barks: ["Fine shade under the Oak.", "Did you see the new bounty?", "Good morning!"] },
+        { name: "Watchman", gender: "male", fixedPortrait: true, icon: "⚔️", tokenImg: "images/tokens/human_paladin.png", color: "#475569", stops: [{ x: 5, y: 5 }, { x: 13, y: 5 }, { x: 10, y: 9 }, { x: 7, y: 9 }], barks: ["All quiet on the Square.", "Keep your blade sharp.", "Greetings, adventurer."] }
       ]
     },
 
@@ -812,9 +2101,11 @@
     walkQueue: [],
     walkTimer: null,
     targetNpcId: null,
+    targetWanderer: null,
     targetQuestSpot: null,
     lastInteractedNpcId: null,
     hoverNpcId: null,
+    hoverWanderer: null,
     hoverTriggerId: null,
     exitLightUntil: 0,
     _exitGlowAlpha: {},
@@ -1420,8 +2711,10 @@
       }
       this.hero = { x: sp.x, y: sp.y, rx: sp.x, ry: sp.y, walkCycle: 0, isMoving: false };
       this.targetNpcId = null;
+      this.targetWanderer = null;
       this.lastInteractedNpcId = null;
       this.hoverNpcId = null;
+      this.hoverWanderer = null;
       this.nextChatter = performance.now()+2000;
       this.hoverTriggerLabel = null;
       this.hoverTriggerId = null;
@@ -1528,8 +2821,14 @@
         if (w.fixedPortrait) getImg(w.tokenImg);
         const first=w.pedestrian || def.marketLocation ? 0 : i % w.stops.length;
         const start = w.stops[first] || { x: 8, y: 7 };
+        const conv = pickTownsfolkConversation(def, { ...w }, i);
+        const mergedBarks = conv?.barks?.length
+          ? [...new Set([...(w.barks || []), ...conv.barks])]
+          : (w.barks || []);
         return {
           ...w,
+          _idx: i,
+          barks: mergedBarks,
           x: start.x,
           y: start.y,
           stopIdx: w.pedestrian ? 1 : first,
@@ -1555,6 +2854,9 @@
           const cit = citizens[i], w = this.wanderers[i];
           w.name = cit.name;
           w.role = cit.role;
+          w.gender = cit.gender || inferWandererGender({ name: cit.name, role: cit.role }) || w.gender;
+          w._fromEconomy = true;
+          w._conv = null;
           w.tokenImg = cit.portrait;
           w.fixedPortrait = true;
           getImg(w.tokenImg);
@@ -1594,7 +2896,10 @@
       this.activeRandomEncounter = null;
       this.sceneSpotChecks = {};
       this.targetNpcId = null;
+      this.targetWanderer = null;
       this.lastInteractedNpcId = null;
+      this.hoverNpcId = null;
+      this.hoverWanderer = null;
       this.cancelDialogueSequence();
       if (global.OAKHAVEN_AUDIO?.setAmbience) {
         global.OAKHAVEN_AUDIO.setAmbience("village");
@@ -1664,6 +2969,7 @@
     stopWalk() {
       this.walkQueue = [];
       this.targetNpcId = null;
+      this.targetWanderer = null;
       if (this.walkTimer) {
         clearTimeout(this.walkTimer);
         this.walkTimer = null;
@@ -1731,6 +3037,17 @@
         const nx = (npc.x + 0.5) * cw;
         const ny = (npc.y + 0.5) * ch;
         if (Math.hypot(px - nx, py - ny) <= hitR) return npc;
+      }
+      return null;
+    },
+
+    findWandererAtPixel(px, py, w, h) {
+      const cw = w / COLS, ch = h / ROWS;
+      const hitR = Math.min(cw, ch) * 0.68;
+      for (const wr of (this.wanderers || [])) {
+        const wx = (wr.x + 0.5) * cw;
+        const wy = (wr.y + 0.5) * ch;
+        if (Math.hypot(px - wx, py - wy) <= hitR) return wr;
       }
       return null;
     },
@@ -1933,6 +3250,7 @@
       const npc = this.findNpcAtPixel(px, py, rect.width, rect.height);
       this.hoverNpcId = npc ? npc.id : null;
       if (npc) {
+        this.hoverWanderer = null;
         this.hoverTriggerId = null;
         return true;
       }
@@ -1963,6 +3281,13 @@
           this.hoverTriggerLabel = hitSpot.label;
           return true;
         }
+      }
+      const wr = this.findWandererAtPixel(px, py, rect.width, rect.height);
+      this.hoverWanderer = wr || null;
+      if (wr) {
+        this.hoverTriggerId = null;
+        this.hoverTriggerLabel = null;
+        return true;
       }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
@@ -2077,6 +3402,29 @@
           }
         }
       }
+      const wr = this.findWandererAtPixel(px, py, rect.width, rect.height);
+      if (wr) {
+        wr.pauseUntil = Math.max(wr.pauseUntil || 0, performance.now() + 6500);
+        if (Math.hypot(this.hero.x - wr.x, this.hero.y - wr.y) <= 1.85) {
+          this.triggerWanderer(wr);
+          return;
+        }
+        const wx = Math.round(wr.x), wy = Math.round(wr.y);
+        const dest = this.isWalkable(wx, wy)
+          ? { x: wx, y: wy }
+          : this.findFreeAdjacentTile(wx, wy, "hero");
+        if (dest) {
+          const path = this.findPath(this.hero.x, this.hero.y, dest.x, dest.y);
+          if (path.length) {
+            this.targetWanderer = wr;
+            this.walkQueue = path;
+            this.stepWalk();
+            return;
+          }
+        }
+        this.triggerWanderer(wr);
+        return;
+      }
       const tx = Math.floor((px / rect.width) * COLS);
       const ty = Math.floor((py / rect.height) * ROWS);
       const sz = this.findSceneZoneAtTile(tx, ty);
@@ -2133,6 +3481,11 @@
           this.targetNpcId = null;
           if (npc) this.triggerNpc(npc);
         }
+        if (this.targetWanderer && !this.walkQueue.length) {
+          const wr = this.targetWanderer;
+          this.targetWanderer = null;
+          if (Math.hypot(this.hero.x - wr.x, this.hero.y - wr.y) <= 2.4) this.triggerWanderer(wr);
+        }
         this.stopWalk();
         return;
       }
@@ -2157,6 +3510,14 @@
           return;
         }
       }
+      if (this.targetWanderer) {
+        const wr = this.targetWanderer;
+        if (Math.hypot(this.hero.x - wr.x, this.hero.y - wr.y) <= 1.85) {
+          this.stopWalk();
+          this.triggerWanderer(wr);
+          return;
+        }
+      }
       if (moved && this.walkQueue.length && !(this.hooks?.isBlocked && this.hooks.isBlocked())) {
         this.walkTimer = setTimeout(() => this.stepWalk(), 105);
       } else {
@@ -2166,6 +3527,13 @@
           const reach = (npc?.interactRange || 1.8) + 0.5;
           if (npc && Math.hypot(this.hero.x - npc.x, this.hero.y - npc.y) <= reach) {
             this.triggerNpc(npc);
+          }
+        }
+        if (this.targetWanderer) {
+          const wr = this.targetWanderer;
+          this.targetWanderer = null;
+          if (Math.hypot(this.hero.x - wr.x, this.hero.y - wr.y) <= 2.4) {
+            this.triggerWanderer(wr);
           }
         }
         this.stopWalk();
@@ -2270,7 +3638,34 @@
         this.triggerNpc(best);
         return true;
       }
+      let bestWr = null, bestWrD = 2.2;
+      for (const wr of (this.wanderers || [])) {
+        const d = Math.hypot(this.hero.x - wr.x, this.hero.y - wr.y);
+        if (d < bestWrD) { bestWrD = d; bestWr = wr; }
+      }
+      if (bestWr) {
+        this.triggerWanderer(bestWr);
+        return true;
+      }
       return false;
+    },
+
+    triggerWanderer(wr) {
+      if (!wr || !this.active) return;
+      const now = performance.now();
+      const conv = pickTownsfolkConversation(this.def, wr, wr._idx || 0);
+      const venue = conv?.venue || inferTownsfolkVenue(this.def, wr);
+      wr.pauseUntil = Math.max(wr.pauseUntil || 0, now + 6500);
+      wr.isMoving = false;
+      if (conv?.barks?.length || wr.barks?.length) {
+        const pool = conv?.barks?.length ? conv.barks : wr.barks;
+        wr.speech = pool[Math.floor(Math.random() * pool.length)];
+        wr.speechUntil = now + 3200;
+      }
+      if (this.hooks?.onInteractWanderer && conv) {
+        const wrForModal = wr._fromEconomy ? wr : { ...wr, name: conv.name };
+        this.hooks.onInteractWanderer(wrForModal, conv, venue);
+      }
     },
 
     triggerNpc(npc) {
@@ -3246,13 +4641,15 @@
       const speechQueue = [];
       for (const wr of this.wanderers) {
         const sp = ts < wr.speechUntil ? wr.speech : "";
+        const isHover = this.hoverWanderer === wr || this.targetWanderer === wr;
         this.drawToken(ctx, wr.x, wr.y, cw, ch, {
           icon: wr.icon,
           tokenImg: wr.tokenImg,
           color: wr.color,
-          accent: "#e7e5e4",
+          accent: isHover ? "#fde047" : "#e7e5e4",
           scale: this.def.city || this.def.marketLocation ? .34 : .40,
           label: wr.pedestrian ? "" : wr.name,
+          highlight: isHover,
           isWanderer: true,
           isMoving: !!wr.isMoving,
           ts
@@ -4326,4 +5723,11 @@
 
   global.OAKHAVEN = global.OAKHAVEN || {};
   global.OAKHAVEN.Interiors = Interiors;
+  global.OAKHAVEN.TownsfolkData = {
+    INN_VISITOR_POOL,
+    TOWNSFOLK_CONVERSATIONS,
+    inferTownsfolkVenue,
+    inferWandererGender,
+    pickTownsfolkConversation
+  };
 })(window);

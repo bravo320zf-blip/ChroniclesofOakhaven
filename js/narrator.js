@@ -94,7 +94,7 @@
     envoy_trade:{ gender: "female", kokoro: "bf_emma",     pitch: 1.04, rateMul: 1.01, hints: ["emma", "sonia", "aria"] },
     envoy_watch:{ gender: "male",   kokoro: "bm_george",   pitch: 0.90, rateMul: 0.95, hints: ["george", "ryan", "daniel"] },
     envoy_hand: { gender: "female", kokoro: "af_heart",    pitch: 1.02, rateMul: 1.03, hints: ["aria", "jenny", "emma"] },
-    envoy_green:{ gender: "male",   kokoro: "bm_daniel",   pitch: 0.98, rateMul: 0.96, hints: ["daniel", "arthur", "oliver"] },
+    envoy_green:{ gender: "male",   kokoro: "bm_daniel",   pitch: 0.97, rateMul: 0.96, hints: ["daniel", "arthur", "oliver"] },
     envoy_star: { gender: "male",   kokoro: "bm_lewis",    pitch: 0.95, rateMul: 0.98, hints: ["lewis", "daniel", "guy"] },
     envoy_ash:  { gender: "female", kokoro: "bf_isabella", pitch: 0.97, rateMul: 0.90, hints: ["isabella", "libbie", "martha"] },
     envoy_blade:{ gender: "female", kokoro: "bf_emma",     pitch: 0.96, rateMul: 0.96, hints: ["sonia", "emma", "libbie"] },
@@ -109,6 +109,7 @@
     passing_salve:     { gender: "female", kokoro: "bf_emma",     pitch: 1.07, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
     passing_bees:      { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
     passing_bridge:    { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 1.05, hints: ["emma", "sonia", "aria"] },
+    passing_scent:     { gender: "female", kokoro: "bf_isabella", pitch: 1.03, rateMul: 1.05, hints: ["isabella", "libbie", "martha"] },
     passing_ink:       { gender: "female", kokoro: "af_heart",    pitch: 0.98, rateMul: 1.05, hints: ["aria", "jenny", "emma"] },
     passing_shoes:     { gender: "female", kokoro: "bf_emma",     pitch: 1.11, rateMul: 0.97, hints: ["emma", "sonia", "aria"] },
     passing_umbrellas: { gender: "female", kokoro: "af_heart",    pitch: 1.11, rateMul: 0.97, hints: ["aria", "jenny", "emma"] },
@@ -135,14 +136,14 @@
 
   function inferGender(name = "", role = "") {
     const blob = `${name} ${role}`.toLowerCase();
-    if (/\b(lady|dame|sister|mistress|dockmistress|saintmistress|priestess|witch|queen|princess|duchess|maiden|milkmaid|midwife|seamstress|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|watchwoman|fisherwoman|barmaid|waitress|woman|girl|bride|wife|she|her)\b/.test(blob)) {
+    if (/\b(lady|dame|sister|mistress|dockmistress|saintmistress|priestess|witch|queen|princess|duchess|maiden|milkmaid|midwife|seamstress|washerwoman|fishwife|widow|mother|herbalist|sorceress|baroness|countess|matron|abbess|augur|shepherdess|canoness|huntress|enchantress|watchwoman|fisherwoman|barmaid|waitress|woman|girl|bride|wife|she|her)\b/.test(blob)) {
       return "female";
     }
     const firstWord = String(name || "").trim().toLowerCase().split(/\s+/)[0] || "";
     if (firstWord === "wren" || firstWord === "may") {
       return "female";
     }
-    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|aria|elena|iris|vera|cora|vesper|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk-of-salt|mara|lin|kes|eda|marta|aurelia|nell|ada|mireille|kaelis|ingrid|bess|daria|etta|fern|greta|hanna|helga|jori|kora|lena|ilyra|neris|vessa|liora|sela|polla|jenny|treniece|spinel|galena|karima|sara|pritha|urshaka|vivi|terelsa|tallenya|dinah|grutilda|brildwyn|solly|lesharrkk)\b/.test(blob)) {
+    if (/\b(elara|lyra|mira|miri|sera|selene|nadia|freya|kira|astrid|rowena|talia|sylvia|helena|morgana|evelyn|isolde|maeve|clara|maren|yara|nora|anya|zara|fiona|gwen|lila|tess|aria|elena|iris|vera|cora|vesper|vespera|lydia|nadya|sasha|sonya|katya|olga|veyra|seraphina|lyanna|sigrid|tamsin|sabine|brielle|nyx|talla|hedd|silk-of-salt|mara|lin|kes|eda|marta|aurelia|nell|ada|mireille|kaelis|ingrid|bess|daria|etta|fern|greta|hanna|helga|jori|kora|lena|ilyra|neris|vessa|liora|sela|polla|jenny|treniece|spinel|galena|karima|sara|pritha|urshaka|vivi|terelsa|tallenya|dinah|grutilda|brildwyn|solly|lesharrkk|brynn|solenne|katrine|bridget|elodie|maud|birgit|celeste|beatrice|judith|martha|claire|rosalind|beatrix|sybil|agnes|edith|phoebe|linnea|imogen|mirabel|matilda)\b/.test(blob)) {
       return "female";
     }
     return "male";

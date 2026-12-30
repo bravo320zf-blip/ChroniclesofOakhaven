@@ -147,7 +147,7 @@
   add("mail","Postmarked Never",14,"There's a letter for you.","A courier carries a letter in your own handwriting. The seal bears tomorrow's date and a warning against opening it.",[
     test("Luck","Break the seal",result("A list of winning bets! Only the first race has yet to run.",{gold:1.8}),result("It is a bill for postage across time. The stamp collects.",{loseGold:12})),
     choice("Return it unopened","The courier offers you a job. You settle for a lesson in shortcuts.",{xp:.6})]);
-  add("soap","The Bubble Menagerie",77,"Careful with the purple one.","A bald showman blows soap bubbles. Inside each, a pocket-sized animal sleeps on a pile of coins.",[
+  add("soap","The Bubble Menagerie",78,"Careful with the purple one.","A bald showman blows soap bubbles. Inside each, a pocket-sized animal sleeps on a pile of coins.",[
     test("Luck","Pop the purple bubble",result("A tiny dragon sneezes a handful of treasure and flies off.",{item:"jeweled_goblet"}),result("A furious miniature porcupine lands in your collar.",{bruise:6})),
     choice("Blow your own bubble","For a moment it holds a perfect copy of Oakhaven.",{healMp:4})]);
   add("moth","A Coat Full of Night",63,"Something's eating the stars.","A reader opens a coat lined with constellations. A fat moth is chewing through the northern sky.",[
@@ -179,7 +179,7 @@
   add("rope","The Rope Maker's Hour",33,"Can you time half an hour?","A ferryman has a rope that burns end to end in an hour, unevenly. His soup needs exactly half an hour.",[
     choice("Cut the rope in half","One half is tarred. By the time it burns the soup is pitch.",{}),
     choice("Light both ends at once","The flames meet as the last bean softens. You share the pot.",{healHp:13,xp:.6})]);
-  add("echo","The Silent Auction",17,"The loudest bid loses.","A kobold holds up a sealed egg. A sign says the winner must offer something that breaks the instant it is named.",[
+  add("echo","The Silent Auction",16,"The loudest bid loses.","A kobold holds up a sealed egg. A sign says the winner must offer something that breaks the instant it is named.",[
     choice("Say silence","Exactly. You broke it. The kobold hands you the runner-up ribbon.",{xp:.2}),
     choice("Say nothing","The egg cracks in the quiet. A little lizard drops a bright stone into your palm.",{item:"runed_shards",gold:.5}),
     choice("Offer the egg","It already belongs to him. He seems impressed by your nerve.",{})]);
