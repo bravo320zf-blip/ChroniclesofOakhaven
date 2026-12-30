@@ -194,6 +194,167 @@ play(function(){
    }
    return;
  }
+ // Campaign endurance test. Use controlled XP between fights to cover all levels.
+ if(process.env.CAMPAIGN){
+   const memory=new Map();
+   global.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+   let seed=19;
+   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   const all=Object.values(ITEMS_DB);
+   const gears=EQUIP_COMPARE_SLOTS.map(slot=>all.filter(it=>it.type===slot));
+   assert.ok(gears.every(g=>g.length));
+   const tested=new Set();
+   function snapshot(){
+     const d=getDerived(state);
+     return JSON.parse(JSON.stringify([state.classId,state.level,state.xp,state.hp,state.mp,state.gold,
+       state.equipment,state.party.map(c=>[c.id,c.level,c.hp,c.mp,c.equipment]),state.activeAdv?.page,
+       state.completedQuests,d.maxHp,d.maxMp,d.ac,d.atk,d.s,getSubclassPassiveTotals(state)]));
+   }
+   for(const [slot,style] of ["warrior","ranger","arcanist"].entries()){
+     activeSaveSlot=slot;
+     hero(style);
+     state.party=[OAKHAVEN.Party.buildRandomAdventurer(1,true,new Set(),{
+       classes:ARCHETYPES.filter(c=>c.id==="cleric"),itemsDb:ITEMS_DB,spells:SPELLS_LIST})];
+     const starter={...state.equipment};
+     for(let i=0;i<Math.max(...gears.map(g=>g.length));i++){
+       for(const g of gears){
+         const item=g[i%g.length];state.equipment[item.type]=item.id;tested.add(item.id);
+       }
+       const stats=getDerived(state);
+       assert.ok([stats.maxHp,stats.maxMp,stats.ac,stats.atk,...Object.values(stats.s)].every(Number.isFinite));
+       const loaded=JSON.parse(JSON.stringify(state));
+       rangedGear.migrate(loaded);
+       assert.deepEqual(getDerived(loaded),stats);
+     }
+     state.equipment=starter;
+     const quests=["bk_b17_tob3_proudheart","bk_pt_01_marblehead"];
+     state.discoveredQuests=quests.slice();
+     for(const id of quests){
+       startAdventure(id);
+       for(let n=0;n<12&&!state.completedQuests[id];n++){
+         const pg=state.activeAdv.page,p=ADVENTURES[id].pages[pg];
+         executeAdvChoice(p.choices[(id.includes("proudheart")?pg===1:[2,5].includes(pg))?1:0]);
+         battle(style,true);
+         assert.ok(state.hp>0,style);
+       }
+       assert.ok(state.completedQuests[id]);
+       applyWildernessRestBenefits("long");
+     }
+     for(let i=0;i<40;i++){
+       if(state.level<20)gainXp(Progression.heroCost(state)-state.xp);
+       if(state.unspentStatPts){state.baseStats.agility++;state.unspentStatPts--;}
+       state.hp=Math.max(1,state.hp-7);
+       applyWildernessRestBenefits(i%2?"short":"long");
+       const before=snapshot();
+       saveToSlot(slot,true);state=null;loadFromSlot(slot);
+       assert.deepEqual(snapshot(),before);
+       queue=[];
+     }
+     assert.equal(state.level,20);
+     console.log(style,"two quests and 40 save cycles passed");
+   }
+   console.log(tested.size,"equipment IDs tested across three builds");
+   return;
+ }
+ // Exercise every registered active against a fresh snapshot of one controlled fight.
+ if(process.env.CASTS){
+   hero(); startAdventure("bk_b17_tob3_proudheart"); goToAdvPage(2);
+   while(queue.length) queue.shift()();
+   const fx=OAKHAVEN.CombatVFX;
+   const fixture=[state,activeCombat,v.state];
+   // An empty area must not fall back to the enemy currently selected.
+   for(const kind of ["subclass","ability","spell"]){
+     [state,activeCombat,v.state]=structuredClone(fixture);
+     v.magicState=state;queue=[];v.active=true;v.state.turn="hero";
+     const board=v.state;
+     for(const row of board.grid)row.fill("open");
+     Object.assign(board.hero,{x:2,y:2,bonusUsed:false,actionUsed:false});
+     for(const enemy of board.enemies)Object.assign(enemy,{x:11,y:6});
+     const ab=(kind==="spell"?SPELLS_LIST:kind==="ability"?ABILITIES_LIST:SUBCLASSES.flatMap(sc=>sc.abilities))
+       .find(a=>a.aoe?.selfCentered && a.aoe.radiusSq<=2 && a.dmgDice && !a.teleportFt);
+     assert.ok(ab,kind);
+     const hp=activeCombat.hp;
+     Object.assign(state,{mp:99,spells:[ab.name],preparedSpells:[ab.name],abilities:[ab.name],preparedAbilities:[ab.name]});
+     if(kind==="spell")combatSpell(ab.name);
+     else if(kind==="ability")combatMartialAbility(ab.name);
+     else combatSubclassAbility(ab);
+     assert.ok(board.hero.bonusUsed||board.hero.actionUsed,ab.name);
+     assert.equal(activeCombat.hp,hp,ab.name);
+     assert.ok(!activeCombat.stunned&&!activeCombat.armorShred&&!activeCombat.dot,ab.name);
+   }
+   const counts={},skips=[];
+   function check(kind,ab,item=null){
+     [state,activeCombat,v.state]=structuredClone(fixture);
+     const board=v.state,h=board.hero,e=v.getSelectedEnemy();
+     queue=[];v.magicState=state;v.active=true;board.turn="hero";board.moving=false;
+     for(const row of board.grid)row.fill("open");
+     Object.assign(h,{x:5,y:4,actionUsed:false,bonusUsed:false,moveLeft:30});
+     Object.assign(e,{x:6,y:4,hp:10000,maxHp:10000});
+     activeCombat.hp=activeCombat.maxHp=10000;
+     Object.assign(state,{mp:999,hp:20,level:15,spells:[ab.name],preparedSpells:[ab.name],abilities:[ab.name],preparedAbilities:[ab.name]});
+     const target=fx.getTargeting(kind,ab);
+     const friend={x:4,y:4,name:"Wolf",id:"wolf",isAlly:true,ownerId:"hero",hp:3,maxHp:20};
+     if(target.mode==="ally"&&!target.allowSelf)board.allies.push(friend);
+     const summary=kind==="spell"?fx.getSpellSummary(ab):fx.getAbilitySummary(ab);
+     assert.ok(target.mode && Number.isFinite(target.rangeFt),ab.name);
+     assert.ok(!/NaN|undefined/.test(JSON.stringify(summary)),ab.name);
+     if(ab.summonKey)assert.ok(OAKHAVEN.summonBestiary[ab.summonKey],ab.name);
+     if(ab.craftItem)assert.ok(ITEMS_DB[ab.craftItem],ab.name);
+     if(kind==="spell")combatSpell(ab.name);
+     else if(kind==="ability")combatMartialAbility(ab.name);
+     else combatSubclassAbility(ab,{item,itemId:item?.id});
+     if(board.targetMode){
+       const dest=board.targetMode.type==="teleport"?{x:6,y:5}:board.targetMode.type==="ally"?(target.allowSelf?h:friend):e;
+       v.handleTileClick(dest.x,dest.y);
+     }
+     if(!h.actionUsed&&!h.bonusUsed){skips.push([kind,ab.name,target.mode]);return;}
+     counts[kind]=(counts[kind]||0)+1;
+     assert.ok(Number.isFinite(state.hp)&&Number.isFinite(state.mp)&&Number.isFinite(activeCombat.hp),ab.name);
+     if(ab.armorShred && kind==="spell"){
+       assert.equal(activeCombat.armorShred?.ac,ab.armorShred.ac,ab.name);
+       assert.equal(activeCombat.armorShred?.turns,ab.armorShred.turns,ab.name);
+     }
+     if(ab.partyBuff){
+       const pb=ab.partyBuff;
+       assert.equal(auraBonus("ac"),pb.ac||0,ab.name);
+       assert.equal(auraBonus("atk"),pb.atk||0,ab.name);
+       if(pb.ac||pb.atk){
+         for(let t=1;t<(pb.turns||3);t++)tickAuras(activeCombat);
+         assert.equal(activeCombat.auras.length,1);
+         tickAuras(activeCombat);
+         assert.equal(activeCombat.auras.length,0);
+       }
+     }
+   }
+   for(const [kind,list] of [["ability",ABILITIES_LIST],["subclass",SUBCLASSES.flatMap(sc=>sc.abilities.filter(a=>a.type==="active"))],["spell",SPELLS_LIST]]){
+     for(const ab of list)if(ab.combat!==false)check(kind,ab);
+   }
+   for(const it of Object.values(ITEMS_DB))if(it.activeAbility&&it.activeAbility.combat!==false)check("item",it.activeAbility,it);
+   const chooseForm=openWildShapePicker;
+   openWildShapePicker=pick=>pick(OAKHAVEN.WILD_SHAPE_FORMS[0]);
+   for(const cls of ARCHETYPES){
+     [state,activeCombat,v.state]=structuredClone(fixture);
+     v.magicState=state;queue=[];v.active=true;v.state.turn="hero";
+     const sc=SUBCLASSES.find(sc=>sc.classId===cls.id);
+     Object.assign(state,{archId:cls.id,classId:cls.id,className:cls.name,subclassId:sc.id,level:10});
+     const ab=getHeroClassAbility();
+     assert.equal(ab.id,cls.signatureAbility.id);
+     for(const row of v.state.grid)row.fill("open");
+     const foe=v.getSelectedEnemy();
+     Object.assign(v.state.hero,{x:5,y:4,bonusUsed:false,actionUsed:ab.id==="action_surge"});
+     Object.assign(foe,{x:6,y:4,hp:500,maxHp:500});
+     activeCombat.hp=activeCombat.maxHp=500;
+     combatClassAbility(ab);
+     if(v.state.targetMode)v.handleTileClick(foe.x,foe.y);
+     assert.ok(state.dailyClassAbilityUsed && state.activeAdv.classAbilityUsed,ab.name);
+     assert.ok(Number.isFinite(state.hp)&&Number.isFinite(state.mp)&&Number.isFinite(activeCombat.hp),ab.name);
+     counts.signature=(counts.signature||0)+1;
+   }
+   openWildShapePicker=chooseForm;
+   assert.deepEqual(skips,[]);
+   console.log("Catalog casts passed",counts);
+   return;
+ }
  // MATRIX=1, 5 or 10 runs every subclass/race pairing with a shared seed per race.
  // Skip rendering and writes, keep character creation, targeting, damage and enemy turns.
  if(process.env.MATRIX){
@@ -569,6 +730,44 @@ play(function(){
  assert.equal(activeCombat.rattledTurns,1);activeCombat=null;
  hero("ranger");startAdventure("bk_b17_tob3_proudheart");goToAdvPage(2);
  const foe=v.getSelectedEnemy(),s=v.state;
+ {
+   const outside={...foe,hp:20,stunned:0};
+   s.enemies.push(outside);
+   stunTargets([foe],2);
+   assert.equal(foe.stunned,2);
+   assert.ok(!activeCombat.stunned && !outside.stunned);
+   s.enemies.pop();
+   foe.stunned=0;
+   const caster={x:1,y:1},near={x:2,y:1},far={x:10,y:1};
+   const spell=name=>SPELLS_LIST.find(a=>a.name===name);
+   assert.ok(canDirectHeal("spell",spell("Mend Wounds"),caster,near,v));
+   assert.ok(!canDirectHeal("spell",spell("Mend Wounds"),caster,far,v));
+   assert.ok(!canDirectHeal("spell",spell("Vampiric Touch"),caster,near,v));
+   assert.ok(!canDirectHeal("spell",spell("Heart to Heart"),caster,caster,v));
+   const pet={hp:1,maxHp:14,ac:12,ownerId:"hero",bond:{key:"swarm",subclass:"barbarian_path_of_the_hive_tender"}};
+   s.allies.push(pet);
+   const sub=state.subclassId;
+   state.subclassId=pet.bond.subclass;
+   assert.equal(hiveGuard(state),2);
+   pet.hp=0;assert.equal(hiveGuard(state),0);
+   state.subclassId=sub;pet.hp=1;
+   const rally=name=>rallyParty(ABILITIES_LIST.find(a=>a.name===name),0);
+   rally("Flanking Command");rally("Flanking Command");
+   assert.equal(activeCombat.auras.length,1);
+   assert.equal(combatArmor(state,10),12);
+   assert.equal(attackBuff({}),4);
+   assert.equal(attackBuff(),4);
+   assert.equal(combatArmor({shieldTurns:2},13),13);
+   rally("Unbreakable Banner");
+   assert.equal(combatArmor(state,10),14);
+   assert.equal(pet.hp,14);assert.equal(pet.ac,12);
+   for(let i=0;i<3;i++)tickAuras(activeCombat);
+   assert.equal(attackBuff(),3);
+   assert.equal(auraBonus("ac"),4);
+   tickAuras(activeCombat);
+   assert.equal(auraBonus("ac"),0);assert.equal(attackBuff(),0);
+   s.allies.pop();
+ }
  foe.x=s.hero.x+1;foe.y=s.hero.y;
  assert.ok(rangedDefense(foe,{}).engaged);
  const guard={...foe,id:"guard",name:"Shield Guard",x:foe.x+1};

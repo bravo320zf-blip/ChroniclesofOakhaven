@@ -4476,7 +4476,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "barbarian",
     "name": "Path of the Hive Tender",
     "source": "Primal Path",
-    "desc": "Wax Armor grants summons deal +2 damage, +6 max HP, summons gain 10 HP. Learn Hive Call and Honeycomb Prison.",
+    "desc": "Wax Armor grants you +6 max HP and grants summons +16 HP and +2 damage. Hive Call gives you +2 AC while your swarm lives. Learn Honeycomb Prison at level 10.",
     "abilities": [
       {
         "level": 1,
@@ -4485,8 +4485,8 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🌿",
         "summonDmgBonus": 2,
         "bonusHp": 6,
-        "summonHpBonus": 10,
-        "desc": "Passive: summons deal +2 damage, +6 max HP, summons gain 10 HP."
+        "summonHpBonus": 16,
+        "desc": "Gain +6 max HP. Your summons gain 16 HP and deal +2 damage."
       },
       {
         "level": 5,
@@ -4499,7 +4499,7 @@ window.OAKHAVEN.registerSubclasses([
         "summonKey": "swarm",
         "dmgStat": "might",
         "grantMoveFt": 15,
-        "desc": "Bonus action (4 MP, once per combat): summon Conjured Swarm, gain 15 ft movement this turn."
+        "desc": "Bonus action (4 MP, once per combat): summon Conjured Swarm, gain 15 ft movement this turn. Gain +2 AC while your swarm lives."
       },
       {
         "level": 10,

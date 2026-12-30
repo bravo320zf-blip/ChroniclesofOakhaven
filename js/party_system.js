@@ -1969,6 +1969,10 @@
     const BUFF_PURPLE = "bg-purple-950/90 border-purple-500/60 text-purple-200";
     const DEBUFF_ROSE = "bg-rose-950/95 border-rose-500/75 text-rose-200";
 
+    for (const a of activeCombat?.auras || []) {
+      const stats = [a.ac && "+"+a.ac+" AC", a.atk && "+"+a.atk+" ATK"].filter(Boolean).join(", ");
+      add("📣", a.turns+"t", a.name+" • "+stats+" (highest bonus per stat applies)", BUFF_SKY);
+    }
     if (id === "hero") {
       if ((st.shieldTurns || 0) > 0) add("🛡️", `${st.shieldTurns}t`, `Arcane Ward (+3 AC) — ${st.shieldTurns} turns left`, BUFF_SKY);
       if ((st.evadeTurns || 0) > 0) add("🌑", `${st.evadeTurns}t`, `Shadow Evasion (+2 AC) — ${st.evadeTurns} turns left`, BUFF_PURPLE);

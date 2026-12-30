@@ -2740,7 +2740,7 @@ window.OAKHAVEN.registerSpells([
     "dmgBonus": 5,
     "dmgStat": "arcana",
     "dmgType": "force",
-    "armorShred": 3,
+    "armorShred": { "ac": 3, "turns": 2 },
     "pushFt": 10,
     "bonusVsStatus": { "stunned": 6, "rooted": 5 },
     "desc": "Cataclysmic Ruin AoE (45 ft, 20 ft radius): Crush a zone for 4d10 + 5 + Arcana force dmg (+6 vs Stunned / +5 vs Rooted), -3 AC Shred, 10ft Push, and difficult Shattered Crater (6/t, 3t)."
@@ -2810,7 +2810,7 @@ window.OAKHAVEN.registerSpells([
     "dmgType": "frost",
     "chillTurns": 3,
     "rootTurns": 2,
-    "armorShred": 2,
+    "armorShred": { "ac": 2, "turns": 2 },
     "bonusVsStatus": { "chilled": 5, "rooted": 4 },
     "desc": "Crushing Ice-Wall AoE (45 ft, 15 ft radius): Slam twin glaciers for 3d8 + 3 + Arcana frost dmg (+5 vs Chilled / +4 vs Rooted), Chill (-2 ATK, 3t), Root (2t), -2 AC Shred, and difficult Glacial Rubble (5/t, 3t)."
   },
@@ -2835,7 +2835,7 @@ window.OAKHAVEN.registerSpells([
     "dmgType": "bludgeoning",
     "pullFt": 5,
     "rootTurns": 2,
-    "armorShred": 2,
+    "armorShred": { "ac": 2, "turns": 2 },
     "bonusVsStatus": { "rooted": 4, "chilled": 4 },
     "desc": "Tectonic Maw AoE (40 ft, 10 ft radius): Crush foes with earthen dragon claws for 3d8 + 3 + Arcana bludgeoning dmg (+4 vs Rooted/Chilled), 5ft Pull, Root (2t), -2 AC Shred, and difficult Shattered Faultline (5/t, 3t)."
   },
@@ -2915,7 +2915,7 @@ window.OAKHAVEN.registerSpells([
     "dmgDice": "1d8",
     "dmgStat": "arcana",
     "dmgType": "slashing",
-    "armorShred": 1,
+    "armorShred": { "ac": 1, "turns": 2 },
     "dot": { "dmg": 2, "turns": 2, "label": "Gear-Nick" },
     "bonusVsStatus": { "chilled": 2, "bleeding": 2 },
     "desc": "Razor Gear-Shot (45 ft): Launch spinning brass shards for 1d8 + Arcana slashing dmg (+2 vs Chilled/Bleeding), -1 AC Shred, and Gear-Nick Bleed (2/t, 2t)."

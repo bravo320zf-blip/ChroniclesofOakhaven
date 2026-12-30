@@ -15848,9 +15848,9 @@
       if (isBoss && !scaling.partyCount && ["veteran","adventurer"].includes(scaling.mode.id) &&
           ["bk_pt_05_grimspire:7","bk_bol_24_void_citadel:3"].includes(state.activeAdv?.id+":"+state.activeAdv?.page)) {
         const dragon=state.activeAdv.id==="bk_bol_24_void_citadel";
-        hp=Math.round(hp*(dragon ? .56 : .75));
+        hp=Math.round(hp*(dragon ? .50 : .75));
         if (dragon) ac=Math.max(10,ac-3);
-        dmg=Math.max(2,Math.round(dmg*(dragon ? .70 : .85)));
+        dmg=Math.max(2,Math.round(dmg*(dragon ? .65 : .85)));
       }
       if (holdsLine()) notes.push("Hold the Line • Block 1 extra damage, brace against the first slam and gain Shield after a kill. Shield Advance blocks up to 3 extra damage from the first ranged hit between turns and grants +10 ft next turn.");
       if (state.trailWard) {
@@ -16095,6 +16095,14 @@
       }
     }
 
+    function stunTargets(targets, turns) {
+      if (Array.isArray(targets)) {
+        for (const foe of targets) foe.stunned = Math.max(foe.stunned || 0, turns);
+      } else {
+        activeCombat.stunned = Math.max(activeCombat.stunned || 0, turns);
+      }
+    }
+
     function rootTargets(targets, turns) {
       if (!window.OAKHAVEN.VTT?.active) {
         activeCombat.rooted=Math.max(activeCombat.rooted||0,turns);
@@ -16210,7 +16218,7 @@
       if (tgt.mode === "pbaoe") {
         const tiles = v.getAoeTiles(v.state.hero.x, v.state.hero.y, tgt.radiusSq || 2);
         const hitEnemies = v.getEnemiesInTiles(tiles);
-        onExecute({ target: hitEnemies[0] || v.getSelectedEnemy(), x: v.state.hero.x, y: v.state.hero.y, tiles, hitEnemies, hitEnemy: hitEnemies.length > 0, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
+        onExecute({ target: hitEnemies[0] || null, x: v.state.hero.x, y: v.state.hero.y, tiles, hitEnemies, hitEnemy: hitEnemies.length > 0, tgt, los: { blocked: false, halfCover: false }, distFt: 0 });
         return;
       }
 
@@ -16267,7 +16275,7 @@
           radiusSq: tgt.radiusSq || 1,
           hazardType: tgt.hazardType || null,
           onConfirm: ({ x, y, hitEnemies, hitEnemy, tiles }) => {
-            onExecute({ target: hitEnemies[0] || v.getSelectedEnemy(), x, y, tiles, hitEnemies, hitEnemy, tgt, los: { blocked: false, halfCover: false }, distFt: Math.max(Math.abs(v.state.hero.x - x), Math.abs(v.state.hero.y - y)) * 5 });
+            onExecute({ target: hitEnemies[0] || null, x, y, tiles, hitEnemies, hitEnemy, tgt, los: { blocked: false, halfCover: false }, distFt: Math.max(Math.abs(v.state.hero.x - x), Math.abs(v.state.hero.y - y)) * 5 });
           }
         });
         toast(`🎯 Click any yellow tile within ${tgt.rangeFt || 30}ft to target ${obj?.name || "AoE"}!`, "info");
@@ -16335,7 +16343,7 @@
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const r = roll2d6();
       const trained = ally.training && window.OAKHAVEN.PetBonds.attack(ally, r.total, target, activeCombat);
-      const tot = trained ? trained.total : r.total + (ally.atk || 5);
+      const tot = (trained ? trained.total : r.total + (ally.atk || 5)) + auraBonus("atk");
       const isCrit = trained ? trained.crit : r.total === 12;
       const fxRes = v.playAbilityVfx({
         kind: "subclass",
@@ -16407,7 +16415,7 @@
       const foe = attacker || v?.getSelectedEnemy?.() || { name: activeCombat.name, dmg: activeCombat.dmg, x: v?.state?.enemy?.x || 0, y: v?.state?.enemy?.y || 0 };
       const d = getDerived(state);
       const subP = getSubclassPassiveTotals(state);
-      const targetAc = allyVictim ? (allyVictim.ac || 12) : (d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0));
+      const targetAc = allyVictim ? (allyVictim.ac || 12) + auraBonus("ac") : (combatArmor(state, d.ac) + (activeCombat.bardAcTurns > 0 ? 2 : 0));
       const er = roll2d6();
       const atk = activeCombat.atk - (activeCombat.chilled > 0 ? 2 : 0) - (activeCombat.rattledTurns > 0 ? 1 : 0) - (activeCombat.grandHex ? 3 : 0);
       const tot = er.total + atk - (foe.petBlind || 0);
@@ -16484,9 +16492,75 @@
       return Math.max(1,Math.floor((d.s[shot.stat]||1)/2)+Math.floor(attack/4));
     }
 
+    // Keep temporary modifiers on the encounter. Recasting refreshes that source
+    // and the strongest live bonus wins independently for each stat.
+    function rallyParty(ab, healing) {
+      const { ac = 0, atk = 0, healBase = 0, turns = 3 } = ab.partyBuff;
+      const fight = activeCombat, board = window.OAKHAVEN.VTT?.state;
+      if (ac || atk) {
+        fight.auras = (fight.auras || []).filter(a => a.name !== ab.name);
+        fight.auras.push({name:ab.name, ac, atk, turns});
+      }
+      function restore(actor, unit, cap) {
+        if (!healBase || !actor || actor.hp <= 0 || actor.downed || actor.dead || actor.townRun) return;
+        const gain = Math.max(0, Math.min(cap - actor.hp, healBase + healing));
+        actor.hp += gain;
+        if (unit && gain) {
+          if (actor !== state) unit.hp = actor.hp;
+          window.OAKHAVEN.VTT.spawnFloatDelayed(unit.x, unit.y, '+' + gain + ' HP', '#4ade80', 120);
+        }
+      }
+      if (healBase) {
+        restore(state, board?.hero, getDerived(state).maxHp);
+        for (const c of state.party || []) {
+          if (!c || c.townRun || c.dead || c.downed || c.hp <= 0) continue;
+          restore(c, board?.companions?.find(u => u.id === c.id), window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB).maxHp);
+        }
+        for (const pet of board?.allies || []) if (pet) restore(pet, pet, pet.maxHp || pet.hp);
+      }
+      const stats = [ac && '+'+ac+' AC', atk && '+'+atk+' ATK'].filter(Boolean).join(', ');
+      const effects = [stats && stats+' for '+turns+' turns', healBase && 'heal up to '+(healBase+healing)+' HP'].filter(Boolean);
+      fight.log.unshift('📣 '+ab.name+' • Party gains '+effects.join(', '));
+    }
+
+    function canDirectHeal(kind, spell, caster, unit, board) {
+      if (!spell || !(spell.healBase || spell.healDice) || !unit || spell.combat === false ||
+          spell.dmgDice || spell.dmgBase || spell.multiStrike || spell.partyBuff) return false;
+      const target = window.OAKHAVEN.CombatVFX.getTargeting(kind, spell);
+      if (target.mode === "self") return caster === unit;
+      return target.mode === "ally" && (caster !== unit || target.allowSelf !== false) &&
+        board.getUnitDistFt(caster, unit) <= target.rangeFt;
+    }
+
+    function tickAuras(fight) {
+      if (fight.auras) fight.auras = fight.auras.filter(a => --a.turns > 0);
+    }
+
+    function auraBonus(stat) {
+      return (activeCombat?.auras || []).reduce((best, a) => Math.max(best, a[stat]), 0);
+    }
+
+    function hiveGuard(actor) {
+      if (actor?.subclassId !== "barbarian_path_of_the_hive_tender") return 0;
+      const owner = actor === state ? "hero" : actor.id;
+      return window.OAKHAVEN.VTT?.state?.allies?.some(a => a.hp > 0 && a.ownerId === owner &&
+        a.bond?.subclass === actor.subclassId && a.bond.key === "swarm") ? 2 : 0;
+    }
+
+    function combatArmor(actor, base) {
+      const ward = actor.shieldTurns > 0 ? 3 : 0; // already included in derived AC
+      return base + Math.max(0, auraBonus("ac") - ward) + hiveGuard(actor);
+    }
+
+    function attackBuff(unit = null) {
+      const personal = unit ? (unit.atkBuffTurns > 0 ? unit.atkBuff : 0)
+        : (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0);
+      return Math.max(personal || 0, auraBonus("atk"));
+    }
+
     function strikeAttack(d,shot,defense) {
       const aim = shot ? shot.accuracy + (defense.engaged ? 0 : Math.floor((d.s[shot.stat] || 0)/2)) : 0;
-      return d.atk + aim + (activeCombat.heroAtkBuffTurns>0 ? activeCombat.heroAtkBuff : 0) +
+      return d.atk + aim + attackBuff() +
         (activeCombat.huntersMark?3:0);
     }
 
@@ -17005,7 +17079,7 @@
         }
         activeCombat.log.unshift(`⚡ ${activeCombat.name} is STUNNED (${sp.stunTurns}t)!`);
       }
-      if (sp.armorShred && (hitEnemy || sp.rangeFt > 0)) {
+      if (sp.armorShred && hitEnemy) {
         activeCombat.armorShred = { ac: sp.armorShred.ac || 2, turns: sp.armorShred.turns || 2 };
         activeCombat.log.unshift(`🔨 ${sp.name} exposes defenses (-${activeCombat.armorShred.ac} Enemy AC, ${activeCombat.armorShred.turns}t)!`);
       }
@@ -17073,35 +17147,7 @@
           activeCombat.log.unshift(`🌑 ${sp.name} grants +2 AC for ${sp.evadeTurns} turns!`);
         }
       }
-      if (sp.partyBuff) {
-        const pb = sp.partyBuff;
-        const pbTurns = pb.turns || 3;
-        if (pb.healBase) {
-          const pHeal = pb.healBase + (subP.healBonus || 0);
-          state.hp = Math.min(d.maxHp, state.hp + pHeal);
-          if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${pHeal} HP`, "#4ade80", Math.max(90, fxImpactMs));
-        }
-        if (pb.ac) state.shieldTurns = Math.max(state.shieldTurns || 0, pbTurns);
-        if (pb.atk) {
-          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
-          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pbTurns);
-        }
-        const PartyMod = window.OAKHAVEN?.Party;
-        for (const c of (state.party || [])) {
-          if (!c || c.dead || c.downed || c.hp <= 0) continue;
-          const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(c, ITEMS_DB) : { maxHp: 30 };
-          if (pb.healBase) c.hp = Math.min(cd.maxHp, c.hp + pb.healBase + (subP.healBonus || 0));
-          if (pb.ac) c.shieldTurns = Math.max(c.shieldTurns || 0, pbTurns);
-          const cu = v?.state?.companions?.find(u => u.id === c.id);
-          if (cu) { cu.hp = c.hp; if (pb.healBase) v.spawnFloatDelayed(cu.x, cu.y, `+${pb.healBase} HP`, "#4ade80", Math.max(120, fxImpactMs)); }
-        }
-        for (const al of (v?.state?.allies || [])) {
-          if (!al || al.hp <= 0) continue;
-          if (pb.healBase) al.hp = Math.min(al.maxHp || al.hp, al.hp + pb.healBase);
-          if (pb.ac) al.ac = (al.ac || 12) + 1;
-        }
-        activeCombat.log.unshift(`📣 ${sp.name} rallies the party (${pbTurns}t)!`);
-      }
+      if (sp.partyBuff) rallyParty(sp, subP.healBonus || 0);
 
       renderPartyBar();
       combatAfterPlayer(fxImpactMs);
@@ -17183,7 +17229,7 @@
 
         // Expand chain ricochet targets if applicable
         let primaryTarget = tInfo.target || (Array.isArray(tInfo.hitEnemies) ? tInfo.hitEnemies[0] : v?.getSelectedEnemy?.());
-        let targetList = (Array.isArray(tInfo.hitEnemies) && tInfo.hitEnemies.length > 0)
+        let targetList = (Array.isArray(tInfo.hitEnemies) && (tInfo.hitEnemies.length || ab.aoe || ab.teleportFt))
           ? [...tInfo.hitEnemies]
           : (primaryTarget ? [primaryTarget] : null);
         if (ab.chainTargets > 0 && primaryTarget && v?.getChainEnemies) {
@@ -17221,7 +17267,7 @@
         let totalDmgDealt = 0;
 
         if (ab.multiStrike) {
-          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+          const effAtk = d.atk + attackBuff() + (activeCombat.huntersMark ? 3 : 0);
           const effEnemyAc = getEffectiveEnemyAc(activeCombat);
           let totalDmg = 0, hits = 0;
           for (let k = 0; k < ab.multiStrike; k++) {
@@ -17258,7 +17304,7 @@
           if (activeCombat.rageActive) dmg *= 2;
           const elemRes = applyElementalMod(dmg, ab.dmgType, activeCombat);
           dmg = elemRes.dmg;
-          const hitMult = (Array.isArray(targetList) && targetList.length > 0) ? targetList.length : 1;
+          const hitMult = targetList?.length ?? 1;
           totalDmgDealt += dmg * hitMult;
           if (hitMult > 0 && (tInfo.hitEnemy || primaryTarget)) {
             applyCombatDamage(dmg, targetList);
@@ -17343,7 +17389,7 @@
           activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || ab.name };
           activeCombat.log.unshift(`🩸 [${ab.name}] Applied ${activeCombat.dot.label} (${ab.dot.dmg} dmg/t, ${ab.dot.turns}t)!`);
         }
-        if (ab.armorShred && (didHitFoes || ab.rangeFt > 0)) {
+        if (ab.armorShred && didHitFoes) {
           activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 2 };
           if (activeCombat.bossBulwarkActive) {
             const shatterBonus = shatterBossBulwark(8, ab.name) - 8;
@@ -17401,35 +17447,7 @@
           v.recomputeHeroReachable();
           v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${ab.grantMoveFt}ft MOVE`, "#38bdf8", 80);
         }
-        if (ab.partyBuff) {
-          const pb = ab.partyBuff;
-          const pbTurns = pb.turns || 3;
-          if (pb.healBase) {
-            const pHeal = pb.healBase + (subP.healBonus || 0);
-            state.hp = Math.min(d.maxHp, state.hp + pHeal);
-            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${pHeal} HP`, "#4ade80", 90);
-          }
-          if (pb.ac) state.shieldTurns = Math.max(state.shieldTurns || 0, pbTurns);
-          if (pb.atk) {
-            activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
-            activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pbTurns);
-          }
-          const PartyMod = window.OAKHAVEN?.Party;
-          for (const c of (state.party || [])) {
-            if (!c || c.dead || c.downed || c.hp <= 0) continue;
-            const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(c, ITEMS_DB) : { maxHp: 30 };
-            if (pb.healBase) c.hp = Math.min(cd.maxHp, c.hp + pb.healBase + (subP.healBonus || 0));
-            if (pb.ac) c.shieldTurns = Math.max(c.shieldTurns || 0, pbTurns);
-            const cu = v?.state?.companions?.find(u => u.id === c.id);
-            if (cu) { cu.hp = c.hp; if (pb.healBase) v.spawnFloatDelayed(cu.x, cu.y, `+${pb.healBase} HP`, "#4ade80", 120); }
-          }
-          for (const al of (v?.state?.allies || [])) {
-            if (!al || al.hp <= 0) continue;
-            if (pb.healBase) al.hp = Math.min(al.maxHp || al.hp, al.hp + pb.healBase);
-            if (pb.ac) al.ac = (al.ac || 12) + 1;
-          }
-          activeCombat.log.unshift(`📣 [${ab.name}] Party Aura active (${pbTurns}t)!`);
-        }
+        if (ab.partyBuff) rallyParty(ab, subP.healBonus || 0);
 
         // Cooldown Reset on Kill!
         if (ab.cooldownResetOnKill && countLivingCombatEnemies() < prevAliveCount) {
@@ -17786,7 +17804,7 @@
         }
 
         const primaryTarget = allyTarget?.unit || tInfo.target || v?.getSelectedEnemy?.();
-        const targetList = (Array.isArray(tInfo.hitEnemies) && (tInfo.hitEnemies.length > 0 || tInfo.tgt?.mode==="aoe"))
+        const targetList = (Array.isArray(tInfo.hitEnemies) && (tInfo.hitEnemies.length > 0 || ab.aoe || ab.teleportFt))
           ? tInfo.hitEnemies
           : ((tInfo.target || v?.getSelectedEnemy?.()) ? [tInfo.target || v?.getSelectedEnemy?.()] : null);
         const aoeCenter = (tInfo.x !== undefined && (tInfo.tgt?.mode === "aoe" || tInfo.tgt?.mode === "pbaoe" || ab.teleportFt))
@@ -17835,8 +17853,8 @@
         const isExecuteTarget = !!(ab.executeBonus && activeCombat.hp > 0 && activeCombat.hp <= Math.ceil(activeCombat.maxHp * 0.40));
         let totalDamageDealt = 0;
 
-        if (ab.multiStrike) {
-          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+        if (ab.multiStrike && targetList?.length!==0) {
+          const effAtk = d.atk + attackBuff() + (activeCombat.huntersMark ? 3 : 0);
           const effEnemyAc = getEffectiveEnemyAc(activeCombat);
           let totalDmg = 0, hits = 0;
           for (let k = 0; k < ab.multiStrike; k++) {
@@ -17858,8 +17876,8 @@
           activeCombat.log.unshift(`${icon} [${ab.name}] unleashed ${ab.multiStrike} strikes (${hits} hit) for ${totalDmg} dmg${isExecuteTarget ? " [💀 EXECUTE 2x!]" : ""}${activeCombat.rageActive ? " [🔥 RAGE 2x!]" : ""}!`);
         }
 
-        if (ab.guaranteedCrit) {
-          const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0) + (activeCombat.huntersMark ? 3 : 0);
+        if (ab.guaranteedCrit && targetList?.length!==0) {
+          const effAtk = d.atk + attackBuff() + (activeCombat.huntersMark ? 3 : 0);
           let dmg = Math.round((roll(6) + roll(6) + Math.max(2, Math.floor(effAtk / 2))) * 1.5);
           if (isExecuteTarget) dmg *= 2;
           if (activeCombat.rageActive) dmg *= 2;
@@ -17928,46 +17946,7 @@
           }
         }
 
-        if (ab.partyBuff) {
-          const pb = ab.partyBuff;
-          const pbTurns = pb.turns || 3;
-          if (pb.healBase) {
-            const pHeal = pb.healBase + (subP.healBonus || 0);
-            state.hp = Math.min(d.maxHp, state.hp + pHeal);
-            if (v?.state) v.spawnFloatDelayed(v.state.hero.x, v.state.hero.y, `+${pHeal} HP`, "#4ade80", 90);
-          }
-          if (pb.ac) state.shieldTurns = Math.max(state.shieldTurns || 0, pbTurns);
-          if (pb.atk) {
-            activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
-            activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pbTurns);
-          }
-          const PartyMod = window.OAKHAVEN?.Party;
-          for (const c of (state.party || [])) {
-            if (!c || c.dead || c.downed || c.hp <= 0) continue;
-            const cd = PartyMod?.getCompanionDerived ? PartyMod.getCompanionDerived(c, ITEMS_DB) : { maxHp: 30 };
-            if (pb.healBase) c.hp = Math.min(cd.maxHp, c.hp + pb.healBase + (subP.healBonus || 0));
-            if (pb.ac) c.shieldTurns = Math.max(c.shieldTurns || 0, pbTurns);
-            const cu = v?.state?.companions?.find(u => u.id === c.id);
-            if (cu) {
-              cu.hp = c.hp;
-              if (pb.healBase) v.spawnFloatDelayed(cu.x, cu.y, `+${pb.healBase} HP`, "#4ade80", 120);
-              else if (pb.ac) v.spawnFloatDelayed(cu.x, cu.y, `🛡️ +${pb.ac} AC`, "#93c5fd", 120);
-            }
-          }
-          for (const al of (v?.state?.allies || [])) {
-            if (!al || al.hp <= 0) continue;
-            if (pb.healBase) {
-              al.hp = Math.min(al.maxHp || al.hp, al.hp + pb.healBase);
-              v.spawnFloatDelayed(al.x, al.y, `+${pb.healBase} HP`, "#4ade80", 130);
-            }
-            if (pb.ac) al.ac = (al.ac || 12) + 1;
-          }
-          const bParts = [];
-          if (pb.healBase) bParts.push(`+${pb.healBase} HP`);
-          if (pb.ac) bParts.push(`+AC (${pbTurns}t)`);
-          if (pb.atk) bParts.push(`+${pb.atk} ATK (${pbTurns}t)`);
-          activeCombat.log.unshift(`🌟 [${ab.name}] Party Aura: ${bParts.join(", ")} across Hero & all Allies!`);
-        }
+        if (ab.partyBuff) rallyParty(ab, subP.healBonus || 0);
 
         if (ab.restoreMp) {
           state.mp = Math.min(d.maxMp, state.mp + ab.restoreMp);
@@ -17988,7 +17967,7 @@
           activeCombat.dot = { dmg: ab.dot.dmg, turns: ab.dot.turns, label: ab.dot.label || "Afflicted" };
           activeCombat.log.unshift(`☠️ ${activeCombat.name} is ${activeCombat.dot.label} (${ab.dot.dmg} dmg/turn for ${ab.dot.turns}t)!`);
         }
-        if (ab.armorShred) {
+        if (ab.armorShred && targetList?.length!==0) {
           activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 3 };
           if (v?.state && primaryTarget) v.spawnFloatDelayed(primaryTarget.x, primaryTarget.y, `🔨 -${activeCombat.armorShred.ac} AC`, "#fbbf24", impMs + 60);
           activeCombat.log.unshift(`🔨 [${ab.name}] Shattered enemy armor (-${activeCombat.armorShred.ac} AC for ${activeCombat.armorShred.turns}t)!`);
@@ -18059,11 +18038,11 @@
           activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns, ab.selfBuffAtk.turns);
           activeCombat.log.unshift(`🔥 [${ab.name}] grants +${ab.selfBuffAtk.atk} Attack for ${ab.selfBuffAtk.turns} turns!`);
         }
-        if (ab.stunTurns) {
-          activeCombat.stunned = Math.max(activeCombat.stunned, ab.stunTurns);
+        if (ab.stunTurns && targetList?.length!==0) {
+          stunTargets(targetList,ab.stunTurns);
           activeCombat.log.unshift(`⚡ ${activeCombat.name} is STUNNED (${ab.stunTurns}t)!`);
         }
-        if (ab.chillTurns) {
+        if (ab.chillTurns && targetList?.length!==0) {
           activeCombat.chilled = Math.max(activeCombat.chilled, ab.chillTurns);
           activeCombat.log.unshift(`❄️ ${activeCombat.name} weakened (-2 Enemy Atk for ${ab.chillTurns}t)!`);
         }
@@ -18161,7 +18140,7 @@
         if (!activeCombat || activeCombat.victoryPending || state.dailyClassAbilityUsed || state.activeAdv.classAbilityUsed) return;
         const d = getDerived(state);
         const subP = getSubclassPassiveTotals(state);
-        const effAtk = d.atk + (activeCombat.heroAtkBuffTurns > 0 ? activeCombat.heroAtkBuff : 0);
+        const effAtk = d.atk + attackBuff();
         const effEnemyAc = getEffectiveEnemyAc(activeCombat);
 
         if (id === "rage") {
@@ -18749,7 +18728,8 @@
       if (activeCombat.chilled > 0) activeCombat.chilled--;
       if (activeCombat.rattledTurns > 0) activeCombat.rattledTurns--;
       if (activeCombat.rooted > 0) activeCombat.rooted--;
-      if (activeCombat.heroAtkBuffTurns > 0) activeCombat.heroAtkBuffTurns--;
+      tickAuras(activeCombat);
+      if (activeCombat.heroAtkBuffTurns > 0 && --activeCombat.heroAtkBuffTurns === 0) activeCombat.heroAtkBuff = 0;
       if (activeCombat.overchargeTurns > 0) activeCombat.overchargeTurns--;
       if (activeCombat.bardAcTurns > 0) activeCombat.bardAcTurns--;
       if (activeCombat.reflectTurns > 0) activeCombat.reflectTurns--;
@@ -18818,10 +18798,7 @@
           if (!c || c.downed || (c.hp || 0) <= 0) return;
           if (c.shieldTurns > 0) c.shieldTurns--;
           if (c.evadeTurns > 0) c.evadeTurns--;
-          if (Party.CASTER_CLASSES?.has(c.classId)) {
-            const cd = Party.getCompanionDerived(c, ITEMS_DB);
-            if (c.mp < cd.maxMp) c.mp = Math.min(cd.maxMp, c.mp + 1);
-          }
+          // Caster MP regenerates at the start of the companion’s own turn.
           const cu = v?.state?.companions?.find(u => u.id === c.id);
           if (cu) cu.mp = c.mp;
         });
@@ -19105,7 +19082,7 @@
       const round = compUnit.roundsTaken || 1;
       const livingFoes = v?.getLivingEnemies ? v.getLivingEnemies() : [];
       const isBoss = !!activeCombat.isBoss;
-      const effAtk = cd.atk + (compUnit.atkBuffTurns > 0 ? (compUnit.atkBuff || 0) : 0);
+      const effAtk = cd.atk + attackBuff(compUnit);
       const heroD = getDerived(state);
 
       if (phase === "bonus") {
@@ -19212,7 +19189,6 @@
         compUnit.atkBuff = Math.max(compUnit.atkBuff || 0, 2);
         compUnit.atkBuffTurns = Math.max(compUnit.atkBuffTurns || 0, 1);
         compUnit.actionSurgeExtraAttack = true;
-        compUnit.speed = (compUnit.speed || 30) + 15;
         sfx("crit");
         if (v?.state) {
           v.playAbilityVfx({ kind: "class", obj: ab, fromUnit: compUnit, targeting: { mode: "self", rangeFt: 0 } });
@@ -19296,7 +19272,7 @@
             hits++;
           }
         }
-        activeCombat.stunned = Math.max(activeCombat.stunned || 0, 1);
+        stunTargets([target], 1);
         sfx("stun");
         const fx = v?.playAbilityVfx ? v.playAbilityVfx({ kind: "class", obj: { ...ab, multiStrike: 3, dmgType: "force" }, fromUnit: compUnit, toUnit: target }) : { impactMs: 0 };
         v?.spawnFloatDelayed?.(target.x, target.y, `👊 -${totalDmg} • STUN!`, "#fde047", fx.impactMs || 0);
@@ -19405,7 +19381,7 @@
         const cx = ab.aoe.selfCentered ? compUnit.x : (target ? target.x : compUnit.x);
         const cy = ab.aoe.selfCentered ? compUnit.y : (target ? target.y : compUnit.y);
         const hit = v.getEnemiesInTiles(v.getAoeTiles(cx, cy, ab.aoe.radiusSq || 1)).filter(f => f && f.hp > 0);
-        if (hit.length) abTargets = hit;
+        abTargets = hit;
       }
 
       const fxRes = v?.state
@@ -19429,10 +19405,10 @@
       }
 
       if (ab.grantMoveFt) {
-        compUnit.speed = (compUnit.speed || 30) + ab.grantMoveFt;
+        compUnit.turnMoveBonus = (compUnit.turnMoveBonus || 0) + ab.grantMoveFt;
       }
 
-      const effAtk = cd.atk + (compUnit.atkBuffTurns > 0 ? (compUnit.atkBuff || 0) : 0) + (compUnit.huntersMark ? 3 : 0);
+      const effAtk = cd.atk + attackBuff(compUnit) + (compUnit.huntersMark ? 3 : 0);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const isExecute = !!(ab.executeBonus && activeCombat.hp > 0 && activeCombat.hp <= Math.ceil(activeCombat.maxHp * 0.40));
       const critMin = compUnit.huntersMark ? Math.min(cSubP.critRange || 12, 10) : (cSubP.critRange || 12);
@@ -19545,40 +19521,16 @@
       }
       if (ab.dmgReduceTurns) compUnit.dmgReduceTurns = { amt: ab.dmgReduceTurns.amt || 2, turns: ab.dmgReduceTurns.turns || 2 };
       if (ab.reflectTurns) compUnit.reflectTurns = Math.max(compUnit.reflectTurns || 0, ab.reflectTurns);
-      if (ab.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, ab.stunTurns);
-      if (ab.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, ab.chillTurns);
+      if (ab.stunTurns) stunTargets(abTargets, ab.stunTurns);
+      if (ab.chillTurns && abTargets.length) activeCombat.chilled = Math.max(activeCombat.chilled || 0, ab.chillTurns);
       if (ab.rootTurns) rootTargets(abTargets,ab.rootTurns);
-      if (ab.dot) activeCombat.dot = { dmg: ab.dot.dmg || 3, turns: ab.dot.turns || 3, label: ab.dot.label || "Afflicted" };
-      if (ab.armorShred) activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 3 };
+      if (ab.dot && abTargets.length) activeCombat.dot = { dmg: ab.dot.dmg || 3, turns: ab.dot.turns || 3, label: ab.dot.label || "Afflicted" };
+      if (ab.armorShred && abTargets.length) activeCombat.armorShred = { ac: ab.armorShred.ac || 2, turns: ab.armorShred.turns || 3 };
       if ((ab.pushFt || ab.pullFt) && abTargets.length && v?.active && v.displaceEnemy) {
         const isPull = !!ab.pullFt;
         for (const te of abTargets) v.displaceEnemy(ab.pullFt || ab.pushFt, isPull, te);
       }
-      if (ab.partyBuff) {
-        const pb = ab.partyBuff;
-        const pTurns = pb.turns || 3;
-        if (pb.atk) {
-          activeCombat.heroAtkBuff = Math.max(activeCombat.heroAtkBuff || 0, pb.atk);
-          activeCombat.heroAtkBuffTurns = Math.max(activeCombat.heroAtkBuffTurns || 0, pTurns);
-        }
-        if (pb.ac) activeCombat.bardAcTurns = Math.max(activeCombat.bardAcTurns || 0, pTurns);
-        if (pb.healBase) {
-          state.hp = Math.min(heroD.maxHp, state.hp + pb.healBase);
-          v?.spawnFloatDelayed?.(v.state.hero.x, v.state.hero.y, `+${pb.healBase} HP`, "#4ade80", impMs);
-        }
-        (state.party || []).forEach(ally => {
-          if (!ally || ally.downed || ally.dead || ally.hp <= 0) return;
-          const ad = Party?.getCompanionDerived?.(ally, ITEMS_DB) || { maxHp: ally.hp };
-          if (pb.healBase) ally.hp = Math.min(ad.maxHp, ally.hp + pb.healBase);
-          if (pb.ac) ally.shieldTurns = Math.max(ally.shieldTurns || 0, pTurns);
-          const au = v?.state?.companions?.find(u => u.id === ally.id);
-          if (au) {
-            au.hp = ally.hp;
-            if (pb.atk) { au.atkBuff = Math.max(au.atkBuff || 0, pb.atk); au.atkBuffTurns = Math.max(au.atkBuffTurns || 0, pTurns); }
-          }
-        });
-        activeCombat.log.unshift(`🎺 [${compRef.name} • ${ab.name}] rallies the whole party (${pb.healBase ? `+${pb.healBase} HP ` : ""}${pb.atk ? `+${pb.atk} ATK ` : ""}${pb.ac ? `+${pb.ac} AC ` : ""}for ${pTurns}t)!`);
-      }
+      if (ab.partyBuff) rallyParty(ab, cSubP.healBonus || 0);
       if ((ab.summonKey || ab.summon) && v?.active && v.state && typeof v.spawnAlly === "function") {
         const bestiary = window.OAKHAVEN?.summonBestiary || {};
         const tpl = (ab.summonKey && bestiary[ab.summonKey]) ? bestiary[ab.summonKey] : null;
@@ -19627,6 +19579,7 @@
       const cSubP = Party?.getCompanionPassiveTotals ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : { critRange: 12, skillBonuses: {} };
       const cd = Party.getCompanionDerived(compRef, ITEMS_DB);
       compUnit.parryReady=false;
+      compUnit.turnMoveBonus = 0;
       let wp = Party.getCompanionWeaponProfile(compRef, ITEMS_DB);
       const effEnemyAc = getEffectiveEnemyAc(activeCombat);
       const cSkills = magic().skills(compRef,state);
@@ -19668,9 +19621,7 @@
 
       // 0. Start-of-turn timers, passive regen & Spellcaster MP flow
       compUnit.roundsTaken = (compUnit.roundsTaken || 0) + 1;
-      if (compRef.shieldTurns > 0) compRef.shieldTurns--;
-      if (compRef.evadeTurns > 0) compRef.evadeTurns--;
-      if (compUnit.atkBuffTurns > 0) compUnit.atkBuffTurns--;
+      if (compUnit.atkBuffTurns > 0 && --compUnit.atkBuffTurns === 0) compUnit.atkBuff = 0;
       if (compUnit.overchargeTurns > 0) compUnit.overchargeTurns--;
       if (compUnit.reflectTurns > 0) compUnit.reflectTurns--;
       if (compUnit.dmgReduceTurns && compUnit.dmgReduceTurns.turns > 0) {
@@ -19733,23 +19684,23 @@
       const mpCostFor = (sp) => (compUnit.overchargeTurns > 0) ? 0 : Math.max(1, (sp.mp || 1) - (cSubP.spellCostReduce || 0));
       const healSpells = (compRef.spells || [])
         .map(n => SPELLS_LIST.find(s => s.name === n))
-        .filter(sp => sp && (sp.healDice || sp.healBase) && mpCostFor(sp) <= compRef.mp);
-      let woundedTarget = null;
-      if (state.hp > 0 && state.hp <= Math.ceil(heroD.maxHp * 0.50)) {
-        woundedTarget = { kind: "hero", ratio: state.hp / heroD.maxHp };
+        .filter(sp => sp && (sp.healDice || sp.healBase) && mpCostFor(sp) <= compRef.mp)
+        .sort((a,b) => mpCostFor(a) - mpCostFor(b));
+      const candidates = [];
+      if (state.hp > 0 && state.hp <= heroD.maxHp * 0.55)
+        candidates.push({ kind: "hero", unit: v.state.hero, ratio: state.hp / heroD.maxHp });
+      for (const ally of state.party || []) {
+        if (!ally || ally.dead || ally.townRun || ally.downed || ally.hp <= 0) continue;
+        const unit = v.state.companions.find(u => u.id === ally.id);
+        if (!unit) continue;
+        const derived = Party.getCompanionDerived(ally, ITEMS_DB);
+        const ratio = ally.hp / derived.maxHp;
+        if (ratio <= 0.50) candidates.push({ kind: "comp", comp: ally, unit, derived, ratio });
       }
-      for (const ally of (state.party || [])) {
-        if (!ally || ally.downed || ally.hp <= 0) continue;
-        const ad = Party.getCompanionDerived(ally, ITEMS_DB);
-        const r = ally.hp / ad.maxHp;
-        if (r <= 0.48 && (!woundedTarget || r < woundedTarget.ratio)) {
-          woundedTarget = { kind: "comp", comp: ally, derived: ad, ratio: r };
-        }
-      }
-
-      if (woundedTarget) {
-        if (healSpells.length > 0) {
-          const sp = healSpells[0];
+      // An unreachable ally must not prevent treating the next wounded party member.
+      for (const woundedTarget of candidates.sort((a,b) => a.ratio - b.ratio)) {
+        const sp = healSpells.find(sp => canDirectHeal("spell", sp, compUnit, woundedTarget.unit, v));
+        if (sp) {
           compRef.mp = Math.max(0, compRef.mp - mpCostFor(sp));
           compUnit.mp = compRef.mp;
           const statVal = cd.s[sp.healStat || sp.stat || "spirit"] || 0;
@@ -19776,22 +19727,25 @@
           grantFieldTriageWard(`${compRef.name}'s ${sp.name}`);
           return finishTurn();
         }
-        const healSub = subActiveAbs.find(ab => !isBonusAbility(ab) && isSubReady(ab) && (ab.healDice || ab.healBase));
+        const healSub = subActiveAbs.find(ab => !isBonusAbility(ab) && isSubReady(ab) && canDirectHeal("subclass", ab, compUnit, woundedTarget.unit, v));
         if (healSub) {
           executeCompanionAbility(compRef, compUnit, healSub, { cd, cSubP, target: v.getSelectedEnemy(), v, kind: "subclass", woundTarget: woundedTarget });
           return finishTurn();
         }
-        if (compRef.classId === "cleric" && !compRef.dailyClassAbilityUsed) {
-          const diRes = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: true, distFt: 30 }, v, "action");
-          if (diRes.spentAction) return finishTurn();
-        }
+      }
+      if (candidates.length && compRef.classId === "cleric" && !compRef.dailyClassAbilityUsed) {
+        const diRes = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: true, distFt: 30 }, v, "action");
+        if (diRes.spentAction) return finishTurn();
       }
 
       // 5. Move tactically (respects Wild Shape melee shift & bonusSpeedFt!)
       wp=compUnit.wildShapeActive?{mode:"melee",rangeFt:5}:Party.getCompanionWeaponProfile(compRef,ITEMS_DB);
       compUnit.isRanged=wp.mode==="ranged";
       compUnit.rangeFt=wp.rangeFt;
+      const baseSpeed = compUnit.speed;
+      compUnit.speed = (baseSpeed || 30) + compUnit.turnMoveBonus;
       const ai = v.moveCompanionAI(compUnit, activeCombat);
+      compUnit.speed = baseSpeed;
       const target = ai.targetEnemy || v.getSelectedEnemy();
       if (ai.movedFt > 0 && target) {
         activeCombat.log.unshift(`👣 ${compRef.name} ${ai.dashed ? "dashes" : "moves"} ${ai.movedFt} ft toward ${target.name}.`);
@@ -19804,8 +19758,12 @@
 
         // 6B. Gather ALL ready Subclass, Item, Core Ability, Spell, and Bomb options
         const cVfx = window.OAKHAVEN?.CombatVFX;
-        const readySubActions = subActiveAbs.filter(ab => !isBonusAbility(ab) && isSubReady(ab) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.summonKey || ab.summon || ab.partyBuff || ab.stunTurns || ab.rootTurns || ab.chillTurns || ab.shieldTurns || ab.evadeTurns) && (ai.canAttack || ab.summonKey || ab.summon || ab.partyBuff || ab.teleportFt || ab.aoe));
-        const readyItemActions = itemActiveAbs.filter(e => !isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && (ai.canAttack || e.ab.summon || e.ab.summonKey || e.ab.healDice || e.ab.healBase));
+        const inRange = (kind, ab) => {
+          const meta = cVfx.getTargeting(kind, ab);
+          return ["self","summon","ally"].includes(meta.mode) || v.getUnitDistFt(compUnit, target) <= meta.rangeFt;
+        };
+        const readySubActions = subActiveAbs.filter(ab => inRange("subclass",ab) && !isBonusAbility(ab) && isSubReady(ab) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.summonKey || ab.summon || ab.partyBuff || ab.stunTurns || ab.rootTurns || ab.chillTurns || ab.shieldTurns || ab.evadeTurns) && (ai.canAttack || ab.summonKey || ab.summon || ab.partyBuff || ab.teleportFt || ab.aoe));
+        const readyItemActions = itemActiveAbs.filter(e => inRange("item",e.ab) && !isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && (ai.canAttack || e.ab.summon || e.ab.summonKey || e.ab.healDice || e.ab.healBase));
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
           .filter(sp => {
@@ -19817,7 +19775,7 @@
           });
         const readyAbilities = (compRef.abilities || [])
           .map(n => ABILITIES_LIST.find(a => a && a.name === n))
-          .filter(ab => ab && ab.combat && !(compUnit.abilityCooldowns?.[ab.name] > 0) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.stunTurns || ab.rootTurns || ab.shieldTurns || ab.evadeTurns || ab.partyBuff) && (ai.distFt <= (ab.rangeFt || 10) || ab.chargeToTarget));
+          .filter(ab => ab && ab.combat && !(compUnit.abilityCooldowns?.[ab.name] > 0) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.stunTurns || ab.rootTurns || ab.shieldTurns || ab.evadeTurns || ab.partyBuff) && inRange("ability",ab));
         let bombFromSelf = true;
         let bombIdx = (v.getLivingEnemies().length >= 2)
           ? (compRef.inventory || []).findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb")
@@ -19834,7 +19792,7 @@
           const r = roll2d6();
           const stealthBonus = (compUnit.roundsTaken === 1 && cSkills.includes("Stealth")) ? 2 : 0;
           const hmBonus = compUnit.huntersMark ? 3 : 0;
-          const buffBonus = compUnit.atkBuffTurns > 0 ? (compUnit.atkBuff || 0) : 0;
+          const buffBonus = attackBuff(compUnit);
           const tot = r.total + cd.atk + buffBonus + stealthBonus + hmBonus + (shot?.accuracy||0);
           const critMin = compUnit.huntersMark ? Math.min(cSubP.critRange || 12, 10) : (cSubP.critRange || 12);
           const isCrit = r.total >= critMin;
@@ -19917,16 +19875,18 @@
             const cx = sp.aoe.selfCentered ? compUnit.x : target.x;
             const cy = sp.aoe.selfCentered ? compUnit.y : target.y;
             const hit = v.getEnemiesInTiles(v.getAoeTiles(cx, cy, sp.aoe.radiusSq || 1)).filter(f => f && f.hp > 0);
-            if (hit.length) spTargets = hit;
+            spTargets = hit;
           }
           sfxSpell(sp.dmgType, false, false);
           const fx = v.playAbilityVfx({ kind: "spell", obj: sp, fromUnit: compUnit, toUnit: target, targets: spTargets });
           applyCombatDamage(dmg, spTargets);
           spTargets.forEach(f => v.spawnFloatDelayed(f.x, f.y, `-${dmg}`, "#7dd3fc", fx.impactMs));
-          if (sp.chillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, sp.chillTurns);
+          if (sp.armorShred && spTargets.length) activeCombat.armorShred = { ...sp.armorShred };
+          if (sp.partyBuff) rallyParty(sp, cSubP.healBonus || 0);
+          if (sp.chillTurns && spTargets.length) activeCombat.chilled = Math.max(activeCombat.chilled || 0, sp.chillTurns);
           if (sp.rootTurns) rootTargets(spTargets,sp.rootTurns);
-          if (sp.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, sp.stunTurns);
-          if (sp.dot) activeCombat.dot = { dmg: sp.dot.dmg || 3, turns: sp.dot.turns || 3, label: sp.dot.label || sp.name };
+          if (sp.stunTurns) stunTargets(spTargets, sp.stunTurns);
+          if (sp.dot && spTargets.length) activeCombat.dot = { dmg: sp.dot.dmg || 3, turns: sp.dot.turns || 3, label: sp.dot.label || sp.name };
           activeCombat.log.unshift(`✨ ${compRef.name} casts ${sp.name} on ${spTargets.length > 1 ? `${spTargets.length} foes` : target.name} for ${dmg}${sp.dmgType ? ` ${sp.dmgType}` : ""} dmg!`);
         } else if (ai.canAttack && readyAbilities.length > 0 && Math.random() < 0.7) {
           const ab = readyAbilities[Math.floor(Math.random() * readyAbilities.length)];
@@ -20056,7 +20016,7 @@
           const compRef = (state.party || []).find(p => p.id === cu.id);
           const cSubP = (compRef && Party?.getCompanionPassiveTotals) ? Party.getCompanionPassiveTotals(compRef, ITEMS_DB) : {};
           const cd = compRef && Party ? Party.getCompanionDerived(compRef, ITEMS_DB) : { ac: cu.ac || 12 };
-          const targetAc = cd.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
+          const targetAc = combatArmor(compRef, cd.ac) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + coverBonus;
           const tot = er.total + atk;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, cu.x, cu.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
@@ -20102,7 +20062,7 @@
           }
         } else if (tgt.kind === "ally" && tgt.unit) {
           const au = tgt.unit;
-          const targetAc = (au.ac || 12) + coverBonus;
+          const targetAc = (au.ac || 12) + auraBonus("ac") + coverBonus;
           const tot = er.total + atk;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, au.x, au.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= targetAc || enemyCrit) {
@@ -20124,7 +20084,7 @@
           const dodgePen = v?.state?.hero?.dodging ? 3 : 0;
           const enemySyn = Party?.computeCompanySynergies?.(state, ITEMS_DB);
           const ironLineAc = (enemySyn?.ironLine && v?.isAllyWithinFt?.(10)) ? 1 : 0;
-          const heroAc = d.ac + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
+          const heroAc = combatArmor(state, d.ac) + (activeCombat.bardAcTurns > 0 ? 2 : 0) + ironLineAc + coverBonus;
           const tot = er.total + atk - dodgePen;
           if (v?.state) v.spawnAttackFx(foe.x, foe.y, v.state.hero.x, v.state.hero.y, ai.isRanged ? "#c084fc" : "#ef4444", ai.isRanged);
           if (tot >= heroAc || enemyCrit) {
@@ -21314,8 +21274,10 @@
       const atkEl = document.getElementById("sheet-atk");
       const initEl = document.getElementById("sheet-init");
       const luckEl = document.getElementById("sheet-luck");
-      acEl.textContent = d.ac;
-      atkEl.textContent = `+${d.atk}`;
+      const unit = isCompanion && window.OAKHAVEN.VTT?.state?.companions?.find(u => u.id === activeChar.id);
+      const fighting = activeCombat && (isHero || unit);
+      acEl.textContent = fighting ? combatArmor(activeChar, d.ac) + (activeCombat.bardAcTurns > 0 ? 2 : 0) : d.ac;
+      atkEl.textContent = `+${d.atk + (fighting ? attackBuff(unit) : 0)}`;
       const initMod = Math.floor((d.s.agility || 0) / 5) + (hasSkill(activeChar, "Stealth") ? 2 : 0) + (hasSkill(activeChar, "Perception") ? 1 : 0);
       if (initEl) initEl.textContent = `+${initMod}`;
       luckEl.textContent = isHero ? `${state.currentLuck}/${d.maxLuck}` : `${d.s.luck}/${d.s.luck}`;
@@ -21413,6 +21375,8 @@
           addCombat(name + (met ? " · Active" : " · Needs " + need),
             met ? "text-emerald-300 border-emerald-700" : "text-amber-200 border-amber-800");
         }
+        if (activeCombat && activeChar.subclassId === "barbarian_path_of_the_hive_tender" && activeChar.level >= 5)
+          requirement("Hive Call (+2 AC)", hiveGuard(activeChar), "living swarm");
         if (isHero && state.classId === "warrior")
           requirement("Hold the Line / Shield Advance", holdsLine(), "off-hand shield");
         if (isHero && state.subclassId === "monk_way_of_the_unerring_arrow")

@@ -215,7 +215,7 @@
         }
         return finalizeTargeting({ mode: "aoe", rangeFt: obj.rangeFt || 30, radiusSq: rSq, needsLos: false, hazardType: haz, targetScope: "aoe", targetLabel: "💥 AoE" });
       }
-      const offensive = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.rootTurns || obj.chillTurns || obj.dot || obj.pushFt || obj.pullFt || obj.armorShred || obj.markVuln || obj.tauntTurns || obj.chainTargets);
+      const offensive = !!(obj.dmgDice || obj.dmgBase || obj.multiStrike || obj.guaranteedCrit || obj.stunTurns || obj.rootTurns || obj.chillTurns || obj.dot || obj.pushFt || obj.pullFt || obj.armorShred || obj.markVuln || (obj.tauntTurns && !obj.partyBuff) || obj.chainTargets);
       if (!offensive) {
         if (obj.partyBuff) {
           return finalizeTargeting({ mode: "self", rangeFt: 0, targetScope: "self", targetLabel: "🛡️ Party Aura" });
