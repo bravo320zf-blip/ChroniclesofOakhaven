@@ -1009,6 +1009,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "💀",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusHp": 6,
         "bonusMp": 4,
         "desc": "Passive: drain 2 HP on melee hits, +6 max HP, +4 max MP."
@@ -1162,6 +1163,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🌀",
         "healBonus": 3,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusMp": 4,
         "desc": "Passive: +3 healing, drain 2 HP on melee hits, +4 max MP."
       },
@@ -1942,6 +1944,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "💀",
         "healBonus": 3,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "spellDmgBonus": 2,
         "desc": "Passive: +3 healing, drain 2 HP on melee hits, +2 spell damage."
       },
@@ -2119,6 +2122,7 @@ window.OAKHAVEN.registerSubclasses([
         "summonKey": "spectral_dead",
         "summonHpBonus": 8,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "epicVfx": "necromancer_raise",
         "desc": "Passive: Summons gain +8 HP; melee drains +2 HP. Active (3 MP): Summon a flying Spectral Wraith."
       },
@@ -2388,6 +2392,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🌑",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusSpeedFt": 5,
         "bonusAc": 1,
         "desc": "Passive: drain 2 HP on melee hits, +5 ft speed, +1 AC."
@@ -2539,6 +2544,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🧪",
         "spellDmgBonus": 2,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "hpRegen": 1,
         "desc": "Passive: +2 spell damage, drain 2 HP on melee hits, recover 1 HP per turn."
       },
@@ -3106,7 +3112,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "warrior",
     "name": "Clanking Mercenary",
     "source": "Martial Discipline",
-    "desc": "Brass Grenades grants +1 attack, +5 bomb damage, take 1 less damage. Learn Boiler Ram and Brass Volley.",
+    "desc": "Brass Grenades grants +1 attack, +5 bomb damage, take 1 less damage. Thunder charges deal thunder damage and stun for one turn. Learn Boiler Ram and Brass Volley.",
     "abilities": [
       {
         "level": 1,
@@ -3116,9 +3122,10 @@ window.OAKHAVEN.registerSubclasses([
         "bonusAtk": 1,
         "bombDmgBonus": 5,
         "dmgReduce": 1,
-        "desc": "Passive: +1 attack, +5 bomb damage, take 1 less damage. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +1 attack, +5 bomb damage, take 1 less damage. Active (8 MP, anytime): craft an Alchemist’s Bomb. Thunder charges deal thunder damage and stun for one turn.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "thunder", "stunTurns": 1, "dmgBonus": 1, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -3216,6 +3223,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "💀",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusAc": 1,
         "undeadDmgBonus": 4,
         "desc": "Passive: drain 2 HP on melee hits, +1 AC, +4 damage against undead."
@@ -3590,7 +3598,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "rogue",
     "name": "Fixer",
     "source": "Guild Craft",
-    "desc": "Breach Kit grants critical hits on 11–12, +5 bomb damage, +3 healing. Learn Lockbreaker and Dirty Work.",
+    "desc": "Breach Kit grants critical hits on 11–12, +5 bomb damage, +3 healing. Breach charges deal force damage and expose armor (−1 AC for 3 turns). Learn Lockbreaker and Dirty Work.",
     "abilities": [
       {
         "level": 1,
@@ -3600,9 +3608,10 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bombDmgBonus": 5,
         "healBonus": 3,
-        "desc": "Passive: critical hits on 11–12, +5 bomb damage, +3 healing. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: critical hits on 11–12, +5 bomb damage, +3 healing. Active (8 MP, anytime): craft an Alchemist’s Bomb. Breach charges deal force damage and expose armor (−1 AC for 3 turns).",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "force", "armorShred": {"ac": 1, "turns": 3}, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -3654,6 +3663,7 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bonusMp": 4,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: critical hits on 11–12, +4 max MP, drain 2 HP on melee hits."
       },
       {
@@ -3860,6 +3870,7 @@ window.OAKHAVEN.registerSubclasses([
         "spellCostReduce": 1,
         "spellDmgBonus": 2,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: spells cost 1 less MP (minimum 1), +2 spell damage, drain 2 HP on melee hits."
       },
       {
@@ -3959,6 +3970,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🏹",
         "bonusHp": 6,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "thornsDmg": 3,
         "desc": "Passive: +6 max HP, drain 2 HP on melee hits, return 3 damage on melee hits."
       },
@@ -4007,6 +4019,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🌑",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "spellDmgBonus": 2,
         "bonusMp": 4,
         "desc": "Passive: drain 2 HP on melee hits, +2 spell damage, +4 max MP."
@@ -4104,6 +4117,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🌑",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "spellDmgBonus": 2,
         "undeadDmgBonus": 4,
         "desc": "Passive: drain 2 HP on melee hits, +2 spell damage, +4 damage against undead."
@@ -4258,6 +4272,7 @@ window.OAKHAVEN.registerSubclasses([
         "spellDmgBonus": 2,
         "thornsDmg": 3,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: +2 spell damage, return 3 damage on melee hits, drain 2 HP on melee hits."
       },
       {
@@ -4480,11 +4495,11 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🐾",
         "mp": 4,
         "oncePerCombat": true,
-        "castingTime": "action",
+        "castingTime": "bonus",
         "summonKey": "swarm",
         "dmgStat": "might",
         "grantMoveFt": 15,
-        "desc": "Active (4 MP, once per combat): summon Conjured Swarm, gain 15 ft movement this turn."
+        "desc": "Bonus action (4 MP, once per combat): summon Conjured Swarm, gain 15 ft movement this turn."
       },
       {
         "level": 10,
@@ -4521,6 +4536,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🌑",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusSpeedFt": 5,
         "critRange": 11,
         "desc": "Passive: drain 2 HP on melee hits, +5 ft speed, critical hits on 11–12."
@@ -4813,6 +4829,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🔥",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "thornsDmg": 3,
         "bossDmgBonus": 3,
         "desc": "Passive: drain 2 HP on melee hits, return 3 damage on melee hits, +3 damage against bosses."
@@ -5224,6 +5241,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🌑",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "summonHpBonus": 10,
         "bonusSpeedFt": 5,
         "desc": "Passive: drain 2 HP on melee hits, summons gain 10 HP, +5 ft speed."
@@ -5422,7 +5440,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "cleric",
     "name": "Black Powder Domain",
     "source": "Divine Domain",
-    "desc": "Temple Arsenal grants +5 bomb damage, +1 attack, +4 damage against undead. Learn Consecrated Shot and Powder Mass.",
+    "desc": "Temple Arsenal grants +5 bomb damage, +1 attack, +4 damage against undead. Consecrated powder deals radiant damage, doubled against undead. Learn Consecrated Shot and Powder Mass.",
     "abilities": [
       {
         "level": 1,
@@ -5432,9 +5450,10 @@ window.OAKHAVEN.registerSubclasses([
         "bombDmgBonus": 5,
         "bonusAtk": 1,
         "undeadDmgBonus": 4,
-        "desc": "Passive: +5 bomb damage, +1 attack, +4 damage against undead. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +5 bomb damage, +1 attack, +4 damage against undead. Active (8 MP, anytime): craft an Alchemist’s Bomb. Consecrated powder deals radiant damage, doubled against undead.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "radiant", "undeadDouble": true, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -5586,6 +5605,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🧪",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "critRange": 11,
         "thornsDmg": 3,
         "desc": "Passive: drain 2 HP on melee hits, critical hits on 11–12, return 3 damage on melee hits."
@@ -5692,6 +5712,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "💀",
         "summonDmgBonus": 2,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "thornsDmg": 3,
         "desc": "Passive: summons deal +2 damage, drain 2 HP on melee hits, return 3 damage on melee hits."
       },
@@ -6067,6 +6088,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "🧪",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "dmgReduce": 1,
         "bonusMp": 4,
         "desc": "Passive: drain 2 HP on melee hits, take 1 less damage, +4 max MP."
@@ -6223,7 +6245,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "warrior",
     "name": "Buccaneer",
     "source": "Martial Discipline",
-    "desc": "Boarding Charges grants critical hits on 11–12, +5 bomb damage, +5 ft speed. Learn Boarding Hook and Plunder.",
+    "desc": "Boarding Charges grants critical hits on 11–12, +5 bomb damage, +5 ft speed. Chain shot deals piercing damage and pins foes for 2 turns. Learn Boarding Hook and Plunder.",
     "abilities": [
       {
         "level": 1,
@@ -6233,9 +6255,10 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bombDmgBonus": 5,
         "bonusSpeedFt": 5,
-        "desc": "Passive: critical hits on 11–12, +5 bomb damage, +5 ft speed. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: critical hits on 11–12, +5 bomb damage, +5 ft speed. Active (8 MP, anytime): craft an Alchemist’s Bomb. Chain shot deals piercing damage and pins foes for 2 turns.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "piercing", "rootTurns": 2, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -6379,6 +6402,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🔨",
         "bonusAtk": 1,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusHp": 6,
         "desc": "Passive: +1 attack, drain 2 HP on melee hits, +6 max HP."
       },
@@ -6556,7 +6580,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "monk",
     "name": "Way of Concordant Motion",
     "source": "Monastic Way",
-    "desc": "Flowing Forms grants +5 ft speed, +3 healing, recover 1 MP per turn. Learn Harmony Steps and Twin Currents.",
+    "desc": "Flowing Forms grants +1 AC, +5 ft speed, +3 healing, recover 1 MP per turn. Learn Harmony Steps and Twin Currents.",
     "abilities": [
       {
         "level": 1,
@@ -6566,7 +6590,8 @@ window.OAKHAVEN.registerSubclasses([
         "bonusSpeedFt": 5,
         "healBonus": 3,
         "mpRegen": 1,
-        "desc": "Passive: +5 ft speed, +3 healing, recover 1 MP per turn."
+        "bonusAc": 1,
+        "desc": "Passive: +1 AC, +5 ft speed, +3 healing, recover 1 MP per turn."
       },
       {
         "level": 5,
@@ -6766,6 +6791,7 @@ window.OAKHAVEN.registerSubclasses([
         "bonusSpeedFt": 5,
         "bonusHp": 6,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: +5 ft speed, +6 max HP, drain 2 HP on melee hits."
       },
       {
@@ -6798,7 +6824,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "monk",
     "name": "Way of the Unerring Arrow",
     "source": "Monastic Way",
-    "desc": "Steady Draw grants critical hits on 11–12, +3 damage against bosses, +5 ft speed. Learn Seeking Shaft and Rain of Arrows.",
+    "desc": "Steady Draw grants critical hits on 11–12, +3 damage against bosses, +5 ft speed. Bow shots ignore half cover. Learn Seeking Shaft and Rain of Arrows.",
     "abilities": [
       {
         "level": 1,
@@ -6808,7 +6834,7 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bossDmgBonus": 3,
         "bonusSpeedFt": 5,
-        "desc": "Passive: critical hits on 11–12, +3 damage against bosses, +5 ft speed."
+        "desc": "Passive: critical hits on 11–12, +3 damage against bosses, +5 ft speed. Bow shots ignore half cover."
       },
       {
         "level": 5,
@@ -7234,6 +7260,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "💀",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "dmgReduce": 1,
         "bossDmgBonus": 3,
         "desc": "Passive: drain 2 HP on melee hits, take 1 less damage, +3 damage against bosses."
@@ -7387,7 +7414,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "ranger",
     "name": "Gunslinger",
     "source": "Wilds Strider",
-    "desc": "Quickdraw Powder grants critical hits on 11–12, +3 damage against bosses, +5 bomb damage. Learn Fan the Hammer and Deadeye.",
+    "desc": "Quickdraw Powder grants critical hits on 11–12, +3 damage against bosses, +5 bomb damage. Quickdraw charges deal immediate piercing damage (+4) instead of burning. Learn Fan the Hammer and Deadeye.",
     "abilities": [
       {
         "level": 1,
@@ -7397,9 +7424,10 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bossDmgBonus": 3,
         "bombDmgBonus": 5,
-        "desc": "Passive: critical hits on 11–12, +3 damage against bosses, +5 bomb damage. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: critical hits on 11–12, +3 damage against bosses, +5 bomb damage. Active (8 MP, anytime): craft an Alchemist’s Bomb. Quickdraw charges deal immediate piercing damage (+4) instead of burning.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "piercing", "dmgBonus": 8, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -7550,6 +7578,7 @@ window.OAKHAVEN.registerSubclasses([
         "critRange": 11,
         "bonusHp": 6,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: critical hits on 11–12, +6 max HP, drain 2 HP on melee hits."
       },
       {
@@ -7732,7 +7761,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "rogue",
     "name": "Sapper",
     "source": "Guild Craft",
-    "desc": "Siege Kit grants +5 bomb damage, take 1 less damage, +3 damage against bosses. Learn Breach Charge and Demolition.",
+    "desc": "Siege Kit grants +5 bomb damage, take 1 less damage, +3 damage against bosses. Siege charges deal acid damage and strip 2 AC for 2 turns. Learn Breach Charge and Demolition.",
     "abilities": [
       {
         "level": 1,
@@ -7742,9 +7771,10 @@ window.OAKHAVEN.registerSubclasses([
         "bombDmgBonus": 5,
         "dmgReduce": 1,
         "bossDmgBonus": 3,
-        "desc": "Passive: +5 bomb damage, take 1 less damage, +3 damage against bosses. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +5 bomb damage, take 1 less damage, +3 damage against bosses. Active (8 MP, anytime): craft an Alchemist’s Bomb. Siege charges deal acid damage and strip 2 AC for 2 turns.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "acid", "armorShred": {"ac": 2, "turns": 2}, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -7794,7 +7824,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "rogue",
     "name": "Smuggler",
     "source": "Guild Craft",
-    "desc": "Hidden Powder grants +5 ft speed, +5 bomb damage, +1 AC. Learn Smoke Screen and Contraband Cache.",
+    "desc": "Hidden Powder grants +5 ft speed, +5 bomb damage, +1 AC. Smoke bombs deal poison damage and reduce enemy attack by 2 for 3 turns. Learn Smoke Screen and Contraband Cache.",
     "abilities": [
       {
         "level": 1,
@@ -7804,9 +7834,10 @@ window.OAKHAVEN.registerSubclasses([
         "bonusSpeedFt": 5,
         "bombDmgBonus": 5,
         "bonusAc": 1,
-        "desc": "Passive: +5 ft speed, +5 bomb damage, +1 AC. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +5 ft speed, +5 bomb damage, +1 AC. Active (8 MP, anytime): craft an Alchemist’s Bomb. Smoke bombs deal poison damage and reduce enemy attack by 2 for 3 turns.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "poison", "chillTurns": 3, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -7855,6 +7886,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "💀",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bonusSpeedFt": 5,
         "undeadDmgBonus": 4,
         "desc": "Passive: drain 2 HP on melee hits, +5 ft speed, +4 damage against undead."
@@ -7993,7 +8025,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "sorcerer",
     "name": "Black Powder Sorcery",
     "source": "Sorcerous Origin",
-    "desc": "Volatile Blood grants +5 bomb damage, +2 spell damage, return 3 damage on melee hits. Learn Flash Powder and Detonation.",
+    "desc": "Volatile Blood grants +5 bomb damage, +2 spell damage, return 3 damage on melee hits. Volatile fire burns for 3 damage each turn for 2 turns. Learn Flash Powder and Detonation.",
     "abilities": [
       {
         "level": 1,
@@ -8003,9 +8035,10 @@ window.OAKHAVEN.registerSubclasses([
         "bombDmgBonus": 5,
         "spellDmgBonus": 2,
         "thornsDmg": 3,
-        "desc": "Passive: +5 bomb damage, +2 spell damage, return 3 damage on melee hits. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +5 bomb damage, +2 spell damage, return 3 damage on melee hits. Active (8 MP, anytime): craft an Alchemist’s Bomb. Volatile fire burns for 3 damage each turn for 2 turns.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "fire", "dot": {"dmg": 3, "turns": 2, "label": "Volatile Fire"}},
         "craftItem": "alchemist_bomb"
       },
       {
@@ -8060,6 +8093,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "❄",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "dmgReduce": 1,
         "bonusAc": 1,
         "desc": "Passive: drain 2 HP on melee hits, take 1 less damage, +1 AC."
@@ -8109,6 +8143,7 @@ window.OAKHAVEN.registerSubclasses([
         "type": "passive",
         "icon": "💀",
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bossDmgBonus": 3,
         "hpRegen": 1,
         "desc": "Passive: drain 2 HP on melee hits, +3 damage against bosses, recover 1 HP per turn."
@@ -8207,6 +8242,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🔮",
         "bonusSpeedFt": 5,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "spellDmgBonus": 2,
         "desc": "Passive: +5 ft speed, drain 2 HP on melee hits, +2 spell damage."
       },
@@ -8472,6 +8508,7 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🌑",
         "critRange": 11,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "bossDmgBonus": 3,
         "desc": "Passive: critical hits on 11–12, drain 2 HP on melee hits, +3 damage against bosses."
       },
@@ -8761,6 +8798,7 @@ window.OAKHAVEN.registerSubclasses([
         "summonHpBonus": 10,
         "undeadDmgBonus": 4,
         "lifesteal": 2,
+        "meleeDrainOnly": true,
         "desc": "Passive: summons gain 10 HP, +4 damage against undead, drain 2 HP on melee hits."
       },
       {
@@ -8799,7 +8837,7 @@ window.OAKHAVEN.registerSubclasses([
     "classId": "arcanist",
     "name": "School of Black Powder",
     "source": "Arcane Tradition",
-    "desc": "Runepowder grants +5 bomb damage, +2 spell damage, +4 max MP. Learn Arcane Cartridge and Meteor Battery.",
+    "desc": "Runepowder grants +5 bomb damage, +2 spell damage, +4 max MP. Frost charges deal cold damage, root for 1 turn and reduce attack by 2 for 2 turns. Learn Arcane Cartridge and Meteor Battery.",
     "abilities": [
       {
         "level": 1,
@@ -8809,9 +8847,10 @@ window.OAKHAVEN.registerSubclasses([
         "bombDmgBonus": 5,
         "spellDmgBonus": 2,
         "bonusMp": 4,
-        "desc": "Passive: +5 bomb damage, +2 spell damage, +4 max MP. Active (8 MP, anytime): craft an Alchemist’s Bomb.",
+        "desc": "Passive: +5 bomb damage, +2 spell damage, +4 max MP. Active (8 MP, anytime): craft an Alchemist’s Bomb. Frost charges deal cold damage, root for 1 turn and reduce attack by 2 for 2 turns.",
         "ooc": true,
         "mp": 8,
+        "bombMod": {"dmgType": "cold", "rootTurns": 1, "chillTurns": 2, "dot": null},
         "craftItem": "alchemist_bomb"
       },
       {

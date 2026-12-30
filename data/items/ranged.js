@@ -99,7 +99,9 @@
     return training[family].some(id=>[actor.classId,actor.archId,actor.subclassId].includes(id));
   }
   function starter(actor){
-    const family=['gun','bow','crossbow','slingshot'].find(f=>trained(actor,f));
+    const physical=['gun','bow','crossbow','slingshot'];
+    const family=physical.find(f=>training[f].includes(actor.subclassId)) ||
+      physical.find(f=>trained(actor,f));
     return family?{weapon:family+'_1',stack:{id:'ammo_'+family+'_1',qty:10}}:null;
   }
   function weapon(actor){return items[actor?.equipment?.ranged];}

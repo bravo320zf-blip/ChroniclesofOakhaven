@@ -35,6 +35,7 @@ play(function(){
     bonus:{might:mage?0:3,agility:3,arcana:mage?3:0,luck:0,spirit:0}});
    startNewHero();queue=[];
  }
+ let opening,used;
  function battle(style,potions){
    for(let i=0;i<600&&activeCombat&&state.hp>0;i++){
      const s=v.state;
@@ -47,12 +48,32 @@ play(function(){
      if(!s.hero.actionUsed){
        if(potions&&state.hp<=20&&!s.hero.bonusUsed&&state.backpack.some(e=>getEntryId(e)==='health_potion'))combatItem('potion');
        const target=v.getSelectedEnemy();
+       if(opening){
+         const ab=opening;opening=null;
+         if(ab.craftItem==='alchemist_bomb'&&!ab.dmgDice)combatItem('bomb');
+         else combatSubclassAbility(ab,{onCommit:()=>{used=true}});
+         if(s.targetMode?.type==='teleport'){
+           const h=s.hero;
+           for(const [x,y] of [[1,0],[-1,0],[0,-1],[0,1]]){
+             if(!s.targetMode)break;
+             v.handleTileClick(h.x+x,h.y+y);
+           }
+         }else if(s.targetMode)v.handleTileClick(target.x,target.y);
+         if(!used && ab.type==='active')opening=ab;
+         if(s.targetMode)v.cancelTargetMode();
+         if(!activeCombat||s.hero.actionUsed||s.moving)continue;
+       }
+       if(style==='frost'&&v.getUnitDistFt(s.hero,target)<=10){
+         combatSpell('Frost Nova');
+         if(s.targetMode)v.handleTileClick(target.x,target.y);
+         if(!activeCombat||s.hero.actionUsed)continue;
+       }
        if(style==='arcanist'){combatSpell('Firebolt');if(s.targetMode)v.handleTileClick(target.x,target.y)}
        if(style==='ranger')combatRangedStrike(target);
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatStrike();
        if(!s.hero.actionUsed&&!s.moving&&activeCombat)combatRangedStrike(target);
        // Close the gap when the selected shooter can outrange the equipped bow.
-       if(style==="ranger"&&activeCombat&&!s.moving&&!s.hero.actionUsed&&s.hero.moveLeft>=5){
+       if((style==="ranger"||process.env.MATRIX)&&activeCombat&&!s.moving&&!s.hero.actionUsed&&s.hero.moveLeft>=5){
          let best=v.getUnitDistFt(s.hero,target),tile;
          s.reachable.dist.forEach((row,y)=>row.forEach((cost,x)=>{
            if(cost>0&&cost<=s.hero.moveLeft){
@@ -62,7 +83,7 @@ play(function(){
          }));
          if(tile){
            v.handleTileClick(tile.x,tile.y);
-           if(queue.length||s.moving)continue;
+           if(s.moving||s.hero.x===tile.x&&s.hero.y===tile.y)continue;
          }
        }
        if(s.moving)continue;
@@ -70,6 +91,75 @@ play(function(){
      if(activeCombat&&!activeCombat.victoryPending)endHeroTurn();
    }
    assert.ok(!activeCombat,'battle stalled');
+ }
+ // MATRIX=1, 5 or 10 runs every subclass/race pairing with a shared seed per race.
+ // Skip rendering and writes, keep character creation, targeting, damage and enemy turns.
+ if(process.env.MATRIX){
+   const level=Number(process.env.MATRIX);
+   assert.ok([1,5,10].includes(level));
+   const noop=()=>{};
+   rollTavernPatrons=toast=renderSheet=renderPartyBar=saveToSlot=enterTown=addLog=renderAdvPage=renderCombatPanel=noop;
+   ADVENTURES._trial={id:"_trial",title:"Road",isRandomEncounter:true,pages:{
+     1:{title:"Road",text:"Go",choices:[]},
+     2:{title:"Road",text:"Raid",choices:[],enemy:{name:"Road Cutthroat",hp:level===1?23:31,dmg:4,atk:3,ac:11,xp:1,gold:0}}
+   }};
+   const tested=new Set();
+   for(const sc of SUBCLASSES){
+     const cls=ARCHETYPES.find(a=>a.id===sc.classId);
+     for(const [i,race] of RACES.entries()){
+       let seed=32482+i*179;
+       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+       const frost=cls.spells.includes('Frost Nova')&&!cls.spells.includes('Firebolt');
+       const spell=frost||cls.spells.includes('Firebolt');
+       Object.assign(creation,{archId:cls.id,subclassId:sc.id,raceId:race.id,pts:0,
+         skills:cls.skills.slice(0,2),spells:cls.spells.slice(0,2),abilities:[],
+         bonus:{might:spell?0:3,agility:3,arcana:spell?3:0,luck:0,spirit:0}});
+       startNewHero();queue=[];
+       assert.equal(getHeroSubclass(state).id,sc.id);
+       assert.equal(state.classId,cls.id);
+       assert.equal(state.raceId,race.id);
+       while(state.level<level)gainXp(Progression.heroCost(state)-state.xp);
+       state.baseStats[spell?"arcana":"agility"]+=level-1;
+       state.unspentStatPts=0;
+       state.hp=getDerived(state).maxHp;state.mp=getDerived(state).maxMp;
+       const ab=sc.abilities.find(a=>a.level===level);
+       used=false;opening=null;
+       if(ab?.type==='active'){
+         if(ab.ooc&&ab.craftItem&&!ab.dmgDice){
+           const mp=state.mp;
+           useOocSubclassAbility(ab);
+           used=state.mp<mp;
+         }
+         if(!used||ab.craftItem==='alchemist_bomb')opening=ab;
+       }
+       startAdventure('_trial');goToAdvPage(2);
+       battle(frost?'frost':spell?'arcanist':state.equipment.ranged?'ranger':'warrior',false);
+       if(ab?.type==='active'&&!used)console.error('unused',sc.id,race.id);
+       assert.equal(state.encounterHistory[0].outcome,state.hp>0?'Victory':'Defeat');
+       tested.add(sc.id+'/'+race.id);
+       console.log(cls.id,sc.id,race.id,state.hp,state.encounterHistory[0].dealt);
+     }
+   }
+   assert.equal(tested.size,SUBCLASSES.length*RACES.length);
+   return;
+ }
+ // Specialty weapons, scoped drain and powder effects must not change shared items.
+ {
+   const gear=(classId,subclassId)=>rangedGear.starter({classId,subclassId});
+   assert.equal(gear("ranger","ranger_briar_trapper").weapon,"slingshot_1");
+   assert.equal(gear("ranger","ranger_vampire_slayer").stack.id,"ammo_crossbow_1");
+   assert.equal(gear("rogue","rogue_underfoot").weapon,"slingshot_1");
+   assert.equal(gear("monk","monk_way_of_the_unerring_arrow").weapon,"bow_1");
+   const actor=subclassId=>({subclassId,level:1});
+   assert.equal(rangedDrain(actor("ranger_snake_speaker"),{lifesteal:3}),1);
+   assert.equal(rangedDrain(actor("arcanist_blood_mage"),{lifesteal:3}),3);
+   const mix=id=>bombFor(actor(id),"alchemist_bomb");
+   assert.equal(mix("rogue_smuggler").chillTurns,3);
+   assert.equal(mix("rogue_sapper").armorShred.ac,2);
+   assert.equal(mix("cleric_black_powder_domain").undeadDouble,true);
+   assert.equal(mix("champion").dot.dmg,2);
+   assert.equal(mix("champion").armorShred,undefined);
+   assert.ok(isBonusAbility(getUnlockedSubclassAbilities({subclassId:"barbarian_path_of_the_hive_tender",level:5})[1]));
  }
  // Catalog estimate only. Count all printed fights and the best ending once per quest.
  if(process.env.CATALOG){

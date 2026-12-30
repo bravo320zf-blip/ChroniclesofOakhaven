@@ -73,14 +73,14 @@ window.OAKHAVEN.registerRaces([
     id: "gearforged",
     name: "Gearforged",
     icon: "⚙️",
-    trait: "Brass Chassis: -2 DMG Taken, 2 Thorns backlash, +1 Lockpicking.",
-    desc: "+1 Might, +4 Max HP, +1 AC • -2 DMG Taken, 2 Thorns, +1 Lockpicking. Living clockwork constructs bound with eternal soul-sparks.",
+    trait: "Brass Chassis: -1 DMG Taken, 2 Thorns backlash, +1 Lockpicking.",
+    desc: "+1 Might, +4 Max HP, +1 AC • -1 DMG Taken, 2 Thorns, +1 Lockpicking. Living clockwork constructs bound with eternal soul-sparks.",
     statBonuses: { might: 1 },
     bonusHp: 4,
     bonusMp: 0,
     bonusAc: 1,
     bonusGold: 0,
-    passives: { dmgReduce: 2, thornsDmg: 2, skillBonus: { Lockpicking: 1 } }
+    passives: { dmgReduce: 1, thornsDmg: 2, skillBonus: { Lockpicking: 1 } }
   },
   {
     id: "gnoll",

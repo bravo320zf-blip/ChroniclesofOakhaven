@@ -16410,12 +16410,19 @@
       renderSheet();
     }
 
+    function rangedDrain(actor, totals) {
+      const meleeOnly = getUnlockedSubclassAbilities(actor).reduce((n,ab) =>
+        n + (ab.meleeDrainOnly ? ab.lifesteal : 0), 0);
+      return Math.max(0, totals.lifesteal - meleeOnly);
+    }
+
     function rangedDefense(target, los) {
       const v = window.OAKHAVEN.VTT;
       const engaged = !activeCombat.stunned && v.getLivingEnemies().some(e => !e.stunned && v.getUnitDistFt(e,v.state.hero)<=5);
       const guarded = !activeCombat.stunned && target && v.getLivingEnemies().some(e => e!==target && !e.stunned &&
         /guard|shield|knight|sentinel|warden/i.test(e.name) && v.getUnitDistFt(e,target)<=5);
-      const cover = los?.halfCover ? (hasSkill(state,"Perception") ? 1 : 2) : 0;
+      const steadyDraw = state.subclassId==="monk_way_of_the_unerring_arrow" && rangedGear.profile(state)?.family==="bow";
+      const cover = los?.halfCover && !steadyDraw ? (hasSkill(state,"Perception") ? 1 : 2) : 0;
       const suppressed = activeCombat.suppressedRound != null && activeCombat.suppressedRound === v.state?.round;
       return {engaged,ac:cover + (guarded?2:0) + (engaged?3:0) + (suppressed?2:0),
         reasons:[cover && "Cover +"+cover,guarded && "Shield guard +2",engaged && "In melee +3, no aim bonus",suppressed && "Suppression +2"].filter(Boolean).join(", ")};
@@ -16502,9 +16509,10 @@
             activeCombat.nextAttackMods = null;
           }
           if (v?.state && selE) v.spawnFloatDelayed(selE.x, selE.y, isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? "#fde047" : "#fb923c", fxRes.impactMs);
-          if (subP.lifesteal > 0) {
-            state.hp = Math.min(d.maxHp, state.hp + subP.lifesteal);
-            rExtra += ` (+${subP.lifesteal} HP drained)`;
+          const drain=rangedDrain(state,subP);
+          if (drain > 0) {
+            state.hp = Math.min(d.maxHp, state.hp + drain);
+            rExtra += ` (+${drain} HP drained)`;
           }
           if (isCrit && ks.ks_fateweaver && state.currentLuck < d.maxLuck) {
             state.currentLuck = Math.min(d.maxLuck, state.currentLuck + 1);
@@ -17441,6 +17449,14 @@
       return tags;
     }
 
+    // The thrower determines the powder mix. Shared inventory keeps the original item.
+    function bombFor(actor,id) {
+      const base=ITEMS_DB[id];
+      if(id!=="alchemist_bomb")return base;
+      const ab=getUnlockedSubclassAbilities(actor).find(a=>a.bombMod);
+      return ab ? {...base,...ab.bombMod,name:ab.name,desc:ab.desc} : base;
+    }
+
     function combatItem(kind) {
       if (!activeCombat || activeCombat.victoryPending) return;
       const v = window.OAKHAVEN?.VTT;
@@ -17501,7 +17517,7 @@
         const i = state.backpack.findIndex(e => ITEMS_DB[getEntryId(e)]?.type === "bomb");
         if (i === -1) return toast("No bombs or throwables in backpack!", "bad");
         const peekId = getEntryId(state.backpack[i]);
-        const peekIt = ITEMS_DB[peekId];
+        const peekIt = bombFor(state,peekId);
         beginAbilityTargeting("bomb", { name: peekIt?.name || "Alchemist Bomb", icon: "💣" }, { key: "item:bomb", weapon: v?.state?.weapon }, ({ target }) => {
           if (!activeCombat || activeCombat.victoryPending) return;
           if (!checkVttActionReady()) return;
@@ -17509,7 +17525,7 @@
           if (slotIdx === -1) return toast("No bombs or throwables in backpack!", "bad");
           consumeVttAction();
           const usedId = consumeOneFromSlot("backpack", slotIdx);
-          const it = ITEMS_DB[usedId];
+          const it = bombFor(state,usedId);
           const alchBombBonus = hasSkill(state, "Alchemy") ? 3 : 0;
           const diceSpec = it.dmgDice || (usedId === "alchemist_bomb" ? "2d6" : null);
           let rollInfo = "";
@@ -19421,7 +19437,9 @@
       if (totalDamageDealt > 0) {
         let siphon = 0;
         if (ab.lifeDrainPct) siphon += Math.max(1, Math.round(totalDamageDealt * (ab.lifeDrainPct > 1 ? ab.lifeDrainPct / 100 : ab.lifeDrainPct)));
-        if (cSubP.lifesteal > 0) siphon += cSubP.lifesteal;
+        const melee = target && v.getUnitDistFt(compUnit,target)<=5 &&
+          !ab.aoe && ["physical","piercing","slashing","bludgeoning"].includes(ab.dmgType||"physical");
+        siphon += melee ? cSubP.lifesteal : rangedDrain(compRef,cSubP);
         if (siphon > 0) {
           compRef.hp = Math.min(cd.maxHp, compRef.hp + siphon);
           compUnit.hp = compRef.hp;
@@ -19787,8 +19805,9 @@
             dmg = elem.dmg;
             sfx(isCrit ? "crit" : "sword");
             applyCombatDamage(dmg, [target]);
-            if (cSubP.lifesteal > 0) {
-              compRef.hp = Math.min(cd.maxHp, compRef.hp + cSubP.lifesteal);
+            const drain = shot ? rangedDrain(compRef,cSubP) : cSubP.lifesteal;
+            if (drain > 0) {
+              compRef.hp = Math.min(cd.maxHp, compRef.hp + drain);
               compUnit.hp = compRef.hp;
             }
             if (isCrit && cSkills.includes("Intimidation")) {
@@ -19852,10 +19871,10 @@
           executeCompanionAbility(compRef, compUnit, ab, { cd, cSubP, target, v, kind: "ability" });
         } else if (ai.canAttack && bombIdx !== -1 && Math.random() < 0.45) {
           const bombId = Party.consumeOneFromArray(bombFromSelf ? compRef.inventory : state.sharedPouch, bombIdx);
-          const bomb = ITEMS_DB[bombId];
+          const bomb = bombFor(compRef,bombId);
           const tinkerBonus = cSkills.includes("Tinkering") ? 2 : 0;
           const bDr = bomb?.dmgDice ? rollDiceSpec(bomb.dmgDice) : { total: 0 };
-          let bDmg = Math.max(6, (bDr.total || 0) + (bomb?.dmg || 8) + Math.floor((cd.s.agility || 3) / 2) + (cSubP.bombDmgBonus || 0) + tinkerBonus);
+          let bDmg = Math.max(6, (bDr.total || 0) + (bombId==="alchemist_bomb" ? bomb.dmgBonus : (bomb?.dmg || 8)) + Math.floor((cd.s.agility || 3) / 2) + (cSubP.bombDmgBonus || 0) + tinkerBonus);
           if (bomb?.undeadDouble && activeCombat.undead) bDmg *= 2;
           const bElem = applyElementalMod(bDmg, bomb?.dmgType || "fire", activeCombat);
           bDmg = bElem.dmg;
@@ -19864,6 +19883,8 @@
           const fx = v.playAbilityVfx({ kind: "bomb", obj: { ...bomb, name: bomb?.name || "Bomb" }, fromUnit: compUnit, toUnit: target, targeting: { mode: "ranged", rangeFt: 30 } });
           applyCombatDamage(bDmg, foes);
           if (bomb?.chillTurns || cSubP.bombChillTurns) activeCombat.chilled = Math.max(activeCombat.chilled || 0, bomb?.chillTurns || cSubP.bombChillTurns);
+          if (bomb?.rootTurns) activeCombat.rooted = Math.max(activeCombat.rooted || 0,bomb.rootTurns);
+          if (bomb?.armorShred) activeCombat.armorShred = {...bomb.armorShred};
           if (bomb?.stunTurns) activeCombat.stunned = Math.max(activeCombat.stunned || 0, bomb.stunTurns);
           if (bomb?.dot) activeCombat.dot = { dmg: bomb.dot.dmg || 3, turns: bomb.dot.turns || 2, label: bomb.dot.label || "Alchemical Burn" };
           foes.forEach(f => v.spawnFloatDelayed(f.x, f.y, `💣 -${bDmg}`, "#fb923c", fx.impactMs));
@@ -20674,11 +20695,13 @@
         badges: ["⚡ Bonus Action", "✨ Self", "Restores HP"],
         desc: "Drink a healing potion or food from your backpack to restore HP immediately using your Bonus Action. Disabled when Iron Will Challenge is active."
       });
+      const nextBomb=state.backpack.find(e=>ITEMS_DB[getEntryId(e)]?.type==="bomb");
+      const throwable=nextBomb && bombFor(state,getEntryId(nextBomb));
       bindAbilityInspect(btnBombEl, {
-        title: "💣 Alchemist Bomb",
+        title: "💣 "+(throwable?.name || "Bomb"),
         source: "Consumable Throwable",
         badges: ["Action", bombTgt.badge, "Explosive Damage"],
-        desc: "Hurl a volatile bomb at any enemy in the yellow 30 ft range for guaranteed explosive damage that bypasses Armor Class."
+        desc: throwable?.desc || "Throw a bomb at an enemy within 30 ft. Bypasses Armor Class."
       });
       bindAbilityInspect(torchBtn, {
         title: "🔥 Pitch Torch",
@@ -21295,7 +21318,12 @@
         const addSkill = (lbl, cls, tip = "") => skillChips.push(`<span ${tip ? `title="${tip}"` : ""} class="px-2.5 py-1 rounded-md border text-xs font-semibold ${cls}">${lbl}</span>`);
 
         if (passives.dmgReduce > 0)     addCombat(`-${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
-        if (passives.lifesteal > 0)     addCombat(`+${passives.lifesteal} Drain/Hit`, "bg-rose-950/75 border-rose-600/50 text-rose-200");
+        if (passives.lifesteal > 0) {
+          const drain=rangedDrain(activeChar,passives);
+          const label=drain===passives.lifesteal ? `+${drain} Drain/Hit` :
+            `+${passives.lifesteal} Melee Drain`+(drain ? ` / +${drain} Ranged` : "");
+          addCombat(label, "bg-rose-950/75 border-rose-600/50 text-rose-200");
+        }
         if (passives.thornsDmg > 0)     addCombat(`${passives.thornsDmg} Thorns`, "bg-amber-950/75 border-amber-600/50 text-amber-200");
         if (passives.spellDmgBonus > 0) addCombat(`+${passives.spellDmgBonus} Spell DMG`, "bg-indigo-950/75 border-indigo-500/50 text-indigo-200");
         if (passives.spellCostReduce > 0) addCombat(`-${passives.spellCostReduce} Spell MP`, "bg-cyan-950/75 border-cyan-600/50 text-cyan-200");
