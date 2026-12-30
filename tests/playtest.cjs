@@ -176,14 +176,15 @@ play(function(){
    const crossfire=process.env.GAUNTLET==="crossfire";
    const level=5;
    const pages={1:{title:"Road",text:"Approach",choices:[]}};
-   for(let i=2;i<=4;i++)pages[i]={title:"Pass",text:"Fight",choices:[],
-     enemy:{name:(crossfire?i!==3:i===3)?"Road Archer":"Road Raider",xp:1,gold:0,
+   const length=process.env.EXTENDED?6:3;
+   for(let i=2;i<=length+1;i++)pages[i]={title:"Pass",text:"Fight",choices:[],
+     enemy:{name:(process.env.BANDS?"Four ":"")+((crossfire?i%3!==0:i%3===0)?"Road Archer":"Road Raider")+(process.env.BANDS?"s":""),...(process.env.BANDS?{roadTokens:Array(4).fill(null)}:{}),xp:1,gold:0,
        ...(crossfire?{hp:26,dmg:6,atk:5,ac:14}:{hp:21,dmg:4,atk:3,ac:11})}};
    ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
    for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion","vanguard","warrior_pugilist"]){
      const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
      const priest=cls.id==="cleric",bow=cls.id==="ranger";
-     const clears=[0,0,0];
+     const clears=Array(length).fill(0), hp=clears.slice(), mp=clears.slice(), doses=clears.slice();
      for(let i=0;i<trials;i++){
        let seed=51679+i*139;
        Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -198,7 +199,9 @@ play(function(){
        if(global.team)state.party=[OAKHAVEN.Party.buildRandomAdventurer(level,true,new Set(),{
          classes:ARCHETYPES.filter(c=>c.id==="warrior"),itemsDb:ITEMS_DB,spells:SPELLS_LIST})];
        startAdventure("_road");
-       for(let j=0;j<3;j++){
+       const potions=()=>state.backpack.reduce((n,e)=>n+(getEntryId(e)==="health_potion"?getEntryQty(e):0),0);
+       const initial=potions();
+       for(let j=0;j<length;j++){
          goToAdvPage(2+j);
          // Use repeatable terrain and keep all starting squares clear.
          for(const row of v.state.grid)row.fill("open");
@@ -211,9 +214,11 @@ play(function(){
          battle(bow?"ranger":"warrior",true);
          if(state.hp<=0)break;
          clears[j]++;
+         hp[j]+=state.hp;mp[j]+=state.mp;doses[j]+=initial-potions();
        }
      }
-     console.log(id,clears,trials);
+     const means=a=>a.map((n,i)=>clears[i]?Math.round(n*10/clears[i])/10:null).join(",");
+     console.log(id,clears.join(","),trials,"HP",means(hp),"MP",means(mp),"potions used",means(doses));
    }
    return;
  }
@@ -592,12 +597,14 @@ play(function(){
      ["bk_bol_18_aboleths_grotto",10,3,0],["bk_bol_24_void_citadel",15,3,0],
      ["attrition",1,2,1],["potions",1,2,1],["recovery",1,2,1]
    ]){
+     if(process.env.ONLY_GRIM && name!=="bk_pt_05_grimspire")continue;
      const mage=level===1,style=mage?"arcanist":"ranger";
      const clear=[0,0,0],hp=[0,0,0],mp=[0,0,0];
      for(let n=0;n<trials;n++){
        let seed=40571+n*137;
        Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
        hero(style);
+       if(process.env.STORY_PACE)state.difficulty="adventurer";
        while(state.level<level) gainXp(Progression.heroCost(state)-state.xp);
        state.baseStats.agility+=level-1;state.unspentStatPts=0;
        if((global.team||global.gearedSolo)&&!count){
@@ -625,9 +632,15 @@ play(function(){
        startAdventure(count?"_test":name);
        for(let k=0;k<(mage?3:1);k++){
          goToAdvPage(page+k);
+         if(name==="bk_pt_05_grimspire"){
+           const guarded=global.team && state.difficulty!=="adventurer";
+           assert.equal(v.state.enemies.some(e=>e.role==="Guard"),guarded);
+           if(guarded)assert.equal(activeCombat.bossCd,2);
+         }
          if(count)assert.equal(v.state.enemies.length,count);
          if(count>=3){
            assert.deepEqual(v.state.enemies.slice(0,3).map(e=>e.role),["Commander","Guard","Medic"]);
+           assert.equal(new Set(v.state.enemies.map(e=>e.isRanged)).size,state.difficulty==="adventurer"?1:2);
            assert.equal(v.state.formation,name==="volley"?"Staggered volley":"Pincer");
            assert.equal(new Set(v.state.enemies.map(e=>e.x+","+e.y)).size,count);
          }

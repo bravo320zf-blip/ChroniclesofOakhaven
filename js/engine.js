@@ -15890,7 +15890,7 @@
       if (!scaling.partyCount && ["veteran","adventurer"].includes(scaling.mode.id)) {
         const fight = state.activeAdv?.id + ":" + pageNum;
         if (fight === "bk_pt_05_grimspire:7" && isBoss) {
-          hp = Math.round(hp * .68);
+          hp = Math.round(hp * (scaling.mode.id === "adventurer" ? .68 : .76));
           dmg = Math.max(2, Math.round(dmg * .80));
           ac = Math.max(10, ac - 1);
         } else if (fight === "bk_bol_24_void_citadel:3" && isBoss) {
@@ -15906,6 +15906,13 @@
           dmg = Math.max(2, Math.round(dmg * (1 - relief * (isBoss ? .30 : .25))));
           ac = Math.max(10, ac - Math.floor(tier / 5));
         }
+      }
+      // Give a party a second threat without increasing single-target burst.
+      const broodGuard = isBoss && quest?.id === "bk_pt_05_grimspire" && Number(pageNum) === 7
+        && scaling.partyCount >= 1 && scaling.mode.id !== "adventurer";
+      if (broodGuard) {
+        scaling.bossCd = 2;
+        notes.push("A brood guard protects the Matriarch. Separate them to deny her cover against ranged attacks.");
       }
       if (holdsLine()) notes.push("Hold the Line • Block 1 extra damage, brace against the first slam and gain Shield after a kill. Shield Advance blocks up to 3 extra damage from the first ranged hit between turns and grants +10 ft next turn.");
       if (state.trailWard) {
@@ -15950,7 +15957,8 @@
         difficultyId: scaling.mode.id,
         difficultyLabel: scaling.mode.label,
         rewardMult: scaling.rewardMult,
-        extraMinions: scaling.extraMinions,
+        extraMinions: scaling.extraMinions + Number(broodGuard),
+        broodGuard,
         noPotions: scaling.noPotions,
         heroDmgMult: scaling.heroDmgMult || 1,
         resist: tactics.resist,

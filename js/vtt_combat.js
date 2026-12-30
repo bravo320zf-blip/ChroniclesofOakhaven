@@ -709,14 +709,35 @@
           rooted: 0
         };
       });
+      if (activeCombat.broodGuard && enemies[baseEnemyCount]) {
+        const guard = enemies[baseEnemyCount];
+        guard.role = "Guard";
+        guard.name = "Phase Spider · Brood Guard";
+        guard.artPath = enemies[0].artPath;
+        guard.icon = enemies[0].icon;
+      }
       // Specialize existing members of organized bands without adding extra turns.
-      if(!activeCombat.isBoss && baseEnemyCount>=4 &&
+      const mixedBand = heroState.level >= 5 && activeCombat.difficultyId !== "adventurer";
+      if(!activeCombat.isBoss && baseEnemyCount >= (mixedBand ? 3 : 4) &&
           /bandit|brigand|raider|archer|soldier|mercenar|pirate|cultist|guard/i.test(activeCombat.name)){
-        ["Commander","Guard","Medic"].forEach((role,i)=>{
-          enemies[i].role=role;
-          enemies[i].name+=" · "+role;
-        });
-        activeCombat.log.unshift("Commander grants +1 attack within 10 ft. Guard shields adjacent allies from shots. Medic can heal one ally once.");
+        if (baseEnemyCount >= 4) {
+          ["Commander","Guard","Medic"].forEach((role,i)=>{
+            enemies[i].role=role;
+            enemies[i].name+=" · "+role;
+          });
+          activeCombat.log.unshift("Commander grants +1 attack within 10 ft. Guard shields adjacent allies from shots. Medic can heal one ally once.");
+        }
+        // A melee screen for archers, a back-line shooter for melee bands.
+        if (mixedBand) {
+          const specialist = enemies[isRanged ? 1 : baseEnemyCount-1];
+          specialist.isRanged = !isRanged;
+          if (!specialist.role) {
+            specialist.role = isRanged ? "Guard" : "Marksman";
+            specialist.name += " · " + specialist.role;
+          }
+          activeCombat.log.unshift(isRanged ? "The guard closes to melee while archers spread out." :
+            "A marksman covers the advance. Break sight or engage up close.");
+        }
       }
       if (extraMinions > 0) {
         const sumHp = enemies.reduce((a, b) => a + b.hp, 0);

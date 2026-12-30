@@ -39,15 +39,15 @@ window.OAKHAVEN.registerSubclasses([
     abilities: [
       {
         level: 1, name: "Spiked Bulwark", type: "passive", icon: "🛡️",
-        bonusAc: 1, bonusHp: 5, thornsDmg: 4, dmgReduce: 1,
-        desc: "Passive: +1 AC, +5 Max HP, -1 DMG Taken, and melee attackers suffer 4 Thorns damage."
+        bonusAc: 1, bonusHp: 5, thornsDmg: 3, dmgReduce: 1,
+        desc: "Passive: +1 AC, +5 Max HP, -1 DMG Taken, and melee attackers suffer 3 Thorns damage."
       },
       {
         level: 5, name: "Aegis Reflect & Slam", type: "active", icon: "🛡️",
-        mp: 3, dmgDice: "1d8", dmgStat: "might", dmgType: "bludgeoning",
-        shieldTurns: 3, reflectTurns: 2, pushFt: 10, stunTurns: 1,
+        mp: 5, dmgDice: "1d8", dmgStat: "might", dmgType: "bludgeoning",
+        shieldTurns: 2, reflectTurns: 2, pushFt: 10, stunTurns: 1,
         epicVfx: "epic_fortress",
-        desc: "Active (3 MP): Slam for 1d8 + Might, push 10ft, STUN (1t), raise +3 AC (3t), & Reflect 50% dmg (2t)."
+        desc: "Active (5 MP): Slam for 1d8 + Might, push 10ft, STUN (1t), raise +3 AC (2t), & Reflect 50% dmg (2t)."
       },
       {
         level: 10, name: "Unbreakable Bastion", type: "active", icon: "🏰",
@@ -309,10 +309,10 @@ window.OAKHAVEN.registerSubclasses([
       },
       {
         level: 5, name: "Briar Snare-Field", type: "active", icon: "🌿",
-        mp: 3, aoe: { radiusSq: 2, hazard: "web", duration: 3, dmgPerTurn: 4, label: "Razor Briars" },
-        dmgDice: "2d6", dmgStat: "spirit", dmgType: "nature", rootTurns: 2, dot: { dmg: 4, turns: 3, label: "Bleeding" },
+        mp: 5, aoe: { radiusSq: 2, hazard: "web", duration: 3, dmgPerTurn: 3, label: "Razor Briars" },
+        dmgDice: "2d6", dmgStat: "spirit", dmgType: "nature", rootTurns: 2, dot: { dmg: 3, turns: 2, label: "Bleeding" },
         epicVfx: "epic_nature",
-        desc: "Active (3 MP): Grow Razor Briars AoE (2d6 + Spirit dmg), root foes in the field for 2 turns & inflict Bleed (4/t, 3t)."
+        desc: "Active (5 MP): Deal 2d6 + Spirit, root for 2 turns and bleed for 3 damage per turn for 2 turns. Briars deal 3 damage per turn for 3 turns."
       },
       {
         level: 10, name: "Awaken Ironwood Treant", type: "active", icon: "🌳",
