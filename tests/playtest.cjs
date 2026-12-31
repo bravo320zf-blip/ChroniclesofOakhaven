@@ -14,6 +14,7 @@ for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   if(path==='js/engine.js')s=s.replace(/initLaunchScreen\(\);\s*}\)\(\);\s*$/, 'global.play=fn=>eval("("+fn+")()");})();');
   if(path==='js/vtt_combat.js' && process.env.MAPS)
     s=s.replace('function buildGridForMap(', 'global.mapTest={buildGridForMap,computeReachable,checkLineAndCover,resolveMapUrl};\n  function buildGridForMap(');
+  if(path==="js/town_interiors.js" && process.env.PATHS) s=s.replace("global.OAKHAVEN.Interiors = Interiors;", "global.pathDefs=INTERIOR_DEFS; global.OAKHAVEN.Interiors = Interiors;");
   vm.runInThisContext(s,{filename:path});
 }
 global.OAKHAVEN_NARRATOR=null;
@@ -38,6 +39,41 @@ play(function(){
    startNewHero();queue=[];
  }
  let opening,used,repeatHeal;
+ if(process.env.PATHS){
+   const wm=OAKHAVEN.worldMap, byId=wm.BY_ID;
+   const opposite={north:'south',south:'north',west:'east',east:'west'};
+   let count=0;
+   for(const n of Object.values(byId)){
+     for(const [dir,exit] of Object.entries(n.exits)){
+       const edge=n.id+' '+dir+' -> '+exit.targetId;
+       const t=wm.getNeighbor(n.id,dir);
+       assert.equal(t?.id,exit.targetId,edge);
+       const back=exit.toDir||opposite[dir];
+       assert.equal(wm.getNeighbor(t.id,back)?.id,n.id,edge);
+       const dx=t.mapPos.xPct-n.mapPos.xPct, dy=t.mapPos.yPct-n.mapPos.yPct;
+       assert.ok(({north:-dy,south:dy,west:-dx,east:dx})[dir]>0.00001,edge);
+       const zone=global.pathDefs[n.id]?.triggerZones?.find(z=>z.dir===dir);
+       if(n.id!=='oakhaven' && t.id!=='oakhaven'){
+         assert.equal(zone?.targetId,t.id,edge);
+         assert.equal(zone.spawnDir,back,edge);
+         const traveler={active:true,locationId:n.id,def:global.pathDefs[n.id],
+           isTriggerZoneAccessible:()=>true,stopWalk(){},enter(id,opts){this.arrival=[id,opts.spawnDir];}};
+         OAKHAVEN.Interiors.triggerPathZone.call(traveler,zone);
+         assert.deepEqual(traveler.arrival,[t.id,back],edge);
+         const spawn=global.pathDefs[t.id].spawnsByDir[back];
+         assert.notEqual(global.pathDefs[t.id].grid[spawn.y][spawn.x],'#',edge);
+       }
+       count++;
+     }
+   }
+   const route=wm.getShortestPath('poi_shrouded_lochs','poi_standing_stones_of_elen');
+   assert.equal(route.steps,11);
+   assert.equal(route.nextDir,'north');
+   assert.equal(wm.getShortestPath(route.nextNodeId,'poi_standing_stones_of_elen').nextDir,'east');
+   assert.ok(global.pathDefs[route.nextNodeId].encounterRoadBend);
+   console.log(count,'directed paths checked across',Object.keys(byId).length,'nodes');
+   return;
+ }
  if(process.env.MAPS){
    const {buildGridForMap,computeReachable,checkLineAndCover,resolveMapUrl}=global.mapTest;
    const {mapGrids,encounters,quests,biomes}=OAKHAVEN.battleMaps;

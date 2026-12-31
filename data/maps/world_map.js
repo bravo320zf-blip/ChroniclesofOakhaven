@@ -110,6 +110,97 @@
     }
   }
 
+  // The graph builder assigns free gates at crowded junctions. Straight interpolation
+  // between towns can put a pin behind its gate. Trace these roads through their
+  // existing nodes, preserving saves, distances, destinations and side quests.
+  const opposite = {north:"south",south:"north",east:"west",west:"east"};
+  const cardinal = {N:"north",E:"east",S:"south",W:"west"};
+  function traceRoad(from, to, bearings, pins, returns = {}) {
+    const chain = [BY_ID["poi_"+from]];
+    const changes = new Map();
+    function assign(node, target, dir, back) {
+      const exit = Object.values(node.exits).find(e => e.targetId === target.id);
+      if (!exit) return false;
+      if (!changes.has(node)) changes.set(node, new Map());
+      changes.get(node).set(exit, {dir,back});
+      return true;
+    }
+    for (const [i,letter] of [...bearings].entries()) {
+      const node = chain[i];
+      if (!node) return;
+      const links = Object.values(node.exits).filter(e => i === 0 ? e.destLocId === to :
+        e.targetId !== chain[i-1].id && !BY_ID[e.targetId]?.hiddenUntilDiscovered);
+      if (links.length !== 1) return;
+      const next = BY_ID[links[0].targetId];
+      const dir = cardinal[letter], back = cardinal[returns[i+1]] || opposite[dir];
+      if (!next || !assign(node,next,dir,back) || !assign(next,node,back,dir)) return;
+      chain.push(next);
+    }
+    if (chain.at(-1).id !== "poi_"+to || pins.length !== chain.length-2) return;
+    // Validate the whole chain before changing either end of any connection.
+    for (const [node, edits] of changes) {
+      const keys = Object.entries(node.exits).map(([d,e]) => edits.get(e)?.dir || d);
+      if (new Set(keys).size !== keys.length) return;
+    }
+    for (const [node, edits] of changes) {
+      node.exits = Object.fromEntries(Object.entries(node.exits).map(([d,e]) => {
+        const edit = edits.get(e);
+        if (!edit) return [d,e];
+        if (edit.back === opposite[edit.dir]) delete e.toDir;
+        else e.toDir = edit.back;
+        return [edit.dir,e];
+      }));
+    }
+    pins.forEach((p,i) => { chain[i+1].mapPos = percent(p); });
+  }
+  traceRoad("shrouded_lochs","standing_stones_of_elen","NESSSSSSSES",[
+    [180,292],[208,292],[220,306],[227,328],[230,347],
+    [239,366],[247,385],[252,402],[257,418],[278,421]
+  ]);
+  traceRoad("greyhaven_port","loch_caledon","WWNEEEEEEEEENEE",[
+    [95,406],[54,399],[54,364],[56,343],[60,326],[64,313],[69,300],
+    [76,293],[84,287],[93,280],[103,275],[114,270],[116,260],[133,253]
+  ]);
+  // The east gate climbs northeast to a switchback entered from the south.
+  traceRoad("ironvein","pirate_bay_north","EEWWWWWWWWWWWNWW",[
+    [466,289],[471,273],[456,264],[440,260],[424,256],[408,253],[391,249],
+    [374,245],[357,241],[340,237],[323,231],[306,224],[296,219],[296,206],[285,203]
+  ],{2:"S"});
+  traceRoad("wyrmtooth_crags","icewind_vale","NNNNNEEESSSSEEEE",[
+    [351,90],[363,82],[378,76],[396,71],[415,68],[450,67],[484,68],[516,69],
+    [538,77],[560,86],[581,94],[604,100],[625,101],[645,102],[664,103]
+  ],{12:"W"});
+  traceRoad("millers_crossing","ironvein","EEENWWWWWNN",[
+    [465,356],[475,354],[484,349],[484,338],[479,332],
+    [474,326],[468,321],[463,315],[458,309],[458,302]
+  ]);
+  traceRoad("highpass_keep","aetheris","NNNNNNNNNNNEEEEE",[
+    [634,227],[641,218],[650,210],[659,202],[671,194],[682,186],[696,180],
+    [711,173],[730,166],[748,158],[767,148],[810,146],[855,145],[904,146],[948,147]
+  ]);
+  // Approach the painted gates from the correct side.
+  const localPins = {
+    approach_nt_oakhaven_west_fork_poi_stonebridge:[446,489],
+    approach_nt_aethelgard_ruin_to_crown_reach_2_poi_crown_reach:[660,346],
+    nt_aethelgard_ruin_to_crown_reach_2:[666,354],
+    nt_exp_28_3:[180,445], nt_exp_28_4:[170,443], nt_exp_28_5:[159,441],
+    nt_exp_28_6:[149,440], nt_exp_28_7:[139,438]
+  };
+  for (const [id,p] of Object.entries(localPins)) if (BY_ID[id]) BY_ID[id].mapPos = percent(p);
+
+  // Quest entrances used to send everyone south, even on east/west branches.
+  for (const site of TILES) {
+    if (!site.isQuestEntrance || Object.keys(site.exits).length !== 1) continue;
+    const exit = Object.values(site.exits)[0];
+    const parent = BY_ID[exit.targetId];
+    const link = Object.entries(parent?.exits || {}).find(([,e]) => e.targetId === site.id);
+    if (!link) continue;
+    const [dir,inbound] = link;
+    site.exits = { [opposite[dir]]:exit };
+    delete inbound.toDir;
+    delete exit.toDir;
+  }
+
   // Position hidden quest-entrance spur chains cleanly outward from their settled junction positions
   const SPUR_STEP = {
     north: [0, -1.35],

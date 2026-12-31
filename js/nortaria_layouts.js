@@ -44,15 +44,21 @@
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
       return { frames:[{src:node.img}], road:node.img, exitSpots, centeredRoad:!!node.approach };
     }
+    // A rerouted trail may turn even when its original image was straight.
+    // Let the bend painter below handle both the initial and revisited layout.
+    const turn = node.nodeType === "trail" && dirs.length === 2 && bends[node.biome] &&
+      (e.north || e.south) && (e.east || e.west);
     // The new trail sets have centered entrances and a fixed landmark at each junction.
-    if (node.img?.includes("/trails/") && node.img.endsWith(".webp")) {
+    if (!turn && node.img?.includes("/trails/") && node.img.endsWith(".webp")) {
       for (const dir of dirs) exitSpots[dir] = entrance(dir, /north|south/.test(dir) ? 9 : 5);
       const straight = node.img.match(/^(.*_straight_(?:ew|ns)_v)([1-5])\.webp$/);
       if (straight && node.nodeType === "trail") {
         // Start with the graph's non-repeating variant, then cycle on revisits like dead ends.
+        const axis = e.north && e.south ? "ns" : e.east && e.west ? "ew" : null;
+        const prefix = axis ? straight[1].replace(/_(ew|ns)_v$/, "_" + axis + "_v") : straight[1];
         for (let i = 0; i < 5; i++) {
           const variant = (Number(straight[2]) - 1 + i) % 5 + 1;
-          frames.push({ src: straight[1] + variant + ".webp" });
+          frames.push({ src: prefix + variant + ".webp" });
         }
       } else {
         frames.push({ src: node.img });
