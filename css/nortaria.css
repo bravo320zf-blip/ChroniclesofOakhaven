@@ -46,72 +46,39 @@
  #nortaria-book nav button{font-size:13px;min-height:38px}
 }
 
-/* The three shores. The stage sits over the map without taking movement inputs. */
-.saga-arrival{position:absolute;z-index:34;left:50%;top:clamp(40px,8%,78px);transform:translateX(-50%);width:min(760px,94%);pointer-events:none;animation:ss-enter .6s ease-out}
-.saga-arrival>button{position:absolute;right:5px;top:5px;color:#ffe9bb;background:#181519;border:1px solid #997244;padding:6px 10px;border-radius:5px;pointer-events:auto;font:13px system-ui}
 .saga-stage,.saga-lead{display:grid;position:relative;text-align:left;background:linear-gradient(110deg,#362115,#16131b);border:1px solid #ce9e59;box-shadow:0 0 0 3px #160f0c,0 10px 30px #0009;color:#f8e8cd;border-radius:8px;overflow:hidden}
 .saga-stage{grid-template-columns:39% 1fr;align-items:stretch;min-height:138px;isolation:isolate}
 .saga-stage>div{display:flex;justify-content:center;flex-direction:column;padding:15px 18px 15px 6px}
-.saga-arrival .saga-stage>div{padding-right:53px}
 .saga-stage small,.saga-lead small{color:#efc47e;font:600 11px/1.4 system-ui;letter-spacing:.09em;text-transform:uppercase}
 .saga-stage strong,.saga-lead strong{color:#fff0c9;font:700 clamp(16px,2vw,22px)/1.15 Georgia,serif;margin:.25em 0}
 .saga-stage p,.saga-stage q,#nortaria-book .saga-stage p{font:16px/1.36 Georgia,serif;color:#f2ddc1;margin:3px 0;quotes:none}
 .saga-stage q{color:#a2e4d9}
-.saga-arrival .saga-stage p,.saga-arrival .saga-stage q{grid-area:3/1}
-.saga-arrival .saga-stage>div{display:grid;grid-template-rows:auto auto 1fr}
-.saga-arrival p{animation:ss-caption 12s both}
-.saga-arrival q{animation:ss-answer 12s both}
 .saga-lead{width:100%;padding:12px 18px;border-left:4px solid #78c4b2;margin:4px 0 14px;cursor:pointer}
 .saga-lead span{font:14px/1.45 system-ui;color:#acebdf}
-.saga-lead:hover,.saga-lead:focus-visible{border-color:#fff3c3}
 .saga-witness span{position:absolute;top:104%;white-space:nowrap;padding:3px 7px;color:#fbe1a6;text-shadow:0 1px 3px #000;background:#19130ef2;border:1px solid #976b36;border-radius:6px;font:600 13px Georgia,serif}
 .saga-witness:hover,.saga-witness:focus-visible{outline:3px solid #ffebbb}
 #nortaria-book .saga-stage{margin:0 0 16px}
 #nortaria-book .saga-stage+section{margin-top:10px}
-#nortaria-book .saga-reply{color:#b7f1df;font:italic 17px/1.4 Georgia,serif}
-@keyframes ss-enter{from{opacity:0;transform:translate(-50%,-12px)}}
-@keyframes ss-caption{0%,46%{opacity:1}51%,100%{opacity:0}}
-@keyframes ss-answer{0%,49%{opacity:0}54%,100%{opacity:1}}
 @media(max-width:600px),(max-height:480px){
  .saga-stage{grid-template-columns:27% 1fr;min-height:110px}
- .saga-stage>div,.saga-arrival .saga-stage>div{padding:9px}
- .saga-arrival .saga-stage small{padding-right:45px}
+ .saga-stage>div{padding:9px}
  .saga-stage small{font-size:10px}
  .saga-stage p,.saga-stage q,#nortaria-book .saga-stage p{font-size:14px}
- .saga-arrival>button{padding:5px}
 }
 @media(prefers-reduced-motion:reduce){
- .saga-arrival,.saga-stage *{animation:none!important}
- .saga-arrival .saga-stage q{display:none}
+ .saga-stage *{animation:none!important}
 }
-
-#nortaria-book .saga-conversation>h3,#nortaria-book .saga-conversation>h3+small{display:none}
-#nortaria-book .saga-conversation>.saga-stage{margin-bottom:1rem}
-#nortaria-book .saga-conversation details{border-block-start:1px solid #745034;margin-top:.7rem;padding-top:.6rem}
-#nortaria-book .saga-conversation summary{color:#ffd78f;cursor:pointer;padding:.35rem 0}
-#nortaria-book .saga-conversation details p{font:1.1rem/1.5 Georgia,serif;color:#f2dfc6;white-space:pre-line}
 
 /* The map stays interactive throughout the arrival. */
 #nortaria-book aside{white-space:pre-line}
-.saga-action,.saga-street{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:15}
-.saga-action{--light:#ffb552;animation:street-fade 6.8s both;background:radial-gradient(ellipse,transparent 44%,#190e204d)}
-.saga-action.region-1{--light:#7de0ce}
-.saga-action.region-2{--light:#b9cfff}
+.saga-street{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:15}
 .street-sign{position:absolute;transform:translate(-50%,-50%);width:clamp(48px,5vw,70px);aspect-ratio:1}
-.street-wind i{position:absolute;width:4px;height:5px;top:80%;background:var(--light);box-shadow:0 0 7px var(--light);animation:street-wind 4s linear infinite}
-.region-1 .street-wind i{width:15px;height:2px}
-.region-2 .street-wind i{border-radius:50%;animation-direction:reverse}
-.saga-action[data-prop="letters"] i,.saga-action[data-prop="pages"] i{width:13px;height:8px;background:#efdabb;border:1px solid #b58452}
 .street-sign{pointer-events:auto;cursor:pointer;background:transparent;border:0;filter:drop-shadow(0 2px 3px #100909);padding:0}
 .street-sign:hover,.street-sign:focus-visible{outline:2px solid #ffdf96}
 .town-local{position:absolute;margin:-12px 0 0 -23px;width:clamp(14px,1.6vw,22px);filter:drop-shadow(0 2px 2px #000);animation:street-work 4s ease-in-out infinite alternate;transform-origin:center bottom}
 .charter+.town-local{animation-direction:alternate-reverse}
-.street-bubble{position:absolute;pointer-events:auto;cursor:pointer;width:min(410px,90%);top:12%;left:50%;transform:translateX(-50%);background:#1d1511f5;color:#f9e5c0;border:1px solid #bc9866;border-radius:9px;padding:12px 16px;font:16px/1.4 Georgia,serif;text-align:left;box-shadow:0 4px 22px #0009}
-.street-bubble strong{display:block;color:#b8e2cb;margin-bottom:4px}
 @keyframes street-work{0%,35%{transform:rotate(-4deg)}80%,100%{transform:translateX(-6px) rotate(9deg)}}
-@keyframes street-fade{0%,100%{opacity:0}12%,80%{opacity:1}}
-@keyframes street-wind{from{opacity:0}25%,65%{opacity:.85}to{transform:translate(55px,-70vh) rotate(260deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.saga-action,.saga-action *,.saga-street *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.saga-street *{animation:none!important}}
 .relic-rumors{margin:.6rem 0;background:#191410;border:1px solid #806035;border-radius:8px;padding:.5rem .8rem;color:#e5d5b9;font:14px/1.4 system-ui}
 .relic-rumors summary{cursor:pointer;padding:.3rem 0;font:600 16px Georgia,serif;color:#f3cf87}
 .relic-rumors details{margin-top:.4rem;border-top:1px solid #60482f}
@@ -123,31 +90,6 @@
 .relic-rumors button{border:1px solid #947450;padding:.45rem .65rem;border-radius:5px}
 .relic-rumors button:disabled{opacity:.7}
 
-/* The three book openings share a stage, with a different street and incident. */
-.opening-panel{display:grid;grid-template-columns:40% 1fr;align-items:center;overflow:hidden;border-radius:9px;border:1px solid #dda954;background:#1b1315;color:#fff0cc;box-shadow:0 6px 30px #000b}
-.opening-panel>div:nth-child(2){padding:12px 52px 12px 14px}
-.opening-panel small{color:#e4b465;font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase}
-.opening-panel strong{display:block;font:bold 20px Georgia,serif}
-.saga-arrival .opening-panel p{animation:none;color:#ffebcf;font:16px/1.35 Georgia,serif;margin:5px 0}
-.opening-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:center;border-top:1px solid #724724;padding:8px}
-.opening-actions:empty{display:none}
-.opening-actions button{flex:1;pointer-events:auto;min-height:42px;border:1px solid #cba161;border-radius:6px;background:linear-gradient(#543928,#352116);font:bold 15px Georgia,serif;color:#ffdf99;cursor:pointer}
-.opening-actions button:is(:hover,:focus-visible){background:#25504a;color:white;border-color:#8dd7be}
-.opening-actor{position:absolute;transform:translate(-50%,-65%);width:33px;filter:drop-shadow(0 3px 2px #110b0a)}
-.opening-actor span{position:absolute;left:50%;transform:translateX(-50%);color:#fff2ce;background:#211419e6;border-radius:4px;font:12px Georgia,serif;padding:2px 4px;white-space:nowrap}
-@media(max-width:600px),(max-height:480px){
- .opening-panel{grid-template-columns:32% 1fr}
- .opening-panel>div:nth-child(2){padding:8px}
- .opening-panel small{display:block;padding-right:42px;font-size:10px}
- .opening-panel strong{font-size:16px}
- .saga-arrival .opening-panel p{font-size:14px}
- .opening-actions button{font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){
- .opening-panel *{animation:none!important}
-}
-.opening-actions small{align-self:center;max-width:9rem;text-align:center}
-@media(max-width:600px){.opening-actions{flex-wrap:wrap}.opening-actions small{flex-basis:100%;max-width:none}}
 .saga-witness{position:absolute;z-index:18;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid #ffdc8c;background:#3b2321;border-radius:50%;width:clamp(40px,4.4vw,58px);aspect-ratio:1;box-shadow:0 0 0 3px #24150e,0 0 17px 4px #f4bb56a8;cursor:pointer}
 
 /* Painted chapter plates. Trim the sheet seams without distorting the scene. */
@@ -155,15 +97,10 @@
 .saga-paint>b{position:absolute;inset:-2%;background:var(--plate) var(--col) var(--row)/200% 500% no-repeat}
 .saga-paint:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 17px 3px #160a05aa,inset 0 0 0 1px #cd9d596b}
 .saga-stage>.saga-paint{width:96%;justify-self:center}
-.opening-panel,.saga-stage{background:linear-gradient(115deg,#342013,#1b120e 74%);border-color:#ab7943}
-.opening-panel>div:first-child{align-self:center;min-width:0}
-.opening-panel[data-path] .saga-paint:after{animation:saga-choice 1.3s ease-out}
-@keyframes saga-choice{from{background:#ffe2a747}to{background:transparent}}
+.saga-stage{background:linear-gradient(115deg,#342013,#1b120e 74%);border-color:#ab7943}
 .saga-face{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:url(../images/sagas/cast.webp) no-repeat;background-size:600% 600%;box-shadow:inset 0 0 0 2px #cb9f62,inset 0 0 7px 3px #211005,0 0 0 2px #25140a}
 .saga-witness{padding:0}
 .saga-witness:after{content:"✦";position:absolute;right:-6px;top:-5px;background:#39200e;color:#ffdf86;border:1px solid #e7ba76;border-radius:50%;font:16px/19px Georgia;width:20px}
-.opening-actor{width:clamp(32px,4vw,49px)}
-.opening-actor span{top:103%}
 .town-crest{overflow:hidden;border:2px ridge #c19a5b;box-shadow:0 0 0 2px #27180d;border-radius:40% 40% 50% 50%;background:#372317}
 .charter .town-crest{border-color:#92bcb7;border-radius:4px}
 .town-crest .saga-paint{width:160%;margin-left:-30%}
@@ -184,18 +121,25 @@
 @keyframes saga-spray{0%,65%,100%{opacity:0}78%{bottom:38%;opacity:.8;margin-left:6%}100%{bottom:2%;margin-left:12%}}
 @keyframes saga-fire{to{opacity:.45}}
 @media(max-width:600px) and (min-height:530px){
- .opening-panel,.saga-stage{grid-template-columns:1fr}
- .opening-panel>div:first-child,.saga-stage>.saga-paint{width:min(100%,38vh);justify-self:center}
- .opening-panel small{padding-right:0}
- .opening-panel>div:nth-child(2){padding:8px 12px}
- .saga-arrival{top:6px}
-}
-@media(max-height:480px){
- .saga-arrival{top:3px}
- .opening-actions{padding:4px}
- .opening-actions small{display:none}
+ .saga-stage{grid-template-columns:1fr}
+ .saga-stage>.saga-paint{width:min(100%,38vh);justify-self:center}
 }
 @media(prefers-reduced-motion:reduce){
  .saga-paint i{display:none}
  .saga-paint:after{animation:none!important}
 }
+
+/* The actors belong to the map. Only the portraits take input. */
+.saga-company{position:absolute;inset:0;pointer-events:none;z-index:19;overflow:hidden}
+.saga-company .saga-witness{pointer-events:auto;touch-action:manipulation;width:clamp(32px,4vw,54px);box-shadow:0 0 0 2px #261609,0 3px 7px #0009}
+.saga-company .saga-witness[hidden],.saga-speech[hidden]{display:none}
+.saga-company .saga-witness:not(:first-child):after{display:none}
+.saga-company .saga-witness:not(:first-child){border-color:#a98450}
+.saga-company .saga-name{pointer-events:none;font-size:clamp(10px,1.1vw,13px);padding:1px 4px}
+.saga-speech{display:block;position:absolute;bottom:calc(100% + 11px);transform:translateX(-50%);box-sizing:border-box;pointer-events:none;white-space:normal;overflow-wrap:anywhere;background:linear-gradient(#fff0c8,#e5c38e);border:2px solid #66442b;border-radius:13px;padding:8px 11px;color:#24150c;text-shadow:none;box-shadow:0 2px 0 #ddaf6c,0 4px 13px #120700a8;font:600 clamp(14px,1.5vw,17px)/1.27 Georgia,serif;text-align:center}
+.saga-speech[data-below=yes]{bottom:auto;top:calc(100% + 26px)}
+.saga-lead{cursor:default}
+.saga-street .saga-speech{transform:translate(-50%,-100%);bottom:auto;z-index:4}
+.saga-street .saga-speech[data-below=yes]{transform:translateX(-50%)}
+.saga-speech:after{content:"";position:absolute;left:var(--speaker,50%);width:11px;height:11px;bottom:-7px;transform:translateX(-50%) rotate(45deg);background:#e5c38e;border:solid #66442b;border-width:0 2px 2px 0}
+.saga-speech[data-below=yes]:after{bottom:auto;top:-7px;background:#fff0c8;border-width:2px 0 0 2px}

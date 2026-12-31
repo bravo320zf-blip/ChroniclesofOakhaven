@@ -14,7 +14,7 @@ for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   if(path==='js/engine.js')s=s.replace(/initLaunchScreen\(\);\s*}\)\(\);\s*$/, 'global.play=fn=>eval("("+fn+")()");})();');
   if(path==='js/vtt_combat.js' && process.env.MAPS)
     s=s.replace('function buildGridForMap(', 'global.mapTest={buildGridForMap,computeReachable,checkLineAndCover,resolveMapUrl};\n  function buildGridForMap(');
-  if(path==="js/town_interiors.js" && process.env.PATHS) s=s.replace("global.OAKHAVEN.Interiors = Interiors;", "global.pathDefs=INTERIOR_DEFS; global.OAKHAVEN.Interiors = Interiors;");
+  if(path==="js/town_interiors.js" && (process.env.PATHS||process.env.SAGAS)) s=s.replace("global.OAKHAVEN.Interiors = Interiors;", "global.pathDefs=INTERIOR_DEFS; global.OAKHAVEN.Interiors = Interiors;");
   vm.runInThisContext(s,{filename:path});
 }
 global.hasAsset=fs.existsSync;
@@ -160,35 +160,37 @@ play(function(){
    document.getElementById=id=>id==="town-hub-view"?host:null;
    state.mode="town";
    drawSagaArrival(1,{ox:0,oy:0,drawW:960,drawH:720},960,720);
-   assert.equal(host.children.length,2);
-   assert.match(host.children[0]["aria-label"],/Lin/);
-   assert.notEqual(host.children[0].style.left,"480px");
+   const troupe=()=>host.children.find(n=>n.className==="saga-company")?.children;
+   assert.equal(troupe().length,3);
+   assert.match(troupe()[0]["aria-label"],/Lin/);
+   assert.equal(troupe()[1].children[1].textContent,SS.scripts[0][0]);
    SS.close();
-   let talks=0,walked=0,near=false;
-   const board={owner:state,place:SS.current().c.place,hero:{x:2,y:3},cols:18,rows:12,host,ts:0,
-     free:()=>true,path:()=>[1,2,3],point:t=>t,valid:()=>true,near:()=>near,moving:()=>false,
-     walk:steps=>walked=steps.length,talk:()=>talks++};
+   let walked=0,near=false,ts=0,saved=0,report;
+   const board={owner:state,place:SS.current().c.place,hero:{x:2,y:3},cols:18,rows:12,host,width:640,height:420,
+     free:()=>true,path:()=>[1,2,3],point:t=>({x:t.x*35,y:t.y*35}),valid:()=>true,near:()=>near,moving:()=>false,
+     walk:steps=>walked=steps.length,quests:ADVENTURES,discover:id=>state.discoveredQuests.push(id),
+     persist:()=>saved++,report:msg=>report=msg};
+   function tick(ms=100){
+     for(let n=0;n<ms;n+=100)SS.update({...board,ts:ts+=100});
+   }
+   function listen(index,ms=20000){
+     const npc=troupe()[index];
+     npc.onclick();tick(ms);
+   }
    const streets=O.SagaStreets;
-   const view={ox:-140,oy:-120,drawW:1000,drawH:800};
-   const movie={...board,view,width:600,height:400,point:t=>({x:view.ox+t.x*50,y:view.oy+t.y*50})};
-   SS.update(movie);
-   const startX=host.children[0].style.left;
-   for(let i=1;i<=33;i++)SS.update({...movie,ts:i*100});
-   assert.notEqual(startX,host.children[0].style.left);
-   assert.ok(view.ox>-140 && view.ox<=0);
-   SS.close();assert.equal(host.children.length,0);
    const route=streets.route({...board,free:(x,y)=>x!==6},{x:5,y:3});
    assert.ok(route.length>=2&&route.every(p=>p.x<6));
    assert.deepEqual(streets.walk(route,1),{x:5,y:3});
-   SS.update({...movie,reduced:true});
-   assert.equal(host.children.length,2);SS.close();
-   SS.update(board);
-   assert.equal(host.children.length,2);
-   host.children[0].onclick();
+   tick();
+   const x=troupe()[1].style.left,y=troupe()[1].style.top;
+   tick(2100);
+   assert.ok(x!==troupe()[1].style.left||y!==troupe()[1].style.top);
+   tick(20000);
+   listen(0,200);
    assert.equal(walked,2);
-   near=true;SS.update(board);SS.update(board);
-   assert.equal(talks,1);assert.equal(SS.current().task,null);
-   SS.close();SS.update(board);assert.equal(host.children.length,1);SS.close();
+   near=true;tick(300);near=false;tick(15000);
+   assert.equal(SS.current().task,null,"walking away must cancel a conversation");
+   near=true;SS.close();
    assert.equal(SS.spotFor({...board,free:()=>false}),undefined);
    function render(place,witness){
      const body=new Node(),actions=[];
@@ -217,86 +219,115 @@ play(function(){
      render(c.place);
      const openings=O.SagaOpenings,spec=openings.openings[i];
      assert.ok(spec,c.title);
-     {
-       const pick=intervention(i),before=state.gold;
-       const plate=openings.art(i);
-       assert.equal(plate,SS.picture(i));
-       assert.doesNotMatch(plate,/undefined|NaN|<svg/);
-       const src=plate.match(/url\('([^']+)'\)/)[1];
-       assert.ok(global.hasAsset(src),src);
-       pictures.add(plate.match(/--plate:[^"]+/)[0]);
-       for(const name of [s.who,...spec.cast]){
-         assert.match(SS.portrait(name),/saga-face/);
-         assert.doesNotMatch(SS.portrait(name),/NaN|undefined/,name);
+     if(c.place!=="oakhaven_village"){
+       const ti=O.Interiors,def=global.pathDefs["poi_"+c.place];
+       assert.ok(def?.isSettlement,c.place);
+       const saved={active:ti.active,def:ti.def,hero:ti.hero,npcs:ti.npcs,walkQueue:ti.walkQueue};
+       for(const zone of def.triggerZones.filter(z=>z.dir)){
+         Object.assign(ti,{active:true,def,hero:def.spawnsByDir[zone.dir],npcs:def.npcs||[],walkQueue:[]});
+         drawSagaArrival(1,{ox:0,oy:0,drawW:900,drawH:600},900,600);
+         assert.equal(troupe()?.length,1+spec.cast.length,c.place+" "+zone.dir);
+         SS.close();
        }
-       const street={action:new Node(),route,elapsed:0};
-       openings.cast(street,s);
-       assert.equal(street.actors.length,spec.cast.length);
-       for(const t of [0,1600,3100,4800,6400]){
-         openings.move(street,movie,t);
-         for(const actor of street.actors)assert.ok(Number.isFinite(parseFloat(actor.style.left)));
-       }
-       assert.ok(!openings.help(s,"bad",pick));
-       const actorBoard={...movie,place:c.place};
-       const entry={strip:new Node(),board:actorBoard,elapsed:4000};
-       const panel=openings.panel(s,entry);
-       entry.strip.append(panel);
-       const buttons=panel.children[2].children.slice(1);
-       assert.equal(buttons.length,2);
-       assert.equal(openings.choice(H.view().world,i),null);
-       if(pick!==2){
-         if(i%3===1){
-           const label=spec.actions[pick][0];
-           render(c.place,s).actions.find(a=>a.label===label).fn();
-         }else buttons[pick].onclick();
-         assert.equal(openings.choice(H.view().world,i),spec.actions[pick]);
-         assert.ok(!openings.help(s,c.place,1-pick));
-         H.connect(null);
-         assert.equal(openings.memory(H.view().world,i),spec.actions[pick][1]);
-       }
-       assert.equal(state.gold,before);
-       assert.equal(SS.current().task,null);
+       Object.assign(ti,saved);
      }
-     const local=render(c.place,s);
+     if(c.place==="oakhaven_village"){
+       drawSagaArrival(1,{ox:0,oy:0,drawW:960,drawH:720},960,720);
+       assert.equal(troupe()?.length,1+spec.cast.length,c.title);
+       SS.close();
+     }
+     const plate=SS.picture(i);
+     assert.doesNotMatch(plate,/undefined|NaN|<svg/);
+     const src=plate.match(/url\('([^']+)'\)/)[1];
+     assert.ok(global.hasAsset(src),src);
+     pictures.add(plate.match(/--plate:[^"]+/)[0]);
+     const script=SS.scripts[i];
+     const [kind,arg]=c.goal.split(":");
+     for(const name of [s.who,...spec.cast,...(kind==="visit"?[script[3]]:[])]){
+       assert.match(SS.portrait(name),/saga-face/);
+       assert.doesNotMatch(SS.portrait(name),/NaN|undefined/,name);
+     }
+     const help=intervention(i),before=state.gold;
+     board.place=c.place;board.reduced=!!process.env.OBSERVE;
+     tick();
+     assert.equal(troupe().length,1+spec.cast.length);
+     assert.ok(!host.children.some(n=>n.className==="saga-arrival"));
+     if(i)assert.equal(troupe()[1].children[1].textContent,script[0]);
+     tick(28000);
+     assert.equal(openings.choice(H.view().world,i),null);
+     if(help!==2){
+       listen(help+1);
+       assert.equal(openings.choice(H.view().world,i),null);
+       listen(help+1,36000);
+       assert.equal(openings.choice(H.view().world,i),spec.actions[help]);
+       assert.ok(!openings.help(s,c.place,1-help));
+       H.connect(null);
+       assert.equal(openings.memory(H.view().world,i),spec.actions[help][1]);
+     }
+     assert.equal(state.gold,before);
+     assert.equal(SS.current().task,null);
+     const local=render(c.place);
      assert.equal(local.first.textContent,c.title);
-     const start=local.actions.find(a=>a.label.startsWith("Help "));
-     assert.ok(start);start.fn();assert.ok(SS.current().task);
-     if(spec)assert.ok(!O.SagaOpenings.help(s,c.place,0));
+     assert.ok(!local.actions.some(a=>a.label.startsWith("Help ")||spec.actions.some(row=>row[0]===a.label)));
+     listen(0,24000);
+     assert.ok(SS.current().task,c.title);
+     assert.ok(!openings.help(s,c.place,0));
      assert.ok(!W.finish(state,c.place,false,i%2,rev()));
-     const [k,id]=c.goal.split(":");
-     if(k==="quest")assert.ok(ADVENTURES[id]);
-     render(c.place);
-     if(i===0){
-       state.gold=20;O.Society.service(state,"oakhaven");assert.equal(state.gold,8);
-     }else for(let j=0;j<(k==="battle"?Number(id):1);j++)W.signal(state,k,k==="aid"?c.place:id);
+     if(kind==="quest"){
+       assert.ok(state.discoveredQuests.includes(arg));
+       W.signal(state,kind,arg);
+     }else if(kind==="battle"){
+       for(let j=0;j<Number(arg);j++)W.signal(state,kind);
+     }else{
+       W.signal(state,kind,kind==="visit"?arg:c.place);
+       assert.ok(!SS.current().task.ready,"no automatic testimony");
+       assert.ok(!W.testify(state,"bad",i,rev()));
+       if(kind==="visit"){
+         board.place=arg;tick(9000);
+         assert.equal(troupe().length,1);
+         assert.ok(troupe()[0]["aria-label"].includes(script[3]));
+         listen(0);
+       }else{
+         listen(2-script[3]);assert.ok(!SS.current().task.ready);
+         listen(1+script[3]);
+       }
+     }
      assert.ok(SS.current().task.ready,c.title);
-     const choices=render(c.place).actions.filter(a=>a.label.startsWith("Seal "));
+     assert.ok(!render(c.place).actions.some(a=>a.label.startsWith("Seal ")));
      const pick=(i+Number(!!process.env.REVERSE))%2;
      state.party=["Mercenary","Kindhearted","Stoic","Witty"].map((personality,id)=>({personality,id,name:personality,hp:12}));
-     const result=choices[pick].fn();
-     assert.match(result,pick?/Stoic/:/Kindhearted/);
+     board.place=c.place;tick(9000);
+     listen(0,30000);listen(1+pick,30000);
+     assert.equal(H.view().world.choices.length,i);
+     if(i===0){
+       near=false;tick();near=true;
+       listen(1+pick,30000);
+       assert.equal(H.view().world.choices.length,0,"leaving cancels the pledge");
+     }
+     const stale=troupe()[2-pick];
+     report=null;
+     listen(1+pick,40000);stale.onclick();
+     assert.match(report,pick?/Stoic/:/Kindhearted/);
      assert.match(O.Society.record(state).history[0].text,pick?/Witty/:/Mercenary/);
-     choices[1-pick].fn();
+     assert.equal(state.gold,before+40);
      assert.equal(O.Society.bond(state.party[pick?2:1]).trust,6);
      assert.equal(O.Society.bond(state.party[pick?3:0]).trust,-4);
      H.connect(null);
-     SS.update({...board,place:c.place});
+     tick();
      const root=host.children.find(n=>n.className==="saga-street");
      const sign=root.children.find(n=>n.title===c.paths[pick][0]);
      sign.onclick();
-     assert.equal(root.children.at(-1).children[1].textContent,"“"+streets.echoes[i][pick]+"”");
+     assert.equal(root.children.at(-1).textContent,streets.echoes[i][pick]);
      SS.close();state.party=[];
      assert.equal(H.view().world.choices.length,i+1);
-     const ending=render(c.place,s).first;
-     assert.equal(ending.textContent,c.paths[pick][0]);
+     assert.equal(W.summary(H.view().world,i).ending[0],c.paths[pick][0]);
      const pages=O.WorldJournal.library(H.view().world);
      const pos=i%10;
      const source=pos===9?[i-9,i-4,i-3,i-2,i-1,i]:pos>=5?[i-4]:[];
      for(const j of source){
        openings.openings[j].actions.forEach((action,k)=>{
          const expected=intervention(j)===k;
-         const shown=pos===9?ending:local.first;
-         assert.equal(shown.children.some(n=>n.textContent===action[2]),expected,c.title);
+         if(pos!==9)assert.equal(local.first.children.some(n=>n.textContent===action[2]),expected,c.title);
          assert.equal(pages.filter(n=>n.body.includes(action[2])).length,Number(expected));
        });
      }

@@ -60,10 +60,10 @@
   };
   // Build a route outward from the witness, then walk it in reverse. Never
   // interpolate between nonadjacent tiles or pass through other interactions.
-  function route(b,spot){
+  function route(b,spot,dirs=[[1,0],[-1,0],[0,-1],[0,1]]){
     const list=[spot],seen=new Set([spot.x+","+spot.y]);
     function search(p,steps){
-      for(const [dx,dy] of [[1,0],[-1,0],[0,-1],[0,1]]){
+      for(const [dx,dy] of dirs){
         const x=p.x+dx,y=p.y+dy,key=x+","+y;
         if(seen.has(key)||x<1||y<1||x>=b.cols-1||y>=b.rows-1||
            (x===b.hero.x&&y===b.hero.y)||!b.free(x,y)||!b.free(p.x,p.y))continue;
@@ -80,38 +80,69 @@
     const f=Math.max(0,Math.min(1,t))*(points.length-1),a=points[Math.floor(f)],b=points[Math.ceil(f)];
     return {x:a.x+(b.x-a.x)*(f%1),y:a.y+(b.y-a.y)*(f%1)};
   }
-  function arrival(e,b,s){
-    if(!e.spot||b.reduced||!b.view)return;
-    e.route=route(b,e.spot);
-    e.start={x:b.hero.x,y:b.hero.y};
-    const layer=e.action=make("div","saga-action region-"+Math.floor(s.index/10),b.host);
-    layer.dataset.prop=O.SagaScenes.scenes[s.index][3];
-    O.SagaOpenings.cast(e,s);
-    const motes=make("div","street-wind",layer);
-    for(let i=0;i<12;i++){
-      const m=make("i","",motes);
-      m.style.left=((i*37)%100)+"%";m.style.animationDelay=-(i*.31)+"s";
+  function stage(e,b){
+    const {people,s}=e;
+    const type=O.SagaOpenings.openings[s.index].blocking;
+    e.chase=type==="chase"||[0,10,20].includes(s.index);
+    for(const a of people){
+      const horizontal=a.index%2===1?-1:1;
+      const dirs=[[horizontal,0],[0,-1],[0,1],[-horizontal,0]];
+      if(type==="finale"&&a.index===3)dirs.unshift([0,1]);
+      a.route=route({...b,free:(x,y)=>b.free(x,y)&&people.every(p=>p===a||p.spot.x!==x||p.spot.y!==y)},a.spot,dirs);
+    }
+    if(!e.chase||people.length<3)return;
+    // The second runner follows the first runner's footprints, then stops short.
+    const lead=people[1],tail=people[2];
+    const road=route({...b,free:(x,y)=>b.free(x,y)&&people.every(p=>p===lead||p===tail||p.spot.x!==x||p.spot.y!==y)},lead.spot);
+    if(road.length>=4){
+      const end=road.at(-3);
+      if(!b.path(end.x,end.y)?.length||Math.hypot(end.x-people[0].spot.x,end.y-people[0].spot.y)<1.5)return;
+      lead.route=road;
+      tail.spot=end;
+      tail.route=road.slice(0,-2);
     }
   }
   function frame(e,b){
-    if(!e.action)return e.spot;
-    if(b.hero.x!==e.start.x||b.hero.y!==e.start.y||b.moving()||b.reduced||!e.strip){
-      e.action.remove();e.action=null;return e.spot;
+    const opening=O.SagaOpenings.openings[e.s.index];
+    const entering=e.entering&&!b.reduced;
+    const t=e.time;
+    const focus=e.speaker||e.people[0];
+    // Stage the action on the same grid as the party. The hero keeps control.
+    for(const a of e.people){
+      const delay=a.index===0?3800:(a.index-1)*1300;
+      const duration=e.chase?Math.max(800,(a.route.length-1)*480):2600;
+      let f=entering?Math.min(1,Math.max(0,(t-delay)/duration)):1;
+      if(opening.blocking==="rescue")f=1-(1-f)**2;
+      if(opening.blocking==="ambush"&&a.index===2)f=f*f;
+      a.position=walk(a.route,f);
+      a.node.hidden=entering&&t<delay;
     }
-    if(e.elapsed>6800){e.action.remove();e.action=null;return e.spot;}
-    const t=e.elapsed,point=walk(e.route,(t-300)/3300);
-    const p=b.point(e.spot);
-    // Use the same viewport as the canvas and hit testing. Never move a manually panned view.
-    if(!b.manual && b.view && t<6500){
-      const strength=Math.sin(Math.PI*t/6500)**2;
-      const v=b.view;
-      const shift=(size,center,extent,offset)=>extent<=size?0:
-        Math.min(-offset,Math.max(size-extent-offset,(size/2-center)*.45*strength));
-      v.ox+=shift(b.width,p.x,v.drawW,v.ox);
-      v.oy+=shift(b.height,p.y,v.drawH,v.oy);
+    if(!b.reduced&&!b.manual&&b.view){
+      const p=b.point(focus.position),v=b.view;
+      const strength=e.speaker&&!b.moving()?1:0;
+      const shift=(size,mid,extent,offset)=>extent<=size?0:
+        Math.min(-offset,Math.max(size-extent-offset,(size/2-mid)*.65*strength));
+      const alpha=1-Math.exp(-e.dt/240);
+      e.dx=(e.dx||0)*(1-alpha)+shift(b.width,p.x,v.drawW,v.ox)*alpha;
+      e.dy=(e.dy||0)*(1-alpha)+shift(b.height,p.y,v.drawH,v.oy)*alpha;
+      v.ox+=e.dx;v.oy+=e.dy;
     }
-    O.SagaOpenings.move(e,b,t);
-    return point;
+    for(const a of e.people){
+      const p=b.point(a.position),n=a.node;
+      n.style.left=p.x+"px";n.style.top=p.y+"px";
+      n.style.zIndex=a===e.speaker?"3":a.index?"1":"2";
+      if(a===e.speaker){
+        // Keep the speech connected to its speaker when the map is zoomed in.
+        const bx=Math.max(24,Math.min(b.width-24,p.x)),by=Math.max(28,Math.min(b.height-32,p.y));
+        n.style.left=bx+"px";n.style.top=by+"px";
+        const half=Math.min(148,b.width*.42);
+        a.bubble.style.width=2*half+"px";
+        const offset=Math.max(half+6,Math.min(b.width-half-6,bx))-bx;
+        a.bubble.style.left="calc(50% + "+offset+"px)";
+        a.bubble.style.setProperty?.("--speaker",(half-offset)+"px");
+        a.bubble.dataset.below=by<145?"yes":"no";
+      }
+    }
   }
   // A painted chapter medallion marks a lasting change in town.
   function landmark(index){
@@ -146,11 +177,10 @@
           const open=town.bubble;
           open?.remove();town.bubble=null;
           if(open?.source===sign)return;
-          const bubble=town.bubble=make("button","street-bubble",root);
-          bubble.type="button";bubble.source=sign;
-          make("strong","",bubble).textContent=sign.title+"  ×";
-          make("span","",bubble).textContent="“"+echoes[i][pick]+"”";
-          bubble.onclick=()=>{bubble.remove();if(town?.bubble===bubble)town.bubble=null;};
+          const bubble=town.bubble=make("div","saga-speech",root);
+          bubble.source=sign;bubble.until=town.board.ts+9000;
+          bubble.setAttribute("role","status");
+          bubble.textContent=echoes[i][pick];
         };
         const steps=route({...b,free:(x,y)=>b.free(x,y)&&(!active||Math.hypot(x-active.x,y-active.y)>1)&&
           taken.every(p=>p===spot||Math.hypot(p.x-x,p.y-y)>1)},spot).slice(-3);
@@ -167,7 +197,16 @@
       const actor=walk(steps,phase),pos=b.point(actor);
       local.hidden=sign.hidden||Math.hypot(actor.x-b.hero.x,actor.y-b.hero.y)<1;
       local.style.left=pos.x+"px";local.style.top=pos.y+"px";
+      const bubble=town.bubble;
+      if(bubble?.source===sign){
+        if(b.ts>=bubble.until||local.hidden){bubble.remove();town.bubble=null;continue;}
+        const half=Math.min(148,b.width*.42),x=Math.max(half+6,Math.min(b.width-half-6,pos.x));
+        bubble.style.width=2*half+"px";bubble.style.left=x+"px";
+        bubble.style.top=(pos.y<145?pos.y+22:pos.y-28)+"px";
+        bubble.dataset.below=pos.y<145?"yes":"no";
+        bubble.style.setProperty?.("--speaker",(half+pos.x-x)+"px");
+      }
     }
   }
-  O.SagaStreets={echoes,response,route,walk,arrival,frame,street,clear};
+  O.SagaStreets={echoes,response,route,walk,stage,frame,street,clear};
 })(window.OAKHAVEN);

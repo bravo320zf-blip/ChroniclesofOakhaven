@@ -10,10 +10,13 @@
     w.log.length=Math.min(w.log.length,72);
     if(!w.heroes.includes(hero)&&w.heroes.length<100)w.heroes.push(hero);
   }
-  function evidence(w,s,kind,id){
+  function evidence(w,s,kind,id,spoken=false){
     let changed=false;
     for(const task of [w.active,w.job]){
       if(!task||task.ready)continue;
+      // Walking through a town or paying a menu fee cannot replace a conversation.
+      if(spoken && task!==w.active)continue;
+      if(!spoken && task===w.active && (kind==="visit"||kind==="aid"))continue;
       const [type,arg]=task.goal.split(":");
       if(kind!==type||((type==="visit"||type==="quest")&&arg!==id))continue;
       if(type==="aid"&&task.place!==id)continue;
@@ -24,6 +27,14 @@
       changed=true;
     }
     return changed;
+  }
+  function testify(s,place,index,rev){
+    return H.commit(w=>{
+      if(w.rev!==rev||w.choices.length!==index||!w.active)return false;
+      const [kind,to]=w.active.goal.split(":");
+      if(kind==="visit"?to!==place:kind!=="aid"||place!==w.active.place)return false;
+      return evidence(w,s,kind,place,true);
+    });
   }
   function signal(s,kind,id){
     const w=now();
@@ -187,5 +198,5 @@
     }
     return recent?recent.hero+" · "+recent.text:"";
   }
-  O.WorldSagas={law,charters,kitchen,start,finish,signal,respond,deed,summary,petition,goalText,impact,memory,books,chapters};
+  O.WorldSagas={law,charters,kitchen,start,finish,testify,signal,respond,deed,summary,petition,goalText,impact,memory,books,chapters};
 })(window.OAKHAVEN);

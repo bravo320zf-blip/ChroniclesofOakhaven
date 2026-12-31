@@ -5558,8 +5558,13 @@
           if(inside){ti.targetQuestSpot=null;ti.walkQueue=steps;ti.stepWalk();}
           else {walkQueue=steps;stepWalkQueue();}
         },
-        talk:()=>{stop();openNortaria("World",null,scenes.current());},
-        unreachable:()=>toast("Move closer to the gold lantern or open Journal → World Saga.","info")
+        quests:ADVENTURES,discover:discoverAdventure,
+        persist(){
+          refreshRoadsideHud();
+          saveToSlot(activeSaveSlot,true);
+        },
+        report:text=>text.split("\n").forEach(line=>addLog(line,"gold")),
+        unreachable:()=>toast("Move closer to speak to them.","info")
       });
     }
 
@@ -24017,10 +24022,7 @@
       listEl.innerHTML = "";
 
       if(state.mode==="town" && !activeCombat && !state.activeAdv){
-        window.OAKHAVEN.SagaScenes?.journal(listEl,ADVENTURES,()=>{
-          journalModal.classList.add("hidden");
-          openNortaria("World");
-        });
+        window.OAKHAVEN.SagaScenes?.journal(listEl,ADVENTURES);
       }
       appendJournalRecords(listEl);
 
