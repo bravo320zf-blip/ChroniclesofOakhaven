@@ -1,5 +1,5 @@
 // Chronicles of Oakhaven — Quest & Encounter Battle Map Manifest
-// All 54 custom painted quest battlemaps with pixel-aligned invisible blocking grids & live FX profiles.
+// All 54 custom painted quest battlemaps with 12×8 terrain grids & live FX profiles.
 window.OAKHAVEN = window.OAKHAVEN || {};
 window.OAKHAVEN.battleMaps = {
   biomes: {
@@ -796,22 +796,22 @@ window.OAKHAVEN.battleMaps = {
     "wyrm_ridge_part2_p7": "images/battlemaps/quests/bm_fire_magma_river.jpg",
     "wyrm_ridge_part2_p8": "images/battlemaps/quests/bm_fire_magma_river.jpg"
   },
-  // Hand-authored. # solid, G drop, L lava, W deep water, D difficult, . walkable.
+  // Hand-authored. # solid, C low cover, G drop, L lava, W deep water, D difficult, . walkable.
   mapGrids: {
     "images/battlemaps/quests/bm_arcane_alchemist_lab.jpg": {
-      rows: ["############", "##..#......#", "##.....D...#", "#..#.#.#.###", "#....#.....#", "#.##.##.##.#", "#......D...#", "#####..#####"],
+      rows: ["############", "##..C......#", "#.....C....#", "#..C.C...C.#", "#....C.....#", "#.CC.CC.CC.#", "#..........#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_arcane_clockwork_hall.jpg": {
-      rows: ["#####..#####", ".#........#.", "...GG.GGG...", "...G........", "..GGG.GGGG..", "....G.GG....", ".#........#.", "#####..#####"],
+      rows: ["#####..#####", ".#........#.", "...GG..GG...", "............", "............", "...GG..GG...", ".#........#.", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_library.jpg": {
-      rows: ["####....####", "#####..#####", "####....####", "#..#....#..#", "#..........#", "##..#..#..##", "###.#..#.###", "###......###"],
+      rows: ["####....####", "###.#..#.###", "###......###", "#..........#", "#..........#", "###......###", "###.#..#.###", "####....####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_observatory.jpg": {
-      rows: ["GGG######GGG", "GG...##...GG", "GG........GG", "G..#....#..G", "G..........G", "GG........GG", "GG..#..#..GG", "GGG#....#GGG"],
+      rows: ["GGG######GGG", "GG...##...GG", "G..........G", "G..#....#..G", "G..........G", "G...#..#...G", "GG........GG", "GGG#....#GGG"],
       heroSpawn: [2, 5], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_summon_circle.jpg": {
@@ -819,200 +819,200 @@ window.OAKHAVEN.battleMaps = {
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_arcane_wizard_spire.jpg": {
-      rows: ["GG##....##GG", "G##......##G", "G..........G", "#....##....#", "#....##....#", "G..........G", "G##......##G", "GG###..###GG"],
+      rows: ["GG##....##GG", "G##......##G", "G...C..C...G", "#....CC....#", "#....CC....#", "G...C..C...G", "G##......##G", "GG###..###GG"],
       heroSpawn: [3, 4], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_castle_throne_keep.jpg": {
-      rows: ["############", "#....##....#", "#.##....##.#", "#..#....#..#", "#..........#", "#.###..###.#", "##.......#.#", "#####..#####"],
+      rows: ["############", "#.CC.##.CC.#", "#..#....#..#", "#..........#", "#..........#", "#.CCC..CCC.#", "##........##", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_cavern_crystal_chasm.jpg": {
-      rows: ["######...###", "##...#.....#", "##.........#", "...#..##..GG", "......#..GG#", ".##....GG###", "##...GGG####", "###GGG######"],
-      heroSpawn: [2, 4], enemySpawn: [9, 3]
+      rows: ["######....##", "##...#.....#", "##.........#", ".....###..GG", "......GG.GG#", ".#....GGG###", "##...GGG####", "###GGG######"],
+      heroSpawn: [2, 4], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_cavern_underdark_hall.jpg": {
-      rows: ["####...#####", "#....##..###", "#......#..##", "#.........##", "###.....#.##", "###......###", "####..##...#", "####..######"],
+      rows: ["####...#####", "#....DD..###", "#......D..##", "#.........##", "##......D.##", "###.....D###", "####..##...#", "####..######"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_coast_cliffs_shore.jpg": {
-      rows: ["#.##########", "....########", "##.#########", "##.#.#####.#", ".......##...", ".........#..", "DDDDDDDDDDDD", "WWWWWWWWWWWW"],
-      heroSpawn: [2, 3], enemySpawn: [10, 3]
+      rows: ["############", "############", "############", "###D########", ".#.....##...", ".........#..", "DDDDDDDDDDDD", "WWWWWWWWWWWW"],
+      heroSpawn: [2, 5], enemySpawn: [10, 5]
     },
     "images/battlemaps/quests/bm_coast_harbor_dock.jpg": {
-      rows: [".#WWWWWWWWWW", ".#WWWWWWWWWW", "..WWWWWWWWWW", "....##.....W", "...........W", "..WWWWWWWWWW", ".#WWWWWWWWWW", ".#WWWWWWWWWW"],
+      rows: [".#WWWWWWWWWW", ".#WWWWWWWWWW", "..WWWWWWWWWW", "....C......W", "...........W", "..WWWWWWWWWW", ".#WWWWWWWWWW", ".#WWWWWWWWWW"],
       heroSpawn: [2, 4], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_coast_lighthouse.jpg": {
-      rows: ["########WWWW", "##...####WWW", "##.##....#WW", "#..##....#WW", "#........#WW", "##..##..##WW", "###..#####WW", "####..####WW"],
+      rows: ["########WWWW", "##...####WWW", "##.......#WW", "#........#WW", "#........#WW", "##..C...##WW", "###..#####WW", "####..####WW"],
       heroSpawn: [2, 3], enemySpawn: [8, 4]
     },
     "images/battlemaps/quests/bm_coast_ship_deck.jpg": {
-      rows: ["WWWWWWWWWWWW", "WWWWWWWWWWWW", "W....##...WW", ".......#...W", "....#......W", "W.....#...WW", "WWWWWWWWWWWW", "WWWWWWWWWWWW"],
+      rows: ["WWWWWWWWWWWW", "WWWWWWWWWWWW", "W....CC...WW", ".......C...W", "....C......W", "W....CC...WW", "WWWWWWWWWWWW", "WWWWWWWWWWWW"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_coast_sunken_shrine.jpg": {
-      rows: ["WWWWWWWWWWWW", "W..W....W..W", "W.WWW..WWW.W", "W..........W", "W..........W", "W.WWW..WWW.W", "W..W....W..W", "WWWWW..WWWWW"],
+      rows: ["WWWWWWWWWWWW", "W..........W", "W.WWW..WWW.W", "W..........W", "W..........W", "W.WWW..WWW.W", "W..........W", "WWWWW..WWWWW"],
       heroSpawn: [1, 3], enemySpawn: [8, 3]
     },
     "images/battlemaps/quests/bm_coast_tidal_reef.jpg": {
-      rows: ["###W#WWWWWWW", "###WW.D###WW", "###..D#WW##W", "WWW...DWWW##", "WW#..D#.WD.#", "W##..DD..#..", "WW..#WD....#", "WWW#..D.##.."],
+      rows: ["###W#WWWWWWW", "###WWDD###WW", "###..D.WW##W", "WWW...DWWW##", "WW#..D#..D.#", "W##..DD..#..", "WW..DWD....#", "WWW#..D.##.."],
       heroSpawn: [3, 4], enemySpawn: [10, 4]
     },
     "images/battlemaps/quests/bm_crypt_bone_hall.jpg": {
-      rows: ["############", "###......###", "##.......###", "##..#..#..##", "##..#..#..##", "##..#..#..##", "###......###", "#####..#####"],
+      rows: ["############", "##...CC...##", "##..#..#..##", "##........##", "##........##", "##..#..#..##", "##........##", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_misty_graveyard.jpg": {
-      rows: ["####...#####", ".......#....", "..#......#..", "###....#....", "###.........", "#...#...#...", ".........#..", "..###.###..."],
+      rows: ["####...#####", ".......C....", "..C......C..", "###....C....", "###.........", "#...C...C...", ".........C..", "..###.###..."],
       heroSpawn: [3, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_necro_sanctum.jpg": {
-      rows: ["############", "##.#.##.#.##", "#..........#", "#.#......#.#", "#..........#", "#.#......#.#", "##......####", "#####..#####"],
+      rows: ["############", "##...##...##", "#..........#", "#.#......#.#", "#..........#", "#.#......#.#", "##........##", "#####..#####"],
       heroSpawn: [2, 2], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_crypt_plague_vault.jpg": {
-      rows: ["############", "#..##..##..#", "#.#.#..#.#.#", "#..........#", "#..........#", "#.#.#..#.#.#", "#.###..###.#", "#####..#####"],
+      rows: ["############", "#..#....#..#", "#.#......#.#", "#..........#", "#..........#", "#.#......#.#", "#..#....#..#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_royal_tomb.jpg": {
-      rows: ["############", "#..........#", "#.#......#.#", "#....##....#", "#....##....#", "#.#......#.#", "#..........#", "#####..#####"],
+      rows: ["############", "#..........#", "#.#......#.#", "#....CC....#", "#....CC....#", "#.#......#.#", "#..........#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_crypt_vampire_chapel.jpg": {
-      rows: ["############", "##...##...##", "##........##", "##..#..#..##", "##..#..#..##", "##..#..#..##", "##..#..#..##", "#####..#####"],
+      rows: ["############", "##...##...##", "##........##", "##..C..C..##", "##..C..C..##", "##..C..C..##", "##..C..C..##", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_desert_sun_temple.jpg": {
-      rows: ["####....####", "#......#...#", "#..#.....#.#", "#...#WW#...#", "#...WWWW...#", "#...#..#...#", "#..#.....#.#", "#####..#####"],
+      rows: ["####....####", "#..........#", "#..#....#..#", "#...WWWW...#", "#...WWWW...#", "#..#....#..#", "#..........#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_dungeon_torture_gaol.jpg": {
-      rows: ["############", "############", "#.###..###.#", "...........#", "#........#.#", "#.###..###.#", "############", "############"],
+      rows: ["############", "############", "#.########.#", "...........#", "#........C.#", "#.########.#", "############", "############"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_fey_moonlit_glade.jpg": {
-      rows: ["#####..#####", "##.##....W##", "#......#WW##", "#......WWW##", "###.....WW.#", "#..........#", "#..##...#..#", "..####.#####"],
-      heroSpawn: [2, 3], enemySpawn: [10, 4]
+      rows: ["#####..#####", "##.##....W##", "#.......WW##", "#......WWW##", "##.....WWW##", "#..........#", "#..##...#..#", "..####.#####"],
+      heroSpawn: [2, 3], enemySpawn: [9, 5]
     },
     "images/battlemaps/quests/bm_fey_shadow_ring.jpg": {
-      rows: ["#####..#####", "###......###", "##..#..#.###", "###......###", "....#..#....", "##..#..#..##", "###..##..###", "####...#####"],
+      rows: ["############", "###..##..###", "##..#..#..##", "##........##", "............", "##..#..#..##", "###..##..###", "####...#####"],
       heroSpawn: [2, 2], enemySpawn: [8, 3]
     },
     "images/battlemaps/quests/bm_fire_ash_citadel.jpg": {
-      rows: ["#####..#####", "#..##..##..#", "#..DD..DD..#", "#..##..##..#", ".........#..", "#..##..##..#", "#...#..#...#", "#####..#####"],
+      rows: ["#####..#####", "#..CC..CC..#", "#..DD..DD..#", "#..CD..DC..#", "............", "#..DC..CD..#", "#...D..D...#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_fire_cult_altar.jpg": {
-      rows: ["############", "#....##....#", "#..#....#..#", "#.#......#.#", "#..........#", "#..#....#..#", "#.#......#.#", "#####..#####"],
+      rows: ["############", "#....##....#", "#..#....#..#", "#..........#", "#..........#", "#..#....#..#", "#..........#", "#####..#####"],
       heroSpawn: [2, 2], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_fire_everforge_hall.jpg": {
-      rows: ["############", "#LLL####LLL#", "#L.#.##.#.L#", "#L........L#", "#L........L#", "#L.#....#.L#", "#LLL....LLL#", "#####..#####"],
+      rows: ["############", "#LLL####LLL#", "#L.#....#.L#", "#L........L#", "#L........L#", "#L.#....#.L#", "#LLL....LLL#", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_fire_magma_river.jpg": {
-      rows: ["LL##########", "#LLL.......#", "#L....LL#..#", "#L.LLLL..L.#", "#...LLLL..L#", "#.LLL.#..LL#", "........LLLL", "#########LLL"],
+      rows: ["LL##########", "#LLL......##", "#L....LLL..#", "#L.LLLLL#..#", "#...LLLL..L#", "#.LLLL#..LL#", "........LLLL", "#########LLL"],
       heroSpawn: [2, 6], enemySpawn: [9, 1]
     },
     "images/battlemaps/quests/bm_fire_obsidian_bridge.jpg": {
-      rows: ["###LLLLLL###", "###LLLLLL###", "###.#..#.###", "............", "............", "###.#..#.###", "###LLLLLL###", "###LLLLLL###"],
+      rows: ["###LLLLLL###", "###LLLLLL###", "###LLLLLL###", "............", "............", "###LLLLLL###", "###LLLLLL###", "###LLLLLL###"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_fire_salamander_den.jpg": {
-      rows: ["##LLLLLL####", "#LLLLLL.#LL#", ".LL#......L.", "............", "............", ".L.#....#.L.", "#LL#.LL.#LL#", "####LLLL####"],
+      rows: ["##LLLLLL####", "#LLL....LLL#", ".D.#....#.D.", "............", "............", ".D.#....#.D.", "#LLL....LLL#", "####LLLL####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_forest_bandit_road.jpg": {
-      rows: ["#####...##.#", "###.....#..#", "#..##......#", "..###.......", "...D........", ".......#.###", "###....#####", "####...#####"],
+      rows: ["#####...##.#", "###.....#..#", "#..CC......#", "...CC.......", "............", ".........###", "###....#####", "####...#####"],
       heroSpawn: [2, 2], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_forest_briar_thicket.jpg": {
-      rows: ["##..####..##", "#..######..#", "#.##...###.#", "..#........#", "............", "#.###....#.#", "#..##.####.#", "##..#...####"],
+      rows: ["############", "#.########.#", "#..........#", "............", "............", "#..........#", "#.########.#", "############"],
       heroSpawn: [1, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_forest_elder_tree.jpg": {
-      rows: ["#.###..#####", "#...#..##.##", "##.D#.....##", "###..D.##.##", "###....##..#", "##..##D..###", "#..###....D#", "#.####.###.#"],
+      rows: ["#####..#####", "#...D..D..##", "##.D####..##", "##..####D.##", "##.D####D..#", "##..DDDD..##", "#.........D#", "#.####.###.#"],
       heroSpawn: [2, 2], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_forest_hunter_camp.jpg": {
-      rows: ["#########..#", "###...#...##", "####.......#", "##.........#", "#...........", "##.......###", "#.....#.####", "...#########"],
+      rows: ["#########..#", "###.......##", "####.......#", "##.........#", "#...........", "##.......###", "#...C.C.####", "...#########"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_ice_frozen_ruin.jpg": {
-      rows: ["#####..#####", "#..##..#####", "##......####", "#..#...####.", "...D...D....", "###.....####", "####....####", "#####..#####"],
+      rows: ["#####..#####", "#..##..#####", "##......#.##", "#..D....D..#", "...D....D...", "###.....####", "####....####", "#####..#####"],
       heroSpawn: [2, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_ice_glacier_ridge.jpg": {
-      rows: ["...GG...#...", ".#.GGG....##", "....GG....##", ".#.......D..", "#....GG#....", "#....GGG...#", "......GGG...", "....#..GG..."],
+      rows: ["...GG.......", "...GGG......", "....GG....##", ".........D..", "#....GG.....", "#....GGG...#", "......GGG...", ".......GG..."],
       heroSpawn: [2, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_ice_maiden_sanctum.jpg": {
-      rows: ["############", "#....##....#", "#.##....##.#", "#...#..#...#", "....#..#....", "#.##....##.#", "#..........#", "#####..#####"],
+      rows: ["############", "#....##....#", "#.##....##.#", "#..........#", "....#..#....", "#.##....##.#", "#..........#", "#####..#####"],
       heroSpawn: [2, 1], enemySpawn: [9, 1]
     },
     "images/battlemaps/quests/bm_ice_mountain_pass.jpg": {
-      rows: ["####..####..", "##....####..", ".......##..#", "#####..##.##", "###...##..##", "##.......###", "...##..#####", "..##########"],
-      heroSpawn: [2, 5], enemySpawn: [9, 3]
+      rows: ["##########..", ".......###..", "######.##..#", "#####..##.##", "####..##..##", "##.......###", "....########", "..##########"],
+      heroSpawn: [2, 5], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_ice_tundra_camp.jpg": {
-      rows: ["###.....####", "#..#...##..#", "..##...###..", "#.......##..", "...#....#...", "#..#........", "##..##.....#", "....##..##.."],
+      rows: ["###.....####", "#..#...##..#", "..##...###..", "#......D##..", "...#....#...", "#..#........", "##..##.....#", "....##..##.."],
       heroSpawn: [2, 3], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_ice_yeti_cavern.jpg": {
-      rows: ["############", "#########.##", "###..#....##", "###.......##", "#..#.....###", "#..........#", "...##...####", ".####..#####"],
+      rows: ["############", "#########.##", "###.......##", "..........##", "##..........", "#.........##", "...##...####", ".####..#####"],
       heroSpawn: [3, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_ruin_ancient_colosseum.jpg": {
-      rows: ["############", "####....####", "###.##.#####", "###.#..#.###", ".........###", "###.#..#.###", "####....####", "#####..#####"],
+      rows: ["############", "####....####", "###.#..#.###", ".........###", ".........###", "###.#..#.###", "####....####", "#####..#####"],
       heroSpawn: [3, 2], enemySpawn: [8, 3]
     },
     "images/battlemaps/quests/bm_ruin_sacred_abbey.jpg": {
-      rows: ["####..######", "####...#####", "###..##.#.##", "##.#......##", "##........##", "##..#...####", "##..#...####", "####....####"],
+      rows: ["####..######", "####...#####", "###..CC..###", "##........##", "##........##", "##.......###", "##.......###", "####....####"],
       heroSpawn: [2, 3], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_swamp_boardwalk.jpg": {
-      rows: ["###.########", "#WW.WWW##WWW", "WWW...WWWWWW", "WW....WWW...", "...W......WW", "##W..WW..WW#", "WWW.WWWW.WWW", "W###WWWW.WWW"],
-      heroSpawn: [2, 4], enemySpawn: [9, 4]
+      rows: ["###.########", "#WW.WWW##WWW", "WWW..WWWWWWW", "W.....WWW...", "..WW......WW", "##WW.WWW.WW#", "WWWWWWWW.WWW", "W###WWWW.WWW"],
+      heroSpawn: [1, 4], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_swamp_fungal_cavern.jpg": {
-      rows: ["####..######", "##..#.....##", "#...#..##..#", "###....###.#", "###..#...###", "#....###..##", "##....##..##", "####..######"],
+      rows: ["####..######", "##..D.....##", "#...D..##..#", "###....##..#", "###..D...###", "#....###..##", "##....##..##", "####..######"],
       heroSpawn: [2, 2], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_swamp_ooze_sewer.jpg": {
-      rows: ["############", "#....WW...##", "...........#", "#WWWWWW.WW##", "#WWWWWW.WW##", "#....WW...##", "#..........#", "############"],
+      rows: ["############", "#....WW...##", "...........#", "#WWWWWW.WW##", "#WWWWWW.WW##", "#.........##", "#....WW....#", "############"],
       heroSpawn: [2, 2], enemySpawn: [9, 2]
     },
     "images/battlemaps/quests/bm_swamp_sunken_ruin.jpg": {
-      rows: ["############", "#####..#####", "#..##..##..#", ".........D..", "#..#....#..#", "#####..#####", "#####..#####", "####....####"],
+      rows: ["############", "#####..#####", "#..##..##..#", "............", "#..........#", "#####..#####", "#####..#####", "####....####"],
       heroSpawn: [2, 4], enemySpawn: [9, 4]
     },
     "images/battlemaps/quests/bm_swamp_venom_nest.jpg": {
-      rows: ["####..######", "##...G..####", "#..#..G..###", "##G#....#G##", "##G....D.G##", "#...##...###", "##.....#..##", "####...#####"],
+      rows: ["####..######", "##...G..####", "#..D..G..###", "##GD....DG##", "##GD...D.G##", "#...##...###", "##.....#..##", "####...#####"],
       heroSpawn: [2, 2], enemySpawn: [8, 2]
     },
     "images/battlemaps/quests/bm_swamp_witch_hut.jpg": {
-      rows: ["####W##WW###", "W##..###WW##", "W#...WWW.W##", "W#..WW##..WW", "WWW...##..WW", "#WW..#......", "........#..W", "#######WW###"],
-      heroSpawn: [3, 3], enemySpawn: [8, 5]
+      rows: ["####W##WW###", "W###.###WW##", "W###.WWW.W##", "W##..W##..WW", "WWW...##..WW", "#WW..#......", "........#..W", "#######WW###"],
+      heroSpawn: [3, 5], enemySpawn: [8, 5]
     },
     "images/battlemaps/quests/bm_urban_dark_alley.jpg": {
       rows: ["#####..#####", "#####..#####", "#####..#####", "............", "............", "#####..#####", "#####..#####", "#####..#####"],
       heroSpawn: [2, 4], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_urban_market_plaza.jpg": {
-      rows: ["###.#..#.###", "#..........#", "#.###...##.#", "....###.....", ".....##.....", "#.##...###.#", "#...#..#...#", "###.#..#.###"],
+      rows: ["###.#..#.###", "#..........#", "#.###..###.#", ".....CC.....", ".....CC.....", "#.###..###.#", "#..........#", "###.#..#.###"],
       heroSpawn: [2, 1], enemySpawn: [9, 3]
     },
     "images/battlemaps/quests/bm_urban_noble_manor.jpg": {
-      rows: ["############", "###..##..###", "###......###", "###......###", "###......###", "###......###", "###......###", "#####..#####"],
+      rows: ["############", "###..CC..###", "###......###", "##........##", "##........##", "###......###", "###......###", "#####..#####"],
       heroSpawn: [3, 4], enemySpawn: [8, 3]
     },
     "images/battlemaps/quests/bm_urban_rooftop_chase.jpg": {
-      rows: ["GGGG..G.GGGG", "...G....G...", "...G....G...", "......G....G", "G..G.GG.G..G", "G....D..G..G", "...G....G...", "...G....G..."],
+      rows: ["GGGG....GGGG", "...G....G...", "...G....G...", "...........G", "G..G.GG.G..G", "G.......G..G", "...G....G...", "...G....G..."],
       heroSpawn: [1, 2], enemySpawn: [10, 2]
     },
     "images/battlemaps/quests/bm_urban_tavern_hall.jpg": {
-      rows: ["############", "#....#..#.##", "##.###....##", "#........#.#", "#......#...#", "###.#......#", "###.......##", "###..#######"],
-      heroSpawn: [2, 3], enemySpawn: [9, 2]
+      rows: ["############", "#CCCCC..C.##", "##CCCC....##", "#.C.C..C.C.#", "#..........#", "##C.C..C.C.#", "###.......##", "###..#######"],
+      heroSpawn: [3, 3], enemySpawn: [9, 2]
     }
   },
   mapFx: {

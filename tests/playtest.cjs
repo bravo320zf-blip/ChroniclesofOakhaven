@@ -12,6 +12,8 @@ const html=fs.readFileSync('chronicles_of_oakhaven_the_gamebook_rpg.html','utf8'
 for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   let s=fs.readFileSync(path,'utf8');
   if(path==='js/engine.js')s=s.replace(/initLaunchScreen\(\);\s*}\)\(\);\s*$/, 'global.play=fn=>eval("("+fn+")()");})();');
+  if(path==='js/vtt_combat.js' && process.env.MAPS)
+    s=s.replace('function buildGridForMap(', 'global.mapTest={buildGridForMap,computeReachable,checkLineAndCover,resolveMapUrl};\n  function buildGridForMap(');
   vm.runInThisContext(s,{filename:path});
 }
 global.OAKHAVEN_NARRATOR=null;
@@ -36,6 +38,70 @@ play(function(){
    startNewHero();queue=[];
  }
  let opening,used,repeatHeal;
+ if(process.env.MAPS){
+   const {buildGridForMap,computeReachable,checkLineAndCover,resolveMapUrl}=global.mapTest;
+   const {mapGrids,encounters,quests,biomes}=OAKHAVEN.battleMaps;
+   const paths=Object.keys(mapGrids);
+   for(const url of [...Object.values(encounters),...Object.values(quests),...Object.values(biomes)])
+     assert.ok(mapGrids[url],url);
+   for(const [key,url] of Object.entries(encounters)){
+     const split=key.lastIndexOf('_p');
+     assert.equal(resolveMapUrl({id:key.slice(0,split)},key.slice(split+2),'dungeon').url,url,key);
+   }
+   for(const url of paths){
+     const {rows,heroSpawn:[hx,hy],enemySpawn:[ex,ey]}=mapGrids[url];
+     assert.equal(rows.length,8,url);
+     for(const row of rows) assert.match(row,/^[.#CWGLD]{12}$/,url);
+     for(const flee of [false,true]){
+       const {grid,hasRealMapGrid}=buildGridForMap(url,1,'dungeon',flee);
+       assert.ok(hasRealMapGrid,url);
+       assert.equal(grid[hy][hx],'open',url);
+       assert.equal(grid[ey][ex],'open',url);
+       const walk=computeReachable(grid,hx,hy,1000,null,{avoidExit:true}).dist;
+       const exits=computeReachable(grid,hx,hy,1000,null).dist;
+       assert.equal(grid.flat().includes('exit'),flee,url);
+       grid.forEach((row,y)=>row.forEach((tile,x)=>{
+         const at=url+' '+x+','+y;
+         if(tile==='exit') assert.ok(Number.isFinite(exits[y][x]),at);
+         assert.equal(Number.isFinite(walk[y][x]),['open','difficult'].includes(tile),at);
+       }));
+     }
+   }
+   const board=name=>buildGridForMap('images/battlemaps/quests/bm_'+name+'.jpg',1,'dungeon',false).grid;
+   const hall=board('crypt_bone_hall');
+   for(const y of [3,4]){
+     assert.equal(computeReachable(hall,2,y,35,null).dist[y][9],35);
+     assert.equal(checkLineAndCover(hall,2,y,9,y).blocked,false);
+   }
+   for(const x of [5,6]) assert.equal(computeReachable(hall,x,2,20,null).dist[6][x],20);
+   for(const y of [2,5]){
+     for(const x of [4,7]) assert.equal(hall[y][x],'wall');
+     assert.ok(checkLineAndCover(hall,2,y,9,y).blocked);
+   }
+   const tomb=board('crypt_royal_tomb');
+   assert.deepEqual(checkLineAndCover(tomb,2,3,9,3),{blocked:false,halfCover:true});
+   const bridge=board('fire_obsidian_bridge');
+   for(const y of [3,4]) assert.ok(bridge[y].every(t=>t==='open'));
+   for(const y of [2,5]) assert.equal(bridge[y][5],'lava');
+   const swamp=board('swamp_boardwalk');
+   assert.equal(swamp[3][8],'water');
+   assert.equal(swamp[4][8],'open');
+   hero();
+   for(const url of paths){
+     encounters.map_test_p1=url;
+     const fight={name:'Four Bandits',pageNum:1,hp:48,maxHp:48,ac:12,flee:true,log:[]};
+     v.init(fight,state,{id:'map_test'},{},ITEMS_DB,{});
+     const {grid,hero:h,enemies,mapUrl}=fight.vtt;
+     assert.equal(mapUrl,url);
+     assert.equal(enemies.length,4,url);
+     const units=[h,...enemies];
+     assert.equal(new Set(units.map(u=>u.x+','+u.y)).size,units.length,url);
+     for(const u of units) assert.ok(['open','difficult'].includes(grid[u.y][u.x]),url);
+   }
+   delete encounters.map_test_p1;
+   console.log(paths.length,'maps checked with and without flee,',Object.keys(encounters).length,'encounter bindings');
+   return;
+ }
  if(process.env.SAGAS){
    const O=OAKHAVEN,H=O.WorldHistory,W=O.WorldSagas,SS=O.SagaScenes;
    hero();
