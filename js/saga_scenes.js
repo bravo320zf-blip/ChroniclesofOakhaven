@@ -72,17 +72,16 @@
   };
   const person=path("M-11 0L-6-30Q-4-37 3-34L10-26 16-23 15-20 6-21 10 0Z")+ring(0,-40,6);
   const skyline=repeat(14,i=>`<g transform="translate(${i*24-10} ${83-i*13%23})"><path d="M0 30V0L13-14 26 0V50H0"/><path stroke="#f4c68b" d="M12 7v5m5-5v5"/></g>`);
-  function picture(index){
+  function picture(index,actors){
     const [,,,prop,motion]=scenes[index];
     const city=index<10?skyline:index<20?'<path d="M-30 97L65 28 96 59 174 18 235 74 300 30 350 90V130H-30Z"/>'+skyline:skyline+'<path d="M42 90L52 12 61 90M253 90L266 4 276 90"/>';
     return `<svg viewBox="0 0 300 124" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
       <circle fill="#ffe1a0" opacity=".87" cx="150" cy="58" r="50"/>
       <g class="ss-horizon" fill="#30212a" opacity=".64">${city}</g>
       <path fill="#130f18" d="M0 88Q95 115 156 98T300 90V125H0Z"/>
-      <g fill="#140f15" stroke="#efbb7c" stroke-width=".8">
-        <g transform="translate(38 106) scale(1.4)"><g class="ss-left">${person}</g></g>
-        <g transform="translate(259 102) scale(-1.25 1.25)"><g class="ss-right">${person}</g></g>
-      </g>
+      ${actors||'<g fill="#140f15" stroke="#efbb7c" stroke-width=".8">'+
+        '<g transform="translate(38 106) scale(1.4)"><g class="ss-left">'+person+'</g></g>'+
+        '<g transform="translate(259 102) scale(-1.25 1.25)"><g class="ss-right">'+person+'</g></g></g>'}
       <g transform="translate(150 57)" fill="#291b1b" stroke="#ffda88" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
         <g class="ss-${motion}">${art[prop]}</g>
       </g>
@@ -155,7 +154,7 @@
     try{localStorage.setItem(entry.flag,"1");}catch{}
   }
   function flagFor(s){
-    return (O.SagaOpenings.openings[s.index]?"oak_saga_arrival_v2:":"oak_saga_arrival_v1:")+s.key;
+    return "oak_saga_arrival_v2:"+s.key;
   }
   function attach(board,s){
     const marker=document.createElement("button");

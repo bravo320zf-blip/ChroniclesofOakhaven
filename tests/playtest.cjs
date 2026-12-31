@@ -95,6 +95,8 @@ play(function(){
        el,card:t=>el(body,"section",t),p:(parent,text)=>el(parent,"p",text),button:act,act});
      return {actions,first:body.children[0]};
    }
+   const intervention=i=>process.env.OBSERVE?2:process.env.MIXED?i%3:Number(!!process.env.REVERSE);
+   const pictures=new Set();
    for(let i=0;i<30;i++){
      const s=SS.current(),c=s.c;
      assert.equal(s.index,i);assert.ok(O.Society.town(c.place));
@@ -102,8 +104,19 @@ play(function(){
      assert.ok(!W.start(state,"bad",false,rev()));
      render(c.place);
      const openings=O.SagaOpenings,spec=openings.openings[i];
-     if(spec){
-       const pick=Number(!!process.env.REVERSE),before=state.gold;
+     assert.ok(spec,c.title);
+     {
+       const pick=intervention(i),before=state.gold;
+       const svg=openings.art(i);
+       assert.doesNotMatch(svg,/undefined|NaN/);
+       pictures.add(svg);
+       const street={action:new Node(),route,elapsed:0};
+       openings.cast(street,s);
+       assert.equal(street.actors.length,spec.cast.length);
+       for(const t of [0,1600,3100,4800,6400]){
+         openings.move(street,movie,t);
+         for(const actor of street.actors)assert.ok(Number.isFinite(parseFloat(actor.style.left)));
+       }
        assert.ok(!openings.help(s,"bad",pick));
        const actorBoard={...movie,place:c.place};
        const entry={strip:new Node(),board:actorBoard,elapsed:4000};
@@ -112,8 +125,8 @@ play(function(){
        const buttons=panel.children[2].children.slice(1);
        assert.equal(buttons.length,2);
        assert.equal(openings.choice(H.view().world,i),null);
-       if(!process.env.OBSERVE){
-         if(i===10){
+       if(pick!==2){
+         if(i%3===1){
            const label=spec.actions[pick][0];
            render(c.place,s).actions.find(a=>a.label===label).fn();
          }else buttons[pick].onclick();
@@ -157,12 +170,20 @@ play(function(){
      assert.equal(H.view().world.choices.length,i+1);
      const ending=render(c.place,s).first;
      assert.equal(ending.textContent,c.paths[pick][0]);
-     if(i%10===9){
-       const callback=openings.openings[i-9].actions[Number(!!process.env.REVERSE)][2];
-       assert.equal(ending.children.some(n=>n.textContent===callback),!process.env.OBSERVE);
-       assert.equal(O.WorldJournal.library(H.view().world).some(n=>n.body.includes(callback)),!process.env.OBSERVE);
+     const pages=O.WorldJournal.library(H.view().world);
+     const pos=i%10;
+     const source=pos===9?[i-9,i-4,i-3,i-2,i-1,i]:pos>=5?[i-4]:[];
+     for(const j of source){
+       openings.openings[j].actions.forEach((action,k)=>{
+         const expected=intervention(j)===k;
+         const shown=pos===9?ending:local.first;
+         assert.equal(shown.children.some(n=>n.textContent===action[2]),expected,c.title);
+         assert.equal(pages.filter(n=>n.body.includes(action[2])).length,Number(expected));
+       });
      }
    }
+   assert.equal(pictures.size,30);
+   console.log("All 30 interactive chapters, actor positions, saved choices and callbacks passed");
    assert.equal(SS.current(),null);assert.equal(O.WorldJournal.library(H.view().world).length,100);
    const shelf=new Node();
    state.level=1;

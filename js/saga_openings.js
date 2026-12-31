@@ -4,6 +4,7 @@
   "use strict";
   const H=O.WorldHistory;
   const openings={
+    ...O.SagaInterludes,
     0:{
       cast:["Kes","Baker"], colors:["#8ccab2","#df9a55"],
       prompt:"The kitchen latch splinters. Kes races after a letter headed for the grate. Her stool tips into the crowd.",
@@ -43,10 +44,14 @@
     });
   }
   function memory(w,index){
-    const start=index-index%10,action=choice(w,start);
-    if(!action)return "";
-    if(index===start)return action[1];
-    return index%10===9?action[2]:"";
+    return choice(w,index)?.[1]||"";
+  }
+  // Chapters 2–5 return in 6–9. The opening and late decisions return at supper,
+  // the tide, or the map hearing. Unplayed scenes leave no invented memories.
+  function callbacks(w,index){
+    const n=index%10,start=index-n;
+    const sources=n===9?[0,5,6,7,8,9]:n>=5?[n-4]:[];
+    return sources.map(offset=>choice(w,start+offset)?.[2]).filter(Boolean);
   }
   const path=(d,fill)=>'<path d="'+d+'" fill="'+fill+'"/>';
   function figure(color,hat){
@@ -59,6 +64,10 @@
   }
   function art(index){
     const cfg=openings[index],ice=index===20,port=index===10;
+    if(cfg.blocking){
+      const actors=cfg.cast.map((_,i)=>'<g class="ensemble '+cfg.blocking+' actor-'+i+'">'+figure(cfg.colors[i]||"#cb91af",i===1)+'</g>').join("");
+      return O.SagaScenes.picture(index,actors);
+    }
     const line=ice?"#abdbec":port?"#78c6b4":"#e6a555";
     let set='<circle cx="180" cy="39" r="31" fill="#ffe8ad"/>';
     for(let i=0;i<13;i++){
@@ -86,7 +95,7 @@
   }
   function panel(s,entry){
     const cfg=openings[s.index],stage=document.createElement("section");
-    stage.className="opening-panel book-"+s.index;
+    stage.className="opening-panel book-"+(s.index-s.index%10);
     const add=(tag,parent,content)=>{
       const n=document.createElement(tag);parent.append(n);if(content)n.textContent=content;return n;
     };
@@ -118,9 +127,10 @@
   function cast(entry,s){
     const cfg=openings[s.index];
     if(!cfg||entry.route.length<2)return;
+    entry.blocking=cfg.blocking;
     entry.actors=cfg.cast.map((name,i)=>{
       const n=document.createElement("div");n.className="opening-actor";
-      n.innerHTML='<svg viewBox="-15 -46 30 48" aria-hidden="true">'+figure(cfg.colors[i],i)+'</svg><span>'+name+'</span>';
+      n.innerHTML='<svg viewBox="-15 -46 30 48" aria-hidden="true">'+figure(cfg.colors[i]||"#cb91af",i===1)+'</svg><span>'+name+'</span>';
       entry.action.append(n);return n;
     });
   }
@@ -128,15 +138,19 @@
     if(!entry.actors)return;
     // Follow the same verified street as the witness, then turn back at the break.
     entry.actors.forEach((actor,i)=>{
-      const time=t-1150-i*930;
+      const time=t-850-i*750;
       const f=Math.min(1,Math.max(0,time/2550));
       const retreat=Math.max(0,(time-2850)/1700);
       const stop=entry.branch===i;
-      const pos=O.SagaStreets.walk(entry.route,Math.max(0,f*.76-(stop?0:retreat*.76)));
+      let progress=f*.76-(stop?0:retreat*.76);
+      if(entry.blocking==="ambush"&&i===1)progress=1-f*.49;
+      if(entry.blocking==="rescue")progress=i===0?f*.43:1-f*.34;
+      if(entry.blocking==="finale")progress=[f*.22,1-f*.22,.5][i];
+      const pos=O.SagaStreets.walk(entry.route,progress);
       const at=b.point(pos);
       actor.hidden=time<0||(!stop&&retreat>1);
       actor.style.left=at.x+"px";actor.style.top=at.y+"px";
     });
   }
-  O.SagaOpenings={openings,choice,help,memory,art,panel,cast,move};
+  O.SagaOpenings={openings,choice,help,memory,callbacks,art,panel,cast,move};
 })(window.OAKHAVEN);

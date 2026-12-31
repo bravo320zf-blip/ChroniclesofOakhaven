@@ -206,3 +206,18 @@
 }
 .opening-actions small{align-self:center;max-width:9rem;text-align:center}
 @media(max-width:600px){.opening-actions{flex-wrap:wrap}.opening-actions small{flex-basis:100%;max-width:none}}
+.opening-panel svg{background:radial-gradient(ellipse at 50% 40%,var(--dusk),#1e1723)}
+.ensemble{--from:-12px;--to:89px;transform:translate(var(--to),102px);animation:ensemble-enter 3.3s ease-out both}
+.ensemble.actor-1{--from:314px;--to:212px;animation-delay:.45s}
+.ensemble.actor-2{--from:311px;--to:259px;animation-delay:1.3s}
+.ensemble.chase{--to:242px;animation-name:ensemble-leap}
+.ensemble.chase.actor-1{--from:-10px;--to:198px;animation-delay:.9s}
+.ensemble.ambush.actor-1{--to:187px;animation:ensemble-enter 1s 1.6s both}
+.ensemble.rescue.actor-0{--from:92px;--to:108px;animation:ensemble-stumble 2s ease-out both}
+.ensemble.finale.actor-0{--to:54px}
+.ensemble.finale.actor-1{--to:106px;--from:0px}
+.ensemble.finale.actor-2{--to:222px}
+.opening-panel[data-path="0"] .ensemble.actor-0,.opening-panel[data-path="1"] .ensemble.actor-1{filter:drop-shadow(0 0 6px #ffcd6a)}
+@keyframes ensemble-enter{from{transform:translate(var(--from),102px)}to{transform:translate(var(--to),102px)}}
+@keyframes ensemble-leap{0%{transform:translateX(-16px) translateY(102px)}45%{transform:translate(122px,102px)}60%{transform:translate(154px,72px)}75%{transform:translate(182px,102px)}100%{transform:translate(var(--to),102px)}}
+@keyframes ensemble-stumble{0%{transform:translate(92px,100px)}55%{transform:translate(106px,111px) rotate(54deg)}100%{transform:translate(108px,105px) rotate(22deg)}}

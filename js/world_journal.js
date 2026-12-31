@@ -6,7 +6,7 @@
     const list=[...O.EighthBell];
     for(let i=0;i<w.choices.length;i++){
       const c=W.summary(w,i),book=volume(i);
-      const memory=O.SagaOpenings.memory(w,i);
+      const memory=[O.SagaOpenings.memory(w,i),...O.SagaOpenings.callbacks(w,i)].filter(Boolean).join("\n\n");
       list.push({book,title:c.title,body:c.scene+(memory?"\n\n"+memory:"")},{book,title:c.source,body:c.evidence+"\n\nArchivist’s note\n"+c.note},
         {book,title:c.ending[0],body:c.hero+" · World day "+c.day+"\n\n"+c.ending[1]+"\n\n"+c.ending[2]});
     }
@@ -25,8 +25,7 @@
         p(epilogue,end.ending[1]);
         p(epilogue,end.ending[2]);
         if(index%10===0){
-          const memory=O.SagaOpenings.memory(w,index-1);
-          if(memory)p(epilogue,memory);
+          for(const line of O.SagaOpenings.callbacks(w,index-1))p(epilogue,line);
         }
         const next=O.SagaScenes.current(history);
         el(epilogue,"b",next?.lead||"The three chronicles are complete.");
@@ -53,6 +52,7 @@
     if(previous){
       const last=card("Previously · "+previous.ending[0],previous.hero+" · "+S.town(previous.place).name);
       p(last,previous.ending[1]);
+      if(index%10===0)for(const line of O.SagaOpenings.callbacks(w,index-1))p(last,line);
     }
     function caseCard(side){
       const task=side?w.job:w.active,c=side?W.petition(w):W.chapters[index];
@@ -71,6 +71,7 @@
           if(previous)p(box,"Last time • "+previous.ending[1]);
           return;
         }
+        if(index%10!==9)for(const line of O.SagaOpenings.callbacks(w,index))el(box,"blockquote",line);
         const opening=O.SagaOpenings.openings[index];
         const action=O.SagaOpenings.choice(w,index);
         if(action)el(box,"blockquote",action[1]);
