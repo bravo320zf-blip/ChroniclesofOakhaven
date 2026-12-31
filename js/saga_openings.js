@@ -53,45 +53,8 @@
     const sources=n===9?[0,5,6,7,8,9]:n>=5?[n-4]:[];
     return sources.map(offset=>choice(w,start+offset)?.[2]).filter(Boolean);
   }
-  const path=(d,fill)=>'<path d="'+d+'" fill="'+fill+'"/>';
-  function figure(color,hat){
-    const cloak=path("M-7 -27Q1 -32 7 -25L11 -6L-11 -6Z",color);
-    return '<g stroke="#291924" stroke-width="1.5" stroke-linecap="round">'+
-      '<path class="so-leg" d="M-3 -12L-6 -1H-2" stroke-width="4"/><path class="so-leg back" d="M3 -12L6 -1H10" stroke-width="4"/>'+
-      cloak+'<circle cy="-33" r="6" fill="#f4be88"/>'+
-      path(hat?"M-10 -35L-4 -39L3 -43L10 -35Z":"M-7 -27Q-11 -42 1 -41L7 -36L0 -35Z",color)+
-      '<path d="M-5 -25L2 -18L10 -22" fill="none" stroke-width="3"/></g>';
-  }
   function art(index){
-    const cfg=openings[index],ice=index===20,port=index===10;
-    if(cfg.blocking){
-      const actors=cfg.cast.map((_,i)=>'<g class="ensemble '+cfg.blocking+' actor-'+i+'">'+figure(cfg.colors[i]||"#cb91af",i===1)+'</g>').join("");
-      return O.SagaScenes.picture(index,actors);
-    }
-    const line=ice?"#abdbec":port?"#78c6b4":"#e6a555";
-    let set='<circle cx="180" cy="39" r="31" fill="#ffe8ad"/>';
-    for(let i=0;i<13;i++){
-      const x=i*25-8,y=36+(i*23%30);
-      set+=path("M"+x+" 89V"+y+"l13 -17 13 17V89Z","#382633")+
-        '<path stroke="'+line+'" d="M'+(x+5)+' '+(y+3)+'v6m8 -6v6"/>';
-    }
-    set+=path("M0 75H300V124H0Z",ice?"#5e97ae":port?"#1e595a":"#54322b");
-    if(ice)set+=path("M0 84L72 80L141 94L184 82L300 78V124H0Z","#bbd9dc");
-    if(port)set+=path("M2 59H120L96 79H25ZM57 4V54H13ZM62 8L113 54H62Z","#171825");
-    if(!port&&!ice)set+=path("M30 78V25L102 15V78Z M17 28L65 2L114 22Z","#241821")+path("M52 78V39H84V78Z","#f7ad57");
-    if(!port&&!ice){
-      set+=path("M134 103V73H163V103Z","#211823")+
-        '<path d="M140 74V103M148 74V103M156 74V103" stroke="#b18a68" stroke-width="3"/>'+
-        '<g class="so-break" style="transform-origin:67px 42px">'+path("M57 43H85V48H57Z","#613a27")+'</g>';
-    }else set+='<g stroke="#1c1927" stroke-width="2">'+path("M0 87H300V97H0Z",ice?"#c8e9ee":"#91624a")+
-      '<g class="so-break">'+path("M127 86H170V97H127Z",line)+'</g></g>';
-    if(ice||port)set+='<path class="so-crack" d="M136 81L151 91L140 98L163 109L158 127" stroke="#171724" fill="none" stroke-width="3"/>';
-    const prop=ice?'<path d="M-14 10L-8 -14H8L14 10ZM-19 10H19L12 17H-12Z" fill="#cf873a" stroke="#ffe3ab"/><circle r="5" fill="#ffdf77"/>':
-      port?'<g fill="none" stroke="#fff1b8" stroke-width="2"><circle r="6"/><circle r="12"/><circle r="19"/></g>':
-      '<path d="M-13 -8H13V8H-13Z" fill="#fae5ad"/><path d="M-13 -8L0 2L13 -8" stroke="#934831" fill="none"/><circle r="3" fill="#b03729"/>';
-    set+='<g class="so-object">'+prop+'</g>';
-    for(let i=0;i<2;i++)set+='<g class="so-run runner-'+i+'">'+figure(cfg.colors[i],i)+'</g>';
-    return '<svg viewBox="0 0 300 124" aria-hidden="true">'+set+'</svg>';
+    return O.SagaScenes.picture(index);
   }
   function panel(s,entry){
     const cfg=openings[s.index],stage=document.createElement("section");
@@ -130,7 +93,8 @@
     entry.blocking=cfg.blocking;
     entry.actors=cfg.cast.map((name,i)=>{
       const n=document.createElement("div");n.className="opening-actor";
-      n.innerHTML='<svg viewBox="-15 -46 30 48" aria-hidden="true">'+figure(cfg.colors[i]||"#cb91af",i===1)+'</svg><span>'+name+'</span>';
+      n.innerHTML=O.SagaScenes.portrait(name)+"<span></span>";
+      n.querySelector("span").textContent=name;
       entry.action.append(n);return n;
     });
   }

@@ -1,5 +1,5 @@
 // Arrival vignettes follow the same append-only order as the account chronicle.
-// The witness, their line, and the animated prop are specific to the chapter.
+// The witness, their line, and the painting are specific to the chapter.
 (function(O){
   "use strict";
   const scenes=[
@@ -34,59 +34,36 @@
     ["Lin","Three piers meet at the tide. Bubbles spell out the ferryman’s price.","An hour a year from every household. Who gets to give that away?","boat","drift"],
     ["Kes","Seven seals lie beside nine plates. A girl in an oversized straw hat waits for the last chair.","I fixed the leg. Bring the stool over here and we’ll make room.","stool","rise"]
   ];
-  const ring=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
-  const path=d=>`<path d="${d}"/>`;
-  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-  const spokes=ring(0,0,28)+ring(0,0,23)+repeat(8,i=>`<path transform="rotate(${45*i})" d="M0 0V-24"/>`)+ring(0,0,5);
-  const letter=path("M-22-14H22V14H-22Z M-22-14L0 2 22-14 M-22 14L-5-2 M22 14L5-2")+ring(0,2,4);
-  const leaf=path("M-14 15Q-18-8 15-16Q17 9-14 15M-20 20L8-9");
-  const key=ring(0,-17,10)+ring(0,-17,4)+path("M0-7V26H12V20H6V14H11");
-  const boat=path("M-32 9H31L19 22H-19ZM-3 7V-29L-26 5ZM2-23V5H23Z");
-  const book=path("M0-11Q-9-19-29-15V17Q-10 13 0 20Q12 13 29 17V-15Q10-19 0-11V20M-22-7L-7-5M7-5L22-7M-22 1L-7 3M7 3L22 1");
-  const trio=art=>repeat(3,i=>`<g transform="translate(${(i-1)*19} ${i===1?-9:6}) rotate(${(i-1)*22}) scale(.72)">${art}</g>`);
-  const art={
-    letters:trio(letter),spoon:path("M-3-3C-27-10-5-44 6-28Q20-9 3-3L5 28H-5ZM-6-13Q-8-20 0-24"),
-    mill:spokes+repeat(8,i=>`<path transform="rotate(${45*i})" d="M-6-28V-34H6V-28"/>`),
-    teeth:trio(path("M0-12C-24-23-13 9-8 20L0 5 9 20Q22-23 0-12Z")),wheel:spokes,
-    loaf:path("M-30 12Q-32-17 0-18Q30-17 30 12Q0 22-30 12ZM-16-14L-11-3M-4-17L2-6M8-16L14-5M-18 7H17"),
-    shadows:trio(ring(0,-13,7)+path("M-4-6L-14 22H15L4-6Z")),
-    shirt:path("M-10-23Q0-10 10-23L30-12 22 1 15-3V24H-15V-3L-22 1-30-12ZM-9 4L8-1M-8 12L6 8"),
-    hook:path("M0-60V19Q-23 35-22 9L-15 15")+'<g transform="translate(1 1) rotate(12)">'+letter+'</g>',
-    marble:ring(0,0,17)+path("M-14-9Q10-10 6 16Q-13 1-14-9M4-12L11-6"),
-    drum:path("M-25-11V16Q0 29 25 16V-11M-25-8L-13 20 0-4 13 20 25-8M-15-28L7-9M20-27L-5-8")+'<ellipse cy="-11" rx="25" ry="8"/>',
-    clock:ring(0,0,29)+ring(0,0,24)+path("M0-20V0L14 9M-21 0H-18M21 0H18M0 21V18"),
-    net:repeat(6,i=>`<path d="M${i*10-30}-24l10 48M-30 ${i*9-22}h60" fill="none"/>`)+ring(0,5,10),
-    geese:trio(path("M-23-9Q-10-11 0 0Q11-12 23-9L0 8Z")),
-    knife:path("M-4 9L0-32 8 9ZM-15 10H16V14H-15ZM-3 14H6V31H-3Z"),
-    hammer:path("M-4 30V-14H4V30ZM-25-25H16L26-11H-25Z"),
-    plates:repeat(4,i=>`<ellipse cy="${12-i*7}" rx="26" ry="8"/>`),
-    leaves:trio(leaf),hull:'<g transform="rotate(180)">'+boat+'</g>',
-    cards:trio(path("M-12-20H12V20H-12ZM0-10L7 0 0 10-7 0Z")),
-    buoy: ring(0,-24,5)+path("M-18 9L-10-18H10L18 9ZM-25 10H25L15 22H-15ZM0-17V9M-13-7H13"),
-    candle:path("M-9-4H9V24H-9ZM0-7Q-16-15 3-31Q1-23 7-18Q13-10 0-7M-17 26H17"),
-    pin:path("M0-31L5-21 17-19 8-10 10 2 0-4-11 2-9-10-17-19-5-21ZM0-3V29"),key,
-    rings:repeat(5,i=>ring(i%2,0,30-i*6)),
-    hand:path("M-10 26L-24-1Q-26-10-17-5L-10 3-14-21Q-10-29-6-21L-3-7-3-28Q1-34 4-28L5-8 8-24Q14-29 15-22L12-4 18-15Q24-19 24-11L12 26Z"),
-    bill:letter+path("M-8 3L-9 22 0 17 9 22 8 3Z")+ring(0,3,8),pages:book,boat,
-    stool:path("M-18-8L-24 25H-17L-10-8M18-8L24 25H17L10-8M0-8V20M-18 11H18")+'<ellipse cy="-13" rx="27" ry="8"/>'
+  // Rows match the chapter order. Only the current book's painting sheet loads.
+  const books=["mile","tide","cinder"];
+  const atmosphere=[
+    "dust","leaves","flour","spray","embers","flour","embers","leaves","rain","spray",
+    "spray","dust","rain","leaves","dust","embers","mist","embers","leaves","spray",
+    "snow","embers","snow","embers","mist","embers","embers","embers","rain","dust"
+  ];
+  function picture(index){
+    const sheet=books[Math.floor(index/10)],cell=index%10;
+    const sparks=Array.from({length:14},(_,i)=>
+      `<i style="left:${(i*37+11)%100}%;animation-delay:-${(i*17)%39/10}s;animation-duration:${2.6+(i%5)*.43}s"></i>`).join("");
+    return `<span aria-hidden="true" class="saga-paint ${atmosphere[index]}" style="--plate:url('images/sagas/${sheet}.webp');--col:${cell%2*100}%;--row:${Math.floor(cell/2)*25}%"><b></b>${sparks}</span>`;
+  }
+  // Portrait coordinates in the 6 by 6 cast sheet. Recurring characters keep their likeness.
+  const faces={
+    Kes:0,Lin:1,Ada:2,Oren:3,"Mill cook":4,Miller:5,Groom:6,"Ferry hand":7,Lyra:8,Warden:9,
+    Apprentice:10,Magistrate:11,Child:12,Collector:13,Schoolmaster:14,Marta:15,"Cart driver":16,
+    Mile:17,Rill:18,Deckhand:19,Silk:20,"Silk-of-Salt":20,Bride:21,Clockmaker:22,Fen:23,
+    "Hedd Flint":24,Shepherd:25,Tom:26,Molder:27,Vel:28,"Red courier":29,Tuesday:30,
+    "Winter tailor":31,"Key thief":32,"Iven Nine":33,Torin:34,"Mother Cinder":35,
+    Baker:4,Pruner:23,Pel:17,Per:5,Mireille:8,Diver:19,"Patrol chief":24,"Net maker":15,
+    "Bell keeper":5,"Hedd’s scout":6,"First father":24,"Second father":3,Forewoman:15,
+    Echo:32,"Citadel cook":4,Watchman:9,"Post rider":29,Typesetter:14,Orris:25,
+    "Grafting boy":17,Shipwright:3,Pilot:18,Salvager:7,"Candle seller":5,"Birthday boy":17,
+    "Tailor’s son":10,"Ice cutter":27,Caretaker:25,Woodcutter:3,Observer:33,Usher:13,
+    Executor:13,Ferryman:7,"Deck boy":19
   };
-  const person=path("M-11 0L-6-30Q-4-37 3-34L10-26 16-23 15-20 6-21 10 0Z")+ring(0,-40,6);
-  const skyline=repeat(14,i=>`<g transform="translate(${i*24-10} ${83-i*13%23})"><path d="M0 30V0L13-14 26 0V50H0"/><path stroke="#f4c68b" d="M12 7v5m5-5v5"/></g>`);
-  function picture(index,actors){
-    const [,,,prop,motion]=scenes[index];
-    const city=index<10?skyline:index<20?'<path d="M-30 97L65 28 96 59 174 18 235 74 300 30 350 90V130H-30Z"/>'+skyline:skyline+'<path d="M42 90L52 12 61 90M253 90L266 4 276 90"/>';
-    return `<svg viewBox="0 0 300 124" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <circle fill="#ffe1a0" opacity=".87" cx="150" cy="58" r="50"/>
-      <g class="ss-horizon" fill="#30212a" opacity=".64">${city}</g>
-      <path fill="#130f18" d="M0 88Q95 115 156 98T300 90V125H0Z"/>
-      ${actors||'<g fill="#140f15" stroke="#efbb7c" stroke-width=".8">'+
-        '<g transform="translate(38 106) scale(1.4)"><g class="ss-left">'+person+'</g></g>'+
-        '<g transform="translate(259 102) scale(-1.25 1.25)"><g class="ss-right">'+person+'</g></g></g>'}
-      <g transform="translate(150 57)" fill="#291b1b" stroke="#ffda88" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
-        <g class="ss-${motion}">${art[prop]}</g>
-      </g>
-      <g fill="#ffda88" class="ss-dust">${repeat(22,i=>ring(i*43%298,i*13%95+20,i%3*.45+.65))}</g>
-    </svg>`;
+  function portrait(who){
+    const i=faces[who];
+    return `<b aria-hidden="true" class="saga-face" style="background-position:${i%6*20}% ${Math.floor(i/6)*20}%"></b>`;
   }
   function current(history=O.WorldHistory.view()){
     const w=history.world,index=w.choices.length,c=O.Sagas.chapters[index];
@@ -101,7 +78,7 @@
   function stage(s){
     const scene=document.createElement("div");
     scene.className="saga-stage volume-"+Math.floor(s.index/10);
-    // Only local illustrations enter the SVG. Narrative and names remain plain text.
+    // Use only local artwork. Narrative and names remain plain text.
     scene.innerHTML=picture(s.index)+"<div><small></small><strong></strong><p></p><q></q></div>";
     for(const [tag,txt] of [["small",s.title],["strong",s.c.title],["p",s.event],["q",s.who+" · “"+s.line+"”"]])
       scene.querySelector(tag).textContent=txt;
@@ -160,7 +137,7 @@
     const marker=document.createElement("button");
     marker.type="button";marker.className="saga-witness";
     marker.setAttribute("aria-label","Speak to "+s.who+" about "+s.c.title);
-    marker.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#161019" stroke="#f8d190" transform="translate(20 45) scale(.85)">'+person+'</g><path fill="#ffc556" stroke="#663511" d="M30 12l6-7 6 7-2 12h-8Z"/><path stroke="#fff9be" stroke-width="4" d="M36 13v8"/></svg><span></span>';
+    marker.innerHTML=portrait(s.who)+"<span></span>";
     const flag=flagFor(s);
     let watched=seen.has(flag);
     try{watched=watched||localStorage.getItem(flag)==="1";}catch{}
@@ -212,5 +189,5 @@
       if(e.spot&&board.near(e.spot)&&board.valid())board.talk();
     }
   }
-  O.SagaScenes={current,stage,journal,update,close,spotFor,scenes,picture};
+  O.SagaScenes={current,stage,journal,update,close,spotFor,scenes,picture,portrait};
 })(window.OAKHAVEN);

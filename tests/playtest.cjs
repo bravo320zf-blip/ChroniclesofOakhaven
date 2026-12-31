@@ -17,6 +17,7 @@ for(const [,path] of html.matchAll(/src="([^":?]+\.js)/g)){
   if(path==="js/town_interiors.js" && process.env.PATHS) s=s.replace("global.OAKHAVEN.Interiors = Interiors;", "global.pathDefs=INTERIOR_DEFS; global.OAKHAVEN.Interiors = Interiors;");
   vm.runInThisContext(s,{filename:path});
 }
+global.hasAsset=fs.existsSync;
 global.OAKHAVEN_NARRATOR=null;
 global.gearedSolo=process.env.GEARED_SOLO==="1";
 global.team=process.env.TEAM==='1';
@@ -198,6 +199,15 @@ play(function(){
      return {actions,first:body.children[0]};
    }
    const intervention=i=>process.env.OBSERVE?2:process.env.MIXED?i%3:Number(!!process.env.REVERSE);
+   assert.ok(global.hasAsset("images/sagas/cast.webp"));
+   const R=O.Ranged;
+   for(const [key,[label]] of Object.entries(R.families)){
+     const trained={classId:R.training[key][0],equipment:{ranged:key+"_1"}};
+     const untrained={equipment:trained.equipment};
+     assert.equal(R.proficiency(trained,key),label+" Proficiency · +1 Accuracy, +1 Damage");
+     assert.equal(R.proficiency(untrained,key),label+" · Not Proficient");
+     for(const stat of ["accuracy","power"])assert.equal(R.profile(trained)[stat]-R.profile(untrained)[stat],1);
+   }
    const pictures=new Set();
    for(let i=0;i<30;i++){
      const s=SS.current(),c=s.c;
@@ -209,9 +219,16 @@ play(function(){
      assert.ok(spec,c.title);
      {
        const pick=intervention(i),before=state.gold;
-       const svg=openings.art(i);
-       assert.doesNotMatch(svg,/undefined|NaN/);
-       pictures.add(svg);
+       const plate=openings.art(i);
+       assert.equal(plate,SS.picture(i));
+       assert.doesNotMatch(plate,/undefined|NaN|<svg/);
+       const src=plate.match(/url\('([^']+)'\)/)[1];
+       assert.ok(global.hasAsset(src),src);
+       pictures.add(plate.match(/--plate:[^"]+/)[0]);
+       for(const name of [s.who,...spec.cast]){
+         assert.match(SS.portrait(name),/saga-face/);
+         assert.doesNotMatch(SS.portrait(name),/NaN|undefined/,name);
+       }
        const street={action:new Node(),route,elapsed:0};
        openings.cast(street,s);
        assert.equal(street.actors.length,spec.cast.length);

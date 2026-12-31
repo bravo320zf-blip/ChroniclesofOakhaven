@@ -975,8 +975,8 @@
       const labels = item.subtypes.filter(tag => tag !== "tome" || item.subtype !== "holy_tome")
         .map(tag => tag.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
       const bonuses = [];
-      if (actor && item.type === "ranged" && rangedGear.trained(actor, item.family))
-        bonuses.push("Trained (+1 hit, +1 damage)");
+      if (actor && item.type === "ranged" && rangedGear.families[item.family])
+        bonuses.push(rangedGear.proficiency(actor, item.family));
       if (actor === state && state) {
         if (state.classId === "warrior" && item.type === "offhand" && hasType(item, "shield"))
           bonuses.push("Hold the Line + Shield Advance");
@@ -21789,8 +21789,18 @@
         if (isHero && state.subclassId === "monk_way_of_the_unerring_arrow")
           requirement("Steady Draw", rangedGear.profile(state)?.family === "bow", "ranged bow");
         const rangedItem = ITEMS_DB[activeChar.equipment?.ranged];
-        if (rangedItem?.type === "ranged")
-          requirement("Ranged training", rangedGear.trained(activeChar, rangedItem.family), "a trained weapon");
+        const specialties = Object.keys(rangedGear.families).filter(f=>rangedGear.trained(activeChar,f));
+        if (rangedItem?.type === "ranged" && rangedGear.families[rangedItem.family]) {
+          const proficient = specialties.includes(rangedItem.family);
+          addCombat(rangedGear.proficiency(activeChar,rangedItem.family),
+            proficient ? "text-emerald-300 border-emerald-700" : "text-amber-200 border-amber-800",
+            proficient ? "Bonus included in ranged attacks." : "Usable without the accuracy and damage bonus.");
+        }
+        for (const family of specialties) {
+          if (family !== rangedItem?.family)
+            addCombat(rangedGear.families[family][0]+" Proficiency · Unequipped","text-stone-300 border-stone-600",
+              "Equip this weapon type for +1 Accuracy and +1 Damage.");
+        }
 
         if (passives.dmgReduce > 0)     addCombat(`-${passives.dmgReduce} DMG Taken`, "bg-sky-950/75 border-sky-600/50 text-sky-200");
         if (passives.lifesteal > 0) {

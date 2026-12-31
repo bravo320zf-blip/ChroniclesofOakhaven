@@ -98,6 +98,10 @@
   function trained(actor,family){
     return training[family].some(id=>[actor.classId,actor.archId,actor.subclassId].includes(id));
   }
+  function proficiency(actor,family){
+    return families[family][0]+(trained(actor,family)
+      ? " Proficiency · +1 Accuracy, +1 Damage" : " · Not Proficient");
+  }
   function starter(actor){
     const physical=['gun','bow','crossbow','slingshot'];
     const family=physical.find(f=>training[f].includes(actor.subclassId)) ||
@@ -158,7 +162,7 @@
     if(!w)return;
     const box=document.createElement('div');
     box.className='text-xs text-amber-200 flex flex-wrap gap-2 items-center py-1';
-    box.textContent=families[w.family][0]+' · '+w.rangeFt+' ft · '+w.feed+(w.trained?' · Trained (+1 hit, +1 damage)':'');
+    box.textContent=proficiency(actor,w.family)+' · '+w.rangeFt+' ft · '+w.feed;
     const control=document.createElement(w.capacity?'button':'select');
     control.className='rounded px-2 py-1 bg-stone-800 border border-stone-600 disabled:opacity-50';
     if(w.capacity){
@@ -176,5 +180,5 @@
     box.appendChild(control);
     panel.appendChild(box);
   }
-  O.Ranged={migrate,families,items,training,trained,starter,profile,charge,spend,controls,ammoList};
+  O.Ranged={migrate,families,items,training,trained,proficiency,starter,profile,charge,spend,controls,ammoList};
 })();

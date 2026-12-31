@@ -85,9 +85,6 @@
     e.route=route(b,e.spot);
     e.start={x:b.hero.x,y:b.hero.y};
     const layer=e.action=make("div","saga-action region-"+Math.floor(s.index/10),b.host);
-    const prop=make("div","street-prop",layer);
-    prop.innerHTML=O.SagaScenes.picture(s.index);
-    e.prop=prop;
     layer.dataset.prop=O.SagaScenes.scenes[s.index][3];
     O.SagaOpenings.cast(e,s);
     const motes=make("div","street-wind",layer);
@@ -114,17 +111,11 @@
       v.oy+=shift(b.height,p.y,v.drawH,v.oy);
     }
     O.SagaOpenings.move(e,b,t);
-    const at=b.point(e.spot);
-
-    e.prop.style.left=at.x+"px";e.prop.style.top=at.y+"px";
     return point;
   }
-  // A communal canopy or a civic standard frames each chapter's own crest.
-  function landmark(index,pick){
-    const roof=pick
-      ? '<path d="M10 8H74M17 8V76M67 8V76" stroke="#482713" stroke-width="5"/><path d="M20 9H64V53L42 69 20 53Z" fill="#20465e"/><path d="M23 13H61V50L42 63 23 50Z" fill="none"/>'
-      : '<path fill="#55301d" d="M15 27H20V75H15ZM64 27H69V75H64ZM9 60H75V66H9Z"/><path fill="#245047" d="M7 25L22 9H62L77 25V33H7Z"/><path fill="#e5b66f" d="M22 9H32L26 33H14ZM52 9H62L70 33H58Z"/>';
-    return '<svg viewBox="0 0 84 82" aria-hidden="true"><ellipse cx="42" cy="74" rx="35" ry="6" fill="#100c09" opacity=".5"/><g stroke="#e4b97e" stroke-width="1.5">'+roof+'</g></svg><div class="town-crest">'+O.SagaScenes.picture(index)+'</div>';
+  // A painted chapter medallion marks a lasting change in town.
+  function landmark(index){
+    return '<div class="town-crest">'+O.SagaScenes.picture(index)+'</div>';
   }
   let town=null;
   function clear(){
@@ -147,9 +138,9 @@
         taken.push(spot);
         const sign=make("button","street-sign "+(pick?"charter":"commons"),root);
         sign.type="button";sign.title=c.paths[pick][0];sign.setAttribute("aria-label","Listen to a local · "+sign.title);
-        sign.innerHTML=landmark(i,pick);
+        sign.innerHTML=landmark(i);
         const local=make("span","town-local",root);
-        local.innerHTML='<svg viewBox="0 0 24 36"><circle cx="12" cy="7" r="5"/><path d="M5 34L6 16Q12 9 18 16L20 34Z"/></svg>';
+        local.innerHTML=O.SagaScenes.portrait(O.SagaScenes.scenes[i][0]);
         sign.onclick=()=>{
           if(!town||town.root!==root||!town.board.valid())return;
           const open=town.bubble;
