@@ -157,3 +157,52 @@
 .relic-rumors small{color:#9fddcf}
 .relic-rumors button{border:1px solid #947450;padding:.45rem .65rem;border-radius:5px}
 .relic-rumors button:disabled{opacity:.7}
+
+/* The three book openings share a stage, with a different street and incident. */
+.opening-panel{display:grid;grid-template-columns:40% 1fr;align-items:center;overflow:hidden;border-radius:9px;border:1px solid #dda954;background:#1b1315;color:#fff0cc;box-shadow:0 6px 30px #000b;--dusk:#c9793e}
+.opening-panel.book-10{--dusk:#408988}
+.opening-panel.book-20{--dusk:#716698}
+.opening-panel>div:first-child{align-self:stretch;display:grid;align-items:center;background:linear-gradient(#201931,var(--dusk) 65%,#160f18)}
+.opening-panel svg{width:100%;display:block}
+.opening-panel>div:nth-child(2){padding:12px 52px 12px 14px}
+.opening-panel small{color:#e4b465;font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase}
+.opening-panel strong{display:block;font:bold 20px Georgia,serif}
+.saga-arrival .opening-panel p{animation:none;color:#ffebcf;font:16px/1.35 Georgia,serif;margin:5px 0}
+.opening-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:center;border-top:1px solid #724724;padding:8px}
+.opening-actions:empty{display:none}
+.opening-actions button{flex:1;pointer-events:auto;min-height:42px;border:1px solid #cba161;border-radius:6px;background:linear-gradient(#543928,#352116);font:bold 15px Georgia,serif;color:#ffdf99;cursor:pointer}
+.opening-actions button:is(:hover,:focus-visible){background:#25504a;color:white;border-color:#8dd7be}
+.opening-actor{position:absolute;transform:translate(-50%,-65%);width:33px;filter:drop-shadow(0 3px 2px #110b0a)}
+.opening-actor span{position:absolute;left:50%;transform:translateX(-50%);color:#fff2ce;background:#211419e6;border-radius:4px;font:12px Georgia,serif;padding:2px 4px;white-space:nowrap}
+.so-run{animation:opening-chase 4s ease-in-out both}
+.so-run.runner-1{animation-delay:.85s}
+.so-leg{transform-box:fill-box;transform-origin:top;animation:opening-stride .24s ease-in-out 16 alternate}
+.so-leg.back{animation-direction:alternate-reverse}
+.so-object{animation:opening-flight 4s ease-out both}
+.book-20 .so-object{animation:opening-impact 1.1s ease-in-out 4 alternate both}
+.so-break{animation:opening-break .8s 1.7s ease-in both;transform-origin:128px 86px}
+.so-crack{stroke-dasharray:100;animation:opening-crack .6s 1.5s both}
+.opening-panel[data-path="0"] .so-object{animation:none;transform:translate(170px,67px)}
+.opening-panel[data-path="1"] .runner-1{animation:none;transform:translate(120px,86px)}
+.opening-panel[data-path] .so-leg{animation:none}
+@keyframes opening-chase{0%{transform:translate(-15px,87px)}45%{transform:translate(112px,87px)}57%{transform:translate(147px,57px)}70%{transform:translate(187px,87px)}100%{transform:translate(244px,87px)}}
+@keyframes opening-stride{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes opening-flight{0%{transform:translate(66px,62px)}45%{transform:translate(160px,19px) rotate(200deg)}100%{transform:translate(275px,78px) rotate(360deg)}}
+@keyframes opening-impact{from{transform:translate(202px,53px) rotate(30deg)}to{transform:translate(155px,88px) rotate(-35deg)}}
+@keyframes opening-break{to{transform:rotate(39deg)}}
+@keyframes opening-crack{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(max-width:600px),(max-height:480px){
+ .opening-panel{grid-template-columns:32% 1fr}
+ .opening-panel>div:nth-child(2){padding:8px}
+ .opening-panel small{display:block;padding-right:42px;font-size:10px}
+ .opening-panel strong{font-size:16px}
+ .saga-arrival .opening-panel p{font-size:14px}
+ .opening-actions button{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .opening-panel *{animation:none!important}
+ .so-run{transform:translate(80px,87px)}.so-run.runner-1{transform:translate(205px,87px)}
+ .so-object{transform:translate(147px,50px)}
+}
+.opening-actions small{align-self:center;max-width:9rem;text-align:center}
+@media(max-width:600px){.opening-actions{flex-wrap:wrap}.opening-actions small{flex-basis:100%;max-width:none}}

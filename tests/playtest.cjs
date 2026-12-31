@@ -44,6 +44,7 @@ play(function(){
    class Node {
      children=[];style={};tags={};dataset={};
      append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n instanceof Node)n.parent=this;}
+     get parentNode(){return this.parent;}
      appendChild(n){this.append(n);return n;}
      prepend(n){n.remove();this.children.unshift(n);n.parent=this;}
      remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}
@@ -91,7 +92,7 @@ play(function(){
      const el=(parent,tag,text)=>{const n=new Node();n.textContent=text;return parent.appendChild(n);};
      const act=(parent,label,fn,disabled)=>{if(!disabled)actions.push({label,fn});};
      O.WorldJournal.render({body,visit:!!witness,history:H.view(),ctx:{state,witness,place:()=>place,valid:()=>true,quests:ADVENTURES,discover:()=>{}},
-       el,card:t=>el(body,"section",t),p:el,button:act,act});
+       el,card:t=>el(body,"section",t),p:(parent,text)=>el(parent,"p",text),button:act,act});
      return {actions,first:body.children[0]};
    }
    for(let i=0;i<30;i++){
@@ -100,10 +101,35 @@ play(function(){
      assert.ok(!SS.picture(i).includes("undefined"));
      assert.ok(!W.start(state,"bad",false,rev()));
      render(c.place);
+     const openings=O.SagaOpenings,spec=openings.openings[i];
+     if(spec){
+       const pick=Number(!!process.env.REVERSE),before=state.gold;
+       assert.ok(!openings.help(s,"bad",pick));
+       const actorBoard={...movie,place:c.place};
+       const entry={strip:new Node(),board:actorBoard,elapsed:4000};
+       const panel=openings.panel(s,entry);
+       entry.strip.append(panel);
+       const buttons=panel.children[2].children.slice(1);
+       assert.equal(buttons.length,2);
+       assert.equal(openings.choice(H.view().world,i),null);
+       if(!process.env.OBSERVE){
+         if(i===10){
+           const label=spec.actions[pick][0];
+           render(c.place,s).actions.find(a=>a.label===label).fn();
+         }else buttons[pick].onclick();
+         assert.equal(openings.choice(H.view().world,i),spec.actions[pick]);
+         assert.ok(!openings.help(s,c.place,1-pick));
+         H.connect(null);
+         assert.equal(openings.memory(H.view().world,i),spec.actions[pick][1]);
+       }
+       assert.equal(state.gold,before);
+       assert.equal(SS.current().task,null);
+     }
      const local=render(c.place,s);
      assert.equal(local.first.textContent,c.title);
      const start=local.actions.find(a=>a.label.startsWith("Help "));
      assert.ok(start);start.fn();assert.ok(SS.current().task);
+     if(spec)assert.ok(!O.SagaOpenings.help(s,c.place,0));
      assert.ok(!W.finish(state,c.place,false,i%2,rev()));
      const [k,id]=c.goal.split(":");
      if(k==="quest")assert.ok(ADVENTURES[id]);
@@ -129,7 +155,13 @@ play(function(){
      assert.equal(root.children.at(-1).children[1].textContent,"“"+streets.echoes[i][pick]+"”");
      SS.close();state.party=[];
      assert.equal(H.view().world.choices.length,i+1);
-     assert.equal(render(c.place,s).first.textContent,c.paths[pick][0]);
+     const ending=render(c.place,s).first;
+     assert.equal(ending.textContent,c.paths[pick][0]);
+     if(i%10===9){
+       const callback=openings.openings[i-9].actions[Number(!!process.env.REVERSE)][2];
+       assert.equal(ending.children.some(n=>n.textContent===callback),!process.env.OBSERVE);
+       assert.equal(O.WorldJournal.library(H.view().world).some(n=>n.body.includes(callback)),!process.env.OBSERVE);
+     }
    }
    assert.equal(SS.current(),null);assert.equal(O.WorldJournal.library(H.view().world).length,100);
    const shelf=new Node();

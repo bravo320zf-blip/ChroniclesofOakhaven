@@ -89,6 +89,7 @@
     prop.innerHTML=O.SagaScenes.picture(s.index);
     e.prop=prop;
     layer.dataset.prop=O.SagaScenes.scenes[s.index][3];
+    O.SagaOpenings.cast(e,s);
     const motes=make("div","street-wind",layer);
     for(let i=0;i<12;i++){
       const m=make("i","",motes);
@@ -112,6 +113,7 @@
       v.ox+=shift(b.width,p.x,v.drawW,v.ox);
       v.oy+=shift(b.height,p.y,v.drawH,v.oy);
     }
+    O.SagaOpenings.move(e,b,t);
     const at=b.point(e.spot);
 
     e.prop.style.left=at.x+"px";e.prop.style.top=at.y+"px";

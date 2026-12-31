@@ -154,12 +154,15 @@
     seen.add(entry.flag);
     try{localStorage.setItem(entry.flag,"1");}catch{}
   }
+  function flagFor(s){
+    return (O.SagaOpenings.openings[s.index]?"oak_saga_arrival_v2:":"oak_saga_arrival_v1:")+s.key;
+  }
   function attach(board,s){
     const marker=document.createElement("button");
     marker.type="button";marker.className="saga-witness";
     marker.setAttribute("aria-label","Speak to "+s.who+" about "+s.c.title);
     marker.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#161019" stroke="#f8d190" transform="translate(20 45) scale(.85)">'+person+'</g><path fill="#ffc556" stroke="#663511" d="M30 12l6-7 6 7-2 12h-8Z"/><path stroke="#fff9be" stroke-width="4" d="M36 13v8"/></svg><span></span>';
-    const flag="oak_saga_arrival_v1:"+s.key;
+    const flag=flagFor(s);
     let watched=seen.has(flag);
     try{watched=watched||localStorage.getItem(flag)==="1";}catch{}
     const entry={flag,marker,seen:watched,owner:board.owner,map:board.map,spot:spotFor(board),elapsed:0,last:board.ts};
@@ -181,7 +184,9 @@
       strip.className="saga-arrival";strip.setAttribute("role","status");
       const skip=document.createElement("button");
       skip.type="button";skip.textContent="Skip";skip.onclick=()=>dismiss(entry);
-      strip.append(stage(s),skip);board.host.append(strip);entry.strip=strip;
+      const special=O.SagaOpenings.openings[s.index];
+      if(special)entry.until=20000;
+      strip.append(special?O.SagaOpenings.panel(s,entry):stage(s),skip);board.host.append(strip);entry.strip=strip;
       O.SagaStreets.arrival(entry,board,s);
     }
   }
@@ -192,11 +197,11 @@
       removeWitness();
       return O.SagaStreets.street(board,history,null);
     }
-    if(live && (live.owner!==board.owner||live.map!==board.map||live.flag!=="oak_saga_arrival_v1:"+s.key))close();
+    if(live && (live.owner!==board.owner||live.map!==board.map||live.flag!==flagFor(s)))close();
     if(!live)attach(board,s);
     const e=live;e.board=board;
     e.elapsed+=Math.min(100,Math.max(0,board.ts-e.last));e.last=board.ts;
-    if(e.strip&&(s.task||e.elapsed>=12000))dismiss(e);
+    if(e.strip&&(s.task||e.elapsed>=(e.until||12000)))dismiss(e);
     const label=s.task?.ready?"Return · "+s.who:s.who;
     if(e.label!==label){e.marker.querySelector("span").textContent=label;e.label=label;}
     const position=O.SagaStreets.frame(e,board);

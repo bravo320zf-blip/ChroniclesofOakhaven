@@ -6,7 +6,8 @@
     const list=[...O.EighthBell];
     for(let i=0;i<w.choices.length;i++){
       const c=W.summary(w,i),book=volume(i);
-      list.push({book,title:c.title,body:c.scene},{book,title:c.source,body:c.evidence+"\n\nArchivist’s note\n"+c.note},
+      const memory=O.SagaOpenings.memory(w,i);
+      list.push({book,title:c.title,body:c.scene+(memory?"\n\n"+memory:"")},{book,title:c.source,body:c.evidence+"\n\nArchivist’s note\n"+c.note},
         {book,title:c.ending[0],body:c.hero+" · World day "+c.day+"\n\n"+c.ending[1]+"\n\n"+c.ending[2]});
     }
     return list;
@@ -23,6 +24,10 @@
         const epilogue=card(end.ending[0],ctx.witness.title);
         p(epilogue,end.ending[1]);
         p(epilogue,end.ending[2]);
+        if(index%10===0){
+          const memory=O.SagaOpenings.memory(w,index-1);
+          if(memory)p(epilogue,memory);
+        }
         const next=O.SagaScenes.current(history);
         el(epilogue,"b",next?.lead||"The three chronicles are complete.");
         button(epilogue,"Read the chronicle",()=>go("Story"));
@@ -65,6 +70,17 @@
           p(box,"Look for a gold lantern on the streets. This is a shared story. Each chapter opens after the previous one is settled.");
           if(previous)p(box,"Last time • "+previous.ending[1]);
           return;
+        }
+        const opening=O.SagaOpenings.openings[index];
+        const action=O.SagaOpenings.choice(w,index);
+        if(action)el(box,"blockquote",action[1]);
+        else if(here&&opening&&!task){
+          p(box,opening.prompt);
+          el(box,"small","Optional · Choose one shared memory or begin without intervening.");
+          opening.actions.forEach(([label],i)=>act(box,label,()=>{
+            if(!valid()||!O.SagaOpenings.help(scene,ctx.place(),i))return "Check the latest world history.";
+            return "Remembered by "+scene.who+" · "+label;
+          }));
         }
         if(index===0&&!task)el(box,"small","First of three sagas. Read The Eighth Bell under Story for the events that brought us here.");
       }
